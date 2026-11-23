@@ -93,3 +93,7 @@ packet每case.evidence数组逐slot引用历史票、原六件套、wrapper或BO
 7. slot完整非空且逐stage alias、case、phase、command/capture/run/level/expected exit归属一致；指定成功或失败证据不能互换。原件inner、sidecar inner/outer、实际wait/cleanup与资格凭据必须同一事实链。非对象JSON明确错误；预留allocation不是必交slot。producer必须从实际日志核指定断言确已触发才签case_passed，否则只记真实CLEAN与exit，不签资格。
 8. recorded_source继续只能仓内安全相对路径。protected_inputs允许MAIN精确列出的仓内相对项及必要绝对pin（固定Python与MAIN observer等），两者均核实际pre/post，不能变成packet任意文件读取许可。精确票明确列完整path/SHA；以真实L3形状做TOOL_RUNTIME producer→checker pure/mock正反例，实际helper仍未放行。
 9. helper barrier只在当前项目真实var/process-admission/selftest下的新具名根，拒绝越界/链接逃逸/已有held或release、非有限或非正时长；标记独占创建，清理失败诚实失败。只用pure验证测试，不为修订跑实际helper。不得借此增加通用文件清理器或计时责任释放。
+
+## 8. rev5 合并返修冻结（2026-11-23）
+
+独立文档复核已为DOC_READY，权威补充为l2-consolidated-repair/APPROVED_CONSOLIDATED_CONTRACT.md，SHA256=0d3e737d9fb25fcbdde184f71562e332870e0e7ddf7058e33aa97aeedcc7bc5f；其D1至D6及§7在与旧内部格式、pending历史可读性、发布与late cancel口径冲突时优先。文件正文保留受审候选原字节，批准状态以同目录APPROVAL.json为准。原rev4与旧Gate保留，不能将文档批准等同L2代码通过。原16case、原L2编号与R2六项义务保持；其中特定旧pending前缀可用性正控按新合同保守拒绝规则替代。内部state/runtime/journal按补充升级，不自动迁移旧权威。本机文件系统能力与真实helper仍需后续单独许可。

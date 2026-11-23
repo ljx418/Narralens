@@ -1,0 +1,63 @@
+# PROC-0 六项合并修复合同定稿候选（MAIN）
+状态：FINAL_CONTRACT_CANDIDATE，待独立文档复核；本文件不是实现或运行许可。
+基线：595167092d751bffe66da71402dca89fb7a074a6。输入：l2-review-rev2/REVIEW.md、FINDINGS.json及本目录ARCHITECTURE_REVIEW.md、CASE_OBLIGATIONS.json。
+范围：五件既有工具/测试源码及OWN两报告。原16 PROC0与原L2-01..09保留；R2-01..06一次整批闭环，不以逐模块小绿代替交还。无业务/公共API/EnginePort/依赖/原recorder变更。
+
+## 1. 持久提交与原锁的唯一语义（D1）
+采用专项复审建议的前置持久排他锁，不引入第二状态机、数据库或自动恢复器。锁不得按PID死亡、时间、空进程组、旧state READY自动删除。它只包authority短事务，不包Popen或child.wait。
+新锁用O_EXCL，写入事务nonce、owner PID/epoch、创建时间，文件fsync并成功关闭/保留稳定句柄，再同步authority目录；新建authority父链也须按由已有真实父目录到新子项顺序同步。锁文件/父链路径先核canonical和非链接，符号链接/悬空/未知既存均拒绝。文件/目录同步不能catch-and-pass。
+在首个state写入之前，屏障须已经完成所需同步。屏障建立失败且能证实无state修改时停止；只清理本次创建且身份已核的锁，无法证实则留锁。既存锁不属于本次，不动。
+写序：staged BLOCKED+pending（携带旧committed_head）持久落盘→journal完整追加/flush/fsync→final state临时文件write/flush/fsync/close→同目录replace→authority目录fsync→关本次稳定目录/锁句柄→核本次锁身份并unlink。
+任何步骤不明时，禁止用补写BLOCKED自证安全；原屏障须在危险写之前已经存在。staged已经写入后，无论后续journal还是final replace发生何种失败，均保留原锁；不选择可选的解锁旧前缀方案。本轮以较低审计可用性换取唯一失败语义，所有后续入口均受同一个屏障阻塞。
+固定观察字段（可嵌入existing error.detail，不增外部产品合同）：
+commit.outcome=NOT_COMMITTED|PROVEN|UNKNOWN；commit.event_id/sequence；commit.replacement=NOT_ATTEMPTED|NOT_REPLACED|REPLACED|UNKNOWN；commit.durability=NOT_PROVEN|PROVEN|UNKNOWN；cleanup=COMPLETE|BLOCKED|UNKNOWN；clearance=RELEASED|HELD|UNKNOWN。
+只有文件字节、事件身份和同步边界均证实才commit=PROVEN；读回同字节不能证明持久性。最终replace前明确失败不得一概称旧state保留（可能staged已存在）；保留实际阶段。目录fsync成功后的close故障属于COMMITTED_CLEANUP_BLOCKED，commit仍PROVEN，留锁，不把已提交说未提交。replace后同步错误为COMMIT_DURABILITY_UNKNOWN，留锁。
+准入CLI：被拒、已证提交但清理阻塞、提交未知均exit2/admitted=false，分别报明确reason；正常完成且原锁成功移除才exit0/admitted=true；不使用exit3掩盖可分类的I/O问题。exit3仅未分类工具错误，仍不称成功。
+解锁最后做，不在成功unlink之后安排任何可能改变逻辑结果的关闭/同步操作。unlink成功为当前可用性线性化点；不承诺其在断电后永不重现，重现只保守阻塞。unlink报错保留真实errno并核本事务锁身份：能证实本锁已消失（真实缺席或现在为后续客户端不同身份锁）则clearance=RELEASED，已证准入按exit0成功返回并附unlink诊断，不把后续客户端的锁误算为本锁、不可删除它；能证实本锁仍在为HELD，PROVEN+exit2/effective BLOCKED；身份观察不可证为UNKNOWN。只有目标平台已保证此类不可观察unlink错误无删除效果，才能承诺UNKNOWN时exit2且跨进程阻塞；否则平台不满足本票准入条件，L3前停止，明确可用性未知而不是宣称锁仍在。部署条件与直接测试必须含这三分支，不能只用正常unlink能力通过代证失败效果。
+文件系统能力：L1仅fixture/mock，不证明WSL挂载能力；L2通过后在L3前另发MAIN具名能力验证，只在本项目var的独占新根测O_EXCL、同目录replace、文件与目录fsync。能力不支持/未知即阻塞L3，不把同步降级最佳努力、不自动迁移生产目录。它证明已调用并返回的本机语义，不冒充掉电实验或硬件持久性。
+
+## 2. 新内部格式、合法状态与历史证明（D2）
+内部state升级narralens.proc0-state@2；新runtime sidecar/credential/terminal receipt各升级对应@2；journal记录新增format=narralens.proc0-event@2。release@3、原recorder版本及原BOOTSTRAP observer格式不变。旧state/runtime不隐式迁移，不删除/重写/洗白，按UNSUPPORTED_AUTHORITY_FORMAT或UNSUPPORTED_RUNTIME_EVIDENCE拒绝并交MAIN。尚未运行真实新runner，历史pure fixture可按新格式重建，原记录不改。
+state新增committed_head={sequence:int>=0,event_id:string|null}。初始head0/null；每个staged保存前一head，pending_event为本次拟提交id/action/sequence；final head推进至本事件并pending=false。sequence/event_id为当前拟写事件（pending时可高于head）或当前已完成事件（非pending时等于head）。journal event保存previous_head，统一序号从1递增、不跳号/重复id，不靠忽略坏行选第一条。非pending final自身事件/sequence必须与head相同且存在同一journal记录。
+state校验矩阵（检查必填类型、严格整数、格式、交叉关系，不只truthy）：
+- IDLE初态仅无slot/lease、head0/null、无绑定；不允许已有journal/旧锁/坏目录痕迹初建。合法rebind后的IDLE可有完整绑定/已提交head，无slot/lease。
+- WRITING必须完整write_lease，owner/nonce/generation/release与当前binding一致；不允许同时有活动slot，历史终局slot可保留但不当当前绑定。
+- STARTING/RUNNING必须完整非空slot，同当前binding的run/command/capture/owner/generation/release及wrapper事实。STARTING允许尚无returned child；Popen已返回后合法RUNNING可以只保存原child PID、未核recorder tuple、identity_verified=false及明确原因，原owner仍必须wait一次；其终局只能UNKNOWN/BLOCKED、publication=NONE，不能产出可发布CLEAN证据。已核身份的RUNNING保存完整recorder tuple。无write_lease，活动phase不可配空slot。
+- UNKNOWN必须有明确未决原slot/原owner及reason，不可由rebind/新票清除。
+- TERMINAL允许合法write闭合后的无slot/历史slot，以及合法运行终局slot；保留的历史slot必须自身phase=TERMINAL且物理资源明确NO_CHILD或CLEAN、没有未完成publication。UNKNOWN slot绝不能塞进TERMINAL/WRITING当历史。任何slot不准空对象或缺必填项。
+- 任何pending必须BLOCKED、完整pending_event、head仍旧已提交前缀；没有pending不得残留pending_event。READY必须无write lease、无活动/UNKNOWN、无未完成receipt/publication且无未决cleanup；历史terminal可保留。重绑允许保留已完成旧slot，其历史generation不强行改成新binding。
+已有state入口先lstat、核真实根与类型。悬空/链接逃逸/坏祖先/不可读不是ENOENT。state缺失但journal或未知旧锁在场不是新项目；仅本次已核创建的锁不视旧痕迹。损坏state在run/begin-write/rebind/status/checker均fail closed。
+只读status/checker先核无既存锁，再读同次state/journal/产物快照并在结束重核无锁且state字节摘要/head不变；任何不可查/变化拒绝该次快照。不修改文件或清锁。status暴露raw state_admission与effective admission，后者锁在场/不稳/损坏时BLOCKED或UNKNOWN。状态缺失有历史痕迹不报READY。
+历史证明：读取已提交head以内连续、唯一、previous_head相接的journal前缀；head后pending行不能当已提交。本轮采用保守唯一口径：任何pending_audit=true都拒绝本次与所有历史证据，不论锁是否仍可见；锁在场同样一律不取稳定证。只在无pending、无锁、稳定且已证head快照中验历史前缀。journal头内坏行/重号拒绝，末尾多于head的任何行也拒绝，不实现残缺尾部解析/旧前缀降级接收。此为明确的审计可用性限制，不影响后续完整合法提交后历史run继续可证；不声称支持挂起事务时交还旧证。后续合法head前进不使旧run证据失效。
+成功槽credential策略：沿用当前producer统一生成credential，必须校验其实际字节与摘要和同一run关系；成功槽不凭空强制失败断言，指定失败槽必须核精确assertion及原日志。不得忽略producer声称必需的credential。
+
+## 3. 全运行闭链与路径读取（D3）
+checker先验证外部release/获准stage/slot/root/分配，再派生唯一实际目标。任何上层失败即停止该证据分支，不继续读其capture/sidecar/credential/receipt。全部实际suffix、journal、state、产物canonical individually在其真实根内，不仅基名containment；跨根/悬空占位/不符路径零内容读取。使用已验证的同次读取字节解析并摘要，传后继已读对象/摘要，避免坏路径二次读取。纯读取metadata用于路径核验与内容读取分别记录。
+runner标识使用ASCII fullmatch，不接受终止换行/Unicode/斜杠/点；capture每suffix lstat占位含悬空，最终锁内再核，零Popen。
+runtime closed chain固定字段：
+release_sha256、owner_task、generation、phase、run_id、command_id、capture_basename；
+原六件实际SHA与claim/cmd/inputs/log/exit/result语义；
+sidecar metadata_ok=true、source/protected prepost、wrapper与recorder完整身份（pid/start_ticks/ppid/group/session/boot与identity_verified=true）、cleanup对应原group/boot/成员空/未决0/真实wait、严格CLEAN；
+credential同sidecar actualSHA与六件actualSHA、inner/outer/cleanup/断言；
+run-terminal事件detail与receipt同完整身份/原件actualSHA/sidecar实际SHA/credential实际SHA/真实inner+outer+资源；
+已提交run-admitted恰一条，严格较terminal晚，绑定terminal id/sequence和receipt实际SHA，同完整身份，位于committed_head以内。
+未发布、发布journal已追加但final未完成、保留锁、缺失产物、串件、原cmd非语义时间戳变化但旧摘要、任一epoch/cleanup矛盾均拒绝。receipt仍先terminal提交再独占写，不回写。BOOTSTRAP按原observer字段单独验证原件/epoch/wait/cleanup，不要求runtime publication；不合层的对象不能靠默认字段通过。
+
+## 4. 终局锚、晚到取消和发布竞争（D4）
+terminal提交在slot内新增不可变terminal={event_id,sequence}，由commit_event为本次terminal赋实际锚，不能用猜测ID。终局facts/运行期cancel位不因晚到请求改写。
+slot publication=NONE|PENDING|COMMITTED|BLOCKED，仅为该现有slot的交还事实，不是第二调度权威。只有CLEAN、metadata合格、sidecar/必需credential已持久、epoch已核且无close或持久错误的terminal才有资格首次设PENDING并建立terminal锚；COMMITTED与run-admitted同事务写。确定NO_CHILD或CLEAN但从未合格的close/元数据/产物失败走TERMINAL/BLOCKED、publication=NONE，不开始publication；明确NO_CHILD/物理CLEAN且无pending或保留锁的纯资格失败可按新票显式rebind，保留旧事实，同票普通run仍阻塞。原资源UNKNOWN走state/slot双UNKNOWN、publication=NONE，绝不允许rebind洗白。已经进入PENDING之后receipt/publish失败保持PENDING或BLOCKED（带原terminal锚与未完成publication原因），即使物理CLEAN也不能重绑或当历史。staged run-admitted里拟写的COMMITTED仅拟态，实际effect仍BLOCKED/pending、旧committed_head，不算已发布。
+PENDING及未决发布阻止begin-write/rebind/新run获得lease/新绑定/新capture，明确RECEIPT_PENDING或PUBLICATION_BLOCKED，无副作用。receipt写失败保留残留物与阻塞。
+晚取消单列late_cancel_requests（请求身份、同run/terminal锚、事件id/sequence），不更改in-flight cancel_requested；写journal action=request-cancel-already-terminal，提交成功才ALREADY_TERMINAL。发布前晚取消可推进全局head但不改terminal锚和PENDING；发布只允许terminal到当前head间出现同锚合法late-cancel事件，不允许其他事件插入。publish重核原binding/slot/epoch/terminal锚、完整receipt实际SHA、原head前缀、无pending或原锁冲突；从未开始publication的NONE类终局不走此发布路径。
+顺序：cancel→terminal保留运行中sticky位及一次原wait；terminal→late cancel→publish应成功且保留晚请求；terminal→publish→late cancel保持已发布原run及晚请求；中间已换slot/binding的旧请求拒绝且不写新run。
+锁争用：只有原owner等待publish锁处允许总时限2.0秒、monotonic截止、间隔不大于50ms的有限锁获取；仅对实际O_EXCL已占用重试获取，期间不持锁、不新Popen/不重复wait。不是自动重跑事务；拿到后仅一次发布。到期exit2/PUBLISH_LOCK_BUSY，原PENDING屏障和产物保留，不清别人锁。其他入口冲突立即LOCK_BUSY或既有LOCK_HELD_UNRECOGNISED，明确请求尚未登记。时间不证明资源结束。测试以event/barrier安排确定竞争，不用睡眠碰运气。
+
+## 5. child责任与helper真实根（D5）
+Popen返回对象后立即建立覆盖日志close/身份读取/RUNNING提交/所有后处理的同owner finally，真实wait恰一次；OSError及其他普通Exception均记录原phase/type/reason，不伪NO_CHILD。父日志close失败保留原close事实，使metadata不合格、admitted=false；资源CLEAN仅由实际epoch/group证明，不因日志错捏造UNKNOWN，也不把未持久epoch洗为CLEAN。无法落盘资格同样阻塞。未返回对象且明确创建失败才NO_CHILD。
+helper的可信project root取运行cwd真实根，并核helper真实位置在同project/tests/process/fixtures/admission_helper.py（测试可传显式trusted_root给纯validator，生产调用不可由任意argv root指定另项目）。barrier root只允许真实project/var/process-admission/selftest下一个新具名子根；拒绝dot-dot、父/末端链接、异project、selftest根自身、悬空marker/已有held或release、非ASCII名字及非有限正时长。validator只读路径元数据不写；实际held仍独占创建。L1不得执行barrier或真实helper命令。
+
+## 6. 整批验收及开工条件（D6）
+原16case和R2-01..06每项逐条映射本目录CASE_OBLIGATIONS.json。补充分段锁持久化/replace之后目录fsync与close/解锁、state矩阵坏状态、原件单变项、失败发布喂真实checker、晚推进历史证据、同锚late cancel两种顺序、helper越界，均同时有合法正控。新字段正控必须来自生产mock producer，不仅自造fixture；合成自检不冒充业务。
+没有新合同独立DOC_READY前不写实现。定稿后单Claude五源整批修订，先闭合真实入口→producer→consumer→正反例，MAIN一次冻结同源三门后独立L2，不再按第一条栈机械只修一行。所有失败原件保留。新429立即停、不得自恢复或Codex接写。未覆盖真实helper/FS能力/双客户、R6、业务验收不称PASS。
+
+## 7. 本次三项定稿复验（FC-01..03）
+FC-01必须直接验证原unlink未生效报错、已生效报错、无法观察且平台能力不成立三种结果；不以预期错误掩盖已提交事实。FC-02覆盖returned child缺epoch仍合法RUNNING/一次wait/最终UNKNOWN；NO_CHILD及close错但CLEAN的NONE终局与明确新票换绑；PENDING后的receipt故障拒绝换绑；合法write闭合stale→rebind→下次run。FC-03统一不支持任何pending时历史验收：实际staged后journal部分写、final确定未替换、final已替换但目录sync未知均保留原锁且checker拒绝所有证；不伪造旧前缀通过。无pending完整正常推进后的历史正控仍必须通过。CASE_OBLIGATIONS.json中此前关于无锁pending可证明旧head的可选要求由本明确取舍替代，其余六项义务不减少。

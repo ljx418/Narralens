@@ -1,0 +1,16 @@
+{
+  "status": "APPROVED_DOCUMENT_CONTRACT",
+  "review": "DOC_READY",
+  "review_dispatch": "ctx_bca860445085",
+  "candidate_commit": "595167092d751bffe66da71402dca89fb7a074a6",
+  "approved_contract": {
+    "path": "docs/process/proc-0/l2-consolidated-repair/APPROVED_CONSOLIDATED_CONTRACT.md",
+    "sha256": "0d3e737d9fb25fcbdde184f71562e332870e0e7ddf7058e33aa97aeedcc7bc5f"
+  },
+  "main_contract_sha256": "98ccfe9747d238082eca2bbca4e39733608b412a43e5ee9bed26f8ac320f7201",
+  "implementation_release": false,
+  "L2_code": "REQUEST_CHANGES",
+  "L3": "NOT_RUN",
+  "R6": "NOT_RUN_CURRENT_REVISION",
+  "ruling": "Reviewed exact candidate bytes adopted without modification; this record resolves retained candidate labels."
+}
