@@ -27,10 +27,11 @@ import time
 from pathlib import Path
 
 RELEASE_FORMAT = "narralens.proc0-release@3"
-STATE_FORMAT = "narralens.proc0-state@1"
-SIDECAR_FORMAT = "narralens.proc0-run-sidecar@1"
-CREDENTIAL_FORMAT = "narralens.proc0-failure-credential@1"
-RECEIPT_FORMAT = "narralens.proc0-terminal-receipt@1"
+STATE_FORMAT = "narralens.proc0-state@2"
+SIDECAR_FORMAT = "narralens.proc0-run-sidecar@2"
+CREDENTIAL_FORMAT = "narralens.proc0-failure-credential@2"
+RECEIPT_FORMAT = "narralens.proc0-terminal-receipt@2"
+EVENT_FORMAT = "narralens.proc0-event@2"
 
 # The outer recorder interpreter is fixed here and, where the release pins it,
 # by the protected binary digest.  It is never derived from the inner command.
@@ -50,10 +51,19 @@ RECEIPTS_DIRNAME = "receipts"
 LOGS_DIRNAME = "logs"
 
 CAPTURE_SUFFIXES = (".inputs.json", ".cmd.json", ".txt", ".exit", ".result.json", ".claim.json")
-BASENAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+BASENAME_RE = re.compile(r"[A-Za-z0-9_-]+")
 RECORDER_RUNNER_VERSION = 3
 HISTORY_LIMIT = 50
 SESSION_SETTLE_SECONDS = 2.0
+
+# The publication lock of the original owner may be retried for a bounded
+# time only.  No lock is held while waiting and no child is started again.
+PUBLISH_LOCK_TIMEOUT = 2.0
+PUBLISH_LOCK_INTERVAL = 0.05
+
+# The publication fact of the one slot that may still own an unfinished
+# handback.  It is not a second scheduling authority.
+PUBLICATION_STATES = ("NONE", "PENDING", "COMMITTED", "BLOCKED")
 
 STATE_PHASES = ("IDLE", "WRITING", "STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
 STATE_ADMISSIONS = ("READY", "BLOCKED")
@@ -73,7 +83,16 @@ REQUIRED_STATE_FIELDS = {
     "write_lease": (dict, type(None)),
     "slot": (dict, type(None)),
     "history": list,
+    "committed_head": dict,
+    "late_cancel_requests": list,
 }
+
+# The fields a slot must always carry.  An empty slot object is never a slot.
+REQUIRED_SLOT_FIELDS = (
+    "run_id", "command_id", "capture_basename", "capture_directory",
+    "owner_task", "generation", "release_sha256", "phase", "started_at",
+    "publication", "terminal",
+)
 
 EXIT_OK = 0
 EXIT_REJECTED = 2
@@ -129,11 +148,12 @@ def is_repo_relative(name):
 
 
 def is_safe_basename(name):
+    """An ASCII name without a trailing newline, a slash, a dot or a space."""
     return (
         isinstance(name, str)
         and name != ""
         and all(ord(ch) < 128 for ch in name)
-        and BASENAME_RE.match(name) is not None
+        and BASENAME_RE.fullmatch(name) is not None
     )
 
 
@@ -337,8 +357,95 @@ def authority_root(project_root):
 # authority state
 # ---------------------------------------------------------------------------
 
+def _is_strict_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_state_relations(state):
+    """The phase, slot, lease, head and pending relations of the authority state."""
+    problems = []
+    if state.get("format") != STATE_FORMAT:
+        # The format is reported on its own; the old relations are not read.
+        return problems
+    head = state.get("committed_head")
+    if not isinstance(head, dict):
+        problems.append("committed head is not an object")
+    else:
+        sequence = head.get("sequence")
+        if not _is_strict_int(sequence) or sequence < 0:
+            problems.append("committed head sequence is not a non-negative integer")
+        event_id = head.get("event_id")
+        if event_id is not None and not (isinstance(event_id, str) and event_id):
+            problems.append("committed head event id is not a string")
+        if sequence == 0 and event_id is not None:
+            problems.append("an empty committed head must not name an event")
+        if sequence > 0 and event_id is None:
+            problems.append("a committed head must name its event")
+    admission = state.get("admission")
+    phase = state.get("phase")
+    slot = state.get("slot")
+    lease = state.get("write_lease")
+    pending = state.get("pending_audit")
+    pending_event = state.get("pending_event")
+    if pending is True:
+        if admission != "BLOCKED":
+            problems.append("a pending audit must be blocked")
+        if not isinstance(pending_event, dict) or not pending_event.get("action"):
+            problems.append("a pending audit needs a complete pending event")
+        elif not _is_strict_int(pending_event.get("sequence")):
+            problems.append("the pending event needs a sequence")
+    else:
+        if pending_event is not None:
+            problems.append("a state without a pending audit must not keep a pending event")
+        if _is_strict_int(state.get("sequence")) and isinstance(head, dict) \
+                and _is_strict_int(head.get("sequence")):
+            if state["sequence"] != head["sequence"] or state.get("event_id") != head.get("event_id"):
+                problems.append("a committed state must agree with the committed head")
+    if slot is not None:
+        if not isinstance(slot, dict) or not slot:
+            problems.append("a slot must be a non-empty object")
+        else:
+            for field in REQUIRED_SLOT_FIELDS:
+                if field not in slot:
+                    problems.append("slot lacks " + field)
+            publication = slot.get("publication")
+            if isinstance(publication, str) and publication not in PUBLICATION_STATES:
+                problems.append("slot has an unknown publication state")
+            terminal = slot.get("terminal")
+            if terminal is not None:
+                if not isinstance(terminal, dict):
+                    problems.append("the slot terminal anchor is not an object")
+                elif not (isinstance(terminal.get("event_id"), str) and terminal.get("event_id")
+                          and _is_strict_int(terminal.get("sequence"))):
+                    problems.append("the slot terminal anchor is incomplete")
+            slot_phase = slot.get("phase")
+            if slot_phase in ("STARTING", "RUNNING", "UNKNOWN"):
+                if phase != slot_phase:
+                    problems.append("the authority phase must follow the live slot")
+                if lease is not None:
+                    problems.append("a live slot cannot carry a write lease")
+            if slot_phase == "UNKNOWN" and not slot.get("owner_task"):
+                problems.append("an unknown slot must name its owner")
+    elif phase in ("STARTING", "RUNNING", "UNKNOWN"):
+        problems.append("an active phase needs a slot")
+    if phase == "WRITING":
+        if not isinstance(lease, dict) or not lease:
+            problems.append("the writing phase needs a complete write lease")
+        elif slot is not None and slot.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
+            problems.append("the writing phase cannot run beside a live slot")
+    if admission == "READY":
+        if lease is not None:
+            problems.append("a ready state cannot hold a write lease")
+        if slot is not None:
+            if slot.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
+                problems.append("a ready state cannot hold a live slot")
+            if slot.get("publication") in ("PENDING", "BLOCKED"):
+                problems.append("a ready state cannot hold an unfinished publication")
+    return problems
+
+
 def validate_state(state):
-    """The authority state schema.  A damaged state is never silently reset."""
+    """The authority state schema and its cross relations.  A damaged state is never reset."""
     problems = []
     if not isinstance(state, dict):
         return ["state is not an object"]
@@ -348,14 +455,17 @@ def validate_state(state):
             continue
         value = state[field]
         if kind is int:
-            if not isinstance(value, int) or isinstance(value, bool):
+            if not _is_strict_int(value):
                 problems.append("bad type: " + field)
         elif not isinstance(value, kind):
             problems.append("bad type: " + field)
+    if isinstance(state.get("format"), str) and state["format"] != STATE_FORMAT:
+        problems.append("unsupported authority format: " + str(state.get("format")))
     if isinstance(state.get("phase"), str) and state["phase"] not in STATE_PHASES:
         problems.append("unknown phase")
     if isinstance(state.get("admission"), str) and state["admission"] not in STATE_ADMISSIONS:
         problems.append("unknown admission")
+    problems.extend(validate_state_relations(state))
     return problems
 
 
@@ -376,14 +486,49 @@ def initial_state():
         "write_lease": None,
         "slot": None,
         "history": [],
+        "committed_head": {"sequence": 0, "event_id": None},
+        "late_cancel_requests": [],
     }
+
+
+def path_presence(path):
+    """absent, present or unresolved.  A dangling link is never absent."""
+    try:
+        os.lstat(str(path))
+    except FileNotFoundError:
+        return "absent"
+    except OSError:
+        return "unknown"
+    return "present"
+
+
+def classify_authority(authority):
+    """absent, present or unknown for the one authority of this project.
+
+    A missing state with a journal or an unknown lock in place is history, not
+    a fresh project: it is never silently initialised.
+    """
+    authority = Path(authority)
+    presence = path_presence(authority / STATE_FILENAME)
+    if presence == "present":
+        return "present"
+    if presence == "unknown":
+        return "unknown"
+    if path_presence(authority / JOURNAL_FILENAME) != "absent":
+        return "unknown"
+    if path_presence(authority / LOCK_FILENAME) != "absent":
+        return "unknown"
+    return "absent"
 
 
 def read_authority_state(authority):
     """Read the authority state; a damaged or incomplete state is refused."""
     path = Path(authority) / STATE_FILENAME
-    if not path.exists():
+    presence = path_presence(path)
+    if presence == "absent":
         return None
+    if presence == "unknown":
+        raise AdmissionError("STATE_ENTRY_UNRESOLVED", {"path": str(path)})
     try:
         raw = path.read_text(encoding="utf-8")
     except OSError as error:
@@ -423,38 +568,163 @@ def read_state_preflight(authority):
 
 
 class AuthorityLock:
-    """The short transaction lock of the one authority.  Never held across a wait."""
+    """The durable short transaction lock of the one authority.
+
+    The lock is created exclusively, its identity is written and synced before
+    any state write, and it is only removed when this transaction can still
+    prove that it owns the file that is on disk.  A lock that belongs to
+    somebody else is never removed, and a lock whose identity cannot be
+    observed stays in place and blocks every later entry.  It never spans a
+    Popen or a child wait.
+    """
 
     def __init__(self, authority):
-        self.path = Path(authority) / LOCK_FILENAME
+        self.authority = Path(authority)
+        self.path = self.authority / LOCK_FILENAME
+        self.nonce = None
         self.fd = None
+        self.clearance = "UNKNOWN"
+        self.unlink_errno = None
+        self.last_error = None
+
+    def _make_authority_chain(self):
+        """Create the authority chain and sync every new parent in order."""
+        missing = []
+        current = self.authority
+        while not current.exists():
+            missing.append(current)
+            if current.parent == current:
+                break
+            current = current.parent
+        for directory in reversed(missing):
+            try:
+                directory.mkdir()
+            except FileExistsError:
+                continue
+            except OSError as error:
+                raise AdmissionError("AUTHORITY_DIRECTORY_FAILED",
+                                     {"path": str(directory), "errno": error.errno})
+            _fsync_dir_strict(directory.parent)
 
     def __enter__(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._make_authority_chain()
+        presence = path_presence(self.path)
+        if presence == "present":
+            raise AdmissionError("LOCK_HELD_UNRECOGNISED", {"lock": str(self.path)})
+        if presence == "unknown":
+            raise AdmissionError("LOCK_ENTRY_UNRESOLVED", {"lock": str(self.path)})
         try:
             self.fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
             raise AdmissionError("LOCK_HELD_UNRECOGNISED", {"lock": str(self.path)})
         except OSError as error:
             raise AdmissionError("LOCK_UNAVAILABLE", {"lock": str(self.path), "errno": error.errno})
+        self.nonce = secrets.token_hex(12)
+        identity = {
+            "nonce": self.nonce,
+            "pid": os.getpid(),
+            "epoch": now_iso(),
+            "created_at": now_iso(),
+        }
+        payload = json.dumps(identity, ensure_ascii=False, sort_keys=True).encode("utf-8")
         try:
-            os.write(self.fd, json.dumps({"pid": os.getpid(), "at": now_iso()}).encode("utf-8"))
+            os.write(self.fd, payload)
             os.fsync(self.fd)
-        except OSError:
-            pass
+            os.close(self.fd)
+            self.fd = None
+        except OSError as error:
+            self._abandon()
+            raise AdmissionError("LOCK_PERSISTENCE_FAILED",
+                                 {"lock": str(self.path), "errno": error.errno})
+        try:
+            _fsync_dir_strict(self.authority)
+        except OSError as error:
+            self._abandon()
+            raise AdmissionError("LOCK_DIRECTORY_SYNC_FAILED",
+                                 {"lock": str(self.path), "errno": error.errno})
         return self
 
-    def __exit__(self, exc_type, exc, tb):
+    def _own_identity(self):
+        """Read the lock back and report whether this transaction still owns it."""
+        try:
+            observed = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return "gone"
+        except (OSError, ValueError):
+            return "unknown"
+        if isinstance(observed, dict) and observed.get("nonce") == self.nonce:
+            return "ours"
+        return "foreign"
+
+    def _abandon(self):
+        """Remove only a lock that is provably ours; otherwise leave it in place."""
         if self.fd is not None:
             try:
                 os.close(self.fd)
             except OSError:
                 pass
             self.fd = None
+        if self._own_identity() == "ours":
+            try:
+                os.unlink(str(self.path))
+            except OSError:
+                pass
+        self.clearance = "HELD"
+
+    def _release_own_lock(self):
+        """Unlink the lock only when this transaction still owns the file."""
+        if self.fd is not None:
+            try:
+                os.close(self.fd)
+            except OSError as error:
+                # The close failed after the commit was proven: the cleanup is
+                # blocked and the lock stays in place.
+                self.unlink_errno = error.errno
+                self.clearance = "HELD"
+                return self.clearance
+            self.fd = None
+        ownership = self._own_identity()
+        if ownership == "gone":
+            self.clearance = "RELEASED"
+            return self.clearance
+        if ownership == "unknown":
+            self.clearance = "UNKNOWN"
+            return self.clearance
+        if ownership == "foreign":
+            # Another transaction owns the path now: it is not ours to remove.
+            self.clearance = "RELEASED"
+            return self.clearance
         try:
             os.unlink(str(self.path))
-        except OSError:
-            pass
+        except FileNotFoundError:
+            self.clearance = "RELEASED"
+            return self.clearance
+        except OSError as error:
+            self.unlink_errno = error.errno
+            if self._own_identity() in ("gone", "foreign"):
+                self.clearance = "RELEASED"
+            else:
+                self.clearance = "HELD"
+            return self.clearance
+        self.clearance = "RELEASED"
+        return self.clearance
+
+    def __exit__(self, exc_type, exc, tb):
+        self.last_error = exc
+        keep = bool(isinstance(exc, AdmissionError) and exc.detail.get("keep_lock"))
+        if not keep:
+            # A staged state on disk keeps the barrier in place: the authority
+            # has an unfinished event and no later entry may proceed on it.
+            try:
+                pending = read_authority_state(self.authority)
+            except AdmissionError:
+                pending = None
+            if isinstance(pending, dict) and pending.get("pending_audit"):
+                keep = True
+        if keep:
+            self.clearance = "HELD"
+            return False
+        self._release_own_lock()
         return False
 
 
@@ -467,6 +737,15 @@ def _fsync_dir(path):
         os.fsync(fd)
     except OSError:
         pass
+    finally:
+        os.close(fd)
+
+
+def _fsync_dir_strict(path):
+    """Sync a directory.  A failure is never swallowed."""
+    fd = os.open(str(path), os.O_RDONLY)
+    try:
+        os.fsync(fd)
     finally:
         os.close(fd)
 
@@ -493,6 +772,24 @@ def atomic_write_bytes(path, data):
 
 def _encode_json(payload):
     return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8")
+
+
+def _write_state_file(authority, state):
+    """Write the state to a temporary file, sync it, close it and replace it."""
+    path = Path(authority) / STATE_FILENAME
+    tmp = path.parent / (".%s.tmp-%d-%s" % (path.name, os.getpid(), secrets.token_hex(6)))
+    try:
+        with open(tmp, "wb") as handle:
+            handle.write(_encode_json(state))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(str(tmp), str(path))
+    except OSError:
+        try:
+            os.unlink(str(tmp))
+        except OSError:
+            pass
+        raise
 
 
 def commit_event(authority, new_state, action, detail=None):
@@ -530,49 +827,98 @@ def commit_event(authority, new_state, action, detail=None):
     base["sequence"] = sequence
     base["event_id"] = event_id
     base["updated_at"] = now_iso()
-    problems = validate_state(base)
-    if problems:
-        raise AdmissionError("STATE_SCHEMA_INVALID", {"problems": problems})
+    if action == "run-terminal" and isinstance(base.get("slot"), dict):
+        # The terminal anchor is the actual identity of this terminal event.
+        # It is never guessed and never rewritten by a later event.
+        anchored_slot = dict(base["slot"])
+        anchored_slot["terminal"] = {"event_id": event_id, "sequence": sequence}
+        base["slot"] = anchored_slot
+    if action == "request-cancel-already-terminal":
+        # A late cancellation request carries the identity of its own event.
+        requests = list(base.get("late_cancel_requests") or [])
+        if requests and isinstance(requests[-1], dict) and requests[-1].get("event_id") is None:
+            requests[-1] = dict(requests[-1], event_id=event_id, sequence=sequence)
+            base["late_cancel_requests"] = requests
+    previous_head = dict(base.get("committed_head") or {"sequence": 0, "event_id": None})
 
     staged = dict(base)
+    staged["committed_head"] = previous_head
     staged["pending_audit"] = True
-    staged["pending_event"] = {"event_id": event_id, "action": action, "at": base["updated_at"]}
+    staged["pending_event"] = {"event_id": event_id, "action": action,
+                               "sequence": sequence, "at": base["updated_at"],
+                               "previous_head": previous_head}
     # A state whose audit is unfinished is never published as executable: while
     # the journal and the final replace are outstanding the authority reads as
     # blocked.  The target admission is published by the final write alone.
     staged["admission"] = "BLOCKED"
     staged["blocked_reason"] = "AUDIT_INCOMPLETE"
+    problems = validate_state(staged)
+    if problems:
+        raise AdmissionError("STATE_SCHEMA_INVALID", {"problems": problems})
     try:
-        atomic_write_bytes(Path(authority) / STATE_FILENAME, _encode_json(staged))
-    except AdmissionError as error:
+        _write_state_file(authority, staged)
+    except OSError as error:
         raise AdmissionError("STATE_REPLACE_FAILED_OLD_STATE_PRESERVED",
-                             {"action": action, "cause": error.detail})
+                             {"action": action, "errno": error.errno})
+    try:
+        # The staged state must be durable before the journal record may name
+        # it: the directory entry of the replace is synced here.
+        _fsync_dir_strict(authority)
+    except OSError as error:
+        raise AdmissionError("STAGED_STATE_NOT_DURABLE",
+                             {"action": action, "errno": error.errno, "keep_lock": True})
 
     record = {
+        "format": EVENT_FORMAT,
         "event_id": event_id,
         "sequence": sequence,
         "at": base["updated_at"],
         "action": action,
+        "previous_head": previous_head,
         "detail": detail if isinstance(detail, dict) else {},
     }
     try:
-        with open(Path(authority) / JOURNAL_FILENAME, "a", encoding="utf-8") as handle:
+        with open(authority / JOURNAL_FILENAME, "a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
             handle.flush()
             os.fsync(handle.fileno())
     except OSError as error:
         raise AdmissionError("JOURNAL_APPEND_FAILED_PENDING_AUDIT",
-                             {"action": action, "errno": error.errno, "event_id": event_id})
+                             {"action": action, "errno": error.errno,
+                              "event_id": event_id, "keep_lock": True})
 
     final = dict(base)
+    final["committed_head"] = {"sequence": sequence, "event_id": event_id}
     final["pending_audit"] = False
     final["pending_event"] = None
+    problems = validate_state(final)
+    if problems:
+        raise AdmissionError("STATE_SCHEMA_INVALID", {"problems": problems})
     try:
-        atomic_write_bytes(Path(authority) / STATE_FILENAME, _encode_json(final))
-    except AdmissionError as error:
+        _write_state_file(authority, final)
+    except OSError as error:
         raise AdmissionError("STATE_FINALIZE_FAILED_PENDING_AUDIT",
-                             {"action": action, "cause": error.detail, "event_id": event_id})
-    return final, event_id, sequence
+                             {"action": action, "errno": error.errno,
+                              "event_id": event_id, "keep_lock": True})
+    try:
+        _fsync_dir_strict(authority)
+    except OSError as error:
+        raise AdmissionError("COMMIT_DURABILITY_UNKNOWN",
+                             {"action": action, "errno": error.errno,
+                              "event_id": event_id, "sequence": sequence,
+                              "replacement": "REPLACED", "keep_lock": True})
+    observation = {
+        "commit": {
+            "outcome": "PROVEN",
+            "event_id": event_id,
+            "sequence": sequence,
+            "replacement": "REPLACED",
+            "durability": "PROVEN",
+        },
+        "cleanup": "COMPLETE",
+        "clearance": "UNKNOWN",
+    }
+    return final, event_id, sequence, observation
 
 
 def read_journal(authority):
@@ -593,6 +939,83 @@ def read_journal(authority):
     except OSError:
         return events
     return events
+
+
+def publication_block(state):
+    """The unfinished publication of this authority, if there is one.
+
+    A publication that has not been committed blocks every new lease, every
+    new binding and every new capture.  The reason tells the caller whether
+    the receipt is still missing or the publication is already broken.
+    """
+    slot = state.get("slot") if isinstance(state, dict) else None
+    if not isinstance(slot, dict):
+        return None
+    publication = slot.get("publication")
+    if publication not in ("PENDING", "BLOCKED"):
+        return None
+    reason = "PUBLICATION_BLOCKED"
+    if publication == "PENDING" and state.get("blocked_reason") == "RECEIPT_PENDING":
+        reason = "RECEIPT_PENDING"
+    return {"reason": reason, "publication": publication, "run_id": slot.get("run_id"),
+            "terminal": slot.get("terminal")}
+
+
+def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequence):
+    """Between the terminal and the head only same-anchor late cancels may appear.
+
+    A publication may advance the head over a late cancellation of the very
+    terminal it publishes.  Any other event in that window means that the
+    authority moved on and the publication is refused.
+    """
+    for record in read_journal(authority):
+        sequence = record.get("sequence")
+        if not _is_strict_int(sequence) or sequence <= terminal_sequence:
+            continue
+        if record.get("action") != "request-cancel-already-terminal":
+            raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
+                                 {"action": record.get("action"), "sequence": sequence})
+        detail = record.get("detail") or {}
+        if detail.get("terminal_event_id") != terminal_event_id:
+            raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
+                                 {"action": record.get("action"), "sequence": sequence})
+
+
+class publication_lock:
+    """The publication lock of the original owner.
+
+    Only the owner that waits for the publication may retry the exclusive
+    create for a bounded time.  No lock is held while waiting, no child is
+    started and no wait is repeated.  Every other entry point keeps the
+    immediate refusal of the exclusive lock.
+    """
+
+    def __init__(self, authority):
+        self.authority = Path(authority)
+        self.lock = None
+
+    def __enter__(self):
+        deadline = time.monotonic() + PUBLISH_LOCK_TIMEOUT
+        while True:
+            lock = AuthorityLock(self.authority)
+            try:
+                lock.__enter__()
+            except AdmissionError as error:
+                if error.reason != "LOCK_HELD_UNRECOGNISED":
+                    raise
+                if time.monotonic() >= deadline:
+                    raise AdmissionError("PUBLISH_LOCK_BUSY",
+                                         {"lock": str(self.authority / LOCK_FILENAME),
+                                          "timeout": PUBLISH_LOCK_TIMEOUT})
+                time.sleep(PUBLISH_LOCK_INTERVAL)
+                continue
+            self.lock = lock
+            return lock
+
+    def __exit__(self, exc_type, exc, tb):
+        if self.lock is not None:
+            return self.lock.__exit__(exc_type, exc, tb)
+        return False
 
 
 def require_binding(state, release, release_sha256, allow_initial=False):
@@ -971,8 +1394,14 @@ def recorder_directory_for(release, allocation, project_root):
 
 
 def assert_capture_absent(directory, basename):
+    """No suffix of this capture may be occupied.
+
+    The occupancy is decided with lstat: a dangling link is an occupant, not an
+    absence, and it is never removed to make room for the run.
+    """
     paths = capture_paths(directory, basename)
-    existing = sorted(suffix for suffix, path in paths.items() if path.exists())
+    existing = sorted(suffix for suffix, path in paths.items()
+                      if path_presence(path) != "absent")
     if existing:
         raise AdmissionError("CAPTURE_ALREADY_EXISTS",
                              {"basename": basename, "directory": str(directory),
@@ -1137,7 +1566,12 @@ def command_status(args):
     validate_release(release)
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
-    state = read_authority_state(authority)
+    presence = classify_authority(authority)
+    if presence == "unknown":
+        # A missing state with a journal or an unknown lock is history: the
+        # status never reports such an authority as ready.
+        raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
+                             {"authority": str(authority)})
     payload["release"] = {
         "path": str(args.release),
         "sha256": release_sha,
@@ -1145,20 +1579,45 @@ def command_status(args):
         "phase": release["phase"],
     }
     payload["authority"] = str(authority)
+    if path_presence(authority / LOCK_FILENAME) != "absent":
+        # A lock in place means there is no stable snapshot to report.
+        payload["state"] = None
+        payload["state_admission"] = "UNKNOWN"
+        payload["pending_audit"] = False
+        payload["admission"] = "BLOCKED"
+        payload["blocked_reason"] = "LOCK_IN_PLACE"
+        payload["observation"] = observe_epoch(None)
+        payload["bound_release_sha256"] = None
+        payload["business_acceptance"] = False
+        payload["note"] = "status is read-only; a lock in place means no stable snapshot"
+        return payload
+    state = read_authority_state(authority)
+    state_digest = None
+    if state is not None:
+        state_digest = sha256_file(authority / STATE_FILENAME)
     payload["state"] = state
     payload["observation"] = observe_epoch((state or {}).get("slot"))
     raw_admission = (state or {}).get("admission", "UNKNOWN")
     pending_audit = bool((state or {}).get("pending_audit"))
-    # The raw fact stays visible, but a state whose audit is unfinished is
-    # never reported as an executable admission.
+    # The raw fact stays visible, but a state whose audit is unfinished or
+    # whose publication is open is never reported as an executable admission.
     payload["state_admission"] = raw_admission
     payload["pending_audit"] = pending_audit
     payload["admission"] = "BLOCKED" if pending_audit else raw_admission
+    blocked_publication = publication_block(state)
+    if blocked_publication is not None:
+        payload["admission"] = "BLOCKED"
+        payload["blocked_reason"] = blocked_publication["reason"]
     payload["bound_release_sha256"] = (state or {}).get("bound_release_sha256")
     payload["business_acceptance"] = False
     payload["note"] = (
         "status is read-only; it never rebinds and never repairs a pending event"
     )
+    # The snapshot is only reported when it is still the same one.
+    if path_presence(authority / LOCK_FILENAME) != "absent":
+        raise AdmissionError("STATUS_SNAPSHOT_UNSTABLE", {"reason": "lock_in_place"})
+    if state_digest is not None and sha256_file(authority / STATE_FILENAME) != state_digest:
+        raise AdmissionError("STATUS_SNAPSHOT_UNSTABLE", {"reason": "state_changed"})
     return payload
 
 
@@ -1169,8 +1628,12 @@ def command_begin_write(args):
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
     with AuthorityLock(authority):
+        presence = classify_authority(authority)
+        if presence == "unknown":
+            raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
+                                 {"authority": str(authority)})
         state = read_authority_state(authority)
-        authority_absent = state is None
+        authority_absent = presence == "absent"
         if authority_absent:
             # The same first-binding rule as the run path: only a really
             # absent authority may adopt this ticket.
@@ -1178,6 +1641,9 @@ def command_begin_write(args):
         else:
             if state.get("bound_release_sha256") is not None:
                 require_binding(state, release, release_sha)
+            blocked = publication_block(state)
+            if blocked is not None:
+                raise AdmissionError(blocked["reason"], blocked)
         if state.get("pending_audit"):
             raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
                                  {"event_id": state.get("event_id")})
@@ -1208,7 +1674,7 @@ def command_begin_write(args):
         state["phase"] = "WRITING"
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "WRITE_LEASE_HELD"
-        state, _event_id, _sequence = commit_event(authority, state, "begin-write",
+        state, _event_id, _sequence, _observation = commit_event(authority, state, "begin-write",
                                                   {"owner_task": args.owner_task})
     return {
         "command": "begin-write",
@@ -1296,7 +1762,7 @@ def command_end_write(args):
             "added": added,
             "post_hashes": post_hashes,
         }
-        state, _event_id, _sequence = commit_event(authority, state, "end-write",
+        state, _event_id, _sequence, _observation = commit_event(authority, state, "end-write",
                                                   {"changed": changed, "removed": removed,
                                                    "added": added})
     return {
@@ -1328,14 +1794,33 @@ def command_request_cancel(args):
         if slot.get("owner_task") != args.owner_task:
             raise AdmissionError("RUN_OWNER_MISMATCH", {"run_id": args.run_id})
         if slot.get("phase") in ("TERMINAL", "UNKNOWN"):
+            # A late request is a fact of its own.  It never rewrites the
+            # terminal anchor and it never touches the in-flight cancel flag.
+            anchor = slot.get("terminal") or {}
+            requests = list(state.get("late_cancel_requests") or [])
+            requests.append({
+                "request_id": "late-cancel-" + secrets.token_hex(6),
+                "owner_task": args.owner_task,
+                "run_id": args.run_id,
+                "terminal_event_id": anchor.get("event_id"),
+                "terminal_sequence": anchor.get("sequence"),
+                "requested_at": now_iso(),
+                "event_id": None,
+                "sequence": None,
+            })
             state = dict(state)
-            state["cancel_requested"] = True
-            state, _event_id, _sequence = commit_event(
-                authority, state, "request-cancel-already-terminal", {"run_id": args.run_id})
+            state["late_cancel_requests"] = requests
+            state, _event_id, _sequence, _observation = commit_event(
+                authority, state, "request-cancel-already-terminal",
+                {"run_id": args.run_id,
+                 "terminal_event_id": anchor.get("event_id"),
+                 "terminal_sequence": anchor.get("sequence"),
+                 "request_id": requests[-1]["request_id"]})
             return {
                 "command": "request-cancel",
                 "result": "ALREADY_TERMINAL",
-                "cancel_requested": True,
+                "cancel_requested": bool(state.get("cancel_requested")),
+                "late_cancel": True,
                 "run_id": args.run_id,
                 "note": "a late request never retracts an observed terminal fact",
             }
@@ -1344,7 +1829,7 @@ def command_request_cancel(args):
         slot = dict(slot)
         slot["cancel_requested"] = True
         state["slot"] = slot
-        state, _event_id, _sequence = commit_event(authority, state, "request-cancel",
+        state, _event_id, _sequence, _observation = commit_event(authority, state, "request-cancel",
                                                   {"run_id": args.run_id})
     return {
         "command": "request-cancel",
@@ -1362,12 +1847,19 @@ def command_rebind(args):
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
     with AuthorityLock(authority):
+        presence = classify_authority(authority)
+        if presence == "unknown":
+            raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
+                                 {"authority": str(authority)})
         state = read_authority_state(authority)
         if state is None:
             state = initial_state()
         if state.get("pending_audit"):
             raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
                                  {"event_id": state.get("event_id")})
+        blocked = publication_block(state)
+        if blocked is not None:
+            raise AdmissionError(blocked["reason"], blocked)
         if state.get("write_lease"):
             raise AdmissionError("WRITE_LEASE_OPEN_REBIND_REJECTED", {"lease": state["write_lease"]})
         if slot_is_unknown(state):
@@ -1406,7 +1898,7 @@ def command_rebind(args):
             state["admission"] = "READY"
             state["blocked_reason"] = None
             state["rebind_problems"] = []
-        state, _event_id, _sequence = commit_event(
+        state, _event_id, _sequence, _observation = commit_event(
             authority, state, "rebind", {"new_release_sha256": release_sha, "problems": problems})
     return {
         "command": "rebind",
@@ -1644,11 +2136,29 @@ def command_run(args):
     recorder_argv = [OUTER_INTERPRETER, "-I", "-S", "-B", str(recorder_abs), basename] + argv
     run_id = allocation["run_id"]
 
+    # What every authority transaction proved, and how its barrier was cleared.
+    commit_observations = []
+    lock_clearances = []
+
+    def record_commit(observation, lock):
+        """Keep the observation of one transaction and the clearance of its lock."""
+        item = dict(observation) if isinstance(observation, dict) else {}
+        clearance = getattr(lock, "clearance", "UNKNOWN")
+        item["clearance"] = clearance
+        if clearance != "RELEASED":
+            item["cleanup"] = "BLOCKED"
+        commit_observations.append(item)
+        lock_clearances.append(clearance)
+
     # The final validation and the unique STARTING reservation happen together
     # in the one authority transaction.
-    with AuthorityLock(authority):
+    with AuthorityLock(authority) as reservation_lock:
+        presence = classify_authority(authority)
+        if presence == "unknown":
+            raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
+                                 {"authority": str(authority)})
         state = read_authority_state(authority)
-        authority_absent = state is None
+        authority_absent = presence == "absent"
         if authority_absent:
             # No authority state exists at all: this is the only moment at
             # which this ticket may bind itself for the first time.  The
@@ -1665,6 +2175,9 @@ def command_run(args):
         if state.get("pending_audit"):
             raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
                                  {"event_id": state.get("event_id")})
+        blocked_publication = publication_block(state)
+        if blocked_publication is not None:
+            raise AdmissionError(blocked_publication["reason"], blocked_publication)
         if slot_is_unknown(state):
             raise AdmissionError("UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY", {"slot": state.get("slot")})
         if slot_is_active(state):
@@ -1725,6 +2238,9 @@ def command_run(args):
             "resource_status": "UNKNOWN",
             "metadata_ok": None,
             "terminal_at": None,
+            "publication": "NONE",
+            "publication_error": None,
+            "terminal": None,
         }
         state = dict(state)
         state["bound_release_sha256"] = release_sha
@@ -1735,9 +2251,10 @@ def command_run(args):
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "RUN_IN_FLIGHT"
         state["cancel_requested"] = False
-        state, _event_id, _sequence = commit_event(
+        state, _event_id, _sequence, observation = commit_event(
             authority, state, "run-starting",
             {"run_id": run_id, "command_id": command_id, "basename": basename})
+        record_commit(observation, reservation_lock)
 
     # The lock is released here: the wait below never holds it.
     source_pre = [dict(row) for row in release["recorded_source"]]
@@ -1745,6 +2262,7 @@ def command_run(args):
     owned = None
     outer = None
     startup_error = None
+    close_error = None
     log_path = Path(artefact_root) / LOGS_DIRNAME / (run_id + ".recorder.log")
     try:
         log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1768,15 +2286,23 @@ def command_run(args):
         finally:
             try:
                 log_handle.close()
-            except OSError as error:
+            except Exception as error:
+                # The close of the parent log is a real fact.  It never skips
+                # the wait of a child that was already returned, and it is
+                # never hidden: the run cannot be published with it.
+                close_error = {
+                    "phase": "parent_log_close",
+                    "type": type(error).__name__,
+                    "reason": getattr(error, "reason", "LOG_CLOSE_FAILED"),
+                    "detail": getattr(error, "detail", str(error)),
+                }
                 if owned is None:
-                    startup_error = AdmissionError("LOG_CLOSE_FAILED_NO_CHILD", {"errno": error.errno})
-                # A close failure after the child exists must never skip the wait.
+                    startup_error = AdmissionError("LOG_CLOSE_FAILED_NO_CHILD", close_error)
     except OSError as error:
         startup_error = AdmissionError("LOG_OPEN_FAILED_NO_CHILD", {"errno": error.errno})
 
     if owned is None:
-        with AuthorityLock(authority):
+        with AuthorityLock(authority) as no_child_lock:
             state = read_authority_state(authority) or initial_state()
             slot = dict(state.get("slot") or {})
             slot["phase"] = "TERMINAL"
@@ -1789,7 +2315,9 @@ def command_run(args):
             state["admission"] = "BLOCKED"
             state["blocked_reason"] = "POPEN_FAILED_NO_CHILD"
             try:
-                commit_event(authority, state, "run-no-child", {"run_id": run_id})
+                state, _event_id, _sequence, observation = commit_event(
+                    authority, state, "run-no-child", {"run_id": run_id})
+                record_commit(observation, no_child_lock)
             except AdmissionError:
                 pass
         raise startup_error or AdmissionError("POPEN_FAILED_NO_CHILD", {})
@@ -1811,7 +2339,7 @@ def command_run(args):
                               "missing": ["identity"],
                               "identity_error": {"detail": type(error).__name__}}
         try:
-            with AuthorityLock(authority):
+            with AuthorityLock(authority) as running_lock:
                 state = read_authority_state(authority) or initial_state()
                 slot = dict(state.get("slot") or {})
                 slot["phase"] = "RUNNING"
@@ -1829,9 +2357,11 @@ def command_run(args):
                 state["phase"] = "RUNNING"
                 state["admission"] = "BLOCKED"
                 state["blocked_reason"] = "RUN_IN_FLIGHT"
-                commit_event(authority, state, "run-running",
-                             {"run_id": run_id, "recorder_pid": owned.child.pid,
-                              "identity_verified": bool(verified)})
+                state, _event_id, _sequence, observation = commit_event(
+                    authority, state, "run-running",
+                    {"run_id": run_id, "recorder_pid": owned.child.pid,
+                     "identity_verified": bool(verified)})
+                record_commit(observation, running_lock)
                 persist_error = {"persisted": True}
         except AdmissionError as error:
             persist_error = {"persisted": False, "reason": error.reason, "detail": error.detail}
@@ -1858,6 +2388,14 @@ def command_run(args):
                 "inner": inner,
                 "expected_outer": expected_outer_for_inner(inner),
             }]
+
+    if close_error is not None:
+        # A parent log that could not be closed keeps its real fact.  It makes
+        # the metadata invalid; it never fabricates an unsettled resource and
+        # it never washes the epoch into a clean state.
+        metadata_ok = False
+        metadata_problems = metadata_problems + [{"problem": "parent_log_close_failed",
+                                                  "detail": close_error}]
 
     post_source = verify_recorded_source(project_root, release)
     post_scope = verify_source_scope(project_root, release)
@@ -1957,7 +2495,7 @@ def command_run(args):
     target_admission = "BLOCKED"
     target_blocked_reason = None
     try:
-        with AuthorityLock(authority):
+        with AuthorityLock(authority) as terminal_lock:
             state = read_authority_state(authority) or initial_state()
             slot = dict(state.get("slot") or {})
             slot["phase"] = "TERMINAL" if resource_status == "CLEAN" else "UNKNOWN"
@@ -2003,9 +2541,25 @@ def command_run(args):
             elif sidecar_path is None or credential_error is not None:
                 target_admission = "BLOCKED"
                 target_blocked_reason = "EVIDENCE_ARTEFACT_NOT_PERSISTED"
+            elif recorder_epoch.get("identity_verified") is not True:
+                target_admission = "BLOCKED"
+                target_blocked_reason = "RECORDER_EPOCH_NOT_VERIFIED"
+            elif persist_error.get("persisted") is not True:
+                target_admission = "BLOCKED"
+                target_blocked_reason = "RUNNING_NOT_PERSISTED"
+            elif close_error is not None:
+                target_admission = "BLOCKED"
+                target_blocked_reason = "PARENT_LOG_CLOSE_FAILED"
             else:
                 target_admission = "READY"
                 target_blocked_reason = None
+            # A terminal may only start a publication when the run really
+            # qualifies.  A terminal that does not qualify stays a plain fact
+            # with publication NONE and no anchor to publish.
+            qualifies = target_admission == "READY"
+            slot["publication"] = "PENDING" if qualifies else "NONE"
+            slot["publication_error"] = None if qualifies else {"reason": target_blocked_reason}
+            state["slot"] = slot
             # The terminal facts are committed first and always blocked: the
             # receipt that has to bind this very event does not exist yet, so
             # the admission is published by a later transaction.
@@ -2013,9 +2567,13 @@ def command_run(args):
             state["blocked_reason"] = (target_blocked_reason
                                        if target_admission != "READY"
                                        else "RECEIPT_PENDING")
-            state, event_id, sequence = commit_event(
+            state, event_id, sequence, observation = commit_event(
                 authority, state, "run-terminal",
-                {"run_id": slot.get("run_id"), "inner_exit": slot.get("inner_exit"),
+                {"run_id": slot.get("run_id"), "command_id": slot.get("command_id"),
+                 "capture_basename": slot.get("capture_basename"),
+                 "release_sha256": release_sha, "owner_task": release["owner_task"],
+                 "generation": release["generation"], "phase": release["phase"],
+                 "inner_exit": slot.get("inner_exit"),
                  "outer": outer, "metadata_ok": bool(metadata_ok),
                  "resource_status": resource_status,
                  "capture_digests": digests,
@@ -2023,6 +2581,7 @@ def command_run(args):
                  "sidecar_sha256": sha256_file(sidecar_path) if sidecar_path else None,
                  "credential": str(credential_path) if credential_path else None,
                  "credential_sha256": sha256_file(credential_path) if credential_path else None})
+            record_commit(observation, terminal_lock)
     except AdmissionError as error:
         terminal_error = {"reason": error.reason, "detail": error.detail}
 
@@ -2053,7 +2612,7 @@ def command_run(args):
     if (terminal_error is None and event_id is not None and receipt_path is not None
             and receipt_error is None and target_admission == "READY"):
         try:
-            with AuthorityLock(authority):
+            with publication_lock(authority) as publish_lock:
                 current = read_authority_state(authority) or initial_state()
                 if current.get("pending_audit"):
                     raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
@@ -2078,32 +2637,56 @@ def command_run(args):
                 if current_slot.get("phase") not in ("TERMINAL", "UNKNOWN"):
                     raise AdmissionError("SLOT_IDENTITY_MISMATCH",
                                          {"slot_phase": current_slot.get("phase")})
-                if current.get("event_id") != event_id or current.get("sequence") != sequence:
-                    raise AdmissionError("TERMINAL_EVENT_CHANGED",
-                                         {"authoritative_event_id": current.get("event_id"),
+                anchor = current_slot.get("terminal") or {}
+                if anchor.get("event_id") != event_id or anchor.get("sequence") != sequence:
+                    raise AdmissionError("TERMINAL_ANCHOR_CHANGED",
+                                         {"authoritative_anchor": anchor,
                                           "terminal_event_id": event_id})
+                if current_slot.get("publication") != "PENDING":
+                    raise AdmissionError("PUBLICATION_NOT_PENDING",
+                                         {"publication": current_slot.get("publication")})
+                head = current.get("committed_head") or {}
+                if not _is_strict_int(head.get("sequence")) or head["sequence"] < sequence:
+                    raise AdmissionError("TERMINAL_EVENT_CHANGED",
+                                         {"authoritative_head": head,
+                                          "terminal_sequence": sequence})
                 if sha256_file(receipt_path) != receipt_sha:
                     raise AdmissionError("RECEIPT_DIGEST_CHANGED",
                                          {"receipt": str(receipt_path)})
+                _require_only_same_anchor_events(authority, event_id, sequence)
                 published = dict(current)
+                published_slot = dict(current_slot)
+                published_slot["publication"] = "COMMITTED"
+                published_slot["publication_error"] = None
+                published["slot"] = published_slot
                 published["admission"] = "READY"
                 published["blocked_reason"] = None
-                published, admitted_event_id, admitted_sequence = commit_event(
+                published, admitted_event_id, admitted_sequence, observation = commit_event(
                     authority, published, "run-admitted",
-                    {"run_id": run_id, "terminal_event_id": event_id,
-                     "terminal_sequence": sequence, "receipt": str(receipt_path),
-                     "receipt_sha256": receipt_sha})
+                    {"run_id": run_id, "command_id": command_id,
+                     "capture_basename": basename,
+                     "release_sha256": release_sha, "owner_task": release["owner_task"],
+                     "generation": release["generation"], "phase": release["phase"],
+                     "terminal_event_id": event_id,
+                     "terminal_sequence": sequence, "terminal_anchor": anchor,
+                     "receipt": str(receipt_path), "receipt_sha256": receipt_sha})
+                record_commit(observation, publish_lock)
                 state = published
         except (AdmissionError, OSError) as error:
             publish_error = {"reason": getattr(error, "reason", type(error).__name__),
                              "detail": getattr(error, "detail", str(error))}
 
+    cleanup_blocked = [value for value in lock_clearances if value != "RELEASED"]
+    commit_unknown = [item for item in commit_observations
+                      if item.get("commit", {}).get("outcome") == "UNKNOWN"]
     admitted = bool(
         admitted_event_id is not None
         and publish_error is None
         and receipt_path is not None
         and sidecar_path is not None
         and terminal_error is None
+        and not cleanup_blocked
+        and not commit_unknown
     )
     return {
         "command": "run",
@@ -2141,6 +2724,10 @@ def command_run(args):
         "admission": state.get("admission"),
         "blocked_reason": state.get("blocked_reason"),
         "admitted": admitted,
+        "commit_observation": commit_observations,
+        "lock_clearance": lock_clearances,
+        "cleanup_blocked": bool(cleanup_blocked),
+        "commit_unknown": bool(commit_unknown),
         "authority": str(authority),
         "artefact_root": str(artefact_root),
         "business_acceptance": False,

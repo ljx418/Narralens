@@ -367,6 +367,45 @@ class RunnerCase(unittest.TestCase):
     def state(self):
         return run_delivery.read_authority_state(self.authority)
 
+    def failing_log_close(self, error):
+        """A parent log handle whose close fails after the child was returned."""
+        real_open = builtins.open
+
+        class BadClose:
+            def __init__(self, handle):
+                self.handle = handle
+
+            def __getattr__(self, name):
+                return getattr(self.handle, name)
+
+            def close(self):
+                raise error
+
+        def fake_open(file, mode="r", *args, **kwargs):
+            handle = real_open(file, mode, *args, **kwargs)
+            if "w" in mode and str(file).endswith(".recorder.log"):
+                return BadClose(handle)
+            return handle
+
+        return fake_open
+
+    def seeded_slot(self, phase):
+        """A complete slot of this project, shaped like the one the runner writes."""
+        return {
+            "run_id": "run-a",
+            "command_id": "direct",
+            "capture_basename": "capture-a",
+            "capture_directory": str(self.recorder_dir),
+            "owner_task": self.owner_task,
+            "generation": 1,
+            "release_sha256": self.release_sha,
+            "phase": phase,
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "publication": "NONE",
+            "publication_error": None,
+            "terminal": None,
+        }
+
     def credential_of(self, payload):
         return json.loads(Path(payload["credential_path"]).read_text())
 
@@ -594,7 +633,7 @@ class RunnerCase(unittest.TestCase):
 
     def test_proc0_04_a_second_client_finds_the_slot_busy(self):
         state = run_delivery.read_authority_state(self.authority) or run_delivery.initial_state()
-        state["slot"] = {"run_id": "run-a", "phase": "RUNNING", "owner_task": self.owner_task}
+        state["slot"] = self.seeded_slot("RUNNING")
         state["phase"] = "RUNNING"
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "RUN_IN_FLIGHT"
@@ -651,7 +690,7 @@ class RunnerCase(unittest.TestCase):
 
     def test_proc0_06_unknown_state_blocks_and_locks_are_never_removed(self):
         state = run_delivery.read_authority_state(self.authority) or run_delivery.initial_state()
-        state["slot"] = {"run_id": "run-a", "phase": "UNKNOWN", "owner_task": self.owner_task}
+        state["slot"] = self.seeded_slot("UNKNOWN")
         state["phase"] = "UNKNOWN"
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
@@ -1483,6 +1522,142 @@ class RunnerCase(unittest.TestCase):
         self.assertIn("interleaved-write", actions)
         self.assertNotIn("run-admitted", actions)
         self.assert_authority_is_not_executable(state)
+
+    def test_a_parent_log_close_error_keeps_the_wait_and_blocks_the_run(self):
+        """A close error after the child exists never skips the wait and never admits."""
+        with mock.patch("builtins.open", self.failing_log_close(OSError("close failed"))):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        self.assertTrue(self.fake.wait_called, "the owner still waits for the returned child")
+        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        self.assertNotEqual(payload.get("resource_status"), "NO_CHILD")
+        self.assertFalse(payload["metadata_ok"])
+        problems = [problem.get("problem") for problem in payload["metadata_problems"]]
+        self.assertIn("parent_log_close_failed", problems)
+        self.assertNotEqual(self.state()["admission"], "READY")
+
+    def test_an_ordinary_error_at_the_log_close_still_waits_once(self):
+        """An ordinary exception at the close is recorded and never skips the wait."""
+        with mock.patch("builtins.open", self.failing_log_close(RuntimeError("close exploded"))):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertTrue(self.fake.wait_called, "the owner waits even for an ordinary error")
+        self.assertEqual(len(self.fake.calls), 1)
+        problems = [problem.get("problem") for problem in payload["metadata_problems"]]
+        self.assertIn("parent_log_close_failed", problems)
+
+    def test_an_inconsistent_authority_state_is_refused_everywhere(self):
+        """A RUNNING authority with an empty slot is refused and never reset."""
+        state = run_delivery.initial_state()
+        state["slot"] = {}
+        state["phase"] = "RUNNING"
+        state["sequence"] = 3
+        state["event_id"] = "evt-seed"
+        state["committed_head"] = {"sequence": 3, "event_id": "evt-seed"}
+        self.authority.mkdir(parents=True, exist_ok=True)
+        (self.authority / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True))
+        before = (self.authority / "state.json").read_bytes()
+        for command in (("run", "--command-id", "direct", "--run-id", "run-a"),
+                        ("begin-write",),
+                        ("rebind",)):
+            code, payload = self.cli(*command)
+            self.assertEqual(code, 2, command)
+            self.assertIn(payload["reason"],
+                          ("STATE_SCHEMA_INVALID", "AUTHORITY_HISTORY_UNRESOLVED"), command)
+        self.assertEqual((self.authority / "state.json").read_bytes(), before,
+                         "the damaged state is never rewritten")
+        self.assertEqual(self.fake.calls, [], "no child is started on a damaged authority")
+
+    def test_a_dangling_state_entry_is_not_a_fresh_project(self):
+        """A dangling state link is an unresolved entry, never an absent project."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        (self.authority / "state.json").symlink_to(self.authority / "missing.json")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertIn(payload["reason"], ("STATE_ENTRY_UNRESOLVED", "STATE_UNREADABLE"))
+        self.assertEqual(self.fake.calls, [], "no child is started on an unresolved authority")
+
+    def test_a_missing_state_with_a_journal_is_not_a_fresh_project(self):
+        """A journal without a state is history: the authority is not initialised."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        (self.authority / "journal.jsonl").write_text(json.dumps({
+            "format": "narralens.proc0-event@2", "event_id": "evt-old", "sequence": 1,
+            "action": "run-terminal", "previous_head": {"sequence": 0, "event_id": None},
+            "detail": {}}) + "\n")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "AUTHORITY_HISTORY_UNRESOLVED")
+        self.assertEqual(self.fake.calls, [], "no child is started on an authority with history")
+
+    def test_a_dangling_capture_piece_is_an_occupant(self):
+        """A dangling piece of the capture is an occupant, never an absence."""
+        (self.recorder_dir / "capture-a.exit").symlink_to(self.recorder_dir / "missing.exit")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "CAPTURE_ALREADY_EXISTS")
+        self.assertEqual(self.fake.calls, [], "no child is started for an occupied capture")
+
+    def test_unsafe_capture_names_are_refused_before_any_spawn(self):
+        """A trailing newline, a dot, a slash or a non-ASCII name is refused."""
+        for unsafe in ("capture-a\n", "capture.a", "capture/a", "caf\u00e9", "capture-a "):
+            broken = self.make_release()
+            broken["capture_allocations"][0]["basename"] = unsafe
+            self.write_release(broken)
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+            self.assertEqual(code, 2, unsafe)
+            self.assertEqual(self.fake.calls, [], unsafe)
+
+    def test_a_journal_failure_keeps_the_staged_event_and_the_barrier(self):
+        """A journal failure leaves the staged event and the barrier in place."""
+        real_open = builtins.open
+
+        def failing_journal(file, mode="r", *args, **kwargs):
+            if "a" in mode and str(file).endswith("journal.jsonl"):
+                raise OSError(28, "no space left on device")
+            return real_open(file, mode, *args, **kwargs)
+
+        with mock.patch("builtins.open", failing_journal):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "JOURNAL_APPEND_FAILED_PENDING_AUDIT")
+        state = self.state()
+        self.assertTrue(state["pending_audit"], "the staged event stays pending")
+        self.assertEqual(state["pending_event"]["action"], "run-starting")
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier stays in place after a staged write")
+
+    def test_a_receipt_failure_keeps_the_publication_open_and_blocks(self):
+        """A receipt that cannot be written keeps the publication open and blocks."""
+        with mock.patch.object(run_delivery.os, "fdopen",
+                               side_effect=OSError(28, "no space left on device")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        state = self.state()
+        self.assertEqual(state["slot"]["publication"], "PENDING")
+        self.assertEqual(state["admission"], "BLOCKED")
+        for command in (("begin-write",), ("rebind",)):
+            code, payload = self.cli(*command)
+            self.assertEqual(code, 2, command)
+            self.assertEqual(payload["reason"], "RECEIPT_PENDING", command)
+
+    def test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication(self):
+        """A late request is recorded beside the terminal, never on top of it."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        terminal = self.state()["slot"]["terminal"]
+        self.assertIsNotNone(terminal["event_id"])
+        code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["result"], "ALREADY_TERMINAL")
+        state = self.state()
+        self.assertEqual(state["slot"]["terminal"], terminal, "the terminal anchor is immutable")
+        self.assertEqual(state["slot"]["publication"], "COMMITTED")
+        requests = state["late_cancel_requests"]
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(requests[0]["terminal_event_id"], terminal["event_id"])
+        self.assertIsNotNone(requests[0]["event_id"], "the request carries its own event identity")
 
     def test_the_runner_declares_no_signal_fork_or_reaper_api(self):
         source = TOOL_PATH.read_text()

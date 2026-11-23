@@ -24,6 +24,11 @@ import tempfile
 from pathlib import Path
 
 RELEASE_FORMAT = "narralens.proc0-release@3"
+STATE_FORMAT = "narralens.proc0-state@2"
+EVENT_FORMAT = "narralens.proc0-event@2"
+SIDECAR_FORMAT = "narralens.proc0-run-sidecar@2"
+CREDENTIAL_FORMAT = "narralens.proc0-failure-credential@2"
+RECEIPT_FORMAT = "narralens.proc0-terminal-receipt@2"
 PACKET_FORMAT = "narralens.delivery-packet@2"
 CAPTURE_SUFFIXES = (".inputs.json", ".cmd.json", ".txt", ".exit", ".result.json", ".claim.json")
 RECORDER_RUNNER_VERSION = 3
@@ -32,6 +37,8 @@ TOOL_RUNTIME_LAYERS = ("TOOL_RUNTIME",)
 PROJECT_ARTEFACT_DIRNAME = ("var", "process-admission")
 AUTHORITY_DIRNAME = "authority"
 JOURNAL_FILENAME = "journal.jsonl"
+STATE_FILENAME = "state.json"
+LOCK_FILENAME = "lock"
 BOOTSTRAP_DIRNAME = "bootstrap"
 SIDECARS_DIRNAME = "sidecars"
 CREDENTIALS_DIRNAME = "credentials"
@@ -145,6 +152,36 @@ def derive_receipt_path(stage, run_id):
     return stage_artefact_root(stage) / RECEIPTS_DIRNAME / (run_id + ".json")
 
 
+def path_presence(path):
+    """absent, present or unresolved.  A dangling link is never absent."""
+    try:
+        os.lstat(str(path))
+    except FileNotFoundError:
+        return "absent"
+    except OSError:
+        return "unknown"
+    return "present"
+
+
+def read_json_with_digest(path, what, problems):
+    """Read a file once and return its content and its digest."""
+    try:
+        blob = Path(path).read_bytes()
+    except OSError as error:
+        problems.append("%s is unreadable: %s" % (what, error))
+        return None, None
+    return load_json_bytes(blob, what, problems), hashlib.sha256(blob).hexdigest()
+
+
+def load_json_bytes(blob, what, problems):
+    """Parse bytes that were already read and verified."""
+    try:
+        return json.loads(blob.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:
+        problems.append("%s is not parsable: %s" % (what, error))
+        return None
+
+
 def actual_capture_digests(capture_base):
     """The real digest of every original capture piece (None when absent)."""
     digests = {}
@@ -206,6 +243,8 @@ def read_journal_events(project_root):
     """The committed events of the one authority journal."""
     path = derive_journal_path(project_root)
     events = []
+    if not canonical_within(authority_root(project_root), path):
+        return events
     if not path.exists():
         return events
     try:
@@ -220,6 +259,161 @@ def read_journal_events(project_root):
     except OSError:
         return events
     return events
+
+
+def read_authority_state(project_root):
+    """The authority state of this project, or None when there is none."""
+    authority = authority_root(project_root)
+    path = authority / STATE_FILENAME
+    if not canonical_within(authority, path):
+        # A state that is a link out of the authority is never read.
+        return {"__unresolved__": True}
+    try:
+        os.lstat(str(path))
+    except FileNotFoundError:
+        return None
+    except OSError:
+        return {"__unresolved__": True}
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except OSError:
+        return {"__unresolved__": True}
+    try:
+        state = json.loads(raw)
+    except ValueError:
+        return {"__unresolved__": True}
+    return state if isinstance(state, dict) else {"__unresolved__": True}
+
+
+def committed_history(project_root, problems):
+    """The committed prefix of the authority journal.
+
+    The history is only usable when the authority has no pending audit, no
+    lock in place, a readable state of the current format, and a journal
+    whose prefix up to the committed head is continuous, unique and connected.
+    Any pending audit refuses every piece of evidence, whether or not the lock
+    is still visible.
+    """
+    state = read_authority_state(project_root)
+    if state is None:
+        return [], None
+    if state.get("__unresolved__"):
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state cannot be read")
+        return [], None
+    if state.get("format") != STATE_FORMAT:
+        problems.append("REJECTED_UNSUPPORTED_AUTHORITY_FORMAT: %s" % state.get("format"))
+        return [], None
+    if state.get("pending_audit"):
+        problems.append("REJECTED_PENDING_AUDIT: the authority has an unfinished event")
+        return [], None
+    lock = authority_root(project_root) / LOCK_FILENAME
+    try:
+        os.lstat(str(lock))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority lock cannot be observed")
+        return [], None
+    else:
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: a lock is in place")
+        return [], None
+    head = state.get("committed_head")
+    if (not isinstance(head, dict) or not isinstance(head.get("sequence"), int)
+            or isinstance(head.get("sequence"), bool) or head["sequence"] < 0):
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the committed head is not usable")
+        return [], None
+    prefix = []
+    seen_ids = set()
+    expected = 1
+    previous = {"sequence": 0, "event_id": None}
+    for record in read_journal_events(project_root):
+        if not isinstance(record, dict):
+            problems.append("REJECTED_JOURNAL_BROKEN: a journal record is not an object")
+            return [], None
+        sequence = record.get("sequence")
+        if not isinstance(sequence, int) or isinstance(sequence, bool):
+            problems.append("REJECTED_JOURNAL_BROKEN: a journal record has no sequence")
+            return [], None
+        if sequence != expected:
+            problems.append("REJECTED_JOURNAL_BROKEN: the journal sequence is not continuous")
+            return [], None
+        if record.get("format") != EVENT_FORMAT:
+            problems.append("REJECTED_UNSUPPORTED_RUNTIME_EVIDENCE: the journal uses %s"
+                            % record.get("format"))
+            return [], None
+        event_id = record.get("event_id")
+        if not isinstance(event_id, str) or not event_id or event_id in seen_ids:
+            problems.append("REJECTED_JOURNAL_BROKEN: the journal repeats or misses an event id")
+            return [], None
+        seen_ids.add(event_id)
+        if record.get("previous_head") != previous:
+            problems.append("REJECTED_JOURNAL_BROKEN: the journal head is not connected")
+            return [], None
+        previous = {"sequence": sequence, "event_id": event_id}
+        prefix.append(record)
+        expected += 1
+    if len(prefix) != head["sequence"]:
+        problems.append("REJECTED_JOURNAL_BROKEN: the journal does not reach the committed head")
+        return [], None
+    if head.get("event_id") is not None:
+        if not prefix or prefix[-1].get("event_id") != head.get("event_id"):
+            problems.append("REJECTED_JOURNAL_BROKEN: the committed head names another event")
+            return [], None
+    return prefix, state
+
+
+def check_run_identity(detail, expected, slot_id, label, problems):
+    """Every identity field of a run must agree with the evidence."""
+    if not isinstance(detail, dict):
+        problems.append("%s: the %s event has no detail" % (slot_id, label))
+        return
+    for field in sorted(expected):
+        if detail.get(field) != expected[field]:
+            problems.append(
+                "%s: the %s event does not carry %s" % (slot_id, label, field)
+            )
+
+
+def check_admission_event(history, receipt, receipt_digest, expected, slot_id, problems):
+    """Exactly one committed run-admitted event publishes this terminal and receipt."""
+    admitted = [record for record in history
+                if record.get("action") == "run-admitted"
+                and (record.get("detail") or {}).get("run_id") == receipt.get("run_id")]
+    if not admitted:
+        problems.append("%s: no committed run-admitted event publishes this run" % slot_id)
+        return None
+    if len(admitted) > 1:
+        problems.append("%s: more than one run-admitted event publishes this run" % slot_id)
+        return None
+    event = admitted[0]
+    detail = event.get("detail") or {}
+    check_run_identity(detail, expected, slot_id, "admission", problems)
+    if detail.get("terminal_event_id") != receipt.get("event_id"):
+        problems.append("%s: the admission event does not bind the receipt terminal event" % slot_id)
+    if detail.get("terminal_sequence") != receipt.get("sequence"):
+        problems.append("%s: the admission event does not bind the receipt sequence" % slot_id)
+    if event.get("sequence", 0) <= receipt.get("sequence", 0):
+        problems.append("%s: the admission event is not later than the terminal event" % slot_id)
+    if detail.get("receipt_sha256") != receipt_digest:
+        problems.append("%s: the admission event does not bind the receipt digest" % slot_id)
+    # Only a late cancellation of this very terminal may stand between the
+    # terminal and the publication.
+    for record in history:
+        sequence = record.get("sequence")
+        if not isinstance(sequence, int) or sequence <= receipt.get("sequence", 0):
+            continue
+        if sequence >= event.get("sequence", 0):
+            break
+        if record.get("action") != "request-cancel-already-terminal":
+            problems.append(
+                "%s: an event between the terminal and the publication is another kind" % slot_id
+            )
+            continue
+        if (record.get("detail") or {}).get("terminal_event_id") != receipt.get("event_id"):
+            problems.append(
+                "%s: a late cancellation in the window belongs to another terminal" % slot_id
+            )
+    return event
 
 
 def check_stage_release(root, alias, evidence, release, release_path, release_sha, problems):
@@ -352,6 +546,10 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
     sidecar = load_json(expected_path, "sidecar", problems)
     if not isinstance(sidecar, dict):
         problems.append("%s: the sidecar is not a JSON object" % slot_id)
+        return None
+    if sidecar.get("format") != SIDECAR_FORMAT:
+        problems.append("%s: the sidecar uses an unsupported runtime format: %s"
+                        % (slot_id, sidecar.get("format")))
         return None
     if sidecar.get("run_id") != evidence.get("run_id"):
         problems.append("%s: sidecar run_id does not match the slot" % slot_id)
@@ -490,15 +688,36 @@ def check_capture(root, evidence, stage, allocation, problems):
         problems.append("%s: the capture path escapes the recorder directory" % slot_id)
         return None
     paths = {suffix: Path(str(capture_base) + suffix) for suffix in CAPTURE_SUFFIXES}
+    # Every piece must really stay inside the recorder directory.  A piece that
+    # is a link out of it is refused before a single byte is read.
     for suffix, path in sorted(paths.items()):
-        if not path.exists():
-            problems.append("%s: capture piece %s is missing" % (slot_id, suffix))
-    if any(not path.exists() for path in paths.values()):
+        if not canonical_within(recorder_dir, path):
+            problems.append(
+                "%s: the capture piece %s escapes the recorder directory" % (slot_id, suffix)
+            )
+            return None
+    # Every suffix is a real piece of this capture: a dangling piece is an
+    # occupant, not an absence.  Each piece is read exactly once and the very
+    # same bytes are parsed and digested.
+    raw = {}
+    missing = []
+    for suffix, path in sorted(paths.items()):
+        if path_presence(path) != "present":
+            missing.append(suffix)
+            continue
+        try:
+            raw[suffix] = path.read_bytes()
+        except OSError:
+            missing.append(suffix)
+    for suffix in missing:
+        problems.append("%s: capture piece %s is missing" % (slot_id, suffix))
+    if missing:
         return None
-    claim = load_json(paths[".claim.json"], "claim", problems)
-    command_record = load_json(paths[".cmd.json"], "cmd", problems)
-    inputs = load_json(paths[".inputs.json"], "inputs", problems)
-    result = load_json(paths[".result.json"], "result", problems)
+    digests = {suffix: hashlib.sha256(raw[suffix]).hexdigest() for suffix in CAPTURE_SUFFIXES}
+    claim = load_json_bytes(raw[".claim.json"], "claim", problems)
+    command_record = load_json_bytes(raw[".cmd.json"], "cmd", problems)
+    inputs = load_json_bytes(raw[".inputs.json"], "inputs", problems)
+    result = load_json_bytes(raw[".result.json"], "result", problems)
     if not isinstance(claim, dict):
         problems.append("%s: the capture claim is not a JSON object" % slot_id)
         claim = {}
@@ -546,8 +765,8 @@ def check_capture(root, evidence, stage, allocation, problems):
         if path in inputs and inputs.get(path) != sha:
             problems.append("%s: capture input %s is stale" % (slot_id, path))
     try:
-        exit_code = int(paths[".exit"].read_text().strip())
-    except (OSError, ValueError):
+        exit_code = int(raw[".exit"].decode("utf-8", "replace").strip())
+    except ValueError:
         problems.append("%s: capture exit file is unreadable" % slot_id)
         exit_code = None
     if exit_code is not None:
@@ -562,9 +781,10 @@ def check_capture(root, evidence, stage, allocation, problems):
         problems.append("%s: the capture observed changed inputs" % slot_id)
     if result.get("source_added") not in ([], None):
         problems.append("%s: the capture observed added inputs" % slot_id)
-    if digest(paths[".txt"]) != result.get("log_sha256"):
+    if digests[".txt"] != result.get("log_sha256"):
         problems.append("%s: capture log digest mismatch" % slot_id)
     result["inner_exit_actual"] = exit_code
+    result["capture_digests"] = digests
     return result
 
 
@@ -591,6 +811,10 @@ def check_failure_artifact(root, case_id, evidence, stage, capture_result, sidec
     artifact = load_json(expected_path, "expected failure artifact", problems)
     if not isinstance(artifact, dict):
         problems.append("%s: the failure artifact is not a JSON object" % slot_id)
+        return None
+    if artifact.get("format") != CREDENTIAL_FORMAT:
+        problems.append("%s: the failure artifact uses an unsupported runtime format: %s"
+                        % (slot_id, artifact.get("format")))
         return None
     if artifact.get("case_id") != case_id:
         problems.append("%s: failure artifact is bound to another case" % slot_id)
@@ -694,7 +918,8 @@ def check_failure_artifact(root, case_id, evidence, stage, capture_result, sidec
     return artifact
 
 
-def check_terminal_receipt(root, evidence, stage, capture_result, sidecar, problems):
+def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sidecar,
+                           history, authority_state, problems):
     """The runtime terminal receipt must be bound to a committed authority event."""
     slot_id = evidence.get("slot_id")
     if stage.get("phase") != "TOOL_RUNTIME":
@@ -703,7 +928,7 @@ def check_terminal_receipt(root, evidence, stage, capture_result, sidecar, probl
     if not expected_path.is_file():
         problems.append("%s: the terminal receipt is missing (%s)" % (slot_id, expected_path))
         return None
-    receipt = load_json(expected_path, "terminal receipt", problems)
+    receipt, receipt_digest = read_json_with_digest(expected_path, "terminal receipt", problems)
     if not isinstance(receipt, dict):
         problems.append("%s: the terminal receipt is not a JSON object" % slot_id)
         return None
@@ -713,8 +938,12 @@ def check_terminal_receipt(root, evidence, stage, capture_result, sidecar, probl
         problems.append("%s: the receipt belongs to another command" % slot_id)
     if receipt.get("capture_basename") != evidence.get("capture_basename"):
         problems.append("%s: the receipt belongs to another capture" % slot_id)
+    if receipt.get("format") != RECEIPT_FORMAT:
+        problems.append("%s: the terminal receipt uses an unsupported runtime format: %s"
+                        % (slot_id, receipt.get("format")))
+        return receipt
     event = None
-    for candidate in read_journal_events(root):
+    for candidate in history:
         if isinstance(candidate, dict) and candidate.get("event_id") == receipt.get("event_id"):
             event = candidate
             break
@@ -739,10 +968,36 @@ def check_terminal_receipt(root, evidence, stage, capture_result, sidecar, probl
             problems.append("%s: the receipt inner exit differs from the original capture" % slot_id)
     if receipt.get("resource_status") != "CLEAN":
         problems.append("%s: the receipt was written for an unsettled resource" % slot_id)
+    expected_identity = {
+        "run_id": evidence.get("run_id"),
+        "command_id": evidence.get("command_id"),
+        "capture_basename": evidence.get("capture_basename"),
+        "release_sha256": stage_sha,
+        "owner_task": stage.get("owner_task"),
+        "generation": stage.get("generation"),
+        "phase": stage.get("phase"),
+    }
+    if event is not None:
+        check_run_identity(event.get("detail"), expected_identity, slot_id, "terminal", problems)
+        check_admission_event(history, receipt, receipt_digest, expected_identity,
+                              slot_id, problems)
+    if isinstance(authority_state, dict):
+        slot = authority_state.get("slot") or {}
+        if slot.get("run_id") == evidence.get("run_id"):
+            if slot.get("publication") != "COMMITTED":
+                error = slot.get("publication_error") or {}
+                problems.append(
+                    "%s: the authority does not show a committed publication: %s"
+                    % (slot_id, error.get("reason") or slot.get("publication"))
+                )
+            anchor = slot.get("terminal") or {}
+            if anchor.get("event_id") != receipt.get("event_id"):
+                problems.append("%s: the terminal anchor of the slot is another event" % slot_id)
     return receipt
 
 
-def check_evidence(root, case_id, evidence, slot, release, release_path, release_sha, problems):
+def check_evidence(root, case_id, evidence, slot, release, release_path, release_sha,
+                   history, authority_state, problems):
     """One evidence entry against its slot and its stage."""
     alias = evidence.get("approved_stage_release")
     stage = check_stage_release(root, alias, evidence, release, release_path, release_sha, problems)
@@ -755,9 +1010,21 @@ def check_evidence(root, case_id, evidence, slot, release, release_path, release
         stage_path = resolve(root, approved.get("path"))
     stage_sha = digest(stage_path) if stage_path is not None and stage_path.is_file() else None
     allocation = check_slot_chain(case_id, evidence, slot, stage, problems)
+    if allocation is None:
+        # The branch is broken: nothing below it is read.
+        return
     capture_result = check_capture(root, evidence, stage, allocation, problems)
+    if capture_result is None:
+        return
     sidecar = check_sidecar(root, evidence, stage, stage_sha, capture_result, problems)
-    check_terminal_receipt(root, evidence, stage, capture_result, sidecar, problems)
+    if sidecar is not None and isinstance(capture_result, dict):
+        if sidecar.get("capture_digests") != capture_result.get("capture_digests"):
+            problems.append(
+                "%s: the sidecar is not bound to the actual bytes of the original pieces"
+                % evidence.get("slot_id")
+            )
+    check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sidecar,
+                           history, authority_state, problems)
     requirement = evidence.get("expected_failure_requirement")
     if evidence.get("expected_inner_exit") != 0 or requirement is not None:
         check_failure_artifact(root, case_id, evidence, stage, capture_result, sidecar, problems)
@@ -843,11 +1110,21 @@ def check(release_path, release_sha256, packet_path):
         problems.append("packet required cases differ from the authoritative release")
     verify_inventory(root, release.get("recorded_source"), "recorded source", problems)
     verify_inventory(root, release.get("protected_inputs"), "protected input", problems)
+    # The evidence is only judged against a stable committed history.
+    history, authority_state = committed_history(root, problems)
     required = release.get("required_cases") or []
     cases = packet.get("cases")
     if not isinstance(cases, list):
         problems.append("packet has no case inventory")
         return problems
+    # The check ends with the same stable snapshot it started with.
+    if path_presence(authority_root(root) / LOCK_FILENAME) != "absent":
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: a lock appeared during the check")
+    if isinstance(authority_state, dict):
+        current = read_authority_state(root)
+        if (not isinstance(current, dict) or current.get("__unresolved__")
+                or current.get("committed_head") != authority_state.get("committed_head")):
+            problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority changed during the check")
     by_id = {}
     for row in cases:
         if not isinstance(row, dict):
@@ -911,7 +1188,7 @@ def check(release_path, release_sha256, packet_path):
                 satisfied = True
                 used.add(index)
                 check_evidence(root, case_id, item, candidate, release, release_file,
-                               release_sha256, problems)
+                               release_sha256, history, authority_state, problems)
                 break
             if not satisfied:
                 problems.append(
@@ -1122,7 +1399,7 @@ def build_synthetic_fixture(root):
         epoch = {"pid": 4242, "state": "S", "ppid": 1, "pgid": 4242, "sid": 4242,
                  "start_ticks": 1, "boot_id": "0" * 32, "identity_verified": True}
         sidecar = {
-            "format": "narralens.proc0-run-sidecar@1", "evidence_layer": layer,
+            "format": "narralens.proc0-run-sidecar@2", "evidence_layer": layer,
             "release_sha256": stage_sha, "release_id": "EXAMPLE",
             "release_phase": "BOOTSTRAP_CODE" if layer == "BOOTSTRAP" else "TOOL_RUNTIME",
             "run_id": run_id, "command_id": command_id, "capture_basename": basename,
@@ -1142,8 +1419,66 @@ def build_synthetic_fixture(root):
         _write_json(path, sidecar)
         return path
 
+    journal_head = {"sequence": 0, "event_id": None}
+
+    def write_journal_event(action, detail):
+        """Append one committed event to the one authority journal."""
+        authority.mkdir(parents=True, exist_ok=True)
+        sequence = journal_head["sequence"] + 1
+        event_id = "evt-fixture-%d" % sequence
+        event = {
+            "format": "narralens.proc0-event@2",
+            "event_id": event_id,
+            "sequence": sequence,
+            "at": "2026-01-01T00:00:03+00:00",
+            "action": action,
+            "previous_head": dict(journal_head),
+            "detail": detail if isinstance(detail, dict) else {},
+        }
+        with open(authority / JOURNAL_FILENAME, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
+        journal_head["sequence"] = sequence
+        journal_head["event_id"] = event_id
+        return event
+
+    def write_admission_event(run_id, command_id, basename, stage_sha, terminal_event,
+                              receipt_path):
+        """The committed event that publishes one terminal run."""
+        return write_journal_event("run-admitted", {
+            "run_id": run_id, "command_id": command_id, "capture_basename": basename,
+            "release_sha256": stage_sha, "owner_task": "example-task", "generation": 1,
+            "phase": "TOOL_RUNTIME",
+            "terminal_event_id": terminal_event["event_id"],
+            "terminal_sequence": terminal_event["sequence"],
+            "receipt": str(receipt_path),
+            "receipt_sha256": digest(receipt_path),
+        })
+
+    def write_authority_state():
+        """The authority state with the committed head of the journal."""
+        authority.mkdir(parents=True, exist_ok=True)
+        _write_json(authority / STATE_FILENAME, {
+            "format": "narralens.proc0-state@2",
+            "sequence": journal_head["sequence"],
+            "event_id": journal_head["event_id"],
+            "generation": 1,
+            "bound_release_sha256": digest(final_path),
+            "bound_owner_task": "example-task",
+            "phase": "TERMINAL",
+            "admission": "READY",
+            "blocked_reason": None,
+            "cancel_requested": False,
+            "pending_audit": False,
+            "pending_event": None,
+            "write_lease": None,
+            "slot": None,
+            "history": [],
+            "committed_head": dict(journal_head),
+            "late_cancel_requests": [],
+        })
+
     def write_runtime_extras(stage_root, run_id, command_id, basename, digests, sidecar_path,
-                              inner_exit, event_id, sequence, stage_sha, assertion=None):
+                              inner_exit, stage_sha, assertion=None):
         cleanup_source = {
             "kind": "owned_group_scan", "pgid": 4242, "boot_id": "0" * 32,
             "observed_members": [], "vanished_entries": 0, "undeterminable_entries": 0,
@@ -1151,7 +1486,7 @@ def build_synthetic_fixture(root):
             "identity_verified": True, "scanned_at": "2026-01-01T00:00:02+00:00",
         }
         credential = {
-            "format": "narralens.proc0-failure-credential@1",
+            "format": "narralens.proc0-failure-credential@2",
             "command_id": command_id, "capture_basename": basename, "run_id": run_id,
             "case_ids": ["PROC0-13"], "case_qualified": True,
             "qualified_cases": ["PROC0-13"], "inner_exit": inner_exit,
@@ -1171,10 +1506,23 @@ def build_synthetic_fixture(root):
                 "assertion": assertion, "cleanup_required": True}
         credential_path = stage_root / "credentials" / (run_id + ".json")
         _write_json(credential_path, credential)
+        terminal_event = write_journal_event("run-terminal", {
+            "run_id": run_id, "command_id": command_id, "capture_basename": basename,
+            "release_sha256": stage_sha, "owner_task": "example-task", "generation": 1,
+            "phase": "TOOL_RUNTIME",
+            "inner_exit": inner_exit,
+            "recorder_wait_returncode": inner_exit & 255,
+            "capture_digests": digests, "sidecar": str(sidecar_path),
+            "sidecar_sha256": digest(sidecar_path),
+            "credential": str(credential_path),
+            "credential_sha256": digest(credential_path),
+            "resource_status": "CLEAN",
+        })
         receipt = {
-            "format": "narralens.proc0-terminal-receipt@1", "run_id": run_id,
+            "format": "narralens.proc0-terminal-receipt@2", "run_id": run_id,
             "command_id": command_id, "capture_basename": basename,
-            "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+            "event_id": terminal_event["event_id"], "sequence": terminal_event["sequence"],
+            "release_sha256": stage_sha,
             "capture_digests": digests, "sidecar": str(sidecar_path),
             "sidecar_sha256": digest(sidecar_path), "credential": str(credential_path),
             "credential_sha256": digest(credential_path), "inner_exit": inner_exit,
@@ -1185,23 +1533,7 @@ def build_synthetic_fixture(root):
         }
         receipt_path = stage_root / "receipts" / (run_id + ".json")
         _write_json(receipt_path, receipt)
-        event = {
-            "event_id": event_id, "sequence": sequence, "at": "2026-01-01T00:00:03+00:00",
-            "action": "run-terminal",
-            "detail": {
-                "run_id": run_id, "inner_exit": inner_exit,
-                "recorder_wait_returncode": inner_exit & 255,
-                "capture_digests": digests, "sidecar": str(sidecar_path),
-                "sidecar_sha256": digest(sidecar_path),
-                "credential": str(credential_path),
-                "credential_sha256": digest(credential_path),
-                "resource_status": "CLEAN",
-            },
-        }
-        authority.mkdir(parents=True, exist_ok=True)
-        with open(authority / JOURNAL_FILENAME, "a", encoding="utf-8") as handle:
-            handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
-        return credential_path, receipt_path
+        return credential_path, receipt_path, terminal_event
 
     direct_digests = write_capture("example-direct-001", command_direct, 0)
     helper_pass_digests = write_capture("example-helper-pass-001", command_helper0, 0)
@@ -1217,13 +1549,17 @@ def build_synthetic_fixture(root):
     fail_sidecar = write_sidecar(
         l3_root, "TOOL_RUNTIME", "example-helper-fail-001", "helper1", 1, "example-run-fail",
         helper_fail_digests, digest(l3_path), "owned_group_scan")
-    pass_credential, pass_receipt = write_runtime_extras(
+    pass_credential, pass_receipt, pass_terminal = write_runtime_extras(
         l3_root, "example-run-pass", "helper0", "example-helper-pass-001", helper_pass_digests,
-        pass_sidecar, 0, "evt-example-pass", 11, digest(l3_path))
-    fail_credential, fail_receipt = write_runtime_extras(
+        pass_sidecar, 0, digest(l3_path))
+    write_admission_event("example-run-pass", "helper0", "example-helper-pass-001",
+                          digest(l3_path), pass_terminal, pass_receipt)
+    fail_credential, fail_receipt, fail_terminal = write_runtime_extras(
         l3_root, "example-run-fail", "helper1", "example-helper-fail-001", helper_fail_digests,
-        fail_sidecar, 1, "evt-example-fail", 12, digest(l3_path),
+        fail_sidecar, 1, digest(l3_path),
         assertion="TOOL_HELPER_EXPECTED_FAILURE")
+    write_admission_event("example-run-fail", "helper1", "example-helper-fail-001",
+                          digest(l3_path), fail_terminal, fail_receipt)
     l1_block = {
         "path": str(l1_path), "sha256": digest(l1_path), "phase": "BOOTSTRAP_CODE",
         "recorded_source": recorded, "protected_inputs": protected,
@@ -1283,6 +1619,9 @@ def build_synthetic_fixture(root):
     })
     packet_path = root / "PACKET.json"
     _write_json(packet_path, packet)
+    # The authority state carries the committed head of the journal that
+    # published the terminal runs.
+    write_authority_state()
     return {
         "root": root,
         "project": project,

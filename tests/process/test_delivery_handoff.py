@@ -220,15 +220,113 @@ class HandoffCase(unittest.TestCase):
         ):
             self.assertIn(label, branches, label)
 
+    def build_two_run_chain(self):
+        """The two slot chain of this project: a success and a specified failure."""
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        return final_path, final_sha, packet_path
+
+    def authority_dir(self):
+        return self.project / "var" / "process-admission" / "authority"
+
+    def test_a_changed_original_piece_is_refused_by_the_real_checker(self):
+        """The sidecar is bound to the actual bytes of the original pieces."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        piece = self.recorder_dir / "chain-pass-001.cmd.json"
+        piece.write_text(piece.read_text() + "\n")
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems, "a changed original piece is refused")
+
+    def test_a_capture_piece_that_leaves_the_recorder_directory_is_refused(self):
+        """A capture piece that is a link out of the recorder directory is never read."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        outside = self.root / "outside.txt"
+        outside.write_text("sentinel\n")
+        piece = self.recorder_dir / "chain-pass-001.cmd.json"
+        piece.unlink()
+        piece.symlink_to(outside)
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("escapes the recorder directory" in problem for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+
+    def test_a_receipt_without_a_committed_admission_is_refused(self):
+        """A terminal receipt whose publication never committed is refused."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        journal = authority / "journal.jsonl"
+        records = [json.loads(line) for line in journal.read_text().splitlines() if line.strip()]
+        kept = [record for record in records if record.get("action") != "run-admitted"]
+        while kept and kept[-1].get("action") == "run-admitted":
+            kept.pop()
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n" for record in kept))
+        state = json.loads((authority / "state.json").read_text())
+        state["committed_head"] = {"sequence": kept[-1]["sequence"],
+                                   "event_id": kept[-1]["event_id"]}
+        state["sequence"] = kept[-1]["sequence"]
+        state["event_id"] = kept[-1]["event_id"]
+        (authority / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True))
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems, "a receipt without its publication is refused")
+        self.assertTrue(any("run-admitted" in problem for problem in problems),
+                        "the missing publication must be reported: %s" % problems)
+
+    def test_a_pending_audit_refuses_every_piece_of_evidence(self):
+        """Any pending audit refuses the history, even when the lock is gone."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        state = json.loads((authority / "state.json").read_text())
+        state["pending_audit"] = True
+        state["pending_event"] = {
+            "event_id": "evt-pending", "action": "run-admitted",
+            "sequence": state["sequence"] + 1,
+            "previous_head": dict(state["committed_head"]),
+        }
+        state["admission"] = "BLOCKED"
+        (authority / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True))
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("REJECTED_PENDING_AUDIT" in problem for problem in problems),
+                        "the pending audit must be reported: %s" % problems)
+
     def test_the_helper_barrier_validation_is_bounded(self):
+        """The barrier belongs to one real project and never leaves it."""
         helper = load_tool(HELPER_PATH, "admission_helper_tool")
         self.assertIn("barrier", helper.MODES)
+        # The trusted root is the running project, never an argument.
+        self.assertEqual(helper.trusted_project_root(), str(Path.cwd().resolve()))
+        own_project = str(Path(helper.__file__).resolve().parents[3])
+        self.assertTrue(helper.helper_is_in_project(own_project))
+        self.assertFalse(helper.helper_is_in_project("/tmp/other-project"))
+        self.assertEqual(helper.project_selftest_root("/tmp/project"),
+                         Path("/tmp/project/var/process-admission/selftest"))
+        trusted = "/tmp/project"
+        area = trusted + "/var/process-admission/selftest"
         with self.assertRaises(ValueError):
-            helper.resolve_barrier_root("/tmp/outside-the-selftest-area")
+            helper.resolve_barrier_root(trusted, "/tmp/outside-the-selftest-area")
         with self.assertRaises(ValueError):
-            helper.resolve_barrier_root("relative/path")
-        root = helper.resolve_barrier_root(
-            "/tmp/project/var/process-admission/selftest/run-001")
+            helper.resolve_barrier_root(trusted, "relative/path")
+        with self.assertRaises(ValueError):
+            helper.resolve_barrier_root(trusted, area + "/../other")
+        with self.assertRaises(ValueError):
+            helper.resolve_barrier_root(trusted, area)
+        with self.assertRaises(ValueError):
+            helper.resolve_barrier_root(trusted, area + "/run-001/nested")
+        with self.assertRaises(ValueError):
+            helper.resolve_barrier_root("/tmp/other-project", area + "/run-001")
+        root = helper.resolve_barrier_root(trusted, area + "/run-001")
         self.assertTrue(root.endswith("run-001"))
         for bad in ("nan", "inf", "-inf", "0", "-1"):
             with self.assertRaises(ValueError):
@@ -236,8 +334,27 @@ class HandoffCase(unittest.TestCase):
         self.assertEqual(helper.validate_barrier_hold("2.5"), 2.5)
         with self.assertRaises(ValueError):
             helper.validate_barrier_markers(root, "name with space")
+        with self.assertRaises(ValueError):
+            helper.validate_barrier_markers(root, "name/with/slash")
         self.assertFalse((Path("/tmp/project/var/process-admission/selftest")).exists(),
                          "the barrier is never executed during L1")
+
+    def test_the_helper_barrier_refuses_a_link_in_its_own_path(self):
+        """A linked subroot of the real project is not a barrier root."""
+        helper = load_tool(HELPER_PATH, "admission_helper_tool")
+        with tempfile.TemporaryDirectory(prefix="proc0-barrier-") as tmp:
+            project = Path(tmp) / "project"
+            area = project / "var" / "process-admission" / "selftest"
+            area.mkdir(parents=True)
+            outside = Path(tmp) / "outside"
+            outside.mkdir()
+            (area / "linked").symlink_to(outside)
+            with self.assertRaises(ValueError):
+                helper.resolve_barrier_root(str(project), str(area / "linked"))
+            # A marker that is a dangling link is an owner, not a free name.
+            (area / "run-002.held").symlink_to(Path(tmp) / "missing.held")
+            with self.assertRaises(ValueError):
+                helper.validate_barrier_markers(str(area), "run-002")
 
 
 class ChainRecorder:

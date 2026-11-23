@@ -9,23 +9,21 @@
 **本轮（ctx_e2185e367591）**：WRITE_ONLY 仅限这两个 OWN 报告路径。未改源码、未跑测试、
 未跑受审 CLI/helper/self-test、未做任何 Git 提交（工作区 clean，HEAD `8f309a5`）。
 
-## 1. 冻结候选（W HEAD `8f309a5`，五文件 SHA-256 实算）
+## 1. 冻结候选（合并修订后，五文件 SHA-256 实算）
 
 | 路径 | SHA-256 | 行数 |
 |---|---|---:|
-| `tools/run-delivery.py` | `0c5cc54f345add636df36126e22ad830cea898d32cfa845c0e43d9c31c24b597` | 2238 |
-| `tools/check-delivery-spec.py` | `141c0ebb1fd026509862264d77001b47806b4739bcc92e9484676bb8ad5a153a` | 1586 |
-| `tests/process/test_delivery_admission.py` | `926ea364ad61d14e46b9f3698f41f752dde79252c9b99f385b2f03cbf159ba28` | 1505 |
-| `tests/process/test_delivery_handoff.py` | `4449286151c2e410456fb6ee7bc5d30a7754c7c3ced78ec1b96b65ae40057446` | 621 |
-| `tests/process/fixtures/admission_helper.py` | `65dd48515b3ddee4bbc901ebc74aa544e5335fb75bcd9a1c09feb66c1eeaed3e` | 153 |
+| `tools/run-delivery.py` | `89f4d5d88e12824a95aca7026a7829a42da3beb7aa126a1055eafd6804131d1b` | 2805 |
+| `tools/check-delivery-spec.py` | `6ac276b4e743d858dafadf11b48b60b058783ec2f5adfe6723419d15fc92efb4` | 1864 |
+| `tests/process/test_delivery_admission.py` | `ee27052442db834740d7fdcf05545b14b8680a6d4f5a3ac5dd842e1febceaf30` | 1680 |
+| `tests/process/test_delivery_handoff.py` | `848bb8e4e4c4f0a4c3cab58bc2adf0d135ea21ef00d708fc4e795a1e6878d1bc` | 738 |
+| `tests/process/fixtures/admission_helper.py` | `32c94631d282166b4b3609f6d541fa0f5eaf07a8efae30e5a133db226eab96dc` | 220 |
 
-与 MAIN 的 `B/docs/process/proc-0/implementation/resume-20261123/BASELINE_OBSERVED.json`
-`source5` **不再一致**：该快照记的是 repair-002 后的那一版（`b011e79d…` 等），
-本表是 **repair-003 后**的新冻结候选（票：`B/.../l2-repair-003/RELEASE.json`，
-`MAIN_PROC0_L2_REPAIR_003_FIRST_BINDING`，WRITE_ONLY）。
-相对 bootstrap-006 票，本轮只改了两个允许路径
-（`tools/run-delivery.py`、`tests/process/test_delivery_admission.py`），
-其余 **654 项 recorded 输入与 6 项 protected 逐路径实算一致**。
+本表是 **合并修订 `l2-repair-006`**（票：`B/docs/process/proc-0/l2-consolidated-repair/implementation/RELEASE.json`，
+`MAIN_PROC0_CONSOLIDATED_R2_01_06_REV5`，WRITE_ONLY，基线 `4f7387292c96055ba3a54095b67e627e722b10e8`）后的
+新冻结候选：R2-01..06 一次整批闭环（细节见报告 §17）。
+相对该票，其余 **651 项 recorded 输入与 8 项 protected 逐路径实算一致**，五个允许路径全部变更、0 缺失。
+**这一版一行都没有被执行过**（无测试授权），红绿待 MAIN 冻结后的 bootstrap-008。
 
 **旧字面的更正**：上一版交还表里的 `8cc375…`/`6edd56…`/`be7398…`/`42e5be…`/`65dd48…`
 是 **repair-002 的起点**（bootstrap-005 实测的就是这一版，结果为红），不是当前候选；

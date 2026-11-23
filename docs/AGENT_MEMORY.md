@@ -1,3 +1,7 @@
+## 2026-11-23 新429停工检查点（当前优先）
+
+Claude task_e1b1c23b0218 / ctx_047f5eb75dc0 因Token Plan 429停工，官方worker-stop已确认exited、窗口released。五源码+两OWN报告部分返修，未验收，不自动重试/重启/换供应商/Codex接写。最新检查点canonical docs/process/proc-0/l2-consolidated-repair/implementation/NEW_429_STOP/STOP_CHECKPOINT.json；C01..08未完整闭环，012尚未签发，L3/R6未开始。须用户对本次新429明确恢复后再核当前字节并续同Task。
+
 ## 2026-11-20 最新429停工（覆盖旧恢复/实施许可）
 
 ClaudeCode本次新429 Token Plan用量上限，窗口原自动重试attempt8/10。MAIN已立即worker-stop精确ctx_ab2f1ac4c732，回执closed_agent_terminal/ptyKilled=true，worker-show确认stopped/liveness exited。Task task_1e803fda402b原记录保留，不自动retry/restart/provider变更或Codex接写。

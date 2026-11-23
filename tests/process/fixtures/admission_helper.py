@@ -16,12 +16,17 @@ during the L1 bootstrap; the direct tests only inspect its pure validators.  The
 barrier never turns the passage of time into a resource fact: it either
 observes the release marker or it exits with its own bounded failure.
 
+The barrier belongs to one real project.  Its trusted root is the running
+project root, never an arbitrary argument: a barrier root of another project,
+a dot-dot escape, a link in the path or the selftest area itself is refused.
+
 Run with:
     python3.12 -I -S -B tests/process/fixtures/admission_helper.py pass
     python3.12 -I -S -B tests/process/fixtures/admission_helper.py specified-fail
     python3.12 -I -S -B tests/process/fixtures/admission_helper.py barrier <root> <name> <seconds>
 """
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -29,30 +34,86 @@ from pathlib import Path
 EXPECTED_FAILURE_ASSERTION = "TOOL_HELPER_EXPECTED_FAILURE"
 PASS_ASSERTION = "ADMISSION_HELPER_PASS"
 INVALID_MODE = "INVALID_HELPER_MODE"
-BARRIER_MARKER = "/var/process-admission/selftest/"
 BARRIER_EXIT_RELEASED = 0
 BARRIER_EXIT_TIMEOUT = 3
 
 MODES = ("pass", "specified-fail", "barrier")
 
+SELFTEST_PARTS = ("var", "process-admission", "selftest")
+HELPER_PARTS = ("tests", "process", "fixtures", "admission_helper.py")
 
-def resolve_barrier_root(root):
-    """Validate a bounded barrier root.  Pure: it creates and reads nothing.
 
-    The root must be an absolute path inside the current project's own
-    var/process-admission/selftest area.  Anything outside it, or a link that
-    escapes it, is refused.
+def path_presence(path):
+    """absent, present or unresolved.  A dangling link is never absent."""
+    try:
+        os.lstat(str(path))
+    except FileNotFoundError:
+        return "absent"
+    except OSError:
+        return "unknown"
+    return "present"
+
+
+def trusted_project_root():
+    """The real project root of this helper run.
+
+    The production call takes the running directory.  An argument can never
+    point the barrier at another project.
+    """
+    return str(Path.cwd().resolve())
+
+
+def helper_is_in_project(trusted_root):
+    """The helper must really live in the trusted project."""
+    try:
+        here = Path(__file__).resolve()
+        root = Path(trusted_root).resolve()
+        here.relative_to(root)
+    except (OSError, ValueError):
+        return False
+    return here.parts[-4:] == HELPER_PARTS
+
+
+def project_selftest_root(trusted_root):
+    """The barrier area of one real project."""
+    root = Path(trusted_root)
+    if not root.is_absolute():
+        raise ValueError("INVALID_TRUSTED_ROOT")
+    return root.joinpath(*SELFTEST_PARTS)
+
+
+def resolve_barrier_root(trusted_root, root):
+    """Validate a bounded barrier root inside the real project of the trusted root.
+
+    The root must be a new named subroot of the project's own
+    var/process-admission/selftest area.  A different project, a dot-dot
+    escape, a link in the path or the selftest area itself is refused.
+    Pure: it creates and reads nothing.
     """
     if not isinstance(root, str) or not root:
         raise ValueError("INVALID_BARRIER_ROOT")
     candidate = Path(root)
     if not candidate.is_absolute():
         raise ValueError("BARRIER_ROOT_NOT_ABSOLUTE")
-    text = str(candidate)
-    if BARRIER_MARKER not in text + "/":
+    if any(part == ".." for part in candidate.parts):
+        raise ValueError("BARRIER_ROOT_HAS_DOT_DOT")
+    area = project_selftest_root(trusted_root)
+    try:
+        relative = candidate.relative_to(area)
+    except ValueError:
         raise ValueError("BARRIER_ROOT_OUTSIDE_SELFTEST")
-    if candidate.is_symlink():
-        raise ValueError("BARRIER_ROOT_IS_A_LINK")
+    if not relative.parts:
+        raise ValueError("BARRIER_ROOT_IS_THE_SELFTEST_ROOT")
+    if len(relative.parts) != 1:
+        raise ValueError("BARRIER_ROOT_MUST_BE_A_NAMED_SUBROOT")
+    name = relative.parts[0]
+    if not name or name in (".", "..") or not all(ord(ch) < 128 for ch in name):
+        raise ValueError("BARRIER_ROOT_NAME_INVALID")
+    current = area
+    for part in relative.parts:
+        current = current / part
+        if path_presence(current) == "present" and current.is_symlink():
+            raise ValueError("BARRIER_ROOT_IS_A_LINK")
     return str(candidate)
 
 
@@ -60,17 +121,20 @@ def validate_barrier_markers(root, name):
     """The markers of this barrier name must be free before the run starts.
 
     An existing held or release marker means another run already owns this
-    name, so the barrier must not reuse it.
+    name, so the barrier must not reuse it.  A dangling marker is an owner
+    too: it is never treated as free.
     """
     if not isinstance(name, str) or not name:
         raise ValueError("INVALID_BARRIER_NAME")
-    if not all(ch.isalnum() or ch in "-_" for ch in name):
+    if not all(ord(ch) < 128 for ch in name):
+        raise ValueError("INVALID_BARRIER_NAME")
+    if name in (".", "..") or "/" in name or "\\" in name:
         raise ValueError("INVALID_BARRIER_NAME")
     held = Path(root) / (name + ".held")
     release = Path(root) / (name + ".release")
-    if held.exists():
+    if path_presence(held) != "absent":
         raise ValueError("BARRIER_HELD_MARKER_EXISTS")
-    if release.exists():
+    if path_presence(release) != "absent":
         raise ValueError("BARRIER_RELEASE_MARKER_EXISTS")
     return held, release
 
@@ -98,8 +162,11 @@ def run_barrier(argv):
     if len(argv) < 4:
         sys.stderr.write(INVALID_MODE + "\n")
         return 2
+    trusted = trusted_project_root()
     try:
-        root = resolve_barrier_root(argv[2])
+        if not helper_is_in_project(trusted):
+            raise ValueError("HELPER_OUTSIDE_THE_TRUSTED_PROJECT")
+        root = resolve_barrier_root(trusted, argv[2])
         held, release = validate_barrier_markers(root, argv[3])
         hold = validate_barrier_hold(argv[4] if len(argv) > 4 else 5.0)
     except ValueError as error:
@@ -115,7 +182,7 @@ def run_barrier(argv):
     deadline = time.monotonic() + hold
     observed = False
     while time.monotonic() < deadline:
-        if release.exists():
+        if path_presence(release) == "present":
             observed = True
             break
         time.sleep(0.05)

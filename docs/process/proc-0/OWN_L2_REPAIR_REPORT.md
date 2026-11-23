@@ -945,3 +945,122 @@ runner 与两个测试文件**一字未动**。
   在途取消）、R6、产品 runtime 或任何业务验收的结论；**我不自签** L2/L3/PROC0/R6 ✓。
   PROC-0、R6、N1N2、V1 各自原门状态不变 ✓。
 - 001–010 的失败原件与 sidecar 全部保留未动 ✓。
+
+## 17. 合并修订 l2-repair-006（R2-01..06 一次整批闭环；2026-11-23）
+
+票：`B/docs/process/proc-0/l2-consolidated-repair/implementation/RELEASE.json`
+（`MAIN_PROC0_CONSOLIDATED_R2_01_06_REV5`，WRITE_ONLY）。允许写：**五个源码**
+（runner、checker、admission 测试、handoff 测试、helper fixture）与两份 OWN 报告；
+**其余 651 项 recorded 输入与 8 项 protected 保护不变**（本轮逐路径实算：651 一致、8 一致、
+5 个允许路径变更、0 缺失）。基线 `4f7387292c96055ba3a54095b67e627e722b10e8`。
+权威补充：`docs/process/proc-0/l2-consolidated-repair/APPROVED_CONSOLIDATED_CONTRACT.md`
+（SHA `0d3e737d9fb25fcbdde184f71562e332870e0e7ddf7058e33aa97aeedcc7bc5f`）的 D1..D6 与 §7，
+合同 rev5 `98ccfe9747d238082eca2bbca4e39733608b412a43e5ee9bed26f8ac320f7201`。
+**本轮没有运行授权**：未跑任何测试 / CLI / checker 自检 / 真实 helper / FS 能力 / R6，未做 Git。
+
+### 17.1 逐项闭环
+
+**R2-01（PROC0-08/10，child 责任）**：`Popen` 返回后的同 owner finally 覆盖日志 close、身份读取、
+RUNNING 提交与全部后处理，真实 wait 恰一次；父日志 close 的 **OSError 与其它普通 Exception 都被记录**
+（原 phase/type/reason），不再被吞掉，也不再让异常越过 wait；close 事实使 metadata 无效、
+admitted=false，**但资源状态仍由真实 epoch/group 决定**（不因日志错捏造 UNKNOWN，也不把未持久 epoch
+洗成 CLEAN）；未返回对象且明确创建失败才是 NO_CHILD。
+
+**R2-02（PROC0-04/05/06/16，状态矩阵与权威在场）**：state 升级为 `narralens.proc0-state@2`，
+新增 `committed_head={sequence,event_id}` 与 `late_cancel_requests`；校验从"必填类型"扩展到
+**交叉关系**：phase/slot/lease/head/pending 的矩阵、slot 必填字段与 publication、pending 必须 BLOCKED
+且带完整 pending_event、无 pending 不得残留 pending_event、非 pending 的 state 必须与 head 一致、
+READY 不得带 lease/活动 slot/未完成 publication。**空 slot 对象与缺必填项一律拒绝**。
+state 在场判定改为 lstat：**悬空链接/不可读/坏祖先不是 absent**；state 缺失但 journal 或未知旧锁在场
+⇒ `AUTHORITY_HISTORY_UNRESOLVED`，**不是新项目**；`run`/`begin-write`/`rebind`/`status` 同口径。
+
+**R2-03（PROC0-03/14/15，路径与单次读取）**：runner 的标识符改为 ASCII `fullmatch`
+（不再接受终止换行、Unicode、斜杠、点）；capture 每个 suffix 的占位用 lstat 判定，
+**悬空 suffix 是占用者**；checker 对每个 suffix 单独做 canonical 核验（越界即拒、**零内容读取**），
+六个原件**只读一次**，解析与摘要用同一份字节；派生凭据只引用同一已核对象。
+
+**R2-04（PROC0-10/12/13/14/15/16，全链闭合）**：checker 新增 committed head 历史核验
+（无 pending、无锁在场、state 格式为 @2、journal 前缀连续/唯一/previous_head 相接、head 之外多余行拒绝）
+与 **run-admitted 事件**核验（恰一条、严格晚于 terminal、绑定 terminal id/sequence 与 receipt 实际摘要、
+位于 head 以内、terminal 与发布之间只允许同锚 late cancel）；sidecar 的 capture_digests 必须等于
+**原件实际字节摘要**（改一个 .cmd 字节即被拒）；epoch/cleanup/credential outer 与 runtime 格式逐项核验。
+
+**R2-05（PROC0-04/05/08/09/16，提交边界与发布）**：`commit_event` 改为分段可观测提交
+（staged BLOCKED+pending 带旧 head → journal 追加/flush/fsync → final 临时文件 write/flush/fsync/close →
+同目录 replace → authority 目录 fsync），并返回固定观察字段
+（commit.outcome/event_id/sequence/replacement/durability、cleanup、clearance）；锁改为**前置持久独占**
+（O_EXCL + 身份写入 + 文件 fsync + 目录 fsync），释放时**核本事务锁身份**才 unlink，
+别人的锁不可删、身份不可观察则留锁（RELEASED/HELD/UNKNOWN）。staged 已写后的任何失败**保留原锁**
+（所有后续入口被同一屏障阻塞）；replace 后目录同步错 ⇒ `COMMIT_DURABILITY_UNKNOWN`（留锁）。
+发布改为 `NONE → PENDING → COMMITTED` 的 slot 事实：终局事实先以 BLOCKED 落盘（资格通过时
+`RECEIPT_PENDING`），receipt 绑定该 terminal event 后，在**新的同一短锁事务**里发布原目标准入
+（新动作 `run-admitted`），发布事务重读并核 release/owner/generation/run、terminal 锚、
+receipt 实际摘要、原 head 前缀与无 pending；**PENDING 或 BLOCKED 的发布阻止 begin-write/rebind/新 run**
+（`RECEIPT_PENDING` / `PUBLICATION_BLOCKED`）；晚到取消单列 `late_cancel_requests`，
+不改 terminal 锚与在途 cancel 位；发布锁只允许原 owner 在 2.0 秒内按 ≤50ms 间隔有限重取，
+到期 `PUBLISH_LOCK_BUSY` 且不清别人的锁。
+
+**R2-06（PROC0-04/09/13，helper 真实根）**：helper 的可信根取**运行 cwd 的真实根**，
+并核自身真实位置在同一 project 的 `tests/process/fixtures/admission_helper.py`；
+barrier root 只允许真实 project 的 `var/process-admission/selftest` 下的**一个新具名子根**；
+拒绝 dot-dot、父/末端链接、异 project、selftest 根自身、非 ASCII 名与悬空 marker；
+held/release 用 lstat 判定（悬空 marker 是占用者）；有限正时长与独占创建保持。
+
+### 17.2 内部格式与观察字段
+
+state / runtime sidecar / credential / terminal receipt 升级为 @2，journal 事件为 `narralens.proc0-event@2`
+（release@3 与原 recorder 版本不变）；旧 state/runtime **不隐式迁移**，按
+`UNSUPPORTED_AUTHORITY_FORMAT` / `UNSUPPORTED_RUNTIME_EVIDENCE` 拒绝并交 MAIN。
+旧 L2-01..09 与原 16 case 保留，R2-01..06 的义务映射见 `CASE_OBLIGATIONS.json`（§7 的保守取舍
+覆盖其中"无锁 pending 可证旧 head"的可选要求，其余六项义务不减少）。
+
+### 17.3 直接反例与正控（逐条对应 required_negatives）
+
+| finding | 直接用例 |
+|---|---|
+| R2-01 | `test_a_parent_log_close_error_keeps_the_wait_and_blocks_the_run`、`test_an_ordinary_error_at_the_log_close_still_waits_once` |
+| R2-02 | `test_an_inconsistent_authority_state_is_refused_everywhere`、`test_a_dangling_state_entry_is_not_a_fresh_project`、`test_a_missing_state_with_a_journal_is_not_a_fresh_project` |
+| R2-03 | `test_unsafe_capture_names_are_refused_before_any_spawn`、`test_a_dangling_capture_piece_is_an_occupant`、`test_a_capture_piece_that_leaves_the_recorder_directory_is_refused`（checker 侧） |
+| R2-04 | `test_a_changed_original_piece_is_refused_by_the_real_checker`、`test_a_receipt_without_a_committed_admission_is_refused`、`test_a_pending_audit_refuses_every_piece_of_evidence` |
+| R2-05 | `test_a_journal_failure_keeps_the_staged_event_and_the_barrier`、`test_a_receipt_failure_keeps_the_publication_open_and_blocks`、`test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication` |
+| R2-06 | `test_the_helper_barrier_validation_is_bounded`、`test_the_helper_barrier_refuses_a_link_in_its_own_path` |
+
+正控：既有 45 条 admission 用例与 19 条 handoff 用例保留，既有 checker 自检 24 条负例保留，
+只按合同改变语义处改写（合成 fixture 现在写 @2 格式、连续 journal、state 与 run-admitted 事件）。
+
+### 17.4 静态核查（本轮唯一的验证手段）
+
+- **符号作用域扫描**（symtable：被当作全局引用却既非模块级定义也非内建的名字）：
+  四个文件**无未定义全局引用**（`__file__` 是解释器注入的模块全局，非缺口）；
+  扫描过程中**确实抓到并修掉了**三处（checker 的 `terminal_event`，以及 `STATE_FILENAME`/
+  `LOCK_FILENAME` 两个常量原先缺失）。
+- **调用形状扫描**（AST：本地调用的位置参数个数 vs 被调函数签名）：runner 与 checker
+  **每处本地调用都与签名一致**。
+- **跨文件交叉核查**（格式串、状态字段、slot 字段、journal 动作、拒绝理由、用例名）：
+  全部到位；该核查**抓到并修掉了**三处遗漏（checker 未读 publication/terminal/锚、
+  未知 late-cancel 动作、handoff 未断言 helper 的可信根）。
+- 五个文件均 `ast.parse` 通过。
+
+### 17.5 诚实边界与剩余风险
+
+- **本轮一行代码都没有被执行过**：没有测试、没有 CLI、没有 checker 自检、没有真实 helper、
+  没有 FS 能力验证、没有 Git。因此本节只能证明"实现与断言按合同逐条对齐且静态自洽"，
+  **不能**证明行为正确；红绿只能由 MAIN 冻结后的 bootstrap-008 实录给出。
+- 风险清单：①分段提交与持久锁在真实文件系统上的语义（O_EXCL、目录 fsync、unlink 失败三分支）
+  **未经任何实测**，MAIN 保留的 FS 能力验证门仍是决定性的一步；②`committed_head` 历史核验采用
+  保守口径（任何 pending 一律拒绝全部证据），这会降低挂起事务期间的审计可用性，是合同的明确取舍；
+  ③发布锁 2.0 秒窗口只允许原 owner 重取，其他入口仍立即 `LOCK_HELD_UNRECOGNISED`；
+  ④checker 对 sidecar/credential/receipt 的 @2 格式是硬要求，旧 @1 运行证据一律被拒（不迁移）；
+  ⑤`helper_is_in_project` 依赖 helper 的真实文件位置，若 fixture 被复制到别处则该校验会失败（预期）。
+- 未跑 L3（真实 helper / 双客户 / 在途取消）、未跑 R6、未做任何业务验收；
+  **不自称** L2/L3/PROC0/R6 通过。
+
+### 17.6 当前 source5（合并修订后，实算）
+
+| 路径 | SHA-256 | 行数 |
+|---|---|---:|
+| `tools/run-delivery.py` | `89f4d5d88e12824a95aca7026a7829a42da3beb7aa126a1055eafd6804131d1b` | 2805 |
+| `tools/check-delivery-spec.py` | `6ac276b4e743d858dafadf11b48b60b058783ec2f5adfe6723419d15fc92efb4` | 1864 |
+| `tests/process/test_delivery_admission.py` | `ee27052442db834740d7fdcf05545b14b8680a6d4f5a3ac5dd842e1febceaf30` | 1680 |
+| `tests/process/test_delivery_handoff.py` | `848bb8e4e4c4f0a4c3cab58bc2adf0d135ea21ef00d708fc4e795a1e6878d1bc` | 738 |
+| `tests/process/fixtures/admission_helper.py` | `32c94631d282166b4b3609f6d541fa0f5eaf07a8efae30e5a133db226eab96dc` | 220 |
