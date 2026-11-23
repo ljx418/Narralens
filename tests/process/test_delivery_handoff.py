@@ -488,22 +488,50 @@ class ChainCase(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_the_chain_uses_the_project_var_area_and_no_second_authority(self):
-        """The current L3 shape enters the producer; the same ticket without var does not."""
-        stage_path, stage_sha, payload = self.run_chain(
+        """The current L3 shape enters the producer and is admitted by the real checker."""
+        stage_path, stage_sha, pass_payload = self.run_chain(
             "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
         authority = self.project / "var" / "process-admission" / "authority" / "state.json"
         self.assertTrue(authority.is_file(), "the authority belongs to the project var area")
         self.assertFalse((self.project / "process-admission").exists(),
                          "no authority may appear outside the project var area")
         final_path, final_sha, packet_path = self.build_final(
             stage_path, stage_sha,
-            [(payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False)])
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the current L3 shape is admitted by the real checker")
 
-    def test_a_stage_ticket_without_the_var_component_is_refused(self):
-        stage_path, stage_sha, payload = self.run_chain(
+    def test_a_stage_release_whose_root_leaves_the_var_area_is_refused(self):
+        """The bad-root stage is cited consistently, so the root check is really reached."""
+        stage_path, stage_sha, pass_payload = self.run_chain(
             "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        bad = json.loads(stage_path.read_text())
+        bad["state_root"] = str(self.project / "process-admission" / "ticket-l3")
+        bad_path = self.root / "L3_CHAIN_BAD_ROOT.json"
+        bad_path.write_text(json.dumps(bad, ensure_ascii=False, indent=2, sort_keys=True))
+        bad_sha = sha256_of(bad_path)
+        final_path, final_sha, packet_path = self.build_final(
+            bad_path, bad_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("artefact root is outside" in problem for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+
+    def test_a_substituted_stage_release_is_refused(self):
+        """A stage release that is replaced by another file is refused as well."""
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
         release = json.loads(stage_path.read_text())
         release["state_root"] = str(self.project / "process-admission" / "ticket-l3")
         wrong_path = self.root / "L3_CHAIN_WRONG.json"
@@ -511,16 +539,16 @@ class ChainCase(unittest.TestCase):
         wrong_sha = sha256_of(wrong_path)
         final_path, final_sha, packet_path = self.build_final(
             stage_path, stage_sha,
-            [(payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False)])
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
         final = json.loads(final_path.read_text())
         final["approved_stage_releases"]["L3"]["path"] = str(wrong_path)
         final["approved_stage_releases"]["L3"]["sha256"] = wrong_sha
         final_path = self.root / "FINAL_CHAIN_WRONG.json"
         final_path.write_text(json.dumps(final, ensure_ascii=False, indent=2, sort_keys=True))
         problems = checker.check(final_path, sha256_of(final_path), packet_path)
-        self.assertTrue(problems)
-        self.assertTrue(any("artefact root is outside" in problem for problem in problems),
-                        "the exact refusal reason must be reported: %s" % problems)
+        self.assertTrue(problems, "a substituted stage release is refused")
 
     def test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker(self):
         stage_path, stage_sha, payload = self.run_chain(

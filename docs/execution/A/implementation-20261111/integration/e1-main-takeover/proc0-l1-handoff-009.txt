@@ -1,0 +1,217 @@
+test_a_raw_write_error_keeps_the_wait_and_the_responsibility (__main__.ChainCase.test_a_raw_write_error_keeps_the_wait_and_the_responsibility) ... ERROR
+test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker (__main__.ChainCase.test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker) ... ok
+test_a_stage_ticket_without_the_var_component_is_refused (__main__.ChainCase.test_a_stage_ticket_without_the_var_component_is_refused) ... FAIL
+test_a_tampered_capture_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_tampered_capture_piece_is_refused_by_the_real_checker) ... ok
+test_an_after_return_identity_read_error_keeps_the_wait (__main__.ChainCase.test_an_after_return_identity_read_error_keeps_the_wait) ... ok
+test_an_unsettled_resource_never_yields_a_verified_credential (__main__.ChainCase.test_an_unsettled_resource_never_yields_a_verified_credential) ... ok
+test_the_chain_uses_the_project_var_area_and_no_second_authority (__main__.ChainCase.test_the_chain_uses_the_project_var_area_and_no_second_authority)
+The current L3 shape enters the producer; the same ticket without var does not. ... FAIL
+test_the_real_runner_output_is_accepted_by_the_real_checker (__main__.ChainCase.test_the_real_runner_output_is_accepted_by_the_real_checker) ... ok
+test_a_ready_packet_exits_zero_and_never_claims_business_acceptance (__main__.HandoffCase.test_a_ready_packet_exits_zero_and_never_claims_business_acceptance) ... ERROR
+test_an_artefact_outside_the_derived_location_is_never_read (__main__.HandoffCase.test_an_artefact_outside_the_derived_location_is_never_read) ... ERROR
+test_proc0_14_a_missing_contract_binding_is_refused (__main__.HandoffCase.test_proc0_14_a_missing_contract_binding_is_refused) ... ERROR
+test_proc0_14_a_partial_or_trimmed_packet_is_refused (__main__.HandoffCase.test_proc0_14_a_partial_or_trimmed_packet_is_refused) ... ERROR
+test_proc0_14_an_unapproved_same_source_stage_release_is_refused (__main__.HandoffCase.test_proc0_14_an_unapproved_same_source_stage_release_is_refused) ... ERROR
+test_proc0_15_a_capture_from_another_case_is_refused (__main__.HandoffCase.test_proc0_15_a_capture_from_another_case_is_refused) ... ERROR
+test_the_cli_never_runs_without_the_external_trust_root (__main__.HandoffCase.test_the_cli_never_runs_without_the_external_trust_root) ... ERROR
+test_the_complete_packet_is_admitted_for_review (__main__.HandoffCase.test_the_complete_packet_is_admitted_for_review) ... ERROR
+test_the_helper_barrier_validation_is_bounded (__main__.HandoffCase.test_the_helper_barrier_validation_is_bounded) ... ERROR
+test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end. ... ERROR
+
+======================================================================
+ERROR: test_a_raw_write_error_keeps_the_wait_and_the_responsibility (__main__.ChainCase.test_a_raw_write_error_keeps_the_wait_and_the_responsibility)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 584, in test_a_raw_write_error_keeps_the_wait_and_the_responsibility
+    _stage_path, _stage_sha, payload = self.run_chain(
+                                       ^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 408, in run_chain
+    payload = runner.command_run(args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/run-delivery.py", line 1832, in command_run
+    commit_event(authority, state, "run-running",
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 580, in failing_commit
+    raise OSError("raw write failure")
+OSError: raw write failure
+
+======================================================================
+ERROR: test_a_ready_packet_exits_zero_and_never_claims_business_acceptance (__main__.HandoffCase.test_a_ready_packet_exits_zero_and_never_claims_business_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_an_artefact_outside_the_derived_location_is_never_read (__main__.HandoffCase.test_an_artefact_outside_the_derived_location_is_never_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_proc0_14_a_missing_contract_binding_is_refused (__main__.HandoffCase.test_proc0_14_a_missing_contract_binding_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_proc0_14_a_partial_or_trimmed_packet_is_refused (__main__.HandoffCase.test_proc0_14_a_partial_or_trimmed_packet_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_proc0_14_an_unapproved_same_source_stage_release_is_refused (__main__.HandoffCase.test_proc0_14_an_unapproved_same_source_stage_release_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_proc0_15_a_capture_from_another_case_is_refused (__main__.HandoffCase.test_proc0_15_a_capture_from_another_case_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_the_cli_never_runs_without_the_external_trust_root (__main__.HandoffCase.test_the_cli_never_runs_without_the_external_trust_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_the_complete_packet_is_admitted_for_review (__main__.HandoffCase.test_the_complete_packet_is_admitted_for_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_the_helper_barrier_validation_is_bounded (__main__.HandoffCase.test_the_helper_barrier_validation_is_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+ERROR: test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 62, in setUp
+    self.fixture = checker.build_synthetic_fixture(self.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1192, in build_synthetic_fixture
+    pass_credential, pass_receipt = write_runtime_extras(
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1149, in write_runtime_extras
+    "event_id": event_id, "sequence": sequence, "release_sha256": stage_sha,
+                                                                  ^^^^^^^^^
+NameError: name 'stage_sha' is not defined
+
+======================================================================
+FAIL: test_a_stage_ticket_without_the_var_component_is_refused (__main__.ChainCase.test_a_stage_ticket_without_the_var_component_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 522, in test_a_stage_ticket_without_the_var_component_is_refused
+    self.assertTrue(any("artefact root is outside" in problem for problem in problems),
+AssertionError: False is not true : the exact refusal reason must be reported: ['REJECTED_PACKET_RELEASE_REPLACED: packet cites 00c349b49c56e3c9bd0ac8ada21ac2ab429d18fa91d146d7b97f0a0d14fb0967, the external root is 976b90b03552fbc5d5e42860409ad4cd5b993d02b1f8b6284c571ed4246e497a', 'REJECTED_PACKET_RELEASE_REPLACED: packet cites /tmp/proc0-chain-e4k9u8vf/FINAL_CHAIN.json, the external root is /tmp/proc0-chain-e4k9u8vf/FINAL_CHAIN_WRONG.json', 'REJECTED_UNAPPROVED_STAGE_RELEASE: L3 cites sha ee2422f4338aafff11cd203a6f0b9aa319d460a60868108a35c38227b8ea42d7, approved 5f381914410a8db62cd665893a663349a02f32625e85e8e31d13ba1c4a328f4a', 'REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot L3_EXPECTED_FAILURE']
+
+======================================================================
+FAIL: test_the_chain_uses_the_project_var_area_and_no_second_authority (__main__.ChainCase.test_the_chain_uses_the_project_var_area_and_no_second_authority)
+The current L3 shape enters the producer; the same ticket without var does not.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 501, in test_the_chain_uses_the_project_var_area_and_no_second_authority
+    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+AssertionError: Lists differ: ['REJECTED_MISSING_REQUIRED_EVIDENCE: PROC[46 chars]URE'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot L3_EXPECTED_FAILURE'
+
++ []
+- ['REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot '
+-  'L3_EXPECTED_FAILURE'] : the current L3 shape is admitted by the real checker
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.866s
+
+FAILED (failures=2, errors=11)

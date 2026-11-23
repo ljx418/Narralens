@@ -400,19 +400,26 @@ def read_authority_state(authority):
     return state
 
 
-def read_state_sequence(authority):
-    """A cheap read of the current sequence for the preflight race check."""
+def read_state_preflight(authority):
+    """The preflight view of the authority: absent, present with a sequence, or unknown.
+
+    "Unknown" (unreadable, unparsable or a damaged sequence) is never read as
+    absent: an existing authority has to fail closed instead of being taken
+    for a fresh project.
+    """
     path = Path(authority) / STATE_FILENAME
     if not path.exists():
-        return None
+        return ("absent", None)
     try:
         state = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return None
+        return ("unknown", None)
     if not isinstance(state, dict):
-        return None
+        return ("unknown", None)
     sequence = state.get("sequence")
-    return sequence if isinstance(sequence, int) and not isinstance(sequence, bool) else None
+    if not isinstance(sequence, int) or isinstance(sequence, bool):
+        return ("unknown", None)
+    return ("present", sequence)
 
 
 class AuthorityLock:
@@ -505,12 +512,17 @@ def commit_event(authority, new_state, action, detail=None):
                 "pending_event": existing.get("pending_event"),
             })
         if existing.get("slot") is not None and new_state.get("slot") is not None:
-            if (existing["slot"].get("run_id") != new_state["slot"].get("run_id")
-                    or existing["slot"].get("generation") != new_state["slot"].get("generation")):
-                raise AdmissionError("SLOT_IDENTITY_MISMATCH", {
-                    "authoritative_run_id": existing["slot"].get("run_id"),
-                    "given_run_id": new_state["slot"].get("run_id"),
-                })
+            same_run = existing["slot"].get("run_id") == new_state["slot"].get("run_id")
+            # A slot of a run that is still in flight is never taken over by
+            # another run; the terminal slot of a finished run may be.  A
+            # transaction that continues the same run keeps its identity.
+            if same_run or slot_is_active(existing):
+                if (existing["slot"].get("run_id") != new_state["slot"].get("run_id")
+                        or existing["slot"].get("generation") != new_state["slot"].get("generation")):
+                    raise AdmissionError("SLOT_IDENTITY_MISMATCH", {
+                        "authoritative_run_id": existing["slot"].get("run_id"),
+                        "given_run_id": new_state["slot"].get("run_id"),
+                    })
     base = dict(new_state)
     sequence = int(base.get("sequence") or 0) + 1
     event_id = "evt-" + secrets.token_hex(8)
@@ -525,6 +537,11 @@ def commit_event(authority, new_state, action, detail=None):
     staged = dict(base)
     staged["pending_audit"] = True
     staged["pending_event"] = {"event_id": event_id, "action": action, "at": base["updated_at"]}
+    # A state whose audit is unfinished is never published as executable: while
+    # the journal and the final replace are outstanding the authority reads as
+    # blocked.  The target admission is published by the final write alone.
+    staged["admission"] = "BLOCKED"
+    staged["blocked_reason"] = "AUDIT_INCOMPLETE"
     try:
         atomic_write_bytes(Path(authority) / STATE_FILENAME, _encode_json(staged))
     except AdmissionError as error:
@@ -1130,7 +1147,13 @@ def command_status(args):
     payload["authority"] = str(authority)
     payload["state"] = state
     payload["observation"] = observe_epoch((state or {}).get("slot"))
-    payload["admission"] = (state or {}).get("admission", "UNKNOWN")
+    raw_admission = (state or {}).get("admission", "UNKNOWN")
+    pending_audit = bool((state or {}).get("pending_audit"))
+    # The raw fact stays visible, but a state whose audit is unfinished is
+    # never reported as an executable admission.
+    payload["state_admission"] = raw_admission
+    payload["pending_audit"] = pending_audit
+    payload["admission"] = "BLOCKED" if pending_audit else raw_admission
     payload["bound_release_sha256"] = (state or {}).get("bound_release_sha256")
     payload["business_acceptance"] = False
     payload["note"] = (
@@ -1147,9 +1170,14 @@ def command_begin_write(args):
     authority = authority_root(project_root)
     with AuthorityLock(authority):
         state = read_authority_state(authority)
-        if state is None:
+        authority_absent = state is None
+        if authority_absent:
+            # The same first-binding rule as the run path: only a really
+            # absent authority may adopt this ticket.
             state = initial_state()
-        require_binding(state, release, release_sha, allow_initial=True)
+        else:
+            if state.get("bound_release_sha256") is not None:
+                require_binding(state, release, release_sha)
         if state.get("pending_audit"):
             raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
                                  {"event_id": state.get("event_id")})
@@ -1160,6 +1188,10 @@ def command_begin_write(args):
                                  {"slot_phase": state["slot"].get("phase")})
         if state.get("write_lease"):
             raise AdmissionError("WRITE_LEASE_ALREADY_HELD", {"lease": state["write_lease"]})
+        if not authority_absent and state.get("bound_release_sha256") is None:
+            # An existing authority without a binding is never adopted.
+            raise AdmissionError("RELEASE_NOT_BOUND_TO_AUTHORITY",
+                                 {"bound": None, "given": release_sha})
         lease = {
             "owner_task": args.owner_task,
             "nonce": "nonce-" + secrets.token_hex(12),
@@ -1532,7 +1564,31 @@ def _write_receipt(artefact_root, run_id, command_id, capture_basename, event_id
         "created_at": now_iso(),
     }
     path = directory / (str(run_id) + ".json")
-    atomic_write_bytes(path, _encode_json(payload))
+    # The per-run receipt is created once and is never overwritten.  A receipt
+    # that could not be written completely stays on disk and blocks: it is
+    # never deleted and rewritten behind the back of the operator.
+    try:
+        handle = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        raise AdmissionError("RECEIPT_ALREADY_EXISTS", {"path": str(path)})
+    except OSError as error:
+        raise AdmissionError("RECEIPT_OPEN_FAILED",
+                             {"path": str(path), "errno": error.errno})
+    try:
+        stream = os.fdopen(handle, "wb")
+    except OSError as error:
+        os.close(handle)
+        raise AdmissionError("RECEIPT_WRITE_FAILED",
+                             {"path": str(path), "errno": error.errno})
+    try:
+        with stream:
+            stream.write(_encode_json(payload))
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError as error:
+        raise AdmissionError("RECEIPT_WRITE_FAILED",
+                             {"path": str(path), "errno": error.errno})
+    _fsync_dir(directory)
     return path
 
 
@@ -1564,7 +1620,7 @@ def command_run(args):
 
     # The expensive hashing happens outside the lock; the sequence is checked
     # again inside the authority transaction.
-    preflight_sequence = read_state_sequence(authority)
+    preflight_view, preflight_sequence = read_state_preflight(authority)
     source_problems = verify_recorded_source(project_root, release)
     scope_problems = verify_source_scope(project_root, release)
     protected_problems = verify_protected(project_root, release)
@@ -1592,14 +1648,23 @@ def command_run(args):
     # in the one authority transaction.
     with AuthorityLock(authority):
         state = read_authority_state(authority)
-        if state is None:
+        authority_absent = state is None
+        if authority_absent:
+            # No authority state exists at all: this is the only moment at
+            # which this ticket may bind itself for the first time.  The
+            # adoption happens in the very same transaction that commits the
+            # STARTING reservation below.
             state = initial_state()
-        require_binding(state, release, release_sha, allow_initial=True)
+        else:
+            # An existing authority is never a fresh project.  A foreign
+            # binding is refused at once; a null binding is refused after the
+            # specific integrity checks below, so that an unfinished or
+            # blocked authority is still reported for what it is.
+            if state.get("bound_release_sha256") is not None:
+                require_binding(state, release, release_sha)
         if state.get("pending_audit"):
             raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
                                  {"event_id": state.get("event_id")})
-        if state.get("admission") == "BLOCKED":
-            raise AdmissionError("ADMISSION_BLOCKED", {"reason": state.get("blocked_reason")})
         if slot_is_unknown(state):
             raise AdmissionError("UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY", {"slot": state.get("slot")})
         if slot_is_active(state):
@@ -1608,15 +1673,27 @@ def command_run(args):
                                   "run_id": state["slot"].get("run_id")})
         if state.get("write_lease"):
             raise AdmissionError("WRITE_LEASE_HOLDS_NO_RUN", {"lease": state["write_lease"]})
+        if state.get("admission") == "BLOCKED":
+            raise AdmissionError("ADMISSION_BLOCKED", {"reason": state.get("blocked_reason")})
         current_sequence = state.get("sequence")
-        if preflight_sequence is not None and current_sequence != preflight_sequence:
+        if preflight_view == "absent":
+            # The authority was absent during the preflight: an authority that
+            # exists now is a competing client, never a fresh project.
+            if not authority_absent:
+                raise AdmissionError("STATE_CHANGED_DURING_PREFLIGHT",
+                                     {"preflight": "absent", "current": "present"})
+        elif preflight_view == "present":
+            if authority_absent or current_sequence != preflight_sequence:
+                raise AdmissionError("STATE_CHANGED_DURING_PREFLIGHT",
+                                     {"preflight_sequence": preflight_sequence,
+                                      "current_sequence": current_sequence})
+        else:
             raise AdmissionError("STATE_CHANGED_DURING_PREFLIGHT",
-                                 {"preflight_sequence": preflight_sequence,
-                                  "current_sequence": current_sequence})
-        if state.get("generation") != release["generation"]:
-            raise AdmissionError("GENERATION_MISMATCH",
-                                 {"bound": state.get("generation"),
-                                  "given": release["generation"]})
+                                 {"preflight": "unknown"})
+        if not authority_absent and state.get("bound_release_sha256") is None:
+            # An existing authority without a binding is never adopted.
+            raise AdmissionError("RELEASE_NOT_BOUND_TO_AUTHORITY",
+                                 {"bound": None, "given": release_sha})
         # The capture occupancy is checked again inside the transaction.
         assert_capture_absent(recorder_dir, basename)
         slot = {
@@ -1720,7 +1797,7 @@ def command_run(args):
     # From here on the returned child belongs to this owner, forever.
     recorder_epoch = {"pid": owned.child.pid, "identity_verified": False, "missing": []}
     identity_error = None
-    persist_error = None
+    persist_error = {"persisted": False, "reason": "RUNNING_NOT_PERSISTED", "detail": {}}
     outer = None
     try:
         try:
@@ -1755,8 +1832,12 @@ def command_run(args):
                 commit_event(authority, state, "run-running",
                              {"run_id": run_id, "recorder_pid": owned.child.pid,
                               "identity_verified": bool(verified)})
+                persist_error = {"persisted": True}
         except AdmissionError as error:
-            persist_error = {"reason": error.reason, "detail": error.detail}
+            persist_error = {"persisted": False, "reason": error.reason, "detail": error.detail}
+        except OSError as error:
+            persist_error = {"persisted": False, "reason": "RAW_" + type(error).__name__,
+                             "detail": {"message": str(error)}}
     finally:
         # The same owner waits for this child exactly once, whatever happened.
         outer = owned.wait()
@@ -1822,6 +1903,13 @@ def command_run(args):
         metadata_problems = metadata_problems + [{"problem": "resource_group_not_clean",
                                                   "resource_status": resource_status,
                                                   "live_group_members": live_members}]
+    if not persist_error.get("persisted"):
+        # A persist failure is never covered up by a later clean group
+        # observation: the successor has no reliable epoch of the child.
+        resource_status = "UNKNOWN"
+        metadata_ok = False
+        metadata_problems = metadata_problems + [{"problem": "recorder_epoch_not_persisted",
+                                                  "detail": persist_error}]
 
     source_post = digest_rows(project_root, release, "recorded_source")
     protected_post = digest_rows(project_root, release, "protected_inputs")
@@ -1866,6 +1954,8 @@ def command_run(args):
     terminal_error = None
     event_id = None
     sequence = None
+    target_admission = "BLOCKED"
+    target_blocked_reason = None
     try:
         with AuthorityLock(authority):
             state = read_authority_state(authority) or initial_state()
@@ -1905,17 +1995,24 @@ def command_run(args):
             state["history"] = history[-HISTORY_LIMIT:]
             state["phase"] = slot["phase"]
             if resource_status != "CLEAN":
-                state["admission"] = "BLOCKED"
-                state["blocked_reason"] = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
+                target_admission = "BLOCKED"
+                target_blocked_reason = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
             elif not metadata_ok:
-                state["admission"] = "BLOCKED"
-                state["blocked_reason"] = "TERMINAL_WITH_INVALID_METADATA"
+                target_admission = "BLOCKED"
+                target_blocked_reason = "TERMINAL_WITH_INVALID_METADATA"
             elif sidecar_path is None or credential_error is not None:
-                state["admission"] = "BLOCKED"
-                state["blocked_reason"] = "EVIDENCE_ARTEFACT_NOT_PERSISTED"
+                target_admission = "BLOCKED"
+                target_blocked_reason = "EVIDENCE_ARTEFACT_NOT_PERSISTED"
             else:
-                state["admission"] = "READY"
-                state["blocked_reason"] = None
+                target_admission = "READY"
+                target_blocked_reason = None
+            # The terminal facts are committed first and always blocked: the
+            # receipt that has to bind this very event does not exist yet, so
+            # the admission is published by a later transaction.
+            state["admission"] = "BLOCKED"
+            state["blocked_reason"] = (target_blocked_reason
+                                       if target_admission != "READY"
+                                       else "RECEIPT_PENDING")
             state, event_id, sequence = commit_event(
                 authority, state, "run-terminal",
                 {"run_id": slot.get("run_id"), "inner_exit": slot.get("inner_exit"),
@@ -1931,6 +2028,7 @@ def command_run(args):
 
     receipt_path = None
     receipt_error = None
+    receipt_sha = None
     if event_id is not None:
         try:
             receipt_path = _write_receipt(
@@ -1940,13 +2038,69 @@ def command_run(args):
                 credential_path,
                 sha256_file(credential_path) if credential_path else None,
                 metadata_details.get("inner_exit"), outer, resource_status, recorder_epoch)
+            receipt_sha = sha256_file(receipt_path)
         except (AdmissionError, OSError) as error:
             receipt_error = {"reason": getattr(error, "reason", type(error).__name__),
                              "detail": getattr(error, "detail", str(error))}
 
+    # The admission is published only after the receipt that binds the
+    # committed terminal event is on disk.  The publish is an ordinary
+    # authority transaction: it re-reads the authority and refuses to
+    # overwrite anything that happened in between.
+    admitted_event_id = None
+    admitted_sequence = None
+    publish_error = None
+    if (terminal_error is None and event_id is not None and receipt_path is not None
+            and receipt_error is None and target_admission == "READY"):
+        try:
+            with AuthorityLock(authority):
+                current = read_authority_state(authority) or initial_state()
+                if current.get("pending_audit"):
+                    raise AdmissionError("PENDING_AUDIT_NOT_CLEARED",
+                                         {"event_id": current.get("event_id")})
+                if current.get("bound_release_sha256") != release_sha:
+                    raise AdmissionError("RELEASE_NOT_BOUND_TO_AUTHORITY",
+                                         {"bound": current.get("bound_release_sha256"),
+                                          "given": release_sha})
+                if current.get("bound_owner_task") != release["owner_task"]:
+                    raise AdmissionError("OWNER_TASK_MISMATCH",
+                                         {"bound": current.get("bound_owner_task"),
+                                          "given": release["owner_task"]})
+                if current.get("generation") != release["generation"]:
+                    raise AdmissionError("GENERATION_MISMATCH",
+                                         {"bound": current.get("generation"),
+                                          "given": release["generation"]})
+                current_slot = current.get("slot") or {}
+                if current_slot.get("run_id") != run_id:
+                    raise AdmissionError("RUN_IDENTITY_MISMATCH",
+                                         {"authoritative_run_id": current_slot.get("run_id"),
+                                          "given_run_id": run_id})
+                if current_slot.get("phase") not in ("TERMINAL", "UNKNOWN"):
+                    raise AdmissionError("SLOT_IDENTITY_MISMATCH",
+                                         {"slot_phase": current_slot.get("phase")})
+                if current.get("event_id") != event_id or current.get("sequence") != sequence:
+                    raise AdmissionError("TERMINAL_EVENT_CHANGED",
+                                         {"authoritative_event_id": current.get("event_id"),
+                                          "terminal_event_id": event_id})
+                if sha256_file(receipt_path) != receipt_sha:
+                    raise AdmissionError("RECEIPT_DIGEST_CHANGED",
+                                         {"receipt": str(receipt_path)})
+                published = dict(current)
+                published["admission"] = "READY"
+                published["blocked_reason"] = None
+                published, admitted_event_id, admitted_sequence = commit_event(
+                    authority, published, "run-admitted",
+                    {"run_id": run_id, "terminal_event_id": event_id,
+                     "terminal_sequence": sequence, "receipt": str(receipt_path),
+                     "receipt_sha256": receipt_sha})
+                state = published
+        except (AdmissionError, OSError) as error:
+            publish_error = {"reason": getattr(error, "reason", type(error).__name__),
+                             "detail": getattr(error, "detail", str(error))}
+
     admitted = bool(
-        state.get("admission") == "READY"
-        and event_id is not None
+        admitted_event_id is not None
+        and publish_error is None
         and receipt_path is not None
         and sidecar_path is not None
         and terminal_error is None
@@ -1977,7 +2131,12 @@ def command_run(args):
         "terminal_persist_error": terminal_error,
         "receipt_path": str(receipt_path) if receipt_path else None,
         "receipt_error": receipt_error,
+        "receipt_sha256": receipt_sha,
+        "admitted_event_id": admitted_event_id,
+        "admitted_sequence": admitted_sequence,
+        "publish_error": publish_error,
         "identity_persist_error": persist_error,
+        "identity_persist": persist_error,
         "cancel_requested": bool((state.get("slot") or {}).get("cancel_requested")),
         "admission": state.get("admission"),
         "blocked_reason": state.get("blocked_reason"),

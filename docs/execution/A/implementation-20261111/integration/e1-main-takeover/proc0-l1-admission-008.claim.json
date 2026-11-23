@@ -1,0 +1,1 @@
+{"runner_version": 3, "name": "proc0-l1-admission-008", "argv": ["/usr/bin/python3.12", "-I", "-S", "-B", "tests/process/test_delivery_admission.py"], "claimed_at": "2026-11-23T04:12:01.265963+00:00"}

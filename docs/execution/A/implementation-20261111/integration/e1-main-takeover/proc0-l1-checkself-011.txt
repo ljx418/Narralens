@@ -1,0 +1,32 @@
+{
+  "business_acceptance": false,
+  "negative_branches": [
+    "assertion_not_reached_in_log",
+    "capture_from_another_case",
+    "complete_packet_admitted",
+    "credential_cleanup_source_differs",
+    "credential_is_not_an_object",
+    "credential_references_another_credential",
+    "empty_evidence",
+    "external_capture_path",
+    "external_sidecar_path",
+    "missing_contract_binding",
+    "missing_l1_direct",
+    "missing_l3_expected_failure",
+    "missing_l3_success",
+    "partial_status",
+    "receipt_names_an_uncommitted_event",
+    "replaced_release_reference",
+    "sidecar_inner_differs_from_originals",
+    "sidecar_is_not_an_object",
+    "stage_alias_swapped",
+    "terminal_receipt_missing",
+    "trimmed_case_inventory",
+    "trimmed_source_inventory",
+    "unapproved_same_source_stage",
+    "wrong_evidence_level",
+    "wrong_external_sha_rejected"
+  ],
+  "note": "metadata admission only; no product, runtime or review acceptance is implied",
+  "scope": "SYNTHETIC_METADATA_ONLY"
+}

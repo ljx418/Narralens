@@ -370,6 +370,58 @@ class RunnerCase(unittest.TestCase):
     def credential_of(self, payload):
         return json.loads(Path(payload["credential_path"]).read_text())
 
+    def guard_state_writes(self, target_action, stage):
+        """Fail one write stage of one authority action; the real commit_event runs.
+
+        stage is "finalize" (the state(pending=false) replace that finalises the
+        event) or "journal" (the append of the journal record).  The injection
+        is bound to the action that is really staged, never to a global write
+        counter, and it fires exactly once at that stage.
+        """
+        real_write = run_delivery.atomic_write_bytes
+        real_open = builtins.open
+        seen = {"staged": [], "failed": []}
+
+        def guarded_write(path, data):
+            if not str(path).endswith(run_delivery.STATE_FILENAME):
+                return real_write(path, data)
+            payload = json.loads(data)
+            if payload.get("pending_audit") is True:
+                seen["staged"].append((payload.get("pending_event") or {}).get("action"))
+                return real_write(path, data)
+            if stage == "finalize" and seen["staged"] and seen["staged"][-1] == target_action:
+                seen["failed"].append(target_action)
+                raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
+            return real_write(path, data)
+
+        def guarded_open(file, mode="r", *args, **kwargs):
+            if (stage == "journal" and "a" in mode
+                    and str(file).endswith(run_delivery.JOURNAL_FILENAME)
+                    and seen["staged"] and seen["staged"][-1] == target_action):
+                seen["failed"].append(target_action)
+                raise OSError(13, "journal append refused")
+            return real_open(file, mode, *args, **kwargs)
+
+        return guarded_write, guarded_open, seen
+
+    def assert_authority_is_not_executable(self, state):
+        """A blocked authority is neither published nor reported as executable.
+
+        Blocking and a pending audit are two different facts: the caller says
+        which one it expects, this helper only checks that the authority is
+        not executable and that status agrees with the state on disk.
+        """
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "an unadmitted authority is never executable")
+        code, payload = self.cli("status")
+        self.assertEqual(code, 0)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "status never reports a blocked authority as executable")
+        self.assertEqual(payload["pending_audit"], bool(state.get("pending_audit")),
+                         "status reports the pending fact of the real state")
+        self.assertEqual(payload["state_admission"], state.get("admission"),
+                         "the raw fact stays visible next to the effective admission")
+
     # -- PROC0 cases --------------------------------------------------------
 
     def test_proc0_01_unknown_command_and_bad_release_are_refused(self):
@@ -932,27 +984,505 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(payload["reason"], "STATE_CHANGED_DURING_PREFLIGHT")
         self.assertEqual(self.fake.calls, [], "a late client must not start a process")
 
-    def test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event(self):
-        real_write = run_delivery.atomic_write_bytes
-        counter = {"n": 0}
+    def test_a_failed_running_persist_blocks_the_admission(self):
+        """A run-running persist failure is recorded and never admits the run."""
+        real_commit = run_delivery.commit_event
 
-        def failing_second(path, data):
-            counter["n"] += 1
-            if counter["n"] >= 2:
+        def failing_persist(authority, new_state, action, detail=None):
+            if action == "run-running":
                 raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
-            return real_write(path, data)
+            return real_commit(authority, new_state, action, detail)
 
-        with mock.patch.object(run_delivery, "atomic_write_bytes", failing_second):
+        with mock.patch.object(run_delivery, "commit_event", failing_persist):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        self.assertFalse(payload["identity_persist"]["persisted"])
+        self.assertEqual(payload["identity_persist"]["reason"], "STATE_REPLACE_FAILED")
+        self.assertEqual(payload["identity_persist_error"], payload["identity_persist"])
+        self.assertEqual(payload["resource_status"], "UNKNOWN")
+        self.assertFalse(payload["metadata_ok"])
+        self.assertTrue(any(problem.get("problem") == "recorder_epoch_not_persisted"
+                            for problem in payload["metadata_problems"]))
+        self.assertEqual(payload["admission"], "BLOCKED")
+        self.assertIsNone(payload["admitted_event_id"], "no admission event is published")
+        self.assertTrue(self.fake.wait_called, "the owner still waits for its child")
+        state = self.state()
+        self.assertEqual(state["admission"], "BLOCKED")
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        if receipt.exists():
+            receipt_payload = json.loads(receipt.read_text())
+            self.assertNotEqual(receipt_payload.get("resource_status"), "CLEAN",
+                                "the receipt never claims a settled qualification")
+        self.assertEqual(len(self.fake.calls), 1)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(len(self.fake.calls), 1, "a later run starts no second child")
+
+    def test_a_raw_running_persist_error_is_recorded_and_blocks_the_admission(self):
+        """A raw OSError from the persist is recorded as RAW_ and blocks the admission."""
+        real_commit = run_delivery.commit_event
+
+        def failing_persist(authority, new_state, action, detail=None):
+            if action == "run-running":
+                raise OSError("raw write failure")
+            return real_commit(authority, new_state, action, detail)
+
+        with mock.patch.object(run_delivery, "commit_event", failing_persist):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        self.assertFalse(payload["identity_persist"]["persisted"])
+        self.assertEqual(payload["identity_persist"]["reason"], "RAW_OSError")
+        self.assertEqual(payload["resource_status"], "UNKNOWN")
+        self.assertFalse(payload["metadata_ok"])
+        self.assertEqual(payload["admission"], "BLOCKED")
+        self.assertIsNone(payload["admitted_event_id"], "no admission event is published")
+        self.assertTrue(self.fake.wait_called, "the owner still waits for its child")
+        self.assertEqual(len(self.fake.calls), 1)
+
+    def test_the_first_run_binds_the_approved_release_once(self):
+        """A really absent authority adopts the ticket once, in the STARTING commit."""
+        release = self.make_release(generation=6)
+        self.write_release(release)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.fake.calls), 1, "the first run starts exactly one child")
+        self.assertTrue(self.fake.wait_called, "the owner of the returned child waits")
+        state = self.state()
+        self.assertEqual(state["bound_release_sha256"], self.release_sha)
+        self.assertEqual(state["bound_owner_task"], self.owner_task)
+        self.assertEqual(state["generation"], 6)
+        self.assertEqual(state["slot"]["release_sha256"], self.release_sha)
+        self.assertEqual(state["admission"], "READY",
+                         "a complete commit publishes the target admission")
+        self.assertTrue(payload["identity_persist"]["persisted"],
+                        "a complete run persists its running state")
+        self.assertEqual(payload["resource_status"], "CLEAN")
+        self.assertTrue(payload["admitted"])
+        code, status_payload = self.cli("status")
+        self.assertEqual(status_payload["admission"], "READY",
+                         "a fully committed authority is executable")
+        self.assertFalse(status_payload["pending_audit"])
+
+    def test_a_bound_authority_with_another_generation_is_refused(self):
+        """A bound authority keeps its generation: a mismatch starts nothing."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        state = self.state()
+        state["generation"] = 99
+        run_delivery.commit_event(self.authority, state, "seed-generation")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "GENERATION_MISMATCH")
+        self.assertEqual(len(self.fake.calls), 1, "a refused generation starts no second process")
+        self.assertEqual(self.state()["generation"], 99,
+                         "the generation of a bound authority is never overwritten")
+
+    def test_an_existing_unbound_authority_is_never_a_fresh_project(self):
+        """An authority without a binding is refused, never silently adopted."""
+        run_delivery.commit_event(self.authority, run_delivery.initial_state(), "seed-unbound")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "RELEASE_NOT_BOUND_TO_AUTHORITY")
+        self.assertEqual(self.fake.calls, [], "an unbound authority starts no process")
+        self.assertIsNone(self.state()["bound_release_sha256"],
+                          "an existing authority is never adopted by a fresh ticket")
+
+    def test_another_owner_cannot_reset_the_bound_authority(self):
+        """The bound owner belongs to the binding: another owner starts nothing."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        bound = self.state()["bound_release_sha256"]
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c",
+                                 owner_task="another-owner")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "OWNER_TASK_MISMATCH")
+        self.assertEqual(len(self.fake.calls), 1, "another owner starts no second process")
+        self.assertEqual(self.state()["bound_release_sha256"], bound,
+                         "the bound release of the authority is not reset")
+
+    def test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event(self):
+        """A journal failure after the child exists keeps the owner responsible for it."""
+        waits = {"n": 0}
+        real_popen = self.fake.popen
+
+        def counting_popen(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            real_wait = child.wait
+
+            def counted():
+                waits["n"] += 1
+                return real_wait()
+
+            child.wait = counted
+            return child
+
+        guarded_write, guarded_open, seen = self.guard_state_writes("run-running", "journal")
+        with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
+                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
+                mock.patch("builtins.open", guarded_open):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "a run whose terminal event cannot be committed is not admitted")
+        self.assertEqual(payload["status"], "NOT_ADMITTED")
+        self.assertFalse(payload["admitted"])
+        self.assertEqual(seen["failed"], ["run-running"],
+                         "the journal failure was the run-running one and no other")
+        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        self.assertEqual(waits["n"], 1,
+                         "the original owner waits for the returned child exactly once")
+        self.assertIsNone(payload["receipt_path"], "no terminal receipt is written for it")
+        self.assertEqual(payload["identity_persist_error"]["reason"],
+                         "JOURNAL_APPEND_FAILED_PENDING_AUDIT",
+                         "the run-running journal is the one that failed")
+        self.assertEqual(payload["terminal_persist_error"]["reason"],
+                         "PENDING_AUDIT_NOT_CLEARED",
+                         "the terminal event is refused by the pending audit")
         state = self.state()
         self.assertTrue(state["pending_audit"], "the unfinished event stays pending")
-        self.assertIsNotNone(state["pending_event"])
+        self.assertEqual(state["pending_event"]["action"], "run-running")
+        self.assert_authority_is_not_executable(state)
+        pending_event_id = state["pending_event"]["event_id"]
 
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
         self.assertEqual(code, 2)
         self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(len(self.fake.calls), 1, "a later event starts no second child")
+        self.assertEqual(self.state()["pending_event"]["event_id"], pending_event_id,
+                         "a later event never clears the pending event")
+
+    def test_the_starting_reservation_that_cannot_be_committed_starts_no_child(self):
+        """A reservation that cannot be committed starts no child and waits for none."""
+        guarded_write, guarded_open, seen = self.guard_state_writes("run-starting", "finalize")
+        with mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "STATE_FINALIZE_FAILED_PENDING_AUDIT")
+        self.assertEqual(seen["failed"], ["run-starting"],
+                         "the injected stage was the run-starting finalize")
+        self.assertEqual(self.fake.calls, [], "an uncommitted reservation starts no child")
+        self.assertFalse(self.fake.wait_called, "there is no child to wait for")
+        state = self.state()
+        self.assertTrue(state["pending_audit"], "the unfinished event stays pending")
+        self.assertEqual(state["pending_event"]["action"], "run-starting")
+        self.assert_authority_is_not_executable(state)
+
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(self.fake.calls, [], "a later event starts no child either")
+
+    def test_a_terminal_journal_failure_leaves_no_receipt_and_no_admission(self):
+        """The terminal event is not admitted when its journal append fails."""
+        waits = {"n": 0}
+        real_popen = self.fake.popen
+
+        def counting_popen(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            real_wait = child.wait
+
+            def counted():
+                waits["n"] += 1
+                return real_wait()
+
+            child.wait = counted
+            return child
+
+        guarded_write, guarded_open, seen = self.guard_state_writes("run-terminal", "journal")
+        with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
+                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
+                mock.patch("builtins.open", guarded_open):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["status"], "NOT_ADMITTED")
+        self.assertFalse(payload["admitted"])
+        self.assertEqual(seen["failed"], ["run-terminal"], "the terminal journal was the target")
+        self.assertEqual(payload["terminal_persist_error"]["reason"],
+                         "JOURNAL_APPEND_FAILED_PENDING_AUDIT")
+        self.assertIsNone(payload["receipt_path"], "no terminal receipt for an uncommitted terminal")
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertFalse(receipt.exists(), "no terminal receipt file is written")
         self.assertEqual(len(self.fake.calls), 1)
+        self.assertEqual(waits["n"], 1, "the owner waits for the returned child exactly once")
+        state = self.state()
+        self.assertTrue(state["pending_audit"], "the unfinished event stays pending")
+        self.assertEqual(state["pending_event"]["action"], "run-terminal")
+        self.assert_authority_is_not_executable(state)
+
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(len(self.fake.calls), 1, "a later event starts no second child")
+
+    def test_a_cancel_journal_failure_keeps_the_in_flight_owner_responsible(self):
+        """A cancel whose journal fails leaves the in-flight owner waiting for its child.
+
+        The child here is the FakeRecorder mock, started by the production
+        command_run inside a real thread.  What is under test is the owner's
+        responsibility for the child it has already got, not a kernel child.
+        """
+        gate = threading.Event()
+        self.fake.wait_gate = gate
+        waits = {"n": 0}
+        wait_entered = threading.Event()
+        real_popen = self.fake.popen
+
+        def counting_popen(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            real_wait = child.wait
+
+            def counted():
+                waits["n"] += 1
+                # The production wait is called after the authority lock is
+                # released, so this point proves both facts at once.
+                wait_entered.set()
+                return real_wait()
+
+            child.wait = counted
+            return child
+
+        guarded_write, guarded_open, seen = self.guard_state_writes("request-cancel", "journal")
+        holder = {}
+
+        def worker():
+            try:
+                holder["result"] = run_delivery.command_run(self.run_args())
+            except run_delivery.AdmissionError as error:
+                holder["result"] = {"status": "REJECTED", "reason": error.reason}
+
+        with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
+                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
+                mock.patch("builtins.open", guarded_open):
+            thread = threading.Thread(target=worker, daemon=True)
+            thread.start()
+            try:
+                self.assertTrue(wait_entered.wait(20),
+                                "the owner must have entered the wait for its child")
+                state = run_delivery.read_authority_state(self.authority)
+                self.assertIsNotNone(state)
+                self.assertEqual((state.get("slot") or {}).get("phase"), "RUNNING",
+                                 "the run reached a persisted RUNNING state")
+                self.assertFalse(state.get("pending_audit"))
+                self.assertFalse((self.authority / run_delivery.LOCK_FILENAME).exists(),
+                                 "the short lock is released before the owner waits")
+                self.assertEqual(len(self.fake.calls), 1,
+                                 "the child is started before the cancel request")
+
+                code, payload = self.cli("request-cancel", "--run-id", "run-a")
+                self.assertEqual(code, 2)
+                self.assertEqual(payload["reason"], "JOURNAL_APPEND_FAILED_PENDING_AUDIT")
+                self.assertEqual(seen["failed"], ["request-cancel"], "the cancel journal was the target")
+                state = self.state()
+                self.assertTrue(state["pending_audit"], "the unfinished event stays pending")
+                self.assertEqual(state["pending_event"]["action"], "request-cancel")
+                self.assert_authority_is_not_executable(state)
+                pending_event_id = state["pending_event"]["event_id"]
+            finally:
+                gate.set()
+                # The mocked wait is bounded, so the same owner finishes on
+                # its own: the join is exact and no thread outlives this test.
+                thread.join()
+        self.assertFalse(thread.is_alive(), "the worker thread must be finished")
+        result = holder["result"]
+        self.assertIn("resource_status", result,
+                      "the run returned its own facts; an unknown thread is not CLEAN")
+        self.assertFalse(result.get("admitted", False),
+                         "a run whose terminal event is refused is not admitted")
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+        self.assertEqual(waits["n"], 1,
+                         "the original owner waits for the returned child exactly once")
+        state = self.state()
+        self.assertEqual(state["pending_event"]["event_id"], pending_event_id,
+                         "the later terminal event never clears the pending event")
+        self.assertEqual(state["pending_event"]["action"], "request-cancel")
+
+    def test_the_admission_is_published_after_the_receipt_binds_the_terminal_event(self):
+        """The receipt binds the committed terminal event; only then is READY published."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertTrue(payload["admitted"])
+        self.assertEqual(payload["admission"], "READY")
+        receipt = json.loads(Path(payload["receipt_path"]).read_text())
+        self.assertEqual(receipt["event_id"], payload["terminal_event_id"])
+        self.assertEqual(receipt["sequence"], payload["terminal_sequence"])
+        self.assertNotEqual(payload["admitted_event_id"], payload["terminal_event_id"],
+                            "the terminal event is never swapped for the publish event")
+        self.assertIsNone(payload["publish_error"])
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("run-terminal", actions)
+        self.assertIn("run-admitted", actions)
+        self.assertEqual(self.state()["admission"], "READY")
+
+    def test_a_receipt_failure_leaves_the_authority_blocked_and_starts_no_second_child(self):
+        """A receipt that cannot be written is not admitted and keeps the authority blocked."""
+        with mock.patch.object(run_delivery.os, "fdopen",
+                               side_effect=OSError(5, "receipt stream refused")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["status"], "NOT_ADMITTED")
+        self.assertFalse(payload["admitted"])
+        self.assertIsNone(payload["receipt_path"])
+        self.assertIsNotNone(payload["receipt_error"])
+        self.assertEqual(payload["receipt_error"]["reason"], "RECEIPT_WRITE_FAILED")
+        self.assertIsNone(payload["admitted_event_id"])
+        state = self.state()
+        self.assertEqual(state["admission"], "BLOCKED")
+        self.assertEqual(state["blocked_reason"], "RECEIPT_PENDING")
+        self.assertFalse(state["pending_audit"],
+                         "the terminal event was committed; only the receipt failed")
+        self.assert_authority_is_not_executable(state)
+        self.assertEqual(len(self.fake.calls), 1, "only the first run started a child")
+
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(len(self.fake.calls), 1, "a blocked authority starts no second child")
+
+    def test_a_publish_refused_before_the_commit_keeps_the_receipt_and_the_blocked_authority(self):
+        """A publish refused at its entry leaves the receipt and the blocked authority.
+
+        This is the honest entry layer: the publish transaction is not even
+        started.  The failure inside the commit itself is covered by
+        test_a_publish_that_fails_inside_the_commit.
+        """
+        real_commit = run_delivery.commit_event
+
+        def failing_publish(authority, new_state, action, detail=None):
+            if action == "run-admitted":
+                raise run_delivery.AdmissionError("PUBLISH_FAILED", {})
+            return real_commit(authority, new_state, action, detail)
+
+        with mock.patch.object(run_delivery, "commit_event", failing_publish):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["status"], "NOT_ADMITTED")
+        self.assertFalse(payload["admitted"])
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLISH_FAILED")
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertTrue(receipt.exists(), "the receipt written before the publish stays")
+        state = self.state()
+        self.assertEqual(state["admission"], "BLOCKED")
+        self.assertEqual(state["blocked_reason"], "RECEIPT_PENDING")
+        self.assertFalse(state["pending_audit"], "the failed publish leaves no pending behind")
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("run-terminal", actions)
+        self.assertNotIn("run-admitted", actions,
+                         "a refused publish writes no admission event")
+        self.assert_authority_is_not_executable(state)
+
+    def test_a_publish_that_fails_inside_the_commit_keeps_the_pending_audit(self):
+        """A journal failure inside the publish leaves the pending audit in place."""
+        waits = {"n": 0}
+        real_popen = self.fake.popen
+
+        def counting_popen(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            real_wait = child.wait
+
+            def counted():
+                waits["n"] += 1
+                return real_wait()
+
+            child.wait = counted
+            return child
+
+        guarded_write, guarded_open, seen = self.guard_state_writes("run-admitted", "journal")
+        with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
+                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
+                mock.patch("builtins.open", guarded_open):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["status"], "NOT_ADMITTED")
+        self.assertFalse(payload["admitted"])
+        self.assertEqual(seen["failed"], ["run-admitted"], "the publish journal was the target")
+        self.assertEqual(payload["publish_error"]["reason"],
+                         "JOURNAL_APPEND_FAILED_PENDING_AUDIT")
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertTrue(receipt.exists(), "the receipt written before the publish stays")
+        state = self.state()
+        self.assertEqual(state["admission"], "BLOCKED")
+        self.assertTrue(state["pending_audit"], "the unfinished publish stays pending")
+        self.assertEqual(state["pending_event"]["action"], "run-admitted")
+        pending_event_id = state["pending_event"]["event_id"]
+        self.assert_authority_is_not_executable(state)
+        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        self.assertEqual(waits["n"], 1,
+                         "the original owner waits for the returned child exactly once")
+
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(len(self.fake.calls), 1, "a later run starts no second child")
+        self.assertEqual(self.state()["pending_event"]["event_id"], pending_event_id,
+                         "the pending publish is never cleared by a later event")
+
+    def test_the_per_run_receipt_is_created_once_and_never_overwritten(self):
+        """The receipt path is taken once: a second write is refused, the file stays."""
+        root = self.root / "receipt-artefact"
+        args = (root, "run-a", "direct", "capture-a", "evt-1", 3,
+                "0" * 64, {}, None, None, None, None, 0, 0, "CLEAN", {})
+        first = run_delivery._write_receipt(*args)
+        self.assertTrue(first.is_file())
+        content = first.read_bytes()
+        refused = None
+        try:
+            run_delivery._write_receipt(*args)
+        except run_delivery.AdmissionError as error:
+            refused = error
+        self.assertIsNotNone(refused, "a second receipt for the same run is refused")
+        self.assertEqual(refused.reason, "RECEIPT_ALREADY_EXISTS")
+        self.assertEqual(first.read_bytes(), content,
+                         "the existing receipt is never overwritten")
+
+    def test_a_failed_receipt_write_keeps_the_file_and_blocks_the_next_one(self):
+        """A receipt that could not be written completely stays and blocks the path."""
+        root = self.root / "receipt-artefact"
+        args = (root, "run-b", "direct", "capture-b", "evt-2", 4, "0" * 64, {},
+                None, None, None, None, 0, 0, "CLEAN", {})
+        failed = None
+        with mock.patch.object(run_delivery.os, "fsync", side_effect=OSError(5, "fsync refused")):
+            try:
+                run_delivery._write_receipt(*args)
+            except run_delivery.AdmissionError as error:
+                failed = error
+        self.assertIsNotNone(failed, "a receipt whose fsync fails is not a success")
+        self.assertEqual(failed.reason, "RECEIPT_WRITE_FAILED")
+        path = root / run_delivery.RECEIPTS_DIRNAME / "run-b.json"
+        self.assertTrue(path.exists(), "the failed receipt stays, it is never deleted")
+        refused = None
+        try:
+            run_delivery._write_receipt(*args)
+        except run_delivery.AdmissionError as error:
+            refused = error
+        self.assertIsNotNone(refused)
+        self.assertEqual(refused.reason, "RECEIPT_ALREADY_EXISTS",
+                         "the kept file blocks the next write")
+
+    def test_a_publish_does_not_overwrite_an_event_that_came_in_between(self):
+        """An authority that changed after the receipt is never overwritten by the publish."""
+        real_receipt = run_delivery._write_receipt
+
+        def receipt_then_interleave(*args, **kwargs):
+            path = real_receipt(*args, **kwargs)
+            state = run_delivery.read_authority_state(self.authority) or run_delivery.initial_state()
+            state = dict(state)
+            state["history"] = list(state.get("history") or []) + [{"run_id": "other"}]
+            run_delivery.commit_event(self.authority, state, "interleaved-write", {})
+            return path
+
+        with mock.patch.object(run_delivery, "_write_receipt", receipt_then_interleave):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        self.assertEqual(payload["publish_error"]["reason"], "TERMINAL_EVENT_CHANGED")
+        state = self.state()
+        self.assertEqual(state["admission"], "BLOCKED",
+                         "the publish does not overwrite the interleaved event")
+        self.assertIn({"run_id": "other"}, state["history"],
+                      "the interleaved event survives the refused publish")
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("interleaved-write", actions)
+        self.assertNotIn("run-admitted", actions)
+        self.assert_authority_is_not_executable(state)
 
     def test_the_runner_declares_no_signal_fork_or_reaper_api(self):
         source = TOOL_PATH.read_text()

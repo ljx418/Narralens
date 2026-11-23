@@ -330,7 +330,7 @@ def _epoch_value(epoch, *names):
     return None
 
 
-def check_sidecar(root, evidence, stage, stage_sha, problems):
+def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
     """The sidecar is read only at its derived location and must close the chain."""
     slot_id = evidence.get("slot_id")
     expected_path = derive_sidecar_path(stage, evidence.get("run_id"))
@@ -440,6 +440,34 @@ def check_sidecar(root, evidence, stage, stage_sha, problems):
                 "%s: recorder outer exit %s does not encode inner exit %s"
                 % (slot_id, outer, inner)
             )
+    # The sidecar closes the chain to the original capture in every layer: the
+    # inner exit it claims is the inner exit the capture really recorded.  A
+    # capture that cannot prove its inner exit is never washed into a default.
+    actual_inner = capture_result.get("inner_exit_actual") if isinstance(capture_result, dict) else None
+    if not isinstance(actual_inner, int) or isinstance(actual_inner, bool):
+        problems.append(
+            "%s: the original capture has no verified inner exit, so the sidecar cannot be "
+            "closed against it" % slot_id
+        )
+    elif isinstance(inner, int) and not isinstance(inner, bool) and inner != actual_inner:
+        problems.append(
+            "%s: sidecar inner exit %s differs from the original capture exit %s"
+            % (slot_id, inner, actual_inner)
+        )
+    # The outer exit must agree with the wait fact the sidecar itself recorded.
+    # The bootstrap and the tool runtime layers carry that fact in the same
+    # cleanup field, but a missing wait fact is reported as such and never as
+    # an inner exit problem.
+    waited = cleanup.get("waited_returncode") if isinstance(cleanup, dict) else None
+    if not isinstance(waited, int) or isinstance(waited, bool):
+        problems.append(
+            "%s: sidecar cleanup source has no waited return code" % slot_id
+        )
+    elif isinstance(outer, int) and not isinstance(outer, bool) and outer >= 0 and outer != waited:
+        problems.append(
+            "%s: recorder outer exit %s differs from the waited return code %s"
+            % (slot_id, outer, waited)
+        )
     return sidecar
 
 
@@ -620,7 +648,7 @@ def check_failure_artifact(root, case_id, evidence, stage, capture_result, sidec
             elif sidecar is not None:
                 observed = sidecar.get("cleanup_source") or {}
                 for field in ("kind", "pgid", "observed_members", "undeterminable_entries",
-                              "resource_status"):
+                              "resource_status", "waited_returncode"):
                     if source.get(field) != observed.get(field):
                         problems.append(
                             "%s: the failure artifact cleanup source differs from the sidecar"
@@ -728,7 +756,7 @@ def check_evidence(root, case_id, evidence, slot, release, release_path, release
     stage_sha = digest(stage_path) if stage_path is not None and stage_path.is_file() else None
     allocation = check_slot_chain(case_id, evidence, slot, stage, problems)
     capture_result = check_capture(root, evidence, stage, allocation, problems)
-    sidecar = check_sidecar(root, evidence, stage, stage_sha, problems)
+    sidecar = check_sidecar(root, evidence, stage, stage_sha, capture_result, problems)
     check_terminal_receipt(root, evidence, stage, capture_result, sidecar, problems)
     requirement = evidence.get("expected_failure_requirement")
     if evidence.get("expected_inner_exit") != 0 or requirement is not None:
@@ -1115,7 +1143,7 @@ def build_synthetic_fixture(root):
         return path
 
     def write_runtime_extras(stage_root, run_id, command_id, basename, digests, sidecar_path,
-                              inner_exit, event_id, sequence, assertion=None):
+                              inner_exit, event_id, sequence, stage_sha, assertion=None):
         cleanup_source = {
             "kind": "owned_group_scan", "pgid": 4242, "boot_id": "0" * 32,
             "observed_members": [], "vanished_entries": 0, "undeterminable_entries": 0,
@@ -1191,10 +1219,10 @@ def build_synthetic_fixture(root):
         helper_fail_digests, digest(l3_path), "owned_group_scan")
     pass_credential, pass_receipt = write_runtime_extras(
         l3_root, "example-run-pass", "helper0", "example-helper-pass-001", helper_pass_digests,
-        pass_sidecar, 0, "evt-example-pass", 11)
+        pass_sidecar, 0, "evt-example-pass", 11, digest(l3_path))
     fail_credential, fail_receipt = write_runtime_extras(
         l3_root, "example-run-fail", "helper1", "example-helper-fail-001", helper_fail_digests,
-        fail_sidecar, 1, "evt-example-fail", 12,
+        fail_sidecar, 1, "evt-example-fail", 12, digest(l3_path),
         assertion="TOOL_HELPER_EXPECTED_FAILURE")
     l1_block = {
         "path": str(l1_path), "sha256": digest(l1_path), "phase": "BOOTSTRAP_CODE",
