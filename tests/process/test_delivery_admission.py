@@ -384,10 +384,72 @@ class RunnerCase(unittest.TestCase):
         def fake_open(file, mode="r", *args, **kwargs):
             handle = real_open(file, mode, *args, **kwargs)
             if "w" in mode and str(file).endswith(".recorder.log"):
+                # The fault leaves this handle open.  Removing the temporary
+                # directory does not close a descriptor, so the fixture owns
+                # it and closes it on every path of this test.
+                self.register_fault_handle(handle)
                 return BadClose(handle)
             return handle
 
         return fake_open
+
+    def fd_identity(self, fd):
+        """The (device, inode) of an open descriptor, or None when it is closed."""
+        try:
+            observed = os.fstat(fd)
+        except (OSError, ValueError):
+            return None
+        return (observed.st_dev, observed.st_ino)
+
+    def register_fault_fd(self, fd):
+        """Own a descriptor that a fault injection left open.
+
+        The cleanup is registered on the test itself, so it runs after a
+        normal end and after a failing assertion alike.  It closes the
+        descriptor only when it is still open and still the same resource, so
+        it never closes a descriptor of somebody else.
+        """
+        identity = self.fd_identity(fd)
+        self.addCleanup(self.close_fault_fd, fd, identity)
+        return identity
+
+    def close_fault_fd(self, fd, identity):
+        """Close one descriptor of this fixture when it is provably still open."""
+        if fd is None or identity is None:
+            return False
+        observed = self.fd_identity(fd)
+        if observed is None or observed != identity:
+            return False
+        try:
+            os.close(fd)
+        except OSError:
+            return False
+        return True
+
+    def register_fault_handle(self, handle):
+        """Own a file handle that a fault injection left open."""
+        try:
+            fd = handle.fileno()
+        except (OSError, ValueError):
+            return None
+        identity = self.fd_identity(fd)
+        self.addCleanup(self.close_fault_handle, handle, identity)
+        return identity
+
+    def close_fault_handle(self, handle, identity):
+        """Close one handle of this fixture when it is provably still open."""
+        try:
+            fd = handle.fileno()
+        except (OSError, ValueError):
+            return False
+        observed = self.fd_identity(fd)
+        if observed is None or identity is None or observed != identity:
+            return False
+        try:
+            handle.close()
+        except (OSError, ValueError):
+            return False
+        return True
 
     def seeded_slot(self, phase):
         """A complete slot of this project, shaped like the one the runner writes."""
@@ -410,56 +472,135 @@ class RunnerCase(unittest.TestCase):
         return json.loads(Path(payload["credential_path"]).read_text())
 
     def guard_state_writes(self, target_action, stage):
-        """Fail one write stage of one authority action; the real commit_event runs.
+        """Fail one stage of one authority action at the real primitive.
 
-        stage is "finalize" (the state(pending=false) replace that finalises the
-        event) or "journal" (the append of the journal record).  The injection
-        is bound to the action that is really staged, never to a global write
-        counter, and it fires exactly once at that stage.
+        The runner writes the authority state through a temporary file, so the
+        guard wraps the real file primitive and reads the bytes that are
+        written.  It therefore proves which action it really hit: the staged
+        state carries the pending action and the final write is bound to it.
+
+        stage is "staged", "final", "close", "replace", "sync" or "journal".
         """
-        real_write = run_delivery.atomic_write_bytes
         real_open = builtins.open
+        real_replace = run_delivery.os.replace
+        real_fsync_dir = run_delivery._fsync_dir_strict
         seen = {"staged": [], "failed": []}
+        pending = {"action": None, "staged_closed": False}
+        case = self
 
-        def guarded_write(path, data):
-            if not str(path).endswith(run_delivery.STATE_FILENAME):
-                return real_write(path, data)
-            payload = json.loads(data)
-            if payload.get("pending_audit") is True:
-                seen["staged"].append((payload.get("pending_event") or {}).get("action"))
-                return real_write(path, data)
-            if stage == "finalize" and seen["staged"] and seen["staged"][-1] == target_action:
-                seen["failed"].append(target_action)
-                raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
-            return real_write(path, data)
+        class GuardedWriter:
+            """The real file, with its write and its close under the guard."""
+
+            def __init__(self, handle):
+                self.handle = handle
+
+            def __getattr__(self, name):
+                return getattr(self.handle, name)
+
+            def write(self, data):
+                payload = {}
+                try:
+                    payload = json.loads(data.decode("utf-8"))
+                except (AttributeError, ValueError):
+                    payload = {}
+                if payload.get("pending_audit") is True:
+                    action = (payload.get("pending_event") or {}).get("action")
+                    pending["action"] = action
+                    pending["staged_closed"] = False
+                    seen["staged"].append(action)
+                    if stage == "staged" and action == target_action:
+                        seen["failed"].append(action)
+                        raise OSError(28, "staged write refused")
+                elif pending["action"] == target_action and stage == "final":
+                    seen["failed"].append(target_action)
+                    raise OSError(28, "final write refused")
+                return self.handle.write(data)
+
+            def close(self):
+                if pending["action"] == target_action and stage == "close" \
+                        and pending["staged_closed"]:
+                    seen["failed"].append(target_action)
+                    # The fault leaves this handle open: removing the temporary
+                    # directory does not close it, so the fixture owns it.
+                    case.register_fault_handle(self.handle)
+                    raise OSError(28, "final close refused")
+                pending["staged_closed"] = True
+                return self.handle.close()
 
         def guarded_open(file, mode="r", *args, **kwargs):
             if (stage == "journal" and "a" in mode
-                    and str(file).endswith(run_delivery.JOURNAL_FILENAME)
-                    and seen["staged"] and seen["staged"][-1] == target_action):
-                seen["failed"].append(target_action)
-                raise OSError(13, "journal append refused")
-            return real_open(file, mode, *args, **kwargs)
+                    and str(file).endswith(run_delivery.JOURNAL_FILENAME)):
+                if pending["action"] == target_action:
+                    seen["failed"].append(target_action)
+                    raise OSError(13, "journal append refused")
+                return real_open(file, mode, *args, **kwargs)
+            handle = real_open(file, mode, *args, **kwargs)
+            if "w" in mode and ".state.json.tmp-" in str(file):
+                return GuardedWriter(handle)
+            return handle
 
-        return guarded_write, guarded_open, seen
+        def guarded_replace(src, dst, *args, **kwargs):
+            if stage == "replace" and pending["action"] == target_action:
+                seen["failed"].append(target_action)
+                raise OSError(28, "replace refused")
+            return real_replace(src, dst, *args, **kwargs)
+
+        syncs = {"count": 0}
+
+        def guarded_sync(path):
+            if stage in ("sync", "final_sync") and pending["action"] == target_action:
+                syncs["count"] += 1
+                if stage == "final_sync" and syncs["count"] < 2:
+                    # the staged sync is the first one, the final sync the second
+                    return real_fsync_dir(path)
+                seen["failed"].append(target_action)
+                raise OSError(28, "directory sync refused")
+            return real_fsync_dir(path)
+
+        return guarded_open, guarded_replace, guarded_sync, seen
+
+    def guard_lock_unlink(self, errno=13):
+        """Make the release of the authority lock fail with a real errno."""
+        real_unlink = run_delivery.os.unlink
+
+        def guarded_unlink(path, *args, **kwargs):
+            if str(path).endswith(run_delivery.LOCK_FILENAME):
+                raise OSError(errno, os.strerror(errno))
+            return real_unlink(path, *args, **kwargs)
+
+        return guarded_unlink
 
     def assert_authority_is_not_executable(self, state):
         """A blocked authority is neither published nor reported as executable.
 
-        Blocking and a pending audit are two different facts: the caller says
-        which one it expects, this helper only checks that the authority is
-        not executable and that status agrees with the state on disk.
+        Without a lock the status has a stable snapshot and its raw facts must
+        match the state on disk.  With a lock in place there is no stable
+        snapshot: the status reports the block and leaves the raw facts unknown,
+        and it must not read, write or clear the authority.
         """
+        authority = self.authority
+        locked = (authority / "lock").exists()
+        before = sorted(path.name for path in authority.iterdir()) if authority.is_dir() else []
         self.assertNotEqual(state.get("admission"), "READY",
                             "an unadmitted authority is never executable")
         code, payload = self.cli("status")
         self.assertEqual(code, 0)
         self.assertNotEqual(payload["admission"], "READY",
                             "status never reports a blocked authority as executable")
-        self.assertEqual(payload["pending_audit"], bool(state.get("pending_audit")),
-                         "status reports the pending fact of the real state")
-        self.assertEqual(payload["state_admission"], state.get("admission"),
-                         "the raw fact stays visible next to the effective admission")
+        if locked:
+            self.assertEqual(payload["admission"], "BLOCKED")
+            self.assertEqual(payload["blocked_reason"], "LOCK_IN_PLACE")
+            self.assertIsNone(payload["state"], "no state is read behind a lock")
+            self.assertEqual(payload["state_admission"], "UNKNOWN")
+            self.assertIsNone(payload["pending_audit"],
+                              "an unobservable pending fact is unknown, not false")
+            self.assertEqual(sorted(path.name for path in authority.iterdir()), before,
+                             "the status changes nothing and clears no lock")
+        else:
+            self.assertEqual(payload["pending_audit"], bool(state.get("pending_audit")),
+                             "status reports the pending fact of the real state")
+            self.assertEqual(payload["state_admission"], state.get("admission"),
+                             "the raw fact stays visible next to the effective admission")
 
     # -- PROC0 cases --------------------------------------------------------
 
@@ -766,6 +907,8 @@ class RunnerCase(unittest.TestCase):
         def fake_open(file, mode="r", *args, **kwargs):
             handle = real_open(file, mode, *args, **kwargs)
             if "w" in mode and str(file).endswith(".recorder.log"):
+                # The fault leaves this handle open: the fixture owns it.
+                self.register_fault_handle(handle)
                 return BadClose(handle)
             return handle
 
@@ -1157,9 +1300,9 @@ class RunnerCase(unittest.TestCase):
             child.wait = counted
             return child
 
-        guarded_write, guarded_open, seen = self.guard_state_writes("run-running", "journal")
+        guarded_open, guarded_replace, guarded_sync, seen = self.guard_state_writes(
+            "run-running", "journal")
         with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
-                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
                 mock.patch("builtins.open", guarded_open):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2, "a run whose terminal event cannot be committed is not admitted")
@@ -1175,25 +1318,37 @@ class RunnerCase(unittest.TestCase):
                          "JOURNAL_APPEND_FAILED_PENDING_AUDIT",
                          "the run-running journal is the one that failed")
         self.assertEqual(payload["terminal_persist_error"]["reason"],
-                         "PENDING_AUDIT_NOT_CLEARED",
-                         "the terminal event is refused by the pending audit")
+                         "LOCK_HELD_UNRECOGNISED",
+                         "the retained barrier lock stops the terminal transaction "
+                         "before it reaches the pending audit")
         state = self.state()
         self.assertTrue(state["pending_audit"], "the unfinished event stays pending")
         self.assertEqual(state["pending_event"]["action"], "run-running")
         self.assert_authority_is_not_executable(state)
         pending_event_id = state["pending_event"]["event_id"]
 
+        journal_before = run_delivery.read_journal(self.authority)
+        lock_before = (self.authority / "lock").read_bytes()
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
         self.assertEqual(code, 2)
-        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED",
+                         "the pending audit keeps the barrier, so the next entry hits the lock")
         self.assertEqual(len(self.fake.calls), 1, "a later event starts no second child")
-        self.assertEqual(self.state()["pending_event"]["event_id"], pending_event_id,
+        self.assertEqual(waits["n"], 1, "a later event waits for nothing")
+        state = self.state()
+        self.assertTrue(state["pending_audit"], "the pending audit is untouched")
+        self.assertEqual(state["pending_event"]["event_id"], pending_event_id,
                          "a later event never clears the pending event")
+        self.assertEqual((self.authority / "lock").read_bytes(), lock_before,
+                         "the retained lock is not replaced")
+        self.assertEqual(run_delivery.read_journal(self.authority), journal_before,
+                         "the refused entry commits nothing")
 
     def test_the_starting_reservation_that_cannot_be_committed_starts_no_child(self):
         """A reservation that cannot be committed starts no child and waits for none."""
-        guarded_write, guarded_open, seen = self.guard_state_writes("run-starting", "finalize")
-        with mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write):
+        guarded_open, guarded_replace, guarded_sync, seen = self.guard_state_writes(
+            "run-starting", "final")
+        with mock.patch("builtins.open", guarded_open):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
         self.assertEqual(payload["reason"], "STATE_FINALIZE_FAILED_PENDING_AUDIT")
@@ -1208,7 +1363,8 @@ class RunnerCase(unittest.TestCase):
 
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
         self.assertEqual(code, 2)
-        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED",
+                         "the retained barrier blocks the next entry")
         self.assertEqual(self.fake.calls, [], "a later event starts no child either")
 
     def test_a_terminal_journal_failure_leaves_no_receipt_and_no_admission(self):
@@ -1227,9 +1383,9 @@ class RunnerCase(unittest.TestCase):
             child.wait = counted
             return child
 
-        guarded_write, guarded_open, seen = self.guard_state_writes("run-terminal", "journal")
+        guarded_open, guarded_replace, guarded_sync, seen = self.guard_state_writes(
+            "run-terminal", "journal")
         with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
-                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
                 mock.patch("builtins.open", guarded_open):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
@@ -1250,7 +1406,8 @@ class RunnerCase(unittest.TestCase):
 
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
         self.assertEqual(code, 2)
-        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED",
+                         "the retained barrier blocks the next entry")
         self.assertEqual(len(self.fake.calls), 1, "a later event starts no second child")
 
     def test_a_cancel_journal_failure_keeps_the_in_flight_owner_responsible(self):
@@ -1280,7 +1437,8 @@ class RunnerCase(unittest.TestCase):
             child.wait = counted
             return child
 
-        guarded_write, guarded_open, seen = self.guard_state_writes("request-cancel", "journal")
+        guarded_open, guarded_replace, guarded_sync, seen = self.guard_state_writes(
+            "request-cancel", "journal")
         holder = {}
 
         def worker():
@@ -1290,7 +1448,6 @@ class RunnerCase(unittest.TestCase):
                 holder["result"] = {"status": "REJECTED", "reason": error.reason}
 
         with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
-                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
                 mock.patch("builtins.open", guarded_open):
             thread = threading.Thread(target=worker, daemon=True)
             thread.start()
@@ -1424,9 +1581,9 @@ class RunnerCase(unittest.TestCase):
             child.wait = counted
             return child
 
-        guarded_write, guarded_open, seen = self.guard_state_writes("run-admitted", "journal")
+        guarded_open, guarded_replace, guarded_sync, seen = self.guard_state_writes(
+            "run-admitted", "journal")
         with mock.patch.object(run_delivery.subprocess, "Popen", counting_popen), \
-                mock.patch.object(run_delivery, "atomic_write_bytes", guarded_write), \
                 mock.patch("builtins.open", guarded_open):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
@@ -1449,7 +1606,8 @@ class RunnerCase(unittest.TestCase):
 
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
         self.assertEqual(code, 2)
-        self.assertEqual(payload["reason"], "PENDING_AUDIT_NOT_CLEARED")
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED",
+                         "the retained barrier blocks the next entry")
         self.assertEqual(len(self.fake.calls), 1, "a later run starts no second child")
         self.assertEqual(self.state()["pending_event"]["event_id"], pending_event_id,
                          "the pending publish is never cleared by a later event")
@@ -1512,7 +1670,8 @@ class RunnerCase(unittest.TestCase):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
         self.assertFalse(payload["admitted"])
-        self.assertEqual(payload["publish_error"]["reason"], "TERMINAL_EVENT_CHANGED")
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+                         "an interleaved write is not an allowed late cancel")
         state = self.state()
         self.assertEqual(state["admission"], "BLOCKED",
                          "the publish does not overwrite the interleaved event")
@@ -1658,6 +1817,361 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(len(requests), 1)
         self.assertEqual(requests[0]["terminal_event_id"], terminal["event_id"])
         self.assertIsNotNone(requests[0]["event_id"], "the request carries its own event identity")
+
+    def test_a_directory_sync_failure_after_the_final_replace_keeps_the_barrier(self):
+        """A commit whose directory sync fails is unknown and keeps the barrier."""
+        guarded_open, guarded_replace, guarded_sync, seen = self.guard_state_writes(
+            "run-terminal", "final_sync")
+        with mock.patch("builtins.open", guarded_open), \
+                mock.patch.object(run_delivery, "_fsync_dir_strict", guarded_sync):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(seen["failed"], ["run-terminal"],
+                         "the injected stage was the final directory sync")
+        self.assertFalse(payload["admitted"])
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier stays in place after an unknown commit")
+
+    def test_a_lock_close_failure_after_the_publication_is_not_a_success(self):
+        """A publication whose barrier could not be cleared is never a success."""
+        real_close = run_delivery._close_handle
+        seen = {"role": None, "fd": None, "identity": None, "is_lock_handle": False}
+
+        def failing_close(fd, role="transaction"):
+            if role == "publication":
+                seen["fd"] = fd
+                seen["role"] = role
+                # A real observation, not an isinstance: the descriptor is open
+                # and it is the lock file itself.
+                identity = self.fd_identity(fd)
+                seen["identity"] = identity
+                try:
+                    lock_stat = os.stat(self.authority / run_delivery.LOCK_FILENAME)
+                except OSError:
+                    lock_stat = None
+                if identity is not None and lock_stat is not None:
+                    seen["is_lock_handle"] = identity == (lock_stat.st_dev, lock_stat.st_ino)
+                # The fault leaves the descriptor open.  Removing the temporary
+                # directory does not close it, so the fixture owns it.
+                self.register_fault_fd(fd)
+                raise OSError(5, "close refused")
+            return real_close(fd, role)
+
+        with mock.patch.object(run_delivery, "_close_handle", failing_close):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(seen["role"], "publication",
+                         "the publication lock's own handle was closed")
+        self.assertIsInstance(seen["fd"], int, "the handle was a real descriptor")
+        self.assertTrue(seen["is_lock_handle"],
+                        "the descriptor really is the open lock handle, not just an integer")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        observations = payload["commit_observation"]
+        self.assertTrue(observations)
+        clearances = [item.get("clearance") for item in observations]
+        self.assertIn("HELD", clearances, "the publication barrier was not cleared")
+        blocked = [item for item in observations if item.get("clearance") == "HELD"]
+        self.assertEqual(blocked[0]["commit"]["outcome"], "PROVEN",
+                         "the commit itself was proven before the close failed")
+        self.assertEqual(blocked[0]["cleanup"], "BLOCKED",
+                         "the cleanup of that transaction is blocked")
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier stays in place when its release failed")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED",
+                         "the retained barrier blocks the next entry")
+        # The fixture owns the descriptor of its own fault: the cleanup closes
+        # it on a normal end and after a failing assertion alike.
+        self.close_fault_fd(seen["fd"], seen["identity"])
+        with self.assertRaises(OSError):
+            os.fstat(seen["fd"])
+        self.assertIsNone(self.fd_identity(seen["fd"]),
+                          "the descriptor of the fault is ended after the cleanup")
+
+    def test_a_lock_release_error_keeps_the_lock_and_blocks_the_next_entry(self):
+        """An unlink error keeps the barrier and its real errno."""
+        with mock.patch.object(run_delivery.os, "unlink", self.guard_lock_unlink(13)):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertTrue((self.authority / "lock").exists(),
+                        "a lock that could not be removed stays in place")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED")
+
+    def test_a_late_cancel_between_the_terminal_and_the_publication_is_allowed(self):
+        """A late cancel of the same terminal may stand between terminal and publish."""
+        real_receipt = run_delivery._write_receipt
+        state = {"cancelled": False}
+
+        def receipt_then_cancel(*args, **kwargs):
+            path = real_receipt(*args, **kwargs)
+            if not state["cancelled"]:
+                state["cancelled"] = True
+                code, payload = self.cli("request-cancel", "--run-id", "run-a")
+                self.assertEqual(code, 0)
+                self.assertEqual(payload["result"], "ALREADY_TERMINAL")
+            return path
+
+        with mock.patch.object(run_delivery, "_write_receipt", receipt_then_cancel):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertTrue(payload["admitted"])
+        after = self.state()
+        self.assertEqual(len(after["late_cancel_requests"]), 1)
+        self.assertEqual(after["slot"]["publication"], "COMMITTED")
+        self.assertFalse(after["cancel_requested"],
+                         "a late request never sets the in-flight cancel flag")
+        records = run_delivery.read_journal(self.authority)
+        terminal_events = [record for record in records
+                           if record.get("action") == "run-terminal"]
+        self.assertEqual(len(terminal_events), 1)
+        self.assertEqual(after["slot"]["terminal"]["event_id"],
+                         terminal_events[0]["event_id"],
+                         "the terminal anchor still names the terminal event")
+        actions = [record.get("action") for record in records]
+        self.assertEqual(actions.count("request-cancel-already-terminal"), 1,
+                         "exactly one late event is recorded")
+        self.assertEqual(actions.count("request-cancel"), 0,
+                         "the ordinary request never runs beside a late request")
+
+    def test_a_normal_late_cancel_returns_after_its_barrier_was_cleared(self):
+        """A late cancel of a terminal run succeeds and its barrier is really cleared."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        anchor = self.state()["slot"]["terminal"]
+        self.assertFalse(self.state()["cancel_requested"], "the run itself did not cancel")
+        code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["result"], "ALREADY_TERMINAL")
+        self.assertEqual(payload["commit_observation"]["clearance"], "RELEASED",
+                         "the clearance is settled when the barrier was released")
+        self.assertFalse((self.authority / "lock").exists(), "the barrier was cleared")
+        state = self.state()
+        self.assertEqual(len(state["late_cancel_requests"]), 1)
+        self.assertEqual(state["slot"]["terminal"], anchor,
+                         "the terminal anchor is unchanged by a late request")
+        self.assertFalse(state["cancel_requested"],
+                         "a late request never sets the in-flight cancel flag")
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertEqual(actions.count("request-cancel-already-terminal"), 1,
+                         "exactly one late event is recorded")
+        self.assertEqual(actions.count("request-cancel"), 0,
+                         "the ordinary request never runs beside a late request")
+
+    def test_a_late_cancel_whose_barrier_cannot_be_cleared_is_not_a_success(self):
+        """A late cancel that could not clear its barrier never reports success."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        with mock.patch.object(run_delivery.os, "unlink", self.guard_lock_unlink(13)):
+            code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier stays in place when its release failed")
+
+    def test_an_ordinary_error_after_the_child_never_skips_the_owner_wait(self):
+        """An ordinary exception after the child was returned still waits exactly once."""
+        with mock.patch.object(run_delivery, "read_recorder_epoch",
+                               side_effect=RuntimeError("epoch exploded")):
+            with self.assertRaises(RuntimeError):
+                self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertTrue(self.fake.wait_called, "the owner waits for the returned child")
+        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+
+    def test_a_failing_observation_never_skips_the_owner_wait(self):
+        """A failure of a later observation still lets the owner wait exactly once."""
+        real_record = run_delivery.commit_observation
+        seen = {"count": 0}
+
+        def failing_record(observation, lock):
+            seen["count"] += 1
+            if seen["count"] > 1:
+                # Only a later observation, after the child was returned, fails;
+                # the first reservation observation still succeeds.
+                raise RuntimeError("observation exploded")
+            return real_record(observation, lock)
+
+        with mock.patch.object(run_delivery, "commit_observation", failing_record):
+            with self.assertRaises(RuntimeError):
+                self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertTrue(self.fake.wait_called,
+                        "the owner waited before the observation failed")
+        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        self.assertGreaterEqual(seen["count"], 2,
+                                "the first reservation observation did not fail")
+
+    def test_the_first_run_is_not_blocked_by_the_lock_it_holds(self):
+        """The first run reaches the recorder instead of refusing its own lock."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertNotEqual(payload.get("reason"), "AUTHORITY_HISTORY_UNRESOLVED",
+                            "the run is not blocked by the lock it holds itself")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.fake.calls), 1, "the run reached the mock recorder")
+        self.assertTrue(self.fake.wait_called, "the owner waited for the child")
+
+    def test_begin_write_is_not_blocked_by_the_lock_it_holds(self):
+        """A first lease on a fresh root is granted while the lock is held."""
+        code, payload = self.cli("begin-write")
+        self.assertNotEqual(payload.get("reason"), "AUTHORITY_HISTORY_UNRESOLVED")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["command"], "begin-write")
+
+    def test_rebind_is_not_blocked_by_the_lock_it_holds(self):
+        """An explicit rebind of a bound authority enters its own path."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        second = self.make_release(release_id="PROC0_TEST_RELEASE_2", generation=2)
+        self.write_release(second)
+        code, payload = self.cli("rebind")
+        self.assertNotEqual(payload.get("reason"), "AUTHORITY_HISTORY_UNRESOLVED")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["admission"], "READY")
+
+    def test_a_foreign_lock_is_never_excluded_from_the_history_judgement(self):
+        """A lock of somebody else is not ours and is never removed."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        foreign = self.authority / "lock"
+        foreign.write_text(json.dumps({"nonce": "another-owner", "pid": 1, "epoch": "x"}))
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED")
+        self.assertEqual(self.fake.calls, [], "no child is started behind a foreign lock")
+        self.assertTrue(foreign.exists(), "a foreign lock is never removed")
+
+    def test_a_lock_whose_identity_does_not_match_is_still_history(self):
+        """A lock that is no longer the one this transaction holds is history."""
+        real_presence = run_delivery.path_presence
+
+        replaced = []
+
+        def presence_then_foreign(path):
+            if (str(path).endswith(run_delivery.LOCK_FILENAME)
+                    and Path(path).exists()):
+                # The lock was really acquired and persisted; only now, before
+                # the classification reads it, is its identity replaced.
+                Path(path).write_text(json.dumps({"nonce": "another-owner", "pid": 1}))
+                replaced.append(True)
+            return real_presence(path)
+
+        with mock.patch.object(run_delivery, "path_presence", presence_then_foreign):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "AUTHORITY_HISTORY_UNRESOLVED")
+        self.assertEqual(self.fake.calls, [], "no child is started behind an unproven lock")
+        self.assertTrue(replaced, "the lock identity was replaced after the acquisition")
+        self.assertEqual(json.loads((self.authority / "lock").read_text())["nonce"],
+                         "another-owner", "the lock on disk is the foreign one")
+
+    def test_a_lock_of_another_authority_never_exempts_this_old_lock(self):
+        """A real held lock of another authority never exempts the lock here."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        other_authority = self.root / "other-authority"
+        other_authority.mkdir(parents=True, exist_ok=True)
+        with run_delivery.AuthorityLock(other_authority) as other_lock:
+            self.assertTrue(other_lock.acquired, "the other lock was really acquired")
+            old = self.authority / run_delivery.LOCK_FILENAME
+            # Even the very same identity on a foreign path is not ours.
+            old.write_text(json.dumps({"nonce": other_lock.nonce, "pid": 1,
+                                       "epoch": "2026-01-01T00:00:00+00:00"}))
+            self.assertFalse(other_lock.proves_the_lock_of(self.authority),
+                             "a lock of another authority proves nothing about this one")
+            self.assertEqual(run_delivery.classify_authority(self.authority, other_lock),
+                             "unknown", "the old lock of this authority stays history")
+        self.assertTrue(old.exists(), "the old lock is never removed")
+
+    def test_an_unacquired_lock_never_exempts_an_old_lock(self):
+        """An object that never acquired a lock proves nothing at all."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        old = self.authority / run_delivery.LOCK_FILENAME
+        old.write_text(json.dumps({"pid": 1, "epoch": "2026-01-01T00:00:00+00:00"}))
+        never = run_delivery.AuthorityLock(self.authority)
+        self.assertIsNone(never.nonce, "the object never acquired a lock")
+        self.assertFalse(never.acquired, "the object never acquired a lock")
+        self.assertFalse(never.proves_the_lock_of(self.authority),
+                         "an unacquired object proves nothing")
+        self.assertEqual(run_delivery.classify_authority(self.authority, never),
+                         "unknown", "an old lock without a nonce stays history")
+        self.assertTrue(old.exists(), "the old lock is never removed")
+
+    def test_a_lock_that_became_a_link_is_refused_and_its_target_is_never_read(self):
+        """A lock entry that turned into a link is never read through."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        target = self.root / "harmless-target.json"
+        opened = []
+        real_os_open = os.open
+        real_builtin_open = builtins.open
+        real_io_open = io.open
+
+        def recording_os_open(path, flags, *args, **kwargs):
+            opened.append(str(path))
+            return real_os_open(path, flags, *args, **kwargs)
+
+        def recording_builtin_open(file, *args, **kwargs):
+            opened.append(str(file))
+            return real_builtin_open(file, *args, **kwargs)
+
+        def recording_io_open(file, *args, **kwargs):
+            opened.append(str(file))
+            return real_io_open(file, *args, **kwargs)
+
+        with run_delivery.AuthorityLock(self.authority) as lock:
+            lock_path = self.authority / run_delivery.LOCK_FILENAME
+            # The harmless fixture carries the real identity, so a reader that
+            # follows the link would really believe that it is ours.
+            target.write_text(json.dumps({"nonce": lock.nonce, "pid": 1}))
+            lock_path.unlink()
+            lock_path.symlink_to(target)
+            with mock.patch.object(run_delivery.os, "open", recording_os_open), \
+                    mock.patch("builtins.open", recording_builtin_open), \
+                    mock.patch.object(io, "open", recording_io_open):
+                self.assertFalse(lock.proves_the_lock_of(self.authority),
+                                 "a link is not the file this transaction created")
+                self.assertEqual(run_delivery.classify_authority(self.authority, lock),
+                                 "unknown", "a linked lock stays history")
+            self.assertNotIn(str(target), opened,
+                             "the target of the link is never opened")
+            self.assertNotIn(str(target.resolve()), opened,
+                             "the target of the link is never opened")
+            self.assertTrue(lock_path.is_symlink(), "the link stays in place")
+
+    def test_the_real_lock_of_this_authority_still_exempts_its_own_lock(self):
+        """The real lock of this authority still proves itself."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        with run_delivery.AuthorityLock(self.authority) as lock:
+            self.assertTrue(lock.acquired, "the lock was really acquired")
+            self.assertTrue(lock.proves_the_lock_of(self.authority),
+                            "the lock of this authority proves itself")
+            self.assertEqual(run_delivery.classify_authority(self.authority, lock),
+                             "absent",
+                             "a fresh authority with only our own lock is absent")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run still initialises the authority")
+
+    def test_the_status_reports_a_stable_authority_with_its_raw_facts(self):
+        """Without a lock the status has a stable snapshot and keeps the raw facts."""
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0)
+        self.assertEqual(status["admission"], "READY")
+        self.assertFalse(status["pending_audit"])
+        self.assertEqual(status["state_admission"], "READY")
+        self.assertFalse((self.authority / "lock").exists(),
+                         "a released barrier leaves no lock behind")
+
+    def test_the_status_reports_a_lock_in_place_and_writes_nothing(self):
+        """The read-only status reports an effective block and changes nothing."""
+        self.authority.mkdir(parents=True, exist_ok=True)
+        (self.authority / "lock").write_text(json.dumps({"nonce": "another-owner", "pid": 1}))
+        before = sorted(path.name for path in self.authority.iterdir())
+        code, payload = self.cli("status")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["admission"], "BLOCKED")
+        self.assertEqual(payload["blocked_reason"], "LOCK_IN_PLACE")
+        self.assertEqual(sorted(path.name for path in self.authority.iterdir()), before,
+                         "the status writes nothing and clears no lock")
 
     def test_the_runner_declares_no_signal_fork_or_reaper_api(self):
         source = TOOL_PATH.read_text()

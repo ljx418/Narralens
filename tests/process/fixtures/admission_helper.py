@@ -27,6 +27,7 @@ Run with:
 """
 
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -36,6 +37,10 @@ PASS_ASSERTION = "ADMISSION_HELPER_PASS"
 INVALID_MODE = "INVALID_HELPER_MODE"
 BARRIER_EXIT_RELEASED = 0
 BARRIER_EXIT_TIMEOUT = 3
+# The one identifier profile of this lane: a non-empty ASCII name of letters,
+# digits, underscores and hyphens.  The match is exact, so the name is never
+# stripped and a trailing newline is not a name.
+BARRIER_NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]+")
 
 MODES = ("pass", "specified-fail", "barrier")
 
@@ -109,11 +114,23 @@ def resolve_barrier_root(trusted_root, root):
     name = relative.parts[0]
     if not name or name in (".", "..") or not all(ord(ch) < 128 for ch in name):
         raise ValueError("BARRIER_ROOT_NAME_INVALID")
-    current = area
-    for part in relative.parts:
-        current = current / part
-        if path_presence(current) == "present" and current.is_symlink():
+    # The complete ancestor chain from the project root down is inspected: a
+    # link in the project, in var, in the selftest area or in the leaf itself
+    # escapes the trusted project and is refused.
+    try:
+        resolved_root = Path(trusted_root).resolve()
+    except OSError:
+        raise ValueError("INVALID_TRUSTED_ROOT")
+    chain = Path(trusted_root)
+    for part in SELFTEST_PARTS + relative.parts:
+        chain = chain / part
+        if path_presence(chain) == "present" and chain.is_symlink():
             raise ValueError("BARRIER_ROOT_IS_A_LINK")
+    # The leaf must really stay inside the trusted project.
+    try:
+        candidate.resolve().relative_to(resolved_root)
+    except (OSError, ValueError):
+        raise ValueError("BARRIER_ROOT_OUTSIDE_SELFTEST")
     return str(candidate)
 
 
@@ -123,12 +140,14 @@ def validate_barrier_markers(root, name):
     An existing held or release marker means another run already owns this
     name, so the barrier must not reuse it.  A dangling marker is an owner
     too: it is never treated as free.
+
+    The marker name follows the one identifier profile of this lane: a
+    non-empty ASCII name of letters, digits, underscores and hyphens.  The
+    match is exact, so an empty name, a name with a space, a tab, a newline,
+    a trailing newline, a non-ASCII character, a dot and a path escape are
+    all refused before any marker is touched.
     """
-    if not isinstance(name, str) or not name:
-        raise ValueError("INVALID_BARRIER_NAME")
-    if not all(ord(ch) < 128 for ch in name):
-        raise ValueError("INVALID_BARRIER_NAME")
-    if name in (".", "..") or "/" in name or "\\" in name:
+    if not isinstance(name, str) or BARRIER_NAME_PATTERN.fullmatch(name) is None:
         raise ValueError("INVALID_BARRIER_NAME")
     held = Path(root) / (name + ".held")
     release = Path(root) / (name + ".release")

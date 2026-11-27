@@ -21,6 +21,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import subprocess
 import sys
 import time
@@ -502,11 +503,26 @@ def path_presence(path):
     return "present"
 
 
-def classify_authority(authority):
+def _is_legal_nonce(value):
+    """A nonce is a non-empty lower-case hex identity of this tool."""
+    if not isinstance(value, str) or not value:
+        return False
+    return all(character in "0123456789abcdef" for character in value)
+
+
+def classify_authority(authority, own_lock=None):
     """absent, present or unknown for the one authority of this project.
 
     A missing state with a journal or an unknown lock in place is history, not
     a fresh project: it is never silently initialised.
+
+    The lock that this very transaction holds is excluded from that judgement,
+    and only when the lock object proves the whole binding: that it is a lock
+    of this transaction that was really acquired, that its path is exactly the
+    lock path of the authority that is asked about, that its nonce is a legal
+    non-empty identity and that the entry on disk is the regular file this
+    transaction created and is never read through a link.  A foreign, unread-
+    able, linked or unobservable lock stays history.
     """
     authority = Path(authority)
     presence = path_presence(authority / STATE_FILENAME)
@@ -517,7 +533,9 @@ def classify_authority(authority):
     if path_presence(authority / JOURNAL_FILENAME) != "absent":
         return "unknown"
     if path_presence(authority / LOCK_FILENAME) != "absent":
-        return "unknown"
+        proof = getattr(own_lock, "proves_the_lock_of", None)
+        if proof is None or not proof(authority):
+            return "unknown"
     return "absent"
 
 
@@ -578,13 +596,17 @@ class AuthorityLock:
     Popen or a child wait.
     """
 
-    def __init__(self, authority):
+    def __init__(self, authority, role="transaction"):
         self.authority = Path(authority)
         self.path = self.authority / LOCK_FILENAME
+        self.role = role
         self.nonce = None
         self.fd = None
+        self.acquired = False
         self.clearance = "UNKNOWN"
         self.unlink_errno = None
+        self.release_error = None
+        self.release_phase = None
         self.last_error = None
 
     def _make_authority_chain(self):
@@ -630,8 +652,8 @@ class AuthorityLock:
         try:
             os.write(self.fd, payload)
             os.fsync(self.fd)
-            os.close(self.fd)
-            self.fd = None
+            # The handle stays open until the release: the close of a committed
+            # transaction is a real observable step, not a hidden one.
         except OSError as error:
             self._abandon()
             raise AdmissionError("LOCK_PERSISTENCE_FAILED",
@@ -642,19 +664,119 @@ class AuthorityLock:
             self._abandon()
             raise AdmissionError("LOCK_DIRECTORY_SYNC_FAILED",
                                  {"lock": str(self.path), "errno": error.errno})
+        # The lock is really acquired now.  Only in this state may this object
+        # ever prove that it holds the lock of an authority.
+        self.acquired = True
         return self
+
+    def owns_the_lock_file(self):
+        """True when this object provably holds the lock of its own authority.
+
+        The whole binding is checked, not only the nonce: a lock that belongs
+        to somebody else, or whose identity can no longer be observed, is not
+        ours.
+        """
+        return self.proves_the_lock_of(self.authority)
+
+    def _read_lock_entry(self):
+        """Read the identity of the lock entry without ever following a link.
+
+        The entry is opened with O_NOFOLLOW, so a link at the end of the path
+        is refused and the content behind it is never read.  The result is a
+        pair: what could be observed ("gone", "unknown", "foreign" or "seen")
+        and the nonce that is really on disk.
+        """
+        try:
+            observed = os.lstat(str(self.path))
+        except FileNotFoundError:
+            return "gone", None
+        except OSError:
+            return "unknown", None
+        if not stat.S_ISREG(observed.st_mode):
+            # A link or a device is never the file this transaction created.
+            return "foreign", None
+        flags = os.O_RDONLY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        try:
+            fd = os.open(str(self.path), flags)
+        except OSError:
+            return "unknown", None
+        try:
+            raw = b""
+            while True:
+                chunk = os.read(fd, 4096)
+                if not chunk:
+                    break
+                raw += chunk
+            document = json.loads(raw.decode("utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            return "unknown", None
+        finally:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if not isinstance(document, dict):
+            return "foreign", None
+        nonce = document.get("nonce")
+        if not isinstance(nonce, str) or not nonce:
+            # An entry without an identity is not ours either.
+            return "foreign", None
+        return "seen", nonce
 
     def _own_identity(self):
         """Read the lock back and report whether this transaction still owns it."""
-        try:
-            observed = json.loads(self.path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
+        status, nonce = self._read_lock_entry()
+        if status == "gone":
             return "gone"
-        except (OSError, ValueError):
+        if status == "unknown":
             return "unknown"
-        if isinstance(observed, dict) and observed.get("nonce") == self.nonce:
+        if nonce == self.nonce:
             return "ours"
         return "foreign"
+
+    def proves_the_lock_of(self, authority):
+        """True only when this object provably holds the lock of this authority.
+
+        Four independent facts have to hold, and each of them is checked
+        against the real file system rather than against a claim of the
+        object: this is a lock of this transaction that was really acquired,
+        its path is exactly the lock path of the authority that is asked
+        about, its nonce is a legal non-empty identity, and the entry on disk
+        is the regular file this transaction created and is never read
+        through a link.  Anything that cannot be observed stays unproven, so
+        the lock of somebody else is never exempted and never removed.
+        """
+        try:
+            asked = Path(authority)
+        except TypeError:
+            return False
+        if not self.acquired or not _is_legal_nonce(self.nonce):
+            return False
+        if os.path.abspath(str(self.authority)) != os.path.abspath(str(asked)):
+            return False
+        if os.path.abspath(str(self.path)) != os.path.abspath(str(asked / LOCK_FILENAME)):
+            return False
+        if self.fd is None:
+            return False
+        try:
+            opened = os.fstat(self.fd)
+            observed = os.lstat(str(self.path))
+        except OSError:
+            return False
+        if not stat.S_ISREG(observed.st_mode):
+            return False
+        if (opened.st_dev, opened.st_ino) != (observed.st_dev, observed.st_ino):
+            # A file system that reports no inode at all cannot prove the
+            # identity of the entry either way; there the nonce alone carries
+            # the proof.  Two different inodes are a different file.
+            if opened.st_ino and observed.st_ino:
+                return False
+        status, nonce = self._read_lock_entry()
+        if status != "seen" or nonce != self.nonce:
+            return False
+        return True
 
     def _abandon(self):
         """Remove only a lock that is provably ours; otherwise leave it in place."""
@@ -672,40 +794,65 @@ class AuthorityLock:
         self.clearance = "HELD"
 
     def _release_own_lock(self):
-        """Unlink the lock only when this transaction still owns the file."""
+        """Unlink the lock only when this transaction still owns the file.
+
+        The three outcomes stay apart: the lock is gone (RELEASED), the lock is
+        provably still ours (HELD) or the identity cannot be observed at all
+        (UNKNOWN).  An unknown outcome is never reported as a definite one.
+        """
         if self.fd is not None:
             try:
-                os.close(self.fd)
+                _close_handle(self.fd, self.role)
             except OSError as error:
                 # The close failed after the commit was proven: the cleanup is
-                # blocked and the lock stays in place.
+                # blocked, the lock stays in place and the handle is still
+                # reclaimed so that nothing leaks.
+                self.release_phase = "close"
+                self.release_error = error
                 self.unlink_errno = error.errno
                 self.clearance = "HELD"
+                try:
+                    os.close(self.fd)
+                except OSError:
+                    pass
+                self.fd = None
                 return self.clearance
             self.fd = None
         ownership = self._own_identity()
         if ownership == "gone":
+            self.release_phase = "absent"
             self.clearance = "RELEASED"
             return self.clearance
         if ownership == "unknown":
+            self.release_phase = "observe"
             self.clearance = "UNKNOWN"
             return self.clearance
         if ownership == "foreign":
             # Another transaction owns the path now: it is not ours to remove.
+            self.release_phase = "foreign"
             self.clearance = "RELEASED"
             return self.clearance
         try:
             os.unlink(str(self.path))
         except FileNotFoundError:
+            self.release_phase = "absent"
             self.clearance = "RELEASED"
             return self.clearance
         except OSError as error:
+            self.release_phase = "unlink"
+            self.release_error = error
             self.unlink_errno = error.errno
-            if self._own_identity() in ("gone", "foreign"):
+            observed = self._own_identity()
+            if observed in ("gone", "foreign"):
+                # The file is provably gone or belongs to somebody else: this
+                # transaction's barrier is released, with the diagnosis kept.
                 self.clearance = "RELEASED"
-            else:
+            elif observed == "ours":
                 self.clearance = "HELD"
+            else:
+                self.clearance = "UNKNOWN"
             return self.clearance
+        self.release_phase = "unlinked"
         self.clearance = "RELEASED"
         return self.clearance
 
@@ -741,13 +888,32 @@ def _fsync_dir(path):
         os.close(fd)
 
 
+def _close_handle(fd, role="transaction"):
+    """Close a file descriptor and report its failure.
+
+    The release of the authority lock closes its handle here, so the failure
+    of that close is a fact of its own and never a silent one.  The role
+    tells the publication lock apart from an ordinary transaction lock.
+    """
+    os.close(fd)
+
+
 def _fsync_dir_strict(path):
-    """Sync a directory.  A failure is never swallowed."""
+    """Sync a directory.  A failure is never swallowed.
+
+    The sync error is the one that matters; a failing close afterwards never
+    replaces it.
+    """
     fd = os.open(str(path), os.O_RDONLY)
     try:
         os.fsync(fd)
-    finally:
-        os.close(fd)
+    except OSError:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        raise
+    os.close(fd)
 
 
 def atomic_write_bytes(path, data):
@@ -775,21 +941,53 @@ def _encode_json(payload):
 
 
 def _write_state_file(authority, state):
-    """Write the state to a temporary file, sync it, close it and replace it."""
+    """Write the state to a temporary file and sync it.
+
+    The write and the close are separate facts, and the replace is a separate
+    step of the caller: a failure of one of them never hides the others.
+    """
     path = Path(authority) / STATE_FILENAME
     tmp = path.parent / (".%s.tmp-%d-%s" % (path.name, os.getpid(), secrets.token_hex(6)))
+    handle = None
     try:
-        with open(tmp, "wb") as handle:
-            handle.write(_encode_json(state))
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(str(tmp), str(path))
+        handle = open(tmp, "wb")
+        handle.write(_encode_json(state))
+        handle.flush()
+        os.fsync(handle.fileno())
+    except OSError as error:
+        if handle is not None:
+            try:
+                handle.close()
+            except OSError:
+                pass
+        _remove_temp(tmp)
+        raise AdmissionError("STATE_WRITE_FAILED",
+                             {"path": str(path), "errno": error.errno})
+    try:
+        handle.close()
+    except OSError as error:
+        _remove_temp(tmp)
+        raise AdmissionError("STATE_CLOSE_FAILED",
+                             {"path": str(path), "errno": error.errno})
+    return tmp
+
+
+def _remove_temp(tmp):
+    try:
+        os.unlink(str(tmp))
     except OSError:
-        try:
-            os.unlink(str(tmp))
-        except OSError:
-            pass
-        raise
+        pass
+
+
+def _replace_state_file(authority, tmp):
+    """Replace the state file with the prepared temporary file."""
+    path = Path(authority) / STATE_FILENAME
+    try:
+        os.replace(str(tmp), str(path))
+    except OSError as error:
+        _remove_temp(tmp)
+        raise AdmissionError("STATE_REPLACE_FAILED",
+                             {"path": str(path), "errno": error.errno})
 
 
 def commit_event(authority, new_state, action, detail=None):
@@ -856,10 +1054,15 @@ def commit_event(authority, new_state, action, detail=None):
     if problems:
         raise AdmissionError("STATE_SCHEMA_INVALID", {"problems": problems})
     try:
-        _write_state_file(authority, staged)
-    except OSError as error:
+        staged_tmp = _write_state_file(authority, staged)
+    except AdmissionError as error:
         raise AdmissionError("STATE_REPLACE_FAILED_OLD_STATE_PRESERVED",
-                             {"action": action, "errno": error.errno})
+                             {"action": action, "cause": error.detail})
+    try:
+        _replace_state_file(authority, staged_tmp)
+    except AdmissionError as error:
+        raise AdmissionError("STATE_REPLACE_FAILED_OLD_STATE_PRESERVED",
+                             {"action": action, "cause": error.detail})
     try:
         # The staged state must be durable before the journal record may name
         # it: the directory entry of the replace is synced here.
@@ -895,10 +1098,16 @@ def commit_event(authority, new_state, action, detail=None):
     if problems:
         raise AdmissionError("STATE_SCHEMA_INVALID", {"problems": problems})
     try:
-        _write_state_file(authority, final)
-    except OSError as error:
+        final_tmp = _write_state_file(authority, final)
+    except AdmissionError as error:
         raise AdmissionError("STATE_FINALIZE_FAILED_PENDING_AUDIT",
-                             {"action": action, "errno": error.errno,
+                             {"action": action, "cause": error.detail,
+                              "event_id": event_id, "keep_lock": True})
+    try:
+        _replace_state_file(authority, final_tmp)
+    except AdmissionError as error:
+        raise AdmissionError("STATE_FINALIZE_FAILED_PENDING_AUDIT",
+                             {"action": action, "cause": error.detail,
                               "event_id": event_id, "keep_lock": True})
     try:
         _fsync_dir_strict(authority)
@@ -914,6 +1123,13 @@ def commit_event(authority, new_state, action, detail=None):
             "sequence": sequence,
             "replacement": "REPLACED",
             "durability": "PROVEN",
+            "staged_write": "PROVEN",
+            "staged_replace": "REPLACED",
+            "staged_sync": "PROVEN",
+            "journal_append": "PROVEN",
+            "final_write": "PROVEN",
+            "final_replace": "REPLACED",
+            "final_sync": "PROVEN",
         },
         "cleanup": "COMPLETE",
         "clearance": "UNKNOWN",
@@ -939,6 +1155,31 @@ def read_journal(authority):
     except OSError:
         return events
     return events
+
+
+def commit_observation(observation, lock):
+    """The observation of one transaction, completed by the clearance of its lock."""
+    item = dict(observation) if isinstance(observation, dict) else {}
+    clearance = getattr(lock, "clearance", "UNKNOWN")
+    item["clearance"] = clearance
+    if clearance != "RELEASED":
+        item["cleanup"] = "BLOCKED"
+    if getattr(lock, "unlink_errno", None) is not None:
+        item["unlink_errno"] = lock.unlink_errno
+    if getattr(lock, "release_phase", None) is not None:
+        item["release_phase"] = lock.release_phase
+    if getattr(lock, "release_error", None) is not None:
+        item["release_error"] = {
+            "type": type(lock.release_error).__name__,
+            "errno": getattr(lock.release_error, "errno", None),
+        }
+    return item
+
+
+def require_cleared_barrier(observation):
+    """A committed transaction whose barrier was not cleared is not a success."""
+    if observation.get("clearance") != "RELEASED":
+        raise AdmissionError("COMMIT_CLEANUP_BLOCKED", dict(observation))
 
 
 def publication_block(state):
@@ -997,7 +1238,7 @@ class publication_lock:
     def __enter__(self):
         deadline = time.monotonic() + PUBLISH_LOCK_TIMEOUT
         while True:
-            lock = AuthorityLock(self.authority)
+            lock = AuthorityLock(self.authority, role="publication")
             try:
                 lock.__enter__()
             except AdmissionError as error:
@@ -1566,12 +1807,9 @@ def command_status(args):
     validate_release(release)
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
+    # The status holds no lock, so it never gets the exclusion privilege: a
+    # lock it finds is always a lock of somebody else.
     presence = classify_authority(authority)
-    if presence == "unknown":
-        # A missing state with a journal or an unknown lock is history: the
-        # status never reports such an authority as ready.
-        raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
-                             {"authority": str(authority)})
     payload["release"] = {
         "path": str(args.release),
         "sha256": release_sha,
@@ -1583,13 +1821,31 @@ def command_status(args):
         # A lock in place means there is no stable snapshot to report.
         payload["state"] = None
         payload["state_admission"] = "UNKNOWN"
-        payload["pending_audit"] = False
+        # There is no stable snapshot: the pending fact is unknown, and
+        # "not read" is never written as "false".
+        payload["pending_audit"] = None
         payload["admission"] = "BLOCKED"
         payload["blocked_reason"] = "LOCK_IN_PLACE"
         payload["observation"] = observe_epoch(None)
         payload["bound_release_sha256"] = None
         payload["business_acceptance"] = False
         payload["note"] = "status is read-only; a lock in place means no stable snapshot"
+        return payload
+    if presence == "unknown":
+        # History that cannot be read is reported, never ready, and nothing is
+        # written or cleared.
+        payload["state"] = None
+        payload["state_admission"] = "UNKNOWN"
+        # History that cannot be read leaves the pending fact unknown.
+        payload["pending_audit"] = None
+        payload["admission"] = "UNKNOWN"
+        payload["blocked_reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
+        payload["observation"] = observe_epoch(None)
+        payload["bound_release_sha256"] = None
+        payload["business_acceptance"] = False
+        payload["note"] = (
+            "status is read-only; the authority has history it cannot read"
+        )
         return payload
     state = read_authority_state(authority)
     state_digest = None
@@ -1627,8 +1883,8 @@ def command_begin_write(args):
     _require_release_identity(release, args.owner_task)
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
-    with AuthorityLock(authority):
-        presence = classify_authority(authority)
+    with AuthorityLock(authority) as lease_lock:
+        presence = classify_authority(authority, lease_lock)
         if presence == "unknown":
             raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
                                  {"authority": str(authority)})
@@ -1674,10 +1930,13 @@ def command_begin_write(args):
         state["phase"] = "WRITING"
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "WRITE_LEASE_HELD"
-        state, _event_id, _sequence, _observation = commit_event(authority, state, "begin-write",
+        state, _event_id, _sequence, observation = commit_event(authority, state, "begin-write",
                                                   {"owner_task": args.owner_task})
+    observation = commit_observation(observation, lease_lock)
+    require_cleared_barrier(observation)
     return {
         "command": "begin-write",
+        "commit_observation": observation,
         "write_lease": lease,
         "nonce": lease["nonce"],
         "generation": lease["generation"],
@@ -1716,7 +1975,7 @@ def command_end_write(args):
     _require_release_identity(release, args.owner_task)
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
-    with AuthorityLock(authority):
+    with AuthorityLock(authority) as closing_lock:
         state = read_authority_state(authority)
         if state is None:
             raise AdmissionError("NO_WRITE_LEASE", {})
@@ -1762,11 +2021,14 @@ def command_end_write(args):
             "added": added,
             "post_hashes": post_hashes,
         }
-        state, _event_id, _sequence, _observation = commit_event(authority, state, "end-write",
+        state, _event_id, _sequence, observation = commit_event(authority, state, "end-write",
                                                   {"changed": changed, "removed": removed,
                                                    "added": added})
+    observation = commit_observation(observation, closing_lock)
+    require_cleared_barrier(observation)
     return {
         "command": "end-write",
+        "commit_observation": observation,
         "closed": True,
         "changed": changed,
         "removed": removed,
@@ -1783,7 +2045,7 @@ def command_request_cancel(args):
     _require_release_identity(release, args.owner_task)
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
-    with AuthorityLock(authority):
+    with AuthorityLock(authority) as cancel_lock:
         state = read_authority_state(authority)
         if state is None:
             raise AdmissionError("RUN_NOT_FOUND", {"run_id": args.run_id})
@@ -1810,13 +2072,13 @@ def command_request_cancel(args):
             })
             state = dict(state)
             state["late_cancel_requests"] = requests
-            state, _event_id, _sequence, _observation = commit_event(
+            state, _event_id, _sequence, observation = commit_event(
                 authority, state, "request-cancel-already-terminal",
                 {"run_id": args.run_id,
                  "terminal_event_id": anchor.get("event_id"),
                  "terminal_sequence": anchor.get("sequence"),
                  "request_id": requests[-1]["request_id"]})
-            return {
+            result = {
                 "command": "request-cancel",
                 "result": "ALREADY_TERMINAL",
                 "cancel_requested": bool(state.get("cancel_requested")),
@@ -1824,20 +2086,29 @@ def command_request_cancel(args):
                 "run_id": args.run_id,
                 "note": "a late request never retracts an observed terminal fact",
             }
-        state = dict(state)
-        state["cancel_requested"] = True
-        slot = dict(slot)
-        slot["cancel_requested"] = True
-        state["slot"] = slot
-        state, _event_id, _sequence, _observation = commit_event(authority, state, "request-cancel",
-                                                  {"run_id": args.run_id})
-    return {
-        "command": "request-cancel",
-        "result": "CANCEL_REQUESTED",
-        "cancel_requested": True,
-        "run_id": args.run_id,
-        "note": "a recorded request only; no signal is sent and the slot is not released",
-    }
+        else:
+            # The ordinary request is the other half of the choice: it never
+            # runs beside a late request and never rewrites a terminal fact.
+            state = dict(state)
+            state["cancel_requested"] = True
+            slot = dict(slot)
+            slot["cancel_requested"] = True
+            state["slot"] = slot
+            state, _event_id, _sequence, observation = commit_event(
+                authority, state, "request-cancel", {"run_id": args.run_id})
+            result = {
+                "command": "request-cancel",
+                "result": "CANCEL_REQUESTED",
+                "cancel_requested": True,
+                "run_id": args.run_id,
+                "note": "a recorded request only; no signal is sent and the slot is not released",
+            }
+    # Both branches are settled after the lock was released: the clearance of
+    # the barrier is a fact of the release, not of the transaction.
+    observation = commit_observation(observation, cancel_lock)
+    require_cleared_barrier(observation)
+    result["commit_observation"] = observation
+    return result
 
 
 def command_rebind(args):
@@ -1846,8 +2117,8 @@ def command_rebind(args):
     _require_release_identity(release, args.owner_task)
     project_root = Path(release["project_root"])
     authority = authority_root(project_root)
-    with AuthorityLock(authority):
-        presence = classify_authority(authority)
+    with AuthorityLock(authority) as rebind_lock:
+        presence = classify_authority(authority, rebind_lock)
         if presence == "unknown":
             raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
                                  {"authority": str(authority)})
@@ -1898,10 +2169,13 @@ def command_rebind(args):
             state["admission"] = "READY"
             state["blocked_reason"] = None
             state["rebind_problems"] = []
-        state, _event_id, _sequence, _observation = commit_event(
+        state, _event_id, _sequence, observation = commit_event(
             authority, state, "rebind", {"new_release_sha256": release_sha, "problems": problems})
+    observation = commit_observation(observation, rebind_lock)
+    require_cleared_barrier(observation)
     return {
         "command": "rebind",
+        "commit_observation": observation,
         "release_sha256": release_sha,
         "release_id": release["release_id"],
         "generation": release["generation"],
@@ -2142,18 +2416,15 @@ def command_run(args):
 
     def record_commit(observation, lock):
         """Keep the observation of one transaction and the clearance of its lock."""
-        item = dict(observation) if isinstance(observation, dict) else {}
-        clearance = getattr(lock, "clearance", "UNKNOWN")
-        item["clearance"] = clearance
-        if clearance != "RELEASED":
-            item["cleanup"] = "BLOCKED"
+        item = commit_observation(observation, lock)
         commit_observations.append(item)
-        lock_clearances.append(clearance)
+        lock_clearances.append(item.get("clearance", "UNKNOWN"))
+        return item
 
     # The final validation and the unique STARTING reservation happen together
     # in the one authority transaction.
     with AuthorityLock(authority) as reservation_lock:
-        presence = classify_authority(authority)
+        presence = classify_authority(authority, reservation_lock)
         if presence == "unknown":
             raise AdmissionError("AUTHORITY_HISTORY_UNRESOLVED",
                                  {"authority": str(authority)})
@@ -2254,7 +2525,7 @@ def command_run(args):
         state, _event_id, _sequence, observation = commit_event(
             authority, state, "run-starting",
             {"run_id": run_id, "command_id": command_id, "basename": basename})
-        record_commit(observation, reservation_lock)
+    record_commit(observation, reservation_lock)
 
     # The lock is released here: the wait below never holds it.
     source_pre = [dict(row) for row in release["recorded_source"]]
@@ -2302,24 +2573,29 @@ def command_run(args):
         startup_error = AdmissionError("LOG_OPEN_FAILED_NO_CHILD", {"errno": error.errno})
 
     if owned is None:
-        with AuthorityLock(authority) as no_child_lock:
-            state = read_authority_state(authority) or initial_state()
-            slot = dict(state.get("slot") or {})
-            slot["phase"] = "TERMINAL"
-            slot["terminal_at"] = now_iso()
-            slot["resource_status"] = "NO_CHILD"
-            slot["metadata_ok"] = False
-            slot["startup_error"] = startup_error.reason if startup_error else "UNKNOWN"
-            state["slot"] = slot
-            state["phase"] = "TERMINAL"
-            state["admission"] = "BLOCKED"
-            state["blocked_reason"] = "POPEN_FAILED_NO_CHILD"
-            try:
-                state, _event_id, _sequence, observation = commit_event(
-                    authority, state, "run-no-child", {"run_id": run_id})
-                record_commit(observation, no_child_lock)
-            except AdmissionError:
-                pass
+        no_child_lock = None
+        observation = None
+        try:
+            with AuthorityLock(authority) as no_child_lock:
+                state = read_authority_state(authority) or initial_state()
+                slot = dict(state.get("slot") or {})
+                slot["phase"] = "TERMINAL"
+                slot["terminal_at"] = now_iso()
+                slot["resource_status"] = "NO_CHILD"
+                slot["metadata_ok"] = False
+                slot["startup_error"] = startup_error.reason if startup_error else "UNKNOWN"
+                state["slot"] = slot
+                state["phase"] = "TERMINAL"
+                state["admission"] = "BLOCKED"
+                state["blocked_reason"] = "POPEN_FAILED_NO_CHILD"
+                try:
+                    state, _event_id, _sequence, observation = commit_event(
+                        authority, state, "run-no-child", {"run_id": run_id})
+                except AdmissionError:
+                    pass
+        finally:
+            # The observation is taken after the barrier was cleared.
+            record_commit(observation, no_child_lock)
         raise startup_error or AdmissionError("POPEN_FAILED_NO_CHILD", {})
 
     # From here on the returned child belongs to this owner, forever.
@@ -2327,6 +2603,10 @@ def command_run(args):
     identity_error = None
     persist_error = {"persisted": False, "reason": "RUNNING_NOT_PERSISTED", "detail": {}}
     outer = None
+    # The observation of this transaction and the lock it used exist before
+    # anything that can throw: the finally below always has them.
+    running_lock = None
+    observation = None
     try:
         try:
             recorder_epoch, verified, identity_problems = read_recorder_epoch(
@@ -2361,7 +2641,6 @@ def command_run(args):
                     authority, state, "run-running",
                     {"run_id": run_id, "recorder_pid": owned.child.pid,
                      "identity_verified": bool(verified)})
-                record_commit(observation, running_lock)
                 persist_error = {"persisted": True}
         except AdmissionError as error:
             persist_error = {"persisted": False, "reason": error.reason, "detail": error.detail}
@@ -2369,8 +2648,14 @@ def command_run(args):
             persist_error = {"persisted": False, "reason": "RAW_" + type(error).__name__,
                              "detail": {"message": str(error)}}
     finally:
-        # The same owner waits for this child exactly once, whatever happened.
-        outer = owned.wait()
+        # The same owner waits for this child exactly once, whatever happened:
+        # the wait comes first, so that a failure of the observation can never
+        # take the responsibility away from the owner.
+        try:
+            outer = owned.wait()
+        finally:
+            # The observation is taken after the barrier was cleared.
+            record_commit(observation, running_lock)
 
     metadata_ok, metadata_problems, metadata_details = evaluate_capture(
         recorder_dir, basename, release, command, command["expected_inner_exit"])
@@ -2581,7 +2866,7 @@ def command_run(args):
                  "sidecar_sha256": sha256_file(sidecar_path) if sidecar_path else None,
                  "credential": str(credential_path) if credential_path else None,
                  "credential_sha256": sha256_file(credential_path) if credential_path else None})
-            record_commit(observation, terminal_lock)
+        record_commit(observation, terminal_lock)
     except AdmissionError as error:
         terminal_error = {"reason": error.reason, "detail": error.detail}
 
@@ -2670,8 +2955,8 @@ def command_run(args):
                      "terminal_event_id": event_id,
                      "terminal_sequence": sequence, "terminal_anchor": anchor,
                      "receipt": str(receipt_path), "receipt_sha256": receipt_sha})
-                record_commit(observation, publish_lock)
                 state = published
+            record_commit(observation, publish_lock)
         except (AdmissionError, OSError) as error:
             publish_error = {"reason": getattr(error, "reason", type(error).__name__),
                              "detail": getattr(error, "detail", str(error))}

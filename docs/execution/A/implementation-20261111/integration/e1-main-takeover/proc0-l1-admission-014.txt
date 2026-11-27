@@ -1,0 +1,156 @@
+test_a_bound_authority_with_another_generation_is_refused (__main__.RunnerCase.test_a_bound_authority_with_another_generation_is_refused)
+A bound authority keeps its generation: a mismatch starts nothing. ... ok
+test_a_cancel_journal_failure_keeps_the_in_flight_owner_responsible (__main__.RunnerCase.test_a_cancel_journal_failure_keeps_the_in_flight_owner_responsible)
+A cancel whose journal fails leaves the in-flight owner waiting for its child. ... ok
+test_a_dangling_capture_piece_is_an_occupant (__main__.RunnerCase.test_a_dangling_capture_piece_is_an_occupant)
+A dangling piece of the capture is an occupant, never an absence. ... ok
+test_a_dangling_state_entry_is_not_a_fresh_project (__main__.RunnerCase.test_a_dangling_state_entry_is_not_a_fresh_project)
+A dangling state link is an unresolved entry, never an absent project. ... ok
+test_a_directory_sync_failure_after_the_final_replace_keeps_the_barrier (__main__.RunnerCase.test_a_directory_sync_failure_after_the_final_replace_keeps_the_barrier)
+A commit whose directory sync fails is unknown and keeps the barrier. ... ok
+test_a_failed_receipt_write_keeps_the_file_and_blocks_the_next_one (__main__.RunnerCase.test_a_failed_receipt_write_keeps_the_file_and_blocks_the_next_one)
+A receipt that could not be written completely stays and blocks the path. ... ok
+test_a_failed_running_persist_blocks_the_admission (__main__.RunnerCase.test_a_failed_running_persist_blocks_the_admission)
+A run-running persist failure is recorded and never admits the run. ... ok
+test_a_failing_observation_never_skips_the_owner_wait (__main__.RunnerCase.test_a_failing_observation_never_skips_the_owner_wait)
+A failure of a later observation still lets the owner wait exactly once. ... ok
+test_a_foreign_lock_is_never_excluded_from_the_history_judgement (__main__.RunnerCase.test_a_foreign_lock_is_never_excluded_from_the_history_judgement)
+A lock of somebody else is not ours and is never removed. ... ok
+test_a_journal_failure_keeps_the_staged_event_and_the_barrier (__main__.RunnerCase.test_a_journal_failure_keeps_the_staged_event_and_the_barrier)
+A journal failure leaves the staged event and the barrier in place. ... ok
+test_a_late_cancel_between_the_terminal_and_the_publication_is_allowed (__main__.RunnerCase.test_a_late_cancel_between_the_terminal_and_the_publication_is_allowed)
+A late cancel of the same terminal may stand between terminal and publish. ... ok
+test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication (__main__.RunnerCase.test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication)
+A late request is recorded beside the terminal, never on top of it. ... ok
+test_a_late_cancel_whose_barrier_cannot_be_cleared_is_not_a_success (__main__.RunnerCase.test_a_late_cancel_whose_barrier_cannot_be_cleared_is_not_a_success)
+A late cancel that could not clear its barrier never reports success. ... ok
+test_a_lock_close_failure_after_the_publication_is_not_a_success (__main__.RunnerCase.test_a_lock_close_failure_after_the_publication_is_not_a_success)
+A publication whose barrier could not be cleared is never a success. ... ok
+test_a_lock_release_error_keeps_the_lock_and_blocks_the_next_entry (__main__.RunnerCase.test_a_lock_release_error_keeps_the_lock_and_blocks_the_next_entry)
+An unlink error keeps the barrier and its real errno. ... ok
+test_a_lock_whose_identity_does_not_match_is_still_history (__main__.RunnerCase.test_a_lock_whose_identity_does_not_match_is_still_history)
+A lock that is no longer the one this transaction holds is history. ... ok
+test_a_missing_state_with_a_journal_is_not_a_fresh_project (__main__.RunnerCase.test_a_missing_state_with_a_journal_is_not_a_fresh_project)
+A journal without a state is history: the authority is not initialised. ... ok
+test_a_normal_late_cancel_returns_after_its_barrier_was_cleared (__main__.RunnerCase.test_a_normal_late_cancel_returns_after_its_barrier_was_cleared)
+A late cancel of a terminal run succeeds and its barrier is really cleared. ... ok
+test_a_parent_log_close_error_keeps_the_wait_and_blocks_the_run (__main__.RunnerCase.test_a_parent_log_close_error_keeps_the_wait_and_blocks_the_run)
+A close error after the child exists never skips the wait and never admits. ... ok
+test_a_publish_does_not_overwrite_an_event_that_came_in_between (__main__.RunnerCase.test_a_publish_does_not_overwrite_an_event_that_came_in_between)
+An authority that changed after the receipt is never overwritten by the publish. ... ok
+test_a_publish_refused_before_the_commit_keeps_the_receipt_and_the_blocked_authority (__main__.RunnerCase.test_a_publish_refused_before_the_commit_keeps_the_receipt_and_the_blocked_authority)
+A publish refused at its entry leaves the receipt and the blocked authority. ... ok
+test_a_publish_that_fails_inside_the_commit_keeps_the_pending_audit (__main__.RunnerCase.test_a_publish_that_fails_inside_the_commit_keeps_the_pending_audit)
+A journal failure inside the publish leaves the pending audit in place. ... ok
+test_a_raw_running_persist_error_is_recorded_and_blocks_the_admission (__main__.RunnerCase.test_a_raw_running_persist_error_is_recorded_and_blocks_the_admission)
+A raw OSError from the persist is recorded as RAW_ and blocks the admission. ... ok
+test_a_receipt_failure_keeps_the_publication_open_and_blocks (__main__.RunnerCase.test_a_receipt_failure_keeps_the_publication_open_and_blocks)
+A receipt that cannot be written keeps the publication open and blocks. ... ok
+test_a_receipt_failure_leaves_the_authority_blocked_and_starts_no_second_child (__main__.RunnerCase.test_a_receipt_failure_leaves_the_authority_blocked_and_starts_no_second_child)
+A receipt that cannot be written is not admitted and keeps the authority blocked. ... /usr/lib/python3.12/json/encoder.py:414: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/proc0-admission-qunslhe8/project/var/process-admission/logs/run-a.recorder.log'>
+  def _iterencode(o, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_terminal_journal_failure_leaves_no_receipt_and_no_admission (__main__.RunnerCase.test_a_terminal_journal_failure_leaves_no_receipt_and_no_admission)
+The terminal event is not admitted when its journal append fails. ... ok
+test_all_sixteen_cases_have_a_direct_mapping (__main__.RunnerCase.test_all_sixteen_cases_have_a_direct_mapping) ... ok
+test_an_existing_unbound_authority_is_never_a_fresh_project (__main__.RunnerCase.test_an_existing_unbound_authority_is_never_a_fresh_project)
+An authority without a binding is refused, never silently adopted. ... ok
+test_an_inconsistent_authority_state_is_refused_everywhere (__main__.RunnerCase.test_an_inconsistent_authority_state_is_refused_everywhere)
+A RUNNING authority with an empty slot is refused and never reset. ... ok
+test_an_ordinary_error_after_the_child_never_skips_the_owner_wait (__main__.RunnerCase.test_an_ordinary_error_after_the_child_never_skips_the_owner_wait)
+An ordinary exception after the child was returned still waits exactly once. ... ok
+test_an_ordinary_error_at_the_log_close_still_waits_once (__main__.RunnerCase.test_an_ordinary_error_at_the_log_close_still_waits_once)
+An ordinary exception at the close is recorded and never skips the wait. ... ok
+test_another_owner_cannot_reset_the_bound_authority (__main__.RunnerCase.test_another_owner_cannot_reset_the_bound_authority)
+The bound owner belongs to the binding: another owner starts nothing. ... ok
+test_begin_write_is_not_blocked_by_the_lock_it_holds (__main__.RunnerCase.test_begin_write_is_not_blocked_by_the_lock_it_holds)
+A first lease on a fresh root is granted while the lock is held. ... ok
+test_proc0_01_a_signed_corepack_command_uses_the_fixed_outer_interpreter (__main__.RunnerCase.test_proc0_01_a_signed_corepack_command_uses_the_fixed_outer_interpreter)
+A MAIN-signed corepack or node command is recorded exactly as signed. ... /usr/lib/python3.12/pathlib.py:407: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/proc0-admission-r_wz8flc/project/var/process-admission/logs/run-a.recorder.log'>
+  def _load_parts(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_proc0_01_the_caller_cannot_inject_a_shell_or_a_raw_argv (__main__.RunnerCase.test_proc0_01_the_caller_cannot_inject_a_shell_or_a_raw_argv) ... usage: run-delivery.py [-h]
+                       {status,begin-write,end-write,run,request-cancel,rebind}
+                       ...
+run-delivery.py: error: unrecognized arguments: --shell /bin/sh
+usage: run-delivery.py [-h]
+                       {status,begin-write,end-write,run,request-cancel,rebind}
+                       ...
+run-delivery.py: error: unrecognized arguments: --argv anything
+usage: run-delivery.py [-h]
+                       {status,begin-write,end-write,run,request-cancel,rebind}
+                       ...
+run-delivery.py: error: unrecognized arguments: --cwd /tmp
+ok
+test_proc0_01_unknown_command_and_bad_release_are_refused (__main__.RunnerCase.test_proc0_01_unknown_command_and_bad_release_are_refused) ... ok
+test_proc0_02_an_absolute_protected_pin_is_accepted_and_verified (__main__.RunnerCase.test_proc0_02_an_absolute_protected_pin_is_accepted_and_verified)
+A MAIN listed absolute pin is a legal protected input, not a repo path. ... ok
+test_proc0_02_source_protected_and_recorder_drift_are_refused (__main__.RunnerCase.test_proc0_02_source_protected_and_recorder_drift_are_refused) ... ok
+test_proc0_02_the_artefact_root_must_be_the_project_var_area (__main__.RunnerCase.test_proc0_02_the_artefact_root_must_be_the_project_var_area)
+The artefact root is project/var/process-admission, never without var. ... ok
+test_proc0_03_existing_capture_and_unsafe_basenames_are_refused (__main__.RunnerCase.test_proc0_03_existing_capture_and_unsafe_basenames_are_refused) ... ok
+test_proc0_04_a_second_client_finds_the_slot_busy (__main__.RunnerCase.test_proc0_04_a_second_client_finds_the_slot_busy) ... ok
+test_proc0_05_the_write_lease_identity_is_enforced (__main__.RunnerCase.test_proc0_05_the_write_lease_identity_is_enforced) ... ok
+test_proc0_06_a_missing_wrapper_epoch_never_spawns (__main__.RunnerCase.test_proc0_06_a_missing_wrapper_epoch_never_spawns) ... ok
+test_proc0_06_unknown_state_blocks_and_locks_are_never_removed (__main__.RunnerCase.test_proc0_06_unknown_state_blocks_and_locks_are_never_removed) ... ok
+test_proc0_07_status_never_claims_the_epoch_is_gone (__main__.RunnerCase.test_proc0_07_status_never_claims_the_epoch_is_gone) ... ok
+test_proc0_08_a_log_close_failure_after_the_child_keeps_the_wait (__main__.RunnerCase.test_proc0_08_a_log_close_failure_after_the_child_keeps_the_wait)
+A close error after the child exists is never a NO CHILD case. ... /mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/run-delivery.py:2973: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/proc0-admission-rcatene3/project/var/process-admission/logs/run-a.recorder.log'>
+  payload = handlers[args.command](args)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_proc0_08_an_unverified_recorder_epoch_still_waits_but_blocks (__main__.RunnerCase.test_proc0_08_an_unverified_recorder_epoch_still_waits_but_blocks) ... ok
+test_proc0_08_popen_failure_has_no_child (__main__.RunnerCase.test_proc0_08_popen_failure_has_no_child) ... ok
+test_proc0_09_cancel_only_records_a_request (__main__.RunnerCase.test_proc0_09_cancel_only_records_a_request) ... ok
+test_proc0_10_a_recorder_killed_by_a_signal_is_never_decoded (__main__.RunnerCase.test_proc0_10_a_recorder_killed_by_a_signal_is_never_decoded) ... ok
+test_proc0_10_metadata_and_resource_state_are_separate (__main__.RunnerCase.test_proc0_10_metadata_and_resource_state_are_separate) ... ok
+test_proc0_10_the_inner_and_outer_exit_domains_stay_separate (__main__.RunnerCase.test_proc0_10_the_inner_and_outer_exit_domains_stay_separate) ... ok
+test_proc0_11_source_drift_during_the_run_is_saved (__main__.RunnerCase.test_proc0_11_source_drift_during_the_run_is_saved) ... ok
+test_proc0_12_a_live_group_member_keeps_the_slot_unknown (__main__.RunnerCase.test_proc0_12_a_live_group_member_keeps_the_slot_unknown) ... ok
+test_proc0_12_an_undeterminable_group_is_never_signed_clean (__main__.RunnerCase.test_proc0_12_an_undeterminable_group_is_never_signed_clean) ... ok
+test_proc0_13_a_slot_of_another_command_cannot_lend_its_assertion (__main__.RunnerCase.test_proc0_13_a_slot_of_another_command_cannot_lend_its_assertion) ... ok
+test_proc0_13_a_slot_of_another_run_cannot_lend_its_assertion (__main__.RunnerCase.test_proc0_13_a_slot_of_another_run_cannot_lend_its_assertion) ... ok
+test_proc0_13_each_exit_is_bound_to_its_own_run (__main__.RunnerCase.test_proc0_13_each_exit_is_bound_to_its_own_run) ... ok
+test_proc0_16_a_capture_is_never_overwritten_and_rebind_is_exact (__main__.RunnerCase.test_proc0_16_a_capture_is_never_overwritten_and_rebind_is_exact) ... ok
+test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event (__main__.RunnerCase.test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event)
+A journal failure after the child exists keeps the owner responsible for it. ... FAIL
+test_proc0_16_a_state_change_during_the_preflight_refuses_the_late_client (__main__.RunnerCase.test_proc0_16_a_state_change_during_the_preflight_refuses_the_late_client) ... ok
+test_proc0_16_two_tickets_share_one_authority (__main__.RunnerCase.test_proc0_16_two_tickets_share_one_authority) ... ok
+test_rebind_is_not_blocked_by_the_lock_it_holds (__main__.RunnerCase.test_rebind_is_not_blocked_by_the_lock_it_holds)
+An explicit rebind of a bound authority enters its own path. ... ok
+test_the_admission_is_published_after_the_receipt_binds_the_terminal_event (__main__.RunnerCase.test_the_admission_is_published_after_the_receipt_binds_the_terminal_event)
+The receipt binds the committed terminal event; only then is READY published. ... ok
+test_the_first_run_binds_the_approved_release_once (__main__.RunnerCase.test_the_first_run_binds_the_approved_release_once)
+A really absent authority adopts the ticket once, in the STARTING commit. ... ok
+test_the_first_run_is_not_blocked_by_the_lock_it_holds (__main__.RunnerCase.test_the_first_run_is_not_blocked_by_the_lock_it_holds)
+The first run reaches the recorder instead of refusing its own lock. ... ok
+test_the_per_run_receipt_is_created_once_and_never_overwritten (__main__.RunnerCase.test_the_per_run_receipt_is_created_once_and_never_overwritten)
+The receipt path is taken once: a second write is refused, the file stays. ... ok
+test_the_runner_declares_no_signal_fork_or_reaper_api (__main__.RunnerCase.test_the_runner_declares_no_signal_fork_or_reaper_api) ... ok
+test_the_starting_reservation_that_cannot_be_committed_starts_no_child (__main__.RunnerCase.test_the_starting_reservation_that_cannot_be_committed_starts_no_child)
+A reservation that cannot be committed starts no child and waits for none. ... ok
+test_the_status_reports_a_lock_in_place_and_writes_nothing (__main__.RunnerCase.test_the_status_reports_a_lock_in_place_and_writes_nothing)
+The read-only status reports an effective block and changes nothing. ... ok
+test_the_status_reports_a_stable_authority_with_its_raw_facts (__main__.RunnerCase.test_the_status_reports_a_stable_authority_with_its_raw_facts)
+Without a lock the status has a stable snapshot and keeps the raw facts. ... ok
+test_unsafe_capture_names_are_refused_before_any_spawn (__main__.RunnerCase.test_unsafe_capture_names_are_refused_before_any_spawn)
+A trailing newline, a dot, a slash or a non-ASCII name is refused. ... ok
+
+======================================================================
+FAIL: test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event (__main__.RunnerCase.test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event)
+A journal failure after the child exists keeps the owner responsible for it.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_admission.py", line 1252, in test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event
+    self.assertEqual(payload["terminal_persist_error"]["reason"],
+AssertionError: 'LOCK_HELD_UNRECOGNISED' != 'PENDING_AUDIT_NOT_CLEARED'
+- LOCK_HELD_UNRECOGNISED
++ PENDING_AUDIT_NOT_CLEARED
+ : the terminal event is refused by the pending audit
+
+----------------------------------------------------------------------
+Ran 72 tests in 18.513s
+
+FAILED (failures=1)

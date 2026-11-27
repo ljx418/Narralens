@@ -1,0 +1,350 @@
+test_a_raw_write_error_keeps_the_wait_and_the_responsibility (__main__.ChainCase.test_a_raw_write_error_keeps_the_wait_and_the_responsibility) ... ok
+test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker (__main__.ChainCase.test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker) ... ERROR
+test_a_stage_release_whose_root_leaves_the_var_area_is_refused (__main__.ChainCase.test_a_stage_release_whose_root_leaves_the_var_area_is_refused)
+The bad-root stage is cited consistently, so the root check is really reached. ... ERROR
+test_a_substituted_stage_release_is_refused (__main__.ChainCase.test_a_substituted_stage_release_is_refused)
+A stage release that is replaced by another file is refused as well. ... ERROR
+test_a_tampered_capture_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_tampered_capture_piece_is_refused_by_the_real_checker) ... ERROR
+test_an_after_return_identity_read_error_keeps_the_wait (__main__.ChainCase.test_an_after_return_identity_read_error_keeps_the_wait) ... ok
+test_an_unsettled_resource_never_yields_a_verified_credential (__main__.ChainCase.test_an_unsettled_resource_never_yields_a_verified_credential) ... ERROR
+test_the_chain_uses_the_project_var_area_and_no_second_authority (__main__.ChainCase.test_the_chain_uses_the_project_var_area_and_no_second_authority)
+The current L3 shape enters the producer and is admitted by the real checker. ... ERROR
+test_the_real_runner_output_is_accepted_by_the_real_checker (__main__.ChainCase.test_the_real_runner_output_is_accepted_by_the_real_checker) ... ERROR
+test_a_broken_authority_is_refused_and_never_raises (__main__.HandoffCase.test_a_broken_authority_is_refused_and_never_raises)
+Every broken authority shape is refused by the checker entry itself. ... ERROR
+test_a_capture_piece_that_leaves_the_recorder_directory_is_refused (__main__.HandoffCase.test_a_capture_piece_that_leaves_the_recorder_directory_is_refused)
+A capture piece that is a link out of the recorder directory is never read. ... ERROR
+test_a_changed_original_piece_is_refused_by_the_real_checker (__main__.HandoffCase.test_a_changed_original_piece_is_refused_by_the_real_checker)
+The sidecar is bound to the actual bytes of the original pieces. ... ERROR
+test_a_pending_audit_refuses_every_piece_of_evidence (__main__.HandoffCase.test_a_pending_audit_refuses_every_piece_of_evidence)
+Any pending audit refuses the history, even when the lock is gone. ... ERROR
+test_a_ready_packet_exits_zero_and_never_claims_business_acceptance (__main__.HandoffCase.test_a_ready_packet_exits_zero_and_never_claims_business_acceptance) ... ERROR
+test_a_receipt_without_a_committed_admission_is_refused (__main__.HandoffCase.test_a_receipt_without_a_committed_admission_is_refused)
+A terminal receipt whose publication never committed is refused. ... ERROR
+test_a_single_changed_identity_field_of_the_admission_is_refused (__main__.HandoffCase.test_a_single_changed_identity_field_of_the_admission_is_refused)
+Every identity field of the admission event is bound on its own. ... ERROR
+test_a_single_changed_identity_field_of_the_terminal_is_refused (__main__.HandoffCase.test_a_single_changed_identity_field_of_the_terminal_is_refused)
+Every identity field of the terminal event is bound on its own. ... ERROR
+test_an_artefact_outside_the_derived_location_is_never_read (__main__.HandoffCase.test_an_artefact_outside_the_derived_location_is_never_read) ... ERROR
+test_proc0_14_a_missing_contract_binding_is_refused (__main__.HandoffCase.test_proc0_14_a_missing_contract_binding_is_refused) ... ERROR
+test_proc0_14_a_partial_or_trimmed_packet_is_refused (__main__.HandoffCase.test_proc0_14_a_partial_or_trimmed_packet_is_refused) ... ERROR
+test_proc0_14_an_unapproved_same_source_stage_release_is_refused (__main__.HandoffCase.test_proc0_14_an_unapproved_same_source_stage_release_is_refused) ... ERROR
+test_proc0_15_a_capture_from_another_case_is_refused (__main__.HandoffCase.test_proc0_15_a_capture_from_another_case_is_refused) ... ERROR
+test_the_cli_never_runs_without_the_external_trust_root (__main__.HandoffCase.test_the_cli_never_runs_without_the_external_trust_root) ... usage: check-delivery-spec.py [-h] [--release RELEASE]
+                              [--expected-release-sha256 EXPECTED_RELEASE_SHA256]
+                              [--packet PACKET] [--self-test]
+check-delivery-spec.py: error: --release, --expected-release-sha256 and --packet are required (only --self-test may run without the external MAIN trust root)
+ok
+test_the_complete_packet_is_admitted_for_review (__main__.HandoffCase.test_the_complete_packet_is_admitted_for_review) ... ERROR
+test_the_helper_barrier_refuses_a_link_in_its_own_path (__main__.HandoffCase.test_the_helper_barrier_refuses_a_link_in_its_own_path)
+No link of the whole ancestor chain is a barrier root of this project. ... ok
+test_the_helper_barrier_validation_is_bounded (__main__.HandoffCase.test_the_helper_barrier_validation_is_bounded)
+The barrier belongs to one real project and never leaves it. ... FAIL
+test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end. ... ERROR
+
+======================================================================
+ERROR: test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker (__main__.ChainCase.test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 793, in test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker
+    problems = checker.check(final_path, final_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_a_stage_release_whose_root_leaves_the_var_area_is_refused (__main__.ChainCase.test_a_stage_release_whose_root_leaves_the_var_area_is_refused)
+The bad-root stage is cited consistently, so the root check is really reached.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 751, in test_a_stage_release_whose_root_leaves_the_var_area_is_refused
+    problems = checker.check(final_path, final_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_a_substituted_stage_release_is_refused (__main__.ChainCase.test_a_substituted_stage_release_is_refused)
+A stage release that is replaced by another file is refused as well.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 777, in test_a_substituted_stage_release_is_refused
+    problems = checker.check(final_path, sha256_of(final_path), packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_a_tampered_capture_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_tampered_capture_piece_is_refused_by_the_real_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 803, in test_a_tampered_capture_piece_is_refused_by_the_real_checker
+    problems = checker.check(final_path, final_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_an_unsettled_resource_never_yields_a_verified_credential (__main__.ChainCase.test_an_unsettled_resource_never_yields_a_verified_credential)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 818, in test_an_unsettled_resource_never_yields_a_verified_credential
+    problems = checker.check(final_path, final_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_the_chain_uses_the_project_var_area_and_no_second_authority (__main__.ChainCase.test_the_chain_uses_the_project_var_area_and_no_second_authority)
+The current L3 shape enters the producer and is admitted by the real checker.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 732, in test_the_chain_uses_the_project_var_area_and_no_second_authority
+    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_the_real_runner_output_is_accepted_by_the_real_checker (__main__.ChainCase.test_the_real_runner_output_is_accepted_by_the_real_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 714, in test_the_real_runner_output_is_accepted_by_the_real_checker
+    problems = checker.check(final_path, final_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_a_broken_authority_is_refused_and_never_raises (__main__.HandoffCase.test_a_broken_authority_is_refused_and_never_raises)
+Every broken authority shape is refused by the checker entry itself.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 356, in test_a_broken_authority_is_refused_and_never_raises
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_a_capture_piece_that_leaves_the_recorder_directory_is_refused (__main__.HandoffCase.test_a_capture_piece_that_leaves_the_recorder_directory_is_refused)
+A capture piece that is a link out of the recorder directory is never read.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 250, in test_a_capture_piece_that_leaves_the_recorder_directory_is_refused
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_a_changed_original_piece_is_refused_by_the_real_checker (__main__.HandoffCase.test_a_changed_original_piece_is_refused_by_the_real_checker)
+The sidecar is bound to the actual bytes of the original pieces.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 241, in test_a_changed_original_piece_is_refused_by_the_real_checker
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_a_pending_audit_refuses_every_piece_of_evidence (__main__.HandoffCase.test_a_pending_audit_refuses_every_piece_of_evidence)
+Any pending audit refuses the history, even when the lock is gone.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 287, in test_a_pending_audit_refuses_every_piece_of_evidence
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_a_ready_packet_exits_zero_and_never_claims_business_acceptance (__main__.HandoffCase.test_a_ready_packet_exits_zero_and_never_claims_business_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 90, in test_a_ready_packet_exits_zero_and_never_claims_business_acceptance
+    checker.main([
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1922, in main
+    problems = check(args.release, args.expected_release_sha256, args.packet)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_a_receipt_without_a_committed_admission_is_refused (__main__.HandoffCase.test_a_receipt_without_a_committed_admission_is_refused)
+A terminal receipt whose publication never committed is refused.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 264, in test_a_receipt_without_a_committed_admission_is_refused
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_a_single_changed_identity_field_of_the_admission_is_refused (__main__.HandoffCase.test_a_single_changed_identity_field_of_the_admission_is_refused)
+Every identity field of the admission event is bound on its own.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 336, in test_a_single_changed_identity_field_of_the_admission_is_refused
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_a_single_changed_identity_field_of_the_terminal_is_refused (__main__.HandoffCase.test_a_single_changed_identity_field_of_the_terminal_is_refused)
+Every identity field of the terminal event is bound on its own.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 317, in test_a_single_changed_identity_field_of_the_terminal_is_refused
+    final_path, final_sha, packet_path = self.build_two_run_chain()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 225, in build_two_run_chain
+    stage_path, stage_sha, pass_payload = self.run_chain(
+                                          ^^^^^^^^^^^^^^
+AttributeError: 'HandoffCase' object has no attribute 'run_chain'
+
+======================================================================
+ERROR: test_an_artefact_outside_the_derived_location_is_never_read (__main__.HandoffCase.test_an_artefact_outside_the_derived_location_is_never_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 192, in test_an_artefact_outside_the_derived_location_is_never_read
+    problems = checker.check(self.release_path, self.release_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_proc0_14_a_missing_contract_binding_is_refused (__main__.HandoffCase.test_proc0_14_a_missing_contract_binding_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 150, in test_proc0_14_a_missing_contract_binding_is_refused
+    problems = self.check_packet(missing, "missing-contract.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 74, in check_packet
+    return checker.check(self.release_path, self.release_sha, self.write_packet(packet, name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_proc0_14_a_partial_or_trimmed_packet_is_refused (__main__.HandoffCase.test_proc0_14_a_partial_or_trimmed_packet_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 103, in test_proc0_14_a_partial_or_trimmed_packet_is_refused
+    self.assertTrue(self.check_packet(partial, "partial.json"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 74, in check_packet
+    return checker.check(self.release_path, self.release_sha, self.write_packet(packet, name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_proc0_14_an_unapproved_same_source_stage_release_is_refused (__main__.HandoffCase.test_proc0_14_an_unapproved_same_source_stage_release_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 143, in test_proc0_14_an_unapproved_same_source_stage_release_is_refused
+    problems = self.check_packet(broken, "unapproved-stage.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 74, in check_packet
+    return checker.check(self.release_path, self.release_sha, self.write_packet(packet, name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_proc0_15_a_capture_from_another_case_is_refused (__main__.HandoffCase.test_proc0_15_a_capture_from_another_case_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 165, in test_proc0_15_a_capture_from_another_case_is_refused
+    problems = self.check_packet(swapped, "swapped.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 74, in check_packet
+    return checker.check(self.release_path, self.release_sha, self.write_packet(packet, name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_the_complete_packet_is_admitted_for_review (__main__.HandoffCase.test_the_complete_packet_is_admitted_for_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 77, in test_the_complete_packet_is_admitted_for_review
+    problems = checker.check(self.release_path, self.release_sha, self.packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+ERROR: test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 204, in test_the_real_checker_self_test_completes_with_its_established_negatives
+    result = checker.self_test()
+             ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1683, in self_test
+    problems = check(release_path, release_sha, packet_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 1056, in check
+    actual_sha = digest(release_file)
+                 ^^^^^^
+UnboundLocalError: cannot access local variable 'digest' where it is not associated with a value
+
+======================================================================
+FAIL: test_the_helper_barrier_validation_is_bounded (__main__.HandoffCase.test_the_helper_barrier_validation_is_bounded)
+The barrier belongs to one real project and never leaves it.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 422, in test_the_helper_barrier_validation_is_bounded
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.103s
+
+FAILED (failures=1, errors=22)

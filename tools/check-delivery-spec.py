@@ -296,16 +296,16 @@ def committed_history(project_root, problems):
     """
     state = read_authority_state(project_root)
     if state is None:
-        return [], None
+        return [], None, None
     if state.get("__unresolved__"):
         problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state cannot be read")
-        return [], None
+        return [], None, None
     if state.get("format") != STATE_FORMAT:
         problems.append("REJECTED_UNSUPPORTED_AUTHORITY_FORMAT: %s" % state.get("format"))
-        return [], None
+        return [], None, None
     if state.get("pending_audit"):
         problems.append("REJECTED_PENDING_AUDIT: the authority has an unfinished event")
-        return [], None
+        return [], None, None
     lock = authority_root(project_root) / LOCK_FILENAME
     try:
         os.lstat(str(lock))
@@ -313,15 +313,15 @@ def committed_history(project_root, problems):
         pass
     except OSError:
         problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority lock cannot be observed")
-        return [], None
+        return [], None, None
     else:
         problems.append("REJECTED_UNSTABLE_AUTHORITY: a lock is in place")
-        return [], None
+        return [], None, None
     head = state.get("committed_head")
     if (not isinstance(head, dict) or not isinstance(head.get("sequence"), int)
             or isinstance(head.get("sequence"), bool) or head["sequence"] < 0):
         problems.append("REJECTED_UNSTABLE_AUTHORITY: the committed head is not usable")
-        return [], None
+        return [], None, None
     prefix = []
     seen_ids = set()
     expected = 1
@@ -329,37 +329,43 @@ def committed_history(project_root, problems):
     for record in read_journal_events(project_root):
         if not isinstance(record, dict):
             problems.append("REJECTED_JOURNAL_BROKEN: a journal record is not an object")
-            return [], None
+            return [], None, None
         sequence = record.get("sequence")
         if not isinstance(sequence, int) or isinstance(sequence, bool):
             problems.append("REJECTED_JOURNAL_BROKEN: a journal record has no sequence")
-            return [], None
+            return [], None, None
         if sequence != expected:
             problems.append("REJECTED_JOURNAL_BROKEN: the journal sequence is not continuous")
-            return [], None
+            return [], None, None
         if record.get("format") != EVENT_FORMAT:
             problems.append("REJECTED_UNSUPPORTED_RUNTIME_EVIDENCE: the journal uses %s"
                             % record.get("format"))
-            return [], None
+            return [], None, None
         event_id = record.get("event_id")
         if not isinstance(event_id, str) or not event_id or event_id in seen_ids:
             problems.append("REJECTED_JOURNAL_BROKEN: the journal repeats or misses an event id")
-            return [], None
+            return [], None, None
         seen_ids.add(event_id)
         if record.get("previous_head") != previous:
             problems.append("REJECTED_JOURNAL_BROKEN: the journal head is not connected")
-            return [], None
+            return [], None, None
         previous = {"sequence": sequence, "event_id": event_id}
         prefix.append(record)
         expected += 1
     if len(prefix) != head["sequence"]:
         problems.append("REJECTED_JOURNAL_BROKEN: the journal does not reach the committed head")
-        return [], None
+        return [], None, None
     if head.get("event_id") is not None:
         if not prefix or prefix[-1].get("event_id") != head.get("event_id"):
             problems.append("REJECTED_JOURNAL_BROKEN: the committed head names another event")
-            return [], None
-    return prefix, state
+            return [], None, None
+    state_digest = None
+    try:
+        state_digest = hashlib.sha256(
+            (authority_root(project_root) / STATE_FILENAME).read_bytes()).hexdigest()
+    except OSError:
+        state_digest = None
+    return prefix, state, state_digest
 
 
 def check_run_identity(detail, expected, slot_id, label, problems):
@@ -1111,20 +1117,12 @@ def check(release_path, release_sha256, packet_path):
     verify_inventory(root, release.get("recorded_source"), "recorded source", problems)
     verify_inventory(root, release.get("protected_inputs"), "protected input", problems)
     # The evidence is only judged against a stable committed history.
-    history, authority_state = committed_history(root, problems)
+    history, authority_state, authority_digest = committed_history(root, problems)
     required = release.get("required_cases") or []
     cases = packet.get("cases")
     if not isinstance(cases, list):
         problems.append("packet has no case inventory")
         return problems
-    # The check ends with the same stable snapshot it started with.
-    if path_presence(authority_root(root) / LOCK_FILENAME) != "absent":
-        problems.append("REJECTED_UNSTABLE_AUTHORITY: a lock appeared during the check")
-    if isinstance(authority_state, dict):
-        current = read_authority_state(root)
-        if (not isinstance(current, dict) or current.get("__unresolved__")
-                or current.get("committed_head") != authority_state.get("committed_head")):
-            problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority changed during the check")
     by_id = {}
     for row in cases:
         if not isinstance(row, dict):
@@ -1200,6 +1198,24 @@ def check(release_path, release_sha256, packet_path):
                 problems.append(
                     "%s: evidence entry %s does not satisfy any required slot"
                     % (case_id, item.get("slot_id") if isinstance(item, dict) else None)
+                )
+    # The check ends with the same stable snapshot it started with: no lock
+    # appeared and the exact bytes of the authority state are unchanged.
+    if path_presence(authority_root(root) / LOCK_FILENAME) != "absent":
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: a lock appeared during the check")
+    if isinstance(authority_state, dict):
+        current = read_authority_state(root)
+        if not isinstance(current, dict) or current.get("__unresolved__"):
+            problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state changed during the check")
+        else:
+            try:
+                current_state_digest = hashlib.sha256(
+                    (authority_root(root) / STATE_FILENAME).read_bytes()).hexdigest()
+            except OSError:
+                current_state_digest = None
+            if current_state_digest != authority_digest:
+                problems.append(
+                    "REJECTED_UNSTABLE_AUTHORITY: the authority state changed during the check"
                 )
     return problems
 
