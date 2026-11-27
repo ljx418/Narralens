@@ -92,7 +92,8 @@ def resolve_barrier_root(trusted_root, root):
 
     The root must be a new named subroot of the project's own
     var/process-admission/selftest area.  A different project, a dot-dot
-    escape, a link in the path or the selftest area itself is refused.
+    escape, a link anywhere in the chain from the filesystem root down, the
+    selftest area itself and a root that already exists are refused.
     Pure: it creates and reads nothing.
     """
     if not isinstance(root, str) or not root:
@@ -114,18 +115,28 @@ def resolve_barrier_root(trusted_root, root):
     name = relative.parts[0]
     if not name or name in (".", "..") or not all(ord(ch) < 128 for ch in name):
         raise ValueError("BARRIER_ROOT_NAME_INVALID")
-    # The complete ancestor chain from the project root down is inspected: a
-    # link in the project, in var, in the selftest area or in the leaf itself
-    # escapes the trusted project and is refused.
     try:
         resolved_root = Path(trusted_root).resolve()
     except OSError:
         raise ValueError("INVALID_TRUSTED_ROOT")
-    chain = Path(trusted_root)
+    # The complete chain is inspected: the ancestors of the trusted root, the
+    # trusted root itself, the selftest area and the leaf.  A link anywhere in
+    # it escapes the trusted project and is refused, and an observation that
+    # cannot be made is never read as an absence.
+    chain = list(reversed(Path(trusted_root).parents))
+    chain.append(Path(trusted_root))
     for part in SELFTEST_PARTS + relative.parts:
-        chain = chain / part
-        if path_presence(chain) == "present" and chain.is_symlink():
+        chain.append(chain[-1] / part)
+    for part in chain:
+        presence = path_presence(part)
+        if presence == "unknown":
+            raise ValueError("BARRIER_ROOT_CHAIN_UNOBSERVABLE")
+        if presence == "present" and part.is_symlink():
             raise ValueError("BARRIER_ROOT_IS_A_LINK")
+    # The barrier root is a new subroot: an existing ordinary directory is
+    # never reused.
+    if path_presence(chain[-1]) != "absent":
+        raise ValueError("BARRIER_ROOT_ALREADY_EXISTS")
     # The leaf must really stay inside the trusted project.
     try:
         candidate.resolve().relative_to(resolved_root)
@@ -192,7 +203,17 @@ def run_barrier(argv):
         sys.stderr.write(str(error) + "\n")
         return 2
     try:
-        held.parent.mkdir(parents=True, exist_ok=True)
+        # The area may be created; the barrier root itself is new and is
+        # created exclusively, never reused.
+        held.parent.parent.mkdir(parents=True, exist_ok=True)
+        held.parent.mkdir()
+    except FileExistsError:
+        sys.stderr.write("BARRIER_ROOT_NOT_NEW\n")
+        return 2
+    except OSError as error:
+        sys.stderr.write("BARRIER_ROOT_NOT_CREATED:%s\n" % type(error).__name__)
+        return 2
+    try:
         with held.open("x") as handle:
             handle.write("held\n")
     except OSError as error:

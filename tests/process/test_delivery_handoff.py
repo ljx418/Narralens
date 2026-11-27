@@ -277,6 +277,82 @@ class HandoffCase(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     helper.validate_barrier_markers(root, illegal)
 
+    def test_the_helper_barrier_root_must_be_new_and_free_of_links(self):
+        """A barrier root is a new subroot and no level of it may be a link."""
+        helper = load_tool(HELPER_PATH, "admission_helper_tool_new_root")
+        with tempfile.TemporaryDirectory(prefix="proc0-barrier-") as tmp:
+            base = Path(tmp)
+            project = base / "project"
+            area = project / "var" / "process-admission" / "selftest"
+            area.mkdir(parents=True)
+            # The positive control: a new named subroot of the real area.
+            root = helper.resolve_barrier_root(str(project), str(area / "run-001"))
+            self.assertEqual(root, str(area / "run-001"))
+            self.assertFalse((area / "run-001").exists(),
+                             "the validator creates nothing")
+
+    def test_the_helper_refuses_an_existing_barrier_root(self):
+        """An existing ordinary directory is never reused as a barrier root."""
+        helper = load_tool(HELPER_PATH, "admission_helper_tool_existing")
+        with tempfile.TemporaryDirectory(prefix="proc0-barrier-") as tmp:
+            base = Path(tmp)
+            project = base / "project"
+            area = project / "var" / "process-admission" / "selftest"
+            area.mkdir(parents=True)
+            (area / "run-001").mkdir()
+            with self.assertRaises(ValueError) as caught:
+                helper.resolve_barrier_root(str(project), str(area / "run-001"))
+            self.assertIn("BARRIER_ROOT_ALREADY_EXISTS", str(caught.exception))
+
+    def test_the_helper_refuses_a_link_at_every_level_of_the_chain(self):
+        """A link in the project, in var, in the area or in the leaf is refused."""
+        helper = load_tool(HELPER_PATH, "admission_helper_tool_links")
+        for level in ("project", "var", "selftest", "leaf"):
+            with self.subTest(level=level):
+                with tempfile.TemporaryDirectory(prefix="proc0-barrier-") as tmp:
+                    base = Path(tmp)
+                    real = base / "real"
+                    real.mkdir()
+                    target = base / "link-target"
+                    target.mkdir()
+                    project = base / "project"
+                    area = project / "var" / "process-admission" / "selftest"
+                    trusted = str(project)
+                    if level == "project":
+                        project.symlink_to(real)
+                    elif level == "var":
+                        project.mkdir()
+                        (project / "var").symlink_to(real)
+                    elif level == "selftest":
+                        (project / "var" / "process-admission").mkdir(parents=True)
+                        area.symlink_to(real)
+                    else:
+                        area.mkdir(parents=True)
+                        (area / "run-001").symlink_to(target)
+                    with self.assertRaises(ValueError) as caught:
+                        helper.resolve_barrier_root(trusted, str(area / "run-001"))
+                    self.assertIn("BARRIER_ROOT_IS_A_LINK", str(caught.exception))
+
+    def test_the_helper_refuses_an_unobservable_barrier_chain(self):
+        """An observation that cannot be made is never read as an absence."""
+        helper = load_tool(HELPER_PATH, "admission_helper_tool_unobservable")
+        real_presence = helper.path_presence
+        with tempfile.TemporaryDirectory(prefix="proc0-barrier-") as tmp:
+            base = Path(tmp)
+            project = base / "project"
+            area = project / "var" / "process-admission" / "selftest"
+            area.mkdir(parents=True)
+
+            def unknown_for_the_area(path):
+                if str(path).endswith("selftest"):
+                    return "unknown"
+                return real_presence(path)
+
+            with mock.patch.object(helper, "path_presence", unknown_for_the_area):
+                with self.assertRaises(ValueError) as caught:
+                    helper.resolve_barrier_root(str(project), str(area / "run-001"))
+            self.assertIn("BARRIER_ROOT_CHAIN_UNOBSERVABLE", str(caught.exception))
+
     def test_the_helper_barrier_refuses_a_link_in_its_own_path(self):
         """No link of the whole ancestor chain is a barrier root of this project."""
         helper = load_tool(HELPER_PATH, "admission_helper_tool")
@@ -661,7 +737,7 @@ class ChainCase(unittest.TestCase):
         # The production history check comes first: the shortened journal must
         # still be a legal journal before the full check is asked about it.
         history_problems = []
-        history, _state, _digest = checker.committed_history(self.project, history_problems)
+        history, _state, _digest, _status = checker.committed_history(self.project, history_problems)
         self.assertEqual(history_problems, [],
                          "the shortened journal is still a legal journal: %s" % history_problems)
         self.assertTrue(any(record.get("action") == "run-terminal"
@@ -1024,6 +1100,509 @@ class ChainCase(unittest.TestCase):
         self.assertFalse(payload["identity_persist"]["persisted"])
         self.assertEqual(payload["resource_status"], "UNKNOWN")
         self.assertEqual(payload["admission"], "BLOCKED")
+
+
+    def test_an_unresolved_authority_stops_the_reading_of_the_evidence(self):
+        """An authority that cannot be read stops the check before the evidence."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        state_path = authority / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state["pending_audit"] = True
+        state["pending_event"] = {"event_id": "evt-pending", "action": "run-admitted",
+                                  "sequence": state["sequence"] + 1,
+                                  "previous_head": dict(state["committed_head"])}
+        state["admission"] = "BLOCKED"
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        layout = self.chain_evidence_layout()
+        try:
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("REJECTED_PENDING_AUDIT" in problem for problem in problems),
+                            "the pending audit is reported: %s" % problems)
+            read_artefacts = self.run_evidence_reads(read_paths, layout)
+            self.assertEqual(read_artefacts, [],
+                             "no capture, sidecar, credential or receipt is read")
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored authority is admissible again")
+
+    def test_an_authority_state_that_changes_during_the_check_is_refused(self):
+        """The state of the check must be the state that was read at its start."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        real_read = checker.read_authority_state
+        calls = {"n": 0}
+
+        def changing_state(project_root):
+            calls["n"] += 1
+            state, digest = real_read(project_root)
+            if calls["n"] == 1:
+                return state, digest
+            changed = dict(state)
+            changed["admission"] = "BLOCKED"
+            changed["blocked_reason"] = "CHANGED_DURING_THE_CHECK"
+            raw = json.dumps(changed, indent=2, sort_keys=True).encode("utf-8")
+            return changed, hashlib.sha256(raw).hexdigest()
+
+        with mock.patch.object(checker, "read_authority_state", changing_state):
+            problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("the authority state changed during the check" in problem
+                            for problem in problems),
+                        "the changed state is refused: %s" % problems)
+
+    def test_the_two_sidecar_formats_are_not_interchangeable(self):
+        """A runtime sidecar is not a bootstrap observation."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        packet = json.loads(Path(packet_path).read_text())
+        sidecar_path = None
+        for case in packet["cases"]:
+            for row in case["evidence"]:
+                if row.get("slot_id") == "L3_SUCCESS":
+                    sidecar_path = Path(row["sidecar"])
+        self.assertIsNotNone(sidecar_path, "the packet names the sidecar of the run")
+        sidecar = json.loads(sidecar_path.read_text())
+        sidecar["format"] = "narralens.proc0-bootstrap-observation@1"
+        sidecar_path.write_text(json.dumps(sidecar, indent=2, sort_keys=True))
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("unsupported TOOL_RUNTIME format" in problem for problem in problems),
+                        "the swapped format is refused: %s" % problems)
+
+    def test_a_run_without_its_credential_is_refused(self):
+        """A successful run is bound to the credential it really produced."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        credential_path = Path(stage["state_root"]) / "credentials" / "chain-run-pass.json"
+        self.assertTrue(credential_path.is_file(), "the run produced a credential")
+        credential_path.unlink()
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("run credential is missing" in problem for problem in problems),
+                        "the missing credential is refused: %s" % problems)
+
+
+    def chain_evidence_layout(self):
+        """The run evidence of this chain: the exact paths and their identity.
+
+        The layout is built from the artefacts the producer really wrote and
+        from the contract derived locations: the six pieces of every capture
+        basename and the sidecar, the credential and the receipt of every run
+        of every slot.  The release, the contract, the recorder source and the
+        authority state and journal are trusted inputs, not evidence, and stay
+        readable.
+        """
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        exact = set()
+        derived = {str(state_root / "sidecars"),
+                   str(state_root / "credentials"),
+                   str(state_root / "receipts")}
+        piece_suffixes = (".inputs.json", ".cmd.json", ".txt", ".exit",
+                          ".result.json", ".claim.json")
+        for allocation in stage.get("capture_allocations") or []:
+            basename = allocation["basename"]
+            for suffix in piece_suffixes:
+                exact.add(str(self.recorder_dir / (basename + suffix)))
+            run_id = allocation["run_id"]
+            exact.add(str(state_root / "sidecars" / (run_id + ".json")))
+            exact.add(str(state_root / "credentials" / (run_id + ".json")))
+            exact.add(str(state_root / "receipts" / (run_id + ".json")))
+        return exact, derived, piece_suffixes
+
+    def run_evidence_reads(self, read_paths, layout):
+        """The reads of the run evidence among the recorded reads.
+
+        A path is evidence when it is one of the exact paths of this chain or
+        when it carries an established evidence suffix inside a derived
+        directory of the chain: a piece that was renamed is still evidence.
+        The recorder source and the trusted inputs are not.
+        """
+        exact, derived, piece_suffixes = layout
+        reads = []
+        for path in read_paths:
+            if path in exact:
+                reads.append(path)
+                continue
+            parent = os.path.dirname(path)
+            if parent == str(self.recorder_dir) and path.endswith(piece_suffixes):
+                reads.append(path)
+                continue
+            if parent in derived and path.endswith(".json"):
+                reads.append(path)
+        return reads
+
+    def check_with_read_probe(self, final_path, final_sha, packet_path):
+        """The real checker entry under a spy on the content reads.
+
+        The spy records every real read and never blocks one, so the checker
+        behaves exactly as it does without the spy.  The classification of the
+        records happens after the check, so the spy itself never reads the
+        evidence it watches.
+        """
+        read_paths = []
+        real_read_bytes = Path.read_bytes
+        real_read_text = Path.read_text
+
+        def tracking_read_bytes(self, *args, **kwargs):
+            read_paths.append(str(self))
+            return real_read_bytes(self, *args, **kwargs)
+
+        def tracking_read_text(self, *args, **kwargs):
+            read_paths.append(str(self))
+            return real_read_text(self, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
+                mock.patch.object(Path, "read_text", tracking_read_text):
+            problems = checker.check(final_path, final_sha, packet_path)
+        return problems, read_paths
+
+    def test_the_read_probe_sees_the_evidence_of_a_normal_chain(self):
+        """The same spy observes the evidence of a chain that is admitted.
+
+        This is the control of the probe: the spy must really see the six
+        pieces, the sidecar, the credential and the receipt of the run, and
+        the recorder source pin stays a readable trusted input.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [], "the normal chain is admitted")
+        evidence_reads = self.run_evidence_reads(read_paths, layout)
+        state_root = Path(json.loads((self.root / "L3_CHAIN.json").read_text())["state_root"])
+        categories = {"piece": 0, "sidecar": 0, "credential": 0, "receipt": 0}
+        for path in evidence_reads:
+            parent = os.path.dirname(path)
+            if parent == str(self.recorder_dir):
+                categories["piece"] += 1
+            elif parent == str(state_root / "sidecars"):
+                categories["sidecar"] += 1
+            elif parent == str(state_root / "credentials"):
+                categories["credential"] += 1
+            elif parent == str(state_root / "receipts"):
+                categories["receipt"] += 1
+        for name in sorted(categories):
+            self.assertGreater(categories[name], 0,
+                               "the spy must see the %s of the run: %s"
+                               % (name, evidence_reads))
+        recorder_reads = [path for path in read_paths if path.endswith("run-recorded.py")]
+        self.assertTrue(recorder_reads,
+                        "the recorder source pin is read and stays readable")
+        self.assertEqual(self.run_evidence_reads(recorder_reads, layout), [],
+                         "the recorder source is not run evidence")
+
+    def test_a_broken_journal_stops_the_reading_of_the_evidence(self):
+        """A journal that is broken is refused before any evidence is read."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        broken_tail = original + b"{ not json\n"
+        records = [json.loads(line) for line in original.decode("utf-8").splitlines()
+                   if line.strip()]
+        records[-1]["sequence"] = records[-1]["sequence"] + 5
+        broken_sequence = "".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records).encode("utf-8")
+        layout = self.chain_evidence_layout()
+        for label, content in (("a broken tail", broken_tail),
+                               ("a broken sequence", broken_sequence)):
+            with self.subTest(journal=label):
+                journal.write_bytes(content)
+                try:
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems)
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem
+                                        for problem in problems),
+                                    "the broken journal is reported: %s" % problems)
+                    read_artefacts = self.run_evidence_reads(read_paths, layout)
+                    self.assertEqual(read_artefacts, [],
+                                     "no capture, sidecar, credential or receipt is read")
+                finally:
+                    journal.write_bytes(original)
+                self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                 "the restored chain is admissible again")
+
+    def test_a_contradictory_authority_slot_stops_the_reading_of_the_evidence(self):
+        """A slot that contradicts the authority is refused before any evidence."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        # The slot of the authority claims to be live while the authority
+        # itself is terminal: the two contradict each other.
+        state["slot"]["phase"] = "RUNNING"
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        layout = self.chain_evidence_layout()
+        try:
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the slot contradicts the authority phase" in problem
+                                for problem in problems),
+                            "the contradictory slot is reported: %s" % problems)
+            read_artefacts = self.run_evidence_reads(read_paths, layout)
+            self.assertEqual(read_artefacts, [],
+                             "no capture, sidecar, credential or receipt is read")
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored authority is admissible again")
+
+    def test_two_artefacts_that_agree_with_each_other_are_refused(self):
+        """Two declarations that agree with each other are not the real bytes."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        receipt_path = Path(stage["state_root"]) / "receipts" / "chain-run-pass.json"
+        journal = self.authority_dir() / "journal.jsonl"
+        original_journal = journal.read_bytes()
+        original_receipt = receipt_path.read_bytes()
+        receipt = json.loads(original_receipt.decode("utf-8"))
+        fake = {suffix: "f" * 64 for suffix in receipt["capture_digests"]}
+        receipt["capture_digests"] = fake
+        receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True))
+        records = [json.loads(line) for line in original_journal.decode("utf-8").splitlines()
+                   if line.strip()]
+        for record in records:
+            if record.get("action") == "run-terminal" \
+                    and record.get("detail", {}).get("run_id") == receipt["run_id"]:
+                record["detail"]["capture_digests"] = fake
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("differ from the original pieces of this run" in problem
+                                for problem in problems),
+                            "the receipt is refused against the real pieces: %s" % problems)
+            self.assertFalse(any("REJECTED_SLOT_BINDING_MISMATCH" in problem
+                                 for problem in problems),
+                             "the refusal is not an unrelated one: %s" % problems)
+        finally:
+            journal.write_bytes(original_journal)
+            receipt_path.write_bytes(original_receipt)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_run_whose_assertion_was_not_reached_is_never_published(self):
+        """The expected exit alone does not publish a run without its assertion."""
+        waits = {"n": 0}
+        real_popen = self.fake.popen
+
+        def counting_popen(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            real_wait = child.wait
+
+            def counted():
+                waits["n"] += 1
+                return real_wait()
+
+            child.wait = counted
+            return child
+
+        with mock.patch.object(runner.subprocess, "Popen", counting_popen):
+            stage_path, stage_sha, payload = self.run_chain(
+                "helper1", "chain-run-fail", 1, "the helper failed without the assertion\n")
+        credential = json.loads(Path(payload["credential_path"]).read_text())
+        self.assertFalse(credential["case_passed"],
+                         "the credential does not sign a case that was not reached")
+        self.assertFalse(credential["assertion_reached"])
+        self.assertEqual(waits["n"], 1,
+                         "the owner waits for the returned child exactly once")
+        self.assertEqual(payload["admitted"], False)
+        self.assertIsNone(payload["admitted_event_id"],
+                          "a run without its assertion is never published")
+        self.assertIsNone(payload["receipt_path"],
+                          "a run without its assertion publishes no receipt")
+        self.assertEqual(payload["admission"], "BLOCKED")
+        self.assertEqual(payload["blocked_reason"], "CASE_QUALIFICATION_NOT_PROVEN")
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertEqual(state["admission"], "BLOCKED")
+        self.assertNotEqual(state.get("slot", {}).get("publication"), "COMMITTED")
+        journal = (self.authority_dir() / "journal.jsonl").read_text()
+        self.assertNotIn("run-admitted", journal,
+                         "no publication event is written for an unqualified run")
+
+    def test_a_run_whose_assertion_was_reached_is_published(self):
+        """The positive control of the qualification: the assertion is reached."""
+        stage_path, stage_sha, payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        credential = json.loads(Path(payload["credential_path"]).read_text())
+        self.assertTrue(credential["case_passed"])
+        self.assertTrue(credential["assertion_reached"])
+        self.assertTrue(payload["admitted"])
+        self.assertIsNotNone(payload["admitted_event_id"])
+        journal = (self.authority_dir() / "journal.jsonl").read_text()
+        self.assertIn("run-admitted", journal)
+
+    def build_bootstrap_observation_fixture(self, sidecar_format=None):
+        """A pure fixture in the field shape of the fixed observer's output.
+
+        The six original pieces, the bootstrap observation and the two
+        releases are built here from the current source.  Nothing of the real
+        017 capture is read, converted or overwritten, and the observer itself
+        is never called: this proves that the checker still accepts the
+        original format, not that the real 017 final run was verified.
+        """
+        basename = "observer-direct-001"
+        run_id = "observer-run-direct"
+        command = {
+            "argv": ["/usr/bin/python3.12", "-I", "-S", "-B", "tests/test_sample.py"],
+            "cwd": str(self.project),
+            "runtime_class": "PURE_MOCK",
+            "expected_inner_exit": 0,
+            "allowed_phases": ["BOOTSTRAP_CODE"],
+        }
+        pieces = {
+            ".claim.json": json.dumps({
+                "runner_version": 3, "name": basename, "argv": command["argv"],
+                "claimed_at": "2026-01-01T00:00:00+00:00"}),
+            ".cmd.json": json.dumps({
+                "argv": command["argv"], "cwd": command["cwd"],
+                "started_at": "2026-01-01T00:00:00+00:00",
+                "runner_version": 3, "git_head": "0" * 40}),
+            ".inputs.json": json.dumps(
+                {row["path"]: row["sha256"] for row in self.recorded_source}, indent=2),
+            ".txt": "observer log\n",
+            ".exit": "0\n",
+        }
+        for suffix, text in pieces.items():
+            (self.recorder_dir / (basename + suffix)).write_text(text)
+        log_sha = sha256_of(self.recorder_dir / (basename + ".txt"))
+        (self.recorder_dir / (basename + ".result.json")).write_text(json.dumps({
+            "exit": 0, "source_changed": [], "source_added": [],
+            "log_sha256": log_sha, "finished_at": "2026-01-01T00:00:01+00:00"}))
+        digests = {suffix: sha256_of(self.recorder_dir / (basename + suffix))
+                   for suffix in (".inputs.json", ".cmd.json", ".txt", ".exit",
+                                  ".result.json", ".claim.json")}
+        stage_root = self.project / "var" / "process-admission" / "observer-fixture"
+        stage = {
+            "format": "narralens.proc0-release@3", "release_id": "OBSERVER_L1",
+            "phase": "BOOTSTRAP_CODE", "owner_task": self.owner_task, "generation": 1,
+            "project_root": str(self.project), "state_root": str(stage_root),
+            "contract": self.contract,
+            "recorder": {"path": self.recorder_rel,
+                         "sha256": sha256_of(self.project / self.recorder_rel)},
+            "recorded_source": self.recorded_source, "protected_inputs": self.protected_inputs,
+            "commands": {"direct": command},
+            "required_cases": ["PROC0-13"],
+            "case_bindings": {"PROC0-13": {"required_evidence": [{
+                "slot_id": "L1_DIRECT", "approved_stage_release": "SELF",
+                "command_id": "direct", "capture_basename": basename, "run_id": run_id,
+                "level": "D1", "expected_inner_exit": 0,
+                "expected_failure_requirement": None}], "alternatives": []}},
+            "capture_allocations": [{
+                "basename": basename, "command_id": "direct", "run_id": run_id,
+                "phase": "BOOTSTRAP_CODE", "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}],
+        }
+        stage_path = self.root / "OBSERVER_L1.json"
+        stage_path.write_text(json.dumps(stage, ensure_ascii=False, indent=2, sort_keys=True))
+        stage_sha = sha256_of(stage_path)
+        epoch = {"pid": 4242, "state": "S", "ppid": os.getpid(), "pgid": 4242, "sid": 4242,
+                 "start_ticks": 1, "boot_id": "0" * 32, "identity_verified": True}
+        cleanup_source = {
+            "kind": "MAIN_bootstrap_wait_and_owned_group_observation", "pgid": 4242,
+            "observed_members": [], "vanished_entries": 0, "undeterminable_entries": 0,
+            "waited_returncode": 0, "scanned_at": "2026-01-01T00:00:02+00:00",
+            "resource_status": "CLEAN"}
+        observation = {
+            "format": sidecar_format or "narralens.proc0-bootstrap-observation@1",
+            "evidence_layer": "BOOTSTRAP",
+            "release_sha256": stage_sha,
+            "run_id": run_id, "command_id": "direct", "capture_basename": basename,
+            "source": self.recorded_source, "protected": self.protected_inputs,
+            "source_pre": self.recorded_source, "source_post": self.recorded_source,
+            "protected_pre": self.protected_inputs, "protected_post": self.protected_inputs,
+            "capture_digests": digests,
+            "inner_exit": 0, "recorder_wait_returncode": 0,
+            "epoch": epoch, "boot_id": "0" * 32, "identity_error": None,
+            "resource_status": "CLEAN", "metadata_ok": True,
+            "cleanup_source": cleanup_source,
+            "scope_limit": ("L1 pure test recorder only; not a full fork transcript "
+                            "or product acceptance"),
+        }
+        sidecar_path = stage_root / "bootstrap" / (run_id + ".json")
+        sidecar_path.parent.mkdir(parents=True, exist_ok=True)
+        sidecar_path.write_text(json.dumps(observation, ensure_ascii=False, indent=2,
+                                          sort_keys=True))
+        final = {
+            "format": "narralens.proc0-release@3", "release_id": "OBSERVER_FINAL",
+            "phase": "FINAL_METADATA", "owner_task": self.owner_task, "generation": 2,
+            "project_root": str(self.project),
+            "state_root": str(self.project / "var" / "process-admission" / "observer-final"),
+            "contract": self.contract,
+            "recorder": {"path": self.recorder_rel,
+                         "sha256": sha256_of(self.project / self.recorder_rel)},
+            "recorded_source": self.recorded_source, "protected_inputs": self.protected_inputs,
+            "commands": {},
+            "required_cases": ["PROC0-13"],
+            "case_bindings": {"PROC0-13": {"required_evidence": [{
+                "slot_id": "L1_DIRECT", "approved_stage_release": "L1",
+                "command_id": "direct", "capture_basename": basename, "run_id": run_id,
+                "level": "D1", "expected_inner_exit": 0,
+                "expected_failure_requirement": None}], "alternatives": []}},
+            "capture_allocations": [],
+            "approved_stage_releases": {
+                "L1": {"path": str(stage_path), "sha256": stage_sha,
+                       "phase": "BOOTSTRAP_CODE", "recorded_source": self.recorded_source,
+                       "protected_inputs": self.protected_inputs},
+            },
+        }
+        final_path = self.root / "OBSERVER_FINAL.json"
+        final_path.write_text(json.dumps(final, ensure_ascii=False, indent=2, sort_keys=True))
+        packet = {
+            "format": "narralens.delivery-packet@2", "status": "READY_FOR_REVIEW",
+            "release": {"path": str(final_path), "sha256": sha256_of(final_path)},
+            "contract": self.contract, "source": self.recorded_source,
+            "required_cases": ["PROC0-13"],
+            "cases": [{"id": "PROC0-13", "implementation": "COMPLETE",
+                       "production_entry": "tools/run-delivery.py::run",
+                       "test_name": "bootstrap observation fixture, not executed",
+                       "evidence": [{
+                           "slot_id": "L1_DIRECT", "approved_stage_release": "L1",
+                           "command_id": "direct", "capture_basename": basename,
+                           "run_id": run_id, "level": "D1", "expected_inner_exit": 0,
+                           "expected_failure_requirement": None,
+                           "stage_release": {"path": str(stage_path), "sha256": stage_sha,
+                                             "phase": "BOOTSTRAP_CODE",
+                                             "recorded_source": self.recorded_source,
+                                             "protected_inputs": self.protected_inputs},
+                           "command_capture": str(self.recorder_dir / basename),
+                           "sidecar": str(sidecar_path),
+                       }]}],
+        }
+        packet_path = self.root / "OBSERVER_PACKET.json"
+        packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2, sort_keys=True))
+        return final_path, sha256_of(final_path), packet_path
+
+    def test_the_original_bootstrap_observation_is_still_admitted(self):
+        """The original observation format still closes a historical stage."""
+        final_path, final_sha, packet_path = self.build_bootstrap_observation_fixture()
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [], "the bootstrap observation is admitted: %s" % problems)
+
+    def test_the_run_sidecar_is_refused_in_a_bootstrap_slot(self):
+        """The runtime sidecar is not a bootstrap observation."""
+        final_path, final_sha, packet_path = self.build_bootstrap_observation_fixture(
+            sidecar_format="narralens.proc0-run-sidecar@2")
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("unsupported BOOTSTRAP_CODE format" in problem
+                            for problem in problems),
+                        "the run sidecar is refused in a bootstrap slot: %s" % problems)
 
 
 if __name__ == "__main__":

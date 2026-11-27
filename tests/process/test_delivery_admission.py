@@ -19,6 +19,7 @@ import importlib.util
 import io
 import json
 import os
+import stat
 import tempfile
 import threading
 import types
@@ -79,6 +80,8 @@ class FakeRecorder:
         self.recorded_source = recorded_source
         self.calls = []
         self.wait_called = False
+        self.wait_entered = threading.Event()
+        self.waits = 0
         self.inner_exit = 0
         self.outer_returncode = None
         self.wait_gate = None
@@ -129,6 +132,10 @@ class FakeRecorder:
 
         def wait():
             self.wait_called = True
+            self.waits += 1
+            # The owner has really reached the wait of its child: the running
+            # transaction released the authority lock before this point.
+            self.wait_entered.set()
             if self.wait_gate is not None:
                 self.wait_gate.wait(20)
             if self.outer_returncode is not None:
@@ -198,7 +205,7 @@ class RunnerCase(unittest.TestCase):
         release = {
             "format": "narralens.proc0-release@3",
             "release_id": "PROC0_TEST_RELEASE",
-            "phase": "BOOTSTRAP_CODE",
+            "phase": "TOOL_RUNTIME",
             "owner_task": self.owner_task,
             "generation": 1,
             "project_root": str(self.project),
@@ -217,17 +224,17 @@ class RunnerCase(unittest.TestCase):
                 "direct": {
                     "argv": ["/usr/bin/python3.12", "-I", "-S", "-B", "tests/test_sample.py"],
                     "cwd": str(self.project),
-                    "runtime_class": "PURE_MOCK",
+                    "runtime_class": "FINITE_TOOL_HELPER",
                     "expected_inner_exit": 0,
-                    "allowed_phases": ["BOOTSTRAP_CODE"],
+                    "allowed_phases": ["TOOL_RUNTIME"],
                 },
                 "direct-fail": {
                     "argv": ["/usr/bin/python3.12", "-I", "-S", "-B", "tests/test_sample.py",
                              "specified-fail"],
                     "cwd": str(self.project),
-                    "runtime_class": "PURE_MOCK",
+                    "runtime_class": "FINITE_TOOL_HELPER",
                     "expected_inner_exit": 1,
-                    "allowed_phases": ["BOOTSTRAP_CODE"],
+                    "allowed_phases": ["TOOL_RUNTIME"],
                 },
             },
             "required_cases": ["PROC0-13"],
@@ -273,7 +280,7 @@ class RunnerCase(unittest.TestCase):
                     "basename": "capture-a",
                     "command_id": "direct",
                     "run_id": "run-a",
-                    "phase": "BOOTSTRAP_CODE",
+                    "phase": "TOOL_RUNTIME",
                     "case_ids": ["PROC0-13"],
                     "recorder_directory": str(self.recorder_dir),
                 },
@@ -281,7 +288,7 @@ class RunnerCase(unittest.TestCase):
                     "basename": "capture-b",
                     "command_id": "direct-fail",
                     "run_id": "run-b",
-                    "phase": "BOOTSTRAP_CODE",
+                    "phase": "TOOL_RUNTIME",
                     "case_ids": ["PROC0-13"],
                     "recorder_directory": str(self.recorder_dir),
                 },
@@ -289,7 +296,7 @@ class RunnerCase(unittest.TestCase):
                     "basename": "capture-c",
                     "command_id": "direct",
                     "run_id": "run-c",
-                    "phase": "BOOTSTRAP_CODE",
+                    "phase": "TOOL_RUNTIME",
                     "case_ids": ["PROC0-13"],
                     "recorder_directory": str(self.recorder_dir),
                 },
@@ -297,7 +304,7 @@ class RunnerCase(unittest.TestCase):
                     "basename": "capture-d",
                     "command_id": "direct-fail",
                     "run_id": "run-d",
-                    "phase": "BOOTSTRAP_CODE",
+                    "phase": "TOOL_RUNTIME",
                     "case_ids": ["PROC0-13"],
                     "recorder_directory": str(self.recorder_dir),
                 },
@@ -631,23 +638,23 @@ class RunnerCase(unittest.TestCase):
         release["commands"]["corepack-node"] = {
             "argv": inner_argv,
             "cwd": str(self.project),
-            "runtime_class": "PURE_MOCK",
+            "runtime_class": "FINITE_TOOL_HELPER",
             "expected_inner_exit": 0,
-            "allowed_phases": ["BOOTSTRAP_CODE"],
+            "allowed_phases": ["TOOL_RUNTIME"],
         }
         release["commands"]["signed-shell"] = {
             "argv": ["/bin/sh", "-c", "true"],
             "cwd": str(self.project),
-            "runtime_class": "PURE_MOCK",
+            "runtime_class": "FINITE_TOOL_HELPER",
             "expected_inner_exit": 0,
-            "allowed_phases": ["BOOTSTRAP_CODE"],
+            "allowed_phases": ["TOOL_RUNTIME"],
         }
         release["capture_allocations"].extend([
             {"basename": "capture-corepack", "command_id": "corepack-node",
-             "run_id": "run-corepack", "phase": "BOOTSTRAP_CODE", "case_ids": ["PROC0-13"],
+             "run_id": "run-corepack", "phase": "TOOL_RUNTIME", "case_ids": ["PROC0-13"],
              "recorder_directory": str(self.recorder_dir)},
             {"basename": "capture-shell", "command_id": "signed-shell", "run_id": "run-shell",
-             "phase": "BOOTSTRAP_CODE", "case_ids": ["PROC0-13"],
+             "phase": "TOOL_RUNTIME", "case_ids": ["PROC0-13"],
              "recorder_directory": str(self.recorder_dir)},
         ])
         self.write_release(release)
@@ -778,6 +785,10 @@ class RunnerCase(unittest.TestCase):
         state["phase"] = "RUNNING"
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "RUN_IN_FLIGHT"
+        # A live slot belongs to the binding that is in force now.
+        state["bound_release_sha256"] = self.release_sha
+        state["bound_owner_task"] = self.owner_task
+        state["generation"] = 1
         run_delivery.commit_event(self.authority, state, "seed-running")
 
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -835,6 +846,10 @@ class RunnerCase(unittest.TestCase):
         state["phase"] = "UNKNOWN"
         state["admission"] = "BLOCKED"
         state["blocked_reason"] = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
+        # A live slot belongs to the binding that is in force now.
+        state["bound_release_sha256"] = self.release_sha
+        state["bound_owner_task"] = self.owner_task
+        state["generation"] = 1
         run_delivery.commit_event(self.authority, state, "seed-unknown")
 
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -947,6 +962,8 @@ class RunnerCase(unittest.TestCase):
                 holder["result"] = run_delivery.command_run(self.run_args())
             except run_delivery.AdmissionError as error:
                 holder["result"] = {"status": "REJECTED", "reason": error.reason}
+            except Exception as error:
+                holder["error"] = repr(error)
 
         with mock.patch.object(run_delivery, "commit_event", commit_and_signal):
             thread = threading.Thread(target=worker, daemon=True)
@@ -957,9 +974,20 @@ class RunnerCase(unittest.TestCase):
                 state = self.state()
                 self.assertEqual(state["slot"]["phase"], "RUNNING")
                 self.assertEqual(state["admission"], "BLOCKED")
+                # The signal above is raised inside the running transaction, so
+                # the runner still holds the authority lock at that point and a
+                # cancel would contend with it.  The cancel therefore waits for
+                # the moment the owner really waits for its child: that is
+                # after the lock was released and before the child returns.
+                self.assertTrue(self.fake.wait_entered.wait(20),
+                                "the owner must reach the wait of its child")
+                self.assertFalse((self.authority / "lock").exists(),
+                                 "the running transaction released the authority lock")
+                self.assertTrue(thread.is_alive(),
+                                "the run is still in flight while it waits")
 
                 code, payload = self.cli("request-cancel", "--run-id", "run-a")
-                self.assertEqual(code, 0)
+                self.assertEqual(code, 0, payload)
                 self.assertEqual(payload["result"], "CANCEL_REQUESTED")
 
                 state = self.state()
@@ -969,7 +997,7 @@ class RunnerCase(unittest.TestCase):
                 self.assertTrue(state["slot"]["cancel_requested"])
 
                 code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
-                self.assertEqual(code, 2)
+                self.assertEqual(code, 2, payload)
                 self.assertEqual(payload["reason"], "RUN_SLOT_BUSY")
                 self.assertEqual(len(self.fake.calls), 1,
                                  "a cancel request must not free the slot for another run")
@@ -977,13 +1005,16 @@ class RunnerCase(unittest.TestCase):
                 gate.set()
                 thread.join(20)
         self.assertFalse(thread.is_alive(), "the worker thread must be finished")
+        self.assertIsNone(holder.get("error"),
+                          "the background run raised: %s" % holder.get("error"))
 
         result = holder["result"]
         self.assertTrue(result.get("cancel_requested"), "the terminal record keeps the request")
         self.assertEqual(result["resource_status"], "CLEAN")
+        self.assertEqual(self.fake.waits, 1, "the owner waited for its child exactly once")
 
         code, payload = self.cli("request-cancel", "--run-id", "run-a")
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 0, payload)
         self.assertEqual(payload["result"], "ALREADY_TERMINAL")
 
     def test_proc0_10_metadata_and_resource_state_are_separate(self):
@@ -1972,16 +2003,43 @@ class RunnerCase(unittest.TestCase):
                         "the barrier stays in place when its release failed")
 
     def test_an_ordinary_error_after_the_child_never_skips_the_owner_wait(self):
-        """An ordinary exception after the child was returned still waits exactly once."""
+        """An ordinary exception after the child was returned still waits exactly once.
+
+        The ordinary exception is a structured refusal and not an unhandled
+        traceback: the run reports that it is not admitted, keeps the original
+        exception and the original phase, and the owner still waits for the
+        returned child exactly once.
+        """
+        counting, waits = self.counting_popen()
         with mock.patch.object(run_delivery, "read_recorder_epoch",
-                               side_effect=RuntimeError("epoch exploded")):
-            with self.assertRaises(RuntimeError):
-                self.cli("run", "--command-id", "direct", "--run-id", "run-a")
-        self.assertTrue(self.fake.wait_called, "the owner waits for the returned child")
+                               side_effect=RuntimeError("epoch exploded")), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the ordinary exception is a structured refusal")
+        self.assertFalse(payload["admitted"])
+        self.assertFalse(payload["recorder_epoch_verified"])
+        self.assertEqual(waits["n"], 1,
+                         "the owner waits for the returned child exactly once")
         self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        state = self.state()
+        self.assertEqual(state["slot"]["recorder_epoch"]["identity_error"]["type"],
+                         "RuntimeError")
+        self.assertIn("epoch exploded",
+                      state["slot"]["recorder_epoch"]["identity_error"]["detail"])
+        self.assertEqual(state["slot"]["phase"], "UNKNOWN",
+                         "the phase of an unproven identity is unknown")
+        self.assertEqual(state["admission"], "BLOCKED")
+
 
     def test_a_failing_observation_never_skips_the_owner_wait(self):
-        """A failure of a later observation still lets the owner wait exactly once."""
+        """A failure of a later observation still lets the owner wait exactly once.
+
+        The observation that fails is the one after the child was returned:
+        the first reservation observation still succeeds, the owner waits
+        exactly once, and the failure is a structured refusal and not an
+        unstructured traceback.
+        """
+        counting, waits = self.counting_popen()
         real_record = run_delivery.commit_observation
         seen = {"count": 0}
 
@@ -1990,17 +2048,28 @@ class RunnerCase(unittest.TestCase):
             if seen["count"] > 1:
                 # Only a later observation, after the child was returned, fails;
                 # the first reservation observation still succeeds.
-                raise RuntimeError("observation exploded")
+                raise RuntimeError("boom")
             return real_record(observation, lock)
 
-        with mock.patch.object(run_delivery, "commit_observation", failing_record):
-            with self.assertRaises(RuntimeError):
-                self.cli("run", "--command-id", "direct", "--run-id", "run-a")
-        self.assertTrue(self.fake.wait_called,
-                        "the owner waited before the observation failed")
-        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        with mock.patch.object(run_delivery, "commit_observation", failing_record), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the failure of the observation is a structured refusal")
         self.assertGreaterEqual(seen["count"], 2,
                                 "the first reservation observation did not fail")
+        self.assertEqual(waits["n"], 1,
+                         "the owner waits for the returned child exactly once")
+        self.assertEqual(len(self.fake.calls), 1, "the child is started exactly once")
+        self.assertFalse(payload["admitted"])
+        failure = payload.get("observation_error") or {}
+        self.assertEqual(failure.get("phase"), "run-running-observation")
+        self.assertEqual(failure.get("type"), "RuntimeError")
+        self.assertEqual(failure.get("reason"),
+                         "ORDINARY_RUN_RUNNING_OBSERVATION_FAILED")
+        self.assertIn("boom", failure.get("message") or "")
+        self.assertEqual(payload["recorder_wait_returncode"], 0,
+                         "the real outer exit of the returned child is kept")
+
 
     def test_the_first_run_is_not_blocked_by_the_lock_it_holds(self):
         """The first run reaches the recorder instead of refusing its own lock."""
@@ -2188,6 +2257,503 @@ class RunnerCase(unittest.TestCase):
                 self.assertTrue(hasattr(self, test_name), case_id)
             else:
                 self.assertIn("def " + test_name, handoff, case_id)
+
+    # -- the clearance of a barrier decides the next step ---------------------
+
+    def unlink_facts(self, mode):
+        """A lock release whose unlink fails in one of the three real ways.
+
+        "held" leaves our own lock in place, "gone" removes it and reports an
+        error anyway, "unobservable" leaves an identity that can no longer be
+        read and "terminal" only fails the release of the terminal barrier.
+        """
+        real_unlink = run_delivery.os.unlink
+
+        def failing_unlink(path, *args, **kwargs):
+            if not str(path).endswith(run_delivery.LOCK_FILENAME):
+                return real_unlink(path, *args, **kwargs)
+            if mode == "terminal":
+                state_path = self.authority / "state.json"
+                phase = None
+                if state_path.is_file():
+                    try:
+                        phase = json.loads(state_path.read_text()).get("phase")
+                    except (OSError, ValueError):
+                        phase = None
+                if phase != "TERMINAL":
+                    return real_unlink(path, *args, **kwargs)
+            if mode == "gone":
+                real_unlink(path, *args, **kwargs)
+                raise OSError(13, "unlink refused")
+            if mode == "unobservable":
+                Path(path).write_text("{ the identity cannot be read")
+                raise OSError(13, "unlink refused")
+            raise OSError(13, "unlink refused")
+
+        return failing_unlink
+
+    def test_a_reservation_whose_barrier_is_not_cleared_starts_no_child(self):
+        """A reservation that kept its barrier starts no recorder at all."""
+        with mock.patch.object(run_delivery.os, "unlink", self.unlink_facts("held")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "COMMIT_CLEANUP_BLOCKED")
+        self.assertEqual(self.fake.calls, [],
+                         "a barrier that was not cleared starts no child")
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier of the reservation stays in place")
+        state = self.state()
+        self.assertEqual(state["slot"]["phase"], "STARTING",
+                         "the reservation is preserved for its owner")
+        self.assertEqual(state["admission"], "BLOCKED")
+
+    def test_an_unlink_error_after_the_lock_is_gone_still_admits_the_run(self):
+        """A barrier that is provably gone is released, with its diagnostic."""
+        with mock.patch.object(run_delivery.os, "unlink", self.unlink_facts("gone")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertTrue(payload["admitted"])
+        self.assertEqual(len(self.fake.calls), 1, "the recorder was started exactly once")
+        diagnostics = [item for item in payload["commit_observation"]
+                       if item.get("unlink_errno") == 13]
+        self.assertTrue(diagnostics,
+                        "the unlink diagnostic is kept: %s" % payload["commit_observation"])
+        self.assertFalse((self.authority / "lock").exists(),
+                         "the barrier of a released reservation is gone")
+
+    def test_an_unobservable_unlink_error_is_not_a_success_and_claims_no_lock(self):
+        """A barrier that cannot be observed is unknown, never "still there"."""
+        with mock.patch.object(run_delivery.os, "unlink", self.unlink_facts("unobservable")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "COMMIT_CLEARANCE_UNKNOWN")
+        self.assertEqual(self.fake.calls, [],
+                         "an unobservable barrier starts no child")
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("clearance"), "UNKNOWN")
+        self.assertNotIn("the lock is still there", str(detail))
+
+    def test_a_terminal_whose_barrier_is_not_cleared_writes_no_receipt(self):
+        """A terminal that kept its barrier has no receipt and no admission."""
+        with mock.patch.object(run_delivery.os, "unlink", self.unlink_facts("terminal")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        self.assertIsNone(payload["receipt_path"],
+                          "a terminal whose barrier was not cleared writes no receipt")
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertFalse(receipt.exists(), "no receipt file is written")
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier of the terminal stays in place")
+        self.assertEqual(payload["terminal_persist_error"]["reason"],
+                         "COMMIT_CLEANUP_BLOCKED")
+
+    # -- the run entry is authorised for one phase and one runtime ------------
+
+    def test_a_bootstrap_release_never_reaches_the_reservation(self):
+        """A bootstrap phase release belongs to the recorder, never to this entry."""
+        release = self.make_release()
+        release["phase"] = "BOOTSTRAP_CODE"
+        for command in release["commands"].values():
+            command["allowed_phases"] = ["BOOTSTRAP_CODE"]
+        for allocation in release["capture_allocations"]:
+            allocation["phase"] = "BOOTSTRAP_CODE"
+        self.write_release(release)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "RUN_PHASE_NOT_AUTHORIZED")
+        self.assertEqual(self.fake.calls, [], "no recorder is started for a bootstrap release")
+        self.assertFalse((self.authority / "state.json").exists(),
+                         "a bootstrap release makes no reservation")
+
+    def test_a_bootstrap_runtime_class_never_reaches_the_reservation(self):
+        """The runtime class of this entry is the one of the tool runtime."""
+        release = self.make_release()
+        release["commands"]["direct"]["runtime_class"] = "PURE_MOCK"
+        self.write_release(release)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "RUN_RUNTIME_CLASS_NOT_AUTHORIZED")
+        self.assertEqual(self.fake.calls, [])
+        self.assertFalse((self.authority / "state.json").exists())
+
+    def test_an_allocation_of_another_phase_never_reaches_the_reservation(self):
+        """The allocation of a run must sit in the phase of its release."""
+        release = self.make_release()
+        release["capture_allocations"][0]["phase"] = "BOOTSTRAP_CODE"
+        self.write_release(release)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "ALLOCATION_PHASE_MISMATCH")
+        self.assertEqual(self.fake.calls, [])
+        self.assertFalse((self.authority / "state.json").exists())
+
+    # -- the authority matrix is checked in both directions -------------------
+
+    def test_a_contradictory_authority_state_is_refused_everywhere(self):
+        """A live authority with a terminal slot is a damaged state."""
+        state = run_delivery.read_authority_state(self.authority) or run_delivery.initial_state()
+        state["slot"] = self.seeded_slot("TERMINAL")
+        state["phase"] = "RUNNING"
+        state["admission"] = "BLOCKED"
+        state["blocked_reason"] = "RUN_IN_FLIGHT"
+        state["bound_release_sha256"] = self.release_sha
+        state["bound_owner_task"] = self.owner_task
+        state["generation"] = 1
+        self.authority.mkdir(parents=True, exist_ok=True)
+        (self.authority / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True))
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "STATE_SCHEMA_INVALID")
+        self.assertEqual(self.fake.calls, [], "a contradictory state starts no child")
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "STATE_SCHEMA_INVALID")
+        self.assertEqual(self.fake.calls, [], "a contradictory state binds no new generation")
+
+    def test_a_live_slot_without_a_binding_is_refused_everywhere(self):
+        """A live slot that belongs to no binding is a damaged state."""
+        state = run_delivery.read_authority_state(self.authority) or run_delivery.initial_state()
+        state["slot"] = self.seeded_slot("RUNNING")
+        state["phase"] = "RUNNING"
+        state["admission"] = "BLOCKED"
+        state["blocked_reason"] = "RUN_IN_FLIGHT"
+        self.authority.mkdir(parents=True, exist_ok=True)
+        (self.authority / "state.json").write_text(json.dumps(state, indent=2, sort_keys=True))
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "STATE_SCHEMA_INVALID")
+        self.assertEqual(self.fake.calls, [])
+
+    # -- an ordinary error after the child is a structured refusal ------------
+
+    def test_an_ordinary_error_after_the_child_is_a_structured_refusal(self):
+        """An ordinary error keeps its phase, its type and the one wait."""
+        counting, waits = self.counting_popen()
+
+        def failing_epoch(pid, wrapper_epoch):
+            raise RuntimeError("epoch exploded")
+
+        with mock.patch.object(run_delivery, "read_recorder_epoch", failing_epoch), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(waits["n"], 1,
+                         "the owner waits for the returned child exactly once")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"])
+        self.assertFalse(payload["recorder_epoch_verified"])
+        self.assertEqual(payload["admission"], "BLOCKED")
+        self.assertEqual(payload["blocked_reason"],
+                         "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY")
+        self.assertEqual(payload["recorder_wait_returncode"], 0,
+                         "the real outer exit of the returned child is kept")
+        state = self.state()
+        self.assertEqual(state["slot"]["recorder_epoch"]["identity_error"]["type"],
+                         "RuntimeError")
+        # The identity cannot be proven, so the resource is not settled: the
+        # slot stays UNKNOWN and nothing is published.
+        self.assertEqual(state["slot"]["phase"], "UNKNOWN")
+        self.assertEqual(state["slot"]["resource_status"], "UNKNOWN")
+        self.assertEqual(state["admission"], "BLOCKED")
+        self.assertIsNone(payload["receipt_path"],
+                          "a run whose identity cannot be proven publishes no receipt")
+        self.assertIsNone(payload["admitted_event_id"],
+                          "a run whose identity cannot be proven is never published")
+
+
+    def counting_popen(self):
+        """The mock recorder whose wait is counted exactly.
+
+        The counter is the proof that the owner waits for the returned child
+        exactly once; the boolean of the recorder is not a count.
+        """
+        real_popen = self.fake.popen
+        waits = {"n": 0}
+
+        def counting(*args, **kwargs):
+            child = real_popen(*args, **kwargs)
+            real_wait = child.wait
+
+            def counted():
+                waits["n"] += 1
+                return real_wait()
+
+            child.wait = counted
+            return child
+
+        return counting, waits
+
+    def directory_handle_fault(self, mode):
+        """A fault on the real directory handle of the authority.
+
+        The identity of the handle is checked at the moment of every call:
+        the path is stat'ed then, the descriptor is fstat'ed then, and only a
+        descriptor that is now a directory with the same device and inode as
+        that path is the fault target.  A directory that does not exist yet, a
+        descriptor that was closed and a number that was recycled by another
+        file therefore never match, and no other descriptor is ever touched.
+
+        The production order of the directory syncs of one commit is:
+        the lock acquisition syncs the directory once (1), the commit syncs it
+        for the staged state (2) and for the final state (3).  "sync" fails
+        the staged sync (2) and "close" fails the close that follows the final
+        sync (3); both are counted so the case can prove that the fault hit
+        exactly once and at the right stage.
+        """
+        real_close = run_delivery.os.close
+        real_fsync = run_delivery.os.fsync
+        real_fstat = os.fstat
+        real_stat = os.stat
+        syncs = {"n": 0}
+        hits = {"n": 0}
+
+        def is_the_authority_directory(handle):
+            """True only for the live descriptor of the authority directory."""
+            try:
+                authority_stat = real_stat(str(self.authority))
+            except OSError:
+                # The directory does not exist yet: nothing can match.
+                return False
+            try:
+                observed = real_fstat(handle)
+            except OSError:
+                # The descriptor is closed: nothing can match.
+                return False
+            if not stat.S_ISDIR(observed.st_mode):
+                return False
+            return ((observed.st_dev, observed.st_ino)
+                    == (authority_stat.st_dev, authority_stat.st_ino))
+
+        def failing_fsync(handle):
+            if is_the_authority_directory(handle):
+                syncs["n"] += 1
+                if mode == "sync" and syncs["n"] == 2:
+                    hits["n"] += 1
+                    raise OSError(5, "fsync refused")
+            return real_fsync(handle)
+
+        def failing_close(handle, *args, **kwargs):
+            if mode == "close" and is_the_authority_directory(handle) and syncs["n"] == 3:
+                # The close that follows the final directory sync of the first
+                # commit: the sync itself already happened.
+                hits["n"] += 1
+                raise OSError(5, "close refused")
+            return real_close(handle, *args, **kwargs)
+
+        return failing_fsync, failing_close, hits
+
+
+    def test_a_directory_handle_that_cannot_be_closed_keeps_the_commit_and_the_barrier(self):
+        """A directory close after a proven sync blocks the cleanup, not the commit."""
+        failing_fsync, failing_close, hits = self.directory_handle_fault("close")
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync), \
+                mock.patch.object(run_delivery.os, "close", failing_close):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(hits["n"], 1,
+                         "the close of the final directory sync failed exactly once")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "COMMIT_CLEANUP_BLOCKED")
+        observation = (payload.get("detail") or {}).get("commit_observation") or {}
+        self.assertEqual(observation.get("commit", {}).get("outcome"), "PROVEN",
+                         "the bytes of the commit are proven")
+        self.assertEqual(observation.get("cleanup"), "BLOCKED",
+                         "only the cleanup of the directory handle is blocked")
+        self.assertEqual(self.fake.calls, [],
+                         "a reservation whose cleanup is blocked starts no child")
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier of the transaction stays in place")
+        self.assertTrue((self.authority / "state.json").exists(),
+                        "the staged state of the reservation stays on disk")
+        code, status = self.cli("status")
+        self.assertEqual(code, 0)
+        self.assertEqual(status["admission"], "BLOCKED",
+                         "the effective admission of a blocked authority is blocked")
+        for command, extra in (("run", ("--command-id", "direct", "--run-id", "run-b")),
+                               ("begin-write", ()),
+                               ("rebind", ())):
+            code, payload = self.cli(command, *extra)
+            self.assertEqual(code, 2, "%s must not proceed after a blocked cleanup" % command)
+        self.assertEqual(self.fake.calls, [], "no later entry starts a child")
+
+    def test_a_directory_sync_that_fails_leaves_the_durability_unknown(self):
+        """A directory fsync that fails is a durability that is not proven."""
+        failing_fsync, failing_close, hits = self.directory_handle_fault("sync")
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync), \
+                mock.patch.object(run_delivery.os, "close", failing_close):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(hits["n"], 1,
+                         "the staged directory sync failed exactly once")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "STAGED_STATE_NOT_DURABLE")
+        observation = (payload.get("detail") or {}).get("commit_observation") or {}
+        self.assertEqual(observation.get("commit", {}).get("durability"), "UNKNOWN",
+                         "the durability of a failed sync is unknown")
+        self.assertNotEqual(observation.get("commit", {}).get("outcome"), "PROVEN")
+        self.assertEqual(self.fake.calls, [], "no child is started by a failed commit")
+        self.assertTrue((self.authority / "lock").exists(),
+                        "the barrier stays in place after a failed commit")
+
+
+    # -- the ordinary failures after the returned child -----------------------
+
+    def assert_ordinary_refusal(self, payload, waits, phase, reason):
+        """The shape every ordinary failure after the returned child must have.
+
+        The failure really hit its stage, the owner waited exactly once, the
+        outer exit that was really observed is kept and the run is not
+        admitted.
+        """
+        self.assertEqual(waits["n"], 1,
+                         "the owner waits for the returned child exactly once")
+        self.assertFalse(payload["admitted"], "the run is not admitted")
+        self.assertEqual(payload["admission"], "BLOCKED")
+        self.assertEqual(payload["recorder_wait_returncode"], 0,
+                         "the real outer exit of the returned child is kept")
+        self.assertIsNone(payload["admitted_event_id"],
+                          "a refused run publishes no admission")
+        failure = None
+        candidates = [payload.get("observation_error"), payload.get("sidecar_error"),
+                      payload.get("credential_error"), payload.get("terminal_persist_error"),
+                      payload.get("receipt_error"), payload.get("publish_error"),
+                      payload.get("identity_persist_error")]
+        problems = payload.get("metadata_problems")
+        if isinstance(problems, list):
+            candidates.extend(item for item in problems if isinstance(item, dict))
+        for candidate in candidates:
+            if isinstance(candidate, dict) and candidate.get("phase") == phase:
+                failure = candidate
+                break
+        self.assertIsNotNone(failure,
+                             "the failure is structured with its phase: %s" % payload)
+        self.assertEqual(failure.get("type"), "RuntimeError")
+        self.assertEqual(failure.get("reason"), reason)
+        self.assertIn("boom", failure.get("message") or "")
+        for suffix in (".claim.json", ".cmd.json", ".inputs.json", ".txt", ".exit",
+                       ".result.json"):
+            self.assertTrue((self.recorder_dir / ("capture-a" + suffix)).is_file(),
+                            "the original capture is not lost")
+
+    def test_an_ordinary_failure_of_the_evaluation_is_a_structured_refusal(self):
+        """The evaluation of the originals fails with a structured refusal."""
+        counting, waits = self.counting_popen()
+        real_evaluate = run_delivery.evaluate_capture
+
+        def failing_evaluate(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        with mock.patch.object(run_delivery, "evaluate_capture", failing_evaluate), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assert_ordinary_refusal(payload, waits, "capture-evaluation",
+                                      "ORDINARY_CAPTURE_EVALUATION_FAILED")
+        self.assertFalse(payload["metadata_ok"])
+        self.assertIsNone(payload["receipt_path"], "a refused run publishes no receipt")
+
+    def test_an_ordinary_failure_of_the_sidecar_is_a_structured_refusal(self):
+        """The sidecar cannot be written and the run is refused."""
+        counting, waits = self.counting_popen()
+
+        def failing_sidecar(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        with mock.patch.object(run_delivery, "_write_sidecar", failing_sidecar), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assert_ordinary_refusal(payload, waits, "sidecar-write",
+                                      "ORDINARY_SIDECAR_WRITE_FAILED")
+        self.assertIsNone(payload["sidecar_path"])
+        self.assertIsNone(payload["receipt_path"])
+
+    def test_an_ordinary_failure_of_the_credential_is_a_structured_refusal(self):
+        """The credential cannot be written and the run is refused."""
+        counting, waits = self.counting_popen()
+
+        def failing_credential(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        with mock.patch.object(run_delivery, "_write_credential", failing_credential), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assert_ordinary_refusal(payload, waits, "credential-write",
+                                      "ORDINARY_CREDENTIAL_WRITE_FAILED")
+        self.assertIsNone(payload["credential_path"])
+        self.assertIsNone(payload["receipt_path"])
+
+    def test_an_ordinary_failure_of_the_terminal_commit_is_a_structured_refusal(self):
+        """The terminal really commits and the caller still refuses honestly.
+
+        The commit is not denied: the authority really holds the terminal and
+        its pending publication, the receipt is not written and no admission
+        is published.
+        """
+        counting, waits = self.counting_popen()
+        real_commit = run_delivery.commit_event
+
+        def failing_commit(authority, new_state, action, detail=None):
+            if action == "run-terminal":
+                real_commit(authority, new_state, action, detail)
+                raise RuntimeError("boom")
+            return real_commit(authority, new_state, action, detail)
+
+        with mock.patch.object(run_delivery, "commit_event", failing_commit), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assert_ordinary_refusal(payload, waits, "terminal-commit",
+                                      "ORDINARY_TERMINAL_OUTCOME_UNKNOWN")
+        state = self.state()
+        self.assertEqual(state["slot"]["phase"], "TERMINAL",
+                         "the terminal that really committed is kept")
+        self.assertEqual(state["slot"]["publication"], "PENDING")
+        self.assertEqual(state["admission"], "BLOCKED")
+        self.assertIsNone(payload["receipt_path"],
+                          "a terminal whose caller saw a failure writes no receipt")
+
+    def test_an_ordinary_failure_of_the_receipt_is_a_structured_refusal(self):
+        """The receipt cannot be written and nothing is published."""
+        counting, waits = self.counting_popen()
+
+        def failing_receipt(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        with mock.patch.object(run_delivery, "_write_receipt", failing_receipt), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assert_ordinary_refusal(payload, waits, "receipt-write",
+                                      "ORDINARY_RECEIPT_WRITE_FAILED")
+        self.assertIsNone(payload["receipt_path"])
+        self.assertIsNone(payload["admitted_event_id"])
+
+    def test_an_ordinary_failure_of_the_publication_is_a_structured_refusal(self):
+        """The publication really commits and the caller still refuses honestly."""
+        counting, waits = self.counting_popen()
+        real_commit = run_delivery.commit_event
+
+        def failing_commit(authority, new_state, action, detail=None):
+            if action == "run-admitted":
+                real_commit(authority, new_state, action, detail)
+                raise RuntimeError("boom")
+            return real_commit(authority, new_state, action, detail)
+
+        with mock.patch.object(run_delivery, "commit_event", failing_commit), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assert_ordinary_refusal(payload, waits, "publish",
+                                      "ORDINARY_PUBLISH_OUTCOME_UNKNOWN")
+        state = self.state()
+        self.assertEqual(state["slot"]["publication"], "COMMITTED",
+                         "the publication that really committed is kept")
+        self.assertEqual(state["admission"], "READY",
+                         "the committed fact of the authority is disclosed")
+        self.assertIsNotNone(payload["receipt_path"],
+                             "the receipt that was really written is disclosed")
+        self.assertFalse(payload["admitted"],
+                         "the caller that saw the failure reports no admission")
 
 
 if __name__ == "__main__":

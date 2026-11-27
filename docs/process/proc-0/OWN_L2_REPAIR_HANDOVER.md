@@ -13,18 +13,66 @@
 
 | 路径 | SHA-256 | 行数 |
 |---|---|---:|
-| `tools/run-delivery.py` | `0879c8cf0bcfae1a37e88abb8e8a46c2f5b6032b5f46a558584bc71061771dab` | 3110 |
-| `tools/check-delivery-spec.py` | `a666b23c979e1dffef384648e89c70227ef56d046e38c985574bce2b650fef79` | 1941（本轮未改 ✓） |
-| `tests/process/test_delivery_admission.py` | `78d1b88716c226d8c6927c8f43f340338eb31c4144bdb6d1e43013baddd7274a` | 2194（**76** 个用例，72 → 76 ✓） |
-| `tests/process/test_delivery_handoff.py` | `1ef6030f4691cb1fd6e718754a385363f111a48df92064624035ff2e51fe72f5` | 1030（**28** 个用例，27 → 28 ✓） |
-| `tests/process/fixtures/admission_helper.py` | `6f3c092d2e20da5859b2c9e3e239b74185ebdb58bdaac8d9724fb15f34a86b8a` | 239 |
+| `tools/run-delivery.py` | `804e0a194e389c580422a3c34f925dcdfb510c92ed501f7c35a917ddfdee3531` | 3505（本轮未改 ✓） |
+| `tools/check-delivery-spec.py` | `1e72be4a49ce3afe0c45f5dd6a4571bbd5d3161fbd0d27036208cb58dd0cfd82` | 2214（本轮未改 ✓） |
+| `tests/process/test_delivery_admission.py` | `4ee4f93a6972f24fe6de69fd0d08cf7e54c662d4deb1add37fd6cf31c7f4f1b0` | 2760（**94** 个用例，本轮未改 ✓） |
+| `tests/process/test_delivery_handoff.py` | `efb83acd1bb0fd71e6a8a4c10075d9a218bc70f04c61eace747a5ca69a062c44` | 1609（**44** 个用例，43 → 44 ✓） |
+| `tests/process/fixtures/admission_helper.py` | `845ec89bfad8d41246847b39ccaa724bfe51a312a28856efdb2e6c5d2c747182` | 260（本轮未改 ✓） |
 
 本表是 **恢复票**（`B/docs/process/proc-0/l2-consolidated-repair/implementation/RESUME_20261127.md`，
 基线 `bb1e53377511fc48f5bb5817b2c7d424ac7c595c`）下把 C-01..08 静态收口后的候选。
 历史链条：合并修订 `l2-repair-006`（`MAIN_PROC0_CONSOLIDATED_R2_01_06_REV5`）闭 R2-01..06（报告 §17），
 本轮再闭 C-01..08（报告 §18 的逐项映射表）。
 相对 release 票，其余 **651 项 recorded 输入与 8 项 protected 逐路径实算一致**，五个允许路径全部变更、0 缺失。
-**这一版一行都没有被执行过**（本轮无测试/CLI/helper/FS/Git 授权），红绿待 MAIN 冻结后的 **bootstrap-017**。
+**这一版一行都没有被执行过**（本轮无测试/CLI/helper/FS/Git 授权），红绿待 MAIN 另发全新的一票。
+2026-11-28：按 **020 交还测试的读取探针粒度修正**票（Task `task_b2a6caa46227` / Dispatch `ctx_22189498f6a1`，WRITE_ONLY）**只改夹具**（`tests/process/test_delivery_handoff.py` ✓ + 两份 OWN 报告 ✓），**其余四源与 020 摘要逐字一致** ✓：
+① **被监测集合只含运行证据分量** ✓：精确路径集 = **每个 capture basename 的六个精确后缀原件** ✓ + **每个 run 的实际 sidecar / credential / receipt** ✓（由 stage 的 allocations 与合同派生位置生成 ✓，覆盖两个 run 与全部 slot ✓）；身份分类用**精确路径 / 既定证据后缀 / 派生子目录身份** ✓ ⇒ **换了文件名的真实证据仍被跟踪** ✓，**没有用 `.py` 或 `run-recorded.py` 盲筛** ✓；release、contract、**recorder 源码 pin**、权威 state 与 journal **保持可读** ✓（原信任根校验未被削弱 ✓）；分类在构造阶段/检查之后完成 ✓ ⇒ **无自污染** ✓。
+② **四个真实入口统一用同一个探针** ✓（pending 审计 ✓、坏 journal 尾 ✓、断链 ✓、矛盾 slot ✓）：**旧拒绝原因与零下游读取断言全部保留** ✓，每个变异**独立还原** ✓，还原后**重证正链** ✓，**没有放宽成任意拒绝** ✓，**已通过的 B1 与其余 B2 用例未重写** ✓。
+③ **新增探针正控** `test_the_read_probe_sees_the_evidence_of_a_normal_chain` ✓：同一个 spy 跑**正常 two-run 链** ✓ ⇒ checker **正常通过** ✓；探针**确实看到**六件原件 ✓、sidecar ✓、credential ✓、receipt ✓ 四类实际内容读取 ✓，逐类断言**非空** ✓ ⇒ **证明 spy 可感知**（不是空集合造出的假绿 ✓）；**recorder 源码 pin 另列为允许读取并被实际观察** ✓。
+④ **计数**：handoff **43 → 44** ✓（新增 1 条正控 ✓，**原 43 个用例名一条未删** ✓）；admission **94** 未动 ✓；**原 76 与 28 个用例名一条未删** ✓。
+本轮**未跑任何测试 / CLI / 自检 / helper / FS 能力 / 产品 / R6** ✓；**未原地重跑 020** ✓；**未跳过 B1** ✓；**未做 Git** ✓；HEAD 仍 `e85b6a8` ✓；相对 020 冻结**只有 handoff 测试**变化 ✓，其余 655 项逐件一致 ✓，**8 项 protected 零漂移** ✓；**018 / 019 / 020 各六件 capture 原样保留** ✓（24 个未跟踪文件分开列 ✓）；**当前静态交还不等于行为通过** ✓ —— **不宣称未执行的 B3 通过** ✓；021 由 MAIN 另发 ✓。
+2026-11-28：按 **019 四项失败的测试夹具与同步修正**票（Task `task_2a0fe91a10b8` / Dispatch `ctx_ddc7e0a6f988`，WRITE_ONLY）**只改夹具**（`tests/process/test_delivery_admission.py` ✓ + 两份 OWN 报告 ✓），**生产四源与 019 摘要逐字一致** ✓：
+① **fd 身份改为调用时取真实目录** ✓：路径 stat 与 fd fstat **在每次调用时**核对（未被 patch 的原始元数据方法 ✓）⇒ 目录尚未创建、fd 已关闭、fd 号被复用**都不命中**（unknown 不当命中 ✓）；保留次数但**静态写明生产顺序** ✓（锁获取 1 → staged 2 → final 3 ✓）：`sync` 打在 **staged-dir-sync** ✓、`close` 打在 **final-dir-close** ✓，两条用例都**显式断言命中恰一次** ✓ 与阶段正确 ✓，并保留原语义（close 失败 ⇒ **PROVEN + cleanup BLOCKED** ✓；sync 失败 ⇒ **durability UNKNOWN** ✓）；**没有预建权威、没有把预期改成 exit 0** ✓。
+② **`assert_ordinary_refusal` 按 phase 读取既有 `metadata_problems`** ✓：019 载荷本来就带着结构化失败 ✓，helper 只是没查那个列表 ✓；现按 phase 精确匹配 ✓（**不在整个 payload 里搜字符串** ✓），其余断言（wait==1 ✓、outer ✓、BLOCKED ✓、无 admitted ✓、原捕获保留 ✓）不变 ✓，evaluation 例仍断言 `metadata_ok` 为假 ✓ 与**无 receipt** ✓；**未改生产错误结构** ✓。
+③ **cancel 用例的同步窗口**（MAIN 的静态发现成立 ✓）：原信号在 `with AuthorityLock` **内**置位 ⇒ **主测试被唤醒时 runner 仍持锁** ⇒ 我上一轮"无竞争"的推断**不成立** ✓，在此更正 ✓；019 没有拒绝载荷 ⇒ **真实原因保持 UNCONFIRMED** ✓，等新捕获确认 ✓。修法为确定性事件：`FakeRecorder` 增加 **原 child 的 wait 入口**事件 ✓（在 RUNNING 锁退出之后 ✓、child 返回之前 ✓），取消时**明确处于无写锁的进行中 run** ✓；用例新增**锁已释放** ✓ 与 **thread 未完成** ✓ 的断言 ✓、关键断言**附 payload** ✓、后台 worker 异常写入 `holder` 并**显式断言** ✓、finally **一定放行并 join** ✓；取消仍须 exit 0 ✓、CANCEL_REQUESTED ✓、sticky ✓、slot 不释放 ✓、其他 run 拒绝 ✓，释放 gate 后**原任务真实等一次** ✓，晚取消仍 **ALREADY_TERMINAL** ✓；**保留原名、不接受允许 exit 2** ✓。
+本轮**未跑任何测试 / CLI / helper / R6** ✓；**未重跑 019** ✓；**018 与 019 的原件全部保留** ✓；HEAD 仍 `e85b6a8` ✓；相对 019 冻结只有 **admission 测试**变化 ✓，其余 655 项逐件一致 ✓，**8 项 protected 零漂移** ✓；**不签任何 PASS** ✓ —— 020 由 MAIN 另发 ✓。
+2026-11-28：按 **P017-07 returned-child 普通异常的剩余生产闭环**票（Task `task_e8fff4ec2a13` / Dispatch `ctx_cac4e65d1267`，WRITE_ONLY，MAIN 直接批准）**一次收口**：
+① 生产新增**唯一**规范化 helper `ordinary_failure(phase, error, reason=None)`（phase/type/reason/message ✓，`BaseException` 不被吞掉 ✓），并在**少量阶段边界**收敛到既有结果字段：epoch 读取、RUNNING 提交、**两处 finally 的观察记录**、原件评价、sidecar / credential / receipt 写、terminal 与 publish 事务，外加 CLI 兜底（结构化 REJECTED，**不是只兜一个字符串** ✓）；**没有新增第二套权威** ✓，不同阶段的原因**保持不同** ✓。
+② **原 child 真实 wait 恰一次**：wait 仍在所有失败缝之前的 finally 里 ✓，任何后续失败**不再等、不重启、不发 signal** ✓。
+③ finally 内观察失败**不覆盖已获得的 outer** ✓、不漏出未结构化异常 ✓、观察错误被保留 ✓、**后续发布被拒** ✓。
+④ 失败**不再假定资格成立** ✓；terminal / publish 的普通失败用 `*_OUTCOME_UNKNOWN` 原因，**不谎称未提交** ✓，真正提交过的事实在权威里保留并**独立披露** ✓；**写出的 receipt 不等于已发布 admission** ✓；payload 的**有效准入反映故障** ✓（`state_admission` 与 `admission` 分开 ✓）。
+⑤ 直接测试矩阵：同一正常 mock producer 正控，逐路径注入普通 RuntimeError —— **running observation**（相邻用例 `test_a_failing_observation_never_skips_the_owner_wait` **保留名字与独立触达**，过时的 `assertRaises` 改为结构化拒绝 ✓，**精确 wait 计数** ✓）、**evaluate_capture**、**sidecar**、**credential**、**terminal commit**、**receipt**、**publish**；terminal 与 publish 两行**先做真实提交再失败** ⇒ **不是完全不做写入的桩** ✓，而是核**真实状态 / pending / 锁** ✓；每行断言**故障真的命中**、**结构化 phase/type/reason**、**wait == 1**、**outer 真实保留**、**非准入**、**原捕获不丢**、**后续危险副作用不发生** ✓。
+本轮**未跑任何测试 / CLI / 自检 / helper / FS 能力 / 产品 / R6** ✓；**未做 Git** ✓；**checker、helper、handoff 测试与其余保护源码只读** ✓；HEAD 仍 `e85b6a8` ✓；相对 018 冻结只有 **runner 与 admission 测试**变化 ✓，其余 654 项逐件一致 ✓，**8 项 protected 零漂移** ✓；**018 的六件未跟踪 capture 原样保留** ✓；**上一轮的三条测试修正未覆盖、未倒退** ✓。
+**不签任何 PASS** ✓ —— 三门未跑，L1 / L2 / R6 均未进入 ✓。
+2026-11-28：按 **018 B1 三项失败的精确返修票**（Task `task_757f4abaee41` / Dispatch `ctx_2ed014316e58`，WRITE_ONLY）**一次修正**三处，**只改 `tests/process/test_delivery_admission.py` 与这两份 OWN 报告** ✓（另外四源与 018 字节完全一致 ✓）：
+① **目录 fd 身份**：探针不再按 fd 号登记，改为在**调用当时**用 `os.fstat` 核 `S_ISDIR` 且 dev/ino 与 authority 目录一致才算命中 ⇒ 已关闭并被 state 临时文件复用的编号**不再误命中** ✓，也不会触及任何其它文件 fd ✓；仍由生产 `commit_event` 真实触达 ✓，`sync` 模式命中的仍是第二次目录 fsync（staged sync ✓）。
+② **普通 epoch 异常的状态预期**：身份无法证明 ⇒ 资源**不可称已结算** ⇒ 期望改为**准确的 UNKNOWN** ✓，并补齐区分断言（结构化身份错误的 type、effective admission BLOCKED、blocked_reason、真实外码、slot phase、resource_status、无 receipt、无 admitted 发布 ✓），**没有只删状态断言** ✓。
+③ **保留旧用例的原责任、修正过时抛出预期**：`test_an_ordinary_error_after_the_child_never_skips_the_owner_wait` **保留测试名与独立触达** ✓，断言改为**真实返回的非准入结果**（exit 2）、**原异常 type 与原文**、**原 phase** 与**原 child 精确 wait == 1**（用**计数 fixture** ✓，不用 `wait_called` 布尔 ✓）；**没有直接删掉 assertRaises** ✓。
+**静态对照（紧邻的 `test_a_failing_observation_never_skips_the_owner_wait`）**：该注入点在返回 child 之后的 `finally` 内（`run-delivery.py:2898` ✓），**不在**任何广义 handler 内 ✓，CLI 顶层只捕获 `(OSError, ValueError, KeyError, TypeError)`（`:3384` ✓）⇒ **RuntimeError 仍会逃逸** ✓ ⇒ 该用例的 `assertRaises` **对这条分支目前准确** ✓，本票**不动它** ✓；但按 P017-07「全部普通异常」，**观察记录 / 终局提交 / 发布事务 / sidecar-credential 写 / 原件评估**这几处仍是 `AdmissionError/OSError/ValueError` 窄捕获 ⇒ **这是尚未修的生产缺口** ✓，本窄票**只报告不改生产、也不删任何断言** ✓。
+**计数勘误**：**015 B2 = 22 errors + 1 failure** ✓；**016 B2 = 2 failures、0 errors** ✓；**018 B1 = 3 failures、0 errors**（88 例 ✓）——本票修的就是这三条 ✓；018 的原件与失败结论**保留未覆盖、未重跑 018** ✓，**未运行的 B2/B3 一律不称通过** ✓。
+本轮**未跑任何测试 / CLI / 自检 / helper / FS 能力 / R6** ✓；**未做 Git** ✓；HEAD 仍 `e85b6a8` ✓；相对 018 冻结**只有 admission 测试一个文件**变化 ✓，其余 655 项逐件一致 ✓，**8 项 protected 零漂移** ✓。
+2026-11-28：按 `l2-review-post017/MAIN_REPAIR_COMPLETENESS.md`（延续 `l2-review-post017/MAIN_REPAIR_RELEASE.md`）**同批补齐报告 §26.7 自列的五个缺口**：
+① **目录 fd close 的精确直接用例**：在真实 authority **目录**描述符上注入 close 报错（**不是**锁 fd ✓），由生产 `commit_event` 触达 ✓，断言 commit=PROVEN / cleanup BLOCKED / 原 barrier 保留 / status 有效准入 BLOCKED / 后续 run、begin-write、rebind **都不前进** / STARTING 边界**零 Popen** ✓；另保留**目录 fsync 本身失败 → durability 未知**的对照 ✓。
+② **坏 journal 与矛盾 slot 的零下游读取探针**：沿真实 mock two-run 正控分别只改**坏尾 / 连续性**与**同形矛盾 slot**，调用**真实 checker 入口** ✓，spy 到内容读取边界 ✓，断言**任何 capture/sidecar/credential/receipt 内容读取之前**就拒绝 ✓；probe 自身**不屏蔽权威读取** ✓（只记录不阻断 ✓）；逐变异**恢复原件并重证正常链** ✓；**不以 pending 分支代证** ✓。
+③ **原 BOOTSTRAP observation 的历史 final 引用正控**：按固定 observer 输出的 `narralens.proc0-bootstrap-observation@1` **字段形状**构造**纯 fixture**（六件实际摘要、原 sidecar 摘要、case slot、同源 stage 与 final 引用链 ✓），用**真实 checker** 完成 ✓；**不读不改不转换任何旧票/捕获、不调用 observer** ✓；明确区分「原格式同形纯 fixture 支持」与「**真实 017 final 运行已验**」——后者仍 **NOT_RUN** ✓；两格式互换**各自拒绝** ✓。
+④ **两件彼此相等但与真实字节不符**：在真实 mock producer 正控上让 receipt↔terminal、receipt↔credential 的摘要**互相一致**却**不符合被绑定的真实原件** ✓，checker 以**实际受检字节**拒绝 ✓（逐字段诊断区分早期无关拒绝 ✓），恢复后正控通过 ✓。
+⑤ **未命中失败断言不得发布**：真实 mock producer 入口、预期失败形状、**inner 预期码命中但原日志缺必需断言** ⇒ `credential.case_passed=false` ✓；生产据此**不产生 run-admitted** ✓、**不发布 receipt** ✓、**不释放成有效 READY** ✓，同时保留**原 owner 真实 wait 恰一次** ✓ 与原结果 ✓；并给出**只补齐断言后的正向对照** ✓（**不 mock evaluator** ✓）。
+另在生产侧补上这一条义务：**必需断言未命中 ⇒ 该 run 永不发布**（`CASE_QUALIFICATION_NOT_PROVEN` ✓）。
+**事实归属已更正**：实际基线是 `e85b6a8`（不是 `bb1e533` ✓），执行票是 `l2-review-post017/MAIN_REPAIR_RELEASE.md`（不是 016 的局部 fixture 裁决 ✓），**017 才是历史 76/28 全绿** ✓、**016 的 B2 曾失败** ✓（不再写「016 三门全绿」 ✓），**下一票/捕获由 MAIN 新分配** ✓（绝不重建或复用 017 ✓）。
+本轮**未跑任何测试/CLI/自检/helper/FS/产品/R6/Git** ✓；012 至 017 的捕获与旧票**逐字保留** ✓。
+2026-11-27：按 `MAIN_RULING_AFTER_BOOTSTRAP_016.md`（独立审查 `ctx_b5cf4e489025` 的 REQUEST_CHANGES：3 BLOCKER、7 MAJOR、1 MINOR）**同批整修**，五个源码都动了、**两 OWN 报告**同步更新：
+① **P017-01**：每次锁退出后的**真实 clearance 立刻约束下一步** —— STARTING 预约未清即**零 Popen**、RUNNING 的 cleanup 写回 persisted、terminal 未清**不写 receipt**；三种 unlink 事实各有直接用例（held / gone / unobservable，UNKNOWN 与 HELD 分列且**不宣称"锁还在"**）。
+② **P017-11**：生产 run 入口只接受 **TOOL_RUNTIME + FINITE_TOOL_HELPER**，且 **allocation.phase 必须等于 release.phase**；BOOTSTRAP / FINAL 与 PURE_MOCK 一律**零预约零 spawn**。
+③ **P017-04**：状态矩阵**双向**校验（顶层 RUNNING + 槽 TERMINAL 即拒）、活槽必须同绑定、活槽无绑定即拒、terminal 槽必须已结算、write lease 字段类型；journal 前先证 head；status 也证 head。
+④ **P017-02 / P017-03 / P017-05 / P017-08**：checker 读**同一 buffer** 解析并摘要、起止同序复核；**权威不可用时在 case 层之前就停读**（I/O 探针证明零内容读取）；每个 runtime slot 的**凭据**成为必读件，receipt↔实际六件/凭据/sidecar 摘要闭链；sidecar 格式**按已批 phase 判定**，两种格式**不可互换**。
+⑤ **P017-06**：目录 sync 与其 close **分列**（close 失败 ⇒ commit 仍 PROVEN、cleanup BLOCKED、留锁），失败 commit 带固定 observation，产物目录 sync 不再吞错，锁 close 失败后**不重复 close 同一 fd**。
+⑥ **P017-07**：returned child 之后的普通异常统一捕获并保 phase/type/reason 与**实际 wait 恰一次**；坏原件不再提前退出而是变成 metadata 事实；`run-no-child` 也带终局锚；UNKNOWN 槽的晚请求改为拒绝。
+⑦ **P017-09**：helper 的可信根**全部祖先**逐级查（缺失/未知/既存/链接分清）、既存普通目录不再复用、新根**独占创建**；四级链接负例各自真正到达链接判定。
+⑧ **P017-10**：旧捕获不改，**计数勘误只在本报告**：017 的 B3 原 JSON **25** 个标签 = **1 正控 + 24 拒绝**；本轮修改后的新数 **32** = **1 正控 + 31 拒绝**，只在新 capture 报告里出现。
+**与合同不符的 fixture 已逐条更正并说明依据**（报告 §26.3）：L1 夹具改为 L3 形状（主合同 §6.1/§6.2：L1 由原 recorder FIRST 执行）、两个 seeded 活槽补绑定（D2）、自检合成 terminal detail 补 `outer`/`metadata_ok`。
+**原 76 条 L1 与 28 条 B2 用例名一条未删**（AST 比对：76 → **86**、28 → **36** ✓）。
+**未闭合项如实列在报告 §26.7**（目录 fd close 的直接用例、坏 slot/坏 journal 的读探针、历史 final 引用、"两件互相伪造"用例、未命中断言不发布的专例）✓。
+本轮**未跑任何测试/CLI/自检/helper/FS/产品/Git** ✓；012 至 017 的捕获与旧票**逐字保留** ✓；**历史同源全绿的是 017**，**016 的 B2 曾失败** ✓，源码已变不冒充当前通过 ✓；**下一票与唯一捕获名由 MAIN 另发** ✓（017 已用 ✓，绝不重建或复用 017 ✓）。
 2026-11-27：bootstrap-016 的 B1 已实跑并**绿**（**76 例全过 / OK**；observer 0 / inner 0 / recorder 0 /
 CLEAN / metadata true / 零漂移），**B2 红但只剩 2 条 failure、0 error**（28 例；observer 2 / inner 1 /
 recorder 1 / CLEAN / metadata false），**B3 NOT_RUN**。两条都是"**拒绝确实发生，但 fixture / 诊断预期没有
@@ -244,16 +292,15 @@ effective BLOCKED/UNKNOWN（此前的早期 throw 让 LOCK_IN_PLACE 分支不可
 
 ## 5. 需要 MAIN 做的事
 
-1. 核 §1 的五文件 SHA 与「655 一致 / 1 改动 / protected 8 一致」的口径（相对 bootstrap-016 冻结：
-   本轮只改了 `tests/process/test_delivery_handoff.py` 一个文件，其余 **655 项逐件一致** ✓；
-   **8 项 protected_inputs 零差异** ✓；**生产 checker 与已过的 runner 未改** ✓）。
-2. **当前状态**：bootstrap-016 的 B1 已实跑并**绿**（76 例 OK），**B2 红**（28 例 → 2 failures、0 errors，
-   见报告 §25.1）；已按 `MAIN_RULING_AFTER_BOOTSTRAP_016.md` 一次修正两项
-   （receipt 负例的合法 journal fixture / `run_id` 定位键与逐字段精确诊断 + 矩阵独立性，
-   细节与案例映射见报告 §25）；源码与报告已冻结，**本轮无任何执行**，
+1. 核 §1 的五文件 SHA 与「651 一致 / 5 改动 / protected 8 一致」的口径（相对 bootstrap-017 冻结：
+   本轮五个源码全部改动，其余 **651 项 recorded_source 逐件一致** ✓；
+   **8 项 protected_inputs 零差异** ✓；012 至 017 的捕获与旧票未改 ✓）。
+2. **当前状态**：bootstrap-016 的 B1 已实跑并**绿**（76 例 OK）、**B2 红**（2 failures、0 errors）、
+   **B3 NOT_RUN**；已按 `MAIN_RULING_AFTER_BOOTSTRAP_016.md` **同批整修十一条**（逐条映射、未闭合项与
+   计数勘误见报告 §26）；源码与报告已冻结，**本轮无任何执行**，
    下一步是 **MAIN 冻结全新 bootstrap-017 并跑 B1→B2→B3**，我**不签**任何阶段结论。
    若 MAIN 仍需新的 bootstrap，请出票：
-   - `recorded_source` **按当前 source5 重绑**（656 项，其中 1 项为 §1 的新摘要）；
+   - `recorded_source` **按当前 source5 重绑**（656 项，其中 5 项为 §1 的新摘要）；
    - `protected_inputs` **保持不变**（**8 项**，含 `docs/process/proc-0/CONTRACT.md`
      `98ccfe9747d238082eca2bbca4e39733608b412a43e5ee9bed26f8ac320f7201`、
      固定 Python、MAIN observer 等绝对 pin）；
@@ -269,6 +316,50 @@ effective BLOCKED/UNKNOWN（此前的早期 throw 让 LOCK_IN_PLACE 分支不可
 ## 6. 诚实的边界
 
 - **当前 source5 一条测试都没跑过**；所有"应为绿"都只是代码候选，红绿以 MAIN 的实录为准。
+- 本轮（Task `task_b2a6caa46227` / Dispatch `ctx_22189498f6a1`，WRITE_ONLY，**020 读取探针粒度修正**）：
+  只改了 `tests/process/test_delivery_handoff.py` **一个文件** + 两份 OWN 报告；**其余四源与 020 摘要逐字一致** ✓；
+  **未跑任何测试 / CLI / 自检 / helper / R6** ✓；**未原地重跑 020** ✓；**未做 Git** ✓；HEAD 仍 `e85b6a8` ✓；
+  相对 020 冻结只有那**一个文件**变化 ✓，其余 655 项逐件一致 ✓，**8 项 protected 零漂移** ✓；
+  **24 个未跟踪 capture**（018/019/020 各六件）分开列、原样保留 ✓；
+  **本轮改动全部未实测** ✓ —— 通过与否由 MAIN 新发的 **021** 全同源验证决定 ✓；**不签 PASS** ✓。
+- 本轮（Task `task_2a0fe91a10b8` / Dispatch `ctx_ddc7e0a6f988`，WRITE_ONLY，**019 四项失败的夹具与同步修正**）：
+  只改了 `tests/process/test_delivery_admission.py` **一个文件** + 两份 OWN 报告；**生产四源与 019 摘要逐字一致** ✓；
+  **未跑任何测试 / CLI / helper / R6** ✓；**未重跑 019** ✓；**未做 Git** ✓；HEAD 仍 `e85b6a8` ✓；
+  相对 019 冻结只有那**一个文件**变化 ✓，其余 655 项逐件一致 ✓，**8 项 protected 零漂移** ✓；
+  **12 个未跟踪 capture**（018 六件 + 019 六件）分开列、原样保留 ✓；
+  **cancel 用例真实原因仍 UNCONFIRMED** ✓（静态发现见报告 §30.3 ✓）；
+  **本轮改动全部未实测** ✓ —— 通过与否由 MAIN 新发的 **020** 全验决定 ✓；**不签 PASS** ✓。
+- 本轮（Task `task_e8fff4ec2a13` / Dispatch `ctx_cac4e65d1267`，WRITE_ONLY，**P017-07 普通异常生产闭环**）：
+  改了 `tools/run-delivery.py` **与** `tests/process/test_delivery_admission.py` **两个源码** + 两份 OWN 报告；
+  **checker / helper / handoff 测试与其余保护源码、合同、pins、recorder、observer、旧票与捕获只读** ✓；
+  **未跑任何测试 / CLI / 自检 / helper / FS 能力 / 产品 / R6** ✓；**未做 Git** ✓；HEAD 仍 `e85b6a8` ✓；
+  相对 018 冻结只有那两个文件变化 ✓，其余 654 项逐件一致 ✓，**8 项 protected 零漂移** ✓；
+  **018 的六件未跟踪 capture 分开列、原样保留** ✓；
+  **本轮改动全部未实测** ✓ —— 通过与否由 MAIN 新发的 **019** 全验决定 ✓；**不签 PASS** ✓。
+- 本轮（Task `task_757f4abaee41` / Dispatch `ctx_2ed014316e58`，WRITE_ONLY，**018 B1 三项失败的精确返修**）：
+  只改了 `tests/process/test_delivery_admission.py` **一个文件** + 两份 OWN 报告；**另外四源与 018 字节完全一致** ✓；
+  **未跑任何测试 / CLI / 自检 / helper / FS 能力 / R6** ✓；**未做 Git** ✓；HEAD 仍 `e85b6a8` ✓；
+  相对 018 冻结只有那**一个文件**变化 ✓，其余 655 项逐件一致 ✓，**8 项 protected 零漂移** ✓；
+  **静态对照结论如实上报**：紧邻的 observation 用例的 `assertRaises` **对当前分支仍准确** ✓，
+  但 **观察记录 / 终局提交 / 发布事务 / sidecar-credential 写 / 原件评估** 仍是窄捕获 ⇒ **P017-07 的「全部普通异常」尚未闭合** ✓（本窄票**只报告、未改生产、未删断言** ✓）；
+  **不声称任何行为通过** ✓ —— 本轮三处改动**全部未实测** ✓，通过与否由 MAIN 新发的 019 全验决定 ✓。
+- 本轮（Task `task_ad3c64bf5b40` / Dispatch `ctx_c194ac8c6c19`，WRITE_ONLY，延续 `l2-review-post017/MAIN_REPAIR_RELEASE.md`）：按 `MAIN_REPAIR_COMPLETENESS.md` **同批补齐报告 §26.7 自列的五个缺口**
+  （目录 fd close 的直接用例 + fsync 失败对照、坏 journal 与矛盾 slot 的零下游读取探针、原 BOOTSTRAP observation 的
+  历史 final 引用纯 fixture、两件彼此相等但与真实字节不符的反例、未命中失败断言不得发布），并补上生产侧
+  「**必需断言未命中 ⇒ 该 run 永不发布**」这条义务 ✓；**事实归属已更正**（基线 `e85b6a8`、执行票 `l2-review-post017/MAIN_REPAIR_RELEASE.md`、**017 才是历史全绿**、016 的 B2 曾失败、下一票由 MAIN 另发）✓；
+  **原 76 条 L1 与 28 条 B2 用例名一条未删** ✓（AST：76 → **88**、28 → **43** ✓）；
+  **未跑任何测试 / CLI / checker 自检 / helper / FS 能力 / 产品 / R6** ✓；**未做任何 Git 变更** ✓；
+  HEAD 仍 `e85b6a8` ✓，工作区是那 **7 个** dirty 文件 ✓；相对 `e85b6a8` 只有**允许的 7 条路径** dirty ✓，
+  **651 项保护源码 + 8 项 protected 零漂移** ✓；012 至 017 的捕获与旧票**逐字保留** ✓；
+  **本轮没有任何被审进程被启动** ✓；**不自签任何阶段结论** ✓，通过与否由 MAIN 另发的新票全验决定 ✓。
+- 本轮（Task `task_1fa700f3d627` / Dispatch `ctx_eb42ae2d5da6`，WRITE_ONLY）：改了**全部五个源码** + 两份 OWN 报告；**原 76 条 L1 与 28 条 B2 用例名一条未删**（AST 比对：76 → **86**、28 → **36** ✓）；
+  **未跑任何测试 / CLI / checker 自检 / helper / FS 能力 / 产品 / R6**；
+  **未做任何 Git 变更**（未 reset、未 stash、未 commit、未 push）；HEAD 仍 `e85b6a8`（**不是** `bb1e533` ✓），
+  工作区是那 **7 个** dirty 文件 ✓；
+  相对 `e85b6a8`（017 冻结的字节）：656 项里**只有这 5 个源码**变化，其余 **651 项逐件一致** ✓，**8 项 protected 零差异** ✓；
+  **未闭合项如实列在报告 §26.7** ✓（不静默略过）；
+  **历史同源全绿的是 017**（76/28 全绿 ✓），而 **016 的 B2 曾失败** ✓ ——
+  源码已变不冒充当前通过 ✓；**下一票与唯一捕获名由 MAIN 另发** ✓（017 已用 ✓，绝不重建或复用 017 ✓）。
 - 本轮（Task `task_1fba13a940de` / Dispatch `ctx_2feb77b619f8`，WRITE_ONLY）：只改了
   `tests/process/test_delivery_handoff.py` **一个文件** + 两份 OWN 报告；
   **生产 checker 与已过的 runner 一行未改** ✓；**原 28 个测试名逐名保留** ✓；
