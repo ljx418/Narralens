@@ -2157,3 +2157,310 @@ helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**�
 
 ⑧ **剩下的事**：本轮到此**停止写入** ✓；请 MAIN 静态核齐后另给 **bootstrap045 预约与身份绑定 grant**
 （**不得复用 `proc0-l1-*-044` 的 capture 名**，须按本轮新摘要重钉 release）✓。
+
+---
+
+## 本轮（post045 五项整批修复：发布资格、必需事实、同前缀与底层诊断）— task_bd231a6e2f5a / ctx_402f09f35dfe
+
+① **起点与授权**：HEAD `f2ada4c5cc43f736399d9d75e6a28f0ad58bb8e4`、分支 `agent-driven/main-a-integration`、
+起点工作树 **clean**（MAIN 已核）✓；本票只准改 **6 个 W 路径**（runner / checker / 两个测试套件 / 两份 OWN），
+helper/原 recorder/observer/合同/pins/流程/spec/产品/B/历史 capture **只读** ✓；**未 Git/reset/stash/clean/checkout** ✓、
+**未起子 worker** ✓；**WRITE_ONLY**：只文本编辑 + AST/文本静态核查（**未执行、未动态导入**任何测试/self_test/CLI/helper/
+observer/recorder/真实FS/kernel/signal/Host/browser/media/R6/产品，**不生成 pycache**），**未生成 capture**、**未重跑旧验证** ✓。
+已读 AGENTS、流程 01/04、PROC0 CONTRACT rev5/PLAN/CASES、批准补充合同 D1–D6 与 B 的 post045 四件 ✓。
+本批 **2 BLOCKER + 3 MAJOR**；**原关闭项未退化**（P041-03/P041-05 的函数未动，`self_test` 函数体与 HEAD **逐字节相同**）✓；
+**104 条追溯**由 MAIN 的 CASE_COVERAGE 保留（该文件在 B 只读、本轮未改）✓。
+
+② **P045-01（BLOCKER）NO_CHILD 与 PENDING/COMMITTED 共存仍可发布** —— 两端的发布关系只要求
+「TERMINAL phase ∧ metadata_ok 为真」，**没限定 `resource_status == "CLEAN"`**，而通用终局检查又同时接受
+CLEAN 与 NO_CHILD。**改法（两端都核）**：runner 状态关系（`:812`）与 checker 状态关系（`:887`）在
+PENDING/COMMITTED 时**先核 CLEAN**（缺则 `an open or committed publication needs a clean resource`）；
+**runner 发布事务本体**（`:5141`）在复制该槽之前显式核 CLEAN ⇒ `PUBLICATION_RESOURCE_NOT_CLEAN`（第二端/纵深防御）。
+**新增反例**：真实 terminal 已提交、原锁释放后（模块级 `commit_observation` seam，断言 `RELEASED`）只改
+`slot.resource_status = "NO_CHILD"`，**receipt 前**（`:7168`）与 **receipt 后**（`:7190`，`_write_receipt` seam）两个窗口，
+各断言**无 admitted/READY、无 run-admitted、原 terminal 与原 receipt 保留、wait 恰一次、精确拒绝层**；
+checker 同矛盾状态**全局零业务读**（handoff `:4947`）✓。合法 NO_CHILD/NONE、CLEAN/PENDING、CLEAN/COMMITTED 正控未改 ✓。
+
+③ **P045-02（MAJOR）journal detail 的 required 形状** —— 旧代码 `if field in detail and not _is_strict_int(...)`
+**让缺字段完全绕过**，且把「缺字段」与「显式 null 的合法例外」混同。**改法（checker `:1123`–`:1158`）**：
+按 action 取 **required 集合**（`:720`–`:731` 三张表：run-terminal 16 键 / run-no-child **只有 run_id** / run-admitted 12 键），
+**缺一个键即 `REJECTED_JOURNAL_BROKEN: the <field> of a <label> event is missing` 并在业务内容之前返回**，
+然后才做严格类型（`inner_exit` 的合法 null 例外**逐字保留**且**只对 run-terminal**）；run-no-child **不被要求**
+`inner_exit/outer` ✓。**新增反例**：真实 A/B/rebind/C 链中**只删历史 B 的 run-terminal.detail.inner_exit / generation**
+（handoff `:4985`）⇒ 业务内容之前拒 + 零业务读 + 恢复后可裁断 ✓。
+**夹具同形**：checker 合成夹具的 run-admitted 补上生产同形的 `terminal_anchor`（夹具唯一一处改动）✓。
+
+④ **P045-03（BLOCKER）已提交 terminal 缺承诺摘要仍可发布** —— 旧比较是
+`if expected is not None and committed is not None and expected != committed` ⇒ **缺失/null 一律跳过**，
+内存摘要**填补**了 journal 的缺失。**改法（runner `:3005` 新增 `committed_promise_problems`）**：
+已提交 terminal 的承诺是**必需形状** —— `sidecar_sha256`/`credential_sha256` **必有且为 64 位小写 hex 且与本次调用的同一事实相等**；
+`capture_digests` **必有且为对象、六个 suffix 逐项必有且相等**；**缺失/null/非法类型/坏 hash/不同 hash 是五种不同拒绝**；
+本次调用没有承诺的产物时 terminal 也不许凭空承诺 ✓。
+**新增四条精准负例**（真实退锁后）：单删 sidecar SHA（`:7283`）、单删 credential SHA（`:7295`）、
+整张 capture_digests（`:7305`）、单删一个 suffix（`:7317`）⇒ 各断言**精确拒绝层与字面**、无 admitted/READY、
+原 receipt/原 terminal 保留、wait 恰一次；head/id/run/sequence **保持合法** ✓。
+
+⑤ **P045-04（MAJOR）承诺验证与实际 append 仍是两次读** —— 改法是**合成一个提交点的保证**：
+`commit_event` 新增**可选** `expected_promises`（runner `:1700`），在**它自己刚读出的同一条 strict prefix** 上比较
+已提交 terminal 的承诺（`:1762` 附近，`committed_promise_problems` + `committed_terminal_detail_of` `:3054`）
+⇒ **不再加一轮未绑定的提前重读**；发布边界的早读**保留**（锚/身份分类与首读 EIO 的 `JOURNAL_HISTORY_UNRESOLVED`）
+但**不替代**实际 append 门 ✓。**新增反例**（`:7332`）：**第一次承诺校验成功后、receipt 同 buffer 读取期间**
+（`read_json_and_digest_constrained` seam）把已提交 terminal 的 `sidecar_sha256` 改成**另一个合法 SHA**
+⇒ **实际 commit 拒**、无 admitted/READY、原 receipt/原 wait/原 proof 保留 ✓。
+**不退化**：首读 EIO 仍**立即** `JOURNAL_HISTORY_UNRESOLVED`、已证缺锚/错 run 仍 `TERMINAL_EVENT_CHANGED`、
+未提交尾与合法同锚 late cancel 正控未动 ✓。**调用兼容**：`commit_event` 的**真实调用点 11 个，只有发布事务传
+`expected_promises`**（其余 10 个后继一律不传 ⇒ **独立后继不误带原 run 承诺**）✓；**两套件 29 个包装全部加参数并逐个透传**
+（AST 核对：包装 29、调用 31、问题清单为空）✓。
+
+⑥ **P045-05（MAJOR）capture 占位观察丢掉 lstat 的 errno 与阶段** —— **改法（checker 内部，明示授权）**：
+新增 `path_presence_detail(path)`（`:465`，**一次 lstat**，unknown 时带 **phase/type/errno**）与
+`occupancy_reason`（`:483`）；`path_presence` **保留兼容返回**（一次 lstat、**无全局可变 last_error、无时序旁路**，
+既有 mock 的签名与返回形状不变 ✓）；**实际 capture 消费者**（`:1798`）改用带诊断的接口 ⇒
+`the occupancy of the piece is unknown: occupancy OSError errno 5` ⇒ **unknown 仍拒、不假 missing** ✓。
+**新增反例**（handoff `:5039`）：**原 os/lstat seam 单点 EIO**（只对目标现存 `.cmd.json`）⇒ 阶段/errno/类型成立、
+不假 missing、**该 run 下游零读**、**独立 run 继续被读**、lstat 恰好失败一次 ✓；旧高层 unknown 替身保留（只验证分类）✓。
+
+⑦ **横向扫与调用兼容**：发布资格（CLEAN）在 producer / runner 状态关系 / checker 状态关系 / 发布事务四处一致 ✓；
+terminal 承诺在 producer / 收据阶段 / 发布边界 / checker 终态绑定 / **实际 commit 的同一 prefix** 五处一致 ✓；
+detail required 按 action 在 producer / journal 前缀校验 / admission 核查 / committed_history 例外四处一致 ✓；
+占位观测在 lstat 原语 / `path_presence_detail` / capture 消费者 / 其余调用点四处一致 ✓。
+**签名**：只新增一个**可选**参数（`commit_event`），`path_presence` 签名与返回形状不变 ⇒ **不兼容清单为空** ✓；
+**模块属性归属**：两套件 **108 处** `mock.patch.object` 目标**全部是模块级真实属性**（缺失清单为空）✓；
+**夹具 epoch 真实生产同形**的 post043 结论未动 ✓。
+
+⑧ **摘要与清单**：runner `8f15d95c08f2c7b98ae3fd628269c50a4359513127d429bd7c7054b78dab3867`（+104/−19）、
+checker `5f595c9e693c4e34bbbb53409229d046a6270ca14896f5a599a891de384eec19`（+76/−16）、
+admission `f5bd80e3499965a5f8d5dedc844404fc0e190e5123298621d0e83440073dfe0d`（+302/−56）、
+handoff `abc1565edb4f4058e3c96c0469fec66851089a3fc2176554d8d9467b354b02ce`（+147/−4）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**，只读）。
+**清单 admission 186（+7）/ handoff 109（+3）**；与本批起点逐名比对 **removed = []** ✓（未删名/未改名/未删断言）✓；
+`self_test` 的 1 正控 + 31 拒绝标签与 27 条精确 expect **未改** ✓；**HEAD 仍 `f2ada4c5…`** ✓、**索引为空** ✓、**未 Git** ✓。
+
+⑨ **未闭合与不得声称**：**动态验证全 NOT_RUN**（本轮一次都没跑过）⇒ 五处修正与 **10 条新用例从未对新字节运行过**
+⇒ **NOT_RUN，不是 PASS** ✓；**不签独立 L2 / 阶段 / 业务 PASS** ✓、不推进 L2/L3/R6 ✓。
+**两处如实标注的边界**：① P045-01 的发布事务端在一致状态下**不可达**（状态层先拒，可观测层是 `STATE_SCHEMA_INVALID`），
+它是纵深防御；② P045-03 的 **checker 侧仍是较晚拒绝**（既有次序，本批未越权改动），早拒放在 runner 的发布与实际 append 门。
+**`occupancy unknown` 无 errno 的边界**已闭合到 checker 内部的**受控接口**，但**只覆盖 capture 占位这一路**
+⇒ 记为**部分闭合，不冒全闭合** ✓；**没有 429** ✓。
+
+⑩ **剩下的事**：本轮到此**停止写入** ✓；请 MAIN 静态核齐后另给 **bootstrap046 预约与身份绑定 grant**
+（**不得复用 `proc0-l1-*-045` 的 capture 名**，须按本批新摘要重钉 release）✓。
+
+---
+
+## 本轮（post045 静态交还缺项：占位消费者的新 seam 与旧测试对齐）— task_7d44d196e906 / ctx_1778c3e2a206
+
+① **起点与授权**：HEAD `f2ada4c5cc43f736399d9d75e6a28f0ad58bb8e4`、**六路径 dirty 保留** ✓、**索引为空** ✓；
+本票**只准改 `tests/process/test_delivery_handoff.py` 与两份 OWN** ✓，runner/checker/admission/helper/合同/pins/
+recorder/observer/B/历史 capture **只读** ✓；**WRITE_ONLY**：**未执行、未动态导入** tests/selftest/CLI/helper/
+observer/recorder/真实FS/kernel/信号/Host/产品/R6，**不生成 pycache/capture** ✓、**未 Git** ✓、**未重跑旧门** ✓。
+
+② **MAIN 的确定缺陷（成立，已更正）**：checker 的 `check_capture` 在 post045 之后调用
+`path_presence_detail(path) -> (presence, diagnostic)`（`:1790`），**不再调用** `path_presence(path)`；
+而分类替身仍 `mock.patch.object(checker, "path_presence", unknown_presence)`（旧 `:4775`）
+⇒ **替身没有进入真实 capture 消费者** ⇒ 那条「unreadable unknown」的期望**不可能成立**
+⇒ **旧测试目标并未兼容，不能称已兼容** ✓。
+**更正（真实目标）**：替身改替换**消费者真正调用的接口** `checker.path_presence_detail`（新 `:4782`）⇒
+目标那件**现存** piece 返回 **`("unknown", None)`**（诊断为 None ⇒ 消息是
+`the occupancy of the piece is unknown: the reason is unknown` ⇒ **分类替身不冒称底层 errno 证明**），
+**其余路径透明调用 `real_detail(path)` 并原样返回它的元组** ✓；断言保留并加一条「unknown 是原因」✓；
+**原合法正控**与**原底层 lstat EIO 直接证据**（及 post045 新增的 `os.lstat` 单点 EIO 用例 `:5049`）**保留** ⇒
+**分类替身与底层证明分层，未互相冒充** ✓。
+
+③ **静态扫（占位接口的实际调用 / mock 目标 / 返回形状）**：checker `path_presence` 仍是**三态字符串**的兼容层
+（`path_presence_detail(path)[0]`）且有 5 处调用（journal/lock/state 的存在性，只需三态）✓；
+`path_presence_detail` 有 2 处调用（兼容层 + 真实 capture 消费者）✓；`occupancy_reason` 1 处 ✓；
+**admission 的两个 `run_delivery.path_presence` 替身针对 runner 自己的接口，本轮未改 ⇒ 仍有效** ✓；
+**handoff 的 `helper.path_presence` 替身针对 helper 模块自己的接口 ⇒ 不同模块，不乱改** ✓；
+checker's 侧替身返回 `(str, None)` 与真实接口 `(str, dict|None)` **同形** ✓。
+
+④ **静态扫（`commit_event` 的 `expected_promises`）**：签名仍为
+`commit_event(..., terminal_anchor=None, expected_promises=None)`（**可选**）✓；**真实调用点 11 个，只有发布事务
+（`:5201`）传该参数** ⇒ 其余 10 个后继一律不传 ⇒ **独立后继不误带原 run 承诺** ✓；
+**两套件 29 个包装全部带参数并逐个透传**（包装 29 / 调用 31 / 问题清单为空）✓；**本轮未改任何生产文件**
+（runner/checker 的 SHA 与 post045 交还时相同）⇒ **没有凭空新增接口** ✓。
+
+⑤ **静态扫（合成夹具 ↔ 真实 producer 的 required 字段）**：用 AST 从 runner 的三处
+`commit_event(..., detail={...})` 取真实键集，与 checker 的三张表逐项比对 ⇒
+run-terminal **16/16、run-no-child 1/1、run-admitted 12/12**，**缺 = []、多 = []** ⇒ **逐键同形** ✓；
+**本轮未发现其它确定缺陷** ✓；checker 的 `self_test` 函数体与 HEAD **逐字节相同**（1 正控 + 31 拒绝标签与精确 expect 未动）✓。
+
+⑥ **摘要与清单**：runner `8f15d95c08f2c7b98ae3fd628269c50a4359513127d429bd7c7054b78dab3867`（**未变**，只读）、
+checker `5f595c9e693c4e34bbbb53409229d046a6270ca14896f5a599a891de384eec19`（**未变**，只读）、
+admission `f5bd80e3499965a5f8d5dedc844404fc0e190e5123298621d0e83440073dfe0d`（**未变**，只读）、
+handoff `639dd07812bafcbc01cd13a19792ffa677591c0af0755958c0aedc1ef1752bdb`（**本轮改**，+17/−7）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**，只读）。
+**清单 admission 186 / handoff 109（本轮未增未删）**；与本轮起点逐名比对 **removed = []、added = []** ✓
+（未删名/未改名/未删断言）✓；改动文件 AST 通过 ✓、改动用例**未定义名清单为空** ✓；**索引为空** ✓、**未 Git** ✓。
+
+⑦ **未闭合与不得声称**：**动态验证全 NOT_RUN**（本轮一次都没跑过）⇒ 那条分类负例**从未在新替身上运行过**
+⇒ **不能称「旧测试目标已兼容」已被实测证明**，只能说**静态上已对准真实消费者** ✓；
+**post045 的五项（2 BLOCKER + 3 MAJOR）整体仍未动态验证，本轮不自签闭环** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓、不推进 L2/L3/R6 ✓；**没有 429** ✓。
+
+⑧ **剩下的事**：本轮到此**停止写入** ✓；请 MAIN 静态核齐后另给 **bootstrap046 预约与身份绑定 grant**
+（**不得复用 `proc0-l1-*-045` 的 capture 名**，须按当前摘要重钉 release）✓。
+
+---
+
+## 本轮（post046 单点测试仪器补全：receipt 后 NO_CHILD 窗口的真实 terminal 释放观察）— task_18076508cf0f / ctx_68af4a2505a5
+
+① **起点与授权**：HEAD `f2ada4c5cc43f736399d9d75e6a28f0ad58bb8e4`、**六路径 dirty 保留** ✓、**索引为空** ✓、
+**046 失败原件保留** ✓；本票**只准改** `tests/process/test_delivery_admission.py` 中
+`test_a_slot_that_became_no_child_after_its_receipt_is_not_published` 及**必要的局部测试 helper** 与两份 OWN ✓，
+生产/checker/handoff/helper/合同/pins/recorder/observer/B/产品/历史 capture **只读** ✓、**未 Git** ✓；
+**WRITE_ONLY**：只文本编辑 + AST/compile 静态核查（**未执行、未动态导入** tests/selftest/CLI/helper/observer/
+recorder/真实FS/kernel/signal/Host/browser/media/R6/产品，**不生成 pycache/capture**）✓、**未重跑/覆盖 046** ✓。
+
+② **046 的失败与确定原因（引用原件）**：B1 `Ran 186 tests → FAILED (failures=1)`，唯一失败
+`test_a_slot_that_became_no_child_after_its_receipt_is_not_published`（`:7215` → 共享断言 `:7165`）
+`AssertionError: None != 'RELEASED'` ⇒ 该窗口是 **receipt 之后**，`seen` **只由 `_write_receipt` 记录 `written`**，
+`clearance` 初始化 `None` 后**从未被观察写入**，却被共享断言的 `seen["clearance"] == "RELEASED"` 检查 ⇒
+**窗口里没有那个事实** ✓。**生产拒绝行为无需改动**：该断言**之前的每一条都已通过**（无 admitted、
+`publish_error = STATE_SCHEMA_INVALID`、`needs a clean resource` 被点名、非 READY、terminal 仍在、
+无 run-admitted、wait 恰一次）⇒ **状态层对「NO_CHILD + PENDING」的拒绝在 receipt 后窗口同样成立** ✓；本轮**未改任何生产文件** ✓。
+
+③ **最小修法（只改那一条用例与必要的局部事实）**：该用例**也**挂上既有的
+`observe_the_terminal_after_its_release` 观察器，mutation 为**空操作**（`lambda: None`）⇒ **只取真实
+clearance / event_id，不改盘面** ✓；`observing_the_release` 在真实观察之后把 `release["clearance"]` /
+`release["event_id"]` **合并进**本用例的 `seen` ⇒ **事实来自真实观察，不是测试写进去的** ✓（**没有**手设
+`clearance="RELEASED"`）；**NO_CHILD 的改盘面仍只在 `_write_receipt` 返回之后** ⇒
+**没有为了记录前置事实而把改盘面移到锁后 / receipt 前** ✓；**只加三条断言**（事件实际命中、
+`seen["order"] == ["release", "receipt"]` ⇒ **释放确实在 receipt 写入之前**、观察到的 **event id 与盘上那条
+run-terminal 事件相符**）⇒ **共享断言一条未删**（无 admitted / reason / `needs a clean resource` / 非 READY /
+terminal 仍在 / 无 run-admitted / wait 恰一次 / clearance == RELEASED 全部逐字保留）✓；**相邻的「receipt 之前」
+那条用例一字未动** ✓（**限本条同根，无无关重写**）✓。
+
+④ **静态核（相邻两窗口的事实来源 × 被断言字段逐项闭合）**：共享断言 `assert_the_run_is_not_published`
+读取的 `seen` 字段**只有 `clearance`**（AST 核对）⇒ **receipt 前窗口**直接来自观察、
+**receipt 后窗口**由真实观察**合并**进来 ⇒ 两窗都提供它 ⇒ **不再有「只有一窗才观察得到的事实」** ✓；
+静态预检：AST 通过 ✓、改动用例与两个 helper 的**未定义名清单为空** ✓、逐名比对 **removed = []、added = []** ✓。
+
+⑤ **摘要与清单**：runner `8f15d95c08f2c7b98ae3fd628269c50a4359513127d429bd7c7054b78dab3867`（**未变**，只读）、
+checker `5f595c9e693c4e34bbbb53409229d046a6270ca14896f5a599a891de384eec19`（**未变**，只读）、
+admission `39167f659cbe075dbe6e7325c06dc7a5734480b360fb11e64cb855bbc52d7016`（**本轮改**，+34/−3）、
+handoff `639dd07812bafcbc01cd13a19792ffa677591c0af0755958c0aedc1ef1752bdb`（**未变**，只读）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**，只读）。
+**清单 admission 186（未增未删）/ handoff 109（未动）**；**HEAD 仍 `f2ada4c5…`** ✓、**索引为空** ✓、
+**六路径 dirty** ✓、**046 原件保留** ✓、**未 Git** ✓。
+
+⑥ **未闭合与不得声称**：**动态验证全 NOT_RUN**（本轮一次都没跑过）⇒ 本次修正**从未对新字节运行过**
+⇒ **NOT_RUN，不是 PASS** ✓；**046 的结果引用原件**：B1 **红**（186 tests / 1 failure）、**B2/B3 NOT_RUN**
+⇒ **046 不是 PASS** ✓；**post045 的五项（2 BLOCKER + 3 MAJOR）整体仍未动态验证** ⇒ **本轮不自签五项闭环** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓、不推进 L2/L3/R6 ✓；**occupancy unknown 无 errno 仍记为部分闭合** ✓；
+**没有 429** ✓。
+
+⑦ **剩下的事**：本轮到此**停止写入** ✓；请 MAIN 静态核齐后另给 **bootstrap047 预约与身份绑定 grant**
+（**不得复用 `proc0-l1-*-046` 的 capture 名**，须按本轮新摘要重钉 release）✓。
+
+---
+
+## 本轮（post046 测试补全的静态退回：只记录真实 terminal，不记录所有观察）— task_f936f4b0cacc / ctx_e04ff0f1f420
+
+① **起点与授权**：HEAD `f2ada4c5cc43f736399d9d75e6a28f0ad58bb8e4`、**全部 dirty 保留** ✓、**046 失败原件保留** ✓、
+**索引为空** ✓；本票**只准改** `tests/process/test_delivery_admission.py` 中
+`test_a_slot_that_became_no_child_after_its_receipt_is_not_published` 与两份 OWN ✓，
+生产/checker/handoff/helper/合同/pins/recorder/observer/B/历史 capture **只读** ✓、**未 Git** ✓；
+**WRITE_ONLY**：只文本编辑 + AST 静态核查（**未执行、未动态导入** tests/selftest/CLI/helper/observer/recorder/
+真实FS/kernel/Host/R6/产品，**不生成 pycache/capture**）✓；**047 仍未授权** ✓。
+
+② **MAIN 的静态退回（成立）与首交还的漏项（如实承认）**：我上一轮加的外层包装 `observing_the_release`
+在**每次**调用 `observing` 之后**无条件** `seen["order"].append("release")` 并**无条件**合并 `release` 字段
+⇒ **记录的是「所有观察」而不是「那条真实 terminal 的观察」**。`command_run` 的**每个事务**都经过同一个
+`commit_observation`，**STARTING 预约先调用**（runner `:4345`）⇒ 此时 helper 内部的 `release["event_id"]` 仍是 `None`
+（helper 内部**确实**只在 terminal 匹配时记录），但**外层包装没有继承那个匹配条件** ⇒ 顺序至少
+`["release", "release", "receipt"]` ⇒ 与期望 `["release", "receipt"]` 不符 ⇒ **我的首交还漏掉了外包装这一分支** ✓。
+**生产行为仍无需改动**（046 的失败是测试仪器的顺序记录错误）✓。
+
+③ **本轮的最小修法**：记录条件限定为「**当前这条观察 really 是本 run 的 terminal**」——
+`committed = (observation.get("commit") or {}).get("event_id")`（**与 helper 内部同一个来源**）
+且 `release["event_id"]` **非空**且**等于** `committed` 且 `lock.clearance` **真实为 "RELEASED"**
+⇒ **STARTING 预约、RUNNING 与其它观察一律透明透传，不记 terminal** ✓；**只记一次**
+（`"release" not in seen["order"]`）✓；**没有写常量冒充真实观察**（合并进去的 clearance / event_id 都来自真实观察）✓；
+**order 期望未放宽**（仍是 `["release", "receipt"]`，`:7248`）✓；**NO_CHILD 的改盘面时机未动**
+（仍只在 `_write_receipt` 的真实写入返回之后）✓；**所有原断言保留**（事件实际命中、顺序、event id 与盘上那条
+run-terminal 相符、无 admitted / reason / `needs a clean resource` / 非 READY / terminal 仍在 / 无 run-admitted /
+**wait 恰一次** / **原 receipt 与 terminal 保留**）**一条未删未放宽** ✓。
+
+④ **静态核（按真实 `command_run` 的观察序列逐个模拟字段来源，不是只查函数名存在）**：
+① **STARTING 预约**（`:4345`）⇒ 其 `commit.event_id` 是 `run-starting` 事件（≠ terminal 锚）⇒ **透传不记**；
+② **RUNNING**（`:4627`）⇒ running 事件 id（≠ terminal）⇒ **透传不记**；
+③ **terminal 终局**（`:5028`）⇒ `commit.event_id` **== 槽的 terminal 锚**（helper 的匹配条件成立）⇒ **记录一次**
+（真实 clearance + 真实 event id）；
+④ **receipt**（`_write_receipt`）⇒ 记 `"receipt"`，**返回之后**才改 `slot.resource_status`；
+⑤ **publication** ⇒ 成功 `:5203` / 失败 `:5208`（`record_failed_commit`，**不经过 `commit_observation`**）⇒ 失败路径无观察 ⇒ 不记。
+⇒ 实际顺序 = **`["release", "receipt"]`** ⇒ 与期望一致 ✓。
+
+⑤ **摘要与清单**：runner `8f15d95c08f2c7b98ae3fd628269c50a4359513127d429bd7c7054b78dab3867`（**未变**，只读）、
+checker `5f595c9e693c4e34bbbb53409229d046a6270ca14896f5a599a891de384eec19`（**未变**，只读）、
+admission `（本轮改，+17/−6，见 OWN §68.4）`、handoff `639dd07812bafcbc01cd13a19792ffa677591c0af0755958c0aedc1ef1752bdb`（**未变**，只读）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**，只读）。
+**清单 admission 186（未增未删）/ handoff 109（未动）** ⇒ **removed = []、added = []** ✓；
+静态预检：AST 通过 ✓、改动用例**未定义名清单为空** ✓、`order` 期望（`:7248`）/「只记一次」守卫（`:7228`）/
+真实 terminal 匹配条件（`:7226`）逐个存在 ✓；**HEAD 仍 `f2ada4c5…`** ✓、**索引为空** ✓、**全部 dirty 保留** ✓、
+**046 原件保留** ✓、**未 Git** ✓。
+
+⑥ **未闭合与不得声称**：**动态验证全 NOT_RUN**（本轮一次都没跑过）⇒ 本次修正**从未对新字节运行过**
+⇒ **NOT_RUN，不是 PASS** ✓；**首交还的漏项如实承认**（外层包装未继承 helper 的 terminal 匹配条件，本轮已改，
+**该漏项从未被动态验证过**）✓；**046 的结果引用原件**：B1 **红**（186 tests / 1 failure）、**B2/B3 NOT_RUN**
+⇒ **046 不是 PASS** ✓；**post045 的五项整体仍未动态验证** ⇒ **不自签五项闭环** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓、不推进 L2/L3/R6 ✓；**occupancy unknown 无 errno 仍记为部分闭合** ✓；
+**没有 429** ✓。
+
+⑦ **剩下的事**：本轮到此**停止写入** ✓；请 MAIN 静态核齐后另给 **bootstrap047 预约与身份绑定 grant**
+（**不得复用 `proc0-l1-*-046` 的 capture 名**，须按本轮新摘要重钉 release）✓。
+
+---
+
+## 本轮（post047 单点测试窗口修正：只给实际占位 lstat 注入，不放宽计数）— task_cfb52beb3ba3 / ctx_67ef1146da3d
+
+① **起点与授权**：HEAD `f2ada4c5cc43f736399d9d75e6a28f0ad58bb8e4`、**六路径 dirty 保留** ✓、**索引为空** ✓、
+**046 / 047 原件保留** ✓；本票**只准改** `tests/process/test_delivery_handoff.py` 中
+`test_the_occupancy_of_a_capture_piece_keeps_the_errno_of_its_lstat` 与两份 OWN ✓，
+生产/其它测试/helper/合同/pins/observer/recorder/B/历史 capture **只读** ✓、**未 Git** ✓；
+**WRITE_ONLY**：只文本编辑 + AST/compile 静态核查（**未执行、未动态导入** tests/selftest/CLI/helper/observer/
+recorder/真实FS/kernel/signal/Host/browser/media/R6/产品，**不生成 pycache/capture**）✓、**未重跑旧门** ✓。
+
+② **047 的失败与确定原因（引用原件）**：B2 `Ran 109 tests → FAILED (failures=1)`，唯一失败在 `:5087`
+`AssertionError: 2 != 1 : the lstat of the piece failed exactly once: {'failures': 2}`
+⇒ 那件 piece 在**一次检查里被合法地看了两次**：① **containment 解析**（`canonical_within` → `Path.resolve()` →
+`os.path.realpath` 的组件 `os.lstat`，`check-delivery-spec.py:394`）与 ② **capture 消费者的占位观测**
+（`path_presence_detail`，`:1790`）⇒ 我把底层 `os.lstat` **对那个路径全局替换** ⇒ **两次都被打 EIO** ⇒ 计数 2。
+**票面要求（成立）**：**不把 `assertEqual(...,1)` 放宽成 `>=1`**，改为**精确窗口**：**只在那一次真正的占位观测里武装**，
+containment 的那次 lstat **不武装** ✓。
+
+③ **本轮的改法（精确窗口，计数仍为 1）**：底层 mock 仍是 `checker.os.lstat`，签名改为 `(*args, **kwargs)`
+⇒ **透明转发真实调用**（含 `dir_fd` 等关键字）✓；**武装条件收紧为「在武装窗口内 ∧ 路径是那一件 target」** ⇒
+窗口外的同一路径完全不受影响 ✓；**新增透明包装 `checker.path_presence_detail`**（**真实的模块级函数** ✓）——
+**窗口 = 那一次真正的占位观测**（target 时 `seen["observations"] += 1` 并武装），
+窗口内**调用真实的 `real_detail(path)`** ⇒ **真实 `os.lstat` 在窗口内抛 EIO** ⇒ **由生产 carrier 归一化**成
+`("unknown", {phase, type, errno})` ⇒ **没有在高层直接返回 unknown 冒充底层证据** ✓；
+`try/finally` **还原武装** ✓；**其它路径透明透传**（原元组原样返回，shape 不变）✓；
+**计数不放宽**：底层失败计数**仍是 `assertEqual(seen["failures"], 1)`**（现在是**真的**一次）✓；
+**补真实占位 window 命中断言** `seen["observations"] == 1` ✓ 与**故障撤销后可裁断**的正控 ✓；
+**原有断言一条未删未放宽**（拒绝成立、`capture piece .cmd.json is unreadable`、
+**`the occupancy of the piece is unknown` + `OSError errno 5`**、**不假 missing**、单次占位失败计数 == 1、
+该 run 派生证据零读、独立 run 继续被读）✓；**不改生产规避多次 lstat** ✓；**不复用 047 的 capture** ✓。
+
+④ **静态核**：patch 目标 `checker.path_presence_detail`（checker 的**模块级真实函数**，`:465`）与 `checker.os.lstat`
+（`os` 的真实属性）**都是真实属性** ✓；包装与真实函数**同参同返回 shape**、原元组原样返回 ✓；
+底层 mock 支持 `*args/**kwargs` 并透明转发 ✓；`try/finally` 还原武装 ✓；
+**被断言事实的来源逐项闭合**（拒绝/消息/phase-type-errno/不假missing/失败计数/观测计数/派生零读/独立run/撤销后正控
+全部来自真实检查与真实探针）✓；AST 通过 ✓、改动用例**未定义名清单为空** ✓、逐名比对 **removed = []、added = []** ✓。
+
+⑤ **摘要与清单**：runner `8f15d95c08f2c7b98ae3fd628269c50a4359513127d429bd7c7054b78dab3867`（**未变**，只读）、
+checker `5f595c9e693c4e34bbbb53409229d046a6270ca14896f5a599a891de384eec19`（**未变**，只读）、
+admission `c9f9208d0f4be4bc4b3e94d82f84803960f280c3f6901ad4e5fe67c8defd9b37`（**未变**，只读）、
+handoff `75f3ec1285a0526600eeb383ee7b94cc274f50ce42f13f1003b1d8bd815aff4e`（**本轮改**，+39/−10）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**，只读）。
+**清单 admission 186（未动）/ handoff 109（未增未删）**；**HEAD 仍 `f2ada4c5…`** ✓、**索引为空** ✓、
+**六路径 dirty** ✓、**046/047 原件保留** ✓、**未 Git** ✓。
+
+⑥ **未闭合与不得声称**：**动态验证全 NOT_RUN**（本轮一次都没跑过）⇒ 本次修正**从未对新字节运行过**
+⇒ **NOT_RUN，不是 PASS** ✓；**047 的结果引用原件**：B1 **全绿**（186 OK）、**B2 红 1 处**、**B3 NOT_RUN**
+⇒ **047 不是 PASS** ✓；**post045 的五项整体仍未取得完整三门证据** ⇒ **本轮不自签五项闭环，也不自称任何一项已验** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓、不推进 L2/L3/R6 ✓；**occupancy unknown 无 errno 仍记为部分闭合** ✓；
+**没有 429** ✓。
+
+⑦ **剩下的事**：本轮到此**停止写入** ✓；请 MAIN 静态核齐后另给 **bootstrap048 预约与身份绑定 grant**
+（**不得复用 `proc0-l1-*-047` 的 capture 名**，须按本轮新摘要重钉 release）✓。

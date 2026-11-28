@@ -1238,11 +1238,11 @@ class ChainCase(unittest.TestCase):
     def test_a_raw_write_error_keeps_the_wait_and_the_responsibility(self):
         real_commit = runner.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None, expected_promises=None):
             if action == "run-running":
                 raise OSError("raw write failure")
             return real_commit(authority, new_state, action, detail, proof,
-                         terminal_anchor)
+                         terminal_anchor, expected_promises)
 
         with mock.patch.object(runner, "commit_event", failing_commit):
             _stage_path, _stage_sha, payload = self.run_chain(
@@ -2564,9 +2564,9 @@ class ChainCase(unittest.TestCase):
         """
         real_commit = runner.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None, expected_promises=None):
             result = real_commit(authority, new_state, action, detail, proof,
-                         terminal_anchor)
+                         terminal_anchor, expected_promises)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -4763,21 +4763,31 @@ class ChainCase(unittest.TestCase):
                              "no sidecar, credential or receipt is read below the refusal "
                              "of the stage recorder: %s" % below)
         # The occupancy of a capture piece cannot be observed: the piece is
-        # there and the checker cannot see it.
+        # there and the checker cannot see it.  The substitute replaces the
+        # interface that the capture consumer really calls, so the case
+        # reaches that consumer, and it is transparent for every other
+        # path.
         piece = self.recorder_dir / "chain-pass-001.cmd.json"
-        real_presence = checker.path_presence
+        real_detail = checker.path_presence_detail
 
-        def unknown_presence(path):
+        def unknown_detail(path):
             if str(path) == str(piece):
-                return "unknown"
-            return real_presence(path)
+                # The occupancy of this piece cannot be observed in this
+                # synthetic case.  The diagnosis is the one of this test
+                # and it claims nothing about a real syscall: the errno of
+                # a real lstat failure is proved by the case below.
+                return "unknown", None
+            return real_detail(path)
 
-        with mock.patch.object(checker, "path_presence", unknown_presence):
+        with mock.patch.object(checker, "path_presence_detail", unknown_detail):
             problems = checker.check(final_path, final_sha, packet_path)
         self.assertTrue(problems, "the piece of an unobserved occupancy is refused")
         self.assertTrue(any("capture piece .cmd.json is unreadable" in problem
                             for problem in problems),
                         "the unobserved occupancy is named: %s" % problems)
+        self.assertTrue(any("the occupancy of the piece is unknown" in problem
+                            for problem in problems),
+                        "the unobserved occupancy is the reason: %s" % problems)
         self.assertFalse(any("capture piece .cmd.json is missing" in problem
                              for problem in problems),
                          "an unobserved occupancy is not a missing piece: %s" % problems)
@@ -4939,6 +4949,178 @@ class ChainCase(unittest.TestCase):
             journal.write_bytes(original_journal)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P045-01: a published slot of a run that never had a child
+    # ------------------------------------------------------------------
+
+    def test_a_state_that_is_no_child_and_published_is_refused_before_any_evidence(self):
+        """A published slot of a run that never had a child is refused.
+
+        The premise is a chain of two real runs: the authority of this
+        project really published the last run and its resource was really
+        clean.  Only the resource of that slot becomes NO_CHILD: the
+        state contradicts itself, the checker refuses it before a single
+        piece of evidence is read and the chain of the other run is not
+        read either.  The restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain is admissible before the change")
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state["slot"]["resource_status"] = "NO_CHILD"
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        layout = self.chain_evidence_layout()
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "the contradictory state is refused: %s" % problems)
+            self.assertTrue(any("an open or committed publication needs a clean resource"
+                                in problem for problem in problems),
+                            "the clean resource is named: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no piece of evidence is read below the refusal: %s"
+                             % read_paths)
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P045-02: the required shape of the detail of a terminal
+    # ------------------------------------------------------------------
+
+    def test_a_terminal_without_its_exit_or_generation_is_refused_before_any_evidence(self):
+        """The detail of a terminal has a required shape.
+
+        The premise is a chain of two real runs.  Only one required fact
+        of the terminal of the second run is removed from the journal: the
+        history is broken then, the checker refuses it before a single
+        piece of evidence is read and the chain of the other run is not
+        read either.  The restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain is admissible before the change")
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        layout = self.chain_evidence_layout()
+        try:
+            for field in ("inner_exit", "generation"):
+                with self.subTest(field=field):
+                    records = [json.loads(line) for line in
+                               original.decode("utf-8").splitlines() if line.strip()]
+                    for record in records:
+                        if (record.get("action") == "run-terminal"
+                                and (record.get("detail") or {}).get("run_id")
+                                == "chain-run-fail"):
+                            detail = dict(record.get("detail") or {})
+                            detail.pop(field, None)
+                            record["detail"] = detail
+                    journal.write_text("".join(
+                        json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                        for record in records))
+                    problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                                      packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken history is refused: %s" % (field, problems))
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem
+                                        for problem in problems),
+                                    "%s: the broken history is named: %s"
+                                    % (field, problems))
+                    self.assertTrue(any("the %s of a terminal event is missing" % field
+                                        in problem for problem in problems),
+                                    "%s: the missing fact is named: %s" % (field, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (field, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % field)
+        finally:
+            journal.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P045-05: the facts of an occupancy that cannot be observed
+    # ------------------------------------------------------------------
+
+    def test_the_occupancy_of_a_capture_piece_keeps_the_errno_of_its_lstat(self):
+        """The occupancy of a piece that cannot be observed keeps its facts.
+
+        The premise is a chain of two real runs and every piece of every
+        capture is really there.  Only the occupancy observation of one
+        existing piece of the first run fails: the piece is not missing, it
+        is unreadable, the phase, the type and the errno of the syscall
+        are named, the evidence of that run is not read below the refusal
+        and the other run is still read.
+
+        The fault belongs to that observation alone: the checker looks at
+        the same piece once more when it proves that the piece stays
+        inside the recorder directory, and that look is not armed and keeps
+        working.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain is admissible before the change")
+        target = str(self.recorder_dir / "chain-pass-001.cmd.json")
+        real_lstat = checker.os.lstat
+        real_detail = checker.path_presence_detail
+        armed = {"value": False}
+        seen = {"failures": 0, "observations": 0}
+
+        def failing_lstat(*args, **kwargs):
+            # The fault belongs to the armed window only: the syscall of
+            # the same path outside it is not touched and it is forwarded
+            # with its own arguments.
+            if armed["value"] and args and str(args[0]) == target:
+                seen["failures"] += 1
+                raise OSError(5, "the piece could not be observed")
+            return real_lstat(*args, **kwargs)
+
+        def observing_the_occupancy(path):
+            # The window is the occupancy observation of the target piece:
+            # the real observation runs inside it, the real syscall fails
+            # there and the carrier of the checker normalises the failure.
+            is_target = str(path) == target
+            if is_target:
+                seen["observations"] += 1
+            armed["value"] = is_target
+            try:
+                return real_detail(path)
+            finally:
+                armed["value"] = False
+
+        with mock.patch.object(checker.os, "lstat", failing_lstat), \
+                mock.patch.object(checker, "path_presence_detail",
+                                  observing_the_occupancy):
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+        self.assertTrue(problems, "the piece that cannot be observed is refused: %s"
+                        % problems)
+        self.assertTrue(any("capture piece .cmd.json is unreadable" in problem
+                            for problem in problems),
+                        "the piece is named: %s" % problems)
+        self.assertTrue(any("the occupancy of the piece is unknown" in problem
+                            and "OSError errno 5" in problem
+                            for problem in problems),
+                        "the facts of the syscall are named: %s" % problems)
+        self.assertFalse(any("capture piece .cmd.json is missing" in problem
+                             for problem in problems),
+                         "an unobserved occupancy is not a missing piece: %s" % problems)
+        self.assertEqual(seen["failures"], 1,
+                         "the lstat of the piece failed exactly once: %s" % seen)
+        self.assertEqual(seen["observations"], 1,
+                         "the occupancy of the piece was observed exactly once: %s" % seen)
+        refused = [path for path in read_paths if "chain-run-pass" in path]
+        other = [path for path in read_paths if "chain-run-fail" in path]
+        self.assertEqual(refused, [],
+                         "the evidence of the refused run is not read: %s" % refused)
+        self.assertTrue(other, "the other run is still read: %s" % read_paths)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
 
 
 if __name__ == "__main__":

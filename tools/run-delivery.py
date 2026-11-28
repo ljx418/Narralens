@@ -696,6 +696,12 @@ def checked_authority_root(project_root):
 # authority state
 # ---------------------------------------------------------------------------
 
+def _is_digest(value):
+    """A SHA-256 digest: a lower case hex string of exactly 64 characters."""
+    return (isinstance(value, str) and len(value) == 64
+            and all(character in "0123456789abcdef" for character in value))
+
+
 def _is_strict_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -796,13 +802,16 @@ def validate_state_relations(state):
                         problems.append("the live slot does not belong to the bound generation")
             if publication in ("PENDING", "COMMITTED"):
                 # An open or committed publication belongs to a run that
-                # really closed: its slot is terminal and its metadata is
-                # certified.  A historical publication NONE is not asked for
-                # that eligibility.
+                # really closed: its slot is terminal, its metadata is
+                # certified and its resource is clean.  A historical
+                # publication NONE is not asked for that eligibility, and a
+                # run that never had a child only walks the NONE path.
                 if slot_phase != "TERMINAL":
                     problems.append("an open or committed publication needs a terminal slot")
                 if slot.get("metadata_ok") is not True:
                     problems.append("an open or committed publication needs a certified metadata")
+                if slot.get("resource_status") != "CLEAN":
+                    problems.append("an open or committed publication needs a clean resource")
             if slot_phase == "UNKNOWN" and not slot.get("owner_task"):
                 problems.append("an unknown slot must name its owner")
             # The epoch of the slot is a typed fact: a value that is not an
@@ -1688,7 +1697,7 @@ def fill_commit_proof(proof, observation, action, detail):
 
 
 def commit_event(authority, new_state, action, detail=None, proof=None,
-                 terminal_anchor=None):
+                 terminal_anchor=None, expected_promises=None):
     """One authority transaction.
 
     The schema, the slot identity and an outstanding pending_audit are checked
@@ -1758,6 +1767,20 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
             terminal_anchor.get("event_id"),
             terminal_anchor.get("sequence"),
             terminal_anchor.get("run_id"))
+    if expected_promises is not None:
+        # The promises of the terminal that this publication binds are
+        # proved on the very prefix that this transaction appends to: the
+        # read that proves the history proves the promises as well, and no
+        # other read may replace it.
+        promise_problems = committed_promise_problems(
+            expected_promises,
+            committed_terminal_detail_of(
+                records, (terminal_anchor or {}).get("event_id")))
+        if promise_problems:
+            raise AdmissionError("PROMISED_ARTEFACT_CHANGED",
+                                 {"artefacts": promise_problems,
+                                  "commit_observation": _not_committed_observation(
+                                      "PROMISED_ARTEFACT_CHANGED")})
     base = dict(new_state)
     sequence = int(base.get("sequence") or 0) + 1
     event_id = "evt-" + secrets.token_hex(8)
@@ -2973,21 +2996,75 @@ def verify_promised_artefacts(promised, terminal_detail=None):
             changed.append("%s changed after it was promised" % name)
     if terminal_detail is not None:
         # The digests that the committed terminal promised are compared with
-        # the promise of this call: they are one fact.
-        for name, field in (("the sidecar", "sidecar_sha256"),
-                            ("the credential", "credential_sha256")):
-            expected = promised.get(name, (None, None))[1]
-            committed = terminal_detail.get(field)
-            if expected is not None and committed is not None and expected != committed:
-                changed.append("%s was promised twice with two different digests" % name)
-        committed_pieces = terminal_detail.get("capture_digests")
-        if isinstance(committed_pieces, dict):
-            for suffix, committed in sorted(committed_pieces.items()):
-                expected = promised.get("the capture piece " + suffix, (None, None))[1]
-                if expected is not None and committed is not None and expected != committed:
-                    changed.append("the capture piece " + suffix
-                                   + " was promised twice with two different digests")
+        # the promise of this call: they are one fact, and the committed
+        # terminal is required to carry them at all.
+        changed.extend(committed_promise_problems(promised, terminal_detail))
     return changed
+
+
+def committed_promise_problems(promised, detail):
+    """The promises of a committed terminal that do not hold.
+
+    The committed terminal is the fact: it must carry the digests of the six
+    original pieces, of the sidecar and of the credential, and they must be
+    the digests that this call promises.  A missing digest, a null digest, a
+    digest of another type and a digest of another value are four different
+    refusals, and none of them is completed by the value that this call
+    holds in memory.
+    """
+    problems = []
+    if not isinstance(detail, dict):
+        return ["the committed terminal carries no detail"]
+    for name, field in (("the sidecar", "sidecar_sha256"),
+                        ("the credential", "credential_sha256")):
+        expected = (promised.get(name) or (None, None))[1]
+        committed = detail.get(field)
+        if expected is None:
+            # This run promised nothing of that kind: the terminal must not
+            # carry a digest of it either.
+            if committed is not None:
+                problems.append("%s was committed by the terminal but not by this run" % name)
+            continue
+        if committed is None:
+            problems.append("%s is not committed by the terminal" % name)
+        elif not _is_digest(committed):
+            problems.append("%s is not committed as a digest by the terminal" % name)
+        elif committed != expected:
+            problems.append("%s was promised twice with two different digests" % name)
+    committed_pieces = detail.get("capture_digests")
+    if not isinstance(committed_pieces, dict):
+        problems.append("the original pieces are not committed by the terminal")
+        return problems
+    for suffix in CAPTURE_SUFFIXES:
+        expected = (promised.get("the capture piece " + suffix) or (None, None))[1]
+        if expected is None:
+            continue
+        committed = committed_pieces.get(suffix)
+        if committed is None:
+            problems.append("the capture piece %s is not committed by the terminal" % suffix)
+        elif not _is_digest(committed):
+            problems.append("the capture piece %s is not committed as a digest by the terminal"
+                            % suffix)
+        elif committed != expected:
+            problems.append("the capture piece %s was promised twice with two different digests"
+                            % suffix)
+    return problems
+
+
+def committed_terminal_detail_of(records, event_id):
+    """The detail of the terminal event that the proved records hold.
+
+    The records are the prefix that was really read: the terminal of this
+    run is looked up in them and its detail is the promise of that
+    transaction.  A terminal that is not in them has no detail at all.
+    """
+    if event_id is None:
+        return None
+    for record in records:
+        if isinstance(record, dict) and record.get("event_id") == event_id:
+            detail = record.get("detail")
+            return detail if isinstance(detail, dict) else None
+    return None
 
 
 def committed_terminal_detail(authority, head, event_id, run_id=None):
@@ -5057,6 +5134,13 @@ def command_run(args):
                 if current_slot.get("publication") != "PENDING":
                     raise AdmissionError("PUBLICATION_NOT_PENDING",
                                          {"publication": current_slot.get("publication")})
+                if current_slot.get("resource_status") != "CLEAN":
+                    # Only a run whose resource is really clean may publish:
+                    # a run that never had a child walks the NONE path and
+                    # is never published.
+                    raise AdmissionError("PUBLICATION_RESOURCE_NOT_CLEAN",
+                                         {"resource_status": current_slot.get("resource_status"),
+                                          "run_id": current_slot.get("run_id")})
                 head = current.get("committed_head") or {}
                 if not _is_strict_int(head.get("sequence")) or head["sequence"] < sequence:
                     raise AdmissionError("TERMINAL_EVENT_CHANGED",
@@ -5113,7 +5197,8 @@ def command_run(args):
                      "receipt": str(receipt_path), "receipt_sha256": receipt_sha},
                     proof=publication_proof,
                     terminal_anchor={"event_id": event_id, "sequence": sequence,
-                                     "run_id": run_id})
+                                     "run_id": run_id},
+                    expected_promises=promised_artefacts)
                 state = published
             record_commit(observation, publish_lock)
         except (AdmissionError, OSError) as error:

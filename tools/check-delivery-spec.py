@@ -462,15 +462,35 @@ def derive_receipt_path(stage, run_id):
     return stage_artefact_root(stage) / RECEIPTS_DIRNAME / (run_id + ".json")
 
 
-def path_presence(path):
-    """absent, present or unresolved.  A dangling link is never absent."""
+def path_presence_detail(path):
+    """The occupancy of a path and the diagnosis of an unobservable one.
+
+    The occupancy keeps the three states of the contract (absent, present
+    and unknown) and the diagnosis of an unknown occupancy keeps the facts
+    of the syscall that failed: its phase, its type and its errno.  The
+    lstat happens once: a second attempt would cover the first failure.
+    """
     try:
         os.lstat(str(path))
     except FileNotFoundError:
-        return "absent"
-    except OSError:
-        return "unknown"
-    return "present"
+        return "absent", None
+    except OSError as error:
+        return "unknown", {"phase": "occupancy", "type": type(error).__name__,
+                           "errno": getattr(error, "errno", None)}
+    return "present", None
+
+
+def occupancy_reason(detail):
+    """The facts of an occupancy that could not be observed."""
+    if not isinstance(detail, dict):
+        return "the reason is unknown"
+    return "%s %s errno %s" % (detail.get("phase"), detail.get("type"),
+                                detail.get("errno"))
+
+
+def path_presence(path):
+    """absent, present or unresolved.  A dangling link is never absent."""
+    return path_presence_detail(path)[0]
 
 
 def read_json_with_digest(path, what, problems, base=None, pin=False):
@@ -692,6 +712,23 @@ RUNTIME_CREDENTIAL_INTS = ("inner_exit", "recorder_wait_returncode", "generation
 RUNTIME_RECEIPT_INTS = ("inner_exit", "recorder_wait_returncode", "sequence", "generation")
 TERMINAL_DETAIL_INTS = ("inner_exit", "outer", "generation")
 ADMISSION_DETAIL_INTS = ("generation", "terminal_sequence")
+# The required shape of the detail of every action.  The producer always
+# writes these keys, so a record that does not carry one of them is a
+# broken history and never a detail with a default.  A run that never had
+# a child has a detail of its own shape and is not asked for the exit and
+# the wait of a run that had one.
+TERMINAL_DETAIL_REQUIRED = (
+    "run_id", "command_id", "capture_basename", "release_sha256", "owner_task",
+    "generation", "phase", "inner_exit", "outer", "metadata_ok",
+    "resource_status", "capture_digests", "sidecar", "sidecar_sha256",
+    "credential", "credential_sha256",
+)
+NO_CHILD_DETAIL_REQUIRED = ("run_id",)
+ADMISSION_DETAIL_REQUIRED = (
+    "run_id", "command_id", "capture_basename", "release_sha256", "owner_task",
+    "generation", "phase", "terminal_event_id", "terminal_sequence",
+    "terminal_anchor", "receipt", "receipt_sha256",
+)
 
 
 def lease_present(state):
@@ -837,15 +874,19 @@ def check_authority_relations(state, problems):
                                         + "the live slot does not belong to the bound generation")
             if publication in ("PENDING", "COMMITTED"):
                 # An open or committed publication belongs to a run that
-                # really closed: its slot is terminal and its metadata is
-                # certified.  A historical publication NONE is not asked for
-                # that eligibility.
+                # really closed: its slot is terminal, its metadata is
+                # certified and its resource is clean.  A historical
+                # publication NONE is not asked for that eligibility, and a
+                # run that never had a child only walks the NONE path.
                 if slot_phase != "TERMINAL":
                     problems.append(prefix
                                     + "an open or committed publication needs a terminal slot")
                 if slot.get("metadata_ok") is not True:
                     problems.append(prefix
                                     + "an open or committed publication needs a certified metadata")
+                if slot.get("resource_status") != "CLEAN":
+                    problems.append(prefix
+                                    + "an open or committed publication needs a clean resource")
             if slot_phase == "UNKNOWN" and not slot.get("owner_task"):
                 problems.append(prefix + "an unknown slot must name its owner")
             if "recorder_epoch_verified" in slot \
@@ -1076,11 +1117,26 @@ def committed_history(project_root, problems):
             return [], None, None, "unresolved"
         detail = record["detail"]
         action = record.get("action")
-        if action in ("run-terminal", "run-no-child"):
+        # The presence of a field is proved before its type and its value:
+        # a missing fact is not a fact of another type and it is never
+        # completed by a default.
+        if action == "run-terminal":
+            required, label = TERMINAL_DETAIL_REQUIRED, "terminal"
+        elif action == "run-no-child":
+            required, label = NO_CHILD_DETAIL_REQUIRED, "no child"
+        elif action == "run-admitted":
+            required, label = ADMISSION_DETAIL_REQUIRED, "admission"
+        else:
+            required, label = (), str(action)
+        for field in required:
+            if field not in detail:
+                problems.append("REJECTED_JOURNAL_BROKEN: the %s of a %s event is missing"
+                                % (field, label))
+                return [], None, None, "unresolved"
+        if action == "run-terminal":
             for field in TERMINAL_DETAIL_INTS:
-                if field in detail and not _is_strict_int(detail[field]):
+                if not _is_strict_int(detail[field]):
                     if (field == "inner_exit"
-                            and action == "run-terminal"
                             and detail.get(field) is None
                             and detail.get("metadata_ok") is False
                             and detail.get("resource_status") == "CLEAN"
@@ -1098,7 +1154,7 @@ def committed_history(project_root, problems):
                     return [], None, None, "unresolved"
         elif action == "run-admitted":
             for field in ADMISSION_DETAIL_INTS:
-                if field in detail and not _is_strict_int(detail[field]):
+                if not _is_strict_int(detail[field]):
                     problems.append("REJECTED_JOURNAL_BROKEN: the %s of an admission event "
                                     "is not an integer" % field)
                     return [], None, None, "unresolved"
@@ -1731,14 +1787,16 @@ def check_capture(root, evidence, stage, allocation, problems):
     missing = []
     unreadable = {}
     for suffix, path in sorted(paths.items()):
-        presence = path_presence(path)
+        presence, occupancy_error = path_presence_detail(path)
         if presence == "absent":
             missing.append(suffix)
             continue
         if presence != "present":
             # The occupancy of the piece could not be observed: it is not a
-            # missing piece and it is not a present one either.
-            unreadable[suffix] = "the occupancy of the piece is %s" % presence
+            # missing piece and it is not a present one either.  The facts of
+            # the syscall that failed are kept.
+            unreadable[suffix] = ("the occupancy of the piece is %s: %s"
+                                   % (presence, occupancy_reason(occupancy_error)))
             continue
         try:
             raw[suffix], _identity = read_constrained_bytes(path, base=root)
@@ -2973,6 +3031,8 @@ def build_synthetic_fixture(root):
             "phase": "TOOL_RUNTIME",
             "terminal_event_id": terminal_event["event_id"],
             "terminal_sequence": terminal_event["sequence"],
+            "terminal_anchor": {"event_id": terminal_event["event_id"],
+                                "sequence": terminal_event["sequence"]},
             "receipt": str(receipt_path),
             "receipt_sha256": digest(receipt_path),
         })
