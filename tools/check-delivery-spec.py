@@ -60,26 +60,166 @@ OUTPUT_STATUS = {
 }
 
 
-def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+# The platform facts of a constrained read are captured once, when this tool
+# is imported: a test that replaces os.open later must not be able to make
+# the platform look unsupported, and the platform really lacks the primitives
+# must still be refused.
+CONSTRAINED_READ_PLATFORM = {
+    "O_NOFOLLOW": hasattr(os, "O_NOFOLLOW"),
+    "O_DIRECTORY": hasattr(os, "O_DIRECTORY"),
+    "dir_fd": os.open in os.supports_dir_fd,
+}
 
 
-def load_json(path, what, problems):
+def constrained_read_supported():
+    """True when this platform can open a file under a constrained identity."""
+    return bool(CONSTRAINED_READ_PLATFORM["O_NOFOLLOW"]
+                and CONSTRAINED_READ_PLATFORM["O_DIRECTORY"]
+                and CONSTRAINED_READ_PLATFORM["dir_fd"])
+
+
+def read_descriptor_bytes(fd, path=None):
+    """The bytes of one open descriptor, read in one loop.
+
+    This is the only place where the content of a file enters this tool.  A
+    test may hook it to observe the real content reads without changing the
+    behaviour of the read: the hook is called once per file, so the number of
+    buffer acquisitions is the number of parsed snapshots.
+    """
+    chunks = []
+    while True:
+        chunk = os.read(fd, 65536)
+        if not chunk:
+            break
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def read_constrained_bytes(path, base=None, pin=False):
+    """Read one file under a constrained identity, once, from one descriptor.
+
+    Every level between the filesystem root and the file is opened as a
+    directory without following a link and its identity is checked, and the
+    file itself is opened without following a link and is checked to be a
+    regular file.  The bytes come from that one descriptor, so the buffer
+    that is hashed is the buffer that is parsed.
+
+    A derived file of this project must live under its project root: the
+    containment is checked on the lexical path.  An explicit absolute pin of
+    the release is not a derived file: it is read with the same no-follow
+    discipline on the file itself, but it is not required to live under the
+    project.
+
+    The platform must provide the primitives: without them the read is
+    refused instead of falling back to an unchecked path read.  Every
+    descriptor that was opened is closed exactly once and a close error is
+    kept and refuses the read.
+    """
+    path = Path(path)
+    if not constrained_read_supported():
+        raise OSError("the platform has no constrained read")
+    absolute = path if path.is_absolute() else Path.cwd() / path
+    # The path is normalised on the lexical level before anything is opened: a
+    # path may not escape its own root, and it is never resolved through a
+    # link that it does not name itself.
+    parts = []
+    for part in (absolute.parts[1:] if absolute.anchor else absolute.parts):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise OSError("the path escapes its own root: %s" % absolute)
+        parts.append(part)
+    if base is not None and not pin:
+        # The base is a lexical containment check of a derived file: the walk
+        # itself always starts at the filesystem root and covers every real
+        # ancestor of the target, so the two are never mixed.
+        base = Path(base)
+        try:
+            absolute.relative_to(base)
+        except ValueError:
+            raise OSError("the derived path is outside its project: %s" % absolute)
+    if not parts:
+        raise OSError("the path names no file: %s" % absolute)
+    opened = []
+    file_fd = None
+    close_error = None
+    raw = b""
+    identity = None
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+        directory = os.open(absolute.anchor or "/", os.O_RDONLY | os.O_DIRECTORY)
+        opened.append(directory)
+        for part in parts[:-1]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                            dir_fd=directory)
+            info = os.fstat(child)
+            if not stat.S_ISDIR(info.st_mode):
+                os.close(child)
+                raise OSError("the level is not a directory: %s" % part)
+            opened.append(child)
+            directory = child
+        file_fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
+        info = os.fstat(file_fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise OSError("the target is not a regular file: %s" % absolute)
+        identity = (info.st_dev, info.st_ino)
+        raw = read_descriptor_bytes(file_fd, absolute)
+    finally:
+        if file_fd is not None:
+            try:
+                os.close(file_fd)
+            except OSError as error:
+                close_error = error
+        for descriptor in reversed(opened):
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+    if close_error is not None:
+        raise OSError("the descriptor could not be closed: %s" % close_error)
+    return raw, identity
+
+
+def digest(path, base=None, pin=False):
+    """The digest of one file that was read under a constrained identity."""
+    raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
+    return hashlib.sha256(raw).hexdigest()
+
+
+def unreadable_reason(error):
+    """The reason why a constrained read was refused, with its errno.
+
+    A read that the platform or the filesystem refuses is a refusal of that
+    file, not a failure of the check: the reason is named so that the
+    problem says what could not be read and why.
+    """
+    code = getattr(error, "errno", None)
+    if code is None:
+        return type(error).__name__
+    return "%s (errno %s)" % (type(error).__name__, code)
+
+
+def load_json(path, what, problems, base=None, pin=False):
+    """One JSON document that was read under a constrained identity."""
+    try:
+        raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
+    except OSError as error:
+        problems.append("%s unreadable: %s" % (what, type(error).__name__))
+        return None
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as error:
         problems.append("%s unreadable: %s" % (what, type(error).__name__))
         return None
 
 
-def load_json_and_digest(path, what, problems):
+def load_json_and_digest(path, what, problems, base=None, pin=False):
     """The content and the digest of one file, read exactly once.
 
     The very same bytes are parsed and digested: a file that changes between
     the two reads can never be reported as one and the same file.
     """
     try:
-        raw = Path(path).read_bytes()
+        raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
     except OSError as error:
         problems.append("%s unreadable: %s" % (what, type(error).__name__))
         return None, None
@@ -220,10 +360,10 @@ def path_presence(path):
     return "present"
 
 
-def read_json_with_digest(path, what, problems):
-    """Read a file once and return its content and its digest."""
+def read_json_with_digest(path, what, problems, base=None, pin=False):
+    """Read a file once under a constrained identity and return its digest."""
     try:
-        blob = Path(path).read_bytes()
+        blob, _identity = read_constrained_bytes(path, base=base, pin=pin)
     except OSError as error:
         problems.append("%s is unreadable: %s" % (what, error))
         return None, None
@@ -249,16 +389,28 @@ def actual_capture_digests(capture_base):
 
 
 def actual_rows(root, rows):
-    """The real digests of a pinned set right now, for pre/post comparison."""
+    """The real digests of a pinned set right now, for pre/post comparison.
+
+    A file that cannot be read under the constrained identity has no digest:
+    the comparison that uses these values then refuses, because they are not
+    the values of the release.  The read is never retried through another
+    path and it never raises out of the check.
+    """
     root = Path(root)
     observed = []
     for row in rows or []:
         path = Path(row["path"])
         if not path.is_absolute():
             path = root / path
+        value = None
+        if path.is_file():
+            try:
+                value = digest(path)
+            except OSError:
+                value = None
         observed.append({
             "path": row["path"],
-            "sha256": digest(path) if path.is_file() else None,
+            "sha256": value,
         })
     return observed
 
@@ -276,7 +428,16 @@ def verify_inventory(root, rows, label, problems):
         if not path.is_file():
             problems.append("%s missing on disk: %s" % (label, row["path"]))
             continue
-        if digest(path) != row.get("sha256"):
+        try:
+            observed = digest(path)
+        except OSError as error:
+            # The pinned file exists but cannot be read under the constrained
+            # identity of this project: that is a refusal of this row, named
+            # as such, and never a mismatch of its digest.
+            problems.append("%s cannot be read: %s: %s"
+                            % (label, row["path"], unreadable_reason(error)))
+            continue
+        if observed != row.get("sha256"):
             problems.append("%s digest mismatch: %s" % (label, row["path"]))
 
 
@@ -318,7 +479,8 @@ def read_journal_events(project_root):
     if not path.exists():
         return events, problems
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        raw, _identity = read_constrained_bytes(path, base=project_root)
+        lines = raw.decode("utf-8").splitlines()
     except OSError as error:
         return events, ["the journal cannot be read: %s" % type(error).__name__]
     for number, line in enumerate(lines, start=1):
@@ -363,7 +525,7 @@ def read_authority_state(project_root):
     except OSError:
         return {"__unresolved__": True}, None
     try:
-        raw = path.read_bytes()
+        raw, _identity = read_constrained_bytes(path, base=project_root)
     except OSError:
         return {"__unresolved__": True}, None
     value = hashlib.sha256(raw).hexdigest()
@@ -389,11 +551,21 @@ def check_authority_relations(state, problems):
     head = state.get("committed_head")
     if isinstance(head, dict):
         sequence = state.get("sequence")
-        if isinstance(sequence, int) and not isinstance(sequence, bool) \
-                and sequence != head.get("sequence"):
+        if not isinstance(sequence, int) or isinstance(sequence, bool):
+            # A sequence that is not a strict integer is not compared: it is
+            # refused, so that a state of another shape cannot pass.
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: the authority sequence is not an integer"
+            )
+        elif sequence != head.get("sequence"):
             problems.append(
                 "REJECTED_UNSTABLE_AUTHORITY: the committed state does not agree with the "
                 "committed head"
+            )
+        head_sequence = head.get("sequence")
+        if not isinstance(head_sequence, int) or isinstance(head_sequence, bool):
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: the committed head sequence is not an integer"
             )
         if state.get("event_id") != head.get("event_id"):
             problems.append(
@@ -600,7 +772,8 @@ def check_run_identity(detail, expected, slot_id, label, problems):
             )
 
 
-def check_admission_event(history, receipt, receipt_digest, expected, slot_id, problems):
+def check_admission_event(history, receipt, receipt_digest, expected, slot_id, problems,
+                          receipt_path=None, root=None):
     """Exactly one committed run-admitted event publishes this terminal and receipt."""
     admitted = [record for record in history
                 if record.get("action") == "run-admitted"
@@ -622,6 +795,8 @@ def check_admission_event(history, receipt, receipt_digest, expected, slot_id, p
         problems.append("%s: the admission event is not later than the terminal event" % slot_id)
     if detail.get("receipt_sha256") != receipt_digest:
         problems.append("%s: the admission event does not bind the receipt digest" % slot_id)
+    if receipt_path is not None and root is not None             and not same_path(root, detail.get("receipt"), str(receipt_path)):
+        problems.append("%s: the admission event does not name the receipt of this run" % slot_id)
     # Only a late cancellation of this very terminal may stand between the
     # terminal and the publication.
     for record in history:
@@ -697,7 +872,7 @@ def check_stage_release(root, alias, evidence, release, release_path, release_sh
         # The stage release is read exactly once: the parsed document and the
         # digest belong to the very same bytes.
         try:
-            raw = Path(stage_path).read_bytes()
+            raw, _identity = read_constrained_bytes(stage_path)
         except OSError:
             problems.append("approved stage release cannot be read: %s" % approved.get("path"))
             return None, None
@@ -738,7 +913,10 @@ def check_stage_release(root, alias, evidence, release, release_path, release_sh
             # The pinned source is read once: its digest belongs to the bytes
             # that were read.
             try:
-                recorder_raw = recorder_file.read_bytes()
+                # The recorder is a derived file of this project: it is read
+                # through the directories of the project and never through a
+                # link that points outside of it.
+                recorder_raw, _identity = read_constrained_bytes(recorder_file, base=root)
             except OSError:
                 problems.append("stage release recorder cannot be read: %s" % recorder["path"])
             else:
@@ -835,7 +1013,8 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
     if not expected_path.is_file():
         problems.append("%s: sidecar is missing (%s)" % (slot_id, expected_path))
         return None, None
-    sidecar, sidecar_digest = load_json_and_digest(expected_path, "sidecar", problems)
+    sidecar, sidecar_digest = load_json_and_digest(expected_path, "sidecar", problems,
+                                                   base=root)
     if not isinstance(sidecar, dict):
         problems.append("%s: the sidecar is not a JSON object" % slot_id)
         return None, None
@@ -913,7 +1092,11 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
     if not isinstance(epoch, dict):
         problems.append("%s: the sidecar carries no recorder epoch" % slot_id)
     else:
-        if epoch.get("identity_verified") is False:
+        if phase == "BOOTSTRAP_CODE":
+            # The fixed observer writes the epoch of the recorder itself and
+            # no identity flag: the shape of its own schema is the rule.
+            pass
+        elif epoch.get("identity_verified") is not True:
             problems.append("%s: the recorder epoch is not verified" % slot_id)
         for label, names in (("pid", ("pid",)), ("start_ticks", ("start_ticks",)),
                              ("session", ("session", "sid")), ("group", ("group", "pgid"))):
@@ -981,9 +1164,15 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
                     "%s: the bootstrap observation cleanup kind is %s"
                     % (slot_id, observer_cleanup.get("kind"))
                 )
-            if isinstance(observer_epoch, dict) \
-                    and observer_cleanup.get("pgid") is not None \
-                    and observer_cleanup.get("pgid") != observer_epoch.get("pid"):
+            cleanup_pgid = observer_cleanup.get("pgid")
+            if not isinstance(cleanup_pgid, int) or isinstance(cleanup_pgid, bool):
+                # A cleanup that names no group is not compared and not
+                # accepted either: the observer always writes the group.
+                problems.append(
+                    "%s: the bootstrap cleanup names no recorder group" % slot_id
+                )
+            elif isinstance(observer_epoch, dict) \
+                    and cleanup_pgid != observer_epoch.get("pid"):
                 problems.append(
                     "%s: the bootstrap cleanup group is not the recorder pid" % slot_id
                 )
@@ -998,6 +1187,13 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
         if not isinstance(wrapper, dict) or wrapper.get("complete") is not True:
             problems.append("%s: the sidecar has no complete wrapper epoch" % slot_id)
         else:
+            for field in ("pid", "start_ticks"):
+                value = wrapper.get(field)
+                if not isinstance(value, int) or isinstance(value, bool):
+                    problems.append(
+                        "%s: the wrapper epoch %s is not an integer" % (slot_id, field))
+            if not isinstance(wrapper.get("boot_id"), str) or not wrapper.get("boot_id"):
+                problems.append("%s: the wrapper epoch carries no boot identity" % slot_id)
             boot = _epoch_value(epoch or {}, "boot_id")
             if boot is not None and wrapper.get("boot_id") is not None \
                     and boot != wrapper.get("boot_id"):
@@ -1111,7 +1307,7 @@ def check_capture(root, evidence, stage, allocation, problems):
             missing.append(suffix)
             continue
         try:
-            raw[suffix] = path.read_bytes()
+            raw[suffix], _identity = read_constrained_bytes(path, base=root)
         except OSError:
             missing.append(suffix)
     for suffix in missing:
@@ -1217,13 +1413,27 @@ def read_run_credential(root, evidence, stage, problems):
     if not expected_path.is_file():
         problems.append("%s: the run credential is missing (%s)" % (slot_id, expected_path))
         return None, None
-    credential, value = load_json_and_digest(expected_path, "run credential", problems)
+    credential, value = load_json_and_digest(expected_path, "run credential", problems,
+                                           base=root)
     if not isinstance(credential, dict):
         problems.append("%s: the run credential is not a JSON object" % slot_id)
         return None, value
     if credential.get("format") != CREDENTIAL_FORMAT:
         problems.append("%s: the run credential uses an unsupported runtime format: %s"
                         % (slot_id, credential.get("format")))
+        return None, value
+    if credential.get("run_id") != evidence.get("run_id"):
+        problems.append("%s: the credential belongs to another run" % slot_id)
+        return None, value
+    if credential.get("command_id") != evidence.get("command_id"):
+        problems.append("%s: the credential belongs to another command" % slot_id)
+        return None, value
+    if credential.get("capture_basename") != evidence.get("capture_basename"):
+        problems.append("%s: the credential belongs to another capture" % slot_id)
+        return None, value
+    cleanup = credential.get("cleanup")
+    if not isinstance(cleanup, dict) or cleanup.get("verified") is not True:
+        problems.append("%s: the credential cleanup is not verified" % slot_id)
         return None, value
     return credential, value
 
@@ -1391,7 +1601,8 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
     if not expected_path.is_file():
         problems.append("%s: the terminal receipt is missing (%s)" % (slot_id, expected_path))
         return None
-    receipt, receipt_digest = read_json_with_digest(expected_path, "terminal receipt", problems)
+    receipt, receipt_digest = read_json_with_digest(expected_path, "terminal receipt",
+                                                    problems, base=root)
     if not isinstance(receipt, dict):
         problems.append("%s: the terminal receipt is not a JSON object" % slot_id)
         return None
@@ -1417,6 +1628,10 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
         problems.append("%s: the receipt belongs to another phase" % slot_id)
     expected_sidecar_path = derive_sidecar_path(stage, evidence.get("run_id"))
     expected_credential_path = derive_credential_path(stage, evidence.get("run_id"))
+    if not same_path(root, receipt.get("sidecar"), str(expected_sidecar_path)):
+        problems.append("%s: the receipt names another sidecar" % slot_id)
+    if not same_path(root, receipt.get("credential"), str(expected_credential_path)):
+        problems.append("%s: the receipt names another credential" % slot_id)
     # The receipt closes the chain against the artefacts of this very run:
     # the originals that were really read, the sidecar that was really
     # written and the credential that was really produced.
@@ -1592,6 +1807,18 @@ def check_evidence(root, case_id, evidence, slot, release, release_path, release
     # The credential of this run is read once, at its derived location, and it
     # is the same artefact for the success branch and for the failure branch.
     credential, credential_digest = read_run_credential(root, evidence, stage, problems)
+    if credential is None:
+        # The credential of this run is refused: the receipt and the failure
+        # artefact below it are never read.
+        return
+    credential_source = (credential.get("cleanup") or {}).get("source")
+    sidecar_source = sidecar.get("cleanup_source")
+    if isinstance(sidecar_source, dict) and credential_source != sidecar_source:
+        # The cleanup of the credential is the cleanup of the sidecar: the two
+        # records of one run may not describe two different cleanups.
+        problems.append("%s: the credential cleanup source differs from the sidecar"
+                        % evidence.get("slot_id"))
+        return
     check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sidecar,
                            sidecar_digest, credential, credential_digest,
                            history, authority_state, problems)
@@ -1621,7 +1848,7 @@ def check(release_path, release_sha256, packet_path):
     # The release is read exactly once: the digest that the external trust
     # root expects and the document that is parsed belong to the same bytes.
     try:
-        release_raw = release_file.read_bytes()
+        release_raw, _identity = read_constrained_bytes(release_file)
     except OSError as error:
         return ["release file cannot be read: %s" % type(error).__name__]
     actual_sha = hashlib.sha256(release_raw).hexdigest()
@@ -1686,9 +1913,14 @@ def check(release_path, release_sha256, packet_path):
         if contract_path is None or not contract_path.is_file():
             problems.append("release contract file is missing: %s" % release_contract.get("path"))
         else:
-            contract_sha = digest(contract_path)
-            if contract_sha != release_contract.get("sha256"):
-                problems.append("release contract digest mismatch")
+            try:
+                contract_sha = digest(contract_path)
+            except OSError as error:
+                problems.append("release contract file cannot be read: %s"
+                                % unreadable_reason(error))
+            else:
+                if contract_sha != release_contract.get("sha256"):
+                    problems.append("release contract digest mismatch")
     if packet.get("source") != release.get("recorded_source"):
         problems.append("packet source inventory differs from the authoritative release")
     if packet.get("required_cases") != release.get("required_cases"):
@@ -1726,10 +1958,15 @@ def check(release_path, release_sha256, packet_path):
         row = by_id.get(case_id)
         if not isinstance(row, dict):
             continue
+        case_level = len(problems)
         if row.get("implementation") != "COMPLETE":
             problems.append("%s: incomplete implementation" % case_id)
         if not row.get("production_entry") or not row.get("test_name"):
             problems.append("%s: missing production entry or test name" % case_id)
+        if len(problems) > case_level:
+            # The head of this case is refused: the evidence of this case is
+            # not read at all and nothing below it is consumed.
+            continue
         binding = bindings.get(case_id) or {}
         slots = binding.get("required_evidence") or []
         alternatives = binding.get("alternatives") or []
@@ -2654,7 +2891,8 @@ def self_test():
 def release_phase(release_path):
     """The phase of a root release, used for the phase specific status."""
     try:
-        release = json.loads(Path(release_path).read_text(encoding="utf-8"))
+        raw, _identity = read_constrained_bytes(release_path)
+        release = json.loads(raw.decode("utf-8"))
     except (OSError, ValueError):
         return None
     phase = release.get("phase") if isinstance(release, dict) else None

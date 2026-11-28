@@ -14,6 +14,7 @@ Run with:
 import argparse
 import builtins
 import contextlib
+import errno
 import hashlib
 import importlib.util
 import io
@@ -949,8 +950,8 @@ class RunnerCase(unittest.TestCase):
         self.fake.wait_gate = gate
         real_commit = run_delivery.commit_event
 
-        def commit_and_signal(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def commit_and_signal(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-running":
                 running_persisted.set()
             return result
@@ -1201,10 +1202,10 @@ class RunnerCase(unittest.TestCase):
         """A run-running persist failure is recorded and never admits the run."""
         real_commit = run_delivery.commit_event
 
-        def failing_persist(authority, new_state, action, detail=None):
+        def failing_persist(authority, new_state, action, detail=None, proof=None):
             if action == "run-running":
                 raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
-            return real_commit(authority, new_state, action, detail)
+            return real_commit(authority, new_state, action, detail, proof)
 
         with mock.patch.object(run_delivery, "commit_event", failing_persist):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -1236,10 +1237,10 @@ class RunnerCase(unittest.TestCase):
         """A raw OSError from the persist is recorded as RAW_ and blocks the admission."""
         real_commit = run_delivery.commit_event
 
-        def failing_persist(authority, new_state, action, detail=None):
+        def failing_persist(authority, new_state, action, detail=None, proof=None):
             if action == "run-running":
                 raise OSError("raw write failure")
-            return real_commit(authority, new_state, action, detail)
+            return real_commit(authority, new_state, action, detail, proof)
 
         with mock.patch.object(run_delivery, "commit_event", failing_persist):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -1573,10 +1574,10 @@ class RunnerCase(unittest.TestCase):
         """
         real_commit = run_delivery.commit_event
 
-        def failing_publish(authority, new_state, action, detail=None):
+        def failing_publish(authority, new_state, action, detail=None, proof=None):
             if action == "run-admitted":
                 raise run_delivery.AdmissionError("PUBLISH_FAILED", {})
-            return real_commit(authority, new_state, action, detail)
+            return real_commit(authority, new_state, action, detail, proof)
 
         with mock.patch.object(run_delivery, "commit_event", failing_publish):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -2777,11 +2778,11 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
             if action == "run-terminal":
-                real_commit(authority, new_state, action, detail)
+                real_commit(authority, new_state, action, detail, proof)
                 raise RuntimeError("boom")
-            return real_commit(authority, new_state, action, detail)
+            return real_commit(authority, new_state, action, detail, proof)
 
         with mock.patch.object(run_delivery, "commit_event", failing_commit), \
                 mock.patch.object(run_delivery.subprocess, "Popen", counting):
@@ -2818,11 +2819,11 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
             if action == "run-admitted":
-                real_commit(authority, new_state, action, detail)
+                real_commit(authority, new_state, action, detail, proof)
                 raise RuntimeError("boom")
-            return real_commit(authority, new_state, action, detail)
+            return real_commit(authority, new_state, action, detail, proof)
 
         with mock.patch.object(run_delivery, "commit_event", failing_commit), \
                 mock.patch.object(run_delivery.subprocess, "Popen", counting):
@@ -2891,6 +2892,17 @@ class RunnerCase(unittest.TestCase):
         self.assertNotEqual(state["slot"]["publication"], "PENDING",
                             "the terminal never enters the pending publication")
         self.assertNotEqual(state["slot"]["publication"], "COMMITTED")
+        # The failure of the observation never overwrites the commit that
+        # really happened: its own facts stay in the observation.
+        kept = [item for item in payload["commit_observation"]
+                if item.get("observation_error")]
+        self.assertEqual(len(kept), 1,
+                         "the running transaction keeps its observation: %s"
+                         % payload["commit_observation"])
+        self.assertEqual(kept[0]["commit"]["outcome"], "PROVEN",
+                         "the commit that really happened is kept: %s" % kept[0])
+        self.assertTrue(kept[0]["commit"].get("event_id"),
+                        "the committed event keeps its identity: %s" % kept[0])
         journal = (self.authority / "journal.jsonl").read_text()
         self.assertNotIn("run-admitted", journal,
                          "no publication event is committed for an unqualified run")
@@ -2920,8 +2932,8 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-terminal":
                 raise RuntimeError("boom")
             return result
@@ -2957,8 +2969,8 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -3194,19 +3206,18 @@ class RunnerCase(unittest.TestCase):
         and it reads the release exactly once.  The refusal of that call is
         reported with its payload, so a next run names its reason.
         """
-        real_read_bytes = Path.read_bytes
+        real_read = run_delivery.read_descriptor_bytes
         expected_release_path = self.release_path
         reads = []
 
-        def counting_read_bytes(path_obj, *args, **kwargs):
-            # The patched callback receives the path that is read.  It must
-            # not borrow the test case through the name of its first
-            # argument: a path carries no release of its own.
-            if str(path_obj) == str(expected_release_path):
-                reads.append(str(path_obj))
-            return real_read_bytes(path_obj, *args, **kwargs)
+        def counting_read(fd, path=None):
+            # The content of the release crosses the tool at the descriptor
+            # it is read from: one buffer acquisition is one parsed snapshot.
+            if str(path) == str(expected_release_path):
+                reads.append(str(path))
+            return real_read(fd, path)
 
-        with mock.patch.object(Path, "read_bytes", counting_read_bytes):
+        with mock.patch.object(run_delivery, "read_descriptor_bytes", counting_read):
             code, payload = self.cli("status")
         self.assertEqual(code, 0,
                          "the status of a project without an authority: %s" % payload)
@@ -3353,7 +3364,10 @@ class RunnerCase(unittest.TestCase):
         """An ancestor of the authority that is a link moves the authority out.
 
         The foreign directory is never read and the authority of the project
-        is never created inside it.
+        is never created inside it.  The probe watches the real content reads
+        of the runner: the content of a file enters the runner at the
+        descriptor it is read from.  The path API of the fixture is watched
+        as well, so the foreign file is proven to be unread by both of them.
         """
         outside = self.root / "outside-var"
         outside.mkdir()
@@ -3361,18 +3375,30 @@ class RunnerCase(unittest.TestCase):
         sentinel.write_text("sentinel-marker\n")
         self.project.joinpath("var").symlink_to(outside)
         reads = []
+        path_reads = []
+        real_read = run_delivery.read_descriptor_bytes
         real_read_bytes = Path.read_bytes
         real_read_text = Path.read_text
 
-        def tracking_read_bytes(self, *args, **kwargs):
-            reads.append(str(self))
-            return real_read_bytes(self, *args, **kwargs)
+        def tracking_read(fd, path=None):
+            # The content of a file crosses the tool at the descriptor it is
+            # read from: that is the boundary this probe watches.  One call
+            # is one buffer acquisition and not one chunk of a read.
+            reads.append(str(path))
+            return real_read(fd, path)
 
-        def tracking_read_text(self, *args, **kwargs):
-            reads.append(str(self))
-            return real_read_text(self, *args, **kwargs)
+        def tracking_read_bytes(path_obj, *args, **kwargs):
+            # The first argument of the path API is the path itself and not
+            # the test case: the real function is called with it.
+            path_reads.append(str(path_obj))
+            return real_read_bytes(path_obj, *args, **kwargs)
 
-        with mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
+        def tracking_read_text(path_obj, *args, **kwargs):
+            path_reads.append(str(path_obj))
+            return real_read_text(path_obj, *args, **kwargs)
+
+        with mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read), \
+                mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
                 mock.patch.object(Path, "read_text", tracking_read_text):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
@@ -3383,8 +3409,15 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(payload["reason"], "RELEASE_STATE_ROOT_NOT_ANCHORED",
                          "the refusal names the anchoring, not something else")
         self.assertEqual(self.fake.calls, [], "no child is started")
+        # The positive control of the probe: the release of this project is
+        # really acquired at the content seam, so the zero read of the
+        # foreign file below is a fact and not a blind probe.
+        self.assertIn(str(self.release_path), reads,
+                      "the probe sees the content of the release: %s" % reads)
         self.assertFalse(any(str(sentinel) in path for path in reads),
                          "the foreign file is never read: %s" % reads)
+        self.assertFalse(any(str(sentinel) in path for path in path_reads),
+                         "the foreign file is never read: %s" % path_reads)
         self.assertEqual(sorted(path.name for path in outside.iterdir()), ["sentinel.txt"],
                          "the authority is never created inside the foreign directory")
 
@@ -3398,23 +3431,24 @@ class RunnerCase(unittest.TestCase):
         entry = self.authority / run_delivery.STATE_FILENAME
         entry.symlink_to(sentinel)
         reads = []
-        real_read_bytes = Path.read_bytes
-        real_read_text = Path.read_text
+        real_read = run_delivery.read_descriptor_bytes
 
-        def tracking_read_bytes(self, *args, **kwargs):
-            reads.append(str(self))
-            return real_read_bytes(self, *args, **kwargs)
+        def tracking_read(fd, path=None):
+            # The content of a file crosses the tool at the descriptor it is
+            # read from: that is the boundary this probe watches.
+            reads.append(str(path))
+            return real_read(fd, path)
 
-        def tracking_read_text(self, *args, **kwargs):
-            reads.append(str(self))
-            return real_read_text(self, *args, **kwargs)
-
-        with mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
-                mock.patch.object(Path, "read_text", tracking_read_text):
+        with mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
         self.assertEqual(payload["reason"], "STATE_ENTRY_UNRESOLVED")
         self.assertEqual(self.fake.calls, [], "no child is started")
+        # The positive control of the probe: the release of this project is
+        # really acquired at the content seam, so the zero read of the linked
+        # content below is a fact and not a blind probe.
+        self.assertIn(str(self.release_path), reads,
+                      "the probe sees the content of the release: %s" % reads)
         self.assertFalse(any(str(sentinel) in path for path in reads),
                          "the linked content is never read: %s" % reads)
         # The same entry that is a dangling link is refused the same way.
@@ -3428,17 +3462,18 @@ class RunnerCase(unittest.TestCase):
     def test_the_publication_that_committed_and_then_failed_keeps_its_observation(self):
         """The publication keeps its own observation entry after a failure.
 
-        The publication really committed and then the caller saw an ordinary
-        error.  The observation of that transaction is in the payload with the
-        event and the sequence that were really committed, the real clearance
-        of the barrier and the phase of the failure; the durability that
-        cannot be observed again stays unknown.
+        The publication really committed, its durability was proven inside the
+        transaction, and only then the caller saw an ordinary error.  The
+        observation of that transaction keeps what the transaction really
+        proved: the event and the sequence that were committed, the proven
+        durability and the real clearance of the barrier.  A failure that
+        happens after the transaction completed never lowers what it proved.
         """
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -3462,8 +3497,8 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(entry["commit"]["event_id"], published[0]["event_id"])
         self.assertEqual(entry["commit"]["sequence"], published[0]["sequence"])
         self.assertEqual(entry["commit"]["replacement"], "REPLACED")
-        self.assertEqual(entry["commit"]["durability"], "UNKNOWN",
-                         "the durability cannot be observed again and is not written as proven")
+        self.assertEqual(entry["commit"]["durability"], "PROVEN",
+                         "the transaction proved its own durability before it failed: %s" % entry)
         self.assertEqual(entry["clearance"], "RELEASED",
                          "the real clearance of the barrier is kept")
         self.assertEqual(entry["cleanup"], "COMPLETE")
@@ -3530,8 +3565,8 @@ class RunnerCase(unittest.TestCase):
         real_close = run_delivery._close_handle
         seen = {"fd": None, "identity": None}
 
-        def failing_commit(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -3580,8 +3615,8 @@ class RunnerCase(unittest.TestCase):
         real_commit = run_delivery.commit_event
         lock_path = self.authority / run_delivery.LOCK_FILENAME
 
-        def failing_commit(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-admitted":
                 # The identity of the barrier cannot be observed any more:
                 # the entry on disk is no longer readable as a lock.
@@ -3621,23 +3656,31 @@ class RunnerCase(unittest.TestCase):
         the preflight of the same files.
         """
         counting, waits = self.counting_popen()
-        real_sha = run_delivery.sha256_file
-        hits = {"n": 0}
+        real_sha = run_delivery.sha256_constrained
+        recorded = {str(self.project / row["path"])
+                    for row in self.release["recorded_source"]}
+        hits = {"n": 0, "read": 0}
 
-        def failing_sha(path):
-            # The recorded log is read by the evaluation of the originals; the
-            # re-read of the pinned rows after the child was waited is the
-            # narrow window that is closed here.  The fault happens once.
-            if self.fake.wait_called and not str(path).endswith(".txt") \
-                    and hits["n"] == 0:
+        def failing_sha(path, base=None, pin=False):
+            # The re-read of the recorded source after the child was waited is
+            # the narrow window that is closed here.  The preflight of the same
+            # source happens before the wait, and the capture digests are read
+            # by another function, so neither of them is touched here.
+            if self.fake.wait_called and str(path) in recorded:
                 hits["n"] += 1
-                raise run_delivery.AdmissionError("FILE_UNREADABLE", {"path": str(path)})
-            return real_sha(path)
+                if hits["n"] == 1:
+                    raise run_delivery.AdmissionError("FILE_UNREADABLE",
+                                                      {"path": str(path)})
+            else:
+                hits["read"] += 1
+            return real_sha(path, base=base, pin=pin)
 
-        with mock.patch.object(run_delivery, "sha256_file", failing_sha), \
+        with mock.patch.object(run_delivery, "sha256_constrained", failing_sha), \
                 mock.patch.object(run_delivery.subprocess, "Popen", counting):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(hits["n"], 1, "the fault hit the post source read exactly once")
+        self.assertGreater(hits["read"], 0,
+                           "the normal path reads the recorded source: %s" % hits)
         self.assertEqual(waits["n"], 1, "the owner waits for the returned child exactly once")
         self.assertEqual(code, 2)
         self.assertEqual(payload["recorder_wait_returncode"], 0,
@@ -4011,6 +4054,488 @@ class RunnerCase(unittest.TestCase):
             journal_path.write_bytes(original_journal)
         code, status = self.cli("status")
         self.assertEqual(status["admission"], "READY")
+
+    def test_a_staged_publication_is_never_disclosed_as_a_published_one(self):
+        """A staged publication is not a published one.
+
+        The publication staged its state and the journal could not be
+        appended: the slot on the disk already names a publication that was
+        never committed.  The payload must not disclose that staged shape as
+        a published one and the observation of the failed transaction must
+        not claim a proven commit.
+        """
+        real_open = builtins.open
+        real_commit = run_delivery.commit_event
+        armed = {"on": False}
+
+        def failing_journal(file, mode="r", *args, **kwargs):
+            if armed["on"] and "a" in mode and str(file).endswith("journal.jsonl"):
+                raise OSError(28, "no space left on device")
+            return real_open(file, mode, *args, **kwargs)
+
+        def arming_commit(authority, new_state, action, detail=None, proof=None):
+            if action == "run-admitted":
+                armed["on"] = True
+            return real_commit(authority, new_state, action, detail, proof)
+
+        with mock.patch("builtins.open", failing_journal), \
+                mock.patch.object(run_delivery, "commit_event", arming_commit):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"], "the run is not published")
+        self.assertIsNone(payload["admitted_event_id"],
+                          "a staged publication is not a published one: %s" % payload)
+        self.assertIsNone(payload["admitted_sequence"])
+        self.assertEqual(payload["admission"], "BLOCKED")
+        state = self.state()
+        self.assertTrue(state["pending_audit"], "the staged event stays pending")
+        self.assertEqual(state["slot"]["publication"], "COMMITTED",
+                         "the staged slot names the publication that was never committed")
+        entries = [item for item in payload["commit_observation"]
+                   if item.get("phase") == "run-admitted"]
+        self.assertEqual(len(entries), 1, "the publication keeps its observation entry")
+        self.assertNotEqual(entries[0]["commit"]["outcome"], "PROVEN",
+                            "a transaction that did not sync is not proven: %s" % entries[0])
+        self.assertEqual(entries[0]["commit"]["durability"], "UNKNOWN")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_HELD_UNRECOGNISED",
+                         "the retained barrier closes the successor")
+
+    def test_a_publication_without_a_proven_commit_is_never_proven_by_a_read_back(self):
+        """A publication that was not proven is not proven by the disk.
+
+        The bytes of the event are on the disk and the durability of the
+        transaction was never proven: the observation of the failed
+        transaction must still say that it is unknown.
+        """
+        counting, waits = self.counting_popen()
+        real_sync = run_delivery._fsync_dir_strict
+
+        def failing_final_sync(path):
+            # The final sync of a publication: the state on the disk already
+            # names the committed event and is not the pending one.
+            try:
+                state = json.loads((self.authority / "state.json").read_text())
+            except (OSError, ValueError):
+                state = {}
+            slot = state.get("slot") or {}
+            if slot.get("publication") == "COMMITTED" and not state.get("pending_audit"):
+                raise OSError(5, "the directory sync failed")
+            return real_sync(path)
+
+        with mock.patch.object(run_delivery, "_fsync_dir_strict", failing_final_sync), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
+        self.assertIn("run-admitted", journal, "the event really is on the disk")
+        entries = [item for item in payload["commit_observation"]
+                   if item.get("phase") == "run-admitted"]
+        self.assertEqual(len(entries), 1, "the publication keeps its observation entry")
+        self.assertEqual(entries[0]["commit"]["outcome"], "UNKNOWN",
+                         "a read back of the disk never proves a transaction: %s" % entries[0])
+        self.assertEqual(entries[0]["commit"]["durability"], "UNKNOWN")
+        self.assertIsNone(payload["admitted_event_id"],
+                          "a publication without a proof is not disclosed: %s" % payload)
+        self.assertFalse(payload["admitted"], "the run is not published")
+        self.assertEqual(payload["admission"], "BLOCKED",
+                         "a publication that was not proven is not an executable authority")
+        self.assertIsNotNone(payload.get("blocked_reason"),
+                             "the refusal names the reason of the block: %s" % payload)
+
+    def test_a_group_scan_that_fails_with_an_io_error_keeps_its_diagnosis(self):
+        """A real I/O failure of the scan is more than an unknown resource."""
+        counting, waits = self.counting_popen()
+
+        def failing_scan(pgid, exclude_pids=()):
+            raise OSError(5, "the group cannot be read")
+
+        with mock.patch.object(run_delivery, "scan_group_members", failing_scan), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(waits["n"], 1, "the owner waits for the returned child exactly once")
+        self.assertEqual(payload["resource_status"], "UNKNOWN")
+        problems = [item for item in payload["metadata_problems"]
+                    if item.get("problem") == "resource_group_scan_failed"]
+        self.assertEqual(len(problems), 1,
+                         "the failure of the scan is kept: %s" % payload["metadata_problems"])
+        self.assertEqual(problems[0]["phase"], "resource-group-scan")
+        self.assertEqual(problems[0]["type"], "OSError")
+        self.assertEqual(problems[0]["errno"], 5)
+        self.assertFalse(payload["admitted"], "the run is not admitted")
+
+    def test_a_publication_whose_late_cancel_belongs_to_another_terminal_is_refused(self):
+        """A late cancel of another terminal does not publish this run."""
+        counting, waits = self.counting_popen()
+        real_commit = run_delivery.commit_event
+
+        def inserting_cancel(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-terminal":
+                # A late cancellation of another terminal appears between the
+                # terminal of this run and its publication.
+                journal = Path(authority) / run_delivery.JOURNAL_FILENAME
+                records = [json.loads(line) for line in
+                           journal.read_text().splitlines() if line.strip()]
+                last = records[-1]
+                cancel = {
+                    "format": "narralens.proc0-event@2",
+                    "event_id": "evt-late-cancel-of-another-terminal",
+                    "sequence": last["sequence"] + 1,
+                    "at": "2026-01-01T00:00:00+00:00",
+                    "action": "request-cancel-already-terminal",
+                    "previous_head": {"sequence": last["sequence"],
+                                      "event_id": last["event_id"]},
+                    "detail": {"run_id": "another-run",
+                               "terminal_event_id": last["event_id"],
+                               "terminal_sequence": last["sequence"] + 7},
+                }
+                with open(journal, "a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(cancel, ensure_ascii=False,
+                                             sort_keys=True) + "\n")
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event", inserting_cancel), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"], "the run is not published")
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+                         "the late cancel of another terminal is refused: %s" % payload)
+        journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
+        self.assertNotIn("run-admitted", journal, "no publication event is committed")
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2, "the next entry is refused")
+
+    def test_the_authority_chain_is_proved_again_before_a_reservation(self):
+        """A directory that an earlier call left behind is proved again.
+
+        The first call creates the authority and cannot sync its parent: the
+        directory stays.  The next call must not take it for a durable one:
+        the chain is proved again before anything is reserved, and a chain
+        that still cannot be proved reserves nothing and starts no child.
+        """
+        real_sync = run_delivery._fsync_dir_strict
+        hits = {"n": 0}
+
+        def failing_parent_sync(path):
+            if Path(path).name == "process-admission":
+                hits["n"] += 1
+                return {"cleanup": "BLOCKED", "phase": "close", "errno": 5}
+            return real_sync(path)
+
+        with mock.patch.object(run_delivery, "_fsync_dir_strict", failing_parent_sync):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "AUTHORITY_DIRECTORY_CLEANUP_BLOCKED")
+        self.assertEqual(hits["n"], 1, "the first call failed at the parent of the authority")
+        self.assertTrue(self.authority.is_dir(), "the directory that was created stays")
+        self.assertEqual(self.fake.calls, [], "no child is started")
+        # The second call proves the chain again: it does not take the
+        # leftover directory for a durable one.
+        with mock.patch.object(run_delivery, "_fsync_dir_strict", failing_parent_sync):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "AUTHORITY_DIRECTORY_CLEANUP_BLOCKED")
+        self.assertEqual(hits["n"], 2, "the chain was proved again before the reservation")
+        self.assertEqual(self.fake.calls, [], "no child is started on the second call")
+        # With the chain provable again the normal path works.
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.fake.calls), 1, "the normal path starts its child")
+
+
+    def test_a_recorder_behind_a_link_is_not_the_recorder_of_this_project(self):
+        """A recorder behind a link is refused, whatever its bytes are.
+
+        The file behind the link has the very same bytes, but the parent of
+        the link is outside of the project: the recorder of this project is
+        read through the directories of the project and never through a link
+        that points out of it.  The refusal is the one of the constrained
+        read itself, with the errno and the kind of the failure that really
+        happened, and the content of the file behind the link is never read.
+        """
+        recorder = self.project / self.recorder_rel
+        outside = self.root / "outside-docs"
+        target = outside / Path(self.recorder_rel).relative_to("docs")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(recorder.read_bytes())
+        real_read = run_delivery.read_descriptor_bytes
+        content_reads = []
+
+        def tracking_read(fd, path=None):
+            content_reads.append(str(path))
+            return real_read(fd, path)
+
+        docs = self.project / "docs"
+        os.rename(str(docs), str(self.root / "docs-moved"))
+        docs.symlink_to(outside)
+        with mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the recorder behind a link is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "CONSTRAINED_READ_FAILED",
+                         "the refusal names the constrained read: %s" % payload)
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("errno"), 20,
+                         "the errno of the refusal is the one of the platform: %s" % detail)
+        self.assertEqual(detail.get("reason"), "NotADirectoryError",
+                         "the kind of the failure is kept: %s" % detail)
+        self.assertEqual(detail.get("path"), str(recorder),
+                         "the refusal names the file that could not be opened: %s" % detail)
+        self.assertFalse(any(str(target) in path for path in content_reads),
+                         "the file behind the link is never read: %s" % content_reads)
+        self.assertEqual(self.fake.calls, [], "no child is started")
+        self.assertFalse((self.authority / run_delivery.STATE_FILENAME).exists(),
+                         "the refused run reserved nothing")
+        # The control of the same probe: without the link the real recorder of
+        # this project is really read.
+        os.unlink(str(docs))
+        os.rename(str(self.root / "docs-moved"), str(docs))
+        content_reads[:] = []
+        with mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the restored recorder is read: %s" % payload)
+        self.assertTrue(any(str(recorder) in path for path in content_reads),
+                        "the real recorder of this project is really read: %s" % content_reads)
+
+    def test_a_state_that_is_replaced_after_its_check_is_refused(self):
+        """A file that is replaced after its check is refused before it is read.
+
+        The authority of this project really exists and really holds a legal
+        state: the presence of the state is checked and the file is replaced
+        by a link right after that check.
+
+        The refusal comes from the **pre-check layer** of the state read: the
+        entry is now a link, so its own identity cannot be established and
+        the content behind it is never read.  This case measures that layer;
+        the race one layer later is measured by
+        ``test_a_state_that_is_replaced_after_its_link_check_is_refused``.
+        """
+        # A legal authority with a legal state: the run before prepares it.
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the authority is prepared: %s" % payload)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        journal_before = journal_path.read_bytes()
+        outside = self.root / "outside-state.json"
+        outside.write_bytes(state_path.read_bytes())
+        real_presence = run_delivery.path_presence
+        real_read = run_delivery.read_descriptor_bytes
+        # Every content read is recorded with the window it happened in: the
+        # window opens when the swap is really complete, so a read before it
+        # is the legal one and a read after it would be the violation.
+        content_reads = []
+        window = {"started": False}
+        swapped = {"done": False}
+
+        def swapping_presence(path):
+            presence = real_presence(path)
+            if not swapped["done"] and presence == "present" \
+                    and Path(path) == state_path:
+                swapped["done"] = True
+                os.unlink(str(state_path))
+                state_path.symlink_to(outside)
+                window["started"] = True
+            return presence
+
+        def tracking_read(fd, path=None):
+            content_reads.append([str(path), window["started"]])
+            return real_read(fd, path)
+
+        with mock.patch.object(run_delivery, "path_presence", swapping_presence), \
+                mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2, "the state that was replaced is refused: %s" % payload)
+        self.assertTrue(swapped["done"], "the state was really replaced after its check")
+        self.assertEqual(payload["reason"], "STATE_ENTRY_UNRESOLVED",
+                         "the refusal comes from the identity of the entry: %s" % payload)
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("reason_detail"), "the entry is a link",
+                         "the refusal names the link: %s" % detail)
+        self.assertEqual(detail.get("path"), str(state_path),
+                         "the refusal names the entry itself: %s" % detail)
+        inside = [entry for entry in content_reads if entry[1]]
+        before = [entry for entry in content_reads if not entry[1]]
+        self.assertFalse(any(str(state_path) in entry[0] for entry in inside),
+                         "after the swap the logical state is not read: %s" % content_reads)
+        self.assertFalse(any(str(outside) in entry[0] for entry in inside),
+                         "after the swap the state behind the link is not read: %s"
+                         % content_reads)
+        self.assertFalse(any(str(outside) in entry[0] for entry in content_reads),
+                         "the state behind the link is never read: %s" % content_reads)
+        # The preflight really read the legal state before the swap: that read
+        # is on the record and is not a violation.
+        self.assertTrue(any(str(state_path) in entry[0] for entry in before),
+                        "the legal read before the swap is on the record: %s" % content_reads)
+        self.assertEqual(journal_path.read_bytes(), journal_before,
+                         "the refused run committed no event")
+        self.assertTrue(state_path.is_symlink(),
+                        "the state entry is still the link and was never written through")
+        self.assertEqual(len(self.fake.calls), 1,
+                         "the refused run starts no second child")
+
+
+    def test_a_state_that_is_replaced_after_its_link_check_is_refused(self):
+        """A state that is replaced after its link check is refused by the open.
+
+        The authority of this project really exists and really holds a legal
+        state.  The presence of the state is checked, the state is a regular
+        file and the link check really answers "not a link"; right after that
+        answer the file is replaced by a link.  The read that follows opens
+        the name it was given under the constrained identity and the real
+        open refuses it, so the content behind the link is never read.
+        """
+        case = self
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the authority is prepared: %s" % payload)
+        state_path = case.authority / run_delivery.STATE_FILENAME
+        journal_path = case.authority / run_delivery.JOURNAL_FILENAME
+        journal_before = journal_path.read_bytes()
+        outside = case.root / "outside-state-late.json"
+        outside.write_bytes(state_path.read_bytes())
+        real_is_symlink = Path.is_symlink
+        real_read = run_delivery.read_descriptor_bytes
+        content_reads = []
+        window = {"started": False}
+        swapped = {"done": False}
+        answered = {"value": None}
+
+        def swapping_is_symlink(path_self):
+            # The real answer is taken first and the swap happens before that
+            # answer is handed back, so the check really said "not a link".
+            answer = real_is_symlink(path_self)
+            if not swapped["done"] and answer is False \
+                    and Path(path_self) == state_path:
+                swapped["done"] = True
+                answered["value"] = answer
+                os.unlink(str(state_path))
+                state_path.symlink_to(outside)
+                window["started"] = True
+            return answer
+
+        def tracking_read(fd, path=None):
+            content_reads.append([str(path), window["started"]])
+            return real_read(fd, path)
+
+        with mock.patch.object(Path, "is_symlink", swapping_is_symlink), \
+                mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read):
+            code, payload = case.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2, "the state that was replaced is refused: %s" % payload)
+        self.assertTrue(swapped["done"],
+                        "the state was really replaced after its link check")
+        self.assertIs(answered["value"], False,
+                      "the link check really answered that it is not a link")
+        self.assertEqual(payload["reason"], "CONSTRAINED_READ_FAILED",
+                         "the refusal comes from the constrained open: %s" % payload)
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("reason"), "OSError",
+                         "the refusal is the one of the real open: %s" % detail)
+        self.assertEqual(detail.get("errno"), errno.ELOOP,
+                         "the errno of the open of a link: %s" % detail)
+        inside = [entry for entry in content_reads if entry[1]]
+        self.assertFalse(any(str(state_path) in entry[0] for entry in inside),
+                         "after the swap the logical state is not read: %s" % content_reads)
+        self.assertFalse(any(str(outside) in entry[0] for entry in inside),
+                         "after the swap the state behind the link is not read: %s"
+                         % content_reads)
+        self.assertFalse(any(str(outside) in entry[0] for entry in content_reads),
+                         "the state behind the link is never read: %s" % content_reads)
+        # Here the link check really answered "not a link", so the logical
+        # state is not read at all: not before the swap and not after it.
+        self.assertFalse(any(str(state_path) in entry[0] for entry in content_reads),
+                         "the logical state is never read in this race: %s" % content_reads)
+        self.assertEqual(journal_path.read_bytes(), journal_before,
+                         "the refused run committed no event")
+        self.assertTrue(state_path.is_symlink(),
+                        "the state entry is still the link and was never written through")
+        self.assertEqual(len(case.fake.calls), 1,
+                         "the refused run starts no second child")
+
+    def test_the_content_probe_sees_the_state_of_a_normal_run(self):
+        """The content probe really sees the logical state of a normal run.
+
+        The probe watches the descriptor the state is read from, so a normal
+        run has to show the logical state path in it.  Without this control a
+        probe that never fires would look like a probe that proves nothing.
+        """
+        case = self
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the authority is prepared: %s" % payload)
+        state_path = case.authority / run_delivery.STATE_FILENAME
+        real_read = run_delivery.read_descriptor_bytes
+        content_reads = []
+
+        def tracking_read(fd, path=None):
+            content_reads.append(str(path))
+            return real_read(fd, path)
+
+        with mock.patch.object(run_delivery, "read_descriptor_bytes", tracking_read):
+            code, payload = case.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 0, "the normal run is admitted: %s" % payload)
+        self.assertTrue(any(str(state_path) in path for path in content_reads),
+                        "the probe really sees the logical state: %s" % content_reads)
+
+    def test_a_no_child_commit_keeps_its_observation_beside_the_startup_error(self):
+        """A run without a child keeps the facts of the commit that failed.
+
+        The startup error stays the reason of the run and the observation of
+        the transaction that could not be committed travels beside it: the
+        durability of that transaction is unknown and it is never written as
+        proven.
+        """
+        real_commit = run_delivery.commit_event
+
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            if action == "run-no-child":
+                raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
+            return real_commit(authority, new_state, action, detail, proof)
+
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError("cannot exec")), \
+                mock.patch.object(run_delivery, "commit_event", failing_commit):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the real startup error stays the reason: %s" % payload)
+        observation = (payload.get("detail") or {}).get("commit_observation")
+        self.assertIsNotNone(observation,
+                             "the observation of the failed commit is kept: %s" % payload)
+        self.assertEqual(observation["phase"], "run-no-child")
+        self.assertNotEqual(observation["commit"]["outcome"], "PROVEN",
+                            "a transaction that did not commit is not proven: %s" % observation)
+        self.assertFalse(self.fake.wait_called, "no child means no wait")
+
+
+    def test_a_constrained_read_gives_the_same_bytes_with_and_without_a_base(self):
+        """The base is a containment check, not a different path.
+
+        The same harmless file is read with and without the project root as
+        its base: the buffer, the digest and the identity of the file are the
+        same, because the walk always starts at the filesystem root and
+        covers every real ancestor of the target.
+        """
+        target = self.project / "docs" / "plain.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('{"plain": true}\n')
+        without = run_delivery.read_constrained_bytes(target)
+        with_base = run_delivery.read_constrained_bytes(target, base=self.project)
+        self.assertEqual(without[0], with_base[0], "the same file yields the same bytes")
+        self.assertEqual(run_delivery.sha256_bytes(without[0]),
+                         run_delivery.sha256_bytes(with_base[0]),
+                         "the same file yields the same digest")
+        self.assertEqual(without[1], with_base[1],
+                         "the same file yields the same identity")
+        # A base that does not contain the file is refused before it is read.
+        with self.assertRaises(run_delivery.AdmissionError) as caught:
+            run_delivery.read_constrained_bytes(target, base=self.recorder_dir)
+        self.assertEqual(caught.exception.reason, "DERIVED_PATH_OUTSIDE_PROJECT")
+        # A path that escapes its own root is refused on the lexical level.
+        with self.assertRaises(run_delivery.AdmissionError) as caught:
+            run_delivery.read_constrained_bytes(self.project / "docs" / ".." / "docs"
+                                                / "plain.json")
+        self.assertEqual(caught.exception.reason, "READ_PATH_ESCAPES_ITS_ROOT")
 
 
 if __name__ == "__main__":

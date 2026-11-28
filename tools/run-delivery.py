@@ -126,20 +126,196 @@ def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# The platform facts of a constrained read are captured once, when this tool
+# is imported: a test that replaces os.open later must not be able to make
+# the platform look unsupported, and the platform really lacks the primitives
+# must still be refused.
+CONSTRAINED_READ_PLATFORM = {
+    "O_NOFOLLOW": hasattr(os, "O_NOFOLLOW"),
+    "O_DIRECTORY": hasattr(os, "O_DIRECTORY"),
+    "dir_fd": os.open in os.supports_dir_fd,
+}
+
+
+def constrained_read_supported():
+    """True when this platform can open a file under a constrained identity."""
+    return bool(CONSTRAINED_READ_PLATFORM["O_NOFOLLOW"]
+                and CONSTRAINED_READ_PLATFORM["O_DIRECTORY"]
+                and CONSTRAINED_READ_PLATFORM["dir_fd"])
+
+
+def authority_project_root(authority):
+    """The project root that owns an authority, from the fixed artefact layout.
+
+    The authority of a project always lives under the artefact root of that
+    project, so the root is the fixed number of levels above it.  It is the
+    root every derived file of this project is anchored to.
+    """
+    root = Path(authority)
+    for _part in PROJECT_ARTEFACT_DIRNAME:
+        root = root.parent
+    return root.parent
+
+
+def read_descriptor_bytes(fd, path=None):
+    """The bytes of one open descriptor, read in one loop.
+
+    This is the only place where the content of a file enters this tool.  A
+    test may hook it to observe the real content reads without changing the
+    behaviour of the read: the hook is called once per file, so the number of
+    buffer acquisitions is the number of parsed snapshots.
+    """
+    chunks = []
+    while True:
+        chunk = os.read(fd, 65536)
+        if not chunk:
+            break
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def read_constrained_bytes(path, base=None, pin=False):
+    """Read one file under a constrained identity, once, from one descriptor.
+
+    Every level between the filesystem root and the file is opened as a
+    directory without following a link and its identity is checked, and the
+    file itself is opened without following a link and is checked to be a
+    regular file.  The bytes come from that one descriptor, so the buffer
+    that is hashed is the buffer that is parsed and the one that the
+    assertions consume.
+
+    A derived file of this project must live under its project root: the
+    containment is checked on the lexical path.  An explicit absolute pin of
+    the release is not a derived file: it is read with the same no-follow
+    discipline on the file itself, but it is not required to live under the
+    project.
+
+    The platform must provide the primitives: without them the read is
+    refused instead of falling back to an unchecked path read.  Every
+    descriptor that was opened is closed exactly once and a close error is
+    kept and refuses the read.
+    """
+    path = Path(path)
+    if not constrained_read_supported():
+        raise AdmissionError("CONSTRAINED_READ_UNSUPPORTED",
+                             {"path": str(path), "primitive": "dir_fd/O_NOFOLLOW/O_DIRECTORY"})
+    absolute = path if path.is_absolute() else Path.cwd() / path
+    # The path is normalised on the lexical level before anything is opened: a
+    # path may not escape its own root, and it is never resolved through a
+    # link that it does not name itself.
+    parts = []
+    for part in (absolute.parts[1:] if absolute.anchor else absolute.parts):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise AdmissionError("READ_PATH_ESCAPES_ITS_ROOT", {"path": str(absolute)})
+        parts.append(part)
+    if base is not None and not pin:
+        # The base is a lexical containment check of a derived file: the walk
+        # itself always starts at the filesystem root and covers every real
+        # ancestor of the target, so the two are never mixed.
+        base = Path(base)
+        try:
+            absolute.relative_to(base)
+        except ValueError:
+            raise AdmissionError("DERIVED_PATH_OUTSIDE_PROJECT",
+                                 {"path": str(absolute), "base": str(base)})
+    if not parts:
+        raise AdmissionError("READ_TARGET_MISSING", {"path": str(absolute)})
+    opened = []
+    file_fd = None
+    close_error = None
+    raw = b""
+    identity = None
+    try:
+        directory = os.open(absolute.anchor or "/", os.O_RDONLY | os.O_DIRECTORY)
+        opened.append(directory)
+        for part in parts[:-1]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                            dir_fd=directory)
+            info = os.fstat(child)
+            if not stat.S_ISDIR(info.st_mode):
+                os.close(child)
+                raise AdmissionError("DERIVED_LEVEL_NOT_A_DIRECTORY", {"level": part})
+            opened.append(child)
+            directory = child
+        file_fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
+        info = os.fstat(file_fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise AdmissionError("READ_TARGET_NOT_A_REGULAR_FILE", {"path": str(absolute)})
+        identity = (info.st_dev, info.st_ino)
+        raw = read_descriptor_bytes(file_fd, absolute)
+    except OSError as error:
+        raise AdmissionError("CONSTRAINED_READ_FAILED",
+                             {"path": str(absolute), "errno": error.errno,
+                              "reason": type(error).__name__})
+    finally:
+        if file_fd is not None:
+            try:
+                os.close(file_fd)
+            except OSError as error:
+                close_error = error
+        for descriptor in reversed(opened):
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+    if close_error is not None:
+        raise AdmissionError("CONSTRAINED_READ_CLOSE_FAILED",
+                             {"path": str(absolute), "errno": close_error.errno})
+    return raw, identity
+
+
+def sha256_constrained(path, base=None, pin=False):
+    """The digest of one file that was read under a constrained identity."""
+    raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
+    return sha256_bytes(raw)
+
+
+def json_from_buffer(raw, what):
+    """One JSON document out of a buffer that was already read."""
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as error:
+        raise AdmissionError("JSON_UNREADABLE", {"what": what, "detail": str(error)})
+
+
+def read_json_constrained(path, base=None, pin=False):
+    """One JSON document that was read under a constrained identity."""
+    raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as error:
+        raise AdmissionError("JSON_UNREADABLE", {"path": str(path), "detail": str(error)})
+
+
 def sha256_file(path):
+    """The digest of one file that was read under a constrained identity.
+
+    There is no unchecked path read left in this tool: a file that cannot be
+    opened under its own identity is refused and never digested.
+    """
     path = Path(path)
     try:
-        return sha256_bytes(path.read_bytes())
-    except OSError as error:
-        raise AdmissionError("FILE_UNREADABLE", {"path": str(path), "errno": error.errno})
+        raw, _identity = read_constrained_bytes(path)
+    except AdmissionError as error:
+        raise AdmissionError("FILE_UNREADABLE",
+                             {"path": str(path), "reason_detail": error.reason,
+                              "detail": error.detail})
+    return sha256_bytes(raw)
 
 
 def read_json_file(path, what):
+    """Read one JSON document under a constrained identity."""
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except OSError as error:
-        raise AdmissionError(what + "_UNREADABLE", {"path": str(path), "errno": error.errno})
-    except ValueError as error:
+        raw, _identity = read_constrained_bytes(path)
+    except AdmissionError as error:
+        raise AdmissionError(what + "_UNREADABLE",
+                             {"path": str(path), "reason_detail": error.reason,
+                              "detail": error.detail})
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as error:
         raise AdmissionError(what + "_UNPARSABLE", {"path": str(path), "detail": str(error)})
 
 
@@ -228,10 +404,10 @@ def load_release(release_path, expected_sha256):
     _require(expected_sha256, "EXPECTED_RELEASE_SHA256_REQUIRED")
     path = Path(release_path)
     _require(path.is_file(), "RELEASE_FILE_MISSING", {"path": str(path)})
-    try:
-        raw = path.read_bytes()
-    except OSError as error:
-        raise AdmissionError("RELEASE_UNREADABLE", {"path": str(path), "errno": error.errno})
+    # The release is the external trust root: it is read once, under a
+    # constrained identity, and the digest and the parsed document belong to
+    # those very bytes.
+    raw, _identity = read_constrained_bytes(path)
     actual = sha256_bytes(raw)
     _require(
         actual == expected_sha256,
@@ -408,6 +584,35 @@ def validate_release(release):
     return release
 
 
+def confirm_authority_chain(project_root, authority):
+    """Re-confirm the durability of the authority chain before it is used.
+
+    A directory that an earlier call left behind is not proof that its parent
+    was ever synced: the entry may be visible and not durable.  Every level
+    between the project root and the authority is synced again here, so a
+    leftover level is proved now or the entry is refused before it reserves
+    anything and before a child is started.  No second authority is created
+    and nothing is written by this proof.
+    """
+    project_root = Path(project_root)
+    authority = Path(authority)
+    levels = []
+    current = authority
+    while True:
+        levels.append(current)
+        if current == project_root or current.parent == current:
+            break
+        current = current.parent
+    for level in reversed(levels):
+        if not level.is_dir():
+            continue
+        barrier = _fsync_dir_strict(level)
+        if barrier.get("cleanup") != "COMPLETE":
+            raise AdmissionError("AUTHORITY_DIRECTORY_CLEANUP_BLOCKED",
+                                 {"path": str(level), "phase": barrier.get("phase"),
+                                  "errno": barrier.get("errno")})
+
+
 def project_artefact_root(project_root):
     return Path(project_root).joinpath(*PROJECT_ARTEFACT_DIRNAME)
 
@@ -474,6 +679,11 @@ def validate_state_relations(state):
             problems.append("a pending audit needs a complete pending event")
         elif not _is_strict_int(pending_event.get("sequence")):
             problems.append("the pending event needs a sequence")
+        else:
+            if pending_event.get("sequence") != state.get("sequence"):
+                problems.append("the pending event must be the event of this state")
+            if pending_event.get("event_id") != state.get("event_id"):
+                problems.append("the pending event must name the event of this state")
     else:
         if pending_event is not None:
             problems.append("a state without a pending audit must not keep a pending event")
@@ -689,10 +899,8 @@ def read_authority_state_with_digest(authority):
         # content behind it is never read.
         raise AdmissionError("STATE_ENTRY_UNRESOLVED", {"path": str(path),
                                                         "reason_detail": "the entry is a link"})
-    try:
-        raw = path.read_bytes()
-    except OSError as error:
-        raise AdmissionError("STATE_UNREADABLE", {"path": str(path), "errno": error.errno})
+    raw, _identity = read_constrained_bytes(path,
+                                           base=authority_project_root(authority))
     value = sha256_bytes(raw)
     if raw.strip() == b"":
         raise AdmissionError("STATE_EMPTY_REFUSED", {"path": str(path)})
@@ -726,7 +934,8 @@ def read_state_preflight(authority):
     if not path.exists():
         return ("absent", None)
     try:
-        state = json.loads(path.read_text(encoding="utf-8"))
+        raw, _identity = read_constrained_bytes(path, base=authority_project_root(authority))
+        state = json.loads(raw.decode("utf-8"))
     except (OSError, ValueError):
         return ("unknown", None)
     if not isinstance(state, dict):
@@ -956,19 +1165,42 @@ class AuthorityLock:
         return True
 
     def _abandon(self):
-        """Remove only a lock that is provably ours; otherwise leave it in place."""
+        """Give up the barrier of a transaction that cannot go on.
+
+        The diagnosis of the cleanup is kept: a close or an unlink that fails
+        is a fact of its own and it is never swallowed.  The clearance is
+        decided by what the lock really is: the file is gone, it is still ours
+        or it cannot be observed.
+        """
         if self.fd is not None:
             try:
-                os.close(self.fd)
-            except OSError:
-                pass
+                _close_handle(self.fd, self.role)
+            except OSError as error:
+                self.release_error = error
+                self.unlink_errno = error.errno
+                self.release_phase = "close"
             self.fd = None
-        if self._own_identity() == "ours":
+        ownership = self._own_identity()
+        if ownership == "ours":
             try:
                 os.unlink(str(self.path))
-            except OSError:
-                pass
-        self.clearance = "HELD"
+            except OSError as error:
+                self.release_error = error
+                self.unlink_errno = error.errno
+                self.release_phase = "unlink"
+                ownership = self._own_identity()
+        if ownership == "gone":
+            self.release_phase = self.release_phase or "absent"
+            self.clearance = "RELEASED"
+        elif ownership == "ours":
+            self.release_phase = self.release_phase or "kept"
+            self.clearance = "HELD"
+        else:
+            # The lock cannot be observed or it belongs to somebody else now:
+            # the fact of it is never written blindly.
+            self.release_phase = self.release_phase or "observe"
+            self.clearance = "UNKNOWN"
+        return self.clearance
 
     def _release_own_lock(self):
         """Unlink the lock only when this transaction still owns the file.
@@ -1275,12 +1507,59 @@ def _failed_commit_observation(outcome, replacement, durability, event_id=None, 
     }
 
 
-def commit_event(authority, new_state, action, detail=None):
+def new_commit_proof():
+    """The carrier of the facts one authority transaction really proved.
+
+    The carrier belongs to the call that owns the transaction: it is never a
+    global and it is never a second authority.  It holds what the transaction
+    really did, so that a failure that happens after a proven boundary does
+    not lose that proof and the disk never has to be read back to explain what
+    the transaction did.
+    """
+    return {
+        "action": None,
+        "run_id": None,
+        "completed": False,
+        "commit": {
+            "outcome": "UNKNOWN",
+            "event_id": None,
+            "sequence": None,
+            "replacement": "UNKNOWN",
+            "durability": "UNKNOWN",
+        },
+        "cleanup": "COMPLETE",
+        "clearance": "UNKNOWN",
+    }
+
+
+def fill_commit_proof(proof, observation, action, detail):
+    """Copy the facts of a finished transaction into the carrier of the call.
+
+    The carrier is what survives an exception that happens after the commit:
+    it holds the identity of the event that was really committed and the
+    proof of its boundaries.  Nothing here is read back from the disk.
+    """
+    if proof is None:
+        return proof
+    proof.update(observation)
+    proof["action"] = action
+    proof["completed"] = True
+    if isinstance(detail, dict):
+        proof["run_id"] = detail.get("run_id")
+    return proof
+
+
+def commit_event(authority, new_state, action, detail=None, proof=None):
     """One authority transaction.
 
     The schema, the slot identity and an outstanding pending_audit are checked
     first; an old pending event is never cleared by a new one.  The write order
     is state(pending_audit=true) -> journal -> state(pending_audit=false).
+
+    The proof of this transaction is carried by the caller: it is filled in
+    when the transaction really completed, so that a failure that happens
+    after the commit does not lose the proof and the disk is never read back to
+    explain what the transaction did.
     """
     authority = Path(authority)
     authority.mkdir(parents=True, exist_ok=True)
@@ -1489,9 +1768,11 @@ def commit_event(authority, new_state, action, detail=None):
         # directory handle is blocked: the commit stays proven, the barrier of
         # this transaction stays in place and the run is not a success.
         observation["commit"]["final_close"] = final_sync
+        fill_commit_proof(proof, observation, action, detail)
         raise AdmissionError("COMMIT_CLEANUP_BLOCKED",
                              {"action": action, "event_id": event_id, "sequence": sequence,
                               "keep_lock": True, "commit_observation": observation})
+    fill_commit_proof(proof, observation, action, detail)
     return final, event_id, sequence, observation
 
 
@@ -1502,7 +1783,9 @@ def read_journal(authority):
         return []
     events = []
     try:
-        for line in path.read_text(encoding="utf-8").splitlines():
+        raw, _identity = read_constrained_bytes(path,
+                                                base=authority_project_root(authority))
+        for line in raw.decode("utf-8").splitlines():
             line = line.strip()
             if not line:
                 continue
@@ -1534,9 +1817,13 @@ def committed_journal_records(authority, head):
         return [], ["the journal entry is a link"]
     else:
         try:
-            raw_lines = path.read_text(encoding="utf-8").splitlines()
+            raw_bytes, _identity = read_constrained_bytes(
+                path, base=authority_project_root(authority))
+            raw_lines = raw_bytes.decode("utf-8").splitlines()
         except OSError as error:
             return [], ["the journal cannot be read: %s" % type(error).__name__]
+        except AdmissionError as error:
+            return [], ["the journal cannot be read: %s" % error.reason]
     for number, line in enumerate(raw_lines, start=1):
         if not line.strip():
             continue
@@ -1640,6 +1927,9 @@ def observed_authority(authority):
         "slot_publication": slot.get("publication"),
         "slot_terminal": slot.get("terminal"),
         "pending_audit": state.get("pending_audit"),
+        # A state with an open audit is the shape a transaction staged: its
+        # slot may already name a publication that was never committed.
+        "publication_state": ("STAGED" if state.get("pending_audit") else "COMMITTED"),
     }
 
 
@@ -1652,15 +1942,34 @@ def _clearance_fact(clearance):
     return "UNKNOWN"
 
 
-def failed_transaction_observation(action, failure_phase, authority, lock, error, run_id=None):
+def original_commit_proof(error, proof=None):
+    """The proof of the original transaction, if this call really has one.
+
+    The carrier of the call and the observation that the failing transaction
+    left in its error are the two places where the proof of that transaction
+    survives.  A read back of the disk is never one of them: visible bytes
+    cannot prove that a transaction ran.
+    """
+    if isinstance(proof, dict) and proof.get("completed"):
+        return proof
+    detail = getattr(error, "detail", None)
+    if isinstance(detail, dict):
+        candidate = detail.get("commit_observation")
+        if isinstance(candidate, dict):
+            return candidate
+    return None
+
+
+def failed_transaction_observation(action, failure_phase, authority, lock, error, run_id=None,
+                                   proof=None):
     """The normalised observation of a transaction that failed.
 
-    The facts that can be proven are proven and the facts that cannot be
-    proven are unknown: the event and the sequence of the committed event,
-    the replacement of the state, the durability of that commit, the real
-    clearance of the barrier after it was left and the phase of the failure.
-    Nothing is ever written as PROVEN that the observation did not prove, and
-    the observation writes nothing at all.
+    The facts that the original transaction proved are kept and the facts that
+    it did not prove are unknown: the event and the sequence of the committed
+    event, the replacement of the state, the durability of that commit, the
+    real clearance of the barrier after it was left and the phase of the
+    failure.  The disk is only read for what it can show: a visible byte
+    never raises the outcome of a transaction that did not prove it.
     """
     clearance = getattr(lock, "clearance", "UNKNOWN")
     observation = {
@@ -1676,27 +1985,23 @@ def failed_transaction_observation(action, failure_phase, authority, lock, error
         "phase": action,
         "failure": ordinary_failure(failure_phase, error),
     }
+    original = original_commit_proof(error, proof)
+    if original is not None:
+        # The original transaction is the only source of a proven commit: what
+        # it really did is kept exactly as it proved it, and the durability it
+        # could not prove stays unknown.
+        commit = original.get("commit")
+        if isinstance(commit, dict):
+            observation["commit"] = {
+                "outcome": commit.get("outcome", "UNKNOWN"),
+                "event_id": commit.get("event_id"),
+                "sequence": commit.get("sequence"),
+                "replacement": commit.get("replacement", "UNKNOWN"),
+                "durability": commit.get("durability", "UNKNOWN"),
+            }
+        observation["original_proof"] = True
     observed = observed_authority(authority)
     observation["observation"] = observed
-    if observed is None:
-        return observation
-    proven = observed.get("committed_action") == action
-    if proven and run_id is not None:
-        proven = observed.get("committed_run_id") == run_id
-    if not proven:
-        return observation
-    head = observed.get("committed_head") or {}
-    observation["commit"] = {
-        # The committed head of the authority names this event: the commit
-        # itself is proven.  The durability of the directory entry was proven
-        # inside the transaction and cannot be observed again from here, so it
-        # stays unknown instead of being written as proven.
-        "outcome": "PROVEN",
-        "event_id": head.get("event_id"),
-        "sequence": head.get("sequence"),
-        "replacement": "REPLACED",
-        "durability": "UNKNOWN",
-    }
     return observation
 
 
@@ -1776,12 +2081,15 @@ def publication_block(state):
             "terminal": slot.get("terminal")}
 
 
-def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequence):
+def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequence,
+                                     terminal_run_id=None):
     """Between the terminal and the head only same-anchor late cancels may appear.
 
     A publication may advance the head over a late cancellation of the very
     terminal it publishes.  Any other event in that window means that the
-    authority moved on and the publication is refused.
+    authority moved on and the publication is refused.  A late cancellation
+    belongs to one run and to one terminal: its run, its terminal id and its
+    terminal sequence must all be the ones of the terminal that is published.
     """
     for record in read_journal(authority):
         sequence = record.get("sequence")
@@ -1794,6 +2102,16 @@ def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequ
         if detail.get("terminal_event_id") != terminal_event_id:
             raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
                                  {"action": record.get("action"), "sequence": sequence})
+        if detail.get("terminal_sequence") != terminal_sequence:
+            raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
+                                 {"action": record.get("action"), "sequence": sequence,
+                                  "detail_terminal_sequence": detail.get("terminal_sequence"),
+                                  "terminal_sequence": terminal_sequence})
+        if terminal_run_id is not None and detail.get("run_id") != terminal_run_id:
+            raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
+                                 {"action": record.get("action"), "sequence": sequence,
+                                  "detail_run_id": detail.get("run_id"),
+                                  "run_id": terminal_run_id})
 
 
 class publication_lock:
@@ -1897,7 +2215,9 @@ def verify_recorded_source(root, release):
         if not target.is_file():
             problems.append({"path": row["path"], "problem": "missing"})
             continue
-        actual = sha256_file(target)
+        # The recorded source is a derived file of this project: it is read
+        # under a constrained identity that is anchored to the project root.
+        actual = sha256_constrained(target, base=root)
         if actual != row["sha256"]:
             problems.append({"path": row["path"], "problem": "digest_mismatch",
                              "expected": row["sha256"], "actual": actual})
@@ -1934,7 +2254,10 @@ def verify_protected(root, release):
         if not target.is_file():
             problems.append({"path": row["path"], "problem": "missing"})
             continue
-        actual = sha256_file(target)
+        # An explicit absolute pin is not a derived file of this project: it
+        # is read with the same no-follow discipline but it is not required to
+        # live under the project.
+        actual = sha256_constrained(target, base=root, pin=Path(row["path"]).is_absolute())
         if actual != row["sha256"]:
             problems.append({"path": row["path"], "problem": "digest_mismatch",
                              "expected": row["sha256"], "actual": actual})
@@ -1942,10 +2265,13 @@ def verify_protected(root, release):
 
 
 def verify_recorder(root, release):
-    target = Path(root) / release["recorder"]["path"]
+    root = Path(root)
+    target = root / release["recorder"]["path"]
     if not target.is_file():
         return [{"path": release["recorder"]["path"], "problem": "missing"}]
-    actual = sha256_file(target)
+    # The recorder is a derived file of this project: it is anchored to the
+    # project root and never to the parent of a link that points outside.
+    actual = sha256_constrained(target, base=root)
     if actual != release["recorder"]["sha256"]:
         return [{"path": release["recorder"]["path"], "problem": "digest_mismatch",
                  "expected": release["recorder"]["sha256"], "actual": actual}]
@@ -2171,8 +2497,15 @@ def capture_paths(directory, basename):
     return {suffix: directory / (basename + suffix) for suffix in CAPTURE_SUFFIXES}
 
 
-def capture_digests(directory, basename):
-    """The real digest of every original capture piece (None when absent)."""
+def capture_digests(directory, basename, known=None):
+    """The real digest of every original capture piece (None when absent).
+
+    The digests that the evaluation of the originals already proved are
+    reused: the publication binds the bytes that were really read and it
+    never digests another version of the same piece.
+    """
+    if known:
+        return dict(known)
     digests = {}
     for suffix, path in capture_paths(directory, basename).items():
         digests[suffix] = sha256_file(path) if path.is_file() else None
@@ -2236,12 +2569,19 @@ def evaluate_capture(directory, basename, release, command, expected_inner_exit)
     if problems:
         return False, problems, details
 
-    claim = read_json_file(paths[".claim.json"], "CAPTURE_CLAIM")
-    command_record = read_json_file(paths[".cmd.json"], "CAPTURE_CMD")
-    inputs = read_json_file(paths[".inputs.json"], "CAPTURE_INPUTS")
-    result = read_json_file(paths[".result.json"], "CAPTURE_RESULT")
+    # The six original pieces are read once, under a constrained identity
+    # that is anchored to the project root, and the buffer that is hashed is
+    # the buffer that is parsed and the one the log assertion consumes.
+    base = release.get("project_root")
+    buffers = {}
+    for suffix, path in paths.items():
+        buffers[suffix], _identity = read_constrained_bytes(path, base=base)
+    claim = json_from_buffer(buffers[".claim.json"], "CAPTURE_CLAIM")
+    command_record = json_from_buffer(buffers[".cmd.json"], "CAPTURE_CMD")
+    inputs = json_from_buffer(buffers[".inputs.json"], "CAPTURE_INPUTS")
+    result = json_from_buffer(buffers[".result.json"], "CAPTURE_RESULT")
     try:
-        exit_code = int(paths[".exit"].read_text().strip())
+        exit_code = int(buffers[".exit"].decode("utf-8", "replace").strip())
     except (OSError, ValueError):
         problems.append({"problem": "capture_exit_unreadable"})
         exit_code = None
@@ -2295,14 +2635,19 @@ def evaluate_capture(directory, basename, release, command, expected_inner_exit)
         problems.append({"problem": "source_changed_not_empty"})
     if result.get("source_added") not in ([], None):
         problems.append({"problem": "source_added_not_empty"})
-    actual_log_sha = sha256_file(paths[".txt"])
+    # The digest of the log and the text of the log are two facts of one
+    # buffer: the log is never read a second time for another purpose.
+    actual_log_sha = sha256_bytes(buffers[".txt"])
     if result.get("log_sha256") != actual_log_sha:
         problems.append({"problem": "log_digest_mismatch"})
     details = {
         "inner_exit": exit_code,
         "log_sha256": actual_log_sha,
-        "log_text": paths[".txt"].read_text(encoding="utf-8", errors="replace"),
+        "log_text": buffers[".txt"].decode("utf-8", errors="replace"),
         "claim_name": claim.get("name") if isinstance(claim, dict) else None,
+        # The digests of the pieces that were really read: the publication
+        # binds these bytes and never another version of the same piece.
+        "capture_digests": {suffix: sha256_bytes(raw) for suffix, raw in buffers.items()},
     }
     return (not problems), problems, details
 
@@ -3131,8 +3476,14 @@ def command_run(args):
             lock_clearances.append(clearance)
         return observation
 
+    # The chain of the authority must be proved durable before anything is
+    # reserved: a directory that an earlier call left behind is not proof
+    # that its parent was ever synced.
+    if authority.is_dir():
+        confirm_authority_chain(project_root, authority)
     # The final validation and the unique STARTING reservation happen together
     # in the one authority transaction.
+    reservation_proof = new_commit_proof()
     with AuthorityLock(authority) as reservation_lock:
         presence = classify_authority(authority, reservation_lock)
         if presence == "unknown":
@@ -3234,7 +3585,8 @@ def command_run(args):
         state["cancel_requested"] = False
         state, _event_id, _sequence, observation = commit_event(
             authority, state, "run-starting",
-            {"run_id": run_id, "command_id": command_id, "basename": basename})
+            {"run_id": run_id, "command_id": command_id, "basename": basename},
+            proof=reservation_proof)
     reservation_observation = record_commit(observation, reservation_lock)
     # The real clearance of the reservation decides whether a recorder may be
     # started at all: a barrier that is still held or that cannot be observed
@@ -3288,6 +3640,8 @@ def command_run(args):
 
     if owned is None:
         no_child_lock = None
+        no_child_error = None
+        no_child_proof = new_commit_proof()
         observation = None
         try:
             with AuthorityLock(authority) as no_child_lock:
@@ -3304,9 +3658,14 @@ def command_run(args):
                 state["blocked_reason"] = "POPEN_FAILED_NO_CHILD"
                 try:
                     state, _event_id, _sequence, observation = commit_event(
-                        authority, state, "run-no-child", {"run_id": run_id})
-                except AdmissionError:
-                    pass
+                        authority, state, "run-no-child", {"run_id": run_id},
+                        proof=no_child_proof)
+                except AdmissionError as error:
+                    # The startup error stays the reason of this run and the
+                    # observation of the commit that failed is kept beside it:
+                    # a run that never had a child still has a transaction
+                    # whose facts are not lost.
+                    no_child_error = error
         finally:
             # The observation is taken after the barrier was cleared.  A
             # failure of the observation is kept beside the real startup
@@ -3320,6 +3679,18 @@ def command_run(args):
                 detail = dict(startup_error.detail) if isinstance(startup_error.detail, dict) else {}
                 detail["observation_error"] = no_child_observation_error
                 startup_error = AdmissionError(startup_error.reason, detail)
+        if no_child_error is not None:
+            # The commit that failed keeps its observation beside the real
+            # startup error: the durability of a transaction that never
+            # completed is unknown and it is never written as proven.
+            no_child_observation = failed_transaction_observation(
+                "run-no-child", "no-child-commit", authority, no_child_lock,
+                no_child_error, run_id, proof=no_child_proof)
+            if startup_error is None:
+                startup_error = AdmissionError("POPEN_FAILED_NO_CHILD", {})
+            detail = dict(startup_error.detail) if isinstance(startup_error.detail, dict) else {}
+            detail["commit_observation"] = no_child_observation
+            startup_error = AdmissionError(startup_error.reason, detail)
         raise startup_error or AdmissionError("POPEN_FAILED_NO_CHILD", {})
 
     # From here on the returned child belongs to this owner, forever.
@@ -3333,6 +3704,7 @@ def command_run(args):
     observation = None
     observation_error = None
     wait_error = None
+    running_proof = new_commit_proof()
     try:
         try:
             recorder_epoch, verified, identity_problems = read_recorder_epoch(
@@ -3376,7 +3748,7 @@ def command_run(args):
                 state, _event_id, _sequence, observation = commit_event(
                     authority, state, "run-running",
                     {"run_id": run_id, "recorder_pid": owned.child.pid,
-                     "identity_verified": bool(verified)})
+                     "identity_verified": bool(verified)}, proof=running_proof)
                 persist_error = {"persisted": True}
         except AdmissionError as error:
             persist_error = {"persisted": False, "reason": error.reason, "detail": error.detail}
@@ -3416,12 +3788,16 @@ def command_run(args):
             except Exception as error:
                 observation_error = ordinary_failure("run-running-observation", error)
                 clearance = getattr(running_lock, "clearance", "UNKNOWN")
-                running_observation = {
-                    "commit": {"outcome": "UNKNOWN"},
-                    "cleanup": "COMPLETE" if clearance == "RELEASED" else "BLOCKED",
-                    "clearance": clearance,
-                    "observation_error": observation_error,
-                }
+                # The facts of the commit that really happened are kept: the
+                # failure of the observation never overwrites them.
+                kept = dict(observation) if isinstance(observation, dict) else {}
+                commit = kept.get("commit")
+                kept["commit"] = dict(commit) if isinstance(commit, dict) \
+                    else {"outcome": "UNKNOWN"}
+                kept["cleanup"] = "COMPLETE" if clearance == "RELEASED" else "BLOCKED"
+                kept["clearance"] = clearance
+                kept["observation_error"] = observation_error
+                running_observation = kept
                 commit_observations.append(running_observation)
             if (persist_error.get("persisted") is True
                     and running_observation.get("clearance") != "RELEASED"):
@@ -3547,8 +3923,15 @@ def command_run(args):
                 resource_status = "UNKNOWN"
             else:
                 resource_status = "CLEAN"
-        except OSError:
+        except OSError as error:
+            # A real I/O failure of the scan is a fact of its own: the stage,
+            # the type, the reason and the errno are kept and not only the
+            # fact that the resource is unknown.
             resource_status = "UNKNOWN"
+            failure = ordinary_failure("resource-group-scan", error)
+            failure["errno"] = getattr(error, "errno", None)
+            metadata_problems = metadata_problems + [dict(
+                failure, problem="resource_group_scan_failed", context=observation_context)]
         except Exception as error:
             # An ordinary failure of the scan leaves the resource unknown; the
             # run keeps the context it already has.
@@ -3578,7 +3961,8 @@ def command_run(args):
     try:
         source_post = digest_rows(project_root, release, "recorded_source")
         protected_post = digest_rows(project_root, release, "protected_inputs")
-        digests = capture_digests(recorder_dir, basename)
+        digests = capture_digests(recorder_dir, basename,
+                                   known=metadata_details.get("capture_digests"))
     except Exception as error:
         # The digests of the originals cannot be read: the evidence is not
         # bound and the run keeps the context it already has.
@@ -3648,6 +4032,9 @@ def command_run(args):
     sequence = None
     target_admission = "BLOCKED"
     target_blocked_reason = None
+    # The proof of this transaction exists before it can fail: it is what
+    # survives an error that happens after the commit.
+    terminal_proof = new_commit_proof()
     try:
         with AuthorityLock(authority) as terminal_lock:
             state = read_authority_state(authority) or initial_state()
@@ -3759,7 +4146,8 @@ def command_run(args):
                  "sidecar": str(sidecar_path) if sidecar_path else None,
                  "sidecar_sha256": sha256_file(sidecar_path) if sidecar_path else None,
                  "credential": str(credential_path) if credential_path else None,
-                 "credential_sha256": sha256_file(credential_path) if credential_path else None})
+                 "credential_sha256": sha256_file(credential_path) if credential_path else None},
+                proof=terminal_proof)
         terminal_observation = record_commit(observation, terminal_lock)
         # The terminal barrier decides whether the receipt may be written at
         # all: a terminal whose barrier was not cleared has no released
@@ -3769,7 +4157,8 @@ def command_run(args):
         terminal_error = {"reason": error.reason, "detail": error.detail,
                           "clearance": getattr(terminal_lock, "clearance", "UNKNOWN")}
         record_failed_commit(failed_transaction_observation(
-            "run-terminal", "terminal-commit", authority, terminal_lock, error, run_id))
+            "run-terminal", "terminal-commit", authority, terminal_lock, error, run_id,
+            proof=terminal_proof))
     except Exception as error:
         # An ordinary failure of the terminal transaction keeps the stage, the
         # type and the reason.  The scene is left as it is: the commit that
@@ -3780,7 +4169,8 @@ def command_run(args):
             detail=str(error))
         terminal_error["clearance"] = getattr(terminal_lock, "clearance", "UNKNOWN")
         record_failed_commit(failed_transaction_observation(
-            "run-terminal", "terminal-commit", authority, terminal_lock, error, run_id))
+            "run-terminal", "terminal-commit", authority, terminal_lock, error, run_id,
+            proof=terminal_proof))
 
     receipt_path = None
     receipt_error = None
@@ -3814,6 +4204,9 @@ def command_run(args):
     admitted_sequence = None
     publish_error = None
     publish_lock = None
+    # The proof of this transaction exists before it can fail: it is what
+    # survives an error that happens after the commit.
+    publication_proof = new_commit_proof()
     if (terminal_error is None and event_id is not None and receipt_path is not None
             and receipt_error is None and target_admission == "READY"):
         try:
@@ -3858,7 +4251,8 @@ def command_run(args):
                 if sha256_file(receipt_path) != receipt_sha:
                     raise AdmissionError("RECEIPT_DIGEST_CHANGED",
                                          {"receipt": str(receipt_path)})
-                _require_only_same_anchor_events(authority, event_id, sequence)
+                _require_only_same_anchor_events(authority, event_id, sequence,
+                                                  terminal_run_id=run_id)
                 published = dict(current)
                 published_slot = dict(current_slot)
                 published_slot["publication"] = "COMMITTED"
@@ -3874,7 +4268,8 @@ def command_run(args):
                      "generation": release["generation"], "phase": release["phase"],
                      "terminal_event_id": event_id,
                      "terminal_sequence": sequence, "terminal_anchor": anchor,
-                     "receipt": str(receipt_path), "receipt_sha256": receipt_sha})
+                     "receipt": str(receipt_path), "receipt_sha256": receipt_sha},
+                    proof=publication_proof)
                 state = published
             record_commit(observation, publish_lock)
         except (AdmissionError, OSError) as error:
@@ -3882,7 +4277,8 @@ def command_run(args):
                              "detail": getattr(error, "detail", str(error)),
                              "clearance": getattr(publish_lock, "clearance", "UNKNOWN")}
             record_failed_commit(failed_transaction_observation(
-                "run-admitted", "publish", authority, publish_lock, error, run_id))
+                "run-admitted", "publish", authority, publish_lock, error, run_id,
+                proof=publication_proof))
         except Exception as error:
             # An ordinary failure of the publication keeps the stage, the type
             # and the reason.  The authority keeps whatever it really holds:
@@ -3894,7 +4290,8 @@ def command_run(args):
                 detail=str(error))
             publish_error["clearance"] = getattr(publish_lock, "clearance", "UNKNOWN")
             record_failed_commit(failed_transaction_observation(
-                "run-admitted", "publish", authority, publish_lock, error, run_id))
+                "run-admitted", "publish", authority, publish_lock, error, run_id,
+                proof=publication_proof))
 
     # A transaction that failed after it committed leaves the authority with
     # what it really holds: the facts are read again instead of being taken
@@ -3909,21 +4306,29 @@ def command_run(args):
     observed_run = (observed or {}).get("slot_run_id")
     observed_anchor = (observed or {}).get("slot_terminal") or {}
     observed_head = (observed or {}).get("committed_head") or {}
-    if event_id is None and observed_run == run_id and observed_anchor.get("event_id"):
-        # The terminal transaction really committed: its anchor is proved by
-        # the observation of the authority and not by a return value that
-        # never arrived.
-        event_id = observed_anchor.get("event_id")
-        sequence = observed_anchor.get("sequence")
+    if event_id is None and terminal_proof.get("completed") \
+            and terminal_proof.get("run_id") == run_id:
+        # The terminal transaction really committed: its anchor is the proof of
+        # that transaction and not a byte that was read back from the disk.
+        commit = terminal_proof.get("commit") or {}
+        event_id = commit.get("event_id")
+        sequence = commit.get("sequence")
     publication_proved = bool(admitted_event_id is not None and publish_error is None)
-    if publish_error is not None and observed_run == run_id \
+    if publish_error is not None and publication_proof.get("completed") \
+            and publication_proof.get("run_id") == run_id \
+            and observed_run == run_id \
+            and not (observed or {}).get("pending_audit") \
             and (observed or {}).get("slot_publication") == "COMMITTED":
         # The publication really committed and only the client saw an error.
         # The published fact is usable by the successor; it is not denied.
+        # The anchor is the identity of the event that the original
+        # transaction committed: the head of the authority may have moved on
+        # and a staged shape on the disk was never committed at all.
         publication_proved = True
         if admitted_event_id is None:
-            admitted_event_id = observed_head.get("event_id")
-            admitted_sequence = observed_head.get("sequence")
+            commit = publication_proof.get("commit") or {}
+            admitted_event_id = commit.get("event_id")
+            admitted_sequence = commit.get("sequence")
     cleanup_blocked = [value for value in lock_clearances if value != "RELEASED"]
     if publish_error is not None:
         clearance = publish_error.get("clearance")

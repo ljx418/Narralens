@@ -52,6 +52,32 @@ def sha256_of(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+@contextlib.contextmanager
+def content_read_probe(module, reads):
+    """A spy on the real content reads of one tool.
+
+    The content of a file enters a tool at the descriptor it is read from:
+    that descriptor read is the only seam that observes a real content read.
+    The spy forwards the real function with the real arguments, so the tool
+    behaves exactly as it does without the spy, and it records the path of
+    every file whose buffer is acquired.  One call is one buffer acquisition
+    and not one chunk of a read, so the number of records is the number of
+    parsed snapshots.
+
+    The records are collected by the caller and classified afterwards: the
+    spy itself never reads the evidence it watches.
+    """
+    real_read_descriptor_bytes = module.read_descriptor_bytes
+
+    def tracking_read_descriptor_bytes(fd, path=None):
+        reads.append(str(path))
+        return real_read_descriptor_bytes(fd, path)
+
+    with mock.patch.object(module, "read_descriptor_bytes",
+                           tracking_read_descriptor_bytes):
+        yield reads
+
+
 class HandoffCase(unittest.TestCase):
     """A synthetic metadata handoff with real files on disk."""
 
@@ -167,6 +193,26 @@ class HandoffCase(unittest.TestCase):
         self.assertTrue(any("SLOT_BINDING_MISMATCH" in problem for problem in problems))
 
     def test_an_artefact_outside_the_derived_location_is_never_read(self):
+        """An artefact outside the derived location is never read.
+
+        The content of a file enters the checker at the descriptor it is read
+        from: the probe watches `checker.read_descriptor_bytes`, that seam,
+        and the path API of the fixture is watched as well.  The sidecar of
+        the slot is refused before its content is acquired, and the sentinel
+        of the foreign location is never read through either of the two
+        APIs.
+        """
+        derived_sidecar = self.fixture["captures"]["example-direct-001"]["sidecar"]
+        # The positive control of the probe: the same check really acquires
+        # the content of the sidecar at its derived location.  The zero read
+        # below is a fact of this chain and not a blind probe.
+        control_reads = []
+        with content_read_probe(checker, control_reads):
+            control_problems = checker.check(self.release_path, self.release_sha,
+                                             self.packet_path)
+        self.assertEqual(control_problems, [], "the unmodified packet is admitted")
+        self.assertIn(derived_sidecar, control_reads,
+                      "the probe sees the content of the derived sidecar")
         sentinel = self.root / "sentinel.json"
         sentinel.write_text(json.dumps({"marker": "sentinel-marker"}))
         packet = copy.deepcopy(self.packet)
@@ -176,23 +222,31 @@ class HandoffCase(unittest.TestCase):
                     row["sidecar"] = str(sentinel)
         packet_path = self.write_packet(packet, "packet-external.json")
         reads = []
+        path_reads = []
         real_read_text = Path.read_text
         real_read_bytes = Path.read_bytes
 
-        def tracking_read_text(self, *args, **kwargs):
-            reads.append(str(self))
-            return real_read_text(self, *args, **kwargs)
+        def tracking_read_text(path_obj, *args, **kwargs):
+            # The first argument of the path API is the path itself and not
+            # the test case: the real function is called with it.
+            path_reads.append(str(path_obj))
+            return real_read_text(path_obj, *args, **kwargs)
 
-        def tracking_read_bytes(self, *args, **kwargs):
-            reads.append(str(self))
-            return real_read_bytes(self, *args, **kwargs)
+        def tracking_read_bytes(path_obj, *args, **kwargs):
+            path_reads.append(str(path_obj))
+            return real_read_bytes(path_obj, *args, **kwargs)
 
-        with mock.patch.object(Path, "read_text", tracking_read_text), \
+        with content_read_probe(checker, reads), \
+                mock.patch.object(Path, "read_text", tracking_read_text), \
                 mock.patch.object(Path, "read_bytes", tracking_read_bytes):
             problems = checker.check(self.release_path, self.release_sha, packet_path)
         self.assertTrue(problems)
         self.assertFalse(any(str(sentinel) in path for path in reads),
-                         "an artefact outside the derived location must never be read")
+                         "an artefact outside the derived location must never be read: %s"
+                         % reads)
+        self.assertFalse(any(str(sentinel) in path for path in path_reads),
+                         "an artefact outside the derived location must never be read: %s"
+                         % path_reads)
         self.assertNotIn("sentinel-marker", json.dumps(problems))
 
     def test_the_real_checker_self_test_completes_with_its_established_negatives(self):
@@ -1120,10 +1174,10 @@ class ChainCase(unittest.TestCase):
     def test_a_raw_write_error_keeps_the_wait_and_the_responsibility(self):
         real_commit = runner.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
             if action == "run-running":
                 raise OSError("raw write failure")
-            return real_commit(authority, new_state, action, detail)
+            return real_commit(authority, new_state, action, detail, proof)
 
         with mock.patch.object(runner, "commit_event", failing_commit):
             _stage_path, _stage_sha, payload = self.run_chain(
@@ -1272,27 +1326,20 @@ class ChainCase(unittest.TestCase):
         return reads
 
     def check_with_read_probe(self, final_path, final_sha, packet_path):
-        """The real checker entry under a spy on the content reads.
+        """The real checker entry under a spy on the real content reads.
 
-        The spy records every real read and never blocks one, so the checker
-        behaves exactly as it does without the spy.  The classification of the
-        records happens after the check, so the spy itself never reads the
-        evidence it watches.
+        The spy is hooked on the only place where the content of a file
+        enters the checker: `checker.read_descriptor_bytes`, the descriptor
+        read.  It forwards the real function with the real arguments, so the
+        checker behaves exactly as it does without the spy, and it records
+        the path of every file whose buffer is really acquired.  One record
+        is one buffer acquisition and not one chunk of a read.
+
+        The classification of the records happens after the check, so the
+        spy itself never reads the evidence it watches.
         """
         read_paths = []
-        real_read_bytes = Path.read_bytes
-        real_read_text = Path.read_text
-
-        def tracking_read_bytes(self, *args, **kwargs):
-            read_paths.append(str(self))
-            return real_read_bytes(self, *args, **kwargs)
-
-        def tracking_read_text(self, *args, **kwargs):
-            read_paths.append(str(self))
-            return real_read_text(self, *args, **kwargs)
-
-        with mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
-                mock.patch.object(Path, "read_text", tracking_read_text):
+        with content_read_probe(checker, read_paths):
             problems = checker.check(final_path, final_sha, packet_path)
         return problems, read_paths
 
@@ -2185,6 +2232,14 @@ class ChainCase(unittest.TestCase):
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
         authority = self.authority_dir()
+        # The positive control of the probe: the authority of this chain is
+        # really read at the content seam.  The zero read of the foreign file
+        # below is a fact of this chain and not a blind probe.
+        control_problems, control_reads = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(control_problems, [])
+        self.assertIn(str(authority / "state.json"), control_reads,
+                      "the probe sees the content of the authority state")
         outside = self.root / "outside-authority"
         outside.mkdir()
         sentinel = outside / "sentinel.txt"
@@ -2219,6 +2274,14 @@ class ChainCase(unittest.TestCase):
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
         authority = self.authority_dir()
+        # The positive control of the probe: the state of this chain is really
+        # read at the content seam.  The zero read of the linked content
+        # below is a fact of this chain and not a blind probe.
+        control_problems, control_reads = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(control_problems, [])
+        self.assertIn(str(authority / "state.json"), control_reads,
+                      "the probe sees the content of the authority state")
         outside = self.root / "outside-state"
         outside.mkdir()
         sentinel = outside / "state.json"
@@ -2253,14 +2316,17 @@ class ChainCase(unittest.TestCase):
         The authority that appears is a legal one: the refusal is about the
         read window and not about the content of the authority.  The same
         authority, present from the start, is admissible.
+
+        The fault is injected at the real content boundary of the checker:
+        the first original piece is acquired after the first snapshot of the
+        authority, so the authority appears inside that window.
         """
         final_path, final_sha, packet_path = self.build_bootstrap_observation_fixture()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the bootstrap chain without an authority is admitted")
         authority = self.authority_dir()
         state_text, journal_text = self.legal_authority_files(authority)
-        real_read_bytes = Path.read_bytes
-        real_read_text = Path.read_text
+        real_read_descriptor_bytes = checker.read_descriptor_bytes
         seen = {"materialised": False}
 
         def materialise():
@@ -2271,19 +2337,16 @@ class ChainCase(unittest.TestCase):
             (authority / "state.json").write_text(state_text)
             (authority / "journal.jsonl").write_text(journal_text)
 
-        def tracking_read_bytes(self, *args, **kwargs):
-            if str(self).endswith(".claim.json"):
-                # The first original piece is read after the first snapshot of
-                # the authority: the authority appears inside that window.
+        def tracking_read_descriptor_bytes(fd, path=None):
+            if str(path).endswith(".claim.json"):
+                # The first original piece is acquired after the first snapshot
+                # of the authority: the authority appears inside that window.
                 materialise()
-            return real_read_bytes(self, *args, **kwargs)
-
-        def tracking_read_text(self, *args, **kwargs):
-            return real_read_text(self, *args, **kwargs)
+            return real_read_descriptor_bytes(fd, path)
 
         try:
-            with mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
-                    mock.patch.object(Path, "read_text", tracking_read_text):
+            with mock.patch.object(checker, "read_descriptor_bytes",
+                                   tracking_read_descriptor_bytes):
                 problems = checker.check(final_path, final_sha, packet_path)
             self.assertTrue(seen["materialised"], "the authority appeared inside the window")
             self.assertTrue(problems)
@@ -2337,9 +2400,20 @@ class ChainCase(unittest.TestCase):
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
         authority = self.authority_dir()
+        layout = self.chain_evidence_layout()
+        # The positive control of the probe: the same chain really hands its
+        # evidence to the checker at the content seam.  The zero read below is
+        # a fact of this chain and not a blind probe.
+        control_problems, control_reads = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(control_problems, [])
+        control_categories = self.evidence_categories(control_reads, layout)
+        for kind in ("piece", "sidecar", "credential", "receipt"):
+            self.assertTrue(control_categories[kind],
+                            "the probe sees the %s of the chain: %s"
+                            % (kind, control_categories[kind]))
         moved = self.root / "authority-moved"
         authority.rename(moved)
-        layout = self.chain_evidence_layout()
         try:
             problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
             self.assertTrue(problems)
@@ -2368,8 +2442,8 @@ class ChainCase(unittest.TestCase):
         """
         real_commit = runner.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None):
-            result = real_commit(authority, new_state, action, detail)
+        def failing_commit(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -2400,6 +2474,256 @@ class ChainCase(unittest.TestCase):
         problems = checker.check(final_path, final_sha, packet_path)
         self.assertEqual(problems, [],
                          "the chain of a committed publication is admitted: %s" % problems)
+
+    def test_a_case_with_a_broken_head_is_not_read(self):
+        """A case whose head is refused does not have its evidence read.
+
+        The head of a case is a structure: when it is refused the evidence of
+        that case is not read at all and nothing below it is consumed.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        packet = json.loads(Path(packet_path).read_text())
+        for case in packet["cases"]:
+            case["implementation"] = "PENDING"
+        broken_path = self.root / "PACKET_CHAIN_BROKEN_HEAD.json"
+        broken_path.write_text(json.dumps(packet, indent=2, sort_keys=True))
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, broken_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("incomplete implementation" in problem for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+        self.assertEqual(self.evidence_of_run(read_paths, layout,
+                                              "chain-pass-001", "chain-run-pass"), [],
+                         "no evidence of the refused case may be read")
+
+    def test_a_credential_that_is_not_an_object_ends_the_branch(self):
+        """A credential that is not an object is refused before the receipt."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        credential = Path(stage["state_root"]) / "credentials" / "chain-run-pass.json"
+        original = credential.read_bytes()
+        credential.write_text("[]")
+        try:
+            state_root = Path(stage["state_root"])
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the run credential is not a JSON object" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            # The branch of this run ends with its own credential: the receipt
+            # of this run is never read, while the other run of the chain is
+            # still judged on its own evidence.
+            self.assertIn(str(credential), read_paths,
+                          "the refused credential itself is read: %s" % read_paths)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                             read_paths,
+                             "the receipt below a refused credential is never read: %s"
+                             % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          read_paths,
+                          "the receipt of the other run is still read: %s" % read_paths)
+        finally:
+            credential.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_an_authority_with_a_sequence_that_is_not_an_integer_is_refused(self):
+        """A sequence that is not a strict integer is refused, not compared."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state["sequence"] = str(state["sequence"])
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the authority sequence is not an integer" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored authority is admissible again")
+
+    def test_a_credential_whose_cleanup_differs_from_the_sidecar_is_refused(self):
+        """The cleanup of the credential is the cleanup of the sidecar."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        credential = Path(stage["state_root"]) / "credentials" / "chain-run-pass.json"
+        original = credential.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["cleanup"]["source"]["pgid"] = 999
+        credential.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            state_root = Path(stage["state_root"])
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the credential cleanup source differs from the sidecar"
+                                in problem for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            # The branch of this run ends with its own credential: the receipt
+            # of this run is never read, while the other run of the chain is
+            # still judged on its own evidence.
+            self.assertIn(str(credential), read_paths,
+                          "the refused credential itself is read: %s" % read_paths)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                             read_paths,
+                             "the receipt below a broken cleanup is never read: %s"
+                             % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          read_paths,
+                          "the receipt of the other run is still read: %s" % read_paths)
+        finally:
+            credential.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+
+    def test_a_recorder_behind_a_link_is_refused_by_the_checker(self):
+        """A recorder behind a link is not the recorder of this project.
+
+        The file behind the link has the very same bytes, but the parent of
+        the link is outside of the project: the checker reads the recorder of
+        this project through the directories of the project and never through
+        a link that points out of it.
+
+        The refusal comes from the inventory of the recorded source: the
+        pinned path of the recorder cannot be read under the constrained
+        identity of this project, so the check refuses it and reads no
+        evidence at all.  The name of the case is kept because the recorder
+        behind a link is still not the recorder of this project; the refusal
+        is reported at the layer that really refuses it.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        recorder = self.project / self.recorder_rel
+        outside = self.root / "outside-docs"
+        target = outside / Path(self.recorder_rel).relative_to("docs")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(recorder.read_bytes())
+        docs = self.project / "docs"
+        os.rename(str(docs), str(self.root / "docs-moved"))
+        docs.symlink_to(outside)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertTrue(problems,
+                        "the recorder behind a link is refused: %s" % problems)
+        self.assertTrue(any("recorded source cannot be read" in problem
+                            and self.recorder_rel in problem
+                            for problem in problems),
+                        "the refusal names the row of the recorder: %s" % problems)
+        self.assertFalse(any("digest mismatch" in problem and self.recorder_rel in problem
+                             for problem in problems),
+                         "a file that cannot be read is not a mismatch: %s" % problems)
+        self.assertNotIn(str(recorder), read_paths,
+                         "the recorder of this project is never read: %s" % read_paths)
+        self.assertNotIn(str(target), read_paths,
+                         "the content behind the link is never read: %s" % read_paths)
+        # The refusal is global: no piece, no sidecar, no credential and no
+        # receipt of any run of the chain is read below it.  The trusted
+        # inputs above the refusal are not evidence and are not counted here.
+        for basename, run_id in (("chain-pass-001", "chain-run-pass"),
+                                 ("chain-fail-001", "chain-run-fail")):
+            self.assertEqual(self.evidence_of_run(read_paths, layout, basename, run_id), [],
+                             "the evidence of %s is not read at all: %s"
+                             % (run_id, read_paths))
+        # The directory is restored: the link is removed first, because a
+        # directory is not renamed over a link on every platform, and the
+        # link is unlinked without touching the directory it points to.
+        os.unlink(str(docs))
+        os.rename(str(self.root / "docs-moved"), str(docs))
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+        self.assertIn(str(recorder), read_paths,
+                      "the restored recorder is really read: %s" % read_paths)
+        # The control of the restore: the legal evidence of every run of the
+        # chain is read again.
+        for basename, run_id in (("chain-pass-001", "chain-run-pass"),
+                                 ("chain-fail-001", "chain-run-fail")):
+            self.assertTrue(self.evidence_of_run(read_paths, layout, basename, run_id),
+                            "the evidence of %s is read again: %s" % (run_id, read_paths))
+
+    def test_a_pinned_row_that_cannot_be_read_is_refused_as_unreadable(self):
+        """A pinned file that exists but cannot be read is refused.
+
+        The existence check of the row passes and the constrained read of the
+        very same file fails: the refusal must name that row and say that it
+        cannot be read.  It must not be reported as a digest mismatch and it
+        must not let the check succeed.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        recorder = self.project / self.recorder_rel
+        real_read = checker.read_constrained_bytes
+
+        def failing_read(path, base=None, pin=False):
+            if Path(path) == recorder:
+                raise OSError(20, "the pinned file cannot be read")
+            return real_read(path, base=base, pin=pin)
+
+        with mock.patch.object(checker, "read_constrained_bytes", failing_read):
+            problems = checker.check(final_path, final_sha, packet_path)
+        self.assertTrue(problems,
+                        "a pinned file that cannot be read refuses the check: %s" % problems)
+        self.assertTrue(any("recorded source cannot be read" in problem
+                            and self.recorder_rel in problem
+                            for problem in problems),
+                        "the refusal names the row that cannot be read: %s" % problems)
+        self.assertFalse(any("digest mismatch" in problem and self.recorder_rel in problem
+                             for problem in problems),
+                         "a file that cannot be read is not a mismatch: %s" % problems)
+
+
+    def test_a_sidecar_that_does_not_prove_the_identity_is_refused(self):
+        """The runtime sidecar must prove the identity of its recorder."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        sidecar = Path(stage["state_root"]) / "sidecars" / "chain-run-pass.json"
+        original = sidecar.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["recorder_epoch"]["identity_verified"] = False
+        sidecar.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the recorder epoch is not verified" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+        finally:
+            sidecar.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_receipt_that_names_another_sidecar_is_refused(self):
+        """The receipt of a run names the sidecar of that very run."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        receipt = Path(stage["state_root"]) / "receipts" / "chain-run-pass.json"
+        original = receipt.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["sidecar"] = str(Path(stage["state_root"]) / "sidecars"
+                                  / "chain-run-fail.json")
+        receipt.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the receipt names another sidecar" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+        finally:
+            receipt.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
 
 
 if __name__ == "__main__":
