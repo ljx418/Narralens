@@ -691,7 +691,7 @@ RUNTIME_SIDECAR_INTS = ("inner_exit", "recorder_wait_returncode", "generation")
 RUNTIME_CREDENTIAL_INTS = ("inner_exit", "recorder_wait_returncode", "generation")
 RUNTIME_RECEIPT_INTS = ("inner_exit", "recorder_wait_returncode", "sequence", "generation")
 TERMINAL_DETAIL_INTS = ("inner_exit", "outer", "generation")
-ADMISSION_DETAIL_INTS = ("generation",)
+ADMISSION_DETAIL_INTS = ("generation", "terminal_sequence")
 
 
 def lease_present(state):
@@ -797,8 +797,12 @@ def check_authority_relations(state, problems):
                 if field not in slot:
                     problems.append(prefix + "the slot lacks " + field)
             publication = slot.get("publication")
-            if isinstance(publication, str) \
-                    and publication not in AUTHORITY_PUBLICATION_STATES:
+            if not isinstance(publication, str):
+                # The publication of the slot is one of the four states of
+                # the contract: a value of another type is not a state and
+                # it is never read as one.
+                problems.append(prefix + "the publication of the slot is not a string")
+            elif publication not in AUTHORITY_PUBLICATION_STATES:
                 problems.append(prefix + "the slot has an unknown publication state")
             terminal = slot.get("terminal")
             if terminal is not None:
@@ -831,6 +835,17 @@ def check_authority_relations(state, problems):
                     if slot.get("generation") != state.get("generation"):
                         problems.append(prefix
                                         + "the live slot does not belong to the bound generation")
+            if publication in ("PENDING", "COMMITTED"):
+                # An open or committed publication belongs to a run that
+                # really closed: its slot is terminal and its metadata is
+                # certified.  A historical publication NONE is not asked for
+                # that eligibility.
+                if slot_phase != "TERMINAL":
+                    problems.append(prefix
+                                    + "an open or committed publication needs a terminal slot")
+                if slot.get("metadata_ok") is not True:
+                    problems.append(prefix
+                                    + "an open or committed publication needs a certified metadata")
             if slot_phase == "UNKNOWN" and not slot.get("owner_task"):
                 problems.append(prefix + "an unknown slot must name its owner")
             if "recorder_epoch_verified" in slot \
@@ -1064,13 +1079,19 @@ def committed_history(project_root, problems):
         if action in ("run-terminal", "run-no-child"):
             for field in TERMINAL_DETAIL_INTS:
                 if field in detail and not _is_strict_int(detail[field]):
-                    if field == "inner_exit" and detail.get(field) is None \
-                            and detail.get("metadata_ok") is not True:
+                    if (field == "inner_exit"
+                            and action == "run-terminal"
+                            and detail.get(field) is None
+                            and detail.get("metadata_ok") is False
+                            and detail.get("resource_status") == "CLEAN"
+                            and _is_strict_int(detail.get("outer"))):
                         # A terminal that never qualified may carry an exit
                         # that could not be observed: that is an explicit
-                        # fact of the contract and not a broken history.  A
-                        # terminal that was published is checked where it is
-                        # bound to its receipt.
+                        # fact of the contract and not a broken history.
+                        # The shape of that terminal is exact: the metadata
+                        # is present and false, the resource is settled and
+                        # the wait is known.  A run-no-child carries a
+                        # different detail and is not asked for that shape.
                         continue
                     problems.append("REJECTED_JOURNAL_BROKEN: the %s of a terminal event "
                                     "is not an integer" % field)
@@ -1144,6 +1165,11 @@ def check_admission_event(history, receipt, receipt_digest, expected, slot_id, p
         return None
     event = admitted[0]
     detail = event.get("detail") or {}
+    # The terminal anchor of the publication is the sequence of the terminal
+    # that it publishes: it is a strict integer before it is compared with
+    # the sequence of the receipt.
+    if not _is_strict_int(detail.get("terminal_sequence")):
+        problems.append("%s: the terminal sequence of the admission is not an integer" % slot_id)
     check_run_identity(detail, expected, slot_id, "admission", problems)
     if detail.get("terminal_event_id") != receipt.get("event_id"):
         problems.append("%s: the admission event does not bind the receipt terminal event" % slot_id)
@@ -1285,8 +1311,12 @@ def check_stage_release(root, alias, evidence, release, release_path, release_sh
                 # through the directories of the project and never through a
                 # link that points outside of it.
                 recorder_raw, _identity = read_constrained_bytes(recorder_file, base=root)
-            except OSError:
-                problems.append("stage release recorder cannot be read: %s" % recorder["path"])
+            except OSError as error:
+                # The facts of that failure are kept: the first error and the
+                # failure of the cleanup of the descriptors, with their
+                # phase and their errno.
+                problems.append("stage release recorder cannot be read: %s (%s)"
+                                % (recorder["path"], unreadable_reason(error)))
             else:
                 if hashlib.sha256(recorder_raw).hexdigest() != recorder["sha256"]:
                     problems.append("stage release recorder digest mismatch: %s"
@@ -1701,8 +1731,14 @@ def check_capture(root, evidence, stage, allocation, problems):
     missing = []
     unreadable = {}
     for suffix, path in sorted(paths.items()):
-        if path_presence(path) != "present":
+        presence = path_presence(path)
+        if presence == "absent":
             missing.append(suffix)
+            continue
+        if presence != "present":
+            # The occupancy of the piece could not be observed: it is not a
+            # missing piece and it is not a present one either.
+            unreadable[suffix] = "the occupancy of the piece is %s" % presence
             continue
         try:
             raw[suffix], _identity = read_constrained_bytes(path, base=root)
@@ -2114,22 +2150,43 @@ def check_failure_artifact(root, case_id, evidence, stage, capture_result, sidec
 def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sidecar,
                            sidecar_digest, credential, credential_digest,
                            history, authority_state, problems):
-    """The runtime terminal receipt must be bound to a committed authority event."""
+    """The runtime terminal receipt must be bound to a committed authority event.
+
+    The result is the receipt that was read and what became of it: it is
+    `qualified` when the receipt is the one that the run really wrote and
+    `refused` when it does not qualify.  The caller uses that result: a
+    refused receipt ends the branch of that run, and the evidence below it
+    is not read.
+
+    The problems that this run appends are the verdict: a receipt that
+    belongs to another run, an integer of another type, a binding that does
+    not hold and an epoch that is not the one of the run all refuse that
+    receipt.  The problems of another run never refuse the receipt of this
+    one.
+    """
     slot_id = evidence.get("slot_id")
+    # The problems of this run are counted here: only what this run appends
+    # refuses its receipt.
+    problems_before = len(problems)
     if stage.get("phase") != "TOOL_RUNTIME":
-        return None
+        # The bootstrap phase has no receipt of its own: that path is legal
+        # and it is judged by its own chain of evidence.
+        return None, "not_required"
     expected_path = derive_receipt_path(stage, evidence.get("run_id"))
     if not canonical_within(stage_artefact_root(stage), expected_path):
         problems.append("%s: the terminal receipt path escapes the artefact root" % slot_id)
-        return None
+        return None, "refused"
     if not expected_path.is_file():
+        # The runtime phase writes a receipt for every run that qualifies: a
+        # receipt that is missing is a refusal of that run and not a licence
+        # to read the evidence below it.
         problems.append("%s: the terminal receipt is missing (%s)" % (slot_id, expected_path))
-        return None
+        return None, "refused"
     receipt, receipt_digest = read_json_with_digest(expected_path, "terminal receipt",
                                                     problems, base=root)
     if not isinstance(receipt, dict):
         problems.append("%s: the terminal receipt is not a JSON object" % slot_id)
-        return None
+        return None, "refused"
     if receipt.get("run_id") != evidence.get("run_id"):
         problems.append("%s: the receipt belongs to another run" % slot_id)
     if receipt.get("command_id") != evidence.get("command_id"):
@@ -2139,7 +2196,7 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
     if receipt.get("format") != RECEIPT_FORMAT:
         problems.append("%s: the terminal receipt uses an unsupported runtime format: %s"
                         % (slot_id, receipt.get("format")))
-        return receipt
+        return receipt, "refused"
     # The integer facts of the receipt are checked before they are compared
     # with the sidecar, with the credential or with the committed event.
     before_receipt_integers = len(problems)
@@ -2149,7 +2206,7 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
         # A required integer of the receipt is of another type: the branch of
         # this run ends here and the receipt is never compared with the
         # sidecar, the credential or the committed event.
-        return receipt
+        return receipt, "refused"
     # The receipt names the run it belongs to: its release, its owner, its
     # generation and its phase are the identity of the stage it closes.
     if receipt.get("release_sha256") != stage_sha:
@@ -2204,12 +2261,16 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
             break
     if event is None:
         problems.append("%s: the receipt names no committed authority event" % slot_id)
-        return receipt
+        return receipt, "refused"
     if event.get("action") != "run-terminal":
         problems.append("%s: the receipt names an event of another kind" % slot_id)
     if event.get("sequence") != receipt.get("sequence"):
         problems.append("%s: the receipt sequence does not match the committed event" % slot_id)
     detail = event.get("detail") or {}
+    # The detail of this event is the detail of the terminal that the
+    # receipt names: it carries no anchor sequence of its own.  The anchor
+    # sequence of the publication is checked where the publication is
+    # judged, in check_admission_event.
     if detail.get("capture_digests") != receipt.get("capture_digests"):
         problems.append("%s: the receipt digests differ from the committed event" % slot_id)
     # The committed terminal event names the artefacts of this very run: the
@@ -2225,6 +2286,39 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
     if not same_path(root, detail.get("credential"), str(expected_credential_path)):
         problems.append("%s: the committed terminal event names another credential" % slot_id)
     if sidecar is not None:
+        # The epoch of the receipt and the epoch of the sidecar are the same
+        # observation: every identity fact of them is a strict integer and the
+        # verification is a boolean before the two are compared.
+        # The epoch of the receipt is the epoch that the run verified: every
+        # identity fact of it is present and it is a strict integer, and the
+        # verification is a boolean that is true.  The epoch of the sidecar
+        # may be the epoch of a run that never verified anything, so only the
+        # types of the facts that it carries are checked there.
+        receipt_epoch = receipt.get("recorder_epoch")
+        if not isinstance(receipt_epoch, dict):
+            problems.append("%s: the receipt epoch carries no recorder epoch" % slot_id)
+        else:
+            for field in ("pid", "start_ticks", "ppid", "session", "group"):
+                value = receipt_epoch.get(field)
+                if value is None:
+                    problems.append("%s: the %s of the receipt epoch is missing"
+                                    % (slot_id, field))
+                elif not _is_strict_int(value):
+                    problems.append("%s: the %s of the receipt epoch is not an integer"
+                                    % (slot_id, field))
+            if receipt_epoch.get("identity_verified") is not True:
+                problems.append("%s: the receipt epoch is not verified" % slot_id)
+        sidecar_epoch = sidecar.get("recorder_epoch")
+        if isinstance(sidecar_epoch, dict):
+            for field in ("pid", "start_ticks", "ppid", "session", "group"):
+                value = sidecar_epoch.get(field)
+                if value is not None and not _is_strict_int(value):
+                    problems.append("%s: the %s of the sidecar epoch is not an integer"
+                                    % (slot_id, field))
+            verified = sidecar_epoch.get("identity_verified")
+            if verified is not None and not isinstance(verified, bool):
+                problems.append("%s: the identity_verified of the sidecar epoch is not a boolean"
+                                % slot_id)
         if receipt.get("recorder_epoch") != sidecar.get("recorder_epoch"):
             problems.append("%s: the receipt epoch differs from the sidecar" % slot_id)
         if receipt.get("recorder_wait_returncode") != sidecar.get("recorder_wait_returncode"):
@@ -2274,7 +2368,11 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
             anchor = slot.get("terminal") or {}
             if anchor.get("event_id") != receipt.get("event_id"):
                 problems.append("%s: the terminal anchor of the slot is another event" % slot_id)
-    return receipt
+    if len(problems) > problems_before:
+        # Every problem that this run appended refuses its receipt: the
+        # branch of this run ends here.
+        return receipt, "refused"
+    return receipt, "qualified"
 
 
 def check_evidence(root, case_id, evidence, slot, release, release_path, release_sha,
@@ -2335,9 +2433,15 @@ def check_evidence(root, case_id, evidence, slot, release, release_path, release
         problems.append("%s: the credential cleanup source differs from the sidecar"
                         % evidence.get("slot_id"))
         return
-    check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sidecar,
-                           sidecar_digest, credential, credential_digest,
-                           history, authority_state, problems)
+    _receipt, receipt_status = check_terminal_receipt(
+        root, evidence, stage, stage_sha, capture_result, sidecar,
+        sidecar_digest, credential, credential_digest,
+        history, authority_state, problems)
+    if receipt_status == "refused":
+        # The receipt of this run was read and refused: the branch of this
+        # run ends here and the evidence below it is not read.  The problems
+        # of this run never block the problems of another run.
+        return
     requirement = evidence.get("expected_failure_requirement")
     if evidence.get("expected_inner_exit") != 0 or requirement is not None:
         check_failure_artifact(root, case_id, evidence, stage, capture_result, sidecar,
@@ -2547,7 +2651,11 @@ def check(release_path, release_sha256, packet_path):
     if isinstance(authority_state, dict):
         current, current_state_digest = read_authority_state(root)
         if not isinstance(current, dict) or current.get("__unresolved__"):
-            problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state changed during the check")
+            # The state could not be read again: the facts of that failure
+            # are kept and they are not replaced by "it changed".
+            reason = current.get("unreadable") if isinstance(current, dict) else None
+            problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state cannot be "
+                            "read again: %s" % (reason or "the state is not an object"))
         elif current_state_digest != authority_digest:
             problems.append(
                 "REJECTED_UNSTABLE_AUTHORITY: the authority state changed during the check"
@@ -2755,8 +2863,15 @@ def build_synthetic_fixture(root):
     # The one recorder epoch of this fixture.  The bootstrap observation and
     # the run sidecar carry the epoch of the same recorder, and the receipt
     # of a run carries the very same epoch as its sidecar.
-    runtime_epoch = {"pid": 4242, "state": "S", "ppid": 1, "pgid": 4242, "sid": 4242,
-                     "start_ticks": 1, "boot_id": "0" * 32, "identity_verified": True}
+    # The epoch of a run of the tool, in the shape that the runner really
+    # writes: the session and the group of the recorder carry the names of
+    # the production epoch and the epoch names the facts that were missing
+    # (the list is empty when nothing was missing).  The bootstrap
+    # observation keeps its own shape below, with the pgid and the sid of
+    # the fixed observer.
+    runtime_epoch = {"pid": 4242, "start_ticks": 1, "boot_id": "0" * 32, "ppid": 1,
+                     "session": 4242, "group": 4242, "identity_verified": True,
+                     "missing": []}
 
     def write_bootstrap_sidecar(stage_root, basename, command_id, inner_exit, run_id,
                                 digests, stage_sha):

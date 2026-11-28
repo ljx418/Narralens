@@ -759,7 +759,12 @@ def validate_state_relations(state):
                 if field not in slot:
                     problems.append("slot lacks " + field)
             publication = slot.get("publication")
-            if isinstance(publication, str) and publication not in PUBLICATION_STATES:
+            if not isinstance(publication, str):
+                # The publication of the slot is one of the four states of the
+                # contract: a value of another type is not a state and it is
+                # never read as one.
+                problems.append("the publication of the slot is not a string")
+            elif publication not in PUBLICATION_STATES:
                 problems.append("slot has an unknown publication state")
             terminal = slot.get("terminal")
             if terminal is not None:
@@ -789,6 +794,15 @@ def validate_state_relations(state):
                         problems.append("the live slot does not belong to the bound owner")
                     if slot.get("generation") != state.get("generation"):
                         problems.append("the live slot does not belong to the bound generation")
+            if publication in ("PENDING", "COMMITTED"):
+                # An open or committed publication belongs to a run that
+                # really closed: its slot is terminal and its metadata is
+                # certified.  A historical publication NONE is not asked for
+                # that eligibility.
+                if slot_phase != "TERMINAL":
+                    problems.append("an open or committed publication needs a terminal slot")
+                if slot.get("metadata_ok") is not True:
+                    problems.append("an open or committed publication needs a certified metadata")
             if slot_phase == "UNKNOWN" and not slot.get("owner_task"):
                 problems.append("an unknown slot must name its owner")
             # The epoch of the slot is a typed fact: a value that is not an
@@ -2911,6 +2925,106 @@ def _epoch_fact(epoch, names):
     return None
 
 
+def promised_artefact_facts(recorder_dir, basename, digests, sidecar_path, sidecar_sha,
+                             credential_path, credential_sha):
+    """The artefacts that the terminal of a run promises, with their digests.
+
+    The promise is made once, by the terminal transaction, and every later
+    boundary of that run works with it: the digests of the original pieces,
+    of the sidecar and of the credential are the facts of that run and they
+    are never redefined by a later read of a path.
+    """
+    promised = {}
+    for suffix, path in sorted(capture_paths(recorder_dir, basename).items()):
+        promised["the capture piece " + suffix] = (path, (digests or {}).get(suffix))
+    if sidecar_path is not None:
+        promised["the sidecar"] = (sidecar_path, sidecar_sha)
+    if credential_path is not None:
+        promised["the credential"] = (credential_path, credential_sha)
+    return promised
+
+
+def verify_promised_artefacts(promised, terminal_detail=None):
+    """The artefacts of a run must still be the ones that were promised.
+
+    A file that changed after the terminal promised it is not the artefact of
+    that run any more: the promise is the fact and the bytes on the disk have
+    to agree with it.
+
+    The digests that the terminal that was really committed carries are the
+    same fact: the promise of this call and the promise of that transaction
+    are compared with each other, so that a publication is never judged by
+    a value of this call alone.
+    """
+    changed = []
+    for name in sorted(promised):
+        path, expected = promised[name]
+        if path is None or expected is None:
+            continue
+        if not os.path.isfile(str(path)):
+            changed.append("%s is not on the disk any more" % name)
+            continue
+        try:
+            actual = sha256_file(path)
+        except Exception as error:
+            changed.append("%s cannot be read: %s" % (name, type(error).__name__))
+            continue
+        if actual != expected:
+            changed.append("%s changed after it was promised" % name)
+    if terminal_detail is not None:
+        # The digests that the committed terminal promised are compared with
+        # the promise of this call: they are one fact.
+        for name, field in (("the sidecar", "sidecar_sha256"),
+                            ("the credential", "credential_sha256")):
+            expected = promised.get(name, (None, None))[1]
+            committed = terminal_detail.get(field)
+            if expected is not None and committed is not None and expected != committed:
+                changed.append("%s was promised twice with two different digests" % name)
+        committed_pieces = terminal_detail.get("capture_digests")
+        if isinstance(committed_pieces, dict):
+            for suffix, committed in sorted(committed_pieces.items()):
+                expected = promised.get("the capture piece " + suffix, (None, None))[1]
+                if expected is not None and committed is not None and expected != committed:
+                    changed.append("the capture piece " + suffix
+                                   + " was promised twice with two different digests")
+    return changed
+
+
+def committed_terminal_detail(authority, head, event_id, run_id=None):
+    """The detail of the terminal event that the head names.
+
+    The strict prefix of the authority is read once and the terminal that
+    the slot anchors is found in it: the digests that it promised are the
+    facts of that transaction and not a value of this call.
+
+    The two failures of that read are two different facts and they are
+    never mixed.  A history that cannot be proven is refused here with
+    the reason that owns it: this strict read is the first read of the
+    history, its failure is the first failure and it is never read again
+    to let a later read succeed.  Only a proven history that does not
+    hold the terminal of this run is a terminal that changed.
+    """
+    records, problems = committed_journal_records(authority, head or {})
+    if problems:
+        raise AdmissionError("JOURNAL_HISTORY_UNRESOLVED", {"problems": problems})
+    for record in records:
+        if not (isinstance(record, dict) and record.get("event_id") == event_id):
+            continue
+        if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+            # The event that the slot anchors is not a terminal event: the
+            # terminal of this run is not in the history that was proven.
+            return None, ["the anchored event is not a terminal event"]
+        detail = record.get("detail")
+        if not isinstance(detail, dict):
+            # A detail that is not an object is a broken record: it is
+            # never read as an empty detail.
+            return None, ["the terminal event has no detail"]
+        if run_id is not None and detail.get("run_id") != run_id:
+            return None, ["the anchored terminal belongs to another run"]
+        return detail, []
+    return None, ["the terminal event is not in the committed history"]
+
+
 def compare_epoch_identity(left, right, label):
     """Two epochs must be the same observation of the same process.
 
@@ -3170,6 +3284,11 @@ def evaluate_capture(directory, basename, release, command, expected_inner_exit)
                 "expected": expected_inner_exit,
                 "actual": exit_code,
             })
+    else:
+        # The exit of the recorder could not be evaluated: the metadata of
+        # this capture is not certified and the run may never claim an exit
+        # that nobody observed.
+        problems.append({"problem": "capture_exit_not_evaluated"})
     if result.get("source_changed") not in ([], None):
         problems.append({"problem": "source_changed_not_empty"})
     if result.get("source_added") not in ([], None):
@@ -4699,6 +4818,12 @@ def command_run(args):
     # The proof of this transaction exists before it can fail: it is what
     # survives an error that happens after the commit.
     terminal_proof = new_commit_proof()
+    # The promise of the artefacts of this run is made by its terminal; the
+    # receipt and the publication work with that promise and never redefine
+    # it.
+    promised_artefacts = {}
+    promised_sidecar_sha = None
+    promised_credential_sha = None
     try:
         with AuthorityLock(authority) as terminal_lock:
             state = read_authority_state(authority) or initial_state()
@@ -4790,6 +4915,17 @@ def command_run(args):
             slot["publication"] = "PENDING" if qualifies else "NONE"
             slot["publication_error"] = None if qualifies else {"reason": target_blocked_reason}
             state["slot"] = slot
+            # The artefacts of this run are promised once, here, and every
+            # later boundary of the run works with that promise: the digests
+            # of the original pieces, of the sidecar and of the credential
+            # are the facts of this run and they are never redefined by a
+            # later read of a path.
+            promised_sidecar_sha = sha256_file(sidecar_path) if sidecar_path else None
+            promised_credential_sha = (sha256_file(credential_path)
+                                       if credential_path else None)
+            promised_artefacts = promised_artefact_facts(
+                recorder_dir, basename, digests, sidecar_path, promised_sidecar_sha,
+                credential_path, promised_credential_sha)
             # The terminal facts are committed first and always blocked: the
             # receipt that has to bind this very event does not exist yet, so
             # the admission is published by a later transaction.
@@ -4808,9 +4944,9 @@ def command_run(args):
                  "resource_status": resource_status,
                  "capture_digests": digests,
                  "sidecar": str(sidecar_path) if sidecar_path else None,
-                 "sidecar_sha256": sha256_file(sidecar_path) if sidecar_path else None,
+                 "sidecar_sha256": promised_sidecar_sha,
                  "credential": str(credential_path) if credential_path else None,
-                 "credential_sha256": sha256_file(credential_path) if credential_path else None},
+                 "credential_sha256": promised_credential_sha},
                 proof=terminal_proof)
         terminal_observation = record_commit(observation, terminal_lock)
         # The terminal barrier decides whether the receipt may be written at
@@ -4841,12 +4977,18 @@ def command_run(args):
     receipt_sha = None
     if event_id is not None and terminal_error is None and target_admission == "READY":
         try:
+            # The artefacts of this run must still be the ones that the
+            # terminal promised: a file that changed after that promise is
+            # not the artefact of this run any more.
+            changed = verify_promised_artefacts(promised_artefacts)
+            if changed:
+                raise AdmissionError("PROMISED_ARTEFACT_CHANGED", {"artefacts": changed})
             receipt_path, receipt_sha = _write_receipt(
                 artefact_root, run_id, command_id, basename, event_id, sequence, release_sha,
                 digests, sidecar_path,
-                sha256_file(sidecar_path) if sidecar_path else None,
+                promised_sidecar_sha,
                 credential_path,
-                sha256_file(credential_path) if credential_path else None,
+                promised_credential_sha,
                 metadata_details.get("inner_exit"), outer, resource_status, recorder_epoch,
                 owner_task=release["owner_task"], generation=release["generation"],
                 phase=release["phase"])
@@ -4920,6 +5062,23 @@ def command_run(args):
                     raise AdmissionError("TERMINAL_EVENT_CHANGED",
                                          {"authoritative_head": head,
                                           "terminal_sequence": sequence})
+                # The artefacts of this run must still be the ones that the
+                # terminal promised: the publication binds the same bytes
+                # that the receipt binds.  The promise of the terminal that
+                # was really committed is the fact and it is compared with
+                # the promise of this call.
+                terminal_detail, terminal_problems = committed_terminal_detail(
+                    authority, current.get("committed_head") or {},
+                    anchor.get("event_id"), run_id)
+                if terminal_problems:
+                    # The history is proven and it does not hold the
+                    # terminal of this run: the terminal changed.  A
+                    # history that cannot be proven never came here.
+                    raise AdmissionError("TERMINAL_EVENT_CHANGED",
+                                         {"problems": terminal_problems})
+                changed = verify_promised_artefacts(promised_artefacts, terminal_detail)
+                if changed:
+                    raise AdmissionError("PROMISED_ARTEFACT_CHANGED", {"artefacts": changed})
                 # The receipt is read once: its content and its digest
                 # belong to the same bytes, and the epoch that it carries is
                 # the identity that the slot must still hold.

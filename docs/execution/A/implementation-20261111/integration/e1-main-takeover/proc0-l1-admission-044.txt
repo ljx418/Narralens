@@ -1,0 +1,352 @@
+test_a_bad_top_level_sequence_is_not_advanced_by_any_entry (__main__.RunnerCase.test_a_bad_top_level_sequence_is_not_advanced_by_any_entry)
+A state that contradicts its committed head is never advanced. ... ok
+test_a_base_exception_in_the_narrow_layer_is_never_an_ordinary_refusal (__main__.RunnerCase.test_a_base_exception_in_the_narrow_layer_is_never_an_ordinary_refusal)
+A BaseException in the narrow layer is not swallowed. ... ok
+test_a_boot_id_that_cannot_be_read_after_the_child_keeps_its_errno (__main__.RunnerCase.test_a_boot_id_that_cannot_be_read_after_the_child_keeps_its_errno)
+The boot identity of the recorder that cannot be read keeps its facts. ... ok
+test_a_bootstrap_release_never_reaches_the_reservation (__main__.RunnerCase.test_a_bootstrap_release_never_reaches_the_reservation)
+A bootstrap phase release belongs to the recorder, never to this entry. ... ok
+test_a_bootstrap_runtime_class_never_reaches_the_reservation (__main__.RunnerCase.test_a_bootstrap_runtime_class_never_reaches_the_reservation)
+The runtime class of this entry is the one of the tool runtime. ... ok
+test_a_bound_authority_with_another_generation_is_refused (__main__.RunnerCase.test_a_bound_authority_with_another_generation_is_refused)
+A bound authority keeps its generation: a mismatch starts nothing. ... ok
+test_a_cancel_journal_failure_keeps_the_in_flight_owner_responsible (__main__.RunnerCase.test_a_cancel_journal_failure_keeps_the_in_flight_owner_responsible)
+A cancel whose journal fails leaves the in-flight owner waiting for its child. ... ok
+test_a_capture_digest_failure_keeps_the_outer (__main__.RunnerCase.test_a_capture_digest_failure_keeps_the_outer)
+The digests of the original pieces fail: the outer exit is kept. ... ok
+test_a_capture_whose_exit_cannot_be_evaluated_is_never_certified (__main__.RunnerCase.test_a_capture_whose_exit_cannot_be_evaluated_is_never_certified)
+An exit that was never evaluated is never certified. ... ok
+test_a_constrained_read_gives_the_same_bytes_with_and_without_a_base (__main__.RunnerCase.test_a_constrained_read_gives_the_same_bytes_with_and_without_a_base)
+The base is a containment check, not a different path. ... ok
+test_a_constrained_read_whose_ancestor_cannot_be_closed_is_refused (__main__.RunnerCase.test_a_constrained_read_whose_ancestor_cannot_be_closed_is_refused)
+A read whose descriptors cannot all be closed is not a trusted read. ... ok
+test_a_continuous_journal_tail_beyond_the_head_is_refused (__main__.RunnerCase.test_a_continuous_journal_tail_beyond_the_head_is_refused)
+A continuous tail beyond the committed head is not proven history. ... ok
+test_a_contradictory_authority_state_is_refused_everywhere (__main__.RunnerCase.test_a_contradictory_authority_state_is_refused_everywhere)
+A live authority with a terminal slot is a damaged state. ... ok
+test_a_credential_that_changed_after_the_terminal_is_not_published (__main__.RunnerCase.test_a_credential_that_changed_after_the_terminal_is_not_published)
+The credential of the run is a promised artefact as well. ... ok
+test_a_dangling_capture_piece_is_an_occupant (__main__.RunnerCase.test_a_dangling_capture_piece_is_an_occupant)
+A dangling piece of the capture is an occupant, never an absence. ... ok
+test_a_dangling_state_entry_is_not_a_fresh_project (__main__.RunnerCase.test_a_dangling_state_entry_is_not_a_fresh_project)
+A dangling state link is an unresolved entry, never an absent project. ... ok
+test_a_digest_row_failure_keeps_the_outer (__main__.RunnerCase.test_a_digest_row_failure_keeps_the_outer)
+The digests of the pinned rows fail: the outer exit is kept. ... ok
+test_a_directory_handle_that_cannot_be_closed_keeps_the_commit_and_the_barrier (__main__.RunnerCase.test_a_directory_handle_that_cannot_be_closed_keeps_the_commit_and_the_barrier)
+A directory close after a proven sync blocks the cleanup, not the commit. ... ok
+test_a_directory_sync_failure_after_the_final_replace_keeps_the_barrier (__main__.RunnerCase.test_a_directory_sync_failure_after_the_final_replace_keeps_the_barrier)
+A commit whose directory sync fails is unknown and keeps the barrier. ... ok
+test_a_directory_sync_that_fails_leaves_the_durability_unknown (__main__.RunnerCase.test_a_directory_sync_that_fails_leaves_the_durability_unknown)
+A directory fsync that fails is a durability that is not proven. ... ok
+test_a_failed_receipt_write_keeps_the_file_and_blocks_the_next_one (__main__.RunnerCase.test_a_failed_receipt_write_keeps_the_file_and_blocks_the_next_one)
+A receipt that could not be written completely stays and blocks the path. ... ok
+test_a_failed_running_persist_blocks_the_admission (__main__.RunnerCase.test_a_failed_running_persist_blocks_the_admission)
+A run-running persist failure is recorded and never admits the run. ... ok
+test_a_failing_observation_never_skips_the_owner_wait (__main__.RunnerCase.test_a_failing_observation_never_skips_the_owner_wait)
+A failure of a later observation still lets the owner wait exactly once. ... ok
+test_a_foreign_lock_is_never_excluded_from_the_history_judgement (__main__.RunnerCase.test_a_foreign_lock_is_never_excluded_from_the_history_judgement)
+A lock of somebody else is not ours and is never removed. ... ok
+test_a_group_scan_failure_keeps_the_outer (__main__.RunnerCase.test_a_group_scan_failure_keeps_the_outer)
+The scan of the group fails: the outer exit is kept. ... ok
+test_a_group_scan_that_fails_with_an_io_error_keeps_its_diagnosis (__main__.RunnerCase.test_a_group_scan_that_fails_with_an_io_error_keeps_its_diagnosis)
+A real I/O failure of the scan is more than an unknown resource. ... ok
+test_a_journal_detail_that_is_not_an_object_is_refused (__main__.RunnerCase.test_a_journal_detail_that_is_not_an_object_is_refused)
+A journal record whose detail is not an object is refused. ... ok
+test_a_journal_failure_keeps_the_staged_event_and_the_barrier (__main__.RunnerCase.test_a_journal_failure_keeps_the_staged_event_and_the_barrier)
+A journal failure leaves the staged event and the barrier in place. ... ok
+test_a_journal_of_another_format_is_not_advanced_by_any_entry (__main__.RunnerCase.test_a_journal_of_another_format_is_not_advanced_by_any_entry)
+A journal of another format is never advanced by any entry. ... ok
+test_a_journal_of_another_format_is_refused (__main__.RunnerCase.test_a_journal_of_another_format_is_refused)
+A record of another format is not a record of this history. ... ok
+test_a_journal_tail_beyond_the_head_is_not_advanced_by_any_entry (__main__.RunnerCase.test_a_journal_tail_beyond_the_head_is_not_advanced_by_any_entry)
+A continuous tail beyond the committed head is never advanced. ... ok
+test_a_journal_that_is_not_text_is_a_strict_history_failure (__main__.RunnerCase.test_a_journal_that_is_not_text_is_a_strict_history_failure)
+A journal whose buffer is not text is a strict history failure. ... ok
+test_a_late_cancel_between_the_terminal_and_the_publication_is_allowed (__main__.RunnerCase.test_a_late_cancel_between_the_terminal_and_the_publication_is_allowed)
+A late cancel of the same terminal may stand between terminal and publish. ... ok
+test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication (__main__.RunnerCase.test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication)
+A late request is recorded beside the terminal, never on top of it. ... ok
+test_a_late_cancel_that_changes_before_the_commit_blocks_the_publication (__main__.RunnerCase.test_a_late_cancel_that_changes_before_the_commit_blocks_the_publication)
+The publication judges the prefix that it really appends to. ... ok
+test_a_late_cancel_whose_barrier_cannot_be_cleared_is_not_a_success (__main__.RunnerCase.test_a_late_cancel_whose_barrier_cannot_be_cleared_is_not_a_success)
+A late cancel that could not clear its barrier never reports success. ... ok
+test_a_late_cancel_with_a_float_anchor_sequence_is_refused (__main__.RunnerCase.test_a_late_cancel_with_a_float_anchor_sequence_is_refused)
+A committed late cancellation with a float anchor is refused. ... ok
+test_a_lease_of_another_binding_is_not_advanced_by_any_entry (__main__.RunnerCase.test_a_lease_of_another_binding_is_not_advanced_by_any_entry)
+A write lease of another binding is never advanced by any entry. ... ok
+test_a_linked_authority_state_is_never_read_through (__main__.RunnerCase.test_a_linked_authority_state_is_never_read_through)
+The state entry is a link: its content behind it is never read. ... ok
+test_a_live_slot_without_a_binding_is_refused_everywhere (__main__.RunnerCase.test_a_live_slot_without_a_binding_is_refused_everywhere)
+A live slot that belongs to no binding is a damaged state. ... ok
+test_a_lock_close_failure_after_the_publication_is_not_a_success (__main__.RunnerCase.test_a_lock_close_failure_after_the_publication_is_not_a_success)
+A publication whose barrier could not be cleared is never a success. ... ok
+test_a_lock_of_another_authority_never_exempts_this_old_lock (__main__.RunnerCase.test_a_lock_of_another_authority_never_exempts_this_old_lock)
+A real held lock of another authority never exempts the lock here. ... ok
+test_a_lock_release_error_keeps_the_lock_and_blocks_the_next_entry (__main__.RunnerCase.test_a_lock_release_error_keeps_the_lock_and_blocks_the_next_entry)
+An unlink error keeps the barrier and its real errno. ... ok
+test_a_lock_that_became_a_link_is_refused_and_its_target_is_never_read (__main__.RunnerCase.test_a_lock_that_became_a_link_is_refused_and_its_target_is_never_read)
+A lock entry that turned into a link is never read through. ... ok
+test_a_lock_whose_identity_does_not_match_is_still_history (__main__.RunnerCase.test_a_lock_whose_identity_does_not_match_is_still_history)
+A lock that is no longer the one this transaction holds is history. ... ok
+test_a_missing_state_with_a_journal_is_not_a_fresh_project (__main__.RunnerCase.test_a_missing_state_with_a_journal_is_not_a_fresh_project)
+A journal without a state is history: the authority is not initialised. ... ok
+test_a_nested_recorder_epoch_that_changed_is_refused_by_the_publication (__main__.RunnerCase.test_a_nested_recorder_epoch_that_changed_is_refused_by_the_publication)
+The publication re-checks the epoch that the slot persisted. ... ok
+test_a_no_child_commit_keeps_its_observation_beside_the_startup_error (__main__.RunnerCase.test_a_no_child_commit_keeps_its_observation_beside_the_startup_error)
+A run without a child keeps the facts of the commit that failed. ... ok
+test_a_no_child_commit_that_completed_keeps_its_proof (__main__.RunnerCase.test_a_no_child_commit_that_completed_keeps_its_proof)
+A committed no-child transaction keeps its proof. ... ok
+test_a_no_child_commit_that_raises_an_ordinary_error_keeps_the_startup_failure (__main__.RunnerCase.test_a_no_child_commit_that_raises_an_ordinary_error_keeps_the_startup_failure)
+An ordinary failure of the no-child branch keeps the original facts. ... ok
+test_a_normal_late_cancel_returns_after_its_barrier_was_cleared (__main__.RunnerCase.test_a_normal_late_cancel_returns_after_its_barrier_was_cleared)
+A late cancel of a terminal run succeeds and its barrier is really cleared. ... ok
+test_a_parent_chain_that_cannot_be_synced_is_a_classified_refusal (__main__.RunnerCase.test_a_parent_chain_that_cannot_be_synced_is_a_classified_refusal)
+A sync of the parent chain that fails is a refusal, not an error. ... ok
+test_a_parent_log_close_error_keeps_the_wait_and_blocks_the_run (__main__.RunnerCase.test_a_parent_log_close_error_keeps_the_wait_and_blocks_the_run)
+A close error after the child exists never skips the wait and never admits. ... ok
+test_a_post_source_read_window_that_closes_keeps_the_outer (__main__.RunnerCase.test_a_post_source_read_window_that_closes_keeps_the_outer)
+The post source re-read fails: the outer exit is kept and the run is refused. ... ok
+test_a_proc_identity_that_cannot_be_read_keeps_its_errno (__main__.RunnerCase.test_a_proc_identity_that_cannot_be_read_keeps_its_errno)
+The identity of the recorder that cannot be read keeps its facts. ... ok
+test_a_publication_of_a_history_that_cannot_be_proved_stops_at_that_fact (__main__.RunnerCase.test_a_publication_of_a_history_that_cannot_be_proved_stops_at_that_fact)
+A history that cannot be proved is refused before anything else. ... ok
+test_a_publication_of_a_late_cancel_of_another_run_is_refused (__main__.RunnerCase.test_a_publication_of_a_late_cancel_of_another_run_is_refused)
+The publication refuses a late cancellation that belongs to another run. ... ok
+test_a_publication_of_a_proved_history_without_that_terminal_is_refused (__main__.RunnerCase.test_a_publication_of_a_proved_history_without_that_terminal_is_refused)
+A proven history that does not hold the terminal is a changed terminal. ... ok
+test_a_publication_of_a_terminal_of_another_run_is_refused (__main__.RunnerCase.test_a_publication_of_a_terminal_of_another_run_is_refused)
+A proven history whose terminal names another run is a changed terminal. ... ok
+test_a_publication_of_an_uncommitted_tail_is_refused_as_a_broken_history (__main__.RunnerCase.test_a_publication_of_an_uncommitted_tail_is_refused_as_a_broken_history)
+A tail of the journal that is not committed is a broken history. ... ok
+test_a_publication_whose_barrier_stayed_held_closes_the_successor (__main__.RunnerCase.test_a_publication_whose_barrier_stayed_held_closes_the_successor)
+A publication that committed behind a barrier that stayed is closed. ... ok
+test_a_publication_whose_clearance_could_not_be_observed_closes_the_successor (__main__.RunnerCase.test_a_publication_whose_clearance_could_not_be_observed_closes_the_successor)
+A publication whose barrier cannot be observed any more is closed. ... ok
+test_a_publication_whose_history_cannot_be_read_is_refused (__main__.RunnerCase.test_a_publication_whose_history_cannot_be_read_is_refused)
+The publication reads its history strictly and a read failure blocks it. ... ok
+test_a_publication_whose_late_cancel_belongs_to_another_terminal_is_refused (__main__.RunnerCase.test_a_publication_whose_late_cancel_belongs_to_another_terminal_is_refused)
+A late cancel of another terminal does not publish this run. ... ok
+test_a_publication_without_a_proven_commit_is_never_proven_by_a_read_back (__main__.RunnerCase.test_a_publication_without_a_proven_commit_is_never_proven_by_a_read_back)
+A publication that was not proven is not proven by the disk. ... ok
+test_a_publish_does_not_overwrite_an_event_that_came_in_between (__main__.RunnerCase.test_a_publish_does_not_overwrite_an_event_that_came_in_between)
+An authority that changed after the receipt is never overwritten by the publish. ... ok
+test_a_publish_refused_before_the_commit_keeps_the_receipt_and_the_blocked_authority (__main__.RunnerCase.test_a_publish_refused_before_the_commit_keeps_the_receipt_and_the_blocked_authority)
+A publish refused at its entry leaves the receipt and the blocked authority. ... ok
+test_a_publish_that_fails_inside_the_commit_keeps_the_pending_audit (__main__.RunnerCase.test_a_publish_that_fails_inside_the_commit_keeps_the_pending_audit)
+A journal failure inside the publish leaves the pending audit in place. ... ok
+test_a_raw_running_persist_error_is_recorded_and_blocks_the_admission (__main__.RunnerCase.test_a_raw_running_persist_error_is_recorded_and_blocks_the_admission)
+A raw OSError from the persist is recorded as RAW_ and blocks the admission. ... ok
+test_a_receipt_failure_keeps_the_publication_open_and_blocks (__main__.RunnerCase.test_a_receipt_failure_keeps_the_publication_open_and_blocks)
+A receipt that cannot be written keeps the publication open and blocks. ... ok
+test_a_receipt_failure_leaves_the_authority_blocked_and_starts_no_second_child (__main__.RunnerCase.test_a_receipt_failure_leaves_the_authority_blocked_and_starts_no_second_child)
+A receipt that cannot be written is not admitted and keeps the authority blocked. ... ok
+test_a_receipt_that_changed_after_it_was_written_is_refused (__main__.RunnerCase.test_a_receipt_that_changed_after_it_was_written_is_refused)
+The receipt that was written is the receipt that is published. ... ok
+test_a_recorder_behind_a_link_is_not_the_recorder_of_this_project (__main__.RunnerCase.test_a_recorder_behind_a_link_is_not_the_recorder_of_this_project)
+A recorder behind a link is refused, whatever its bytes are. ... ok
+test_a_reservation_whose_barrier_is_not_cleared_starts_no_child (__main__.RunnerCase.test_a_reservation_whose_barrier_is_not_cleared_starts_no_child)
+A reservation that kept its barrier starts no recorder at all. ... ok
+test_a_running_observation_that_fails_once_never_publishes_the_run (__main__.RunnerCase.test_a_running_observation_that_fails_once_never_publishes_the_run)
+A RUNNING observation that fails once blocks the publication. ... ok
+test_a_sidecar_that_changed_after_the_terminal_is_not_published (__main__.RunnerCase.test_a_sidecar_that_changed_after_the_terminal_is_not_published)
+The artefacts that the terminal promised are the facts of the run. ... ok
+test_a_slot_epoch_that_changed_is_refused_by_the_publication (__main__.RunnerCase.test_a_slot_epoch_that_changed_is_refused_by_the_publication)
+The publication re-checks the recorder epoch of the slot. ... ok
+test_a_slot_of_an_unknown_phase_is_refused_by_every_entry (__main__.RunnerCase.test_a_slot_of_an_unknown_phase_is_refused_by_every_entry)
+A slot of a phase that the contract does not know is refused. ... ok
+test_a_slot_with_a_publication_of_another_type_is_refused_by_every_entry (__main__.RunnerCase.test_a_slot_with_a_publication_of_another_type_is_refused_by_every_entry)
+A publication of the slot of another type is refused. ... ok
+test_a_source_that_cannot_be_read_after_the_run_refuses_the_metadata (__main__.RunnerCase.test_a_source_that_cannot_be_read_after_the_run_refuses_the_metadata)
+A file of the inventory that cannot be read again refuses the run. ... ok
+test_a_source_that_changed_after_the_verification_refuses_the_metadata (__main__.RunnerCase.test_a_source_that_changed_after_the_verification_refuses_the_metadata)
+A file that changed after the verification refuses the run. ... ok
+test_a_staged_publication_is_never_disclosed_as_a_published_one (__main__.RunnerCase.test_a_staged_publication_is_never_disclosed_as_a_published_one)
+A staged publication is not a published one. ... ok
+test_a_start_failure_and_a_log_close_failure_keep_both_facts (__main__.RunnerCase.test_a_start_failure_and_a_log_close_failure_keep_both_facts)
+The failure of the start stays primary when the log close fails too. ... ok
+test_a_state_of_another_phase_or_head_is_refused_without_a_comparison (__main__.RunnerCase.test_a_state_of_another_phase_or_head_is_refused_without_a_comparison)
+A phase or a head of another type is refused and never compared. ... ok
+test_a_state_that_is_replaced_after_its_check_is_refused (__main__.RunnerCase.test_a_state_that_is_replaced_after_its_check_is_refused)
+A file that is replaced after its check is refused before it is read. ... ok
+test_a_state_that_is_replaced_after_its_link_check_is_refused (__main__.RunnerCase.test_a_state_that_is_replaced_after_its_link_check_is_refused)
+A state that is replaced after its link check is refused by the open. ... ok
+test_a_status_of_a_state_that_is_rewritten_while_it_is_read_is_not_ready (__main__.RunnerCase.test_a_status_of_a_state_that_is_rewritten_while_it_is_read_is_not_ready)
+A state that is rewritten while it is read is not a ready authority. ... ok
+test_a_terminal_anchor_of_another_sequence_is_refused_before_a_write (__main__.RunnerCase.test_a_terminal_anchor_of_another_sequence_is_refused_before_a_write)
+A slot whose anchor is not a committed event is refused by every entry. ... /usr/lib/python3.12/argparse.py:1899: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/proc0-admission-s58ggway/project/var/process-admission/logs/run-a.recorder.log'>
+  def _get_positional_actions(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_terminal_journal_failure_leaves_no_receipt_and_no_admission (__main__.RunnerCase.test_a_terminal_journal_failure_leaves_no_receipt_and_no_admission)
+The terminal event is not admitted when its journal append fails. ... ok
+test_a_terminal_whose_barrier_is_not_cleared_writes_no_receipt (__main__.RunnerCase.test_a_terminal_whose_barrier_is_not_cleared_writes_no_receipt)
+A terminal that kept its barrier has no receipt and no admission. ... ok
+test_a_truthy_slot_that_is_not_an_object_is_refused_by_every_entry (__main__.RunnerCase.test_a_truthy_slot_that_is_not_an_object_is_refused_by_every_entry)
+A slot that is not an object is refused by every entry. ... ok
+test_a_visible_authority_level_is_proved_again_by_the_next_write (__main__.RunnerCase.test_a_visible_authority_level_is_proved_again_by_the_next_write)
+A directory that an earlier call left behind is proved again. ... ok
+test_a_wait_failure_leaves_the_exit_unknown_and_is_never_waited_twice (__main__.RunnerCase.test_a_wait_failure_leaves_the_exit_unknown_and_is_never_waited_twice)
+The wait of the returned child fails: the exit stays unknown. ... ok
+test_a_write_lease_of_another_release_is_refused (__main__.RunnerCase.test_a_write_lease_of_another_release_is_refused)
+A write lease is a permission of one binding. ... ok
+test_all_sixteen_cases_have_a_direct_mapping (__main__.RunnerCase.test_all_sixteen_cases_have_a_direct_mapping) ... ok
+test_an_abandoned_barrier_keeps_the_facts_of_its_cleanup (__main__.RunnerCase.test_an_abandoned_barrier_keeps_the_facts_of_its_cleanup)
+The cleanup of an abandoned barrier keeps its own facts. ... ok
+test_an_abandoned_barrier_names_a_close_and_an_unlink_failure (__main__.RunnerCase.test_an_abandoned_barrier_names_a_close_and_an_unlink_failure)
+Both failures of the cleanup of a barrier are named. ... ok
+test_an_abandoned_barrier_never_removes_the_lock_of_somebody_else (__main__.RunnerCase.test_an_abandoned_barrier_never_removes_the_lock_of_somebody_else)
+The lock of somebody else is never removed by the abandon. ... ok
+test_an_abandoned_barrier_publishes_the_ownership_that_it_observed (__main__.RunnerCase.test_an_abandoned_barrier_publishes_the_ownership_that_it_observed)
+The cleanup of an abandoned barrier names what it really observed. ... ok
+test_an_abandoned_barrier_whose_identity_cannot_be_observed_stays_unknown (__main__.RunnerCase.test_an_abandoned_barrier_whose_identity_cannot_be_observed_stays_unknown)
+A barrier whose identity cannot be observed stays unknown. ... ok
+test_an_allocation_of_another_phase_never_reaches_the_reservation (__main__.RunnerCase.test_an_allocation_of_another_phase_never_reaches_the_reservation)
+The allocation of a run must sit in the phase of its release. ... ok
+test_an_ancestor_link_in_the_authority_path_is_refused_without_reading_it (__main__.RunnerCase.test_an_ancestor_link_in_the_authority_path_is_refused_without_reading_it)
+An ancestor of the authority that is a link moves the authority out. ... ok
+test_an_ancestor_that_cannot_be_inspected_is_closed_exactly_once (__main__.RunnerCase.test_an_ancestor_that_cannot_be_inspected_is_closed_exactly_once)
+A descriptor is registered before it is inspected. ... ok
+test_an_artefact_that_changed_after_the_receipt_is_not_published (__main__.RunnerCase.test_an_artefact_that_changed_after_the_receipt_is_not_published)
+The publication still binds the bytes that the terminal promised. ... ok
+test_an_existing_unbound_authority_is_never_a_fresh_project (__main__.RunnerCase.test_an_existing_unbound_authority_is_never_a_fresh_project)
+An authority without a binding is refused, never silently adopted. ... ok
+test_an_inconsistent_authority_state_is_refused_everywhere (__main__.RunnerCase.test_an_inconsistent_authority_state_is_refused_everywhere)
+A RUNNING authority with an empty slot is refused and never reset. ... ok
+test_an_observation_of_an_authority_that_a_successor_advances_is_not_ready (__main__.RunnerCase.test_an_observation_of_an_authority_that_a_successor_advances_is_not_ready)
+The shared snapshot is not stable while a successor advances the slot. ... ok
+test_an_observation_of_an_authority_whose_lock_is_taken_is_blocked (__main__.RunnerCase.test_an_observation_of_an_authority_whose_lock_is_taken_is_blocked)
+A lock that the last probe really sees closes the admission. ... ok
+test_an_ordinary_error_after_the_child_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_error_after_the_child_is_a_structured_refusal)
+An ordinary error keeps its phase, its type and the one wait. ... ok
+test_an_ordinary_error_after_the_child_never_skips_the_owner_wait (__main__.RunnerCase.test_an_ordinary_error_after_the_child_never_skips_the_owner_wait)
+An ordinary exception after the child was returned still waits exactly once. ... ok
+test_an_ordinary_error_at_the_log_close_still_waits_once (__main__.RunnerCase.test_an_ordinary_error_at_the_log_close_still_waits_once)
+An ordinary exception at the close is recorded and never skips the wait. ... ok
+test_an_ordinary_failure_of_the_credential_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_failure_of_the_credential_is_a_structured_refusal)
+The credential cannot be written and the run is refused. ... ok
+test_an_ordinary_failure_of_the_evaluation_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_failure_of_the_evaluation_is_a_structured_refusal)
+The evaluation of the originals fails with a structured refusal. ... ok
+test_an_ordinary_failure_of_the_publication_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_failure_of_the_publication_is_a_structured_refusal)
+The publication really commits and the caller still refuses honestly. ... ok
+test_an_ordinary_failure_of_the_receipt_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_failure_of_the_receipt_is_a_structured_refusal)
+The receipt cannot be written and nothing is published. ... ok
+test_an_ordinary_failure_of_the_sidecar_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_failure_of_the_sidecar_is_a_structured_refusal)
+The sidecar cannot be written and the run is refused. ... ok
+test_an_ordinary_failure_of_the_terminal_commit_is_a_structured_refusal (__main__.RunnerCase.test_an_ordinary_failure_of_the_terminal_commit_is_a_structured_refusal)
+The terminal really commits and the caller still refuses honestly. ... ok
+test_an_unacquired_lock_never_exempts_an_old_lock (__main__.RunnerCase.test_an_unacquired_lock_never_exempts_an_old_lock)
+An object that never acquired a lock proves nothing at all. ... ok
+test_an_unlink_error_after_the_lock_is_gone_still_admits_the_run (__main__.RunnerCase.test_an_unlink_error_after_the_lock_is_gone_still_admits_the_run)
+A barrier that is provably gone is released, with its diagnostic. ... ok
+test_an_unobservable_unlink_error_is_not_a_success_and_claims_no_lock (__main__.RunnerCase.test_an_unobservable_unlink_error_is_not_a_success_and_claims_no_lock)
+A barrier that cannot be observed is unknown, never "still there". ... ok
+test_an_unqualified_credential_publishes_nothing (__main__.RunnerCase.test_an_unqualified_credential_publishes_nothing)
+A specified failure that the credential does not qualify is refused. ... ok
+test_an_unreadable_recorder_epoch_keeps_its_errno_and_waits_once (__main__.RunnerCase.test_an_unreadable_recorder_epoch_keeps_its_errno_and_waits_once)
+The identity of the recorder that cannot be read keeps its facts. ... ok
+test_another_owner_cannot_reset_the_bound_authority (__main__.RunnerCase.test_another_owner_cannot_reset_the_bound_authority)
+The bound owner belongs to the binding: another owner starts nothing. ... ok
+test_begin_write_is_not_blocked_by_the_lock_it_holds (__main__.RunnerCase.test_begin_write_is_not_blocked_by_the_lock_it_holds)
+A first lease on a fresh root is granted while the lock is held. ... ok
+test_proc0_01_a_signed_corepack_command_uses_the_fixed_outer_interpreter (__main__.RunnerCase.test_proc0_01_a_signed_corepack_command_uses_the_fixed_outer_interpreter)
+A MAIN-signed corepack or node command is recorded exactly as signed. ... ok
+test_proc0_01_the_caller_cannot_inject_a_shell_or_a_raw_argv (__main__.RunnerCase.test_proc0_01_the_caller_cannot_inject_a_shell_or_a_raw_argv) ... usage: run-delivery.py [-h]
+                       {status,begin-write,end-write,run,request-cancel,rebind}
+                       ...
+run-delivery.py: error: unrecognized arguments: --shell /bin/sh
+usage: run-delivery.py [-h]
+                       {status,begin-write,end-write,run,request-cancel,rebind}
+                       ...
+run-delivery.py: error: unrecognized arguments: --argv anything
+usage: run-delivery.py [-h]
+                       {status,begin-write,end-write,run,request-cancel,rebind}
+                       ...
+run-delivery.py: error: unrecognized arguments: --cwd /tmp
+ok
+test_proc0_01_unknown_command_and_bad_release_are_refused (__main__.RunnerCase.test_proc0_01_unknown_command_and_bad_release_are_refused) ... ok
+test_proc0_02_an_absolute_protected_pin_is_accepted_and_verified (__main__.RunnerCase.test_proc0_02_an_absolute_protected_pin_is_accepted_and_verified)
+A MAIN listed absolute pin is a legal protected input, not a repo path. ... ok
+test_proc0_02_source_protected_and_recorder_drift_are_refused (__main__.RunnerCase.test_proc0_02_source_protected_and_recorder_drift_are_refused) ... ok
+test_proc0_02_the_artefact_root_must_be_the_project_var_area (__main__.RunnerCase.test_proc0_02_the_artefact_root_must_be_the_project_var_area)
+The artefact root is project/var/process-admission, never without var. ... ok
+test_proc0_03_existing_capture_and_unsafe_basenames_are_refused (__main__.RunnerCase.test_proc0_03_existing_capture_and_unsafe_basenames_are_refused) ... ok
+test_proc0_04_a_second_client_finds_the_slot_busy (__main__.RunnerCase.test_proc0_04_a_second_client_finds_the_slot_busy) ... ok
+test_proc0_05_the_write_lease_identity_is_enforced (__main__.RunnerCase.test_proc0_05_the_write_lease_identity_is_enforced) ... ok
+test_proc0_06_a_missing_wrapper_epoch_never_spawns (__main__.RunnerCase.test_proc0_06_a_missing_wrapper_epoch_never_spawns) ... ok
+test_proc0_06_unknown_state_blocks_and_locks_are_never_removed (__main__.RunnerCase.test_proc0_06_unknown_state_blocks_and_locks_are_never_removed) ... ok
+test_proc0_07_status_never_claims_the_epoch_is_gone (__main__.RunnerCase.test_proc0_07_status_never_claims_the_epoch_is_gone) ... ok
+test_proc0_08_a_log_close_failure_after_the_child_keeps_the_wait (__main__.RunnerCase.test_proc0_08_a_log_close_failure_after_the_child_keeps_the_wait)
+A close error after the child exists is never a NO CHILD case. ... ok
+test_proc0_08_an_unverified_recorder_epoch_still_waits_but_blocks (__main__.RunnerCase.test_proc0_08_an_unverified_recorder_epoch_still_waits_but_blocks) ... ok
+test_proc0_08_popen_failure_has_no_child (__main__.RunnerCase.test_proc0_08_popen_failure_has_no_child) ... ok
+test_proc0_09_cancel_only_records_a_request (__main__.RunnerCase.test_proc0_09_cancel_only_records_a_request) ... ok
+test_proc0_10_a_recorder_killed_by_a_signal_is_never_decoded (__main__.RunnerCase.test_proc0_10_a_recorder_killed_by_a_signal_is_never_decoded) ... ok
+test_proc0_10_metadata_and_resource_state_are_separate (__main__.RunnerCase.test_proc0_10_metadata_and_resource_state_are_separate) ... ok
+test_proc0_10_the_inner_and_outer_exit_domains_stay_separate (__main__.RunnerCase.test_proc0_10_the_inner_and_outer_exit_domains_stay_separate) ... ok
+test_proc0_11_source_drift_during_the_run_is_saved (__main__.RunnerCase.test_proc0_11_source_drift_during_the_run_is_saved) ... ok
+test_proc0_12_a_live_group_member_keeps_the_slot_unknown (__main__.RunnerCase.test_proc0_12_a_live_group_member_keeps_the_slot_unknown) ... ok
+test_proc0_12_an_undeterminable_group_is_never_signed_clean (__main__.RunnerCase.test_proc0_12_an_undeterminable_group_is_never_signed_clean) ... ok
+test_proc0_13_a_slot_of_another_command_cannot_lend_its_assertion (__main__.RunnerCase.test_proc0_13_a_slot_of_another_command_cannot_lend_its_assertion) ... ok
+test_proc0_13_a_slot_of_another_run_cannot_lend_its_assertion (__main__.RunnerCase.test_proc0_13_a_slot_of_another_run_cannot_lend_its_assertion) ... ok
+test_proc0_13_each_exit_is_bound_to_its_own_run (__main__.RunnerCase.test_proc0_13_each_exit_is_bound_to_its_own_run) ... ok
+test_proc0_16_a_capture_is_never_overwritten_and_rebind_is_exact (__main__.RunnerCase.test_proc0_16_a_capture_is_never_overwritten_and_rebind_is_exact) ... ok
+test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event (__main__.RunnerCase.test_proc0_16_a_pending_audit_is_never_cleared_by_a_later_event)
+A journal failure after the child exists keeps the owner responsible for it. ... ok
+test_proc0_16_a_state_change_during_the_preflight_refuses_the_late_client (__main__.RunnerCase.test_proc0_16_a_state_change_during_the_preflight_refuses_the_late_client) ... ok
+test_proc0_16_two_tickets_share_one_authority (__main__.RunnerCase.test_proc0_16_two_tickets_share_one_authority) ... ok
+test_rebind_is_not_blocked_by_the_lock_it_holds (__main__.RunnerCase.test_rebind_is_not_blocked_by_the_lock_it_holds)
+An explicit rebind of a bound authority enters its own path. ... ok
+test_the_admission_is_published_after_the_receipt_binds_the_terminal_event (__main__.RunnerCase.test_the_admission_is_published_after_the_receipt_binds_the_terminal_event)
+The receipt binds the committed terminal event; only then is READY published. ... ok
+test_the_authority_chain_is_proved_again_before_a_reservation (__main__.RunnerCase.test_the_authority_chain_is_proved_again_before_a_reservation)
+A directory that an earlier call left behind is proved again. ... ok
+test_the_authority_must_be_anchored_in_the_project (__main__.RunnerCase.test_the_authority_must_be_anchored_in_the_project)
+The authority of this project is not a link out of the project. ... ok
+test_the_content_probe_sees_the_state_of_a_normal_run (__main__.RunnerCase.test_the_content_probe_sees_the_state_of_a_normal_run)
+The content probe really sees the logical state of a normal run. ... ok
+test_the_credential_directory_that_cannot_be_closed_publishes_nothing (__main__.RunnerCase.test_the_credential_directory_that_cannot_be_closed_publishes_nothing)
+The close of the credential directory is not swallowed. ... ok
+test_the_first_run_binds_the_approved_release_once (__main__.RunnerCase.test_the_first_run_binds_the_approved_release_once)
+A really absent authority adopts the ticket once, in the STARTING commit. ... ok
+test_the_first_run_is_not_blocked_by_the_lock_it_holds (__main__.RunnerCase.test_the_first_run_is_not_blocked_by_the_lock_it_holds)
+The first run reaches the recorder instead of refusing its own lock. ... ok
+test_the_lock_barrier_that_cannot_be_closed_starts_no_child (__main__.RunnerCase.test_the_lock_barrier_that_cannot_be_closed_starts_no_child)
+The close of the barrier handle blocks the cleanup of the lock. ... ok
+test_the_original_anchor_is_disclosed_even_when_another_run_owns_the_slot (__main__.RunnerCase.test_the_original_anchor_is_disclosed_even_when_another_run_owns_the_slot)
+The anchor of the original transaction comes from its carrier. ... ok
+test_the_original_anchor_is_disclosed_while_a_successor_holds_the_lock (__main__.RunnerCase.test_the_original_anchor_is_disclosed_while_a_successor_holds_the_lock)
+A successor that holds the lock closes the current admission. ... ok
+test_the_per_run_receipt_is_created_once_and_never_overwritten (__main__.RunnerCase.test_the_per_run_receipt_is_created_once_and_never_overwritten)
+The receipt path is taken once: a second write is refused, the file stays. ... ok
+test_the_publication_that_committed_and_then_failed_keeps_its_observation (__main__.RunnerCase.test_the_publication_that_committed_and_then_failed_keeps_its_observation)
+The publication keeps its own observation entry after a failure. ... ok
+test_the_publication_that_really_committed_is_disclosed_as_ready (__main__.RunnerCase.test_the_publication_that_really_committed_is_disclosed_as_ready)
+The publication that really committed is not a persistent block. ... ok
+test_the_real_lock_of_this_authority_still_exempts_its_own_lock (__main__.RunnerCase.test_the_real_lock_of_this_authority_still_exempts_its_own_lock)
+The real lock of this authority still proves itself. ... ok
+test_the_receipt_directory_that_cannot_be_closed_publishes_nothing (__main__.RunnerCase.test_the_receipt_directory_that_cannot_be_closed_publishes_nothing)
+The close of the receipt directory is not swallowed. ... ok
+test_the_release_is_read_exactly_once (__main__.RunnerCase.test_the_release_is_read_exactly_once)
+The digest and the parsed release belong to the same bytes. ... ok
+test_the_runner_declares_no_signal_fork_or_reaper_api (__main__.RunnerCase.test_the_runner_declares_no_signal_fork_or_reaper_api) ... ok
+test_the_sidecar_directory_that_cannot_be_closed_publishes_nothing (__main__.RunnerCase.test_the_sidecar_directory_that_cannot_be_closed_publishes_nothing)
+The close of the sidecar directory is not swallowed. ... ok
+test_the_starting_reservation_that_cannot_be_committed_starts_no_child (__main__.RunnerCase.test_the_starting_reservation_that_cannot_be_committed_starts_no_child)
+A reservation that cannot be committed starts no child and waits for none. ... ok
+test_the_state_sequence_must_agree_with_the_committed_head (__main__.RunnerCase.test_the_state_sequence_must_agree_with_the_committed_head)
+The committed state and the committed head are one fact. ... ok
+test_the_status_reports_a_lock_in_place_and_writes_nothing (__main__.RunnerCase.test_the_status_reports_a_lock_in_place_and_writes_nothing)
+The read-only status reports an effective block and changes nothing. ... ok
+test_the_status_reports_a_stable_authority_with_its_raw_facts (__main__.RunnerCase.test_the_status_reports_a_stable_authority_with_its_raw_facts)
+Without a lock the status has a stable snapshot and keeps the raw facts. ... ok
+test_the_terminal_that_really_committed_is_disclosed_with_its_anchor (__main__.RunnerCase.test_the_terminal_that_really_committed_is_disclosed_with_its_anchor)
+The terminal anchor is proved by the observation, not guessed. ... ok
+test_two_slots_that_ask_for_different_assertions_are_refused (__main__.RunnerCase.test_two_slots_that_ask_for_different_assertions_are_refused)
+Two different qualifications of one run are refused before it runs. ... ok
+test_unsafe_capture_names_are_refused_before_any_spawn (__main__.RunnerCase.test_unsafe_capture_names_are_refused_before_any_spawn)
+A trailing newline, a dot, a slash or a non-ASCII name is refused. ... ok
+
+----------------------------------------------------------------------
+Ran 179 tests in 36.827s
+
+OK
