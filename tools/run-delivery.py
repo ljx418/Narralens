@@ -72,6 +72,11 @@ PUBLICATION_STATES = ("NONE", "PENDING", "COMMITTED", "BLOCKED")
 TERMINAL_EVENT_ACTIONS = ("run-terminal", "run-no-child")
 
 STATE_PHASES = ("IDLE", "WRITING", "STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
+# The phases a slot of the authority may carry.  A live slot is STARTING,
+# RUNNING or UNKNOWN, a closed one is TERMINAL: the phase of a slot is one
+# of these four and nothing else.  The same set is written down in the
+# checker, so that the two validators are compared field by field.
+SLOT_PHASES = ("STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
 STATE_ADMISSIONS = ("READY", "BLOCKED")
 
 # The one phase this entry is authorised to execute and the one runtime it
@@ -711,10 +716,13 @@ def validate_state_relations(state):
         event_id = head.get("event_id")
         if event_id is not None and not (isinstance(event_id, str) and event_id):
             problems.append("committed head event id is not a string")
-        if sequence == 0 and event_id is not None:
-            problems.append("an empty committed head must not name an event")
-        if sequence > 0 and event_id is None:
-            problems.append("a committed head must name its event")
+        # The sequence is compared only after it is proved to be an
+        # integer: a head of another type is refused and never compared.
+        if _is_strict_int(sequence):
+            if sequence == 0 and event_id is not None:
+                problems.append("an empty committed head must not name an event")
+            if sequence > 0 and event_id is None:
+                problems.append("a committed head must name its event")
     admission = state.get("admission")
     phase = state.get("phase")
     slot = state.get("slot")
@@ -761,6 +769,11 @@ def validate_state_relations(state):
                           and _is_strict_int(terminal.get("sequence"))):
                     problems.append("the slot terminal anchor is incomplete")
             slot_phase = slot.get("phase")
+            if not isinstance(slot_phase, str) or slot_phase not in SLOT_PHASES:
+                # The phase of a slot is one of the four phases of the
+                # contract: a slot of another phase is not a slot of this
+                # contract and it is never read as one.
+                problems.append("the slot has an unknown phase")
             if slot_phase in ("STARTING", "RUNNING", "UNKNOWN"):
                 if phase != slot_phase:
                     problems.append("the authority phase must follow the live slot")
@@ -1950,11 +1963,18 @@ def committed_journal_records(authority, head):
         try:
             raw_bytes, _identity = read_constrained_bytes(
                 path, base=authority_project_root(authority))
-            raw_lines = raw_bytes.decode("utf-8").splitlines()
         except OSError as error:
             return [], ["the journal cannot be read: %s" % type(error).__name__]
         except AdmissionError as error:
             return [], ["the journal cannot be read: %s" % error.reason]
+        try:
+            raw_lines = raw_bytes.decode("utf-8").splitlines()
+        except UnicodeDecodeError as error:
+            # The buffer of the journal is not text: the history cannot be
+            # read and it is a strict failure of the history.  It never
+            # becomes an exception that truncates the report of the
+            # transaction that was really proven.
+            return [], ["the journal cannot be decoded: %s" % type(error).__name__]
     for number, line in enumerate(raw_lines, start=1):
         if not line.strip():
             continue
@@ -2192,7 +2212,10 @@ def observed_authority(authority):
     effective_admission = state_admission
     effective_blocked_reason = state_blocked_reason
     if not stable:
-        if snapshot["reason"] == "LOCK_IN_PLACE":
+        if lock_present or snapshot["reason"] == "LOCK_IN_PLACE":
+            # The barrier of the authority is really there: the last probe
+            # of the lock saw it, or the snapshot itself saw it.  The lock
+            # is the more specific fact and it closes the admission.
             effective_admission = "BLOCKED"
             effective_blocked_reason = "LOCK_IN_PLACE"
         else:
@@ -2402,10 +2425,19 @@ def _require_only_same_anchor_events(records, terminal_event_id, terminal_sequen
         if detail.get("terminal_event_id") != terminal_event_id:
             raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
                                  {"action": record.get("action"), "sequence": sequence})
-        if detail.get("terminal_sequence") != terminal_sequence:
+        # The anchor sequence of the late cancellation is a strict integer
+        # before it is compared: a float or a string never passes the same
+        # anchor gate as the integer it would be equal to.
+        detail_sequence = detail.get("terminal_sequence")
+        if not _is_strict_int(detail_sequence):
+            raise AdmissionError("PUBLICATION_EVENT_ANCHOR_INVALID",
+                                 {"action": record.get("action"), "sequence": sequence,
+                                  "detail_terminal_sequence": detail_sequence,
+                                  "terminal_sequence": terminal_sequence})
+        if detail_sequence != terminal_sequence:
             raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
                                  {"action": record.get("action"), "sequence": sequence,
-                                  "detail_terminal_sequence": detail.get("terminal_sequence"),
+                                  "detail_terminal_sequence": detail_sequence,
                                   "terminal_sequence": terminal_sequence})
         if terminal_run_id is not None and detail.get("run_id") != terminal_run_id:
             raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
@@ -2879,13 +2911,42 @@ def _epoch_fact(epoch, names):
     return None
 
 
-def compare_slot_epoch(slot, epoch):
+def compare_epoch_identity(left, right, label):
+    """Two epochs must be the same observation of the same process.
+
+    The identity facts are compared field by field: a field that is not an
+    integer and a field with another value are two different refusals, and
+    the boot identity belongs to the same fact.  A fact that one of the two
+    epochs does not carry is not compared and it is not invented.
+    """
+    problems = []
+    for field in ("pid", "start_ticks", "ppid", "group", "session"):
+        first = left.get(field)
+        second = right.get(field)
+        if first is None and second is None:
+            continue
+        if not _is_strict_int(first) or not _is_strict_int(second):
+            problems.append("%s: the %s is not an integer fact" % (label, field))
+            continue
+        if first != second:
+            problems.append("%s: the %s differs" % (label, field))
+    if left.get("boot_id") != right.get("boot_id"):
+        problems.append("%s: the boot identity differs" % label)
+    return problems
+
+
+def compare_slot_epoch(slot, epoch, owner_epoch=None):
     """The saved epoch of the slot must be the epoch that produced the receipt.
 
     The comparison is made field by field: a field that the slot does not
     carry, a field that is not an integer and a field with another value are
     three different refusals, and the boot identity and the verification flag
     are part of the same fact.
+
+    The nested epoch that the owner persisted in the slot and the epoch that
+    the owner verified are compared with the epoch of the receipt as well:
+    the flat fields of the slot alone do not carry the epoch that the run
+    really observed.
     """
     problems = []
     if not isinstance(slot, dict):
@@ -2910,6 +2971,27 @@ def compare_slot_epoch(slot, epoch):
     saved_boot = slot.get("boot_id")
     if expected_boot != saved_boot:
         problems.append("the boot identity of the slot differs from the verified epoch")
+    # The epoch that the owner persisted in the slot is a second record of
+    # the same observation: it is compared with the epoch of the receipt and
+    # it may not contradict it.
+    nested = slot.get("recorder_epoch")
+    if not isinstance(nested, dict):
+        problems.append("the slot carries no recorder epoch")
+    else:
+        problems.extend(compare_epoch_identity(
+            nested, epoch, "the recorder epoch of the slot"))
+        if nested.get("identity_verified") is not True:
+            problems.append("the recorder epoch of the slot is not verified")
+    # The epoch that the owner verified is the third record of the same
+    # observation: it is compared with the epoch of the receipt.
+    if owner_epoch is not None:
+        if not isinstance(owner_epoch, dict):
+            problems.append("the owner carries no verified recorder epoch")
+        else:
+            problems.extend(compare_epoch_identity(
+                owner_epoch, epoch, "the verified epoch of the owner"))
+            if owner_epoch.get("identity_verified") is not True:
+                problems.append("the verified epoch of the owner is not verified")
     return problems
 
 
@@ -3821,6 +3903,11 @@ def _write_receipt(artefact_root, run_id, command_id, capture_basename, event_id
         "created_at": now_iso(),
     }
     path = directory / (str(run_id) + ".json")
+    # The bytes of this receipt are the bytes that the producer builds: the
+    # digest of that preimage is the digest that the receipt carries, so a
+    # receipt that changed behind the back of the owner is refused later.
+    document = _encode_json(payload)
+    preimage_sha = sha256_bytes(document)
     # The per-run receipt is created once and is never overwritten.  A receipt
     # that could not be written completely stays on disk and blocks: it is
     # never deleted and rewritten behind the back of the operator.
@@ -3839,7 +3926,7 @@ def _write_receipt(artefact_root, run_id, command_id, capture_basename, event_id
                              {"path": str(path), "errno": error.errno})
     try:
         with stream:
-            stream.write(_encode_json(payload))
+            stream.write(document)
             stream.flush()
             os.fsync(stream.fileno())
     except OSError as error:
@@ -3851,7 +3938,7 @@ def _write_receipt(artefact_root, run_id, command_id, capture_basename, event_id
         raise AdmissionError("RECEIPT_DIRECTORY_NOT_DURABLE",
                              {"path": str(directory), "errno": error.errno})
     sync_artefact_parents(created)
-    return path
+    return path, preimage_sha
 
 
 def command_run(args):
@@ -4171,20 +4258,11 @@ def command_run(args):
                 detail = dict(startup_error.detail) if isinstance(startup_error.detail, dict) else {}
                 detail["observation_error"] = no_child_observation_error
                 startup_error = AdmissionError(startup_error.reason, detail)
-        if no_child_ordinary_error is not None:
-            # The ordinary failure keeps the startup error, the proof of the
-            # commit that may really have completed and the clearance of the
-            # barrier side by side: none of them replaces another one.
-            ordinary_observation = failed_transaction_observation(
-                "run-no-child", "no-child-outcome", authority, no_child_lock,
-                no_child_ordinary_error, run_id, proof=no_child_proof)
-            if startup_error is None:
-                startup_error = AdmissionError("POPEN_FAILED_NO_CHILD", {})
-            detail = (dict(startup_error.detail)
-                      if isinstance(startup_error.detail, dict) else {})
-            detail["ordinary_error"] = no_child_ordinary_error
-            detail["commit_observation"] = ordinary_observation
-            startup_error = AdmissionError(startup_error.reason, detail)
+        # The proof of the no-child transaction has one output path.  The
+        # commit that really completed is disclosed with its event, its
+        # sequence and the clearance of its barrier, whether or not the
+        # observation after it failed.  A failure of that observation is
+        # reported beside the proof and never in place of it.
         if no_child_error is not None:
             # The commit that failed keeps its observation beside the real
             # startup error: the durability of a transaction that never
@@ -4192,11 +4270,28 @@ def command_run(args):
             no_child_observation = failed_transaction_observation(
                 "run-no-child", "no-child-commit", authority, no_child_lock,
                 no_child_error, run_id, proof=no_child_proof)
-            if startup_error is None:
-                startup_error = AdmissionError("POPEN_FAILED_NO_CHILD", {})
-            detail = dict(startup_error.detail) if isinstance(startup_error.detail, dict) else {}
-            detail["commit_observation"] = no_child_observation
-            startup_error = AdmissionError(startup_error.reason, detail)
+        elif no_child_ordinary_error is not None:
+            # The ordinary failure keeps the startup error, the proof of the
+            # commit that may really have completed and the clearance of the
+            # barrier side by side: none of them replaces another one.
+            no_child_observation = failed_transaction_observation(
+                "run-no-child", "no-child-outcome", authority, no_child_lock,
+                no_child_ordinary_error, run_id, proof=no_child_proof)
+        else:
+            # The transaction really committed and only the observation after
+            # it failed: the proof of the commit and the clearance of the
+            # barrier are still disclosed.
+            no_child_observation = failed_transaction_observation(
+                "run-no-child", "no-child-commit", authority, no_child_lock,
+                startup_error or AdmissionError("POPEN_FAILED_NO_CHILD", {}),
+                run_id, proof=no_child_proof)
+        if startup_error is None:
+            startup_error = AdmissionError("POPEN_FAILED_NO_CHILD", {})
+        detail = dict(startup_error.detail) if isinstance(startup_error.detail, dict) else {}
+        if no_child_ordinary_error is not None:
+            detail["ordinary_error"] = no_child_ordinary_error
+        detail["commit_observation"] = no_child_observation
+        startup_error = AdmissionError(startup_error.reason, detail)
         raise startup_error or AdmissionError("POPEN_FAILED_NO_CHILD", {})
 
     # From here on the returned child belongs to this owner, forever.
@@ -4746,7 +4841,7 @@ def command_run(args):
     receipt_sha = None
     if event_id is not None and terminal_error is None and target_admission == "READY":
         try:
-            receipt_path = _write_receipt(
+            receipt_path, receipt_sha = _write_receipt(
                 artefact_root, run_id, command_id, basename, event_id, sequence, release_sha,
                 digests, sidecar_path,
                 sha256_file(sidecar_path) if sidecar_path else None,
@@ -4755,7 +4850,15 @@ def command_run(args):
                 metadata_details.get("inner_exit"), outer, resource_status, recorder_epoch,
                 owner_task=release["owner_task"], generation=release["generation"],
                 phase=release["phase"])
-            receipt_sha = sha256_file(receipt_path)
+            # The receipt that was written is read back once and its digest
+            # must be the digest of the bytes that the producer built: the
+            # first read of the path is not the definition of those bytes.
+            written_receipt_sha = sha256_file(receipt_path)
+            if written_receipt_sha != receipt_sha:
+                raise AdmissionError("RECEIPT_DIGEST_CHANGED",
+                                     {"receipt": str(receipt_path),
+                                      "written_sha256": written_receipt_sha,
+                                      "producer_sha256": receipt_sha})
         except (AdmissionError, OSError) as error:
             receipt_error = {"reason": getattr(error, "reason", type(error).__name__),
                              "detail": getattr(error, "detail", str(error))}
@@ -4826,7 +4929,8 @@ def command_run(args):
                     raise AdmissionError("RECEIPT_DIGEST_CHANGED",
                                          {"receipt": str(receipt_path)})
                 epoch_problems = compare_slot_epoch(
-                    current_slot, (receipt_document or {}).get("recorder_epoch"))
+                    current_slot, (receipt_document or {}).get("recorder_epoch"),
+                    recorder_epoch)
                 if epoch_problems:
                     raise AdmissionError("SLOT_RECORDER_EPOCH_CHANGED",
                                          {"problems": epoch_problems,

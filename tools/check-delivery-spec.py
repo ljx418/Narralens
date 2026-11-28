@@ -64,6 +64,13 @@ AUTHORITY_LEASE_FIELDS = (
 )
 # The publication states of a slot.
 AUTHORITY_PUBLICATION_STATES = ("NONE", "PENDING", "COMMITTED", "BLOCKED")
+# The phases of the authority and the phases of its slot.  The same sets are
+# written down in the runner, so that the two validators are compared field
+# by field in the report: a phase outside of them is not a phase of this
+# contract.
+AUTHORITY_STATE_PHASES = ("IDLE", "WRITING", "STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
+AUTHORITY_SLOT_PHASES = ("STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
+AUTHORITY_ADMISSIONS = ("READY", "BLOCKED")
 # The events that really close a run.  The terminal anchor of a slot names
 # one of them and nothing else: the anchor of a slot is the identity of the
 # terminal event of that run.
@@ -591,9 +598,15 @@ def read_journal_events(project_root):
         return events, problems
     try:
         raw, _identity = read_constrained_bytes(path, base=project_root)
-        lines = raw.decode("utf-8").splitlines()
     except OSError as error:
         return events, ["the journal cannot be read: %s" % unreadable_reason(error)]
+    try:
+        lines = raw.decode("utf-8").splitlines()
+    except UnicodeDecodeError as error:
+        # The buffer of the journal is not text: the history cannot be read
+        # and it is a strict failure of the history, never an exception that
+        # truncates the report of the chain.
+        return events, ["the journal cannot be decoded: %s" % type(error).__name__]
     for number, line in enumerate(lines, start=1):
         line = line.strip()
         if not line:
@@ -637,8 +650,10 @@ def read_authority_state(project_root):
         return {"__unresolved__": True}, None
     try:
         raw, _identity = read_constrained_bytes(path, base=project_root)
-    except OSError:
-        return {"__unresolved__": True}, None
+    except OSError as error:
+        # The state could not be read: the facts of that failure are kept and
+        # they are not flattened into a missing state.
+        return {"__unresolved__": True, "unreadable": unreadable_reason(error)}, None
     value = hashlib.sha256(raw).hexdigest()
     try:
         state = json.loads(raw.decode("utf-8"))
@@ -674,7 +689,7 @@ def check_strict_integers(document, fields, label, problems):
 # bootstrap observation has no exits of its own and is not touched by them.
 RUNTIME_SIDECAR_INTS = ("inner_exit", "recorder_wait_returncode", "generation")
 RUNTIME_CREDENTIAL_INTS = ("inner_exit", "recorder_wait_returncode", "generation")
-RUNTIME_RECEIPT_INTS = ("inner_exit", "sequence", "generation")
+RUNTIME_RECEIPT_INTS = ("inner_exit", "recorder_wait_returncode", "sequence", "generation")
 TERMINAL_DETAIL_INTS = ("inner_exit", "outer", "generation")
 ADMISSION_DETAIL_INTS = ("generation",)
 
@@ -702,6 +717,13 @@ def check_state_fields(state, problems):
                 problems.append(prefix + "the authority field %s is not an integer" % field)
         elif not isinstance(value, kind):
             problems.append(prefix + "the authority field %s has the wrong type" % field)
+    # The phase and the admission of the authority are enumerations of the
+    # contract and not only a string: a state of another phase is not a
+    # state of this contract and it is never read as one.
+    if state.get("phase") not in AUTHORITY_STATE_PHASES:
+        problems.append(prefix + "the authority phase is not a known phase")
+    if state.get("admission") not in AUTHORITY_ADMISSIONS:
+        problems.append(prefix + "the authority admission is not a known admission")
 
 
 def check_authority_relations(state, problems):
@@ -731,7 +753,7 @@ def check_authority_relations(state, problems):
         event_id = head.get("event_id")
         if event_id is not None and not (isinstance(event_id, str) and event_id):
             problems.append(prefix + "the committed head event id is not a string")
-        if sequence == 0 and event_id is not None:
+        if _is_strict_int(sequence) and sequence == 0 and event_id is not None:
             problems.append(prefix + "an empty committed head must not name an event")
         if _is_strict_int(sequence) and sequence > 0 and event_id is None:
             problems.append(prefix + "a committed head must name its event")
@@ -787,6 +809,11 @@ def check_authority_relations(state, problems):
                           and _is_strict_int(terminal.get("sequence"))):
                     problems.append(prefix + "the slot terminal anchor is incomplete")
             slot_phase = slot.get("phase")
+            if not isinstance(slot_phase, str) or slot_phase not in AUTHORITY_SLOT_PHASES:
+                # The phase of a slot is one of the four phases of the
+                # contract: a slot of another phase is not a slot of this
+                # contract and it is never read as one.
+                problems.append(prefix + "the slot has an unknown phase")
             if slot_phase in ("STARTING", "RUNNING", "UNKNOWN"):
                 if phase != slot_phase:
                     problems.append(prefix + "the authority phase must follow the live slot")
@@ -961,7 +988,9 @@ def committed_history(project_root, problems):
         problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority escapes the project")
         return [], None, None, "unresolved"
     if state.get("__unresolved__"):
-        problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state cannot be read")
+        reason = state.get("unreadable")
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state cannot be read"
+                        + (": " + reason if reason else ""))
         return [], None, None, "unresolved"
     if state.get("format") != STATE_FORMAT:
         problems.append("REJECTED_UNSUPPORTED_AUTHORITY_FORMAT: %s" % state.get("format"))
@@ -1035,6 +1064,14 @@ def committed_history(project_root, problems):
         if action in ("run-terminal", "run-no-child"):
             for field in TERMINAL_DETAIL_INTS:
                 if field in detail and not _is_strict_int(detail[field]):
+                    if field == "inner_exit" and detail.get(field) is None \
+                            and detail.get("metadata_ok") is not True:
+                        # A terminal that never qualified may carry an exit
+                        # that could not be observed: that is an explicit
+                        # fact of the contract and not a broken history.  A
+                        # terminal that was published is checked where it is
+                        # bound to its receipt.
+                        continue
                     problems.append("REJECTED_JOURNAL_BROKEN: the %s of a terminal event "
                                     "is not an integer" % field)
                     return [], None, None, "unresolved"
@@ -1090,6 +1127,12 @@ def check_admission_event(history, receipt, receipt_digest, expected, slot_id, p
     has to name the receipt that was really read, and a check that nobody
     passes is no check at all.
     """
+    receipt_sequence = receipt.get("sequence")
+    if not _is_strict_int(receipt_sequence):
+        # The sequence of the receipt is compared with the sequences of the
+        # history: it is a strict integer before it is compared at all.
+        problems.append("%s: the receipt sequence is not an integer" % slot_id)
+        return None
     admitted = [record for record in history
                 if record.get("action") == "run-admitted"
                 and (record.get("detail") or {}).get("run_id") == receipt.get("run_id")]
@@ -1129,7 +1172,16 @@ def check_admission_event(history, receipt, receipt_digest, expected, slot_id, p
             problems.append(
                 "%s: a late cancellation in the window belongs to another terminal" % slot_id
             )
-        if (record.get("detail") or {}).get("terminal_sequence") != receipt.get("sequence"):
+        late_sequence = (record.get("detail") or {}).get("terminal_sequence")
+        if not _is_strict_int(late_sequence):
+            # The anchor sequence of the late cancellation is a strict
+            # integer before it is compared: a float or a string never passes
+            # the same anchor gate as the integer it would be equal to.
+            problems.append(
+                "%s: a late cancellation in the window names no strict sequence" % slot_id
+            )
+            continue
+        if late_sequence != receipt.get("sequence"):
             problems.append(
                 "%s: a late cancellation in the window names another sequence" % slot_id
             )
@@ -1188,8 +1240,9 @@ def check_stage_release(root, alias, evidence, release, release_path, release_sh
         # digest belong to the very same bytes.
         try:
             raw, _identity = read_constrained_bytes(stage_path)
-        except OSError:
-            problems.append("approved stage release cannot be read: %s" % approved.get("path"))
+        except OSError as error:
+            problems.append("approved stage release cannot be read: %s (%s)"
+                            % (approved.get("path"), unreadable_reason(error)))
             return None, None
         stage_sha = hashlib.sha256(raw).hexdigest()
         if stage_sha != approved.get("sha256"):
@@ -1646,17 +1699,23 @@ def check_capture(root, evidence, stage, allocation, problems):
     # same bytes are parsed and digested.
     raw = {}
     missing = []
+    unreadable = {}
     for suffix, path in sorted(paths.items()):
         if path_presence(path) != "present":
             missing.append(suffix)
             continue
         try:
             raw[suffix], _identity = read_constrained_bytes(path, base=root)
-        except OSError:
-            missing.append(suffix)
+        except OSError as error:
+            # A piece that is there but that cannot be read is not a missing
+            # piece: the facts of that failure are kept.
+            unreadable[suffix] = unreadable_reason(error)
     for suffix in missing:
         problems.append("%s: capture piece %s is missing" % (slot_id, suffix))
-    if missing:
+    for suffix in sorted(unreadable):
+        problems.append("%s: capture piece %s is unreadable: %s"
+                        % (slot_id, suffix, unreadable[suffix]))
+    if missing or unreadable:
         return None
     digests = {suffix: hashlib.sha256(raw[suffix]).hexdigest() for suffix in CAPTURE_SUFFIXES}
     claim = load_json_bytes(raw[".claim.json"], "claim", problems)
@@ -2083,8 +2142,14 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
         return receipt
     # The integer facts of the receipt are checked before they are compared
     # with the sidecar, with the credential or with the committed event.
+    before_receipt_integers = len(problems)
     check_strict_integers(receipt, RUNTIME_RECEIPT_INTS,
                           "%s: the terminal receipt" % slot_id, problems)
+    if len(problems) > before_receipt_integers:
+        # A required integer of the receipt is of another type: the branch of
+        # this run ends here and the receipt is never compared with the
+        # sidecar, the credential or the committed event.
+        return receipt
     # The receipt names the run it belongs to: its release, its owner, its
     # generation and its phase are the identity of the stage it closes.
     if receipt.get("release_sha256") != stage_sha:

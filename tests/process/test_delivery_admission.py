@@ -1660,9 +1660,14 @@ class RunnerCase(unittest.TestCase):
         root = self.root / "receipt-artefact"
         args = (root, "run-a", "direct", "capture-a", "evt-1", 3,
                 "0" * 64, {}, None, None, None, None, 0, 0, "CLEAN", {})
-        first = run_delivery._write_receipt(*args)
-        self.assertTrue(first.is_file())
-        content = first.read_bytes()
+        # The writer returns the path of the receipt and the digest of the
+        # bytes that it built: the value is unpacked explicitly and the
+        # digest is the digest of the file that is really on the disk.
+        first_path, first_producer_sha = run_delivery._write_receipt(*args)
+        self.assertTrue(first_path.is_file())
+        content = first_path.read_bytes()
+        self.assertEqual(first_producer_sha, run_delivery.sha256_bytes(content),
+                         "the digest of the producer is the digest of the bytes on disk")
         refused = None
         try:
             run_delivery._write_receipt(*args)
@@ -1670,7 +1675,7 @@ class RunnerCase(unittest.TestCase):
             refused = error
         self.assertIsNotNone(refused, "a second receipt for the same run is refused")
         self.assertEqual(refused.reason, "RECEIPT_ALREADY_EXISTS")
-        self.assertEqual(first.read_bytes(), content,
+        self.assertEqual(first_path.read_bytes(), content,
                          "the existing receipt is never overwritten")
 
     def test_a_failed_receipt_write_keeps_the_file_and_blocks_the_next_one(self):
@@ -1702,12 +1707,14 @@ class RunnerCase(unittest.TestCase):
         real_receipt = run_delivery._write_receipt
 
         def receipt_then_interleave(*args, **kwargs):
-            path = real_receipt(*args, **kwargs)
+            # The value of the writer is passed through unchanged: the path
+            # and the digest of the bytes that it built.
+            path, producer_sha = real_receipt(*args, **kwargs)
             state = run_delivery.read_authority_state(self.authority) or run_delivery.initial_state()
             state = dict(state)
             state["history"] = list(state.get("history") or []) + [{"run_id": "other"}]
             run_delivery.commit_event(self.authority, state, "interleaved-write", {})
-            return path
+            return path, producer_sha
 
         with mock.patch.object(run_delivery, "_write_receipt", receipt_then_interleave):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -1949,13 +1956,15 @@ class RunnerCase(unittest.TestCase):
         state = {"cancelled": False}
 
         def receipt_then_cancel(*args, **kwargs):
-            path = real_receipt(*args, **kwargs)
+            # The value of the writer is passed through unchanged: the path
+            # and the digest of the bytes that it built.
+            path, producer_sha = real_receipt(*args, **kwargs)
             if not state["cancelled"]:
                 state["cancelled"] = True
                 code, payload = self.cli("request-cancel", "--run-id", "run-a")
                 self.assertEqual(code, 0)
                 self.assertEqual(payload["result"], "ALREADY_TERMINAL")
-            return path
+            return path, producer_sha
 
         with mock.patch.object(run_delivery, "_write_receipt", receipt_then_cancel):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -6135,6 +6144,474 @@ class RunnerCase(unittest.TestCase):
         self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
         self.assertIsNotNone(payload.get("receipt_path"),
                              "the receipt of the run stays: %s" % payload)
+
+    # ------------------------------------------------------------------
+    # P038-04: the phase of a slot and the head of the state are matrices
+    # ------------------------------------------------------------------
+
+    def test_a_slot_of_an_unknown_phase_is_refused_by_every_entry(self):
+        """A slot of a phase that the contract does not know is refused.
+
+        The premise is the state of a finished run and only the phase of its
+        slot changes: the anchor of the terminal, the receipt and every other
+        fact of the state stay.  The matrix of the state refuses it, every
+        entry that reads or writes the authority refuses it structurally, no
+        event is written and no child is started.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        state = json.loads(original_state.decode("utf-8"))
+        state["slot"]["phase"] = "IDLE"
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            code, status = self.cli("status")
+            self.assertEqual(code, 0,
+                             "the status reports the state it cannot prove: %s" % status)
+            self.assertEqual((status.get("state_error") or {}).get("reason"),
+                             "STATE_SCHEMA_INVALID",
+                             "the state matrix refuses the slot: %s" % status)
+            self.assertEqual(status.get("admission"), "UNKNOWN",
+                             "a state that cannot be proven is never ready: %s" % status)
+            for command, extra in (("run", ("--command-id", "direct", "--run-id", "run-c")),
+                                   ("begin-write", ()),
+                                   ("rebind", ())):
+                code, payload = self.cli(command, *extra)
+                self.assertEqual(code, 2,
+                                 "%s: the state of an unknown slot phase is refused: %s"
+                                 % (command, payload))
+                self.assertEqual(payload["reason"], "STATE_SCHEMA_INVALID",
+                                 "%s: the refusal is the one of the state matrix: %s"
+                                 % (command, payload))
+            self.assertEqual(len(self.fake.calls), 1,
+                             "no entry of the broken state starts a child: %s" % self.fake.calls)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "no entry of the broken state writes an event")
+            state_after = json.loads(state_path.read_text())
+            self.assertEqual((state_after.get("slot") or {}).get("phase"), "IDLE",
+                             "a damaged state is never repaired: %s" % state_after)
+        finally:
+            state_path.write_bytes(original_state)
+
+    def test_a_state_of_another_phase_or_head_is_refused_without_a_comparison(self):
+        """A phase or a head of another type is refused and never compared.
+
+        The premise is the state of a finished run and only one field of it
+        changes: the phase of the authority takes a value that the contract
+        does not know, and the sequence of the committed head takes every
+        illegal type of the contract, the null, the boolean, the float, the
+        string, the list and the object.  The refusal is the one of the
+        matrix and it is a refusal, never an exception of a comparison.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = state_path.read_bytes()
+        broken = []
+        state = json.loads(original.decode("utf-8"))
+        state["phase"] = "NOT-A-PHASE"
+        broken.append(("the phase of the authority", state))
+        for value in (None, True, 1.5, "1", [1], {"sequence": 1}):
+            state = json.loads(original.decode("utf-8"))
+            state["committed_head"]["sequence"] = value
+            broken.append(("the sequence of the head %r" % (value,), state))
+        try:
+            for label, state in broken:
+                with self.subTest(field=label):
+                    state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0,
+                                     "%s: the status reports the broken state: %s"
+                                     % (label, status))
+                    self.assertEqual((status.get("state_error") or {}).get("reason"),
+                                     "STATE_SCHEMA_INVALID",
+                                     "%s: the state matrix refuses it: %s" % (label, status))
+                    self.assertEqual(status.get("admission"), "UNKNOWN",
+                                     "%s: a state that cannot be proven is never ready: %s"
+                                     % (label, status))
+                    self.assertNotEqual(status.get("reason"), "UNEXPECTED_TypeError",
+                                        "%s: the refusal is not an exception: %s"
+                                        % (label, status))
+        finally:
+            state_path.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P038-01: the journal buffer and the lock of the last probe
+    # ------------------------------------------------------------------
+
+    def test_a_journal_that_is_not_text_is_a_strict_history_failure(self):
+        """A journal whose buffer is not text is a strict history failure.
+
+        The premise is a publication that really committed and whose client
+        then saw an ordinary error.  The journal of the authority is
+        corrupted with one byte that is not text before the failure
+        observation reads it: the history cannot be read and the current
+        admission is unknown, but the commit that was really proven, the
+        clearance of its barrier and the one wait of the owner are kept.
+        """
+        counting, waits = self.counting_popen()
+        real_commit = run_delivery.commit_event
+
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
+            if action == "run-admitted":
+                # The buffer of the journal is not text any more.
+                journal = Path(authority) / run_delivery.JOURNAL_FILENAME
+                with open(journal, "ab") as handle:
+                    handle.write(b"\xff\xfe\n")
+                raise RuntimeError("boom")
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event", failing_commit), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(waits["n"], 1, "the owner waits for the returned child exactly once")
+        entries = [item for item in payload["commit_observation"]
+                   if item.get("phase") == "run-admitted"]
+        self.assertEqual(len(entries), 1,
+                         "the publication keeps one observation entry: %s"
+                         % payload["commit_observation"])
+        entry = entries[0]
+        # The commit that really happened is not lost by the failure of the
+        # observation that follows it.
+        self.assertEqual(entry["commit"]["outcome"], "PROVEN",
+                         "the committed event is still proven: %s" % entry)
+        self.assertTrue(entry["commit"]["event_id"],
+                        "the committed event keeps its identity: %s" % entry)
+        self.assertTrue(entry["commit"]["sequence"],
+                        "the committed event keeps its sequence: %s" % entry)
+        self.assertEqual(entry["clearance"], "RELEASED",
+                         "the real clearance of the barrier is kept")
+        self.assertEqual(entry["cleanup"], "COMPLETE")
+        # The current view is unknown: the history of the authority cannot be
+        # read any more and it is never written as a ready authority.
+        current = entry.get("observation") or {}
+        self.assertEqual(current.get("admission"), "UNKNOWN",
+                         "the current admission is unknown: %s" % current)
+        self.assertTrue(any("the journal cannot be decoded" in problem
+                            for problem in (current.get("history_problems") or [])),
+                        "the strict history failure is named: %s" % current)
+        self.assertNotEqual(payload.get("admission"), "READY",
+                            "the authority is not executable: %s" % payload)
+
+    def test_an_observation_of_an_authority_whose_lock_is_taken_is_blocked(self):
+        """A lock that the last probe really sees closes the admission.
+
+        The premise is a finished run.  A legal successor takes the lock of
+        the authority and advances its slot while the observation reads the
+        state and its journal, and it keeps that lock: the snapshot is not
+        stable and the lock is the more specific fact, so the effective
+        admission is blocked with the lock as its reason.  The anchor of the
+        original terminal is not changed by the observation.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        original = [record for record in run_delivery.read_journal(self.authority)
+                    if record.get("action") == "run-terminal"]
+        self.assertEqual(len(original), 1, "the chain has one terminal event")
+        real_committed = run_delivery.committed_journal_records
+        successors = {"n": 0}
+        successor_lock = None
+
+        def committed_then_a_successor(authority, head):
+            records, problems = real_committed(authority, head)
+            if successors["n"] == 0:
+                successors["n"] += 1
+                # A legal successor takes the lock of the authority and keeps
+                # it: it is a real barrier of a real client.
+                nonlocal successor_lock
+                successor_lock = run_delivery.AuthorityLock(authority, role="successor")
+                successor_lock.__enter__()
+                current = run_delivery.read_authority_state(authority)
+                slot = dict(current["slot"])
+                slot["run_id"] = "run-successor"
+                slot["command_id"] = "direct"
+                slot["capture_basename"] = "capture-successor"
+                slot["phase"] = "STARTING"
+                slot["publication"] = "NONE"
+                slot["terminal"] = None
+                current["slot"] = slot
+                current["phase"] = "STARTING"
+                current["admission"] = "BLOCKED"
+                current["blocked_reason"] = "RUN_IN_FLIGHT"
+                run_delivery.commit_event(
+                    authority, current, "run-starting",
+                    {"run_id": "run-successor", "command_id": "direct",
+                     "basename": "capture-successor"})
+            return records, problems
+
+        try:
+            with mock.patch.object(run_delivery, "committed_journal_records",
+                                   committed_then_a_successor):
+                observation = run_delivery.observed_authority(self.authority)
+        finally:
+            if successor_lock is not None:
+                successor_lock.__exit__(None, None, None)
+        self.assertEqual(successors["n"], 1,
+                         "the successor really advanced the authority once: %s" % successors)
+        self.assertIsNotNone(observation, "the observation still reports the facts")
+        self.assertFalse(observation["stable"],
+                         "the snapshot is not stable while the successor holds the lock: %s"
+                         % observation)
+        self.assertEqual(observation["admission"], "BLOCKED",
+                         "the lock that was really seen closes the admission: %s" % observation)
+        self.assertEqual(observation["blocked_reason"], "LOCK_IN_PLACE",
+                         "the lock is named as the reason: %s" % observation)
+        # The raw fact of the state is not the answer and the anchor of the
+        # original terminal is not changed.
+        self.assertEqual(observation["state_admission"], "READY",
+                         "the raw fact of the state stays visible: %s" % observation)
+        self.assertEqual(observation["slot_terminal"],
+                         {"event_id": original[0]["event_id"],
+                          "sequence": original[0]["sequence"]},
+                         "the anchor of the original terminal stays: %s" % observation)
+
+    # ------------------------------------------------------------------
+    # P038-06: the proof of the no-child transaction has one output path
+    # ------------------------------------------------------------------
+
+    def test_a_no_child_commit_that_completed_keeps_its_proof(self):
+        """A committed no-child transaction keeps its proof.
+
+        The child could not be started, the no-child transaction really
+        committed and its barrier was released, and only the observation
+        after it fails: the client keeps the event, the sequence, the proven
+        commit and the clearance of that transaction beside the original
+        startup error, and the failure of the observation is reported beside
+        them and never in place of them.
+        """
+        # `record_commit` is a nested function of `command_run` and not a
+        # module attribute: it can never be the target of a patch.  The
+        # module level function that it calls is the real seam, and the
+        # observation of the transaction that really committed the
+        # run-no-child event is the one that is failed there.
+        real_commit_observation = run_delivery.commit_observation
+        hits = {"n": 0}
+        passed = {"n": 0}
+
+        def committed_no_child_event():
+            """The event of the run-no-child record that the journal carries.
+
+            The journal is the record of what was really committed: the
+            observation of that transaction names the event of that record,
+            and no other observation of that run names it.
+            """
+            journal = self.authority / run_delivery.JOURNAL_FILENAME
+            for line in journal.read_text().splitlines():
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                if record.get("action") == "run-no-child":
+                    return record.get("event_id")
+            return None
+
+        def failing_on_the_no_child_observation(observation, lock):
+            # The real observation is taken first: the fault is injected at
+            # the seam of the production and never in place of it.
+            item = real_commit_observation(observation, lock)
+            target = committed_no_child_event()
+            committed = (item.get("commit") or {}).get("event_id")
+            if target is not None and committed == target:
+                hits["n"] += 1
+                raise RuntimeError("the observation of the no-child transaction failed")
+            # Every other observation of that run is passed through.
+            passed["n"] += 1
+            return item
+
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "the recorder could not be started")), \
+                mock.patch.object(run_delivery, "commit_observation",
+                                  failing_on_the_no_child_observation):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the real startup error stays the reason: %s" % payload)
+        detail = payload.get("detail") or {}
+        observation = detail.get("commit_observation")
+        self.assertIsNotNone(observation,
+                             "the observation of the committed transaction is kept: %s" % payload)
+        self.assertEqual(observation["phase"], "run-no-child")
+        self.assertEqual(observation["commit"]["outcome"], "PROVEN",
+                         "the transaction that really committed is proven: %s" % observation)
+        self.assertTrue(observation["commit"]["event_id"],
+                        "the committed event keeps its identity: %s" % observation)
+        self.assertTrue(observation["commit"]["sequence"],
+                        "the committed event keeps its sequence: %s" % observation)
+        self.assertEqual(observation["clearance"], "RELEASED",
+                         "the real clearance of the barrier is kept: %s" % observation)
+        self.assertEqual(observation["cleanup"], "COMPLETE")
+        self.assertIsNotNone(detail.get("observation_error"),
+                             "the failure of the observation is reported beside it: %s" % detail)
+        self.assertEqual(detail.get("errno"), 13,
+                         "the original errno of the startup failure is kept: %s" % detail)
+        self.assertFalse(self.fake.wait_called, "no child means no wait")
+        # The seam really was hit, and only there: the observation of the
+        # run-no-child transaction failed exactly once and the observation of
+        # the reservation was passed through.
+        self.assertEqual(hits["n"], 1,
+                         "the observation of the no-child transaction failed exactly once: %s"
+                         % hits)
+        self.assertGreaterEqual(passed["n"], 1,
+                                "the reservation observation was passed through: %s" % passed)
+        # The event that was really committed is on the disk and the client
+        # names it: the proof is the one of that transaction.
+        journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
+        records = [json.loads(line) for line in journal.splitlines() if line.strip()]
+        no_child = [record for record in records
+                    if record.get("action") == "run-no-child"]
+        self.assertEqual(len(no_child), 1,
+                         "the run-no-child event is committed exactly once: %s" % records)
+        self.assertEqual(observation["commit"]["event_id"], no_child[0]["event_id"],
+                         "the client names the event that was really committed: %s"
+                         % observation)
+        self.assertEqual(observation["commit"]["sequence"], no_child[0]["sequence"],
+                         "the client names the sequence that was really committed: %s"
+                         % observation)
+
+    # ------------------------------------------------------------------
+    # P038-07: the anchor of a late cancellation is a strict integer
+    # ------------------------------------------------------------------
+
+    def test_a_late_cancel_with_a_float_anchor_sequence_is_refused(self):
+        """A committed late cancellation with a float anchor is refused.
+
+        The premise is a legal publication of a run whose terminal is
+        committed.  A late cancellation of that very terminal is committed
+        with the same anchor, and only the type of the anchor sequence is
+        changed into a float: the record keeps its own sequence, its own
+        event id and the connection of the head, and the publication refuses
+        it.  No admission event is written and the committed record stays.
+        """
+        counting, waits = self.counting_popen()
+        real_commit = run_delivery.commit_event
+
+        def inserting_cancel(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
+            if action == "run-terminal":
+                journal = Path(authority) / run_delivery.JOURNAL_FILENAME
+                records = [json.loads(line) for line in
+                           journal.read_text().splitlines() if line.strip()]
+                last = records[-1]
+                cancel = {
+                    "format": "narralens.proc0-event@2",
+                    "event_id": "evt-late-cancel-of-this-terminal",
+                    "sequence": last["sequence"] + 1,
+                    "at": "2026-01-01T00:00:00+00:00",
+                    "action": "request-cancel-already-terminal",
+                    "previous_head": {"sequence": last["sequence"],
+                                      "event_id": last["event_id"]},
+                    "detail": {"run_id": last["detail"]["run_id"],
+                               "terminal_event_id": last["event_id"],
+                               "terminal_sequence": float(last["sequence"])},
+                }
+                with open(journal, "a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(cancel, ensure_ascii=False,
+                                            sort_keys=True) + "\n")
+                # The tail is committed with it: the head of the state
+                # follows the event, so the strict history reaches it.
+                state_path = Path(authority) / run_delivery.STATE_FILENAME
+                state = json.loads(state_path.read_text())
+                state["sequence"] = cancel["sequence"]
+                state["event_id"] = cancel["event_id"]
+                state["committed_head"] = {"sequence": cancel["sequence"],
+                                           "event_id": cancel["event_id"]}
+                state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event", inserting_cancel), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_ANCHOR_INVALID",
+                         "the anchor of the late cancel is refused: %s" % payload["publish_error"])
+        journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
+        self.assertNotIn("run-admitted", journal, "no publication event is committed")
+        self.assertIn("request-cancel-already-terminal", journal,
+                      "the record that was really committed stays: %s" % journal)
+
+    # ------------------------------------------------------------------
+    # P038-08: the epoch of the slot and the bytes of the receipt
+    # ------------------------------------------------------------------
+
+    def test_a_nested_recorder_epoch_that_changed_is_refused_by_the_publication(self):
+        """The publication re-checks the epoch that the slot persisted.
+
+        The premise is a run whose terminal is committed.  The nested epoch
+        that the owner persisted in the slot carries another start_ticks and
+        the flat fields of the slot and the receipt keep their own value:
+        the publication refuses it, the terminal and the receipt stay and
+        nothing is published.
+        """
+        real_commit = run_delivery.commit_event
+
+        def commit_then_change_the_nested_epoch(authority, new_state, action, detail=None,
+                                                 proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                                 terminal_anchor)
+            if action == "run-terminal":
+                state_path = Path(authority) / run_delivery.STATE_FILENAME
+                state = json.loads(state_path.read_text())
+                epoch = dict(state["slot"].get("recorder_epoch") or {})
+                epoch["start_ticks"] = 424242
+                state["slot"]["recorder_epoch"] = epoch
+                state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               commit_then_change_the_nested_epoch):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload.get("publish_error"),
+                             "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "SLOT_RECORDER_EPOCH_CHANGED",
+                         "the nested epoch of the slot is refused: %s" % payload["publish_error"])
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("run-terminal", actions, "the terminal stays: %s" % actions)
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        self.assertIsNotNone(payload.get("receipt_path"),
+                             "the receipt of the run stays: %s" % payload)
+
+    def test_a_receipt_that_changed_after_it_was_written_is_refused(self):
+        """The receipt that was written is the receipt that is published.
+
+        The premise is a run whose terminal is committed and whose receipt
+        is written.  The receipt is changed after it was written and before
+        it is hashed: the digest of the bytes that the producer built is the
+        digest of the receipt, so the change is refused, the terminal stays
+        and nothing is published.
+        """
+        real_write = run_delivery._write_receipt
+
+        def writing_then_changing(*args, **kwargs):
+            path, producer_sha = real_write(*args, **kwargs)
+            document = json.loads(Path(path).read_text())
+            document["resource_status"] = "DIRTY"
+            Path(path).write_text(json.dumps(document, indent=2, sort_keys=True))
+            return path, producer_sha
+
+        with mock.patch.object(run_delivery, "_write_receipt", writing_then_changing):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        self.assertIsNotNone(payload.get("receipt_error"),
+                             "the receipt that changed is refused: %s" % payload)
+        self.assertEqual(payload["receipt_error"]["reason"], "RECEIPT_DIGEST_CHANGED",
+                         "the digest of the receipt is refused: %s" % payload["receipt_error"])
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("run-terminal", actions, "the terminal stays: %s" % actions)
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
 
 
 if __name__ == "__main__":
