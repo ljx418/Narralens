@@ -227,17 +227,19 @@ def read_constrained_bytes(path, base=None, pin=False):
     close_error = None
     raw = b""
     identity = None
+    main_error = None
     try:
         directory = os.open(absolute.anchor or "/", os.O_RDONLY | os.O_DIRECTORY)
         opened.append(directory)
         for part in parts[:-1]:
             child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
                             dir_fd=directory)
+            # The descriptor is registered before it is inspected: an
+            # inspection that fails must not leave it open.
+            opened.append(child)
             info = os.fstat(child)
             if not stat.S_ISDIR(info.st_mode):
-                os.close(child)
                 raise AdmissionError("DERIVED_LEVEL_NOT_A_DIRECTORY", {"level": part})
-            opened.append(child)
             directory = child
         file_fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
         info = os.fstat(file_fd)
@@ -245,10 +247,12 @@ def read_constrained_bytes(path, base=None, pin=False):
             raise AdmissionError("READ_TARGET_NOT_A_REGULAR_FILE", {"path": str(absolute)})
         identity = (info.st_dev, info.st_ino)
         raw = read_descriptor_bytes(file_fd, absolute)
+    except AdmissionError as error:
+        main_error = error
     except OSError as error:
-        raise AdmissionError("CONSTRAINED_READ_FAILED",
-                             {"path": str(absolute), "errno": error.errno,
-                              "reason": type(error).__name__})
+        main_error = AdmissionError("CONSTRAINED_READ_FAILED",
+                                    {"path": str(absolute), "errno": error.errno,
+                                     "reason": type(error).__name__})
     finally:
         if file_fd is not None:
             try:
@@ -258,9 +262,21 @@ def read_constrained_bytes(path, base=None, pin=False):
         for descriptor in reversed(opened):
             try:
                 os.close(descriptor)
-            except OSError:
-                pass
+            except OSError as error:
+                # Every descriptor is attempted exactly once.  A descriptor
+                # whose close failed has an unknown identity afterwards and is
+                # never closed a second time.
+                if close_error is None:
+                    close_error = error
+    if main_error is not None:
+        if close_error is not None:
+            # The cleanup of the descriptors is a fact of its own: it is kept
+            # beside the primary failure and never replaces it.
+            main_error.detail["close_errno"] = close_error.errno
+        raise main_error
     if close_error is not None:
+        # A read whose descriptors could not all be closed is not a trusted
+        # read: no buffer of it is returned.
         raise AdmissionError("CONSTRAINED_READ_CLOSE_FAILED",
                              {"path": str(absolute), "errno": close_error.errno})
     return raw, identity
@@ -691,8 +707,11 @@ def validate_state_relations(state):
                 and _is_strict_int(head.get("sequence")):
             if state["sequence"] != head["sequence"] or state.get("event_id") != head.get("event_id"):
                 problems.append("a committed state must agree with the committed head")
+    # The shape of the slot is the premise of every later access to it: a
+    # slot that is not an object is refused here and is never read as one.
+    slot_object = slot if isinstance(slot, dict) else None
     if slot is not None:
-        if not isinstance(slot, dict) or not slot:
+        if slot_object is None or not slot:
             problems.append("a slot must be a non-empty object")
         else:
             for field in REQUIRED_SLOT_FIELDS:
@@ -774,15 +793,16 @@ def validate_state_relations(state):
     if phase == "WRITING":
         if not isinstance(lease, dict) or not lease:
             problems.append("the writing phase needs a complete write lease")
-        elif slot is not None and slot.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
+        elif slot_object is not None \
+                and slot_object.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
             problems.append("the writing phase cannot run beside a live slot")
     if admission == "READY":
         if lease is not None:
             problems.append("a ready state cannot hold a write lease")
-        if slot is not None:
-            if slot.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
+        if slot_object is not None:
+            if slot_object.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
                 problems.append("a ready state cannot hold a live slot")
-            if slot.get("publication") in ("PENDING", "BLOCKED"):
+            if slot_object.get("publication") in ("PENDING", "BLOCKED"):
                 problems.append("a ready state cannot hold an unfinished publication")
     return problems
 
@@ -1000,6 +1020,13 @@ class AuthorityLock:
 
     def __enter__(self):
         self._make_authority_chain()
+        # Every write entry of this authority passes through this gate, so the
+        # whole chain of the authority is proved here and nowhere else: a
+        # directory that an earlier call left behind is proved now or the
+        # write is refused before it advances the state, a lease or the
+        # journal.  The proof runs before the lock file exists, so a refused
+        # chain leaves no barrier behind.
+        confirm_authority_chain(authority_project_root(self.authority), self.authority)
         presence = path_presence(self.path)
         if presence == "present":
             raise AdmissionError("LOCK_HELD_UNRECOGNISED", {"lock": str(self.path)})
@@ -1025,15 +1052,21 @@ class AuthorityLock:
             # The handle stays open until the release: the close of a committed
             # transaction is a real observable step, not a hidden one.
         except OSError as error:
-            self._abandon()
+            clearance = self._abandon()
             raise AdmissionError("LOCK_PERSISTENCE_FAILED",
-                                 {"lock": str(self.path), "errno": error.errno})
+                                 {"lock": str(self.path), "errno": error.errno,
+                                  "clearance": clearance,
+                                  "release_phase": self.release_phase,
+                                  "release_errno": self.unlink_errno})
         try:
             barrier = _fsync_dir_strict(self.authority)
         except OSError as error:
-            self._abandon()
+            clearance = self._abandon()
             raise AdmissionError("LOCK_DIRECTORY_SYNC_FAILED",
-                                 {"lock": str(self.path), "errno": error.errno})
+                                 {"lock": str(self.path), "errno": error.errno,
+                                  "clearance": clearance,
+                                  "release_phase": self.release_phase,
+                                  "release_errno": self.unlink_errno})
         # The sync of the barrier proves that its directory entry is durable.
         # The close of its handle is a separate fact: it is kept and never
         # ignored by the caller.
@@ -1043,13 +1076,19 @@ class AuthorityLock:
             # handle is not proven.  The cleanup of this transaction is
             # blocked: the lock is removed again (it is provably ours) and
             # the transaction is refused before it writes anything.
-            self._abandon()
-            self.clearance = ("RELEASED" if path_presence(self.path) == "absent"
-                              else "HELD")
+            # The cleanup of the abandoned barrier is the observation of the
+            # abandon itself: its identity, its close, its unlink and its
+            # errno are kept and are never replaced by a guess that only
+            # looks at the existence of the path.  A lock that belongs to
+            # somebody else is never unlinked by the abandon.
+            clearance = self._abandon()
             raise AdmissionError("LOCK_DIRECTORY_CLEANUP_BLOCKED",
                                  {"lock": str(self.path),
                                   "phase": barrier.get("phase"),
-                                  "errno": barrier.get("errno")})
+                                  "errno": barrier.get("errno"),
+                                  "clearance": clearance,
+                                  "release_phase": self.release_phase,
+                                  "release_errno": self.unlink_errno})
         # The lock is really acquired now.  Only in this state may this object
         # ever prove that it holds the lock of an authority.
         self.acquired = True
@@ -1188,7 +1227,11 @@ class AuthorityLock:
                 self.release_error = error
                 self.unlink_errno = error.errno
                 self.release_phase = "unlink"
-                ownership = self._own_identity()
+            # The result of the unlink is observed again: a lock that is
+            # really gone is released, a lock that is still ours is held and
+            # a lock that cannot be observed any more stays unknown.  The
+            # fact is never read from the existence of the path alone.
+            ownership = self._own_identity()
         if ownership == "gone":
             self.release_phase = self.release_phase or "absent"
             self.clearance = "RELEASED"
@@ -1600,6 +1643,16 @@ def commit_event(authority, new_state, action, detail=None, proof=None):
                              {"problems": ["the journal has lines beyond the committed head"],
                               "commit_observation": _not_committed_observation(
                                   "JOURNAL_HISTORY_UNRESOLVED")})
+    # The anchor of the slot on the disk must be an event of the history that
+    # is proved here: a state whose terminal anchor names another event, an
+    # uncommitted sequence or another run is not a state this transaction may
+    # extend.
+    anchor_problems = validate_slot_anchor(existing, records)
+    if anchor_problems:
+        raise AdmissionError("SLOT_ANCHOR_UNRESOLVED",
+                             {"problems": anchor_problems,
+                              "commit_observation": _not_committed_observation(
+                                  "SLOT_ANCHOR_UNRESOLVED")})
     base = dict(new_state)
     sequence = int(base.get("sequence") or 0) + 1
     event_id = "evt-" + secrets.token_hex(8)
@@ -1858,6 +1911,11 @@ def committed_journal_records(authority, head):
         if record.get("previous_head") != previous:
             problems.append("the journal head is not connected at %s" % sequence)
             break
+        if not isinstance(record.get("detail", {}), dict):
+            # The detail of an event is an object: a record that carries
+            # something else is broken and is never read as a fact.
+            problems.append("the journal detail of the event %s is not an object" % sequence)
+            break
         previous = {"sequence": sequence, "event_id": event_id}
         expected += 1
     head = head if isinstance(head, dict) else {}
@@ -1882,6 +1940,53 @@ def committed_journal_records(authority, head):
     return records, problems
 
 
+def validate_slot_anchor(state, records):
+    """The terminal anchor of the slot must be an event of the committed history.
+
+    A terminal or committed publication names the event that really closed
+    that run: the same event id, the same sequence and the same run.  A
+    journal detail that is not an object is a broken record and never a fact.
+    The problems are returned and not raised, so that every entry that reads
+    the state refuses it in the same way.
+    """
+    problems = []
+    if not isinstance(state, dict):
+        return problems
+    slot = state.get("slot")
+    if slot is None:
+        return problems
+    if not isinstance(slot, dict):
+        # A slot that is not an object has no shape at all: it is refused
+        # before any field of it is read.
+        problems.append("the slot is not an object")
+        return problems
+    terminal = slot.get("terminal")
+    if terminal is None:
+        return problems
+    if not isinstance(terminal, dict):
+        problems.append("the slot terminal anchor is not an object")
+        return problems
+    event_id = terminal.get("event_id")
+    sequence = terminal.get("sequence")
+    if not (isinstance(event_id, str) and event_id) or not _is_strict_int(sequence):
+        problems.append("the slot terminal anchor is incomplete")
+        return problems
+    if sequence < 1 or sequence > len(records or []):
+        problems.append("the slot terminal anchor names an event that is not committed")
+        return problems
+    record = records[sequence - 1]
+    if record.get("event_id") != event_id:
+        problems.append("the slot terminal anchor names another event")
+    detail = record.get("detail")
+    if not isinstance(detail, dict):
+        problems.append("the journal detail of the terminal event is not an object")
+        return problems
+    run_id = slot.get("run_id")
+    if run_id is not None and detail.get("run_id") != run_id:
+        problems.append("the slot terminal anchor names another run")
+    return problems
+
+
 def observed_authority(authority):
     """A constrained read-only observation of the authority after a failure.
 
@@ -1902,10 +2007,17 @@ def observed_authority(authority):
     head = head if isinstance(head, dict) else {}
     action = None
     committed_run_id = None
+    records = []
+    history_problems = []
     try:
-        records = read_journal(authority)
+        # The current authority is observed on the same strict prefix that
+        # proves the committed head: a history that cannot be read is a
+        # problem of this observation and never an empty history.
+        records, history_problems = committed_journal_records(authority, head)
     except Exception:
-        records = []
+        records, history_problems = [], ["the committed history cannot be read"]
+    if not history_problems:
+        history_problems = validate_slot_anchor(state, records)
     for record in records:
         if not isinstance(record, dict):
             continue
@@ -1915,6 +2027,9 @@ def observed_authority(authority):
         detail = record.get("detail")
         detail = detail if isinstance(detail, dict) else {}
         committed_run_id = detail.get("run_id")
+    # A lock that is in place means that there is no stable snapshot: the
+    # state on the disk is not an admission that anybody may execute.
+    lock_present = path_presence(Path(authority) / LOCK_FILENAME) != "absent"
     return {
         "committed_head": head,
         "committed_action": action,
@@ -1930,6 +2045,9 @@ def observed_authority(authority):
         # A state with an open audit is the shape a transaction staged: its
         # slot may already name a publication that was never committed.
         "publication_state": ("STAGED" if state.get("pending_audit") else "COMMITTED"),
+        "history_problems": list(history_problems),
+        "lock_present": lock_present,
+        "stable": not history_problems and not lock_present,
     }
 
 
@@ -2082,7 +2200,7 @@ def publication_block(state):
 
 
 def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequence,
-                                     terminal_run_id=None):
+                                     terminal_run_id=None, head=None):
     """Between the terminal and the head only same-anchor late cancels may appear.
 
     A publication may advance the head over a late cancellation of the very
@@ -2090,15 +2208,33 @@ def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequ
     authority moved on and the publication is refused.  A late cancellation
     belongs to one run and to one terminal: its run, its terminal id and its
     terminal sequence must all be the ones of the terminal that is published.
+
+    The semantics are checked on the very prefix that proves the committed
+    head, and that prefix is read strictly: a history that cannot be read
+    blocks the publication.  It is never read as an empty history, and a later
+    strict re-read of the same history cannot wash this gap away.
     """
-    for record in read_journal(authority):
+    if head is None:
+        state = read_authority_state(authority)
+        head = state.get("committed_head") if isinstance(state, dict) else None
+    records, problems = committed_journal_records(authority, head)
+    if problems:
+        raise AdmissionError("PUBLICATION_JOURNAL_UNRESOLVED",
+                             {"problems": problems,
+                              "terminal_sequence": terminal_sequence})
+    for record in records:
         sequence = record.get("sequence")
         if not _is_strict_int(sequence) or sequence <= terminal_sequence:
             continue
         if record.get("action") != "request-cancel-already-terminal":
             raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
                                  {"action": record.get("action"), "sequence": sequence})
-        detail = record.get("detail") or {}
+        detail = record.get("detail")
+        if not isinstance(detail, dict):
+            # The detail of an event is an object or the record is broken:
+            # it is never read as an empty detail.
+            raise AdmissionError("PUBLICATION_JOURNAL_DETAIL_INVALID",
+                                 {"action": record.get("action"), "sequence": sequence})
         if detail.get("terminal_event_id") != terminal_event_id:
             raise AdmissionError("PUBLICATION_EVENT_INTRUDER",
                                  {"action": record.get("action"), "sequence": sequence})
@@ -2279,16 +2415,70 @@ def verify_recorder(root, release):
 
 
 def digest_rows(root, release, key):
-    """The actual digests of a pinned set, for the pre/post observation."""
+    """The actual digests of a pinned set, for the pre/post observation.
+
+    A file that cannot be read has no digest at all: the absence of the
+    digest is the fact that the file could not be read.  The rows that were
+    really read are returned and the file that was not read is reported as a
+    problem of this observation.
+    """
     root = Path(root)
     observed = []
+    problems = []
     for row in release.get(key, []):
         target = resolve_protected_path(root, row["path"])
+        if not target.is_file():
+            problems.append({"path": row["path"], "problem": "missing"})
+            continue
+        try:
+            value = sha256_file(target)
+        except AdmissionError as error:
+            problems.append({"path": row["path"], "problem": "unreadable",
+                             "reason": error.reason})
+            continue
         observed.append({
             "path": row["path"],
-            "sha256": sha256_file(target) if target.is_file() else None,
+            "sha256": value,
         })
-    return observed
+    return observed, problems
+
+
+def verify_observed_rows(observed, pinned):
+    """The observed rows must be exactly the approved inventory.
+
+    Every approved row must be there with its approved digest: a row that is
+    missing, a row without a digest and a row with another digest are three
+    different refusals.  A digest is a strict lower-case hex string and
+    nothing else is a digest.
+    """
+    problems = []
+    pinned_by_path = {}
+    for row in pinned or []:
+        if isinstance(row, dict) and isinstance(row.get("path"), str):
+            pinned_by_path[row["path"]] = row.get("sha256")
+    observed_by_path = {}
+    for row in observed or []:
+        if isinstance(row, dict) and isinstance(row.get("path"), str):
+            observed_by_path[row["path"]] = row.get("sha256")
+    for path, expected in pinned_by_path.items():
+        if path not in observed_by_path:
+            problems.append({"path": path, "problem": "not_observed"})
+            continue
+        actual = observed_by_path[path]
+        if actual is None:
+            problems.append({"path": path, "problem": "not_readable"})
+            continue
+        if not (isinstance(actual, str) and len(actual) == 64
+                and all(character in "0123456789abcdef" for character in actual)):
+            problems.append({"path": path, "problem": "digest_not_strict"})
+            continue
+        if actual != expected:
+            problems.append({"path": path, "problem": "digest_mismatch",
+                             "expected": expected, "actual": actual})
+    for path in observed_by_path:
+        if path not in pinned_by_path:
+            problems.append({"path": path, "problem": "not_pinned"})
+    return problems
 
 
 # ---------------------------------------------------------------------------
@@ -2846,8 +3036,9 @@ def command_status(args):
     # cannot prove it reports an unknown history, never a ready authority.
     history_problems = []
     if state is not None:
-        _records, history_problems = committed_journal_records(
+        records, history_problems = committed_journal_records(
             authority, state.get("committed_head"))
+        history_problems = list(history_problems) + validate_slot_anchor(state, records)
     if history_problems:
         payload["admission"] = "UNKNOWN"
         payload["blocked_reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
@@ -3476,11 +3667,11 @@ def command_run(args):
             lock_clearances.append(clearance)
         return observation
 
-    # The chain of the authority must be proved durable before anything is
-    # reserved: a directory that an earlier call left behind is not proof
-    # that its parent was ever synced.
-    if authority.is_dir():
-        confirm_authority_chain(project_root, authority)
+    # The chain of the authority is proved by the lock of the authority,
+    # which is the one gate every write entry of it passes through: a
+    # directory that an earlier call left behind is not proof that its parent
+    # was ever synced, and it is proved again there before anything is
+    # reserved.
     # The final validation and the unique STARTING reservation happen together
     # in the one authority transaction.
     reservation_proof = new_commit_proof()
@@ -3641,31 +3832,42 @@ def command_run(args):
     if owned is None:
         no_child_lock = None
         no_child_error = None
+        no_child_ordinary_error = None
         no_child_proof = new_commit_proof()
         observation = None
         try:
-            with AuthorityLock(authority) as no_child_lock:
-                state = read_authority_state(authority) or initial_state()
-                slot = dict(state.get("slot") or {})
-                slot["phase"] = "TERMINAL"
-                slot["terminal_at"] = now_iso()
-                slot["resource_status"] = "NO_CHILD"
-                slot["metadata_ok"] = False
-                slot["startup_error"] = startup_error.reason if startup_error else "UNKNOWN"
-                state["slot"] = slot
-                state["phase"] = "TERMINAL"
-                state["admission"] = "BLOCKED"
-                state["blocked_reason"] = "POPEN_FAILED_NO_CHILD"
-                try:
-                    state, _event_id, _sequence, observation = commit_event(
-                        authority, state, "run-no-child", {"run_id": run_id},
-                        proof=no_child_proof)
-                except AdmissionError as error:
-                    # The startup error stays the reason of this run and the
-                    # observation of the commit that failed is kept beside it:
-                    # a run that never had a child still has a transaction
-                    # whose facts are not lost.
-                    no_child_error = error
+            try:
+                with AuthorityLock(authority) as no_child_lock:
+                    state = read_authority_state(authority) or initial_state()
+                    slot = dict(state.get("slot") or {})
+                    slot["phase"] = "TERMINAL"
+                    slot["terminal_at"] = now_iso()
+                    slot["resource_status"] = "NO_CHILD"
+                    slot["metadata_ok"] = False
+                    slot["startup_error"] = (startup_error.reason
+                                             if startup_error else "UNKNOWN")
+                    state["slot"] = slot
+                    state["phase"] = "TERMINAL"
+                    state["admission"] = "BLOCKED"
+                    state["blocked_reason"] = "POPEN_FAILED_NO_CHILD"
+                    try:
+                        state, _event_id, _sequence, observation = commit_event(
+                            authority, state, "run-no-child", {"run_id": run_id},
+                            proof=no_child_proof)
+                    except AdmissionError as error:
+                        # The startup error stays the reason of this run and
+                        # the observation of the commit that failed is kept
+                        # beside it: a run that never had a child still has a
+                        # transaction whose facts are not lost.
+                        no_child_error = error
+            except Exception as error:
+                # An ordinary failure of this branch keeps the original
+                # startup failure, the proof of the commit and the clearance
+                # of the barrier side by side.  The startup error is never
+                # replaced by the ordinary failure and the ordinary failure
+                # is never written as a success.  A BaseException is not an
+                # ordinary failure and is never swallowed here.
+                no_child_ordinary_error = ordinary_failure("run-no-child", error)
         finally:
             # The observation is taken after the barrier was cleared.  A
             # failure of the observation is kept beside the real startup
@@ -3679,6 +3881,20 @@ def command_run(args):
                 detail = dict(startup_error.detail) if isinstance(startup_error.detail, dict) else {}
                 detail["observation_error"] = no_child_observation_error
                 startup_error = AdmissionError(startup_error.reason, detail)
+        if no_child_ordinary_error is not None:
+            # The ordinary failure keeps the startup error, the proof of the
+            # commit that may really have completed and the clearance of the
+            # barrier side by side: none of them replaces another one.
+            ordinary_observation = failed_transaction_observation(
+                "run-no-child", "no-child-outcome", authority, no_child_lock,
+                no_child_ordinary_error, run_id, proof=no_child_proof)
+            if startup_error is None:
+                startup_error = AdmissionError("POPEN_FAILED_NO_CHILD", {})
+            detail = (dict(startup_error.detail)
+                      if isinstance(startup_error.detail, dict) else {})
+            detail["ordinary_error"] = no_child_ordinary_error
+            detail["commit_observation"] = ordinary_observation
+            startup_error = AdmissionError(startup_error.reason, detail)
         if no_child_error is not None:
             # The commit that failed keeps its observation beside the real
             # startup error: the durability of a transaction that never
@@ -3710,12 +3926,20 @@ def command_run(args):
             recorder_epoch, verified, identity_problems = read_recorder_epoch(
                 owned.child.pid, wrapper_epoch)
         except OSError as error:
+            # The identity of the recorder could not be read: the pid, the
+            # phase, the type and the errno of that failure are kept.  The
+            # owner still waits for its child exactly once and the run is not
+            # published.
             verified = False
             identity_problems = [{"problem": "identity_read_failed",
-                                  "detail": type(error).__name__}]
+                                  "phase": "recorder-epoch-read",
+                                  "detail": type(error).__name__,
+                                  "errno": error.errno}]
             recorder_epoch = {"pid": owned.child.pid, "identity_verified": False,
                               "missing": ["identity"],
-                              "identity_error": {"detail": type(error).__name__}}
+                              "identity_error": {"phase": "recorder-epoch-read",
+                                                 "detail": type(error).__name__,
+                                                 "errno": error.errno}}
         except Exception as error:
             # An ordinary error after the child was returned is a fact of the
             # identity, never the end of the run: the phase, the type and the
@@ -3958,9 +4182,13 @@ def command_run(args):
         metadata_problems = metadata_problems + [{"problem": "recorder_epoch_not_persisted",
                                                   "detail": persist_error}]
 
+    post_row_problems = []
     try:
-        source_post = digest_rows(project_root, release, "recorded_source")
-        protected_post = digest_rows(project_root, release, "protected_inputs")
+        source_post, source_post_problems = digest_rows(project_root, release,
+                                                         "recorded_source")
+        protected_post, protected_post_problems = digest_rows(project_root, release,
+                                                               "protected_inputs")
+        post_row_problems = source_post_problems + protected_post_problems
         digests = capture_digests(recorder_dir, basename,
                                    known=metadata_details.get("capture_digests"))
     except Exception as error:
@@ -3973,6 +4201,22 @@ def command_run(args):
         metadata_problems = metadata_problems + [dict(
             ordinary_failure("capture-digest", error),
             problem="capture_digests_not_evaluable", context=observation_context)]
+    if post_row_problems:
+        # A file of the inventory that could not be read is a refusal of its
+        # own: the facts that follow the run are not the facts of the release.
+        metadata_ok = False
+        metadata_problems = metadata_problems + [{"problem": "post_inventory_not_read",
+                                                  "problems": post_row_problems}]
+    # The facts that follow the run are verified against the pins that the
+    # release approved: a file that was read again after the drift check must
+    # still carry the digest that the release approved.
+    post_pin_problems = verify_observed_rows(source_post, release.get("recorded_source"))
+    post_pin_problems += verify_observed_rows(protected_post,
+                                               release.get("protected_inputs"))
+    if post_pin_problems:
+        metadata_ok = False
+        metadata_problems = metadata_problems + [{"problem": "post_digest_differs_from_release",
+                                                  "problems": post_pin_problems}]
     cleanup_source = {
         "kind": "owned_group_scan",
         "pgid": observed_pgid,
@@ -4252,7 +4496,7 @@ def command_run(args):
                     raise AdmissionError("RECEIPT_DIGEST_CHANGED",
                                          {"receipt": str(receipt_path)})
                 _require_only_same_anchor_events(authority, event_id, sequence,
-                                                  terminal_run_id=run_id)
+                                                  terminal_run_id=run_id, head=head)
                 published = dict(current)
                 published_slot = dict(current_slot)
                 published_slot["publication"] = "COMMITTED"
@@ -4303,32 +4547,39 @@ def command_run(args):
             terminal_error["observed"] = observed
         if publish_error is not None:
             publish_error["observed"] = observed
-    observed_run = (observed or {}).get("slot_run_id")
-    observed_anchor = (observed or {}).get("slot_terminal") or {}
-    observed_head = (observed or {}).get("committed_head") or {}
-    if event_id is None and terminal_proof.get("completed") \
-            and terminal_proof.get("run_id") == run_id:
+    # The facts of the original transactions are the facts of their carriers:
+    # they are disclosed even when the authority has moved on to another
+    # slot.  A read back of the disk is never their source and it never
+    # replaces them.
+    original_terminal = None
+    original_admission = None
+    if terminal_proof.get("completed") and terminal_proof.get("run_id") == run_id:
         # The terminal transaction really committed: its anchor is the proof of
         # that transaction and not a byte that was read back from the disk.
         commit = terminal_proof.get("commit") or {}
-        event_id = commit.get("event_id")
-        sequence = commit.get("sequence")
+        original_terminal = {"event_id": commit.get("event_id"),
+                             "sequence": commit.get("sequence")}
+        if event_id is None:
+            event_id = commit.get("event_id")
+            sequence = commit.get("sequence")
+    if publication_proof.get("completed") and publication_proof.get("run_id") == run_id:
+        # The publication really committed: its anchor is disclosed whether or
+        # not the slot of the authority still belongs to this run.
+        commit = publication_proof.get("commit") or {}
+        original_admission = {"event_id": commit.get("event_id"),
+                              "sequence": commit.get("sequence")}
+        if admitted_event_id is None:
+            admitted_event_id = commit.get("event_id")
+            admitted_sequence = commit.get("sequence")
     publication_proved = bool(admitted_event_id is not None and publish_error is None)
     if publish_error is not None and publication_proof.get("completed") \
-            and publication_proof.get("run_id") == run_id \
-            and observed_run == run_id \
-            and not (observed or {}).get("pending_audit") \
-            and (observed or {}).get("slot_publication") == "COMMITTED":
+            and publication_proof.get("run_id") == run_id:
         # The publication really committed and only the client saw an error.
         # The published fact is usable by the successor; it is not denied.
         # The anchor is the identity of the event that the original
         # transaction committed: the head of the authority may have moved on
         # and a staged shape on the disk was never committed at all.
         publication_proved = True
-        if admitted_event_id is None:
-            commit = publication_proof.get("commit") or {}
-            admitted_event_id = commit.get("event_id")
-            admitted_sequence = commit.get("sequence")
     cleanup_blocked = [value for value in lock_clearances if value != "RELEASED"]
     if publish_error is not None:
         clearance = publish_error.get("clearance")
@@ -4369,6 +4620,16 @@ def command_run(args):
     elif effective_admission == "READY" and commit_unknown:
         effective_admission = "BLOCKED"
         effective_blocked_reason = "COMMIT_DURABILITY_UNKNOWN"
+    elif observed is not None and not observed.get("stable", True) \
+            and effective_admission == "READY":
+        # The current authority is not a stable snapshot: a lock that is in
+        # place or a history that cannot be proven is never an executable
+        # admission.  The reason of the transaction that is refused stays
+        # visible: it is the more specific fact.
+        effective_admission = "BLOCKED" if observed.get("lock_present") else "UNKNOWN"
+        if not effective_blocked_reason:
+            effective_blocked_reason = ("LOCK_IN_PLACE" if observed.get("lock_present")
+                                        else "AUTHORITY_HISTORY_UNRESOLVED")
     return {
         "command": "run",
         "run_id": run_id,
@@ -4400,6 +4661,10 @@ def command_run(args):
         "receipt_sha256": receipt_sha,
         "admitted_event_id": admitted_event_id,
         "admitted_sequence": admitted_sequence,
+        # The anchors of the original transactions, as their carriers proved
+        # them: they do not depend on the slot that the authority holds now.
+        "original_terminal_anchor": original_terminal,
+        "original_admission_anchor": original_admission,
         "publish_error": publish_error,
         "observation_error": observation_error,
         "identity_persist_error": persist_error,

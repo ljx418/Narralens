@@ -868,7 +868,16 @@ class ChainCase(unittest.TestCase):
         return event, changed, len(records)
 
     def test_a_single_changed_identity_field_of_the_terminal_is_refused(self):
-        """Every identity field of the terminal event is bound on its own."""
+        """Every identity field of the terminal event is bound on its own.
+
+        Six of the fields are bound by the identity of the event itself and
+        are refused with that per-field diagnosis.  The run of the terminal is
+        bound by the anchor of the slot as well, and that relation is proved
+        at the authority layer: the change of the run is refused there, with
+        that reason and before any evidence of the run is read.  Both are the
+        same obligation found at two different layers, and the case names the
+        layer that really refuses it in each case.
+        """
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
         authority = self.authority_dir()
@@ -881,6 +890,15 @@ class ChainCase(unittest.TestCase):
         self.assertTrue(target_slot and other_slot, "the packet names both slots")
         fields = ("run_id", "command_id", "capture_basename", "release_sha256",
                   "owner_task", "generation", "phase")
+        # The run of the terminal is bound to the anchor of the slot, and that
+        # relation is proved at the authority layer before the evidence of the
+        # run is read.  The change of the run of the terminal event is
+        # therefore refused there, with that reason, and not with the
+        # per-field diagnosis of the event itself.
+        earlier_refusal = {
+            "run_id": "REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor names another run",
+        }
+        layout = self.chain_evidence_layout()
         for field in fields:
             with self.subTest(field=field):
                 # Every round starts from the same original bytes, so no round
@@ -898,10 +916,26 @@ class ChainCase(unittest.TestCase):
                                  "the target is the terminal event of this run")
                 problems = checker.check(final_path, final_sha, packet_path)
                 self.assertTrue(problems, field)
-                self.assertTrue(
-                    any("%s: the terminal event does not carry %s" % (target_slot, field) in problem
-                        for problem in problems),
-                    "%s must be refused on its own: %s" % (field, problems))
+                if field in earlier_refusal:
+                    # The run of the terminal is bound to the anchor of the
+                    # slot: the same obligation is found at the earlier
+                    # authority layer, which refuses the whole history
+                    # before a single piece of evidence is read.  The case
+                    # proves that refusal and not "any refusal".
+                    self.assertTrue(
+                        any(earlier_refusal[field] in problem for problem in problems),
+                        "%s is refused at the earlier authority layer: %s"
+                        % (field, problems))
+                    _problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "no evidence of the run is read below the earlier "
+                                     "refusal: %s" % read_paths)
+                else:
+                    self.assertTrue(
+                        any("%s: the terminal event does not carry %s" % (target_slot, field)
+                            in problem for problem in problems),
+                        "%s must be refused on its own: %s" % (field, problems))
                 self.assertFalse(any(other_slot in problem for problem in problems),
                                  "the untouched slot is not refused: %s" % problems)
                 journal.write_bytes(original)
@@ -1790,14 +1824,22 @@ class ChainCase(unittest.TestCase):
                          "the restored chain is admissible again")
 
     def test_the_credential_binds_the_run_and_the_sidecar(self):
-        """The credential of a successful run names its own run."""
+        """The credential of a successful run names its own run.
+
+        The inner exit of the credential is compared with the sidecar
+        before the receipt of the run is opened, so that comparison refuses
+        it at that earlier layer; the other fields are refused by the
+        qualification of the credential itself.  The probe proves that only
+        the comparison moved: the receipt of the refused run is never read
+        and the receipt of the other run of the chain still is.
+        """
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
         stage = json.loads((self.root / "L3_CHAIN.json").read_text())
         credential_path = Path(stage["state_root"]) / "credentials" / "chain-run-pass.json"
         original = credential_path.read_bytes()
         for field, reason in (("command_id", "the credential belongs to another command"),
-                              ("inner_exit", "the credential inner exit differs from the receipt"),
+                              ("inner_exit", "the credential inner exit differs from the sidecar"),
                               ("release_sha256",
                                "the credential is not bound to the stage release"),
                               ("owner_task", "the credential belongs to another owner"),
@@ -1812,6 +1854,29 @@ class ChainCase(unittest.TestCase):
                 self.assertTrue(any(reason in problem for problem in problems),
                                 "%s must be refused on its own: %s" % (field, problems))
                 credential_path.write_bytes(original)
+        # The comparison of the inner exit moved in front of the receipt: the
+        # receipt of the refused run is not read, while the receipt of the
+        # other run of the chain still is.  The probe proves that only the
+        # comparison moved and that the refusal is not a general one.
+        state_root = Path(stage["state_root"])
+        broken = json.loads(original.decode("utf-8"))
+        broken["inner_exit"] = "changed-inner_exit"
+        credential_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the credential inner exit differs from the sidecar" in problem
+                                for problem in problems),
+                            "the comparison that moved is the one that refuses: %s" % problems)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                             read_paths,
+                             "the receipt of the refused run is never read: %s" % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          read_paths,
+                          "the receipt of the other run is still read: %s" % read_paths)
+        finally:
+            credential_path.write_bytes(original)
         credential_path.write_bytes(original)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored chain is admissible again")
@@ -2724,6 +2789,574 @@ class ChainCase(unittest.TestCase):
             receipt.write_bytes(original)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored chain is admissible again")
+
+
+    # ------------------------------------------------------------------
+    # P030-05: the credential is qualified before its receipt is opened
+    # ------------------------------------------------------------------
+
+    def test_a_credential_that_is_bound_to_another_release_never_reads_its_receipt(self):
+        """The qualification of a credential is decided before its receipt.
+
+        Only the credential of the success run is bound to another release:
+        the receipt of that run is never read, while the receipt of the
+        other run of the chain is still read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        credential = state_root / "credentials" / "chain-run-pass.json"
+        original = credential.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["release_sha256"] = "0" * 64
+        credential.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the credential is not bound to the stage release" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertIn(str(credential), read_paths,
+                          "the refused credential itself is read: %s" % read_paths)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                             read_paths,
+                             "the receipt below a refused credential is never read: %s"
+                             % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          read_paths,
+                          "the receipt of the other run is still read: %s" % read_paths)
+        finally:
+            credential.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P030-04: the derived path of the receipt is really checked
+    # ------------------------------------------------------------------
+
+    def test_an_admission_event_that_names_another_receipt_is_refused(self):
+        """The admission event names the receipt that was really read.
+
+        The chain publishes one admission for the success run and one for
+        the other run of the chain.  The event of the success run is the
+        target: it names the path of another receipt, the derived path of
+        the receipt of this run is checked and the chain is refused.  The
+        event of the other run keeps its own content.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        records = [json.loads(line)
+                   for line in original.decode("utf-8").splitlines() if line.strip()]
+        # The chain publishes one admission for the success run: the target is
+        # chosen by the run that the evidence names, and the event of the
+        # other run keeps its own content.
+        targets = [index for index, record in enumerate(records)
+                   if record.get("action") == "run-admitted"
+                   and (record.get("detail") or {}).get("run_id") == "chain-run-pass"]
+        self.assertEqual(len(targets), 1,
+                         "the success run publishes exactly one admission: %s" % records)
+        target = records[targets[0]]
+        others = [record for index, record in enumerate(records) if index != targets[0]]
+        others_before = json.dumps(others, sort_keys=True)
+        target["detail"] = dict(target.get("detail") or {})
+        target["detail"]["receipt"] = str(self.root / "another-receipt.json")
+        journal.write_text("".join(json.dumps(record, sort_keys=True) + "\n"
+                                   for record in records))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the admission event does not name the receipt of this run"
+                                in problem for problem in problems),
+                            "the derived path of the receipt is checked: %s" % problems)
+            self.assertEqual(json.dumps(others, sort_keys=True), others_before,
+                             "the event of the other run is not touched")
+            self.assertEqual((target.get("detail") or {}).get("run_id"), "chain-run-pass",
+                             "the changed event belongs to the success run")
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_runtime_wrapper_without_its_whole_identity_is_refused(self):
+        """The wrapper epoch carries the whole identity of the wrapper.
+
+        One field of the wrapper of the sidecar is missing: the sidecar is
+        refused and the chain is not admitted.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        sidecar = state_root / "sidecars" / "chain-run-pass.json"
+        original = sidecar.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        wrapper = dict(document["wrapper_epoch"])
+        wrapper.pop("group", None)
+        document["wrapper_epoch"] = wrapper
+        sidecar.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the wrapper epoch group is not an integer" in problem
+                                for problem in problems),
+                            "the missing field of the wrapper is named: %s" % problems)
+        finally:
+            sidecar.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P030-03: a file that cannot be read is a refusal of its own
+    # ------------------------------------------------------------------
+
+    def test_a_sidecar_that_declares_no_digest_for_a_file_that_cannot_be_read_is_refused(self):
+        """A file that cannot be read is a refusal and not an absent digest.
+
+        The sidecar declares no digest for one pinned source and that file
+        cannot be read any more: the sidecar is refused, because the facts
+        that follow the run must be the facts of the release.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        sidecar = state_root / "sidecars" / "chain-run-pass.json"
+        original = sidecar.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        source = dict(document["source_post"][0])
+        source["sha256"] = None
+        document["source_post"] = [source] + list(document["source_post"][1:])
+        sidecar.write_text(json.dumps(document, indent=2, sort_keys=True))
+        target = self.project / source["path"]
+        real_digest = checker.digest
+        reads = {"count": 0}
+
+        def failing_digest(path, base=None, pin=False):
+            if Path(path) == target:
+                reads["count"] += 1
+                if reads["count"] > 1:
+                    # The first read is the pin of the release and it
+                    # succeeds: the failure happens in the observation that
+                    # follows the run.
+                    raise OSError(5, "the pinned file cannot be read")
+            return real_digest(path, base=base, pin=pin)
+
+        try:
+            with mock.patch.object(checker, "digest", failing_digest):
+                problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("cannot be read" in problem for problem in problems),
+                            "the unreadable file is named: %s" % problems)
+            self.assertTrue(any("sidecar source post values differ from the approved release"
+                                in problem for problem in problems),
+                            "the declared facts are refused: %s" % problems)
+            self.assertTrue(any("sidecar source post values are not the current files"
+                                in problem for problem in problems),
+                            "the observation of the file is refused: %s" % problems)
+        finally:
+            sidecar.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P030-06: the anchor of the slot is an event of the committed history
+    # ------------------------------------------------------------------
+
+    def test_a_slot_anchor_of_another_sequence_is_refused(self):
+        """The anchor of the slot is an event of the committed history.
+
+        The terminal anchor of the slot names a sequence that the committed
+        journal does not have: the history is unresolved and no evidence of
+        the run is read below it.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        layout = self.chain_evidence_layout()
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        anchor = dict((state.get("slot") or {}).get("terminal") or {})
+        anchor["sequence"] = anchor.get("sequence", 0) + 41
+        state["slot"]["terminal"] = anchor
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("REJECTED_UNSTABLE_AUTHORITY" in problem
+                                and "terminal anchor" in problem
+                                for problem in problems),
+                            "the anchor is refused against the committed history: %s"
+                            % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence is read below a broken history: %s" % read_paths)
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+
+
+    def fd_identity(self, fd):
+        """The (device, inode) of an open descriptor, or None when it is closed."""
+        try:
+            observed = os.fstat(fd)
+        except (OSError, ValueError):
+            return None
+        return (observed.st_dev, observed.st_ino)
+
+    # ------------------------------------------------------------------
+    # P030-07: the checker has its own constrained read
+    # ------------------------------------------------------------------
+
+    def test_a_checker_read_whose_ancestor_cannot_be_closed_is_refused(self):
+        """A checker read whose descriptors cannot all be closed is refused.
+
+        The close of one ancestor of the file fails at the real primitive:
+        the read raises, the descriptor is attempted exactly once and no
+        buffer of it is returned to the caller.
+        """
+        target = self.project / "docs" / "plain.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('{"plain": true}\n')
+        real_close = os.close
+        observed = os.stat(str(self.project))
+        ancestor_identity = (observed.st_dev, observed.st_ino)
+        closes = {"identities": []}
+
+        def failing_close(fd):
+            identity = self.fd_identity(fd)
+            closes["identities"].append(identity)
+            if identity == ancestor_identity:
+                raise OSError(5, "the ancestor could not be closed")
+            return real_close(fd)
+
+        with mock.patch.object(checker.os, "close", failing_close):
+            with self.assertRaises(OSError) as caught:
+                checker.read_constrained_bytes(target)
+        self.assertIn("could not be closed", str(caught.exception),
+                      "the failure of the close is the reason: %s" % caught.exception)
+        self.assertEqual(closes["identities"].count(ancestor_identity), 1,
+                         "the unknown descriptor is attempted exactly once: %s"
+                         % closes["identities"])
+        self.assertEqual(len(closes["identities"]), len(set(closes["identities"])),
+                         "no descriptor is closed twice: %s" % closes["identities"])
+
+    def test_a_checker_ancestor_that_cannot_be_inspected_is_closed_exactly_once(self):
+        """A descriptor of the checker is registered before it is inspected.
+
+        The inspection of one ancestor fails at the real primitive: the
+        descriptor that was opened for it is closed exactly once and the
+        read raises.
+        """
+        target = self.project / "docs" / "plain.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('{"plain": true}\n')
+        real_fstat = os.fstat
+        real_close = os.close
+        observed = os.stat(str(self.project))
+        ancestor_identity = (observed.st_dev, observed.st_ino)
+        closes = {"identities": []}
+
+        def failing_fstat(fd):
+            try:
+                info = real_fstat(fd)
+            except (OSError, ValueError):
+                info = None
+            if info is not None and (info.st_dev, info.st_ino) == ancestor_identity:
+                raise OSError(5, "the ancestor could not be inspected")
+            return info
+
+        def counting_close(fd):
+            try:
+                info = real_fstat(fd)
+            except (OSError, ValueError):
+                info = None
+            closes["identities"].append(
+                None if info is None else (info.st_dev, info.st_ino))
+            return real_close(fd)
+
+        with mock.patch.object(checker.os, "fstat", failing_fstat), \
+                mock.patch.object(checker.os, "close", counting_close):
+            with self.assertRaises(OSError) as caught:
+                checker.read_constrained_bytes(target)
+        self.assertIn("could not be inspected", str(caught.exception),
+                      "the failure of the inspection is the reason: %s" % caught.exception)
+        self.assertIn(ancestor_identity, closes["identities"],
+                      "the descriptor of the ancestor is closed: %s" % closes["identities"])
+        self.assertEqual(len(closes["identities"]), len(set(closes["identities"])),
+                         "every descriptor is closed exactly once: %s" % closes["identities"])
+
+    # ------------------------------------------------------------------
+    # P030-04/05: the sidecar path and the capture digests are decided
+    # before the receipt of the run is opened
+    # ------------------------------------------------------------------
+
+    def test_a_credential_that_names_another_sidecar_never_reads_its_receipt(self):
+        """The sidecar that the credential names is decided before the receipt.
+
+        Only the credential of the success run names another sidecar: the
+        receipt of that run is never read, while the receipt of the other run
+        of the chain is still read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        credential = state_root / "credentials" / "chain-run-pass.json"
+        original = credential.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["sidecar"] = str(state_root / "sidecars" / "chain-run-fail.json")
+        credential.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the credential does not reference the verified sidecar"
+                                in problem for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                             read_paths,
+                             "the receipt below a refused credential is never read: %s"
+                             % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          read_paths,
+                          "the receipt of the other run is still read: %s" % read_paths)
+        finally:
+            credential.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_credential_with_the_digests_of_another_capture_never_reads_its_receipt(self):
+        """The digests of the capture that the credential carries are decided
+        before the receipt of the run is opened.
+
+        Only the credential of the success run carries the digests of
+        another capture: the receipt of that run is never read, while the
+        receipt of the other run of the chain is still read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        credential = state_root / "credentials" / "chain-run-pass.json"
+        original = credential.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        digests = dict(document["capture_digests"])
+        digests[".txt"] = "0" * 64
+        document["capture_digests"] = digests
+        credential.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the credential digests differ from the original pieces"
+                                in problem for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                             read_paths,
+                             "the receipt below a refused credential is never read: %s"
+                             % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          read_paths,
+                          "the receipt of the other run is still read: %s" % read_paths)
+        finally:
+            credential.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_wrapper_without_a_list_of_missing_fields_is_refused(self):
+        """The wrapper epoch names what it could not observe as a list.
+
+        The field of the missing fields is absent, empty as an object or
+        null: the sidecar is refused in every one of those shapes.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        sidecar = state_root / "sidecars" / "chain-run-pass.json"
+        original = sidecar.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        for shape in ("ABSENT", None, {}):
+            with self.subTest(shape=shape):
+                wrapper = dict(document["wrapper_epoch"])
+                if shape == "ABSENT":
+                    wrapper.pop("missing", None)
+                else:
+                    wrapper["missing"] = shape
+                document["wrapper_epoch"] = wrapper
+                sidecar.write_text(json.dumps(document, indent=2, sort_keys=True))
+                problems = checker.check(final_path, final_sha, packet_path)
+                self.assertTrue(problems)
+                self.assertTrue(any("the wrapper epoch does not name its missing fields"
+                                    " as a list" in problem for problem in problems),
+                                "the shape of the missing fields is refused: %s" % problems)
+        sidecar.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P030-01: the checker refuses a chain whose authority is locked
+    # ------------------------------------------------------------------
+
+    def test_the_checker_refuses_a_runtime_chain_while_a_successor_holds_the_lock(self):
+        """A successor that holds the lock closes the chain for the checker.
+
+        The lock of the authority is really held while the chain is checked:
+        the checker refuses the runtime evidence of that authority and the
+        state on the disk is not touched.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        state_path = self.authority_dir() / "state.json"
+        before = state_path.read_bytes()
+        with runner.AuthorityLock(self.authority_dir(), role="successor"):
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems,
+                            "a chain whose authority is locked is refused: %s" % problems)
+            self.assertTrue(any("a lock is in place" in problem for problem in problems),
+                            "the lock is named as the reason: %s" % problems)
+        self.assertEqual(state_path.read_bytes(), before,
+                         "the state of the authority is not touched")
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the released chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P030-03: an unreadable file is a refusal and not an absent digest
+    # ------------------------------------------------------------------
+
+    def test_a_source_and_a_protected_input_that_both_declare_no_digest_are_refused(self):
+        """Two absent digests do not cancel each other out.
+
+        The sidecar of the success run declares no digest for one pinned
+        source and for one protected input.  The initial pin of the release
+        and of the protected inputs succeeds and the sidecar is really read;
+        the two files then fail in the narrow window of the observation that
+        follows the reading of that sidecar, where the real content is read.
+        Both refusals are reported and neither of them cancels the other one
+        out.  The window belongs to the refused run alone: the observation of
+        the other run is not disturbed and its receipt is really read in the
+        same check, while the receipt of the refused run is never read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        sidecar = state_root / "sidecars" / "chain-run-pass.json"
+        original = sidecar.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        source = dict(document["source_post"][0])
+        source["sha256"] = None
+        document["source_post"] = [source] + list(document["source_post"][1:])
+        protected = dict(document["protected_post"][0])
+        protected["sha256"] = None
+        document["protected_post"] = [protected] + list(document["protected_post"][1:])
+        sidecar.write_text(json.dumps(document, indent=2, sort_keys=True))
+        source_target = self.project / source["path"]
+        protected_target = self.project / protected["path"]
+        target_run = "chain-run-pass"
+        target_sidecar = str(state_root / "sidecars" / (target_run + ".json"))
+        real_check_sidecar = checker.check_sidecar
+        real_observed_rows = checker.observed_rows
+        real_read = checker.read_descriptor_bytes
+        context = {"run_id": None, "sidecar": None}
+        window = {"open": False}
+        reads = {"paths": [], "hits": []}
+
+        def staged_check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
+            # The real sidecar check is made.  The context of the run comes
+            # from the evidence that names it and from the derived path of
+            # its own sidecar, and it is restored when the check returns.
+            previous_run = context["run_id"]
+            previous_sidecar = context["sidecar"]
+            context["run_id"] = (evidence or {}).get("run_id")
+            context["sidecar"] = str(checker.derive_sidecar_path(stage, context["run_id"]))
+            try:
+                return real_check_sidecar(root, evidence, stage, stage_sha,
+                                          capture_result, problems)
+            finally:
+                context["run_id"] = previous_run
+                context["sidecar"] = previous_sidecar
+
+        def staged_observed_rows(root, rows, label, problems):
+            # The window is open only for the observation that follows the
+            # reading of the sidecar of the refused run: the observation of
+            # the other run and the initial inventory are not in it.
+            window["open"] = (context["run_id"] == target_run
+                               and context["sidecar"] == target_sidecar)
+            try:
+                return real_observed_rows(root, rows, label, problems)
+            finally:
+                window["open"] = False
+
+        def failing_read(fd, path=None):
+            reads["paths"].append((None if path is None else str(path), window["open"]))
+            if window["open"] and path is not None \
+                    and Path(path) in (source_target, protected_target):
+                reads["hits"].append((context["run_id"], str(path)))
+                raise OSError(5, "the pinned file cannot be read")
+            return real_read(fd, path)
+
+        try:
+            with mock.patch.object(checker, "check_sidecar", staged_check_sidecar), \
+                    mock.patch.object(checker, "observed_rows", staged_observed_rows), \
+                    mock.patch.object(checker, "read_descriptor_bytes", failing_read):
+                problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            # The sidecar of the refused run was really read, so the refusal
+            # belongs to the observation that follows the run.
+            self.assertIn(target_sidecar, [path for path, _ in reads["paths"]],
+                          "the sidecar of the refused run was really read: %s"
+                          % reads["paths"])
+            # The initial pin of the release and of the protected inputs
+            # succeeded: those reads happened before the window was open.
+            for target in (source_target, protected_target):
+                outside = [path for path, inside in reads["paths"]
+                           if path == str(target) and not inside]
+                self.assertTrue(outside,
+                                "the initial pin really read %s: %s" % (target, reads["paths"]))
+            # Each target is hit exactly once, in the window of the refused
+            # run, and no other run is disturbed.
+            self.assertEqual(len(reads["hits"]), 2,
+                             "both targets were hit once in the window of the refused run: %s"
+                             % reads["hits"])
+            self.assertEqual(sorted(path for _, path in reads["hits"]),
+                             sorted([str(source_target), str(protected_target)]),
+                             "each target is hit exactly once: %s" % reads["hits"])
+            self.assertEqual(set(run for run, _ in reads["hits"]), {target_run},
+                             "only the refused run is disturbed: %s" % reads["hits"])
+            # The two diagnoses are independent of each other: the declared
+            # facts do not match the approved pins and the files could not be
+            # read.
+            self.assertTrue(any("sidecar source post values differ from the approved release"
+                                in problem for problem in problems),
+                            "the declared source facts are refused: %s" % problems)
+            self.assertTrue(any("sidecar protected post values differ from the approved release"
+                                in problem for problem in problems),
+                            "the declared protected facts are refused: %s" % problems)
+            unreadable = [problem for problem in problems if "cannot be read" in problem]
+            self.assertGreaterEqual(len(unreadable), 2,
+                                    "both files are reported as unreadable: %s" % problems)
+            # Only the receipt of the refused run is not read: the receipt of
+            # the other run of the chain is really read in the same check.
+            receipts = [path for path, _ in reads["paths"]
+                        if path is not None and "/receipts/" in path]
+            self.assertNotIn(str(state_root / "receipts" / (target_run + ".json")),
+                             receipts,
+                             "the receipt of the refused run is never read: %s" % receipts)
+            self.assertIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                          receipts,
+                          "the receipt of the other run is really read: %s" % receipts)
+        finally:
+            sidecar.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
 
 
 if __name__ == "__main__":

@@ -2494,18 +2494,20 @@ class RunnerCase(unittest.TestCase):
         descriptor that was closed and a number that was recycled by another
         file therefore never match, and no other descriptor is ever touched.
 
-        The production order of the directory syncs of one commit is:
-        the lock acquisition syncs the directory once (1), the commit syncs it
-        for the staged state (2) and for the final state (3).  "sync" fails
-        the staged sync (2) and "close" fails the close that follows the final
-        sync (3); both are counted so the case can prove that the fault hit
-        exactly once and at the right stage.
+        The fault belongs to a stage of the transaction and not to a number
+        of calls: the lock of the transaction exists from the moment that its
+        barrier is acquired, the staged state of a commit is on the disk with
+        an open audit and no journal record yet, and the final state is
+        written after the journal record.  The parent chain proof of the lock
+        runs before the lock file exists and belongs to no stage of the
+        commit at all.  "sync" fails the staged sync of the commit and
+        "close" fails the close that follows its final sync; the fault hits
+        exactly once so that the case can prove which stage it reached.
         """
         real_close = run_delivery.os.close
         real_fsync = run_delivery.os.fsync
         real_fstat = os.fstat
         real_stat = os.stat
-        syncs = {"n": 0}
         hits = {"n": 0}
 
         def is_the_authority_directory(handle):
@@ -2525,17 +2527,43 @@ class RunnerCase(unittest.TestCase):
             return ((observed.st_dev, observed.st_ino)
                     == (authority_stat.st_dev, authority_stat.st_ino))
 
+        def stage_of_the_commit(handle):
+            """The stage that a directory sync of the authority belongs to.
+
+            The stage is read from the disk and not from a count of calls:
+            the lock file tells that the transaction has begun, the open
+            audit of the state tells that the staged write is on the disk and
+            the journal record tells that the final write is the one that
+            follows.
+            """
+            if not is_the_authority_directory(handle):
+                return None
+            if not (self.authority / run_delivery.LOCK_FILENAME).exists():
+                # The parent chain proof of the lock: it runs before the lock
+                # file exists and is not a stage of the commit.
+                return "chain"
+            try:
+                state = json.loads(
+                    (self.authority / run_delivery.STATE_FILENAME).read_text())
+            except (OSError, ValueError):
+                return "lock"
+            if state.get("pending_audit"):
+                return "staged"
+            if (self.authority / run_delivery.JOURNAL_FILENAME).exists():
+                return "final"
+            return "lock"
+
         def failing_fsync(handle):
-            if is_the_authority_directory(handle):
-                syncs["n"] += 1
-                if mode == "sync" and syncs["n"] == 2:
-                    hits["n"] += 1
-                    raise OSError(5, "fsync refused")
+            if mode == "sync" and hits["n"] == 0 \
+                    and stage_of_the_commit(handle) == "staged":
+                hits["n"] += 1
+                raise OSError(5, "fsync refused")
             return real_fsync(handle)
 
         def failing_close(handle, *args, **kwargs):
-            if mode == "close" and is_the_authority_directory(handle) and syncs["n"] == 3:
-                # The close that follows the final directory sync of the first
+            if mode == "close" and hits["n"] == 0 \
+                    and stage_of_the_commit(handle) == "final":
+                # The close that follows the final directory sync of the
                 # commit: the sync itself already happened.
                 hits["n"] += 1
                 raise OSError(5, "close refused")
@@ -2555,7 +2583,6 @@ class RunnerCase(unittest.TestCase):
         real_fsync = run_delivery.os.fsync
         real_fstat = os.fstat
         real_stat = os.stat
-        syncs = {"n": 0}
         hits = {"n": 0}
 
         def is_the_authority_directory(handle):
@@ -2572,13 +2599,25 @@ class RunnerCase(unittest.TestCase):
             return ((observed.st_dev, observed.st_ino)
                     == (authority_stat.st_dev, authority_stat.st_ino))
 
+        def is_the_barrier_of_the_lock(handle):
+            """True only for the handle of the barrier of the lock.
+
+            The barrier of the lock is synced after the lock file exists and
+            before the authority holds any state: that is the only moment
+            that this handle belongs to it.  The parent chain proof of the
+            lock runs before the lock file exists and is not the barrier.
+            """
+            if not is_the_authority_directory(handle):
+                return False
+            if not (self.authority / run_delivery.LOCK_FILENAME).exists():
+                return False
+            return not (self.authority / run_delivery.STATE_FILENAME).exists()
+
         def failing_fsync(handle):
-            if is_the_authority_directory(handle):
-                syncs["n"] += 1
             return real_fsync(handle)
 
         def failing_close(handle, *args, **kwargs):
-            if is_the_authority_directory(handle) and syncs["n"] == 1:
+            if hits["n"] == 0 and is_the_barrier_of_the_lock(handle):
                 hits["n"] += 1
                 self.register_fault_fd(handle)
                 raise OSError(5, "close refused")
@@ -3014,11 +3053,140 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(hits["n"], 1, "the close of the barrier failed exactly once")
         self.assertEqual(code, 2)
         self.assertEqual(payload["reason"], "LOCK_DIRECTORY_CLEANUP_BLOCKED")
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("clearance"), "RELEASED",
+                         "the clearance of the abandoned barrier is the fact of the "
+                         "abandon: %s" % detail)
+        self.assertEqual(detail.get("release_phase"), "absent",
+                         "the phase of the release of the abandon is kept: %s" % detail)
         self.assertEqual(self.fake.calls, [], "a blocked barrier starts no child")
         self.assertFalse((self.authority / "lock").exists(),
                          "the lock of this transaction is removed again")
         self.assertFalse((self.authority / "state.json").exists(),
                          "a blocked barrier writes no state")
+
+    def test_an_abandoned_barrier_keeps_the_facts_of_its_cleanup(self):
+        """The cleanup of an abandoned barrier keeps its own facts.
+
+        The identity of the lock cannot be persisted: the barrier is
+        abandoned, the cleanup of the abandon decides the clearance and the
+        phase of the release, and both are carried by the refusal instead of
+        being replaced by a guess about the existence of the path.
+        """
+        real_fsync = os.fsync
+        lock_path = self.authority / run_delivery.LOCK_FILENAME
+        hits = {"n": 0}
+
+        def failing_fsync(handle):
+            try:
+                observed = os.fstat(handle)
+                lock_stat = os.stat(str(lock_path))
+            except (OSError, ValueError):
+                return real_fsync(handle)
+            if (observed.st_dev, observed.st_ino) == (lock_stat.st_dev, lock_stat.st_ino):
+                hits["n"] += 1
+                raise OSError(5, "the identity of the lock could not be persisted")
+            return real_fsync(handle)
+
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(hits["n"], 1, "the fault of the identity is hit once")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_PERSISTENCE_FAILED")
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("clearance"), "RELEASED",
+                         "the clearance of the abandon is kept: %s" % detail)
+        self.assertEqual(detail.get("release_phase"), "absent",
+                         "the phase of the release of the abandon is kept: %s" % detail)
+        self.assertFalse(lock_path.exists(),
+                         "the lock of this transaction is removed again")
+        self.assertEqual(self.fake.calls, [],
+                         "a barrier that was abandoned starts no child")
+
+    def test_an_abandoned_barrier_whose_identity_cannot_be_observed_stays_unknown(self):
+        """A barrier whose identity cannot be observed stays unknown.
+
+        The identity of the lock cannot be persisted and the entry of the
+        lock cannot be read any more: the abandon does not remove an entry
+        that it cannot prove and the clearance stays unknown.
+        """
+        real_fsync = os.fsync
+        real_open = os.open
+        lock_path = self.authority / run_delivery.LOCK_FILENAME
+        hits = {"n": 0}
+
+        def failing_fsync(handle):
+            try:
+                observed = os.fstat(handle)
+                lock_stat = os.stat(str(lock_path))
+            except (OSError, ValueError):
+                return real_fsync(handle)
+            if (observed.st_dev, observed.st_ino) == (lock_stat.st_dev, lock_stat.st_ino):
+                hits["n"] += 1
+                raise OSError(5, "the identity of the lock could not be persisted")
+            return real_fsync(handle)
+
+        def failing_open(path, flags, *args, **kwargs):
+            if str(path).endswith(run_delivery.LOCK_FILENAME) and hits["n"]:
+                # The entry of the lock cannot be read any more.
+                raise OSError(5, "the entry of the lock cannot be observed")
+            return real_open(path, flags, *args, **kwargs)
+
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync), \
+                mock.patch.object(run_delivery.os, "open", failing_open):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(hits["n"], 1, "the fault of the identity is hit once")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_PERSISTENCE_FAILED")
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("clearance"), "UNKNOWN",
+                         "a lock that cannot be observed is never released: %s" % detail)
+        self.assertEqual(detail.get("release_phase"), "observe",
+                         "the phase of the release of the abandon is kept: %s" % detail)
+        self.assertTrue(lock_path.exists(),
+                        "an entry that cannot be proven is never removed")
+        self.assertEqual(self.fake.calls, [],
+                         "a barrier that was abandoned starts no child")
+
+    def test_an_abandoned_barrier_never_removes_the_lock_of_somebody_else(self):
+        """The lock of somebody else is never removed by the abandon.
+
+        The identity of the lock cannot be persisted and the entry on the
+        disk has been replaced by another one in the meantime: the abandon
+        does not remove that lock and the clearance stays unknown.
+        """
+        real_fsync = os.fsync
+        lock_path = self.authority / run_delivery.LOCK_FILENAME
+        foreign = {"written": None}
+
+        def failing_fsync(handle):
+            try:
+                observed = os.fstat(handle)
+                lock_stat = os.stat(str(lock_path))
+            except (OSError, ValueError):
+                return real_fsync(handle)
+            if (observed.st_dev, observed.st_ino) == (lock_stat.st_dev, lock_stat.st_ino):
+                # Somebody else holds the path now.
+                foreign["written"] = json.dumps({
+                    "nonce": "ffffffffffffffffffff", "pid": 1,
+                    "epoch": "2026-01-01T00:00:00+00:00",
+                    "created_at": "2026-01-01T00:00:00+00:00"})
+                lock_path.write_text(foreign["written"])
+                raise OSError(5, "the identity of the lock could not be persisted")
+            return real_fsync(handle)
+
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertEqual(payload["reason"], "LOCK_PERSISTENCE_FAILED")
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("clearance"), "UNKNOWN",
+                         "a lock that cannot be observed is never released: %s" % detail)
+        self.assertIsNotNone(foreign["written"], "the foreign lock really was written")
+        self.assertEqual(lock_path.read_text(), foreign["written"],
+                         "the lock of somebody else is not removed")
+        self.assertEqual(self.fake.calls, [],
+                         "a barrier that was abandoned starts no child")
 
     def test_the_sidecar_directory_that_cannot_be_closed_publishes_nothing(self):
         """The close of the sidecar directory is not swallowed."""
@@ -4195,6 +4363,16 @@ class RunnerCase(unittest.TestCase):
                 with open(journal, "a", encoding="utf-8") as handle:
                     handle.write(json.dumps(cancel, ensure_ascii=False,
                                              sort_keys=True) + "\n")
+                # The tail is committed with it: the committed head of the
+                # state follows the event, so the strict history of the
+                # authority reaches it and the semantic gate judges it.
+                state_path = Path(authority) / run_delivery.STATE_FILENAME
+                state = json.loads(state_path.read_text())
+                state["sequence"] = cancel["sequence"]
+                state["event_id"] = cancel["event_id"]
+                state["committed_head"] = {"sequence": cancel["sequence"],
+                                           "event_id": cancel["event_id"]}
+                state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
             return result
 
         with mock.patch.object(run_delivery, "commit_event", inserting_cancel), \
@@ -4208,6 +4386,60 @@ class RunnerCase(unittest.TestCase):
         self.assertNotIn("run-admitted", journal, "no publication event is committed")
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
         self.assertEqual(code, 2, "the next entry is refused")
+
+    def test_a_publication_of_an_uncommitted_tail_is_refused_as_a_broken_history(self):
+        """A tail of the journal that is not committed is a broken history.
+
+        The late cancellation of another terminal is written after the
+        committed head and the head is not moved: the strict history does not
+        reach it, the publication is refused as an unresolved history and
+        the tail is never taken for a committed one.
+        """
+        counting, waits = self.counting_popen()
+        real_commit = run_delivery.commit_event
+
+        def inserting_an_uncommitted_cancel(authority, new_state, action, detail=None,
+                                            proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-terminal":
+                journal = Path(authority) / run_delivery.JOURNAL_FILENAME
+                records = [json.loads(line) for line in
+                           journal.read_text().splitlines() if line.strip()]
+                last = records[-1]
+                cancel = {
+                    "format": "narralens.proc0-event@2",
+                    "event_id": "evt-uncommitted-tail",
+                    "sequence": last["sequence"] + 1,
+                    "at": "2026-01-01T00:00:00+00:00",
+                    "action": "request-cancel-already-terminal",
+                    "previous_head": {"sequence": last["sequence"],
+                                      "event_id": last["event_id"]},
+                    "detail": {"run_id": "another-run",
+                               "terminal_event_id": last["event_id"],
+                               "terminal_sequence": last["sequence"] + 7},
+                }
+                with open(journal, "a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(cancel, ensure_ascii=False,
+                                             sort_keys=True) + "\n")
+                # The committed head is not moved: the tail is not committed.
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               inserting_an_uncommitted_cancel), \
+                mock.patch.object(run_delivery.subprocess, "Popen", counting):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2)
+        self.assertFalse(payload["admitted"], "the run is not published")
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_JOURNAL_UNRESOLVED",
+                         "the history that cannot be proven blocks the publication: %s"
+                         % payload)
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(problems,
+                        "the problem of the history is reported: %s" % payload["publish_error"])
+        self.assertIn("the journal has lines beyond the committed head", problems,
+                      "the uncommitted tail is named: %s" % problems)
+        journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
+        self.assertNotIn("run-admitted", journal, "no publication event is committed")
 
     def test_the_authority_chain_is_proved_again_before_a_reservation(self):
         """A directory that an earlier call left behind is proved again.
@@ -4536,6 +4768,688 @@ class RunnerCase(unittest.TestCase):
             run_delivery.read_constrained_bytes(self.project / "docs" / ".." / "docs"
                                                 / "plain.json")
         self.assertEqual(caught.exception.reason, "READ_PATH_ESCAPES_ITS_ROOT")
+
+
+    # ------------------------------------------------------------------
+    # P030-07: the lifecycle of the descriptors of a constrained read
+    # ------------------------------------------------------------------
+
+    def test_a_constrained_read_whose_ancestor_cannot_be_closed_is_refused(self):
+        """A read whose descriptors cannot all be closed is not a trusted read.
+
+        The close of one ancestor of the file fails at the real primitive:
+        the read is refused, the descriptor is attempted exactly once and the
+        bytes that were read are never handed to a caller as a fact.
+        """
+        target = self.project / "docs" / "plain.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('{"plain": true}\n')
+        real_close = os.close
+        observed = os.stat(str(self.project))
+        ancestor_identity = (observed.st_dev, observed.st_ino)
+        closes = {"identities": []}
+
+        def failing_close(fd):
+            identity = self.fd_identity(fd)
+            closes["identities"].append(identity)
+            if identity == ancestor_identity:
+                # The descriptor of this ancestor is left open: the fixture
+                # owns it, so that the test does not leak it.
+                self.register_fault_fd(fd)
+                raise OSError(5, "the ancestor could not be closed")
+            return real_close(fd)
+
+        with mock.patch.object(run_delivery.os, "close", failing_close):
+            with self.assertRaises(run_delivery.AdmissionError) as caught:
+                run_delivery.read_constrained_bytes(target)
+        self.assertEqual(caught.exception.reason, "CONSTRAINED_READ_CLOSE_FAILED",
+                         "a read that cannot close its descriptors is refused")
+        self.assertEqual(closes["identities"].count(ancestor_identity), 1,
+                         "the unknown descriptor is attempted exactly once: %s"
+                         % closes["identities"])
+        self.assertEqual(len(closes["identities"]), len(set(closes["identities"])),
+                         "no descriptor is closed twice: %s" % closes["identities"])
+
+    def test_an_ancestor_that_cannot_be_inspected_is_closed_exactly_once(self):
+        """A descriptor is registered before it is inspected.
+
+        The inspection of one ancestor fails at the real primitive: the
+        descriptor that was opened for it is closed exactly once and the
+        read is refused.
+        """
+        target = self.project / "docs" / "plain.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('{"plain": true}\n')
+        real_fstat = os.fstat
+        real_close = os.close
+        observed = os.stat(str(self.project))
+        ancestor_identity = (observed.st_dev, observed.st_ino)
+        closes = {"identities": []}
+
+        def failing_fstat(fd):
+            try:
+                info = real_fstat(fd)
+            except (OSError, ValueError):
+                info = None
+            if info is not None and (info.st_dev, info.st_ino) == ancestor_identity:
+                raise OSError(5, "the ancestor could not be inspected")
+            return info
+
+        def counting_close(fd):
+            try:
+                info = real_fstat(fd)
+            except (OSError, ValueError):
+                info = None
+            closes["identities"].append(
+                None if info is None else (info.st_dev, info.st_ino))
+            return real_close(fd)
+
+        with mock.patch.object(run_delivery.os, "fstat", failing_fstat), \
+                mock.patch.object(run_delivery.os, "close", counting_close):
+            with self.assertRaises(run_delivery.AdmissionError) as caught:
+                run_delivery.read_constrained_bytes(target)
+        self.assertEqual(caught.exception.reason, "CONSTRAINED_READ_FAILED",
+                         "a read that cannot inspect its ancestor is refused")
+        self.assertIn(ancestor_identity, closes["identities"],
+                      "the descriptor of the ancestor is closed: %s" % closes["identities"])
+        self.assertEqual(len(closes["identities"]), len(set(closes["identities"])),
+                         "every descriptor is closed exactly once: %s" % closes["identities"])
+
+    # ------------------------------------------------------------------
+    # P030-02: every write entry proves the chain of the authority
+    # ------------------------------------------------------------------
+
+    def test_a_visible_authority_level_is_proved_again_by_the_next_write(self):
+        """A directory that an earlier call left behind is proved again.
+
+        The parent of the authority cannot be synced, so the first write is
+        refused and the visible level stays behind.  The next run, the next
+        write lease and the next rebind each find that level and prove it
+        again: they are refused before they advance the state, the lease or
+        the journal, and each of them hits the failing level exactly once.
+        """
+        real_fsync = run_delivery._fsync_dir_strict
+        refused = {"count": 0}
+
+        def failing_sync(path):
+            if Path(path) == self.state_root:
+                refused["count"] += 1
+                raise OSError(5, "the parent of the authority could not be synced")
+            return real_fsync(path)
+
+        with mock.patch.object(run_delivery, "_fsync_dir_strict", failing_sync):
+            code, payload = self.cli("begin-write")
+        self.assertNotEqual(code, 0, "the first write is refused: %s" % payload)
+        self.assertTrue(self.authority.is_dir(),
+                        "the visible level is left behind: %s" % payload)
+        self.assertEqual(refused["count"], 1,
+                         "the first write failed at the parent of the authority: %s" % refused)
+        for command in (("run", "--command-id", "direct", "--run-id", "run-a"),
+                        ("begin-write",),
+                        ("rebind",)):
+            before = refused["count"]
+            with mock.patch.object(run_delivery, "_fsync_dir_strict", failing_sync):
+                code, payload = self.cli(*command)
+            self.assertNotEqual(code, 0, "%s: the write is refused: %s"
+                                % (command, payload))
+            self.assertEqual(refused["count"], before + 1,
+                             "%s: the chain is proved again and hits the level once: %s"
+                             % (command, refused))
+        self.assertFalse((self.authority / "state.json").exists(),
+                         "no state is written")
+        self.assertFalse((self.authority / "journal.jsonl").exists(),
+                         "no journal event is written")
+        self.assertEqual(self.fake.calls, [], "no child is started")
+
+    # ------------------------------------------------------------------
+    # P030-06: the anchor of the slot is an event of the committed history
+    # ------------------------------------------------------------------
+
+    def test_a_terminal_anchor_of_another_sequence_is_refused_before_a_write(self):
+        """A slot whose anchor is not a committed event is refused by every entry.
+
+        The terminal anchor of the slot names a sequence that the committed
+        journal does not have: the status reports the unknown history and
+        every write entry is refused before it advances the state, the lease
+        or the journal.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        state = self.state()
+        anchor = dict(state["slot"]["terminal"])
+        anchor["sequence"] = anchor["sequence"] + 41
+        state["slot"]["terminal"] = anchor
+        (self.authority / "state.json").write_text(
+            json.dumps(state, indent=2, sort_keys=True))
+        before_state = (self.authority / "state.json").read_bytes()
+        before_journal = (self.authority / "journal.jsonl").read_bytes()
+        code, payload = self.cli("status")
+        self.assertEqual(payload["admission"], "UNKNOWN",
+                         "a broken history is never executable: %s" % payload)
+        self.assertEqual(payload["blocked_reason"], "AUTHORITY_HISTORY_UNRESOLVED",
+                         "the broken history is named: %s" % payload)
+        for command in (("run", "--command-id", "direct", "--run-id", "run-c"),
+                        ("begin-write",),
+                        ("request-cancel", "--run-id", "run-a")):
+            code, payload = self.cli(*command)
+            self.assertEqual(code, 2, "%s: the entry is refused: %s" % (command, payload))
+            self.assertEqual(payload["reason"], "SLOT_ANCHOR_UNRESOLVED",
+                             "%s: the anchor is refused against the committed history: %s"
+                             % (command, payload))
+        # The rebind needs a release that is really new: the same release is
+        # not a rebind at all and would never reach the anchor of the slot.
+        second = self.make_release(release_id="PROC0_TEST_RELEASE_2", generation=2)
+        self.write_release(second)
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 2, "the rebind is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "SLOT_ANCHOR_UNRESOLVED",
+                         "the rebind refuses the anchor against the committed history: %s"
+                         % payload)
+        self.assertEqual((self.authority / "state.json").read_bytes(), before_state,
+                         "the state is never advanced")
+        self.assertEqual((self.authority / "journal.jsonl").read_bytes(), before_journal,
+                         "no journal event is written")
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+
+    def test_a_truthy_slot_that_is_not_an_object_is_refused_by_every_entry(self):
+        """A slot that is not an object is refused by every entry.
+
+        A legal write lease stands beside a slot that is not an object: the
+        state is refused by its own shape, no entry reads a field of that
+        slot and nothing on the disk is changed.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        state = self.state()
+        state["slot"] = "not-an-object"
+        state["phase"] = "WRITING"
+        state["admission"] = "BLOCKED"
+        state["blocked_reason"] = "WRITE_LEASE_TAKEN"
+        state["write_lease"] = {
+            "owner_task": self.owner_task,
+            "nonce": "0123456789abcdef",
+            "release_sha256": self.release_sha,
+            "release_id": self.release["release_id"],
+            "generation": self.release["generation"],
+            "started_at": "2026-01-01T00:00:00+00:00",
+        }
+        (self.authority / "state.json").write_text(
+            json.dumps(state, indent=2, sort_keys=True))
+        before_state = (self.authority / "state.json").read_bytes()
+        before_journal = (self.authority / "journal.jsonl").read_bytes()
+        code, payload = self.cli("status")
+        self.assertEqual(payload["admission"], "UNKNOWN",
+                         "a state that cannot be read is never executable: %s" % payload)
+        self.assertEqual(payload["blocked_reason"], "AUTHORITY_HISTORY_UNRESOLVED",
+                         "the damaged state is named: %s" % payload)
+        for command in (("run", "--command-id", "direct", "--run-id", "run-c"),
+                        ("begin-write",),
+                        ("rebind",),
+                        ("request-cancel", "--run-id", "run-a")):
+            code, payload = self.cli(*command)
+            self.assertEqual(code, 2, "%s: the damaged state is refused: %s"
+                             % (command, payload))
+            self.assertEqual(payload["reason"], "STATE_SCHEMA_INVALID",
+                             "%s: the shape of the slot is the reason: %s"
+                             % (command, payload))
+        self.assertEqual((self.authority / "state.json").read_bytes(), before_state,
+                         "the damaged state is never rewritten")
+        self.assertEqual((self.authority / "journal.jsonl").read_bytes(), before_journal,
+                         "no journal event is written")
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+
+    def test_a_journal_detail_that_is_not_an_object_is_refused(self):
+        """A journal record whose detail is not an object is refused.
+
+        The detail of the first record of the journal is a string: the
+        strict history is broken and every entry refuses it before it reads
+        a field of that detail.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        records = [json.loads(line)
+                   for line in journal.read_text().splitlines() if line.strip()]
+        records[0]["detail"] = "not-an-object"
+        journal.write_text("".join(json.dumps(record, sort_keys=True) + "\n"
+                                   for record in records))
+        before_journal = journal.read_bytes()
+        code, payload = self.cli("status")
+        self.assertEqual(payload["admission"], "UNKNOWN",
+                         "a broken history is never executable: %s" % payload)
+        self.assertEqual(payload["blocked_reason"], "AUTHORITY_HISTORY_UNRESOLVED",
+                         "the broken history is named: %s" % payload)
+        for command in (("run", "--command-id", "direct", "--run-id", "run-c"),
+                        ("begin-write",),
+                        ("request-cancel", "--run-id", "run-a")):
+            code, payload = self.cli(*command)
+            self.assertEqual(code, 2, "%s: the broken history is refused: %s"
+                             % (command, payload))
+            self.assertEqual(payload["reason"], "JOURNAL_HISTORY_UNRESOLVED",
+                             "%s: the journal is the reason: %s" % (command, payload))
+        # The rebind needs a release that is really new: the same release is
+        # not a rebind at all and would never reach the journal.
+        second = self.make_release(release_id="PROC0_TEST_RELEASE_2", generation=2)
+        self.write_release(second)
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 2, "the rebind is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "JOURNAL_HISTORY_UNRESOLVED",
+                         "the rebind refuses the journal of the authority: %s" % payload)
+        self.assertEqual(journal.read_bytes(), before_journal,
+                         "the broken journal is never rewritten")
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+
+    # ------------------------------------------------------------------
+    # P030-09: the publication reads the same strict prefix
+    # ------------------------------------------------------------------
+
+    def test_a_publication_whose_history_cannot_be_read_is_refused(self):
+        """The publication reads its history strictly and a read failure blocks it.
+
+        The journal of the authority really carries a continuous late
+        cancellation of another run, and the content read of that journal
+        fails once at the real primitive: the publication is refused
+        because the history could not be read, the fault is hit exactly
+        once, a later read succeeds and the journal on the disk is intact.
+        """
+        real_commit = run_delivery.commit_event
+        real_read = run_delivery.read_descriptor_bytes
+        armed = {"value": False}
+        hits = {"count": 0}
+
+        def commit_then_add_a_late_cancel(authority, new_state, action, detail=None,
+                                           proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-terminal":
+                journal = Path(authority) / run_delivery.JOURNAL_FILENAME
+                records = [json.loads(line)
+                           for line in journal.read_text().splitlines() if line.strip()]
+                last = records[-1]
+                record = {
+                    "format": run_delivery.EVENT_FORMAT,
+                    "event_id": "evt-late-cancel-other-run",
+                    "sequence": last["sequence"] + 1,
+                    "at": last.get("at"),
+                    "action": "request-cancel-already-terminal",
+                    "previous_head": {"sequence": last["sequence"],
+                                      "event_id": last["event_id"]},
+                    "detail": {"run_id": "run-other",
+                               "terminal_event_id": last["event_id"],
+                               "terminal_sequence": last["sequence"]},
+                }
+                with journal.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+                state = run_delivery.read_authority_state(authority)
+                state["sequence"] = record["sequence"]
+                state["event_id"] = record["event_id"]
+                state["committed_head"] = {"sequence": record["sequence"],
+                                           "event_id": record["event_id"]}
+                (Path(authority) / run_delivery.STATE_FILENAME).write_text(
+                    json.dumps(state, indent=2, sort_keys=True))
+                # The next content read of that journal fails once.
+                armed["value"] = True
+            return result
+
+        def failing_read(fd, path=None):
+            if armed["value"] and path is not None \
+                    and str(path).endswith(run_delivery.JOURNAL_FILENAME):
+                hits["count"] += 1
+                armed["value"] = False
+                raise OSError(5, "the journal could not be read")
+            return real_read(fd, path)
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               commit_then_add_a_late_cancel), \
+                mock.patch.object(run_delivery, "read_descriptor_bytes", failing_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload["publish_error"], "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_JOURNAL_UNRESOLVED",
+                         "the history that cannot be read blocks the publication: %s"
+                         % payload["publish_error"])
+        self.assertEqual(hits["count"], 1,
+                         "the fault of the journal is hit exactly once: %s" % hits)
+        self.assertFalse(payload["admitted"], "the run is not admitted: %s" % payload)
+        records = run_delivery.read_journal(self.authority)
+        actions = [record.get("action") for record in records]
+        self.assertIn("request-cancel-already-terminal", actions,
+                      "the journal on the disk is readable and intact: %s" % actions)
+        self.assertNotIn("run-admitted", actions,
+                         "no admission event is written: %s" % actions)
+        state = self.state()
+        self.assertNotEqual(state["slot"]["publication"], "COMMITTED",
+                            "the publication is never committed: %s" % state["slot"])
+        self.assertNotEqual(state["admission"], "READY",
+                            "the authority is not executable: %s" % state)
+        receipt = Path(payload["receipt_path"]) if payload.get("receipt_path") else None
+        self.assertIsNotNone(receipt, "the receipt of the run was written: %s" % payload)
+        self.assertTrue(receipt.is_file(), "the receipt fact stays on the disk: %s" % receipt)
+
+    def test_a_publication_of_a_late_cancel_of_another_run_is_refused(self):
+        """The publication refuses a late cancellation that belongs to another run.
+
+        The journal of the authority really carries a continuous late
+        cancellation of another run and it can be read: the publication is
+        refused because the event belongs to another run.
+        """
+        real_commit = run_delivery.commit_event
+
+        def commit_then_add_a_late_cancel(authority, new_state, action, detail=None,
+                                           proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-terminal":
+                journal = Path(authority) / run_delivery.JOURNAL_FILENAME
+                records = [json.loads(line)
+                           for line in journal.read_text().splitlines() if line.strip()]
+                last = records[-1]
+                record = {
+                    "format": run_delivery.EVENT_FORMAT,
+                    "event_id": "evt-late-cancel-other-run",
+                    "sequence": last["sequence"] + 1,
+                    "at": last.get("at"),
+                    "action": "request-cancel-already-terminal",
+                    "previous_head": {"sequence": last["sequence"],
+                                      "event_id": last["event_id"]},
+                    "detail": {"run_id": "run-other",
+                               "terminal_event_id": last["event_id"],
+                               "terminal_sequence": last["sequence"]},
+                }
+                with journal.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+                state = run_delivery.read_authority_state(authority)
+                state["sequence"] = record["sequence"]
+                state["event_id"] = record["event_id"]
+                state["committed_head"] = {"sequence": record["sequence"],
+                                           "event_id": record["event_id"]}
+                (Path(authority) / run_delivery.STATE_FILENAME).write_text(
+                    json.dumps(state, indent=2, sort_keys=True))
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               commit_then_add_a_late_cancel):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload["publish_error"], "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+                         "the event of another run is refused: %s" % payload["publish_error"])
+        self.assertFalse(payload["admitted"], "the run is not admitted: %s" % payload)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions,
+                         "no admission event is written: %s" % actions)
+
+    # ------------------------------------------------------------------
+    # P030-01: the carrier is the source of the original facts
+    # ------------------------------------------------------------------
+
+    def test_the_original_anchor_is_disclosed_even_when_another_run_owns_the_slot(self):
+        """The anchor of the original transaction comes from its carrier.
+
+        The publication really committed and the client failed afterwards.  A
+        legal successor really advances the slot of the authority: the anchor
+        of the original transaction is still disclosed, because it was proven
+        by the carrier and not by the slot that the authority holds now.
+        """
+        real_commit = run_delivery.commit_event
+        successor = {"committed": False}
+
+        def commit_then_succeed(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-admitted" and not successor["committed"]:
+                successor["committed"] = True
+                # A legal successor really advances the slot of the authority:
+                # the same commit protocol, a slot that belongs to another
+                # run and no terminal anchor of its own.
+                current = run_delivery.read_authority_state(authority)
+                slot = dict(current["slot"])
+                slot["run_id"] = "run-successor"
+                slot["command_id"] = "direct"
+                slot["capture_basename"] = "capture-c"
+                slot["phase"] = "STARTING"
+                slot["publication"] = "NONE"
+                slot["terminal"] = None
+                current["slot"] = slot
+                current["phase"] = "STARTING"
+                current["admission"] = "BLOCKED"
+                current["blocked_reason"] = "RUN_IN_FLIGHT"
+                real_commit(authority, current, "run-starting",
+                            {"run_id": "run-successor", "command_id": "direct",
+                             "basename": "capture-c"})
+                raise RuntimeError("the client failed after the publication")
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event", commit_then_succeed):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the client failed: %s" % payload)
+        self.assertIsNotNone(payload["publish_error"], "the publication failed: %s" % payload)
+        published = [record for record in run_delivery.read_journal(self.authority)
+                     if record.get("action") == "run-admitted"]
+        self.assertEqual(len(published), 1,
+                         "the publication really committed: %s" % published)
+        self.assertEqual(payload["original_admission_anchor"]["event_id"],
+                         published[0]["event_id"],
+                         "the disclosed anchor is the event of the original run: %s" % payload)
+        self.assertEqual(payload["original_admission_anchor"]["sequence"],
+                         published[0]["sequence"],
+                         "the disclosed sequence is the one of the original run: %s" % payload)
+        self.assertEqual(payload["admitted_event_id"], published[0]["event_id"],
+                         "the disclosed anchor is the event of the original run: %s" % payload)
+        observed = payload["observed_authority"] or {}
+        self.assertEqual(observed.get("slot_run_id"), "run-successor",
+                         "the successor really advanced the slot: %s" % observed)
+        self.assertFalse(payload["admitted"], "the client did not finish: %s" % payload)
+
+    def test_the_original_anchor_is_disclosed_while_a_successor_holds_the_lock(self):
+        """A successor that holds the lock closes the current admission.
+
+        The publication really committed, the lock of the publication was
+        released and a successor really took the lock of the authority: the
+        anchor of the original transaction is still disclosed, the current
+        admission is not executable and the status agrees.
+        """
+        real_commit = run_delivery.commit_event
+        real_release = run_delivery.AuthorityLock._release_own_lock
+        successor = {"lock": None}
+
+        def commit_then_fail(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-admitted":
+                raise RuntimeError("the client failed after the publication")
+            return result
+
+        def release_then_a_successor_holds_the_lock(lock):
+            clearance = real_release(lock)
+            if lock.role == "publication" and successor["lock"] is None:
+                # A successor really takes the lock of the authority after
+                # the original lock was released.
+                successor["lock"] = run_delivery.AuthorityLock(lock.authority,
+                                                               role="successor")
+                successor["lock"].__enter__()
+                self.addCleanup(successor["lock"].__exit__, None, None, None)
+            return clearance
+
+        with mock.patch.object(run_delivery, "commit_event", commit_then_fail), \
+                mock.patch.object(run_delivery.AuthorityLock, "_release_own_lock",
+                                  release_then_a_successor_holds_the_lock):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the client failed: %s" % payload)
+        published = [record for record in run_delivery.read_journal(self.authority)
+                     if record.get("action") == "run-admitted"]
+        self.assertEqual(len(published), 1,
+                         "the publication really committed: %s" % published)
+        self.assertEqual(payload["original_admission_anchor"]["event_id"],
+                         published[0]["event_id"],
+                         "the disclosed anchor is the event of the original run: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "a locked authority is not executable: %s" % payload)
+        self.assertEqual(payload["blocked_reason"], "LOCK_IN_PLACE",
+                         "the lock is named as the reason: %s" % payload)
+        observed = payload["observed_authority"] or {}
+        self.assertTrue(observed.get("lock_present"),
+                        "the observation sees the lock of the successor: %s" % observed)
+        code, status_payload = self.cli("status")
+        self.assertEqual(status_payload["admission"], "BLOCKED",
+                         "the status agrees: %s" % status_payload)
+        self.assertEqual(status_payload["blocked_reason"], "LOCK_IN_PLACE",
+                         "the status names the lock: %s" % status_payload)
+
+    # ------------------------------------------------------------------
+    # P030-08: the no-child branch keeps every fact of its failure
+    # ------------------------------------------------------------------
+
+    def test_a_no_child_commit_that_raises_an_ordinary_error_keeps_the_startup_failure(self):
+        """An ordinary failure of the no-child branch keeps the original facts.
+
+        The commit of the no-child transaction really completed and an
+        ordinary error happened after it: the startup failure, the proof of
+        the commit and the clearance of the barrier are kept side by side
+        and none of them replaces another one.
+        """
+        real_commit = run_delivery.commit_event
+
+        def commit_then_fail(authority, new_state, action, detail=None, proof=None):
+            result = real_commit(authority, new_state, action, detail, proof)
+            if action == "run-no-child":
+                raise RuntimeError("the client failed after the no-child commit")
+            return result
+
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "the recorder could not be started")), \
+                mock.patch.object(run_delivery, "commit_event", commit_then_fail):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the startup failure stays the reason: %s" % payload)
+        detail = payload["detail"]
+        self.assertIn("ordinary_error", detail,
+                      "the ordinary failure is kept beside it: %s" % detail)
+        self.assertEqual(detail["ordinary_error"]["type"], "RuntimeError",
+                         "the ordinary failure is described: %s" % detail)
+        self.assertIn("commit_observation", detail,
+                      "the observation of the commit is kept: %s" % detail)
+        self.assertEqual(detail["commit_observation"]["commit"]["outcome"], "PROVEN",
+                         "the commit that really happened stays proven: %s" % detail)
+
+    # ------------------------------------------------------------------
+    # P030-03: the facts that follow the run are the approved facts
+    # ------------------------------------------------------------------
+
+    def test_a_source_that_cannot_be_read_after_the_run_refuses_the_metadata(self):
+        """A file of the inventory that cannot be read again refuses the run.
+
+        The inventory is read before the run and it is read again after it:
+        the second read fails and the run is not admitted, because the facts
+        that follow the run are not the facts of the release any more.
+        """
+        real_read = run_delivery.read_constrained_bytes
+        reads = {"count": 0}
+
+        def failing_read(path, base=None, pin=False):
+            if str(path).endswith("src/app.py"):
+                reads["count"] += 1
+                if reads["count"] > 1:
+                    raise run_delivery.AdmissionError(
+                        "CONSTRAINED_READ_FAILED",
+                        {"path": str(path), "errno": 5, "reason": "OSError"})
+            return real_read(path, base=base, pin=pin)
+
+        with mock.patch.object(run_delivery, "read_constrained_bytes", failing_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the outer command refuses the run: %s" % payload)
+        self.assertEqual(payload["recorder_wait_returncode"], 0,
+                         "the real outer exit of the child is kept: %s" % payload)
+        self.assertEqual(payload["inner_exit"], 0,
+                         "the inner exit of the child is kept: %s" % payload)
+        self.assertFalse(payload["metadata_ok"],
+                         "the metadata of a run that cannot read its inventory is not ok: %s"
+                         % payload)
+        problems = [problem.get("problem") for problem in payload["metadata_problems"]]
+        self.assertTrue("post_source_not_evaluable" in problems
+                        or "post_inventory_not_read" in problems,
+                        "the failure of the post observation is reported: %s" % problems)
+        self.assertIsNone(payload["receipt_path"],
+                          "no receipt is written: %s" % payload)
+        self.assertFalse(payload["admitted"],
+                         "a run whose inventory cannot be read again is not admitted: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+
+
+
+    def test_a_source_that_changed_after_the_verification_refuses_the_metadata(self):
+        """A file that changed after the verification refuses the run.
+
+        The inventory is verified before the run and it is observed again
+        after it: the file changes in between, so the observation that
+        follows the run does not carry the digest that the release approved
+        and the run is not admitted.
+        """
+        real_scan = run_delivery.scan_group_members
+
+        def scan_then_change(pgid, exclude_pids=()):
+            result = real_scan(pgid, exclude_pids=exclude_pids)
+            target = self.project / "src" / "app.py"
+            target.write_text("# app changed after the verification\n")
+            return result
+
+        with mock.patch.object(run_delivery, "scan_group_members", scan_then_change):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the outer command refuses the run: %s" % payload)
+        self.assertEqual(payload["recorder_wait_returncode"], 0,
+                         "the real outer exit of the child is kept: %s" % payload)
+        self.assertEqual(payload["inner_exit"], 0,
+                         "the inner exit of the child is kept: %s" % payload)
+        self.assertFalse(payload["metadata_ok"],
+                         "the metadata of a run whose inventory changed is not ok: %s" % payload)
+        problems = [problem.get("problem") for problem in payload["metadata_problems"]]
+        self.assertIn("post_digest_differs_from_release", problems,
+                      "the observation that follows the run is refused: %s" % problems)
+        self.assertIsNone(payload["receipt_path"],
+                          "no receipt is written: %s" % payload)
+        self.assertFalse(payload["admitted"],
+                         "a run whose inventory changed is not admitted: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+
+    def test_an_unreadable_recorder_epoch_keeps_its_errno_and_waits_once(self):
+        """The identity of the recorder that cannot be read keeps its facts.
+
+        The read of the epoch of the child fails with an errno: the pid, the
+        phase, the type and the errno are kept, the owner waits for its
+        child exactly once, the outer exit is preserved and the run is not
+        published.
+        """
+
+        def failing_epoch(pid, wrapper_epoch):
+            raise OSError(5, "the identity of the recorder could not be read")
+
+        with mock.patch.object(run_delivery, "read_recorder_epoch", failing_epoch):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertNotEqual(code, 0, "the run is not a success: %s" % payload)
+        state = self.state()
+        epoch = state["slot"].get("recorder_epoch") or {}
+        identity_error = epoch.get("identity_error") or {}
+        self.assertEqual(epoch.get("pid"), 4242,
+                         "the pid of the recorder is kept: %s" % epoch)
+        self.assertEqual(identity_error.get("errno"), 5,
+                         "the errno of the failed read is kept: %s" % identity_error)
+        self.assertEqual(identity_error.get("phase"), "recorder-epoch-read",
+                         "the phase of the failed read is kept: %s" % identity_error)
+        self.assertEqual(identity_error.get("detail"), "OSError",
+                         "the type of the failed read is kept: %s" % identity_error)
+        self.assertFalse(epoch.get("identity_verified"),
+                         "an epoch that could not be read is not verified: %s" % epoch)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for its child exactly once: %s" % self.fake.waits)
+        self.assertEqual(payload["recorder_wait_returncode"], self.fake.inner_exit & 255,
+                         "the outer exit is preserved: %s" % payload)
+        self.assertFalse(payload["admitted"],
+                         "a run whose epoch could not be read is not admitted: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+
 
 
 if __name__ == "__main__":

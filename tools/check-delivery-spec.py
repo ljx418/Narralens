@@ -145,17 +145,19 @@ def read_constrained_bytes(path, base=None, pin=False):
     close_error = None
     raw = b""
     identity = None
+    main_error = None
     try:
         directory = os.open(absolute.anchor or "/", os.O_RDONLY | os.O_DIRECTORY)
         opened.append(directory)
         for part in parts[:-1]:
             child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
                             dir_fd=directory)
+            # The descriptor is registered before it is inspected: an
+            # inspection that fails must not leave it open.
+            opened.append(child)
             info = os.fstat(child)
             if not stat.S_ISDIR(info.st_mode):
-                os.close(child)
                 raise OSError("the level is not a directory: %s" % part)
-            opened.append(child)
             directory = child
         file_fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
         info = os.fstat(file_fd)
@@ -163,6 +165,8 @@ def read_constrained_bytes(path, base=None, pin=False):
             raise OSError("the target is not a regular file: %s" % absolute)
         identity = (info.st_dev, info.st_ino)
         raw = read_descriptor_bytes(file_fd, absolute)
+    except OSError as error:
+        main_error = error
     finally:
         if file_fd is not None:
             try:
@@ -172,9 +176,22 @@ def read_constrained_bytes(path, base=None, pin=False):
         for descriptor in reversed(opened):
             try:
                 os.close(descriptor)
-            except OSError:
-                pass
+            except OSError as error:
+                # Every descriptor is attempted exactly once.  A descriptor
+                # whose close failed has an unknown identity afterwards and is
+                # never closed a second time.
+                if close_error is None:
+                    close_error = error
+    if main_error is not None:
+        if close_error is not None:
+            # The cleanup of the descriptors is a fact of its own: it is kept
+            # beside the primary failure and never replaces it.
+            raise OSError("%s; and the descriptor could not be closed: %s"
+                          % (main_error, close_error))
+        raise main_error
     if close_error is not None:
+        # A read whose descriptors could not all be closed is not a trusted
+        # read: no buffer of it is returned.
         raise OSError("the descriptor could not be closed: %s" % close_error)
     return raw, identity
 
@@ -388,13 +405,15 @@ def actual_capture_digests(capture_base):
     return digests
 
 
-def actual_rows(root, rows):
-    """The real digests of a pinned set right now, for pre/post comparison.
+def observed_rows(root, rows, label, problems):
+    """The real digests of a pinned set right now, and the problems of that read.
 
     A file that cannot be read under the constrained identity has no digest:
-    the comparison that uses these values then refuses, because they are not
-    the values of the release.  The read is never retried through another
-    path and it never raises out of the check.
+    that is a refusal of its own and never a value that a declaration may
+    match.  The file is reported as a problem and it is left out of the rows
+    that were really observed, so that the comparison with a declaration can
+    never be satisfied by an absence.  The read is never retried through
+    another path and it never raises out of the check.
     """
     root = Path(root)
     observed = []
@@ -402,12 +421,15 @@ def actual_rows(root, rows):
         path = Path(row["path"])
         if not path.is_absolute():
             path = root / path
-        value = None
-        if path.is_file():
-            try:
-                value = digest(path)
-            except OSError:
-                value = None
+        if not path.is_file():
+            problems.append("%s is missing on disk: %s" % (label, row["path"]))
+            continue
+        try:
+            value = digest(path)
+        except OSError as error:
+            problems.append("%s cannot be read: %s: %s"
+                            % (label, row["path"], unreadable_reason(error)))
+            continue
         observed.append({
             "path": row["path"],
             "sha256": value,
@@ -600,6 +622,11 @@ def check_authority_relations(state, problems):
     slot = state.get("slot")
     phase = state.get("phase")
     live = ("STARTING", "RUNNING", "UNKNOWN")
+    if slot is not None and not isinstance(slot, dict):
+        # A slot that is not an object has no shape at all: it is refused
+        # before any field of it is read, in every phase.
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the slot is not an object")
+        return
     if not isinstance(slot, dict) or not slot:
         if phase in live:
             problems.append("REJECTED_UNSTABLE_AUTHORITY: an active phase needs a slot")
@@ -646,6 +673,49 @@ def check_authority_relations(state, problems):
                     "REJECTED_UNSTABLE_AUTHORITY: the slot epoch field %s is not an integer"
                     % field
                 )
+
+
+def check_slot_anchor(state, records):
+    """The terminal anchor of the slot must be an event of the committed history.
+
+    A terminal or committed publication names the event that really closed
+    that run: the same event id, the same sequence and the same run.  The
+    detail of that event is an object or the record is broken.  The problems
+    are returned and not raised, so that the caller refuses the history in
+    the same way as every other broken relation.
+    """
+    problems = []
+    if not isinstance(state, dict):
+        return problems
+    slot = state.get("slot")
+    if not isinstance(slot, dict) or not slot:
+        return problems
+    terminal = slot.get("terminal")
+    if terminal is None:
+        return problems
+    if not isinstance(terminal, dict):
+        problems.append("the slot terminal anchor is not an object")
+        return problems
+    event_id = terminal.get("event_id")
+    sequence = terminal.get("sequence")
+    if not (isinstance(event_id, str) and event_id) \
+            or not (isinstance(sequence, int) and not isinstance(sequence, bool)):
+        problems.append("the slot terminal anchor is incomplete")
+        return problems
+    if sequence < 1 or sequence > len(records or []):
+        problems.append("the slot terminal anchor names an event that is not committed")
+        return problems
+    record = records[sequence - 1]
+    if record.get("event_id") != event_id:
+        problems.append("the slot terminal anchor names another event")
+    detail = record.get("detail")
+    if not isinstance(detail, dict):
+        problems.append("the journal detail of the terminal event is not an object")
+        return problems
+    run_id = slot.get("run_id")
+    if run_id is not None and detail.get("run_id") != run_id:
+        problems.append("the slot terminal anchor names another run")
+    return problems
 
 
 def committed_history(project_root, problems):
@@ -744,6 +814,11 @@ def committed_history(project_root, problems):
         if record.get("previous_head") != previous:
             problems.append("REJECTED_JOURNAL_BROKEN: the journal head is not connected")
             return [], None, None, "unresolved"
+        if not isinstance(record.get("detail", {}), dict):
+            # The detail of an event is an object: a record that carries
+            # something else is broken and is never read as a fact.
+            problems.append("REJECTED_JOURNAL_BROKEN: a journal record has no object detail")
+            return [], None, None, "unresolved"
         previous = {"sequence": sequence, "event_id": event_id}
         prefix.append(record)
         expected += 1
@@ -757,6 +832,11 @@ def committed_history(project_root, problems):
         if not prefix or prefix[-1].get("event_id") != head.get("event_id"):
             problems.append("REJECTED_JOURNAL_BROKEN: the committed head names another event")
             return [], None, None, "unresolved"
+    anchor_problems = check_slot_anchor(state, prefix)
+    if anchor_problems:
+        for problem in anchor_problems:
+            problems.append("REJECTED_UNSTABLE_AUTHORITY: %s" % problem)
+        return [], None, None, "unresolved"
     return prefix, state, state_digest, "usable"
 
 
@@ -773,8 +853,13 @@ def check_run_identity(detail, expected, slot_id, label, problems):
 
 
 def check_admission_event(history, receipt, receipt_digest, expected, slot_id, problems,
-                          receipt_path=None, root=None):
-    """Exactly one committed run-admitted event publishes this terminal and receipt."""
+                          receipt_path, root):
+    """Exactly one committed run-admitted event publishes this terminal and receipt.
+
+    The receipt path of this run is a required argument: the admission event
+    has to name the receipt that was really read, and a check that nobody
+    passes is no check at all.
+    """
     admitted = [record for record in history
                 if record.get("action") == "run-admitted"
                 and (record.get("detail") or {}).get("run_id") == receipt.get("run_id")]
@@ -795,7 +880,7 @@ def check_admission_event(history, receipt, receipt_digest, expected, slot_id, p
         problems.append("%s: the admission event is not later than the terminal event" % slot_id)
     if detail.get("receipt_sha256") != receipt_digest:
         problems.append("%s: the admission event does not bind the receipt digest" % slot_id)
-    if receipt_path is not None and root is not None             and not same_path(root, detail.get("receipt"), str(receipt_path)):
+    if not same_path(root, detail.get("receipt"), str(receipt_path)):
         problems.append("%s: the admission event does not name the receipt of this run" % slot_id)
     # Only a late cancellation of this very terminal may stand between the
     # terminal and the publication.
@@ -1066,9 +1151,17 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
         problems.append("%s: sidecar source pre values differ from the stage release" % slot_id)
     if sidecar.get("protected_pre") != stage.get("protected_inputs"):
         problems.append("%s: sidecar protected pre values differ from the stage release" % slot_id)
-    if sidecar.get("source_post") != actual_rows(root, stage.get("recorded_source")):
+    if sidecar.get("source_post") != stage.get("recorded_source"):
+        problems.append("%s: sidecar source post values differ from the approved release"
+                        % slot_id)
+    if sidecar.get("protected_post") != stage.get("protected_inputs"):
+        problems.append("%s: sidecar protected post values differ from the approved release"
+                        % slot_id)
+    if sidecar.get("source_post") != observed_rows(root, stage.get("recorded_source"),
+                                                   "recorded source", problems):
         problems.append("%s: sidecar source post values are not the current files" % slot_id)
-    if sidecar.get("protected_post") != actual_rows(root, stage.get("protected_inputs")):
+    if sidecar.get("protected_post") != observed_rows(root, stage.get("protected_inputs"),
+                                                      "protected input", problems):
         problems.append("%s: sidecar protected post values are not the current files" % slot_id)
     if sidecar.get("resource_status") != "CLEAN":
         problems.append(
@@ -1187,11 +1280,28 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
         if not isinstance(wrapper, dict) or wrapper.get("complete") is not True:
             problems.append("%s: the sidecar has no complete wrapper epoch" % slot_id)
         else:
-            for field in ("pid", "start_ticks"):
-                value = wrapper.get(field)
+            # The wrapper epoch is the whole identity of the process that
+            # started the recorder: every field of it is a strict integer and
+            # a boolean is never an integer.
+            for field, names in (("pid", ("pid",)), ("start_ticks", ("start_ticks",)),
+                                 ("parent", ("ppid",)),
+                                 ("session", ("session", "sid")),
+                                 ("group", ("group", "pgid"))):
+                value = _epoch_value(wrapper, *names)
                 if not isinstance(value, int) or isinstance(value, bool):
                     problems.append(
                         "%s: the wrapper epoch %s is not an integer" % (slot_id, field))
+            missing = wrapper.get("missing", "ABSENT")
+            if not isinstance(missing, list):
+                # The wrapper epoch names what it could not observe: the
+                # field is a list of names and it is empty when nothing was
+                # missing.  A field that is not there is not a list.
+                problems.append(
+                    "%s: the wrapper epoch does not name its missing fields as a list"
+                    % slot_id)
+            elif missing:
+                problems.append(
+                    "%s: the wrapper epoch reports %s as missing" % (slot_id, missing))
             if not isinstance(wrapper.get("boot_id"), str) or not wrapper.get("boot_id"):
                 problems.append("%s: the wrapper epoch carries no boot identity" % slot_id)
             boot = _epoch_value(epoch or {}, "boot_id")
@@ -1396,12 +1506,20 @@ def check_capture(root, evidence, stage, allocation, problems):
     return result
 
 
-def read_run_credential(root, evidence, stage, problems):
+def read_run_credential(root, evidence, stage, stage_sha, sidecar, sidecar_digest,
+                         capture_result, problems):
     """The credential of this run, read once at its derived location.
 
     The runtime producer writes a credential for every run it owns; the
     bootstrap producer does not, so a bootstrap slot never requires one.  The
     credential is read exactly once and its digest belongs to those bytes.
+
+    Every qualification of the credential that the stage, the capture and the
+    sidecar already determine is decided here, before the receipt of this run
+    is opened: a credential that does not belong to this run, to this command,
+    to this capture, to this stage release, to this owner, to this
+    generation or to this phase ends the branch of this run here, and the
+    receipt and the failure artefact below it are never read.
     """
     slot_id = evidence.get("slot_id")
     if stage.get("phase") != "TOOL_RUNTIME":
@@ -1422,18 +1540,77 @@ def read_run_credential(root, evidence, stage, problems):
         problems.append("%s: the run credential uses an unsupported runtime format: %s"
                         % (slot_id, credential.get("format")))
         return None, value
+    qualified = True
     if credential.get("run_id") != evidence.get("run_id"):
         problems.append("%s: the credential belongs to another run" % slot_id)
-        return None, value
+        qualified = False
     if credential.get("command_id") != evidence.get("command_id"):
         problems.append("%s: the credential belongs to another command" % slot_id)
-        return None, value
+        qualified = False
     if credential.get("capture_basename") != evidence.get("capture_basename"):
         problems.append("%s: the credential belongs to another capture" % slot_id)
-        return None, value
+        qualified = False
+    # The identity of the credential is the identity of the stage that it
+    # closes: it is decided here and never after the receipt was parsed.
+    if credential.get("release_sha256") != stage_sha:
+        problems.append("%s: the credential is not bound to the stage release" % slot_id)
+        qualified = False
+    if credential.get("owner_task") != stage.get("owner_task"):
+        problems.append("%s: the credential belongs to another owner" % slot_id)
+        qualified = False
+    if credential.get("generation") != stage.get("generation"):
+        problems.append("%s: the credential belongs to another generation" % slot_id)
+        qualified = False
+    if credential.get("phase") != stage.get("phase"):
+        problems.append("%s: the credential belongs to another phase" % slot_id)
+        qualified = False
+    if credential.get("source") != stage.get("recorded_source"):
+        problems.append("%s: the credential source binding differs from the stage" % slot_id)
+        qualified = False
+    if credential.get("protected") != stage.get("protected_inputs"):
+        problems.append("%s: the credential protected binding differs from the stage" % slot_id)
+        qualified = False
+    # The facts that follow the run are the facts that the release approved.
+    if credential.get("source_post") != stage.get("recorded_source"):
+        problems.append("%s: the credential source post values differ from the approved release"
+                        % slot_id)
+        qualified = False
+    if credential.get("protected_post") != stage.get("protected_inputs"):
+        problems.append("%s: the credential protected post values differ from the approved release"
+                        % slot_id)
+        qualified = False
+    # The sidecar of this run and the capture of this run are known before
+    # the receipt is opened: the credential has to name them.
+    expected_sidecar_path = derive_sidecar_path(stage, evidence.get("run_id"))
+    if not same_path(root, credential.get("sidecar"), str(expected_sidecar_path)):
+        problems.append("%s: the credential does not reference the verified sidecar" % slot_id)
+        qualified = False
+    if isinstance(capture_result, dict):
+        actual_digests = capture_result.get("capture_digests")
+        if actual_digests is not None and credential.get("capture_digests") != actual_digests:
+            problems.append("%s: the credential digests differ from the original pieces"
+                            % slot_id)
+            qualified = False
+    if sidecar is not None:
+        if sidecar_digest is not None and credential.get("sidecar_sha256") != sidecar_digest:
+            problems.append("%s: the credential does not bind the sidecar of this run" % slot_id)
+            qualified = False
+        if credential.get("resource_status") != sidecar.get("resource_status"):
+            problems.append("%s: the credential resource state differs from the sidecar" % slot_id)
+            qualified = False
+        if credential.get("recorder_wait_returncode") != sidecar.get("recorder_wait_returncode"):
+            problems.append("%s: the credential wait differs from the sidecar" % slot_id)
+            qualified = False
+        if credential.get("inner_exit") != sidecar.get("inner_exit"):
+            problems.append("%s: the credential inner exit differs from the sidecar" % slot_id)
+            qualified = False
     cleanup = credential.get("cleanup")
     if not isinstance(cleanup, dict) or cleanup.get("verified") is not True:
         problems.append("%s: the credential cleanup is not verified" % slot_id)
+        return None, value
+    if not qualified:
+        # The credential does not belong to this run: the receipt and the
+        # failure artefact below it are never read.
         return None, value
     return credential, value
 
@@ -1513,12 +1690,20 @@ def check_failure_artifact(root, case_id, evidence, stage, capture_result, sidec
         problems.append("%s: failure artifact source binding mismatch" % slot_id)
     if artifact.get("protected") != stage.get("protected_inputs"):
         problems.append("%s: failure artifact protected binding mismatch" % slot_id)
-    if artifact.get("source_post") != actual_rows(root, stage.get("recorded_source")):
-        problems.append("%s: failure artifact source post values are not the current files" % slot_id)
-    if artifact.get("protected_post") != actual_rows(root, stage.get("protected_inputs")):
-        problems.append(
-            "%s: failure artifact protected post values are not the current files" % slot_id
-        )
+    if artifact.get("source_post") != stage.get("recorded_source"):
+        problems.append("%s: failure artifact source post values differ from the approved release"
+                        % slot_id)
+    if artifact.get("protected_post") != stage.get("protected_inputs"):
+        problems.append("%s: failure artifact protected post values differ from the approved release"
+                        % slot_id)
+    if artifact.get("source_post") != observed_rows(root, stage.get("recorded_source"),
+                                                     "recorded source", problems):
+        problems.append("%s: failure artifact source post values are not the current files"
+                        % slot_id)
+    if artifact.get("protected_post") != observed_rows(root, stage.get("protected_inputs"),
+                                                        "protected input", problems):
+        problems.append("%s: failure artifact protected post values are not the current files"
+                        % slot_id)
     if isinstance(capture_result, dict):
         actual_digests = capture_result.get("capture_digests")
         if actual_digests is not None and artifact.get("capture_digests") != actual_digests:
@@ -1653,8 +1838,6 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
             problems.append("%s: the credential belongs to another run" % slot_id)
         if credential.get("capture_basename") != receipt.get("capture_basename"):
             problems.append("%s: the credential belongs to another capture" % slot_id)
-        if credential.get("sidecar_sha256") != sidecar_digest:
-            problems.append("%s: the credential does not bind the sidecar of this run" % slot_id)
         if credential.get("capture_digests") != receipt.get("capture_digests"):
             problems.append("%s: the credential digests differ from the receipt" % slot_id)
         if credential.get("recorder_wait_returncode") != receipt.get("recorder_wait_returncode"):
@@ -1663,24 +1846,6 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
             problems.append("%s: the credential belongs to another command" % slot_id)
         if credential.get("inner_exit") != receipt.get("inner_exit"):
             problems.append("%s: the credential inner exit differs from the receipt" % slot_id)
-        if credential.get("source") != stage.get("recorded_source"):
-            problems.append("%s: the credential source binding differs from the stage" % slot_id)
-        if credential.get("protected") != stage.get("protected_inputs"):
-            problems.append("%s: the credential protected binding differs from the stage" % slot_id)
-        if credential.get("release_sha256") != stage_sha:
-            problems.append("%s: the credential is not bound to the stage release" % slot_id)
-        if credential.get("owner_task") != stage.get("owner_task"):
-            problems.append("%s: the credential belongs to another owner" % slot_id)
-        if credential.get("generation") != stage.get("generation"):
-            problems.append("%s: the credential belongs to another generation" % slot_id)
-        if credential.get("phase") != stage.get("phase"):
-            problems.append("%s: the credential belongs to another phase" % slot_id)
-        if not same_path(root, credential.get("sidecar"), str(expected_sidecar_path)):
-            problems.append("%s: the credential does not reference the verified sidecar" % slot_id)
-        credential_cleanup = credential.get("cleanup")
-        if not isinstance(credential_cleanup, dict) \
-                or credential_cleanup.get("verified") is not True:
-            problems.append("%s: the credential cleanup is not verified" % slot_id)
     elif credential_digest is None and stage.get("phase") == "TOOL_RUNTIME":
         problems.append("%s: the run has no credential that the receipt could bind" % slot_id)
     event = None
@@ -1747,7 +1912,7 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
     if event is not None:
         check_run_identity(event.get("detail"), expected_identity, slot_id, "terminal", problems)
         check_admission_event(history, receipt, receipt_digest, expected_identity,
-                              slot_id, problems)
+                              slot_id, problems, expected_path, root)
     if isinstance(authority_state, dict):
         slot = authority_state.get("slot") or {}
         if slot.get("run_id") == evidence.get("run_id"):
@@ -1806,7 +1971,9 @@ def check_evidence(root, case_id, evidence, slot, release, release_path, release
         return
     # The credential of this run is read once, at its derived location, and it
     # is the same artefact for the success branch and for the failure branch.
-    credential, credential_digest = read_run_credential(root, evidence, stage, problems)
+    credential, credential_digest = read_run_credential(root, evidence, stage, stage_sha,
+                                                        sidecar, sidecar_digest,
+                                                        capture_result, problems)
     if credential is None:
         # The credential of this run is refused: the receipt and the failure
         # artefact below it are never read.
@@ -2301,7 +2468,9 @@ def build_synthetic_fixture(root):
             "protected_pre": protected, "protected_post": protected,
             "resource_status": "CLEAN", "cleanup_source": cleanup_source,
             "epoch": runtime_epoch, "recorder_epoch": runtime_epoch,
-            "wrapper_epoch": {"pid": 1, "start_ticks": 1, "boot_id": "0" * 32, "complete": True},
+            "wrapper_epoch": {"pid": 1, "start_ticks": 1, "boot_id": "0" * 32,
+                              "ppid": 1, "session": 1, "group": 1, "missing": [],
+                              "complete": True},
             "metadata_ok": True, "metadata_problems": [],
             "created_at": "2026-01-01T00:00:02+00:00",
         }
