@@ -68,15 +68,28 @@ def trusted_project_root():
     return str(Path.cwd().resolve())
 
 
+def helper_expected_path(trusted_root):
+    """The one path of this helper inside the trusted project.
+
+    The contract names one exact helper of the running project.  The path is
+    derived from the trusted root, never from an argument of the caller.
+    """
+    return Path(trusted_root).resolve().joinpath(*HELPER_PARTS)
+
+
 def helper_is_in_project(trusted_root):
-    """The helper must really live in the trusted project."""
+    """The helper must really be the one exact helper of the trusted project.
+
+    The binding is the exact path, not a suffix: a file with the same last
+    four parts somewhere else in the same project is not this helper and is
+    never accepted as it.
+    """
     try:
         here = Path(__file__).resolve()
-        root = Path(trusted_root).resolve()
-        here.relative_to(root)
+        expected = helper_expected_path(trusted_root)
     except (OSError, ValueError):
         return False
-    return here.parts[-4:] == HELPER_PARTS
+    return here == expected
 
 
 def project_selftest_root(trusted_root):

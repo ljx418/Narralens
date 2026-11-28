@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 import tempfile
 from pathlib import Path
 
@@ -41,6 +42,9 @@ JOURNAL_FILENAME = "journal.jsonl"
 STATE_FILENAME = "state.json"
 LOCK_FILENAME = "lock"
 BOOTSTRAP_DIRNAME = "bootstrap"
+# The one cleanup kind the fixed observer writes.  A bootstrap observation
+# with another kind was not written by that observer.
+BOOTSTRAP_CLEANUP_KIND = "MAIN_bootstrap_wait_and_owned_group_observation"
 SIDECARS_DIRNAME = "sidecars"
 CREDENTIALS_DIRNAME = "credentials"
 RECEIPTS_DIRNAME = "receipts"
@@ -109,6 +113,38 @@ def canonical_within(base, candidate):
         candidate_real.relative_to(base_real)
     except ValueError:
         return False
+    return True
+
+
+def anchored_under(base, candidate):
+    """True when candidate really stays under base and no level of it is a link.
+
+    The containment is decided on the lexical path and every level between
+    the base and the candidate is inspected with lstat: a link anywhere in
+    that chain would move the artefact out of the project.  A level that does
+    not exist yet is not a link: nothing below it can be one either.
+    """
+    try:
+        base_abs = os.path.abspath(str(base))
+        candidate_abs = os.path.abspath(str(candidate))
+    except (OSError, ValueError):
+        return False
+    if not (candidate_abs == base_abs or candidate_abs.startswith(base_abs + os.sep)):
+        return False
+    relative = os.path.relpath(candidate_abs, base_abs)
+    current = os.path.realpath(base_abs)
+    for part in relative.split(os.sep):
+        if part in ("", "."):
+            continue
+        current = os.path.join(current, part)
+        try:
+            info = os.lstat(current)
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        if stat.S_ISLNK(info.st_mode):
+            return False
     return True
 
 
@@ -270,8 +306,15 @@ def read_journal_events(project_root):
     path = derive_journal_path(project_root)
     events = []
     problems = []
+    if not anchored_under(project_root, authority_root(project_root)):
+        # The authority of this project is not anchored in this project: a
+        # linked authority would be the authority of another project.
+        return events, ["the authority escapes the project"]
     if not canonical_within(authority_root(project_root), path):
         return events, ["the journal escapes the authority"]
+    if path.is_symlink():
+        # The entry is a link: the history behind it is never read.
+        return events, ["the journal entry is a link"]
     if not path.exists():
         return events, problems
     try:
@@ -302,8 +345,16 @@ def read_authority_state(project_root):
     """
     authority = authority_root(project_root)
     path = authority / STATE_FILENAME
+    if not anchored_under(project_root, authority):
+        # The authority of this project is not anchored in this project: the
+        # state behind a linked authority is never read.
+        return {"__unanchored__": True}, None
     if not canonical_within(authority, path):
         # A state that is a link out of the authority is never read.
+        return {"__unresolved__": True}, None
+    if path.is_symlink():
+        # The entry is a link: its own identity is not established and the
+        # content behind it is never read.
         return {"__unresolved__": True}, None
     try:
         os.lstat(str(path))
@@ -334,6 +385,46 @@ def check_authority_relations(state, problems):
     """
     if not isinstance(state, dict):
         return
+    # The committed state and the committed head are one fact.
+    head = state.get("committed_head")
+    if isinstance(head, dict):
+        sequence = state.get("sequence")
+        if isinstance(sequence, int) and not isinstance(sequence, bool) \
+                and sequence != head.get("sequence"):
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: the committed state does not agree with the "
+                "committed head"
+            )
+        if state.get("event_id") != head.get("event_id"):
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: the committed state does not agree with the "
+                "committed head"
+            )
+    # The write lease is a permission of one binding.
+    lease = state.get("write_lease")
+    if lease is not None:
+        if not isinstance(lease, dict) or not lease:
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: the write lease is not a complete object"
+            )
+        else:
+            bound = state.get("bound_release_sha256")
+            if bound is not None and lease.get("release_sha256") != bound:
+                problems.append(
+                    "REJECTED_UNSTABLE_AUTHORITY: the write lease does not belong to the "
+                    "bound release"
+                )
+            bound_owner = state.get("bound_owner_task")
+            if bound_owner is not None and lease.get("owner_task") != bound_owner:
+                problems.append(
+                    "REJECTED_UNSTABLE_AUTHORITY: the write lease does not belong to the "
+                    "bound owner"
+                )
+            if lease.get("generation") != state.get("generation"):
+                problems.append(
+                    "REJECTED_UNSTABLE_AUTHORITY: the write lease does not belong to the "
+                    "bound generation"
+                )
     slot = state.get("slot")
     phase = state.get("phase")
     live = ("STARTING", "RUNNING", "UNKNOWN")
@@ -359,6 +450,30 @@ def check_authority_relations(state, problems):
             )
     elif phase in live:
         problems.append("REJECTED_UNSTABLE_AUTHORITY: an active phase needs a live slot")
+    else:
+        # The publication and the terminal anchor are one fact.
+        publication = slot.get("publication")
+        terminal = slot.get("terminal")
+        if publication in ("PENDING", "COMMITTED") and not (
+                isinstance(terminal, dict) and terminal.get("event_id")):
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: an open or committed publication needs its "
+                "terminal anchor"
+            )
+        # The epoch of the slot is a typed fact.
+        if "recorder_epoch_verified" in slot \
+                and not isinstance(slot.get("recorder_epoch_verified"), bool):
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: the slot epoch verification is not a boolean"
+            )
+        for field in ("recorder_pid", "recorder_start_ticks", "recorder_ppid",
+                      "recorder_pgid", "recorder_sid"):
+            value = slot.get(field)
+            if value is not None and (not isinstance(value, int) or isinstance(value, bool)):
+                problems.append(
+                    "REJECTED_UNSTABLE_AUTHORITY: the slot epoch field %s is not an integer"
+                    % field
+                )
 
 
 def committed_history(project_root, problems):
@@ -400,6 +515,9 @@ def committed_history(project_root, problems):
             problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority has history without a state")
             return [], None, None, "unresolved"
         return [], None, None, "absent"
+    if state.get("__unanchored__"):
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority escapes the project")
+        return [], None, None, "unresolved"
     if state.get("__unresolved__"):
         problems.append("REJECTED_UNSTABLE_AUTHORITY: the authority state cannot be read")
         return [], None, None, "unresolved"
@@ -521,42 +639,80 @@ def check_admission_event(history, receipt, receipt_digest, expected, slot_id, p
             problems.append(
                 "%s: a late cancellation in the window belongs to another terminal" % slot_id
             )
+        if (record.get("detail") or {}).get("terminal_sequence") != receipt.get("sequence"):
+            problems.append(
+                "%s: a late cancellation in the window names another sequence" % slot_id
+            )
+        if (record.get("detail") or {}).get("run_id") != receipt.get("run_id"):
+            problems.append(
+                "%s: a late cancellation in the window belongs to another run" % slot_id
+            )
     return event
 
 
-def check_stage_release(root, alias, evidence, release, release_path, release_sha, problems):
-    """Verify the stage release named by the packet against the trusted root."""
+def check_stage_release(root, alias, evidence, release, release_path, release_sha, problems,
+                        release_raw=None):
+    """Verify the stage release named by the packet against the trusted root.
+
+    The stage release is read exactly once and the digest and the parsed
+    document belong to the very same bytes.  The SELF alias is the trusted
+    root itself: its bytes were already read and verified by the entry, so
+    the release is never read a second time.
+    """
+    before = len(problems)
     approved = approved_stage_entry(release, release_path, release_sha, alias)
     if approved is None:
         problems.append("REJECTED_UNAPPROVED_STAGE_RELEASE: alias %s is not approved" % alias)
-        return None
+        return None, None
     claimed = evidence.get("stage_release")
     if not isinstance(claimed, dict):
         problems.append("evidence %s has no stage_release block" % evidence.get("slot_id"))
-        return None
+        return None, None
     if claimed.get("sha256") != approved.get("sha256"):
         problems.append(
             "REJECTED_UNAPPROVED_STAGE_RELEASE: %s cites sha %s, approved %s"
             % (alias, claimed.get("sha256"), approved.get("sha256"))
         )
-        return None
+        return None, None
     if not same_path(root, claimed.get("path"), approved.get("path")):
         problems.append(
             "REJECTED_UNAPPROVED_STAGE_RELEASE: %s cites path %s, approved %s"
             % (alias, claimed.get("path"), approved.get("path"))
         )
-        return None
-    stage_path = resolve(root, approved.get("path"))
-    if stage_path is None or not stage_path.is_file():
-        problems.append("approved stage release file is missing: %s" % approved.get("path"))
-        return None
-    if digest(stage_path) != approved.get("sha256"):
-        problems.append("approved stage release digest mismatch: %s" % approved.get("path"))
-        return None
-    stage = load_json(stage_path, "stage release", problems)
+        return None, None
+    if alias == "SELF":
+        # The stage of the SELF alias is the trusted root itself: the bytes
+        # that the entry already read and verified are its document and its
+        # digest.
+        if release_raw is None:
+            problems.append("REJECTED_UNAPPROVED_STAGE_RELEASE: the release bytes are unknown")
+            return None, None
+        raw = release_raw
+        stage_sha = release_sha
+    else:
+        stage_path = resolve(root, approved.get("path"))
+        if stage_path is None or not stage_path.is_file():
+            problems.append("approved stage release file is missing: %s" % approved.get("path"))
+            return None, None
+        # The stage release is read exactly once: the parsed document and the
+        # digest belong to the very same bytes.
+        try:
+            raw = Path(stage_path).read_bytes()
+        except OSError:
+            problems.append("approved stage release cannot be read: %s" % approved.get("path"))
+            return None, None
+        stage_sha = hashlib.sha256(raw).hexdigest()
+        if stage_sha != approved.get("sha256"):
+            problems.append("approved stage release digest mismatch: %s" % approved.get("path"))
+            return None, None
+    try:
+        stage = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        problems.append("stage release is not readable JSON: %s" % approved.get("path"))
+        return None, None
     if not isinstance(stage, dict):
         problems.append("stage release is not a JSON object: %s" % approved.get("path"))
-        return None
+        return None, None
     if stage.get("phase") != approved.get("phase"):
         problems.append("approved stage release phase mismatch: %s" % approved.get("path"))
     if stage.get("recorded_source") != approved.get("recorded_source"):
@@ -578,8 +734,17 @@ def check_stage_release(root, alias, evidence, release, release_path, release_sh
         recorder_file = Path(root) / recorder["path"]
         if not recorder_file.is_file():
             problems.append("stage release recorder is missing: %s" % recorder["path"])
-        elif digest(recorder_file) != recorder["sha256"]:
-            problems.append("stage release recorder digest mismatch: %s" % recorder["path"])
+        else:
+            # The pinned source is read once: its digest belongs to the bytes
+            # that were read.
+            try:
+                recorder_raw = recorder_file.read_bytes()
+            except OSError:
+                problems.append("stage release recorder cannot be read: %s" % recorder["path"])
+            else:
+                if hashlib.sha256(recorder_raw).hexdigest() != recorder["sha256"]:
+                    problems.append("stage release recorder digest mismatch: %s"
+                                    % recorder["path"])
     state_root = stage.get("state_root")
     if not isinstance(state_root, str) or not os.path.isabs(state_root):
         problems.append("stage release has no absolute artefact root")
@@ -591,11 +756,21 @@ def check_stage_release(root, alias, evidence, release, release_path, release_sh
         problems.append("stage release has no commands")
     if not isinstance(stage.get("capture_allocations"), list):
         problems.append("stage release has no capture allocations")
-    return stage
+    if len(problems) > before:
+        # The stage of this slot is broken: nothing below it is read.
+        return None, None
+    return stage, stage_sha
 
 
 def check_slot_chain(case_id, evidence, slot, stage, problems):
-    """The slot must agree with the stage allocation on every binding field."""
+    """The slot must agree with the stage allocation on every binding field.
+
+    Every binding field is checked before anything below this layer is read.
+    A slot that disagrees with the allocation on any field ends the branch:
+    the capture, the sidecar, the credential and the receipt of that slot
+    are never read.
+    """
+    before = len(problems)
     slot_id = evidence.get("slot_id")
     if slot.get("approved_stage_release") != evidence.get("approved_stage_release"):
         problems.append("%s: the slot names another stage alias" % slot_id)
@@ -622,6 +797,9 @@ def check_slot_chain(case_id, evidence, slot, stage, problems):
         problems.append("%s: the allocation does not cover this case" % slot_id)
     if allocation.get("phase") and allocation["phase"] != stage.get("phase"):
         problems.append("%s: the allocation belongs to another phase" % slot_id)
+    if len(problems) > before:
+        # The allocation of this slot is broken: nothing below it is read.
+        return None
     return allocation
 
 
@@ -633,7 +811,13 @@ def _epoch_value(epoch, *names):
 
 
 def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
-    """The sidecar is read only at its derived location and must close the chain."""
+    """The sidecar is read only at its derived location and must close the chain.
+
+    Every fact of the sidecar is checked before anything below it is read: a
+    sidecar that is refused ends the branch and neither the credential nor
+    the receipt of that run is read.
+    """
+    before = len(problems)
     slot_id = evidence.get("slot_id")
     expected_path = derive_sidecar_path(stage, evidence.get("run_id"))
     declared = evidence.get("sidecar")
@@ -758,6 +942,68 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
             problems.append(
                 "%s: the recorder parent differs from the wrapper of this run" % slot_id
             )
+    if phase == "BOOTSTRAP_CODE":
+        # The fixed observer writes the epoch of the recorder itself: its
+        # session and its group are its own pid, its identity was read
+        # without an error and its cleanup is the one named kind.  The
+        # bootstrap observation has no owner and no generation: the fixed
+        # observer never writes them.
+        observer_epoch = sidecar.get("epoch")
+        if not isinstance(observer_epoch, dict):
+            problems.append("%s: the bootstrap observation carries no epoch" % slot_id)
+        else:
+            pid = observer_epoch.get("pid")
+            if not isinstance(pid, int) or isinstance(pid, bool):
+                problems.append("%s: the bootstrap epoch names no recorder pid" % slot_id)
+            else:
+                for field, label in (("sid", "session"), ("pgid", "group")):
+                    if observer_epoch.get(field) != pid:
+                        problems.append(
+                            "%s: the bootstrap epoch %s is not the recorder pid"
+                            % (slot_id, label))
+            for field in ("start_ticks", "ppid"):
+                value = observer_epoch.get(field)
+                if not isinstance(value, int) or isinstance(value, bool):
+                    problems.append("%s: the bootstrap epoch has no %s" % (slot_id, field))
+        if sidecar.get("identity_error") is not None:
+            problems.append(
+                "%s: the bootstrap observation reports an identity error: %s"
+                % (slot_id, sidecar.get("identity_error"))
+            )
+        if not isinstance(sidecar.get("boot_id"), str) or not sidecar.get("boot_id"):
+            problems.append("%s: the bootstrap observation carries no boot identity" % slot_id)
+        observer_cleanup = sidecar.get("cleanup_source")
+        if not isinstance(observer_cleanup, dict):
+            problems.append("%s: the bootstrap observation has no cleanup source" % slot_id)
+        else:
+            if observer_cleanup.get("kind") != BOOTSTRAP_CLEANUP_KIND:
+                problems.append(
+                    "%s: the bootstrap observation cleanup kind is %s"
+                    % (slot_id, observer_cleanup.get("kind"))
+                )
+            if isinstance(observer_epoch, dict) \
+                    and observer_cleanup.get("pgid") is not None \
+                    and observer_cleanup.get("pgid") != observer_epoch.get("pid"):
+                problems.append(
+                    "%s: the bootstrap cleanup group is not the recorder pid" % slot_id
+                )
+    else:
+        # The runtime sidecar is written by the runner: it names its owner,
+        # its generation and the wrapper that started it.
+        if sidecar.get("owner_task") != stage.get("owner_task"):
+            problems.append("%s: the sidecar belongs to another owner" % slot_id)
+        if sidecar.get("generation") != stage.get("generation"):
+            problems.append("%s: the sidecar belongs to another generation" % slot_id)
+        wrapper = sidecar.get("wrapper_epoch")
+        if not isinstance(wrapper, dict) or wrapper.get("complete") is not True:
+            problems.append("%s: the sidecar has no complete wrapper epoch" % slot_id)
+        else:
+            boot = _epoch_value(epoch or {}, "boot_id")
+            if boot is not None and wrapper.get("boot_id") is not None \
+                    and boot != wrapper.get("boot_id"):
+                problems.append(
+                    "%s: the wrapper boot identity differs from the recorder epoch" % slot_id
+                )
     if sidecar.get("metadata_ok") is not True:
         problems.append(
             "%s: the sidecar does not certify the metadata of its own run" % slot_id
@@ -807,11 +1053,29 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
             "%s: recorder outer exit %s differs from the waited return code %s"
             % (slot_id, outer, waited)
         )
+    # The sidecar closes the chain to the original capture in every layer:
+    # the bytes it claims are the bytes that were really read.
+    if isinstance(capture_result, dict):
+        if sidecar.get("capture_digests") != capture_result.get("capture_digests"):
+            problems.append(
+                "%s: the sidecar is not bound to the actual bytes of the original pieces"
+                % slot_id
+            )
+    if len(problems) > before:
+        # The sidecar of this run is refused: the credential and the receipt
+        # below it are never read.
+        return None, None
     return sidecar, sidecar_digest
 
 
 def check_capture(root, evidence, stage, allocation, problems):
-    """The six original recorder pieces, read only at the derived location."""
+    """The six original recorder pieces, read only at the derived location.
+
+    The semantics of the originals are checked before anything below this
+    layer is read: a capture that does not agree with the approved command
+    ends the branch and no sidecar, credential or receipt is read.
+    """
+    before = len(problems)
     slot_id = evidence.get("slot_id")
     if allocation is None:
         return None
@@ -929,6 +1193,10 @@ def check_capture(root, evidence, stage, allocation, problems):
     # The log text comes from the bytes that were already read: the recorded
     # log is never read a second time for another purpose.
     result["log_text"] = raw[".txt"].decode("utf-8", errors="replace")
+    if len(problems) > before:
+        # The originals of this run do not agree with the approved command:
+        # nothing below them is read.
+        return None
     return result
 
 
@@ -958,6 +1226,34 @@ def read_run_credential(root, evidence, stage, problems):
                         % (slot_id, credential.get("format")))
         return None, value
     return credential, value
+
+
+def check_failure_artifact_declaration(root, evidence, stage, problems):
+    """The declared failure artefact must be the derived location of this run.
+
+    The declaration is a binding of the slot and it is checked before
+    anything below it is read: a slot that points at another credential is
+    refused without reading that credential.
+    """
+    slot_id = evidence.get("slot_id")
+    requirement = evidence.get("expected_failure_requirement")
+    if evidence.get("expected_inner_exit") == 0 and requirement is None:
+        return True
+    declared = evidence.get("expected_failure_artifact")
+    if not isinstance(declared, str) or declared == "":
+        problems.append("%s: a non-zero expectation needs an expected failure artifact" % slot_id)
+        return False
+    expected_path = derive_credential_path(stage, evidence.get("run_id"))
+    if not same_path(root, declared, str(expected_path)):
+        problems.append(
+            "%s: the failure artifact path is not the derived location %s"
+            % (slot_id, expected_path)
+        )
+        return False
+    if not canonical_within(stage_artefact_root(stage), expected_path):
+        problems.append("%s: the failure artifact path escapes the artefact root" % slot_id)
+        return False
+    return True
 
 
 def check_failure_artifact(root, case_id, evidence, stage, capture_result, sidecar,
@@ -1109,6 +1405,18 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
         problems.append("%s: the terminal receipt uses an unsupported runtime format: %s"
                         % (slot_id, receipt.get("format")))
         return receipt
+    # The receipt names the run it belongs to: its release, its owner, its
+    # generation and its phase are the identity of the stage it closes.
+    if receipt.get("release_sha256") != stage_sha:
+        problems.append("%s: the receipt is not bound to the stage release" % slot_id)
+    if receipt.get("owner_task") != stage.get("owner_task"):
+        problems.append("%s: the receipt belongs to another owner" % slot_id)
+    if receipt.get("generation") != stage.get("generation"):
+        problems.append("%s: the receipt belongs to another generation" % slot_id)
+    if receipt.get("phase") != stage.get("phase"):
+        problems.append("%s: the receipt belongs to another phase" % slot_id)
+    expected_sidecar_path = derive_sidecar_path(stage, evidence.get("run_id"))
+    expected_credential_path = derive_credential_path(stage, evidence.get("run_id"))
     # The receipt closes the chain against the artefacts of this very run:
     # the originals that were really read, the sidecar that was really
     # written and the credential that was really produced.
@@ -1136,6 +1444,28 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
             problems.append("%s: the credential digests differ from the receipt" % slot_id)
         if credential.get("recorder_wait_returncode") != receipt.get("recorder_wait_returncode"):
             problems.append("%s: the credential wait differs from the receipt" % slot_id)
+        if credential.get("command_id") != evidence.get("command_id"):
+            problems.append("%s: the credential belongs to another command" % slot_id)
+        if credential.get("inner_exit") != receipt.get("inner_exit"):
+            problems.append("%s: the credential inner exit differs from the receipt" % slot_id)
+        if credential.get("source") != stage.get("recorded_source"):
+            problems.append("%s: the credential source binding differs from the stage" % slot_id)
+        if credential.get("protected") != stage.get("protected_inputs"):
+            problems.append("%s: the credential protected binding differs from the stage" % slot_id)
+        if credential.get("release_sha256") != stage_sha:
+            problems.append("%s: the credential is not bound to the stage release" % slot_id)
+        if credential.get("owner_task") != stage.get("owner_task"):
+            problems.append("%s: the credential belongs to another owner" % slot_id)
+        if credential.get("generation") != stage.get("generation"):
+            problems.append("%s: the credential belongs to another generation" % slot_id)
+        if credential.get("phase") != stage.get("phase"):
+            problems.append("%s: the credential belongs to another phase" % slot_id)
+        if not same_path(root, credential.get("sidecar"), str(expected_sidecar_path)):
+            problems.append("%s: the credential does not reference the verified sidecar" % slot_id)
+        credential_cleanup = credential.get("cleanup")
+        if not isinstance(credential_cleanup, dict) \
+                or credential_cleanup.get("verified") is not True:
+            problems.append("%s: the credential cleanup is not verified" % slot_id)
     elif credential_digest is None and stage.get("phase") == "TOOL_RUNTIME":
         problems.append("%s: the run has no credential that the receipt could bind" % slot_id)
     event = None
@@ -1153,7 +1483,21 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
     detail = event.get("detail") or {}
     if detail.get("capture_digests") != receipt.get("capture_digests"):
         problems.append("%s: the receipt digests differ from the committed event" % slot_id)
+    # The committed terminal event names the artefacts of this very run: the
+    # sidecar and the credential it really produced, by their real digests.
+    if sidecar is not None and sidecar_digest is not None:
+        if detail.get("sidecar_sha256") != sidecar_digest:
+            problems.append("%s: the committed terminal event does not bind the sidecar" % slot_id)
+    if credential is not None and credential_digest is not None:
+        if detail.get("credential_sha256") != credential_digest:
+            problems.append("%s: the committed terminal event does not bind the credential" % slot_id)
+    if not same_path(root, detail.get("sidecar"), str(expected_sidecar_path)):
+        problems.append("%s: the committed terminal event names another sidecar" % slot_id)
+    if not same_path(root, detail.get("credential"), str(expected_credential_path)):
+        problems.append("%s: the committed terminal event names another credential" % slot_id)
     if sidecar is not None:
+        if receipt.get("recorder_epoch") != sidecar.get("recorder_epoch"):
+            problems.append("%s: the receipt epoch differs from the sidecar" % slot_id)
         if receipt.get("recorder_wait_returncode") != sidecar.get("recorder_wait_returncode"):
             problems.append("%s: the receipt wait differs from the sidecar" % slot_id)
         if receipt.get("inner_exit") != sidecar.get("inner_exit"):
@@ -1205,33 +1549,46 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
 
 
 def check_evidence(root, case_id, evidence, slot, release, release_path, release_sha,
-                   history, authority_state, problems):
-    """One evidence entry against its slot and its stage."""
+                   history, authority_state, problems, release_raw=None,
+                   authority_status="usable"):
+    """One evidence entry against its slot and its stage.
+
+    A runtime slot is published by the authority of this project: a runtime
+    slot without a committed authority is refused before any runtime
+    evidence is read.  A bootstrap slot has no authority at all and is judged
+    by its own approved evidence chain.
+    """
     alias = evidence.get("approved_stage_release")
-    stage = check_stage_release(root, alias, evidence, release, release_path, release_sha, problems)
+    # The stage of this slot is read once and its digest belongs to the very
+    # same bytes; a stage that is refused ends the branch.
+    stage, stage_sha = check_stage_release(root, alias, evidence, release, release_path,
+                                           release_sha, problems, release_raw)
     if stage is None:
         return
-    if alias == "SELF":
-        stage_path = Path(release_path)
-    else:
-        approved = (release.get("approved_stage_releases") or {}).get(alias) or {}
-        stage_path = resolve(root, approved.get("path"))
-    stage_sha = digest(stage_path) if stage_path is not None and stage_path.is_file() else None
     allocation = check_slot_chain(case_id, evidence, slot, stage, problems)
     if allocation is None:
         # The branch is broken: nothing below it is read.
+        return
+    if stage.get("phase") == "TOOL_RUNTIME" and authority_status != "usable":
+        # A runtime slot without the committed authority of this project is
+        # refused before a single byte of its runtime evidence is read.  The
+        # bootstrap phase has no authority at all and is not refused here.
+        problems.append("%s: a runtime slot needs the committed authority of this project"
+                        % evidence.get("slot_id"))
+        return
+    # The declaration of the failure artefact is a binding of this slot and
+    # it is checked before the credential below it is read.
+    if not check_failure_artifact_declaration(root, evidence, stage, problems):
         return
     capture_result = check_capture(root, evidence, stage, allocation, problems)
     if capture_result is None:
         return
     sidecar, sidecar_digest = check_sidecar(root, evidence, stage, stage_sha,
                                             capture_result, problems)
-    if sidecar is not None and isinstance(capture_result, dict):
-        if sidecar.get("capture_digests") != capture_result.get("capture_digests"):
-            problems.append(
-                "%s: the sidecar is not bound to the actual bytes of the original pieces"
-                % evidence.get("slot_id")
-            )
+    if sidecar is None:
+        # The sidecar of this run is refused: the credential and the receipt
+        # below it are never read.
+        return
     # The credential of this run is read once, at its derived location, and it
     # is the same artefact for the success branch and for the failure branch.
     credential, credential_digest = read_run_credential(root, evidence, stage, problems)
@@ -1261,11 +1618,19 @@ def check(release_path, release_sha256, packet_path):
     release_file = Path(release_path).resolve()
     if not release_file.is_file():
         return ["release file is missing: %s" % release_path]
-    release, actual_sha = load_json_and_digest(release_file, "release", problems)
-    if actual_sha is None:
-        return problems or ["release file cannot be read: %s" % release_path]
+    # The release is read exactly once: the digest that the external trust
+    # root expects and the document that is parsed belong to the same bytes.
+    try:
+        release_raw = release_file.read_bytes()
+    except OSError as error:
+        return ["release file cannot be read: %s" % type(error).__name__]
+    actual_sha = hashlib.sha256(release_raw).hexdigest()
     if actual_sha != release_sha256:
         return ["RELEASE_SHA256_MISMATCH: expected %s, actual %s" % (release_sha256, actual_sha)]
+    try:
+        release = json.loads(release_raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return problems or ["release is not a JSON object"]
     if not isinstance(release, dict):
         return problems or ["release is not a JSON object"]
     if release.get("format") != RELEASE_FORMAT:
@@ -1286,6 +1651,9 @@ def check(release_path, release_sha256, packet_path):
     packet = load_json(packet_path, "packet", problems)
     if not isinstance(packet, dict):
         return problems or ["packet is not a JSON object"]
+    # Everything from here on is the global binding of the packet.  A broken
+    # global binding ends the check: no piece of evidence below it is read.
+    level = len(problems)
     if packet.get("format") != PACKET_FORMAT:
         problems.append("unsupported packet format: %s" % packet.get("format"))
     expected_status = EXPECTED_PACKET_STATUS[phase]
@@ -1327,12 +1695,6 @@ def check(release_path, release_sha256, packet_path):
         problems.append("packet required cases differ from the authoritative release")
     verify_inventory(root, release.get("recorded_source"), "recorded source", problems)
     verify_inventory(root, release.get("protected_inputs"), "protected input", problems)
-    # The evidence is only judged against a stable committed history.
-    history, authority_state, authority_digest, authority_status = committed_history(root, problems)
-    if authority_status == "unresolved":
-        # The authority exists and cannot be read: every piece of evidence
-        # below it is history that cannot be proven, so nothing below is read.
-        return problems
     required = release.get("required_cases") or []
     cases = packet.get("cases")
     if not isinstance(cases, list):
@@ -1349,6 +1711,16 @@ def check(release_path, release_sha256, packet_path):
         by_id[case_id] = row
     if set(by_id) != set(required):
         problems.append("packet case inventory does not equal the required case set")
+    if len(problems) > level:
+        # The global binding of this packet is broken: no piece of evidence
+        # below it is read.
+        return problems
+    # The evidence is only judged against a stable committed history.
+    history, authority_state, authority_digest, authority_status = committed_history(root, problems)
+    if authority_status == "unresolved":
+        # The authority exists and cannot be read: every piece of evidence
+        # below it is history that cannot be proven, so nothing below is read.
+        return problems
     bindings = release.get("case_bindings") or {}
     for case_id in required:
         row = by_id.get(case_id)
@@ -1401,7 +1773,8 @@ def check(release_path, release_sha256, packet_path):
                 satisfied = True
                 used.add(index)
                 check_evidence(root, case_id, item, candidate, release, release_file,
-                               release_sha256, history, authority_state, problems)
+                               release_sha256, history, authority_state, problems,
+                               release_raw, authority_status)
                 break
             if not satisfied:
                 problems.append(
@@ -1429,6 +1802,15 @@ def check(release_path, release_sha256, packet_path):
         elif current.get("committed_head") != authority_state.get("committed_head"):
             problems.append(
                 "REJECTED_UNSTABLE_AUTHORITY: the committed head changed during the check"
+            )
+    elif authority_status == "absent":
+        # The authority was absent at the start of this check.  An authority
+        # that exists now is a competing client, never a fresh project, and
+        # the journal is checked with the state.
+        if path_presence(authority_root(root) / STATE_FILENAME) != "absent" \
+                or path_presence(authority_root(root) / JOURNAL_FILENAME) != "absent":
+            problems.append(
+                "REJECTED_UNSTABLE_AUTHORITY: an authority appeared during the check"
             )
     return problems
 
@@ -1617,22 +1999,63 @@ def build_synthetic_fixture(root):
             digests[suffix] = digest(piece) if piece.is_file() else None
         return digests
 
-    def write_sidecar(stage_root, layer, basename, command_id, inner_exit, run_id, digests,
-                      stage_sha, cleanup_kind):
+    # The one recorder epoch of this fixture.  The bootstrap observation and
+    # the run sidecar carry the epoch of the same recorder, and the receipt
+    # of a run carries the very same epoch as its sidecar.
+    runtime_epoch = {"pid": 4242, "state": "S", "ppid": 1, "pgid": 4242, "sid": 4242,
+                     "start_ticks": 1, "boot_id": "0" * 32, "identity_verified": True}
+
+    def write_bootstrap_sidecar(stage_root, basename, command_id, inner_exit, run_id,
+                                digests, stage_sha):
+        """The sidecar in the field shape of the fixed observer's output.
+
+        Only the fields the fixed observer really writes are present.  The
+        observer writes no owner, no generation, no wrapper epoch and no
+        recorder epoch alias, and its epoch carries no boot identity: the
+        boot identity is a field of the observation itself.
+        """
+        observer_epoch = {"pid": 4242, "state": "S", "ppid": 1, "pgid": 4242, "sid": 4242,
+                          "start_ticks": 1}
+        cleanup_source = {
+            "kind": BOOTSTRAP_CLEANUP_KIND, "pgid": 4242,
+            "observed_members": [], "vanished_entries": 0, "undeterminable_entries": 0,
+            "waited_returncode": inner_exit & 255,
+            "scanned_at": "2026-01-01T00:00:02+00:00",
+        }
+        sidecar = {
+            "format": BOOTSTRAP_SIDECAR_FORMAT,
+            "evidence_layer": "BOOTSTRAP",
+            "release_sha256": stage_sha,
+            "run_id": run_id, "command_id": command_id, "capture_basename": basename,
+            "source": recorded, "protected": protected,
+            "source_pre": recorded, "source_post": recorded,
+            "protected_pre": protected, "protected_post": protected,
+            "capture_digests": digests,
+            "inner_exit": inner_exit, "recorder_wait_returncode": inner_exit & 255,
+            "epoch": observer_epoch, "boot_id": "0" * 32, "identity_error": None,
+            "resource_status": "CLEAN", "metadata_ok": True,
+            "cleanup_source": cleanup_source,
+            "scope_limit": ("L1 pure test recorder only; not a full fork transcript "
+                            "or product acceptance"),
+        }
+        path = stage_root / "bootstrap" / (run_id + ".json")
+        _write_json(path, sidecar)
+        return path
+
+    def write_runtime_sidecar(stage_root, basename, command_id, inner_exit, run_id, digests,
+                              stage_sha, cleanup_kind):
+        """The run sidecar in the field shape of the runner's own output."""
         cleanup_source = {
             "kind": cleanup_kind, "pgid": 4242, "boot_id": "0" * 32,
             "observed_members": [], "vanished_entries": 0, "undeterminable_entries": 0,
             "resource_status": "CLEAN", "waited_returncode": inner_exit & 255,
-            "scanned_at": "2026-01-01T00:00:02+00:00",
+            "identity_verified": True, "scanned_at": "2026-01-01T00:00:02+00:00",
         }
-        epoch = {"pid": 4242, "state": "S", "ppid": 1, "pgid": 4242, "sid": 4242,
-                 "start_ticks": 1, "boot_id": "0" * 32, "identity_verified": True}
         sidecar = {
-            "format": (BOOTSTRAP_SIDECAR_FORMAT if layer == "BOOTSTRAP"
-                       else SIDECAR_FORMAT),
-            "evidence_layer": layer,
+            "format": SIDECAR_FORMAT,
+            "evidence_layer": "TOOL_RUNTIME",
             "release_sha256": stage_sha, "release_id": "EXAMPLE",
-            "release_phase": "BOOTSTRAP_CODE" if layer == "BOOTSTRAP" else "TOOL_RUNTIME",
+            "release_phase": "TOOL_RUNTIME",
             "run_id": run_id, "command_id": command_id, "capture_basename": basename,
             "capture_directory": str(recorder_dir), "owner_task": "example-task",
             "generation": 1, "capture_digests": digests, "inner_exit": inner_exit,
@@ -1640,13 +2063,12 @@ def build_synthetic_fixture(root):
             "source_pre": recorded, "source_post": recorded,
             "protected_pre": protected, "protected_post": protected,
             "resource_status": "CLEAN", "cleanup_source": cleanup_source,
-            "epoch": epoch, "recorder_epoch": epoch,
+            "epoch": runtime_epoch, "recorder_epoch": runtime_epoch,
             "wrapper_epoch": {"pid": 1, "start_ticks": 1, "boot_id": "0" * 32, "complete": True},
             "metadata_ok": True, "metadata_problems": [],
             "created_at": "2026-01-01T00:00:02+00:00",
         }
-        folder = "bootstrap" if layer == "BOOTSTRAP" else "sidecars"
-        path = stage_root / folder / (run_id + ".json")
+        path = stage_root / "sidecars" / (run_id + ".json")
         _write_json(path, sidecar)
         return path
 
@@ -1717,8 +2139,10 @@ def build_synthetic_fixture(root):
             "identity_verified": True, "scanned_at": "2026-01-01T00:00:02+00:00",
         }
         credential = {
-            "format": "narralens.proc0-failure-credential@2",
+            "format": CREDENTIAL_FORMAT,
             "command_id": command_id, "capture_basename": basename, "run_id": run_id,
+            "release_sha256": stage_sha, "owner_task": "example-task", "generation": 1,
+            "phase": "TOOL_RUNTIME",
             "case_ids": ["PROC0-13"], "case_qualified": True,
             "qualified_cases": ["PROC0-13"], "inner_exit": inner_exit,
             "expected_inner_exit": inner_exit, "recorder_wait_returncode": inner_exit & 255,
@@ -1755,13 +2179,13 @@ def build_synthetic_fixture(root):
             "format": "narralens.proc0-terminal-receipt@2", "run_id": run_id,
             "command_id": command_id, "capture_basename": basename,
             "event_id": terminal_event["event_id"], "sequence": terminal_event["sequence"],
-            "release_sha256": stage_sha,
+            "release_sha256": stage_sha, "owner_task": "example-task", "generation": 1,
+            "phase": "TOOL_RUNTIME",
             "capture_digests": digests, "sidecar": str(sidecar_path),
             "sidecar_sha256": digest(sidecar_path), "credential": str(credential_path),
             "credential_sha256": digest(credential_path), "inner_exit": inner_exit,
             "recorder_wait_returncode": inner_exit & 255, "resource_status": "CLEAN",
-            "recorder_epoch": {"pid": 4242, "start_ticks": 1, "session": 4242, "group": 4242,
-                               "boot_id": "0" * 32, "identity_verified": True},
+            "recorder_epoch": runtime_epoch,
             "created_at": "2026-01-01T00:00:03+00:00",
         }
         receipt_path = stage_root / "receipts" / (run_id + ".json")
@@ -1773,14 +2197,14 @@ def build_synthetic_fixture(root):
     helper_fail_digests = write_capture(
         "example-helper-fail-001", command_helper1, 1,
         log_text="TOOL_HELPER_EXPECTED_FAILURE\n")
-    direct_sidecar = write_sidecar(
-        l1_root, "BOOTSTRAP", "example-direct-001", "direct", 0, "example-run-direct",
-        direct_digests, digest(l1_path), "MAIN_bootstrap_wait_and_owned_group_observation")
-    pass_sidecar = write_sidecar(
-        l3_root, "TOOL_RUNTIME", "example-helper-pass-001", "helper0", 0, "example-run-pass",
+    direct_sidecar = write_bootstrap_sidecar(
+        l1_root, "example-direct-001", "direct", 0, "example-run-direct",
+        direct_digests, digest(l1_path))
+    pass_sidecar = write_runtime_sidecar(
+        l3_root, "example-helper-pass-001", "helper0", 0, "example-run-pass",
         helper_pass_digests, digest(l3_path), "owned_group_scan")
-    fail_sidecar = write_sidecar(
-        l3_root, "TOOL_RUNTIME", "example-helper-fail-001", "helper1", 1, "example-run-fail",
+    fail_sidecar = write_runtime_sidecar(
+        l3_root, "example-helper-fail-001", "helper1", 1, "example-run-fail",
         helper_fail_digests, digest(l3_path), "owned_group_scan")
     pass_credential, pass_receipt, pass_terminal = write_runtime_extras(
         l3_root, "example-run-pass", "helper0", "example-helper-pass-001", helper_pass_digests,
@@ -1944,6 +2368,65 @@ def self_test():
                                             if row["slot_id"] != slot_id]
             return mutate
 
+        def rebind_runtime_capture(basename, run_id):
+            """Re-bind the digest chain of one synthetic runtime capture.
+
+            The six original pieces, the sidecar, the credential, the receipt
+            and the two committed events of a run bind each other by their
+            real digests.  A negative that changes one of them must keep the
+            layers above it valid, or the checker refuses it for the stronger
+            reason of a broken binding and the branch under test is never
+            reached at all.
+
+            This re-computes exactly those bindings of this synthetic fixture:
+            the actual bytes, then the sidecar, the credential, the receipt
+            and the two events that name them, each with the digest of the
+            artefact it really names.  It changes no runtime rule, it repairs
+            nothing outside the fixture and it is not a test of any single
+            field.  It is called by the negatives that need their upper layers
+            intact and by no other one: a negative of a digest binding keeps
+            its broken binding and is still refused for that reason.
+            """
+            base = fixture["recorder_dir"] / basename
+            digests = {}
+            for suffix in CAPTURE_SUFFIXES:
+                piece = Path(str(base) + suffix)
+                digests[suffix] = digest(piece) if piece.is_file() else None
+            sidecar_path = Path(fixture["captures"][basename]["sidecar"])
+            credential_path = Path(fixture["captures"][basename]["credential"])
+            receipt_path = Path(fixture["captures"][basename]["receipt"])
+            sidecar = json.loads(sidecar_path.read_text())
+            sidecar["capture_digests"] = digests
+            _write_json(sidecar_path, sidecar)
+            sidecar_sha = digest(sidecar_path)
+            credential = json.loads(credential_path.read_text())
+            credential["capture_digests"] = digests
+            credential["sidecar_sha256"] = sidecar_sha
+            _write_json(credential_path, credential)
+            credential_sha = digest(credential_path)
+            receipt = json.loads(receipt_path.read_text())
+            receipt["capture_digests"] = digests
+            receipt["sidecar_sha256"] = sidecar_sha
+            receipt["credential_sha256"] = credential_sha
+            _write_json(receipt_path, receipt)
+            receipt_sha = digest(receipt_path)
+            journal_path = fixture["authority"] / JOURNAL_FILENAME
+            records = [json.loads(line) for line in journal_path.read_text().splitlines()
+                       if line.strip()]
+            for record in records:
+                detail = record.get("detail") or {}
+                if detail.get("run_id") != run_id:
+                    continue
+                if record.get("action") == "run-terminal":
+                    detail["capture_digests"] = digests
+                    detail["sidecar_sha256"] = sidecar_sha
+                    detail["credential_sha256"] = credential_sha
+                elif record.get("action") == "run-admitted":
+                    detail["receipt_sha256"] = receipt_sha
+            journal_path.write_text("".join(
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                for record in records))
+
         reject("missing_l1_direct", drop_slot("L1_DIRECT"), "REJECTED_MISSING_REQUIRED_EVIDENCE")
         reject("missing_l3_success", drop_slot("L3_SUCCESS"), "REJECTED_MISSING_REQUIRED_EVIDENCE")
         reject("missing_l3_expected_failure", drop_slot("L3_EXPECTED_FAILURE"),
@@ -2062,6 +2545,10 @@ def self_test():
             payload = json.loads(result.read_text())
             payload["log_sha256"] = digest(log)
             result.write_text(json.dumps(payload, indent=2, sort_keys=True))
+            # The log is the only thing that changed.  The layers above it are
+            # re-bound to the new bytes, so the only error that is left is the
+            # assertion that the log does not contain.
+            rebind_runtime_capture("example-helper-fail-001", "example-run-fail")
         reject("assertion_not_reached_in_log", assertion_not_in_log,
                "does not contain the required assertion")
 
@@ -2082,6 +2569,11 @@ def self_test():
             credential = json.loads(path.read_text())
             credential["cleanup"]["source"]["pgid"] = 999
             path.write_text(json.dumps(credential, indent=2, sort_keys=True))
+            # Only the cleanup source of the credential is wrong.  The layers
+            # above it are re-bound to the new bytes, so the checker reaches
+            # the comparison of the cleanup source instead of the stronger
+            # reason of a broken digest binding.
+            rebind_runtime_capture("example-helper-fail-001", "example-run-fail")
         reject("credential_cleanup_source_differs", credential_cleanup_differs,
                "cleanup source differs from the sidecar")
 
@@ -2128,6 +2620,11 @@ def self_test():
         def committed_head_names_no_event(broken, fixture):
             path = fixture["authority"] / STATE_FILENAME
             state = json.loads(path.read_text())
+            # The state and its head name the same event, so the state itself
+            # must name no event either.  Otherwise the state contradicts
+            # itself and the checker refuses it for that stronger reason
+            # before the head is ever read.
+            state["event_id"] = None
             state["committed_head"] = {"sequence": state["committed_head"]["sequence"],
                                        "event_id": None}
             path.write_text(json.dumps(state, indent=2, sort_keys=True))

@@ -1,0 +1,163 @@
+test_a_bootstrap_slot_without_an_authority_is_judged_by_its_approved_chain (__main__.ChainCase.test_a_bootstrap_slot_without_an_authority_is_judged_by_its_approved_chain)
+A bootstrap slot needs no authority: its own chain is the evidence. ... ok
+test_a_broken_authority_is_refused_and_never_raises (__main__.ChainCase.test_a_broken_authority_is_refused_and_never_raises)
+Every broken authority shape is refused by the checker entry itself. ... FAIL
+test_a_broken_journal_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_broken_journal_stops_the_reading_of_the_evidence)
+A journal that is broken is refused before any evidence is read. ... ok
+test_a_broken_original_stops_the_reading_of_the_sidecar (__main__.ChainCase.test_a_broken_original_stops_the_reading_of_the_sidecar)
+An original that disagrees with the command ends its branch. ... ok
+test_a_broken_packet_binding_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_broken_packet_binding_stops_the_reading_of_the_evidence)
+A broken global binding of the packet ends the whole check. ... ok
+test_a_broken_stage_root_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_broken_stage_root_stops_the_reading_of_the_evidence)
+A stage whose root leaves the var area ends the branch at once. ... ok
+test_a_capture_piece_that_leaves_the_recorder_directory_is_refused (__main__.ChainCase.test_a_capture_piece_that_leaves_the_recorder_directory_is_refused)
+A capture piece that is a link out of the recorder directory is never read. ... ok
+test_a_case_that_is_not_allocated_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_case_that_is_not_allocated_stops_the_reading_of_the_evidence)
+An allocation that does not cover the case ends its branch. ... ok
+test_a_changed_original_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_changed_original_piece_is_refused_by_the_real_checker)
+The sidecar is bound to the actual bytes of the original pieces. ... ok
+test_a_contradictory_authority_slot_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_contradictory_authority_slot_stops_the_reading_of_the_evidence)
+A slot that contradicts the authority is refused before any evidence. ... ok
+test_a_dangling_authority_state_is_refused_without_reading_the_evidence (__main__.ChainCase.test_a_dangling_authority_state_is_refused_without_reading_the_evidence)
+A state entry that is a link is never read through. ... ok
+test_a_late_cancellation_is_bound_to_its_run_and_sequence (__main__.ChainCase.test_a_late_cancellation_is_bound_to_its_run_and_sequence)
+A late cancellation names the run and the sequence of its terminal. ... ok
+test_a_linked_authority_is_refused_without_reading_the_evidence (__main__.ChainCase.test_a_linked_authority_is_refused_without_reading_the_evidence)
+An authority that is a link out of the project is never read. ... ok
+test_a_pending_audit_refuses_every_piece_of_evidence (__main__.ChainCase.test_a_pending_audit_refuses_every_piece_of_evidence)
+Any pending audit refuses the history, even when the lock is gone. ... ok
+test_a_publication_that_committed_and_then_failed_is_still_admitted (__main__.ChainCase.test_a_publication_that_committed_and_then_failed_is_still_admitted)
+A publication that really committed is usable by the successor. ... FAIL
+test_a_raw_write_error_keeps_the_wait_and_the_responsibility (__main__.ChainCase.test_a_raw_write_error_keeps_the_wait_and_the_responsibility) ... ok
+test_a_receipt_without_a_committed_admission_is_refused (__main__.ChainCase.test_a_receipt_without_a_committed_admission_is_refused)
+A legal terminal without its own publication is refused precisely. ... ok
+test_a_refused_sidecar_stops_the_reading_of_the_credential (__main__.ChainCase.test_a_refused_sidecar_stops_the_reading_of_the_credential)
+A sidecar that is refused ends the branch below it. ... ok
+test_a_run_whose_assertion_was_not_reached_is_never_published (__main__.ChainCase.test_a_run_whose_assertion_was_not_reached_is_never_published)
+The expected exit alone does not publish a run without its assertion. ... ok
+test_a_run_whose_assertion_was_reached_is_published (__main__.ChainCase.test_a_run_whose_assertion_was_reached_is_published)
+The positive control of the qualification: the assertion is reached. ... ok
+test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker (__main__.ChainCase.test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker) ... ok
+test_a_run_without_its_credential_is_refused (__main__.ChainCase.test_a_run_without_its_credential_is_refused)
+A successful run is bound to the credential it really produced. ... ok
+test_a_runtime_slot_without_an_authority_is_refused_before_its_evidence_is_read (__main__.ChainCase.test_a_runtime_slot_without_an_authority_is_refused_before_its_evidence_is_read)
+A runtime slot needs the committed authority of this project. ... ok
+test_a_single_changed_identity_field_of_the_admission_is_refused (__main__.ChainCase.test_a_single_changed_identity_field_of_the_admission_is_refused)
+Every identity field of the admission event is bound on its own. ... ok
+test_a_single_changed_identity_field_of_the_terminal_is_refused (__main__.ChainCase.test_a_single_changed_identity_field_of_the_terminal_is_refused)
+Every identity field of the terminal event is bound on its own. ... ok
+test_a_stage_release_whose_root_leaves_the_var_area_is_refused (__main__.ChainCase.test_a_stage_release_whose_root_leaves_the_var_area_is_refused)
+The bad-root stage is cited consistently, so the root check is really reached. ... ok
+test_a_substituted_stage_release_is_refused (__main__.ChainCase.test_a_substituted_stage_release_is_refused)
+A stage release that is replaced by another file is refused as well. ... ok
+test_a_tampered_capture_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_tampered_capture_piece_is_refused_by_the_real_checker) ... ok
+test_a_wrong_credential_declaration_stops_the_reading_of_the_credential (__main__.ChainCase.test_a_wrong_credential_declaration_stops_the_reading_of_the_credential)
+A failure artefact that points at another run ends its branch. ... ok
+test_an_after_return_identity_read_error_keeps_the_wait (__main__.ChainCase.test_an_after_return_identity_read_error_keeps_the_wait) ... ok
+test_an_authority_state_that_changes_during_the_check_is_refused (__main__.ChainCase.test_an_authority_state_that_changes_during_the_check_is_refused)
+The state of the check must be the state that was read at its start. ... ok
+test_an_authority_that_appears_during_the_check_is_refused (__main__.ChainCase.test_an_authority_that_appears_during_the_check_is_refused)
+An authority that appears between two stable snapshots is refused. ... ok
+test_an_unresolved_authority_stops_the_reading_of_the_evidence (__main__.ChainCase.test_an_unresolved_authority_stops_the_reading_of_the_evidence)
+An authority that cannot be read stops the check before the evidence. ... ok
+test_an_unsettled_resource_never_yields_a_verified_credential (__main__.ChainCase.test_an_unsettled_resource_never_yields_a_verified_credential) ... ok
+test_the_bootstrap_observation_binds_its_epoch_and_its_identity (__main__.ChainCase.test_the_bootstrap_observation_binds_its_epoch_and_its_identity)
+The bootstrap observation carries the facts of the fixed observer. ... ok
+test_the_chain_uses_the_project_var_area_and_no_second_authority (__main__.ChainCase.test_the_chain_uses_the_project_var_area_and_no_second_authority)
+The current L3 shape enters the producer and is admitted by the real checker. ... ok
+test_the_committed_state_must_agree_with_the_committed_head (__main__.ChainCase.test_the_committed_state_must_agree_with_the_committed_head)
+The committed state and the committed head are one fact. ... ok
+test_the_credential_binds_the_run_and_the_sidecar (__main__.ChainCase.test_the_credential_binds_the_run_and_the_sidecar)
+The credential of a successful run names its own run. ... ok
+test_the_helper_must_be_the_one_exact_helper_of_the_project (__main__.ChainCase.test_the_helper_must_be_the_one_exact_helper_of_the_project)
+The helper is bound to one exact path, not to a suffix. ... ok
+test_the_original_bootstrap_observation_is_still_admitted (__main__.ChainCase.test_the_original_bootstrap_observation_is_still_admitted)
+The original observation format still closes a historical stage. ... ok
+test_the_read_probe_sees_the_evidence_of_a_normal_chain (__main__.ChainCase.test_the_read_probe_sees_the_evidence_of_a_normal_chain)
+The same spy observes the evidence of a chain that is admitted. ... ok
+test_the_real_runner_output_is_accepted_by_the_real_checker (__main__.ChainCase.test_the_real_runner_output_is_accepted_by_the_real_checker) ... ok
+test_the_receipt_binds_the_release_and_the_epoch (__main__.ChainCase.test_the_receipt_binds_the_release_and_the_epoch)
+The receipt names the stage, the owner and the epoch of its run. ... ok
+test_the_run_sidecar_is_refused_in_a_bootstrap_slot (__main__.ChainCase.test_the_run_sidecar_is_refused_in_a_bootstrap_slot)
+The runtime sidecar is not a bootstrap observation. ... ok
+test_the_sidecar_binds_its_owner_and_its_generation (__main__.ChainCase.test_the_sidecar_binds_its_owner_and_its_generation)
+The runtime sidecar names the owner and the generation of its run. ... ok
+test_the_terminal_event_binds_the_real_sidecar_and_credential (__main__.ChainCase.test_the_terminal_event_binds_the_real_sidecar_and_credential)
+The committed terminal names the artefacts it really produced. ... ok
+test_the_two_sidecar_formats_are_not_interchangeable (__main__.ChainCase.test_the_two_sidecar_formats_are_not_interchangeable)
+A runtime sidecar is not a bootstrap observation. ... ok
+test_two_artefacts_that_agree_with_each_other_are_refused (__main__.ChainCase.test_two_artefacts_that_agree_with_each_other_are_refused)
+Two declarations that agree with each other are not the real bytes. ... ok
+test_a_ready_packet_exits_zero_and_never_claims_business_acceptance (__main__.HandoffCase.test_a_ready_packet_exits_zero_and_never_claims_business_acceptance) ... ok
+test_an_artefact_outside_the_derived_location_is_never_read (__main__.HandoffCase.test_an_artefact_outside_the_derived_location_is_never_read) ... ok
+test_proc0_14_a_missing_contract_binding_is_refused (__main__.HandoffCase.test_proc0_14_a_missing_contract_binding_is_refused) ... ok
+test_proc0_14_a_partial_or_trimmed_packet_is_refused (__main__.HandoffCase.test_proc0_14_a_partial_or_trimmed_packet_is_refused) ... ok
+test_proc0_14_an_unapproved_same_source_stage_release_is_refused (__main__.HandoffCase.test_proc0_14_an_unapproved_same_source_stage_release_is_refused) ... ok
+test_proc0_15_a_capture_from_another_case_is_refused (__main__.HandoffCase.test_proc0_15_a_capture_from_another_case_is_refused) ... ok
+test_the_cli_never_runs_without_the_external_trust_root (__main__.HandoffCase.test_the_cli_never_runs_without_the_external_trust_root) ... usage: check-delivery-spec.py [-h] [--release RELEASE]
+                              [--expected-release-sha256 EXPECTED_RELEASE_SHA256]
+                              [--packet PACKET] [--self-test]
+check-delivery-spec.py: error: --release, --expected-release-sha256 and --packet are required (only --self-test may run without the external MAIN trust root)
+ok
+test_the_complete_packet_is_admitted_for_review (__main__.HandoffCase.test_the_complete_packet_is_admitted_for_review) ... ok
+test_the_helper_barrier_refuses_a_link_in_its_own_path (__main__.HandoffCase.test_the_helper_barrier_refuses_a_link_in_its_own_path)
+No link of the whole ancestor chain is a barrier root of this project. ... ok
+test_the_helper_barrier_root_must_be_new_and_free_of_links (__main__.HandoffCase.test_the_helper_barrier_root_must_be_new_and_free_of_links)
+A barrier root is a new subroot and no level of it may be a link. ... ok
+test_the_helper_barrier_validation_is_bounded (__main__.HandoffCase.test_the_helper_barrier_validation_is_bounded)
+The barrier belongs to one real project and never leaves it. ... ok
+test_the_helper_marker_name_profile_is_exact (__main__.HandoffCase.test_the_helper_marker_name_profile_is_exact)
+The marker name is one exact profile: letters, digits, _ and - only. ... ok
+test_the_helper_refuses_a_link_at_every_level_of_the_chain (__main__.HandoffCase.test_the_helper_refuses_a_link_at_every_level_of_the_chain)
+A link in the project, in var, in the area or in the leaf is refused. ... ok
+test_the_helper_refuses_an_existing_barrier_root (__main__.HandoffCase.test_the_helper_refuses_an_existing_barrier_root)
+An existing ordinary directory is never reused as a barrier root. ... ok
+test_the_helper_refuses_an_unobservable_barrier_chain (__main__.HandoffCase.test_the_helper_refuses_an_unobservable_barrier_chain)
+An observation that cannot be made is never read as an absence. ... ok
+test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end. ... FAIL
+
+======================================================================
+FAIL: test_a_broken_authority_is_refused_and_never_raises (__main__.ChainCase.test_a_broken_authority_is_refused_and_never_raises)
+Every broken authority shape is refused by the checker entry itself.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 944, in test_a_broken_authority_is_refused_and_never_raises
+    self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem for problem in problems),
+AssertionError: False is not true : the exact reason must be reported: ['REJECTED_UNSTABLE_AUTHORITY: the committed state does not agree with the committed head']
+
+======================================================================
+FAIL: test_a_publication_that_committed_and_then_failed_is_still_admitted (__main__.ChainCase.test_a_publication_that_committed_and_then_failed_is_still_admitted)
+A publication that really committed is usable by the successor.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 2357, in test_a_publication_that_committed_and_then_failed_is_still_admitted
+    self.assertEqual(problems, [],
+AssertionError: Lists differ: ['REJECTED_MISSING_REQUIRED_EVIDENCE: PROC[46 chars]URE'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot L3_EXPECTED_FAILURE'
+
++ []
+- ['REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot '
+-  'L3_EXPECTED_FAILURE'] : the chain of a committed publication is admitted: ['REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot L3_EXPECTED_FAILURE']
+
+======================================================================
+FAIL: test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/process/test_delivery_handoff.py", line 204, in test_the_real_checker_self_test_completes_with_its_established_negatives
+    result = checker.self_test()
+             ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 2489, in self_test
+    reject("assertion_not_reached_in_log", assertion_not_in_log,
+  File "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tools/check-delivery-spec.py", line 2358, in reject
+    raise AssertionError("%s must be refused for %s, got %s" % (label, expect, found))
+AssertionError: assertion_not_reached_in_log must be refused for does not contain the required assertion, got ['L3_EXPECTED_FAILURE: the sidecar is not bound to the actual bytes of the original pieces']
+
+----------------------------------------------------------------------
+Ran 64 tests in 19.778s
+
+FAILED (failures=3)

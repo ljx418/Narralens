@@ -921,11 +921,21 @@ class ChainCase(unittest.TestCase):
                          "the restored chain is admissible again")
 
     def test_a_broken_authority_is_refused_and_never_raises(self):
-        """Every broken authority shape is refused by the checker entry itself."""
+        """Every broken authority shape is refused by the checker entry itself.
+
+        Two different faults are told apart.  A state that contradicts its own
+        committed head breaks the state itself, and the state invariant is
+        then the first reason the checker gives: the journal below it is not
+        even read.  A state that agrees with itself but whose journal does
+        not reach its head breaks the history, and the journal is then the
+        first reason.
+        """
         final_path, final_sha, packet_path = self.build_two_run_chain()
         authority = self.authority_dir()
         state_path = authority / "state.json"
+        journal_path = authority / "journal.jsonl"
         original = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
         state = json.loads(original.decode("utf-8"))
 
         # no state at all
@@ -934,26 +944,48 @@ class ChainCase(unittest.TestCase):
         self.assertTrue(problems, "a missing state is refused")
         state_path.write_bytes(original)
 
-        # the committed head does not reach the journal
+        # the committed head of the state does not agree with the state
         broken = dict(state)
         broken["committed_head"] = {"sequence": state["committed_head"]["sequence"] + 1,
                                     "event_id": state["committed_head"]["event_id"]}
         state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        mutated = state_path.read_bytes()
         problems = checker.check(final_path, final_sha, packet_path)
         self.assertTrue(problems, "a head beyond the journal is refused")
-        self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem for problem in problems),
+        self.assertTrue(any("REJECTED_UNSTABLE_AUTHORITY" in problem
+                            and "the committed state does not agree with the committed head"
+                            in problem for problem in problems),
                         "the exact reason must be reported: %s" % problems)
+        self.assertEqual(state_path.read_bytes(), mutated,
+                         "the read-only checker does not advance the state")
 
         # the committed head names another event
         broken = dict(state)
         broken["committed_head"] = {"sequence": state["committed_head"]["sequence"],
                                     "event_id": "evt-not-the-head"}
         state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        mutated = state_path.read_bytes()
         problems = checker.check(final_path, final_sha, packet_path)
         self.assertTrue(problems, "a head that names another event is refused")
-        self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem for problem in problems),
+        self.assertTrue(any("REJECTED_UNSTABLE_AUTHORITY" in problem
+                            and "the committed state does not agree with the committed head"
+                            in problem for problem in problems),
                         "the exact reason must be reported: %s" % problems)
+        self.assertEqual(state_path.read_bytes(), mutated,
+                         "the read-only checker does not advance the state")
         state_path.write_bytes(original)
+
+        # the state agrees with itself but the journal does not reach its head
+        records = [line for line in original_journal.decode("utf-8").splitlines()
+                   if line.strip()]
+        journal_path.write_text("".join(line + "\n" for line in records[:-1]))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems, "a journal that does not reach the head is refused")
+            self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem for problem in problems),
+                            "the exact reason must be reported: %s" % problems)
+        finally:
+            journal_path.write_bytes(original_journal)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored authority is admissible again")
 
@@ -1511,13 +1543,15 @@ class ChainCase(unittest.TestCase):
         stage_path = self.root / "OBSERVER_L1.json"
         stage_path.write_text(json.dumps(stage, ensure_ascii=False, indent=2, sort_keys=True))
         stage_sha = sha256_of(stage_path)
+        # The epoch and the cleanup source carry exactly the fields the fixed
+        # observer writes: the observer writes no boot identity inside the
+        # epoch, no verification flag and no resource status in the cleanup.
         epoch = {"pid": 4242, "state": "S", "ppid": os.getpid(), "pgid": 4242, "sid": 4242,
-                 "start_ticks": 1, "boot_id": "0" * 32, "identity_verified": True}
+                 "start_ticks": 1}
         cleanup_source = {
             "kind": "MAIN_bootstrap_wait_and_owned_group_observation", "pgid": 4242,
             "observed_members": [], "vanished_entries": 0, "undeterminable_entries": 0,
-            "waited_returncode": 0, "scanned_at": "2026-01-01T00:00:02+00:00",
-            "resource_status": "CLEAN"}
+            "waited_returncode": 0, "scanned_at": "2026-01-01T00:00:02+00:00"}
         observation = {
             "format": sidecar_format or "narralens.proc0-bootstrap-observation@1",
             "evidence_layer": "BOOTSTRAP",
@@ -1603,6 +1637,769 @@ class ChainCase(unittest.TestCase):
         self.assertTrue(any("unsupported BOOTSTRAP_CODE format" in problem
                             for problem in problems),
                         "the run sidecar is refused in a bootstrap slot: %s" % problems)
+
+    # -- the post021 repairs: the actual bytes and the layer by layer refusal --
+
+    def evidence_categories(self, read_paths, layout):
+        """The evidence reads of a probe, grouped by their kind.
+
+        The four kinds are the six original pieces, the sidecar, the
+        credential and the receipt.
+        """
+        state_root = Path(json.loads((self.root / "L3_CHAIN.json").read_text())["state_root"])
+        categories = {"piece": [], "sidecar": [], "credential": [], "receipt": []}
+        for path in self.run_evidence_reads(read_paths, layout):
+            parent = os.path.dirname(path)
+            if parent == str(self.recorder_dir):
+                categories["piece"].append(path)
+            elif parent == str(state_root / "sidecars"):
+                categories["sidecar"].append(path)
+            elif parent == str(state_root / "credentials"):
+                categories["credential"].append(path)
+            elif parent == str(state_root / "receipts"):
+                categories["receipt"].append(path)
+        return categories
+
+    def evidence_of_run(self, read_paths, layout, basename, run_id):
+        """The evidence reads of exactly one run among the recorded reads.
+
+        The original pieces of a run carry its capture basename and the
+        three derived artefacts carry its run id.  A branch that is refused
+        must leave the evidence of its own run unread, while the evidence of
+        the other run of the same chain stays readable.
+        """
+        reads = []
+        for path in self.run_evidence_reads(read_paths, layout):
+            name = os.path.basename(path)
+            if name.startswith(basename) or name.startswith(run_id):
+                reads.append(path)
+        return reads
+
+    def test_the_terminal_event_binds_the_real_sidecar_and_credential(self):
+        """The committed terminal names the artefacts it really produced.
+
+        The digests of the terminal event are bound to the bytes of the
+        sidecar and of the credential of this run.  Each digest is broken on
+        its own; every other field of the event stays untouched.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        target_run = self.target_run()
+        target_slot = self.slot_of_run(packet_path, target_run)
+        self.assertTrue(target_slot, "the packet names the slot of the target run")
+        journal = authority / "journal.jsonl"
+        original = journal.read_bytes()
+        record_count = len(original.decode("utf-8").splitlines())
+        for field, reason in (("sidecar_sha256",
+                               "the committed terminal event does not bind the sidecar"),
+                              ("credential_sha256",
+                               "the committed terminal event does not bind the credential")):
+            with self.subTest(field=field):
+                journal.write_bytes(original)
+                self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                 "the chain is admissible before the mutation")
+                event, changed, count = self.rewrite_journal(
+                    authority, "run-terminal", target_run, field, "f" * 64)
+                self.assertEqual(changed, [field],
+                                 "exactly one field of exactly one event changed")
+                self.assertEqual(count, record_count,
+                                 "no record was added or removed")
+                problems = checker.check(final_path, final_sha, packet_path)
+                self.assertTrue(problems, field)
+                self.assertTrue(any("%s: %s" % (target_slot, reason) in problem
+                                    for problem in problems),
+                                "%s must be refused on its own: %s" % (field, problems))
+                journal.write_bytes(original)
+        journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_the_receipt_binds_the_release_and_the_epoch(self):
+        """The receipt names the stage, the owner and the epoch of its run."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        receipt_path = Path(stage["state_root"]) / "receipts" / "chain-run-pass.json"
+        original = receipt_path.read_bytes()
+        for field, reason in (("release_sha256",
+                               "the receipt is not bound to the stage release"),
+                              ("owner_task", "the receipt belongs to another owner"),
+                              ("generation", "the receipt belongs to another generation"),
+                              ("phase", "the receipt belongs to another phase"),
+                              ("recorder_epoch", "the receipt epoch differs from the sidecar")):
+            with self.subTest(field=field):
+                receipt_path.write_bytes(original)
+                broken = json.loads(original.decode("utf-8"))
+                broken[field] = "changed-" + field
+                receipt_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                problems = checker.check(final_path, final_sha, packet_path)
+                self.assertTrue(problems, field)
+                self.assertTrue(any(reason in problem for problem in problems),
+                                "%s must be refused on its own: %s" % (field, problems))
+                receipt_path.write_bytes(original)
+        receipt_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_the_credential_binds_the_run_and_the_sidecar(self):
+        """The credential of a successful run names its own run."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        credential_path = Path(stage["state_root"]) / "credentials" / "chain-run-pass.json"
+        original = credential_path.read_bytes()
+        for field, reason in (("command_id", "the credential belongs to another command"),
+                              ("inner_exit", "the credential inner exit differs from the receipt"),
+                              ("release_sha256",
+                               "the credential is not bound to the stage release"),
+                              ("owner_task", "the credential belongs to another owner"),
+                              ("generation", "the credential belongs to another generation")):
+            with self.subTest(field=field):
+                credential_path.write_bytes(original)
+                broken = json.loads(original.decode("utf-8"))
+                broken[field] = "changed-" + field
+                credential_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                problems = checker.check(final_path, final_sha, packet_path)
+                self.assertTrue(problems, field)
+                self.assertTrue(any(reason in problem for problem in problems),
+                                "%s must be refused on its own: %s" % (field, problems))
+                credential_path.write_bytes(original)
+        credential_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_the_sidecar_binds_its_owner_and_its_generation(self):
+        """The runtime sidecar names the owner and the generation of its run."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        sidecar_path = Path(stage["state_root"]) / "sidecars" / "chain-run-pass.json"
+        original = sidecar_path.read_bytes()
+        for field, reason in (("owner_task", "the sidecar belongs to another owner"),
+                              ("generation", "the sidecar belongs to another generation")):
+            with self.subTest(field=field):
+                sidecar_path.write_bytes(original)
+                broken = json.loads(original.decode("utf-8"))
+                broken[field] = "changed-" + field
+                sidecar_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                problems = checker.check(final_path, final_sha, packet_path)
+                self.assertTrue(problems, field)
+                self.assertTrue(any(reason in problem for problem in problems),
+                                "%s must be refused on its own: %s" % (field, problems))
+                sidecar_path.write_bytes(original)
+        sidecar_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def insert_late_cancel(self, authority, run_id, detail_overrides):
+        """Insert a late cancellation between the terminal and the publication.
+
+        Every later event is renumbered and the committed head of the state
+        moves with it, so the history stays a legal history and only the new
+        event carries the mutated binding.
+        """
+        journal = authority / "journal.jsonl"
+        state_path = authority / "state.json"
+        records = [json.loads(line) for line in journal.read_text().splitlines()
+                   if line.strip()]
+        index = None
+        for position, record in enumerate(records):
+            if record.get("action") == "run-terminal" \
+                    and (record.get("detail") or {}).get("run_id") == run_id:
+                index = position
+                break
+        if index is None:
+            raise AssertionError("the journal holds no terminal of %s" % run_id)
+        terminal = records[index]
+        detail = {
+            "run_id": run_id,
+            "terminal_event_id": terminal["event_id"],
+            "terminal_sequence": terminal["sequence"],
+            "request_id": "late-cancel-fixture",
+        }
+        detail.update(detail_overrides)
+        cancel = {
+            "format": "narralens.proc0-event@2",
+            "event_id": "evt-late-cancel-fixture",
+            "sequence": terminal["sequence"] + 1,
+            "at": "2026-01-01T00:00:04+00:00",
+            "action": "request-cancel-already-terminal",
+            "previous_head": {"sequence": terminal["sequence"],
+                              "event_id": terminal["event_id"]},
+            "detail": detail,
+        }
+        rebuilt = list(records[:index + 1])
+        rebuilt.append(cancel)
+        previous = {"sequence": cancel["sequence"], "event_id": cancel["event_id"]}
+        for record in records[index + 1:]:
+            moved = dict(record)
+            moved["sequence"] = record["sequence"] + 1
+            moved["previous_head"] = dict(previous)
+            rebuilt.append(moved)
+            previous = {"sequence": moved["sequence"], "event_id": moved["event_id"]}
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in rebuilt))
+        state = json.loads(state_path.read_text())
+        state["committed_head"] = dict(previous)
+        state["sequence"] = previous["sequence"]
+        state["event_id"] = previous["event_id"]
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        return cancel
+
+    def test_a_late_cancellation_is_bound_to_its_run_and_sequence(self):
+        """A late cancellation names the run and the sequence of its terminal."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        target_run = self.target_run()
+        journal = authority / "journal.jsonl"
+        state_path = authority / "state.json"
+        original_journal = journal.read_bytes()
+        original_state = state_path.read_bytes()
+        try:
+            # The positive control: a late cancellation of this very terminal.
+            self.insert_late_cancel(authority, target_run, {})
+            self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                             "a late cancellation of this terminal is allowed")
+            # The negative: the same event names another run.
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+            self.insert_late_cancel(authority, target_run, {"run_id": "another-run"})
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("a late cancellation in the window belongs to another run"
+                                in problem for problem in problems),
+                            "the wrong run is refused: %s" % problems)
+            # And the wrong sequence.
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+            self.insert_late_cancel(authority, target_run, {"terminal_sequence": 999})
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("a late cancellation in the window names another sequence"
+                                in problem for problem in problems),
+                            "the wrong sequence is refused: %s" % problems)
+        finally:
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_the_bootstrap_observation_binds_its_epoch_and_its_identity(self):
+        """The bootstrap observation carries the facts of the fixed observer.
+
+        The epoch of the recorder is its own session and its own group, the
+        identity was read without an error and the cleanup is the one named
+        kind.  Each fact is broken on its own.
+        """
+        final_path, final_sha, packet_path = self.build_bootstrap_observation_fixture()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        packet = json.loads(Path(packet_path).read_text())
+        sidecar_path = None
+        for case in packet["cases"]:
+            for row in case["evidence"]:
+                sidecar_path = Path(row["sidecar"])
+        self.assertIsNotNone(sidecar_path, "the packet names the observation of the run")
+        original = sidecar_path.read_bytes()
+        cases = (
+            ("the session of the recorder",
+             lambda o: o["epoch"].__setitem__("sid", 9999),
+             "the bootstrap epoch session is not the recorder pid"),
+            ("the group of the recorder",
+             lambda o: o["epoch"].__setitem__("pgid", 9999),
+             "the bootstrap epoch group is not the recorder pid"),
+            ("the identity error",
+             lambda o: o.__setitem__("identity_error", "OSError"),
+             "the bootstrap observation reports an identity error"),
+            ("the cleanup kind",
+             lambda o: o["cleanup_source"].__setitem__("kind", "owned_group_scan"),
+             "the bootstrap observation cleanup kind is"),
+            ("the cleanup group",
+             lambda o: o["cleanup_source"].__setitem__("pgid", 9999),
+             "the bootstrap cleanup group is not the recorder pid"),
+        )
+        for label, mutate, reason in cases:
+            with self.subTest(fact=label):
+                sidecar_path.write_bytes(original)
+                broken = json.loads(original.decode("utf-8"))
+                mutate(broken)
+                sidecar_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                problems = checker.check(final_path, final_sha, packet_path)
+                self.assertTrue(problems, label)
+                self.assertTrue(any(reason in problem for problem in problems),
+                                "%s must be refused on its own: %s" % (label, problems))
+                sidecar_path.write_bytes(original)
+        sidecar_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored observation is admissible again")
+
+    def test_a_broken_stage_root_stops_the_reading_of_the_evidence(self):
+        """A stage whose root leaves the var area ends the branch at once.
+
+        Both slots of this chain cite the same stage, so no piece of the
+        chain is read below the stage.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        broken = json.loads(stage_path.read_text())
+        broken["state_root"] = str(self.project / "process-admission" / "ticket-l3")
+        broken_path = self.root / "L3_CHAIN_PROBE_ROOT.json"
+        broken_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        final_path, final_sha, packet_path = self.build_final(
+            broken_path, sha256_of(broken_path),
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("artefact root is outside" in problem for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for kind in ("piece", "sidecar", "credential", "receipt"):
+            self.assertEqual(categories[kind], [],
+                             "no %s of the chain may be read: %s" % (kind, categories[kind]))
+
+    def test_a_case_that_is_not_allocated_stops_the_reading_of_the_evidence(self):
+        """An allocation that does not cover the case ends its branch.
+
+        The other run of the same chain is still read: the refusal stops the
+        branch of the slot that is broken and not the whole check.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        broken = json.loads(stage_path.read_text())
+        broken["capture_allocations"][0]["case_ids"] = ["PROC0-99"]
+        broken_path = self.root / "L3_CHAIN_PROBE_CASE.json"
+        broken_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        final_path, final_sha, packet_path = self.build_final(
+            broken_path, sha256_of(broken_path),
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("the allocation does not cover this case" in problem
+                            for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+        refused = self.evidence_of_run(read_paths, layout, "chain-pass-001", "chain-run-pass")
+        self.assertEqual(refused, [],
+                         "no evidence of the refused run may be read: %s" % refused)
+        other = self.evidence_of_run(read_paths, layout, "chain-fail-001", "chain-run-fail")
+        self.assertTrue(other, "the other run of the chain is still read")
+
+    def test_a_broken_original_stops_the_reading_of_the_sidecar(self):
+        """An original that disagrees with the command ends its branch."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        piece = self.recorder_dir / "chain-pass-001.cmd.json"
+        original = piece.read_bytes()
+        command = json.loads(original.decode("utf-8"))
+        command["argv"] = ["/usr/bin/python3.12", "-I", "-S", "-B", "tests/other_test.py"]
+        piece.write_text(json.dumps(command, indent=2, sort_keys=True))
+        try:
+            layout = self.chain_evidence_layout()
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("cmd argv does not match the approved command" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            below = [path for path in self.evidence_of_run(
+                read_paths, layout, "chain-pass-001", "chain-run-pass")
+                if "/sidecars/" in path or "/credentials/" in path or "/receipts/" in path]
+            self.assertEqual(below, [],
+                             "no sidecar, credential or receipt of the refused run may be "
+                             "read: %s" % below)
+            other = self.evidence_of_run(read_paths, layout, "chain-fail-001", "chain-run-fail")
+            self.assertTrue(other, "the other run of the chain is still read")
+        finally:
+            piece.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_refused_sidecar_stops_the_reading_of_the_credential(self):
+        """A sidecar that is refused ends the branch below it."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        sidecar_path = Path(stage["state_root"]) / "sidecars" / "chain-run-pass.json"
+        original = sidecar_path.read_bytes()
+        broken = json.loads(original.decode("utf-8"))
+        broken["metadata_ok"] = False
+        sidecar_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        try:
+            layout = self.chain_evidence_layout()
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("does not certify the metadata" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            below = [path for path in self.evidence_of_run(
+                read_paths, layout, "chain-pass-001", "chain-run-pass")
+                if "credentials" in path or "receipts" in path]
+            self.assertEqual(below, [],
+                             "no credential or receipt of the refused run may be read: %s"
+                             % below)
+            other = self.evidence_of_run(read_paths, layout, "chain-fail-001", "chain-run-fail")
+            self.assertTrue(other, "the other run of the chain is still read")
+        finally:
+            sidecar_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_wrong_credential_declaration_stops_the_reading_of_the_credential(self):
+        """A failure artefact that points at another run ends its branch."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        packet = json.loads(Path(packet_path).read_text())
+        for case in packet["cases"]:
+            for row in case["evidence"]:
+                if row["slot_id"] == "L3_EXPECTED_FAILURE":
+                    row["expected_failure_artifact"] = str(
+                        Path(stage["state_root"]) / "credentials" / "chain-run-pass.json")
+        packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2, sort_keys=True))
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("the failure artifact path is not the derived location" in problem
+                            for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+        below = [path for path in self.evidence_of_run(
+            read_paths, layout, "chain-fail-001", "chain-run-fail")
+            if "credentials" in path or "receipts" in path]
+        self.assertEqual(below, [],
+                         "no credential or receipt of the refused run may be read: %s" % below)
+        other = self.evidence_of_run(read_paths, layout, "chain-pass-001", "chain-run-pass")
+        self.assertTrue(other, "the other run of the chain is still read")
+
+    def test_a_broken_packet_binding_stops_the_reading_of_the_evidence(self):
+        """A broken global binding of the packet ends the whole check."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        packet = json.loads(Path(packet_path).read_text())
+        packet["status"] = "PARTIAL"
+        packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2, sort_keys=True))
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertTrue(problems)
+        self.assertTrue(any("packet status is" in problem for problem in problems),
+                        "the exact refusal reason must be reported: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for kind in ("piece", "sidecar", "credential", "receipt"):
+            self.assertEqual(categories[kind], [],
+                             "no %s of the chain may be read: %s" % (kind, categories[kind]))
+
+    def test_the_committed_state_must_agree_with_the_committed_head(self):
+        """The committed state and the committed head are one fact."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state["sequence"] = state["sequence"] + 5
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            layout = self.chain_evidence_layout()
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("REJECTED_UNSTABLE_AUTHORITY" in problem
+                                and "committed state does not agree" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            categories = self.evidence_categories(read_paths, layout)
+            for kind in ("piece", "sidecar", "credential", "receipt"):
+                self.assertEqual(categories[kind], [],
+                                 "no %s of the chain may be read: %s"
+                                 % (kind, categories[kind]))
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored authority is admissible again")
+
+    def test_the_helper_must_be_the_one_exact_helper_of_the_project(self):
+        """The helper is bound to one exact path, not to a suffix.
+
+        A file with the same last four path parts, one level deeper in the
+        same project, is not the helper of that project.  The helper is
+        never started by this test: only its pure validator is called.
+        """
+        helper = load_tool(HELPER_PATH, "admission_helper_tool_exact_path")
+        own_project = str(Path(helper.__file__).resolve().parents[3])
+        self.assertTrue(helper.helper_is_in_project(own_project),
+                        "the real helper is the helper of its own project")
+        self.assertFalse(helper.helper_is_in_project("/tmp/other-project"),
+                         "a helper of another project is not this helper")
+        with tempfile.TemporaryDirectory(prefix="proc0-helper-copy-") as tmp:
+            project = Path(tmp) / "project"
+            copy_path = (project / "nested" / "tests" / "process" / "fixtures"
+                         / "admission_helper.py")
+            copy_path.parent.mkdir(parents=True)
+            copy_path.write_bytes(Path(HELPER_PATH).read_bytes())
+            copy = load_tool(copy_path, "admission_helper_tool_copy")
+            self.assertFalse(copy.helper_is_in_project(str(project)),
+                             "a same suffix copy one level deeper is not the helper")
+            self.assertTrue(helper.helper_is_in_project(own_project),
+                            "the real helper stays the helper of its own project")
+
+    # -- the post021 completeness repair: paths, read windows and authority --
+
+    def legal_authority_files(self, authority):
+        """A legal authority of this project: a state and a journal that agree.
+
+        The pair is the one that the checker accepts as a usable history.  It
+        is built here so that a refusal can never be blamed on a broken
+        authority: the refusal has to be about the moment it appeared.
+        """
+        state = {
+            "format": "narralens.proc0-state@2", "sequence": 1,
+            "event_id": "evt-late-authority", "generation": 1,
+            "bound_release_sha256": None, "bound_owner_task": None,
+            "phase": "IDLE", "admission": "READY", "blocked_reason": None,
+            "cancel_requested": False, "pending_audit": False, "pending_event": None,
+            "write_lease": None, "slot": None, "history": [],
+            "committed_head": {"sequence": 1, "event_id": "evt-late-authority"},
+            "late_cancel_requests": [],
+        }
+        record = {
+            "format": "narralens.proc0-event@2", "event_id": "evt-late-authority",
+            "sequence": 1, "at": "2026-01-01T00:00:00+00:00", "action": "begin-write",
+            "previous_head": {"sequence": 0, "event_id": None}, "detail": {},
+        }
+        return (json.dumps(state, indent=2, sort_keys=True),
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+    def test_a_linked_authority_is_refused_without_reading_the_evidence(self):
+        """An authority that is a link out of the project is never read.
+
+        The foreign directory holds a sentinel: its content is never read and
+        no piece of the chain below the authority is read either.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        outside = self.root / "outside-authority"
+        outside.mkdir()
+        sentinel = outside / "sentinel.txt"
+        sentinel.write_text("sentinel-marker\n")
+        moved = self.root / "authority-moved"
+        # The ancestor of the authority is the link: the whole area of the
+        # authority leaves the project through it.
+        authority.parent.rename(moved)
+        authority.parent.symlink_to(outside)
+        layout = self.chain_evidence_layout()
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the authority escapes the project" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            categories = self.evidence_categories(read_paths, layout)
+            for kind in ("piece", "sidecar", "credential", "receipt"):
+                self.assertEqual(categories[kind], [],
+                                 "no %s of the chain may be read: %s"
+                                 % (kind, categories[kind]))
+            self.assertFalse(any(str(sentinel) in path for path in read_paths),
+                             "the foreign file is never read: %s" % read_paths)
+        finally:
+            authority.parent.unlink()
+            moved.rename(authority.parent)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored authority is admissible again")
+
+    def test_a_dangling_authority_state_is_refused_without_reading_the_evidence(self):
+        """A state entry that is a link is never read through."""
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        outside = self.root / "outside-state"
+        outside.mkdir()
+        sentinel = outside / "state.json"
+        sentinel.write_text(json.dumps({"format": "narralens.proc0-state@2"}))
+        entry = authority / "state.json"
+        original = entry.read_bytes()
+        entry.unlink()
+        entry.symlink_to(sentinel)
+        layout = self.chain_evidence_layout()
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("the authority state cannot be read" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            categories = self.evidence_categories(read_paths, layout)
+            for kind in ("piece", "sidecar", "credential", "receipt"):
+                self.assertEqual(categories[kind], [],
+                                 "no %s of the chain may be read: %s"
+                                 % (kind, categories[kind]))
+            self.assertFalse(any(str(sentinel) in path for path in read_paths),
+                             "the linked content is never read: %s" % read_paths)
+        finally:
+            entry.unlink()
+            entry.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored authority is admissible again")
+
+    def test_an_authority_that_appears_during_the_check_is_refused(self):
+        """An authority that appears between two stable snapshots is refused.
+
+        The authority that appears is a legal one: the refusal is about the
+        read window and not about the content of the authority.  The same
+        authority, present from the start, is admissible.
+        """
+        final_path, final_sha, packet_path = self.build_bootstrap_observation_fixture()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the bootstrap chain without an authority is admitted")
+        authority = self.authority_dir()
+        state_text, journal_text = self.legal_authority_files(authority)
+        real_read_bytes = Path.read_bytes
+        real_read_text = Path.read_text
+        seen = {"materialised": False}
+
+        def materialise():
+            if seen["materialised"]:
+                return
+            seen["materialised"] = True
+            authority.mkdir(parents=True, exist_ok=True)
+            (authority / "state.json").write_text(state_text)
+            (authority / "journal.jsonl").write_text(journal_text)
+
+        def tracking_read_bytes(self, *args, **kwargs):
+            if str(self).endswith(".claim.json"):
+                # The first original piece is read after the first snapshot of
+                # the authority: the authority appears inside that window.
+                materialise()
+            return real_read_bytes(self, *args, **kwargs)
+
+        def tracking_read_text(self, *args, **kwargs):
+            return real_read_text(self, *args, **kwargs)
+
+        try:
+            with mock.patch.object(Path, "read_bytes", tracking_read_bytes), \
+                    mock.patch.object(Path, "read_text", tracking_read_text):
+                problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(seen["materialised"], "the authority appeared inside the window")
+            self.assertTrue(problems)
+            self.assertTrue(any("an authority appeared during the check" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            # The positive control: the same legal authority, present from the
+            # start, is admissible.  The refusal is about the window.
+            self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                             "the same authority is admissible when it never moved")
+        finally:
+            for name in ("state.json", "journal.jsonl"):
+                path = authority / name
+                if path.exists():
+                    path.unlink()
+
+    def bootstrap_evidence_layout(self):
+        """The run evidence of the bootstrap fixture: the pieces and the observation."""
+        stage = json.loads((self.root / "OBSERVER_L1.json").read_text())
+        state_root = Path(stage["state_root"])
+        allocation = stage["capture_allocations"][0]
+        piece_suffixes = (".inputs.json", ".cmd.json", ".txt", ".exit",
+                          ".result.json", ".claim.json")
+        exact = set(str(self.recorder_dir / (allocation["basename"] + suffix))
+                    for suffix in piece_suffixes)
+        exact.add(str(state_root / "bootstrap" / (allocation["run_id"] + ".json")))
+        return exact, set(), piece_suffixes
+
+    def test_a_bootstrap_slot_without_an_authority_is_judged_by_its_approved_chain(self):
+        """A bootstrap slot needs no authority: its own chain is the evidence."""
+        final_path, final_sha, packet_path = self.build_bootstrap_observation_fixture()
+        layout = self.bootstrap_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the bootstrap chain without an authority is admitted: %s" % problems)
+        reads = self.run_evidence_reads(read_paths, layout)
+        self.assertTrue(any(path.endswith(".claim.json") for path in reads),
+                        "the original pieces of the bootstrap run are read: %s" % reads)
+        self.assertTrue(any("/bootstrap/" in path for path in reads),
+                        "the bootstrap observation is read: %s" % reads)
+        self.assertFalse(any("/credentials/" in path or "/receipts/" in path
+                             for path in reads),
+                         "a bootstrap run has no credential and no terminal receipt")
+
+    def test_a_runtime_slot_without_an_authority_is_refused_before_its_evidence_is_read(self):
+        """A runtime slot needs the committed authority of this project.
+
+        The refusal comes before a single byte of the runtime evidence is
+        read.  The same chain with its authority is admitted.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
+        authority = self.authority_dir()
+        moved = self.root / "authority-moved"
+        authority.rename(moved)
+        layout = self.chain_evidence_layout()
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha, packet_path)
+            self.assertTrue(problems)
+            self.assertTrue(any("a runtime slot needs the committed authority" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            categories = self.evidence_categories(read_paths, layout)
+            for kind in ("piece", "sidecar", "credential", "receipt"):
+                self.assertEqual(categories[kind], [],
+                                 "no %s of the runtime chain may be read: %s"
+                                 % (kind, categories[kind]))
+        finally:
+            moved.rename(authority)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain with its authority is admissible again")
+
+    def test_a_publication_that_committed_and_then_failed_is_still_admitted(self):
+        """A publication that really committed is usable by the successor.
+
+        The client of that call saw an ordinary error, the authority holds a
+        committed publication and the checker admits the chain of it.  The
+        chain carries both required slots: the second one is produced by a
+        normal run of its own after the injection has ended, so the packet is
+        not weakened for this case and the second run is not broken by the
+        fault of the first one.
+        """
+        real_commit = runner.commit_event
+
+        def failing_commit(authority, new_state, action, detail=None):
+            result = real_commit(authority, new_state, action, detail)
+            if action == "run-admitted":
+                raise RuntimeError("boom")
+            return result
+
+        with mock.patch.object(runner, "commit_event", failing_commit):
+            stage_path, stage_sha, pass_payload = self.run_chain(
+                "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        self.assertFalse(pass_payload["admitted"],
+                         "the call that saw the error reports that it did not finish")
+        self.assertEqual(pass_payload["admission"], "READY",
+                         "the committed fact of the authority is not a persistent block")
+        entries = [item for item in pass_payload["commit_observation"]
+                   if item.get("phase") == "run-admitted"]
+        self.assertEqual(len(entries), 1, "the publication keeps its observation entry")
+        self.assertEqual(entries[0]["commit"]["outcome"], "PROVEN")
+        self.assertEqual(entries[0]["clearance"], "RELEASED")
+        # The injection is over.  The second required slot is a normal run of
+        # its own, with its own capture, receipt and terminal event.
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        self.assertTrue(fail_payload["admitted"],
+                        "the second run is not broken by the fault of the first one")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the chain of a committed publication is admitted: %s" % problems)
 
 
 if __name__ == "__main__":
