@@ -1,0 +1,1 @@
+{"runner_version": 3, "name": "proc0-l1-handoff-038", "argv": ["/usr/bin/python3.12", "-I", "-S", "-B", "tests/process/test_delivery_handoff.py"], "claimed_at": "2026-11-28T09:53:16.863677+00:00"}

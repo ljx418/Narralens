@@ -68,6 +68,13 @@ def load_tool(path, name):
 
 run_delivery = load_tool(TOOL_PATH, "run_delivery_tool")
 
+# The real observation of the identity of a child, taken before the fixture
+# of a case replaces it.  A case that injects a fault in the lower layer has
+# to reach the real function and not the substitute of the fixture.  The
+# reference comes from the module that the test loaded itself; no production
+# module is imported again and the original baseline is not bypassed.
+REAL_READ_IDENTITY_AFTER_SESSION = run_delivery.read_identity_after_session
+
 
 def sha256_of(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -950,8 +957,9 @@ class RunnerCase(unittest.TestCase):
         self.fake.wait_gate = gate
         real_commit = run_delivery.commit_event
 
-        def commit_and_signal(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def commit_and_signal(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-running":
                 running_persisted.set()
             return result
@@ -1202,10 +1210,11 @@ class RunnerCase(unittest.TestCase):
         """A run-running persist failure is recorded and never admits the run."""
         real_commit = run_delivery.commit_event
 
-        def failing_persist(authority, new_state, action, detail=None, proof=None):
+        def failing_persist(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-running":
                 raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(run_delivery, "commit_event", failing_persist):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -1237,10 +1246,11 @@ class RunnerCase(unittest.TestCase):
         """A raw OSError from the persist is recorded as RAW_ and blocks the admission."""
         real_commit = run_delivery.commit_event
 
-        def failing_persist(authority, new_state, action, detail=None, proof=None):
+        def failing_persist(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-running":
                 raise OSError("raw write failure")
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(run_delivery, "commit_event", failing_persist):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -1574,10 +1584,11 @@ class RunnerCase(unittest.TestCase):
         """
         real_commit = run_delivery.commit_event
 
-        def failing_publish(authority, new_state, action, detail=None, proof=None):
+        def failing_publish(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-admitted":
                 raise run_delivery.AdmissionError("PUBLISH_FAILED", {})
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(run_delivery, "commit_event", failing_publish):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
@@ -2025,8 +2036,12 @@ class RunnerCase(unittest.TestCase):
         state = self.state()
         self.assertEqual(state["slot"]["recorder_epoch"]["identity_error"]["type"],
                          "RuntimeError")
+        self.assertEqual(state["slot"]["recorder_epoch"]["identity_error"]["detail"],
+                         "RuntimeError",
+                         "the detail names the type of the original failure: %s"
+                         % state["slot"]["recorder_epoch"]["identity_error"])
         self.assertIn("epoch exploded",
-                      state["slot"]["recorder_epoch"]["identity_error"]["detail"])
+                      state["slot"]["recorder_epoch"]["identity_error"]["message"])
         self.assertEqual(state["slot"]["phase"], "UNKNOWN",
                          "the phase of an unproven identity is unknown")
         self.assertEqual(state["admission"], "BLOCKED")
@@ -2451,6 +2466,15 @@ class RunnerCase(unittest.TestCase):
         state = self.state()
         self.assertEqual(state["slot"]["recorder_epoch"]["identity_error"]["type"],
                          "RuntimeError")
+        self.assertEqual(state["slot"]["recorder_epoch"]["identity_error"]["detail"],
+                         "RuntimeError",
+                         "the detail names the type of the original failure: %s"
+                         % state["slot"]["recorder_epoch"]["identity_error"])
+        # The failure is repeated in the slot and in the epoch with the same
+        # facts: the two records never disagree.
+        self.assertEqual(state["slot"]["identity_error"],
+                         state["slot"]["recorder_epoch"]["identity_error"],
+                         "the slot and the epoch report the same failure: %s" % state)
         # The identity cannot be proven, so the resource is not settled: the
         # slot stays UNKNOWN and nothing is published.
         self.assertEqual(state["slot"]["phase"], "UNKNOWN")
@@ -2817,11 +2841,13 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-terminal":
-                real_commit(authority, new_state, action, detail, proof)
+                real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
                 raise RuntimeError("boom")
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(run_delivery, "commit_event", failing_commit), \
                 mock.patch.object(run_delivery.subprocess, "Popen", counting):
@@ -2858,11 +2884,13 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-admitted":
-                real_commit(authority, new_state, action, detail, proof)
+                real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
                 raise RuntimeError("boom")
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(run_delivery, "commit_event", failing_commit), \
                 mock.patch.object(run_delivery.subprocess, "Popen", counting):
@@ -2971,8 +2999,9 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-terminal":
                 raise RuntimeError("boom")
             return result
@@ -3008,8 +3037,9 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -3640,8 +3670,9 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -3733,8 +3764,9 @@ class RunnerCase(unittest.TestCase):
         real_close = run_delivery._close_handle
         seen = {"fd": None, "identity": None}
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -3783,8 +3815,9 @@ class RunnerCase(unittest.TestCase):
         real_commit = run_delivery.commit_event
         lock_path = self.authority / run_delivery.LOCK_FILENAME
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted":
                 # The identity of the barrier cannot be observed any more:
                 # the entry on disk is no longer readable as a lock.
@@ -4241,10 +4274,11 @@ class RunnerCase(unittest.TestCase):
                 raise OSError(28, "no space left on device")
             return real_open(file, mode, *args, **kwargs)
 
-        def arming_commit(authority, new_state, action, detail=None, proof=None):
+        def arming_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-admitted":
                 armed["on"] = True
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch("builtins.open", failing_journal), \
                 mock.patch.object(run_delivery, "commit_event", arming_commit):
@@ -4339,8 +4373,9 @@ class RunnerCase(unittest.TestCase):
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
-        def inserting_cancel(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def inserting_cancel(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-terminal":
                 # A late cancellation of another terminal appears between the
                 # terminal of this run and its publication.
@@ -4399,8 +4434,9 @@ class RunnerCase(unittest.TestCase):
         real_commit = run_delivery.commit_event
 
         def inserting_an_uncommitted_cancel(authority, new_state, action, detail=None,
-                                            proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+                                            proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-terminal":
                 journal = Path(authority) / run_delivery.JOURNAL_FILENAME
                 records = [json.loads(line) for line in
@@ -4430,14 +4466,11 @@ class RunnerCase(unittest.TestCase):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
         self.assertFalse(payload["admitted"], "the run is not published")
-        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_JOURNAL_UNRESOLVED",
-                         "the history that cannot be proven blocks the publication: %s"
-                         % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
+                         "the commit refuses the history it cannot prove: %s" % payload)
         problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
-        self.assertTrue(problems,
-                        "the problem of the history is reported: %s" % payload["publish_error"])
-        self.assertIn("the journal has lines beyond the committed head", problems,
-                      "the uncommitted tail is named: %s" % problems)
+        self.assertEqual(problems, ["the journal has lines beyond the committed head"],
+                         "the uncommitted tail is named: %s" % problems)
         journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
         self.assertNotIn("run-admitted", journal, "no publication event is committed")
 
@@ -4719,10 +4752,11 @@ class RunnerCase(unittest.TestCase):
         """
         real_commit = run_delivery.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-no-child":
                 raise run_delivery.AdmissionError("STATE_REPLACE_FAILED", {})
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(run_delivery.subprocess, "Popen",
                                side_effect=OSError("cannot exec")), \
@@ -5058,8 +5092,9 @@ class RunnerCase(unittest.TestCase):
         hits = {"count": 0}
 
         def commit_then_add_a_late_cancel(authority, new_state, action, detail=None,
-                                           proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+                                           proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-terminal":
                 journal = Path(authority) / run_delivery.JOURNAL_FILENAME
                 records = [json.loads(line)
@@ -5104,9 +5139,12 @@ class RunnerCase(unittest.TestCase):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2, "the publication is refused: %s" % payload)
         self.assertIsNotNone(payload["publish_error"], "the publication failed: %s" % payload)
-        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_JOURNAL_UNRESOLVED",
-                         "the history that cannot be read blocks the publication: %s"
+        self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
+                         "the commit refuses the history it cannot read: %s"
                          % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertEqual(problems, ["the journal cannot be read: CONSTRAINED_READ_FAILED"],
+                         "the read that failed is named: %s" % problems)
         self.assertEqual(hits["count"], 1,
                          "the fault of the journal is hit exactly once: %s" % hits)
         self.assertFalse(payload["admitted"], "the run is not admitted: %s" % payload)
@@ -5135,8 +5173,9 @@ class RunnerCase(unittest.TestCase):
         real_commit = run_delivery.commit_event
 
         def commit_then_add_a_late_cancel(authority, new_state, action, detail=None,
-                                           proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+                                           proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-terminal":
                 journal = Path(authority) / run_delivery.JOURNAL_FILENAME
                 records = [json.loads(line)
@@ -5193,8 +5232,9 @@ class RunnerCase(unittest.TestCase):
         real_commit = run_delivery.commit_event
         successor = {"committed": False}
 
-        def commit_then_succeed(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def commit_then_succeed(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted" and not successor["committed"]:
                 successor["committed"] = True
                 # A legal successor really advances the slot of the authority:
@@ -5251,8 +5291,9 @@ class RunnerCase(unittest.TestCase):
         real_release = run_delivery.AuthorityLock._release_own_lock
         successor = {"lock": None}
 
-        def commit_then_fail(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def commit_then_fail(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted":
                 raise RuntimeError("the client failed after the publication")
             return result
@@ -5287,6 +5328,16 @@ class RunnerCase(unittest.TestCase):
         observed = payload["observed_authority"] or {}
         self.assertTrue(observed.get("lock_present"),
                         "the observation sees the lock of the successor: %s" % observed)
+        # The raw fact of the state and the effective admission are two
+        # different facts: the state really says READY and the lock of the
+        # successor closes the authority.
+        self.assertEqual(observed.get("state_admission"), "READY",
+                         "the raw fact of the state stays visible: %s" % observed)
+        self.assertEqual(observed.get("admission"), "BLOCKED",
+                         "a lock in place is never executable: %s" % observed)
+        self.assertEqual(payload.get("state_admission"), "READY",
+                         "the payload keeps the raw fact beside the effective one: %s"
+                         % payload)
         code, status_payload = self.cli("status")
         self.assertEqual(status_payload["admission"], "BLOCKED",
                          "the status agrees: %s" % status_payload)
@@ -5307,8 +5358,9 @@ class RunnerCase(unittest.TestCase):
         """
         real_commit = run_delivery.commit_event
 
-        def commit_then_fail(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def commit_then_fail(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-no-child":
                 raise RuntimeError("the client failed after the no-child commit")
             return result
@@ -5439,6 +5491,9 @@ class RunnerCase(unittest.TestCase):
                          "the phase of the failed read is kept: %s" % identity_error)
         self.assertEqual(identity_error.get("detail"), "OSError",
                          "the type of the failed read is kept: %s" % identity_error)
+        self.assertEqual(identity_error.get("carrier_type"), "OSError",
+                         "a failure that was not carried names its own type: %s"
+                         % identity_error)
         self.assertFalse(epoch.get("identity_verified"),
                          "an epoch that could not be read is not verified: %s" % epoch)
         self.assertEqual(self.fake.waits, 1,
@@ -5450,6 +5505,636 @@ class RunnerCase(unittest.TestCase):
         self.assertNotEqual(payload["admission"], "READY",
                             "the authority is not executable: %s" % payload)
 
+
+
+    def commit_a_legal_successor(self, authority, run_id="run-successor",
+                                 command_id="direct", basename="capture-successor"):
+        """A legal successor transaction: the real barrier and the real commit.
+
+        The successor really takes the lock of the authority, really advances
+        the slot to a legal STARTING slot that belongs to the binding that is
+        in force, and really commits its own event: the head and the journal
+        are connected by the production itself and nothing is written by
+        hand.  The lock is released again before the helper returns, so the
+        caller observes an authority that no successor holds.
+        """
+        with run_delivery.AuthorityLock(authority, role="successor"):
+            current = run_delivery.read_authority_state(authority)
+            self.assertIsNotNone(current,
+                                 "the authority has a state to advance: %s" % current)
+            slot = dict(current.get("slot") or {})
+            for field in run_delivery.REQUIRED_SLOT_FIELDS:
+                self.assertIn(field, slot,
+                              "the slot of the run carries the field %s: %s"
+                              % (field, slot))
+            slot["run_id"] = run_id
+            slot["command_id"] = command_id
+            slot["capture_basename"] = basename
+            slot["phase"] = "STARTING"
+            slot["publication"] = "NONE"
+            slot["terminal"] = None
+            slot["started_at"] = run_delivery.now_iso()
+            current["slot"] = slot
+            current["phase"] = "STARTING"
+            current["admission"] = "BLOCKED"
+            current["blocked_reason"] = "RUN_IN_FLIGHT"
+            run_delivery.commit_event(
+                authority, current, "run-starting",
+                {"run_id": run_id, "command_id": command_id, "basename": basename})
+        # The barrier of the successor is released again here.
+        self.assertFalse((Path(authority) / run_delivery.LOCK_FILENAME).exists(),
+                         "the successor released its lock: %s" % authority)
+        state = run_delivery.read_authority_state(authority)
+        self.assertIsNotNone(state, "the state of the successor is legal: %s" % state)
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the successor holds the authority: %s" % state)
+        return state
+
+    # ------------------------------------------------------------------
+    # P033-01: the current admission comes from a stable snapshot
+    # ------------------------------------------------------------------
+
+    def test_a_status_of_a_state_that_is_rewritten_while_it_is_read_is_not_ready(self):
+        """A state that is rewritten while it is read is not a ready authority.
+
+        The status reads the state once and proves it again: a successor that
+        rewrites it in between makes the snapshot unstable and the status
+        reports that, never a ready authority.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        before = [record for record in run_delivery.read_journal(self.authority)]
+        real_read = run_delivery.read_authority_state_with_digest
+        reads = {"n": 0}
+        successor = {"done": False}
+
+        def rewriting_read(authority):
+            state, digest = real_read(authority)
+            reads["n"] += 1
+            if reads["n"] == 2 and not successor["done"]:
+                # A legal successor really advances the authority while the
+                # status reads it: the real barrier, the real commit and the
+                # real release.  The state that the status read first is the
+                # one of the run, the state on the disk is the one of the
+                # successor.
+                successor["done"] = True
+                self.commit_a_legal_successor(authority)
+                state, digest = real_read(authority)
+            return state, digest
+
+        with mock.patch.object(run_delivery, "read_authority_state_with_digest",
+                               rewriting_read):
+            code, status = self.cli("status")
+        self.assertEqual(code, 2,
+                         "the status refuses a state that was rewritten: %s" % status)
+        self.assertEqual(status["reason"], "STATUS_SNAPSHOT_UNSTABLE",
+                         "the refusal of the status is named: %s" % status)
+        self.assertEqual((status.get("detail") or {}).get("reason"), "state_changed",
+                         "the state that changed is named: %s" % status)
+        self.assertGreaterEqual(reads["n"], 2,
+                                "the status really read the state again: %s" % reads)
+        self.assertEqual(successor["done"], True,
+                         "the successor really advanced the authority: %s" % successor)
+        # The state on the disk is the legal state of the successor: the
+        # schema accepts it and it is not executable.
+        state = self.state()
+        self.assertIsNotNone(state, "the state of the successor is readable")
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the state of the successor is not executable: %s" % state)
+        self.assertEqual(state.get("phase"), "STARTING",
+                         "the successor really advanced the slot: %s" % state)
+        self.assertEqual((state.get("slot") or {}).get("run_id"), "run-successor",
+                         "the slot belongs to the successor: %s" % state)
+        self.assertEqual(len(self.fake.calls), 1, "the status starts no child")
+        # The status writes no event and the successor writes its own: the
+        # two are counted apart, so that the event of the successor never
+        # hides the fact that the status itself wrote nothing.
+        after = [record for record in run_delivery.read_journal(self.authority)]
+        self.assertEqual(len(after), len(before) + 1,
+                         "the status wrote no event of its own: %s" % after)
+        added = [record for record in after if record not in before]
+        self.assertEqual(len(added), 1,
+                         "exactly one event was added in the window: %s" % after)
+        self.assertEqual(added[0].get("action"), "run-starting",
+                         "the added event is the one of the successor: %s" % added)
+        self.assertEqual((added[0].get("detail") or {}).get("run_id"), "run-successor",
+                         "the added event belongs to the successor: %s" % added)
+
+    def test_an_observation_of_an_authority_that_a_successor_advances_is_not_ready(self):
+        """The shared snapshot is not stable while a successor advances the slot.
+
+        The successor really advances the slot of the authority after the
+        state and its journal were read, and it releases its lock again: the
+        observation that shares the snapshot with the status is not stable,
+        it keeps the raw fact of the state and answers with an effective
+        admission that is never executable, and the events of both
+        transactions stay in the journal.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        original = [record for record in run_delivery.read_journal(self.authority)
+                    if record.get("action") == "run-terminal"]
+        self.assertEqual(len(original), 1, "the chain has one terminal event")
+        real_committed = run_delivery.committed_journal_records
+        successors = {"n": 0}
+
+        def committed_then_a_successor(authority, head):
+            records, problems = real_committed(authority, head)
+            if successors["n"] == 0:
+                # The guard is set before the successor runs: the commit of
+                # the successor reads the journal itself and it must never
+                # start a second successor.
+                successors["n"] += 1
+                # The prefix that the observation really read is legal.
+                self.assertEqual(problems, [],
+                                 "the prefix that was read is legal: %s" % problems)
+                # The successor really advances the authority now: the state
+                # and its journal were read before, and the state is read
+                # again after.  The barrier is taken and released again.
+                self.commit_a_legal_successor(authority)
+            return records, problems
+
+        with mock.patch.object(run_delivery, "committed_journal_records",
+                               committed_then_a_successor):
+            observation = run_delivery.observed_authority(self.authority)
+        self.assertEqual(successors["n"], 1,
+                         "the successor really advanced the authority once: %s"
+                         % successors)
+        self.assertIsNotNone(observation, "the observation still reports the facts")
+        self.assertFalse(observation["stable"],
+                         "the snapshot is not stable while the successor advanced: %s"
+                         % observation)
+        self.assertEqual(observation["snapshot_reason"], "STATE_REWRITTEN",
+                         "the reason of the unstable snapshot is named: %s" % observation)
+        # The raw fact of the state keeps its own name and stays visible for
+        # the audit: the first certain read of the state said READY.
+        self.assertEqual(observation["state_admission"], "READY",
+                         "the raw fact of the state stays visible: %s" % observation)
+        # The admission of the observation is the effective one: a snapshot
+        # that is not stable never carries the raw value as an executable
+        # answer, and the reason of the instability is the precise one.
+        self.assertEqual(observation["admission"], "UNKNOWN",
+                         "an unstable snapshot is never executable: %s" % observation)
+        self.assertEqual(observation["blocked_reason"], "STATE_REWRITTEN",
+                         "the effective reason is the precise one: %s" % observation)
+        self.assertNotEqual(observation["admission"], "READY",
+                            "the raw READY is never an executable answer: %s" % observation)
+        records = list(run_delivery.read_journal(self.authority))
+        actions = [record.get("action") for record in records]
+        self.assertIn("run-terminal", actions,
+                      "the event of the original terminal stays in the journal: %s" % actions)
+        self.assertIn("run-starting", actions,
+                      "the successor really committed its transaction: %s" % actions)
+        # The admission is counted per run: the original run published once
+        # and the successor published nothing of its own.  The blanket claim
+        # that the journal holds no admission at all would hide the event of
+        # the original run.
+        admitted = [record for record in records if record.get("action") == "run-admitted"]
+        self.assertEqual(len(admitted), 1,
+                         "the original run published exactly once: %s" % admitted)
+        self.assertEqual((admitted[0].get("detail") or {}).get("run_id"), "run-a",
+                         "the admission belongs to the original run: %s" % admitted)
+        self.assertEqual(len([record for record in records
+                               if record.get("action") == "run-starting"]), 2,
+                         "every run starts once: %s" % records)
+        successor_events = [record for record in records
+                            if (record.get("detail") or {}).get("run_id")
+                            == "run-successor"]
+        self.assertEqual(len(successor_events), 1,
+                         "the successor wrote only its own start: %s" % records)
+        self.assertEqual(successor_events[0].get("action"), "run-starting",
+                         "the successor published nothing: %s" % successor_events)
+
+    # ------------------------------------------------------------------
+    # P033-02: the parent chain and the abandon reach the caller
+    # ------------------------------------------------------------------
+
+    def test_a_parent_chain_that_cannot_be_synced_is_a_classified_refusal(self):
+        """A sync of the parent chain that fails is a refusal, not an error.
+
+        The parent of the authority cannot be synced when the chain is
+        proved again: every write entry refuses it with the phase, the path
+        and the errno, and no event, no lease and no child are added.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the first run is legal: %s" % payload)
+        journal_before = (self.authority / run_delivery.JOURNAL_FILENAME).read_bytes()
+        real_sync = run_delivery._fsync_dir_strict
+
+        def failing_sync(path):
+            if Path(path) == self.state_root:
+                raise OSError(5, "the parent of the authority could not be synced")
+            return real_sync(path)
+
+        with mock.patch.object(run_delivery, "_fsync_dir_strict", failing_sync):
+            for command in (("begin-write",),
+                            ("rebind",),
+                            ("run", "--command-id", "direct", "--run-id", "run-c")):
+                code, payload = self.cli(*command)
+                self.assertEqual(code, 2,
+                                 "%s: the chain is refused, not an internal error: %s"
+                                 % (command, payload))
+                self.assertEqual(payload["reason"], "AUTHORITY_DIRECTORY_SYNC_FAILED",
+                                 "%s: the chain refusal is named: %s" % (command, payload))
+                detail = payload.get("detail") or {}
+                self.assertEqual(detail.get("errno"), 5,
+                                 "%s: the errno of the failure is kept: %s" % (command, detail))
+                self.assertEqual(detail.get("path"), str(self.state_root),
+                                 "%s: the path of the level is kept: %s" % (command, detail))
+        self.assertEqual((self.authority / run_delivery.JOURNAL_FILENAME).read_bytes(),
+                         journal_before, "no journal event is written")
+        self.assertIsNone(self.state().get("write_lease"), "no lease is taken")
+        self.assertEqual(len(self.fake.calls), 1, "no second child is started")
+
+    def test_an_abandoned_barrier_publishes_the_ownership_that_it_observed(self):
+        """The cleanup of an abandoned barrier names what it really observed.
+
+        The identity of the lock cannot be persisted and the entry on the
+        disk belongs to somebody else: the public refusal names the observed
+        ownership, the failures of the cleanup and the clearance, and the
+        lock of somebody else is not removed.
+        """
+        real_fsync = os.fsync
+        lock_path = self.authority / run_delivery.LOCK_FILENAME
+        foreign = {"written": None}
+
+        def failing_fsync(handle):
+            try:
+                observed = os.fstat(handle)
+                lock_stat = os.stat(str(lock_path))
+            except (OSError, ValueError):
+                return real_fsync(handle)
+            if (observed.st_dev, observed.st_ino) == (lock_stat.st_dev, lock_stat.st_ino):
+                # Somebody else holds the path now.
+                foreign["written"] = json.dumps({
+                    "nonce": "ffffffffffffffffffff", "pid": 1,
+                    "epoch": "2026-01-01T00:00:00+00:00",
+                    "created_at": "2026-01-01T00:00:00+00:00"})
+                lock_path.write_text(foreign["written"])
+                raise OSError(5, "the identity of the lock could not be persisted")
+            return real_fsync(handle)
+
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "LOCK_PERSISTENCE_FAILED",
+                         "the startup failure is the reason: %s" % payload)
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("observed_ownership"), "foreign",
+                         "the ownership that was observed is named: %s" % detail)
+        self.assertEqual(detail.get("clearance"), "UNKNOWN",
+                         "a lock of somebody else is never released: %s" % detail)
+        # The cleanup itself did not fail in this scenario: the close and the
+        # unlink of the barrier both succeeded, so the list of the failures of
+        # the cleanup is empty and the primary failure keeps its own errno.
+        self.assertEqual(detail.get("release_errors"), [],
+                         "the cleanup of the barrier had no failure: %s" % detail)
+        self.assertEqual(detail.get("errno"), 5,
+                         "the errno of the primary failure is kept: %s" % detail)
+        self.assertIsNotNone(foreign["written"], "the foreign lock really was written")
+        self.assertEqual(lock_path.read_text(), foreign["written"],
+                         "the lock of somebody else is not removed")
+        self.assertEqual(self.fake.calls, [], "no child is started")
+
+    def test_an_abandoned_barrier_names_a_close_and_an_unlink_failure(self):
+        """Both failures of the cleanup of a barrier are named.
+
+        The identity of the lock cannot be persisted, the close of its
+        handle fails and the unlink of its path fails: the public refusal
+        names both failures with their own phase and their own errno, the
+        primary failure keeps its own errno, and the handle of an unknown
+        identity is not closed a second time.
+        """
+        real_fsync = os.fsync
+        real_close = os.close
+        real_unlink = os.unlink
+        real_close_handle = run_delivery._close_handle
+        lock_path = self.authority / run_delivery.LOCK_FILENAME
+        closes = {"owned": 0, "readback": 0}
+        owned_close = {"open": False}
+        unlinks = {"n": 0}
+
+        def lock_identity():
+            try:
+                return os.stat(str(lock_path))
+            except OSError:
+                return None
+
+        def failing_fsync(handle):
+            identity = lock_identity()
+            if identity is not None:
+                try:
+                    observed = os.fstat(handle)
+                except (OSError, ValueError):
+                    observed = None
+                if observed is not None and (observed.st_dev, observed.st_ino) == \
+                        (identity.st_dev, identity.st_ino):
+                    raise OSError(5, "the identity of the lock could not be persisted")
+            return real_fsync(handle)
+
+        def close_handle(fd, role="transaction"):
+            # The context says: this call closes the handle that this lock
+            # object owns.  The real helper is always the one that closes it
+            # and it is always forwarded with its own arguments.
+            owned_close["open"] = True
+            try:
+                return real_close_handle(fd, role)
+            finally:
+                owned_close["open"] = False
+
+        def failing_close(handle, *args, **kwargs):
+            if owned_close["open"]:
+                # Only the close of the owned handle is a fault.  The handle
+                # is never recognised by its number: the window says who
+                # closes it, and the window holds no other open and no other
+                # close, so the number cannot have been reused in between.
+                closes["owned"] += 1
+                raise OSError(9, "the handle of the lock could not be closed")
+            identity = lock_identity()
+            if identity is not None:
+                try:
+                    observed = os.fstat(handle)
+                except (OSError, ValueError):
+                    observed = None
+                if observed is not None and (observed.st_dev, observed.st_ino) == \
+                        (identity.st_dev, identity.st_ino):
+                    # A read back handle of the same file is not the owned
+                    # handle: it closes normally and it is counted by its own
+                    # identity.
+                    closes["readback"] += 1
+            return real_close(handle, *args, **kwargs)
+
+        def failing_unlink(path, *args, **kwargs):
+            if str(path).endswith(run_delivery.LOCK_FILENAME):
+                unlinks["n"] += 1
+                raise OSError(13, "the lock could not be removed")
+            return real_unlink(path, *args, **kwargs)
+
+        with mock.patch.object(run_delivery.os, "fsync", failing_fsync), \
+                mock.patch.object(run_delivery.os, "close", failing_close), \
+                mock.patch.object(run_delivery.os, "unlink", failing_unlink), \
+                mock.patch.object(run_delivery, "_close_handle", close_handle):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "LOCK_PERSISTENCE_FAILED",
+                         "the primary failure is the reason: %s" % payload)
+        detail = payload.get("detail") or {}
+        errors = detail.get("release_errors") or []
+        self.assertEqual([item.get("phase") for item in errors], ["close", "unlink"],
+                         "both failures of the cleanup are named: %s" % errors)
+        self.assertEqual([item.get("errno") for item in errors], [9, 13],
+                         "every failure keeps its own errno: %s" % errors)
+        self.assertEqual(detail.get("errno"), 5,
+                         "the primary failure keeps its own errno: %s" % detail)
+        self.assertEqual(closes["owned"], 1,
+                         "the owned handle is closed exactly once: %s" % closes)
+        self.assertGreaterEqual(closes["readback"], 1,
+                                "the read back handles closed normally: %s" % closes)
+        self.assertGreaterEqual(unlinks["n"], 1,
+                               "the lock was really removed once: %s" % unlinks)
+        self.assertEqual(detail.get("clearance"), "HELD",
+                         "the lock that could not be removed is still held: %s" % detail)
+        self.assertEqual(self.fake.calls, [], "no child is started")
+
+    # ------------------------------------------------------------------
+    # P033-07: the lower identity reads keep their facts
+    # ------------------------------------------------------------------
+
+    def test_a_proc_identity_that_cannot_be_read_keeps_its_errno(self):
+        """The identity of the recorder that cannot be read keeps its facts.
+
+        The read of the identity of the child fails at the real primitive:
+        the phase, the type, the errno and the pid are kept, the owner waits
+        for its child exactly once, the outer exit is preserved and the run
+        is not published.
+        """
+        real_identity = run_delivery.read_proc_identity
+        attempts = {"n": 0, "pid": None}
+
+        def failing_identity(pid):
+            attempts["n"] += 1
+            attempts["pid"] = int(pid)
+            if int(pid) == 4242:
+                raise OSError(5, "the identity of the child could not be read")
+            return real_identity(pid)
+
+        with mock.patch.object(run_delivery, "read_identity_after_session",
+                               REAL_READ_IDENTITY_AFTER_SESSION), \
+                mock.patch.object(run_delivery, "read_proc_identity", failing_identity):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the outer command refuses the run: %s" % payload)
+        self.assertGreater(attempts["n"], 0,
+                           "the fault really reached the identity read: %s" % attempts)
+        self.assertEqual(attempts["pid"], 4242,
+                         "the pid that was read is the pid of the child: %s" % attempts)
+        state = self.state()
+        epoch = state["slot"].get("recorder_epoch") or {}
+        identity_error = epoch.get("identity_error") or {}
+        self.assertEqual(identity_error.get("phase"), "proc_identity",
+                         "the phase of the failed read is named: %s" % identity_error)
+        self.assertEqual(identity_error.get("errno"), 5,
+                         "the errno of the failed read is kept: %s" % identity_error)
+        # The payload names the type of the read that really failed and the
+        # type of the carrier that carried it: neither of the two is lost.
+        self.assertEqual(identity_error.get("detail"), "OSError",
+                         "the type of the original read is named: %s" % identity_error)
+        self.assertEqual(identity_error.get("carrier_type"), "RecorderIdentityError",
+                         "the carrier of the failed read is named beside it: %s"
+                         % identity_error)
+        self.assertEqual(identity_error.get("pid"), 4242,
+                         "the pid of the child is kept: %s" % identity_error)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for its child exactly once: %s" % self.fake.waits)
+        self.assertEqual(payload["recorder_wait_returncode"], 0,
+                         "the real outer exit is preserved: %s" % payload)
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+
+    def test_a_boot_id_that_cannot_be_read_after_the_child_keeps_its_errno(self):
+        """The boot identity of the recorder that cannot be read keeps its facts.
+
+        The boot identity is read after the child was returned and the read
+        fails at the real primitive: the phase, the type and the errno are
+        kept, the owner waits exactly once and the run is not published.
+        """
+        real_boot = run_delivery.read_boot_id
+        reads = {"n": 0}
+
+        def failing_boot():
+            reads["n"] += 1
+            if reads["n"] > 1:
+                # The read of the boot identity of the recorder fails.
+                raise OSError(5, "the boot identity could not be read")
+            return real_boot()
+
+        with mock.patch.object(run_delivery, "read_boot_id", failing_boot):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertNotEqual(code, 0, "the run is not a success: %s" % payload)
+        state = self.state()
+        epoch = state["slot"].get("recorder_epoch") or {}
+        identity_error = epoch.get("identity_error") or {}
+        self.assertEqual(identity_error.get("phase"), "boot_id",
+                         "the phase of the failed read is named: %s" % identity_error)
+        self.assertEqual(identity_error.get("errno"), 5,
+                         "the errno of the failed read is kept: %s" % identity_error)
+        self.assertEqual(identity_error.get("detail"), "OSError",
+                         "the type of the original read is named: %s" % identity_error)
+        self.assertEqual(identity_error.get("carrier_type"), "RecorderIdentityError",
+                         "the carrier of the failed read is named beside it: %s"
+                         % identity_error)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for its child exactly once: %s" % self.fake.waits)
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+
+    def test_a_start_failure_and_a_log_close_failure_keep_both_facts(self):
+        """The failure of the start stays primary when the log close fails too.
+
+        The recorder cannot be started and the close of the parent log fails
+        as well: the refusal names the failure of the start and keeps the
+        failure of the close beside it.
+        """
+        real_open = builtins.open
+        closed = {"n": 0}
+
+        class BadClose:
+            def __init__(self, handle):
+                self.handle = handle
+
+            def __getattr__(self, name):
+                return getattr(self.handle, name)
+
+            def close(self):
+                closed["n"] += 1
+                raise OSError(5, "the parent log could not be closed")
+
+        def failing_open(file, mode="r", *args, **kwargs):
+            handle = real_open(file, mode, *args, **kwargs)
+            if "w" in mode and str(file).endswith(".recorder.log"):
+                return BadClose(handle)
+            return handle
+
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "the recorder could not be started")), \
+                mock.patch("builtins.open", failing_open):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the failure of the start is the reason: %s" % payload)
+        detail = payload.get("detail") or {}
+        self.assertEqual(detail.get("errno"), 13,
+                         "the errno of the start is kept: %s" % detail)
+        self.assertIn("log_close_error", detail,
+                      "the failure of the close is kept beside it: %s" % detail)
+        self.assertEqual(closed["n"], 1, "the log was closed once: %s" % closed)
+        self.assertEqual(self.fake.calls, [], "no child is started")
+
+    # ------------------------------------------------------------------
+    # P033-08: the publication judges the prefix that it appends to
+    # ------------------------------------------------------------------
+
+    def test_a_late_cancel_that_changes_before_the_commit_blocks_the_publication(self):
+        """The publication judges the prefix that it really appends to.
+
+        The history of the authority carries a late cancellation of another
+        run after the publication read it and before the commit reads it
+        again: the publication is refused, the terminal and the receipt stay
+        and nothing is published.
+        """
+        real_read = run_delivery.read_json_and_digest_constrained
+
+        def reading_and_changing_the_history(path, base=None, pin=False):
+            document, digest = real_read(path, base=base, pin=pin)
+            journal = self.authority / run_delivery.JOURNAL_FILENAME
+            records = [json.loads(line) for line in
+                       journal.read_text().splitlines() if line.strip()]
+            last = records[-1]
+            terminal = [record for record in records
+                        if record.get("action") in ("run-terminal", "run-no-child")]
+            anchor = terminal[-1] if terminal else last
+            record = {
+                "format": run_delivery.EVENT_FORMAT,
+                "event_id": "evt-late-cancel-of-another-run",
+                "sequence": last["sequence"] + 1,
+                "at": last.get("at"),
+                "action": "request-cancel-already-terminal",
+                "previous_head": {"sequence": last["sequence"],
+                                  "event_id": last["event_id"]},
+                "detail": {"run_id": "another-run",
+                           "terminal_event_id": anchor.get("event_id"),
+                           "terminal_sequence": anchor.get("sequence")},
+            }
+            with journal.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+            # The committed head follows the event, so that the history is
+            # continuous and the event is a committed one.
+            state_path = self.authority / run_delivery.STATE_FILENAME
+            state = json.loads(state_path.read_text())
+            state["sequence"] = record["sequence"]
+            state["event_id"] = record["event_id"]
+            state["committed_head"] = {"sequence": record["sequence"],
+                                       "event_id": record["event_id"]}
+            state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+            return document, digest
+
+        with mock.patch.object(run_delivery, "read_json_and_digest_constrained",
+                               reading_and_changing_the_history):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload.get("publish_error"),
+                             "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+                         "the late cancel of another run is refused: %s"
+                         % payload["publish_error"])
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("run-terminal", actions, "the terminal stays: %s" % actions)
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+
+    # ------------------------------------------------------------------
+    # P033-09: the publication re-checks the epoch of the slot
+    # ------------------------------------------------------------------
+
+    def test_a_slot_epoch_that_changed_is_refused_by_the_publication(self):
+        """The publication re-checks the recorder epoch of the slot.
+
+        The slot of the authority carries another recorder_start_ticks after
+        the terminal was committed: the publication refuses it, the terminal
+        and the receipt stay and nothing is published.
+        """
+        real_commit = run_delivery.commit_event
+
+        def commit_then_change_the_epoch(authority, new_state, action, detail=None,
+                                         proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                                 terminal_anchor)
+            if action == "run-terminal":
+                # The epoch that the slot saves is changed after the terminal.
+                state_path = Path(authority) / run_delivery.STATE_FILENAME
+                state = json.loads(state_path.read_text())
+                state["slot"]["recorder_start_ticks"] = 424242
+                state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+            return result
+
+        with mock.patch.object(run_delivery, "commit_event", commit_then_change_the_epoch):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload.get("publish_error"),
+                             "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "SLOT_RECORDER_EPOCH_CHANGED",
+                         "the epoch of the slot is refused: %s" % payload["publish_error"])
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        self.assertNotEqual(payload["admission"], "READY",
+                            "the authority is not executable: %s" % payload)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertIn("run-terminal", actions, "the terminal stays: %s" % actions)
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        self.assertIsNotNone(payload.get("receipt_path"),
+                             "the receipt of the run stays: %s" % payload)
 
 
 if __name__ == "__main__":

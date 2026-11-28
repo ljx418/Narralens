@@ -66,6 +66,11 @@ PUBLISH_LOCK_INTERVAL = 0.05
 # handback.  It is not a second scheduling authority.
 PUBLICATION_STATES = ("NONE", "PENDING", "COMMITTED", "BLOCKED")
 
+# The events that really close a run.  The terminal anchor of a slot names
+# one of them and nothing else: the anchor of a slot is the identity of the
+# terminal event of that run.  The same set is written down in the checker.
+TERMINAL_EVENT_ACTIONS = ("run-terminal", "run-no-child")
+
 STATE_PHASES = ("IDLE", "WRITING", "STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
 STATE_ADMISSIONS = ("READY", "BLOCKED")
 
@@ -252,7 +257,8 @@ def read_constrained_bytes(path, base=None, pin=False):
     except OSError as error:
         main_error = AdmissionError("CONSTRAINED_READ_FAILED",
                                     {"path": str(absolute), "errno": error.errno,
-                                     "reason": type(error).__name__})
+                                     "reason": type(error).__name__,
+                                     "phase": "constrained_read"})
     finally:
         if file_fd is not None:
             try:
@@ -278,7 +284,9 @@ def read_constrained_bytes(path, base=None, pin=False):
         # A read whose descriptors could not all be closed is not a trusted
         # read: no buffer of it is returned.
         raise AdmissionError("CONSTRAINED_READ_CLOSE_FAILED",
-                             {"path": str(absolute), "errno": close_error.errno})
+                             {"path": str(absolute), "errno": close_error.errno,
+                              "phase": "descriptor_close",
+                              "reason": type(close_error).__name__})
     return raw, identity
 
 
@@ -303,6 +311,21 @@ def read_json_constrained(path, base=None, pin=False):
         return json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError) as error:
         raise AdmissionError("JSON_UNREADABLE", {"path": str(path), "detail": str(error)})
+
+
+def read_json_and_digest_constrained(path, base=None, pin=False):
+    """One JSON document and the digest of the very same bytes.
+
+    The document and its digest belong to one read: a file that changes
+    between the two can never be reported as one and the same file.
+    """
+    raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
+    value = sha256_bytes(raw)
+    try:
+        document = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None, value
+    return document, value
 
 
 def sha256_file(path):
@@ -622,7 +645,17 @@ def confirm_authority_chain(project_root, authority):
     for level in reversed(levels):
         if not level.is_dir():
             continue
-        barrier = _fsync_dir_strict(level)
+        try:
+            barrier = _fsync_dir_strict(level)
+        except OSError as error:
+            # A sync that fails is a classified refusal of that level and
+            # not an internal error of the tool: the phase, the path and the
+            # errno of the failure are the diagnosis.
+            raise AdmissionError("AUTHORITY_DIRECTORY_SYNC_FAILED",
+                                 {"path": str(level),
+                                  "phase": "authority_chain_sync",
+                                  "errno": error.errno,
+                                  "reason": type(error).__name__})
         if barrier.get("cleanup") != "COMPLETE":
             raise AdmissionError("AUTHORITY_DIRECTORY_CLEANUP_BLOCKED",
                                  {"path": str(level), "phase": barrier.get("phase"),
@@ -989,6 +1022,11 @@ class AuthorityLock:
         self.unlink_errno = None
         self.release_error = None
         self.release_phase = None
+        # Every failure of one cleanup is kept beside the others, so that the
+        # last one does not hide the errno of an earlier one.
+        self.release_errors = []
+        # The ownership that was really observed at the end of the cleanup.
+        self.observed_ownership = None
         self.last_error = None
 
     def _make_authority_chain(self):
@@ -1008,7 +1046,16 @@ class AuthorityLock:
             except OSError as error:
                 raise AdmissionError("AUTHORITY_DIRECTORY_FAILED",
                                      {"path": str(directory), "errno": error.errno})
-            barrier = _fsync_dir_strict(directory.parent)
+            try:
+                barrier = _fsync_dir_strict(directory.parent)
+            except OSError as error:
+                # The entry of the new directory could not be made durable:
+                # the refusal names the parent, the phase and the errno.
+                raise AdmissionError("AUTHORITY_DIRECTORY_SYNC_FAILED",
+                                     {"path": str(directory.parent),
+                                      "phase": "authority_directory_parent_sync",
+                                      "errno": error.errno,
+                                      "reason": type(error).__name__})
             if barrier.get("cleanup") != "COMPLETE":
                 # The new directory entry is durable, but the close of its
                 # directory handle is not proven: the cleanup of this chain is
@@ -1054,19 +1101,17 @@ class AuthorityLock:
         except OSError as error:
             clearance = self._abandon()
             raise AdmissionError("LOCK_PERSISTENCE_FAILED",
-                                 {"lock": str(self.path), "errno": error.errno,
-                                  "clearance": clearance,
-                                  "release_phase": self.release_phase,
-                                  "release_errno": self.unlink_errno})
+                                 dict({"lock": str(self.path), "errno": error.errno,
+                                       "clearance": clearance},
+                                      **self.cleanup_facts()))
         try:
             barrier = _fsync_dir_strict(self.authority)
         except OSError as error:
             clearance = self._abandon()
             raise AdmissionError("LOCK_DIRECTORY_SYNC_FAILED",
-                                 {"lock": str(self.path), "errno": error.errno,
-                                  "clearance": clearance,
-                                  "release_phase": self.release_phase,
-                                  "release_errno": self.unlink_errno})
+                                 dict({"lock": str(self.path), "errno": error.errno,
+                                       "clearance": clearance},
+                                      **self.cleanup_facts()))
         # The sync of the barrier proves that its directory entry is durable.
         # The close of its handle is a separate fact: it is kept and never
         # ignored by the caller.
@@ -1083,12 +1128,11 @@ class AuthorityLock:
             # somebody else is never unlinked by the abandon.
             clearance = self._abandon()
             raise AdmissionError("LOCK_DIRECTORY_CLEANUP_BLOCKED",
-                                 {"lock": str(self.path),
-                                  "phase": barrier.get("phase"),
-                                  "errno": barrier.get("errno"),
-                                  "clearance": clearance,
-                                  "release_phase": self.release_phase,
-                                  "release_errno": self.unlink_errno})
+                                 dict({"lock": str(self.path),
+                                       "phase": barrier.get("phase"),
+                                       "errno": barrier.get("errno"),
+                                       "clearance": clearance},
+                                      **self.cleanup_facts()))
         # The lock is really acquired now.  Only in this state may this object
         # ever prove that it holds the lock of an authority.
         self.acquired = True
@@ -1215,35 +1259,59 @@ class AuthorityLock:
             try:
                 _close_handle(self.fd, self.role)
             except OSError as error:
-                self.release_error = error
-                self.unlink_errno = error.errno
-                self.release_phase = "close"
+                self._record_release_failure("close", error)
             self.fd = None
         ownership = self._own_identity()
         if ownership == "ours":
             try:
                 os.unlink(str(self.path))
             except OSError as error:
-                self.release_error = error
-                self.unlink_errno = error.errno
-                self.release_phase = "unlink"
+                self._record_release_failure("unlink", error)
             # The result of the unlink is observed again: a lock that is
             # really gone is released, a lock that is still ours is held and
             # a lock that cannot be observed any more stays unknown.  The
             # fact is never read from the existence of the path alone.
             ownership = self._own_identity()
+        self.observed_ownership = ownership
         if ownership == "gone":
             self.release_phase = self.release_phase or "absent"
             self.clearance = "RELEASED"
         elif ownership == "ours":
             self.release_phase = self.release_phase or "kept"
             self.clearance = "HELD"
+        elif ownership == "foreign":
+            # The lock belongs to somebody else: it is not removed and the
+            # fact of it is kept apart from an unobservable one.
+            self.release_phase = self.release_phase or "foreign"
+            self.clearance = "UNKNOWN"
         else:
-            # The lock cannot be observed or it belongs to somebody else now:
-            # the fact of it is never written blindly.
+            # The lock cannot be observed: the fact of it is never written
+            # blindly.
             self.release_phase = self.release_phase or "observe"
             self.clearance = "UNKNOWN"
         return self.clearance
+
+    def _record_release_failure(self, phase, error):
+        """Keep one failure of the cleanup beside the others."""
+        self.release_errors.append({
+            "phase": phase,
+            "type": type(error).__name__,
+            "errno": error.errno,
+            "message": str(error),
+        })
+        self.release_error = error
+        self.unlink_errno = error.errno
+        self.release_phase = phase
+
+    def cleanup_facts(self):
+        """The public diagnosis of the cleanup of this barrier."""
+        return {
+            "clearance": self.clearance,
+            "release_phase": self.release_phase,
+            "release_errno": self.unlink_errno,
+            "release_errors": [dict(item) for item in self.release_errors],
+            "observed_ownership": self.observed_ownership,
+        }
 
     def _release_own_lock(self):
         """Unlink the lock only when this transaction still owns the file.
@@ -1592,7 +1660,8 @@ def fill_commit_proof(proof, observation, action, detail):
     return proof
 
 
-def commit_event(authority, new_state, action, detail=None, proof=None):
+def commit_event(authority, new_state, action, detail=None, proof=None,
+                 terminal_anchor=None):
     """One authority transaction.
 
     The schema, the slot identity and an outstanding pending_audit are checked
@@ -1653,6 +1722,15 @@ def commit_event(authority, new_state, action, detail=None, proof=None):
                              {"problems": anchor_problems,
                               "commit_observation": _not_committed_observation(
                                   "SLOT_ANCHOR_UNRESOLVED")})
+    if terminal_anchor is not None:
+        # The publication judges the prefix that it really appends to: the
+        # records above are the ones that this commit extends, and a late
+        # cancellation of another run among them refuses the publication.
+        _require_only_same_anchor_events(
+            records,
+            terminal_anchor.get("event_id"),
+            terminal_anchor.get("sequence"),
+            terminal_anchor.get("run_id"))
     base = dict(new_state)
     sequence = int(base.get("sequence") or 0) + 1
     event_id = "evt-" + secrets.token_hex(8)
@@ -1911,9 +1989,9 @@ def committed_journal_records(authority, head):
         if record.get("previous_head") != previous:
             problems.append("the journal head is not connected at %s" % sequence)
             break
-        if not isinstance(record.get("detail", {}), dict):
-            # The detail of an event is an object: a record that carries
-            # something else is broken and is never read as a fact.
+        if "detail" not in record or not isinstance(record.get("detail"), dict):
+            # The detail of an event is an object that exists: a record
+            # without one is broken and it is never read as an empty detail.
             problems.append("the journal detail of the event %s is not an object" % sequence)
             break
         previous = {"sequence": sequence, "event_id": event_id}
@@ -1977,6 +2055,10 @@ def validate_slot_anchor(state, records):
     record = records[sequence - 1]
     if record.get("event_id") != event_id:
         problems.append("the slot terminal anchor names another event")
+    if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+        # The anchor of a slot is the identity of the terminal event of that
+        # run: it may not name another kind of event.
+        problems.append("the slot terminal anchor names an event that is not a terminal")
     detail = record.get("detail")
     if not isinstance(detail, dict):
         problems.append("the journal detail of the terminal event is not an object")
@@ -1985,6 +2067,84 @@ def validate_slot_anchor(state, records):
     if run_id is not None and detail.get("run_id") != run_id:
         problems.append("the slot terminal anchor names another run")
     return problems
+
+
+def stable_authority_snapshot(authority):
+    """One stable read-only snapshot of the authority.
+
+    The lock is observed before the content is read and again after it, the
+    state and the journal are read once, the digest of the state belongs to
+    the bytes that were parsed, and the strict committed history and the
+    anchor of the slot are proved on that very snapshot.
+
+    A snapshot that is not stable says why: a lock that is in place, a
+    state that was rewritten while it was read or a history that cannot be
+    proven.  It is never reported as a ready authority.
+    """
+    snapshot = {
+        "state": None,
+        "digest": None,
+        "head": None,
+        "records": [],
+        "problems": [],
+        "stable": True,
+        "reason": None,
+    }
+    lock = Path(authority) / LOCK_FILENAME
+    if path_presence(lock) != "absent":
+        # A lock that is in place means that there is no stable snapshot.
+        # The facts of the authority are still read and still reported: the
+        # observation of a locked authority keeps the committed head, the
+        # slot and the original anchor.
+        snapshot["stable"] = False
+        snapshot["reason"] = "LOCK_IN_PLACE"
+    try:
+        state, digest = read_authority_state_with_digest(authority)
+    except AdmissionError as error:
+        snapshot["stable"] = False
+        snapshot["reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
+        snapshot["problems"] = [error.reason]
+        return snapshot
+    if state is None:
+        # An authority that does not exist is a stable fact and not an
+        # unstable snapshot: the status of it keeps its own semantics.
+        snapshot["reason"] = "AUTHORITY_ABSENT"
+        return snapshot
+    if not isinstance(state, dict):
+        snapshot["stable"] = False
+        snapshot["reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
+        return snapshot
+    snapshot["state"] = state
+    snapshot["digest"] = digest
+    head = state.get("committed_head")
+    snapshot["head"] = head if isinstance(head, dict) else {}
+    records, problems = committed_journal_records(authority, snapshot["head"])
+    snapshot["records"] = records
+    anchor_problems = validate_slot_anchor(state, records)
+    if problems or anchor_problems:
+        snapshot["stable"] = False
+        if snapshot["reason"] is None:
+            snapshot["reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
+        snapshot["problems"] = list(problems) + list(anchor_problems)
+        return snapshot
+    # The state is read again and its digest must be the same: a state that
+    # was rewritten while it was read is not the snapshot that was observed.
+    try:
+        _again, again_digest = read_authority_state_with_digest(authority)
+    except AdmissionError as error:
+        snapshot["stable"] = False
+        snapshot["reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
+        snapshot["problems"] = [error.reason]
+        return snapshot
+    if again_digest != digest:
+        snapshot["stable"] = False
+        snapshot["reason"] = "STATE_REWRITTEN"
+        return snapshot
+    if path_presence(lock) != "absent":
+        snapshot["stable"] = False
+        snapshot["reason"] = "LOCK_IN_PLACE"
+        return snapshot
+    return snapshot
 
 
 def observed_authority(authority):
@@ -1996,28 +2156,19 @@ def observed_authority(authority):
     The observation reads nothing but the state and the journal of this one
     authority and it never writes anything.
     """
-    try:
-        state = read_authority_state(authority)
-    except AdmissionError:
-        return None
+    # The observation and the status share one stable snapshot: the lock is
+    # observed at both ends, the state is read once and proved again, and the
+    # strict committed history and the anchor are proved on that prefix.
+    snapshot = stable_authority_snapshot(authority)
+    state = snapshot["state"]
     if not isinstance(state, dict):
         return None
     slot = state.get("slot") if isinstance(state.get("slot"), dict) else {}
-    head = state.get("committed_head")
-    head = head if isinstance(head, dict) else {}
+    head = snapshot["head"] or {}
     action = None
     committed_run_id = None
-    records = []
-    history_problems = []
-    try:
-        # The current authority is observed on the same strict prefix that
-        # proves the committed head: a history that cannot be read is a
-        # problem of this observation and never an empty history.
-        records, history_problems = committed_journal_records(authority, head)
-    except Exception:
-        records, history_problems = [], ["the committed history cannot be read"]
-    if not history_problems:
-        history_problems = validate_slot_anchor(state, records)
+    records = snapshot["records"]
+    history_problems = list(snapshot["problems"])
     for record in records:
         if not isinstance(record, dict):
             continue
@@ -2030,14 +2181,34 @@ def observed_authority(authority):
     # A lock that is in place means that there is no stable snapshot: the
     # state on the disk is not an admission that anybody may execute.
     lock_present = path_presence(Path(authority) / LOCK_FILENAME) != "absent"
+    stable = bool(snapshot["stable"]) and not lock_present
+    # The raw facts of the state keep their own names: they are what the
+    # authority really holds and they are never an executable answer.
+    state_admission = state.get("admission")
+    state_blocked_reason = state.get("blocked_reason")
+    # The effective admission is the answer of the observation: the raw one
+    # only while the snapshot is stable, BLOCKED while a lock is in place and
+    # UNKNOWN when the state was rewritten or the history cannot be proven.
+    effective_admission = state_admission
+    effective_blocked_reason = state_blocked_reason
+    if not stable:
+        if snapshot["reason"] == "LOCK_IN_PLACE":
+            effective_admission = "BLOCKED"
+            effective_blocked_reason = "LOCK_IN_PLACE"
+        else:
+            effective_admission = "UNKNOWN"
+            effective_blocked_reason = (snapshot["reason"]
+                                        or "AUTHORITY_SNAPSHOT_UNSTABLE")
     return {
         "committed_head": head,
         "committed_action": action,
         "committed_run_id": committed_run_id,
         "sequence": state.get("sequence"),
         "event_id": state.get("event_id"),
-        "admission": state.get("admission"),
-        "blocked_reason": state.get("blocked_reason"),
+        "admission": effective_admission,
+        "blocked_reason": effective_blocked_reason,
+        "state_admission": state_admission,
+        "state_blocked_reason": state_blocked_reason,
         "slot_run_id": slot.get("run_id"),
         "slot_publication": slot.get("publication"),
         "slot_terminal": slot.get("terminal"),
@@ -2047,7 +2218,9 @@ def observed_authority(authority):
         "publication_state": ("STAGED" if state.get("pending_audit") else "COMMITTED"),
         "history_problems": list(history_problems),
         "lock_present": lock_present,
-        "stable": not history_problems and not lock_present,
+        "stable": stable,
+        "snapshot_reason": snapshot["reason"],
+        "state_digest": snapshot["digest"],
     }
 
 
@@ -2199,8 +2372,8 @@ def publication_block(state):
             "terminal": slot.get("terminal")}
 
 
-def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequence,
-                                     terminal_run_id=None, head=None):
+def _require_only_same_anchor_events(records, terminal_event_id, terminal_sequence,
+                                     terminal_run_id=None):
     """Between the terminal and the head only same-anchor late cancels may appear.
 
     A publication may advance the head over a late cancellation of the very
@@ -2209,20 +2382,11 @@ def _require_only_same_anchor_events(authority, terminal_event_id, terminal_sequ
     belongs to one run and to one terminal: its run, its terminal id and its
     terminal sequence must all be the ones of the terminal that is published.
 
-    The semantics are checked on the very prefix that proves the committed
-    head, and that prefix is read strictly: a history that cannot be read
-    blocks the publication.  It is never read as an empty history, and a later
-    strict re-read of the same history cannot wash this gap away.
+    The records are the ones that the commit read and that it is about to
+    extend: the semantics and the append are proved on the same prefix, so
+    there is no window between the check and the write.
     """
-    if head is None:
-        state = read_authority_state(authority)
-        head = state.get("committed_head") if isinstance(state, dict) else None
-    records, problems = committed_journal_records(authority, head)
-    if problems:
-        raise AdmissionError("PUBLICATION_JOURNAL_UNRESOLVED",
-                             {"problems": problems,
-                              "terminal_sequence": terminal_sequence})
-    for record in records:
+    for record in records or []:
         sequence = record.get("sequence")
         if not _is_strict_int(sequence) or sequence <= terminal_sequence:
             continue
@@ -2545,8 +2709,33 @@ def read_wrapper_epoch():
     return epoch, missing
 
 
+class RecorderIdentityError(OSError):
+    """A refused identity read of the recorder.
+
+    The error carries the phase of the read, the type and the errno of the
+    failure and the pid of the process whose identity could not be read: the
+    caller sees the failure and not an empty identity.
+    """
+
+    def __init__(self, message, phase, type_name, errno, pid, missing, epoch=None):
+        super().__init__(message)
+        self.phase = phase
+        self.type_name = type_name
+        self.errno = errno
+        self.pid = pid
+        self.missing = list(missing)
+        # The epoch that was read before the failure keeps the facts that
+        # were really observed.
+        self.epoch = epoch
+
+
 def read_identity_after_session(pid, settle_seconds=SESSION_SETTLE_SECONDS):
-    """Read the identity of a child that was started in its own session."""
+    """Read the identity of a child that was started in its own session.
+
+    The window of the observation is the one of the contract: the read is
+    retried inside it and not beyond it.  A failure keeps its phase, its
+    type and its errno, so that the caller can report it.
+    """
     deadline = time.monotonic() + settle_seconds
     identity = None
     error = None
@@ -2556,11 +2745,16 @@ def read_identity_after_session(pid, settle_seconds=SESSION_SETTLE_SECONDS):
             error = None
         except (OSError, ValueError) as failure:
             identity = None
-            error = {"detail": type(failure).__name__}
+            error = {"phase": "proc_identity",
+                     "detail": type(failure).__name__,
+                     "errno": getattr(failure, "errno", None),
+                     "message": str(failure)}
         if identity and identity["sid"] == pid and identity["pgid"] == pid:
             return identity, None
         if time.monotonic() >= deadline:
-            return identity, error or {"detail": "session_not_settled"}
+            return identity, error or {"phase": "session_settled",
+                                       "detail": "session_not_settled",
+                                       "errno": None}
         time.sleep(0.02)
 
 
@@ -2579,15 +2773,33 @@ def read_recorder_epoch(pid, wrapper_epoch):
         epoch["missing"].append("identity")
         epoch["identity_error"] = error
         problems.append({"problem": "identity_is_not_the_started_child", "detail": error})
-        return epoch, False, problems
+        # The identity could not be read: the failure is raised with its
+        # facts, so that the caller sees the phase, the type and the errno
+        # of the read that failed.
+        raise RecorderIdentityError(
+            (error or {}).get("message", "the identity of the recorder could not be read"),
+            (error or {}).get("phase", "proc_identity"),
+            (error or {}).get("detail", "OSError"),
+            (error or {}).get("errno"),
+            int(pid), epoch["missing"], epoch)
     epoch["start_ticks"] = identity.get("start_ticks")
     epoch["ppid"] = identity.get("ppid")
     epoch["session"] = identity.get("sid")
     epoch["group"] = identity.get("pgid")
     try:
         boot = read_boot_id()
-    except (OSError, ValueError):
-        boot = None
+    except (OSError, ValueError) as failure:
+        # The boot identity could not be read: the failure keeps its phase,
+        # its type and its errno and it reaches the caller.
+        epoch["missing"].append("boot_id")
+        epoch["boot_error"] = {"phase": "boot_id",
+                               "detail": type(failure).__name__,
+                               "errno": getattr(failure, "errno", None),
+                               "message": str(failure)}
+        problems.append({"problem": "boot_id_unavailable", "detail": epoch["boot_error"]})
+        raise RecorderIdentityError(str(failure), "boot_id", type(failure).__name__,
+                                    getattr(failure, "errno", None), int(pid),
+                                    epoch["missing"], epoch)
     if isinstance(boot, str) and boot.strip():
         epoch["boot_id"] = boot
     else:
@@ -2644,6 +2856,61 @@ def scan_group_members(pgid, exclude_pids=()):
             })
     members.sort(key=lambda row: row["pid"])
     return members, vanished, undeterminable
+
+
+# The fields of the epoch that the slot saves and the names that the
+# epoch of the receipt uses.  The two are compared by their real names.
+SLOT_EPOCH_FIELDS = (
+    ("recorder_pid", ("pid",)),
+    ("recorder_start_ticks", ("start_ticks",)),
+    ("recorder_ppid", ("ppid",)),
+    ("recorder_pgid", ("group", "pgid")),
+    ("recorder_sid", ("session", "sid")),
+)
+
+
+def _epoch_fact(epoch, names):
+    """The value of an epoch under any of its real names."""
+    if not isinstance(epoch, dict):
+        return None
+    for name in names:
+        if epoch.get(name) is not None:
+            return epoch.get(name)
+    return None
+
+
+def compare_slot_epoch(slot, epoch):
+    """The saved epoch of the slot must be the epoch that produced the receipt.
+
+    The comparison is made field by field: a field that the slot does not
+    carry, a field that is not an integer and a field with another value are
+    three different refusals, and the boot identity and the verification flag
+    are part of the same fact.
+    """
+    problems = []
+    if not isinstance(slot, dict):
+        return ["the slot is not an object"]
+    if not isinstance(epoch, dict):
+        return ["the receipt carries no recorder epoch"]
+    for slot_field, epoch_names in SLOT_EPOCH_FIELDS:
+        expected = _epoch_fact(epoch, epoch_names)
+        saved = slot.get(slot_field)
+        if expected is None and saved is None:
+            continue
+        if not _is_strict_int(expected) or not _is_strict_int(saved):
+            problems.append("the %s of the slot is not an integer fact" % slot_field)
+            continue
+        if saved != expected:
+            problems.append("the %s of the slot differs from the verified epoch" % slot_field)
+    if epoch.get("identity_verified") is not True:
+        problems.append("the epoch of the receipt is not verified")
+    if slot.get("recorder_epoch_verified") is not True:
+        problems.append("the slot does not verify its recorder epoch")
+    expected_boot = epoch.get("boot_id")
+    saved_boot = slot.get("boot_id")
+    if expected_boot != saved_boot:
+        problems.append("the boot identity of the slot differs from the verified epoch")
+    return problems
 
 
 def observe_epoch(slot):
@@ -2970,6 +3237,7 @@ def command_status(args):
         # A lock in place means there is no stable snapshot to report.
         payload["state"] = None
         payload["state_admission"] = "UNKNOWN"
+        payload["state_blocked_reason"] = None
         # There is no stable snapshot: the pending fact is unknown, and
         # "not read" is never written as "false".
         payload["pending_audit"] = None
@@ -2985,6 +3253,7 @@ def command_status(args):
         # written or cleared.
         payload["state"] = None
         payload["state_admission"] = "UNKNOWN"
+        payload["state_blocked_reason"] = None
         # History that cannot be read leaves the pending fact unknown.
         payload["pending_audit"] = None
         payload["admission"] = "UNKNOWN"
@@ -3006,6 +3275,7 @@ def command_status(args):
         # reports the unknown history and it changes nothing.
         payload["state"] = None
         payload["state_admission"] = "UNKNOWN"
+        payload["state_blocked_reason"] = None
         # An unreadable state leaves the pending fact unknown.
         payload["pending_audit"] = None
         payload["admission"] = "UNKNOWN"
@@ -3025,7 +3295,8 @@ def command_status(args):
     payload["state_admission"] = raw_admission
     # The raw blocked reason of the state is a fact of the authority and it
     # stays visible next to the effective admission.
-    payload["blocked_reason"] = (state or {}).get("blocked_reason")
+    payload["state_blocked_reason"] = (state or {}).get("blocked_reason")
+    payload["blocked_reason"] = payload["state_blocked_reason"]
     payload["pending_audit"] = pending_audit
     payload["admission"] = "BLOCKED" if pending_audit else raw_admission
     blocked_publication = publication_block(state)
@@ -3034,15 +3305,25 @@ def command_status(args):
         payload["blocked_reason"] = blocked_publication["reason"]
     # The committed head must really be proven by the journal: a status that
     # cannot prove it reports an unknown history, never a ready authority.
-    history_problems = []
-    if state is not None:
-        records, history_problems = committed_journal_records(
-            authority, state.get("committed_head"))
-        history_problems = list(history_problems) + validate_slot_anchor(state, records)
-    if history_problems:
+    # The status reads the same stable snapshot as the observation: the lock
+    # is observed at both ends, the state is read once and proved again, and
+    # the strict committed history and the anchor are proved on that prefix.
+    snapshot = stable_authority_snapshot(authority)
+    if snapshot["problems"]:
         payload["admission"] = "UNKNOWN"
         payload["blocked_reason"] = "AUTHORITY_HISTORY_UNRESOLVED"
-        payload["history_problems"] = history_problems
+        payload["history_problems"] = snapshot["problems"]
+    elif not snapshot["stable"]:
+        # The snapshot is not stable: a lock that is in place or a state that
+        # was rewritten while it was read is never a ready authority.  The
+        # raw fact of the state keeps its own name and stays visible.
+        if snapshot["reason"] == "LOCK_IN_PLACE":
+            payload["admission"] = "BLOCKED"
+            payload["blocked_reason"] = "LOCK_IN_PLACE"
+        else:
+            payload["admission"] = "UNKNOWN"
+            payload["blocked_reason"] = (snapshot["reason"]
+                                         or "AUTHORITY_SNAPSHOT_UNSTABLE")
     payload["bound_release_sha256"] = (state or {}).get("bound_release_sha256")
     payload["business_acceptance"] = False
     payload["note"] = (
@@ -3825,7 +4106,16 @@ def command_run(args):
                     "detail": getattr(error, "detail", str(error)),
                 }
                 if owned is None:
-                    startup_error = AdmissionError("LOG_CLOSE_FAILED_NO_CHILD", close_error)
+                    if startup_error is None:
+                        startup_error = AdmissionError("LOG_CLOSE_FAILED_NO_CHILD", close_error)
+                    else:
+                        # The failure of the start is the primary one: the
+                        # failure of the close of the log is kept beside it
+                        # and never replaces it.
+                        detail = (dict(startup_error.detail)
+                                  if isinstance(startup_error.detail, dict) else {})
+                        detail["log_close_error"] = close_error
+                        startup_error = AdmissionError(startup_error.reason, detail)
     except OSError as error:
         startup_error = AdmissionError("LOG_OPEN_FAILED_NO_CHILD", {"errno": error.errno})
 
@@ -3931,25 +4221,60 @@ def command_run(args):
             # owner still waits for its child exactly once and the run is not
             # published.
             verified = False
-            identity_problems = [{"problem": "identity_read_failed",
-                                  "phase": "recorder-epoch-read",
-                                  "detail": type(error).__name__,
-                                  "errno": error.errno}]
-            recorder_epoch = {"pid": owned.child.pid, "identity_verified": False,
-                              "missing": ["identity"],
-                              "identity_error": {"phase": "recorder-epoch-read",
-                                                 "detail": type(error).__name__,
-                                                 "errno": error.errno}}
+            failed_epoch = getattr(error, "epoch", None)
+            recorder_epoch = dict(failed_epoch) if isinstance(failed_epoch, dict) else {
+                "pid": owned.child.pid}
+            # The original failure keeps its own facts: the type of the read
+            # that failed is the type of the failure and not the type of the
+            # carrier that carried it.  Both are named, so that neither of the
+            # two is lost, and the text of the failure is not disclosed.
+            carried = recorder_epoch.get("identity_error")
+            carried = carried if isinstance(carried, dict) else {}
+            original_type = (carried.get("detail")
+                             or getattr(error, "type_name", None)
+                             or type(error).__name__)
+            original_phase = (getattr(error, "phase", None)
+                              or carried.get("phase")
+                              or "recorder-epoch-read")
+            original_errno = getattr(error, "errno", None)
+            if original_errno is None:
+                original_errno = carried.get("errno")
+            identity_error = {
+                "phase": original_phase,
+                "detail": original_type,
+                "carrier_type": type(error).__name__,
+                "errno": original_errno,
+                "pid": owned.child.pid,
+            }
+            recorder_epoch["identity_verified"] = False
+            recorder_epoch["missing"] = list(getattr(error, "missing",
+                                                     recorder_epoch.get("missing",
+                                                                        ["identity"])))
+            recorder_epoch["identity_error"] = identity_error
+            identity_problems = [dict(identity_error, problem="identity_read_failed")]
         except Exception as error:
             # An ordinary error after the child was returned is a fact of the
             # identity, never the end of the run: the phase, the type and the
             # reason are kept and the owner still waits for its child.
             failure = ordinary_failure("recorder-epoch-read", error)
             verified = False
-            identity_problems = [dict(failure, problem="identity_read_failed")]
+            # The same shape as the failure that was carried: the type of the
+            # original failure is named and the text of it stays in its own
+            # field.
+            identity_error = {
+                "phase": failure["phase"],
+                "type": failure["type"],
+                "detail": failure["type"],
+                "carrier_type": type(error).__name__,
+                "reason": failure["reason"],
+                "errno": getattr(error, "errno", None),
+                "pid": owned.child.pid,
+                "message": failure["message"],
+            }
+            identity_problems = [dict(identity_error, problem="identity_read_failed")]
             recorder_epoch = {"pid": owned.child.pid, "identity_verified": False,
                               "missing": ["identity"],
-                              "identity_error": dict(failure, detail=str(error))}
+                              "identity_error": identity_error}
         try:
             with AuthorityLock(authority) as running_lock:
                 state = read_authority_state(authority) or initial_state()
@@ -4492,11 +4817,21 @@ def command_run(args):
                     raise AdmissionError("TERMINAL_EVENT_CHANGED",
                                          {"authoritative_head": head,
                                           "terminal_sequence": sequence})
-                if sha256_file(receipt_path) != receipt_sha:
+                # The receipt is read once: its content and its digest
+                # belong to the same bytes, and the epoch that it carries is
+                # the identity that the slot must still hold.
+                receipt_document, receipt_actual_sha = read_json_and_digest_constrained(
+                    receipt_path)
+                if receipt_actual_sha != receipt_sha:
                     raise AdmissionError("RECEIPT_DIGEST_CHANGED",
                                          {"receipt": str(receipt_path)})
-                _require_only_same_anchor_events(authority, event_id, sequence,
-                                                  terminal_run_id=run_id, head=head)
+                epoch_problems = compare_slot_epoch(
+                    current_slot, (receipt_document or {}).get("recorder_epoch"))
+                if epoch_problems:
+                    raise AdmissionError("SLOT_RECORDER_EPOCH_CHANGED",
+                                         {"problems": epoch_problems,
+                                          "slot_run_id": current_slot.get("run_id"),
+                                          "receipt": str(receipt_path)})
                 published = dict(current)
                 published_slot = dict(current_slot)
                 published_slot["publication"] = "COMMITTED"
@@ -4513,7 +4848,9 @@ def command_run(args):
                      "terminal_event_id": event_id,
                      "terminal_sequence": sequence, "terminal_anchor": anchor,
                      "receipt": str(receipt_path), "receipt_sha256": receipt_sha},
-                    proof=publication_proof)
+                    proof=publication_proof,
+                    terminal_anchor={"event_id": event_id, "sequence": sequence,
+                                     "run_id": run_id})
                 state = published
             record_commit(observation, publish_lock)
         except (AdmissionError, OSError) as error:
@@ -4603,33 +4940,31 @@ def command_run(args):
     # The raw state fact and the effective admission stay apart.  The
     # admission of the authority is the state that was really committed; a
     # barrier of this run that was not cleared makes it not executable.
+    # The observation answers with the effective admission and it keeps the
+    # raw fact of the state under its own name.
     effective_admission = observed.get("admission") if observed else state.get("admission")
     effective_blocked_reason = (observed.get("blocked_reason") if observed
                                 else state.get("blocked_reason"))
+    raw_admission = (observed.get("state_admission") if observed
+                     else state.get("admission"))
+    raw_blocked_reason = (observed.get("state_blocked_reason") if observed
+                          else state.get("blocked_reason"))
     if (terminal_error is not None or publish_error is not None) and observed is None:
         # The outcome of the failed transaction could not be observed at all:
         # it is unknown, never ready and never blocked.
         effective_admission = "UNKNOWN"
         effective_blocked_reason = "AUTHORITY_OBSERVATION_UNAVAILABLE"
-    if effective_admission == "READY" and cleanup_blocked:
+    elif raw_admission == "READY" and cleanup_blocked:
         # A barrier of this run was not cleared: the authority holds a lock
         # and is not executable, whatever the committed state says.  The
-        # successor is closed by that lock.
+        # successor is closed by that lock.  This reason is the one of the
+        # transaction itself and it is more specific than the verdict of the
+        # snapshot.
         effective_admission = "BLOCKED"
         effective_blocked_reason = "COMMIT_CLEANUP_BLOCKED"
-    elif effective_admission == "READY" and commit_unknown:
+    elif raw_admission == "READY" and commit_unknown:
         effective_admission = "BLOCKED"
         effective_blocked_reason = "COMMIT_DURABILITY_UNKNOWN"
-    elif observed is not None and not observed.get("stable", True) \
-            and effective_admission == "READY":
-        # The current authority is not a stable snapshot: a lock that is in
-        # place or a history that cannot be proven is never an executable
-        # admission.  The reason of the transaction that is refused stays
-        # visible: it is the more specific fact.
-        effective_admission = "BLOCKED" if observed.get("lock_present") else "UNKNOWN"
-        if not effective_blocked_reason:
-            effective_blocked_reason = ("LOCK_IN_PLACE" if observed.get("lock_present")
-                                        else "AUTHORITY_HISTORY_UNRESOLVED")
     return {
         "command": "run",
         "run_id": run_id,
@@ -4671,8 +5006,8 @@ def command_run(args):
         "identity_persist": persist_error,
         "cancel_requested": bool((state.get("slot") or {}).get("cancel_requested")),
         "admission": effective_admission,
-        "state_admission": (observed.get("admission") if observed
-                            else state.get("admission")),
+        "state_admission": raw_admission,
+        "state_blocked_reason": raw_blocked_reason,
         "observed_authority": observed,
         "blocked_reason": effective_blocked_reason,
         "admitted": admitted,

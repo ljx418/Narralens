@@ -839,8 +839,12 @@ class ChainCase(unittest.TestCase):
         self.assertTrue(any("REJECTED_PENDING_AUDIT" in problem for problem in problems),
                         "the pending audit must be reported: %s" % problems)
 
-    def rewrite_journal(self, authority, action, run_id, field, value):
+    def rewrite_journal(self, authority, action, run_id, field, value=None):
         """Change exactly one field of exactly one journal event of one run.
+
+        Without a value the field is broken with a wrong value of its own
+        type, so that the strict integer check cannot refuse the event
+        before the binding that is measured here is reached.
 
         The target is chosen by action and run id, so only that one event is
         touched and every other event keeps its content.  The return value
@@ -859,6 +863,14 @@ class ChainCase(unittest.TestCase):
         detail = event.get("detail")
         detail = dict(detail) if isinstance(detail, dict) else {}
         before = dict(detail)
+        if value is None:
+            # The wrong value of the right type.  A field of a strict integer
+            # type is broken with another integer of that type: the strict
+            # type check must not stand in front of the binding that this
+            # matrix really measures.  The type refusal itself is proved by
+            # the cases that break a field with a string of another type.
+            value = (int(before["generation"]) + 1 if field == "generation"
+                     else "changed-" + field)
         detail[field] = value
         event["detail"] = detail
         changed = sorted(key for key in set(before) | set(detail)
@@ -907,7 +919,7 @@ class ChainCase(unittest.TestCase):
                 self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                                  "the chain is admissible before the mutation")
                 event, changed, count = self.rewrite_journal(
-                    authority, "run-terminal", target_run, field, "changed-" + field)
+                    authority, "run-terminal", target_run, field)
                 self.assertEqual(changed, [field],
                                  "exactly one field of exactly one event changed")
                 self.assertEqual(count, record_count,
@@ -988,7 +1000,7 @@ class ChainCase(unittest.TestCase):
                 self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                                  "the chain is admissible before the mutation")
                 event, changed, count = self.rewrite_journal(
-                    authority, "run-admitted", target_run, field, "changed-" + field)
+                    authority, "run-admitted", target_run, field)
                 self.assertEqual(changed, [field],
                                  "exactly one field of exactly one event changed")
                 self.assertEqual(count, record_count,
@@ -1208,10 +1220,11 @@ class ChainCase(unittest.TestCase):
     def test_a_raw_write_error_keeps_the_wait_and_the_responsibility(self):
         real_commit = runner.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
             if action == "run-running":
                 raise OSError("raw write failure")
-            return real_commit(authority, new_state, action, detail, proof)
+            return real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
 
         with mock.patch.object(runner, "commit_event", failing_commit):
             _stage_path, _stage_sha, payload = self.run_chain(
@@ -1461,9 +1474,16 @@ class ChainCase(unittest.TestCase):
             problems, read_paths = self.check_with_read_probe(
                 final_path, final_sha, packet_path)
             self.assertTrue(problems)
-            self.assertTrue(any("the slot contradicts the authority phase" in problem
+            # The precise diagnostic of the relation that is broken: the
+            # authority phase must follow the live slot.  The reason of the
+            # ready state that holds a live slot is named beside it, and
+            # neither of the two is generalised into "any error".
+            self.assertTrue(any("the authority phase must follow the live slot" in problem
                                 for problem in problems),
                             "the contradictory slot is reported: %s" % problems)
+            self.assertTrue(any("a ready state cannot hold a live slot" in problem
+                                for problem in problems),
+                            "the ready state that holds a live slot is named: %s" % problems)
             read_artefacts = self.run_evidence_reads(read_paths, layout)
             self.assertEqual(read_artefacts, [],
                              "no capture, sidecar, credential or receipt is read")
@@ -1847,7 +1867,13 @@ class ChainCase(unittest.TestCase):
             with self.subTest(field=field):
                 credential_path.write_bytes(original)
                 broken = json.loads(original.decode("utf-8"))
-                broken[field] = "changed-" + field
+                # The wrong value of the right type: the inner exit and the
+                # generation are strict integers, and a string would be
+                # refused by the type check before the binding that this
+                # matrix measures is ever reached.
+                broken[field] = (int(broken[field]) + 1
+                                 if field in ("inner_exit", "generation")
+                                 else "changed-" + field)
                 credential_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
                 problems = checker.check(final_path, final_sha, packet_path)
                 self.assertTrue(problems, field)
@@ -1860,7 +1886,10 @@ class ChainCase(unittest.TestCase):
         # comparison moved and that the refusal is not a general one.
         state_root = Path(stage["state_root"])
         broken = json.loads(original.decode("utf-8"))
-        broken["inner_exit"] = "changed-inner_exit"
+        # The inner exit is a strict integer: the probe breaks it with
+        # another integer of that type, so that the comparison with the
+        # sidecar is the refusal and not the type of the field.
+        broken["inner_exit"] = int(broken["inner_exit"]) + 1
         credential_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
         try:
             problems, read_paths = self.check_with_read_probe(final_path, final_sha,
@@ -1893,7 +1922,10 @@ class ChainCase(unittest.TestCase):
             with self.subTest(field=field):
                 sidecar_path.write_bytes(original)
                 broken = json.loads(original.decode("utf-8"))
-                broken[field] = "changed-" + field
+                # The wrong value of the right type: the generation is a
+                # strict integer of the contract.
+                broken[field] = (int(broken[field]) + 1 if field == "generation"
+                                 else "changed-" + field)
                 sidecar_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
                 problems = checker.check(final_path, final_sha, packet_path)
                 self.assertTrue(problems, field)
@@ -2507,8 +2539,9 @@ class ChainCase(unittest.TestCase):
         """
         real_commit = runner.commit_event
 
-        def failing_commit(authority, new_state, action, detail=None, proof=None):
-            result = real_commit(authority, new_state, action, detail, proof)
+        def failing_commit(authority, new_state, action, detail=None, proof=None, terminal_anchor=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                         terminal_anchor)
             if action == "run-admitted":
                 raise RuntimeError("boom")
             return result
@@ -2607,7 +2640,10 @@ class ChainCase(unittest.TestCase):
         try:
             problems = checker.check(final_path, final_sha, packet_path)
             self.assertTrue(problems)
-            self.assertTrue(any("the authority sequence is not an integer" in problem
+            # The state matrix refuses the shape of the field before the
+            # relation of the state is read: the precise reason is the one of
+            # the field that is not an integer.
+            self.assertTrue(any("the authority field sequence is not an integer" in problem
                                 for problem in problems),
                             "the exact refusal reason must be reported: %s" % problems)
         finally:
@@ -3357,6 +3393,364 @@ class ChainCase(unittest.TestCase):
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored chain is admissible again")
 
+
+
+    # ------------------------------------------------------------------
+    # P033-05: the checker applies the state contract of the runner
+    # ------------------------------------------------------------------
+
+    def test_a_writing_phase_without_a_lease_is_refused_before_any_evidence_is_read(self):
+        """A writing authority without a lease is refused by the checker.
+
+        The phase of the authority is WRITING and it carries no lease: the
+        runner refuses such a state and so does the checker, before a single
+        piece of business evidence is read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state["phase"] = "WRITING"
+        state["admission"] = "BLOCKED"
+        state["blocked_reason"] = "WRITE_LEASE_TAKEN"
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "the writing phase without a lease is refused")
+            self.assertTrue(any("the writing phase needs a complete write lease" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no business evidence is read below the refusal: %s" % read_paths)
+            # A writing authority that carries a complete lease is not refused
+            # by that rule.
+            state["write_lease"] = {
+                "owner_task": "chain-owner",
+                "nonce": "0123456789abcdef",
+                "generation": state.get("generation"),
+                "release_sha256": state.get("bound_release_sha256"),
+                "release_id": "CHAIN_L3",
+                "started_at": "2026-01-01T00:00:00+00:00",
+            }
+            state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertFalse(any("the writing phase needs a complete write lease" in problem
+                                 for problem in problems),
+                             "a writing phase with a complete lease is not refused: %s"
+                             % problems)
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_state_without_the_pending_audit_field_is_refused(self):
+        """A state that does not carry the pending audit is refused.
+
+        The field is missing: it is never read as a missing field that means
+        "no audit", and no business evidence is read below the refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state.pop("pending_audit", None)
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "a state without the pending audit is refused")
+            self.assertTrue(any("the authority state lacks pending_audit" in problem
+                                for problem in problems),
+                            "the missing field is named: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no business evidence is read below the refusal: %s" % read_paths)
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_journal_record_without_a_detail_is_refused(self):
+        """A journal record without a detail is a broken record.
+
+        The detail of a record that is not the terminal one is removed: the
+        strict history is broken and no business evidence is read below it.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        records = [json.loads(line)
+                   for line in original.decode("utf-8").splitlines() if line.strip()]
+        changed = 0
+        for record in records:
+            if record.get("action") == "run-starting":
+                record.pop("detail", None)
+                changed += 1
+        self.assertGreater(changed, 0, "the chain has a starting event")
+        journal.write_text("".join(json.dumps(record, sort_keys=True) + "\n"
+                                   for record in records))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "a broken record is refused")
+            self.assertTrue(any("the detail of a journal record is not an object" in problem
+                                for problem in problems),
+                            "the broken record is named: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no business evidence is read below the refusal: %s" % read_paths)
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_terminal_anchor_that_names_another_event_of_the_same_run_is_refused(self):
+        """The anchor of the slot may not name another event of its own run.
+
+        The anchor of the slot points at the starting event of the same run:
+        the anchor names an event that is not a terminal one and the history
+        is refused before any business evidence is read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        state_path = self.authority_dir() / "state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line)
+                   for line in journal.read_text().splitlines() if line.strip()]
+        starting = [record for record in records
+                    if record.get("action") == "run-starting"
+                    and (record.get("detail") or {}).get("run_id")
+                    == (state.get("slot") or {}).get("run_id")]
+        self.assertEqual(len(starting), 1, "the chain has one starting event of the run")
+        state["slot"]["terminal"] = {"event_id": starting[0]["event_id"],
+                                     "sequence": starting[0]["sequence"]}
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "the anchor of another event is refused")
+            self.assertTrue(any("the slot terminal anchor names an event that is not a terminal"
+                                in problem for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no business evidence is read below the refusal: %s" % read_paths)
+        finally:
+            state_path.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P033-03: the integer facts are strict integers
+    # ------------------------------------------------------------------
+
+    def test_a_terminal_event_with_a_boolean_inner_exit_is_refused(self):
+        """A boolean is not the integer zero.
+
+        The inner exit of the terminal event is the boolean false: the type
+        of the fact is refused where it is found and no business evidence is
+        read below the refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        records = [json.loads(line)
+                   for line in original.decode("utf-8").splitlines() if line.strip()]
+        changed = 0
+        for record in records:
+            if record.get("action") == "run-terminal":
+                record["detail"] = dict(record["detail"])
+                record["detail"]["inner_exit"] = False
+                changed += 1
+        self.assertGreater(changed, 0, "the chain has a terminal event")
+        journal.write_text("".join(json.dumps(record, sort_keys=True) + "\n"
+                                   for record in records))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "a boolean exit is refused")
+            self.assertTrue(any("the inner_exit of a terminal event is not an integer"
+                                in problem for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no business evidence is read below the refusal: %s" % read_paths)
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_receipt_with_a_boolean_inner_exit_is_refused(self):
+        """The receipt of a run that declares a boolean exit is refused.
+
+        The inner exit of the receipt of the success run is the boolean
+        false: the type of the fact is refused before it is compared with
+        the sidecar and with the capture.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        receipt = state_root / "receipts" / "chain-run-pass.json"
+        original = receipt.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["inner_exit"] = False
+        receipt.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems = checker.check(final_path, final_sha, packet_path)
+            self.assertTrue(problems, "a boolean exit is refused")
+            self.assertTrue(any("the inner_exit is not an integer" in problem
+                                for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+        finally:
+            receipt.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P033-04: the qualification of a specified failure comes first
+    # ------------------------------------------------------------------
+
+    def test_a_credential_that_does_not_report_the_assertion_never_reads_the_receipt(self):
+        """A credential that did not reach the assertion ends the branch of its run.
+
+        Only the assertion_reached of the credential of the specified failure
+        is false: the receipt of that run is never read, while the receipt of
+        the independent success run still is.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        credential = state_root / "credentials" / "chain-run-fail.json"
+        original = credential.read_bytes()
+        document = json.loads(original.decode("utf-8"))
+        document["assertion_reached"] = False
+        credential.write_text(json.dumps(document, indent=2, sort_keys=True))
+        try:
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "the credential is refused")
+            self.assertTrue(any("the credential does not report the assertion as reached"
+                                in problem for problem in problems),
+                            "the exact refusal reason must be reported: %s" % problems)
+            self.assertNotIn(str(state_root / "receipts" / "chain-run-fail.json"),
+                             read_paths,
+                             "the receipt of the refused run is never read: %s" % read_paths)
+            self.assertIn(str(state_root / "receipts" / "chain-run-pass.json"),
+                          read_paths,
+                          "the receipt of the independent run is really read: %s" % read_paths)
+        finally:
+            credential.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P033-06: the production chain keeps the errno of the failure
+    # ------------------------------------------------------------------
+
+    def test_the_sidecar_read_that_cannot_close_its_ancestor_keeps_the_errno(self):
+        """The failure of the cleanup of a read reaches the problem of the sidecar.
+
+        The close of the ancestor of the sidecar fails at the real
+        primitive: the problem of the sidecar names the phase, the type and
+        the errno of the cleanup, and no evidence of the run is read below it.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        sidecars = state_root / "sidecars"
+        target_run = "chain-run-pass"
+        other_run = "chain-run-fail"
+        target_sidecar = sidecars / (target_run + ".json")
+        target_credential = state_root / "credentials" / (target_run + ".json")
+        target_receipt = state_root / "receipts" / (target_run + ".json")
+        other_receipt = state_root / "receipts" / (other_run + ".json")
+        # The control of the probe: in the chain that is admitted the target
+        # content is really read and the receipt of the independent run is
+        # really read.  The zero read below is proved against these two, and
+        # not against an empty record.
+        problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                          packet_path)
+        self.assertEqual(problems, [], "the complete chain is admissible")
+        self.assertIn(str(target_sidecar), read_paths,
+                      "the target content is really read in the admitted chain: %s"
+                      % read_paths)
+        self.assertIn(str(other_receipt), read_paths,
+                      "the receipt of the independent run is really read: %s" % read_paths)
+        observed = os.stat(str(sidecars))
+        ancestor_identity = (observed.st_dev, observed.st_ino)
+        real_close = checker.os.close
+        real_check_sidecar = checker.check_sidecar
+        armed = {"value": False}
+        hits = {"n": 0}
+
+        def failing_close(fd, *args, **kwargs):
+            if armed["value"]:
+                identity = self.fd_identity(fd)
+                if identity == ancestor_identity:
+                    hits["n"] += 1
+                    raise OSError(5, "the ancestor could not be closed")
+            return real_close(fd, *args, **kwargs)
+
+        def armed_check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
+            # The fault is bound to the target run: the sidecar of the
+            # independent run is read outside the window and is never
+            # touched by it.  The real function is always the one that runs
+            # and it is always forwarded with its own arguments.
+            if evidence.get("run_id") != target_run:
+                return real_check_sidecar(root, evidence, stage, stage_sha, capture_result,
+                                          problems)
+            armed["value"] = True
+            try:
+                return real_check_sidecar(root, evidence, stage, stage_sha, capture_result,
+                                          problems)
+            finally:
+                armed["value"] = False
+
+        with mock.patch.object(checker.os, "close", failing_close), \
+                mock.patch.object(checker, "check_sidecar", armed_check_sidecar):
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+        self.assertTrue(problems, "the sidecar that cannot be closed is refused")
+        self.assertEqual(hits["n"], 1,
+                         "the ancestor of the target sidecar is closed once: %s" % hits)
+        self.assertTrue(any("cleanup close OSError errno 5" in problem for problem in problems),
+                        "the phase, the type and the errno of the cleanup are named: %s"
+                        % problems)
+        # The capture of the target and its sidecar are above the failure and
+        # they may already have been read.  The untrusted sidecar does not
+        # carry the run further: the credential and the receipt of the
+        # target are never read.
+        self.assertNotIn(str(target_credential), read_paths,
+                         "the credential below the refused sidecar is never read: %s"
+                         % read_paths)
+        self.assertNotIn(str(target_receipt), read_paths,
+                         "the receipt below the refused sidecar is never read: %s"
+                         % read_paths)
+        # The independent run is judged on its own evidence: its receipt is
+        # still read in the same check.
+        self.assertIn(str(other_receipt), read_paths,
+                      "the receipt of the independent run is still read: %s" % read_paths)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
 
 
 if __name__ == "__main__":

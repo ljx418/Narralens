@@ -26,6 +26,48 @@ from pathlib import Path
 
 RELEASE_FORMAT = "narralens.proc0-release@3"
 STATE_FORMAT = "narralens.proc0-state@2"
+
+# The state contract of the one authority.  These tables are the frozen
+# contract that both tools apply to a state: the runner refuses a state that
+# does not match them and the checker refuses the same state before it reads
+# any business evidence.  They are written down in both tools on purpose, so
+# that the two validators can be compared field by field; no tool imports the
+# other one and no shared module is introduced.
+AUTHORITY_STATE_FIELDS = {
+    "format": str,
+    "sequence": int,
+    "event_id": (str, type(None)),
+    "generation": int,
+    "bound_release_sha256": (str, type(None)),
+    "bound_owner_task": (str, type(None)),
+    "phase": str,
+    "admission": str,
+    "blocked_reason": (str, type(None)),
+    "cancel_requested": bool,
+    "pending_audit": bool,
+    "pending_event": (dict, type(None)),
+    "write_lease": (dict, type(None)),
+    "slot": (dict, type(None)),
+    "history": list,
+    "committed_head": dict,
+    "late_cancel_requests": list,
+}
+# The fields a slot must always carry.  An empty slot object is never a slot.
+AUTHORITY_SLOT_FIELDS = (
+    "run_id", "command_id", "capture_basename", "capture_directory",
+    "owner_task", "generation", "release_sha256", "phase", "started_at",
+    "publication", "terminal",
+)
+# The fields a write lease must always carry.
+AUTHORITY_LEASE_FIELDS = (
+    "owner_task", "nonce", "generation", "release_sha256", "release_id", "started_at",
+)
+# The publication states of a slot.
+AUTHORITY_PUBLICATION_STATES = ("NONE", "PENDING", "COMMITTED", "BLOCKED")
+# The events that really close a run.  The terminal anchor of a slot names
+# one of them and nothing else: the anchor of a slot is the identity of the
+# terminal event of that run.
+TERMINAL_EVENT_ACTIONS = ("run-terminal", "run-no-child")
 EVENT_FORMAT = "narralens.proc0-event@2"
 SIDECAR_FORMAT = "narralens.proc0-run-sidecar@2"
 BOOTSTRAP_SIDECAR_FORMAT = "narralens.proc0-bootstrap-observation@1"
@@ -93,6 +135,31 @@ def read_descriptor_bytes(fd, path=None):
             break
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+class ConstrainedReadError(OSError):
+    """A refused constrained read with its first failure and its cleanup facts.
+
+    The error is an OSError, so that every caller that catches one keeps
+    catching it, and it keeps the errno of the failure that stopped the read.
+    The cleanup of the descriptors is a second fact of its own: it never
+    replaces the first one and it is never lost.
+    """
+
+    def __init__(self, message, primary=None, cleanup=None, errno=None):
+        super().__init__(message)
+        self.primary = primary
+        self.cleanup = cleanup
+        self.errno = errno
+
+
+def _failure_facts(error, phase):
+    """The phase, the type and the errno of one failure."""
+    return {
+        "phase": phase,
+        "type": type(error).__name__,
+        "errno": getattr(error, "errno", None),
+    }
 
 
 def read_constrained_bytes(path, base=None, pin=False):
@@ -186,13 +253,20 @@ def read_constrained_bytes(path, base=None, pin=False):
         if close_error is not None:
             # The cleanup of the descriptors is a fact of its own: it is kept
             # beside the primary failure and never replaces it.
-            raise OSError("%s; and the descriptor could not be closed: %s"
-                          % (main_error, close_error))
-        raise main_error
+            raise ConstrainedReadError(
+                "%s; and the descriptor could not be closed: %s" % (main_error, close_error),
+                primary=_failure_facts(main_error, "read"),
+                cleanup=_failure_facts(close_error, "close"),
+                errno=getattr(main_error, "errno", None))
+        raise ConstrainedReadError(str(main_error),
+                                   primary=_failure_facts(main_error, "read"),
+                                   errno=getattr(main_error, "errno", None))
     if close_error is not None:
         # A read whose descriptors could not all be closed is not a trusted
         # read: no buffer of it is returned.
-        raise OSError("the descriptor could not be closed: %s" % close_error)
+        raise ConstrainedReadError("the descriptor could not be closed: %s" % close_error,
+                                   cleanup=_failure_facts(close_error, "close"),
+                                   errno=getattr(close_error, "errno", None))
     return raw, identity
 
 
@@ -203,16 +277,31 @@ def digest(path, base=None, pin=False):
 
 
 def unreadable_reason(error):
-    """The reason why a constrained read was refused, with its errno.
+    """The reason why a constrained read was refused, with its facts.
 
     A read that the platform or the filesystem refuses is a refusal of that
     file, not a failure of the check: the reason is named so that the
-    problem says what could not be read and why.
+    problem says what could not be read and why.  The first failure and the
+    failure of the cleanup of the descriptors are two facts and both of them
+    are named here.
     """
-    code = getattr(error, "errno", None)
-    if code is None:
-        return type(error).__name__
-    return "%s (errno %s)" % (type(error).__name__, code)
+    primary = getattr(error, "primary", None)
+    cleanup = getattr(error, "cleanup", None)
+    parts = []
+    if isinstance(primary, dict):
+        parts.append("%s %s errno %s" % (primary.get("phase"), primary.get("type"),
+                                           primary.get("errno")))
+    else:
+        code = getattr(error, "errno", None)
+        if code is None:
+            parts.append(type(error).__name__)
+        else:
+            parts.append("%s errno %s" % (type(error).__name__, code))
+    if isinstance(cleanup, dict):
+        parts.append("cleanup %s %s errno %s" % (cleanup.get("phase"),
+                                                  cleanup.get("type"),
+                                                  cleanup.get("errno")))
+    return ", ".join(parts)
 
 
 def load_json(path, what, problems, base=None, pin=False):
@@ -220,7 +309,7 @@ def load_json(path, what, problems, base=None, pin=False):
     try:
         raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
     except OSError as error:
-        problems.append("%s unreadable: %s" % (what, type(error).__name__))
+        problems.append("%s unreadable: %s" % (what, unreadable_reason(error)))
         return None
     try:
         return json.loads(raw.decode("utf-8"))
@@ -238,7 +327,7 @@ def load_json_and_digest(path, what, problems, base=None, pin=False):
     try:
         raw, _identity = read_constrained_bytes(path, base=base, pin=pin)
     except OSError as error:
-        problems.append("%s unreadable: %s" % (what, type(error).__name__))
+        problems.append("%s unreadable: %s" % (what, unreadable_reason(error)))
         return None, None
     value = hashlib.sha256(raw).hexdigest()
     try:
@@ -504,7 +593,7 @@ def read_journal_events(project_root):
         raw, _identity = read_constrained_bytes(path, base=project_root)
         lines = raw.decode("utf-8").splitlines()
     except OSError as error:
-        return events, ["the journal cannot be read: %s" % type(error).__name__]
+        return events, ["the journal cannot be read: %s" % unreadable_reason(error)]
     for number, line in enumerate(lines, start=1):
         line = line.strip()
         if not line:
@@ -560,119 +649,226 @@ def read_authority_state(project_root):
     return state, value
 
 
-def check_authority_relations(state, problems):
-    """The slot of the authority must agree with the authority itself.
+def _is_strict_int(value):
+    """A strict integer.  A boolean is never an integer here."""
+    return isinstance(value, int) and not isinstance(value, bool)
 
-    A live authority with a slot of another phase, or a live slot that
-    belongs to no binding or to another one, is a state that cannot be used
-    as evidence: the check refuses it before any content below it is read.
+
+def check_strict_integers(document, fields, label, problems):
+    """The integer facts of one document are strict integers.
+
+    The type of the fact is checked before the fact is compared with
+    anything: a boolean is never the integer zero and it is refused where it
+    is found, not where it would have been compared.
+    """
+    if not isinstance(document, dict):
+        return
+    for field in fields:
+        if field not in document:
+            continue
+        if not _is_strict_int(document[field]):
+            problems.append("%s: the %s is not an integer" % (label, field))
+
+
+# The integer facts of the layers that the runtime phase carries.  The
+# bootstrap observation has no exits of its own and is not touched by them.
+RUNTIME_SIDECAR_INTS = ("inner_exit", "recorder_wait_returncode", "generation")
+RUNTIME_CREDENTIAL_INTS = ("inner_exit", "recorder_wait_returncode", "generation")
+RUNTIME_RECEIPT_INTS = ("inner_exit", "sequence", "generation")
+TERMINAL_DETAIL_INTS = ("inner_exit", "outer", "generation")
+ADMISSION_DETAIL_INTS = ("generation",)
+
+
+def lease_present(state):
+    """True when the state carries a write lease of any shape."""
+    return state.get("write_lease") is not None
+
+
+def check_state_fields(state, problems):
+    """The required fields of the state and their types.
+
+    A field that is missing is a shape that does not match the contract and
+    it is never read as a default value.
+    """
+    prefix = "REJECTED_UNSTABLE_AUTHORITY: "
+    for field in sorted(AUTHORITY_STATE_FIELDS):
+        if field not in state:
+            problems.append(prefix + "the authority state lacks " + field)
+            continue
+        kind = AUTHORITY_STATE_FIELDS[field]
+        value = state[field]
+        if kind is int:
+            if not _is_strict_int(value):
+                problems.append(prefix + "the authority field %s is not an integer" % field)
+        elif not isinstance(value, kind):
+            problems.append(prefix + "the authority field %s has the wrong type" % field)
+
+
+def check_authority_relations(state, problems):
+    """The state of the authority must agree with the authority itself.
+
+    This is the contract that the runner applies to the state it writes: the
+    required fields and their types, the phase, the slot, the lease, the
+    pending audit and the committed head are one matrix.  A state that does
+    not match it is refused here, before any business evidence is read.
+
+    The tables of the module are the frozen contract that both tools use.
+    They are written down twice on purpose: no tool imports the other one,
+    and the two validators are compared field by field in the report.
     """
     if not isinstance(state, dict):
         return
+    prefix = "REJECTED_UNSTABLE_AUTHORITY: "
     # The committed state and the committed head are one fact.
     head = state.get("committed_head")
-    if isinstance(head, dict):
-        sequence = state.get("sequence")
-        if not isinstance(sequence, int) or isinstance(sequence, bool):
-            # A sequence that is not a strict integer is not compared: it is
-            # refused, so that a state of another shape cannot pass.
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the authority sequence is not an integer"
-            )
-        elif sequence != head.get("sequence"):
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the committed state does not agree with the "
-                "committed head"
-            )
-        head_sequence = head.get("sequence")
-        if not isinstance(head_sequence, int) or isinstance(head_sequence, bool):
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the committed head sequence is not an integer"
-            )
-        if state.get("event_id") != head.get("event_id"):
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the committed state does not agree with the "
-                "committed head"
-            )
+    if not isinstance(head, dict):
+        problems.append(prefix + "the committed head is not an object")
+    else:
+        sequence = head.get("sequence")
+        if not _is_strict_int(sequence) or sequence < 0:
+            problems.append(prefix
+                            + "the committed head sequence is not a non-negative integer")
+        event_id = head.get("event_id")
+        if event_id is not None and not (isinstance(event_id, str) and event_id):
+            problems.append(prefix + "the committed head event id is not a string")
+        if sequence == 0 and event_id is not None:
+            problems.append(prefix + "an empty committed head must not name an event")
+        if _is_strict_int(sequence) and sequence > 0 and event_id is None:
+            problems.append(prefix + "a committed head must name its event")
+        state_sequence = state.get("sequence")
+        if not _is_strict_int(state_sequence):
+            problems.append(prefix + "the authority sequence is not an integer")
+        elif state_sequence != sequence:
+            problems.append(prefix
+                            + "the committed state does not agree with the committed head")
+        if state.get("event_id") != event_id:
+            problems.append(prefix
+                            + "the committed state does not agree with the committed head")
+    admission = state.get("admission")
+    phase = state.get("phase")
+    pending = state.get("pending_audit")
+    pending_event = state.get("pending_event")
+    if pending is True:
+        if admission != "BLOCKED":
+            problems.append(prefix + "a pending audit must be blocked")
+        if not isinstance(pending_event, dict) or not pending_event.get("action"):
+            problems.append(prefix + "a pending audit needs a complete pending event")
+        elif not _is_strict_int(pending_event.get("sequence")):
+            problems.append(prefix + "the pending event needs a sequence")
+        else:
+            if pending_event.get("sequence") != state.get("sequence"):
+                problems.append(prefix + "the pending event must be the event of this state")
+            if pending_event.get("event_id") != state.get("event_id"):
+                problems.append(prefix + "the pending event must name the event of this state")
+    else:
+        if pending_event is not None:
+            problems.append(prefix
+                            + "a state without a pending audit must not keep a pending event")
+    # The shape of the slot is the premise of every later access to it.
+    slot = state.get("slot")
+    slot_object = slot if isinstance(slot, dict) else None
+    if slot is not None:
+        if slot_object is None or not slot:
+            problems.append(prefix + "the slot is not a non-empty object")
+        else:
+            for field in AUTHORITY_SLOT_FIELDS:
+                if field not in slot:
+                    problems.append(prefix + "the slot lacks " + field)
+            publication = slot.get("publication")
+            if isinstance(publication, str) \
+                    and publication not in AUTHORITY_PUBLICATION_STATES:
+                problems.append(prefix + "the slot has an unknown publication state")
+            terminal = slot.get("terminal")
+            if terminal is not None:
+                if not isinstance(terminal, dict):
+                    problems.append(prefix + "the slot terminal anchor is not an object")
+                elif not (isinstance(terminal.get("event_id"), str)
+                          and terminal.get("event_id")
+                          and _is_strict_int(terminal.get("sequence"))):
+                    problems.append(prefix + "the slot terminal anchor is incomplete")
+            slot_phase = slot.get("phase")
+            if slot_phase in ("STARTING", "RUNNING", "UNKNOWN"):
+                if phase != slot_phase:
+                    problems.append(prefix + "the authority phase must follow the live slot")
+                if lease_present(state):
+                    problems.append(prefix + "a live slot cannot carry a write lease")
+                if state.get("bound_release_sha256") is None:
+                    problems.append(prefix + "a live slot cannot exist without a binding")
+                else:
+                    if slot.get("release_sha256") != state.get("bound_release_sha256"):
+                        problems.append(prefix
+                                        + "the live slot does not belong to the bound release")
+                    if slot.get("owner_task") != state.get("bound_owner_task"):
+                        problems.append(prefix
+                                        + "the live slot does not belong to the bound owner")
+                    if slot.get("generation") != state.get("generation"):
+                        problems.append(prefix
+                                        + "the live slot does not belong to the bound generation")
+            if slot_phase == "UNKNOWN" and not slot.get("owner_task"):
+                problems.append(prefix + "an unknown slot must name its owner")
+            if "recorder_epoch_verified" in slot \
+                    and not isinstance(slot.get("recorder_epoch_verified"), bool):
+                problems.append(prefix + "the slot epoch verification is not a boolean")
+            for field in ("recorder_pid", "recorder_start_ticks", "recorder_ppid",
+                          "recorder_pgid", "recorder_sid"):
+                value = slot.get(field)
+                if value is not None and not _is_strict_int(value):
+                    problems.append(prefix
+                                    + "the slot epoch field %s is not an integer" % field)
+            if publication in ("PENDING", "COMMITTED") and not (
+                    isinstance(terminal, dict) and terminal.get("event_id")):
+                problems.append(prefix
+                                + "an open or committed publication needs its terminal anchor")
+            if slot_phase == "TERMINAL" \
+                    and slot.get("resource_status") not in ("CLEAN", "NO_CHILD"):
+                problems.append(prefix + "a terminal slot must be settled")
+            if phase in ("STARTING", "RUNNING", "UNKNOWN") and slot_phase != phase:
+                problems.append(prefix
+                                + "the live authority phase must have the same live slot")
+    elif phase in ("STARTING", "RUNNING", "UNKNOWN"):
+        problems.append(prefix + "an active phase needs a slot")
     # The write lease is a permission of one binding.
     lease = state.get("write_lease")
     if lease is not None:
         if not isinstance(lease, dict) or not lease:
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the write lease is not a complete object"
-            )
+            problems.append(prefix + "the write lease is not a complete object")
         else:
+            for field in AUTHORITY_LEASE_FIELDS:
+                if field not in lease:
+                    problems.append(prefix + "the write lease lacks " + field)
+            for field in ("owner_task", "nonce", "release_sha256", "release_id"):
+                if not (isinstance(lease.get(field), str) and lease.get(field)):
+                    problems.append(prefix + "the write lease needs a " + field)
+            if not _is_strict_int(lease.get("generation")):
+                problems.append(prefix + "the write lease needs a generation")
             bound = state.get("bound_release_sha256")
             if bound is not None and lease.get("release_sha256") != bound:
-                problems.append(
-                    "REJECTED_UNSTABLE_AUTHORITY: the write lease does not belong to the "
-                    "bound release"
-                )
+                problems.append(prefix
+                                + "the write lease does not belong to the bound release")
             bound_owner = state.get("bound_owner_task")
             if bound_owner is not None and lease.get("owner_task") != bound_owner:
-                problems.append(
-                    "REJECTED_UNSTABLE_AUTHORITY: the write lease does not belong to the "
-                    "bound owner"
-                )
+                problems.append(prefix
+                                + "the write lease does not belong to the bound owner")
             if lease.get("generation") != state.get("generation"):
-                problems.append(
-                    "REJECTED_UNSTABLE_AUTHORITY: the write lease does not belong to the "
-                    "bound generation"
-                )
-    slot = state.get("slot")
-    phase = state.get("phase")
-    live = ("STARTING", "RUNNING", "UNKNOWN")
-    if slot is not None and not isinstance(slot, dict):
-        # A slot that is not an object has no shape at all: it is refused
-        # before any field of it is read, in every phase.
-        problems.append("REJECTED_UNSTABLE_AUTHORITY: the slot is not an object")
-        return
-    if not isinstance(slot, dict) or not slot:
-        if phase in live:
-            problems.append("REJECTED_UNSTABLE_AUTHORITY: an active phase needs a slot")
-        return
-    slot_phase = slot.get("phase")
-    if slot_phase in live:
-        if phase != slot_phase:
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the slot contradicts the authority phase"
-            )
-            return
-        if state.get("bound_release_sha256") is None:
-            problems.append("REJECTED_UNSTABLE_AUTHORITY: a live slot belongs to no binding")
-            return
-        if (slot.get("release_sha256") != state.get("bound_release_sha256")
-                or slot.get("owner_task") != state.get("bound_owner_task")
-                or slot.get("generation") != state.get("generation")):
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the live slot belongs to another binding"
-            )
-    elif phase in live:
-        problems.append("REJECTED_UNSTABLE_AUTHORITY: an active phase needs a live slot")
-    else:
-        # The publication and the terminal anchor are one fact.
-        publication = slot.get("publication")
-        terminal = slot.get("terminal")
-        if publication in ("PENDING", "COMMITTED") and not (
-                isinstance(terminal, dict) and terminal.get("event_id")):
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: an open or committed publication needs its "
-                "terminal anchor"
-            )
-        # The epoch of the slot is a typed fact.
-        if "recorder_epoch_verified" in slot \
-                and not isinstance(slot.get("recorder_epoch_verified"), bool):
-            problems.append(
-                "REJECTED_UNSTABLE_AUTHORITY: the slot epoch verification is not a boolean"
-            )
-        for field in ("recorder_pid", "recorder_start_ticks", "recorder_ppid",
-                      "recorder_pgid", "recorder_sid"):
-            value = slot.get(field)
-            if value is not None and (not isinstance(value, int) or isinstance(value, bool)):
-                problems.append(
-                    "REJECTED_UNSTABLE_AUTHORITY: the slot epoch field %s is not an integer"
-                    % field
-                )
+                problems.append(prefix
+                                + "the write lease does not belong to the bound generation")
+    if phase == "WRITING":
+        # The writing phase is held by a lease: a writing authority without a
+        # complete lease is not a writing authority, whatever the historical
+        # slot of the state says.
+        if not isinstance(lease, dict) or not lease:
+            problems.append(prefix + "the writing phase needs a complete write lease")
+        elif slot_object is not None \
+                and slot_object.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
+            problems.append(prefix + "the writing phase cannot run beside a live slot")
+    if admission == "READY":
+        if lease is not None:
+            problems.append(prefix + "a ready state cannot hold a write lease")
+        if slot_object is not None:
+            if slot_object.get("phase") in ("STARTING", "RUNNING", "UNKNOWN"):
+                problems.append(prefix + "a ready state cannot hold a live slot")
+            if slot_object.get("publication") in ("PENDING", "BLOCKED"):
+                problems.append(prefix + "a ready state cannot hold an unfinished publication")
 
 
 def check_slot_anchor(state, records):
@@ -708,6 +904,10 @@ def check_slot_anchor(state, records):
     record = records[sequence - 1]
     if record.get("event_id") != event_id:
         problems.append("the slot terminal anchor names another event")
+    if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+        # The anchor of a slot is the identity of the terminal event of that
+        # run: it may not name another kind of event.
+        problems.append("the slot terminal anchor names an event that is not a terminal")
     detail = record.get("detail")
     if not isinstance(detail, dict):
         problems.append("the journal detail of the terminal event is not an object")
@@ -766,6 +966,16 @@ def committed_history(project_root, problems):
     if state.get("format") != STATE_FORMAT:
         problems.append("REJECTED_UNSUPPORTED_AUTHORITY_FORMAT: %s" % state.get("format"))
         return [], None, None, "unresolved"
+    before_fields = len(problems)
+    check_state_fields(state, problems)
+    if len(problems) > before_fields:
+        # A state of another shape is refused before anything below it is read.
+        return [], None, None, "unresolved"
+    if not isinstance(state.get("pending_audit"), bool):
+        # The pending audit is a boolean of the contract: it is never read as
+        # a missing field that means "no audit".
+        problems.append("REJECTED_UNSTABLE_AUTHORITY: the pending audit is not a boolean")
+        return [], None, None, "unresolved"
     if state.get("pending_audit"):
         problems.append("REJECTED_PENDING_AUDIT: the authority has an unfinished event")
         return [], None, None, "unresolved"
@@ -814,6 +1024,26 @@ def committed_history(project_root, problems):
         if record.get("previous_head") != previous:
             problems.append("REJECTED_JOURNAL_BROKEN: the journal head is not connected")
             return [], None, None, "unresolved"
+        if "detail" not in record or not isinstance(record.get("detail"), dict):
+            # The detail of an event is an object: a record without one is
+            # broken and it is never read as an empty detail.
+            problems.append("REJECTED_JOURNAL_BROKEN: the detail of a journal record "
+                            "is not an object")
+            return [], None, None, "unresolved"
+        detail = record["detail"]
+        action = record.get("action")
+        if action in ("run-terminal", "run-no-child"):
+            for field in TERMINAL_DETAIL_INTS:
+                if field in detail and not _is_strict_int(detail[field]):
+                    problems.append("REJECTED_JOURNAL_BROKEN: the %s of a terminal event "
+                                    "is not an integer" % field)
+                    return [], None, None, "unresolved"
+        elif action == "run-admitted":
+            for field in ADMISSION_DETAIL_INTS:
+                if field in detail and not _is_strict_int(detail[field]):
+                    problems.append("REJECTED_JOURNAL_BROKEN: the %s of an admission event "
+                                    "is not an integer" % field)
+                    return [], None, None, "unresolved"
         if not isinstance(record.get("detail", {}), dict):
             # The detail of an event is an object: a record that carries
             # something else is broken and is never read as a fact.
@@ -1274,7 +1504,11 @@ def check_sidecar(root, evidence, stage, stage_sha, capture_result, problems):
         # its generation and the wrapper that started it.
         if sidecar.get("owner_task") != stage.get("owner_task"):
             problems.append("%s: the sidecar belongs to another owner" % slot_id)
-        if sidecar.get("generation") != stage.get("generation"):
+        # The generation is an integer of the contract: it is refused where it
+        # is found and never compared as a loose value.
+        if "generation" in sidecar and not _is_strict_int(sidecar.get("generation")):
+            problems.append("%s: the sidecar generation is not an integer" % slot_id)
+        elif sidecar.get("generation") != stage.get("generation"):
             problems.append("%s: the sidecar belongs to another generation" % slot_id)
         wrapper = sidecar.get("wrapper_epoch")
         if not isinstance(wrapper, dict) or wrapper.get("complete") is not True:
@@ -1506,8 +1740,8 @@ def check_capture(root, evidence, stage, allocation, problems):
     return result
 
 
-def read_run_credential(root, evidence, stage, stage_sha, sidecar, sidecar_digest,
-                         capture_result, problems):
+def read_run_credential(root, case_id, evidence, stage, stage_sha, sidecar,
+                         sidecar_digest, capture_result, problems):
     """The credential of this run, read once at its derived location.
 
     The runtime producer writes a credential for every run it owns; the
@@ -1539,6 +1773,15 @@ def read_run_credential(root, evidence, stage, stage_sha, sidecar, sidecar_diges
     if credential.get("format") != CREDENTIAL_FORMAT:
         problems.append("%s: the run credential uses an unsupported runtime format: %s"
                         % (slot_id, credential.get("format")))
+        return None, value
+    # The integer facts of the credential are checked before they are
+    # compared with the sidecar or with the receipt.
+    before_integers = len(problems)
+    check_strict_integers(credential, RUNTIME_CREDENTIAL_INTS,
+                          "%s: the credential" % slot_id, problems)
+    if len(problems) > before_integers:
+        # The shape of the credential is broken: the receipt below it is never
+        # read.
         return None, value
     qualified = True
     if credential.get("run_id") != evidence.get("run_id"):
@@ -1608,6 +1851,43 @@ def read_run_credential(root, evidence, stage, stage_sha, sidecar, sidecar_diges
     if not isinstance(cleanup, dict) or cleanup.get("verified") is not True:
         problems.append("%s: the credential cleanup is not verified" % slot_id)
         return None, value
+    # The qualification of a specified failure is decided here, before the
+    # receipt of this run is opened: the requirement of the slot names the
+    # assertion, the log that was really read carries it and the credential
+    # says that it was reached.  The log is the buffer of the capture that was
+    # already read and it is never opened a second time.
+    requirement = evidence.get("expected_failure_requirement")
+    if requirement is not None:
+        if not isinstance(requirement, dict):
+            problems.append("%s: the expected failure requirement is not an object" % slot_id)
+            qualified = False
+        else:
+            assertion = requirement.get("assertion")
+            if not (isinstance(assertion, str) and assertion):
+                problems.append("%s: the expected failure names no assertion" % slot_id)
+                qualified = False
+            if credential.get("expected_failure_requirement") != requirement:
+                problems.append("%s: the credential does not carry the expected failure "
+                                "requirement" % slot_id)
+                qualified = False
+            if credential.get("case_id") != case_id:
+                problems.append("%s: the credential names another case" % slot_id)
+                qualified = False
+            if credential.get("case_passed") is not True:
+                problems.append("%s: the credential does not report the case as passed" % slot_id)
+                qualified = False
+            if credential.get("assertion") != assertion:
+                problems.append("%s: the credential names another assertion" % slot_id)
+                qualified = False
+            if credential.get("assertion_reached") is not True:
+                problems.append("%s: the credential does not report the assertion as reached"
+                                % slot_id)
+                qualified = False
+            text = capture_result.get("log_text") if isinstance(capture_result, dict) else None
+            if not isinstance(text, str) or not assertion or assertion not in text:
+                problems.append("%s: the recorded log does not contain the required assertion"
+                                % slot_id)
+                qualified = False
     if not qualified:
         # The credential does not belong to this run: the receipt and the
         # failure artefact below it are never read.
@@ -1801,6 +2081,10 @@ def check_terminal_receipt(root, evidence, stage, stage_sha, capture_result, sid
         problems.append("%s: the terminal receipt uses an unsupported runtime format: %s"
                         % (slot_id, receipt.get("format")))
         return receipt
+    # The integer facts of the receipt are checked before they are compared
+    # with the sidecar, with the credential or with the committed event.
+    check_strict_integers(receipt, RUNTIME_RECEIPT_INTS,
+                          "%s: the terminal receipt" % slot_id, problems)
     # The receipt names the run it belongs to: its release, its owner, its
     # generation and its phase are the identity of the stage it closes.
     if receipt.get("release_sha256") != stage_sha:
@@ -1971,8 +2255,8 @@ def check_evidence(root, case_id, evidence, slot, release, release_path, release
         return
     # The credential of this run is read once, at its derived location, and it
     # is the same artefact for the success branch and for the failure branch.
-    credential, credential_digest = read_run_credential(root, evidence, stage, stage_sha,
-                                                        sidecar, sidecar_digest,
+    credential, credential_digest = read_run_credential(root, case_id, evidence, stage,
+                                                        stage_sha, sidecar, sidecar_digest,
                                                         capture_result, problems)
     if credential is None:
         # The credential of this run is refused: the receipt and the failure
@@ -2017,7 +2301,7 @@ def check(release_path, release_sha256, packet_path):
     try:
         release_raw, _identity = read_constrained_bytes(release_file)
     except OSError as error:
-        return ["release file cannot be read: %s" % type(error).__name__]
+        return ["release file cannot be read: %s" % unreadable_reason(error)]
     actual_sha = hashlib.sha256(release_raw).hexdigest()
     if actual_sha != release_sha256:
         return ["RELEASE_SHA256_MISMATCH: expected %s, actual %s" % (release_sha256, actual_sha)]
@@ -2906,7 +3190,8 @@ def self_test():
                 for row in case["evidence"]:
                     if row["slot_id"] == "L1_DIRECT":
                         row["sidecar"] = str(sentinel)
-        reject("external_sidecar_path", external_sidecar, "not the derived location")
+        reject("external_sidecar_path", external_sidecar,
+               "the sidecar path is not the derived location")
 
         def external_capture(broken, fixture):
             sentinel = fixture["root"] / "sentinel-capture"
@@ -2915,7 +3200,8 @@ def self_test():
                 for row in case["evidence"]:
                     if row["slot_id"] == "L1_DIRECT":
                         row["command_capture"] = str(sentinel)
-        reject("external_capture_path", external_capture, "not the derived location")
+        reject("external_capture_path", external_capture,
+               "the capture path is not the derived location")
 
         def credential_sidecar_elsewhere(broken, fixture):
             for case in broken["cases"]:
@@ -2924,17 +3210,19 @@ def self_test():
                         row["expected_failure_artifact"] = str(
                             fixture["captures"]["example-helper-pass-001"]["credential"])
         reject("credential_references_another_credential", credential_sidecar_elsewhere,
-               "not the derived location")
+               "the failure artifact path is not the derived location")
 
         def sidecar_is_a_list(broken, fixture):
             path = Path(fixture["captures"]["example-direct-001"]["sidecar"])
             path.write_text("[]")
-        reject("sidecar_is_not_an_object", sidecar_is_a_list, "not a JSON object")
+        reject("sidecar_is_not_an_object", sidecar_is_a_list,
+               "the sidecar is not a JSON object")
 
         def credential_is_a_list(broken, fixture):
             path = Path(fixture["captures"]["example-helper-fail-001"]["credential"])
             path.write_text("[]")
-        reject("credential_is_not_an_object", credential_is_a_list, "not a JSON object")
+        reject("credential_is_not_an_object", credential_is_a_list,
+               "the run credential is not a JSON object")
 
         def sidecar_inner_differs(broken, fixture):
             path = Path(fixture["captures"]["example-direct-001"]["sidecar"])
@@ -2942,7 +3230,8 @@ def self_test():
             sidecar["inner_exit"] = 5
             sidecar["recorder_wait_returncode"] = 5
             path.write_text(json.dumps(sidecar, indent=2, sort_keys=True))
-        reject("sidecar_inner_differs_from_originals", sidecar_inner_differs, "sidecar")
+        reject("sidecar_inner_differs_from_originals", sidecar_inner_differs,
+               "sidecar inner exit 5 differs from the original capture exit")
 
         def assertion_not_in_log(broken, fixture):
             log = fixture["recorder_dir"] / "example-helper-fail-001.txt"
@@ -3034,8 +3323,12 @@ def self_test():
             state["committed_head"] = {"sequence": state["committed_head"]["sequence"],
                                        "event_id": None}
             path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        # The state relation is proved before the journal below it is read:
+        # a committed head that names no event is refused there first, with
+        # the reason of that relation.  The label and the target of the
+        # negative stay the same.
         reject("the_committed_head_names_no_event", committed_head_names_no_event,
-               "the committed head names no event")
+               "a committed head must name its event")
 
         def broken_journal_line(broken, fixture):
             path = fixture["authority"] / JOURNAL_FILENAME

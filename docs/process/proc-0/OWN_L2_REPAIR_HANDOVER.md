@@ -1324,3 +1324,304 @@ capture_result, problems)`（checker :1076）同形六参逐参转发 ✓、`obs
 ⑦ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **静态补正从未对新字节运行过 ⇒ NOT_RUN，不是 PASS** ✓；
 静态 **153 / 84** 与 032 旧字节实测**不可混谈** ✓；**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓；
 旧 capture 未改未删 ✓；请 MAIN 核齐后发**新的 033** L1（**不得续用 032 release**）✓。
+
+---
+
+## 本轮（post033：完整调用链批次返修，九项同批补齐）— task_9e1ee143dbfb / ctx_f689ff559cab
+
+① **范围**：只改 runner、checker、两个测试文件与两份 OWN 报告；**helper 与其余 651 源、AGENTS、合同、8 pins、
+原 recorder/observer、所有历史 capture、B 文档只读未动** ✓；**未跑任何测试 / CLI / 自检 / helper / FS 能力 /
+服务 / 媒体 / 浏览器 / R6 / 产品** ✓；**未做 Git 变更** ✓；起点 HEAD `7ba8d5de…`（post033 L2 的 REQUEST_CHANGES 对象）✓。
+② **post030 的双 null 修复保持不变**（未回退、未改其正控）✓。
+③ **九项落点（逐项表见 OWN 报告 §53.1）**：P033-05 checker 校验 runner 的**同一张冻结字段表**（必填 state/slot/lease 字段与类型、
+WRITING 必须有完整 lease、slot 非对象先拒、每条 journal detail 必须存在且为对象、终态锚必须是真实终态 action）⇒
+**全局零业务内容读**；P033-03 四层整数事实（journal detail / sidecar / credential / receipt）**先 type 后比较**，
+布尔不作整数；P033-04 指定失败资格（case_id/case_passed/assertion/assertion_reached + **已读 log buffer**）在**读 receipt 之前**判定 ⇒
+该 run 零读、独立 run receipt 必读；P033-02 父链 fsync 的 OSError ⇒ **exit 2 的分类拒绝**（phase/path/errno/type），
+abandon 的**公开诊断**区分 foreign/unknown/gone 并**分列** close+unlink；P033-06 checker 用 `ConstrainedReadError`
+**保留首错与清理错**的 phase/type/errno，所有生产调用点经 `unreadable_reason` 报出；P033-07 底层 /proc 与 boot-id 的失败
+**保留 phase/type/errno/PID**（不再先吞为 None），Popen+log close 双错时**原启动失败为主**；P033-01 `observed_authority`
+与 `command_status` **共用** `stable_authority_snapshot`（无锁起止 + 同 buffer digest 前后复核 + 严格前缀与锚）；
+P033-08 发布语义门**在 commit 自己读到的前缀上**执行（不再两次读）；P033-09 发布锁内**逐字段**比对 slot 的 recorder epoch 与 receipt 的已核 epoch。
+④ **字段 / phase / 入口 / producer 与 checker validator 对照表**见 OWN §53.2（两工具**各写死同一张表**，不互相 import）✓；
+**公共 helper 的 call sites 与错误传播**逐个列在 §53.3 ✓（含 `commit_event` 新参数 `terminal_anchor` **有真实接线** ✓、
+`read_run_credential` 新参数 `case_id`/`capture_result` **有真实接线** ✓、未造无人传的门 ✓）。
+⑤ **静态核（保存后从磁盘重读）**：用例名 admission **161**、handoff **92**（与冻结 HEAD 逐名比对 **removed = []** ✓、无重名 ✓）；
+`self_test` 的 1 正控 + 31 拒绝标签未动 ✓；四文件 AST 通过 ✓、**symtable 零未定义全局** ✓；
+**夹具自查**：合法新 rebind 用既有规则 ✓、外层 exit 与 inner/wait 分开断言 ✓、探针按 run 隔离 ✓、
+故障注入在真实内容 seam 与真实阶段窗口 ✓、每个 fd 恰一次 close ✓、段落行号与实际 SHA 一致 ✓；
+**8 个 protected inputs 逐件未变** ✓，656 recorded_source 中**只有本轮改动的四个文件**与 033 的 release 不同（下一份 release 需按新摘要生成）✓。
+⑥ **摘要**：runner `2cac8ee8…8d643`（5067 行）、checker `4c204faa…6700`（3402 行）、
+admission 测试 `60edb1eb…05fd7`（5805 行、161 用例）、handoff 测试 `b24087ce…2e6`（3682 行、92 用例）、
+helper `292d8615…d326` **未变** ✓；两份 OWN 报告的摘要由交还消息给出 ✓；HEAD 仍 `7ba8d5de…` ✓。
+⑦ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **九项生产改动与 16 条新反例从未对新字节运行过 ⇒ NOT_RUN，不是 PASS** ✓；
+静态 **161 / 92** 与 033 旧字节实测**不可混谈** ✓；**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓；
+旧 capture 未改未删 ✓；请 MAIN 静态核齐后发**新的 034** L1（**不得复用 033 release**）✓。
+
+---
+
+## 本轮（post033 交还静态补齐：新提交参数与全部测试包装链）— task_efdfa1842348 / ctx_c5f40dc5d02f
+
+① **范围**：只改 runner、两个测试文件与两份 OWN 报告（checker 本轮**未改**）；helper、其余 651 源、AGENTS、合同、8 pins、
+原 recorder/observer、所有旧 capture、B 文档**只读未动** ✓；**未跑任何测试 / CLI / 自检 / helper / 动态导入 /
+平台能力 / 服务 / R6 / 产品** ✓；**未做 Git 变更** ✓。
+② **先更正 §53 的记录**：§53 写“改签名处的全部调用方已核”是**错的** ⇒ MAIN 从磁盘读出
+`commit_event` 的生产签名已带 `terminal_anchor`，而 **admission 21 处 + handoff 2 处** `commit_event` 替换
+仍只有旧五参且只转发五参 ⇒ 会 TypeError 或让发布语义门被跳过 ⇒ 本轮改完并把核对换成**可复算的静态审计** ✓。
+③ **改完后的实际状态**：`commit_event` 生产签名 runner :1663（含 `terminal_anchor`），发布路径 :4780 是**唯一**带锚的
+生产调用点，其余 10 个调用点不传锚 ⇒ 23 处替换全部改为**新签名并原值转发 `terminal_anchor`** ✓；
+**故意创建后继事务**的那一处只给新事务传自己的参数、**不带前一个 run 的锚** ✓；
+全量审计：**92 处替换逐个核对（生产签名 → 替换签名 → 转发参数），不兼容清单为空** ✓；
+`read_run_credential`（checker :1743，新增必传 `case_id`/`capture_result`）的唯一生产调用点 :2258 九参齐备、两套件均未替换它 ✓；
+`read_json_and_digest_constrained`（:316）、`compare_slot_epoch`（:2858）、`stable_authority_snapshot`（:2072）
+为新函数，call site 各 1/1/2 处参数齐备 ✓；其余被替换的函数签名未变（runner 侧 84 处、checker 侧 8 处）兼容 ✓。
+④ **相邻回归（已修）**：静态核对稳定快照的调用者与报文时发现 **空 authority** 曾被当成不稳定快照（status 变 BLOCKED，
+原语义是 UNKNOWN）⇒ 已改为 `AUTHORITY_ABSENT` 且稳定；**锁在位时曾提前返回**，使 `observed_authority` 丢掉
+committed head / slot / 原事务锚 ⇒ 已改为照常读取并报告事实，只把 `stable=False`、`reason=LOCK_IN_PLACE` ✓。
+⑤ **静态核与摘要**：用例名 admission **161** / handoff **92**（未增未删未改名，与冻结 HEAD 逐名比对 removed=[] ✓）；
+四文件 AST 通过 ✓、symtable 零未定义全局 ✓；最终 SHA：runner **`3d71b68f…f0ee7`**、
+checker `4c204faa…6700`（未改）、admission 测试 **`5fa43fed…3369ef`**、handoff 测试 **`6146fccc…ade3d2`**、
+helper `292d8615…d326`（未改）✓；HEAD 仍 `7ba8d5de…` ✓、6 modified 全在允许路径内 ✓；8 protected inputs 未变 ✓。
+⑥ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **两处修正从未对新字节运行过 ⇒ NOT_RUN，不是 PASS** ✓；
+静态 161/92 与 033 旧字节实测**不可混谈** ✓；**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓；
+旧 capture 未改未删 ✓；请 MAIN 静态核齐后发**新的 034** L1（**不得复用 033 release**）✓。
+
+---
+
+## 本轮（post034 五处失败：限定测试修正，生产只读）— task_1ea600c6b33d / ctx_7ed7ad168b60
+
+① **范围**：只改 admission 测试与两份 OWN 报告；**生产 runner/checker/handoff/helper 与其余 651 源、8 pins、
+原 recorder/observer、所有旧 capture、B 文档一律只读未动** ✓；**未跑任何测试 / CLI / 自检 / helper / 动态导入 /
+真实 FS 能力 / 服务 / R6 / 产品** ✓；**未做 Git 变更或清理** ✓；起点 034 实测 B1 = 161 tests / 5 failures ✓。
+② **①真实下层不被高层替身绕开**：`REAL_READ_IDENTITY_AFTER_SESSION`（模块级 :76，**在夹具打补丁之前**从已载入的
+测试模块取到，**不另行动态导入**）⇒ 用例显式用**真实** `read_identity_after_session`，EIO 落在**真实底层**
+`read_proc_identity`（child pid 4242）；断言故障命中 > 0、pid 正确、phase `proc_identity`、errno 5、
+**外层 exit 2**、wait 恰一次、outer 0、未 admitted/非 READY；**没有**重新 mock `read_recorder_epoch` 代证 ✓。
+③ **②/③发布门迁移后的精确新拒绝层**：未提交尾与读不出的历史现在由 **commit_event 自己的严格前缀结构检查**拒 ⇒
+reason 为 **`JOURNAL_HISTORY_UNRESOLVED`**（`PUBLICATION_JOURNAL_UNRESOLVED` 已随 P033-08 消失）⇒
+两例改为断言**精确 reason + `detail.problems` 恰为** `["the journal has lines beyond the committed head"]` /
+`["the journal cannot be read: CONSTRAINED_READ_FAILED"]`，并保 fault 恰一次、后续真实 journal 可读、
+原 terminal/receipt、无 run-admitted/READY；**已提交错锚的 `PUBLICATION_EVENT_INTRUDER` 负控与同锚晚取消正控保持不变** ✓；
+**生产未改、双读取门未恢复** ✓。
+④ **④status 的精确拒绝 + 真实观察窗口**：`test_a_status_of_a_state_that_is_rewritten_while_it_is_read_is_not_ready`
+改为断言 **exit 2 + `STATUS_SNAPSHOT_UNSTABLE` + `detail.reason = "state_changed"`**（status 自己的两端复核先拒，
+是它原有的正确拒绝）且**不写任何事件**；**新增** `test_an_observation_of_an_authority_that_a_successor_advances_is_not_ready`
+——**直接调用真实 `observed_authority`**（不 mock 观察结果），**合法后继事务**（真实 `AuthorityLock` + 真实 `commit_event`）
+在 state+journal 读完之后**推进 slot 并释放锁** ⇒ 断言 `stable` 为 False、`snapshot_reason = "STATE_REWRITTEN"`、
+`lock_present` 为 False、原 `run-terminal` 与后继 `run-starting` 都在、无 `run-admitted` ✓。
+⑤ **⑤主 fsync 错 ≠ 清理错**：该场景 close/unlink 都成功 ⇒ `release_errors` **恰为 `[]`**（清理无错），
+主失败 errno 5 保留、`observed_ownership = "foreign"`、`clearance = UNKNOWN`、外来锁不删 ⇒ 断言改为真实行为；
+**另加** `test_an_abandoned_barrier_names_a_close_and_an_unlink_failure`：同一 abandon 内按**真实 fd 身份**分别注入
+close 与 unlink 失败 ⇒ `release_errors` **恰两项**、阶段 `["close","unlink"]`、errno `[9,13]` 可区分、
+**主失败 errno 5 不被覆盖**、未知身份 fd **只 close 一次**、锁不被误删 ⇒ **不把主错填进清理数组凑数** ✓。
+⑥ **生产侧两条 OPEN（不改生产，已写入 OWN §55.2）**：**OPEN-1** 载荷的 `identity_error.detail` 报的是载体
+`RecorderIdentityError`，**原始 `/proc` 读的类型未对外披露**（代码时点：epoch 处理器的 `except OSError` 分支）；
+**OPEN-2** `stable_authority_snapshot` 返回**第一次读到的状态** ⇒ `observed_authority` 的 `admission` 字段
+**仍是那一次读到的值**（快照的 `stable`/`snapshot_reason` 判定是对的，**消费方必须先看判定**）⇒
+新增用例**断言了这个事实**并注明它就是 OPEN，**没有**把用例挪到更早边界假称完成 ✓。
+⑦ **静态完成门**：原 161/92 名字一条未删未改，新增 2 条 ⇒ **admission 163 / handoff 92** ✓；selftest 标签未动 ✓；
+AST 通过 ✓、symtable 零未定义全局 ✓；**94 处替换**逐个核对（生产签名 → 替换签名 → 转发参数）⇒
+**不兼容清单为空** ✓（23 处 `commit_event` 包装仍完整传 `terminal_anchor`，后继事务不带原锚 ✓）；
+夹具属性 `self.fake.calls`/`waits`/`wait_called` **都存在** ⇒ 无新 AttributeError ✓；
+模块级函数引用**不是补丁**、所有新补丁都在上下文管理器内 ⇒ 不串扰 ✓；
+**生产四源未变**（runner `3d71b68f…`、checker `4c204faa…`、handoff 测试 `6146fccc…`、helper `292d8615…`）✓，
+**只改了 admission 测试** ⇒ `52d875ad…15c88a5c` ⇒ **下一份 release 需按新摘要生成** ✓；
+HEAD 仍 `7ba8d5de…` ✓、6 modified + 6 untracked（034 B1 原件）✓、旧 capture 未改未删 ✓。
+⑧ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **五处修正与两条新用例从未对新字节运行过 ⇒ NOT_RUN，不是 PASS** ✓；
+静态 163/92 与 034 旧字节实测**不可混谈** ✓；034 的“生产正确”结论**只限其观察** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓；请 MAIN 核齐后发**新的 035**（**不得续用 034**）✓。
+
+---
+
+## 本轮（post034 两条 OPEN 的生产补齐：原错误类型 / 有效准入事实）— task_dff18ef728c2 / ctx_c60e0c0af5b8
+
+① **范围**：只改 **runner**、admission 测试与两份 OWN 报告；**checker / handoff 测试 / helper / 其余 651 源 / 8 pins /
+契约 / 原 recorder+observer / 所有旧 capture / B 文档一律只读未动** ✓；**未跑任何测试 / CLI / 自检 / helper /
+动态导入 / 真实 FS 能力 / 服务 / R6 / 产品** ✓；**未做 Git 变更或清理** ✓；起点 HEAD `7ba8d5de…` ✓、
+**6 modified + 6 untracked**（034 的 B1 原件）保留 ✓。
+② **OPEN-1（原始错误类型）**：epoch 处理器的 `except OSError` 分支（runner :4218-4254）原来写
+`"detail": type(error).__name__` ⇒ 报的是**载体** `RecorderIdentityError`，载体上的 `type_name` 从未被消费 ⇒
+现在 **`detail` = 原始读的类型**（优先取下层规范化留下的 `identity_error.detail`，其次载体 `type_name`，
+最后 `type(error).__name__` 兜底普通 OSError），**新增 `carrier_type`** = 载体类型；phase / errno / pid /
+missing / epoch / wait-once / 外层退出码 / 主动错误全部保留，**原始错误文本不入载荷**（不泄漏原始路径、
+不当读凭据），**未新增任何权威 / 锁 / 服务调用**；`except Exception` 分支（:4255-4277）**同形**
+（`detail` 一律命名原始失败的类型，文本留在 ordinary_failure 本有的 `message` 字段）；
+**重复记录一致**：`identity_problems[0]`、`recorder_epoch["identity_error"]`、`state.slot["identity_error"]`
+（此前恒为 None）现在是**同一份事实** ✓。
+③ **OPEN-2（有效准入）**：`observed_authority`（runner :2150-2224）把**原始事实**放进
+`state_admission` / `state_blocked_reason`，`admission` / `blocked_reason` 变成**有效视图**：
+快照稳定 ⇒ 原始值；**有锁 ⇒ BLOCKED / LOCK_IN_PLACE**；**状态被改写或历史不可证 ⇒ UNKNOWN / 精确的
+`snapshot_reason`**；⇒ **stable 为 False 时永不是 READY** ✓。消费方逐个核对、**raw 与 effective 互不覆盖**：
+`status`（:3217 起，三个早退分支无原始事实 ⇒ `state_admission="UNKNOWN"`、`state_blocked_reason=None`）、
+`run` 载荷（:5008-5012：state_admission / state_blocked_reason 与 admission / blocked_reason 并列）、
+`failed_transaction_observation`（:2294 只嵌入观察，不改写其字段）；
+**事务自身的优先位仍在**：观察不到时 `AUTHORITY_OBSERVATION_UNAVAILABLE` 第一；
+`COMMIT_CLEANUP_BLOCKED` / `COMMIT_DURABILITY_UNKNOWN` 以**原始值为 READY** 为前提且**优先于**快照的通用判定
+⇒ 既有 `COMMIT_CLEANUP_BLOCKED` 语义不变；**READY 正控不变**（真完成且稳定的发布仍是 READY，handoff 侧同样）。
+**未动**：状态里的 admission 事实本身、原始可见字节**不升级为提交证明**、契约阶段与冻结字段表**零改动**、
+共享快照架构**未重写**、**未新增权威 / 锁** ✓。
+④ **用例改动（只改断言，名字一条未动）**：`test_an_observation_of_an_authority_that_a_successor_advances_is_not_ready`
+此前断言的是 **OPEN 行为本身**（"`admission` 仍是第一次读到的 READY"）⇒ 现在断言 **原始 READY + 有效 UNKNOWN +
+blocked_reason "STATE_REWRITTEN" + stable False**，并显式断言有效值不是 READY；真实观察窗口（合法后继事务推进
+slot 后释放锁）、原 `run-terminal` 与后继 `run-starting` 都在、无 `run-admitted` 全部不变；
+`test_the_original_anchor_is_disclosed_while_a_successor_holds_the_lock` **新增** raw/effective 并列断言
+（observed.state_admission READY / observed.admission BLOCKED / payload.state_admission READY）；
+`test_a_proc_identity_that_cannot_be_read_keeps_its_errno` ⇒ **detail 由 `RecorderIdentityError` 改为
+`OSError`**（原始类型）+ 新增 `carrier_type == "RecorderIdentityError"`；
+`test_a_boot_id_that_cannot_be_read_after_the_child_keeps_its_errno` ⇒ 新增 detail `OSError` + carrier_type；
+`test_an_unreadable_recorder_epoch_keeps_its_errno_and_waits_once` ⇒ 新增 carrier_type `OSError`（兜底）；
+`test_an_ordinary_error_after_the_child_is_a_structured_refusal` ⇒ 新增 detail `RuntimeError` +
+**slot 与 epoch 的 identity_error 相等**；`test_an_ordinary_error_after_the_child_never_skips_the_owner_wait`
+⇒ 文本断言由 `detail` 改到 `message`（**文本仍被保留且仍被断言**）+ 新增 detail `RuntimeError` ✓。
+⑤ **静态完成门**：**admission 163 / handoff 92**，与冻结 HEAD 逐名比对 **removed = []**、无重名 ✓，
+本轮**未新增/未删除/未改名**任何用例；selftest 标签未动 ✓；四文件 **AST 通过** ✓、**symtable 零未定义全局** ✓；
+**94 处替换**逐个核对（生产签名 → 替换签名 → 转发参数）⇒ **不兼容清单为空** ✓（本轮**生产签名零改动**，
+23 处 `commit_event` 包装仍完整传 `terminal_anchor` ✓）。
+⑥ **五源摘要（从磁盘重读后计算）**：runner **`b00d7ae8724b0d8f5f7724fd2122f15260da94f8a8f8451e7081ed80237e91d6`**
+（5132 行，**本轮已改**）、checker `4c204faa0cd6aebb77b787e47a99999d0eb688a26ae551df71700022fef86700`（未动）、
+admission 测试 **`e7af4bec225c31ee8a239ace4779dab634f8c8a93b6e013e4f024126e9d9c34d`**（6039 行，**本轮已改**）、
+handoff 测试 `6146fccc3a9ab07abbe218017a4a1f20e278b99c7e8c769e814585f7d6ade3d2`（未动）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（未动）；
+OWN 报告 `105704d005df757b5e303e7999077e8ed623f7eb159b5bfa0c23225a82d0f787`（6071 行，§56）；
+HEAD 仍 `7ba8d5de…` ✓、6 modified + 6 untracked ✓、旧 capture 未改未删 ✓；
+**改了生产 ⇒ 034 的 release 仍钉着旧字节 ⇒ 下一份 release 须按新摘要生成** ✓。
+⑦ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **四处生产改动区域（观察 / status / run 载荷 / epoch 处理器）与七处用例改动从未对新字节运行过 ⇒
+NOT_RUN，不是 PASS** ✓；静态 163 / 92 与 034 旧字节实测**不可混谈** ✓；034 的“生产正确”结论**只限其观察** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓；请 MAIN 核齐后发**新的 035**
+（**不得续用 034 release**）✓。
+
+---
+
+## 本轮（post035 三处夹具修正：合法后继 / 精确快照时点 / owned close 计数）— task_9cccb05a10e8 / ctx_e3f9130e245f
+
+① **范围**：只改 **admission 测试**与**两份 OWN 报告**；**生产 runner/checker/handoff/helper 与 651 源 / 8 pins /
+合同 / 旧捕获 / 原 recorder+observer / B 全只读未动** ✓；**WRITE_ONLY：未跑任何测试 / CLI / 自检 / helper /
+动态导入 / 真实 FS 能力 / 服务 / R6 / 产品** ✓；**未做 Git 变更或清理** ✓；HEAD 仍 `7ba8d5de…` ✓、
+**6 modified + 12 untracked**（034 与 035 的 B1 原件）保留 ✓；起点事实取自 MAIN 的
+`MAIN_CAPTURE_VERIFICATION.json`（B1 = 163 tests / 2F+1E、outer 2 / inner 1 / wait 1 / CLEAN /
+metadata_ok false、B2/B3 NOT_RUN、`current_hash_mismatches: []`）✓。
+② **①status 例不再写非法后继 state**：夹具改为**真实合法后继** —— 新增**测试内 helper**
+`commit_a_legal_successor`（**类内方法，两个用例共用**；真实形参 `self, authority,
+run_id="run-successor", command_id="direct", basename="capture-successor"`；闭包只读 `run_delivery` 与
+`Path`、写 `self`；**无全局状态**），它用**真实 `AuthorityLock` + 真实 `commit_event`** 推进 slot
+（STARTING 字段齐全、`terminal=None`、`publication=NONE`、**沿用原 binding** 的
+release_sha256/owner_task/generation、head 与 journal 由生产自己接上）并**释放锁**（helper 结束前断言
+锁已不存在、新 state 可读且准入 BLOCKED）⇒ 不再手写 state/journal；
+目标仍是 **exit 2 / `STATUS_SNAPSHOT_UNSTABLE` / `detail.reason = state_changed`**；
+**status 无写与后继事件分别计数**（journal 记录数 = 前 + 1，新增那条 `action=run-starting`、
+`detail.run_id=run-successor`）⇒ 不再用「后继不存在」掩盖 status 无写 ✓。
+③ **②观察窗口命中 `STATE_REWRITTEN`**：夹具改为**包装真实 `committed_journal_records`** —— 先取
+**旧 state 对应的真实完整 records/problems**（断言无 problems ⇒ 旧前缀合法），**再**做同一 helper 的
+**真实合法后继**（真实锁 + 真实 commit + 真实释放），**最后返回原来那份真实结果** ⇒
+**没有把结果 mock 成所需值**；观察者已读完 state + journal，第二次 state 摘要读到新值 ⇒
+`snapshot_reason` 与 `blocked_reason` **都是 `STATE_REWRITTEN`**、`stable` 为 False、
+`state_admission` **READY**（原始）/ `admission` **UNKNOWN**（有效）且非 READY、原 `run-terminal` 与
+后继 `run-starting` 都在 journal ✓。**重入守卫**：两处调用点各有独立守卫（status 例
+`successor["done"]` + `reads["n"] == 2`；observation 例 `successors["n"] == 0` 且**先置 1 再调后继**），
+后继自己的 commit 会回到被包装的读/前缀读，守卫使其不再触发 ✓。
+**按 run 计数**：原用例「journal 里没有 `run-admitted`」与事实不符（首个 run 确实发布了一次，见 035
+日志 observation 的 `committed_action=run-admitted`、`state_admission=READY`）⇒ 改为**整链恰 1 条
+`run-admitted` 且属于 `run-a`**、**后继自己的事件恰 1 条且只是它的 `run-starting`**、`run-starting` 共 2 条 ✓。
+④ **③owned close 计数**：注入只落在**owned 句柄的关闭语义区间** —— 包装真实 `_close_handle` 设置
+「当前正在关闭 owned lock fd」的上下文并**原样转发真实 helper**（`fd` 与 `role` 完整转发），
+`os.close` 的实际 seam **仅在该区间**故障（errno 9）；**读回句柄照常关闭**并按各自身份单独计数
+（`closes["readback"]`）⇒ `closes["owned"] == 1`（**原 owner 句柄恰关一次**）、`closes["readback"] >= 1`；
+**关于 fd 号重用**：注入**不以 fd 号为键**，窗口内不含任何其它 open/close ⇒ 号不可能在窗口内被重用，
+窗口本身即「谁在关这个句柄」的证明 ✓；`release_errors` 阶段 `["close","unlink"]`、errno `[9,13]`、
+**主 fsync errno 5**、`clearance == HELD`、外来锁不删、无 child 全部保留 ✓；补丁只在上下文管理器内、
+只在这一条用例生效，既有另两处 `_close_handle` 替换（:1903、:3783）未动 ✓。
+⑤ **静态完成门**：**admission 163 / handoff 92**，与冻结 HEAD 逐名比对 **removed = []**、无重名 ✓，
+本轮**未新增/未删除/未改名**任何用例（新增的是**非 test 前缀**的 helper 方法）✓；selftest 标签未动 ✓；
+AST 通过 ✓、**symtable 零未定义全局** ✓；**95 处替换**逐个核对（生产签名 → 替换签名 → 转发参数）⇒
+**不兼容清单为空** ✓（本轮新增的 `committed_journal_records`（authority, head）与 `_close_handle`（fd, role）
+与生产签名逐字一致，真实 helper 以原参数转发）✓。
+⑥ **五源摘要（磁盘重读）**：runner `b00d7ae8724b0d8f5f7724fd2122f15260da94f8a8f8451e7081ed80237e91d6`
+（**未动**）、checker `4c204faa0cd6aebb77b787e47a99999d0eb688a26ae551df71700022fef86700`（**未动**）、
+admission 测试 **`8d4c13a431b108eaa1182a75fefee8608ff249d5740aac889a06fb6118bda63b`**（**本轮已改**）、
+handoff 测试 `6146fccc3a9ab07abbe218017a4a1f20e278b99c7e8c769e814585f7d6ade3d2`（**未动**）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**）
+⇒ 四个只读源的摘要与 035 release 所钉**完全一致** ✓；OWN 报告 `941493ee78499c66eaf7bd7764e333b9d9c53bd0954b32d5d48a4682bf724385`（6184 行，§57）。
+⑦ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **三处夹具修正与新增 helper 从未对新字节运行过 ⇒
+NOT_RUN，不是 PASS** ✓；静态 163/92 与 035 实测**不可混谈** ✓；035 的结论**只限其观察** ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓。本轮**只改测试与 OWN** ⇒
+**生产字节未变**（035 的 release 仍钉着同一生产字节），但 **035 的 capture 名已被占用**
+⇒ 请 MAIN 核齐后发**新的 036**（**不得复用 `proc0-l1-*-035` 的 capture 名**）✓。
+
+---
+
+## 本轮（post036 十处失败同批修正：类型/绑定分开、分支读取分层、自检全表对齐）— task_c431644a21c1 / ctx_209935e2a036
+
+① **范围**：只改 **checker（仅 self_test 的 expect 字符串）**、**handoff 测试**与**两份 OWN 报告**；
+**runner / admission 测试 / helper / 其余 651 源 / 8 pins / 合同 / 旧捕获 / 原 recorder+observer / B 全只读未动** ✓；
+**WRITE_ONLY：未跑任何测试 / CLI / self_test / helper / 动态导入 / 真实 FS 能力 / 服务 / R6 / 产品** ✓；
+**未做 Git 变更或清理** ✓；HEAD 仍 `7ba8d5de…` ✓、**6 modified + 24 untracked**（034/035 B1 与 036 B1/B2 共 24 件原件）全保 ✓；
+起点事实取自 MAIN 的 `MAIN_CAPTURE_VERIFICATION.json`（B1 163/0/0 metadata_ok true、B2 92 tests/10F、B3 NOT_RUN、R6 NOT_RUN、
+`current_hash_mismatches: []`）✓。
+② **先核准确依赖层（032 的「读了 14 件 ⇒ 生产错误」不直接采纳）**：真实顺序是
+`check_stage_release → check_slot_chain → check_failure_artifact_declaration → check_capture →
+check_sidecar → read_run_credential → check_terminal_receipt → check_failure_artifact`，
+**一个 slot 被拒只结束它自己那条分支** ⇒ **capture 六件与 sidecar 原内容在 sidecar 失败前已读是合法的**，
+被拒的 sidecar 只让**本 run 的** credential/receipt/failure artefact 不再被读，**别的 run 的合法证据照读**
+⇒ 036 的「14 件」**不是生产缺陷**；**checker 的生产读取流程与 validator 零改动** ✓。
+③ **十处修正（逐个映射见 OWN §58.3）**：① 关系诊断改为现生产的精确措辞
+（`the authority phase must follow the live slot` + 并列断言 `a ready state cannot hold a live slot`，
+**不泛化为任意 error**，全局零业务证据保留）；② sequence 例改为字段矩阵的真实措辞
+`the authority field sequence is not an integer`（关系层那条在该顺序下不可达），
+**生产严校验未放宽**；③/④ terminal 与 admission 的 `generation` 改为**同类型错值**（原 int **+1**），
+`rewrite_journal` 的缺省值即为此（**类型拒绝仍由既有严格类型例证明，旧 binding 义务未丢**），
+命中 `the terminal/admission event does not carry generation`；⑤⑥ credential 的 `inner_exit`/`generation`
+同样改为**合法整数错值**，命中 `the credential inner exit differs from the sidecar` /
+`the credential belongs to another generation`；⑦ 循环后的独立 `inner_exit` probe 也用**类型正确的错值**
+（**精确 sidecar 差异、目标 receipt 零读、独立 run receipt 仍读**，每轮恢复原字节、hash 级联前置说明保留）；
+⑧ sidecar 的 `generation` 同理 ⇒ `the sidecar belongs to another generation`；
+⑨ sidecar 关闭故障例：故障窗口**绑定目标 run**（`chain-run-pass`），**独立 run 的 sidecar 在窗口外不被注入**、
+**不按共享 dev/ino 波及读回与别的 run**，**祖先 fd 恰关一次**（`hits == 1`），
+断言改为**按路径**：目标 credential / receipt **未被读**、独立 run 的 receipt **仍被读**，
+并补**正控**（同一次用例里先跑正常链，断言目标 sidecar 与独立 receipt 都被读）+ 恢复后正控 ⇒
+**未把 checker 改成「第一错全链停」**；⑩ checker 的 `self_test()` 标签
+`the_committed_head_names_no_event` 的旧预期属于**journal 层**而**状态关系层先拒**
+⇒ 标签与反例目标**保留**，预期改为真实先到的 `a committed head must name its event`。
+④ **self_test 32 标签全表静态对照（OWN §58.4）**：正控 1 条仍要求**真实** `check == []`；
+**31 条拒绝标签名与数量全保**，逐条映射真实 validator 与目标诊断；
+**6 处 expect 被收紧**到该标签自己的诊断（`the sidecar path is not the derived location` /
+`the capture path is not the derived location` / `the failure artifact path is not the derived location` /
+`the sidecar is not a JSON object` / `the credential is not a JSON object` /
+`sidecar inner exit 5 differs from the original capture exit`），
+**1 处修正**（committed head 的关系层措辞）；**没有任何 expect 被弱化成任意非空、没有标签被删、
+没有 mock `check` 的结果**；合成 fixture 的 state 17 字段与类型、严格整数、资格前置等前提**逐项静态核对合法** ✓。
+⑤ **静态完成门**：**admission 163 / handoff 92**（removed=[]、无重名、未增删改名任何用例）✓；
+selftest 的 1 正控 + 31 拒绝标签未动 ✓；四文件 **AST 通过** ✓、**symtable 零未定义全局** ✓；
+**95 处替换**逐个核对 ⇒ **不兼容清单为空** ✓（新包装 `armed_check_sidecar(root, evidence, stage,
+stage_sha, capture_result, problems)` 与生产 `check_sidecar` 的六个位置参数**逐字一致**且按原参数转发 ✓，
+`failing_close(fd, *args, **kwargs)` 亦原值转发 ✓）。
+⑥ **五源摘要（磁盘重读）**：runner `b00d7ae8724b0d8f5f7724fd2122f15260da94f8a8f8451e7081ed80237e91d6`（**未动**）、
+checker **`e8c5759948d75f037dca40d5587694a41b78a17c353126a5dfe639ae136f6578`**（**已改：仅 self_test 的 7 处 expect + 2 行注释**）、
+admission 测试 `8d4c13a431b108eaa1182a75fefee8608ff249d5740aac889a06fb6118bda63b`（**未动**）、
+handoff 测试 **`5987dc50ffccc8fb822a461c77e9461b32d5413acd21116803da5591a9307a97`**（**已改**）、
+helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（**未动**）
+⇒ 三个只读源与 036 release 所钉一致 ✓；**checker 与 handoff 测试的 pin 已过期 ⇒ 037 必须重新钉** ✓；
+OWN 报告 `16cf3ea62646b7d66fd47e07f9c171d51a5e36cad8a3e33c1ae169da809bb8ce`（6328 行，§58）。
+⑦ **未执行与不得声称**：本轮**一次都没跑过** ⇒ **十处修正与 32 标签对照从未对新字节运行过 ⇒ NOT_RUN，不是 PASS** ✓；
+**静态全表审查 ≠ 运行全过** ✓；036 的实测只证明它自己那套字节 ✓；
+**不签独立 L2 / 阶段 / 业务 PASS** ✓，**不推进 L2/L3/R6** ✓；
+**B3 仍待新的 037 的独立命令**（B2 里的 self_test 调用不是 B3 的结论）✓。
+请 MAIN 核齐后发**新的 037**（**不得复用 `proc0-l1-*-036` 的 capture 名**，须按本轮新字节重新钉 release）✓。
+
+---
+
+## 本轮（post037 单点 selftest 期望拼写修正，WRITE_ONLY）— task_d0462507ca61 / ctx_3fc5b5ed0b1c
+
+① **范围**：只改 `tools/check-delivery-spec.py` 里 `self_test` 的 `credential_is_not_an_object`
+**这一条 expect 字符串**（`the credential is not a JSON object` → **`the run credential is not a JSON object`**，
+生产 `read_run_credential` 的真实诊断在 :1771）+ 两份 OWN 各一段简短事实；**其余源 / 测试 / helper /
+合同 / 8 pins / 原 recorder+observer / 旧票 / 所有 capture / B 全只读未动** ✓；
+**未跑任何测试 / CLI / selftest / helper / 动态导入 / FS 能力 / 服务 / R6** ✓；**未 Git、未清理** ✓；
+HEAD 仍 `7ba8d5de…` ✓、**6 modified + 36 untracked**（034/035 B1、036 B1/B2、037 B1/B2 共 36 件原件）全保 ✓。
+② **静态证明**：diff **1 删 1 增**；57 个顶层函数中**只有 `self_test` 的 AST 变了**，
+`read_run_credential` / `check` / `check_sidecar` / `read_constrained_bytes` 等**生产函数 AST 逐字不变**、
+模块级语句不变 ✓；**标签名 / 顺序 / 32 标签计数（1 正控 + 31 拒绝）/ 正控 / 其余 30 条 expect 未改** ✓；
+**163 / 92 用例名未变** ✓；AST 通过 ✓、symtable 零未定义全局 ✓。
+③ **更正事实**：上一轮 OWN §58.4 的「32 标签全表静态对照」**在这一行上是遗漏**（按同族措辞类推、
+没有逐条从磁盘读生产那条消息本身）⇒ 该表其余行**未重新逐条复核**，**不作「全表已核」的宣称**。
+④ **未执行**：B1/B2/B3、self_test 全部 **NOT_RUN**；**B3 仍 NOT_RUN**；**L2 仍 REQUEST_CHANGES**，
+**不据此宣称生产无缺陷** ✓；新 **038** 票才可执行（**不得复用 `proc0-l1-*-037` 的 capture 名**）。
