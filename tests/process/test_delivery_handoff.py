@@ -449,6 +449,10 @@ class HandoffCase(unittest.TestCase):
                 helper.validate_barrier_markers(str(area), "run-002")
 
 
+# A sentinel that tells a field that is missing from a field that is null.
+_REMOVED = object()
+
+
 class ChainRecorder:
     """Writes the six original pieces the way the original recorder does."""
 
@@ -926,7 +930,8 @@ class ChainCase(unittest.TestCase):
         # therefore refused there, with that reason, and not with the
         # per-field diagnosis of the event itself.
         earlier_refusal = {
-            "run_id": "REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor names another run",
+            "run_id": "REJECTED_JOURNAL_BROKEN: the admission event binds a "
+                      "terminal of another run",
         }
         layout = self.chain_evidence_layout()
         for field in fields:
@@ -992,7 +997,8 @@ class ChainCase(unittest.TestCase):
         # other six identity fields are compared one by one and the last
         # three bind the receipt of this run.
         expected = {
-            "run_id": "%s: no committed run-admitted event publishes this run" % target_slot,
+            "run_id": "REJECTED_JOURNAL_BROKEN: the admission event binds a "
+                      "terminal of another run",
             "command_id": "%s: the admission event does not carry command_id" % target_slot,
             "capture_basename":
                 "%s: the admission event does not carry capture_basename" % target_slot,
@@ -1001,9 +1007,11 @@ class ChainCase(unittest.TestCase):
             "generation": "%s: the admission event does not carry generation" % target_slot,
             "phase": "%s: the admission event does not carry phase" % target_slot,
             "terminal_event_id":
-                "%s: the admission event does not bind the receipt terminal event" % target_slot,
+                "REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission "
+                "event names another event",
             "terminal_sequence":
-                "%s: the admission event does not bind the receipt sequence" % target_slot,
+                "REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission "
+                "event names another sequence",
             "receipt_sha256":
                 "%s: the admission event does not bind the receipt digest" % target_slot,
         }
@@ -3538,11 +3546,13 @@ class ChainCase(unittest.TestCase):
                          "the restored chain is admissible again")
 
     def test_a_terminal_anchor_that_names_another_event_of_the_same_run_is_refused(self):
-        """The anchor of the slot may not name another event of its own run.
+        """The anchor of a published slot may not name another event of its run.
 
-        The anchor of the slot points at the starting event of the same run:
-        the anchor names an event that is not a terminal one and the history
-        is refused before any business evidence is read.
+        The premise is a chain that really published itself: the slot of the
+        authority is published, so the rule of the published slot is the rule
+        that refuses its anchor.  The anchor of the slot points at the
+        starting event of the same run: that event is not a run terminal and
+        the history is refused before any business evidence is read.
         """
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
@@ -3559,6 +3569,8 @@ class ChainCase(unittest.TestCase):
                     and (record.get("detail") or {}).get("run_id")
                     == (state.get("slot") or {}).get("run_id")]
         self.assertEqual(len(starting), 1, "the chain has one starting event of the run")
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the slot of the chain is published: %s" % state)
         state["slot"]["terminal"] = {"event_id": starting[0]["event_id"],
                                      "sequence": starting[0]["sequence"]}
         state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
@@ -3566,7 +3578,7 @@ class ChainCase(unittest.TestCase):
             problems, read_paths = self.check_with_read_probe(final_path, final_sha,
                                                               packet_path)
             self.assertTrue(problems, "the anchor of another event is refused")
-            self.assertTrue(any("the slot terminal anchor names an event that is not a terminal"
+            self.assertTrue(any("the published slot is bound to an event that is not a run terminal"
                                 in problem for problem in problems),
                             "the exact refusal reason must be reported: %s" % problems)
             self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
@@ -5121,6 +5133,180 @@ class ChainCase(unittest.TestCase):
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored chain is admissible again")
 
+
+    # ------------------------------------------------------------------
+    # P048-02: the identity of the events of the strict history
+    # ------------------------------------------------------------------
+
+    def rewriting_the_detail_of_an_action(self, action, run_id, field, value):
+        """Write one field of the detail of one event of the history.
+
+        The event id, the sequence, the action and every other field of
+        that record stay exactly as they were, so the history is still
+        continuous and only the fact under test is broken.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        for record in records:
+            if (record.get("action") == action
+                    and (record.get("detail") or {}).get("run_id") == run_id):
+                detail = dict(record.get("detail") or {})
+                if value is _REMOVED:
+                    detail.pop(field, None)
+                else:
+                    detail[field] = value
+                record["detail"] = detail
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+
+    def test_an_admission_with_a_broken_nested_anchor_is_refused_before_any_evidence(self):
+        """The nested anchor of a publication is the identity of its terminal.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only the nested anchor of one admission event changes: it
+        is a null, it is not an object, it names another event or it names
+        another sequence.  The strict history refuses each of them before
+        a single piece of evidence is read and the restored chain is
+        admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain is admissible before the change")
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        layout = self.chain_evidence_layout()
+        admitted = [record for record in
+                    [json.loads(line) for line in
+                     original.decode("utf-8").splitlines() if line.strip()]
+                    if record.get("action") == "run-admitted"]
+        self.assertTrue(admitted, "the chain publishes at least one run")
+        anchor = (admitted[0].get("detail") or {}).get("terminal_anchor")
+        self.assertIsInstance(anchor, dict, "the published anchor is an object: %s" % anchor)
+        broken = (
+            ("a null anchor", None),
+            ("an anchor that is not an object", "not-an-anchor"),
+            ("an anchor of another event",
+             {"event_id": "evt-another-terminal", "sequence": anchor.get("sequence")}),
+            ("an anchor of another sequence",
+             {"event_id": anchor.get("event_id"), "sequence": int(anchor.get("sequence")) + 1}),
+            ("an anchor whose sequence is not a strict integer",
+             {"event_id": anchor.get("event_id"), "sequence": float(anchor.get("sequence"))}),
+        )
+        try:
+            for label, value in broken:
+                with self.subTest(anchor=label):
+                    self.rewriting_the_detail_of_an_action(
+                        "run-admitted", (admitted[0].get("detail") or {}).get("run_id"),
+                        "terminal_anchor", value)
+                    problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                                      packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken history is refused: %s" % (label, problems))
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem
+                                        for problem in problems),
+                                    "%s: the broken history is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+
+    def test_a_no_child_terminal_without_a_valid_run_is_refused_before_any_evidence(self):
+        """The run of a terminal that never had a child is a real run.
+
+        The premise is a chain with a run whose child was never started.
+        Only the run of that historical terminal changes: it is a null, it
+        is missing, it is another type or it is empty.  The strict history
+        refuses each of them before a single piece of evidence is read and
+        the restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_unobserved_exit_chain(
+            middle="no_child")
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain is admissible before the change")
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        layout = self.chain_evidence_layout()
+        broken = (
+            ("a null run", None),
+            ("a missing run", _REMOVED),
+            ("a run of another type", 12345),
+            ("an empty run", ""),
+        )
+        try:
+            for label, value in broken:
+                with self.subTest(run=label):
+                    self.rewriting_the_detail_of_an_action(
+                        "run-no-child", "chain-run-fail", "run_id", value)
+                    problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                                      packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken history is refused: %s" % (label, problems))
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem
+                                        for problem in problems),
+                                    "%s: the broken history is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P048-01: the current slot of the authority
+    # ------------------------------------------------------------------
+
+    def test_a_published_slot_anchored_to_another_action_is_refused_before_any_evidence(self):
+        """The current slot of the authority is bound to the terminal that qualified.
+
+        The premise is a chain of two real runs whose last run was really
+        published.  Only the action of the committed terminal of that run
+        changes into the action of a run that never had a child: the
+        authority contradicts itself and the checker refuses it before a
+        single piece of evidence is read.  The restored chain is
+        admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain is admissible before the change")
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        layout = self.chain_evidence_layout()
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        anchor = (state.get("slot") or {}).get("terminal") or {}
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the slot of the chain is published: %s" % state)
+        try:
+            records = [json.loads(line) for line in
+                       original.decode("utf-8").splitlines() if line.strip()]
+            for record in records:
+                if record.get("event_id") == anchor.get("event_id"):
+                    record["action"] = "run-no-child"
+            journal.write_text("".join(
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                for record in records))
+            problems, read_paths = self.check_with_read_probe(final_path, final_sha,
+                                                              packet_path)
+            self.assertTrue(problems, "the contradictory authority is refused: %s" % problems)
+            self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem
+                                or "REJECTED_UNSTABLE_AUTHORITY" in problem
+                                for problem in problems),
+                            "the broken relation is named: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence is read below the refusal: %s" % read_paths)
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
 
 
 if __name__ == "__main__":

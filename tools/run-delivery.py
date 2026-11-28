@@ -1767,15 +1767,36 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
             terminal_anchor.get("event_id"),
             terminal_anchor.get("sequence"),
             terminal_anchor.get("run_id"))
+    if action == "run-admitted":
+        # The publication is judged on the very prefix that it appends to:
+        # the terminal that it binds must be the terminal of a run that
+        # really qualified, and a late or a broken terminal never publishes.
+        published_slot = new_state.get("slot") if isinstance(new_state, dict) else None
+        published_slot = published_slot if isinstance(published_slot, dict) else {}
+        published_anchor = published_slot.get("terminal")
+        published_anchor = published_anchor if isinstance(published_anchor, dict) else {}
+        published_record = committed_terminal_record_of(records, published_anchor.get("event_id"))
+        qualification = terminal_publication_problems(
+            published_record, published_slot.get("run_id"))
+        if published_record is not None \
+                and published_record.get("sequence") != published_anchor.get("sequence"):
+            # The anchor and the event that it names are the same fact: the
+            # sequence of the one is the sequence of the other.
+            qualification.append("the terminal that the publication binds has another sequence")
+        if qualification:
+            raise AdmissionError("TERMINAL_NOT_QUALIFIED",
+                                 {"problems": qualification,
+                                  "commit_observation": _not_committed_observation(
+                                      "TERMINAL_NOT_QUALIFIED")})
     if expected_promises is not None:
         # The promises of the terminal that this publication binds are
         # proved on the very prefix that this transaction appends to: the
         # read that proves the history proves the promises as well, and no
         # other read may replace it.
+        promise_record = committed_terminal_record_of(
+            records, (terminal_anchor or {}).get("event_id"))
         promise_problems = committed_promise_problems(
-            expected_promises,
-            committed_terminal_detail_of(
-                records, (terminal_anchor or {}).get("event_id")))
+            expected_promises, (promise_record or {}).get("detail"))
         if promise_problems:
             raise AdmissionError("PROMISED_ARTEFACT_CHANGED",
                                  {"artefacts": promise_problems,
@@ -2112,9 +2133,17 @@ def validate_slot_anchor(state, records):
     record = records[sequence - 1]
     if record.get("event_id") != event_id:
         problems.append("the slot terminal anchor names another event")
-    if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+    if slot.get("publication") in ("PENDING", "COMMITTED"):
+        # The current slot of the authority is a fact of its own: a slot
+        # whose publication is open or committed is bound to the terminal of
+        # a run that really qualified.  It is the rule that the publication
+        # itself uses, proved on the committed history of this authority.
+        for problem in terminal_publication_problems(record, None, "the published slot"):
+            problems.append(problem)
+    elif record.get("action") not in TERMINAL_EVENT_ACTIONS:
         # The anchor of a slot is the identity of the terminal event of that
-        # run: it may not name another kind of event.
+        # run: it may not name another kind of event.  A slot that is not
+        # published may anchor a run that never had a child.
         problems.append("the slot terminal anchor names an event that is not a terminal")
     detail = record.get("detail")
     if not isinstance(detail, dict):
@@ -3015,14 +3044,17 @@ def committed_promise_problems(promised, detail):
     problems = []
     if not isinstance(detail, dict):
         return ["the committed terminal carries no detail"]
-    for name, field in (("the sidecar", "sidecar_sha256"),
-                        ("the credential", "credential_sha256")):
-        expected = (promised.get(name) or (None, None))[1]
+    for name, field, path_field in (("the sidecar", "sidecar_sha256", "sidecar"),
+                                    ("the credential", "credential_sha256", "credential")):
+        expected_path, expected = promised.get(name) or (None, None)
         committed = detail.get(field)
+        committed_path = detail.get(path_field)
         if expected is None:
             # This run promised nothing of that kind: the terminal must not
             # carry a digest of it either.
             if committed is not None:
+                problems.append("%s was committed by the terminal but not by this run" % name)
+            if committed_path is not None:
                 problems.append("%s was committed by the terminal but not by this run" % name)
             continue
         if committed is None:
@@ -3031,10 +3063,22 @@ def committed_promise_problems(promised, detail):
             problems.append("%s is not committed as a digest by the terminal" % name)
         elif committed != expected:
             problems.append("%s was promised twice with two different digests" % name)
+        # The path is the same fact as the digest: the terminal must name
+        # the very path that this run derived and not another one.
+        if committed_path is None:
+            problems.append("%s is not committed with a path by the terminal" % name)
+        elif not isinstance(committed_path, str) or not committed_path:
+            problems.append("%s is not committed with a path by the terminal" % name)
+        elif str(expected_path) != committed_path:
+            problems.append("%s was committed with another path by the terminal" % name)
     committed_pieces = detail.get("capture_digests")
     if not isinstance(committed_pieces, dict):
         problems.append("the original pieces are not committed by the terminal")
         return problems
+    if set(committed_pieces) != set(CAPTURE_SUFFIXES):
+        # The six original pieces are the frozen set: a terminal that names
+        # another one is not the promise of this run.
+        problems.append("the original pieces of the terminal are not exactly the six pieces")
     for suffix in CAPTURE_SUFFIXES:
         expected = (promised.get("the capture piece " + suffix) or (None, None))[1]
         if expected is None:
@@ -3051,24 +3095,58 @@ def committed_promise_problems(promised, detail):
     return problems
 
 
-def committed_terminal_detail_of(records, event_id):
-    """The detail of the terminal event that the proved records hold.
+def terminal_publication_problems(record, run_id=None, label="the publication"):
+    """The reasons why a terminal event may not publish the run it belongs to.
+
+    A publication is bound to the terminal of a run that really qualified:
+    the event is the terminal of a run that had a child, its metadata is
+    certified, its resource is clean, the exit and the wait of that run are
+    the ones that were really observed, and the run of the event is the run
+    that publishes.  A run that never had a child has a terminal of its own
+    shape and it never reaches a publication.
+
+    The label says which fact is checked: the publication of this run, or
+    the published slot of the authority that holds it.  Both use this one
+    rule, so neither of them can hold a condition that the other does not.
+    """
+    problems = []
+    if not isinstance(record, dict):
+        return ["%s names no terminal record" % label]
+    if record.get("action") != "run-terminal":
+        problems.append("%s is bound to an event that is not a run terminal" % label)
+    detail = record.get("detail")
+    if not isinstance(detail, dict):
+        return problems + ["the committed terminal carries no detail"]
+    if detail.get("metadata_ok") is not True:
+        problems.append("the terminal that %s binds does not certify its metadata" % label)
+    if detail.get("resource_status") != "CLEAN":
+        problems.append("the terminal that %s binds does not have a clean resource" % label)
+    if not _is_strict_int(detail.get("inner_exit")):
+        problems.append("the terminal that %s binds does not carry the exit it observed" % label)
+    if not _is_strict_int(detail.get("outer")):
+        problems.append("the terminal that %s binds does not carry the wait it observed" % label)
+    if run_id is not None and detail.get("run_id") != run_id:
+        problems.append("the terminal that %s binds belongs to another run" % label)
+    return problems
+
+
+def committed_terminal_record_of(records, event_id):
+    """The terminal record that the proved records hold.
 
     The records are the prefix that was really read: the terminal of this
-    run is looked up in them and its detail is the promise of that
-    transaction.  A terminal that is not in them has no detail at all.
+    run is looked up in them and its record is the promise of that
+    transaction.  A terminal that is not in them has no record at all.
     """
     if event_id is None:
         return None
     for record in records:
         if isinstance(record, dict) and record.get("event_id") == event_id:
-            detail = record.get("detail")
-            return detail if isinstance(detail, dict) else None
+            return record
     return None
 
 
-def committed_terminal_detail(authority, head, event_id, run_id=None):
-    """The detail of the terminal event that the head names.
+def committed_terminal_record(authority, head, event_id, run_id=None):
+    """The terminal record that the head names.
 
     The strict prefix of the authority is read once and the terminal that
     the slot anchors is found in it: the digests that it promised are the
@@ -3084,22 +3162,17 @@ def committed_terminal_detail(authority, head, event_id, run_id=None):
     records, problems = committed_journal_records(authority, head or {})
     if problems:
         raise AdmissionError("JOURNAL_HISTORY_UNRESOLVED", {"problems": problems})
-    for record in records:
-        if not (isinstance(record, dict) and record.get("event_id") == event_id):
-            continue
-        if record.get("action") not in TERMINAL_EVENT_ACTIONS:
-            # The event that the slot anchors is not a terminal event: the
-            # terminal of this run is not in the history that was proven.
-            return None, ["the anchored event is not a terminal event"]
-        detail = record.get("detail")
-        if not isinstance(detail, dict):
-            # A detail that is not an object is a broken record: it is
-            # never read as an empty detail.
-            return None, ["the terminal event has no detail"]
-        if run_id is not None and detail.get("run_id") != run_id:
-            return None, ["the anchored terminal belongs to another run"]
-        return detail, []
-    return None, ["the terminal event is not in the committed history"]
+    record = committed_terminal_record_of(records, event_id)
+    if record is None:
+        return None, ["the terminal event is not in the committed history"]
+    detail = record.get("detail")
+    if not isinstance(detail, dict):
+        # A detail that is not an object is a broken record: it is
+        # never read as an empty detail.
+        return None, ["the terminal event has no detail"]
+    if run_id is not None and detail.get("run_id") != run_id:
+        return None, ["the anchored terminal belongs to another run"]
+    return record, []
 
 
 def compare_epoch_identity(left, right, label):
@@ -5151,7 +5224,7 @@ def command_run(args):
                 # that the receipt binds.  The promise of the terminal that
                 # was really committed is the fact and it is compared with
                 # the promise of this call.
-                terminal_detail, terminal_problems = committed_terminal_detail(
+                terminal_record, terminal_problems = committed_terminal_record(
                     authority, current.get("committed_head") or {},
                     anchor.get("event_id"), run_id)
                 if terminal_problems:
@@ -5160,6 +5233,13 @@ def command_run(args):
                     # history that cannot be proven never came here.
                     raise AdmissionError("TERMINAL_EVENT_CHANGED",
                                          {"problems": terminal_problems})
+                qualification = terminal_publication_problems(terminal_record, run_id)
+                if qualification:
+                    # The terminal of this run did not really qualify: the
+                    # publication is refused before it writes anything.
+                    raise AdmissionError("TERMINAL_NOT_QUALIFIED",
+                                         {"problems": qualification})
+                terminal_detail = (terminal_record or {}).get("detail") or {}
                 changed = verify_promised_artefacts(promised_artefacts, terminal_detail)
                 if changed:
                     raise AdmissionError("PROMISED_ARTEFACT_CHANGED", {"artefacts": changed})

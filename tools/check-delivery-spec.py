@@ -954,6 +954,41 @@ def check_authority_relations(state, problems):
                 problems.append(prefix + "a ready state cannot hold an unfinished publication")
 
 
+def terminal_publication_problems(record, run_id=None, label="the publication"):
+    """The reasons why a terminal event may not publish the run it belongs to.
+
+    A publication is bound to the terminal of a run that really qualified:
+    the event is the terminal of a run that had a child, its metadata is
+    certified, its resource is clean, the exit and the wait of that run are
+    the ones that were really observed, and the run of the event is the run
+    that publishes.  A run that never had a child has a terminal of its own
+    shape and it never reaches a publication.
+
+    The label says which fact is checked: the publication of this run, or
+    the published slot of the authority that holds it.  Both use this one
+    rule, so neither of them can hold a condition that the other does not.
+    """
+    problems = []
+    if not isinstance(record, dict):
+        return ["%s names no terminal record" % label]
+    if record.get("action") != "run-terminal":
+        problems.append("%s is bound to an event that is not a run terminal" % label)
+    detail = record.get("detail")
+    if not isinstance(detail, dict):
+        return problems + ["the committed terminal carries no detail"]
+    if detail.get("metadata_ok") is not True:
+        problems.append("the terminal that %s binds does not certify its metadata" % label)
+    if detail.get("resource_status") != "CLEAN":
+        problems.append("the terminal that %s binds does not have a clean resource" % label)
+    if not _is_strict_int(detail.get("inner_exit")):
+        problems.append("the terminal that %s binds does not carry the exit it observed" % label)
+    if not _is_strict_int(detail.get("outer")):
+        problems.append("the terminal that %s binds does not carry the wait it observed" % label)
+    if run_id is not None and detail.get("run_id") != run_id:
+        problems.append("the terminal that %s binds belongs to another run" % label)
+    return problems
+
+
 def check_slot_anchor(state, records):
     """The terminal anchor of the slot must be an event of the committed history.
 
@@ -987,9 +1022,17 @@ def check_slot_anchor(state, records):
     record = records[sequence - 1]
     if record.get("event_id") != event_id:
         problems.append("the slot terminal anchor names another event")
-    if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+    if slot.get("publication") in ("PENDING", "COMMITTED"):
+        # The current slot of the authority is a fact of its own: a slot
+        # whose publication is open or committed is bound to the terminal of
+        # a run that really qualified.  It is the rule that the
+        # publication of the runner uses.
+        for problem in terminal_publication_problems(record, None, "the published slot"):
+            problems.append(problem)
+    elif record.get("action") not in TERMINAL_EVENT_ACTIONS:
         # The anchor of a slot is the identity of the terminal event of that
-        # run: it may not name another kind of event.
+        # run: it may not name another kind of event.  A slot that is not
+        # published may anchor a run that never had a child.
         problems.append("the slot terminal anchor names an event that is not a terminal")
     detail = record.get("detail")
     if not isinstance(detail, dict):
@@ -1152,12 +1195,77 @@ def committed_history(project_root, problems):
                     problems.append("REJECTED_JOURNAL_BROKEN: the %s of a terminal event "
                                     "is not an integer" % field)
                     return [], None, None, "unresolved"
+        elif action == "run-no-child":
+            # The run of a terminal that never had a child is a real run:
+            # it is a non empty string and never a null or another type.
+            no_child_run = detail.get("run_id")
+            if not isinstance(no_child_run, str) or not no_child_run:
+                problems.append("REJECTED_JOURNAL_BROKEN: the run of a no child terminal "
+                                "is not a valid run")
+                return [], None, None, "unresolved"
         elif action == "run-admitted":
             for field in ADMISSION_DETAIL_INTS:
                 if not _is_strict_int(detail[field]):
                     problems.append("REJECTED_JOURNAL_BROKEN: the %s of an admission event "
                                     "is not an integer" % field)
                     return [], None, None, "unresolved"
+            # The nested anchor of a publication is the identity of the
+            # terminal that it publishes: it is an object with a real event
+            # id and a strict sequence, it agrees with the flat fields of
+            # the same event and it names a committed terminal of the same
+            # run that really qualified.
+            anchor = detail.get("terminal_anchor")
+            if not isinstance(anchor, dict):
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                "admission event is not an object")
+                return [], None, None, "unresolved"
+            anchor_event = anchor.get("event_id")
+            anchor_sequence = anchor.get("sequence")
+            if not isinstance(anchor_event, str) or not anchor_event:
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                "admission event names no event")
+                return [], None, None, "unresolved"
+            if not _is_strict_int(anchor_sequence):
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                "admission event has no strict sequence")
+                return [], None, None, "unresolved"
+            if anchor_event != detail.get("terminal_event_id"):
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                "admission event names another event")
+                return [], None, None, "unresolved"
+            if anchor_sequence != detail.get("terminal_sequence"):
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                "admission event names another sequence")
+                return [], None, None, "unresolved"
+            published = None
+            for earlier in prefix:
+                if earlier.get("event_id") == anchor_event:
+                    published = earlier
+                    break
+            if published is not None and published.get("sequence") != anchor_sequence:
+                # The anchor and the event that it names are the same fact:
+                # the sequence of the one is the sequence of the other.
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                "admission event names another sequence")
+                return [], None, None, "unresolved"
+            if published is None or published.get("action") != "run-terminal":
+                problems.append("REJECTED_JOURNAL_BROKEN: the admission event does not "
+                                "bind a committed run terminal")
+                return [], None, None, "unresolved"
+            published_detail = published.get("detail")
+            published_detail = published_detail if isinstance(published_detail, dict) else {}
+            if published_detail.get("run_id") != detail.get("run_id"):
+                problems.append("REJECTED_JOURNAL_BROKEN: the admission event binds a "
+                                "terminal of another run")
+                return [], None, None, "unresolved"
+            if published_detail.get("metadata_ok") is not True:
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal that the admission "
+                                "event binds does not certify its metadata")
+                return [], None, None, "unresolved"
+            if published_detail.get("resource_status") != "CLEAN":
+                problems.append("REJECTED_JOURNAL_BROKEN: the terminal that the admission "
+                                "event binds is not clean")
+                return [], None, None, "unresolved"
         if not isinstance(record.get("detail", {}), dict):
             # The detail of an event is an object: a record that carries
             # something else is broken and is never read as a fact.
@@ -3550,7 +3658,7 @@ def self_test():
                 json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
                 for record in records))
         reject("terminal_event_does_not_certify_the_metadata", terminal_event_metadata_not_ok,
-               "the committed terminal event does not certify the metadata")
+               "the terminal that the admission event binds does not certify its metadata")
 
         def committed_head_names_no_event(broken, fixture):
             path = fixture["authority"] / STATE_FILENAME
