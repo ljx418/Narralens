@@ -1081,6 +1081,95 @@ def unqualified_terminal_problems(detail):
     return problems
 
 
+def late_cancel_reference_problems(record, prefix):
+    """The late cancellation of a run must name a terminal that really exists.
+
+    A late cancellation is a fact of its own: it names the terminal of the
+    run that it belongs to.  The name is proved on the committed prefix
+    that this event appends to: the run must be a real run, the event id
+    must name a real event, the sequence must be a strict integer inside
+    that prefix, and the event that it names must be a terminal of
+    **that** run that was really committed **before** this cancellation.
+
+    The proof needs no receipt and no other artefact: it is a relation
+    between two records of one committed history, and it is proved where
+    every reader of that history reads it, not only in the window that
+    precedes a publication.
+    """
+    problems = []
+    detail = record.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    if "run_id" not in detail:
+        problems.append("the run of a late cancellation is missing")
+    elif not is_safe_basename(detail.get("run_id")):
+        problems.append("the run of a late cancellation is not a valid run")
+    if "terminal_event_id" not in detail:
+        problems.append("the terminal event of a late cancellation is missing")
+    elif not (isinstance(detail.get("terminal_event_id"), str)
+              and detail.get("terminal_event_id")):
+        problems.append("the late cancellation names no terminal event")
+    if "terminal_sequence" not in detail:
+        problems.append("the terminal sequence of a late cancellation is missing")
+    elif not _is_strict_int(detail.get("terminal_sequence")):
+        problems.append("the terminal sequence of a late cancellation is not an integer")
+    if problems:
+        return problems
+    run_id = detail.get("run_id")
+    event_id = detail.get("terminal_event_id")
+    sequence = detail.get("terminal_sequence")
+    if sequence < 1 or sequence > len(prefix):
+        problems.append("the terminal sequence of a late cancellation is not committed")
+        return problems
+    terminal = prefix[sequence - 1]
+    if terminal.get("event_id") != event_id:
+        problems.append("the late cancellation names another terminal event")
+        return problems
+    if terminal.get("action") not in TERMINAL_EVENT_ACTIONS:
+        problems.append("the late cancellation names an event that is not a terminal")
+        return problems
+    terminal_detail = terminal.get("detail")
+    if not isinstance(terminal_detail, dict) \
+            or terminal_detail.get("run_id") != run_id:
+        problems.append("the late cancellation names a terminal of another run")
+    return problems
+
+
+def slot_anchor_absence_problems(slot, records):
+    """A slot of a run that really closed must hold the anchor of that terminal.
+
+    The producer writes the anchor of the terminal it committed into the
+    slot of that run.  A slot without an anchor is a slot of a run that
+    has not committed a terminal yet: the run is in flight or its end
+    cannot be confirmed, and it keeps the responsibility of its owner.
+
+    The committed prefix is what proves the difference: when it holds a
+    terminal of **that** run (the same identity, not another run and not
+    another generation), the producer has committed the end of that run
+    and the slot must name it.  Nothing is written back and nothing is
+    recovered: the history is only read and a broken one is refused.
+    """
+    problems = []
+    for record in records or []:
+        if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+            continue
+        detail = record.get("detail")
+        if not isinstance(detail, dict):
+            continue
+        # The identity that the record really carries is the identity that
+        # is compared: a run that never had a child carries its run only,
+        # a run that had one carries its complete identity.
+        fields = [field for field in SLOT_IDENTITY_FIELDS if field in detail]
+        if not fields:
+            continue
+        if run_identity_problems(slot, detail, "the terminal of that run", fields):
+            # Another run or another generation: it is not the terminal of
+            # this slot and it does not prove that this slot closed.
+            continue
+        problems.append("the slot of a run that closed needs the anchor of its terminal")
+        break
+    return problems
+
+
 def run_identity_shape_problems(detail, label):
     """The intrinsic shape of the identity that one run really carries.
 
@@ -1366,7 +1455,13 @@ def check_slot_anchor(state, records):
         return problems
     terminal = slot.get("terminal")
     if terminal is None:
-        return problems
+        # The anchor of a slot may be absent only while the producer has
+        # not committed a terminal for that run: a run in flight or a run
+        # whose end cannot be confirmed keeps the responsibility of its
+        # owner and has no anchor.  When the committed prefix holds a
+        # terminal of **that** run, the producer has committed the end of
+        # that run and the slot must name it.
+        return slot_anchor_absence_problems(slot, records)
     if not isinstance(terminal, dict):
         problems.append("the slot terminal anchor is not an object")
         return problems
@@ -1758,6 +1853,17 @@ def committed_history(project_root, problems):
         if not prefix or prefix[-1].get("event_id") != head.get("event_id"):
             problems.append("REJECTED_JOURNAL_BROKEN: the committed head names another event")
             return [], None, None, "unresolved"
+    # Every committed late cancellation names a terminal that really exists
+    # in this very prefix.  The scan runs after the head is proved, so that
+    # a line beyond the head is not taken for a committed cancellation: it
+    # is refused as the tail that it is.
+    for index, record in enumerate(prefix):
+        if record.get("action") != "request-cancel-already-terminal":
+            continue
+        for problem in late_cancel_reference_problems(record, prefix[:index]):
+            problems.append("REJECTED_JOURNAL_BROKEN: %s" % problem)
+    if problems:
+        return [], None, None, "unresolved"
     anchor_problems = check_slot_anchor(state, prefix)
     if anchor_problems:
         for problem in anchor_problems:

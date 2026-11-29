@@ -3690,7 +3690,9 @@ observer / B / 旧证据**只读** ✓；**未 Git** ✓。
 | P062-02 | **认证终态必须带 producer 的退出编码关系**（等待不得为负、等待必须等于 `expected_outer_for_inner`） | 两端 `run_terminal_shape_problems`（**历史形状门**，覆盖已换槽的历史终态） | `the wait of a terminal event is negative although it is certified` / `the wait of a terminal event does not carry the exit that it implies` |
 
 - **未新增字段、未加恢复系统、未加第二 authority** ✓；**没有用坏记录回填 expected** ✓。
-- **UNKNOWN 相的槽不要求锚**（MAIN 明示）：它的责任由未结算的资源持有，四个入口已全部被
+- **【post063 更正，见 §76.T.1】UNKNOWN 相的槽不要求锚**（当时的说法**过宽**，MAIN 从未批准
+  「真实 run-terminal 已提交的 UNKNOWN 可丢原锚」；区分的是**已完成 / 未完成**而不是 phase）：
+  它的责任由未结算的资源持有，四个入口已全部被
   `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 关闭 ⇒ 在途与未结算的责任一条都没有被削弱 ✓。
 - **request-cancel 是被状态层关上的，不是在它自己身上加兜底**：`read_authority_state` 必过
   `validate_state` ⇒ 空锚的 TERMINAL 槽在状态关系层就被拒（`STATE_SCHEMA_INVALID`）✓。
@@ -3774,3 +3776,54 @@ AST + `compile()` 通过（不落 pycache）✓；`build_final` 默认字节不�
 **动态验证全 NOT_RUN** ⇒ **不是 PASS**；**不签 L2 / 阶段 / 业务 PASS** ✓；
 **060 旧字节的 L1 绿不代本批新字节的验收** ✓；**未 Git** ✓。
 本票**停止写入** ✓；请 MAIN 静态核齐六路径后另发 **063 实际身份 grant** 跑 B1 → B2 → B3 ✓。
+
+# §76.T · post063 整批修复交还（Task `task_67004df2b18b` / Dispatch `ctx_dfabbdad4963`）
+
+基线完整 HEAD `a976c7e342055699e77ebb9d54ad346b1e667638` ✓；**W 干净**（MAIN 复核）✓；
+**只写六路径** ✓；helper / 合同 / pins / observer / recorder / B / 旧 capture **只读** ✓；
+**未 Git** ✓；旧失败证据与编号全部保留 ✓。逐条见 `OWN_L2_REPAIR_REPORT.md` **§76.W** ✓。
+
+## 76.T.1 改了什么（两项 MAJOR 一次闭环，两端同一道最小私有门）
+
+| finding | 实现（两端逐字节相同的 helper） | 消费者 |
+|---|---|---|
+| **P063-01** | `slot_anchor_absence_problems`：槽没有锚时，用**同一已证严格前缀**里**同一次 run**（同一身份，别 run、别代）的已提交终态判定「这次运行已经结束」⇒ 有则要求原锚，无则保原语义 | runner `validate_slot_anchor` 的锚缺失分支；checker `check_slot_anchor` 的同一分支 ⇒ status、真实 commit、checker 三处同一结论 |
+| **P063-02** | `late_cancel_reference_problems`：每条已提交的 `request-cancel-already-terminal` 必须证明 required 字段存在、run 标识合法、terminal event 非空、terminal sequence 是严格整数且在已提交前缀的合法范围、且所指的是**真实更早**的**同 run** 终态（run-terminal **或** run-no-child，NO_CHILD 精简格式保留） | runner `committed_journal_records` 与 checker `committed_history` 的**已提交前缀扫描**（在 head 证明之后 ⇒ 未提交的尾行仍按尾行拒） |
+
+**纠偏已写进 OWN**：上一票「UNKNOWN 相的槽不要求锚」**过宽** ⇒ 区分的是**已完成 / 未完成**而不是 phase；
+**已提交的 UNKNOWN/NONE 必须有原锚**，**没有可证持久终态的 UNKNOWN 仍保原语义与原 owner 责任** ✓。
+**未新增合同、状态字段、恢复能力，未读旧 release 找显然非法关系** ✓；**没有用坏记录回填原锚** ✓。
+
+## 76.T.2 逐 P063 的真实前提 → 单字段变异 → 精确首拒 → 无副作用 → 还原正控
+
+| 用例 | 前提 | 变异 | 首拒 | 无副作用 | 还原 |
+|---|---|---|---|---|---|
+| handoff `test_a_committed_unsettled_successor_whose_anchor_is_lost_is_refused` | 完整旧 A 包 + 真实 DIRTY UNKNOWN/NONE 后继（原 run-terminal 已提交、原锚在位） | **只**把 `state.slot.terminal` 置 JSON null | checker `REJECTED_UNSTABLE_AUTHORITY: the slot of a run that closed needs the anchor of its terminal`；runner status 同名 | checker 零业务读取；B 无 receipt/admitted；四入口与晚取消仍被 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 挡住；不推进 | 还原 state ⇒ 旧 A 包可验、SHA 未变、B 责任保持 |
+| handoff `test_a_committed_late_cancel_whose_anchor_is_broken_is_refused` | 完整双发布链 + **真实** request-cancel（晚于 run-admitted） | 表驱动 11 个变体：缺键（sentinel）/ null / bool / float / 严格整数错值 / 错 event / 缺 event / null event / 错 run / 缺 run / 所指非终态（两字段） | checker `REJECTED_JOURNAL_BROKEN: <逐条措辞>`；runner status 同名 | checker 零业务读取；runner 真实 `begin-write` 以 `JOURNAL_HISTORY_UNRESOLVED` 拒，**不写 state/journal 字节、不取租约** | 还原 journal+state ⇒ 同包再次可验 |
+| admission `test_a_slot_without_an_anchor_is_legal_while_its_run_has_not_closed` | 四种无可证持久终态的形状：无槽 / STARTING / RUNNING / UNKNOWN | 无变异 | **不报缺锚** | status 仍报原状态 | 逐形状证明「未完成的运行可以没有锚」 |
+
+## 76.T.3 首拒矩阵同步（六个冻结用例的首拒合法前移）
+
+admission 的 `test_a_publication_whose_late_cancel_belongs_to_another_terminal_is_refused`、
+`test_a_publication_of_a_late_cancel_of_another_run_is_refused`、
+`test_a_late_cancel_that_changes_before_the_commit_blocks_the_publication`、
+`test_a_late_cancel_with_a_float_anchor_sequence_is_refused`，
+以及 handoff 的 `test_a_late_cancellation_is_bound_to_its_run_and_sequence` 与那条 float 锚用例
+⇒ 旧的 `PUBLICATION_EVENT_INTRUDER` / `PUBLICATION_EVENT_ANCHOR_INVALID` / 「in the window …」
+三条措辞改为**全局引用关系**的措辞（逐条见报告 §76.W.4）✓；
+**未删任何用例名** ✓；**未核过的用例逐个核过且未动** ✓（尾行未提交、读失败先于扫描、两条合法正控）。
+
+## 76.T.4 六路径实 SHA256
+
+见交还消息内实算值 ✓；helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`
+**只读未变** ✓。
+
+## 76.T.5 静态核查与交还
+
+AST + `compile()` 通过（不落 pycache）✓；**七个成对 helper（060 的五个 + 本批的两个）两端逐字节相同** ✓（`committed_publication_problems` 在 HEAD 上就不是逐字节相同，本票未动）✓；
+未定义全局名 **[]** ✓（本轮静态审计抓到并修掉一处 helper 内未赋值的局部名）；
+`commit_event` 参数表**未变** ⇒ **33 处 mock 包装**仍全部透传 ✓；
+测试名：admission **230**、handoff **131**（新增 1 + 2），对 HEAD **removed = []** ✓；
+**动态验证全 NOT_RUN** ⇒ **不是 PASS**；**不签 L2 / 阶段 / 业务 PASS** ✓；
+**063 旧字节的绿不代本批新字节的验收** ✓；**未 Git** ✓；本票**停止写入** ✓。
+请 MAIN 静态核齐六路径后另发 **064 实际身份 grant** 跑 B1 → B2 → B3 ✓。

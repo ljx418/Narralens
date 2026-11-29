@@ -10492,7 +10492,12 @@ request-cancel 便能在空锚上提交一条 anchor 为 null 的晚取消并返
 | 状态关系：**TERMINAL 相的槽必须有锚** | runner `validate_state_relations`；checker `check_authority_relations` | `a terminal slot needs the anchor of its terminal` |
 | 锚层：**锚的种类必须与槽的资源一致**（NO_CHILD ⇔ run-no-child，否则 run-terminal） | runner `validate_slot_anchor`；checker `check_slot_anchor` | `the slot terminal anchor does not name the no child terminal of the run` / `the slot terminal anchor does not name the terminal of the run` |
 
-**为什么 UNKNOWN 相的槽不要求锚（MAIN：「不是所有 UNKNOWN 都可简单要求锚」）**：
+**【post063 更正，见 §76.W.0】本段「UNKNOWN 相的槽不要求锚」的说法过宽**：MAIN 从未批准
+「真实 run-terminal 已提交的 UNKNOWN 可丢原锚」。区分的是**已完成 / 未完成**而不是 phase：
+已提交的 UNKNOWN/NONE **必须有**原锚，确实没有可证持久终态的 UNKNOWN 仍保原语义。
+下面这段保留原文以存其形，判定以 §76.W 为准。
+
+**为什么 UNKNOWN 相的槽不要求锚（MAIN：「不是所有 UNKNOWN 都可简单要求锚」）：**
 UNKNOWN 相的槽是**资源未结算**的运行，它的责任由那条未结算的资源持有，
 **四个写入口已经全部被 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 关闭**
 （run 4914、begin-write 4303、rebind 4538、request-cancel 4458）⇒
@@ -10638,3 +10643,110 @@ Task `task_d8816074f090` / Dispatch `ctx_e3f55f27e531`。基线完整 HEAD
   需要的槽，packet 带该槽的证据 ⇒ 是**合法准入**，不是缺项包；**本票没有扩任何通用合同**，
   只是让**夹具**能另建一套带自己声明的文件 ⇒ 若 MAIN 认为「一个 final 只声明一个槽」超出
   本链的既定形态，则该子场景应降级为**限制**并如实标注，**不以缺项包冒充该覆盖**。
+
+# §76.W · post063 整批修复：已提交 UNKNOWN 的原锚 + 所有晚取消的全局引用关系
+
+Task `task_67004df2b18b` / Dispatch `ctx_dfabbdad4963`。基线完整 HEAD
+`a976c7e342055699e77ebb9d54ad346b1e667638` ✓，分支 `agent-driven/main-a-integration` ✓，
+**W 干净**（MAIN 复核）✓；**未 Git、未 reset/stash/clean/checkout/add/commit/push** ✓。
+**本票只写六路径**（两个生产源、两个测试、两份 OWN）✓；helper / 合同 / pins / observer / recorder /
+B / 旧 capture **只读** ✓；**所有旧失败证据与编号保留** ✓。
+
+## 76.W.0 MAIN 的根因与本票的纠偏
+
+MAIN 的诊断：**既有修复以 `slot.phase`/`publication` 截断了「已提交事实」的校验，晚取消则只校验发布前窗口**。
+⇒ 本票把两条规则从「按 phase 分支」改成「按 producer 已经提交的事实」：
+
+| 原说法（上一票） | 本票的纠正 |
+|---|---|
+| 「UNKNOWN 相的槽不要求锚（MAIN 明示）」 | **过宽**：MAIN 从未批准「真实 run-terminal 已提交的 UNKNOWN 可丢原锚」。**区分的是「已完成 / 未完成」，不是 phase** ⇒ 已提交的 UNKNOWN/NONE **必须有**原锚；确实没有可证持久终态的 UNKNOWN 仍保原语义 |
+
+⇒ 该纠偏**不新增合同、状态字段、恢复能力**，也**不读旧 release** 去找显然非法的关系 ✓：
+判据只用**同一已证严格前缀**里的已提交记录与**原 producer 事实** ✓。
+
+## 76.W.1 两端统一的最小私有门
+
+| 门 | 两端落点 | 措辞 |
+|---|---|---|
+| **已提交终态的槽必须有原锚**（同一已证前缀里的同一次 run 的终态） | runner `validate_slot_anchor` 的「锚缺失」分支；checker `check_slot_anchor` 的同一分支 | `the slot of a run that closed needs the anchor of its terminal` |
+| **每条已提交的晚取消都必须指向真实更早的终态** | runner `committed_journal_records` 的已提交前缀扫描；checker `committed_history` 的同一扫描 | `the run of a late cancellation is missing` / `… is not a valid run` / `the terminal event of a late cancellation is missing` / `the late cancellation names no terminal event` / `the terminal sequence of a late cancellation is missing` / `… is not an integer` / `… is not committed` / `the late cancellation names another terminal event` / `the late cancellation names an event that is not a terminal` / `the late cancellation names a terminal of another run` |
+
+- **helper 两端逐字节相同**（`late_cancel_reference_problems`、`slot_anchor_absence_problems`）✓；
+  与既有的五个成对 helper 一起是**七个逐字节相同的对** ✓
+  （`committed_publication_problems` 这一对在 **HEAD 上就不是**逐字节相同，**本票未动它** ✓）。
+- **两门都在「已读的严格前缀」上判** ⇒ status、真实 commit、checker 三处读到同一结论 ✓；
+  **不只在 request-cancel 或发布窗口上补兜底** ✓。
+- **不动生产文案迎合测试** ✓；**不扩通用平台** ✓；**没有 catch-all 掩盖别的错误** ✓。
+
+**producer 合法完成形状 → 槽的锚 → 消费者矩阵**：
+
+| producer 分支 | slot.phase | 槽的锚 | 真实记录 | 本票的判定 |
+|---|---|---|---|---|
+| 合格发布 | TERMINAL | **有**（run-terminal） | run-terminal + run-admitted | 锚在位 ✓ |
+| 未合格但资源结算 | TERMINAL | **有**（run-terminal） | run-terminal | 锚在位 ✓ |
+| 资源未结算（已提交） | UNKNOWN | **有**（run-terminal） | run-terminal | **锚丢失 ⇒ 拒**（本票闭合） |
+| 从未返回 child（已提交） | TERMINAL | **有**（run-no-child） | run-no-child | 锚在位 ✓ |
+| 在途（未返回 child） | STARTING | **无** | 无终态 | **无锚合法** ✓ |
+| 在途（child 已回、终态未提交） | RUNNING | **无** | 无终态 | **无锚合法** ✓ |
+| 终态无法确认（无可证持久终态） | UNKNOWN | **无** | 无终态 | **无锚合法、责任仍在 owner** ✓ |
+| 没有运行 | （无槽） | — | — | **合法** ✓ |
+
+## 76.W.2 P063-01 闭环：已提交的 UNKNOWN/NONE 不能丢原锚
+
+| 用例 | 真实前置 | 单字段变异 | 精确首拒 | 无副作用 | 还原正控 |
+|---|---|---|---|---|---|
+| handoff `test_a_committed_unsettled_successor_whose_anchor_is_lost_is_refused` | 完整旧 A 包（先可验、字节冻结）+ 真实 DIRTY UNKNOWN/NONE 后继 B（**原 run-terminal 已提交**、原锁已释放、无 pending、真实 terminal_at 与原锚都在） | **只**把 `state.slot.terminal` 置 JSON null（其余状态字段与 journal/head/owner/terminal_at 全不动） | checker：`REJECTED_UNSTABLE_AUTHORITY: the slot of a run that closed needs the anchor of its terminal`；runner status：同名 | checker **零业务读取**；B 仍**无 receipt、无 admitted**；四入口与晚取消仍被 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 挡住；**不推进** | 还原 state ⇒ **旧 A 包可验**、旧包与 release 的 SHA 未变、B 的原责任保持 |
+| admission `test_a_slot_without_an_anchor_is_legal_while_its_run_has_not_closed` | 四种**没有可证持久终态**的形状：无槽 / STARTING / RUNNING / UNKNOWN（历史里**无任何终态**） | 无变异 | **不报缺锚**（status 的 history_problems 里没有本门的新措辞） | status 仍报该 authority 的原状态 | 每种形状逐一证明「未完成的运行可以没有锚」 ✓ |
+
+## 76.W.3 P063-02 闭环：所有已提交的晚取消都要证明其引用
+
+| 用例 | 真实前置 | 单字段变异（表驱动） | 精确首拒 | 无副作用 | 还原正控 |
+|---|---|---|---|---|---|
+| handoff `test_a_committed_late_cancel_whose_anchor_is_broken_is_refused` | 完整双发布链 + **真实** request-cancel（事件晚于 run-admitted） | 缺键（sentinel）/ null / bool / float / 严格整数错值 / 错 event / 缺 event / null event / 错 run / 缺 run / **所指的是非终态事件**（两个字段一起改） | checker：`REJECTED_JOURNAL_BROKEN: <逐条措辞>`；runner status：同名 | checker **零业务读取**；runner 的真实 `begin-write` 以 `JOURNAL_HISTORY_UNRESOLVED` 拒，**不写 state 字节、不写 journal 字节、不取租约** | 还原 journal 与 state ⇒ **同包再次可验** |
+
+⇒ 每个变体都先证**变异实际不同**（新值 ≠ 原值、缺键真的不在）且**其余字段逐条未动** ✓；
+**不只核 sequence 一处**（run、event、种类都各自有变体）✓；
+**不依赖旧 receipt 字节**就能判非法 ✓（纯记录间的关系）✓。
+
+## 76.W.4 现有首拒矩阵的同步（六个冻结用例的首拒合法前移）
+
+层序仍是 **required → type → globalshape → anchor**；本票把**引用关系**补进 globalshape 层 ⇒
+**发布窗口层之前**被拒的既有首拒**合法地前移**：
+
+| 冻结用例 | 改前首拒 | 改后首拒 | 条款与真实分支 |
+|---|---|---|---|
+| admission `test_a_publication_whose_late_cancel_belongs_to_another_terminal_is_refused` | `PUBLICATION_EVENT_INTRUDER` | `JOURNAL_HISTORY_UNRESOLVED` + `the terminal sequence of a late cancellation is not committed` | 晚取消的 sequence **不是已提交前缀里的序号** ⇒ 全局引用关系先拒（D4 第 47、50–51 行） |
+| admission `test_a_publication_of_a_late_cancel_of_another_run_is_refused` | `PUBLICATION_EVENT_INTRUDER` | `JOURNAL_HISTORY_UNRESOLVED` + `the late cancellation names a terminal of another run` | 所指的终态**属于别的 run** ⇒ 全局引用关系先拒 |
+| admission `test_a_late_cancel_that_changes_before_the_commit_blocks_the_publication` | `PUBLICATION_EVENT_INTRUDER` | `JOURNAL_HISTORY_UNRESOLVED` + `the late cancellation names a terminal of another run` | 窗口变异后的前缀在 commit 处被读出并按同一关系拒 |
+| admission `test_a_late_cancel_with_a_float_anchor_sequence_is_refused` | `PUBLICATION_EVENT_ANCHOR_INVALID` | `JOURNAL_HISTORY_UNRESOLVED` + `the terminal sequence of a late cancellation is not an integer` | 序号**不是严格整数** ⇒ 全局引用关系先拒 |
+| handoff `test_a_late_cancellation_is_bound_to_its_run_and_sequence` | 「a late cancellation in the window belongs to another run」/「… names another sequence」 | `the late cancellation names a terminal of another run` / `the terminal sequence of a late cancellation is not committed` | 同上（checker 侧） |
+| handoff（float 锚用例） | 「a late cancellation in the window names no strict sequence」 | `the terminal sequence of a late cancellation is not an integer` | 同上（checker 侧） |
+
+**逐个核过且未动的冻结用例**（理由写在括号里）：`test_a_publication_of_an_uncommitted_tail_is_refused_as_a_broken_history`
+（尾行**不在已提交前缀**里 ⇒ 扫描在 head 证明之后才跑 ⇒ 仍只有「the journal has lines beyond the committed head」）、
+`test_a_publication_whose_history_cannot_be_read_is_refused`（**读失败先于**扫描）、
+两条**真实合法**的晚取消正控（引用合法 ⇒ 扫描接受）、
+发布前同锚与发布后同锚的两个合法序列 ✓。
+
+## 76.W.5 静态核查
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| 未定义名 | 四文件 **[]** ✓（本轮静态审计抓到并修掉一处 helper 内未赋值的局部名）✓ |
+| 两端 helper | **七个成对 helper 逐字节相同**（060 的五个 + 本批的两个）✓；`committed_publication_problems` 在 HEAD 上就不是逐字节相同，**本票未动** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ **33 处 mock 包装**（admission 31 + handoff 2）仍全部透传 ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；新增 admission **1**、handoff **2** ⇒ **admission 230 / handoff 131** ✓ |
+| 冻结用例名 | **未删任何用例名** ✓ |
+| 生产文案 | `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` ✓；新门文案两端逐字相同 ✓ |
+
+## 76.W.6 未解决限制与 NOT_RUN
+
+- **动态验证全 NOT_RUN**（本票**没有**跑过任何测试、self-test、runner、checker、helper、observer、
+  recorder、真实 FS、内核、Host、媒体、产品或 R6；**没有生成 capture 或 pycache**）
+  ⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓；**063 旧字节的绿不代本批新字节的验收** ✓。
+- 本票新增与更新的断言**都未由一次真实运行证实** ⇒ 列为 OPEN，待 064 L1 grant 实跑。
+- **「没有可证持久终态」的判定依赖同一已证前缀**：若前缀本身不可证，history 早已先被拒 ⇒
+  本门只在**前缀已证**时判 ⇒ **不会用坏记录回填原锚** ✓；**只验证、不自动修复** ✓。
+- **UNKNOWN 相的槽现在要求原锚的条件是「前缀里有同一次 run 的已提交终态」**，
+  而不是 phase ⇒ **不是把 UNKNOWN 普遍禁在历史** ✓（四种未完成形状的正控已补）。

@@ -4388,7 +4388,13 @@ class RunnerCase(unittest.TestCase):
         self.assertFalse(payload["admitted"], "the run is not admitted")
 
     def test_a_publication_whose_late_cancel_belongs_to_another_terminal_is_refused(self):
-        """A late cancel of another terminal does not publish this run."""
+        """A late cancel of another terminal does not publish this run.
+
+        The late cancellation is proved on the committed prefix itself:
+        the sequence that it names is not a committed sequence of that
+        prefix, so the history is broken and the publication refuses it
+        where every reader of that history reads it.
+        """
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
 
@@ -4434,8 +4440,12 @@ class RunnerCase(unittest.TestCase):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
         self.assertFalse(payload["admitted"], "the run is not published")
-        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+        self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
                          "the late cancel of another terminal is refused: %s" % payload)
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the terminal sequence of a late cancellation is not committed"
+                            in problem for problem in problems),
+                        "the broken reference is named: %s" % problems)
         journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
         self.assertNotIn("run-admitted", journal, "no publication event is committed")
         code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
@@ -5186,8 +5196,10 @@ class RunnerCase(unittest.TestCase):
         """The publication refuses a late cancellation that belongs to another run.
 
         The journal of the authority really carries a continuous late
-        cancellation of another run and it can be read: the publication is
-        refused because the event belongs to another run.
+        cancellation of another run and it can be read: the event names a
+        terminal of **this** run while it declares another run, so the
+        reference of the late cancellation is proved broken on the
+        committed prefix and the history is refused.
         """
         real_commit = run_delivery.commit_event
 
@@ -5228,8 +5240,12 @@ class RunnerCase(unittest.TestCase):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2, "the publication is refused: %s" % payload)
         self.assertIsNotNone(payload["publish_error"], "the publication failed: %s" % payload)
-        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+        self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
                          "the event of another run is refused: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the late cancellation names a terminal of another run"
+                            in problem for problem in problems),
+                        "the broken reference is named: %s" % problems)
         self.assertFalse(payload["admitted"], "the run is not admitted: %s" % payload)
         actions = [record.get("action")
                    for record in run_delivery.read_journal(self.authority)]
@@ -6057,8 +6073,9 @@ class RunnerCase(unittest.TestCase):
 
         The history of the authority carries a late cancellation of another
         run after the publication read it and before the commit reads it
-        again: the publication is refused, the terminal and the receipt stay
-        and nothing is published.
+        again: the commit reads a prefix whose late cancellation names a
+        terminal of another run, so the history is refused there, the
+        terminal and the receipt stay and nothing is published.
         """
         real_read = run_delivery.read_json_and_digest_constrained
 
@@ -6102,9 +6119,13 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(code, 2, "the publication is refused: %s" % payload)
         self.assertIsNotNone(payload.get("publish_error"),
                              "the publication failed: %s" % payload)
-        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_INTRUDER",
+        self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
                          "the late cancel of another run is refused: %s"
                          % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the late cancellation names a terminal of another run"
+                            in problem for problem in problems),
+                        "the broken reference is named: %s" % problems)
         self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
         self.assertNotEqual(payload["admission"], "READY",
                             "the authority is not executable: %s" % payload)
@@ -6494,8 +6515,9 @@ class RunnerCase(unittest.TestCase):
         committed.  A late cancellation of that very terminal is committed
         with the same anchor, and only the type of the anchor sequence is
         changed into a float: the record keeps its own sequence, its own
-        event id and the connection of the head, and the publication refuses
-        it.  No admission event is written and the committed record stays.
+        event id and the connection of the head, and the history refuses
+        the broken reference where every reader of it reads it.  No
+        admission event is written and the committed record stays.
         """
         counting, waits = self.counting_popen()
         real_commit = run_delivery.commit_event
@@ -6539,8 +6561,12 @@ class RunnerCase(unittest.TestCase):
             code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
         self.assertEqual(code, 2)
         self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
-        self.assertEqual(payload["publish_error"]["reason"], "PUBLICATION_EVENT_ANCHOR_INVALID",
+        self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
                          "the anchor of the late cancel is refused: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the terminal sequence of a late cancellation is not an integer"
+                            in problem for problem in problems),
+                        "the broken reference is named: %s" % problems)
         journal = (self.authority / run_delivery.JOURNAL_FILENAME).read_text()
         self.assertNotIn("run-admitted", journal, "no publication event is committed")
         self.assertIn("request-cancel-already-terminal", journal,
@@ -10350,6 +10376,60 @@ class RunnerCase(unittest.TestCase):
                          "the owner waited for the returned child exactly once: %s"
                          % self.fake.waits)
         self.assert_a_finished_slot_without_its_anchor_is_refused(calls=1, waits=1)
+
+    # ------------------------------------------------------------------
+    # P063-01: the anchor of a run that has not closed is legal
+    # ------------------------------------------------------------------
+
+    def test_a_slot_without_an_anchor_is_legal_while_its_run_has_not_closed(self):
+        """A slot without an anchor is a slot of a run that has not closed.
+
+        The premise is an authority whose history holds **no** terminal of
+        the run of its slot: the end of that run cannot be confirmed and it
+        keeps the responsibility of its owner, so its slot has no anchor
+        and that is legal.  The status reports the resource and not a
+        missing anchor, and the history stays usable.
+
+        The three other shapes of a slot without an anchor are the same
+        fact: an authority without a slot, a run that is only reserved
+        and a run whose child came back while its terminal is not
+        committed yet.
+        """
+        for label, slot_phase, authority_phase in (
+                ("an authority without a slot", None, "TERMINAL"),
+                ("a run that is only reserved", "STARTING", "STARTING"),
+                ("a run whose child came back", "RUNNING", "RUNNING"),
+                ("a run whose end cannot be confirmed", "UNKNOWN", "UNKNOWN")):
+            with self.subTest(shape=label):
+                state = run_delivery.read_authority_state(self.authority) \
+                    or run_delivery.initial_state()
+                state["slot"] = self.seeded_slot(slot_phase) if slot_phase else None
+                state["phase"] = authority_phase
+                state["admission"] = "BLOCKED"
+                state["blocked_reason"] = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
+                state["bound_release_sha256"] = self.release_sha
+                state["bound_owner_task"] = self.owner_task
+                state["generation"] = 1
+                run_delivery.commit_event(self.authority, state, "seed-" + label.replace(" ", "-"))
+                # The history of that authority holds no terminal of the run
+                # of its slot: the end of that run is not confirmed.
+                records = run_delivery.read_journal(self.authority)
+                terminals = [record for record in records
+                             if record.get("action") in ("run-terminal", "run-no-child")]
+                self.assertEqual(terminals, [],
+                                 "%s: the history holds no terminal: %s" % (label, records))
+                code, status = self.cli("status")
+                self.assertEqual(code, 0, "%s: the status reports the authority: %s"
+                                 % (label, status))
+                self.assertNotEqual(status.get("admission"), "READY",
+                                    "%s: the authority is not ready: %s" % (label, status))
+                problems = status.get("history_problems") or []
+                self.assertFalse(any("the anchor of its terminal" in problem
+                                     for problem in problems),
+                                 "%s: no anchor is missing: %s" % (label, problems))
+                self.assertFalse(any("the slot of a run that closed" in problem
+                                     for problem in problems),
+                                 "%s: the run has not closed: %s" % (label, problems))
 
 
 if __name__ == "__main__":
