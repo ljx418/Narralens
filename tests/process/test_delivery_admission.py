@@ -328,6 +328,64 @@ class RunnerCase(unittest.TestCase):
         release.update(overrides)
         return release
 
+    def make_a_legal_ticket(self, release_id, generation, run_id, basename,
+                            state_root_name):
+        """A minimal legal release of its own: one command, one slot, one allocation.
+
+        The default fixture of this suite binds the slot of one run to
+        another command on purpose: that slot is a negative case and it is
+        not touched here.  This release declares one command, one slot and
+        one allocation that all name the same run and the same capture, so
+        that the run of that ticket is an ordinary one.
+
+        The ticket declares its own state root and its own capture, and
+        the caller writes it to a file of its own: it never overwrites the
+        pieces of another ticket.
+        """
+        return self.make_release(
+            release_id=release_id,
+            generation=generation,
+            state_root=str(self.project / "var" / "process-admission" / state_root_name),
+            commands={
+                "direct": {
+                    "argv": ["/usr/bin/python3.12", "-I", "-S", "-B",
+                             "tests/test_sample.py"],
+                    "cwd": str(self.project),
+                    "runtime_class": "FINITE_TOOL_HELPER",
+                    "expected_inner_exit": 0,
+                    "allowed_phases": ["TOOL_RUNTIME"],
+                },
+            },
+            required_cases=["PROC0-13"],
+            case_bindings={
+                "PROC0-13": {
+                    "required_evidence": [
+                        {
+                            "slot_id": "L1_DIRECT_OK",
+                            "approved_stage_release": "SELF",
+                            "command_id": "direct",
+                            "capture_basename": basename,
+                            "run_id": run_id,
+                            "level": "D1",
+                            "expected_inner_exit": 0,
+                            "expected_failure_requirement": None,
+                        },
+                    ],
+                    "alternatives": [],
+                },
+            },
+            capture_allocations=[
+                {
+                    "basename": basename,
+                    "command_id": "direct",
+                    "run_id": run_id,
+                    "phase": "TOOL_RUNTIME",
+                    "case_ids": ["PROC0-13"],
+                    "recorder_directory": str(self.recorder_dir),
+                },
+            ],
+        )
+
     def write_release(self, release=None):
         if release is not None:
             self.release = release
@@ -10430,6 +10488,123 @@ class RunnerCase(unittest.TestCase):
                 self.assertFalse(any("the slot of a run that closed" in problem
                                      for problem in problems),
                                  "%s: the run has not closed: %s" % (label, problems))
+
+    # ------------------------------------------------------------------
+    # P064-01: the run id of a ticket may be used again by a later
+    # generation
+    # ------------------------------------------------------------------
+
+    def test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation(self):
+        """The run id of a ticket may be used again by a later generation.
+
+        The premise is a real authority and three real tickets, each of
+        them a file of its own with its own state root and its own
+        capture.  The file of a ticket is written once and is never
+        written again by a later ticket.  The run of the first ticket
+        never started a child, so the producer committed a no child event
+        for it and the slot of that run holds its anchor.  The second
+        ticket takes the authority and its run really replaces the slot.
+        The third ticket is a higher generation that uses the **same run
+        id** as the first one with a new capture: its run must really
+        start, really wait once and really publish.
+
+        The no child event of the older generation is not the terminal of
+        that new run: the reservation of the new run is what says which
+        run the slot holds, and the older event belongs to an older
+        reservation.
+        """
+        # The first ticket: a real run that never starts a child.  Every
+        # ticket is a file of its own: the file of a ticket is written once
+        # and is never written again by a later ticket.
+        ticket_a_path = self.root / "TICKET_A.json"
+        self.release_path = ticket_a_path
+        first = self.make_a_legal_ticket("PROC0_TEST_TICKET_A", 1, "run-a", "capture-a",
+                                          "ticket-a")
+        self.write_release(first)
+        ticket_a_sha = self.release_sha
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("resource_status"), "NO_CHILD",
+                         "the slot holds the resource of that run: %s" % state)
+        self.assertTrue(slot.get("terminal"),
+                        "the slot holds the anchor of that no child event: %s" % state)
+        self.assertEqual(self.fake.waits, 0,
+                         "no child means no wait: %s" % self.fake.waits)
+        self.assertEqual(len(self.fake.calls), 0,
+                         "no child means no recorder: %s" % self.fake.calls)
+        code, status = self.cli("status")
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the authority is blocked by that run: %s" % status)
+        self.assertFalse(any("the anchor of its terminal" in problem
+                             for problem in (status.get("history_problems") or [])),
+                         "the anchor of the slot is valid: %s" % status)
+        # The second ticket: a later generation that really replaces the slot.
+        # Its file is its own and the file of the first ticket is not
+        # touched again.
+        ticket_b_path = self.root / "TICKET_B.json"
+        self.release_path = ticket_b_path
+        second = self.make_a_legal_ticket("PROC0_TEST_TICKET_B", 2, "run-b", "capture-b",
+                                           "ticket-b")
+        self.write_release(second)
+        ticket_b_sha = self.release_sha
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the second ticket takes the authority: %s" % payload)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-b")
+        self.assertEqual(code, 0, "the run of the second ticket really publishes: %s" % payload)
+        self.assertTrue(payload.get("admitted"),
+                        "the run of the second ticket is admitted: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("run_id"), "run-b",
+                         "the slot is the one of the second run: %s" % state)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waited once for the returned child: %s" % self.fake.waits)
+        # The third ticket: a higher generation that uses the run id of the
+        # first ticket again, with a capture and a file of its own.
+        ticket_c_path = self.root / "TICKET_C.json"
+        self.release_path = ticket_c_path
+        third = self.make_a_legal_ticket("PROC0_TEST_TICKET_C", 3, "run-a", "capture-c",
+                                          "ticket-c")
+        self.write_release(third)
+        ticket_c_sha = self.release_sha
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the third ticket takes the authority: %s" % payload)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0,
+                         "the run of the reused run id really publishes: %s" % payload)
+        self.assertTrue(payload.get("admitted"),
+                        "the run of the reused run id is admitted: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), "run-a",
+                         "the slot is the one of that run: %s" % state)
+        self.assertEqual(slot.get("publication"), "COMMITTED",
+                         "the run of the reused run id really published: %s" % state)
+        self.assertEqual(self.fake.waits, 2,
+                         "the owner waited once for each returned child: %s" % self.fake.waits)
+        # The capture of the first ticket was never written: the child of
+        # that run never started, and the capture of the third ticket is a
+        # file of its own.
+        self.assertFalse((self.recorder_dir / "capture-a.exit").exists(),
+                         "the capture of the first ticket was never written")
+        self.assertTrue((self.recorder_dir / "capture-c.exit").exists(),
+                        "the capture of the third ticket is its own: %s"
+                        % sorted(p.name for p in self.recorder_dir.glob("capture-*")))
+        # The three tickets are three files of their own and none of them was
+        # written again by a later ticket: their digests are the frozen ones.
+        self.assertEqual(sha256_of(ticket_a_path), ticket_a_sha,
+                         "the file of the first ticket was never written again")
+        self.assertEqual(sha256_of(ticket_b_path), ticket_b_sha,
+                         "the file of the second ticket was never written again")
+        self.assertEqual(sha256_of(ticket_c_path), ticket_c_sha,
+                         "the file of the third ticket was never written again")
+        self.assertEqual(len({ticket_a_path, ticket_b_path, ticket_c_path}), 3,
+                         "the three tickets are three files of their own")
 
 
 if __name__ == "__main__":

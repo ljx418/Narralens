@@ -3827,3 +3827,187 @@ AST + `compile()` 通过（不落 pycache）✓；**七个成对 helper（060 �
 **动态验证全 NOT_RUN** ⇒ **不是 PASS**；**不签 L2 / 阶段 / 业务 PASS** ✓；
 **063 旧字节的绿不代本批新字节的验收** ✓；**未 Git** ✓；本票**停止写入** ✓。
 请 MAIN 静态核齐六路径后另发 **064 实际身份 grant** 跑 B1 → B2 → B3 ✓。
+
+# §76.U · post064 整批修复交还（Task `task_b99b75442147` / Dispatch `ctx_9a95fe5bf45e`）
+
+基线完整 HEAD `129f46559e0f1c6b791e0456d1e63c7ff42a3ea7` ✓；**W 干净**（MAIN 复核）✓；
+**只写六路径** ✓；helper / 合同 / pins / observer / recorder / B / 旧证据 **只读** ✓；**未 Git** ✓；
+旧失败证据、编号与旧 Gate 全部保留 ✓。**WRITE_ONLY 实现票，动态验证全 NOT_RUN** ✓。
+逐条见 `OWN_L2_REPAIR_REPORT.md` **§76.X** ✓。
+
+## 76.U.1 改了什么（两项 MAJOR 一次闭环，两端同一组最小关系门）
+
+| finding | 实现（两端逐字节相同的 helper） | 落点 |
+|---|---|---|
+| **P064-01** | `the_reservation_of`：**本次真实预约** = 最后一次与槽的 run_id+command_id+capture_basename 都相同的 run-starting；`slot_anchor_absence_problems`：候选终态必须**在该预约之后**且**同身份**（完整 run-terminal 仍核六身份与代次） | runner `validate_slot_anchor` / checker `check_slot_anchor` 的锚缺失分支 |
+| **P064-02** | `late_cancel_request_problems`（request_id required/类型/非空 + **保留的列表项**与该 journal 事件同 request_id/event/sequence/run/terminal）、`late_cancel_target_problems`（run-terminal 目标必须**资源 CLEAN**；**run-no-child 精简终态合法**）、`late_cancel_problems`（在**已证 head 之后**扫**已提交前缀**） | runner 的 commit 与 status、checker 的历史门 |
+
+**没有**按「NO_CHILD 永远忽略」回避原缺锚门、**没有**设全局 run_id 禁令、**没有**改 NO_CHILD 格式、
+**没有**添第二权威/恢复/新安全层，**没有**用坏记录回填 expected，**不依赖旧 receipt 字节**即可判非法 ✓。
+
+## 76.U.2 逐 P064 的真实前提 → 变异 → 精确首拒 → 无副作用 → 还原正控
+
+| 用例 | 前提 | 变异 | 首拒 | 无副作用 | 还原 |
+|---|---|---|---|---|---|
+| admission `test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation` | 真实 mock 启动失败（NO_CHILD、waits 0/0）→ 合法重绑 → 真实另一 run 完成并**替槽** → 更高代**复用同一 run id**（新 state_root） | 无变异（**正控**：真实 STARTING/RUNNING/terminal） | 预约边界门**放行**：新 X 不被旧 A 误认 | status 报**资源**而不报缺锚；真实 commit **不推进** | 真实准入（COMMITTED）；owner 共 wait 两次（1/1 逐 run） |
+| handoff `test_a_late_cancel_of_a_terminal_that_never_settled_is_refused` | 完整旧 A 包 + 真实 **CLEAN/NONE 未合格**终态 → **真实**晚取消 → **新票合法换槽**（当前 slot **不是**旧 target） | 只把旧 target 的 `resource_status` CLEAN→DIRTY（metadata=false、整数退出、身份、锚不动） | `REJECTED_JOURNAL_BROKEN: the terminal that a late cancellation names cannot receive one`；runner status 同名 | checker **零业务读取**；真实 begin-write 以 `JOURNAL_HISTORY_UNRESOLVED` 拒且不写 state/journal 字节、不取 lease | 还原 journal ⇒ 旧包可验、SHA 未变 |
+| handoff `test_a_committed_late_cancel_whose_anchor_is_broken_is_refused`（既有表驱动**扩充**） | 完整双发布链 + **真实** request-cancel（晚于 run-admitted） | 新增四个请求身份变体：**缺键**（sentinel）/ **null** / **空串** / **另一合法非空 request ID** | `the request id of a late cancellation is missing` / `… is not a real request` / `the late cancellation names no kept request` | 两端全局拒、checker 零业务读取、runner 真实 begin-write 不写不取租约 | 还原 journal+state ⇒ 同包再可验 |
+
+## 76.U.3 夹具与矩阵的同步
+
+B2 的 `insert_late_cancel` 夹具**补写 producer 的第二份副本**（state 的 `late_cancel_requests` 项：
+request_id/run/terminal/event/sequence）⇒ 夹具成为真实的 producer 形状，合法晚取消仍合法、**既有断言未改** ✓；
+既有 11 个变体与 admission 的七个手写晚取消夹具**引用先坏 ⇒ 原措辞仍是首拒** ✓。
+
+## 76.U.4 六路径实 SHA256
+
+见交还消息内实算值 ✓；helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326` **只读未变** ✓。
+
+## 76.U.5 静态核查与交还
+
+AST + `compile()` 通过（不落 pycache）✓；未定义全局名 **[]** ✓；类内重名 **[]** ✓；
+**十一个共用 helper 两端逐字节相同** ✓（四个端内专用的 helper 在 HEAD 上就不是逐字节相同，本票未动）✓；`commit_event` 参数表**未变** ⇒ **33 处 mock 包装**仍全部透传 ✓；
+测试名：admission **231**、handoff **132**（新增 1 + 1，另含 1 个 helper），对 HEAD **removed = []** ✓；
+**冻结用例名一个未删** ✓；生产文案 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` ✓。
+**动态验证全 NOT_RUN** ⇒ **不是 PASS**；**不签 L2 / 阶段 / 业务 PASS** ✓；
+**063 旧字节的绿不代本批新字节的验收** ✓；**未 Git** ✓；本票**停止写入** ✓。
+请 MAIN 静态核齐六路径后另发 **065 实际身份 grant** 跑 B1 → B2 → B3 ✓。
+
+# §76.V · post064 静态修正（pre065）交还
+
+Task `task_c8066028a644` / Dispatch `ctx_4480dfefc0c2` / terminal `term_86bb73e156095394442d0db76ab2ca13`。
+基线完整 HEAD `129f46559e0f1c6b791e0456d1e63c7ff42a3ea7` ✓；**保现有修复，未提交** ✓。
+**同批六路径 WRITE_ONLY** ✓；**无运行/Git 许可** ✓；helper/合同/pins/observer/recorder/B/旧证据**只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.V.1 本轮改了什么（MAIN 三个问题的对应）
+
+1. **替槽前提改为真实运行**（handoff）
+   - 删 `rebind_to_a_later_generation`（只换 binding、不跑 ⇒ 断言必不成立；且与上一步同用 stage+1 ⇒ 会先撞 REBIND_GENERATION_NOT_NEWER）。
+   - 增 `book_and_run_a_later_ticket(command_id, run_id, basename)`：**代次 = 当时实际权威 generation+1**、
+     **新 release 文件 / 新 capture / 新 state_root**，**rebind 之后真的 `command_run`**（fake inner_exit 0 + PASS 日志）⇒
+     旧 slot 退为历史，**当前 slot 确非旧 target** ✓。
+   - `test_a_late_cancel_of_a_terminal_that_never_settled_is_refused` 改用它，并额外断言：
+     后继票**真的发布**、当前 slot 的 run_id 是后继票且**不是**旧 target、**旧 release/packet 字节未改** ✓。
+2. **跨代用例改用每票最小合法 release**（admission）
+   - 增 `make_a_legal_ticket(release_id, generation, run_id, basename, state_root_name)`：
+     一条命令 / 一条槽 / 一条 allocation（**同 run 同 capture**）+ 自己的 state_root 与文件。
+   - **原 `make_release` 里故意误绑的 L1_WRONG_COMMAND（run-c ↔ direct-fail）一字未改** ⇒ 旧负例仍在。
+   - 路线 **A.X(NO_CHILD，waits 0 / calls 0) → B.Y 合法正常替槽(waits 1) → C.X 新代、新 capture-c、新 state_root 合法正常完成(waits 2)**；
+     **每步核合同一致**，**wait/call 逐步断言**，**capture-a 从未写出** ✓。
+3. **晚取消请求副本改严格事实**（两端生产）
+   - `late_cancel_request_problems` 重写：列表项 required 字段与类型（sequence/terminal_sequence 必须**严格整数**，
+     event_id/run_id/terminal_event_id 必须**非空字符串**）→ 逐项 **`same_fact`** 与**真实已提交事件**比对
+     ⇒ 布尔≠整数一、浮点≠整数一；**同 request_id 出现两次 ⇒ 判矛盾，不静默选末项**；
+     journal 的 request_id 必须命中保留项，保留项必须与该事件**同一事实**（双向）✓。
+   - **无新字段、无自动修复、无额外恢复系统** ✓。
+4. **新增/扩充用例**
+   - 新 `test_a_kept_request_that_contradicts_its_event_is_refused`（handoff）：**十项表驱动**，
+     只改 **state 请求项自身**的 sequence/terminal_sequence（布尔 / 浮点 / 缺键 / null / 另一合法严格整数）
+     ⇒ 逐条精确首拒 + **checker 零业务读取** + runner status 同名 + begin-write 以
+     `JOURNAL_HISTORY_UNRESOLVED` 拒且**不写 state/journal 字节、不取租约** ✓。
+   - `test_a_committed_late_cancel_whose_anchor_is_broken_is_refused` 增**第二个真实 request id 的合法晚取消正控**
+     与四个 request id 变体（缺键/null/空/另一合法 id）⇒ 引用关系坏走**原措辞**、请求身份坏走**新措辞**，
+     **缺键与 null 分开**，不吞成同一异常 ✓。
+   - `test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation`（admission）重写如上 ✓。
+
+## 76.V.2 静态核查结果
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()`（不落 pycache） | 四文件通过 ✓ |
+| 未定义名 / 重名 | `[]` / `[]` ✓ |
+| 两端共用 helper | **十一个逐字节相同** ✓ |
+| `commit_event` 签名 | 与 HEAD **逐项相同**（含默认值）⇒ 两端所有 mock 包装仍按原签名透传 ✓ |
+| 测试名 | removed **[]** ✓；**admission 231 / handoff 133** ✓ |
+| 新增名 | admission `make_a_legal_ticket`、`test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation`；handoff `book_and_run_a_later_ticket`、`test_a_kept_request_that_contradicts_its_event_is_refused`（另两个用例为上一轮新增）✓ |
+
+## 76.V.3 请求严格比较矩阵（落档）
+
+| 保留项字段 | 要求 | 与 journal 事件的关系 | 违例首拒 |
+|---|---|---|---|
+| `event_id` | 必填、非空字符串 | 与该晚取消事件的 event_id **同一事实** | `the kept request has no event_id` / `… is not a real value` / `… is not the one of the event` |
+| `sequence` | 必填、**严格整数**（布尔/浮点不合法） | 与该事件的 sequence **同一事实** | `the sequence of the kept request is not an integer` / `… is not the one of the event` |
+| `run_id` | 必填、非空字符串 | 与 detail.run_id **同一事实** | `the run_id of the kept request …` |
+| `terminal_event_id` | 必填、非空字符串 | 与 detail.terminal_event_id **同一事实** | `the terminal_event_id of the kept request …` |
+| `terminal_sequence` | 必填、**严格整数** | 与 detail.terminal_sequence **同一事实** | `the terminal_sequence of the kept request is not an integer` / `… is not the one of the event` |
+| `request_id` 命中 | journal 的 request_id 必须命中保留列表 | 命中数 **0 ⇒ 拒绝**；**>1 ⇒ 拒绝**（矛盾，不静默选末项） | `the late cancellation names no kept request` / `the late cancellation names more than one kept request` |
+
+**正控保留**：多个**不同真实 request id** 的合法晚取消并存 ✓；**合法代次变更之后请求列表仍可用** ✓。
+
+## 76.V.4 六路径 SHA256（交还时点）
+
+见交还正文（同批六路径：`tools/run-delivery.py`、`tools/check-delivery-spec.py`、
+`tests/process/test_delivery_admission.py`、`tests/process/test_delivery_handoff.py`、
+`docs/process/proc-0/OWN_L2_REPAIR_REPORT.md`、`docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md`）✓。
+
+## 76.V.5 NOT_RUN 与未签名项
+
+- **本票没有执行任何动态验证**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS/内核/Host/媒体/产品、未跑 R6、**未 capture、未留 pycache** ⇒ **全部动态 NOT_RUN** ⇒ **不是 PASS** ✓。
+- 本轮全部新断言**未由一次真实运行证实** ⇒ 列为 **OPEN**，待 065 L1 grant 实跑。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+### 76.V.6 两端既有分歧（**本票未引入**）
+
+`_is_strict_int`（仅 docstring 差）与 `anchored_under`（仅 docstring 措辞差）在 **HEAD 即两端不同**，
+**本票未改**这两处；**语义完全相同** ✓ ⇒ 本票新门在两端的严格整数判据一致 ✓。
+
+# §76.W · pre065 第二轮静态校正交还
+
+Task `task_416347f019ad` / Dispatch `ctx_81bcb3ec21d0` / terminal `term_a5e4fd629de65292d03db5e0898c6d2b`。
+基线完整 HEAD `129f46559e0f1c6b791e0456d1e63c7ff42a3ea7` ✓；**保当前全部工作，未提交** ✓。
+同批六路径 WRITE_ONLY ✓；**无测试/动态导入/Git 许可** ✓；helper/合同/pins/observer/recorder/B/旧证据**只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.W.1 两个入口的落点
+
+**双请求精确变异**（`tests/process/test_delivery_handoff.py`）
+- 正控保留**两次真实** `command_request_cancel`（两个真实 request id、state 两条保留请求）✓。
+- 断言取消总数 **2**、两个 event_id 互异、两个 request_id 互异 ✓。
+- 目标 = **较晚**那条取消（`cancels[1]`）；按**目标 event_id** 精确选中 ⇒ `touched == 1` ✓；
+  写后取证也按**同一目标 event_id** 选 ⇒ 恰一条，且链上仍是两条 ✓。
+- 另一条取消：**内容相等 + 逐字节相等**（同一行原文）✓；另一条**保留请求**与目标保留请求都在且**逐字段相等** ✓。
+- 每轮开头**同时还原 journal 与 state** 并断言起点是两条取消 + 两条请求 ✓；`finally` 还原**创建两请求前**的原件 ✓。
+- 每变体核：读 probe（零业务读取）、runner status（首条即该文案）、`command_begin_write` 以
+  `JOURNAL_HISTORY_UNRESOLVED` 拒、state/journal **零字节写入** ✓；checker `problems[0]` 与 runner
+  `history_problems[0]` **首拒即该文案** ✓。
+
+**三票独立文件**（`tests/process/test_delivery_admission.py`）
+- A=`TICKET_A.json`（gen 1 / run-a / capture-a / `ticket-a`）、B=`TICKET_B.json`（gen 2 / run-b / capture-b / `ticket-b`）、
+  C=`TICKET_C.json`（gen 3 / **run-a** / capture-c / `ticket-c`）✔
+- 每票**写自己的文件并冻结 SHA**，随后只把**当前 CLI 路径**切到该票 ⇒ 旧票文件不再被写 ✓；
+  默认 `write_release` **未改**（旧用例行为不变）✔；旧故意误绑夹具**未动**✔。
+- 末尾核**三文件摘要都等于冻结值** + 三路径互异 ✓。
+
+## 76.W.2 复核中发现的真实缺陷（**测试侧**，已修；生产零改动）
+
+`book_and_run_a_later_ticket`（上一轮新增）把新票 `state_root` 写到**临时根目录** ⇒ 不在
+`project/var/process-admission` 内 ⇒ 生产 `validate_release` 会以
+`RELEASE_STATE_ROOT_OUTSIDE_PROJECT_ARTEFACTS` 拒绝 ⇒ 该 helper 的 rebind/run 必失败。
+已改为 `self.artefact_root.parent / ("later-" + run_id)` ✓。
+⇒ **生产两文件本轮一字未改**，SHA 与上一轮**完全相同**：`18f3f2c7…` / `bd822b87…` ✔
+
+## 76.W.3 producer → fixture → consumer 复核结论
+
+生产者（`command_request_cancel` + `commit_event`）**先写请求项、后由 `commit_event` 把最后一项绑定到
+本事件自己的 event_id/sequence** ⇒ 落盘的保留请求**已绑定** ⇒ 新门与生产者**不矛盾**；
+**第二次真实晚取消可成立**（第一次落盘的请求已绑定 ⇒ 历史证明放行）✔
+⇒ 上一轮的生产门**不需要修改** ✔
+
+## 76.W.4 静态核查
+
+AST+compile 四文件通过（不落 pycache）✔；未定义名 `[]` ✔；类内重名 `[]` ✔；
+测试名对 HEAD **removed = []** ✔；**admission 231 / handoff 133** ✔；
+`commit_event` 签名与 HEAD 逐项相同 ✔；本轮只改**两个测试文件 + 两份 OWN** ✔。
+
+## 76.W.5 六路径 SHA256
+
+见交还正文（同批六路径）✔。
+
+## 76.W.6 NOT_RUN 与未签名项
+
+**本票没有执行任何动态验证**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+未动真实 FS/内核/Host/媒体/产品、未跑 R6、**未 capture、未留 pycache** ⇒ **全部动态 NOT_RUN** ⇒ **不是 PASS** ✔。
+本轮全部断言**未由一次真实运行证实** ⇒ **OPEN**，待 065 L1 grant 实跑 ✔。
+**不签 L2 / 阶段 / 业务 PASS** ✔；**未做独立外审** ✔。

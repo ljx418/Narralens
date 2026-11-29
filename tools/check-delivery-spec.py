@@ -1134,6 +1134,139 @@ def late_cancel_reference_problems(record, prefix):
     return problems
 
 
+
+
+def the_reservation_of(slot, records):
+    """The reservation of the run that a slot holds, in the committed prefix.
+
+    A run is reserved by a run-starting event that names its run, its
+    command and its capture.  The reservation of the **current** run of a
+    slot is the last one of those: the run id of a ticket may be reused
+    by a later generation, and only the reservation of that later run
+    says which run the slot really holds.  A terminal of an earlier
+    generation that carries the same run id is not the terminal of this
+    slot and it does not close this run.
+    """
+    reservation = None
+    for record in records or []:
+        if record.get("action") != "run-starting":
+            continue
+        detail = record.get("detail")
+        if not isinstance(detail, dict):
+            continue
+        if detail.get("run_id") != slot.get("run_id"):
+            continue
+        if detail.get("command_id") != slot.get("command_id"):
+            continue
+        if detail.get("basename") != slot.get("capture_basename"):
+            continue
+        reservation = record
+    return reservation
+def late_cancel_request_problems(record, requests):
+    """The request of a late cancellation must be the one that was kept.
+
+    The producer writes a late cancellation as one fact with two copies:
+    the event of the journal and the request that the authority keeps in
+    its list of late requests.  The commit binds the event and the
+    sequence of that request to the event of the journal, and the list
+    keeps that request when a later run or a later release takes the
+    authority.  The two copies are one request: the journal event must
+    name the request that the authority really kept, and that request
+    must carry the **same** event, the same sequence, the same run and
+    the same terminal as the event of the journal.
+
+    The comparison is a comparison of facts: a boolean is not the integer
+    one and a float is not the integer one, and the two copies of a
+    request are never two different requests that happen to carry the
+    same name.
+    """
+    problems = []
+    detail = record.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    if "request_id" not in detail:
+        problems.append("the request id of a late cancellation is missing")
+        return problems
+    request_id = detail.get("request_id")
+    if not isinstance(request_id, str) or not request_id:
+        problems.append("the request id of a late cancellation is not a real request")
+        return problems
+    kept = [item for item in (requests or [])
+            if isinstance(item, dict) and item.get("request_id") == request_id]
+    if not kept:
+        problems.append("the late cancellation names no kept request")
+        return problems
+    if len(kept) > 1:
+        # The same request id may not be kept twice: one of the two copies
+        # would be another request and the history is not proven.
+        problems.append("the late cancellation names more than one kept request")
+        return problems
+    item = kept[0]
+    for field, other in (("event_id", record.get("event_id")),
+                         ("sequence", record.get("sequence")),
+                         ("run_id", detail.get("run_id")),
+                         ("terminal_event_id", detail.get("terminal_event_id")),
+                         ("terminal_sequence", detail.get("terminal_sequence"))):
+        if field not in item:
+            problems.append("the kept request has no %s" % field)
+            continue
+        value = item.get(field)
+        if field in ("sequence", "terminal_sequence"):
+            if not _is_strict_int(value):
+                problems.append("the %s of the kept request is not an integer" % field)
+                continue
+        elif not isinstance(value, str) or not value:
+            problems.append("the %s of the kept request is not a real value" % field)
+            continue
+        if not same_fact(value, other):
+            problems.append("the %s of the kept request is not the one of the event" % field)
+    return problems
+def late_cancel_target_problems(record, prefix):
+    """The terminal that a late cancellation names must be able to receive one.
+
+    A late cancellation is recorded for a terminal that really closed and
+    that really settled: the resource of that run is CLEAN, so that the run
+    is finished and its responsibility is settled.  A run that never had
+    a child committed its own slim terminal and it may receive one: it has
+    no resource of its own and none is asked of it.
+
+    A terminal that never settled (DIRTY or UNKNOWN) keeps the
+    responsibility of its owner and it is not a terminal that a late
+    cancellation may be recorded for.
+    """
+    problems = []
+    detail = record.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    sequence = detail.get("terminal_sequence")
+    if not _is_strict_int(sequence) or sequence < 1 or sequence > len(prefix):
+        # The reference itself is broken and that is proved elsewhere.
+        return problems
+    terminal = prefix[sequence - 1]
+    if terminal.get("action") != "run-terminal":
+        return problems
+    terminal_detail = terminal.get("detail")
+    terminal_detail = terminal_detail if isinstance(terminal_detail, dict) else {}
+    if terminal_detail.get("resource_status") != "CLEAN":
+        problems.append("the terminal that a late cancellation names cannot receive one")
+    return problems
+def late_cancel_problems(records, requests, head_sequence):
+    """Every committed late cancellation is proved on the committed prefix.
+
+    The scan runs on the records that the committed head really reaches,
+    after that head is proved, and it proves three facts of every late
+    cancellation of that prefix: the terminal that it names is a real
+    earlier terminal of the same run, the request that it names is the
+    request that the authority really kept, and that terminal is a
+    terminal that can really receive a late cancellation.
+    """
+    problems = []
+    limit = head_sequence if _is_strict_int(head_sequence) else len(records or [])
+    for index, record in enumerate(list(records or [])[:limit]):
+        if record.get("action") != "request-cancel-already-terminal":
+            continue
+        problems.extend(late_cancel_reference_problems(record, list(records or [])[:index]))
+        problems.extend(late_cancel_request_problems(record, requests))
+        problems.extend(late_cancel_target_problems(record, list(records or [])[:index]))
+    return problems
 def slot_anchor_absence_problems(slot, records):
     """A slot of a run that really closed must hold the anchor of that terminal.
 
@@ -1144,11 +1277,13 @@ def slot_anchor_absence_problems(slot, records):
 
     The committed prefix is what proves the difference: when it holds a
     terminal of **that** run (the same identity, not another run and not
-    another generation), the producer has committed the end of that run
-    and the slot must name it.  Nothing is written back and nothing is
-    recovered: the history is only read and a broken one is refused.
+    another generation) **after the reservation of that run**, the producer
+    has committed the end of that run and the slot must name it.  Nothing
+    is written back and nothing is recovered: the history is only read and
+    a broken one is refused.
     """
     problems = []
+    reservation = the_reservation_of(slot, records)
     for record in records or []:
         if record.get("action") not in TERMINAL_EVENT_ACTIONS:
             continue
@@ -1165,11 +1300,16 @@ def slot_anchor_absence_problems(slot, records):
             # Another run or another generation: it is not the terminal of
             # this slot and it does not prove that this slot closed.
             continue
+        if reservation is not None \
+                and _is_strict_int(record.get("sequence")) \
+                and _is_strict_int(reservation.get("sequence")) \
+                and record.get("sequence") <= reservation.get("sequence"):
+            # The terminal of an earlier generation that carries the same
+            # run id: it does not close the run of this slot.
+            continue
         problems.append("the slot of a run that closed needs the anchor of its terminal")
         break
     return problems
-
-
 def run_identity_shape_problems(detail, label):
     """The intrinsic shape of the identity that one run really carries.
 
@@ -1853,15 +1993,14 @@ def committed_history(project_root, problems):
         if not prefix or prefix[-1].get("event_id") != head.get("event_id"):
             problems.append("REJECTED_JOURNAL_BROKEN: the committed head names another event")
             return [], None, None, "unresolved"
-    # Every committed late cancellation names a terminal that really exists
-    # in this very prefix.  The scan runs after the head is proved, so that
-    # a line beyond the head is not taken for a committed cancellation: it
-    # is refused as the tail that it is.
-    for index, record in enumerate(prefix):
-        if record.get("action") != "request-cancel-already-terminal":
-            continue
-        for problem in late_cancel_reference_problems(record, prefix[:index]):
-            problems.append("REJECTED_JOURNAL_BROKEN: %s" % problem)
+    # Every committed late cancellation of that prefix is proved here: the
+    # terminal that it names, the request that the state really keeps and
+    # the eligibility of that terminal.  The proof runs after the head is
+    # proved, so that a line beyond the head is not taken for a committed
+    # cancellation: it is refused as the tail that it is.
+    for problem in late_cancel_problems(
+            prefix, (state or {}).get("late_cancel_requests"), head["sequence"]):
+        problems.append("REJECTED_JOURNAL_BROKEN: %s" % problem)
     if problems:
         return [], None, None, "unresolved"
     anchor_problems = check_slot_anchor(state, prefix)

@@ -2085,6 +2085,22 @@ class ChainCase(unittest.TestCase):
         state["committed_head"] = dict(previous)
         state["sequence"] = previous["sequence"]
         state["event_id"] = previous["event_id"]
+        # The producer writes the request of a late cancellation twice: in
+        # the event of the journal and in the list of the late requests
+        # that the authority keeps.  The fixture writes both, so that the
+        # authority holds the fact that the production holds.
+        requests = list(state.get("late_cancel_requests") or [])
+        requests.append({
+            "request_id": detail.get("request_id"),
+            "owner_task": self.owner_task,
+            "run_id": detail.get("run_id"),
+            "terminal_event_id": detail.get("terminal_event_id"),
+            "terminal_sequence": detail.get("terminal_sequence"),
+            "requested_at": "2026-01-01T00:00:04+00:00",
+            "event_id": cancel["event_id"],
+            "sequence": cancel["sequence"],
+        })
+        state["late_cancel_requests"] = requests
         state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
         return cancel
 
@@ -6255,6 +6271,52 @@ class ChainCase(unittest.TestCase):
         runner.command_rebind(rebind_args)
         return path, digest
 
+    def book_and_run_a_later_ticket(self, command_id, run_id, basename):
+        """Book a later ticket on a really higher generation and run it.
+
+        The generation is read from the authority that is in force now, so
+        that the new ticket is really newer than the one that is bound.
+        The ticket is a **new file** with its own capture and its own
+        state root, and the run that follows it really replaces the slot
+        of the authority: the old slot becomes a historical one.
+
+        The release that the old packet cites is another file and it is
+        never touched.
+        """
+        authority = self.authority_dir()
+        state = json.loads((authority / "state.json").read_text())
+        generation = int(state.get("generation") or 0) + 1
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_release = json.loads(stage_path.read_text())
+        later = dict(stage_release)
+        later["release_id"] = "CHAIN_L3_LATER_" + run_id
+        later["generation"] = generation
+        later["state_root"] = str(self.artefact_root.parent / ("later-" + run_id))
+        later["capture_allocations"] = list(stage_release["capture_allocations"]) + [
+            {"basename": basename, "command_id": command_id, "run_id": run_id,
+             "phase": "TOOL_RUNTIME", "case_ids": ["PROC0-13"],
+             "recorder_directory": str(self.recorder_dir)},
+        ]
+        path = self.root / ("LATER_" + run_id + ".json")
+        path.write_text(json.dumps(later, indent=2, sort_keys=True))
+        digest = sha256_of(path)
+        rebind_args = argparse.Namespace(
+            release=str(path), expected_release_sha256=digest,
+            owner_task=self.owner_task)
+        runner.command_rebind(rebind_args)
+        inner_exit, log_text = self.fake.inner_exit, self.fake.log_text
+        self.fake.inner_exit = 0
+        self.fake.log_text = "ADMISSION_HELPER_PASS\n"
+        try:
+            run_args = argparse.Namespace(
+                release=str(path), expected_release_sha256=digest,
+                owner_task=self.owner_task, command_id=command_id, run_id=run_id)
+            payload = runner.command_run(run_args)
+        finally:
+            self.fake.inner_exit = inner_exit
+            self.fake.log_text = log_text
+        return path, digest, payload
+
     def run_the_successor(self, path, digest, command_id, run_id, mode):
         """Run the successor of the old packet; it never publishes.
 
@@ -6270,6 +6332,12 @@ class ChainCase(unittest.TestCase):
         self.fake.inner_exit = 0
         self.fake.log_text = "ADMISSION_HELPER_PASS\n"
         try:
+            if mode == "unqualified":
+                # The exit that the run observed is not the one that the
+                # release expected: the resource really settled, the
+                # metadata did not qualify and the run never published.
+                self.fake.inner_exit = 7
+                return runner.command_run(args)
             if mode == "wait_failed":
                 # The wait of the owner fails: the exit of the child was
                 # never observed and the resource is never signed clean.
@@ -7249,6 +7317,14 @@ class ChainCase(unittest.TestCase):
         refused by both ends before a single piece of evidence is read, a
         real write entry writes nothing and takes no lease, and the
         restored bytes make the chain admissible again.
+
+        The chain holds **two** real late cancellations of that terminal,
+        each of them with its own request id and its own kept request.
+        The **later** one is the target of the mutation: it is selected by
+        its own event id, exactly one record is touched in every round,
+        the earlier cancellation stays byte for byte the same and its own
+        kept request stays untouched.  Every round starts again from the
+        two real requests.
         """
         stage_path, stage_sha, pass_payload = self.run_chain(
             "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
@@ -7276,18 +7352,64 @@ class ChainCase(unittest.TestCase):
         result = runner.command_request_cancel(cancel_args)
         self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
                          "the late cancellation of a published run is recorded: %s" % result)
+        # The positive control: a **second** real late cancellation of the
+        # same terminal, with its own request id, is legal and the history
+        # of the two requests stays usable.
+        second = runner.command_request_cancel(cancel_args)
+        self.assertEqual(second.get("result"), "ALREADY_TERMINAL",
+                         "the second late cancellation is recorded: %s" % second)
         after_cancel_journal = journal.read_bytes()
         after_cancel_state = state_path.read_bytes()
+        requests = json.loads(after_cancel_state.decode("utf-8")).get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 2,
+                         "the authority keeps both requests: %s" % requests)
+        self.assertEqual(len({item.get("request_id") for item in requests}), 2,
+                         "the two requests have their own identity: %s" % requests)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the chain with its late cancellation is admissible")
         records = [json.loads(line) for line in
                    after_cancel_journal.decode("utf-8").splitlines() if line.strip()]
         cancels = [record for record in records
                    if record.get("action") == "request-cancel-already-terminal"]
-        self.assertEqual(len(cancels), 1,
-                         "the chain holds one late cancellation: %s" % records)
-        cancel = cancels[0]
-        detail = cancel.get("detail") or {}
+        self.assertEqual(len(cancels), 2,
+                         "the chain holds two late cancellations: %s" % records)
+        self.assertEqual(len({record.get("event_id") for record in cancels}), 2,
+                         "the two cancellations have their own event: %s" % cancels)
+        self.assertEqual(len({(record.get("detail") or {}).get("request_id")
+                              for record in cancels}), 2,
+                         "the two cancellations have their own request id: %s" % cancels)
+        # The target of the mutation is the **later** of the two requests: the
+        # earlier one stays legal in every round, so every refusal of a round
+        # belongs to the target and to nothing else.
+        target = cancels[1]
+        other = cancels[0]
+        target_event_id = target.get("event_id")
+        other_event_id = other.get("event_id")
+        target_request_id = (target.get("detail") or {}).get("request_id")
+        other_request_id = (other.get("detail") or {}).get("request_id")
+        self.assertTrue(target_event_id and target_request_id,
+                        "the target has its own identity: %s" % target)
+        self.assertNotEqual(target_event_id, other_event_id,
+                            "the two events are different: %s" % cancels)
+        self.assertNotEqual(target_request_id, other_request_id,
+                            "the two request ids are different: %s" % cancels)
+        detail = target.get("detail") or {}
+        target_items = [item for item in requests
+                        if item.get("request_id") == target_request_id]
+        other_items = [item for item in requests
+                       if item.get("request_id") == other_request_id]
+        self.assertEqual(len(target_items), 1,
+                         "the authority keeps the request of the target: %s" % requests)
+        self.assertEqual(len(other_items), 1,
+                         "the authority keeps the request of the other event: %s" % requests)
+        target_item = target_items[0]
+        other_item = other_items[0]
+        # The two copies of the target are one fact: the kept request really
+        # names the event and the sequence of the journal event.
+        self.assertEqual(target_item.get("event_id"), target_event_id,
+                         "the kept request names the event of the target: %s" % target_item)
+        self.assertEqual(target_item.get("sequence"), target.get("sequence"),
+                         "the kept request names the sequence of the target: %s" % target_item)
         terminals = [record for record in records
                      if record.get("action") in ("run-terminal", "run-no-child")
                      and (record.get("detail") or {}).get("run_id") == target_run]
@@ -7299,7 +7421,24 @@ class ChainCase(unittest.TestCase):
                          "the late cancellation names the event of its terminal: %s" % detail)
         self.assertEqual(detail.get("terminal_sequence"), terminals[0].get("sequence"),
                          "the late cancellation names the sequence of its terminal: %s" % detail)
+        # Both cancellations name that very terminal: only the target of the
+        # round is broken, the other one stays a legal request.
+        self.assertEqual((other.get("detail") or {}).get("terminal_event_id"),
+                         detail.get("terminal_event_id"),
+                         "the two cancellations name the same terminal: %s" % cancels)
+        self.assertEqual((other.get("detail") or {}).get("terminal_sequence"),
+                         detail.get("terminal_sequence"),
+                         "the two cancellations name the same sequence: %s" % cancels)
+        original_lines = [line for line in
+                          after_cancel_journal.decode("utf-8").splitlines() if line.strip()]
+        other_positions = [index for index, record in enumerate(records)
+                           if record.get("event_id") == other_event_id]
+        self.assertEqual(len(other_positions), 1,
+                         "the other event is one record of the journal: %s" % records)
+        other_position = other_positions[0]
         first = records[0]
+        self.assertNotIn(first.get("action"), ("run-terminal", "run-no-child"),
+                         "the first record of the chain is not a terminal: %s" % first)
         layout = self.chain_evidence_layout()
         variants = (
             ("a missing sequence", {"terminal_sequence": _REMOVED},
@@ -7322,6 +7461,14 @@ class ChainCase(unittest.TestCase):
              "the late cancellation names a terminal of another run"),
             ("a missing run", {"run_id": _REMOVED},
              "the run of a late cancellation is missing"),
+            ("a missing request id", {"request_id": _REMOVED},
+             "the request id of a late cancellation is missing"),
+            ("a null request id", {"request_id": None},
+             "the request id of a late cancellation is not a real request"),
+            ("an empty request id", {"request_id": ""},
+             "the request id of a late cancellation is not a real request"),
+            ("another request id", {"request_id": "late-cancel-another"},
+             "the late cancellation names no kept request"),
             ("an event that is not a terminal",
              {"terminal_event_id": first.get("event_id"),
               "terminal_sequence": first.get("sequence")},
@@ -7332,12 +7479,26 @@ class ChainCase(unittest.TestCase):
                 with self.subTest(reference=label):
                     journal.write_bytes(after_cancel_journal)
                     state_path.write_bytes(after_cancel_state)
+                    # Every round really starts from the two legal requests.
+                    baseline = [json.loads(line) for line in
+                                after_cancel_journal.decode("utf-8").splitlines()
+                                if line.strip()]
+                    baseline_cancels = [record for record in baseline
+                                        if record.get("action")
+                                        == "request-cancel-already-terminal"]
+                    self.assertEqual(len(baseline_cancels), 2,
+                                     "%s: the round starts from two late cancellations"
+                                     % label)
+                    baseline_requests = json.loads(
+                        after_cancel_state.decode("utf-8")).get("late_cancel_requests") or []
+                    self.assertEqual(len(baseline_requests), 2,
+                                     "%s: the round starts from two kept requests" % label)
                     broken = [json.loads(line) for line in
                               after_cancel_journal.decode("utf-8").splitlines()
                               if line.strip()]
                     touched = 0
                     for record in broken:
-                        if record.get("action") != "request-cancel-already-terminal":
+                        if record.get("event_id") != target_event_id:
                             continue
                         new_detail = dict(record.get("detail") or {})
                         for field, value in overrides.items():
@@ -7348,18 +7509,26 @@ class ChainCase(unittest.TestCase):
                         record["detail"] = new_detail
                         touched += 1
                     self.assertEqual(touched, 1,
-                                     "%s: the late cancellation really changed" % label)
+                                     "%s: exactly the target really changed" % label)
                     journal.write_text("".join(
                         json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
                         for record in broken))
-                    # The mutation is proved: the reference really differs
-                    # and every other field keeps its value.
-                    written = [json.loads(line) for line in
-                               journal.read_text().splitlines() if line.strip()]
+                    # The mutation is proved: the reference really differs,
+                    # every other field of the target keeps its value, the
+                    # other late cancellation is byte for byte the same and
+                    # the kept request of the other event is untouched.
+                    written_lines = [line for line in
+                                     journal.read_text().splitlines() if line.strip()]
+                    written = [json.loads(line) for line in written_lines]
                     changed = [record for record in written
-                               if record.get("action") == "request-cancel-already-terminal"]
+                               if record.get("event_id") == target_event_id]
                     self.assertEqual(len(changed), 1,
-                                     "%s: the chain holds one late cancellation" % label)
+                                     "%s: exactly the target is written" % label)
+                    self.assertEqual(len([record for record in written
+                                          if record.get("action")
+                                          == "request-cancel-already-terminal"]), 2,
+                                     "%s: the chain still holds two late cancellations"
+                                     % label)
                     new_detail = changed[0].get("detail") or {}
                     for field, value in overrides.items():
                         if value is _REMOVED:
@@ -7376,6 +7545,36 @@ class ChainCase(unittest.TestCase):
                         self.assertEqual(new_detail.get(field), value,
                                          "%s: the field %s is untouched"
                                          % (label, field))
+                    # The other late cancellation is really untouched: same
+                    # content, same bytes and its own kept request.
+                    other_written = [record for record in written
+                                     if record.get("event_id") == other_event_id]
+                    self.assertEqual(len(other_written), 1,
+                                     "%s: the other event is written once" % label)
+                    self.assertEqual(other_written[0], other,
+                                     "%s: the other late cancellation is untouched" % label)
+                    self.assertEqual(written_lines[other_position],
+                                     original_lines[other_position],
+                                     "%s: the other late cancellation is byte for byte "
+                                     "the same" % label)
+                    written_state = json.loads(state_path.read_text())
+                    written_requests = written_state.get("late_cancel_requests") or []
+                    written_other = [item for item in written_requests
+                                     if item.get("request_id") == other_request_id]
+                    written_target = [item for item in written_requests
+                                      if item.get("request_id") == target_request_id]
+                    self.assertEqual(len(written_other), 1,
+                                     "%s: the kept request of the other event is there "
+                                     "once" % label)
+                    self.assertEqual(written_other[0], other_item,
+                                     "%s: the kept request of the other event is untouched"
+                                     % label)
+                    self.assertEqual(len(written_target), 1,
+                                     "%s: the kept request of the target is there once"
+                                     % label)
+                    self.assertEqual(written_target[0], target_item,
+                                     "%s: the kept request of the target is untouched"
+                                     % label)
                     # The checker refuses the history before any evidence.
                     problems, read_paths = self.check_with_read_probe(
                         final_path, final_sha, packet_path)
@@ -7386,6 +7585,9 @@ class ChainCase(unittest.TestCase):
                                         for problem in problems),
                                     "%s: the broken reference is named: %s"
                                     % (label, problems))
+                    self.assertIn("REJECTED_JOURNAL_BROKEN: %s" % named, problems[0],
+                                  "%s: the first refusal names the broken reference: %s"
+                                  % (label, problems))
                     self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
                                      "%s: no evidence is read below the refusal: %s"
                                      % (label, read_paths))
@@ -7400,6 +7602,156 @@ class ChainCase(unittest.TestCase):
                     self.assertTrue(any(named in problem
                                         for problem in (status.get("history_problems") or [])),
                                     "%s: the broken reference is named by the runner: %s"
+                                    % (label, status))
+                    self.assertIn(named, (status.get("history_problems") or [""])[0],
+                                  "%s: the first refusal of the runner names the broken "
+                                  "reference: %s" % (label, status))
+                    state_before = state_path.read_bytes()
+                    journal_before = journal.read_bytes()
+                    with self.assertRaises(runner.AdmissionError) as raised:
+                        runner.command_begin_write(argparse.Namespace(
+                            release=str(stage_path), expected_release_sha256=stage_sha,
+                            owner_task=self.owner_task))
+                    self.assertEqual(raised.exception.reason, "JOURNAL_HISTORY_UNRESOLVED",
+                                     "%s: the broken history refuses the write entry: %s"
+                                     % (label, raised.exception))
+                    self.assertEqual(state_path.read_bytes(), state_before,
+                                     "%s: the refused write entry wrote no state byte"
+                                     % label)
+                    self.assertEqual(journal.read_bytes(), journal_before,
+                                     "%s: the refused write entry wrote no journal byte"
+                                     % label)
+        finally:
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+
+    def test_a_kept_request_that_contradicts_its_event_is_refused(self):
+        """The request that the authority keeps is the one of the event.
+
+        The premise is the complete two run chain with both publications
+        real and a **real** late cancellation of the second run: the
+        authority keeps the request of that cancellation in its list of
+        late requests, bound to the event and the sequence of the journal.
+
+        Only the kept request changes: its own sequence or its own
+        terminal sequence becomes a boolean, a float, a missing key, a
+        null or another strict integer.  The two copies of one request are
+        one fact and a boolean is not the integer one: the history is
+        refused by both ends before a single piece of evidence is read, a
+        real write entry writes nothing and takes no lease, and the
+        restored bytes make the chain admissible again.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass",
+              "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        authority = self.authority_dir()
+        journal = authority / "journal.jsonl"
+        state_path = authority / "state.json"
+        original_journal = journal.read_bytes()
+        original_state = state_path.read_bytes()
+        target_run = self.target_run()
+        cancel_args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, run_id=target_run)
+        result = runner.command_request_cancel(cancel_args)
+        self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation of a published run is recorded: %s" % result)
+        after_cancel_journal = journal.read_bytes()
+        after_cancel_state = state_path.read_bytes()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain with its late cancellation is admissible")
+        requests = json.loads(after_cancel_state.decode("utf-8")).get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1,
+                         "the authority keeps the one request: %s" % requests)
+        layout = self.chain_evidence_layout()
+        variants = (
+            ("a boolean sequence", {"sequence": True},
+             "the sequence of the kept request is not an integer"),
+            ("a float sequence", {"sequence": 1.0},
+             "the sequence of the kept request is not an integer"),
+            ("a null sequence", {"sequence": None},
+             "the sequence of the kept request is not an integer"),
+            ("a missing sequence", {"sequence": _REMOVED},
+             "the kept request has no sequence"),
+            ("another strict integer sequence", {"sequence": 999},
+             "the sequence of the kept request is not the one of the event"),
+            ("a boolean terminal sequence", {"terminal_sequence": True},
+             "the terminal_sequence of the kept request is not an integer"),
+            ("a float terminal sequence", {"terminal_sequence": 1.0},
+             "the terminal_sequence of the kept request is not an integer"),
+            ("a null terminal sequence", {"terminal_sequence": None},
+             "the terminal_sequence of the kept request is not an integer"),
+            ("a missing terminal sequence", {"terminal_sequence": _REMOVED},
+             "the kept request has no terminal_sequence"),
+            ("another strict integer terminal sequence", {"terminal_sequence": 999},
+             "the terminal_sequence of the kept request is not the one of the event"),
+        )
+        try:
+            for label, overrides, named in variants:
+                with self.subTest(request=label):
+                    state_path.write_bytes(after_cancel_state)
+                    journal.write_bytes(after_cancel_journal)
+                    # Only the kept request changes: the journal of the
+                    # event stays exactly as it was committed.
+                    broken = json.loads(after_cancel_state.decode("utf-8"))
+                    items = broken.get("late_cancel_requests") or []
+                    self.assertEqual(len(items), 1,
+                                     "%s: the authority keeps one request: %s" % (label, items))
+                    item = dict(items[0])
+                    for field, value in overrides.items():
+                        if value is _REMOVED:
+                            item.pop(field, None)
+                        else:
+                            item[field] = value
+                    broken["late_cancel_requests"] = [item]
+                    state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                    # The mutation is proved: the field really differs and
+                    # the journal of the event is untouched.
+                    written = json.loads(state_path.read_text())
+                    written_item = (written.get("late_cancel_requests") or [])[0]
+                    for field, value in overrides.items():
+                        if value is _REMOVED:
+                            self.assertNotIn(field, written_item,
+                                             "%s: the field %s is really gone"
+                                             % (label, field))
+                        else:
+                            self.assertEqual(written_item.get(field), value,
+                                             "%s: the field %s really changed"
+                                             % (label, field))
+                    self.assertEqual(journal.read_bytes(), after_cancel_journal,
+                                     "%s: the journal of the event is untouched" % label)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken request is refused: %s" % (label, problems))
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN: %s" % named in problem
+                                        for problem in problems),
+                                    "%s: the broken request is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    status = runner.command_status(argparse.Namespace(
+                        release=str(stage_path), expected_release_sha256=stage_sha,
+                        owner_task=self.owner_task))
+                    self.assertNotEqual(status.get("admission"), "READY",
+                                        "%s: the authority is not proven: %s"
+                                        % (label, status))
+                    self.assertTrue(any(named in problem
+                                        for problem in (status.get("history_problems") or [])),
+                                    "%s: the broken request is named by the runner: %s"
                                     % (label, status))
                     state_before = state_path.read_bytes()
                     journal_before = journal.read_bytes()
@@ -7422,6 +7774,129 @@ class ChainCase(unittest.TestCase):
         problems = checker.check(final_path, final_sha, packet_path)
         self.assertEqual(problems, [],
                          "the restored chain is admissible again: %s" % problems)
+
+    def test_a_late_cancel_of_a_terminal_that_never_settled_is_refused(self):
+        """A late cancellation names a terminal that can really receive one.
+
+        The premise is the complete old packet of this project, verified
+        and frozen before the successor runs, and a successor whose
+        resource really settled but whose metadata never qualified: that
+        terminal is a NONE one and it may receive a late cancellation, so
+        the owner asks for one and the authority really records it.
+
+        A later generation then takes the authority, so that the current
+        slot is **not** the old target any more: the relation of the late
+        cancellation is a relation of the history and not of the slot.
+        Only the resource of that old target changes, from CLEAN to DIRTY:
+        a terminal that never settled keeps the responsibility of its
+        owner and it is not a terminal that a late cancellation may be
+        recorded for.
+
+        Both ends refuse the history before a single piece of evidence is
+        read, a real write entry writes nothing and takes no lease, and
+        the restored bytes make the old packet admissible again.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-unqualified", "chain-unqualified-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-unqualified", "unqualified")
+        self.assertEqual(payload.get("resource_status"), "CLEAN",
+                         "the resource of that run really settled: %s" % payload)
+        self.assertIs(payload.get("metadata_ok"), False,
+                      "the metadata of that run never qualified: %s" % payload)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "that run never published: %s" % state)
+        self.assertEqual(slot.get("phase"), "TERMINAL",
+                         "that run really closed: %s" % state)
+        # The real late cancellation of that terminal.
+        cancel_args = argparse.Namespace(
+            release=str(path), expected_release_sha256=digest,
+            owner_task=self.owner_task, run_id="chain-run-unqualified")
+        result = runner.command_request_cancel(cancel_args)
+        self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation of that terminal is recorded: %s" % result)
+        # A later ticket really takes the authority and really replaces the
+        # slot: the current slot is not the old target any more.
+        later_path, later_digest, later_payload = self.book_and_run_a_later_ticket(
+            "helper0", "chain-run-later", "chain-later-001")
+        self.assertTrue(later_payload.get("admitted"),
+                        "the later ticket really publishes: %s" % later_payload)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertEqual((state.get("slot") or {}).get("run_id"), "chain-run-later",
+                         "the current slot is the one of the later run: %s" % state)
+        self.assertNotEqual((state.get("slot") or {}).get("run_id"),
+                            "chain-run-unqualified",
+                            "the current slot is not the old target: %s" % state)
+        # The release and the packet of the old packet are untouched by the
+        # later ticket.
+        self.assert_the_old_packet_is_unchanged(old)
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        layout = self.chain_evidence_layout()
+        try:
+            # Only the resource of the old target changes: its metadata, its
+            # exits, its identity and its anchor stay.
+            records = [json.loads(line) for line in
+                       original.decode("utf-8").splitlines() if line.strip()]
+            touched = 0
+            for record in records:
+                if record.get("action") != "run-terminal":
+                    continue
+                detail = dict(record.get("detail") or {})
+                if detail.get("run_id") != "chain-run-unqualified":
+                    continue
+                self.assertEqual(detail.get("resource_status"), "CLEAN",
+                                 "the target really settled: %s" % detail)
+                detail["resource_status"] = "DIRTY"
+                record["detail"] = detail
+                touched += 1
+            self.assertEqual(touched, 1,
+                             "exactly the terminal of the old target changed: %s" % records)
+            journal.write_text("".join(
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                for record in records))
+            problems, read_paths = self.check_with_read_probe(
+                old["final_path"], old["final_sha"], old["packet_path"])
+            self.assertTrue(problems,
+                            "the history is refused: %s" % problems)
+            self.assertTrue(any("REJECTED_JOURNAL_BROKEN: the terminal that a late "
+                                "cancellation names cannot receive one" in problem
+                                for problem in problems),
+                            "the eligibility of the target is named: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence is read below the refusal: %s" % read_paths)
+            status = runner.command_status(argparse.Namespace(
+                release=str(later_path), expected_release_sha256=later_digest,
+                owner_task=self.owner_task))
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is not proven: %s" % status)
+            self.assertTrue(any("the terminal that a late cancellation names cannot "
+                                "receive one" in problem
+                                for problem in (status.get("history_problems") or [])),
+                            "the eligibility of the target is named: %s" % status)
+            state_before = (self.authority_dir() / "state.json").read_bytes()
+            journal_before = journal.read_bytes()
+            with self.assertRaises(runner.AdmissionError) as raised:
+                runner.command_begin_write(argparse.Namespace(
+                    release=str(later_path), expected_release_sha256=later_digest,
+                    owner_task=self.owner_task))
+            self.assertEqual(raised.exception.reason, "JOURNAL_HISTORY_UNRESOLVED",
+                             "the broken history refuses the write entry: %s"
+                             % raised.exception)
+            self.assertEqual((self.authority_dir() / "state.json").read_bytes(),
+                             state_before,
+                             "the refused write entry wrote no state byte")
+            self.assertEqual(journal.read_bytes(), journal_before,
+                             "the refused write entry wrote no journal byte")
+        finally:
+            journal.write_bytes(original)
+        problems = checker.check(old["final_path"], old["final_sha"], old["packet_path"])
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+        self.assert_the_old_packet_is_unchanged(old)
 
 
 if __name__ == "__main__":
