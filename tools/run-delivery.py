@@ -1926,6 +1926,36 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
             base["late_cancel_requests"] = requests
     previous_head = dict(base.get("committed_head") or {"sequence": 0, "event_id": None})
 
+    # The record that this transaction is about to append is built here and
+    # it is the very record that is appended later: the candidate is proved
+    # with the record that is really written and never with a shadow of it.
+    candidate_record = {
+        "format": EVENT_FORMAT,
+        "event_id": event_id,
+        "sequence": sequence,
+        "at": base["updated_at"],
+        "action": action,
+        "previous_head": previous_head,
+        "detail": detail if isinstance(detail, dict) else {},
+    }
+    # The candidate is proved before anything is written: the record that is
+    # about to be appended and the list of the requests that the authority
+    # would keep are one relation, and a relation that the candidate breaks
+    # is refused before the pending state and before the journal line
+    # exist.  A fault of the state that is already on the disk is refused
+    # above with its own reason, and the two faults are never swallowed
+    # into one unknown error.  The candidate is not a committed fact:
+    # passing this proof does not mean that the transaction succeeded.
+    candidate_problems = late_cancel_problems(
+        list(records) + [candidate_record],
+        base.get("late_cancel_requests"),
+        len(records) + 1)
+    if candidate_problems:
+        raise AdmissionError("LATE_CANCEL_CANDIDATE_NOT_PROVEN",
+                             {"problems": candidate_problems,
+                              "commit_observation": _not_committed_observation(
+                                  "LATE_CANCEL_CANDIDATE_NOT_PROVEN")})
+
     staged = dict(base)
     staged["committed_head"] = previous_head
     staged["pending_audit"] = True
@@ -1976,15 +2006,9 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
                               "commit_observation": _failed_commit_observation(
                                   "UNKNOWN", "REPLACED", "NOT_PROVEN")})
 
-    record = {
-        "format": EVENT_FORMAT,
-        "event_id": event_id,
-        "sequence": sequence,
-        "at": base["updated_at"],
-        "action": action,
-        "previous_head": previous_head,
-        "detail": detail if isinstance(detail, dict) else {},
-    }
+    # The record that was proved above is the record that is written: the
+    # proof and the append are one record and never two of them.
+    record = candidate_record
     journal_handle = None
     try:
         journal_handle = open(authority / JOURNAL_FILENAME, "a", encoding="utf-8")
@@ -2385,6 +2409,129 @@ def late_cancel_target_problems(record, prefix):
     return problems
 
 
+def the_proved_owner_of_the_run(prefix, run_id, terminal_sequence):
+    """The owner that the history really proves for the run of a request.
+
+    A detailed terminal names its own owner, and that owner is the fact a
+    request of that run has to agree with.  A slim no child terminal
+    carries no owner and the reservation of a run names no owner either,
+    so the owner of such a request is **not** proved by the history:
+    nothing is guessed here and the limit of the fact is the limit of the
+    proof.
+    """
+    if not _is_strict_int(terminal_sequence) or terminal_sequence < 1:
+        return None
+    if terminal_sequence > len(prefix):
+        return None
+    terminal = prefix[terminal_sequence - 1]
+    detail = terminal.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    if detail.get("run_id") != run_id:
+        # The reference of the request is broken and that is proved
+        # elsewhere: the owner of another run says nothing about the owner
+        # of this one.
+        return None
+    owner = detail.get("owner_task")
+    if isinstance(owner, str) and owner:
+        return owner
+    return None
+
+
+def late_cancel_kept_request_problems(requests, records, head_sequence):
+    """Every request that the authority kept must be the one of an event.
+
+    The relation between a late cancellation and the request that the
+    authority keeps is one fact with two copies, and it is proved in both
+    directions.  Every late cancellation of the committed prefix names the
+    request that was kept, and every request that was kept names one late
+    cancellation of that prefix: the same request id, the same event, the
+    same sequence, the same run and the same terminal.
+
+    A request that no committed event backs, a request that names another
+    event or another terminal, a request that is kept twice, a request
+    that names another owner than its run and a list that holds something
+    that is not an object are a broken authority.  Each of them is refused
+    with its own reason, none of them is filtered away, and the list is
+    never repaired, merged or shortened to make the relation hold.
+
+    The owner of a request is proved by the record that carries it: the
+    detailed terminal of the run names its own owner.  A slim no child
+    terminal carries no owner, so the owner of such a request is not
+    proved here and no owner is invented.
+    """
+    problems = []
+    limit = head_sequence if _is_strict_int(head_sequence) else len(records or [])
+    prefix = list(records or [])[:limit]
+    kept_requests = {}
+    kept_events = {}
+    kept_sequences = {}
+    for item in list(requests or []):
+        if not isinstance(item, dict):
+            problems.append("the kept request is not an object")
+            continue
+        shape = []
+        for field in ("request_id", "owner_task", "run_id",
+                      "terminal_event_id", "event_id"):
+            if field not in item:
+                shape.append("the kept request has no %s" % field)
+                continue
+            value = item.get(field)
+            if not isinstance(value, str) or not value:
+                shape.append("the %s of the kept request is not a real value" % field)
+        for field in ("sequence", "terminal_sequence"):
+            if field not in item:
+                shape.append("the kept request has no %s" % field)
+                continue
+            if not _is_strict_int(item.get(field)):
+                shape.append("the %s of the kept request is not an integer" % field)
+        if shape:
+            problems.extend(shape)
+            continue
+        request_id = item["request_id"]
+        event_id = item["event_id"]
+        sequence = item["sequence"]
+        if request_id in kept_requests:
+            problems.append("the kept request is kept twice")
+        else:
+            kept_requests[request_id] = True
+        if event_id in kept_events:
+            problems.append("two kept requests name the same event")
+        else:
+            kept_events[event_id] = True
+        if sequence in kept_sequences:
+            problems.append("two kept requests name the same sequence")
+        else:
+            kept_sequences[sequence] = True
+        matched = None
+        for record in prefix:
+            if record.get("event_id") == event_id:
+                matched = record
+                break
+        if matched is None:
+            problems.append("the kept request names no committed late cancellation")
+            continue
+        if matched.get("action") != "request-cancel-already-terminal":
+            problems.append("the kept request names an event that is not a late cancellation")
+            continue
+        if not same_fact(matched.get("sequence"), sequence):
+            problems.append("the kept request names another sequence than its event")
+        detail = matched.get("detail")
+        detail = detail if isinstance(detail, dict) else {}
+        if not same_fact(detail.get("request_id"), request_id):
+            problems.append("the kept request is not the request of its event")
+        if not same_fact(detail.get("run_id"), item["run_id"]):
+            problems.append("the kept request names another run than its event")
+        if not same_fact(detail.get("terminal_event_id"), item["terminal_event_id"]):
+            problems.append("the kept request names another terminal event than its event")
+        if not same_fact(detail.get("terminal_sequence"), item["terminal_sequence"]):
+            problems.append("the kept request names another terminal sequence than its event")
+        owner = the_proved_owner_of_the_run(prefix, item["run_id"],
+                                            item["terminal_sequence"])
+        if owner is not None and not same_fact(item["owner_task"], owner):
+            problems.append("the kept request names another owner than its run")
+    return problems
+
+
 def late_cancel_problems(records, requests, head_sequence):
     """Every committed late cancellation is proved on the committed prefix.
 
@@ -2394,6 +2541,11 @@ def late_cancel_problems(records, requests, head_sequence):
     earlier terminal of the same run, the request that it names is the
     request that the authority really kept, and that terminal is a
     terminal that can really receive a late cancellation.
+
+    The relation is proved in both directions: every request that the
+    authority kept is the request of one late cancellation of that same
+    prefix.  A request that no committed event backs is a broken
+    authority and it is refused with its own reason.
     """
     problems = []
     limit = head_sequence if _is_strict_int(head_sequence) else len(records or [])
@@ -2403,6 +2555,7 @@ def late_cancel_problems(records, requests, head_sequence):
         problems.extend(late_cancel_reference_problems(record, list(records or [])[:index]))
         problems.extend(late_cancel_request_problems(record, requests))
         problems.extend(late_cancel_target_problems(record, list(records or [])[:index]))
+    problems.extend(late_cancel_kept_request_problems(requests, records, limit))
     return problems
 
 

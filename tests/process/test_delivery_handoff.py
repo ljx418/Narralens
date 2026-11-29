@@ -7898,6 +7898,406 @@ class ChainCase(unittest.TestCase):
                          "the restored chain is admissible again: %s" % problems)
         self.assert_the_old_packet_is_unchanged(old)
 
+    def test_a_kept_request_without_a_committed_cancellation_is_refused(self):
+        """Every request that the authority kept is the one of an event.
+
+        The premise is the complete two run chain with both publications
+        real and **two** real late cancellations of the published run: the
+        authority keeps the request of each of them and the two of them
+        are proved.
+
+        Only the list that the authority keeps is broken: a third entry
+        names an event that was never committed, names the event of
+        another request, names an event that is not a late cancellation
+        or is not an object at all.  The relation between a late
+        cancellation and the request that the authority keeps is one fact
+        with two copies and it is proved in both directions: a request
+        that no committed event backs is a broken authority, and it is
+        never filtered away to make the relation hold.
+
+        The history is refused by both ends before a single piece of
+        evidence is read, a real write entry writes nothing and takes no
+        lease, and the restored bytes make the chain admissible again.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass",
+              "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        authority = self.authority_dir()
+        journal = authority / "journal.jsonl"
+        state_path = authority / "state.json"
+        original_journal = journal.read_bytes()
+        original_state = state_path.read_bytes()
+        target_run = self.target_run()
+        cancel_args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, run_id=target_run)
+        for index in range(2):
+            result = runner.command_request_cancel(cancel_args)
+            self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                             "the late cancellation %d is recorded: %s" % (index, result))
+        after_cancel_journal = journal.read_bytes()
+        after_cancel_state = state_path.read_bytes()
+        requests = json.loads(after_cancel_state.decode("utf-8")).get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 2,
+                         "the authority keeps both requests: %s" % requests)
+        self.assertEqual(len({item.get("request_id") for item in requests}), 2,
+                         "the two requests have their own identity: %s" % requests)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain with its two late cancellations is admissible")
+        records = [json.loads(line) for line in
+                   after_cancel_journal.decode("utf-8").splitlines() if line.strip()]
+        cancels = [record for record in records
+                   if record.get("action") == "request-cancel-already-terminal"]
+        self.assertEqual(len(cancels), 2,
+                         "the chain holds two late cancellations: %s" % records)
+        terminals = [record for record in records
+                     if record.get("action") == "run-terminal"
+                     and (record.get("detail") or {}).get("run_id") == target_run]
+        self.assertEqual(len(terminals), 1,
+                         "the chain holds one terminal of that run: %s" % records)
+        last = requests[-1]
+        variants = (
+            ("a request that no committed event backs",
+             {"request_id": "late-cancel-without-event",
+              "owner_task": self.owner_task, "run_id": target_run,
+              "event_id": "evt-never-committed", "sequence": len(records) + 1,
+              "terminal_event_id": terminals[0].get("event_id"),
+              "terminal_sequence": terminals[0].get("sequence"),
+              "requested_at": "2026-01-01T00:00:09+00:00"},
+             "the kept request names no committed late cancellation"),
+            ("a request that names the event of another request",
+             dict(last, request_id="late-cancel-of-another-request"),
+             "two kept requests name the same event"),
+            ("a request that names an event that is not a late cancellation",
+             {"request_id": "late-cancel-of-a-terminal",
+              "owner_task": self.owner_task, "run_id": target_run,
+              "event_id": terminals[0].get("event_id"),
+              "sequence": terminals[0].get("sequence"),
+              "terminal_event_id": terminals[0].get("event_id"),
+              "terminal_sequence": terminals[0].get("sequence"),
+              "requested_at": "2026-01-01T00:00:09+00:00"},
+             "the kept request names an event that is not a late cancellation"),
+            ("an entry that is not an object", "not-a-request",
+             "the kept request is not an object"),
+        )
+        layout = self.chain_evidence_layout()
+        try:
+            for label, extra, named in variants:
+                with self.subTest(kept_request=label):
+                    # Every round starts again from the two real requests.
+                    state_path.write_bytes(after_cancel_state)
+                    broken = json.loads(after_cancel_state.decode("utf-8"))
+                    kept = list(broken.get("late_cancel_requests") or [])
+                    self.assertEqual(len(kept), 2,
+                                     "%s: the round starts from two kept requests" % label)
+                    kept.append(extra)
+                    broken["late_cancel_requests"] = kept
+                    state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                    # The mutation is proved: the list really holds the
+                    # extra entry and the journal of the events is untouched.
+                    written_state = json.loads(state_path.read_text())
+                    self.assertEqual(len(written_state.get("late_cancel_requests") or []), 3,
+                                     "%s: the extra entry is really there" % label)
+                    self.assertEqual(journal.read_bytes(), after_cancel_journal,
+                                     "%s: the journal of the events is untouched" % label)
+                    # The checker refuses the history before any evidence.
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken list is refused: %s" % (label, problems))
+                    self.assertIn("REJECTED_JOURNAL_BROKEN: %s" % named, problems[0],
+                                  "%s: the first refusal names the broken relation: %s"
+                                  % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    # The runner refuses the same history and a real write
+                    # entry writes nothing and takes no lease.
+                    status = runner.command_status(argparse.Namespace(
+                        release=str(stage_path), expected_release_sha256=stage_sha,
+                        owner_task=self.owner_task))
+                    self.assertNotEqual(status.get("admission"), "READY",
+                                        "%s: the authority is not proven: %s" % (label, status))
+                    self.assertTrue(any(named in problem
+                                        for problem in (status.get("history_problems") or [])),
+                                    "%s: the broken relation is named by the runner: %s"
+                                    % (label, status))
+                    state_before = state_path.read_bytes()
+                    journal_before = journal.read_bytes()
+                    with self.assertRaises(runner.AdmissionError) as raised:
+                        runner.command_begin_write(argparse.Namespace(
+                            release=str(stage_path), expected_release_sha256=stage_sha,
+                            owner_task=self.owner_task))
+                    self.assertEqual(raised.exception.reason, "JOURNAL_HISTORY_UNRESOLVED",
+                                     "%s: the broken history refuses the write entry: %s"
+                                     % (label, raised.exception))
+                    self.assertEqual(state_path.read_bytes(), state_before,
+                                     "%s: the refused write entry wrote no state byte"
+                                     % label)
+                    self.assertEqual(journal.read_bytes(), journal_before,
+                                     "%s: the refused write entry wrote no journal byte"
+                                     % label)
+                    refused_state = json.loads(state_path.read_bytes().decode("utf-8"))
+                    self.assertFalse(refused_state.get("pending_audit"),
+                                     "%s: no pending audit is left behind" % label)
+                    self.assertIsNone(refused_state.get("write_lease"),
+                                      "%s: no write lease is left behind" % label)
+                    self.assertEqual(refused_state.get("committed_head"),
+                                     json.loads(after_cancel_state.decode("utf-8")).get(
+                                         "committed_head"),
+                                     "%s: the committed head did not move" % label)
+                    # The double request of the authority is restored and
+                    # the positive control is usable again.
+                    state_path.write_bytes(after_cancel_state)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored double request is admissible again"
+                                     % label)
+        finally:
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+
+    def test_a_kept_request_that_names_another_owner_is_refused(self):
+        """The owner of a request is the owner of the run that it names.
+
+        The premise is the complete two run chain with both publications
+        real and **one** real late cancellation of the published run: the
+        detailed terminal of that run names its own owner and the request
+        that the authority keeps names that very owner.
+
+        Only the owner of that request changes: it names another legal
+        owner while the prefix and the terminal keep the original one.
+        The owner of a request is proved by the record that carries it,
+        and a request of another owner is a broken authority.
+
+        The history is refused by both ends before a single piece of
+        evidence is read, a real write entry writes nothing and takes no
+        lease, and the restored bytes make the chain admissible again.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass",
+              "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        authority = self.authority_dir()
+        journal = authority / "journal.jsonl"
+        state_path = authority / "state.json"
+        original_journal = journal.read_bytes()
+        original_state = state_path.read_bytes()
+        target_run = self.target_run()
+        cancel_args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, run_id=target_run)
+        result = runner.command_request_cancel(cancel_args)
+        self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation is recorded: %s" % result)
+        after_cancel_journal = journal.read_bytes()
+        after_cancel_state = state_path.read_bytes()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain with its late cancellation is admissible")
+        records = [json.loads(line) for line in
+                   after_cancel_journal.decode("utf-8").splitlines() if line.strip()]
+        terminals = [record for record in records
+                     if record.get("action") == "run-terminal"
+                     and (record.get("detail") or {}).get("run_id") == target_run]
+        self.assertEqual(len(terminals), 1,
+                         "the chain holds one terminal of that run: %s" % records)
+        # The premise is real: the detailed terminal of that run names its
+        # own owner and the kept request names that very owner.
+        terminal_owner = (terminals[0].get("detail") or {}).get("owner_task")
+        self.assertEqual(terminal_owner, self.owner_task,
+                         "the detailed terminal names its own owner: %s" % terminals[0])
+        requests = json.loads(after_cancel_state.decode("utf-8")).get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1,
+                         "the authority keeps the one request: %s" % requests)
+        self.assertEqual(requests[0].get("owner_task"), terminal_owner,
+                         "the kept request names the owner of its run: %s" % requests[0])
+        layout = self.chain_evidence_layout()
+        try:
+            broken = json.loads(after_cancel_state.decode("utf-8"))
+            kept = list(broken.get("late_cancel_requests") or [])
+            item = dict(kept[0])
+            item["owner_task"] = "chain-owner-of-another-run"
+            broken["late_cancel_requests"] = [item]
+            state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+            # The mutation is proved: only the owner of the request changed
+            # and the journal of the events is untouched.
+            written_item = (json.loads(state_path.read_text()).get(
+                "late_cancel_requests") or [])[0]
+            self.assertEqual(written_item.get("owner_task"), "chain-owner-of-another-run",
+                             "the owner of the request really changed: %s" % written_item)
+            self.assertEqual(written_item.get("event_id"), item["event_id"],
+                             "the event of the request is untouched: %s" % written_item)
+            self.assertEqual(written_item.get("sequence"), item["sequence"],
+                             "the sequence of the request is untouched: %s" % written_item)
+            self.assertEqual(journal.read_bytes(), after_cancel_journal,
+                             "the journal of the events is untouched")
+            # The checker refuses the history before any evidence.
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            self.assertTrue(problems, "the broken owner is refused: %s" % problems)
+            self.assertIn("REJECTED_JOURNAL_BROKEN: the kept request names another owner "
+                          "than its run", problems[0],
+                          "the first refusal names the other owner: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence is read below the refusal: %s" % read_paths)
+            # The runner refuses the same history and a real write entry
+            # writes nothing and takes no lease.
+            status = runner.command_status(argparse.Namespace(
+                release=str(stage_path), expected_release_sha256=stage_sha,
+                owner_task=self.owner_task))
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is not proven: %s" % status)
+            self.assertTrue(any("the kept request names another owner than its run"
+                                in problem
+                                for problem in (status.get("history_problems") or [])),
+                            "the other owner is named by the runner: %s" % status)
+            state_before = state_path.read_bytes()
+            journal_before = journal.read_bytes()
+            with self.assertRaises(runner.AdmissionError) as raised:
+                runner.command_begin_write(argparse.Namespace(
+                    release=str(stage_path), expected_release_sha256=stage_sha,
+                    owner_task=self.owner_task))
+            self.assertEqual(raised.exception.reason, "JOURNAL_HISTORY_UNRESOLVED",
+                             "the broken history refuses the write entry: %s"
+                             % raised.exception)
+            self.assertEqual(state_path.read_bytes(), state_before,
+                             "the refused write entry wrote no state byte")
+            self.assertEqual(journal.read_bytes(), journal_before,
+                             "the refused write entry wrote no journal byte")
+            refused_state = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertFalse(refused_state.get("pending_audit"),
+                             "no pending audit is left behind")
+            self.assertIsNone(refused_state.get("write_lease"),
+                              "no write lease is left behind")
+        finally:
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+
+    def test_a_repeated_request_id_is_refused_before_the_commit(self):
+        """A request that takes the id of another one is refused before it writes.
+
+        The premise is the complete two run chain with both publications
+        real and **one** real late cancellation of the published run: the
+        authority keeps the request of that cancellation and it is proved.
+
+        The second request takes the very same request id: only the six
+        byte request id is fixed, and the eight byte event id of the
+        journal is still generated on its own, so that no event is
+        confused with another one.  The candidate of that transaction
+        breaks the relation between a late cancellation and the request
+        that the authority keeps, and it is refused **before** anything
+        is written: the state and the journal are byte for byte the same
+        before and after, no pending audit, no new head and no lease are
+        left behind, the first legal request is still proved and the
+        barrier of the refused transaction is really released.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass",
+              "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        authority = self.authority_dir()
+        journal = authority / "journal.jsonl"
+        state_path = authority / "state.json"
+        original_journal = journal.read_bytes()
+        original_state = state_path.read_bytes()
+        target_run = self.target_run()
+        cancel_args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, run_id=target_run)
+        result = runner.command_request_cancel(cancel_args)
+        self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                         "the first late cancellation is recorded: %s" % result)
+        first_journal = journal.read_bytes()
+        first_state = state_path.read_bytes()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the chain with its late cancellation is admissible")
+        requests = json.loads(first_state.decode("utf-8")).get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1,
+                         "the authority keeps the one request: %s" % requests)
+        first_request_id = requests[0].get("request_id")
+        self.assertTrue(first_request_id.startswith("late-cancel-"),
+                        "the request has its own id: %s" % requests[0])
+        fixed_token = first_request_id[len("late-cancel-"):]
+        real_token_hex = runner.secrets.token_hex
+
+        def token_hex(nbytes=None):
+            # Only the six byte request id is fixed: the eight byte event
+            # id of the journal is still generated on its own.
+            if nbytes == 6:
+                return fixed_token
+            return real_token_hex(nbytes)
+
+        try:
+            with mock.patch.object(runner.secrets, "token_hex", side_effect=token_hex):
+                with self.assertRaises(runner.AdmissionError) as raised:
+                    runner.command_request_cancel(cancel_args)
+            self.assertEqual(raised.exception.reason, "LATE_CANCEL_CANDIDATE_NOT_PROVEN",
+                             "the repeated request id is refused: %s" % raised.exception)
+            problems = (raised.exception.detail or {}).get("problems") or []
+            self.assertTrue(any("the late cancellation names more than one kept request"
+                                in problem for problem in problems),
+                            "the repeated request id is named: %s" % problems)
+            self.assertTrue(any("the kept request is kept twice" in problem
+                                for problem in problems),
+                            "the kept request is named twice: %s" % problems)
+            # Nothing was written: the state and the journal are the very
+            # same bytes and the barrier of the refused transaction is gone.
+            self.assertEqual(state_path.read_bytes(), first_state,
+                             "the refused transaction wrote no state byte")
+            self.assertEqual(journal.read_bytes(), first_journal,
+                             "the refused transaction wrote no journal byte")
+            refused_state = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertFalse(refused_state.get("pending_audit"),
+                             "no pending audit is left behind")
+            self.assertIsNone(refused_state.get("write_lease"),
+                              "no write lease is left behind")
+            self.assertEqual(refused_state.get("committed_head"),
+                             json.loads(first_state.decode("utf-8")).get("committed_head"),
+                             "the committed head did not move")
+            self.assertEqual(len(refused_state.get("late_cancel_requests") or []), 1,
+                             "the first legal request is the only one that is kept")
+            self.assertFalse((authority / "lock").exists(),
+                             "the barrier of the refused transaction is released")
+            # The first legal request is still proved.
+            self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                             "the first legal request is still proved: %s" % problems)
+        finally:
+            journal.write_bytes(original_journal)
+            state_path.write_bytes(original_state)
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

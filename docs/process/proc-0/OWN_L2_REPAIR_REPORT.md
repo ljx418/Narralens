@@ -10999,3 +10999,238 @@ MAIN 的读码结论成立：`make_a_legal_ticket` 的 docstring 称「每票独
   未动真实 FS/内核/Host/媒体/产品、未跑 R6、**未 capture、未留 pycache**）⇒ **不是 PASS** ✓。
 - 本轮全部断言**未由一次真实运行证实** ⇒ 列为 **OPEN**，待 065 L1 grant 实跑。
 - **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+# §76.AA · post065 集中修复 P065-01：双向保留关系与提交前候选自洽
+
+Task `task_d24fa391e4f8` / Dispatch `ctx_4e4d3b486235`。
+基线完整 HEAD `bc108eaaca6ecef899a1e5729fe499660c27138b` ✓；branch `agent-driven/main-a-integration` ✓；
+**MAIN 交办时 W clean** ✓；本票只改**同批六路径** ✓；helper/合同/pins/原observer/原recorder/B/全部旧capture**只读** ✓；
+**不 reset/stash/clean/checkout/add/commit/push** ✓。
+**WRITE_ONLY：源码/AST/compile 不落 pycache、只读 Git/hash；未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+
+## 76.AA.0 对旧 OWN 声称的**更正**（必读）
+
+MAIN 的诊断成立：旧实现只做**一个方向** —— `late_cancel_request_problems` 从 **journal 晚取消**按 request_id 去
+**state 列表**里找一条，并只比较**被命中的那一条**自身的 event/sequence/run/terminal；
+**从列表查回提交事件的那一箭头没有执行** ⇒ 一个**没有对应提交事件**的额外条目（旧请求 ID、复制别人的 event/sequence/锚）
+可以随 authority 一起被当作可用状态，`status` 仍可 READY、`begin-write` 仍可推进、checker 仍会进入业务证据读取。
+
+⇒ **更正**：本 OWN 早先（post064 段与 §76.Y/§76.W 段）把该义务写成「**双向对应** ✓ /（双向）✓」。
+该措辞**只表示被命中的那一条在两个方向上被比较其字段**，**不表示这个关系本身双向成立** ⇒
+该义务在上一轮**未通过**，本轮才第一次真正实现。
+P064-01（预约代次与原终态）**独立 CLOSED**，本票**未改** `the_reservation_of` 与 `slot_anchor_absence_problems`
+的任何一行，也未重写其已通过行为 ✓。
+
+## 76.AA.1 不变量的完整定义与三条门
+
+MAIN 给的定义：「**稳定 state 的每个保留请求 ↔ 严格 prefix 中唯一真实晚取消；拟写一次合法操作也不能破坏此关系**」。
+本票把它拆成三条**可执行**的门：
+
+| 门 | 方向 | 位置 | 何时 |
+|---|---|---|---|
+| (1) journal→state | 每条已提交晚取消 ⇒ 恰一条同名保留请求，且**被命中的那条**自身 event/sequence/run/terminal 与该事件**同一事实** | `late_cancel_request_problems`（**既有门，未退化**） | 每次读历史 |
+| (2) state→journal | **列表里每一条** ⇒ 在严格 prefix 里指向**唯一**一条已提交晚取消（event/sequence/run/terminal/request 身份全同） | **新增** `late_cancel_kept_request_problems` | 每次读历史 |
+| (3) 候选自洽 | 一次事务在**写任何字节之前**，用**将要写的那条 record** 与**将要留下的那份列表**在**已证 prefix** 上验 (1)(2) 与**目标资格** | **新增** commit_event 候选核 | 每次真正提交 |
+
+(1)(2) 合起来就是「一一对应」：不多不少、不少不多，且每一条都指向真实存在的那一条。
+
+## 76.AA.2 (2) 反向门：逐 producer 字段 → 双向 consumer → 直接正负例
+
+producer 写出的保留项（`command_request_cancel`，`tools/run-delivery.py:4766-4775`；绑定在 `commit_event:1921-1926`）：
+
+| producer 字段 | 生产者写的值 | 反向门（state→journal）的要求 | 首拒文案 | 直接正例 / 直接反例 |
+|---|---|---|---|---|
+| `request_id` | `"late-cancel-" + secrets.token_hex(6)` | 必填、非空字符串；**列表内唯一**；必须与**其事件**的 `detail.request_id` 同一事实 | `the kept request has no request_id` / `the request_id of the kept request is not a real value` / `the kept request is kept twice` / `the kept request is not the request of its event` | 正：真实双请求（两个真实 id）✔；反：第三项复制第二项 event/sequence 但换 id ⇒ `two kept requests name the same event` + `the kept request is not the request of its event` |
+| `owner_task` | `args.owner_task` | 必填、非空字符串；当**详细终态**提供独立原 owner 时必须与之**同一事实** | `the kept request has no owner_task` / `the owner_task of the kept request is not a real value` / `the kept request names another owner than its run` | 正：真实请求的 owner = 详细终态的 owner ✔；反：只改这一项的 owner ⇒ `the kept request names another owner than its run` |
+| `run_id` | `args.run_id` | 必填、非空字符串；必须与**其事件**的 `detail.run_id` 同一事实 | `the kept request has no run_id` / `the run_id of the kept request is not a real value` / `the kept request names another run than its event` | 反：指向别的 run ⇒ 该文案 |
+| `terminal_event_id` | 槽锚 `event_id` | 必填、非空字符串；必须与**其事件**的 `detail.terminal_event_id` 同一事实 | `the kept request has no terminal_event_id` / `… is not a real value` / `the kept request names another terminal event than its event` | 反：指向别的终态 ⇒ 该文案 |
+| `terminal_sequence` | 槽锚 `sequence` | 必填、**严格整数**（布尔/浮点均不合法）；必须与**其事件**的 `detail.terminal_sequence` 同一事实 | `the kept request has no terminal_sequence` / `the terminal_sequence of the kept request is not an integer` / `the kept request names another terminal sequence than its event` | 反：布尔/浮点/null/缺键/另一严格整数 ⇒ 逐条文案 |
+| `event_id` | `commit_event` 绑定本事件 | 必填、非空字符串；必须在**严格 prefix** 内指向**唯一**一条 `request-cancel-already-terminal` | `the kept request has no event_id` / `… is not a real value` / `the kept request names no committed late cancellation` / `the kept request names an event that is not a late cancellation` | 反：指向无提交事件 ⇒ `names no committed late cancellation`；指向终态事件 ⇒ `names an event that is not a late cancellation` |
+| `sequence` | `commit_event` 绑定本事件 | 必填、**严格整数**；必须等于其事件的 `sequence` | `the kept request has no sequence` / `the sequence of the kept request is not an integer` / `the kept request names another sequence than its event` | 反：另一严格整数 ⇒ 该文案 |
+| `requested_at` | `now_iso()`（**独立观察**） | **不与 `journal.at` 强制相等**；**不增时间制度**；**不参与本门** | （无） | 合同 D4 第 50 行只列「请求身份、同run/terminal锚、事件id/sequence」三组，`requested_at` 不在其中 ⇒ 只保留生产者的原观察 |
+
+列表级结构化拒：**非 object 项** ⇒ `the kept request is not an object`；**重复 event** ⇒ `two kept requests name the same event`；
+**重复 sequence** ⇒ `two kept requests name the same sequence`。
+**任何一条出问题都不会被过滤、删除、合并或改写来求一致** ✓（列表不是可修复的无序集合）。
+
+### owner 的证明边界（明确限制，不捏造证明）
+
+| 记录形态 | 是否带独立 owner | 本门怎么做 | 依据 |
+|---|---|---|---|
+| 详细 `run-terminal` | **带** `owner_task`（`run-delivery.py:5964`） | **核**：请求的 owner 必须与该终态的 owner 同一事实 | 合同 D4 第 50 行「请求身份」；真实发布链上它是**独立**的原 owner |
+| 精简 `run-no-child` | **不带**（detail 只有 `run_id`，`:5375`） | **不核、不猜**：该种请求的 owner **不被历史证明** | 合同 D2「不强加字段」；预约 `run-starting` 的 detail 也只有 run_id/command_id/basename（`:5290`）⇒ 没有别的独立来源 |
+| 现 bound owner | 是**现在**的绑定 | **不用它猜旧 run 的 owner** | MAIN 明确要求 |
+
+⇒ **限制**：NO_CHILD 晚取消的 owner 无法由历史证明，本门因此**不核**它；
+这不是「已证明 owner 相同」，而是「该事实不存在」。正控见 §76.AA.4 的 admission 新用例。
+
+### 读取 / status / 真正 commit / checker 同规则，尾部先拒
+
+| 入口 | 本门生效位置 | 与业务证据的关系 |
+|---|---|---|
+| checker | `committed_history` 内（`check-delivery-spec.py:1376` 的扫描，调用点 `:2002`） | 在**任何业务证据读取之前**（`:3456` 的历史证明早于证据分支）⇒ 坏列表 ⇒ checker **全局拒**且**业务读取为零** |
+| runner status | `stable_authority_snapshot`（`run-delivery.py:2946` 一带） | 同规则 ⇒ `status` **不报 READY** |
+| runner 真正 commit | `commit_event` 的 existing 前缀核（`:1832` 一带） | 同规则 ⇒ **旧状态损坏** ⇒ `JOURNAL_HISTORY_UNRESOLVED` |
+| 尾部未提交 | `committed_journal_records` 先证 head 连续与「journal has lines beyond the committed head」 | **尾部先拒**；本门只扫 `records[:head]` ⇒ **不从未获证 records 兜底** |
+
+## 76.AA.3 (3) 提交前候选自洽：**实际位置**与顺序
+
+`tools/run-delivery.py` `commit_event`（`:1775`）内的实际顺序：
+
+| 序 | 行 | 动作 |
+|---|---|---|
+| 1 | 1790–1850 | existing 状态、pending、槽身份、**旧前缀** head/连续性、**旧列表**与旧前缀的门 (1)(2)（`:1832`）⇒ 旧状态损坏 ⇒ `JOURNAL_HISTORY_UNRESOLVED` |
+| 2 | 1906–1912 | base 赋本次 sequence / event id / updated_at |
+| 3 | 1921–1926 | **给新请求末项绑定本事件的 event_id/sequence**（既有生产语义，不变） |
+| 4 | 1927 | previous_head |
+| 5 | **1929–1940** | **构造将要写的那条 `candidate_record`**（format/event_id/sequence/at/action/previous_head/detail） |
+| 6 | **1941–1957** | **候选核**：`late_cancel_problems(records + [candidate_record], base["late_cancel_requests"], len(records)+1)` ⇒ 候选 record 与**将要留下的那份列表**在**已证 prefix** 上的 (1)(2) 与**目标资格**；不通过 ⇒ **新原因 `LATE_CANCEL_CANDIDATE_NOT_PROVEN`**（detail.problems 逐条列出事实，commit_observation 为 not-committed） |
+| 7 | 1959–1975 | staged 构造 + `validate_state`（既有合法 pending 写序，不变） |
+| 8 | 1976–2005 | `_write_state_file` / `_replace_state_file` / 目录同步（**候选核已在它之前**） |
+| 9 | **2011** | `record = candidate_record` ⇒ **append 的就是被核过的那一条**，不存在「核一条影子、写另一条」 |
+| 10 | 2013 起 | journal append / final replace / commit_observation（既有失败语义不变） |
+
+要点：
+
+- **同一 record**：候选核用的对象就是后来 append 的对象 ✓（`:2011`）。
+- **不冒称已提交**：候选核通过**不代表**事务成功；pending/append/replace 的失败语义、wait、lock、UNKNOWN 门**一字未改** ✓。
+- **原因区分**：旧状态损坏 ⇒ `JOURNAL_HISTORY_UNRESOLVED`（既有）；**候选冲突** ⇒ `LATE_CANCEL_CANDIDATE_NOT_PROVEN`（新）⇒
+  **不吞成同一异常**、不吞成未知异常 ✓。
+- **新请求 ID 与旧 ID 冲突** ⇒ **提交前结构化拒**（本票取「拒」这一侧，**不是**有界随机重试、**不是**无限重试）⇒
+  矛盾**永不**写进 pending/journal ⇒ 下一个 reader 不会才判坏 ✓。
+- **已保留请求不被新增事务篡改**：候选核覆盖**整个候选列表** ⇒ 任何一条被改写都会破关系而拒；
+  正常其他 action **不能携带孤儿请求**写入 ✓。
+- **合法双/多请求与重绑长期保留**：候选列表 = 旧列表 + 新项 ⇒ 旧项照旧被核、照旧保留 ✓（重绑后旧请求仍指向旧事件 ✓）。
+
+## 76.AA.4 直接验收设计 → 本票新增用例（本票**只写测试**，动态另发 066）
+
+| 验收 | 真实路径 | 变异 | 断言 | 新用例 |
+|---|---|---|---|---|
+| **A** | 真实发布 + **两次真实合法晚取消** + checker 正控 | **只**在 state 列表加第三项：新 request id 但复制第二项 event/sequence/锚；另加「指向无提交事件」「指向非晚取消事件」「非 object 项」三变体 | checker **全局拒**且**业务读取为零**；`status` 不 READY 且点名；真实 `begin-write` ⇒ `JOURNAL_HISTORY_UNRESOLVED` 且 state/journal/head/lease/pending **零变化**；还原双请求原字节后正控再可用 | handoff `test_a_kept_request_without_a_committed_cancellation_is_refused` |
+| **B** | 真实发布 + **一次真实晚取消**（**详细终态**带独立 owner） | **只**改保留项的 `owner_task` 为另一合法非空 owner（prefix 与终态的 owner 不动） | 同 A 的全局拒与零副作用；正控先证「详细终态的 owner == 保留项的 owner」；**NO_CHILD 真实晚取消正控不因缺详细 owner 失败** | handoff `test_a_kept_request_that_names_another_owner_is_refused` + admission `test_a_late_cancel_of_a_no_child_run_is_kept_and_proved` |
+| **C** | 真实第一次晚取消**已成功** | 第二次**只固定** `secrets.token_hex(6)` 为同一请求 ID（**`token_hex(8)` 的事件 ID 仍真实独立生成**） | 第二次**在第一次持久变更之前**被拒（`LATE_CANCEL_CANDIDATE_NOT_PROVEN`）；失败前后 state/journal **逐字节一致**；无 pending/新 head/新 lease；**原锁清理真实**（lock 不在）；首次合法请求仍可验 | handoff `test_a_repeated_request_id_is_refused_before_the_commit` |
+| **D** | 原合法两请求、换代保留、发布前/后同锚、NO_CHILD、CLEAN 未合格、非零 expected exit、已提交 UNKNOWN 缺锚与跨代 NO_CHILD 正控 | — | **全部保留**（未删任何用例名，未改旧断言） | 既有用例原样保留 |
+
+**前置真实路径不 seed 冒充**：A/B/C 的链、发布与晚取消都是**真实** `command_run` / `command_request_cancel`；
+**错值先证不同**（B 先证终态 owner 与请求 owner 相同、C 先证两次 token 来自不同来源）；
+**noevent 基线在 fixture 变异后取**；**finally 还原 state/journal**（A/B/C 均在 finally 里写回原件）；
+**完整包不缺槽、不覆盖旧 final/release** ✓。
+
+## 76.AA.5 静态核查（逐项）
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| 未定义名（symtable）/ 类内重名 | 四文件 `[]` / `[]` ✓ |
+| 两端共用 helper | **逐字节相同**：既有 11 个 + 新增 `the_proved_owner_of_the_run`、`late_cancel_kept_request_problems` + 扩展后的 `late_cancel_problems` ⇒ **13 个** ✓（`tools/run-delivery.py:2412/2440/2535` ≡ `tools/check-delivery-spec.py:1253/1281/1376`）✓ |
+| 两端其余同名函数 | 与上一轮相同（既有 docstring 级差异未动）✓ |
+| `commit_event` 签名 | 与 HEAD **逐项相同**（authority, new_state, action, detail, proof, terminal_anchor, expected_promises）⇒ **33 处 mock 包装**仍全部透传 ✓；**新 record 用同一对象传参**（`:2011`）✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；新增 **admission 1 + handoff 3** ⇒ **admission 232 / handoff 136** ✓ |
+| 变量作用域 | 新 helper 与新用例经 symtable 审计无未定义名 ✓ |
+| 列表基数 | A 用例断言列表基数 2→3→2（每轮起点 2、写入后 3、还原后 2）✓；B 断言 1 条 ✓；C 断言失败后仍是 1 条 ✓ |
+| 精确事件选中 | A/B/C 的变异都按**目标 event_id / 目标字段**精确选中，并在写后复核「只改了这一处、其余逐字段相等、journal 逐字节未动」✓ |
+| bytes 与 text | 状态按 **bytes** 比对（`state_path.read_bytes()`），列表内容按 **text/JSON** 解析后逐字段比对 ⇒ 两层都核 ✓ |
+| finally 恢复 | A/B/C 的 finally 都写回**原 journal 与原 state 字节** ✓；A 每轮内还还原双请求原字节并复验正控 ✓ |
+| 旧首拒矩阵与文案 | 既有断言全部用 `any(...)`/分项否定 ⇒ **未被新文案顶掉**；新文案只在**新**用例里被点名 ✓ |
+
+## 76.AA.6 未解决限制与 NOT_RUN
+
+- **动态验证全 NOT_RUN**：本票**没有**跑过任何测试、selftest、runner、checker、helper、observer、recorder、
+  真实 FS、内核、Host、媒体、产品或 R6；**没有 capture、没有 pycache** ⇒ **不是 PASS** ✓。
+- 本轮**全部新断言**（A/B/C 三用例 + admission 的 NO_CHILD 正控）与**两处新生产门**都**未由一次真实运行证实** ⇒ 列为 **OPEN**，待 066 L1 grant 实跑。
+- **owner 的边界**：NO_CHILD 晚取消的 owner **不被历史证明**（精简终态与预约都不带 owner）⇒ 本门不核它；
+  若将来要让这一项也被证明，需要**独立事实**（不是现 bound owner），本票**未发明**任何来源。
+- **候选 ID 冲突**取「提交前结构化拒」这一侧 ⇒ 在极小概率的 ID 碰撞下，owner 会收到一次拒绝而不是一次成功取消；
+  这是**保守方向**，但它是一个**行为变化**，需要在 066 的实测里确认不被误用。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；P064-01 的 CLOSED 结论**未**由本票改动。
+
+# §76.AB · post066：纠正新增 CLI 正控的输出断言（066 实测后的最小修正）
+
+Task `task_3de1b80ae155` / Dispatch `ctx_18f9f710958a`。
+基线完整 HEAD `bc108eaaca6ecef899a1e5729fe499660c27138b` ✓；**保当前六路径 dirty 修复与 066 失败六件** ✓；
+**未 reset/stash/clean、未 Git** ✓；helper/合同/pins/B/旧证据**只读** ✓。
+**WRITE_ONLY：未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+
+## 76.AB.0 066 实测事实（本票的起点，不是本票的结论）
+
+- grant066（Task `task_3ab2dac6013c` / Dispatch `ctx_eef2beeaed8e`，release 外部 SHA256 `5911555e…`）下
+  **B1 实跑一次即红**：observer exit 2、inner 1、outer 1、waited 1、resource CLEAN、metadata_ok false，
+  捕获 log `Ran 232 tests in 46.614s / FAILED (failures=1)`；
+  **B2、B3 NOT_RUN**（实证：其 sidecar、owner-claim、六件 capture 全部 ABSENT）。
+- **唯一失败点 = 本 lane 上一轮新增的用例** `test_a_late_cancel_of_a_no_child_run_is_kept_and_proved`
+  （`tests/process/test_delivery_admission.py:10659`）：`AssertionError: None != []`。
+- 失败栈原件（**未改、未覆盖、未重跑**）：
+  `docs/execution/A/implementation-20261111/integration/e1-main-takeover/proc0-l1-admission-066.txt`
+  SHA256 `51c899f13c1d8fd2171cea4147fa0e096420f7d7ef479899e78abe290766bf04`；
+  六件 SHA：`.claim.json 92cb2b6f…`、`.cmd.json 43342291…`、`.exit 4355a46b…`、`.inputs.json 5f02a8a6…`、
+  `.result.json bbd8b6f7…`、`.txt 51c899f1…`；sidecar `proc0-l1-066-b1.json b7f99fb195cb786e15c6879086008c7366dad6485f7e870fe51509dc3d3e7592`；
+  owner-claim `dabf1add4f833a6beec3b3f8aff27defb54013652c1be3a20951c8cbb50c2f82`。
+
+## 76.AB.1 缺陷定位（读生产代码 + 读同文件既有健康 CLI 断言）
+
+- 生产事实：`command_status` **只在 `snapshot["problems"]` 非空时**才写 `payload["history_problems"]`
+  （`tools/run-delivery.py:4689-4693`）⇒ **健康路径上该键不存在**，`status.get("history_problems")` ⇒ **None**。
+  `state_error` 同理只在**状态读不出来**的分支里出现（`:4664`）⇒ 健康路径上也不存在。
+- 合同形状：**CLI 的 status 载荷与 runner API 的 status 载荷不是同一形状**。
+  `runner.command_status(...)` 的载荷**总是**带 `history_problems`（handoff 套件现有用法）；
+  **CLI 的健康载荷不带**。
+- 同文件既有健康 CLI 断言的写法（`tests/process/test_delivery_admission.py`）：
+  `code == 0` + `admission` + `blocked_reason` + `pending_audit` + `state_admission`
+  （如 `:2315-2321`、`:3051-3054`）⇒ **既有健康断言从不读 `history_problems`**。
+- ⇒ 结论：**生产行为正确，错的是我上一轮新增用例的断言写法**（把「键不存在」当成「空列表」）。
+  `assertEqual(status.get("history_problems"), [])` **不是既有合同**。
+
+## 76.AB.2 本票的最小修正（只改测试文件中的这一条用例）
+
+| 项 | 修正前 | 修正后 |
+|---|---|---|
+| 历史问题 | `assertEqual(status.get("history_problems"), [])` ⇒ **None != [] 必失败** | `assertNotIn("history_problems", status)` ⇒ **明确断言该键不存在**（健康时 CLI 不输出它） |
+| 遮蔽 | （隐含把缺键当空） | **不写 `or []`、不泛化**：`assertNotIn` 是对该 CLI 形状的正面陈述 |
+| CLI 成功 | 未断 | `assertEqual(code, 0)` + `assertEqual(status.get("status"), "OK")` |
+| 状态读得出 | 未断 | `assertNotIn("state_error", status)` |
+| 有效准入 | 未断 | `assertEqual(status.get("admission"), "BLOCKED")` ⇒ **BLOCKED 而非 UNKNOWN**，即**新历史门没有把这条请求变成未知** |
+| 阻塞原因 | 未断 | `assertEqual(status.get("blocked_reason"), "POPEN_FAILED_NO_CHILD")` ⇒ 阻塞只来自该运行自己 |
+| 原始事实可见 | 未断 | `assertEqual(status.get("state_admission"), "BLOCKED")` |
+| 未决审计 | 未断 | `assertFalse(status.get("pending_audit"))` |
+| 真实路径 | 已有 | **保留**：真实 NO_CHILD 运行 → 真实晚取消 → 请求的 run_id / terminal_event_id / terminal_sequence / event_id / owner_task / 数量断言**一字未删** ✓ |
+| 生产输出 | — | **未改**（不迎合错误预期）✓ |
+| 正控 | 已有 | **未移除** ✓ |
+
+## 76.AB.3 用 066 真实报告静态复核该用例的**其余**输出（不执行）
+
+把 066 失败载荷（**原件**）里的 status 载荷与 state 解析出来，逐条对：
+
+| 断言 | 066 原件中的事实 | 结果 |
+|---|---|---|
+| `code == 0` | CLI 成功路径 `return EXIT_OK`（`run-delivery.py:6607`，`EXIT_OK = 0`） | ✓ |
+| `status == "OK"` | `'status': 'OK'` | ✓ |
+| `history_problems` 键不存在 | 载荷键集合 = admission / authority / blocked_reason / bound_release_sha256 / business_acceptance / command / note / observation / pending_audit / release / state / state_admission / state_blocked_reason / status ⇒ **无该键** | ✓ |
+| `state_error` 键不存在 | 同上 | ✓ |
+| `admission == "BLOCKED"` | `'admission': 'BLOCKED'` | ✓ |
+| `blocked_reason == "POPEN_FAILED_NO_CHILD"` | 同值 | ✓ |
+| `state_admission == "BLOCKED"` | 同值 | ✓ |
+| `pending_audit` 为假 | `False` | ✓ |
+| 请求只有 1 条 | `late_cancel_requests` 长度 1 | ✓ |
+| 请求的 run_id | `'run-a'` | ✓ |
+| 请求的 terminal_event_id / terminal_sequence | `evt-976f7db5447c2c7a` / `2` = 槽锚 | ✓ |
+| 请求的 event_id | `evt-e29f8f524589bdf6` = 状态 event_id = committed_head.event_id | ✓ |
+| 请求的 owner_task | `'proc0-test-owner'` | ✓ |
+| 槽是 NO_CHILD 终态 | `resource_status NO_CHILD`、`phase TERMINAL`、`terminal.sequence 2` | ✓ |
+| 无 write_lease / 无 pending_event | `None` / `None` | ✓ |
+
+⇒ **20/20 条全部与 066 真实报告相符** ⇒ 修正后的断言与真实输出一致，不是新的猜测。
+
+## 76.AB.4 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| 未定义名 / 类内重名 | `[]` / `[]` ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；计数仍 **admission 232 / handoff 136** ✓ |
+| 生产两源 + handoff 测试 | **SHA 与 066 grant 完全相同**（`7cd79ac0…` / `4177509b…` / `9359a2bd…`）⇒ **未动** ✓ |
+| 本票改动 | **仅** `tests/process/test_delivery_admission.py` 的这一条用例 + 两份 OWN ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、未 capture、未 Git）⇒ **不是 PASS** ✓。
+- **B2 尚未跑**，本票**不提前称它通过** ✓；待 MAIN 发 **067 具名 grant** 后再实跑 B1→B2→B3（旧 066 grant 不用）✓。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。

@@ -10606,6 +10606,82 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(len({ticket_a_path, ticket_b_path, ticket_c_path}), 3,
                          "the three tickets are three files of their own")
 
+    def test_a_late_cancel_of_a_no_child_run_is_kept_and_proved(self):
+        """A late cancellation of a run that never had a child is kept and proved.
+
+        The premise is a real run that never started a child: the
+        producer committed a slim no child terminal for it and the slot of
+        that run holds its anchor.  The owner asks for a cancellation
+        after that terminal and the authority really records it.
+
+        The slim no child terminal carries no owner of its own, so the
+        owner of that request is not proved by the terminal and it is not
+        refused for it: a limit of the facts is not a broken fact.  The
+        request that the authority keeps is still the request of the
+        event that it names, and the history of that authority has no
+        problem at all: the CLI reports the problems of a history only
+        when there are some, so the absence of that key is the proof, and
+        the effective admission stays BLOCKED for the reason of that run
+        and never becomes UNKNOWN.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("resource_status"), "NO_CHILD",
+                         "the slot holds the resource of that run: %s" % state)
+        terminal = slot.get("terminal") or {}
+        self.assertTrue(terminal.get("event_id"),
+                        "the slot holds the anchor of that no child event: %s" % state)
+        code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the late cancellation is recorded: %s" % payload)
+        self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation of that terminal is recorded: %s" % payload)
+        state = self.state()
+        requests = state.get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1,
+                         "the authority keeps the one request: %s" % requests)
+        self.assertEqual(requests[0].get("run_id"), "run-a",
+                         "the request names the run: %s" % requests[0])
+        self.assertEqual(requests[0].get("terminal_event_id"), terminal.get("event_id"),
+                         "the request names the anchor of the terminal: %s" % requests[0])
+        self.assertEqual(requests[0].get("terminal_sequence"), terminal.get("sequence"),
+                         "the request names the sequence of the terminal: %s" % requests[0])
+        self.assertEqual(requests[0].get("event_id"), state.get("event_id"),
+                         "the request names its own event: %s" % requests[0])
+        self.assertEqual(requests[0].get("owner_task"), self.owner_task,
+                         "the request keeps the owner that asked for it: %s" % requests[0])
+        # The history of that authority is proved: the slim terminal names
+        # no owner and the request is not refused for a fact that the
+        # history does not carry.  The CLI reports the problems of the
+        # history **only when there are some** (`run-delivery.py`: the key
+        # is set inside the branch of a snapshot that carries problems), so
+        # the absence of that key is the proof that the new gate did not
+        # refuse this request.  The effective admission stays BLOCKED for
+        # the reason of that run and never becomes UNKNOWN.
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status is read only and it succeeds")
+        self.assertEqual(status.get("status"), "OK",
+                         "the status of that authority is not a refusal: %s" % status)
+        self.assertNotIn("history_problems", status,
+                         "the CLI reports the problems of the history only when there "
+                         "are some: %s" % status)
+        self.assertNotIn("state_error", status,
+                         "the state of that authority was really read: %s" % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is blocked by the run that never had a child "
+                         "and the new gate did not turn it unknown: %s" % status)
+        self.assertEqual(status.get("blocked_reason"), "POPEN_FAILED_NO_CHILD",
+                         "the block is the reason of that run: %s" % status)
+        self.assertEqual(status.get("state_admission"), "BLOCKED",
+                         "the raw fact of the state stays visible: %s" % status)
+        self.assertFalse(status.get("pending_audit"),
+                         "no pending audit is left behind: %s" % status)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,0 +1,1 @@
+{"runner_version": 3, "name": "proc0-l1-checkself-067", "argv": ["/usr/bin/python3.12", "-I", "-S", "-B", "tools/check-delivery-spec.py", "--self-test"], "claimed_at": "2026-11-29T10:29:48.930039+00:00"}

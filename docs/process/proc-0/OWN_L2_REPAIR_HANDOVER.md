@@ -4011,3 +4011,126 @@ AST+compile 四文件通过（不落 pycache）✔；未定义名 `[]` ✔；类
 未动真实 FS/内核/Host/媒体/产品、未跑 R6、**未 capture、未留 pycache** ⇒ **全部动态 NOT_RUN** ⇒ **不是 PASS** ✔。
 本轮全部断言**未由一次真实运行证实** ⇒ **OPEN**，待 065 L1 grant 实跑 ✔。
 **不签 L2 / 阶段 / 业务 PASS** ✔；**未做独立外审** ✔。
+
+# §76.X · post065 集中修复 P065-01 交还
+
+Task `task_d24fa391e4f8` / Dispatch `ctx_4e4d3b486235` / terminal `term_cb98069e8acf7efaf0213396e838d6a9`。
+基线完整 HEAD `bc108eaaca6ecef899a1e5729fe499660c27138b` ✓；branch `agent-driven/main-a-integration` ✓；
+**MAIN 交办时 W clean** ✓；本票**未提交**、**未 Git** ✓；同批六路径 WRITE_ONLY ✓；
+helper/合同/pins/原observer/原recorder/B/全部旧capture**只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.X.0 更正（必读）
+
+旧 OWN（post064 段与 §76.Y/§76.W 段）把该义务写成「双向 ✓」：**不准确** ⇒ 那一轮只比较了**被命中的那一条**，
+**从列表查回提交事件的那一箭头没有执行** ⇒ 该义务**上一轮未通过**，本轮才第一次真正实现。
+P064-01 独立 CLOSED，本票**未改**其任何一行 ✓。
+
+## 76.X.1 生产改动（两端一致 + runner 一处提交前核）
+
+**新增/扩展的共用 helper（两端逐字节相同）**：
+- `the_proved_owner_of_the_run(prefix, run_id, terminal_sequence)`（runner `:2412` ≡ checker `:1253`）
+- `late_cancel_kept_request_problems(requests, records, head_sequence)`（runner `:2440` ≡ checker `:1281`）
+- `late_cancel_problems(records, requests, head_sequence)`（runner `:2535` ≡ checker `:1376`）——
+  在既有 journal→state 扫描之后**追加反向扫描** ⇒ 同一函数同时证明两个方向。
+
+**反向门逐条**：非 object、缺键、null、坏类型、重复 request id、重复 event、重复 sequence、
+指向无提交事件、指向非晚取消事件、run/terminal/request 身份不一致、owner 与详细终态不符 ⇒ **全部结构化拒**，
+**不过滤、不删除、不合并、不改写** ✓。`requested_at` 是**独立观察**，不与 `journal.at` 强制相等、不增时间制度 ✓。
+**owner 的边界**：只有**详细 `run-terminal`** 提供独立原 owner（`:5964`）；精简 `run-no-child`（`:5375`）与
+预约 `run-starting`（`:5290`）**都不带 owner** ⇒ 该种请求的 owner **不被历史证明** ⇒ **不核、不猜**；
+**不用现 bound owner 猜旧 run 的 owner** ✓。
+
+**runner 一处提交前候选自洽**（`commit_event`）：
+`candidate_record` 在 `:1929-1940` 构造 ⇒ **候选核** `:1941-1957` ⇒ staged/写 pending 在其后 ⇒
+`record = candidate_record`（`:2011`）⇒ **append 的就是被核过的那一条** ⇒
+候选冲突 ⇒ 新原因 **`LATE_CANCEL_CANDIDATE_NOT_PROVEN`**（旧状态损坏仍是 `JOURNAL_HISTORY_UNRESOLVED`）⇒
+**矛盾永不写进 pending/journal**，下一个 reader 不会才判坏 ✓。
+**既有 pending 写序、commit_observation、失败语义、wait/lock/UNKNOWN 门一字未改** ✓；
+`commit_event` **签名未变** ⇒ **33 处 mock 包装**仍全部透传 ✓。
+
+## 76.X.2 新增用例（本票只写测试，动态另发 066）
+
+| 用例 | 位置 | 覆盖 |
+|---|---|---|
+| `test_a_kept_request_without_a_committed_cancellation_is_refused` | handoff | **A**：真实双请求正控 + 四变体（复制他项 event/sequence 换 id、指向无提交事件、指向非晚取消事件、非 object）⇒ checker 全局拒 + 业务读取零、status 不 READY、真实 begin-write 拒且 state/journal/head/lease/pending 零变化、还原后正控再可用 |
+| `test_a_kept_request_that_names_another_owner_is_refused` | handoff | **B**：只改保留项 owner ⇒ 全局拒 + 零副作用；正控先证详细终态 owner == 请求 owner |
+| `test_a_late_cancel_of_a_no_child_run_is_kept_and_proved` | admission | **B 正控**：真实 NO_CHILD 晚取消**成功**且历史无问题 ⇒ 缺详细 owner **不**导致失败（限制明写） |
+| `test_a_repeated_request_id_is_refused_before_the_commit` | handoff | **C**：只固定 `token_hex(6)`、`token_hex(8)` 仍真实 ⇒ 第二次**提交前**被拒；失败前后逐字节一致、无 pending/新 head/新 lease、原锁已释放、首请求仍可验 |
+
+**D**：原合法两请求、换代保留、发布前/后同锚、NO_CHILD、CLEAN 未合格、非零 expected exit、已提交 UNKNOWN 缺锚与跨代 NO_CHILD
+正控**全部保留**（未删任何用例名，未改旧断言）✓。
+
+## 76.X.3 静态核查
+
+AST+compile 四文件通过（**不落 pycache**）✓；未定义名 `[]` ✓；类内重名 `[]` ✓；
+**13 个共用 helper 两端逐字节相同** ✓；`commit_event` 签名与 HEAD 逐项相同 ✓；
+测试名对 HEAD **removed = []** ✓；**admission 232 / handoff 136** ✓；
+列表基数、精确事件选中、bytes/text 两层比对、finally 还原逐项已核 ✓（明细见 OWN 报告 §76.AA.5）。
+
+## 76.X.4 六路径 SHA256
+
+见交还正文（同批六路径：两个生产文件、两个测试文件、两份 OWN）✓。
+
+## 76.X.5 NOT_RUN 与未签名项
+
+**本票没有执行任何动态验证**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+未动真实 FS/内核/Host/媒体/产品、未跑 R6、**未 capture、未留 pycache** ⇒ **全部动态 NOT_RUN** ⇒ **不是 PASS** ✓。
+本轮全部新断言与两处新生产门**未由一次真实运行证实** ⇒ **OPEN**，待 066 L1 grant 实跑 ✓。
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；P064-01 的 CLOSED 结论未由本票改动 ✓。
+
+# §76.Y · post066：纠正新增 CLI 正控的输出断言（交还）
+
+Task `task_3de1b80ae155` / Dispatch `ctx_18f9f710958a` / terminal `term_bed6050028e1966837616c3399e8bab3`。
+基线完整 HEAD `bc108eaaca6ecef899a1e5729fe499660c27138b` ✓；**保当前六路径 dirty 修复与 066 失败六件** ✓；
+**未 reset/stash/clean、未 Git** ✓；helper/合同/pins/B/旧证据**只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.Y.1 改了什么（只一处断言块 + 该用例 docstring）
+
+`tests/process/test_delivery_admission.py` 的 `test_a_late_cancel_of_a_no_child_run_is_kept_and_proved`：
+
+- **错**：`assertEqual(status.get("history_problems"), [])` ⇒ CLI 的 status 载荷**只在历史确实坏了时**才输出
+  `history_problems`（`tools/run-delivery.py:4689-4693`）⇒ 健康时该键**不存在** ⇒ `.get()` 返回 None ⇒ **必失败**。
+  该写法**不是既有合同**（同文件既有健康 CLI 断言只读 code / admission / blocked_reason / pending_audit / state_admission）。
+- **正**：`assertNotIn("history_problems", status)`（**明确断言该键不存在**，**不用 `or []` 泛化遮蔽**）+
+  `code == 0` + `status == "OK"` + `assertNotIn("state_error", status)` +
+  `admission == "BLOCKED"`（**不是 UNKNOWN** ⇒ 新历史门没有把它变成未知）+
+  `blocked_reason == "POPEN_FAILED_NO_CHILD"` + `state_admission == "BLOCKED"` + `pending_audit` 为假。
+- **保留未删**：真实 NO_CHILD 运行 → 真实晚取消的整条路径，以及请求的 run_id / terminal_event_id /
+  terminal_sequence / event_id / owner_task / 数量断言 ✓。
+- **未改生产输出迎合错误预期** ✓；**未移除正控** ✓；**生产两源与 handoff 测试一字未动** ✓。
+
+## 76.Y.2 用 066 原件做的静态复核（不执行）
+
+从 066 保留的失败载荷原件解析 status 载荷与 state，**20/20 条**断言与真实报告相符
+（status OK、无 history_problems 键、无 state_error 键、admission/state_admission BLOCKED、
+blocked_reason POPEN_FAILED_NO_CHILD、pending_audit 假、请求 1 条且 run_id/锚/event/owner 与槽一致、
+head 即该事件、无 write_lease 与 pending_event）⇒ 修正后的断言不是新的猜测。
+
+## 76.Y.3 066 失败证据引用（原件保留，未改未覆盖未重跑）
+
+- 失败栈：capture `.txt` SHA256 `51c899f13c1d8fd2171cea4147fa0e096420f7d7ef479899e78abe290766bf04`
+  （`Ran 232 tests in 46.614s / FAILED (failures=1)`，失败用例 `test_a_late_cancel_of_a_no_child_run_is_kept_and_proved`）。
+- 六件：`.claim.json 92cb2b6f…`、`.cmd.json 43342291…`、`.exit 4355a46b…`、`.inputs.json 5f02a8a6…`、
+  `.result.json bbd8b6f7…`、`.txt 51c899f1…`；sidecar `b7f99fb195cb786e15c6879086008c7366dad6485f7e870fe51509dc3d3e7592`；
+  owner-claim `dabf1add4f833a6beec3b3f8aff27defb54013652c1be3a20951c8cbb50c2f82`。
+- 066 事实：B1 observer exit 2 / inner 1 / outer 1 / waited 1 / CLEAN / metadata_ok false；
+  **B2、B3 NOT_RUN**（sidecar、owner-claim、六件全 ABSENT）；跑前跑后 656+8+OWN 漂移均为 0。
+
+## 76.Y.4 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；未定义名 `[]` ✓；类内重名 `[]` ✓；
+测试名对 HEAD removed `[]` ✓；**计数仍 admission 232 / handoff 136** ✓；
+生产两源与 handoff 测试 SHA 与 066 grant **完全相同**（未动）✓；本票只改**一条用例 + 两份 OWN** ✓。
+
+## 76.Y.5 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.Y.6 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN**（未跑测试/selftest、未 import runner/checker/helper/observer/recorder、
+未 capture、未 Git）⇒ **不是 PASS** ✓；**B2 尚未跑**，本票**不提前称其通过** ✓；
+待 MAIN 发 **067 具名 grant** 后再实跑 B1→B2→B3（旧 066 grant 不用）✓；
+旧 065 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
