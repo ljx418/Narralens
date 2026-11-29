@@ -11234,3 +11234,298 @@ Task `task_3de1b80ae155` / Dispatch `ctx_18f9f710958a`。
 - 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、未 capture、未 Git）⇒ **不是 PASS** ✓。
 - **B2 尚未跑**，本票**不提前称它通过** ✓；待 MAIN 发 **067 具名 grant** 后再实跑 B1→B2→B3（旧 066 grant 不用）✓。
 - **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+# §76.AC · post067 集中修复 P067-01 / P067-02：发布首读门与所有候选事件唯一性
+
+Task `task_e6b980559f70` / Dispatch `ctx_0238cbd3b246`。
+基线完整 HEAD `6bf523469de3f0c8a13a4ba2b42b36567cab57cd` ✓；branch `agent-driven/main-a-integration` ✓；
+**MAIN 交办时 W clean** ✓；同批六路径 WRITE_ONLY ✓；helper/合同/pins/observer/recorder/B/旧 capture **只读** ✓；
+**不 reset/stash/clean/checkout/add/commit/push** ✓。
+**WRITE_ONLY：未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+
+## 76.AC.0 边界（不是新增安全平台需求）
+
+- 本票**只**修两个**私有接缝**：发布路径里**第一次严格已证前缀**的那次读取，和 `commit_event` 里**候选记录**的提交前校验。
+- **不添字段、不添第二 authority、不添恢复器、不重写事务框架** ✓；
+  `commit_event` 的签名**一字未改** ⇒ **33 处 mock 包装**仍全部透传 ✓。
+- 已独立关闭的 **P064-01（跨代）**、**P065-01 的已提交反向 / owner / 六字节 request id 碰撞**三部分
+  **不重写**（`the_reservation_of`、`slot_anchor_absence_problems`、
+  `late_cancel_kept_request_problems`、`the_proved_owner_of_the_run`、
+  `late_cancel_request_problems`、`late_cancel_problems` 一行未改）✓。
+
+## 76.AC.1 P067-01：发布锁内的读写时序与**同一 prefix 来源**
+
+### 修前的实际读写顺序（MAIN 读码确认）
+
+| 序 | 位置 | 动作 | 类别 |
+|---|---|---|---|
+| 1 | terminal 提交后 | receipt 写入并算摘要 | 业务写 |
+| 2 | `publication_lock(authority)` | 取发布锁 | 控制面 |
+| 3 | `read_authority_state` | 读 current | 控制面 |
+| 4 | 绑定/owner/代次/槽/锚/publication/resource/head 检查 | 控制面判断 | 控制面 |
+| 5 | `committed_terminal_record(authority, head, anchor.event_id, run_id)` | **读并证一次严格前缀**，但**只**核 journal/head，**不接收保存列表** ⇒ **晚取消关系与原锚未证** | 前缀读（无关系证明） |
+| 6 | `verify_promised_artefacts(...)` | **sha256_file 六件 + sidecar + credential** | **业务读** |
+| 7 | `read_json_and_digest_constrained(receipt_path)` | **receipt 内容读** | **业务读** |
+| 8 | `commit_event(...)` | 才核 state 晚请求 ⇒ `JOURNAL_HISTORY_UNRESOLVED` | 前缀读（太晚） |
+
+⇒ 坏 authority 在第 6/7 步之前没有被拦下 ⇒ **跨过了合同要求的短路**；若某次读先失败，还会返回产物错误而不是真实上层历史错误。
+
+### 修后的顺序（本票）
+
+| 序 | 位置 | 动作 | 类别 |
+|---|---|---|---|
+| 1–4 | 同上 | 同上 | 同上 |
+| **5** | `committed_terminal_record(authority, head, anchor.event_id, run_id, current)`（`tools/run-delivery.py:4196`，调用点 `:6303`） | **一次**严格前缀读（`committed_journal_records`）⇒ **同一 prefix 上**证：① 晚取消**双向**关系（`late_cancel_problems`，`:4229`）② **原锚**（`validate_slot_anchor`，`:4233`）⇒ **再在同一条 records 里找终态记录** | 前缀读 + 关系证明 |
+| 6–7 | 同上 | 同上（**只在 5 通过之后**才可能到达） | 业务读 |
+| 8 | `commit_event(...)` | **独立重验当时的新前缀**（旧状态门 `:1832` 一字未改） | 前缀读（独立） |
+
+**同一 prefix 来源**：第 5 步里 `committed_journal_records` 是发布路径中**唯一一次**前缀读；
+关系证明、原锚证明与终态查找**都在那一条 records 上** ⇒ **不另读一份前缀、不拿旧前缀找终态、无影子证明** ✓。
+**actual append 仍独立重验**：第 8 步的 `commit_event` 仍在自己读到的新前缀上跑旧状态门 ⇒
+「首读短路」与「append 重验」是两个**不同**的门，互不替代 ✓。
+
+**不删除原有证明**：终态身份（`terminal_publication_problems`）、退出（`terminal_receipt_exit_problems`）、
+同锚窗口（`_require_only_same_anchor_events`）、产物摘要（`verify_promised_artefacts`）、
+receipt epoch（`compare_slot_epoch`）**一行未改** ✓。
+
+**旧夹具前提仍可达**：既有的「actual append 晚窗改变」反例
+（`test_a_late_cancel_that_changes_before_the_commit_blocks_the_publication`，admission `:6129`）把历史改坏
+**发生在 receipt 读的那一步**⇒ 第 5 步的首读发生在**它之前**且当时历史仍合法 ⇒ 首读放行 ⇒
+坏历史仍由第 8 步的 append 门命中 ⇒ **该反例仍命中，未与新增首读短路混同** ✓。
+
+## 76.AC.2 P067-02：所有 candidate 的 event id 提交前唯一
+
+`commit_event` 的顺序（`tools/run-delivery.py`）：
+
+| 序 | 行 | 动作 |
+|---|---|---|
+| 1 | 1790–1850 | existing 状态、pending、槽身份、**旧前缀**严格读、旧列表关系门、旧锚门 |
+| 2 | 1906–1912 | base 赋本次 sequence / **event_id**（`"evt-" + secrets.token_hex(8)`） |
+| 3 | 1921–1926 | 给新请求末项绑定本事件（既有语义不变） |
+| 4 | 1927–1940 | `previous_head` 与 **`candidate_record`**（后来 append 的**同一对象**） |
+| **5** | **1956–1969** | **新增**：本次 `event_id` 必须是**非空字符串**，且**不在旧前缀的真实 ID 集合**里 ⇒ `CANDIDATE_EVENT_ID_INVALID` / `CANDIDATE_EVENT_ID_DUPLICATE`（均为 not-committed observation） |
+| 6 | 1970–1978 | 候选关系门（`LATE_CANCEL_CANDIDATE_NOT_PROVEN`，既有） |
+| 7 | 1979 起 | `validate_state` → 写 pending → append **同一条** record → final replace |
+
+⇒ 检查发生在**任何** `_write_state_file` / `_replace_state_file` / journal append **之前** ✓；
+**对所有 action 生效**（不只 request-cancel）✓；
+**结构化提交前拒**，**不增加任何随机重试** ✓；
+**旧坏前缀仍旧错误**（第 1 步的门先跑）✓；
+**pending 写序与 durability 不变** ✓；**原 lock/lease 的真实清理不变** ✓。
+
+## 76.AC.3 逐 finding：正反例与首拒
+
+| finding | 正例 | 反例（新增用例） | 首拒 | 副作用断言 |
+|---|---|---|---|---|
+| **P067-01** | 原合法同锚晚取消（admission `:1919`、`:2018`）与 actual append 晚窗改变反例（`:6129`）**全部保留** | `test_a_publication_reads_no_artefact_of_a_broken_relation`：真实 terminal → **合法**同锚晚取消 → receipt 已写 → **仅**在 PENDING 的 state 列表加一个**结构合法**的孤儿项（journal/head/slot/锚/receipt/六件不变） | `JOURNAL_HISTORY_UNRESOLVED`，problems 含 `the kept request names no committed late cancellation` | **路径+阶段限定的读探针**：注入窗口之后，`sha256_file`（六件/sidecar/credential）与 `read_json_and_digest_constrained`（receipt）**次数 0**；控制面的 state/journal 读不计；无 run-admitted、无 READY、原 terminal/receipt 不改、returned child **只 wait 一次**、资源责任保持 |
+| **P067-02** | 正常 `begin-write` 正控（READY 状态） | `test_a_candidate_that_reuses_a_committed_event_id_is_refused`：真实发布 + **一次真实合法晚取消**的 READY 状态；**只**固定 `token_hex(8)` 为旧事件 ID 的十六进制后缀（`token_hex(6)` 请求 ID 与 `token_hex(12)` 锁 nonce 仍真实独立） | `CANDIDATE_EVENT_ID_DUPLICATE` | state/journal **逐字节不变**；无 pending / 无 head 推进 / 无 lease 成功；**锁真实释放**；原包与晚请求仍可验；第二个变体撞**非晚取消**的旧终态事件 ⇒ 证明是**所有事件集合**而不只是晚取消索引 |
+
+**探针的实现**：只统计**注入窗口之后**、且路径属于**本次运行的产物**（recorder 目录下的六件、state_root 下的 sidecar/credential/receipt）的读；
+`authority/` 下的 state 与 journal 是**控制面**，不计 ✓ ⇒ 「路径 + 阶段」双重限定 ✓。
+
+## 76.AC.4 防返工逐项检查
+
+| 项 | 结果 |
+|---|---|
+| 新增前提逐实际调用可达 | P067-01 的前提是**真实**运行链：真实 terminal、真实同锚晚取消、真实 receipt 写入；注入点在 `_write_receipt` 之后、发布锁之前 ✓；P067-02 的前提是**真实**发布 + **真实**晚取消的 READY 状态 ✓ |
+| 完整包不缺槽 / 不覆盖旧 final 或 release | 本轮只改测试与生产的两处私有接缝，**未碰任何 release/packet** ✓ |
+| 真实晚取消的列表副本同步 | 真实 `command_request_cancel` 写两份副本（journal + state 列表）✓；注入的孤儿项**只有列表一份** ⇒ 正是反例 ✓ |
+| 单字段/窗口注入后取 baseline | P067-01 的读探针计数从**注入窗口之后**起算（窗口之前的首次 receipt 摘要核完不算）✓；P067-02 的 state/journal baseline 在每次调用**之前**取 ✓ |
+| 精确路径读探针不误计原先首次 receipt 读 | 探针只在窗口打开后计数，且 state/journal 明确排除 ✓ |
+| 每个 mock 保存原函数避免递归 | 两个 `committed_terminal_record` 包装与两个读探针包装都**先保存原函数**再调用 ✓（`real_record` / `real_sha` / `real_json`）⇒ 无递归 ✓ |
+| finally 恢复所有 state/journal/file 修改 | P067-01 在 finally 里写回**注入之前**的 state 字节 ✓；P067-02 的两次尝试都**不写**任何字节（本来就写不进）✓；两个 `token_hex` 包装都在 `with` 内退出时复原 ✓ |
+| calls/waits 按实际原事实 | `self.fake.waits == 1`（returned child 只 wait 一次）✓；读探针计数按**实际**调用 ✓ |
+| 同步受影响旧首拒文案 | 旧用例的首拒**文案与原因不变**（同一 `JOURNAL_HISTORY_UNRESOLVED` 与同一 problems，只是**更早**发生）✓；两个既有包装已按新签名转发 state ✓ |
+| 不为求绿删原测试或绕过新增门 | 未删任何用例名（对 HEAD removed = []）✓；旧 Gate 未覆盖 ✓ |
+| 候选提前拒对旧非法 commit 夹具的影响 | 两个既有包装只是**转发**新参数，注入点与断言语义不变 ✓；首读短路不抢「append 晚窗」反例 ✓（见 §76.AC.1 末）✓ |
+
+## 76.AC.5 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| 未定义名 / 类内重名 | 四文件 `[]` / `[]` ✓ |
+| 两端共用 helper | **未新增/未改动共用 helper** ⇒ 两端仍逐字节相同（22 个同名函数相同）✓ |
+| `commit_event` 签名 | 与 HEAD **逐项相同** ⇒ **33 处 mock 包装**仍全部透传 ✓ |
+| `committed_terminal_record` | 私有函数，新增**可选**参数 `state=None` ⇒ 既有调用与既有包装语义不变（两个既有包装已转发该参数）✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；新增 admission **2** ⇒ **admission 234 / handoff 136** ✓ |
+| 编号与追溯 | 原编号与 125 条历史映射**未改写**；本轮两项追加在 CASE_COVERAGE 的 `post067_rechecks` 中对应 ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；待 MAIN 发 **068 具名 L1** 后实跑 ✓。
+- 新增的两个反例**尚无直接动态证据**；旧的「首读短路」与「append 晚窗」两个门**必须分别命中**，
+  这条只能由实跑证明 ⇒ 列为 **OPEN** ✓。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；P064-01 与 P065-01 的已关闭部分**未**由本票改动。
+
+# §76.AD · pre068 静态修正：准确生产模块与发布首读探针窗口
+
+Task `task_1a5098061c7b` / Dispatch `ctx_7b6de51e42bf`。
+基线完整 HEAD `6bf523469de3f0c8a13a4ba2b42b36567cab57cd` ✓；**保当前全部修复**（上一轮的两个生产门与两个新用例仍在树上，未提交）✓；
+**无运行许可、无 Git 许可** ✓；helper/合同/pins/observer/recorder/B/旧 capture **只读** ✓。
+**WRITE_ONLY：未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+
+## 76.AD.0 MAIN 指出的三处（含**对旧 OWN 声明的更正**）
+
+| # | MAIN 的发现 | 本票的修正 |
+|---|---|---|
+| 1 | `receipt_then_break_the_relation` 调用 `runner.command_request_cancel`，而**本 admission 模块只有 `run_delivery`**，没有 `runner` 的定义或导入 ⇒ 新增的那个 Name 节点必 **NameError**；又被生产的 receipt 异常捕获变成 `receipt_error` ⇒ **测试根本到不了发布首读** | 改为真实已导入的 **`run_delivery.command_request_cancel`** ⇒ **不新增无意义别名** ✓ |
+| 2 | 注入发生在 `_write_receipt` **返回前**，而生产在 `_write_receipt` 之后还会先 `sha256_file(receipt_path)` 核**首次写后摘要**（`tools/run-delivery.py:6219`），之后才取 `publication_lock` ⇒ 计数把那次**合法**的首次校验读计入 ⇒ **「零读」假红**，且注入窗口不符原票 | 注入移动到**真正完成首次收据摘要校验之后、publication_lock 之前**：包装 `sha256_file`，在**正常首次 sha 读返回原 digest 之后**注入并**开启下一阶段计数** ⇒ **原函数照常调用、首次 digest 校验不跳过、原锁身份与真实时序不变** ✓ |
+| 3 | 「原 terminal/receipt 不改」只断言了 terminal 存在与 receipt 存在，**不足以证明字节未改** | 注入前保存 **terminal 原 record、槽锚、receipt 真实 bytes、journal bytes、head**；拒后逐项核 **receipt 字节、原 terminal record、锚、journal 字节、head 未改**，并断言 **无 run-admitted、无 pending 写**、**一次 wait** 保留 ✓；**探针结束后只读核验**（计数窗口先关，不混入零读取计数）✓；finally 还原实际注入改变的 state/journal ⇒ 不留不一致 ✓ |
+
+### 对旧 OWN 声明的**更正**（重要）
+
+我此前多轮交还中的「**未定义名 []**」是**无效**的：当时的 symtable 审计脚本对每个作用域都跳过
+`table.get_identifiers()` 里的名字，而那**正是**一个块**引用**的名字集合 ⇒ **它从未报出过任何未定义全局**。
+本票把该审计改成**真检查**：保留模块顶层自己绑定的名字（定义/导入/赋值）与内建名，
+报告**任何嵌套作用域当作全局读取、而模块从未绑定**的名字 ⇒ 它当场报出了本条 `runner`（`receipt_then_break_the_relation`，
+admission `:10739`）⇒ 修正后**四个文件的未定义全局均为 `[]`**（这次是**有效**的空）。
+⇒ 此前各轮「未定义名 []」的表述**作废**，以本节为准；本轮之后该审计**包含 nested helper 的未定义全局** ✓。
+
+## 76.AD.1 修正后的准确路线（首次写后校验 → 注入 → publication_lock → 零下游读取）
+
+```
+(1) terminal 真实提交（run-terminal）
+(2) 真实合法同锚晚取消真实提交（run_delivery.command_request_cancel）⇒ 两份副本同步
+(3) 真实 receipt 写入（_write_receipt）⇒ producer digest 记录
+(4) 首次写后摘要校验：sha256_file(receipt_path) ⇒ **真实读取、真实原 digest**
+    └─ 本票的注入点：**该读返回之后** ⇒ 加一个结构合法孤儿项 ⇒ **开启发布阶段计数**
+(5) publication_lock(authority) ⇒ 读 current ⇒ 控制面检查
+    └─ committed_terminal_record(..., current) ⇒ 同一已证前缀上证明关系与原锚
+       ⇒ **坏关系在此拒**：JOURNAL_HISTORY_UNRESOLVED
+(6) 业务读（六件/sidecar/credential 的 sha256、receipt 内容）⇒ **在本次修复下永不到达**
+(7) commit_event ⇒ actual append 独立重验当时新前缀
+```
+
+⇒ 计数窗口 = 第 (4) 步之后 ⇒ 第 (4) 步那次**合法**读不在计数内 ⇒
+第 (6) 步的读数为 **0** ⇒ **不跳过首次 digest 校验、不提前改变生产行为** ✓。
+⇒ 探针同时是一根**探雷线**：若真走到业务读就抛异常 ⇒ 断言它**从未触发** ⇒
+「正确全局门在触碰内容读取之前就拒」由**测试本身**证明（否则只会得到产物错误）✓。
+
+## 76.AD.2 两个新用例的逐项静态核查（不只改一个词）
+
+| 维度 | P067-01 用例 | P067-02 用例 |
+|---|---|---|
+| 前置（真实路径） | 真实 terminal → 真实合法同锚晚取消 → 真实 receipt 写入 → 真实首次摘要校验 | 真实发布（READY）→ 一次真实合法晚取消 ⇒ 保留列表一条 |
+| 变量与作用域 | 全部经**有效的**未定义全局审计（nested helper 计入）⇒ `[]` ✓ | 同 ✓ |
+| 层次 | 生产模块真实名 `run_delivery`（无别名）✓ | 同 ✓ |
+| 精确事件 | 注入项 = 结构合法但**无提交事件**（`evt-orphan-that-was-never-committed`，序号 = head+1）⇒ 反向门命中「names no committed late cancellation」✓ | 目标 = 真实旧事件的 `event_id`（十六进制后缀）⇒ 两个变体：晚取消事件、**非晚取消的终态事件** ⇒ 证明是**所有事件集合** ✓ |
+| 窗口 | 首次写后摘要校验**之后**、publication_lock **之前** ⇒ 计数只覆盖发布阶段 ✓ | 每次 `begin-write` 调用**之前**取 state/journal 基线 ⇒ 两次变体各自独立 ✓ |
+| 读写副作用 | 注入只改 state 列表一项；journal/head/slot/锚/receipt/六件不变；拒后逐项核**字节** ✓；finally 还原注入前的 state ✓ | 拒绝后 state/journal **逐字节**不变、无 pending/head 推进/lease、锁真实释放 ✓；finally 还原原字节 ⇒ 不留不一致 ✓ |
+| 随机源隔离 | — | **只**固定 `token_hex(8)`；`token_hex(6)`（请求 ID 与临时名）与 `token_hex(12)`（锁与租约 nonce）仍真实 ⇒ 生产中 `token_hex(8)` **只有候选事件 ID 一处** ⇒ 碰撞精确 ✓ |
+| 断言文案 | 首拒 `JOURNAL_HISTORY_UNRESOLVED` + problems 精确文案；探针 0 次；探雷线未触发；注入恰一次；首次摘要 == producer digest；receipt/terminal record/锚/journal/head 未改；无 run-admitted；wait 一次 ✓ | 首拒 `CANDIDATE_EVENT_ID_DUPLICATE`；逐字节不变；无 pending/head/lease；锁释放；状态仍 READY 且历史无问题；晚请求仍被保留 ✓ |
+| finally | 关闭计数窗口 + 还原注入前的 state 字节 ⇒ 权威与 journal 保持一致 ✓ | 还原 state 与 journal 原字节 ✓（断言已先行报告任何写入）✓ |
+
+## 76.AD.3 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| **有效的**未定义全局审计（含 nested helper） | 四文件 `[]` ✓（本票修好了审计本身）✓ |
+| 类内重名 | `[]` ✓ |
+| 两端共用 helper | 未增未改 ⇒ 仍逐字节相同（22 个同名函数相同）✓ |
+| `commit_event` 签名 | 与 HEAD **逐项相同** ⇒ **33 处 mock 包装**仍全部透传 ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；计数仍 **admission 234 / handoff 136** ✓ |
+| 生产三文件 | `tools/run-delivery.py` **bc5c2a91…（与上一轮交还完全相同）** ✓；`tools/check-delivery-spec.py` `4177509b…`（未动）✓；`tests/process/test_delivery_handoff.py` `9359a2bd…`（未动）✓ |
+| 本轮改动 | **仅** `tests/process/test_delivery_admission.py` + 两份 OWN ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；待 MAIN 发 **068 具名 L1** 后实跑 ✓。
+- 两个新反例**尚无直接动态证据**；「零下游读取」与「探雷线未触发」只能由实跑证明 ⇒ **OPEN** ✓。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+# §76.AE · post068 裁决：恢复终态专用诊断，保请求关系早拒与 candidate 唯一性
+
+Task `task_ff0f8c7f5547` / Dispatch `ctx_c5f695bcf67b`。
+基线完整 HEAD `6bf523469de3f0c8a13a4ba2b42b36567cab57cd` ✓；**保当前四 modified 与 068 失败六件** ✓；
+**不 reset/stash/clean/Git** ✓。
+**WRITE_ONLY：未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+**允许写入**：`tools/run-delivery.py` + 两份 OWN ✓；`tests/process/test_delivery_admission.py`、
+`tests/process/test_delivery_handoff.py`、`tools/check-delivery-spec.py`、helper/合同/pins/observer/recorder/B/旧证据
+**保持 068 原 SHA** ✓。
+
+## 76.AE.0 精确变更（唯一一处生产改动）
+
+`tools/run-delivery.py` 的 `committed_terminal_record(authority, head, event_id, run_id=None, state=None)`（`:4196`）：
+
+- **删除**：`state is not None` 分支里**额外**的三行
+  `anchor_problems = validate_slot_anchor(state, records)` /
+  `if anchor_problems: raise AdmissionError("SLOT_ANCHOR_UNRESOLVED", …)`。
+- **保留**：同一次 `committed_journal_records` 返回的 `records` ⇒ **先** `late_cancel_problems(records, current.kept, limit)`
+  ⇒ 不成立即 `JOURNAL_HISTORY_UNRESOLVED`（`:4241`）⇒ **之后仍在同一 records 里查锚定的 terminal** ✓。
+- **未删任何原锚门**：`validate_slot_anchor` 仍在 `commit_event` 的旧状态门（`:1845`）与
+  `stable_authority_snapshot`（`:3122`）里 ⇒ status / actual commit / checker 的锚门**一条不少** ✓。
+- **未删任何原校验**：`command_run` 里的原 anchor 与本次 event/sequence 匹配、`TERMINAL_EVENT_CHANGED`、
+  `terminal_publication_problems` 资格、`run_identity_problems` 七身份**全部仍在业务读取之前** ✓。
+- **docstring 改准**：不再声称该 helper 做全量 slot validator，也不再声称它核所有锚检查；
+  改成写明真实顺序：**请求双向关系早拒 → 同 prefix 终态定位 → 调用者专用资格/身份 → 业务重读** ✓。
+
+## 76.AE.1 发布路径的拒绝顺序（当前实际行号）
+
+| 序 | 行 | 门 | 拒绝原因 | 在业务读取之前？ |
+|---|---|---|---|---|
+| 1 | 6312 | `committed_terminal_record(..., current)` ⇒ **晚请求双向关系**（同一已证 prefix） | `JOURNAL_HISTORY_UNRESOLVED` | ✅ |
+| 2 | 6312 | 同一 prefix 里的**终态定位**（缺 terminal / 属另一 run） | `TERMINAL_EVENT_CHANGED` | ✅ |
+| 3 | 6321 | `terminal_publication_problems`（另一 action / 元数据不合格 / 资源 / 退出） | `TERMINAL_NOT_QUALIFIED` | ✅ |
+| 4 | 6337 | `run_identity_problems`（七身份） | `TERMINAL_NOT_QUALIFIED` | ✅ |
+| 5 | **6343** | `verify_promised_artefacts` ⇒ 六件/sidecar/credential 的 **sha256** | `PROMISED_ARTEFACT_CHANGED` | ← 第一个**业务读取** |
+| 6 | **6349** | `read_json_and_digest_constrained(receipt_path)` ⇒ **receipt 内容读** | `RECEIPT_DIGEST_CHANGED` | ← 第二个**业务读取** |
+| 7 | 6377 | `commit_event(...)` ⇒ **actual append** 独立复验晚请求/原锚/同锚窗口 | 既有原因 | — |
+
+⇒ **所有非法前提都在第 5、6 步之前被拒** ✓；新增的**缺晚请求关系**在第 1 步就拒 ⇒ **零下游读取**成立 ✓。
+
+## 76.AE.2 五条旧 first-refusal 的静态可达性复核（**不改任何旧用例**）
+
+| 旧用例（admission） | 旧期望 | 现在由哪一步拒 | 同一坏事实的文案 | 仍在内容读取前？ |
+|---|---|---|---|---|
+| `test_a_publication_bound_to_a_terminal_of_another_action_is_refused` | `TERMINAL_NOT_QUALIFIED` | 第 3 步 `terminal_publication_problems`（`:4119`） | `the published slot is bound to an event that is not a run terminal` | ✅ |
+| `test_a_publication_bound_to_a_terminal_that_does_not_qualify_is_refused` | `TERMINAL_NOT_QUALIFIED` | 第 3 步（`:4124`） | `the terminal that the published slot binds does not certify its metadata` | ✅ |
+| `test_a_publication_of_a_proved_history_without_that_terminal_is_refused` | `TERMINAL_EVENT_CHANGED` | 第 2 步：终态不在已证 prefix ⇒ `the terminal event is not in the committed history` | 同一事实 | ✅ |
+| `test_a_publication_of_a_terminal_of_another_run_is_refused` | `TERMINAL_EVENT_CHANGED` | 第 2 步：锚定终态属另一 run ⇒ `the anchored terminal belongs to another run` | 同一事实 | ✅ |
+| `test_a_terminal_that_carries_another_identity_is_not_published_before_the_first_read` | `TERMINAL_NOT_QUALIFIED` | 第 4 步 `run_identity_problems` | `the generation of the terminal that the published slot binds does not match the run` | ✅ |
+
+⇒ **五条专用诊断全部恢复**（068 时它们被首读里多出的全量 slot validator 抢先，改成 `SLOT_ANCHOR_UNRESOLVED`）✓；
+**旧用例与旧预期一个字未改** ✓ ⇒ 不是「改旧用例求绿」，而是**移除重复证明、把专用诊断放回它自己的位置** ✓。
+
+## 76.AE.3 两个新反例与 P067-02 门不受影响
+
+- **新孤儿列表项**（`test_a_publication_reads_no_artefact_of_a_broken_relation`）：仍在**第 1 步**
+  由 `late_cancel_problems` 的**反向**门拒（`the kept request names no committed late cancellation`）⇒
+  **零下游读取探针**与**探雷线**仍成立 ✓（探针窗口 = 首次写后摘要校验之后、publication_lock 之前）✓。
+- **新 collision 门**（`test_a_candidate_that_reuses_a_committed_event_id_is_refused`）：
+  `commit_event` 的 `CANDIDATE_EVENT_ID_INVALID` / `CANDIDATE_EVENT_ID_DUPLICATE`（`:1956-1969`）**一字未动** ✓。
+- **actual append 的独立复验**：`commit_event` 的旧状态门（晚请求关系 `:1832`、原锚 `:1845`）与
+  `_require_only_same_anchor_events`（同锚窗口）**完整保留** ✓。
+
+## 76.AE.4 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| **有效的**未定义全局审计（含 nested helper） | 四文件 `[]` ✓ |
+| 类内重名 | `[]` ✓ |
+| 两端共用 helper | 未增未改 ⇒ 仍逐字节相同（22 个同名函数相同）✓ |
+| `commit_event` 签名 | 与 HEAD **逐项相同** ⇒ **33 处 mock 包装**仍全部透传 ✓ |
+| 测试名 / 计数 | 对 HEAD **removed = []** ✓；**admission 234 / handoff 136**（**未改任何测试**）✓ |
+| 未改文件 | `tools/check-delivery-spec.py` `4177509b…`、admission `b9a2ee64…`、handoff `9359a2bd…` ⇒ **与 068 原 SHA 相同** ✓ |
+| 本轮改动 | **仅** `tools/run-delivery.py` + 两份 OWN ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；
+  待 MAIN 发 **069 具名 grant** 后实跑 B1→B2→B3（**旧 068 grant 不复用**）✓。
+- 068 的失败原件（六件 + sidecar + owner-claim）**原样保留**，本轮**未重跑、未覆盖、未清理** ✓；
+  068 的 5 处失败与两个新反例通过的事实见 §76.AE.5。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+## 76.AE.5 068 实测引用（本票的起点，不是本票的结论）
+
+- 068 B1：observer exit 2 / inner 1 / outer 1 / waited 1 / CLEAN / metadata_ok false，
+  `Ran 234 tests in 45.823s / FAILED (failures=5)`；**B2/B3 NOT_RUN**（其 sidecar、owner-claim、六件全 ABSENT）。
+- 5 处失败**同一根因**（首读里多出的 `validate_slot_anchor` 抢在专用诊断之前）⇒ 由本票的精确变更修复；
+  **两个新反例在 068 已通过**（`test_a_publication_reads_no_artefact_of_a_broken_relation` … ok；
+  `test_a_candidate_that_reuses_a_committed_event_id_is_refused` … ok）⇒ 新门本身按设计工作 ✓。
+- 068 原件 SHA：capture `.txt 915adaa232209193243d99e029f5e281d6fe11c62510f930fec4a4bd87003ed5`、
+  sidecar `aebede08f6c65cb915ae9e6002166f0ce261e4618a156fc000fca50a7630110b`、
+  owner-claim `313309295614c90d65fc5ead40120d0239867e5f22b98dc135a940ebe1049559` ✓。

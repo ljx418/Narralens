@@ -8419,9 +8419,10 @@ class RunnerCase(unittest.TestCase):
         seen = {"changed": None}
         real_record = run_delivery.committed_terminal_record
 
-        def changing_the_wait_before_the_first_read(authority, head, event_id, run_id=None):
+        def changing_the_wait_before_the_first_read(authority, head, event_id, run_id=None,
+                                                    state=None):
             seen["changed"] = self.change_the_exit_of_the_committed_terminal("outer", 1)
-            return real_record(authority, head, event_id, run_id)
+            return real_record(authority, head, event_id, run_id, state)
 
         with mock.patch.object(run_delivery, "committed_terminal_record",
                                changing_the_wait_before_the_first_read):
@@ -8804,9 +8805,10 @@ class RunnerCase(unittest.TestCase):
         seen = {"changed": None}
         real_record = run_delivery.committed_terminal_record
 
-        def changing_the_exit_before_the_first_read(authority, head, event_id, run_id=None):
+        def changing_the_exit_before_the_first_read(authority, head, event_id, run_id=None,
+                                                    state=None):
             seen["changed"] = self.change_the_exit_of_the_committed_terminal("inner_exit", 1)
-            return real_record(authority, head, event_id, run_id)
+            return real_record(authority, head, event_id, run_id, state)
 
         with mock.patch.object(run_delivery, "committed_terminal_record",
                                changing_the_exit_before_the_first_read):
@@ -10681,6 +10683,326 @@ class RunnerCase(unittest.TestCase):
                          "the raw fact of the state stays visible: %s" % status)
         self.assertFalse(status.get("pending_audit"),
                          "no pending audit is left behind: %s" % status)
+
+    def test_a_publication_reads_no_artefact_of_a_broken_relation(self):
+        """A broken relation is refused before one artefact of the run is read.
+
+        The premise is a real run that really reached its publication: the
+        terminal is committed, a **legal** late cancellation of the same
+        anchor stands between the terminal and the publication, the receipt
+        of the run is really written and its first digest after that write
+        is really verified against the digest of the producer.
+
+        Only the list that the authority keeps is broken, and it is broken
+        in the window between that first digest verification and the
+        publication lock: one structurally legal entry is added that no
+        committed event backs.  The journal, the head, the slot, the
+        anchor, the receipt and the six original pieces stay exactly as
+        they were.
+
+        The publication refuses the broken relation **before** it reads
+        the artefacts of the run: the six pieces, the sidecar and the
+        credential are not hashed and the receipt is not read.  The
+        refusal is the real global gate, no admission event is written,
+        the terminal and the receipt are not changed and the owner waits
+        for the returned child exactly once.
+        """
+        real_receipt = run_delivery._write_receipt
+        real_sha = run_delivery.sha256_file
+        real_json = run_delivery.read_json_and_digest_constrained
+        reads = []
+        window = {"open": False}
+        injected = {"times": 0}
+        first_read = {"path": None, "sha": None, "producer_sha": None}
+        tripwire = {"fired": False}
+        restored = {"bytes": None}
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        state_path = self.authority / run_delivery.STATE_FILENAME
+
+        def is_an_artefact_of_the_run(path):
+            """The paths of the run that are not the control plane.
+
+            The state and the journal of the authority are the control
+            plane of this read: they are not the artefacts of the run and
+            their reads are not counted.
+            """
+            text = str(path)
+            if text.startswith(str(self.authority) + os.sep):
+                return False
+            if text.startswith(str(self.recorder_dir) + os.sep):
+                return True
+            return text.startswith(str(self.state_root) + os.sep)
+
+        def break_the_relation_of_the_authority():
+            """Add one structurally legal request that no event backs.
+
+            Nothing else changes: the journal, the head, the slot, the
+            anchor, the receipt and the six original pieces stay exactly
+            as they were.
+            """
+            original = state_path.read_bytes()
+            restored["bytes"] = original
+            state = json.loads(original.decode("utf-8"))
+            kept = list(state.get("late_cancel_requests") or [])
+            self.assertEqual(len(kept), 1,
+                             "the authority keeps the one real request: %s" % kept)
+            terminal = (state.get("slot") or {}).get("terminal") or {}
+            head = state.get("committed_head") or {}
+            # The baselines of the facts that must not change: the anchor of
+            # the slot, the record of the terminal, the bytes of the receipt
+            # and the bytes of the journal.
+            restored["anchor"] = dict(terminal)
+            restored["head"] = dict(head)
+            restored["receipt"] = Path(first_read["path"]).read_bytes()
+            restored["journal"] = journal_path.read_bytes()
+            records = [json.loads(line) for line in
+                       restored["journal"].decode("utf-8").splitlines() if line.strip()]
+            terminals = [record for record in records
+                         if record.get("action") == "run-terminal"]
+            self.assertEqual(len(terminals), 1,
+                             "the journal holds the terminal of that run: %s" % records)
+            restored["terminal_record"] = terminals[0]
+            kept.append({
+                "request_id": "late-cancel-orphan",
+                "owner_task": self.owner_task,
+                "run_id": "run-a",
+                "terminal_event_id": terminal.get("event_id"),
+                "terminal_sequence": terminal.get("sequence"),
+                "requested_at": "2026-01-01T00:00:05+00:00",
+                "event_id": "evt-orphan-that-was-never-committed",
+                "sequence": int(head.get("sequence") or 0) + 1,
+            })
+            state["late_cancel_requests"] = kept
+            state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+            injected["times"] += 1
+
+        def counted_sha(path):
+            if window["open"] and is_an_artefact_of_the_run(path):
+                reads.append("sha256_file " + str(path))
+                # The tripwire: a reader that is really reached fails here.
+                # The refusal of the broken relation must happen before it.
+                tripwire["fired"] = True
+                raise RuntimeError("the artefact reader was reached")
+            digest = real_sha(path)
+            if first_read["path"] is not None and str(path) == first_read["path"] \
+                    and first_read["sha"] is None:
+                # The first read of the receipt after its write is the
+                # legal verification of the digest of the producer: the
+                # relation is broken **after** that read and the publication
+                # phase starts here.
+                first_read["sha"] = digest
+                break_the_relation_of_the_authority()
+                window["open"] = True
+            return digest
+
+        def counted_json(path, base=None, pin=False):
+            if window["open"] and is_an_artefact_of_the_run(path):
+                reads.append("read_json_and_digest_constrained " + str(path))
+                tripwire["fired"] = True
+                raise RuntimeError("the receipt reader was reached")
+            return real_json(path, base=base, pin=pin)
+
+        def receipt_after_a_legal_late_cancel(*args, **kwargs):
+            # The legal late cancellation of the same anchor stands between
+            # the terminal and the publication: the run really commits it.
+            cancel_args = argparse.Namespace(
+                release=str(self.release_path),
+                expected_release_sha256=self.release_sha,
+                owner_task=self.owner_task, run_id="run-a")
+            result = run_delivery.command_request_cancel(cancel_args)
+            self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                             "the late cancellation is recorded: %s" % result)
+            path, digest = real_receipt(*args, **kwargs)
+            first_read["path"] = str(path)
+            first_read["producer_sha"] = digest
+            return path, digest
+
+        try:
+            with mock.patch.object(run_delivery, "_write_receipt",
+                                   receipt_after_a_legal_late_cancel), \
+                    mock.patch.object(run_delivery, "sha256_file", counted_sha), \
+                    mock.patch.object(run_delivery, "read_json_and_digest_constrained",
+                                      counted_json):
+                code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+            # The verification below reads the artefacts of the run: the
+            # counting window is closed before it, so a read of the proof
+            # is never counted as a read of the publication.
+            window["open"] = False
+            self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+            self.assertIsNotNone(payload.get("publish_error"),
+                                 "the publication failed: %s" % payload)
+            self.assertEqual(payload["publish_error"]["reason"], "JOURNAL_HISTORY_UNRESOLVED",
+                             "the broken relation is the real global gate: %s"
+                             % payload["publish_error"])
+            problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+            self.assertTrue(any("the kept request names no committed late cancellation"
+                                in problem for problem in problems),
+                            "the orphan request is named: %s" % problems)
+            # The injection really happened once, and the legal first
+            # digest of the receipt really was the digest of the producer.
+            self.assertEqual(injected["times"], 1,
+                             "the relation was broken exactly once: %s" % injected)
+            self.assertIsNotNone(first_read["path"],
+                                 "the receipt was really written and read back")
+            self.assertEqual(first_read["sha"], first_read["producer_sha"],
+                             "the first digest of the receipt is the digest of the "
+                             "producer: %s" % first_read)
+            # The publication read no artefact of the run below the refusal.
+            self.assertEqual(reads, [],
+                             "no artefact of the run is read below the refusal: %s" % reads)
+            self.assertFalse(tripwire["fired"],
+                             "the artefact reader was never reached: %s" % reads)
+            # No admission event is written and the authority stays open.
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("run-admitted", actions,
+                             "no admission event is written: %s" % actions)
+            state = self.state()
+            self.assertNotEqual(state.get("admission"), "READY",
+                                "the authority is not published: %s" % state)
+            self.assertFalse(state.get("pending_audit"),
+                             "no pending write is left behind: %s" % state)
+            slot = state.get("slot") or {}
+            self.assertEqual(slot.get("publication"), "PENDING",
+                             "the publication of the slot is still open: %s" % state)
+            self.assertEqual(slot.get("resource_status"), "CLEAN",
+                             "the resource of that run stays settled: %s" % state)
+            self.assertEqual(slot.get("terminal"), restored["anchor"],
+                             "the terminal anchor of that run stays: %s" % state)
+            self.assertEqual(state.get("committed_head"), restored["head"],
+                             "the committed head did not move: %s" % state)
+            # The receipt of the run is the very same bytes.
+            receipt = Path(first_read["path"])
+            self.assertTrue(receipt.exists(),
+                            "the receipt of the run stays: %s" % payload)
+            self.assertEqual(receipt.read_bytes(), restored["receipt"],
+                             "the receipt of the run was not changed")
+            # The journal of the authority is the very same bytes: the
+            # terminal that it holds is the very same record.
+            self.assertEqual(journal_path.read_bytes(), restored["journal"],
+                             "the journal of the authority was not changed")
+            records_after = [json.loads(line) for line in
+                             journal_path.read_bytes().decode("utf-8").splitlines()
+                             if line.strip()]
+            terminals_after = [record for record in records_after
+                               if record.get("action") == "run-terminal"]
+            self.assertEqual(terminals_after, [restored["terminal_record"]],
+                             "the terminal record of that run is unchanged")
+            self.assertEqual(self.fake.waits, 1,
+                             "the owner waits for the returned child exactly once: %s"
+                             % self.fake.waits)
+        finally:
+            window["open"] = False
+            if restored["bytes"] is not None:
+                # The injection is undone: the state of the authority is the
+                # one that the real run really left behind.
+                state_path.write_bytes(restored["bytes"])
+
+    def test_a_candidate_that_reuses_a_committed_event_id_is_refused(self):
+        """A candidate may not take the event id that the history already holds.
+
+        The premise is a real run that really published itself and **one**
+        real legal late cancellation of it: the authority keeps the request
+        of that cancellation and it is bound to the event of the journal.
+
+        The candidate of the next write entry takes the event id of an
+        event that the committed history already holds: only the eight byte
+        event id of the journal is fixed, the six byte request id and the
+        twelve byte nonce of the lock stay real and independent, so that no
+        other collision is mixed into this one.  The candidate is refused
+        **before** anything is written: the state and the journal are byte
+        for byte the same, no pending audit, no new head and no lease are
+        left behind, the barrier of the refused transaction is really
+        released and the late request of the authority is still proved.
+
+        The event id of every event of the history counts, not only the
+        late cancellations: a candidate that takes the id of an ordinary
+        terminal is refused in the same way.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run really publishes itself: %s" % payload)
+        code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the late cancellation is recorded: %s" % payload)
+        self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation of that run is recorded: %s" % payload)
+        state = self.state()
+        requests = state.get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1,
+                         "the authority keeps the one request: %s" % requests)
+        records = run_delivery.read_journal(self.authority)
+        cancels = [record for record in records
+                   if record.get("action") == "request-cancel-already-terminal"]
+        self.assertEqual(len(cancels), 1,
+                         "the history holds one late cancellation: %s" % records)
+        terminals = [record for record in records
+                     if record.get("action") == "run-terminal"]
+        self.assertEqual(len(terminals), 1,
+                         "the history holds one terminal: %s" % records)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        real_token_hex = run_delivery.secrets.token_hex
+        targets = (
+            ("the event of the late cancellation", cancels[0].get("event_id")),
+            ("the event of the terminal", terminals[0].get("event_id")),
+        )
+        try:
+            for label, event_id in targets:
+                with self.subTest(candidate=label):
+                    self.assertTrue(event_id and event_id.startswith("evt-"),
+                                    "the target has its own identity: %s" % event_id)
+                    fixed = event_id[len("evt-"):]
+                    state_before = state_path.read_bytes()
+                    journal_before = journal_path.read_bytes()
+
+                    def token_hex(nbytes=None):
+                        # Only the eight byte event id of the journal is
+                        # fixed: the six byte request id and the twelve
+                        # byte nonce of the lock stay real and independent.
+                        if nbytes == 8:
+                            return fixed
+                        return real_token_hex(nbytes)
+
+                    with mock.patch.object(run_delivery.secrets, "token_hex",
+                                           side_effect=token_hex):
+                        code, refused = self.cli("begin-write")
+                    self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+                    self.assertEqual(refused.get("reason"), "CANDIDATE_EVENT_ID_DUPLICATE",
+                                     "the repeated event id is refused: %s" % refused)
+                    self.assertEqual(state_path.read_bytes(), state_before,
+                                     "the refused transaction wrote no state byte")
+                    self.assertEqual(journal_path.read_bytes(), journal_before,
+                                     "the refused transaction wrote no journal byte")
+                    after = json.loads(state_path.read_bytes().decode("utf-8"))
+                    self.assertFalse(after.get("pending_audit"),
+                                     "no pending audit is left behind: %s" % after)
+                    self.assertIsNone(after.get("write_lease"),
+                                      "no write lease is left behind: %s" % after)
+                    self.assertEqual(after.get("committed_head"),
+                                     json.loads(state_before.decode("utf-8")).get(
+                                         "committed_head"),
+                                     "the committed head did not move")
+                    self.assertFalse((self.authority / "lock").exists(),
+                                     "the barrier of the refused transaction is released")
+                    # The published authority and its late request are still
+                    # proved.
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status is read only and it succeeds")
+                    self.assertEqual(status.get("admission"), "READY",
+                                     "the authority is still executable: %s" % status)
+                    self.assertNotIn("history_problems", status,
+                                     "the history of that authority has no problem: %s"
+                                     % status)
+                    self.assertEqual(len(self.state().get("late_cancel_requests") or []), 1,
+                                     "the late request of the authority is still kept")
+        finally:
+            # Nothing may be left behind: the state and the journal of the
+            # authority are the bytes that the run really left behind.  The
+            # assertions above report a write that happened; this restores
+            # the authority so that the fixture stays consistent.
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
 
 
 if __name__ == "__main__":

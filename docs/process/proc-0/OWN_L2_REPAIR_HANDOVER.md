@@ -4134,3 +4134,139 @@ AST+compile 四文件通过（不落 pycache）✓；未定义名 `[]` ✓；类
 未 capture、未 Git）⇒ **不是 PASS** ✓；**B2 尚未跑**，本票**不提前称其通过** ✓；
 待 MAIN 发 **067 具名 grant** 后再实跑 B1→B2→B3（旧 066 grant 不用）✓；
 旧 065 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §76.Z · post067 集中修复 P067-01 / P067-02 交还
+
+Task `task_e6b980559f70` / Dispatch `ctx_0238cbd3b246` / terminal `term_a161efdc3ca9c4f6314f6125d7f0b12d`。
+基线完整 HEAD `6bf523469de3f0c8a13a4ba2b42b36567cab57cd` ✓；branch `agent-driven/main-a-integration` ✓；
+**未提交、未 Git** ✓；同批六路径 WRITE_ONLY ✓；helper/合同/pins/observer/recorder/B/旧 capture **只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.Z.1 P067-01：发布锁内的零下游读取
+
+**改动**：`tools/run-delivery.py`
+- `committed_terminal_record(authority, head, event_id, run_id=None, state=None)`（`:4196`）：
+  仍只读**一次**严格前缀；**当给出 state 时**，在那**同一条 records** 上先证
+  ① 晚取消**双向**关系（`late_cancel_problems`，`:4229`）② **原锚**（`validate_slot_anchor`，`:4233`），
+  **再**在同一条 records 里找终态记录 ⇒ **无影子证明、无第二次前缀读** ✓。
+- 发布调用点（`:6303`）传 `current` ⇒ 该证明发生在 **promised 六件/sidecar/credential 的 sha256 与 receipt 内容读之前** ✓。
+- `commit_event` 的旧状态门（`:1832`）**一字未改** ⇒ **actual append 仍独立重验当时的新前缀** ✓。
+- 原证明（终态身份、退出、同锚窗口、产物摘要、receipt epoch）**一行未删** ✓。
+
+## 76.Z.2 P067-02：所有 candidate 的 event id 提交前唯一
+
+`commit_event` 内（`tools/run-delivery.py:1956-1969`）：候选 `event_id` 必须**非空字符串**且**不在旧前缀的真实 ID 集合**内，
+否则结构化提交前拒 `CANDIDATE_EVENT_ID_INVALID` / `CANDIDATE_EVENT_ID_DUPLICATE`（not-committed observation）⇒
+对**所有 action** 生效、在**任何写字节之前**、**不重试** ✓。
+`commit_event` **签名未变** ⇒ **33 处 mock 包装**仍全部透传 ✓。
+
+## 76.Z.3 新增用例（只写测试）
+
+| 用例 | 位置 | 覆盖 |
+|---|---|---|
+| `test_a_publication_reads_no_artefact_of_a_broken_relation` | admission | **P067-01**：真实 terminal → 合法同锚晚取消 → receipt 已写 → 仅加一个结构合法孤儿项 ⇒ `JOURNAL_HISTORY_UNRESOLVED`；**路径+阶段限定的读探针**证明六件/sidecar/credential 的 sha256 与 receipt 读**次数 0**；无 run-admitted、无 READY、原 terminal/receipt 不改、wait 一次、资源责任保持；finally 还原注入前的 state |
+| `test_a_candidate_that_reuses_a_committed_event_id_is_refused` | admission | **P067-02**：真实发布 + 一次真实合法晚取消的 READY 状态；**只**固定 `token_hex(8)`（请求 ID 与锁 nonce 仍真实）⇒ `CANDIDATE_EVENT_ID_DUPLICATE`；state/journal 逐字节不变、无 pending/head 推进/lease、锁真实释放、原包与晚请求仍可验；第二个变体撞**非晚取消**的旧终态 ⇒ 证明是所有事件集合 |
+
+**既有正控与反例全部保留**：admission `:1919`、`:2018`（合法同锚前后）、`:6129`（actual append 晚窗改变）
+与 handoff 的全部用例**未删未改语义**；两个既有 `committed_terminal_record` 包装已按新签名**转发 state** ✓。
+
+## 76.Z.4 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；未定义名 `[]` ✓；类内重名 `[]` ✓；
+两端共用 helper **未增未改** ⇒ 仍逐字节相同 ✓；`commit_event` 签名与 HEAD 逐项相同 ✓；
+测试名对 HEAD **removed = []** ✓；**admission 234 / handoff 136** ✓；原编号与历史映射未改写 ✓。
+
+## 76.Z.5 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.Z.6 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN**（未跑测试/selftest、未 import runner/checker/helper/observer/recorder、
+未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；
+两个新反例**尚无直接动态证据**，且「首读短路」与「append 晚窗」两个门**必须分别命中** ⇒ **OPEN**，
+待 MAIN 发 **068 具名 L1** 后实跑 ✓；旧 067 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
+不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓；P064-01 与 P065-01 的已关闭部分未由本票改动 ✓。
+
+# §76.AA · pre068 静态修正交还
+
+Task `task_1a5098061c7b` / Dispatch `ctx_7b6de51e42bf` / terminal `term_3318871ba41fb89a9cd11aeead13af22`。
+基线完整 HEAD `6bf523469de3f0c8a13a4ba2b42b36567cab57cd` ✓；**保当前全部修复、未提交** ✓；**未 Git** ✓；
+同批六路径 WRITE_ONLY ✓；helper/合同/pins/observer/recorder/B/旧 capture **只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.AA.1 改了什么（只改测试文件中的两个新用例 + 两份 OWN）
+
+1. **准确的生产模块**：新用例改用真实已导入的 `run_delivery.command_request_cancel`（本 admission 模块**没有** `runner`）⇒
+   修掉了那处必 **NameError**（它会被生产的 receipt 异常捕获成 `receipt_error`，测试到不了发布首读）✓。
+2. **准确的注入窗口**：注入从「`_write_receipt` 返回前」移到「**首次写后摘要校验（`sha256_file(receipt_path)`）返回原 digest 之后、publication_lock 之前**」⇒
+   包装 `sha256_file`：**原函数照常调用**，在该次读返回后注入并**开启发布阶段计数** ⇒
+   **首次 digest 校验不跳过**、**原锁身份与真实时序不变**、**不提前改变生产行为** ⇒ 计数为 0 才是真的零下游读取 ✓。
+3. **字节级证明**：注入前保存 terminal 原 record、槽锚、receipt 真实 bytes、journal bytes、head；拒后逐项核未改、
+   无 run-admitted、无 pending 写、wait 一次；**探针结束后再只读核验**（计数窗口先关）；finally 还原实际注入改变的 state/journal ⇒ 不留不一致 ✓。
+4. **探雷线**：若真走到业务读，探针直接抛异常 ⇒ 断言它**从未触发** ⇒ 「全局门在触碰内容读取之前就拒」由测试自身证明 ✓。
+
+## 76.AA.2 **更正**：此前各轮的「未定义名 []」是无效的
+
+当时的 symtable 审计对每个作用域都跳过 `table.get_identifiers()` 里的名字，而那**正是**被引用的名字集合 ⇒
+**它从未报出过任何未定义全局**。本票改成真检查（保留模块顶层绑定名与内建名，报告嵌套作用域读到而模块未绑定的全局）⇒
+它当场报出本条的 `runner` ⇒ 修正后**四个文件的未定义全局均为 `[]`**（这次有效）⇒
+**此前各轮「未定义名 []」的表述作废，以本节为准**；该审计现在**包含 nested helper 的未定义全局** ✓。
+
+## 76.AA.3 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全局审计 `[]` ✓；类内重名 `[]` ✓；
+两端共用 helper 未增未改仍逐字节相同 ✓；`commit_event` 签名与 HEAD 逐项相同（33 处 mock 包装仍透传）✓；
+测试名对 HEAD **removed = []** ✓；**admission 234 / handoff 136** ✓；
+生产三文件 SHA 与上一轮交还**完全相同**（`bc5c2a91…` / `4177509b…` / `9359a2bd…`）⇒ 本轮**未动生产** ✓。
+
+## 76.AA.4 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.AA.5 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；两个新反例**尚无直接动态证据**（「零下游读取」与「探雷线未触发」只能由实跑证明）⇒
+**OPEN**，待 MAIN 发 **068 具名 L1** 后实跑 ✓；旧 067 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
+不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §76.AB · post068 裁决交还
+
+Task `task_ff0f8c7f5547` / Dispatch `ctx_c5f695bcf67b` / terminal `term_d7bb5279a31bec759822c6c25f7ea1aa`。
+基线完整 HEAD `6bf523469de3f0c8a13a4ba2b42b36567cab57cd` ✓；**保四 modified 与 068 失败六件** ✓；**未 Git** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.AB.1 唯一生产改动
+
+`tools/run-delivery.py` 的 `committed_terminal_record`（`:4196`）：**移除** `state is not None` 分支里**额外**的
+`validate_slot_anchor` 调用与 `SLOT_ANCHOR_UNRESOLVED` 抛出 ⇒ **保留**「同一 `committed_journal_records` 返回的 records
+先 `late_cancel_problems(current.kept)` 早拒（`JOURNAL_HISTORY_UNRESOLVED`，`:4241`），之后仍在同一 records 查锚定 terminal」。
+**未删任何原锚门**（`commit_event` `:1845`、`stable_authority_snapshot` `:3122`）与任何原校验；
+docstring 改准为「请求关系早拒 → 同 prefix 终态定位 → 调用者专用资格/身份 → 业务重读」✓。
+
+## 76.AB.2 五条旧 first-refusal 恢复（**旧用例与旧预期一字未改**）
+
+另一 action / 元数据不合格 → `TERMINAL_NOT_QUALIFIED`（`terminal_publication_problems`，`:6321`）；
+缺 terminal / 属另一 run → `TERMINAL_EVENT_CHANGED`（同 prefix 终态定位，`:6312`）；
+另一完整身份 → `TERMINAL_NOT_QUALIFIED`（`run_identity_problems`，`:6337`）；
+五条**都在业务读取（`:6343` 的六件 sha256 与 `:6349` 的 receipt 内容读）之前** ✓。
+新孤儿列表项仍在第 1 步早拒 ⇒ 零下游读取探针仍成立 ✓；P067-02 的 candidate event id 唯一门 `:1956-1969` 一字未动 ✓；
+actual append 的晚请求/原锚/同锚窗口复验完整保留 ✓。
+
+## 76.AB.3 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全局审计 `[]` ✓；类内重名 `[]` ✓；
+两端共用 helper 未增未改仍逐字节相同 ✓；`commit_event` 签名与 HEAD 逐项相同（33 处 mock 包装仍透传）✓；
+测试名对 HEAD removed `[]` ✓；**admission 234 / handoff 136**（未改任何测试）✓；
+checker `4177509b…`、admission `b9a2ee64…`、handoff `9359a2bd…` **与 068 原 SHA 相同** ✓。
+
+## 76.AB.4 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.AB.5 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；待 MAIN 发 **069 具名 grant** 后实跑 B1→B2→B3（**旧 068 grant 不复用**）✓；
+068 的失败原件（六件 + sidecar + owner-claim）原样保留、未重跑未覆盖 ✓，其中 5 处失败的根因与两个新反例通过的证据见 OWN 报告 §76.AE.5；
+B2/B3 至今 NOT_RUN，不提前称其通过 ✓；旧 067 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
+不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。

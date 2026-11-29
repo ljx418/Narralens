@@ -1946,6 +1946,27 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
     # above with its own reason, and the two faults are never swallowed
     # into one unknown error.  The candidate is not a committed fact:
     # passing this proof does not mean that the transaction succeeded.
+    #
+    # The event id of the candidate is proved first, because it is the
+    # identity of the candidate itself: the journal ids are unique and a
+    # candidate that repeats one of them would break the history that the
+    # next reader has to prove.  The check holds for **every** action and it
+    # runs on the very prefix that this transaction read, before any byte
+    # is written.  A repeated id is refused; it is never retried.
+    if not isinstance(event_id, str) or not event_id:
+        raise AdmissionError("CANDIDATE_EVENT_ID_INVALID",
+                             {"event_id": event_id,
+                              "commit_observation": _not_committed_observation(
+                                  "CANDIDATE_EVENT_ID_INVALID")})
+    committed_ids = set()
+    for record in records:
+        if isinstance(record, dict):
+            committed_ids.add(record.get("event_id"))
+    if event_id in committed_ids:
+        raise AdmissionError("CANDIDATE_EVENT_ID_DUPLICATE",
+                             {"event_id": event_id,
+                              "commit_observation": _not_committed_observation(
+                                  "CANDIDATE_EVENT_ID_DUPLICATE")})
     candidate_problems = late_cancel_problems(
         list(records) + [candidate_record],
         base.get("late_cancel_requests"),
@@ -4172,12 +4193,30 @@ def committed_terminal_record_of(records, event_id):
     return None
 
 
-def committed_terminal_record(authority, head, event_id, run_id=None):
+def committed_terminal_record(authority, head, event_id, run_id=None, state=None):
     """The terminal record that the head names.
 
     The strict prefix of the authority is read once and the terminal that
     the slot anchors is found in it: the digests that it promised are the
     facts of that transaction and not a value of this call.
+
+    When the state of that authority is given, the **relation of the late
+    requests** is proved **on that very prefix** before the caller reads
+    any piece of evidence of the run: every committed late cancellation
+    names the request that the authority keeps and every kept request
+    names one committed late cancellation.  A state that does not hold
+    that relation is refused here, before the caller touches one artefact
+    of the run.  The caller never proves a shadow and never reads a second
+    prefix to find the terminal: the records that this read returned are
+    the only prefix it may use.
+
+    This function is **not** the validator of the slot.  The existence,
+    the ownership, the qualification and the identity of the terminal keep
+    their own refusals, and they belong to the caller: the order of the
+    publication is the relation of the late requests first, then the
+    terminal that the same prefix holds, then the qualification and the
+    identity that the caller judges, and only then the reading of the
+    artefacts of the run.
 
     The two failures of that read are two different facts and they are
     never mixed.  A history that cannot be proven is refused here with
@@ -4189,6 +4228,20 @@ def committed_terminal_record(authority, head, event_id, run_id=None):
     records, problems = committed_journal_records(authority, head or {})
     if problems:
         raise AdmissionError("JOURNAL_HISTORY_UNRESOLVED", {"problems": problems})
+    if state is not None:
+        # The relation of the late requests is proved on the very prefix
+        # that this read returned: a state that does not hold it is
+        # refused here, before the caller touches one artefact of the run.
+        # The anchor of the slot is not judged here: the existence, the
+        # ownership, the qualification and the identity of the terminal
+        # keep their own refusals and they belong to the caller.
+        kept = state.get("late_cancel_requests") if isinstance(state, dict) else None
+        head_sequence = (head or {}).get("sequence")
+        limit = head_sequence if _is_strict_int(head_sequence) else len(records or [])
+        relation_problems = late_cancel_problems(records, kept, limit)
+        if relation_problems:
+            raise AdmissionError("JOURNAL_HISTORY_UNRESOLVED",
+                                 {"problems": relation_problems})
     record = committed_terminal_record_of(records, event_id)
     if record is None:
         return None, ["the terminal event is not in the committed history"]
@@ -6250,10 +6303,15 @@ def command_run(args):
                 # terminal promised: the publication binds the same bytes
                 # that the receipt binds.  The promise of the terminal that
                 # was really committed is the fact and it is compared with
-                # the promise of this call.
+                # the promise of this call.  This first strict read of the
+                # history is also the first proof of the relations that the
+                # state claims: the late cancellations of that prefix and the
+                # requests that the authority keeps are proved **on that
+                # prefix** before one piece of evidence of the run is read,
+                # so a broken relation never reaches the artefacts.
                 terminal_record, terminal_problems = committed_terminal_record(
                     authority, current.get("committed_head") or {},
-                    anchor.get("event_id"), run_id)
+                    anchor.get("event_id"), run_id, current)
                 if terminal_problems:
                     # The history is proven and it does not hold the
                     # terminal of this run: the terminal changed.  A
