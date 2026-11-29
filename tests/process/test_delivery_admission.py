@@ -4230,10 +4230,13 @@ class RunnerCase(unittest.TestCase):
         records = [json.loads(line) for line in original_journal.decode("utf-8").splitlines()
                    if line.strip()]
         last = records[-1]
+        # The shape of that tail is not the fact under test: it carries the
+        # action that this history knows and that has no frozen detail
+        # shape, so the refusal is the one of the tail itself.
         tail = {
             "format": "narralens.proc0-event@2", "event_id": "evt-tail",
             "sequence": last["sequence"] + 1, "at": "2026-01-01T00:00:00+00:00",
-            "action": "run-admitted",
+            "action": "begin-write",
             "previous_head": {"sequence": last["sequence"], "event_id": last["event_id"]},
             "detail": {},
         }
@@ -7348,35 +7351,64 @@ class RunnerCase(unittest.TestCase):
         """The committed terminal must carry the digest of the sidecar.
 
         The premise is a run whose terminal is really committed and whose
-        barrier is released.  Only the digest of the sidecar is removed
-        from the committed detail: the memory of this call still holds it
-        and the committed terminal no longer promises the sidecar at all.
+        barrier is released.  The digest of the sidecar is not there any
+        more in the committed detail: the memory of this call still holds
+        it and the committed terminal no longer promises the sidecar at
+        all.  The key of that digest is still a key of the detail, so the
+        shape of the terminal holds and the promise is the fact that
+        refuses the publication.
         """
         self.publish_with_a_broken_terminal_promise(
-            lambda detail: detail.pop("sidecar_sha256"),
+            lambda detail: detail.__setitem__("sidecar_sha256", None),
             "the sidecar is not committed by the terminal")
 
     def test_a_terminal_without_its_credential_digest_is_not_published(self):
         """The committed terminal must carry the digest of the credential.
 
         The premise is the same as for the sidecar and only the digest of
-        the credential is removed from the committed detail.
+        the credential is not there any more in the committed detail.
         """
         self.publish_with_a_broken_terminal_promise(
-            lambda detail: detail.pop("credential_sha256"),
+            lambda detail: detail.__setitem__("credential_sha256", None),
             "the credential is not committed by the terminal")
 
     def test_a_terminal_without_its_original_pieces_is_not_published(self):
         """The committed terminal must carry the digests of the six pieces.
 
         The premise is the same as for the sidecar and the whole map of the
-        original pieces is removed from the committed detail: the pieces
-        are really on the disk and the committed terminal does not promise
-        them any more.
+        original pieces is not there any more in the committed detail: the
+        pieces are really on the disk and the committed terminal does not
+        promise them any more.
         """
         self.publish_with_a_broken_terminal_promise(
-            lambda detail: detail.pop("capture_digests"),
+            lambda detail: detail.__setitem__("capture_digests", None),
             "the original pieces are not committed by the terminal")
+
+    def test_a_terminal_without_the_key_of_its_sidecar_digest_is_refused_by_the_history(self):
+        """The committed history holds the shape of a terminal.
+
+        The premise is a run whose terminal is really committed and whose
+        barrier is released.  The key of the sidecar digest is not in the
+        committed detail any more: the committed history does not hold the
+        shape of a terminal, so the strict history refuses it before the
+        promise of that terminal is read.  The receipt and the identity of
+        the terminal stay and the owner waits exactly once.
+        """
+        seen, observing = self.observe_the_terminal_after_its_release(
+            self.break_the_detail_of_the_committed_terminal(
+                lambda detail: detail.pop("sidecar_sha256")))
+        with mock.patch.object(run_delivery, "commit_observation", observing):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertTrue(seen["event_id"],
+                        "the terminal of the run was really committed: %s" % seen)
+        self.assert_the_publication_is_refused(
+            payload, seen, "JOURNAL_HISTORY_UNRESOLVED",
+            self.assert_the_terminal_kept_its_identity)
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the sidecar_sha256 of a terminal event is missing" in problem
+                            for problem in problems),
+                        "the missing key is named: %s" % problems)
 
     def test_a_terminal_without_one_of_its_original_pieces_is_not_published(self):
         """The committed terminal must carry every one of the six pieces.
@@ -7930,13 +7962,19 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(status.get("admission"), "UNKNOWN",
                          "the authority is not proven: %s" % status)
         problems = status.get("history_problems") or []
+        # The history is proved before the slot is read: the admission event
+        # of that chain binds a terminal that is not a run terminal any more,
+        # and that is the first refusal of this authority.
+        self.assertTrue(any("the admission event does not bind a committed run terminal"
+                            in problem for problem in problems),
+                        "the broken history is named: %s" % problems)
         self.assertTrue(any("the published slot is bound to an event that is not a run terminal"
                             in problem for problem in problems),
                         "the anchor of the published slot is named: %s" % problems)
         code, refused = self.cli("begin-write")
         self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
-        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
-                         "the anchor of the published slot refuses the entry: %s" % refused)
+        self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                         "the broken history refuses the entry: %s" % refused)
         after = json.loads((self.authority / run_delivery.STATE_FILENAME).read_text())
         self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
         actions = [record.get("action")
@@ -7994,6 +8032,14 @@ class RunnerCase(unittest.TestCase):
                 code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
             self.assertTrue(seen["changed"], "the promise changed in the window of the receipt")
         self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        if value is None:
+            # The field itself is gone: the committed history does not hold
+            # the shape of a terminal any more, so the strict history
+            # refuses it before the promise of that terminal is read.
+            self.assert_the_publication_is_refused(
+                payload, seen, "JOURNAL_HISTORY_UNRESOLVED",
+                self.assert_the_terminal_kept_its_identity)
+            return ((payload["publish_error"].get("detail") or {}).get("problems") or [])
         self.assert_the_publication_is_refused(
             payload, seen, "PROMISED_ARTEFACT_CHANGED",
             self.assert_the_terminal_kept_its_identity)
@@ -8004,15 +8050,16 @@ class RunnerCase(unittest.TestCase):
         """The committed terminal names the path of the sidecar.
 
         The premise is a run whose terminal is really committed.  Only the
-        path of the sidecar is removed from the committed detail: its
-        digest is still committed and the promise of the path is refused
-        in the first gate after the real release of the terminal.
+        path of the sidecar is removed from the committed detail: the
+        committed history does not hold the shape of a terminal any more,
+        so the strict history refuses it before the promise of that
+        terminal is read.
         """
-        artefacts = self.publish_with_a_committed_path_of_an_artefact(
+        refusals = self.publish_with_a_committed_path_of_an_artefact(
             "sidecar", None, "the first gate")
-        self.assertTrue(any("the sidecar is not committed with a path" in problem
-                            for problem in artefacts),
-                        "the missing path is named: %s" % artefacts)
+        self.assertTrue(any("the sidecar of a terminal event is missing" in problem
+                            for problem in refusals),
+                        "the missing path is named: %s" % refusals)
 
     def test_a_terminal_without_the_path_of_the_sidecar_is_not_published_after_the_first_check(self):
         """The path of the sidecar is proved on the prefix that is appended to.
@@ -8021,13 +8068,13 @@ class RunnerCase(unittest.TestCase):
         promise really holds.  The path of the sidecar of the committed
         terminal is removed in the window between the first promise check
         and the commit of the publication: the commit reads the prefix
-        again and refuses the terminal that no longer promises that path.
+        again and refuses the history that no longer holds that path.
         """
-        artefacts = self.publish_with_a_committed_path_of_an_artefact(
+        refusals = self.publish_with_a_committed_path_of_an_artefact(
             "sidecar", None, "the actual append")
-        self.assertTrue(any("the sidecar is not committed with a path" in problem
-                            for problem in artefacts),
-                        "the missing path is named: %s" % artefacts)
+        self.assertTrue(any("the sidecar of a terminal event is missing" in problem
+                            for problem in refusals),
+                        "the missing path is named: %s" % refusals)
 
     def test_a_terminal_that_commits_another_path_for_the_credential_is_not_published(self):
         """The committed terminal names the path of the credential.
@@ -8061,15 +8108,16 @@ class RunnerCase(unittest.TestCase):
         """The committed terminal names the path of the credential.
 
         The premise is a run whose terminal is really committed.  Only the
-        path of the credential is removed from the committed detail: its
-        digest is still committed and the promise of the path is refused
-        in the first gate after the real release of the terminal.
+        path of the credential is removed from the committed detail: the
+        committed history does not hold the shape of a terminal any more,
+        so the strict history refuses it before the promise of that
+        terminal is read.
         """
-        artefacts = self.publish_with_a_committed_path_of_an_artefact(
+        refusals = self.publish_with_a_committed_path_of_an_artefact(
             "credential", None, "the first gate")
-        self.assertTrue(any("the credential is not committed with a path" in problem
-                            for problem in artefacts),
-                        "the missing path is named: %s" % artefacts)
+        self.assertTrue(any("the credential of a terminal event is missing" in problem
+                            for problem in refusals),
+                        "the missing path is named: %s" % refusals)
 
     def test_a_terminal_without_the_path_of_the_credential_is_not_published_after_the_first_check(self):
         """The path of the credential is proved on the prefix that is appended to.
@@ -8077,13 +8125,1093 @@ class RunnerCase(unittest.TestCase):
         The premise is a run whose terminal is really committed and whose
         promise really holds.  The path of the credential of the committed
         terminal is removed in the window between the first promise check
-        and the commit of the publication: the commit refuses it.
+        and the commit of the publication: the commit refuses the history
+        that no longer holds that path.
         """
-        artefacts = self.publish_with_a_committed_path_of_an_artefact(
+        refusals = self.publish_with_a_committed_path_of_an_artefact(
             "credential", None, "the actual append")
-        self.assertTrue(any("the credential is not committed with a path" in problem
-                            for problem in artefacts),
-                        "the missing path is named: %s" % artefacts)
+        self.assertTrue(any("the credential of a terminal event is missing" in problem
+                            for problem in refusals),
+                        "the missing path is named: %s" % refusals)
+
+    # ------------------------------------------------------------------
+    # P052-01: the exits of the terminal are the facts that the run observed
+    # ------------------------------------------------------------------
+
+    def change_the_exit_of_the_committed_terminal(self, field, value):
+        """Change one exit of the committed terminal in the journal.
+
+        The mutation is proved: exactly the terminal of this run changed,
+        its identity is untouched and the field that changed is the one
+        that the case planned.
+        """
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        changed = []
+        for record in records:
+            if record.get("action") == "run-terminal":
+                detail = dict(record.get("detail") or {})
+                detail[field] = value
+                record["detail"] = detail
+                changed.append(record)
+        self.assertEqual(len(changed), 1,
+                         "the journal holds exactly one terminal of this run")
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        return changed[0]
+
+    def assert_the_exit_of_the_terminal_is_the_observed_one(self, record, field):
+        """The terminal of the run kept its identity and carries another exit.
+
+        The mutation is proved: the exit that the case planned really
+        changed, the other exit is the one that the run observed and the
+        identity of the terminal is the one that was committed.
+        """
+        self.assertEqual(record.get("action"), "run-terminal",
+                         "the terminal is still the terminal of that run: %s" % record)
+        detail = record.get("detail") or {}
+        self.assertEqual(detail.get(field), 1,
+                         "the exit that the case planned really changed: %s" % record)
+        other = "inner_exit" if field == "outer" else "outer"
+        self.assertEqual(detail.get(other), 0,
+                         "the other exit is the one that the run observed: %s" % record)
+        self.assertEqual(detail.get("run_id"), "run-a",
+                         "the run of the terminal is the same: %s" % record)
+        self.assertTrue(record.get("event_id"),
+                        "the terminal keeps its identity: %s" % record)
+
+    def assert_the_publication_refused_the_other_exit(self, payload, field, boundary):
+        """The publication refused the terminal that carries another exit.
+
+        The reason is the one of the boundary that refused it and the
+        diagnostic names the exit that the run observed.  The two
+        boundaries are two different facts and they are not mixed: the
+        first read of the publication judges the terminal of the run
+        itself, while the actual append reads the committed prefix again
+        and the anchor of the slot is proved on that very prefix.
+        """
+        self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
+        if boundary == "the first read":
+            reason = "TERMINAL_NOT_QUALIFIED"
+            named = ("the terminal that the publication binds carries another %s "
+                     "than the run observed")
+        else:
+            reason = "SLOT_ANCHOR_UNRESOLVED"
+            named = ("the terminal that the published slot binds carries another %s "
+                     "than the run observed")
+        self.assertEqual(payload["publish_error"]["reason"], reason,
+                         "the terminal does not qualify: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any(named % field in problem for problem in problems),
+                        "the exit of the terminal is named: %s" % problems)
+
+    def test_a_terminal_that_carries_another_wait_is_not_published(self):
+        """The wait of a terminal is the wait that the owner of that run observed.
+
+        The premise is a run whose terminal is really committed, whose
+        barrier is released and whose receipt is really written.  Only the
+        wait of the committed terminal changes, from the observed zero to
+        another strict integer, after that receipt and before the actual
+        append of the publication: the publication binds the facts that the
+        owner observed, so it refuses that terminal, writes no admission
+        event, and the receipt and the identity of the terminal stay as
+        they were.
+        """
+        seen = {"changed": None}
+        real_commit = run_delivery.commit_event
+
+        def changing_the_wait_before_the_append(authority, new_state, action,
+                                                 detail=None, proof=None,
+                                                 terminal_anchor=None,
+                                                 expected_promises=None):
+            if action == "run-admitted":
+                # The mutation is between the receipt that was really
+                # written and the strict prefix that the append really
+                # reads: the commit itself refuses that terminal.
+                seen["changed"] = self.change_the_exit_of_the_committed_terminal("outer", 1)
+            return real_commit(authority, new_state, action, detail, proof,
+                               terminal_anchor, expected_promises)
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               changing_the_wait_before_the_append):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assert_the_publication_refused_the_other_exit(payload, "wait", "the actual append")
+        changed = seen["changed"]
+        self.assertIsNotNone(changed, "the terminal was really changed: %s" % seen)
+        self.assert_the_exit_of_the_terminal_is_the_observed_one(changed, "outer")
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("recorder_wait_returncode"), 0,
+                         "the slot still holds the wait that the run observed: %s" % state)
+        self.assertEqual(slot.get("inner_exit"), 0,
+                         "the slot still holds the exit that the run observed: %s" % state)
+        self.assertEqual((slot.get("terminal") or {}).get("event_id"), changed.get("event_id"),
+                         "the slot still anchors that terminal: %s" % state)
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not ready: %s" % state)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertTrue(receipt.exists(), "the receipt of the run stays: %s" % payload)
+        receipt_document = json.loads(receipt.read_text())
+        self.assertEqual(receipt_document["recorder_wait_returncode"], 0,
+                         "the receipt holds the wait that the run observed: %s"
+                         % receipt_document)
+        self.assertEqual(receipt_document["event_id"], changed.get("event_id"),
+                         "the receipt binds the terminal that was committed: %s"
+                         % receipt_document)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_terminal_that_carries_another_exit_is_not_published(self):
+        """The exit of a terminal is the exit that the owner of that run observed.
+
+        The premise is the same as for the wait: the terminal is really
+        committed, its barrier is released and its receipt is really
+        written.  Only the exit of the committed terminal changes, from
+        the observed zero to another strict integer, before the actual
+        append of the publication: the publication refuses that terminal
+        and writes no admission event.
+        """
+        seen = {"changed": None}
+        real_commit = run_delivery.commit_event
+
+        def changing_the_exit_before_the_append(authority, new_state, action,
+                                                 detail=None, proof=None,
+                                                 terminal_anchor=None,
+                                                 expected_promises=None):
+            if action == "run-admitted":
+                seen["changed"] = self.change_the_exit_of_the_committed_terminal("inner_exit", 1)
+            return real_commit(authority, new_state, action, detail, proof,
+                               terminal_anchor, expected_promises)
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               changing_the_exit_before_the_append):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assert_the_publication_refused_the_other_exit(payload, "exit", "the actual append")
+        changed = seen["changed"]
+        self.assertIsNotNone(changed, "the terminal was really changed: %s" % seen)
+        self.assert_the_exit_of_the_terminal_is_the_observed_one(changed, "inner_exit")
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("inner_exit"), 0,
+                         "the slot still holds the exit that the run observed: %s" % state)
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not ready: %s" % state)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertTrue(receipt.exists(), "the receipt of the run stays: %s" % payload)
+        receipt_document = json.loads(receipt.read_text())
+        self.assertEqual(receipt_document["inner_exit"], 0,
+                         "the receipt holds the exit that the run observed: %s"
+                         % receipt_document)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_terminal_that_carries_another_wait_is_not_published_before_the_first_read(self):
+        """The first read of the publication binds the exits of the terminal too.
+
+        The premise is the same as for the append: the terminal is really
+        committed, its barrier is released and its receipt is really
+        written.  Only the wait of the committed terminal changes, before
+        the first strict read of the history that the publication makes:
+        the first read refuses that terminal and no admission event is
+        written.
+        """
+        seen = {"changed": None}
+        real_record = run_delivery.committed_terminal_record
+
+        def changing_the_wait_before_the_first_read(authority, head, event_id, run_id=None):
+            seen["changed"] = self.change_the_exit_of_the_committed_terminal("outer", 1)
+            return real_record(authority, head, event_id, run_id)
+
+        with mock.patch.object(run_delivery, "committed_terminal_record",
+                               changing_the_wait_before_the_first_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assert_the_publication_refused_the_other_exit(payload, "wait", "the first read")
+        changed = seen["changed"]
+        self.assertIsNotNone(changed, "the terminal was really changed: %s" % seen)
+        self.assert_the_exit_of_the_terminal_is_the_observed_one(changed, "outer")
+        state = self.state()
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not ready: %s" % state)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertTrue(receipt.exists(), "the receipt of the run stays: %s" % payload)
+        receipt_document = json.loads(receipt.read_text())
+        self.assertEqual(receipt_document["recorder_wait_returncode"], 0,
+                         "the receipt holds the wait that the run observed: %s"
+                         % receipt_document)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_committed_slot_whose_terminal_carries_another_wait_is_refused(self):
+        """A committed slot is bound to the terminal that really qualified.
+
+        The premise is a run that really published itself.  Only the wait
+        of its committed terminal changes, from the observed zero to
+        another strict integer: the slot still holds the wait that the
+        owner observed, so the authority contradicts itself.  The status
+        reports it and the write entry refuses it, and no event, no lease
+        and no child are added.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        changed = self.change_the_exit_of_the_committed_terminal("outer", 1)
+        self.assert_the_exit_of_the_terminal_is_the_observed_one(changed, "outer")
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the terminal that the published slot binds carries another wait "
+                            "than the run observed" in problem for problem in problems),
+                        "the wait of the terminal is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                         "the anchor of the published slot refuses the entry: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("begin-write", actions, "no event is written: %s" % actions)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_specified_failure_that_really_qualified_is_published(self):
+        """A run that was expected to fail and really failed is published.
+
+        The observed exit of that run is not zero: the publication binds
+        the facts that the owner of the run observed, and a terminal that
+        carries them is published like any other.  This is the positive
+        control of the exit facts: a success is never a zero exit.
+        """
+        self.fake.inner_exit = 1
+        self.fake.log_text = "TOOL_HELPER_EXPECTED_FAILURE" + chr(10)
+        code, payload = self.cli("run", "--command-id", "direct-fail", "--run-id", "run-b")
+        self.assertEqual(code, 0, "the specified failure is published: %s" % payload)
+        self.assertTrue(payload["admitted"], "the run is published: %s" % payload)
+        self.assertEqual(payload["inner_exit"], 1,
+                         "the observed exit is the one that was expected: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        self.assertEqual(slot.get("inner_exit"), 1,
+                         "the slot holds the exit that the run observed: %s" % state)
+        self.assertEqual(slot.get("recorder_wait_returncode"), 1,
+                         "the slot holds the wait that the run observed: %s" % state)
+        terminal = [record for record in run_delivery.read_journal(self.authority)
+                    if record.get("action") == "run-terminal"]
+        self.assertEqual(len(terminal), 1, "the chain has one terminal: %s" % terminal)
+        detail = terminal[0].get("detail") or {}
+        self.assertEqual(detail.get("inner_exit"), 1,
+                         "the terminal holds the exit that the run observed: %s" % detail)
+        self.assertEqual(detail.get("outer"), 1,
+                         "the terminal holds the wait that the run observed: %s" % detail)
+
+    def test_a_publication_whose_admission_binds_no_terminal_is_refused_by_the_authority(self):
+        """A committed slot is proved by the admission event that published it.
+
+        The premise is a run that really published itself.  Only the nested
+        anchor of its admission event changes, into a null: the history
+        does not prove that this publication published that terminal, so
+        the authority contradicts itself.  The status reports it and the
+        write entry refuses it on the prefix that it really reads, and no
+        event, no lease and no child are added.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        changed = [record for record in records if record.get("action") == "run-admitted"]
+        self.assertEqual(len(changed), 1, "the chain has one admission event: %s" % records)
+        detail = dict(changed[0].get("detail") or {})
+        detail["terminal_anchor"] = None
+        changed[0]["detail"] = detail
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the terminal anchor of an admission event is not an object"
+                            in problem for problem in problems),
+                        "the broken anchor is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                         "the broken history refuses the entry: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("begin-write", actions, "no event is written: %s" % actions)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def the_journal_baseline(self, label):
+        """The real journal and the state facts that a refused entry must not change.
+
+        The baseline is the state of the authority as it is **now**: the
+        bytes of the journal, the count of its records, the record itself
+        with its sequence and its event id, and the head, the slot and the
+        lease of the authority.  A refused entry is measured against those
+        facts and never against the facts that a mutation of the fixture
+        replaced.
+        """
+        path = self.authority / run_delivery.JOURNAL_FILENAME
+        raw = path.read_bytes()
+        records = [json.loads(line) for line in raw.decode("utf-8").splitlines()
+                   if line.strip()]
+        state = self.state()
+        return {
+            "label": label,
+            "bytes": raw,
+            "count": len(records),
+            "records": records,
+            "identity": [(record.get("sequence"), record.get("event_id"))
+                         for record in records],
+            "head": state.get("committed_head"),
+            "slot": state.get("slot"),
+            "lease": state.get("write_lease"),
+        }
+
+    def assert_the_refused_entry_wrote_nothing(self, baseline):
+        """The refused entry appended nothing and rewrote nothing.
+
+        The comparison is the whole real journal and the whole real state:
+        the bytes, the count of the records, the identity and the content
+        of every record, and the head, the slot and the lease of the
+        authority.  A write of the fixture is part of the baseline and it
+        is never counted as a write of the entry under test.
+        """
+        label = baseline.get("label")
+        path = self.authority / run_delivery.JOURNAL_FILENAME
+        after = path.read_bytes()
+        self.assertEqual(after, baseline["bytes"],
+                         "%s: the journal is byte for byte the one of the baseline"
+                         % label)
+        records = [json.loads(line) for line in after.decode("utf-8").splitlines()
+                   if line.strip()]
+        self.assertEqual(len(records), baseline["count"],
+                         "%s: no record was appended: %s" % (label, records))
+        identity = [(record.get("sequence"), record.get("event_id")) for record in records]
+        self.assertEqual(identity, baseline["identity"],
+                         "%s: the identity of every record is the same: %s"
+                         % (label, identity))
+        for index, record in enumerate(records):
+            self.assertEqual(record, baseline["records"][index],
+                             "%s: the record %s was not rewritten: %s"
+                             % (label, index, record))
+        state = self.state()
+        self.assertEqual(state.get("committed_head"), baseline["head"],
+                         "%s: the committed head is the same: %s" % (label, state))
+        self.assertEqual(state.get("slot"), baseline["slot"],
+                         "%s: the slot is the same: %s" % (label, state))
+        self.assertEqual(state.get("write_lease"), baseline["lease"],
+                         "%s: no lease is taken: %s" % (label, state))
+
+    def test_a_publication_whose_admission_is_another_action_is_refused_by_the_authority(self):
+        """A committed slot is proved by the admission event that published it.
+
+        The premise is a run that really published itself.  Only the action
+        of its admission event changes, into another action that this
+        history already knows: the history does not prove that this
+        publication published that terminal any more, so the authority
+        contradicts itself.  The status reports it and the write entry
+        refuses it, and no event, no lease and no child are added.
+
+        The mutation of the fixture is a write of the fixture: it renames
+        the admission event into a begin-write action, so the journal holds
+        such an action from the moment of the mutation on.  The refusal of
+        the write entry is therefore measured against the journal **after**
+        that mutation: the entry under test appended nothing and rewrote
+        nothing, and the renamed event of the fixture is still there.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        admitted = [record for record in records if record.get("action") == "run-admitted"]
+        self.assertEqual(len(admitted), 1, "the chain has one admission event: %s" % records)
+        admitted[0]["action"] = "begin-write"
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        # The baseline is the journal after the write of the fixture: the
+        # renamed event is part of it and it is not a write of the entry
+        # under test.
+        baseline = self.the_journal_baseline("the mutation of the fixture")
+        renamed = [record for record in baseline["records"]
+                   if record.get("event_id") == admitted[0].get("event_id")]
+        self.assertEqual(len(renamed), 1,
+                         "the renamed event is in the baseline: %s" % baseline["records"])
+        self.assertEqual(renamed[0].get("action"), "begin-write",
+                         "the mutation of the fixture is really there: %s" % renamed)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the published slot has not exactly one committed admission event"
+                            in problem for problem in problems),
+                        "the missing proof is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                         "the slot of the authority refuses the entry: %s" % refused)
+        self.assert_the_refused_entry_wrote_nothing(baseline)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        self.assertEqual(len(self.fake.calls), 1,
+                         "no child is started: %s" % self.fake.calls)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+        # The restored history is the one of the run and it is admissible
+        # again: the rename of the fixture is undone with the bytes.
+        journal.write_bytes(original)
+        code, status = self.cli("status")
+        self.assertEqual(status.get("admission"), "READY",
+                         "the restored history is ready again: %s" % status)
+
+    def test_a_history_whose_no_child_run_is_not_an_identifier_is_refused(self):
+        """The run of a terminal that never had a child is a real run.
+
+        The premise is a run whose child was never started: its terminal
+        is really committed and it carries the detail of that other shape.
+        Only the run of that terminal changes, into a null and into a
+        space: the committed history does not hold the run of that run any
+        more, so the authority is refused before any transaction grows on
+        it.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "the recorder could not start")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run that never had a child is refused: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the refusal names the reason of that run: %s" % payload)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        no_child = [record for record in records if record.get("action") == "run-no-child"]
+        self.assertEqual(len(no_child), 1,
+                         "the journal holds one terminal without a child: %s" % records)
+        try:
+            for value in (None, " "):
+                detail = dict(no_child[0].get("detail") or {})
+                detail["run_id"] = value
+                no_child[0]["detail"] = detail
+                journal.write_text("".join(
+                    json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                    for record in records))
+                code, status = self.cli("status")
+                self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                self.assertNotEqual(status.get("admission"), "READY",
+                                    "the authority is not proven: %s" % status)
+                problems = status.get("history_problems") or []
+                self.assertTrue(any("the run of a no child terminal is not a valid run"
+                                    in problem for problem in problems),
+                                "the invalid run is named: %s" % problems)
+                code, refused = self.cli("begin-write")
+                self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+                self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                                 "the broken history refuses the entry: %s" % refused)
+                after = self.state()
+                self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+                actions = [record.get("action")
+                           for record in run_delivery.read_journal(self.authority)]
+                self.assertNotIn("begin-write", actions,
+                                 "no event is written: %s" % actions)
+                # the next variant starts from the original run of that terminal
+                detail["run_id"] = "run-a"
+                no_child[0]["detail"] = detail
+                journal.write_text("".join(
+                    json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                    for record in records))
+        finally:
+            journal.write_bytes(original)
+        code, status = self.cli("status")
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the restored history is not a ready authority: %s" % status)
+
+    # ------------------------------------------------------------------
+    # P052-01: the exits of the terminal are the facts that the run observed
+    # ------------------------------------------------------------------
+
+    def test_a_committed_slot_whose_terminal_carries_another_exit_is_refused(self):
+        """A committed slot is bound to the terminal that really qualified.
+
+        The premise is a run that really published itself.  Only the exit
+        of its committed terminal changes, from the observed zero to
+        another strict integer: the slot still holds the exit that the
+        owner observed, so the authority contradicts itself.  The status
+        reports it and the write entry refuses it, and no event, no lease
+        and no child are added.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        changed = self.change_the_exit_of_the_committed_terminal("inner_exit", 1)
+        self.assert_the_exit_of_the_terminal_is_the_observed_one(changed, "inner_exit")
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the terminal that the published slot binds carries another exit "
+                            "than the run observed" in problem for problem in problems),
+                        "the exit of the terminal is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                         "the anchor of the published slot refuses the entry: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("begin-write", actions, "no event is written: %s" % actions)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_pending_slot_whose_terminal_carries_another_exit_is_refused(self):
+        """An open publication is bound to the terminal that really qualified.
+
+        The premise is a run whose terminal is really committed and whose
+        receipt is really written, but whose publication is refused: the
+        slot of that run stays open with the terminal that it anchors.
+        Only the exit of that terminal changes, from the observed zero to
+        another strict integer: the open slot still holds the exit that
+        the owner observed, so the authority contradicts itself.  The
+        status reports it, the open publication keeps the write entry out
+        and no event, no lease and no child are added.
+        """
+        seen = {"changed": None}
+        real_record = run_delivery.committed_terminal_record
+
+        def changing_the_exit_before_the_first_read(authority, head, event_id, run_id=None):
+            seen["changed"] = self.change_the_exit_of_the_committed_terminal("inner_exit", 1)
+            return real_record(authority, head, event_id, run_id)
+
+        with mock.patch.object(run_delivery, "committed_terminal_record",
+                               changing_the_exit_before_the_first_read):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        changed = seen["changed"]
+        self.assertIsNotNone(changed, "the terminal was really changed: %s" % seen)
+        self.assert_the_exit_of_the_terminal_is_the_observed_one(changed, "inner_exit")
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "PENDING",
+                         "the publication of the slot is still open: %s" % state)
+        self.assertEqual(slot.get("inner_exit"), 0,
+                         "the slot still holds the exit that the run observed: %s" % state)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the terminal that the published slot binds carries another exit "
+                            "than the run observed" in problem for problem in problems),
+                        "the exit of the terminal is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        # The open publication is the barrier that keeps the write entry
+        # out: it is refused before the authority is read any further.
+        self.assertEqual(refused.get("reason"), "RECEIPT_PENDING",
+                         "the open publication refuses the entry: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("begin-write", actions, "no event is written: %s" % actions)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_publication_whose_receipt_carries_another_exit_is_refused(self):
+        """The receipt and the terminal of a run hold the same exits.
+
+        The premise is a run whose terminal is really committed and whose
+        barrier is released.  The receipt that is really written carries
+        another exit than the terminal that was committed: the receipt is
+        the second copy of the facts that the owner of the run observed,
+        so the publication refuses that pair, writes no admission event
+        and leaves the terminal and the receipt as they are.
+        """
+        seen = {"changed": False}
+        real_write = run_delivery._write_receipt
+
+        def writing_a_receipt_with_another_exit(*args, **kwargs):
+            path, _digest = real_write(*args, **kwargs)
+            document = json.loads(path.read_text())
+            document["inner_exit"] = 7
+            raw = run_delivery._encode_json(document)
+            path.write_bytes(raw)
+            seen["changed"] = True
+            return path, run_delivery.sha256_bytes(raw)
+
+        with mock.patch.object(run_delivery, "_write_receipt",
+                               writing_a_receipt_with_another_exit):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertTrue(seen["changed"], "the receipt of the run really changed: %s" % seen)
+        self.assertEqual(payload["publish_error"]["reason"], "TERMINAL_NOT_QUALIFIED",
+                         "the terminal does not qualify: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the receipt that the publication binds carries another exit "
+                            "than the terminal" in problem for problem in problems),
+                        "the exit of the receipt is named: %s" % problems)
+        actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    # ------------------------------------------------------------------
+    # P052-02: the proof of a publication is read on the prefix that is
+    # appended to, and P052-03: the predecessor is a strict head
+    # ------------------------------------------------------------------
+
+    def test_an_admission_that_changes_before_the_actual_append_is_refused(self):
+        """The proof of a committed publication is read on the prefix that is appended to.
+
+        The premise is a run that really published itself.  Only the
+        action of the committed admission event changes, in the window
+        between the read of the committed prefix and the actual append of
+        the write entry: the append reads the prefix again and the
+        authority does not hold the proof of its committed publication
+        any more, so the write entry is refused and no event, no lease
+        and no child are added.
+
+        The mutation of the fixture is a write of the fixture and it
+        happens **inside** the window: the journal holds a begin-write
+        action from the moment of the mutation on.  The refusal of the
+        append is therefore measured against the journal **after** that
+        mutation and never against the one that the mutation replaced:
+        the append appended nothing and rewrote nothing, and the renamed
+        event of the fixture is still there.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        seen = {"changed": False, "baseline": None, "renamed": None}
+        real_commit = run_delivery.commit_event
+
+        def changing_the_action_before_the_append(authority, new_state, action,
+                                                  detail=None, proof=None,
+                                                  terminal_anchor=None,
+                                                  expected_promises=None):
+            if action == "begin-write":
+                # The mutation is between the read of the committed prefix
+                # and the append that really writes: the append itself
+                # refuses the authority.
+                journal = self.authority / run_delivery.JOURNAL_FILENAME
+                records = [json.loads(line) for line in
+                           journal.read_text().splitlines() if line.strip()]
+                changed = [record for record in records
+                           if record.get("action") == "run-admitted"]
+                self.assertEqual(len(changed), 1,
+                                 "the chain holds one admission event: %s" % records)
+                changed[0]["action"] = "begin-write"
+                journal.write_text("".join(
+                    json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                    for record in records))
+                seen["changed"] = True
+                # The baseline is the journal as it is **after** the
+                # mutation of the fixture: the renamed event belongs to
+                # it and it is not a write of the entry under test.
+                seen["baseline"] = self.the_journal_baseline(
+                    "the mutation of the fixture")
+                seen["renamed"] = (changed[0].get("event_id"),
+                                   changed[0].get("sequence"))
+            return real_commit(authority, new_state, action, detail, proof,
+                               terminal_anchor, expected_promises)
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               changing_the_action_before_the_append):
+            code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertTrue(seen["changed"], "the admission event really changed: %s" % seen)
+        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                         "the slot of the authority refuses the entry: %s" % refused)
+        problems = ((refused.get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the published slot has not exactly one committed admission event"
+                            in problem for problem in problems),
+                        "the missing proof is named: %s" % problems)
+        self.assert_the_refused_entry_wrote_nothing(seen["baseline"])
+        renamed = [record for record in seen["baseline"]["records"]
+                   if record.get("event_id") == seen["renamed"][0]]
+        self.assertEqual(len(renamed), 1,
+                         "the renamed event is in the baseline: %s" % seen["baseline"]["records"])
+        self.assertEqual(renamed[0].get("action"), "begin-write",
+                         "the mutation of the fixture is still there: %s" % renamed)
+        self.assertEqual(renamed[0].get("sequence"), seen["renamed"][1],
+                         "the renamed event kept its sequence: %s" % renamed)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        self.assertEqual(len(self.fake.calls), 1,
+                         "no child is started: %s" % self.fake.calls)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+        # The restored history is the one of the run and it is admissible
+        # again: the rename of the fixture is undone with the bytes.
+        journal.write_bytes(original)
+        code, status = self.cli("status")
+        self.assertEqual(status.get("admission"), "READY",
+                         "the restored history is ready again: %s" % status)
+
+    def test_a_predecessor_of_another_type_is_refused_by_the_authority(self):
+        """The predecessor of a record is a strict head before it is compared.
+
+        The premise is a run that really published itself.  Only the
+        predecessor of the second record of the committed history
+        changes: its sequence becomes the same number of another type, a
+        float and a boolean.  The committed history does not hold a
+        strict head, so the authority refuses itself: the status reports
+        it and the write entry refuses it, and no event, no lease and no
+        child are added.  The restored history is ready again.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        second = [record for record in records if record.get("sequence") == 2]
+        self.assertEqual(len(second), 1, "the history has a second record: %s" % records)
+        predecessor = dict(second[0].get("previous_head") or {})
+        self.assertEqual(predecessor.get("sequence"), 1,
+                         "the second record follows the first one: %s" % second)
+        try:
+            for label, value in (("a float sequence", 1.0), ("a boolean sequence", True)):
+                with self.subTest(predecessor=label):
+                    broken = dict(predecessor)
+                    broken["sequence"] = value
+                    for record in records:
+                        if record.get("sequence") == 2:
+                            record["previous_head"] = broken
+                    journal.write_text("".join(
+                        json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                        for record in records))
+                    written = [json.loads(line) for line in
+                               journal.read_text().splitlines() if line.strip()]
+                    mutated = [record for record in written
+                               if record.get("sequence") == 2]
+                    self.assertEqual(mutated[0].get("previous_head"), broken,
+                                     "the predecessor really changed: %s" % mutated)
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                    self.assertEqual(status.get("admission"), "UNKNOWN",
+                                     "the authority is not proven: %s" % status)
+                    problems = status.get("history_problems") or []
+                    self.assertTrue(any("the journal predecessor of the event 2 is not a "
+                                        "strict head" in problem for problem in problems),
+                                    "the broken predecessor is named: %s" % problems)
+                    code, refused = self.cli("begin-write")
+                    self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+                    self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                                     "the broken history refuses the entry: %s" % refused)
+                    after = self.state()
+                    self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+                    actions = [record.get("action")
+                               for record in run_delivery.read_journal(self.authority)]
+                    self.assertNotIn("begin-write", actions,
+                                     "no event is written: %s" % actions)
+                    journal.write_bytes(original)
+                    code, status = self.cli("status")
+                    self.assertEqual(status.get("admission"), "READY",
+                                     "the restored history is ready again: %s" % status)
+        finally:
+            journal.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P052-01: the slot of an open or committed publication carries the
+    # strict exits of its run, and they are proved before they are compared
+    # ------------------------------------------------------------------
+
+    def change_the_exit_field_of_the_slot(self, mutate):
+        """Change one exit field of the slot of the authority.
+
+        The state is rewritten with the slot that the mutation leaves
+        behind: the journal, the receipt and every other fact of the run
+        keep their bytes.  The mutation is proved: the field that the
+        case planned really changed and the other one did not.
+        """
+        path = self.authority / run_delivery.STATE_FILENAME
+        state = json.loads(path.read_text())
+        slot = dict(state.get("slot") or {})
+        before = dict(slot)
+        mutate(slot)
+        state["slot"] = slot
+        path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        # The type of the value is part of the fact: a boolean zero and a
+        # float zero are not the integer zero that the slot held.
+        def shape(item):
+            return {key: (type(value).__name__, value) for key, value in item.items()}
+        before_shape = shape(before)
+        after_shape = shape(slot)
+        changed = sorted(key for key in set(before_shape) | set(after_shape)
+                         if before_shape.get(key) != after_shape.get(key))
+        return changed
+
+    def the_broken_exits_of_a_slot(self):
+        """The four ways in which a slot stops holding a strict exit.
+
+        Every one of them keeps the value of the terminal in the journal
+        and it is a value that Python would compare as equal: a missing
+        field is no value at all, a null is no value, a boolean is the
+        number zero and a float is the number zero.  Only the strict
+        shape of the slot can tell them apart from the exit that the run
+        really observed.
+        """
+        return (("a missing exit", lambda slot, field: slot.pop(field)),
+                ("a null exit", lambda slot, field: slot.__setitem__(field, None)),
+                ("a boolean exit", lambda slot, field: slot.__setitem__(field, False)),
+                ("a float of the same value",
+                 lambda slot, field: slot.__setitem__(field, 0.0)))
+
+    def assert_the_authority_refuses_a_slot_without_its_exit(self, named):
+        """The read only status and the write entries refuse that authority.
+
+        The exit of the slot is proved before it is compared, so the
+        diagnostic names the field that the slot does not hold and not a
+        difference of two values.  No event, no lease and no child are
+        added by the refusal.
+        """
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the slot carries no strict %s" % named in problem
+                            for problem in problems),
+                        "the missing exit of the slot is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                         "the anchor of the slot refuses the entry: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("begin-write", actions, "no event is written: %s" % actions)
+
+    def test_a_published_slot_without_the_exit_of_its_run_is_refused(self):
+        """A committed publication carries the strict exits of its run.
+
+        The premise is a run that really published itself.  Only one exit
+        field of the slot of that run changes: it is missing, it is null,
+        it is a boolean or it is the same number of another type.  The
+        journal and the receipt of the run keep their values, but the slot
+        no longer holds a strict exit, so the authority contradicts itself:
+        the status reports it and the write entry refuses it, and no event,
+        no lease and no child are added.  The restored slot is ready again.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        self.assertEqual(slot.get("inner_exit"), 0,
+                         "the slot holds the exit that the run observed: %s" % state)
+        self.assertEqual(slot.get("recorder_wait_returncode"), 0,
+                         "the slot holds the wait that the run observed: %s" % state)
+        path = self.authority / run_delivery.STATE_FILENAME
+        for field in ("inner_exit", "recorder_wait_returncode"):
+            for label, mutate in self.the_broken_exits_of_a_slot():
+                with self.subTest(field=field, exit=label):
+                    original = path.read_bytes()
+                    try:
+                        changed = self.change_the_exit_field_of_the_slot(
+                            lambda slot, f=field, m=mutate: m(slot, f))
+                        self.assertEqual(changed, [field],
+                                         "exactly one field of the slot changed: %s" % changed)
+                        self.assert_the_authority_refuses_a_slot_without_its_exit(field)
+                    finally:
+                        path.write_bytes(original)
+                    code, status = self.cli("status")
+                    self.assertEqual(status.get("admission"), "READY",
+                                     "the restored slot is ready again: %s" % status)
+
+    def test_an_open_publication_without_the_exit_of_its_run_is_refused(self):
+        """An open publication carries the strict exits of its run.
+
+        The premise is a run whose terminal is really committed and whose
+        receipt could not be written: the slot of that run stays open with
+        the terminal that it anchors.  Only the exit of that slot changes,
+        into a null and into the same number of another type: the open
+        slot no longer holds a strict exit, so the authority contradicts
+        itself.  The status reports it, the open publication keeps the
+        write entry out, and no event, no lease and no child are added.
+        """
+        def failing_the_receipt(*args, **kwargs):
+            raise OSError(5, "the receipt could not be written")
+
+        with mock.patch.object(run_delivery, "_write_receipt", failing_the_receipt):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "PENDING",
+                         "the publication of the slot stays open: %s" % state)
+        self.assertEqual(slot.get("inner_exit"), 0,
+                         "the slot holds the exit that the run observed: %s" % state)
+        path = self.authority / run_delivery.STATE_FILENAME
+        for label, mutate in (("a null exit",
+                               lambda slot: slot.__setitem__("inner_exit", None)),
+                              ("a float of the same value",
+                               lambda slot: slot.__setitem__("inner_exit", 0.0))):
+            with self.subTest(exit=label):
+                original = path.read_bytes()
+                try:
+                    changed = self.change_the_exit_field_of_the_slot(mutate)
+                    self.assertEqual(changed, ["inner_exit"],
+                                     "exactly one field of the slot changed: %s" % changed)
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                    self.assertEqual(status.get("admission"), "UNKNOWN",
+                                     "the authority is not proven: %s" % status)
+                    problems = status.get("history_problems") or []
+                    self.assertTrue(any("the slot carries no strict inner_exit" in problem
+                                        for problem in problems),
+                                    "the missing exit of the slot is named: %s" % problems)
+                    code, refused = self.cli("begin-write")
+                    self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+                    # The open publication is the barrier that keeps the
+                    # write entry out and it is refused before the
+                    # authority is read any further.
+                    self.assertEqual(refused.get("reason"), "RECEIPT_PENDING",
+                                     "the open publication refuses the entry: %s" % refused)
+                    after = self.state()
+                    self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+                    actions = [record.get("action")
+                               for record in run_delivery.read_journal(self.authority)]
+                    self.assertNotIn("begin-write", actions,
+                                     "no event is written: %s" % actions)
+                finally:
+                    path.write_bytes(original)
+
+    def test_a_terminal_with_an_exit_that_was_never_evaluated_is_still_provable(self):
+        """The exit that was never evaluated is a saved unknown, not a hole.
+
+        The premise is a run whose capture carries an exit that cannot be
+        read: the metadata of that run is not certified, its terminal says
+        so with a false claim, a clean resource and a known wait, and the
+        run is never published.  That terminal is a legal history: the
+        status reports the blocked authority and it reports no broken
+        history at all, because the unknown exit is a fact that was really
+        saved and not a required fact that is missing.
+        """
+        self.fake.exit_text = "not-a-number"
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        records = [record for record in run_delivery.read_journal(self.authority)
+                   if record.get("action") == "run-terminal"]
+        self.assertEqual(len(records), 1, "the terminal of the run is committed: %s" % records)
+        detail = records[0].get("detail") or {}
+        self.assertIsNone(detail.get("inner_exit"),
+                           "the exit was never observed: %s" % detail)
+        self.assertIs(detail.get("metadata_ok"), False,
+                      "the metadata of an unevaluated exit is not certified: %s" % detail)
+        self.assertEqual(detail.get("resource_status"), "CLEAN",
+                         "the resource of the run is settled: %s" % detail)
+        self.assertIsInstance(detail.get("outer"), int,
+                              "the wait of the run is known: %s" % detail)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is blocked and it is proven: %s" % status)
+        self.assertEqual(status.get("history_problems"), None,
+                         "the saved unknown exit is not a broken history: %s" % status)
+
+    def test_an_unsettled_run_with_an_unknown_exit_keeps_the_responsibility(self):
+        """The owner of an unsettled run keeps the responsibility of that run.
+
+        The premise is a run whose capture carries an exit that cannot be
+        read and whose recorder still has a live group member: the
+        metadata of the run is not certified, its resource is not settled,
+        its terminal says so with both facts and the run is never
+        published.  That terminal carries an unknown exit and an unsettled
+        resource, which is outside the exact shape of the saved unknown
+        exit, so the committed history is a broken history and the status
+        names it.
+
+        The responsibility of the run does not move: every entry refuses
+        that authority with the reason of the resource that holds it, and
+        that reason is the one of the run and not the one of the history.
+        The raw facts of the authority stay visible in the status.
+        """
+        self.fake.exit_text = "not-a-number"
+        with mock.patch.object(run_delivery, "scan_group_members",
+                               return_value=([{"pid": 555, "state": "S", "start_ticks": 3}], 0, 0)):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of the run is not settled: %s" % payload)
+        self.assertIs(payload.get("metadata_ok"), False,
+                      "the metadata of the run is not certified: %s" % payload)
+        self.assertEqual(payload.get("blocked_reason"), "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the reason of the refusal is named: %s" % payload)
+        records = [record for record in run_delivery.read_journal(self.authority)
+                   if record.get("action") == "run-terminal"]
+        self.assertEqual(len(records), 1, "the terminal of the run is committed: %s" % records)
+        detail = records[0].get("detail") or {}
+        self.assertIsNone(detail.get("inner_exit"),
+                           "the exit was never observed: %s" % detail)
+        self.assertEqual(detail.get("resource_status"), "DIRTY",
+                         "the resource of the run is not settled: %s" % detail)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the inner_exit of a terminal event is not an integer" in problem
+                            for problem in problems),
+                        "the broken shape of the history is named: %s" % problems)
+        # The raw facts of the authority stay visible: the reason of the run
+        # is the one that holds the responsibility.
+        self.assertEqual(status.get("state_blocked_reason"),
+                         "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the reason of the run stays visible: %s" % status)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the resource holds the responsibility: %s" % refused)
+        code, refused = self.cli("run", "--command-id", "direct", "--run-id", "run-c")
+        self.assertEqual(code, 2, "the next run is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the resource holds the responsibility: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        self.assertEqual(len(self.fake.calls), 1,
+                         "no second child is started: %s" % self.fake.calls)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
 
 
 if __name__ == "__main__":

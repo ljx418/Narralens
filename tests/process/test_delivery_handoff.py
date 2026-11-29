@@ -5297,8 +5297,12 @@ class ChainCase(unittest.TestCase):
             problems, read_paths = self.check_with_read_probe(final_path, final_sha,
                                                               packet_path)
             self.assertTrue(problems, "the contradictory authority is refused: %s" % problems)
-            self.assertTrue(any("REJECTED_JOURNAL_BROKEN" in problem
-                                or "REJECTED_UNSTABLE_AUTHORITY" in problem
+            # The history is proved before the slot is read: the
+            # admission event of that chain binds a terminal that is not a
+            # run terminal any more, and that is the first refusal of this
+            # authority.
+            self.assertTrue(any("REJECTED_JOURNAL_BROKEN: the admission event does not "
+                                "bind a committed run terminal" in problem
                                 for problem in problems),
                             "the broken relation is named: %s" % problems)
             self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
@@ -5307,6 +5311,378 @@ class ChainCase(unittest.TestCase):
             journal.write_bytes(original)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the restored chain is admissible again")
+
+    def rewriting_the_record_of_an_action(self, action, run_id, field, value):
+        """Write one field of the record of one event of the history.
+
+        The event id, the sequence, the action and the detail of that
+        record stay exactly as they were, so the history is still
+        continuous and only the fact under test is broken.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        for record in records:
+            if (record.get("action") == action
+                    and (record.get("detail") or {}).get("run_id") == run_id):
+                record[field] = value
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+
+    def rewriting_the_predecessor_of_a_record(self, sequence, value):
+        """Change the predecessor that one record of the history names.
+
+        The record is the one of that sequence: its own identity, its
+        action and its detail stay exactly as they were, so only the shape
+        of that predecessor is broken.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        for record in records:
+            if record.get("sequence") == sequence:
+                record["previous_head"] = value
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+
+    def test_a_publication_whose_admission_binds_no_terminal_is_refused_before_any_evidence(self):
+        """A committed publication is proved by the admission event that published it.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only the nested anchor of the admission event of the run of
+        the slot changes, into a null and into another event: the strict
+        history does not prove that this publication published that
+        terminal, so it refuses the history before a single piece of
+        evidence is read and the restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        anchor = None
+        for record in [json.loads(line) for line in
+                       journal.read_text().splitlines() if line.strip()]:
+            if record.get("action") == "run-admitted" \
+                    and (record.get("detail") or {}).get("run_id") == target:
+                anchor = (record.get("detail") or {}).get("terminal_anchor")
+        self.assertIsInstance(anchor, dict, "the published anchor is an object: %s" % anchor)
+        broken = (
+            ("a null anchor", None),
+            ("an anchor of another event",
+             {"event_id": "evt-another-terminal", "sequence": anchor.get("sequence")}),
+        )
+        try:
+            for label, value in broken:
+                with self.subTest(anchor=label):
+                    self.rewriting_the_detail_of_an_action(
+                        "run-admitted", target, "terminal_anchor", value)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken history is refused: %s" % (label, problems))
+                    if value is None:
+                        expected = ("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                    "admission event is not an object")
+                    else:
+                        expected = ("REJECTED_JOURNAL_BROKEN: the terminal anchor of an "
+                                    "admission event names another event")
+                    self.assertTrue(any(expected in problem for problem in problems),
+                                    "%s: the broken anchor is named: %s" % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+
+    def test_a_history_whose_no_child_run_is_not_an_identifier_is_refused_before_any_evidence(self):
+        """The run of a terminal that never had a child is a real run.
+
+        The premise is a chain with a run that never had a child.  Only the
+        run of that historical terminal changes, into a null and into a
+        space: the strict history does not hold the run of that run any
+        more, so it refuses the history before a single piece of evidence
+        is read and the restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_unobserved_exit_chain(
+            middle="no_child")
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        try:
+            for label, value in (("a null run", None), ("a run of spaces", " ")):
+                with self.subTest(run=label):
+                    self.rewriting_the_detail_of_an_action(
+                        "run-no-child", "chain-run-fail", "run_id", value)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken history is refused: %s" % (label, problems))
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN: the run of a no child "
+                                        "terminal is not a valid run" in problem
+                                        for problem in problems),
+                                    "%s: the invalid run is named: %s" % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+
+    def test_a_publication_whose_admission_is_another_action_is_refused_before_any_evidence(self):
+        """A committed publication is proved by the admission event that published it.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only the action of the admission event of the run of the
+        slot changes, into another action that this history already knows:
+        the history does not prove that this publication published that
+        terminal any more, so it refuses the history before a single piece
+        of evidence is read and the restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        try:
+            self.rewriting_the_record_of_an_action(
+                "run-admitted", target, "action", "begin-write")
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            self.assertTrue(problems, "the broken history is refused: %s" % problems)
+            self.assertTrue(any("REJECTED_UNSTABLE_AUTHORITY: the published slot has not "
+                                "exactly one committed admission event" in problem
+                                for problem in problems),
+                            "the missing proof is named: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence is read below the refusal: %s" % read_paths)
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_predecessor_of_another_type_is_refused_before_any_evidence(self):
+        """The predecessor of a record is a strict head before it is compared.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only the predecessor of the second record changes: its
+        sequence becomes the same number of another type, a float and a
+        boolean.  The strict history refuses the shape of that predecessor
+        before a single piece of evidence is read and the restored chain
+        is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        second = [record for record in records if record.get("sequence") == 2]
+        self.assertEqual(len(second), 1, "the chain has a second record: %s" % records)
+        predecessor = dict(second[0].get("previous_head") or {})
+        self.assertEqual(predecessor.get("sequence"), 1,
+                         "the second record follows the first one: %s" % second)
+        try:
+            for label, value in (("a float sequence", 1.0), ("a boolean sequence", True)):
+                with self.subTest(predecessor=label):
+                    broken = dict(predecessor)
+                    broken["sequence"] = value
+                    self.rewriting_the_predecessor_of_a_record(2, broken)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the broken history is refused: %s" % (label, problems))
+                    self.assertTrue(any("REJECTED_JOURNAL_BROKEN: the journal predecessor of "
+                                        "a record is not a strict head" in problem
+                                        for problem in problems),
+                                    "%s: the broken predecessor is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P052-01: the exits of a terminal are the facts that the run observed
+    # ------------------------------------------------------------------
+
+    def test_a_terminal_that_carries_another_exit_is_refused_before_any_evidence(self):
+        """The exits of a terminal are the facts that the owner of the run observed.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only the exit of the committed terminal of the run of the
+        slot changes, from the observed value to another strict integer:
+        the slot still holds the exit that the owner observed, so the
+        authority contradicts itself and the checker refuses it before a
+        single piece of evidence is read.  The restored chain is
+        admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "COMMITTED",
+                         "the slot of the chain is published: %s" % state)
+        observed = slot.get("recorder_wait_returncode")
+        self.assertIsInstance(observed, int,
+                              "the slot holds the wait that the run observed: %s" % state)
+        try:
+            for field, value, named in (
+                    ("outer", observed + 1, "another wait than the run observed"),
+                    ("inner_exit", observed + 1, "another exit than the run observed")):
+                with self.subTest(exit=field):
+                    self.rewriting_the_detail_of_an_action(
+                        "run-terminal", target, field, value)
+                    written = [json.loads(line) for line in
+                               journal.read_text().splitlines() if line.strip()]
+                    mutated = [record for record in written
+                               if record.get("action") == "run-terminal"
+                               and (record.get("detail") or {}).get("run_id") == target]
+                    self.assertEqual(len(mutated), 1,
+                                     "the chain holds one terminal of that run: %s" % written)
+                    self.assertEqual((mutated[0].get("detail") or {}).get(field), value,
+                                     "the exit really changed: %s" % mutated)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "the contradictory authority is refused: %s" % problems)
+                    self.assertTrue(any("the terminal that the published slot binds carries %s"
+                                        % named in problem for problem in problems),
+                                    "the exit of the terminal is named: %s" % problems)
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "no evidence is read below the refusal: %s" % read_paths)
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "the restored chain is admissible again")
+        finally:
+            journal.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P052-01: the slot of an open or committed publication carries the
+    # strict exits of its run, and they are proved before they are compared
+    # ------------------------------------------------------------------
+
+    def change_the_exit_field_of_the_slot(self, mutate):
+        """Change one exit field of the slot of the authority.
+
+        The state is rewritten with the slot that the mutation leaves
+        behind: the journal, the receipt and every other fact of the runs
+        keep their bytes.  The mutation is proved: the field that the case
+        planned really changed and the other one did not.
+        """
+        path = self.authority_dir() / "state.json"
+        state = json.loads(path.read_text())
+        slot = dict(state.get("slot") or {})
+        before = dict(slot)
+        mutate(slot)
+        state["slot"] = slot
+        path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        # The type of the value is part of the fact: a boolean zero and a
+        # float zero are not the integer zero that the slot held.
+        def shape(item):
+            return {key: (type(value).__name__, value) for key, value in item.items()}
+        before_shape = shape(before)
+        after_shape = shape(slot)
+        changed = sorted(key for key in set(before_shape) | set(after_shape)
+                         if before_shape.get(key) != after_shape.get(key))
+        return changed
+
+    def test_a_published_slot_without_the_exit_of_its_run_is_refused_before_any_evidence(self):
+        """A committed publication carries the strict exits of its run.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only one exit field of the slot of the authority changes: it
+        is missing, it is null, it is a boolean or it is the same number of
+        another type.  The journal and the receipt of the runs keep their
+        values, but the slot no longer holds a strict exit, so the
+        authority contradicts itself: the checker refuses it before a
+        single piece of evidence is read and the restored chain is
+        admissible again.
+
+        The slot of that chain holds the exit of a run that was expected to
+        fail, so the legal non-zero exit of that run is the positive
+        control of this case: it is proved by the chain that is admissible
+        before the change.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        path = self.authority_dir() / "state.json"
+        # The state of the authority is read as the bytes that it really
+        # has: the restore of this case writes those very bytes back and it
+        # never re-encodes them.
+        original_state_bytes = path.read_bytes()
+        state = json.loads(original_state_bytes)
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "COMMITTED",
+                         "the slot of the chain is published: %s" % state)
+        self.assertEqual(slot.get("inner_exit"), 1,
+                         "the slot holds the exit of the run that was expected to fail: %s"
+                         % state)
+        self.assertEqual(slot.get("recorder_wait_returncode"), 1,
+                         "the slot holds the wait of that run: %s" % state)
+        broken_exits = (("a missing exit", lambda slot, field: slot.pop(field)),
+                        ("a null exit", lambda slot, field: slot.__setitem__(field, None)),
+                        ("a boolean exit", lambda slot, field: slot.__setitem__(field, False)),
+                        ("a float of the same value",
+                         lambda slot, field: slot.__setitem__(field, 1.0)))
+        try:
+            for field in ("inner_exit", "recorder_wait_returncode"):
+                for label, mutate in broken_exits:
+                    with self.subTest(field=field, exit=label):
+                        original = path.read_bytes()
+                        try:
+                            changed = self.change_the_exit_field_of_the_slot(
+                                lambda slot, f=field, m=mutate: m(slot, f))
+                            self.assertEqual(changed, [field],
+                                             "exactly one field of the slot changed: %s"
+                                             % changed)
+                            problems, read_paths = self.check_with_read_probe(
+                                final_path, final_sha, packet_path)
+                            self.assertTrue(problems,
+                                            "%s: the contradictory authority is refused: %s"
+                                            % (label, problems))
+                            self.assertTrue(any("the slot carries no strict %s" % field
+                                                in problem for problem in problems),
+                                            "%s: the missing exit of the slot is named: %s"
+                                            % (label, problems))
+                            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                             "%s: no evidence is read below the refusal: %s"
+                                             % (label, read_paths))
+                        finally:
+                            path.write_bytes(original)
+                        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                         "%s: the restored chain is admissible again" % label)
+        finally:
+            # The state is restored byte for byte: the bytes that this case
+            # read are the bytes that it writes back, and the state is never
+            # re-encoded on the way out.
+            path.write_bytes(original_state_bytes)
 
 
 if __name__ == "__main__":

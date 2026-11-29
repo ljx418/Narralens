@@ -712,6 +712,12 @@ RUNTIME_CREDENTIAL_INTS = ("inner_exit", "recorder_wait_returncode", "generation
 RUNTIME_RECEIPT_INTS = ("inner_exit", "recorder_wait_returncode", "sequence", "generation")
 TERMINAL_DETAIL_INTS = ("inner_exit", "outer", "generation")
 ADMISSION_DETAIL_INTS = ("generation", "terminal_sequence")
+# The sentinel of a fact that was not provided at all.  It is not a null: a
+# null is a value of the slot and it is compared like any other value, while
+# this sentinel means that the caller asked for no comparison.  A missing or
+# a null fact is never read as "there is nothing to compare".  The same
+# sentinel is written down in the runner.
+NO_EXPECTED_FACT = object()
 # The required shape of the detail of every action.  The producer always
 # writes these keys, so a record that does not carry one of them is a
 # broken history and never a detail with a default.  A run that never had
@@ -954,7 +960,14 @@ def check_authority_relations(state, problems):
                 problems.append(prefix + "a ready state cannot hold an unfinished publication")
 
 
-def terminal_publication_problems(record, run_id=None, label="the publication"):
+def expected_outer_for_inner(inner_exit):
+    """POSIX encoding of a normally completed recorder that exits with inner & 255."""
+    return inner_exit & 255
+
+
+def terminal_publication_problems(record, run_id=None, label="the publication",
+                                  expected_inner=NO_EXPECTED_FACT,
+                                  expected_outer=NO_EXPECTED_FACT):
     """The reasons why a terminal event may not publish the run it belongs to.
 
     A publication is bound to the terminal of a run that really qualified:
@@ -967,6 +980,19 @@ def terminal_publication_problems(record, run_id=None, label="the publication"):
     The label says which fact is checked: the publication of this run, or
     the published slot of the authority that holds it.  Both use this one
     rule, so neither of them can hold a condition that the other does not.
+
+    The expected exits are the facts that the owner of the run observed and
+    that the state still holds: they are compared with the values of the
+    terminal, so that a terminal which carries another strict integer is not
+    the terminal of that run.  The wait of a completed recorder is also the
+    encoding of its own exit, which needs no other copy to be proved.
+
+    An expected fact is proved before it is compared: the slot of an open
+    or committed publication carries the exit and the wait of its run, and
+    a slot whose exit is missing, null or of another type is refused
+    instead of being read as a fact that needs no comparison.  A caller
+    that wants no comparison at all says so with the sentinel and never
+    with a null.
     """
     problems = []
     if not isinstance(record, dict):
@@ -984,8 +1010,76 @@ def terminal_publication_problems(record, run_id=None, label="the publication"):
         problems.append("the terminal that %s binds does not carry the exit it observed" % label)
     if not _is_strict_int(detail.get("outer")):
         problems.append("the terminal that %s binds does not carry the wait it observed" % label)
+    for expected, field, named, slot_field in (
+            (expected_inner, "inner_exit", "exit", "inner_exit"),
+            (expected_outer, "outer", "wait", "recorder_wait_returncode")):
+        if expected is NO_EXPECTED_FACT:
+            # The caller asked for no comparison of this fact at all.
+            continue
+        if not _is_strict_int(expected):
+            # The fact that the terminal is compared with is proved first:
+            # a slot whose exit is missing, null or of another type does
+            # not hold an exit, and it is never read as one.
+            problems.append("the slot carries no strict %s" % slot_field)
+            continue
+        if detail.get(field) != expected:
+            problems.append("the terminal that %s binds carries another %s than the run observed"
+                            % (label, named))
+    inner = detail.get("inner_exit")
+    outer = detail.get("outer")
+    if _is_strict_int(inner) and _is_strict_int(outer) \
+            and outer != expected_outer_for_inner(inner):
+        problems.append("the terminal that %s binds does not carry the wait that its exit implies"
+                        % label)
     if run_id is not None and detail.get("run_id") != run_id:
         problems.append("the terminal that %s binds belongs to another run" % label)
+    return problems
+
+
+def committed_publication_problems(slot, anchor, records):
+    """The proof of a committed publication: one committed admission event.
+
+    The admission event that published the slot is the one record of the
+    committed history that names the same run and the same terminal, and
+    it is after the terminal that it publishes.  A slot that is published
+    without that proof contradicts the authority that holds it, and the
+    contradiction is refused before any evidence below it is read.
+    """
+    problems = []
+    event_id = anchor.get("event_id")
+    sequence = anchor.get("sequence")
+    proofs = [record for record in (records or [])
+              if record.get("action") == "run-admitted"
+              and (record.get("detail") or {}).get("run_id") == slot.get("run_id")]
+    if len(proofs) != 1:
+        problems.append("the published slot has not exactly one committed admission event")
+        return problems
+    proof = proofs[0]
+    detail = proof.get("detail") or {}
+    if detail.get("terminal_event_id") != event_id:
+        problems.append("the committed admission event binds another terminal")
+        return problems
+    if not _is_strict_int(detail.get("terminal_sequence")):
+        problems.append("the committed admission event does not carry a strict terminal sequence")
+        return problems
+    if detail.get("terminal_sequence") != sequence:
+        problems.append("the committed admission event binds another terminal sequence")
+        return problems
+    proof_anchor = detail.get("terminal_anchor")
+    if not isinstance(proof_anchor, dict):
+        problems.append("the committed admission event has no terminal anchor")
+        return problems
+    if proof_anchor.get("event_id") != event_id:
+        problems.append("the committed admission event binds another terminal anchor")
+        return problems
+    if not _is_strict_int(proof_anchor.get("sequence")):
+        problems.append("the committed admission event has no strict anchor sequence")
+        return problems
+    if proof_anchor.get("sequence") != sequence:
+        problems.append("the committed admission event binds another anchor sequence")
+        return problems
+    if not _is_strict_int(proof.get("sequence")) or proof.get("sequence") <= sequence:
+        problems.append("the committed admission event is not after the terminal it publishes")
     return problems
 
 
@@ -1026,9 +1120,19 @@ def check_slot_anchor(state, records):
         # The current slot of the authority is a fact of its own: a slot
         # whose publication is open or committed is bound to the terminal of
         # a run that really qualified.  It is the rule that the
-        # publication of the runner uses.
-        for problem in terminal_publication_problems(record, None, "the published slot"):
+        # publication of the runner uses.  The exits of that terminal are
+        # the facts that the owner of the run observed and that the slot
+        # still holds.
+        for problem in terminal_publication_problems(
+                record, None, "the published slot",
+                expected_inner=slot.get("inner_exit"),
+                expected_outer=slot.get("recorder_wait_returncode")):
             problems.append(problem)
+        if slot.get("publication") == "COMMITTED":
+            # A committed publication is proved by the one committed
+            # admission event that published it: the proof is in the
+            # history and not in the state that is read afterwards.
+            problems.extend(committed_publication_problems(slot, terminal, records))
     elif record.get("action") not in TERMINAL_EVENT_ACTIONS:
         # The anchor of a slot is the identity of the terminal event of that
         # run: it may not name another kind of event.  A slot that is not
@@ -1149,7 +1253,15 @@ def committed_history(project_root, problems):
             problems.append("REJECTED_JOURNAL_BROKEN: the journal repeats or misses an event id")
             return [], None, None, "unresolved"
         seen_ids.add(event_id)
-        if record.get("previous_head") != previous:
+        predecessor = record.get("previous_head")
+        if not isinstance(predecessor, dict) \
+                or not _is_strict_int(predecessor.get("sequence")):
+            # The predecessor is proved before it is compared: a sequence
+            # of another type is not the sequence that it names.
+            problems.append("REJECTED_JOURNAL_BROKEN: the journal predecessor of a record "
+                            "is not a strict head")
+            return [], None, None, "unresolved"
+        if predecessor != previous:
             problems.append("REJECTED_JOURNAL_BROKEN: the journal head is not connected")
             return [], None, None, "unresolved"
         if "detail" not in record or not isinstance(record.get("detail"), dict):
@@ -1197,9 +1309,10 @@ def committed_history(project_root, problems):
                     return [], None, None, "unresolved"
         elif action == "run-no-child":
             # The run of a terminal that never had a child is a real run:
-            # it is a non empty string and never a null or another type.
+            # it is an identifier of the frozen syntax, never a null, a
+            # space, an empty string or another type.
             no_child_run = detail.get("run_id")
-            if not isinstance(no_child_run, str) or not no_child_run:
+            if not is_safe_basename(no_child_run):
                 problems.append("REJECTED_JOURNAL_BROKEN: the run of a no child terminal "
                                 "is not a valid run")
                 return [], None, None, "unresolved"
