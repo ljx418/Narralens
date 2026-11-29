@@ -4270,3 +4270,90 @@ checker `4177509b…`、admission `b9a2ee64…`、handoff `9359a2bd…` **与 06
 068 的失败原件（六件 + sidecar + owner-claim）原样保留、未重跑未覆盖 ✓，其中 5 处失败的根因与两个新反例通过的证据见 OWN 报告 §76.AE.5；
 B2/B3 至今 NOT_RUN，不提前称其通过 ✓；旧 067 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
 不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §76.AC · post069 P069-01 交还
+
+Task `task_3d56723e0fac` / Dispatch `ctx_e9838a0dd80b` / terminal `term_2581bb452d0129fb06e98739d85b0a72`。
+基线完整 HEAD `da718d5c6862561608d1d1238df1669bb5d3ab05` ✓；branch `agent-driven/main-a-integration` ✓；
+**未 Git** ✓；同批六路径 WRITE_ONLY ✓；helper/合同/pins/observer/recorder/B/旧证据 **只读** ✓。
+**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.AC.1 改了什么
+
+**生产（`tools/run-delivery.py`，唯一一处）**：新增私有 helper `current_slot_terminal_problems(slot, anchor, terminal_record)`
+（`:3066`）⇒ 锚的 event_id 与**实际定位**的 record 同一、锚的序号是**严格整数**且与该 record 的序号**严格同值**、
+当前槽的**六身份**（release_sha256/owner_task/generation/run_id/command_id/capture_basename）与该 record 的 detail
+**同类型同值**（缺键不当 null、不回填、`slot.phase` 生命周期相位不比、generation 走 `same_fact` 故 `True != 1`）；
+调用点 `:6397` 落在 `run_identity_problems`（`:6384`）之后、`verify_promised_artefacts`（`:6402`）与 receipt 内容读（`:6408`）**之前**
+⇒ 首拒 `SLOT_ANCHOR_UNRESOLVED` + 逐字段诊断 ⇒ **原五条专用诊断仍先于它** ✓；
+**没有**把全量 `validate_slot_anchor` 提前、**没有**另读一份 prefix/terminal、**没有**删 status/actual commit/checker 的原锚门、
+**没有**动已 CLOSED 的 candidate 事件 ID 唯一门 ✓。
+**checker 与 handoff 无需改 ⇒ 保持原字节** ✓（checker 的 `check_slot_anchor` 已证同一关系）。
+
+**测试（`tests/process/test_delivery_admission.py`）**：新增共用窗口 helper `run_with_a_current_slot_that_is_broken(mutate)`
+（真实 terminal → 真实合法同锚晚取消 → 真实 receipt → **正常首次真实 SHA 校验之后、publication_lock 之前**注入；
+业务 hash 与 receipt 内容读为 tripwire；finally 还原原 state/journal）与共用断言 helper
+`assert_the_publication_refused_the_broken_slot`（实际首拒原因、逐字段文案、探针 0 次、探雷线未触发、注入恰一次、
+首次 receipt SHA == producer digest、journal/receipt/terminal record/锚原字节、无 pending/admitted/READY、一次 wait），
+以及**八个新用例**：
+`test_a_publication_refuses_a_current_slot_that_is_not_the_terminal_of_the_run`（command_id → 新关系）、
+`…_with_another_capture`（capture_basename → 新关系）、`…_whose_owner_is_another_owner`（owner_task → 新关系）、
+`…_with_another_release`（release_sha256 → 新关系）、`…_whose_generation_is_a_boolean`（严格类型 → 新关系）、
+`…_of_another_run`（**外层** RUN_IDENTITY_MISMATCH）、`…_without_its_command`（**schema** STATE_SCHEMA_INVALID）、
+`…_whose_anchor_names_another_sequence`（**外层** TERMINAL_ANCHOR_CHANGED；**内层序号比较在本路径被支配**，静态证明、不虚称动态命中）。
+
+## 76.AC.2 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全局审计 `[]` ✓；类内重名 `[]` ✓；
+`commit_event` 签名与 HEAD 逐项相同（33 处包装仍透传）✓；`committed_terminal_record` 签名未变（既有包装仍透传）✓；
+两端共用 helper 未增未改仍逐字节相同 ✓；测试名对 HEAD **removed = []** ✓；
+**admission 242 / handoff 136** ✓；checker `4177509b…` 与 handoff `9359a2bd…` **与基线相同** ✓。
+
+## 76.AC.3 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.AC.4 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；待 MAIN 发 **070 具名 grant** 后实跑 B1→B2→B3 ✓；
+C 分支的内层序号比较**被外层门支配**，只有静态证明、无动态命中证据 ✓；
+已独立 CLOSED 的 candidate 事件 ID 唯一门未由本票改动 ✓；旧 069 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
+不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §76.AD · pre070 静态证据修正交还
+
+Task `task_054eea06a71c` / Dispatch `ctx_19b9c069be6d` / terminal `term_eb16db21c551746b6488facbc137463f`。
+基线完整 HEAD `da718d5c6862561608d1d1238df1669bb5d3ab05` ✓；**保四 modified** ✓；**未 Git** ✓；
+**WRITE_ONLY** ✓；**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.AD.1 改了什么（只改测试文件与两份 OWN）
+
+**证据来源的更正**（MAIN 指出的缺口，成立）：上一轮的 helper 在 `finally` 里先还原 state/journal，
+断言 helper 随后从磁盘读 ⇒ 那些「无写入」事实来自**清理后**的原件 ⇒ 受测路径若写错会被 finally 抹掉再让断言变绿。
+本票把取证顺序改为：**注入前存原件 → 注入后存变异基线 → cli 返回后、任何恢复之前关闭探针窗口并采集
+`after_run_state` / `after_run_journal` / `after_run_receipt`（原始字节）→ finally 恢复 → 断言 helper 分两段**：
+① 受测结果**只用 observed 的清理前实际值**（`after_state == injected_state` 逐字节 ⇒ 未写 state、**被有意弄坏的字段仍是坏的**；
+`after_journal == original_journal` 逐字节 ⇒ 未写 journal、其 actions 里无 `run-admitted`；
+`pending_audit` 假、`write_lease` 空、`committed_head` 未动、`admission != READY`；
+`after_run_receipt == preinject_receipt` 逐字节且两者非空；`run-terminal` 恰一条；wait 恰一次；探针 0 次、探雷线未触发）；
+② **fixture 一致性**用恢复后的磁盘，并**明确注明它不是**受测路径无写的证据。
+⇒ 意外抛出时**先采集再恢复**并原样抛出 ⇒ 不会出现「未采集就靠 restore 后断言」。
+⇒ **未改生产预期、未删用例、未改八个新用例的预期**；原两新用例保留（其断言本就在 finally 恢复之前执行）✓。
+
+## 76.AD.2 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全局审计 `[]` ✓；类内重名 `[]` ✓；
+admission 模块 `runner.` 引用 0 处 ✓；新断言 helper 内 `self.state()` / 生产读状态 0 处 ✓；
+tripwire 窗口 = 首次真实 SHA 之后 ✓；bytes/text 两层各自使用 ✓；
+测试名对 HEAD **removed = []** ✓；**admission 242 / handoff 136** ✓；
+**生产两源与 handoff 的 SHA 与 `msg_5eb2609620cf` 交还完全相同**（本轮未动生产）✓。
+
+## 76.AD.3 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.AD.4 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；待 MAIN 发 **070 具名 grant** 后实跑 B1→B2→B3 ✓；
+本票只更正**证据的来源**，生产与旧预期未动 ✓；旧 069 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
+不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。

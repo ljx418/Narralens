@@ -11529,3 +11529,198 @@ Task `task_ff0f8c7f5547` / Dispatch `ctx_c5f695bcf67b`。
 - 068 原件 SHA：capture `.txt 915adaa232209193243d99e029f5e281d6fe11c62510f930fec4a4bd87003ed5`、
   sidecar `aebede08f6c65cb915ae9e6002166f0ce261e4618a156fc000fca50a7630110b`、
   owner-claim `313309295614c90d65fc5ead40120d0239867e5f22b98dc135a940ebe1049559` ✓。
+
+# §76.AF · post069 P069-01 集中修复：专用诊断之后、内容读取之前核当前槽身份与严格锚
+
+Task `task_3d56723e0fac` / Dispatch `ctx_e9838a0dd80b`。
+基线完整 HEAD `da718d5c6862561608d1d1238df1669bb5d3ab05` ✓；branch `agent-driven/main-a-integration` ✓；
+**MAIN 核 W clean** ✓；同批六路径上限 ✓；helper/合同/pins/observer/recorder/B/旧证据 **只读** ✓；
+**不 reset/stash/clean/checkout/add/commit/push** ✓。
+**WRITE_ONLY：未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+**改动范围**：`tools/run-delivery.py`（新增一个私有 helper + 一个调用点）与
+`tests/process/test_delivery_admission.py`（新增八个用例 + 一个共用窗口 helper + 一个共用断言 helper）；
+**`tools/check-delivery-spec.py` 与 `tests/process/test_delivery_handoff.py` 无需改，保持原字节** ✓。
+
+## 76.AF.0 MAIN 诊断的确认与本票的边界
+
+- 诊断成立：**journal 与原调用一致**（`run_identity_problems` 用 release 与本次调用的七身份核 journal 的终态）
+  **不证明** **current.slot 与该 journal 终态一致** ⇒ 当前槽的 `command_id`（或其它身份）单独被改时，
+  首读的四道专用门全部通过 ⇒ 于是走到 `verify_promised_artefacts`（`:6402`）与 receipt 内容读（`:6408`）。
+- 068 裁决移除重复的**全量** slot validator 是为了保留 `TERMINAL_EVENT_CHANGED` / `TERMINAL_NOT_QUALIFIED` 的
+  专用顺序，**不是**豁免「当前槽 ↔ 该终态」的关系 ⇒ 本票补的正是这条**最小、明确**的关系。
+- 本票**没有**把全量 `validate_slot_anchor` 提前（那会再次抢走专用诊断），
+  **没有**另读一份 prefix/terminal 当影子证明（用的是同一次首读**已经定位**的那条 record），
+  **没有**删 status / actual commit / checker 的任何原锚门，**没有**重写 candidate 事件 ID 唯一门（已独立 CLOSED）✓。
+
+## 76.AF.1 生产改动（唯一一处）
+
+**新增私有 helper** `current_slot_terminal_problems(slot, anchor, terminal_record)`（`tools/run-delivery.py:3066`）：
+
+| 不变量 | 检查 | 文案 |
+|---|---|---|
+| 锚与**实际定位**的 record 是同一事件 | `same_fact(anchor.event_id, record.event_id)` | `the anchor of the current slot names another event than the terminal of this run` |
+| 锚的序号是**严格整数** | `_is_strict_int(anchor.sequence)` | `the anchor of the current slot does not carry a strict sequence` |
+| 锚的序号与该 record 的序号**严格同值** | `same_fact(anchor.sequence, record.sequence)` | `the anchor of the current slot names another sequence than the terminal of this run` |
+| 当前槽的**六身份**与该 record 的 detail **同类型同值** | `SLOT_IDENTITY_FIELDS`（release_sha256 / owner_task / generation / run_id / command_id / capture_basename）逐项 `same_fact` | `the <field> of the current slot is not the one of the terminal of this run` |
+| 缺键 | 槽缺该键 / detail 缺该键 | `the current slot has no <field>` / `the terminal of this run carries no <field>` |
+
+⇒ 比较是**事实比较**：布尔不是整数一、浮点不是整数一（`same_fact`），**缺键不当 null**、**不从坏槽回填** ✓；
+`slot.phase` 是**生命周期**相位、终态 detail 的 `phase` 是**运行**相位 ⇒ **两者从不比较** ✓；
+`generation` 走 `same_fact` ⇒ `True != 1` ✓。
+
+**调用点**（发布路径，`tools/run-delivery.py:6397`）：在 `run_identity_problems`（`:6384`）之后、
+`verify_promised_artefacts`（`:6402`）与 receipt 内容读（`:6408`）**之前** ⇒
+不成立 ⇒ `AdmissionError("SLOT_ANCHOR_UNRESOLVED", {"problems": …})` ⇒ **逐字段诊断** ✓。
+
+### 发布路径的完整首拒顺序（当前实际行号）
+
+| 序 | 行 | 门 | 首拒原因 |
+|---|---|---|---|
+| 1 | 6359 | `committed_terminal_record(…, current)` ⇒ **晚请求双向关系**（同一已证 prefix） | `JOURNAL_HISTORY_UNRESOLVED` |
+| 2 | 6359 | 同一 prefix 里的**终态定位**（缺 terminal / 属另一 run） | `TERMINAL_EVENT_CHANGED` |
+| 3 | 6368 | `terminal_publication_problems`（另一 action / 元数据不合格 / 资源 / 退出） | `TERMINAL_NOT_QUALIFIED` |
+| 4 | 6384 | `run_identity_problems`（release 原调用与本次调用的七身份） | `TERMINAL_NOT_QUALIFIED` |
+| **5** | **6397** | **当前槽 ↔ 该终态 record 的严格关系（本票新增）** | **`SLOT_ANCHOR_UNRESOLVED`** |
+| 6 | 6402 | `verify_promised_artefacts` ⇒ 六件/sidecar/credential 的 **sha256** | `PROMISED_ARTEFACT_CHANGED`（**第一个业务读取**） |
+| 7 | 6408 | `read_json_and_digest_constrained(receipt_path)` ⇒ **receipt 内容读** | `RECEIPT_DIGEST_CHANGED` |
+| 8 | 6377 后 | `commit_event(...)` ⇒ **actual append 独立复验**晚请求/原锚/同锚窗口 | 既有原因 |
+
+⇒ 原五条 journal/terminal 专用错误**仍先于**新关系 ✓；**所有非法前提都在第 6、7 步之前被拒** ✓。
+
+## 76.AF.2 直接验收设计 → 本票新增用例（本票**只写测试**，动态另发 070）
+
+共用窗口 helper `run_with_a_current_slot_that_is_broken(mutate)`：
+真实 terminal → **真实合法同锚晚取消** → 真实 receipt 写入 → **正常首次真实 SHA 校验完成后**、
+`publication_lock` **之前**注入窗口 ⇒ 只改**当前槽**的一个字段 ⇒ journal/head/晚请求/锚/退出/epoch/产物**全不动** ⇒
+**路径+阶段限定的读探针**（业务 hash 与 receipt 内容读）为 **tripwire**：真走到就抛异常并被断言为「从未触发」⇒
+finally 还原原 state 与 journal ⇒ 留下的一致状态 ✓。
+
+| 验收 | 用例 | 变异 | 首拒 | 边界说明 |
+|---|---|---|---|---|
+| **A** | `test_a_publication_refuses_a_current_slot_that_is_not_the_terminal_of_the_run` | `slot.command_id` → 另一合法非空标识 | `SLOT_ANCHOR_UNRESOLVED`（`the command_id of the current slot is not the one of the terminal of this run`） | 直接命中新关系 ✓；探针 0 次、探雷线未触发 ✓；无新 pending/admitted/READY ✓；terminal/receipt/journal/head/锚原字节 ✓；一次 wait ✓ |
+| **B** | `…_with_another_capture` | `slot.capture_basename` → 另一 capture | `SLOT_ANCHOR_UNRESOLVED` | 直接命中新关系 ✓ |
+| **B** | `…_whose_owner_is_another_owner` | `slot.owner_task` → 另一合法非空 owner | `SLOT_ANCHOR_UNRESOLVED` | 直接命中新关系 ✓ |
+| **B** | `…_with_another_release` | `slot.release_sha256` → 另一 digest | `SLOT_ANCHOR_UNRESOLVED` | 直接命中新关系 ✓ |
+| **B** | `…_whose_generation_is_a_boolean` | `slot.generation` → `True` | `SLOT_ANCHOR_UNRESOLVED` | 布尔不是整数一 ⇒ 严格类型命中 ✓ |
+| **B** | `…_of_another_run` | `slot.run_id` → 另一 run | **`RUN_IDENTITY_MISMATCH`** | **外层已先拒**（槽的 run 身份对本次调用）⇒ 如实记录其精确早拒，**不**虚称命中新内层关系 ✓ |
+| **B** | `…_without_its_command` | 删除 `slot.command_id` | **`STATE_SCHEMA_INVALID`** | **状态 schema 已先拒**（槽缺必填字段）⇒ 如实记录 ✓ |
+| **C** | `…_whose_anchor_names_another_sequence` | `slot.terminal.sequence` → 另一严格整数 | **`TERMINAL_ANCHOR_CHANGED`** | **外层已先拒**（锚与本次 event/sequence 的既有比较）⇒ 如实记录 ✓；**内层序号比较在本路径被更早门支配**（首读按 event_id 定位的 record 就是本次运行的终态，其序号正是锚应指的那个）⇒ **静态证明，不虚称动态命中** ✓；内层比较是「按别的方式定位终态」的纵深防御 ✓ |
+
+⇒ 断言**不是常量集合**：每个用例都断言**实际的首拒原因**、**逐字段文案**、**探针 0 次**、
+**探雷线未触发**、**注入恰一次**、**首次 receipt SHA == producer digest**、
+**journal/receipt/terminal record/锚原字节**、**无 pending/admitted/READY**、**一次 wait** ✓；
+**旧用例与旧预期一字未改**（对 HEAD removed = []）✓。
+
+## 76.AF.3 防返工逐项核查
+
+| 项 | 结果 |
+|---|---|
+| 前置真实路径 | 真实 terminal、真实同锚晚取消、真实 receipt 写入、真实首次 SHA 校验 ✓；**不 seed 冒充** ✓ |
+| 列表/状态基数 | 每个用例**独立**用例 ⇒ 独立权威（recorder 对同名 capture 拒绝复用，故不可在同一用例内跑多轮）✓ |
+| 单字段变异 | 每个用例只改**一个**字段 ✓；B 的两个外层优先字段如实记录其早拒 ✓ |
+| 读探针窗口 | 计数窗口 = 首次真实 SHA 校验**之后**、`publication_lock` **之前** ✓；控制面 state/journal 不计 ✓ |
+| bytes 与 text | 状态/journal/receipt 以 **bytes** 比对 ✓；槽与终态 record 以解析后逐字段比对 ✓ |
+| finally 恢复 | 窗口 helper 的 finally 还原**注入前**的 state 与 journal ✓；断言先行报告任何写入 ✓ |
+| 未定义全局（nested helper） | 四个文件 `[]` ✓（**有效的**审计）✓ |
+| 33 处 commit wrapper 与 `committed_terminal_record` 包装 | `commit_event` **签名未变** ⇒ 33 处包装仍透传 ✓；`committed_terminal_record` 的签名**未变**（本票只新增调用点，未改其参数）⇒ 既有两个包装仍完整透传 ✓ |
+| 两端共用 helper | **未增未改** ⇒ 13 个共用 helper 仍逐字节相同 ✓；新 helper 是**runner 私有**（checker 的 `check_slot_anchor` 已做同一关系 ⇒ **checker 无需改** ⇒ 保持原字节 ✓） |
+| 旧 Gate 不覆盖 | 原编号、127 映射与新项保留；未删任何原 test 名 ✓ |
+
+## 76.AF.4 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| **有效的**未定义全局审计 | 四文件 `[]` ✓ |
+| 类内重名 | `[]` ✓ |
+| `commit_event` 签名 | 与 HEAD **逐项相同** ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；新增 admission **8** ⇒ **admission 242 / handoff 136** ✓ |
+| 未改文件 | `tools/check-delivery-spec.py` `4177509b…`、`tests/process/test_delivery_handoff.py` `9359a2bd…` ⇒ **与基线相同** ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；
+  待 MAIN 发 **070 具名 grant** 后实跑 B1→B2→B3 ✓。
+- **C 的内层序号比较在本路径被外层门支配** ⇒ 该分支**没有**动态命中的证据，只有静态证明 ✓（已在用例 docstring 写明）✓。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；已独立 CLOSED 的 candidate 事件 ID 唯一门**未**由本票改动 ✓。
+
+# §76.AG · pre070 静态证据修正：清理前的实际状态不得被 finally 的还原覆盖
+
+Task `task_054eea06a71c` / Dispatch `ctx_19b9c069be6d`。
+基线完整 HEAD `da718d5c6862561608d1d1238df1669bb5d3ab05` ✓；**保当前四 modified** ✓；
+**不运行、不 Git** ✓；**新 429 立即停** ✓。
+**WRITE_ONLY：未执行、未动态导入、未 capture** ✓ ⇒ **动态验证全 NOT_RUN** ✓。
+**改动范围**：仅 `tests/process/test_delivery_admission.py` 与两份 OWN；
+**生产两源与 handoff 测试保持 `msg_5eb2609620cf` 交还的 SHA**（未改）✓。
+
+## 76.AG.0 MAIN 指出的证据缺口（成立）
+
+上一轮我写的两个 helper：
+
+- `run_with_a_current_slot_that_is_broken` 在 **`finally` 里先还原** state 与 journal；
+- `assert_the_publication_refused_the_broken_slot` 随后**从磁盘读取**并断言
+  「无 run-admitted、无 pending、原 journal 未改、锚未动」。
+
+⇒ 这些事实来自**清理后的原件**，不是受测运行清理前的结果 ⇒ **若受测路径写错了什么，finally 会先抹掉错误，
+再让断言变绿** ⇒ 这是**证据缺口**，不是断言写法问题 ⇒ 本票修正**证据的来源**，不改生产预期、不删用例。
+
+## 76.AG.1 修正后的取证顺序（清理前采集 → 保存 observed → finally 恢复 → 分别断言）
+
+| 序 | 位置 | 动作 | 记录 |
+|---|---|---|---|
+| 1 | 注入**之前**（首次真实 SHA 校验返回原 digest 之后） | 保存原件 | `original_state`、`original_journal`、`preinject_receipt` |
+| 2 | 注入（只改槽的指定字段）**之后** | 保存**变异后**的基线 | `injected_state`（**无写入比较从变异之后开始**，不与合法原 state 比） |
+| 3 | `cli()` 返回（或抛异常）之后、**任何 finally 恢复之前** | 关闭读探针计数窗口；用**原始字节**采集受测运行的实况 | `after_run_state`、`after_run_journal`、`after_run_receipt`（**明确标为 cleanup 之前**） |
+| 4 | `finally` | 恢复 `original_state` / `original_journal` | fixture 一致性 |
+| 5 | 断言 helper | **分别**断言 | ① 受测结果：用 `observed` 里**清理前**的实际值；② fixture 一致性：用恢复后的磁盘（**明确不是**受测路径无写的证据） |
+
+⇒ 意外抛出时：**先采集、再恢复**，异常照样抛出 ⇒ **不会**出现「未采集就靠 restore 后断言」⇒ ✓。
+
+## 76.AG.2 断言 helper 现在的两段证据
+
+**① 受测结果（全部来自 `observed` 的清理前实际值）**：
+- 首拒原因与逐字段文案（来自 CLI 载荷）；
+- 探针 **0 次**业务读、**探雷线未触发**（窗口 = 首次真实 SHA 之后）；
+- `after_state == injected_state`（**逐字节**）⇒ 受测路径**没有写 state** ⇒
+  **被有意弄坏的字段仍然是坏的**（含专门变异的锚序号 ⇒ 不要求它变回合法锚 ⇒ 用**变异后基线**证明无生产改动）；
+- `after_journal == original_journal`（**逐字节**）⇒ 受测路径**没有写 journal** ⇒
+  由它解析出的 actions 里**无 `run-admitted`**；
+- `after_state` 的 JSON：`pending_audit` 为假、`write_lease` 为空、`committed_head` 与 `injected_state` 相同（**无新 head**）、
+  `admission != "READY"`；
+- `after_run_receipt == preinject_receipt`（**逐字节**，且两者**非空**⇒ 前提确实写过 receipt）；
+- journal 里 `run-terminal` 仍恰一条；
+- `self.fake.waits == 1`（真实事实）。
+
+**② fixture 一致性（恢复后的磁盘）**：state 与 journal **等于** `original_state` / `original_journal` ⇒
+**明确注释**：这是 fixture 的事实，**不是**受测路径无写的证明。
+
+## 76.AG.3 逐项静态核查
+
+| 项 | 结果 |
+|---|---|
+| 新 helper 闭包/参数/变量 | `observed` / `window` / `state_path` / `journal_path` / `mutate` 均在闭包前定义 ✓；**有效的**未定义全局审计四文件 `[]` ✓ |
+| B1 正确模块 | admission 模块只用 `run_delivery`（`runner.` 引用 **0** 处）✓ |
+| tripwire 窗口 | 只在**首次真实 SHA 读返回原 digest 之后**开启 ⇒ 计数只覆盖发布阶段；此前的合法首次校验不在计数内 ✓ |
+| bytes / text | state / journal / receipt 一律**逐字节**比较；JSON 事实由**采集到的字节**解析 ⇒ **不使用**会拒绝坏 state 的生产 `read_authority_state`（新断言 helper 内 `self.state()` / `read_authority_state` **0** 处）✓ |
+| 缺键 / null | 缺 `command_id` 的变体：状态 schema 非法 ⇒ 生产读状态时以 `STATE_SCHEMA_INVALID` 拒；采集用 `json.loads`（JSON 合法，只是缺键）⇒ 不伪造结果 ✓；`generation=True` 由 `same_fact` 判为「布尔不是整数一」✓ |
+| baseline provenance | `original_*`（注入前）/ `injected_state`（变异后）/ `after_run_*`（清理前）三组**分别命名、分别断言**，docstring 与注释写明各自来源 ✓ |
+| 原两新用例 | `test_a_publication_reads_no_artefact_of_a_broken_relation` 与 `test_a_candidate_that_reuses_a_committed_event_id_is_refused` **保留且未改**：它们的断言本就在 **finally 恢复之前**执行（其状态经 `self.state()` 读取时状态**合法**，故生产读器可用）⇒ 无同类缺口 ✓ |
+| 八个新用例 | 全部保留、预期未放宽 ✓ |
+| 测试名 / 计数 | 对 HEAD **removed = []** ✓；**admission 242 / handoff 136** ✓ |
+
+## 76.AG.4 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| **有效的**未定义全局审计 | 四文件 `[]` ✓ |
+| 类内重名 | `[]` ✓ |
+| 生产两源 + handoff | **SHA 与 `msg_5eb2609620cf` 交还完全相同**（未动）✓ |
+| 本轮改动 | 仅 `tests/process/test_delivery_admission.py` + 两份 OWN ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；
+  待 MAIN 发 **070 具名 grant** 后实跑 B1→B2→B3 ✓。
+- 本票只改了**证据的来源**，**没有**改生产、**没有**改任何旧预期、**没有**删任何用例 ✓。
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。

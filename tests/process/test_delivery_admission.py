@@ -10684,6 +10684,370 @@ class RunnerCase(unittest.TestCase):
         self.assertFalse(status.get("pending_audit"),
                          "no pending audit is left behind: %s" % status)
 
+    def run_with_a_current_slot_that_is_broken(self, mutate):
+        """One real run whose current slot is broken in the publication window.
+
+        The premise is the real one: the terminal is committed, a **legal**
+        late cancellation of the same anchor stands between the terminal and
+        the publication, the receipt of the run is really written and its
+        first digest after that write is really verified against the digest
+        of the producer.  Only then, in the window between that
+        verification and the publication lock, the given mutation breaks
+        the **current slot** of the authority.  Nothing else changes: the
+        journal, the head, the late requests, the anchor, the receipt and
+        the six original pieces stay exactly as they were.
+
+        The reader of the artefacts of the run is a tripwire: if the
+        publication ever reaches it, the run fails instead of hiding the
+        order of the refusals.  The refusals themselves are reported.
+
+        The evidence of the tested run is collected **before** the
+        cleanup: the bytes that the run really left on the disk are read
+        and kept, and only then is the authority restored, so that a run
+        that wrote something cannot hide behind that restore.  The cleanup
+        restores the state and the journal of the authority and the
+        fixture stays consistent.
+        """
+        real_receipt = run_delivery._write_receipt
+        real_sha = run_delivery.sha256_file
+        real_json = run_delivery.read_json_and_digest_constrained
+        observed = {"reads": [], "tripwire": False, "injected": 0,
+                    "first_sha": None, "producer_sha": None, "receipt_path": None,
+                    "original_state": None, "original_journal": None,
+                    "preinject_receipt": None, "injected_state": None,
+                    "after_run_state": None, "after_run_journal": None,
+                    "after_run_receipt": None}
+        window = {"open": False}
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        state_path = self.authority / run_delivery.STATE_FILENAME
+
+        def is_an_artefact_of_the_run(path):
+            """The paths of the run that are not the control plane.
+
+            The state and the journal of the authority are the control
+            plane of this read: they are not the artefacts of the run and
+            their reads are not counted.
+            """
+            text = str(path)
+            if text.startswith(str(self.authority) + os.sep):
+                return False
+            if text.startswith(str(self.recorder_dir) + os.sep):
+                return True
+            return text.startswith(str(self.state_root) + os.sep)
+
+        def counted_sha(path):
+            if window["open"] and is_an_artefact_of_the_run(path):
+                observed["reads"].append("sha256_file " + str(path))
+                observed["tripwire"] = True
+                raise RuntimeError("the artefact reader was reached")
+            digest = real_sha(path)
+            if observed["producer_sha"] is not None and observed["first_sha"] is None \
+                    and str(path) == observed["receipt_path"]:
+                # The first read of the receipt after its write is the legal
+                # verification of the digest of the producer: the slot is
+                # broken **after** it and the publication phase starts here.
+                observed["first_sha"] = digest
+                observed["original_state"] = state_path.read_bytes()
+                observed["original_journal"] = journal_path.read_bytes()
+                observed["preinject_receipt"] = Path(
+                    observed["receipt_path"]).read_bytes()
+                state = json.loads(observed["original_state"].decode("utf-8"))
+                slot = state.get("slot") or {}
+                mutate(slot)
+                state["slot"] = slot
+                state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+                # The baseline of the comparison of the tested run: the
+                # state **after** the mutation, with the broken field and
+                # nothing else.  The tested run must leave exactly this
+                # state on the disk.
+                observed["injected_state"] = state_path.read_bytes()
+                observed["injected"] += 1
+                window["open"] = True
+            return digest
+
+        def counted_json(path, base=None, pin=False):
+            if window["open"] and is_an_artefact_of_the_run(path):
+                observed["reads"].append("read_json_and_digest_constrained " + str(path))
+                observed["tripwire"] = True
+                raise RuntimeError("the receipt reader was reached")
+            return real_json(path, base=base, pin=pin)
+
+        def receipt_after_a_legal_late_cancel(*args, **kwargs):
+            # The legal late cancellation of the same anchor stands between
+            # the terminal and the publication: the run really commits it.
+            cancel_args = argparse.Namespace(
+                release=str(self.release_path),
+                expected_release_sha256=self.release_sha,
+                owner_task=self.owner_task, run_id="run-a")
+            result = run_delivery.command_request_cancel(cancel_args)
+            self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                             "the late cancellation is recorded: %s" % result)
+            path, digest = real_receipt(*args, **kwargs)
+            observed["receipt_path"] = str(path)
+            observed["producer_sha"] = digest
+            return path, digest
+
+        code = None
+        payload = None
+        raised = None
+        try:
+            with mock.patch.object(run_delivery, "_write_receipt",
+                                   receipt_after_a_legal_late_cancel), \
+                    mock.patch.object(run_delivery, "sha256_file", counted_sha), \
+                    mock.patch.object(run_delivery, "read_json_and_digest_constrained",
+                                      counted_json):
+                code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        except BaseException as error:
+            raised = error
+        finally:
+            # The counting window is closed and the facts of the run are
+            # collected **before** the cleanup: the evidence of the tested
+            # path is what the run really left on the disk, never what the
+            # cleanup restores.  An unexpected failure is preserved as well
+            # and it is never hidden behind a restore.
+            window["open"] = False
+            if observed["original_state"] is not None:
+                observed["after_run_state"] = state_path.read_bytes()
+                observed["after_run_journal"] = journal_path.read_bytes()
+                if observed["receipt_path"] is not None:
+                    observed["after_run_receipt"] = Path(
+                        observed["receipt_path"]).read_bytes()
+            # The cleanup restores the authority: the fixture stays the one
+            # that the real run left behind.
+            if observed["original_state"] is not None:
+                state_path.write_bytes(observed["original_state"])
+                journal_path.write_bytes(observed["original_journal"])
+        if raised is not None:
+            raise raised
+        observed["code"] = code
+        observed["payload"] = payload
+        return observed
+
+    def assert_the_publication_refused_the_broken_slot(self, observed, reason, named):
+        """The publication refused the broken slot before it read an artefact.
+
+        Every fact below comes from the bytes that the **tested run**
+        really left on the disk: they were collected before the cleanup
+        restored the authority, so a run that wrote something cannot hide
+        behind that restore.  The fixture itself is checked apart, and its
+        consistency is never the proof that the tested run wrote nothing.
+        """
+        payload = observed["payload"]
+        self.assertEqual(observed["code"], 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload.get("publish_error"),
+                             "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], reason,
+                         "the refusal names the broken relation: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        if named is not None:
+            self.assertTrue(any(named in problem for problem in problems),
+                            "the broken fact is named: %s" % problems)
+        # The window really opened and the artefact reader was never reached.
+        self.assertEqual(observed["injected"], 1,
+                         "the slot was broken exactly once: %s" % observed)
+        self.assertEqual(observed["first_sha"], observed["producer_sha"],
+                         "the first digest of the receipt is the digest of the producer: %s"
+                         % observed)
+        self.assertEqual(observed["reads"], [],
+                         "no artefact of the run is read below the refusal: %s"
+                         % observed["reads"])
+        self.assertFalse(observed["tripwire"],
+                         "the artefact reader was never reached: %s" % observed["reads"])
+        # The facts of the tested run are read from the bytes that the run
+        # left on the disk, never from the bytes that the cleanup restored
+        # and never through a reader that would refuse a broken state.
+        after_state = observed["after_run_state"]
+        after_journal = observed["after_run_journal"]
+        self.assertIsNotNone(after_state,
+                              "the state of the tested run was collected")
+        self.assertIsNotNone(after_journal,
+                              "the journal of the tested run was collected")
+        # The tested run wrote nothing to the state: it is the state that
+        # the injection left behind, byte for byte.  The broken field is
+        # still the broken one: a run that repaired it would have written.
+        self.assertEqual(after_state, observed["injected_state"],
+                         "the tested run wrote no state byte: %s"
+                         % json.loads(after_state.decode("utf-8")))
+        # The tested run wrote nothing to the journal: it is the journal of
+        # the run before the injection, byte for byte.
+        self.assertEqual(after_journal, observed["original_journal"],
+                         "the tested run wrote no journal byte")
+        records = [json.loads(line) for line in
+                   after_journal.decode("utf-8").splitlines() if line.strip()]
+        actions = [record.get("action") for record in records]
+        self.assertNotIn("run-admitted", actions,
+                         "no admission event is written: %s" % actions)
+        state = json.loads(after_state.decode("utf-8"))
+        injected = json.loads(observed["injected_state"].decode("utf-8"))
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not published: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        self.assertEqual(state.get("committed_head"), injected.get("committed_head"),
+                         "the committed head did not move")
+        # The receipt of the run is the very same bytes.
+        self.assertIsNotNone(observed["preinject_receipt"],
+                              "the receipt of the run was really written")
+        self.assertIsNotNone(observed["after_run_receipt"],
+                              "the receipt of the run was collected after the run")
+        self.assertEqual(observed["after_run_receipt"], observed["preinject_receipt"],
+                         "the receipt of the run was not changed")
+        # The terminal of that run is still the one record of the journal.
+        terminals = [record for record in records
+                     if record.get("action") == "run-terminal"]
+        self.assertEqual(len(terminals), 1,
+                         "the terminal of that run is still the one record: %s" % records)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s"
+                         % self.fake.waits)
+        # The fixture is restored: that is a fact of the fixture and it is
+        # **not** the proof that the tested run wrote nothing.
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        self.assertEqual(state_path.read_bytes(), observed["original_state"],
+                         "the fixture restored the state of the authority")
+        self.assertEqual(journal_path.read_bytes(), observed["original_journal"],
+                         "the fixture restored the journal of the authority")
+
+    def test_a_publication_refuses_a_current_slot_that_is_not_the_terminal_of_the_run(self):
+        """The current slot must be the one that the committed terminal holds.
+
+        The premise is the real one: the terminal is committed, a legal
+        late cancellation of the same anchor stands between the terminal
+        and the publication, the receipt is really written and its first
+        digest after that write is really verified.  Only the **command**
+        of the current slot is then broken, in the window between that
+        verification and the publication lock.  The journal, the head, the
+        late requests, the anchor, the exits, the epoch and every artefact
+        of the run stay exactly as they were.
+
+        The journal agrees with the original call, but the slot of the
+        authority is a fact of its own: it names another command and it is
+        not the slot of that run.  The publication refuses it before it
+        reads one piece of evidence of the run, and the refusal is the
+        relation of the slot and the terminal, not the generic one.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.__setitem__("command_id", "another-command"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the command_id of the current slot is not the one of the terminal of this run")
+
+    def test_a_publication_refuses_a_current_slot_with_another_capture(self):
+        """The capture of the current slot is the capture of that terminal.
+
+        The premise is the real one and only the **capture** of the current
+        slot is broken in the publication window.  The slot names another
+        capture and it is not the slot of that run, so the publication
+        refuses the relation of the slot and the terminal before it reads
+        one piece of evidence of the run.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.__setitem__("capture_basename", "another-capture"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the capture_basename of the current slot is not the one of the terminal "
+            "of this run")
+
+    def test_a_publication_refuses_a_current_slot_of_another_run(self):
+        """The run of the current slot is refused before the slot relation.
+
+        The premise is the real one and only the **run** of the current
+        slot is broken in the publication window.  That field is the run
+        identity of the slot and the publication checks it against the run
+        of this call **before** the relation of the slot and the terminal
+        is proved: the exact early refusal is recorded here and the inner
+        relation of the slot is not claimed to be the one that refuses.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.__setitem__("run_id", "another-run"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "RUN_IDENTITY_MISMATCH", None)
+
+    def test_a_publication_refuses_a_current_slot_without_its_command(self):
+        """A current slot without its command is refused by the schema.
+
+        The premise is the real one and only the **command** of the
+        current slot is removed in the publication window.  A slot without
+        that field is not a slot at all: the schema of the authority
+        refuses the state before the publication judges it, and the exact
+        early refusal is recorded here.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.pop("command_id"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "STATE_SCHEMA_INVALID", None)
+
+    def test_a_publication_refuses_a_current_slot_whose_generation_is_a_boolean(self):
+        """A generation of another type is not the generation of that run.
+
+        The premise is the real one and only the **generation** of the
+        current slot becomes a boolean in the publication window.  A
+        boolean is not the integer one, and the relation of the slot and
+        the terminal is a comparison of facts: the publication refuses it
+        before it reads one piece of evidence of the run.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.__setitem__("generation", True))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the generation of the current slot is not the one of the terminal of this run")
+
+    def test_a_publication_refuses_a_current_slot_whose_owner_is_another_owner(self):
+        """The owner of the current slot is the owner of that terminal.
+
+        The premise is the real one and only the **owner** of the current
+        slot names another legal owner in the publication window.  The
+        owner of the slot and the owner of the terminal are one fact and
+        the publication refuses the relation of the slot and the terminal
+        before it reads one piece of evidence of the run.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.__setitem__("owner_task", "another-owner"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the owner_task of the current slot is not the one of the terminal of this run")
+
+    def test_a_publication_refuses_a_current_slot_with_another_release(self):
+        """The release of the current slot is the release of that terminal.
+
+        The premise is the real one and only the **release** of the
+        current slot names another digest in the publication window.  The
+        release of the slot and the release of the terminal are one fact
+        and the publication refuses the relation of the slot and the
+        terminal before it reads one piece of evidence of the run.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot.__setitem__("release_sha256", "0" * 64))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the release_sha256 of the current slot is not the one of the terminal of "
+            "this run")
+
+    def test_a_publication_refuses_a_current_slot_whose_anchor_names_another_sequence(self):
+        """The anchor of the current slot names the sequence of its terminal.
+
+        The premise is the real one and only the **sequence** of the
+        anchor of the current slot is broken in the publication window.
+        The publication compares that anchor with the event and the
+        sequence of this run **before** the relation of the slot and the
+        terminal is proved: the exact early refusal is recorded here.
+
+        The inner relation of the slot and the terminal compares the
+        anchor with the sequence of the located terminal as well, but in
+        this path the outer gate is the one that refuses: the located
+        terminal is the terminal of this run and its sequence is the one
+        the anchor would have to name.  The inner comparison is a defence
+        in depth for a caller that locates the terminal another way; it is
+        not claimed to be the gate that refuses here.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: slot["terminal"].__setitem__("sequence", 999))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "TERMINAL_ANCHOR_CHANGED", None)
+
     def test_a_publication_reads_no_artefact_of_a_broken_relation(self):
         """A broken relation is refused before one artefact of the run is read.
 

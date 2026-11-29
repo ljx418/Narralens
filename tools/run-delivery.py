@@ -3063,6 +3063,53 @@ def validate_slot_anchor(state, records):
     return problems
 
 
+def current_slot_terminal_problems(slot, anchor, terminal_record):
+    """The current slot must be the one that the committed terminal holds.
+
+    The terminal that the first strict read located is the fact of this
+    transaction: the anchor of the current slot must name **that** event
+    with the very same strict sequence, and the six identities of the
+    current slot must be the same facts as the identities of that
+    terminal.  A slot that names another command, another capture, another
+    owner or another generation is not the slot of that run, and the run of
+    the slot and the run of the terminal are two different runs.
+
+    The comparison is a comparison of facts: a boolean is not the integer
+    one and a float is not the integer one, and a missing key is not a null
+    and is never completed from the other side.  The phase of the slot is
+    a lifecycle phase and the phase of the terminal is the phase of its
+    run: they are never compared.
+    """
+    problems = []
+    if not isinstance(slot, dict) or not isinstance(anchor, dict):
+        return problems
+    if not isinstance(terminal_record, dict):
+        problems.append("the terminal of this run is not a record")
+        return problems
+    detail = terminal_record.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    if not same_fact(anchor.get("event_id"), terminal_record.get("event_id")):
+        problems.append("the anchor of the current slot names another event "
+                        "than the terminal of this run")
+    sequence = anchor.get("sequence")
+    if not _is_strict_int(sequence):
+        problems.append("the anchor of the current slot does not carry a strict sequence")
+    elif not same_fact(sequence, terminal_record.get("sequence")):
+        problems.append("the anchor of the current slot names another sequence "
+                        "than the terminal of this run")
+    for field in SLOT_IDENTITY_FIELDS:
+        if field not in slot:
+            problems.append("the current slot has no %s" % field)
+            continue
+        if field not in detail:
+            problems.append("the terminal of this run carries no %s" % field)
+            continue
+        if not same_fact(slot.get(field), detail.get(field)):
+            problems.append("the %s of the current slot is not the one of the "
+                            "terminal of this run" % field)
+    return problems
+
+
 def stable_authority_snapshot(authority):
     """One stable read-only snapshot of the authority.
 
@@ -6340,6 +6387,18 @@ def command_run(args):
                 if identity_problems:
                     raise AdmissionError("TERMINAL_NOT_QUALIFIED",
                                          {"problems": identity_problems})
+                # The current slot of the authority must be the one that the
+                # terminal of this run holds: the same anchor, the same
+                # strict sequence and the same six identities.  The journal
+                # agreeing with the original call is not enough, because the
+                # slot of the authority is a fact of its own.  This relation
+                # is proved after the dedicated refusals of the terminal and
+                # before one piece of evidence of the run is read.
+                slot_problems = current_slot_terminal_problems(
+                    current_slot, anchor, terminal_record)
+                if slot_problems:
+                    raise AdmissionError("SLOT_ANCHOR_UNRESOLVED",
+                                         {"problems": slot_problems})
                 changed = verify_promised_artefacts(promised_artefacts, terminal_detail)
                 if changed:
                     raise AdmissionError("PROMISED_ARTEFACT_CHANGED", {"artefacts": changed})
