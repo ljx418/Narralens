@@ -11894,3 +11894,241 @@ Task `task_8b5440fad622` / Dispatch `ctx_f12fd11ce060`。
 **限制**：本轮新字节**动态全 NOT_RUN**（未执行、未动态导入、未 capture、未 Git）⇒ **不是 PASS** ✓；
 待 MAIN 静态核完再发 **071 具名 grant** ⇒ **不自行运行 071、不生成 capture** ✓；
 **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+# §77 · P071-01 集中修复：NO_CHILD 精简记录不豁免 state 槽自身严格身份
+
+Task `task_41d838fdf15a` / Dispatch `ctx_1b24a62e8bfc`（用户显式恢复后的新派发）。
+基线完整 HEAD `6afdfacb637f61f0e304dbb2dff0c070b9f86d2a` ✓；branch `agent-driven/main-a-integration` ✓；
+W=`/mnt/c/workspace/videoworkline/Narralens-agents/main-integration` ✓；
+**未 Git 变更 / 未执行测试 / 未动态导入 / 未 capture / 未实跑 helper·observer·recorder·selftest** ✓。
+白名单六路径：两个生产文件 + 两个测试文件 + 两份 OWN ✓；**helper、合同、pins、observer、recorder、全部 B 与旧证据只读** ✓。
+**本轮新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+**P070-01 的 CLOSED 未回退** ✓；128 条历史映射、070 八变体、068 五首拒、071 五新增与其它旧 Gate **未删名、未放宽断言** ✓。
+
+## 77.0 MAIN 的控制流结论复核（成立，且与本票修法一致）
+
+MAIN 给的控制流事实，逐条在**冻结基线的真实代码**上复核（行号为基线 `6afdfac`）：
+
+| MAIN 的结论 | 复核 | 基线证据 |
+|---|---|---|
+| 真实 Popen 失败产生 `run-no-child`，槽 TERMINAL / NO_CHILD / NONE | 成立 | `run-delivery.py:5615-5625`（Popen 抛 OSError ⇒ child 为 None）⇒ `:5666-5672`（槽 phase=TERMINAL、resource_status=NO_CHILD、metadata_ok=False、publication 保持 NONE）⇒ `:5680`（提交 `run-no-child`，detail 仅 `{"run_id": run_id}`） |
+| state 目前只查必填键**存在**，不查其类型/格式 | 成立 | `validate_state` 的槽分支 `:824-851` 只做存在性与 publication / phase / terminal 的形状；`generation` / `run_id` / `owner_task` / `command_id` / `capture_basename` / `release_sha256` **无任何自身类型门** |
+| 终态不走 live 代次相等检查 | 成立 | 代次相等检查只在 `slot_phase in ("STARTING","RUNNING","UNKNOWN")` 分支 `:852-867`；TERMINAL 槽**永不**比较代次 |
+| 精简 journal 无代次可比较 | 成立 | `run-no-child` 的 detail 只有 `run_id`；锚门只对 `record.get("action") == "run-terminal"` 做身份比对（`:3096`），NO_CHILD **跳过** ⇒ 槽的六项身份**永无对照物** |
+| null run_id 因 `is not None` 守卫跳过原 run 事实 | 成立 | 锚门原写法 `if run_id is not None and not same_fact(detail.get("run_id"), run_id)` ⇒ 槽的 run_id 为 null 时**整条比对被跳过** |
+
+⇒ **这是槽自身形状义务的遗漏，不是 `same_fact` 本身不严格** ✓（P070-01 已把 `same_fact` 用在该用的地方，本票**未回退** ✓）。
+⇒ **只加强两份输入的相等是不够的**：盘上槽与 candidate 同为坏值时 `same_fact` 通过 ⇒ 必须**先证 state.slot 自身合法**，**再证其锚对应同 run** ✓。
+⇒ 合同里**已经有** run 身份 detail 的同一条形状规则（`run_identity_shape_problems`，`run-delivery.py:2637`，两端逐字节相同）⇒
+本票补的**不是新规则，是既有规则在槽侧的缺口** ✓。
+
+## 77.1 逐字段 shape 与既有门（REQUIRED_SLOT_FIELDS 全表）
+
+`REQUIRED_SLOT_FIELDS`（`run-delivery.py:165-169`，checker 同表 `AUTHORITY_SLOT_FIELDS`）共 11 项；
+合同里的**身份字段**就是 `SLOT_IDENTITY_FIELDS`（`:114-117`）六项：release_sha256 / owner_task / generation / run_id / command_id / capture_basename。
+
+| 槽字段 | 身份字段？ | 既有类型/格式门（冻结基线） | 既有规则的来源 | 本票后 |
+|---|---|---|---|---|
+| `release_sha256` | 是 | **无自身门**（只在 live 分支与绑定摘要比较） | release 侧 `validate_release` 记 64 位十六进制 | **新增**：必须是摘要（`_is_digest`，两端同源） |
+| `owner_task` | 是 | **无自身门**（只有 UNKNOWN 槽要求它非空） | release 侧 `RELEASE_OWNER_TASK_MISSING` 要求非空字符串 | **新增**：必须是非空字符串（一个名字） |
+| `generation` | 是 | **无自身门**（live 分支才与绑定代次 `same_fact`） | release 侧 `RELEASE_GENERATION_INVALID`：严格整数且 ≥ 0 | **新增**：严格整数（非 bool、非 float）且 ≥ 0 |
+| `run_id` | 是 | **无自身门**；锚门的 `is not None` 守卫还把 null 跳过 | release 侧 `RELEASE_CAPTURE_ALLOCATION_RUN_ID_INVALID` 用 `is_safe_basename` | **新增**：`is_safe_basename`（沿用既有规则，**不引入新语法**）+ 锚门 null 不再跳过 |
+| `command_id` | 是 | **无自身门** | release 侧命令表要求非空字符串 | **新增**：必须是非空字符串（一个名字） |
+| `capture_basename` | 是 | **无自身门** | release 侧 `RELEASE_CAPTURE_ALLOCATION_BASENAME_INVALID` 用 `is_safe_basename` | **新增**：`is_safe_basename` |
+| `capture_directory` | 否（位置，不是身份） | 仅必填键存在 | — | **未改**（理由见 77.3） |
+| `phase` | 否（槽的生命周期相位，不是 run 的相位） | `validate_state` 查四相位之一 | — | 未改 ✓ |
+| `started_at` | 否（时间戳） | 仅必填键存在 | — | **未改**（理由见 77.3） |
+| `publication` | 否 | 四状态枚举 + 类型 | — | 未改 ✓ |
+| `terminal` | 否（锚） | 对象 + event_id + 严格 sequence | — | 未改 ✓ |
+
+**同源对照**：既有 `run_identity_shape_problems(detail, label)`（`:2637`，两端逐字节相同）对 release_sha256 / owner_task / run_id /
+capture_basename / command_id / generation 用**同一批规则与同一批措辞**，另加一条 **run 的 phase**。
+本票的槽侧对应物是**同样六项、同样措辞**，**唯独不含 phase**（槽的 phase 是状态的生命周期相位，永远不是 run 的相位 ——
+既有 helper 的注释已写明这一点）⇒ **同规则、同措辞、同源** ✓ ⇒ 没有把槽的身份规则另造一套 ✓。
+
+## 77.2 跨事实入口表（每个入口 → 它真正到达的门 → 首拒）
+
+| 入口 | 到达路径 | 本票后坏槽的首拒 | 备注 |
+|---|---|---|---|
+| 真实 status | `command_status` → `stable_authority_snapshot` → `validate_slot_anchor` | `history_problems` 点名字段；admission=UNKNOWN；blocked_reason=AUTHORITY_HISTORY_UNRESOLVED | 健康 status **没有** `history_problems` 键（066/071 教训）✓ |
+| 真实 begin-write | `command_begin_write` → `commit_event` → `read_authority_state`(validate_state) → `validate_slot_anchor` | `SLOT_ANCHOR_UNRESOLVED` | validate_state **不**判形状 ⇒ 坏槽不会被打成 STATE_SCHEMA_INVALID ⇒ 旧首拒顺序不变 ✓ |
+| 真实 rebind | `command_rebind` → `commit_event` → 同上 | `SLOT_ANCHOR_UNRESOLVED` | 票据是另一个文件，绑定检查先过 ✓ |
+| 真实 request-cancel | `command_request_cancel` → `commit_event` → 同上 | 代次变体：`SLOT_ANCHOR_UNRESOLVED`；**run_id 变体：`RUN_NOT_FOUND`**（`slot.get("run_id") != args.run_id` 更早） | 首拒按**实际最早门**记，**不**假装命中更后的门 ✓ |
+| 正常 run | `command_run` → `commit_event` | NO_CHILD 之后 authority 的 admission 已是 BLOCKED ⇒ run 在 commit **之前**就以 `ADMISSION_BLOCKED` 拒（更早更强的门）；commit 入口本身仍经锚门（070/071 已覆盖） | 静态结论；动态由既有用例覆盖 ✓ |
+| 独立 checker | `check` → `committed_history` → `check_state_fields` → `check_authority_relations` → `check_slot_anchor` | `REJECTED_UNSTABLE_AUTHORITY: <字段>`，且**业务证据读取 = 0** | 全局历史门在业务读取之前 ✓ |
+| commit_event 实际重读 | `commit_event` → `read_authority_state`（validate_state）→ `validate_slot_anchor(existing, records)` | `SLOT_ANCHOR_UNRESOLVED` | 盘上槽的**自身**形状在此证；candidate 与盘上槽的**相等**由 `same_fact` 证（070-01，未回退）✓ |
+
+**诊断顺序未被改动**：070 发布首读终态专用门 → 当前槽关系（`current_slot_terminal_problems`）→ 068 五原首拒 →
+071 actualappend 最早 `SLOT_IDENTITY_MISMATCH` → 071 稳定 published 槽锚门诊断 ⇒ **全部保持原位** ✓。
+本票的新门在**锚门之内**、**锚门自身的比对之前**追加问题，**不**提前任何专用门的到达 ⇒ **旧用例的断言全部保持可达** ✓。
+
+> **更正（pre072 静态退回，本轮修订）**：本节原先把上表读成「**全部入口的 shape 都已被证**」⇒ **那是过度结论**。
+> 锚门里 `terminal is None` 的分支**直接 return 无锚问题**，把已经收集到的 shape 问题**丢掉了** ⇒
+> **无终态锚的槽（STARTING / RUNNING / UNKNOWN，以及锚被摘掉的终态槽）从未真正被新门证过** ⇒
+> 上表「本票后坏槽的首拒」一栏对**无锚**入口**不成立**。
+> 本轮已把该分支改为**合并**（§77.3 第 4 项）并补了无锚前提的正反例（§77.6）⇒ 上表按 §77.6 修订后成立 ✓。
+
+## 77.3 生产改动（两端，最小、同义）
+
+| # | 位置 | 改动 | 文案 |
+|---|---|---|---|
+| 1 | runner `slot_identity_shape_problems`（新函数）/ checker 同名函数 | 槽自身六项身份的形状门：release 摘要 / owner 名字 / run 标识 / capture 标识 / command 名字 / 代次严格整数且非负 | 沿用 `run_identity_shape_problems` 的**同一批措辞**；代次拆成「不是严格整数」与「为负」两条（**更具体原因优先**；与既有 helper 的合并措辞不同，此处**逐条声明**） |
+| 2 | runner `validate_slot_anchor` / checker `check_slot_anchor` | 在读锚之前 `problems.extend(slot_identity_shape_problems(slot))` | 新增文案如上；**既有文案一字未改** ✓ |
+| 3 | runner 锚门 run_id 比对 / checker 同处 | `if run_id is not None and not same_fact(...)` ⇒ `if not same_fact(...)` | `the slot terminal anchor names another run`（**不变**）✓ |
+| 4 | runner `validate_slot_anchor` / checker `check_slot_anchor` 的 `terminal is None` 分支 | `return slot_anchor_absence_problems(slot, records)` ⇒ **`problems.extend(slot_anchor_absence_problems(slot, records)); return problems`** | 无锚诊断**一字未改**；**已收集的 shape 问题不再被丢弃** ✓（pre072 退回第 1 项，见 §77.6） |
+
+**其余 early return 的逐个审计（pre072 退回第 1 项要求）**：
+锚门里每一个 `return` 都被逐个看过，**唯一会丢弃已收集问题的只有 `terminal is None` 那一处**（现已改为合并）⇒
+
+| early return（两端同序） | 它丢弃已收集的 shape 问题吗 | 说明 |
+|---|---|---|
+| `if not isinstance(state, dict): return problems` | 否 | 还没有收集任何东西 ✓ |
+| runner `if slot is None: return problems` / checker `if not isinstance(slot, dict) or not slot: return problems` | 否 | 在 shape 检查**之前**返回，**没有**已收集的 shape 问题 ✓（空槽与非法槽由 `validate_state` / `check_authority_relations` 各自先行拒绝，两端都到不了这里 ✓） |
+| runner `if not isinstance(slot, dict): problems.append("the slot is not an object"); return problems` | 否 | 同上，在 shape 检查之前 ✓ |
+| `terminal is None` | **曾是** ⇒ **现已合并**（上表第 4 项）✓ | 无锚 ≠ 免除自身 shape ✓ |
+| `if not isinstance(terminal, dict): ...; return problems` | 否 | 返回的就是**含** shape 问题的 `problems` ✓ |
+| `if not (isinstance(event_id, str) and event_id) or not _is_strict_int(sequence): ...; return problems` | 否 | 同上 ✓ |
+| `if sequence < 1 or sequence > len(records or []): ...; return problems` | 否 | 同上 ✓ |
+| `if not isinstance(detail, dict): ...; return problems` | 否 | 同上 ✓ |
+
+⇒ **现在：凡是走到 shape 门的路径，没有一条会把 shape 问题丢掉** ✓（两端同序、同文案、同一合并形状）✓。
+
+**刻意未改（逐条理由）**：
+- **不**把形状门提升到 `validate_state` / `check_authority_relations`（state schema）⇒ 旧首拒顺序与旧用例期望不变 ✓；
+- **不**改 `run_identity_shape_problems`（既有共享函数，两端逐字节相同）✓；
+- **不**改 `terminal_publication_problems` 与终态定位里那两处 `run_id is not None` 守卫：那里的 `run_id` 是**调用方给的期望值**，
+  None 的含义是「此处不给期望」，与「槽的 run_id 为 null」不是一回事 ⇒ 改了反而会误拒已发布槽 ✓；
+- **不**给 NO_CHILD 的精简 journal 补 generation / owner / 完整退出字段（**精简格式原样保留**）✓；
+- **不**把合法历史槽的代次强改成当前 binding（跨代重绑后槽保留较旧但严格合法的代次）✓；
+- `capture_directory` 与 `started_at` **未**收紧：两者**不在** `SLOT_IDENTITY_FIELDS` 里（前者是位置、后者是时间戳，都不是身份），
+  且合同的身份比较函数逐字只比那六项 ⇒ 收紧它们会**超出合同的身份集合**、改变已冻结诊断而**不**修本 finding ⇒ 本批**明确不改**并在此声明 ✓；
+- 槽的 `phase` **未**纳入新门：槽的相位是状态的生命周期相位（TERMINAL/STARTING/RUNNING/UNKNOWN），run 的相位是 TOOL_RUNTIME ⇒
+  两者**不是**同一事实（既有 `run_identity_shape_problems` 的注释已写明）✓。
+
+## 77.4 本票新增的直接行为测试（动态 **NOT_RUN**）
+
+### (1) admission 新增 9 个（`tests/process/test_delivery_admission.py`）
+
+前提 = **真实 NO_CHILD 运行**：`Popen` 在返回对象之前失败（`OSError(13)`）⇒ 真实 `run-no-child` 事务提交 ⇒
+槽是 TERMINAL / NO_CHILD / NONE 并持有自己的锚。**只**单字段改槽的一个字段；
+绑定、authority 的代次、journal、head、终端锚与槽的其它字段全部保持原值。
+四个入口跑在**同一个**坏状态上：**status**、**begin-write**、**request-cancel**（同 owner）、**rebind**（另一个票据文件）。
+
+| 新增测试名 | 变更字段 | status 点名 | begin-write | request-cancel | rebind |
+|---|---|---|---|---|---|
+| `test_a_no_child_slot_whose_generation_is_a_boolean_is_refused` | `generation=True` | `the generation of the current slot is not a strict integer` | SLOT_ANCHOR_UNRESOLVED | SLOT_ANCHOR_UNRESOLVED | SLOT_ANCHOR_UNRESOLVED |
+| `test_a_no_child_slot_whose_generation_is_a_float_is_refused` | `generation=1.0` | 同上 | 同上 | 同上 | 同上 |
+| `test_a_no_child_slot_whose_generation_is_a_negative_integer_is_refused` | `generation=-1` | `the generation of the current slot is negative` | 同上 | 同上 | 同上 |
+| `test_a_no_child_slot_whose_generation_is_a_string_is_refused` | `generation="1"` | `the generation of the current slot is not a strict integer` | 同上 | 同上 | 同上 |
+| `test_a_no_child_slot_whose_run_id_is_null_is_refused` | `run_id=None` | `the run of the current slot is not an identifier of the approved syntax` | SLOT_ANCHOR_UNRESOLVED | **RUN_NOT_FOUND** | SLOT_ANCHOR_UNRESOLVED |
+| `test_a_no_child_slot_whose_run_id_is_empty_is_refused` | `run_id=""` | 同上 | 同上 | RUN_NOT_FOUND | 同上 |
+| `test_a_no_child_slot_whose_run_id_is_not_an_identifier_is_refused` | `run_id="run id"` | 同上 | 同上 | RUN_NOT_FOUND | 同上 |
+| `test_a_no_child_slot_of_a_legal_shape_is_accepted`（**正控**） | 无 | 健康 status：admission=BLOCKED、blocked_reason=POPEN_FAILED_NO_CHILD、**无** `history_problems` 键 | **拿到真实 lease** | 合法晚取消**真的提交**（ALREADY_TERMINAL，列表 1 条） | — |
+| `test_a_rebind_keeps_the_older_but_legal_generation_of_a_no_child_slot`（**正控**） | 无 | 跨代重绑后：authority 代次=2、槽代次=1（较旧但严格合法）、status 无 `history_problems`、新票据的 run 真的发布 | — | — | 重绑本身成功（code 0） |
+
+**无写证据**（pre070 纪律：全部在 `finally` 恢复**之前**采集）：state / journal / receipt 的**注入前**与**每个入口之后**的字节、
+临时文件清单（`.state.json.tmp-*`）、`late_cancel_requests`、`pending_audit`、`write_lease`、`committed_head`、`sequence`、
+journal 的 action 列表 ⇒ 断言只用**实际 observed 快照**；`finally` 的恢复**只**证 fixture 一致性 ✓。
+**精简 NO_CHILD 不得产 admission receipt**：receipt 不存在（注入前/后都是 None）、journal 无 `run-admitted`、
+坏状态下也无 `request-cancel-already-terminal` ✓。
+**同 run 跨代复用**与**旧完整包**由既有用例 `test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation`
+与 handoff 的两槽链正控覆盖，本票**未删其名、未放宽其断言** ✓。
+
+### (2) handoff 新增 8 个（`tests/process/test_delivery_handoff.py`）
+
+前提 = **真实两槽完整旧包**（`build_two_run_chain`：两次真实发布）+ **真实后续 NO_CHILD 槽作为当前 authority**
+（同一 stage release 文件里多一条 allocation ⇒ 绑定不变、整包不变；旧包与 NO_CHILD 槽互不覆盖）。
+
+| 新增测试名 | 断言 |
+|---|---|
+| `test_a_no_child_authority_keeps_the_old_package_verifiable`（**正控**） | 变更前 `checker.check(...) == []`（**旧包真的可验**，不拿不存在的包冒充）⇒ 追加 NO_CHILD 槽后仍 `== []` ⇒ 探针**真的读到** piece / sidecar / credential / receipt **四类** |
+| `test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_boolean` | 全局历史门拒 + 点名 generation + **业务证据读取 = 0** |
+| `test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_float` | 同上 |
+| `test_the_checker_refuses_a_no_child_slot_whose_generation_is_negative` | 同上（点名 `negative`） |
+| `test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_string` | 同上 |
+| `test_the_checker_refuses_a_no_child_slot_whose_run_id_is_null` | 全局历史门拒 + 点名 run + 证据读取 = 0 |
+| `test_the_checker_refuses_a_no_child_slot_whose_run_id_is_empty` | 同上 |
+| `test_the_checker_refuses_a_no_child_slot_whose_run_id_is_not_an_identifier` | 同上 |
+
+负控的探针是既有的 `content_read_probe` / `check_with_read_probe`（挂在 `read_descriptor_bytes` 这一个真实内容读取的缝上）⇒
+**四类证据的 0 读**与正控的**四类都被读到**是同一口径 ✓；
+每次变更后 `finally` 恢复 state ⇒ 变体之间互不影响 ✓。
+
+## 77.5 静态核查与限制
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**，`-I -S -B`）✓ |
+| **有效的**未定义全局审计 | 四文件 `[]`（唯一的 `__file__` 是解释器的模块全局，不是缺陷）✓；**审计器先自证能失败**：对一个真有未定义名的探针文件报出 2 处 ✓（不是空转） |
+| 类内重名 | `[]` ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；新增 admission **11** + handoff **10** ⇒ **admission 255 / handoff 149** ✓ |
+| 两端共用函数 | 基线 common 31 / identical 22 ⇒ 现在 common **32** / identical **23**（新增的 `slot_identity_shape_problems` 两端**逐字节相同**）✓；九个本就不同的函数名单**未变** ✓ |
+| `commit_event` 签名 | **未变** ⇒ 既有包装仍透传 ✓ |
+| 旧 Gate | 128 条历史映射、070 八变体、068 五首拒、071 五新增、两种 ID 碰撞、晚请求双向关系/owner、UNKNOWN 原锚、NO_CHILD 精简与跨代、旧包/非零与 actualappend 晚窗 **未删名、未放宽断言** ✓ |
+
+**限制**：
+- 本轮新字节**动态全 NOT_RUN**（未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、未动真实 FS/kernel/Host/media/R6、未 capture、未 Git）⇒ **不是 PASS** ✓；
+  待 MAIN 静态核完再发 **072 具名 grant** ⇒ **不自行运行 072、不生成 capture** ✓；
+- 旧 071 绿**不代**本轮新字节 ⇒ **L2 仍 REQUEST_CHANGES** ✓；
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**P070-01 的 CLOSED 未回退** ✓。
+
+# §77.6 · pre072 MAIN 静态退回的两项修正（无锚分支丢问题 / checker 清理前取证）
+
+Task `task_9abc5dcf3cb0` / Dispatch `ctx_8caac671d676`（同会话续办派发）。
+基线 HEAD 仍为 `6afdfacb637f61f0e304dbb2dff0c070b9f86d2a` ✓；六路径 dirty **保留并接着改**，**未 reset / stash / 覆盖回 HEAD** ✓；
+**未执行、未动态导入、未 capture、未 Git** ✓ ⇒ 本节新增字节同样**动态全 NOT_RUN** ✓。
+
+## 77.6.1 MAIN 的第一项：无锚分支把已收集的 shape 问题丢掉（成立，已修）
+
+- **MAIN 的诊断**：两端锚函数都先 `problems.extend(slot_identity_shape_problems(slot))`，
+  但 `terminal is None` 分支紧接着 `return slot_anchor_absence_problems(slot, records)` ⇒
+  这个 return **丢弃**了已发现的自身身份问题 ⇒ 无终态锚的 STARTING / RUNNING / UNKNOWN **不是**免除自身 shape 的理由。
+- **复核（成立）**：基线 `run-delivery.py:3026-3034` 与 `check-delivery-spec.py:1772-1780` 确是该形状 ⇒
+  该分支是**唯一**丢问题的 early return（其余 early return 的逐个审计见 §77.3 的表）✓。
+- **修法（两端，最小）**：`problems.extend(slot_anchor_absence_problems(slot, records)); return problems` ⇒
+  **无锚诊断一字未改**、**顺序保持**（shape 问题在前、无锚问题在后）、**不新造终态**、**不动 UNKNOWN 责任门** ✓。
+- **静态最小 helper 证明（辅助，不等于全链路）**：上表逐条列出两端锚函数的每一个 early return ⇒
+  凡走到 shape 门的路径都返回**含** shape 问题的 `problems` ⇒ **没有一条会把它丢掉** ✓。
+  **这只证明 helper 层的形状**；**生产入口的可达性**由 §77.6.3 的新用例承担，**两者在本节明确分开** ✓。
+
+## 77.6.2 MAIN 的第二项：checker 反例缺清理前取证（成立，已修）
+
+- **MAIN 的诊断**：`check_with_a_broken_no_child_slot` 原来 `finally` 先恢复 state，之后只断言 problems 与 reads ⇒
+  **没有清理前的实际 state / journal / receipt 快照** ⇒ 本票明确要求「所有无写证据恢复前采」。
+- **复核（成立）**：基线的该 helper 只在 `finally` 里 `write_bytes(original_state)`，恢复后才断言 ⇒ 确实无恢复前取证 ✓。
+- **修法**：
+  1. **注入前**采：原 state 字节、原 journal 字节、**旧完整包所有 receipt 的存在性与字节** ✓；
+  2. **注入后**采：坏 state 基线（`broken_state`）✓；
+  3. **checker 返回后、`finally` 恢复前**采：**实际** state / journal / **全部 receipt**（存在性 + 字节）✓；
+  4. **实际断言**：`actual.state == 坏基线`、`actual.journal == 原件`、`actual.receipts == 原件`，
+     且无 `write_lease`、无 `pending_audit`、`committed_head` 与 `sequence` 未动 ✓；
+  5. **存在性不可被缺省值洗掉**：每个 receipt 记成 `(存在?, 字节|None)` 的**二元组** ⇒
+     「没有这个 receipt」`(False, None)` 与「有一个读不出字节的 receipt」**永不**混成同一个值 ✓；
+     并且显式断言精简 NO_CHILD 的 receipt 就是 `(False, None)` ✓；
+  6. **业务零读探针与采证读取窗口分开**：探针只装在 checker 的 `check_with_read_probe` 里，
+     **采证在探针关闭之后**做，且用测试自己的 `Path.read_bytes()` ⇒ **采证自身绝不计入业务读** ✓；
+  7. **健康四类读取正控**保留（NO_CHILD 之后旧包仍可核 + 探针真读到 piece/sidecar/credential/receipt 四类）✓。
+- **同一修法覆盖 checker 的**每一个**反例**：无锚反例也用同一对 `the_facts_of_the_authority()` /
+  `assert_the_refused_check_wrote_nothing()` ⇒ 取证与断言**逐字相同** ✓。
+
+## 77.6.3 本轮新增的四个用例（无锚前提的正反例，两端）
+
+**无锚前提是真的**：一次**真实**运行的**真实预约**被提交（槽 STARTING、authority 为 BLOCKED/RUN_IN_FLIGHT、
+owner 保留该 run 的责任），而 **recorder 从未被创建** ⇒ 槽**没有终态锚**、barrier 已释放、journal 只有
+`run-starting` 而**没有任何** `run-terminal` / `run-no-child` ✓。
+（注入点只有一处：进程创建被换成一次**普通错误**——它**不是** no child 情形，因此不会提交任何终态；
+这与本套件其它「真实前提 + 一处注入」的既有写法同源 ✓。）
+
+| 新增测试名 | 文件 | 断言的事实 |
+|---|---|---|
+| `test_a_live_slot_of_a_legal_shape_keeps_the_responsibility_of_its_run` | admission | **正控**：健康 status = BLOCKED / RUN_IN_FLIGHT 且**无** `history_problems` 键；write 入口被 **ACTIVE_RUN_BLOCKS_WRITE** 拒（run in flight 持有 authority）；**同 owner 的取消真的被记录**（CANCEL_REQUESTED，`cancel_requested` 为真，无 pending、无 lease）⇒ **合法无锚仍遵守原责任/阻塞语义** ✓ |
+| `test_a_live_slot_whose_command_is_not_a_name_is_refused` | admission | **反例**：只改 `command_id` 为 `42`（一个**非法类型**，且**没有更早的相等门**遮蔽：`validate_state` 的活槽分支只比 release/owner/generation，**不比 command_id**；入口层也只有 `slot_is_active` 的相位门）⇒ status 的 `history_problems` **点名** `the command of the current slot is not a name`；**同 owner 的取消被锚门拒**（`SLOT_ANCHOR_UNRESOLVED`）而**不是**被无锚返回洗掉；write 入口保留**更早**的 `ACTIVE_RUN_BLOCKS_WRITE`（不假装命中更后的门）；state/journal 逐字节未变、无 temp、无 lease、无 pending、head 未动 ✓ |
+| `test_the_checker_admits_the_old_package_of_a_live_authority` | handoff | **正控**：真实两槽旧包在**变更前**真的可验 ⇒ 追加**真实无锚槽**作为当前 authority 后**仍可验** ⇒ 探针**真的读到** piece / sidecar / credential / receipt **四类** ✓ |
+| `test_the_checker_refuses_a_live_slot_whose_command_is_not_a_name` | handoff | **反例**：只改 `command_id` 为 `42` ⇒ checker 经**全局历史门**拒（`REJECTED_UNSTABLE_AUTHORITY: …`）并**点名**该字段 ⇒ **业务证据读取 = 0** ⇒ 并且**恢复前**采集并断言：actual state == 坏基线、actual journal == 原件、actual receipts == 原件、无 lease / pending / head 变化 ✓ |
+
+**计数**：admission **255**（新增 11）、handoff **149**（新增 10）；对 HEAD **removed = []** ✓；
+旧测试名**未删**、旧断言**未放宽** ✓；129 条历史映射、070 八变体、068 五首拒、071 五新增、
+首读 / actualappend 顺序**全部保持** ✓。
+
+**限制**：本节新增字节同样**动态全 NOT_RUN**（未跑测试、未跑 selftest、未动态导入、未 capture、未 Git）⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**不生成 072 证据** ✓ ⇒ 待 MAIN 另发 072 具名 grant ✓。

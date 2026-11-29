@@ -4442,3 +4442,62 @@ AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全�
 本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 071、不生成 capture**，待 MAIN 静态核完再发具名 grant ✓；
 本轮只改**测试与 OWN**，**生产一字未改** ✓；旧 069 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
 不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §77 · P071-01 集中修复交还
+
+Task `task_41d838fdf15a` / Dispatch `ctx_1b24a62e8bfc` / terminal `term_eb47d5b5-6a5f-48a8-a3f1-ecf201b4dc6e`。
+基线完整 HEAD `6afdfacb637f61f0e304dbb2dff0c070b9f86d2a` ✓；branch `agent-driven/main-a-integration` ✓；
+**未 Git、未执行、未动态导入、未 capture** ✓；六路径白名单内改动 ✓；helper/合同/pins/observer/recorder/全部 B 与旧证据**只读** ✓。
+**本轮新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+## 77.1 改了什么（映射 OWN 报告 §77.0-§77.4）
+
+1. **生产（两端，最小、同义）**：新增共享函数 `slot_identity_shape_problems(slot)`（runner 与 checker **逐字节相同**）——
+   证**槽自身**六项身份（release 摘要 / owner 名字 / run 标识 / capture 标识 / command 名字 / 代次严格整数且非负），
+   规则与措辞**沿用**既有 `run_identity_shape_problems`（唯独不含 phase：槽的相位不是 run 的相位）⇒
+   在 `validate_slot_anchor` / `check_slot_anchor` 里**读锚之前**追加这些问题（**既有文案一字未改**）；
+   并把锚门的 `if run_id is not None and not same_fact(...)` 改成 `if not same_fact(...)` ⇒ **null 不再跳过已有 run 事实** ✓。
+2. **刻意未改**：**不**把形状门提升到 state schema（不打红旧首拒）✓；**不**改既有共享函数 ✓；
+   **不**改另两处 `run_id is not None` 守卫（那里的 None 是「不给期望」）✓；
+   **不**给 NO_CHILD 的精简 journal 补字段 ✓；**不**把合法历史槽代次强改成当前 binding ✓；
+   `capture_directory` / `started_at` / `phase` / `publication` / `terminal` **未**收紧（理由见 OWN §77.3）✓。
+3. **测试（新增 21 个，两文件）**：admission **11**（NO_CHILD 真实运行 + 单字段坏槽：代次 true / 1.0 / 负数 / 字符串、run_id null / 空 / 非法标识，
+   外加 **2 个正控**：合法形状的 NO_CHILD 槽、跨代重绑保留较旧但严格合法的槽代次）；
+   handoff **10**（真实两槽旧包 + 真实后续 NO_CHILD authority 与真实无锚槽：正控证明旧包仍可验且**真的读到**四类证据，
+   负控证明全局历史门拒且**业务读取 = 0**）⇒ 详见 OWN §77.4 与 §77.6 的逐项表 ✓。
+4. **取证纪律**：所有无写证据在 `finally` 恢复**之前**采集（state / journal / receipt 的注入前与每个入口之后的字节、
+   临时文件、lease、pending、head、event 列表）；断言只用实际 observed 快照；恢复只证 fixture 一致性 ✓。
+5. **首拒按实际最早门**：`request-cancel` 对 **run_id 变体**的首拒是 `RUN_NOT_FOUND`（更早），对**代次变体**是 `SLOT_ANCHOR_UNRESOLVED` ⇒
+   测试**分别**记录，**不**假装命中更后的门 ✓；健康 status **没有** `history_problems` 键（066/071 教训）⇒ 正控用 `assertFalse` ✓。
+6. **pre072 退回第 1 项（已修）**：两端锚门的 `terminal is None` 分支原来 `return slot_anchor_absence_problems(...)`
+   ⇒ **丢弃**了已收集的 shape 问题（无锚 ≠ 免除自身 shape）⇒ 改为 **`problems.extend(...)` 后 `return problems`**
+   ⇒ 无锚诊断一字未改、顺序保持、**不**新造终态、**不**动 UNKNOWN 责任门 ✓；
+   其余 early return 逐个审计过，**没有**第二处同类丢弃（表见 OWN §77.3）✓。
+7. **pre072 退回第 2 项（已修）**：checker 的**每一个**反例现在都在**恢复前**采真实 state / journal /
+   **旧完整包所有 receipt（存在性 + 字节）**，并**实际断言** actual state == 坏基线、actual journal == 原件、
+   actual receipts == 原件、无 lease / pending / head 变化；receipt 记成 `(存在?, 字节|None)` 二元组 ⇒
+   「没有这个 receipt」与「读不出字节的 receipt」**不混同**；**采证在探针关闭之后**做 ⇒ **采证自身不计入业务读** ✓。
+8. **无锚前提（两端）**：一次**真实**运行的**真实预约**被提交而 **recorder 从未被创建** ⇒ 槽 STARTING、
+   **无终态锚**、barrier 已释放、journal 只有 `run-starting`；正例证明**合法无锚仍遵守原责任/阻塞语义**，
+   反例（只改 `command_id` 为非法类型、**无更早相等门遮蔽**）证明 **shape 问题不会被无锚返回洗掉** ✓。
+
+## 77.2 静态核查
+
+AST + compile 四文件通过（`-I -S -B`，**不落 pycache**）✓；**有效的**未定义全局审计 `[]`（`__file__` 是解释器模块全局）✓，
+且审计器**先自证能失败**（对真有未定义名的探针报出 2 处）✓；类内重名 `[]` ✓；
+测试名对 HEAD **removed = []** ✓ ⇒ **admission 255 / handoff 149** ✓；
+两端共用函数 common 31→**32**、identical 22→**23**（新增函数两端逐字节相同），九个本就不同的函数名单**未变** ✓；
+`commit_event` 签名**未变** ⇒ 既有包装仍透传 ✓；
+旧 Gate（128 条历史映射、070 八变体、068 五首拒、071 五新增、两种 ID 碰撞、晚请求双向关系/owner、UNKNOWN 原锚、
+NO_CHILD 精简与跨代、旧包/非零与 actualappend 晚窗）**未删名、未放宽断言** ✓。
+
+## 77.3 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 77.4 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 072、不生成 capture**，待 MAIN 静态核完再发具名 grant ✓；
+本轮**改了生产**（两端各一处新函数 + 锚门一处 null 守卫 + **锚门无锚分支一处合并**），旧 071 绿**不代**新字节 ⇒ **L2 仍 REQUEST_CHANGES** ✓；
+**P070-01 的 CLOSED 未回退** ✓；不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+本轮同时**更正**了 OWN §77.2 里「全部入口 shape 已证」的**过度静态结论**（无锚分支曾丢问题）⇒ 现按 §77.6 修订 ✓。

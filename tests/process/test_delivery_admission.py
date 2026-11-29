@@ -11082,6 +11082,678 @@ class RunnerCase(unittest.TestCase):
         observed = self.run_with_a_broken_slot_at_the_actual_append(1.0)
         self.assert_the_broken_slot_refused_the_actual_append(observed)
 
+    def run_with_a_no_child_slot_that_is_broken(self, mutate):
+        """A real run that never had a child, with one broken field.
+
+        The premise is the real one: the producer cannot start the child,
+        it commits the slim no child terminal and the slot of that run
+        holds its anchor.  Only the field that the mutation touches is
+        then broken; the binding, the generation of the authority, the
+        journal, the head, the terminal anchor and every other field of
+        the slot keep the value that the run really left them with.
+
+        The three entries are called on that same state: the status, the
+        write entry and a cancellation of the same owner.  The facts are
+        collected from the bytes that the entries really left on the disk
+        before the fixture is restored.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        self.assertEqual(payload.get("reason"), "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        authority = self.authority
+        state_path = authority / run_delivery.STATE_FILENAME
+        journal_path = authority / run_delivery.JOURNAL_FILENAME
+        receipt_path = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original_receipt = receipt_path.read_bytes() if receipt_path.is_file() else None
+        broken = json.loads(original_state.decode("utf-8"))
+        slot = broken.get("slot") or {}
+        before_slot = dict(slot)
+        mutate(slot)
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        observed = {"broken_state": state_path.read_bytes(),
+                    "original_state": original_state,
+                    "original_journal": original_journal,
+                    "original_receipt": original_receipt,
+                    "receipt_path": str(receipt_path),
+                    "before_slot": before_slot,
+                    "after_slot": dict(slot),
+                    "run_code": code, "run_payload": payload}
+        try:
+            status = run_delivery.command_status(argparse.Namespace(
+                release=str(self.release_path),
+                expected_release_sha256=self.release_sha,
+                owner_task=self.owner_task))
+            observed["status"] = status
+            observed["state_after_status"] = state_path.read_bytes()
+            observed["journal_after_status"] = journal_path.read_bytes()
+            observed["receipt_after_status"] = (
+                receipt_path.read_bytes() if receipt_path.is_file() else None)
+            observed["temp_after_status"] = self.temporary_files()
+            refused = None
+            lease = None
+            try:
+                lease = run_delivery.command_begin_write(argparse.Namespace(
+                    release=str(self.release_path),
+                    expected_release_sha256=self.release_sha,
+                    owner_task=self.owner_task))
+            except run_delivery.AdmissionError as error:
+                refused = error
+            observed["refused"] = refused
+            observed["lease"] = lease
+            observed["state_after_write"] = state_path.read_bytes()
+            observed["journal_after_write"] = journal_path.read_bytes()
+            observed["receipt_after_write"] = (
+                receipt_path.read_bytes() if receipt_path.is_file() else None)
+            observed["temp_after_write"] = self.temporary_files()
+            cancel_refused = None
+            cancel_result = None
+            try:
+                cancel_result = run_delivery.command_request_cancel(argparse.Namespace(
+                    release=str(self.release_path),
+                    expected_release_sha256=self.release_sha,
+                    owner_task=self.owner_task, run_id="run-a"))
+            except run_delivery.AdmissionError as error:
+                cancel_refused = error
+            observed["cancel_refused"] = cancel_refused
+            observed["cancel_result"] = cancel_result
+            observed["state_after_cancel"] = state_path.read_bytes()
+            observed["journal_after_cancel"] = journal_path.read_bytes()
+            observed["receipt_after_cancel"] = (
+                receipt_path.read_bytes() if receipt_path.is_file() else None)
+            observed["temp_after_cancel"] = self.temporary_files()
+            # The rebind of a later ticket is refused as well: the broken
+            # slot is the slot of that authority and no new binding may
+            # grow on it.  The ticket is a file of its own, so the release
+            # of the tested run is not touched.
+            rebind_refused = None
+            rebind_result = None
+            ticket_path = self.root / "TICKET_B.json"
+            ticket = self.make_a_legal_ticket("PROC0_TEST_TICKET_B", 2, "run-b",
+                                              "capture-b", "ticket-b")
+            ticket_path.write_text(json.dumps(ticket, indent=2, sort_keys=True))
+            ticket_sha = sha256_of(ticket_path)
+            try:
+                rebind_result = run_delivery.command_rebind(argparse.Namespace(
+                    release=str(ticket_path),
+                    expected_release_sha256=ticket_sha,
+                    owner_task=self.owner_task))
+            except run_delivery.AdmissionError as error:
+                rebind_refused = error
+            observed["rebind_refused"] = rebind_refused
+            observed["rebind_result"] = rebind_result
+            observed["state_after_rebind"] = state_path.read_bytes()
+            observed["journal_after_rebind"] = journal_path.read_bytes()
+            observed["temp_after_rebind"] = self.temporary_files()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        return observed
+
+    def temporary_files(self):
+        """The temporary files of the authority that a transaction may leave.
+
+        A staged state is written to a file of its own and it is replaced by
+        the real one; a transaction that is refused before it writes
+        anything leaves no such file behind.
+        """
+        if not self.authority.is_dir():
+            return []
+        return sorted(name for name in os.listdir(self.authority)
+                      if name.startswith(".") and ".tmp-" in name)
+
+    def assert_the_no_child_slot_of_another_shape_is_refused(self, observed, named,
+                                                             cancel_reason):
+        """Every entry refuses a slot whose own identity is not legal.
+
+        The status is read only and it names the broken field of the slot.
+        The write entry and the cancellation of the same owner are refused
+        with the reason of the earliest gate that each of them really
+        reaches, and neither of them writes one byte of the state or of the
+        journal.  Every fact below is read from the bytes that the entries
+        really left on the disk, collected before the fixture was restored.
+        """
+        status = observed["status"]
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the broken history is not an executable authority: %s" % status)
+        self.assertEqual(status.get("blocked_reason"), "AUTHORITY_HISTORY_UNRESOLVED",
+                         "the broken history is named: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any(named in problem for problem in problems),
+                        "the status names the broken field: %s" % problems)
+        self.assertEqual(observed["state_after_status"], observed["broken_state"],
+                         "the status wrote no state byte")
+        self.assertEqual(observed["journal_after_status"], observed["original_journal"],
+                         "the status wrote no journal byte")
+        # The write entry is refused and it writes nothing at all.
+        self.assertIsNotNone(observed["refused"],
+                             "the write entry is refused: %s" % observed["lease"])
+        self.assertEqual(observed["refused"].reason, "SLOT_ANCHOR_UNRESOLVED",
+                         "the broken slot is refused: %s" % observed["refused"])
+        self.assertEqual(observed["state_after_write"], observed["broken_state"],
+                         "the refused write entry wrote no state byte")
+        self.assertEqual(observed["journal_after_write"], observed["original_journal"],
+                         "the refused write entry wrote no journal byte")
+        self.assertEqual(observed["temp_after_write"], [],
+                         "the refused write entry left no temporary file")
+        # A cancellation of the same owner is refused as well: the late
+        # request of a broken authority is never committed.
+        self.assertIsNotNone(observed["cancel_refused"],
+                             "the cancellation is refused: %s" % observed["cancel_result"])
+        self.assertEqual(observed["cancel_refused"].reason, cancel_reason,
+                         "the cancellation is refused by its earliest gate: %s"
+                         % observed["cancel_refused"])
+        self.assertEqual(observed["state_after_cancel"], observed["broken_state"],
+                         "the refused cancellation wrote no state byte")
+        self.assertEqual(observed["journal_after_cancel"], observed["original_journal"],
+                         "the refused cancellation wrote no journal byte")
+        self.assertEqual(observed["temp_after_cancel"], [],
+                         "the refused cancellation left no temporary file")
+        # The rebind of a later ticket is refused as well: no new binding
+        # grows on a broken slot and nothing is written.
+        self.assertIsNotNone(observed["rebind_refused"],
+                             "the rebind is refused: %s" % observed["rebind_result"])
+        self.assertEqual(observed["rebind_refused"].reason, "SLOT_ANCHOR_UNRESOLVED",
+                         "the broken slot is refused: %s" % observed["rebind_refused"])
+        self.assertEqual(observed["state_after_rebind"], observed["broken_state"],
+                         "the refused rebind wrote no state byte")
+        self.assertEqual(observed["journal_after_rebind"], observed["original_journal"],
+                         "the refused rebind wrote no journal byte")
+        self.assertEqual(observed["temp_after_rebind"], [],
+                         "the refused rebind left no temporary file")
+        state = json.loads(observed["state_after_cancel"].decode("utf-8"))
+        broken_state = json.loads(observed["broken_state"].decode("utf-8"))
+        self.assertEqual(state.get("late_cancel_requests") or [], [],
+                         "no late request was committed: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        self.assertEqual(state.get("committed_head"), broken_state.get("committed_head"),
+                         "the committed head did not move")
+        self.assertEqual(state.get("sequence"), broken_state.get("sequence"),
+                         "the state did not advance")
+        # A run that never had a child never publishes and never receipts.
+        self.assertIsNone(observed["original_receipt"],
+                          "a run that never had a child produces no receipt")
+        self.assertIsNone(observed["receipt_after_status"],
+                          "the status wrote no receipt: %s" % observed["status"])
+        self.assertIsNone(observed["receipt_after_write"],
+                          "the write entry wrote no receipt")
+        self.assertIsNone(observed["receipt_after_cancel"],
+                          "the cancellation wrote no receipt")
+        actions = [json.loads(line).get("action") for line in
+                   observed["journal_after_cancel"].decode("utf-8").splitlines()
+                   if line.strip()]
+        self.assertNotIn("run-admitted", actions,
+                         "no admission event is written: %s" % actions)
+        self.assertNotIn("request-cancel-already-terminal", actions,
+                         "no late request was committed: %s" % actions)
+
+    def test_a_no_child_slot_whose_generation_is_a_boolean_is_refused(self):
+        """A boolean is not the integer generation of that slot.
+
+        The premise is the real one: the producer never started a child, it
+        committed the slim no child terminal and the slot of that run holds
+        its anchor.  Only the generation of that slot becomes a boolean: the
+        binding, the generation of the authority, the journal, the head, the
+        anchor and every other field of the slot keep the value that the run
+        really left them with.
+
+        The slim no child record carries no generation to compare the slot
+        with and a terminal slot never walks the live generation check: the
+        shape of the slot is the only place where that fact can be proved.
+        The status names it, the write entry refuses it and the
+        cancellation of the same owner commits no late request.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("generation", True))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the generation of the current slot is not a strict integer",
+            "SLOT_ANCHOR_UNRESOLVED")
+
+    def test_a_no_child_slot_whose_generation_is_a_float_is_refused(self):
+        """A float is not the integer generation of that slot.
+
+        The premise is the real one and only the generation of the slot of
+        the run that never had a child becomes a float.  A float is not the
+        integer one: the shape of the slot is refused before the slot is
+        compared with anything, and the cancellation of the same owner
+        commits no late request.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("generation", 1.0))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the generation of the current slot is not a strict integer",
+            "SLOT_ANCHOR_UNRESOLVED")
+
+    def test_a_no_child_slot_whose_generation_is_a_negative_integer_is_refused(self):
+        """A negative generation is not the generation of a release.
+
+        The premise is the real one and only the generation of the slot of
+        the run that never had a child becomes a negative integer.  The
+        generation of a release is a non negative integer and a negative one
+        is refused with its own reason, which is not the reason of another
+        type.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("generation", -1))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the generation of the current slot is negative",
+            "SLOT_ANCHOR_UNRESOLVED")
+
+    def test_a_no_child_slot_whose_generation_is_a_string_is_refused(self):
+        """A string is not the integer generation of that slot.
+
+        The premise is the real one and only the generation of the slot of
+        the run that never had a child becomes a string.  The generation is
+        one fact with one type: the string is never read as the integer that
+        it spells.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("generation", "1"))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the generation of the current slot is not a strict integer",
+            "SLOT_ANCHOR_UNRESOLVED")
+
+    def test_a_no_child_slot_whose_run_id_is_null_is_refused(self):
+        """A null run is not the run of that slot.
+
+        The premise is the real one and only the run of the slot of the run
+        that never had a child becomes null.  The slot carries its own
+        identity and the anchor of that run names the run that it really
+        closed: a null is a value of a fact and it is never read as the
+        absence of that fact.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("run_id", None))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the run of the current slot is not an identifier of the approved syntax",
+            "RUN_NOT_FOUND")
+
+    def test_a_no_child_slot_whose_run_id_is_empty_is_refused(self):
+        """An empty run is not the run of that slot.
+
+        The premise is the real one and only the run of the slot of the run
+        that never had a child becomes empty.  An empty name is not an
+        identifier of the approved syntax and it is never read as one.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("run_id", ""))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the run of the current slot is not an identifier of the approved syntax",
+            "RUN_NOT_FOUND")
+
+    def test_a_no_child_slot_whose_run_id_is_not_an_identifier_is_refused(self):
+        """A run of another syntax is not the run of that slot.
+
+        The premise is the real one and only the run of the slot of the run
+        that never had a child becomes a name that the approved syntax does
+        not allow.  The rule of that syntax is the one that the release
+        already applies to every run that it books: no new syntax is
+        invented here.
+        """
+        observed = self.run_with_a_no_child_slot_that_is_broken(
+            lambda slot: slot.__setitem__("run_id", "run id"))
+        self.assert_the_no_child_slot_of_another_shape_is_refused(
+            observed, "the run of the current slot is not an identifier of the approved syntax",
+            "RUN_NOT_FOUND")
+
+    def test_a_no_child_slot_of_a_legal_shape_is_accepted(self):
+        """The legal shape of the slot of a run that never had a child.
+
+        The premise is the real one: the producer never started a child, it
+        committed the slim no child terminal and the slot of that run holds
+        its anchor, its strict integer generation and its own run id.
+
+        The healthy contract is the one that really is: the status reports
+        the block of that run and it carries **no** list of history
+        problems, a legal late cancellation of the same owner is really
+        committed and the real write entry is granted a real lease.  A run
+        that never had a child still publishes nothing: it has no receipt
+        and no admission event.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        self.assertEqual(payload.get("reason"), "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("resource_status"), "NO_CHILD",
+                         "the slot holds the resource of that run: %s" % state)
+        self.assertEqual(slot.get("run_id"), "run-a",
+                         "the slot holds the run of that call: %s" % state)
+        self.assertTrue(run_delivery._is_strict_int(slot.get("generation")),
+                        "the generation of the slot is a strict integer: %s" % state)
+        self.assertGreaterEqual(slot.get("generation"), 0,
+                                "the generation of the slot is not negative: %s" % state)
+        self.assertTrue(slot.get("terminal"),
+                        "the slot holds the anchor of that no child event: %s" % state)
+        # The healthy status: the block of that run and no problem of the
+        # history at all.
+        status = run_delivery.command_status(argparse.Namespace(
+            release=str(self.release_path),
+            expected_release_sha256=self.release_sha,
+            owner_task=self.owner_task))
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is blocked by that run: %s" % status)
+        self.assertEqual(status.get("blocked_reason"), "POPEN_FAILED_NO_CHILD",
+                         "the block of that run is named: %s" % status)
+        self.assertFalse(status.get("history_problems"),
+                         "the healthy status carries no problem of the history: %s" % status)
+        # A legal late cancellation of the same owner is really committed.
+        result = run_delivery.command_request_cancel(argparse.Namespace(
+            release=str(self.release_path),
+            expected_release_sha256=self.release_sha,
+            owner_task=self.owner_task, run_id="run-a"))
+        self.assertEqual(result.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation is recorded: %s" % result)
+        state = self.state()
+        self.assertEqual(len(state.get("late_cancel_requests") or []), 1,
+                         "the authority keeps the one real request: %s" % state)
+        # The real write entry is granted a real lease.
+        lease = run_delivery.command_begin_write(argparse.Namespace(
+            release=str(self.release_path),
+            expected_release_sha256=self.release_sha,
+            owner_task=self.owner_task))
+        self.assertTrue(lease.get("write_lease"),
+                        "the write entry is granted a lease: %s" % lease)
+        state = self.state()
+        self.assertIsNotNone(state.get("write_lease"),
+                             "the lease is really written: %s" % state)
+        # A run that never had a child never publishes and never receipts.
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        self.assertFalse(receipt.exists(),
+                         "a run that never had a child produces no receipt: %s" % receipt)
+        actions = [record.get("action") for record in
+                   run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions,
+                         "no admission event is written: %s" % actions)
+
+    def test_a_rebind_keeps_the_older_but_legal_generation_of_a_no_child_slot(self):
+        """A rebind does not make the older generation of the slot illegal.
+
+        The premise is the real one: a run that never had a child committed
+        the slim no child terminal and the slot of that run holds its
+        anchor.  A later ticket of a higher generation takes the authority:
+        the generation of the **authority** is the one of the new ticket and
+        the slot keeps the generation of the run that really closed, which
+        is older and still a strict integer.
+
+        The shape of the slot is a fact of its own: the older generation is
+        legal, the status reports no problem of the history, and the run of
+        the new ticket really runs and really publishes.
+        """
+        ticket_a_path = self.root / "TICKET_A.json"
+        self.release_path = ticket_a_path
+        first = self.make_a_legal_ticket("PROC0_TEST_TICKET_A", 1, "run-a", "capture-a",
+                                          "ticket-a")
+        self.write_release(first)
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("generation"), 1,
+                         "the slot holds the generation of that run: %s" % state)
+        # The second ticket: a later generation that really takes the
+        # authority.
+        ticket_b_path = self.root / "TICKET_B.json"
+        self.release_path = ticket_b_path
+        second = self.make_a_legal_ticket("PROC0_TEST_TICKET_B", 2, "run-b", "capture-b",
+                                           "ticket-b")
+        self.write_release(second)
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the second ticket takes the authority: %s" % payload)
+        state = self.state()
+        self.assertEqual(state.get("generation"), 2,
+                         "the authority carries the generation of the new ticket: %s" % state)
+        self.assertEqual((state.get("slot") or {}).get("generation"), 1,
+                         "the slot keeps the older generation of that run: %s" % state)
+        status = run_delivery.command_status(argparse.Namespace(
+            release=str(ticket_b_path),
+            expected_release_sha256=self.release_sha,
+            owner_task=self.owner_task))
+        self.assertEqual(status.get("admission"), "READY",
+                         "the older generation does not block the authority: %s" % status)
+        self.assertFalse(status.get("history_problems"),
+                         "the older generation is legal: %s" % status)
+        # The run of the new ticket really runs and really publishes.
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-b")
+        self.assertEqual(code, 0, "the run of the second ticket really publishes: %s" % payload)
+        self.assertTrue(payload.get("admitted"),
+                        "the run of the second ticket is admitted: %s" % payload)
+
+    def run_that_reserved_its_slot_and_never_started_a_child(self):
+        """A real run that reserved its slot and never started a child.
+
+        The premise is the real one: the reservation of a real run is
+        committed, so the slot of that run is STARTING, the authority is
+        blocked for the run in flight and the owner keeps the
+        responsibility of that run.  The recorder is never created: the
+        start of the child fails with an ordinary error, which is not the
+        no child case and never commits a terminal.
+
+        The state that this leaves behind is read from the disk and not
+        built by the test: the anchor of that slot is absent, the barrier
+        of the transaction is released and the journal holds the
+        reservation and no terminal at all.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=RuntimeError("the recorder could not be started")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never started a child: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("phase"), "STARTING",
+                         "the slot of that run is in flight: %s" % state)
+        self.assertIsNone(slot.get("terminal"),
+                          "the slot of a run in flight has no anchor: %s" % state)
+        self.assertEqual(state.get("phase"), "STARTING",
+                         "the authority follows that live slot: %s" % state)
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by the run in flight: %s" % state)
+        self.assertEqual(state.get("blocked_reason"), "RUN_IN_FLIGHT",
+                         "the block of that run is named: %s" % state)
+        self.assertFalse((self.authority / run_delivery.LOCK_FILENAME).exists(),
+                         "the barrier of that transaction is released")
+        actions = [record.get("action") for record in
+                   run_delivery.read_journal(self.authority)]
+        self.assertIn("run-starting", actions,
+                      "the reservation of that run is committed: %s" % actions)
+        self.assertNotIn("run-terminal", actions,
+                         "no terminal was committed for that run: %s" % actions)
+        self.assertNotIn("run-no-child", actions,
+                         "no no child terminal was committed either: %s" % actions)
+        self.assertEqual(self.fake.waits, 0,
+                         "no child means no wait: %s" % self.fake.waits)
+        return state
+
+    def run_with_a_live_slot_that_is_broken(self, mutate):
+        """A real run in flight whose slot carries one broken field.
+
+        The premise is the real one: the reservation of a real run is
+        committed and its recorder was never created, so the slot of that
+        run is STARTING and it has **no terminal anchor**.  Only the field
+        that the mutation touches is broken; the binding, the generation of
+        the authority, the journal, the head and every other field of the
+        slot keep the value that the run really left them with.
+
+        The entries are called on that same state and the facts are
+        collected from the bytes that the entries really left on the disk
+        before the fixture is restored.
+        """
+        self.run_that_reserved_its_slot_and_never_started_a_child()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken = json.loads(original_state.decode("utf-8"))
+        slot = broken.get("slot") or {}
+        mutate(slot)
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        observed = {"broken_state": state_path.read_bytes(),
+                    "original_state": original_state,
+                    "original_journal": original_journal}
+        try:
+            observed["status"] = run_delivery.command_status(argparse.Namespace(
+                release=str(self.release_path),
+                expected_release_sha256=self.release_sha,
+                owner_task=self.owner_task))
+            observed["state_after_status"] = state_path.read_bytes()
+            observed["journal_after_status"] = journal_path.read_bytes()
+            cancel_refused = None
+            cancel_result = None
+            try:
+                cancel_result = run_delivery.command_request_cancel(argparse.Namespace(
+                    release=str(self.release_path),
+                    expected_release_sha256=self.release_sha,
+                    owner_task=self.owner_task, run_id="run-a"))
+            except run_delivery.AdmissionError as error:
+                cancel_refused = error
+            observed["cancel_refused"] = cancel_refused
+            observed["cancel_result"] = cancel_result
+            observed["state_after_cancel"] = state_path.read_bytes()
+            observed["journal_after_cancel"] = journal_path.read_bytes()
+            write_refused = None
+            lease = None
+            try:
+                lease = run_delivery.command_begin_write(argparse.Namespace(
+                    release=str(self.release_path),
+                    expected_release_sha256=self.release_sha,
+                    owner_task=self.owner_task))
+            except run_delivery.AdmissionError as error:
+                write_refused = error
+            observed["write_refused"] = write_refused
+            observed["lease"] = lease
+            observed["state_after_write"] = state_path.read_bytes()
+            observed["journal_after_write"] = journal_path.read_bytes()
+            observed["temp_after_write"] = self.temporary_files()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        return observed
+
+    def test_a_live_slot_of_a_legal_shape_keeps_the_responsibility_of_its_run(self):
+        """A run in flight keeps the responsibility of its owner.
+
+        The premise is the real one: the reservation of a real run is
+        committed and its recorder was never created, so the slot of that
+        run is STARTING and it has no terminal anchor.
+
+        The shape of that slot is legal and the absence of its anchor is
+        legal as well: the status reports the block of the run in flight
+        and it carries **no** list of history problems, the write entry is
+        refused because the run in flight holds the authority, and a
+        cancellation of the same owner is really recorded.
+        """
+        self.run_that_reserved_its_slot_and_never_started_a_child()
+        status = run_delivery.command_status(argparse.Namespace(
+            release=str(self.release_path),
+            expected_release_sha256=self.release_sha,
+            owner_task=self.owner_task))
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is blocked by the run in flight: %s" % status)
+        self.assertEqual(status.get("blocked_reason"), "RUN_IN_FLIGHT",
+                         "the block of that run is named: %s" % status)
+        self.assertFalse(status.get("history_problems"),
+                         "the healthy status carries no problem of the history: %s" % status)
+        # The write entry is refused by the run in flight and it writes nothing.
+        write_refused = None
+        try:
+            run_delivery.command_begin_write(argparse.Namespace(
+                release=str(self.release_path),
+                expected_release_sha256=self.release_sha,
+                owner_task=self.owner_task))
+        except run_delivery.AdmissionError as error:
+            write_refused = error
+        self.assertIsNotNone(write_refused, "the write entry is refused")
+        self.assertEqual(write_refused.reason, "ACTIVE_RUN_BLOCKS_WRITE",
+                         "the run in flight holds the authority: %s" % write_refused)
+        # A cancellation of the same owner is really recorded: the run in
+        # flight is not a terminal and the request is an ordinary one.
+        result = run_delivery.command_request_cancel(argparse.Namespace(
+            release=str(self.release_path),
+            expected_release_sha256=self.release_sha,
+            owner_task=self.owner_task, run_id="run-a"))
+        self.assertEqual(result.get("result"), "CANCEL_REQUESTED",
+                         "the cancellation is recorded: %s" % result)
+        state = self.state()
+        self.assertTrue(state.get("cancel_requested"),
+                        "the request is kept: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+
+    def test_a_live_slot_whose_command_is_not_a_name_is_refused(self):
+        """A live slot carries the same identity as any other slot.
+
+        The premise is the real one: a real run reserved its slot and its
+        recorder was never created, so the slot of that run is STARTING and
+        it has **no terminal anchor**.
+
+        Only the command of that slot becomes a value that is not a name.
+        The absence of the anchor is not an excuse for the shape: the
+        status names the broken field of the slot, and the cancellation of
+        the same owner is refused by the anchor gate instead of being
+        recorded.  The write entry keeps its own earlier refusal: the run
+        in flight holds the authority.
+        """
+        observed = self.run_with_a_live_slot_that_is_broken(
+            lambda slot: slot.__setitem__("command_id", 42))
+        status = observed["status"]
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the broken history is not an executable authority: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the command of the current slot is not a name" in problem
+                            for problem in problems),
+                        "the status names the broken field: %s" % problems)
+        self.assertEqual(observed["state_after_status"], observed["broken_state"],
+                         "the status wrote no state byte")
+        self.assertEqual(observed["journal_after_status"], observed["original_journal"],
+                         "the status wrote no journal byte")
+        # The cancellation of the same owner is refused by the anchor gate:
+        # the shape of the slot is proved even though it has no anchor.
+        self.assertIsNotNone(observed["cancel_refused"],
+                             "the cancellation is refused: %s" % observed["cancel_result"])
+        self.assertEqual(observed["cancel_refused"].reason, "SLOT_ANCHOR_UNRESOLVED",
+                         "the broken slot is refused: %s" % observed["cancel_refused"])
+        self.assertEqual(observed["state_after_cancel"], observed["broken_state"],
+                         "the refused cancellation wrote no state byte")
+        self.assertEqual(observed["journal_after_cancel"], observed["original_journal"],
+                         "the refused cancellation wrote no journal byte")
+        # The write entry keeps the earlier refusal of a run in flight: the
+        # shape of the slot is not what refuses that entry.
+        self.assertIsNotNone(observed["write_refused"],
+                             "the write entry is refused: %s" % observed["lease"])
+        self.assertEqual(observed["write_refused"].reason, "ACTIVE_RUN_BLOCKS_WRITE",
+                         "the run in flight holds the authority: %s" % observed["write_refused"])
+        self.assertEqual(observed["state_after_write"], observed["broken_state"],
+                         "the refused write entry wrote no state byte")
+        self.assertEqual(observed["journal_after_write"], observed["original_journal"],
+                         "the refused write entry wrote no journal byte")
+        self.assertEqual(observed["temp_after_write"], [],
+                         "the refused write entry left no temporary file")
+        state = json.loads(observed["state_after_write"].decode("utf-8"))
+        broken_state = json.loads(observed["broken_state"].decode("utf-8"))
+        self.assertFalse(state.get("cancel_requested"),
+                         "no cancellation was recorded: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        self.assertEqual(state.get("committed_head"), broken_state.get("committed_head"),
+                         "the committed head did not move")
+
     def test_a_publication_refuses_a_current_slot_that_is_not_the_terminal_of_the_run(self):
         """The current slot must be the one that the committed terminal holds.
 

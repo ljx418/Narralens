@@ -571,7 +571,14 @@ class ChainCase(unittest.TestCase):
                     "sid": os.getpid(), "start_ticks": 3}
         return self.child_identity()
 
-    def make_stage_release(self):
+    def make_stage_release(self, extra_allocations=None):
+        """The stage release of this project and the runs that it books.
+
+        A run that never creates a child needs a capture and a run id of
+        its own.  Its allocation is a parameter of this release, so that
+        the file of the stage release stays one file with one digest and
+        the authority of this project stays bound to that file.
+        """
         helper0 = {
             "argv": ["/usr/bin/python3.12", "-I", "-S", "-B",
                      "tests/process/fixtures/admission_helper.py", "pass"],
@@ -618,16 +625,17 @@ class ChainCase(unittest.TestCase):
                 {"basename": "chain-fail-001", "command_id": "helper1",
                  "run_id": "chain-run-fail", "phase": "TOOL_RUNTIME", "case_ids": ["PROC0-13"],
                  "recorder_directory": str(self.recorder_dir)},
-            ],
+            ] + list(extra_allocations or []),
         }
         path = self.root / "L3_CHAIN.json"
         path.write_text(json.dumps(release, ensure_ascii=False, indent=2, sort_keys=True))
         return path, sha256_of(path), release
 
-    def run_chain(self, command_id, run_id, inner_exit, log_text):
+    def run_chain(self, command_id, run_id, inner_exit, log_text,
+                  extra_allocations=None):
         self.fake.inner_exit = inner_exit
         self.fake.log_text = log_text
-        stage_path, stage_sha, _release = self.make_stage_release()
+        stage_path, stage_sha, _release = self.make_stage_release(extra_allocations)
         args = argparse.Namespace(
             release=str(stage_path), expected_release_sha256=stage_sha,
             owner_task=self.owner_task, command_id=command_id, run_id=run_id)
@@ -713,12 +721,19 @@ class ChainCase(unittest.TestCase):
         packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2, sort_keys=True))
         return final_path, sha256_of(final_path), packet_path
 
-    def build_two_run_chain(self):
-        """The two slot chain of this project: a success and a specified failure."""
+    def build_two_run_chain(self, extra_allocations=None):
+        """The two slot chain of this project: a success and a specified failure.
+
+        A run that never creates a child is booked by the same file of the
+        stage release: its allocation is a parameter, so that the authority
+        of this project stays bound to one file with one digest.
+        """
         stage_path, stage_sha, pass_payload = self.run_chain(
-            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n",
+            extra_allocations)
         _stage_path, _stage_sha, fail_payload = self.run_chain(
-            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n",
+            extra_allocations)
         final_path, final_sha, packet_path = self.build_final(
             stage_path, stage_sha,
             [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass", "chain-pass-001", False),
@@ -8497,6 +8512,475 @@ class ChainCase(unittest.TestCase):
                               "the write entry is granted: %s" % observed["lease"])
         self.assertTrue(observed["lease"].get("write_lease"),
                         "the lease of the write entry is real: %s" % observed["lease"])
+
+
+    def a_no_child_allocation(self):
+        """The allocation of a run of this project that never creates a child.
+
+        The run has a capture and a run id of its own, so that it never
+        touches the pieces of the two runs of the chain.
+        """
+        return {"basename": "chain-nochild-001", "command_id": "helper0",
+                "run_id": "chain-run-nochild", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def a_live_allocation(self):
+        """The allocation of a run of this project that never starts a child.
+
+        The run has a capture and a run id of its own, so that it never
+        touches the pieces of the two runs of the chain.
+        """
+        return {"basename": "chain-live-001", "command_id": "helper0",
+                "run_id": "chain-run-live", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def run_a_live_run_in_this_project(self):
+        """A real run of this project that reserved its slot and never started a child.
+
+        The premise is the real one: the reservation of a real run is
+        committed, so the slot of that run is STARTING, the authority is
+        blocked for the run in flight and the owner keeps the
+        responsibility of that run.  The recorder is never created: the
+        start of the child fails with an ordinary error, which is not the
+        no child case and never commits a terminal.
+
+        The state that this leaves behind is read from the disk and not
+        built by the test: the anchor of that slot is absent, the barrier
+        of the transaction is released and the journal holds the
+        reservation and no terminal at all.
+        """
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_sha = sha256_of(stage_path)
+        args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, command_id="helper0",
+            run_id="chain-run-live")
+        failure = None
+        with mock.patch.object(runner.subprocess, "Popen",
+                               side_effect=RuntimeError("the recorder could not be started")):
+            try:
+                runner.command_run(args)
+            except Exception as error:
+                failure = error
+        self.assertIsNotNone(failure, "the run never started a child")
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("phase"), "STARTING",
+                         "the slot of that run is in flight: %s" % state)
+        self.assertIsNone(slot.get("terminal"),
+                          "the slot of a run in flight has no anchor: %s" % state)
+        self.assertEqual(state.get("phase"), "STARTING",
+                         "the authority follows that live slot: %s" % state)
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by the run in flight: %s" % state)
+        self.assertEqual(state.get("blocked_reason"), "RUN_IN_FLIGHT",
+                         "the block of that run is named: %s" % state)
+        self.assertFalse((self.authority_dir() / "lock").exists(),
+                         "the barrier of that transaction is released")
+        records, _problems = checker.read_journal_events(self.project)
+        actions = [record.get("action") for record in records
+                   if (record.get("detail") or {}).get("run_id") == "chain-run-live"]
+        self.assertEqual(actions, ["run-starting"],
+                         "the journal holds the reservation of that run and no "
+                         "terminal of it: %s" % actions)
+        return state
+
+    def run_a_no_child_run(self):
+        """A real run of this project that never created a child.
+
+        The release of that run is the file of the chain itself: the
+        authority of this project is bound to that file and a run of another
+        file is refused by the binding before it starts.
+
+        The child is never created: the producer commits the slim no child
+        terminal and the slot of that run becomes the current slot of the
+        authority, while the two published runs of the chain keep their own
+        slots, their receipts and their evidence.
+        """
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_sha = sha256_of(stage_path)
+        args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, command_id="helper0",
+            run_id="chain-run-nochild")
+        failure = None
+        with mock.patch.object(runner.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            try:
+                runner.command_run(args)
+            except runner.AdmissionError as error:
+                failure = error
+        self.assertIsNotNone(failure, "the run never had a child")
+        self.assertEqual(failure.reason, "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % failure.detail)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), "chain-run-nochild",
+                         "the current slot is the slot of that run: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "NO_CHILD",
+                         "the current slot holds the resource of that run: %s" % state)
+        self.assertTrue(slot.get("terminal"),
+                        "the current slot holds the anchor of that event: %s" % state)
+        return state
+
+    def receipts_of_the_package(self):
+        """The receipt of every run that the stage release of this project books.
+
+        The existence of a receipt is a fact of its own: a run that never
+        had a child has no receipt at all, and that absence is never
+        written as the same value as a receipt that could not be read.
+        """
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        state_root = Path(stage["state_root"])
+        receipts = {}
+        for allocation in stage.get("capture_allocations") or []:
+            run_id = allocation["run_id"]
+            receipts[run_id] = state_root / "receipts" / (run_id + ".json")
+        return receipts
+
+    def snapshot_of_the_receipts(self, receipts):
+        """The existence and the bytes of every receipt of the package.
+
+        The two facts are kept apart: a receipt that is not there and a
+        receipt whose bytes could not be read are two different things and
+        they never collapse into one value.
+        """
+        return {run_id: (path.is_file(),
+                         path.read_bytes() if path.is_file() else None)
+                for run_id, path in receipts.items()}
+
+    def the_facts_of_the_authority(self):
+        """The state, the journal and every receipt of the package as they are now.
+
+        The three facts are read from the disk and they are kept apart: the
+        state and the journal are bytes and every receipt carries its own
+        existence beside its bytes.
+        """
+        receipts = self.receipts_of_the_package()
+        return {
+            "state": (self.authority_dir() / "state.json").read_bytes(),
+            "journal": (self.authority_dir() / "journal.jsonl").read_bytes(),
+            "receipts": self.snapshot_of_the_receipts(receipts),
+        }
+
+    def assert_the_refused_check_wrote_nothing(self, actual, broken_state,
+                                                original_journal, original_receipts):
+        """The tested path wrote nothing at all.
+
+        The state is the broken baseline that the injection left behind and
+        the journal and the receipts are the originals of the package.  The
+        existence of a receipt is a fact of its own: a receipt that is not
+        there and a receipt whose bytes could not be read never collapse
+        into one value.
+        """
+        self.assertEqual(actual["state"], broken_state,
+                         "the refused check wrote no state byte")
+        self.assertEqual(actual["journal"], original_journal,
+                         "the refused check wrote no journal byte")
+        self.assertEqual(actual["receipts"], original_receipts,
+                         "the refused check wrote no receipt byte")
+        state = json.loads(actual["state"].decode("utf-8"))
+        baseline = json.loads(broken_state.decode("utf-8"))
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertEqual(state.get("committed_head"), baseline.get("committed_head"),
+                         "the committed head did not move")
+        self.assertEqual(state.get("sequence"), baseline.get("sequence"),
+                         "the state did not advance")
+
+    def check_with_a_broken_no_child_slot(self, mutate, named):
+        """The checker against an authority whose current no child slot is broken.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package, then a real run of the same project never created a child
+        and committed its slim no child terminal as the current slot of the
+        authority.
+
+        Only the field that the mutation touches is broken: the journal, the
+        head, the receipts, the two published slots and the whole package
+        keep their bytes.  The checker refuses the package through the
+        global history gate of the authority, it names the broken field and
+        it reads no piece of the evidence of the old package below that
+        refusal.
+
+        The facts of the tested path are collected **before** the cleanup
+        restores the authority: the state, the journal and every receipt of
+        the old package are read from the disk as the tested run really
+        left them.  The collection is a read of the test and not a business
+        read of the checker: it happens after the read probe is closed and
+        it is never counted as one.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_no_child_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        self.run_a_no_child_run()
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original = self.the_facts_of_the_authority()
+        original_state = original["state"]
+        original_journal = original["journal"]
+        original_receipts = original["receipts"]
+        layout = self.chain_evidence_layout()
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken = json.loads(original_state.decode("utf-8"))
+            slot = broken.get("slot") or {}
+            mutate(slot)
+            broken["slot"] = slot
+            state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+            broken_state = state_path.read_bytes()
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        # A run that never had a child has no receipt at all and that
+        # absence is a fact of its own.
+        self.assertEqual(original_receipts.get("chain-run-nochild"), (False, None),
+                         "the run that never had a child has no receipt: %s"
+                         % original_receipts)
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any(named in problem for problem in problems),
+                        "the broken field is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+    def test_a_no_child_authority_keeps_the_old_package_verifiable(self):
+        """A no child authority does not take the old package down.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted it, then a
+        real run of the same project never created a child and committed
+        its slim no child terminal as the current slot of the authority.
+
+        The old package is still a package of two complete runs and the
+        checker still admits it: the current slot of the authority is the
+        slot of the run that never had a child and it is the slot of
+        neither of them.  The healthy checker really reads the evidence of
+        the old package: the spy must see the six pieces, the sidecar, the
+        credential and the receipt.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_no_child_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable")
+        self.run_a_no_child_run()
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+
+    def test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_boolean(self):
+        """A boolean is not the integer generation of that slot.
+
+        The premise is the real one: the old package of two complete runs
+        is really verifiable and the current slot of the authority is the
+        slot of a run that never had a child.  Only the generation of that
+        slot becomes a boolean.
+
+        The slim no child record carries no generation to compare the slot
+        with: the shape of the slot is the only place where that fact can
+        be proved.  The checker refuses the package through the global
+        history gate, it names the field and it reads no piece of the
+        evidence of the old package below that refusal.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("generation", True),
+            "the generation of the current slot is not a strict integer")
+
+    def test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_float(self):
+        """A float is not the integer generation of that slot.
+
+        The premise is the real one and only the generation of the current
+        no child slot becomes a float.  A float is not the integer one and
+        the shape of the slot is refused before any piece of the evidence
+        of the old package is read.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("generation", 1.0),
+            "the generation of the current slot is not a strict integer")
+
+    def test_the_checker_refuses_a_no_child_slot_whose_generation_is_negative(self):
+        """A negative generation is not the generation of a release.
+
+        The premise is the real one and only the generation of the current
+        no child slot becomes a negative integer.  The generation of a
+        release is a non negative integer and a negative one is refused
+        with its own reason.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("generation", -1),
+            "the generation of the current slot is negative")
+
+    def test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_string(self):
+        """A string is not the integer generation of that slot.
+
+        The premise is the real one and only the generation of the current
+        no child slot becomes a string.  The generation is one fact with one
+        type and the string is never read as the integer that it spells.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("generation", "1"),
+            "the generation of the current slot is not a strict integer")
+
+    def test_the_checker_refuses_a_no_child_slot_whose_run_id_is_null(self):
+        """A null run is not the run of that slot.
+
+        The premise is the real one and only the run of the current no
+        child slot becomes null.  A null is a value of a fact and it is
+        never read as the absence of that fact.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("run_id", None),
+            "the run of the current slot is not an identifier of the approved syntax")
+
+    def test_the_checker_refuses_a_no_child_slot_whose_run_id_is_empty(self):
+        """An empty run is not the run of that slot.
+
+        The premise is the real one and only the run of the current no
+        child slot becomes empty.  An empty name is not an identifier of
+        the approved syntax and it is never read as one.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("run_id", ""),
+            "the run of the current slot is not an identifier of the approved syntax")
+
+    def test_the_checker_refuses_a_no_child_slot_whose_run_id_is_not_an_identifier(self):
+        """A run of another syntax is not the run of that slot.
+
+        The premise is the real one and only the run of the current no
+        child slot becomes a name that the approved syntax does not allow.
+        The rule of that syntax is the one that the release already applies
+        to every run that it books: no new syntax is invented here.
+        """
+        self.check_with_a_broken_no_child_slot(
+            lambda slot: slot.__setitem__("run_id", "run id"),
+            "the run of the current slot is not an identifier of the approved syntax")
+
+
+    def test_the_checker_admits_the_old_package_of_a_live_authority(self):
+        """A run in flight does not take the old package down.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted it, then a
+        real run of the same project reserved its slot and never started a
+        child, so the current slot of the authority is a live slot without
+        a terminal anchor.
+
+        The old package is still a package of two complete runs and the
+        checker still admits it: the current slot of the authority is the
+        slot of the run that is in flight and it is the slot of neither of
+        them.  The healthy checker really reads the evidence of the old
+        package: the spy must see the six pieces, the sidecar, the
+        credential and the receipt.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_live_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable")
+        self.run_a_live_run_in_this_project()
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+
+    def test_the_checker_refuses_a_live_slot_whose_command_is_not_a_name(self):
+        """A live slot carries the same identity as any other slot.
+
+        The premise is the real one: a real run of this project reserved
+        its slot and its recorder was never created, so the current slot
+        of the authority is STARTING and it has **no terminal anchor**.
+
+        Only the command of that slot becomes a value that is not a name.
+        The absence of the anchor is not an excuse for the shape: the
+        checker refuses the package through the global history gate, it
+        names the broken field and it reads no piece of the evidence of
+        the old package below that refusal.
+
+        The facts of the tested path are collected **before** the cleanup
+        restores the authority: the state, the journal and every receipt of
+        the old package are read from the disk as the tested run really
+        left them, and the collection is a read of the test and never a
+        business read of the checker.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_live_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        self.run_a_live_run_in_this_project()
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original = self.the_facts_of_the_authority()
+        original_state = original["state"]
+        original_journal = original["journal"]
+        original_receipts = original["receipts"]
+        layout = self.chain_evidence_layout()
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken = json.loads(original_state.decode("utf-8"))
+            slot = broken.get("slot") or {}
+            slot["command_id"] = 42
+            broken["slot"] = slot
+            state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+            broken_state = state_path.read_bytes()
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        # A run that never had a child has no receipt at all and that
+        # absence is a fact of its own.
+        self.assertEqual(original_receipts.get("chain-run-live"), (False, None),
+                         "the run that is in flight has no receipt: %s"
+                         % original_receipts)
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the command of the current slot is not a name" in problem
+                            for problem in problems),
+                        "the broken field is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
 
 
 if __name__ == "__main__":

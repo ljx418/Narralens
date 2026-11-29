@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/usr/bin/python3.12",
+    "-I",
+    "-S",
+    "-B",
+    "tests/process/test_delivery_admission.py"
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "started_at": "2026-11-29T15:33:30.859664+00:00",
+  "runner_version": 3,
+  "git_head": "6afdfacb637f61f0e304dbb2dff0c070b9f86d2a",
+  "input_scope": "source/contracts/test/tool text, config/lock, D09 vectors and this runner; upstream pin and binary fixture receipts remain separate"
+}

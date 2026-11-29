@@ -1715,6 +1715,43 @@ def committed_publication_problems(slot, anchor, records):
     return problems
 
 
+def slot_identity_shape_problems(slot):
+    """The identity that a slot carries must be legal on its own.
+
+    The rules are the rules that the identity of a run really follows:
+    the digest of the release is a digest, the owner is a name, the run
+    and the capture are identifiers of the approved syntax, the command
+    is a name and the generation is a strict integer that is not
+    negative.  The phase of the **slot** is the lifecycle phase of the
+    state and it is never the phase of the run, so it is not one of these
+    facts.
+
+    The shape of the slot is its own obligation and it is proved before
+    the anchor of the slot is compared with the journal: the terminal of
+    a run that never had a child carries no generation of its own, so the
+    shape of the slot is the only place where that fact can be proved,
+    and a missing run is never read as "there is no run to compare".
+    """
+    problems = []
+    label = "the current slot"
+    if not _is_digest(slot.get("release_sha256")):
+        problems.append("the release digest of %s is not a digest" % label)
+    if not isinstance(slot.get("owner_task"), str) or not slot.get("owner_task"):
+        problems.append("the owner of %s is not a name" % label)
+    if not is_safe_basename(slot.get("run_id")):
+        problems.append("the run of %s is not an identifier of the approved syntax" % label)
+    if not is_safe_basename(slot.get("capture_basename")):
+        problems.append("the capture of %s is not an identifier of the approved syntax" % label)
+    if not isinstance(slot.get("command_id"), str) or not slot.get("command_id"):
+        problems.append("the command of %s is not a name" % label)
+    generation = slot.get("generation")
+    if not _is_strict_int(generation):
+        problems.append("the generation of %s is not a strict integer" % label)
+    elif generation < 0:
+        problems.append("the generation of %s is negative" % label)
+    return problems
+
+
 def check_slot_anchor(state, records):
     """The terminal anchor of the slot must be an event of the committed history.
 
@@ -1730,6 +1767,10 @@ def check_slot_anchor(state, records):
     slot = state.get("slot")
     if not isinstance(slot, dict) or not slot:
         return problems
+    # The identity that the slot carries is proved on its own first: the
+    # terminal of a run that never had a child carries no generation and
+    # the shape of the slot is the only place where that fact lives.
+    problems.extend(slot_identity_shape_problems(slot))
     terminal = slot.get("terminal")
     if terminal is None:
         # The anchor of a slot may be absent only while the producer has
@@ -1738,7 +1779,14 @@ def check_slot_anchor(state, records):
         # owner and has no anchor.  When the committed prefix holds a
         # terminal of **that** run, the producer has committed the end of
         # that run and the slot must name it.
-        return slot_anchor_absence_problems(slot, records)
+        #
+        # The absence of the anchor is not an excuse for the shape of the
+        # slot: a run in flight carries the same identity as any other run
+        # and a run whose end cannot be confirmed carries it too.  The
+        # problems that were found above are kept beside the ones of the
+        # absence and none of them is dropped on the way out.
+        problems.extend(slot_anchor_absence_problems(slot, records))
+        return problems
     if not isinstance(terminal, dict):
         problems.append("the slot terminal anchor is not an object")
         return problems
@@ -1798,7 +1846,7 @@ def check_slot_anchor(state, records):
         problems.append("the journal detail of the terminal event is not an object")
         return problems
     run_id = slot.get("run_id")
-    if run_id is not None and not same_fact(detail.get("run_id"), run_id):
+    if not same_fact(detail.get("run_id"), run_id):
         problems.append("the slot terminal anchor names another run")
     if slot.get("publication") not in ("PENDING", "COMMITTED") \
             and record.get("action") == "run-terminal":
