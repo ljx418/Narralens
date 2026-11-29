@@ -890,13 +890,20 @@ class ChainCase(unittest.TestCase):
             # Every strict integer of the contract is broken that way: the
             # generation of the terminal and of the admission, the terminal
             # sequence of the admission, the exit and the wait of the
-            # terminal.
+            # terminal.  The digest of the release is broken with another
+            # digest of the same format, for the same reason: the syntax
+            # of a digest is not the binding that this matrix measures.
             strict_ints = set(checker.TERMINAL_DETAIL_INTS) | set(checker.ADMISSION_DETAIL_INTS)
             if field in strict_ints:
                 current = before.get(field)
                 value = (current + 1
                          if isinstance(current, int) and not isinstance(current, bool)
                          else 1)
+            elif field == "release_sha256":
+                current = before.get(field)
+                current = current if isinstance(current, str) else ""
+                value = ("f" if not current.startswith("f") else "e") + current[1:]
+                value = (value + "0" * 64)[:64]
             else:
                 value = "changed-" + field
         detail[field] = value
@@ -951,8 +958,12 @@ class ChainCase(unittest.TestCase):
                           "admission event does not match the run",
             "generation": "REJECTED_JOURNAL_BROKEN: the generation of the "
                           "admission event does not match the run",
-            "phase": "REJECTED_JOURNAL_BROKEN: the phase of the admission "
-                     "event does not match the run",
+            # The phase of a run has no second legal value: the runner only
+            # ever produces TOOL_RUNTIME.  A phase that it never produces is
+            # refused by the shape of the terminal that carries it, before
+            # that terminal is compared with the admission that binds it.
+            "phase": "REJECTED_JOURNAL_BROKEN: the phase of a terminal event "
+                     "is not a phase that the runner produces",
         }
         layout = self.chain_evidence_layout()
         for field in fields:
@@ -1029,8 +1040,12 @@ class ChainCase(unittest.TestCase):
                           "admission event does not match the run",
             "generation": "REJECTED_JOURNAL_BROKEN: the generation of the "
                           "admission event does not match the run",
-            "phase": "REJECTED_JOURNAL_BROKEN: the phase of the admission "
-                     "event does not match the run",
+            # The phase of a run has no second legal value: the runner only
+            # ever produces TOOL_RUNTIME.  A phase that it never produces is
+            # refused by the shape of the admission that carries it, before
+            # that admission is compared with the terminal that it binds.
+            "phase": "REJECTED_JOURNAL_BROKEN: the phase of an admission event "
+                     "is not a phase that the runner produces",
             "terminal_event_id":
                 "REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission "
                 "event names another event",
@@ -5752,6 +5767,11 @@ class ChainCase(unittest.TestCase):
         that record stay exactly as they were, so the history is still
         continuous and only the fact under test is broken.  The mutation
         is proved: exactly one record changed.
+
+        A value of _REMOVED removes the key: a key that is not there
+        any more is not a fact of another type.  A value of None writes an
+        **actual null**, which is a value of the field and not a missing
+        key: the two obligations are never merged.
         """
         journal = self.authority_dir() / "journal.jsonl"
         records = [json.loads(line) for line in
@@ -5761,7 +5781,7 @@ class ChainCase(unittest.TestCase):
             if record.get("action") == action \
                     and (record.get("detail") or {}).get("run_id") == run_id:
                 detail = dict(record.get("detail") or {})
-                if value is None:
+                if value is _REMOVED:
                     # A key that is not there any more is not a fact of
                     # another type: the field is removed.
                     detail.pop(field, None)
@@ -5866,6 +5886,11 @@ class ChainCase(unittest.TestCase):
         Every value keeps the type that the contract asks for, so the
         mutation cannot be refused by a type gate instead of the relation
         that this case measures.
+
+        The phase is the one field without a second legal value: the runner
+        only ever produces TOOL_RUNTIME, so a phase that it never produces
+        is refused by the shape of the record that carries it.  That field
+        is therefore measured by the shape and its own wording says so.
         """
         return (("release_sha256", "b" * 64),
                 ("owner_task", "another-owner"),
@@ -5875,15 +5900,34 @@ class ChainCase(unittest.TestCase):
                 ("command_id", "other-command"),
                 ("capture_basename", "capture-other"))
 
-    def the_history_identity_message(self, field):
+    def the_history_identity_message(self, field, action="run-terminal"):
         """The diagnostic that the history layer produces for one field.
 
         The admission event of that run is already committed and it binds
         the terminal that this case changes: the run of the terminal is
         checked first and the identity of the run is checked after it.
+
+        The phase of a run is a fact of the run itself and the runner only
+        ever produces TOOL_RUNTIME: a phase that it never produces is
+        refused by the **shape** of the record that carries it, before
+        that record is compared with any other one.  There is no second
+        legal phase, so this field is not a relation and it is not
+        measured as one.  The wording names the record that refuses it.
         """
         if field == "run_id":
             return "the admission event binds a terminal of another run"
+        if field == "phase":
+            # The producer names the record with its **complete** label and
+            # builds the wording from that label: "a terminal event" and
+            # "an admission event" are two different labels and the article
+            # belongs to the label, not to the template.  Both complete
+            # messages are written out here, so that no template can put
+            # the wrong article in front of a word that never takes it.
+            if action == "run-terminal":
+                return ("the phase of a terminal event is not a phase "
+                        "that the runner produces")
+            return ("the phase of an admission event is not a phase "
+                    "that the runner produces")
         return "the %s of the admission event does not match the run" % field
 
     def the_receipt_declaration_variants(self):
@@ -5895,16 +5939,35 @@ class ChainCase(unittest.TestCase):
         the admission event and the present but wrong one by the
         declaration of the receipt.  The two are never merged into one
         wording and the deletion is never turned into a null.
+
+        The declaration of the receipt is a path that the platform has to
+        be able to interpret: a path with a NUL inside it is not a path at
+        all and it is refused in the declaration itself, without reading
+        it.  The basename of the declaration is the name of the run and a
+        declaration of another run names another receipt.
         """
-        return (("a missing receipt path", "receipt", None,
+        receipts = str(self.authority_dir() / "receipts")
+        run_id = self.target_run()
+        return (("a missing receipt path", "receipt", _REMOVED,
                  "the receipt of a admission event is missing"),
-                ("a null receipt path", "receipt", "",
+                ("a null receipt path", "receipt", None,
+                 "the receipt of an admission event names no receipt"),
+                ("an empty receipt path", "receipt", "",
                  "the receipt of an admission event names no receipt"),
                 ("a receipt path of another type", "receipt", 42,
                  "the receipt of an admission event names no receipt"),
-                ("a missing receipt digest", "receipt_sha256", None,
+                ("a receipt path that the platform cannot interpret", "receipt",
+                 receipts + "/bro\x00ken/" + run_id + ".json",
+                 "the receipt of an admission event names a path that the platform "
+                 "cannot interpret"),
+                ("the receipt of another run", "receipt",
+                 receipts + "/" + run_id + "-other.json",
+                 "the receipt of an admission event names the receipt of another run"),
+                ("a missing receipt digest", "receipt_sha256", _REMOVED,
                  "the receipt_sha256 of a admission event is missing"),
-                ("a null receipt digest", "receipt_sha256", "",
+                ("a null receipt digest", "receipt_sha256", None,
+                 "the receipt digest of an admission event is not a digest"),
+                ("an empty receipt digest", "receipt_sha256", "",
                  "the receipt digest of an admission event is not a digest"),
                 ("a receipt digest of another type", "receipt_sha256", 42,
                  "the receipt digest of an admission event is not a digest"),
@@ -5991,7 +6054,7 @@ class ChainCase(unittest.TestCase):
                     self.assertTrue(problems,
                                     "%s: the contradictory authority is refused: %s"
                                     % (field, problems))
-                    named = self.the_history_identity_message(field)
+                    named = self.the_history_identity_message(field, "run-admitted")
                     self.assertTrue(any(named in problem for problem in problems),
                                     "%s: the history names the identity: %s"
                                     % (field, problems))
@@ -6033,7 +6096,7 @@ class ChainCase(unittest.TestCase):
                     # not a copy of the real value.
                     real = (self.the_committed_record_of_the_run(target, "run-admitted")
                             .get("detail") or {}).get(field)
-                    if value is None:
+                    if value is _REMOVED:
                         self.assertIsNotNone(real,
                                              "%s: the real declaration is there" % label)
                     else:
@@ -6043,7 +6106,7 @@ class ChainCase(unittest.TestCase):
                     changed = self.change_the_field_of_the_committed_record(
                         "run-admitted", target, field, value)
                     detail = changed.get("detail") or {}
-                    if value is None:
+                    if value is _REMOVED:
                         self.assertNotIn(field, detail,
                                          "%s: the key is really gone: %s" % (label, detail))
                     else:
@@ -6484,6 +6547,298 @@ class ChainCase(unittest.TestCase):
         self.assert_the_authority_refuses_every_entry(
             {"release_path": path, "release_sha": digest, "run_id": "chain-run-open"},
             reason="RECEIPT_PENDING")
+
+    # ------------------------------------------------------------------
+    # P060: the intrinsic shape of a run, an interpretable receipt
+    # declaration and the observation that the slot and the terminal
+    # hold together
+    # ------------------------------------------------------------------
+
+    def the_phase_of_a_committed_run(self, run_id, action):
+        """The phase that a committed record of a run really carries."""
+        detail = (self.the_committed_record_of_the_run(run_id, action)
+                  .get("detail") or {})
+        self.assertEqual(detail.get("phase"), "TOOL_RUNTIME",
+                         "the phase of the run is the phase of the release: %s" % detail)
+        return detail.get("phase")
+
+    def break_the_phase_of_the_records_of_a_run(self, run_id, actions, value):
+        """Break the phase of the named records of one run.
+
+        The mutation is proved: exactly the named records of that run
+        changed, every other field of their detail keeps its value and
+        the identity of the records (their event id and their sequence)
+        is untouched.  The same value goes into every one of them, so
+        the records still agree with each other and only the **shape** of
+        the run can refuse them.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        touched = []
+        for record in records:
+            if record.get("action") not in actions:
+                continue
+            detail = dict(record.get("detail") or {})
+            if detail.get("run_id") != run_id:
+                continue
+            before = dict(detail)
+            detail["phase"] = value
+            record["detail"] = detail
+            for other in sorted(before):
+                if other == "phase":
+                    continue
+                self.assertEqual(detail.get(other), before.get(other),
+                                 "%s: the field %s is untouched" % (record.get("action"), other))
+            self.assertNotEqual(detail.get("phase"), before.get("phase"),
+                                "%s: the phase is another one than the real one"
+                                % record.get("action"))
+            touched.append(record.get("action"))
+        self.assertEqual(sorted(touched), sorted(actions),
+                         "the named records of that run really changed: %s" % touched)
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        return touched
+
+    def test_a_committed_chain_whose_two_records_carry_the_same_illegal_phase_is_refused(self):
+        """A phase that the runner never produces is refused by its own shape.
+
+        The premise is the complete two run chain: both publications are
+        real and every record of the history carries the phase of the
+        release.  Only the phase of the terminal **and** of the admission
+        of the last run change, into the same phase that the runner never
+        produces: the two records still agree with each other, so the
+        relation between them proves nothing, and only the shape of the
+        run can refuse it.
+
+        The refusal is the first one of the checker and no piece of
+        evidence is read below it.  The restored chain is admissible
+        again and it still carries a history that a rebind may bind a new
+        generation to: the shape gate refuses the illegal phase and
+        nothing else.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        try:
+            for label, value in (("the phase of the bootstrap observer", "BOOTSTRAP_CODE"),
+                                 ("another phase that the runner never produces",
+                                  "OTHER_PHASE")):
+                with self.subTest(phase=label):
+                    journal.write_bytes(original)
+                    self.the_phase_of_a_committed_run(target, "run-terminal")
+                    self.the_phase_of_a_committed_run(target, "run-admitted")
+                    self.break_the_phase_of_the_records_of_a_run(
+                        target, ("run-terminal", "run-admitted"), value)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (label, problems))
+                    named = ("REJECTED_JOURNAL_BROKEN: the phase of a terminal event "
+                             "is not a phase that the runner produces")
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the shape of the run is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+        # The positive control: the old history still carries a binding
+        # that a new generation may be bound to.  The shape gate refuses
+        # the illegal phase and nothing else.
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-rebound", "chain-rebound-001")
+        self.assertTrue(path.is_file(),
+                        "the rebind of the restored history wrote its release: %s" % path)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertEqual(state.get("bound_release_sha256"), digest,
+                         "the authority is bound to the new generation: %s" % state)
+
+    def test_an_open_publication_whose_terminal_carries_an_illegal_phase_is_refused_before_any_evidence(self):
+        """The phase of a run is a fact of the run itself.
+
+        The premise is the complete old packet of this project, verified
+        and frozen before the successor runs.  The successor really
+        qualified and the receipt of that qualification could not be
+        written, so the slot of that run stays open and the authority
+        holds **no admission event** for it: nothing else can compare the
+        terminal of that run with another record.
+
+        Only the phase of the committed terminal of that run changes,
+        into a phase that the runner never produces.  The phase is proved
+        without reading any release, so the history is broken before
+        anything else is read: no piece of evidence is read below that
+        refusal and the restored chain is admissible again.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-open", "chain-open-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-open", "open_publication")
+        receipt_error = payload.get("receipt_error") or {}
+        self.assertEqual(receipt_error.get("reason"), "OSError",
+                         "the receipt failed with the injected error: %s" % receipt_error)
+        self.assert_the_successor_never_published("chain-run-open")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = "chain-run-open"
+        try:
+            for label, value in (("the phase of the bootstrap observer", "BOOTSTRAP_CODE"),
+                                 ("another phase that the runner never produces",
+                                  "OTHER_PHASE"),
+                                 ("a phase of another type", 42)):
+                with self.subTest(phase=label):
+                    journal.write_bytes(original)
+                    self.the_phase_of_a_committed_run(target, "run-terminal")
+                    self.break_the_phase_of_the_records_of_a_run(
+                        target, ("run-terminal",), value)
+                    problems, read_paths = self.check_with_read_probe(
+                        old["final_path"], old["final_sha"], old["packet_path"])
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (label, problems))
+                    named = ("REJECTED_JOURNAL_BROKEN: the phase of a terminal event "
+                             "is not a phase that the runner produces")
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the shape of the run is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(old["final_path"], old["final_sha"],
+                                                    old["packet_path"]), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+        self.assert_the_old_packet_is_unchanged(old)
+
+    def test_an_unsettled_successor_whose_terminal_contradicts_its_slot_is_refused(self):
+        """The slot of an unsettled run holds the same observation as its terminal.
+
+        The premise is the complete old packet of this project, verified
+        and frozen before the successor runs, and a successor that never
+        qualified: the group of the recorder still holds a member, so the
+        resource of the run is DIRTY, the slot of the authority is UNKNOWN
+        with the publication NONE and the committed terminal reports the
+        very same resource.
+
+        Only the journal changes: the resource of the terminal becomes
+        CLEAN, which is a legal shape on its own, or the wait that was
+        really observed becomes another legal integer.  The slot holds
+        the observation of the owner and the committed terminal holds the
+        same one, so a terminal that claims another resource or another
+        wait contradicts the slot that it anchors.  The checker refuses
+        the contradiction before a single piece of evidence is read.
+
+        The responsibility does not move: the successor still has no
+        receipt and no admission event, the old packet is still verified
+        after the real bytes are back and every entry of that authority
+        stays refused with the reason of the resource that holds it.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-successor", "chain-successor-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-successor", "unsettled")
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of the successor is not settled: %s" % payload)
+        self.assert_the_successor_never_published("chain-run-successor")
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        records = [json.loads(line) for line in
+                   original.decode("utf-8").splitlines() if line.strip()]
+        terminal = [record for record in records
+                    if record.get("action") == "run-terminal"
+                    and (record.get("detail") or {}).get("run_id") == "chain-run-successor"]
+        self.assertEqual(len(terminal), 1,
+                         "the successor has a terminal of its own: %s" % records)
+        detail = terminal[0].get("detail") or {}
+        self.assertEqual(detail.get("resource_status"), "DIRTY",
+                         "the terminal holds the resource of the run: %s" % detail)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("resource_status"), "DIRTY",
+                         "the slot holds the resource of the run: %s" % state)
+        self.assertEqual(slot.get("recorder_wait_returncode"), detail.get("outer"),
+                         "the slot holds the wait of the run: %s" % state)
+        layout = self.chain_evidence_layout()
+        variants = (
+            ("the resource of the terminal", "resource_status", "CLEAN",
+             "REJECTED_UNSTABLE_AUTHORITY: the resource_status of the slot that the "
+             "terminal binds contradicts the terminal that it binds"),
+            ("the wait of the terminal", "outer", 5,
+             "REJECTED_UNSTABLE_AUTHORITY: the recorder_wait_returncode of the slot "
+             "that the terminal binds contradicts the terminal that it binds"),
+        )
+        try:
+            for label, field, value, named in variants:
+                with self.subTest(observation=label):
+                    journal.write_bytes(original)
+                    broken = [json.loads(line) for line in
+                              original.decode("utf-8").splitlines() if line.strip()]
+                    touched = 0
+                    for record in broken:
+                        if record.get("action") == "run-terminal" \
+                                and (record.get("detail") or {}).get("run_id") \
+                                == "chain-run-successor":
+                            new_detail = dict(record.get("detail") or {})
+                            before = dict(new_detail)
+                            new_detail[field] = value
+                            record["detail"] = new_detail
+                            for other in sorted(before):
+                                if other == field:
+                                    continue
+                                self.assertEqual(new_detail.get(other), before.get(other),
+                                                 "%s: the field %s is untouched"
+                                                 % (label, other))
+                            self.assertNotEqual(new_detail.get(field), before.get(field),
+                                                "%s: the observation is another one than "
+                                                "the real one" % label)
+                            touched += 1
+                    self.assertEqual(touched, 1,
+                                     "%s: exactly one terminal of the successor changed"
+                                     % label)
+                    journal.write_text("".join(
+                        json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                        for record in broken))
+                    problems, read_paths = self.check_with_read_probe(
+                        old["final_path"], old["final_sha"], old["packet_path"])
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (label, problems))
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the contradiction is named: %s"
+                                    % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+                    journal.write_bytes(original)
+                    self.assertEqual(checker.check(old["final_path"], old["final_sha"],
+                                                    old["packet_path"]), [],
+                                     "%s: the restored chain is admissible again" % label)
+        finally:
+            journal.write_bytes(original)
+        self.assert_the_successor_never_published("chain-run-successor")
+        self.assert_the_old_packet_is_unchanged(old)
+        problems = checker.check(old["final_path"], old["final_sha"], old["packet_path"])
+        self.assertEqual(problems, [],
+                         "the old packet is still verified: %s" % problems)
+        self.assert_the_authority_refuses_every_entry(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-successor"})
+        self.assert_the_authority_refuses_the_late_cancel(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-successor"})
 
 
 if __name__ == "__main__":

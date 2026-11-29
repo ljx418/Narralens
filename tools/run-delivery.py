@@ -119,6 +119,14 @@ SLOT_IDENTITY_FIELDS = (
 # qualified: a settled resource, a group that still holds members and a
 # resource that could not be observed are three different facts.
 UNQUALIFIED_RESOURCES = ("CLEAN", "DIRTY", "UNKNOWN")
+# The phase of a **run** is the phase of the release it was booked on,
+# and the formal runner only ever produces TOOL_RUNTIME: the bootstrap
+# observation is another artefact with a format of its own and it never
+# mixes with this one, and the phase of the **slot** is the lifecycle
+# phase of the state.  The three are never the same field.  The same set
+# is written down in the checker, so that the two validators are
+# compared field by field.
+RUN_IDENTITY_PHASES = ("TOOL_RUNTIME",)
 
 STATE_PHASES = ("IDLE", "WRITING", "STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
 # The phases a slot of the authority may carry.  A live slot is STARTING,
@@ -437,11 +445,16 @@ def is_safe_basename(name):
 
 
 def canonical_within(base, candidate):
-    """True when candidate really stays inside base (a symlink escape fails)."""
+    """True when candidate really stays inside base (a symlink escape fails).
+
+    A path that the platform cannot resolve is not a path that stays
+    inside: the failure of the resolution is a refusal and never an
+    exception that escapes the entry that asked for it.
+    """
     try:
         base_real = Path(base).resolve()
         candidate_real = Path(candidate).resolve()
-    except OSError:
+    except (OSError, ValueError):
         return False
     try:
         candidate_real.relative_to(base_real)
@@ -476,7 +489,9 @@ def anchored_under(base, candidate):
             info = os.lstat(current)
         except FileNotFoundError:
             return True
-        except OSError:
+        except (OSError, ValueError):
+            # A level that the platform cannot observe is a refusal and not
+            # an absence: the containment is not proved.
             return False
         if stat.S_ISLNK(info.st_mode):
             return False
@@ -2173,6 +2188,140 @@ def committed_journal_records(authority, head):
     return records, problems
 
 
+def run_identity_shape_problems(detail, label):
+    """The intrinsic shape of the identity that one run really carries.
+
+    The identity is a fact of the run itself and it can be refused
+    without reading any release: the digest of the release is a digest,
+    the owner is a name, the run is an identifier of the approved
+    syntax, the generation is a strict integer and the phase of the run
+    is one of the phases that the runner really produces.
+
+    The phase of the **slot** is the lifecycle phase of the state and it
+    is never the phase of the run.
+    """
+    problems = []
+    if not _is_digest(detail.get("release_sha256")):
+        problems.append("the release digest of %s is not a digest" % label)
+    owner = detail.get("owner_task")
+    if not isinstance(owner, str) or not owner:
+        problems.append("the owner of %s is not a name" % label)
+    if not is_safe_basename(detail.get("run_id")):
+        problems.append("the run of %s is not an identifier of the approved syntax" % label)
+    if not is_safe_basename(detail.get("capture_basename")):
+        problems.append("the capture of %s is not an identifier of the approved syntax" % label)
+    command = detail.get("command_id")
+    if not isinstance(command, str) or not command:
+        problems.append("the command of %s is not a name" % label)
+    generation = detail.get("generation")
+    if not _is_strict_int(generation) or generation < 0:
+        problems.append("the generation of %s is not a strict integer" % label)
+    phase = detail.get("phase")
+    if not isinstance(phase, str) or phase not in RUN_IDENTITY_PHASES:
+        problems.append("the phase of %s is not a phase that the runner produces" % label)
+    return problems
+
+
+def run_terminal_shape_problems(detail, label):
+    """The intrinsic shape of the terminal that the producer wrote.
+
+    The producer reports the resource of the run and whether its
+    metadata was certified: the resource is one of the states that it
+    really reports and the certification is a boolean.  A certified run
+    has a settled resource and both of its exits were really observed:
+    a certificate beside an exit that was never observed would be a
+    claim that nobody made.  A run that was not certified may carry an
+    exit that was never observed and a wait that failed, and both of
+    those are legal: they are saved unknowns and not broken shapes.
+    """
+    problems = []
+    resource = detail.get("resource_status")
+    if not isinstance(resource, str) or resource not in UNQUALIFIED_RESOURCES:
+        problems.append("the resource of %s is not a resource that the producer reports"
+                        % label)
+    metadata_ok = detail.get("metadata_ok")
+    if not isinstance(metadata_ok, bool):
+        problems.append("the certification of %s is not a boolean" % label)
+    elif metadata_ok is True:
+        if resource != "CLEAN":
+            problems.append("the certification of %s claims a settled resource" % label)
+        for field in ("inner_exit", "outer"):
+            if not _is_strict_int(detail.get(field)):
+                problems.append("the %s of %s is not observed although it is certified"
+                                % (field, label))
+    return problems
+
+
+def receipt_declaration_problems(receipt_path, run_id, label):
+    """The declaration of the receipt must be interpretable by the platform.
+
+    The declaration is proved by its shape here and the real bytes of the
+    receipt are proved by the per run stage that reads it.  A path that
+    the platform cannot interpret is refused in the declaration itself:
+    it is never read, it never reaches the derived path of the run and it
+    never becomes a permission to reach outside of the project.
+    """
+    problems = []
+    if not isinstance(receipt_path, str) or not receipt_path:
+        problems.append("the receipt of %s names no receipt" % label)
+        return problems
+    if "\x00" in receipt_path:
+        # A path with a NUL inside it is not a path that any platform can
+        # resolve: it is refused here, in the declaration, and never read.
+        problems.append("the receipt of %s names a path that the platform "
+                        "cannot interpret" % label)
+    if os.path.basename(receipt_path) != str(run_id) + ".json":
+        problems.append("the receipt of %s names the receipt of another run" % label)
+    return problems
+
+
+def same_fact(left, right):
+    """Two facts are the same when their type and their value are the same.
+
+    A null is a value of a fact and a fact that was not provided is not a
+    value at all: the two are told apart here.  A boolean and a float are
+    never read as the integer that they would be equal to.
+    """
+    if left is None or right is None:
+        return left is None and right is None
+    if type(left) is not type(right):
+        return False
+    return left == right
+
+
+def slot_observation_problems(slot, detail, label):
+    """The slot and the terminal of one run hold the same observation.
+
+    The slot of the authority holds the resource, the certification and
+    the exits that the owner of the run observed; the committed terminal
+    of that very run holds the same facts.  A slot that holds another
+    resource, another certification or another exit contradicts the
+    terminal that it anchors, and the contradiction is a broken history
+    and not a fact that one of the two sides completes.
+
+    A null is a value and it is compared like any other value; a fact
+    that was not provided is refused and never read as a null.  A
+    boolean or a float is never read as the integer that it would be
+    equal to.
+    """
+    problems = []
+    for slot_field, detail_field in (
+            ("resource_status", "resource_status"),
+            ("metadata_ok", "metadata_ok"),
+            ("inner_exit", "inner_exit"),
+            ("recorder_wait_returncode", "outer")):
+        if slot_field not in slot:
+            problems.append("the %s holds no %s" % (label, slot_field))
+            continue
+        if detail_field not in detail:
+            problems.append("the terminal holds no %s" % detail_field)
+            continue
+        if not same_fact(slot.get(slot_field), detail.get(detail_field)):
+            problems.append("the %s of %s contradicts the terminal that it binds"
+                            % (slot_field, label))
+    return problems
+
+
 def journal_record_problems(record, prefix):
     """The shape of one committed record against the frozen contract.
 
@@ -2200,6 +2349,7 @@ def journal_record_problems(record, prefix):
         # exit and it is never unknown.
         if not _is_strict_int(detail.get("generation")):
             return ["the generation of a terminal event is not an integer"]
+        problems = []
         for field in ("inner_exit", "outer"):
             value = detail.get(field)
             if _is_strict_int(value):
@@ -2223,10 +2373,19 @@ def journal_record_problems(record, prefix):
                 # The terminal reports an unknown exit or an unknown wait and
                 # it reports it dishonestly: the reasons are named beside
                 # the shape.
-                return (["the %s of a terminal event is not an integer" % field]
-                        + honesty)
-            return ["the %s of a terminal event is not an integer" % field]
-        return []
+                problems.append("the %s of a terminal event is not an integer" % field)
+                problems.extend(honesty)
+                break
+            problems.append("the %s of a terminal event is not an integer" % field)
+            break
+        if problems:
+            return problems
+        # The identity of the run and the report of the producer are facts
+        # of the run itself: they are proved without reading any release
+        # and before this record is compared with any other one.
+        problems.extend(run_identity_shape_problems(detail, "a terminal event"))
+        problems.extend(run_terminal_shape_problems(detail, "a terminal event"))
+        return problems
     if action == "run-no-child":
         # The run of a terminal that never had a child is a real run: it
         # is an identifier of the same syntax that the release uses and
@@ -2238,6 +2397,12 @@ def journal_record_problems(record, prefix):
         for field in ADMISSION_DETAIL_INTS:
             if not _is_strict_int(detail.get(field)):
                 return ["the %s of an admission event is not an integer" % field]
+        # The identity of the published run is a fact of the run itself: it
+        # is proved without reading any release and before this proof is
+        # compared with the terminal that it binds.
+        identity_shape = run_identity_shape_problems(detail, "an admission event")
+        if identity_shape:
+            return identity_shape
         anchor = detail.get("terminal_anchor")
         if not isinstance(anchor, dict):
             return ["the terminal anchor of an admission event is not an object"]
@@ -2281,11 +2446,10 @@ def journal_record_problems(record, prefix):
         # carries a declaration of the receipt: the declaration is proved
         # by its shape here and the real bytes of the receipt are proved
         # by the per run stage that reads it.
-        receipt_path = detail.get("receipt")
-        if not isinstance(receipt_path, str) or not receipt_path:
-            return ["the receipt of an admission event names no receipt"]
-        if os.path.basename(receipt_path) != str(detail.get("run_id")) + ".json":
-            return ["the receipt of an admission event names the receipt of another run"]
+        declaration = receipt_declaration_problems(
+            detail.get("receipt"), detail.get("run_id"), "an admission event")
+        if declaration:
+            return declaration
         if not _is_digest(detail.get("receipt_sha256")):
             return ["the receipt digest of an admission event is not a digest"]
         return []
@@ -2412,6 +2576,21 @@ def validate_slot_anchor(state, records):
     run_id = slot.get("run_id")
     if run_id is not None and detail.get("run_id") != run_id:
         problems.append("the slot terminal anchor names another run")
+    if slot.get("publication") not in ("PENDING", "COMMITTED") \
+            and record.get("action") == "run-terminal":
+        # A slot that never published is still bound to the terminal of its
+        # own run: the resource, the certification and the exits that the
+        # owner observed are one observation and the slot and the committed
+        # terminal hold it together.  A slot that claims another resource,
+        # another certification or another exit contradicts the terminal
+        # that it anchors, and the contradiction is a broken history.  The
+        # run that never had a child has a terminal of its own shape and it
+        # is not asked for the fields of a run that had one.
+        problems.extend(slot_observation_problems(
+            slot, detail, "the slot that the terminal binds"))
+        problems.extend(run_identity_problems(
+            slot, detail,
+            "the terminal that the slot binds", SLOT_IDENTITY_FIELDS))
     return problems
 
 

@@ -10029,3 +10029,410 @@ Task `task_284238055604` / Dispatch `ctx_fa054d641558`（前票：`task_1f845541
 | 写入 API 类型 | admission **103** / handoff **221** 处写入：确认的类型错 **0 处** ✓ |
 | 旧证据 | **056–059 的全部原件保留未动** ✓；封存历史一字未改 ✓ |
 | 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+# §76.20 · post060 整批修复：固有运行形状、可解释收据声明、NONE 槽的真实事实
+
+Task `task_2370b3787f2f` / Dispatch `ctx_eca2580d13c3`。基线 HEAD
+`f6392197c5b680808d36c6e96a8a7cd1e06c45c8` ✓，分支 `agent-driven/main-a-integration` ✓。
+**唯一允许六路径**：`tools/run-delivery.py`、`tools/check-delivery-spec.py`、
+`tests/process/test_delivery_admission.py`、`tests/process/test_delivery_handoff.py`、
+`docs/process/proc-0/OWN_L2_REPAIR_REPORT.md`、`docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md`；
+helper / 合同 / 配置 / 依赖 / pins / 原 recorder / observer / B / 旧 capture **只读** ✓；
+**未 Git、未 reset/stash/clean/checkout、未 push** ✓。
+
+## 76.20.0 输入事实（060 真实原件）
+
+- 060 复审 **REQUEST_CHANGES**，登记三项 MAJOR：`P060-01` 运行 phase/标识的固有语法、
+  `P060-02` 收据声明不可解释、`P060-03` NONE 槽未与已提交终态绑定资源事实。
+- 060 之前的真实件：052–059 全部原件与 OWN 章节**一字未动** ✓；helper
+  `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326` **未变** ✓。
+- 三项 MAJOR 的**同一根因**：两端只在「发布资格」和「exit 为 null」两处看关系，
+  **没有一处看运行/生产者自己的固有形状**；且**固有形状**与**独立事实相等**被混在一起，
+  于是「两条记录相等」被当成了「合法」。
+
+## 76.20.1 修法：一个最小私有验证器，固有形状与独立事实相等分开
+
+| 判据 | 实现 | 位置 |
+|---|---|---|
+| **固有形状**（不读任何 release 就能判非法） | `run_identity_shape_problems(detail, label)` | 两端逐字节相同 |
+| **生产者的报告形状** | `run_terminal_shape_problems(detail, label)` | 两端逐字节相同 |
+| **声明可解释性** | `receipt_declaration_problems(receipt_path, run_id, label)` | 两端逐字节相同 |
+| **同一观察的两个副本** | `slot_observation_problems(slot, detail, label)` + `same_fact(left, right)` | 两端逐字节相同 |
+| 运行 phase 的已定义值 | `RUN_IDENTITY_PHASES = ("TOOL_RUNTIME",)` | 两端逐字节相同 |
+
+- **没有新增字段**（不碰 slot 的字段集）、**没有恢复系统**、**没有第二权威**、
+  **没有把同一个根因摊成几个同义检查**：五个 helper 就是本批的全部新判据，
+  两端**逐字节相同**（AST 比对，见 76.20.6）✓。
+- **固有形状 vs 独立事实相等**：前者只问「这条记录自己像不像一条真的运行」，
+  后者问「这条记录和另一条独立来源的记录是不是同一件事」；
+  **两者都相等不算合法**（非法 phase 的两条记录互相相等 ⇒ 由固有形状拒绝）✓；
+  **合法 UNKNOWN 历史不当成坏历史**（合法 UNKNOWN/NONE 仍可解析）✓。
+- **phase 的三层不混**：`RUN_IDENTITY_PHASES` 只列运行 phase（`TOOL_RUNTIME`）；
+  **slot 的 phase 是状态生命周期 phase**，不在该集合内，**slot 不携带 phase**（既有
+  `SLOT_IDENTITY_FIELDS` 六字段）✓；**BOOTSTRAP 观察走原 observer 的独立格式**，不与本层混用 ✓。
+
+## 76.20.2 P060-01：运行身份/run-terminal 与 run-admitted 的固有语法
+
+**实现**（两端同源）：
+
+| 字段 | 判据 | 依据 |
+|---|---|---|
+| `release_sha256` | 严格 digest（64 位小写 hex） | `validate_release` 的 release digest |
+| `owner_task` | 非空字符串 | `RELEASE_OWNER_TASK_*` |
+| `run_id` | `is_safe_basename`（`[A-Za-z0-9_-]+`） | `RELEASE_CAPTURE_ALLOCATION_RUN_ID_INVALID` |
+| `capture_basename` | `is_safe_basename` | `RELEASE_CAPTURE_ALLOCATION_BASENAME_INVALID` |
+| `command_id` | 非空字符串 | `RELEASE_CAPTURE_ALLOCATION_FIELD_MISSING` |
+| `generation` | 严格整数且 ≥ 0（bool 不算整数） | `RELEASE_GENERATION_INVALID` |
+| `phase` | ∈ `RUN_IDENTITY_PHASES`（运行实际支持的值） | `RUN_PHASE = "TOOL_RUNTIME"` |
+
+**真实 consumer**（两端都过同一道门）：runner `journal_record_problems`（run-terminal 分支 /
+run-admitted 分支）← `committed_journal_records` ← **status 快照**、`commit_event`（每个写入口）；
+checker `committed_history` 的历史循环（run-terminal / run-admitted 分支）← **checker 全局门**。
+
+**正反例与首拒**：
+
+| 用例 | 前提 | 变异 | 首拒（措辞） | 覆盖的 consumer |
+|---|---|---|---|---|
+| admission `test_a_pending_publication_whose_terminal_carries_an_illegal_phase_is_refused` | 真实 CLEAN/PENDING（终态已提交、原锁已释放、收据写失败、无 admitted） | 只改终态 `phase`：BOOTSTRAP_CODE / OTHER_PHASE / null / 42 / **删键** | BOOTSTRAP_CODE·OTHER_PHASE·null·42 → `the phase of a terminal event is not a phase that the runner produces`；删键 → `the phase of a terminal event is missing`（**缺与 null 分开**） | status（UNKNOWN + `AUTHORITY_HISTORY_UNRESOLVED`）、真实 request-cancel（`JOURNAL_HISTORY_UNRESOLVED`，即**晚取消的真实提交窗**）；**零新事件/零租约/零第二个子进程**；还原后**同锚合法晚取消**仍返回 `ALREADY_TERMINAL` |
+| handoff `test_an_open_publication_whose_terminal_carries_an_illegal_phase_is_refused_before_any_evidence` | 完整旧包已冻结；后继真合格但收据写失败 ⇒ 槽 PENDING、**历史无 admitted** | 只改该后继终态 `phase` | `REJECTED_JOURNAL_BROKEN: the phase of a terminal event is not a phase that the runner produces` | checker 全局门；**零业务读取**；还原后旧包仍可验 |
+| handoff `test_a_committed_chain_whose_two_records_carry_the_same_illegal_phase_is_refused` | 完整双发布链 | **终态与 admission 同时**改成同一个非法 phase（两条记录仍互相相等） | 同上（终态先被读） | checker 全局门；**零业务读取**；还原后旧链可验；**rebind 旧历史正控**（新 generation 仍能绑定） |
+
+**未放宽**：发布资格条件未动（`terminal_publication_problems` 原样保留）✓；
+**不需要读旧 release 就能判非法形状** ✓；**未新增 slot 字段** ✓。
+
+## 76.20.3 P060-02：收据声明必须可被平台解释
+
+**实现**（两端同源 `receipt_declaration_problems`）：
+
+- 空/非字符串 ⇒ `the receipt of an admission event names no receipt`（**既有措辞不变**）✓；
+- **目录成分含 NUL**（basename 仍是 `<run_id>.json`）⇒
+  `the receipt of an admission event names a path that the platform cannot interpret`
+  ⇒ **在声明层拒绝，不读该路径**、不给外盘/网络权限 ✓；
+- basename ≠ `<run_id>.json` ⇒ `the receipt of an admission event names the receipt of another run`（既有措辞不变）✓；
+- digest 仍由既有门检查（`the receipt digest of an admission event is not a digest`）✓。
+
+**路径解析失败收敛**：`same_path` / `canonical_within` / `anchored_under`
+（两端）现在同时捕 `OSError` 与 `ValueError`（嵌入式 NUL 的 `resolve()`/`lstat()` 会抛 `ValueError`）
+⇒ **收敛成结构化拒绝，而不是裸 raise**；**没有 catch-all 掩盖别的代码错误** ✓；
+**`same_path` 只是兜底，不是前置声明门的替代** ✓；
+**可信派生的真实路径读取与事后真实路径/字节核验原样保留** ✓。
+
+**正反例与首拒**：
+
+| 用例 | 前提 | 变异 | 首拒 | 覆盖的 consumer |
+|---|---|---|---|---|
+| handoff 收据声明矩阵（既有用例，**矩阵已扩**） | 完整双发布链 | 声明缺失 / **真实 null** / 空串 / 42 / **NUL 路径** / **别的 run 的 basename** / digest 缺失·null·空串·42·坏格式 | NUL 路径 → `…names a path that the platform cannot interpret`；别的 run → `…names the receipt of another run`；其余保持既有措辞 | checker 全局门；**零业务读取**；还原后旧链可验 |
+| admission `test_a_publication_whose_receipt_declaration_cannot_be_interpreted_is_refused_by_every_entry` | 真实发布链（COMMITTED） | 只改 admission 的 `receipt` 为 NUL 路径（basename 保持正确） | 同上 | **status**（UNKNOWN）+ **五个写入口全矩阵**（run/begin-write/request-cancel = `JOURNAL_HISTORY_UNRESOLVED`，end-write = `NO_WRITE_LEASE`，rebind = `REBIND_NOT_A_NEW_RELEASE`）；**无 READY、无新租约/事件/子进程**；还原后 READY |
+
+**矩阵修正**（本票要求）：原矩阵把 label 写成 null 而实际参数是**空串** ⇒
+本票用**显式哨兵 `_REMOVED`**（删键）与**真实 null**（写 JSON null）分开，
+**admission 与 handoff 两个文件统一使用 handoff 既有的 `_REMOVED`**（不新增第二个同义哨兵）✓；
+空串单列一条 ⇒ **missing / null / 空串 / 类型 / 坏语法 / 别的 run / digest 各条义务都在** ✓。
+
+## 76.20.4 P060-03：生产者的固有报告形状 + NONE 槽与终态的同一观察
+
+**实现 A（固有形状，两端同源 `run_terminal_shape_problems`）**，**不论退出值是不是严格整数都查**：
+
+- `resource_status` ∈ `UNQUALIFIED_RESOURCES`（CLEAN/DIRTY/UNKNOWN）⇒ 否则
+  `the resource of a terminal event is not a resource that the producer reports`；
+- `metadata_ok` 是布尔 ⇒ 否则 `the certification of a terminal event is not a boolean`；
+- 已认证 ⇒ 资源必须是 CLEAN 且两个退出都必须是观察到的严格整数 ⇒
+  `the certification of a terminal event claims a settled resource` /
+  `the <field> of a terminal event is not observed although it is certified`；
+- **合法未合格 CLEAN/NONE 与 UNKNOWN/NONE 仍可解析** ✓；**未观察到的退出与真实等待失败的 null 仍保留** ✓
+  （既有 `unqualified_terminal_problems` 原样保留，两端各调用 1 次）✓；
+- **发布资格未放宽** ✓。
+
+**实现 B（NONE 槽 ↔ 已提交终态，两端同源 `slot_observation_problems` + `same_fact`）**：
+
+- 只对**槽的 publication 不在 (PENDING, COMMITTED) 且锚点是 run-terminal** 的情形生效；
+  **run-no-child 的锚点不要求 run-terminal 的字段**（NO_CHILD 形状独立）✓；
+- 比较 `resource_status` / `metadata_ok` / `inner_exit` / `recorder_wait_returncode`↔`outer`
+  ＋ 既有的六字段身份（`SLOT_IDENTITY_FIELDS`）✓；
+- **null 与「未提供」分开**（缺键 ⇒ `the <label> holds no <field>` / `the terminal holds no <field>`）；
+  **已知整数与 bool/float 分开**（`same_fact` 比类型再比值）✓；
+- **不从坏 journal 回填期望**，**不改原 slot/原始记录的责任来强行一致** ✓。
+
+**正反例与首拒**：
+
+| 用例 | 前提 | 变异 | 首拒 | 覆盖的 consumer |
+|---|---|---|---|---|
+| admission `test_a_none_slot_that_contradicts_its_committed_terminal_is_refused` | 真实未合格运行：资源 DIRTY、槽 UNKNOWN/NONE、终态同样 DIRTY、inner/outer 都是整数、metadata 未认证 | 只改终态：`resource_status` DIRTY→CLEAN（**单看是合法形状**）／`inner_exit` 0→5（**合法但错的整数**）／`resource_status`→`SETTLED`／→42 | 前两条 ⇒ `the resource_status of the slot that the terminal binds contradicts the terminal that it binds` / `the inner_exit of …`；后两条 ⇒ `the resource of a terminal event is not a resource that the producer reports` | status（UNKNOWN）；**零新事件/租约/子进程**；还原后**四入口仍被 UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY 挡住**（`run` 4914、`begin-write` 4303、`rebind` 4538、`request-cancel` 4458；字面量由 §76.21 校正）、**owner 只等一次** ✓ |
+| handoff `test_an_unsettled_successor_whose_terminal_contradicts_its_slot_is_refused` | 完整旧包已冻结；真实 DIRTY/null/NONE 后继 B（**B 无 receipt、无 admitted**） | 只改 B 终态：`resource_status` DIRTY→CLEAN／`outer` 0→5 | `REJECTED_UNSTABLE_AUTHORITY: the resource_status of the slot that the terminal binds contradicts the terminal that it binds`（等待同理） | checker 全局门；**零下游读取**；还原后**旧 A 包仍可验**、**旧包与 release 的 SHA 未变**、B 仍无 receipt/admitted、**四入口与晚取消仍被挡住** ✓ |
+
+**未做**：**没有自动恢复**；**effective UNKNOWN 没有被读成「资源干净」** ✓。
+
+## 76.20.5 合法 shape 完整矩阵（本批不放宽任何一条）
+
+| 记录 | 字段 | 合法取值 | 本批新增的拒绝 |
+|---|---|---|---|
+| run-terminal | `phase` | `TOOL_RUNTIME` | 其余（含 BOOTSTRAP_CODE/null/42/缺键）拒绝 |
+| run-terminal | `release_sha256` | 严格 digest | 非 digest 拒绝 |
+| run-terminal | `owner_task` | 非空字符串 | 空串/非串/缺键拒绝 |
+| run-terminal | `run_id` / `capture_basename` | `is_safe_basename` | 否则拒绝 |
+| run-terminal | `command_id` | 非空字符串 | 否则拒绝 |
+| run-terminal | `generation` | 严格整数 ≥ 0 | 否则拒绝 |
+| run-terminal | `resource_status` | CLEAN / DIRTY / UNKNOWN | 其它枚举/类型拒绝 |
+| run-terminal | `metadata_ok` | 布尔 | 非布尔拒绝 |
+| run-terminal | `metadata_ok=True` | ⇒ CLEAN 且 inner/outer 都是严格整数 | 否则拒绝 |
+| run-terminal | `metadata_ok=False` | 资源可 CLEAN/DIRTY/UNKNOWN；退出可整数或 null；**outer 为 null ⇒ 资源必须是 UNKNOWN**（既有诚实门保留） | 违规组合拒绝 |
+| run-no-child | 全部 | 独立形状（`run_id` 须合法） | **不要求 run-terminal 字段** ✓ |
+| run-admitted | 身份七字段 | 同 run-terminal 的七条 | 同上 |
+| run-admitted | `receipt` | 非空字符串、basename = `<run_id>.json`、**平台可解释（无 NUL）** | NUL 路径/空/非串/别的 run 拒绝 |
+| run-admitted | `receipt_sha256` | 严格 digest | 否则拒绝 |
+| NONE 槽 ↔ 终态 | 资源/认证/退出/等待/六字段身份 | 逐字段**类型与值都相同** | 矛盾拒绝（null 与缺键分开） |
+
+## 76.20.6 两端对称与静态核（本机只做静态）
+
+| 项 | 结果 |
+|---|---|
+| 五个新 helper | AST 比对：**两端逐字节相同** ✓ |
+| 新 helper 调用次数 | runner / checker 各为 2/1/1/1/1 ⇒ **完全一致** ✓ |
+| `RUN_IDENTITY_PHASES` | 两端同值 `("TOOL_RUNTIME",)` ✓ |
+| 既有 helper 的调用次数 | 与 HEAD 相比**两端增减完全相同**（`_is_digest` +1/+1、`_is_strict_int` +2/+2、`is_safe_basename` +2/+2、`isinstance` +5/+5、`type` +2/+2）✓；唯 `len()` 计数 checker +4 / runner +0，**只因两端调用点写法不同**（checker 累加进共享 `problems` 故需比较前后长度，runner 直接返回列表）⇒ **判据本身逐字节相同** ✓ |
+| AST + `compile()` | 四文件通过 ✓ |
+| 未定义全局名 | 四文件 **[]**（只有模块 dunder `__file__`）✓ |
+| 类内重名 | admission **[]**、handoff **[]** ✓ |
+| 冻结用例名 | 对 HEAD **removed = []** ✓；新增 admission **5**、handoff **5**（3 用例 + 2 helper）✓ |
+| `commit_event` 参数表 | **未变** ⇒ 既有 mock 包装仍成立 ✓ |
+
+## 76.20.7 受影响的首拒矩阵（逐条给出条款与真实分支）
+
+本批**合法地移动了两处首拒**，原因是生产门真的变了，不是用例臆断：
+
+| 矩阵 | 字段 | 改前首拒 | 改后首拒 | 条款与真实分支 |
+|---|---|---|---|---|
+| handoff `earlier_refusal`（终态身份矩阵） | `phase` | `the phase of the admission event does not match the run` | `the phase of a terminal event is not a phase that the runner produces` | 运行 phase **没有第二个合法值**（`RUN_PHASE`），所以它不是关系而是**记录自己的形状**；终态先于 admission 被读到 ⇒ 形状门先拒 |
+| handoff `expected`（admission 身份矩阵） | `phase` | `the phase of the admission event does not match the run` | `the phase of an admission event is not a phase that the runner produces` | 同上，admission 分支的固有形状门在关系比较之前 |
+| admission / handoff `the_history_identity_message` | `phase` | 同上两条 | 按**被改的那条记录**给出形状措辞 | helper 新增 `action` 形参，指明是终态还是 admission |
+
+**同时把两个 helper 的 `release_sha256` 错值改成「合法但不同的 digest」**
+（handoff `rewrite_journal`：从**真实已提交值**派生，首字符不同 ⇒ 仍是合法 digest），
+使该矩阵继续测**关系**而不是被 digest 语法门拦下 ⇒ **矩阵的测量意图没有被换掉** ✓。
+`phase` 一列则**明确写成形状门**，并在该 helper 的文档串里写明「phase 没有第二个合法值，
+它不是关系」✓ ⇒ **不把类型错的反例称作合法类型的错值** ✓。
+
+## 76.20.8 测试名增删
+
+| 文件 | 改前 | 改后 | 新增 | 删除 |
+|---|---|---|---|---|
+| `tests/process/test_delivery_admission.py` | 224 | **227** | `test_a_pending_publication_whose_terminal_carries_an_illegal_phase_is_refused`、`test_a_publication_whose_receipt_declaration_cannot_be_interpreted_is_refused_by_every_entry`、`test_a_none_slot_that_contradicts_its_committed_terminal_is_refused`、`the_committed_terminal_of_this_run`、`break_the_committed_terminal` | **[]** |
+| `tests/process/test_delivery_handoff.py` | 124 | **127** | `test_a_committed_chain_whose_two_records_carry_the_same_illegal_phase_is_refused`、`test_an_open_publication_whose_terminal_carries_an_illegal_phase_is_refused_before_any_evidence`、`test_an_unsettled_successor_whose_terminal_contradicts_its_slot_is_refused`、`the_phase_of_a_committed_run`、`break_the_phase_of_the_records_of_a_run` | **[]** |
+
+## 76.20.9 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰六路径** ✓；helper `292d8615…` **未变** ✓；合同/pins/observer/recorder/B/旧 capture **未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓ |
+| 五源实 SHA256 | `tools/run-delivery.py` `956c548a79a6b25c16bad861143de16ff3eebdd48b3fe190d8e77d17b9e8aba1`；`tools/check-delivery-spec.py` `1edd074b39fb8e9c420a9d5fb4dc88bf266d20f90ca5179568b482c9dcd19283`；`tests/process/test_delivery_admission.py` `713dad96854be5a693d963cb478333b5c76154d136acd4d1f8fdeaf9d2dfd8a7`；`tests/process/test_delivery_handoff.py` `0b9249b7246e20a6cfb45281ec6cd727fb445e14760c5b4d9a777b3a7897b654`；helper `292d861548c6e1ada009e98642e6b28107ad9abbcd08f204dec3a0ec140da326`（只读未变） |
+| 动态验证 | **全 NOT_RUN**（本票没有跑过任何测试、self-test、CLI、helper、observer、recorder、真实 FS）⇒ **不是 PASS** ✓ |
+| 未解决限制 | ① `admission` 的身份形状门在**关系比较之前**，故 `run_id` 的**非 basename** 错值会先由形状门拒（既有措辞只在**合法 basename** 的错值下仍为首拒）⇒ 已在矩阵里按 action 分别给出措辞；② `run-admitted` 的身份形状门在真实链路上**被终态的形状门遮蔽**（同相位时终态先拒）⇒ 属**第二道防线**，已在用例里用「两条记录同相位」的变体直接命中终态形状门；③ 未加「读旧 release 来判形状」；④ `metadata_ok=True ⇒ CLEAN` 依赖生产不变量（`resource_status != CLEAN ⇒ metadata_ok=False`），若将来允许「已认证但未清理」需重开此项；⑤ PENDING/COMMITTED 槽的资源/认证一致性仍由既有 `terminal_publication_problems` 承担，本批**未**把它扩到资源字段 |
+| 签署 | **不签 L2 / 阶段 / 业务 PASS** ✓；**060 的旧字节 L1 绿态不顶替新字节的验收** ✓ |
+
+# §76.21 · 061前静态补齐：新 NONE 测试再次误拼 HOLLS
+
+Task `task_7d4a27545e7d` / Dispatch `ctx_90b9c32eb61c`。基线 HEAD
+`f6392197c5b680808d36c6e96a8a7cd1e06c45c8` ✓，分支 `agent-driven/main-a-integration` ✓；
+**六路径保持 dirty**（060 的六个改动仍在工作树里）✓；**未 Git、未 reset/stash/clean/checkout** ✓。
+**本票只写三路径**：`tests/process/test_delivery_admission.py`（新增期望表的**最小字面量校正**）、
+`docs/process/proc-0/OWN_L2_REPAIR_REPORT.md`、`docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` ✓；
+**生产两源 / checker / handoff 测试 / helper / 合同 / pins / 原 observer / recorder / B / 旧 capture 全部只读** ✓。
+
+## 76.21.0 输入事实（MAIN 指出的问题）
+
+- MAIN 已读新增 validators 与测试 grep：`tests/process/test_delivery_admission.py` 的
+  `test_a_none_slot_that_contradicts_its_committed_terminal_is_refused` 里，
+  **10129 / 10131 / 10132** 三处期望表再次写成 **`UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY`**，
+  而**生产一律是 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`** ⇒ **这三处是会被执行的错拼**，
+  **不是历史引用** ⇒ **不得改生产去迁就笔误**。
+- 生产者的确切字面量（`tools/run-delivery.py`）：**5 处** `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`
+  （4304 begin-write、4458 request-cancel、4539 rebind、4915 run、5590 目标阻塞理由），
+  **0 处** `HOLLS` ✓ ⇒ 错拼只在新测试里 ✓。
+
+## 76.21.1 本票的改动：**恰三处字面量**，不动任何别的东西
+
+| 位置 | 改前 | 改后 |
+|---|---|---|
+| admission `10129`（`begin-write`） | `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY` | **`UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`** |
+| admission `10131`（`rebind`） | `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY` | **`UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`** |
+| admission `10132`（`request-cancel`） | `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY` | **`UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`** |
+
+- **生产零改动** ✓；**夹具零改动** ✓；**期望的严格性零放宽** ✓
+  （原句是「只允许这些具体错误」，校正后仍是这四个**具体**理由，不是宽 OR）✓；
+- **旧 §76 记录里作为“被纠正的误拼”被引用的两处 `HOLLS` 保持原样**
+  （handover `3091`、`3234` 与 report `9228`、`9256`、`9658` 均为**历史引用**）✓；
+  **只有本批新增的错误承诺被更正**：report §76.20.4 表里那处「四入口仍被 `…HOLLS…` 挡住」
+  改为 `…HOLDS…` 并补上四个生产行号 ✓。
+- **已发出的 060 交还正文里同一处散文拼写无法改写**（消息已送达 `msg_ede0d0bb06da`）⇒
+  **以本节为准** ✓，在此如实记录。
+
+## 76.21.2 静态扫：本批新增/改动测试代码里的**全部**原因常量 → 生产精确字面量
+
+扫法：AST 取 060 新增/改动的九个测试与 helper（admission 三个用例 + 三个 helper、
+handoff 三个用例 + 三个 helper + `rewrite_journal`），抽出全部形如 `^[A-Z][A-Z0-9_]{4,}$` 的字符串常量，
+再逐个对生产的确切字面量核对 ⇒ **唯一错拼就是本票那三处** ✓。
+
+| 期望常量 | 生产出处 | 判定 |
+|---|---|---|
+| `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` | 4304 / 4458 / 4539 / 4915 / 5590 | ✓（**本票校正后的字面量**） |
+| `JOURNAL_HISTORY_UNRESOLVED` | 1806 / 1811 / 3737 | ✓ |
+| `NO_WRITE_LEASE` | 4378 / 4382 | ✓ |
+| `REBIND_NOT_A_NEW_RELEASE` | 4545 | ✓ |
+| `RECEIPT_PENDING` | 5658 及状态里的 `blocked_reason` | ✓ |
+| `AUTHORITY_HISTORY_UNRESOLVED` | status 的 `blocked_reason`（4238 等）与多处 AdmissionError | ✓ |
+| `ALREADY_TERMINAL` | request-cancel 的 `result` 值（4485） | ✓ |
+| `BLOCKED` / `READY` / `UNKNOWN` | status 的 `admission` 取值 | ✓（状态值，不是 reason） |
+| `TOOL_RUNTIME` / `BOOTSTRAP_CODE` / `OTHER_PHASE` | phase 取值 | ✓（`OTHER_PHASE` 是**故意非法**的变异值） |
+| `CLEAN` / `DIRTY` / `UNKNOWN` / `SETTLED` | 资源取值 | ✓（`SETTLED` 是**故意非法**的变异值） |
+| `PENDING` | 槽的 publication 取值 | ✓ |
+| （handoff 侧）`REJECTED_JOURNAL_BROKEN` / `REJECTED_UNSTABLE_AUTHORITY` | checker 的两处前缀（**1491** 与 **1726**） | ✓ |
+
+⇒ **本批没有任何别的错拼** ✓；handoff 侧本批**没有新增任何 reason 常量**（只新增 phase/资源两类措辞）
+✓。
+
+## 76.21.3 逐入口的首拒顺序：**入口读 slot 先挡** vs **actual append 再读历史**
+
+NONE 槽那个用例里，矩阵是在**还原后的合法历史**上跑的 ⇒ 入口在**读历史之前**就被槽挡住：
+
+| 入口 | 生产者先读什么 | 首拒 | 行 |
+|---|---|---|---|
+| `run` | `publication_block` → `slot_is_unknown` | `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` | 4911 → 4914 |
+| `begin-write` | `publication_block` → `pending_audit` → `slot_is_unknown` | 同 | 4297 → 4303 |
+| `end-write` | 租约 | `NO_WRITE_LEASE` | 4378 / 4382 |
+| `rebind` | `publication_block` → 租约 → `slot_is_unknown` | 同（**在 `REBIND_NOT_A_NEW_RELEASE` 4545 之前**） | 4533 → 4538 |
+| `request-cancel` | 槽的 run_id/owner → 槽 phase 为 UNKNOWN | 同 | 4458 |
+| **actual append 才读历史** | `commit_event` → `committed_journal_records` | `JOURNAL_HISTORY_UNRESOLVED` | 1797 / 1806 / 1811 |
+
+⇒ **两者分清**：**入口先读槽**（资源未结算 ⇒ 四个入口由 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 挡住，
+**根本走不到 append**）；**append 才读历史**（历史被篡改时才是 `JOURNAL_HISTORY_UNRESOLVED`）✓。
+**除拼写外没有真实首拒冲突** ✓：NONE 槽那个用例里被篡改的历史只在**变体循环**中被 status 读到
+（`status` 报 UNKNOWN 并点名槽与终态的矛盾），矩阵跑的是**还原后**的字节 ⇒ 槽的理由才是首拒 ✓；
+**原 slot/raw 责任与实际 commit 首拒没有混谈** ✓。
+
+## 76.21.4 新 consumer 对**旧** B1/B2/B3 首拒的影响（逐门核）
+
+| 060 新门 | 落点 | 可能被它先拒的旧用例 | 旧首拒是否变化 |
+|---|---|---|---|
+| `run_identity_shape_problems`（终态） | runner `journal_record_problems` 的 run-terminal 分支；checker **1598**（终态）/ **1623**（admission） | 两套件身份矩阵的 **phase 一列** | **变**（运行 phase 无第二个合法值 ⇒ 它是形状不是关系）：§76.20.7 已按条款与真实分支更新措辞并记录 ✓ |
+| `run_identity_shape_problems`（admission） | runner 同，run-admitted 分支；checker **1623** | 同上（admission 侧） | **变**（同上，措辞按被改记录分别给出） ✓ |
+| `run_terminal_shape_problems` | 同，终态分支 | 旧用例中对终态 `metadata_ok`/`resource_status` 的变异 | **不变**：① 缺键由**既有 required 形状**先拒；② `inner_exit`/`outer` 为 null 或类型错由**既有诚实门**（inner/outer 循环）先拒；③ `metadata_ok=False` 本身**是合法形状**（合法未合格 CLEAN/NONE、UNKNOWN/NONE 仍可解析） ⇒ 无旧首拒被抢 ✓ |
+| `receipt_declaration_problems` | admission 分支的声明层 | 旧收据声明矩阵（admission/handoff 各一） | **不变**：缺键由 required 形状先拒；空串、非字符串、别的 run basename、digest 各条**既有措辞逐字保持**，只**多了一条 NUL 规则** ✓ |
+| `slot_observation_problems` + NONE 槽身份比较 | `validate_slot_anchor` / `check_slot_anchor` | 旧用例中 publication 不是 PENDING/COMMITTED 且锚点是 run-terminal 的场景 | **不变**：**真实历史里槽与终态同源同值**（槽 5556-5562 ↔ 终态 5579-5582；身份更是**终态直接取槽的字段** 5661-5662）⇒ 只有被篡改的历史才触发矛盾 ✓；**NO_CHILD 锚点不要求 run-terminal 字段**（5064-5065 的 NO_CHILD 槽） ✓ |
+| B3 self-test 的 31 条拒绝 | `checker.self_test()` 的合成夹具 | — | **不变**：合成终态/admission 的七字段与资源形状**逐条合法**（phase TOOL_RUNTIME、digest、safe basename、CLEAN + 已认证 + 整数退出）；唯一的 journal 变异 `terminal_event_metadata_not_ok`（`metadata_ok=False`）**是合法形状** ⇒ 仍是既有那条「does not certify its metadata」 ✓ |
+
+⇒ **除 phase 一列（已按 §76.20.7 记录并更新）外，旧 B1/B2/B3 的首拒没有因本批新门而移动** ✓。
+
+## 76.21.5 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰三路径** ✓；生产两源 / checker / handoff / helper / 合同 / pins / observer / recorder / B / 旧 capture **未动** ✓ |
+| 改动量 | admission **恰三处字面量** + report 一处新承诺的字面量与行号 ✓；**生产零改动** ✓ |
+| AST + `compile()` | admission 与两份 OWN 通过 ✓；四个源码/测试文件全部通过 ✓ |
+| 未定义全局名 | 四文件 **[]** ✓ |
+| 类内重名 | admission **[]**、handoff **[]** ✓ |
+| 冻结用例名 | 对 HEAD **removed = []** ✓；本票**未增删任何用例** ✓ |
+| 动态验证 | **全 NOT_RUN**（本票没有跑过任何测试、self-test、CLI、helper、observer、recorder、真实 FS）⇒ **不是 PASS** ✓ |
+| 签署 | **不签 L2 / 阶段 / 业务 PASS** ✓；**060 旧字节的 L1 绿态不顶替本批新字节的验收** ✓ |
+
+# §76.T · post061 两套件 phase 诊断标签定点修正（生产冻结）
+
+Task `task_b97273f87e44` / Dispatch `ctx_060842dc908a`。基线 HEAD
+`f6392197c5b680808d36c6e96a8a7cd1e06c45c8` ✓，分支 `agent-driven/main-a-integration` ✓；
+**六路径保持 dirty**（060/061-prep 的改动仍在工作树里）✓、**061 失败六件仍在**（未清理未覆盖）✓、
+**index empty** ✓、**未 Git** ✓。
+**本票只写四路径**：`tests/process/test_delivery_admission.py`、`tests/process/test_delivery_handoff.py`、
+`docs/process/proc-0/OWN_L2_REPAIR_REPORT.md`、`docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` ✓；
+**生产两源 / checker / helper / 合同 / pins / observer / recorder / B / 旧 capture 全部只读** ✓。
+
+## 76.T.0 输入事实（061 实测与 MAIN 的复核）
+
+- **061 的实测**（grant061，Task `task_386d7767fafa` / Dispatch `ctx_b7030fdb6fa9`）：
+  **B1 = 227 tests / 1 failure / 0 error**（Ran 227 tests in 58.703s，FAILED (failures=1)），
+  observer outer 2 ⇒ 按 failure_policy **B2 与 B3 NOT_RUN**；**656+8+OWN 跑前跑后零漂移** ✓。
+- **唯一失败**：`test_a_publication_whose_admission_carries_another_identity_is_refused`（field='phase'）。
+  实际 history_problems 是 `['the phase of an admission event is not a phase that the runner produces']`，
+  而期望串是 `the phase of a admission event …` ⇒ **期望永不匹配**。
+- **根因**：两个套件的 `the_history_identity_message` 用
+  `"the phase of a %s event is not a phase that the runner produces" % ("terminal" if … else "admission")`
+  拼装 ⇒ action 为 run-admitted 时拼出 **"a admission"**；
+  **生产两端的标签是 "an admission event"**（`tools/run-delivery.py:2403`、
+  `tools/check-delivery-spec.py:1623`；终态是 "a terminal event"，2403 之邻的 2386 与 checker 1598）。
+- ⇒ **生产行为正确**（非法 phase 被形状门按设计拒绝、措辞正确），**226 个用例全过**；
+  **B2 会命中同一处**（handoff 5920）——那是**静态判定**，B2 因 B1 非零而未跑。
+
+## 76.T.1 修法：**两条完整字面量**，不再有会拼错冠词的模板
+
+| 位置 | 改前 | 改后 |
+|---|---|---|
+| admission `the_history_identity_message` 的 phase 分支 | `"the phase of a %s event is not a phase that the runner produces" % ("terminal" if action == "run-terminal" else "admission")` | **两条完整字面量**：`action == "run-terminal"` ⇒ `the phase of a terminal event is not a phase that the runner produces`；否则 ⇒ `the phase of an admission event is not a phase that the runner produces` |
+| handoff `the_history_identity_message` 的 phase 分支 | 同上 | 同上（**两套件同步**） |
+
+- **不改生产文案迁就测试** ✓；**不改其他字段的专用首拒** ✓（run_id 与其余六字段的措辞一字未动）；
+- **不用 OR / 任意 problem** ✓（仍是精确串的 `in` 判定）；
+- **两套件的该 helper 现在逐字节相同** ✓（admission 9546、handoff 5903；AST 取函数体比对为 True）；
+  为此把 admission 那份 helper 的**文档串折行**对齐到 handoff 的一份（**只改折行，无行为变化**）✓。
+
+## 76.T.2 静态扫：本批新增的每个动态文案按**完整实参展开**后与生产逐条比对
+
+做法：把生产的 **label + 模板**表按每个实参展开成**完整串**（不是片段存在），
+再把 060 批新增/改动测试代码里的每条**像生产措辞**的期望串与之**整串比对**。
+
+| 生产来源（label + 模板） | 展开后 | 本批期望 |
+|---|---|---|
+| `run_identity_shape_problems(detail, "a terminal event")` 的 `the phase of %s is not a phase that the runner produces` | the phase of a terminal event is not a phase that the runner produces | admission 9886-9892、handoff 966/6635/6703 ✓ **整串相符** |
+| `run_identity_shape_problems(detail, "an admission event")` 的同一模板 | the phase of **an** admission event is not a phase that the runner produces | handoff 1048（矩阵字面量）✓ **整串相符**；**helper 改前是 "a admission" ✗ ⇒ 本票修正** |
+| `run_terminal_shape_problems(detail, "a terminal event")` | the resource of a terminal event is not a resource that the producer reports | admission 10082/10086 ✓ |
+| `receipt_declaration_problems(…, "an admission event")` | the receipt of an admission event names a path that the platform cannot interpret 等三条 | 两套件的收据声明矩阵 ✓ |
+| `slot_observation_problems(…, "the slot that the terminal binds")` | the resource_status / inner_exit of the slot that the terminal binds contradicts the terminal that it binds | admission 10075/10078、handoff 6811 ✓ |
+| `run_identity_problems(…, "the admission event")` 的 `the %s of %s does not match the run` | the phase of the admission event does not match the run 等 | 两套件的其余六字段 ✓ **模板与展开都相符** |
+| 既有 required 形状 `the %s of a %s event is missing`（label ∈ terminal/admission/no child） | the receipt of **a** admission event is missing / the receipt_sha256 of a admission event is missing | 两套件的收据声明矩阵 **按生产原样保留** ✓（生产自己就是这个冠词，见 `tools/run-delivery.py:2346`） |
+
+⇒ **修正后本批没有任何一条生产措辞的期望与生产的整串不符** ✓
+（余下 11 条“像措辞”的串是断言消息与上面那条模板本身，**不是**期望串）✓。
+
+## 76.T.3 标签必须准确区分（terminal / admission / no child）
+
+| 生产标签 | 用在哪 | 本批期望 | 判定 |
+|---|---|---|---|
+| `a terminal event` | `run_identity_shape_problems` / `run_terminal_shape_problems` 的终态分支（runner 2386、checker 1598） | terminal 的 phase 与资源措辞 | ✓ 精确 |
+| `an admission event` | 同两个 helper 的 admission 分支（runner 2403、checker 1623）与 `receipt_declaration_problems`（runner 2450、checker 1697） | admission 的 phase 与收据声明措辞 | ✓ 精确（本票修正的就是这一条） |
+| `terminal` / `admission` / `no child` | 既有 required 形状的 label（runner 2346、checker 1548） | 缺键措辞（含生产自己的 "a admission"） | ✓ **按生产原样保留，未做文法美化** |
+| `the slot that the terminal binds` | `slot_observation_problems` 的 label | 槽与终态矛盾措辞 | ✓ 精确 |
+
+## 76.T.4 B3 self-test 的逐变体首拒静态核（只读 checker，未越界改）
+
+self-test 的 31 条拒绝里**只有三个 mutator 动 authority 的 journal**：
+
+| mutator | 动什么 | 新门会不会先拒 | 判定 |
+|---|---|---|---|
+| `rebind_runtime_capture` | 只重算 **digest** 字段（capture_digests / sidecar_sha256 / credential_sha256 / receipt_sha256） | **不会**：身份七字段与资源/认证字段一字未动 ⇒ 形状门不触发 | ✓ 既有首拒不变 |
+| `terminal_event_metadata_not_ok` | 终态 `metadata_ok=False` | **不会**：**未认证本身是合法形状**（合法未合格 CLEAN/NONE、UNKNOWN/NONE 仍可解析）⇒ 形状门不触发 | ✓ 仍是「the terminal that the admission event binds does not certify its metadata」 |
+| `broken_journal_line` | 追加一行坏 JSON | **不会**：解码先失败 | ✓ 仍是「REJECTED_JOURNAL_BROKEN」 |
+
+其余 28 条 mutator **不动 journal**（只动 packet、sidecar、credential、receipt、state）⇒
+新门不在它们的路径上 ✓；`committed_head_names_no_event` 动的是 **state**（状态关系先于 journal 被读）✓。
+⇒ **B3 逐变体首拒没有实际冲突，本票无第二张清单要交给 MAIN** ✓。
+
+## 76.T.5 本票 diff 的机器证明
+
+| 路径 | 改前 SHA（061-prep 交还值） | 改后 SHA | 复原验证 |
+|---|---|---|---|
+| `tests/process/test_delivery_admission.py` | `c7221688908d51acc476ce5b7723012e6dd6371caa8b5e5ba3897fcbf95b6c17` | 见交还消息 | **把该 helper 复原后整文件 SHA 恰为改前值** ⇒ 本票对该文件的改动**只有那个 helper** ✓ |
+| `tests/process/test_delivery_handoff.py` | `0b9249b7246e20a6cfb45281ec6cd727fb445e14760c5b4d9a777b3a7897b654` | 见交还消息 | **把 phase 分支复原后整文件 SHA 恰为改前值** ⇒ 本票对该文件的改动**只有那个分支** ✓ |
+| 两份 OWN | — | 见交还消息 | 本票追加 §76.T / §76.T 两节 ✓ |
+
+⇒ **生产零改动、checker 零改动、helper 零改动、合同/pins/observer/recorder/B/旧 capture 零改动** ✓。
+
+## 76.T.6 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰四路径** ✓；生产两源 / checker / helper / 合同 / pins / observer / recorder / B / 旧 capture **未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓；未定义全局名 **[]** ✓；类内重名 **[]** ✓ |
+| 冻结用例名 | 对 HEAD **removed = []** ✓；**227 / 127 清单不变**（本票未增删任何用例）✓ |
+| 原文与副作用 | 原 case、finally 原字节还原、零副作用断言**一字未动** ✓；只有 helper 的措辞串变 ✓ |
+| 动态验证 | **全 NOT_RUN**（本票没有跑过任何测试、self-test、CLI、helper、observer、recorder、真实 FS）⇒ **不是 PASS** ✓ |
+| 061 的原件 | capture 六件、sidecar、owner-claim、state_root **全部保留未清理** ✓；656+8+OWN 零漂移 ✓ |
+| 签署 | **不签 L2 / 阶段 / 业务 PASS** ✓；**061 的 B1 绿/红都不顶替本批新字节的验收**（本批未跑）✓ |

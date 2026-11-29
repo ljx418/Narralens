@@ -58,6 +58,13 @@ FAKE_IDENTITY = {
     "pid": 4242, "state": "S", "ppid": 1, "pgid": 4242, "sid": 4242, "start_ticks": 99,
 }
 
+# The sentinel of a key that is **deleted** from a committed record.  It is
+# not a null: a null is a value that a record really carries and it is
+# written as a null in the JSON, while this sentinel means that the key is
+# not there any more.  The two obligations are different and the fixture
+# never turns one into the other.
+_REMOVED = object()
+
 
 def load_tool(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -9239,6 +9246,11 @@ class RunnerCase(unittest.TestCase):
         same syntax.  Only the value of the field is another one, so the
         mutation cannot be refused by a type gate instead of the relation
         that this case measures.
+
+        The phase is the one field without a second legal value: the runner
+        only ever produces TOOL_RUNTIME, so a phase that it never produces
+        is refused by the shape of the record that carries it.  That field
+        is therefore measured by the shape and its own wording says so.
         """
         return (("release_sha256", "b" * 64),
                 ("owner_task", "another-owner"),
@@ -9531,15 +9543,34 @@ class RunnerCase(unittest.TestCase):
                                  "%s: the restored reason is the receipt: %s"
                                  % (field, restored))
 
-    def the_history_identity_message(self, field):
+    def the_history_identity_message(self, field, action="run-terminal"):
         """The diagnostic that the history layer produces for one field.
 
         The admission event of that run is already committed and it binds
         the terminal that this case changes: the run of the terminal is
         checked first and the identity of the run is checked after it.
+
+        The phase of a run is a fact of the run itself and the runner only
+        ever produces TOOL_RUNTIME: a phase that it never produces is
+        refused by the **shape** of the record that carries it, before
+        that record is compared with any other one.  There is no second
+        legal phase, so this field is not a relation and it is not
+        measured as one.  The wording names the record that refuses it.
         """
         if field == "run_id":
             return "the admission event binds a terminal of another run"
+        if field == "phase":
+            # The producer names the record with its **complete** label and
+            # builds the wording from that label: "a terminal event" and
+            # "an admission event" are two different labels and the article
+            # belongs to the label, not to the template.  Both complete
+            # messages are written out here, so that no template can put
+            # the wrong article in front of a word that never takes it.
+            if action == "run-terminal":
+                return ("the phase of a terminal event is not a phase "
+                        "that the runner produces")
+            return ("the phase of an admission event is not a phase "
+                    "that the runner produces")
         return "the %s of the admission event does not match the run" % field
 
     def test_a_published_history_whose_terminal_carries_another_identity_is_refused(self):
@@ -9611,8 +9642,10 @@ class RunnerCase(unittest.TestCase):
 
         The mutation is proved: exactly the admission event of this run
         changed, its identity is untouched and the terminal of the run
-        keeps its own bytes.  A value of None removes the field: a key
-        that is not there any more is not a fact of another type.
+        keeps its own bytes.  A value of _REMOVED removes the field:
+        a key that is not there any more is not a fact of another type.
+        A value of None writes an **actual null**, which is a value of the
+        field and not a missing key: the two obligations are never merged.
         """
         journal = self.authority / run_delivery.JOURNAL_FILENAME
         records = [json.loads(line) for line in
@@ -9621,7 +9654,7 @@ class RunnerCase(unittest.TestCase):
         for record in records:
             if record.get("action") == "run-admitted":
                 detail = dict(record.get("detail") or {})
-                if value is None:
+                if value is _REMOVED:
                     detail.pop(field, None)
                 else:
                     detail[field] = value
@@ -9643,16 +9676,34 @@ class RunnerCase(unittest.TestCase):
         the admission event and the present but wrong one by the
         declaration of the receipt.  The two are never merged into one
         wording and the deletion is never turned into a null.
+
+        The declaration of the receipt is a path that the platform has to
+        be able to interpret: a path with a NUL inside it is not a path at
+        all and it is refused in the declaration itself, without reading
+        it.  The basename of the declaration is the name of the run and a
+        declaration of another run names another receipt.
         """
-        return (("a missing receipt path", "receipt", None,
+        receipts = str(self.authority / "receipts")
+        return (("a missing receipt path", "receipt", _REMOVED,
                  "the receipt of a admission event is missing"),
-                ("a null receipt path", "receipt", "",
+                ("a null receipt path", "receipt", None,
+                 "the receipt of an admission event names no receipt"),
+                ("an empty receipt path", "receipt", "",
                  "the receipt of an admission event names no receipt"),
                 ("a receipt path of another type", "receipt", 42,
                  "the receipt of an admission event names no receipt"),
-                ("a missing receipt digest", "receipt_sha256", None,
+                ("a receipt path that the platform cannot interpret", "receipt",
+                 receipts + "/bro\x00ken/run-a.json",
+                 "the receipt of an admission event names a path that the platform "
+                 "cannot interpret"),
+                ("the receipt of another run", "receipt",
+                 receipts + "/run-other.json",
+                 "the receipt of an admission event names the receipt of another run"),
+                ("a missing receipt digest", "receipt_sha256", _REMOVED,
                  "the receipt_sha256 of a admission event is missing"),
-                ("a null receipt digest", "receipt_sha256", "",
+                ("a null receipt digest", "receipt_sha256", None,
+                 "the receipt digest of an admission event is not a digest"),
+                ("an empty receipt digest", "receipt_sha256", "",
                  "the receipt digest of an admission event is not a digest"),
                 ("a receipt digest of another type", "receipt_sha256", 42,
                  "the receipt digest of an admission event is not a digest"),
@@ -9709,7 +9760,7 @@ class RunnerCase(unittest.TestCase):
                 # The run of the terminal is checked before the identity of
                 # the run: the run id has its own wording.
                 self.assert_the_authority_refuses_the_broken_proof(
-                    self.the_history_identity_message(field))
+                    self.the_history_identity_message(field, "run-admitted"))
 
     def test_a_publication_whose_admission_declares_no_real_receipt_is_refused(self):
         """The proof of a publication declares the receipt of that run.
@@ -9732,13 +9783,368 @@ class RunnerCase(unittest.TestCase):
                 journal.write_bytes(original)
                 changed = self.change_the_field_of_the_committed_admission(field, value)
                 detail = changed.get("detail") or {}
-                if value is None:
+                if value is _REMOVED:
                     self.assertNotIn(field, detail,
                                      "%s: the key is really gone: %s" % (label, detail))
                 else:
                     self.assertEqual(detail.get(field), value,
                                      "%s: the declaration really changed: %s" % (label, detail))
                 self.assert_the_authority_refuses_the_broken_proof(named)
+
+    # ------------------------------------------------------------------
+    # P060: the intrinsic shape of a run, an interpretable receipt
+    # declaration and the observation that the slot and the terminal
+    # hold together
+    # ------------------------------------------------------------------
+
+    def the_committed_terminal_of_this_run(self):
+        """The committed terminal of this run, read from the real journal."""
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        for line in journal.read_text().splitlines():
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            if record.get("action") == "run-terminal":
+                return record
+        raise AssertionError("the journal holds no terminal of this run")
+
+    def break_the_committed_terminal(self, field, value):
+        """Break exactly one field of the committed terminal of this run.
+
+        The mutation is proved: exactly the terminal of this run changed,
+        every other field of its detail keeps its value and the identity
+        of the record (its event id and its sequence) is untouched.  A
+        value of _REMOVED removes the key: a key that is not there any
+        more is not a fact of another type.  A value of None writes an
+        **actual null**, which is a value of the field and not a missing
+        key.
+        """
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_text()
+        records = [json.loads(line) for line in original.splitlines() if line.strip()]
+        changed = []
+        for record in records:
+            if record.get("action") != "run-terminal":
+                continue
+            detail = dict(record.get("detail") or {})
+            before = dict(detail)
+            if value is _REMOVED:
+                detail.pop(field, None)
+            else:
+                detail[field] = value
+            record["detail"] = detail
+            changed.append((record, before, detail))
+        self.assertEqual(len(changed), 1,
+                         "the journal holds exactly one terminal of this run")
+        record, before, detail = changed[0]
+        for other in sorted(before):
+            if other == field:
+                continue
+            self.assertEqual(detail.get(other), before.get(other),
+                             "%s: the field %s is untouched" % (field, other))
+        self.assertTrue(record.get("event_id"),
+                        "the terminal keeps its identity: %s" % record)
+        journal.write_text("".join(
+            json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n"
+            for item in records))
+        return record
+
+    def test_a_pending_publication_whose_terminal_carries_an_illegal_phase_is_refused(self):
+        """The phase of a run is a fact of the run itself.
+
+        The premise is a real run whose terminal was really committed,
+        whose own lock was released and whose receipt could not be
+        written: the publication of the slot stays open, the state is
+        blocked by the receipt and the history holds no admission event
+        at all.  Only the phase of the committed terminal changes: into a
+        phase that the runner never produces, into a null, into a value
+        of another type or into no value at all.
+
+        The phase of a run is proved without reading any release and
+        before the terminal is compared with any other record, so the
+        history is broken at once.  The status reports the broken
+        history, the real request-cancel refuses to append its late
+        cancellation, and nothing is written: no event, no lease and no
+        second child.  The legal late cancellation of the same anchor
+        still works once the real bytes are back.
+        """
+        def failing_the_receipt(*args, **kwargs):
+            raise OSError(5, "the receipt could not be written")
+
+        with mock.patch.object(run_delivery, "_write_receipt", failing_the_receipt):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "PENDING",
+                         "the publication of the slot stays open: %s" % state)
+        self.assertEqual(state.get("blocked_reason"), "RECEIPT_PENDING",
+                         "the reason of the authority is the receipt: %s" % state)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions,
+                         "the history holds no admission event: %s" % actions)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        real_phase = (self.the_committed_terminal_of_this_run().get("detail")
+                      or {}).get("phase")
+        self.assertEqual(real_phase, "TOOL_RUNTIME",
+                         "the phase of the run is the phase of the release: %s" % real_phase)
+        variants = (
+            ("the phase of the bootstrap observer", "BOOTSTRAP_CODE",
+             "the phase of a terminal event is not a phase that the runner produces"),
+            ("another phase that the runner never produces", "OTHER_PHASE",
+             "the phase of a terminal event is not a phase that the runner produces"),
+            ("a null phase", None,
+             "the phase of a terminal event is not a phase that the runner produces"),
+            ("a phase of another type", 42,
+             "the phase of a terminal event is not a phase that the runner produces"),
+            ("no phase at all", _REMOVED,
+             "the phase of a terminal event is missing"),
+        )
+        try:
+            for label, value, named in variants:
+                with self.subTest(phase=label):
+                    # Every round starts from the same original bytes: no
+                    # round inherits the phase that a previous round broke.
+                    journal.write_bytes(original)
+                    changed = self.break_the_committed_terminal("phase", value)
+                    detail = changed.get("detail") or {}
+                    if value is _REMOVED:
+                        self.assertNotIn("phase", detail,
+                                         "%s: the key is really gone: %s" % (label, detail))
+                    else:
+                        self.assertEqual(detail.get("phase"), value,
+                                         "%s: the phase really changed: %s" % (label, detail))
+                    self.assertNotEqual(detail.get("phase"), real_phase,
+                                        "%s: the phase is another one than the real one"
+                                        % label)
+                    # The baseline is taken after the mutation of the
+                    # fixture: the refused entries are measured against the
+                    # history that they really find.
+                    baseline = self.the_journal_baseline("the broken phase")
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                    self.assertEqual(status.get("admission"), "UNKNOWN",
+                                     "%s: the authority is not proven: %s" % (label, status))
+                    self.assertEqual(status.get("blocked_reason"),
+                                     "AUTHORITY_HISTORY_UNRESOLVED",
+                                     "%s: the reason of the authority: %s" % (label, status))
+                    problems = status.get("history_problems") or []
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the history names the phase: %s" % (label, problems))
+                    code, refused = self.cli("request-cancel", "--run-id", "run-a")
+                    self.assertEqual(code, 2,
+                                     "%s: the late cancellation is refused: %s"
+                                     % (label, refused))
+                    self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                                     "%s: the broken history refuses the entry: %s"
+                                     % (label, refused))
+                    refused_problems = ((refused.get("detail") or {}).get("problems") or [])
+                    self.assertTrue(any(named in problem for problem in refused_problems),
+                                    "%s: the history names the phase: %s"
+                                    % (label, refused_problems))
+                    self.assert_the_refused_entry_wrote_nothing(baseline)
+                    self.assertEqual(len(self.fake.calls), 1,
+                                     "%s: no second child is started: %s"
+                                     % (label, self.fake.calls))
+                    after = self.state()
+                    self.assertIsNone(after.get("write_lease"),
+                                      "%s: no lease is taken: %s" % (label, after))
+                    actions = [record.get("action")
+                               for record in run_delivery.read_journal(self.authority)]
+                    self.assertNotIn("request-cancel-already-terminal", actions,
+                                     "%s: no late cancellation is written: %s"
+                                     % (label, actions))
+            # The positive control: the real bytes of the same anchor are
+            # accepted again and the late cancellation of that very anchor
+            # is still the legal one.
+            journal.write_bytes(original)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertEqual(status.get("admission"), "BLOCKED",
+                             "the restored authority is the blocked one: %s" % status)
+            self.assertEqual(status.get("history_problems"), None,
+                             "the restored history has no contradiction: %s" % status)
+            code, payload = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 0, "the legal late cancellation is accepted: %s" % payload)
+            self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                             "the late cancellation of the same anchor: %s" % payload)
+        finally:
+            journal.write_bytes(original)
+
+    def test_a_publication_whose_receipt_declaration_cannot_be_interpreted_is_refused_by_every_entry(self):
+        """The declaration of the receipt is a path that the platform can read.
+
+        The premise is a run that really published itself: its admission
+        event is committed and it declares the receipt of that run.  Only
+        the declaration of the receipt changes, into a path whose
+        directory carries a NUL: the basename of the declaration stays
+        exactly the name of the run, so the declaration alone is broken.
+
+        A path that the platform cannot interpret is refused in the
+        declaration itself and it is never read.  Every write entry of the
+        authority refuses it and none of them writes an event, a lease or
+        a child.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        broken_path = str(self.authority / "receipts") + "/bro\x00ken/run-a.json"
+        try:
+            journal.write_bytes(original)
+            changed = self.change_the_field_of_the_committed_admission(
+                "receipt", broken_path)
+            detail = changed.get("detail") or {}
+            self.assertEqual(detail.get("receipt"), broken_path,
+                             "the declaration really changed: %s" % detail)
+            self.assertEqual(os.path.basename(broken_path), "run-a.json",
+                             "the basename of the declaration stays the name of the run")
+            state_bytes = (self.authority / run_delivery.STATE_FILENAME).read_bytes()
+            journal_bytes = journal.read_bytes()
+            results = self.authority_entry_matrix(
+                {"run": ("JOURNAL_HISTORY_UNRESOLVED",),
+                 "begin-write": ("JOURNAL_HISTORY_UNRESOLVED",),
+                 "end-write": ("NO_WRITE_LEASE",),
+                 "rebind": ("REBIND_NOT_A_NEW_RELEASE",),
+                 "request-cancel": ("JOURNAL_HISTORY_UNRESOLVED",)},
+                state_bytes, journal_bytes)
+            named = ("the receipt of an admission event names a path that the platform "
+                     "cannot interpret")
+            for command in ("run", "begin-write", "request-cancel"):
+                detail = ((results[command][1].get("detail") or {}).get("problems") or [])
+                self.assertTrue(any(named in problem for problem in detail),
+                                "%s: the declaration is named: %s" % (command, detail))
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertEqual(status.get("admission"), "UNKNOWN",
+                             "the authority is not proven: %s" % status)
+            problems = status.get("history_problems") or []
+            self.assertTrue(any(named in problem for problem in problems),
+                            "the history names the declaration: %s" % problems)
+            self.assertEqual(len(self.fake.calls), 1,
+                             "no second child is started: %s" % self.fake.calls)
+        finally:
+            journal.write_bytes(original)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "READY",
+                         "the restored authority is the ready one: %s" % status)
+        self.assertEqual(status.get("history_problems"), None,
+                         "the restored history has no contradiction: %s" % status)
+
+    def test_a_none_slot_that_contradicts_its_committed_terminal_is_refused(self):
+        """The slot of a run that never published holds the same observation.
+
+        The premise is a real run that never qualified: the group of the
+        recorder still holds a member, so the resource of the run is
+        DIRTY, the slot of the authority is UNKNOWN with the publication
+        NONE and the committed terminal reports the very same resource.
+        Only the journal changes: the resource of the terminal becomes
+        CLEAN, which is a legal shape on its own, or the exit that was
+        really observed becomes another legal integer.  The resource may
+        also become a state that the producer never reports or a value
+        of another type: that shape is refused on its own, even when
+        both exits are strict integers and the metadata is not
+        certified.
+
+        The slot holds the observation of the owner and the committed
+        terminal holds the same one: a terminal that claims another
+        resource or another exit contradicts the slot that it anchors.
+        The status reports the contradiction and nothing is written.  The
+        four write entries stay blocked by the unsettled resource and the
+        owner waits exactly once.
+        """
+        with mock.patch.object(run_delivery, "scan_group_members",
+                               return_value=([{"pid": 555, "state": "S",
+                                               "start_ticks": 3}], 0, 0)):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never qualifies: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of the run is dirty: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the run never published: %s" % state)
+        self.assertEqual(slot.get("phase"), "UNKNOWN",
+                         "the slot keeps the unsettled resource: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "DIRTY",
+                         "the slot holds the resource of the run: %s" % state)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        terminal = self.the_committed_terminal_of_this_run()
+        detail = terminal.get("detail") or {}
+        self.assertEqual(detail.get("resource_status"), "DIRTY",
+                         "the terminal holds the resource of the run: %s" % detail)
+        self.assertEqual(detail.get("inner_exit"), slot.get("inner_exit"),
+                         "the terminal holds the exit of the run: %s" % detail)
+        variants = (
+            ("the resource of the terminal", "resource_status", "CLEAN",
+             "the resource_status of the slot that the terminal binds contradicts "
+             "the terminal that it binds"),
+            ("the exit of the terminal", "inner_exit", 5,
+             "the inner_exit of the slot that the terminal binds contradicts "
+             "the terminal that it binds"),
+            ("a resource that the producer never reports", "resource_status",
+             "SETTLED",
+             "the resource of a terminal event is not a resource that the producer "
+             "reports"),
+            ("a resource of another type", "resource_status", 42,
+             "the resource of a terminal event is not a resource that the producer "
+             "reports"),
+        )
+        try:
+            for label, field, value, named in variants:
+                with self.subTest(observation=label):
+                    journal.write_bytes(original)
+                    changed = self.break_the_committed_terminal(field, value)
+                    new_detail = changed.get("detail") or {}
+                    self.assertEqual(new_detail.get(field), value,
+                                     "%s: the observation really changed: %s"
+                                     % (label, new_detail))
+                    self.assertNotEqual(new_detail.get(field), detail.get(field),
+                                        "%s: the observation is another one than the real one"
+                                        % label)
+                    baseline = self.the_journal_baseline("the broken observation")
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                    self.assertEqual(status.get("admission"), "UNKNOWN",
+                                     "%s: the authority is not proven: %s" % (label, status))
+                    problems = status.get("history_problems") or []
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the history names the observation: %s"
+                                    % (label, problems))
+                    self.assert_the_refused_entry_wrote_nothing(baseline)
+                    self.assertEqual(len(self.fake.calls), 1,
+                                     "%s: no second child is started: %s"
+                                     % (label, self.fake.calls))
+                    after = self.state()
+                    self.assertIsNone(after.get("write_lease"),
+                                      "%s: no lease is taken: %s" % (label, after))
+            # The restored bytes are the unsettled run of before: the four
+            # write entries stay blocked by the resource that it holds.
+            journal.write_bytes(original)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertEqual(status.get("admission"), "BLOCKED",
+                             "the restored authority is the blocked one: %s" % status)
+            self.assertEqual(status.get("history_problems"), None,
+                             "the restored history has no contradiction: %s" % status)
+            state_bytes = (self.authority / run_delivery.STATE_FILENAME).read_bytes()
+            journal_bytes = journal.read_bytes()
+            results = self.authority_entry_matrix(
+                {"run": ("UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",),
+                 "begin-write": ("UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",),
+                 "end-write": ("NO_WRITE_LEASE",),
+                 "rebind": ("UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",),
+                 "request-cancel": ("UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",)},
+                state_bytes, journal_bytes)
+            self.assertEqual(len(self.fake.calls), 1,
+                             "the owner waits for the returned child exactly once: %s"
+                             % self.fake.calls)
+        finally:
+            journal.write_bytes(original)
 
 
 if __name__ == "__main__":
