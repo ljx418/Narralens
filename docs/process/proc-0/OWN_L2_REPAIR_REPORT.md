@@ -10436,3 +10436,205 @@ self-test 的 31 条拒绝里**只有三个 mutator 动 authority 的 journal**�
 | 动态验证 | **全 NOT_RUN**（本票没有跑过任何测试、self-test、CLI、helper、observer、recorder、真实 FS）⇒ **不是 PASS** ✓ |
 | 061 的原件 | capture 六件、sidecar、owner-claim、state_root **全部保留未清理** ✓；656+8+OWN 零漂移 ✓ |
 | 签署 | **不签 L2 / 阶段 / 业务 PASS** ✓；**061 的 B1 绿/红都不顶替本批新字节的验收**（本批未跑）✓ |
+
+# §76.U · post062 同一终态责任闭环修复：P062-01 / P062-02
+
+Task `task_b97273f87e44` / Dispatch `ctx_060842dc908a`。基线完整 HEAD
+`62dd5df8f644ee6885c6bf73accf20fa0c8df07d` ✓，分支 `agent-driven/main-a-integration` ✓，
+**W 干净**（MAIN 复核过）✓；**未 reset/stash/clean/checkout/add/commit/push** ✓。
+**本票只写六路径**：`tools/run-delivery.py`、`tools/check-delivery-spec.py`、
+`tests/process/test_delivery_admission.py`、`tests/process/test_delivery_handoff.py` 与两份 OWN ✓；
+helper / 合同 / 依赖 / pins / 原 recorder / observer / B / 旧证据**只读** ✓。
+**这是 WRITE_ONLY 实现票：运行权限未释放** ⇒ 本票**没有**执行或动态导入
+tests / selftest / runner / helper / observer / recorder，**没有**真实 FS / kernel / process / Host / media / R6，
+**没有**生成 capture 或 pycache ⇒ **动态验证全 NOT_RUN** ✓。
+
+## 76.U.0 MAIN 的共同根因与本票的落点
+
+MAIN 的诊断是：**当前检查仍按 publication 或 action 选择性证明原事实**，遗漏了
+「实际完成必有原锚」「锚的事件种类必须符合原槽资源」「认证意味着 producer 的实际退出关系」。
+⇒ 本票不是新平台需求，而是把**同一条终态责任**在两端各补齐一次：
+**状态关系层**（槽与锚）、**锚层**（锚的种类与观察）、**历史形状层**（认证终态的退出关系）✓。
+**未新增字段、未加恢复系统、未加第二 authority** ✓。
+
+## 76.U.1 producer 的合法完成形状 → state/slot/journal → consumer 责任表（先列，再修）
+
+| # | producer 分支 | slot.phase | slot.resource | slot.publication | journal 事件 | 锚 |
+|---|---|---|---|---|---|---|
+| 1 | 子进程返回、运行合格 | TERMINAL | CLEAN | PENDING→COMMITTED | run-terminal（已认证）+ run-admitted | run-terminal 事件 |
+| 2 | 子进程返回、**未合格**（元数据或产物失败） | TERMINAL | CLEAN | NONE | run-terminal（未认证） | run-terminal 事件 |
+| 3 | 子进程返回、**资源未结算** | UNKNOWN | DIRTY / UNKNOWN | NONE | run-terminal（未认证） | run-terminal 事件 |
+| 4 | **子进程从未返回**（创建失败） | TERMINAL | NO_CHILD | NONE | run-no-child | run-no-child 事件 |
+| 5 | 运行在途（子进程尚未返回） | STARTING | UNKNOWN | NONE | run-starting | **无锚（合法）** |
+| 6 | 运行在途（子进程已返回、终态未提交） | RUNNING | UNKNOWN | NONE | run-running | **无锚（合法）** |
+| 7 | 没有运行 | （无槽） | — | — | — | — |
+
+**consumer 与它证明的事**：
+
+| consumer | 证明什么 | 位置 |
+|---|---|---|
+| 状态关系（`validate_state` / `check_authority_relations`） | 槽的形状与交叉关系（publication、phase、resource、锚的存在） | 每个读状态的入口（`read_authority_state` 必过 `validate_state`）⇒ **status、request-cancel、begin-write、rebind、run、end-write、commit** |
+| 锚层（`validate_slot_anchor` / `check_slot_anchor`） | 锚指向同 run 的已提交事件、**种类与槽的资源一致**、槽与终态同观察 | 每次 commit 的前缀、status 快照、checker 的历史门 |
+| 历史形状门（`journal_record_problems` / checker 历史循环） | 每条已提交记录自身的固有形状（含**认证终态的退出关系**） | 每个读历史的入口、checker 的全局门 |
+| 发布路径（`terminal_publication_problems`） | 发布的资格 | 发布路径 |
+
+**缺口（就是本票要闭的）**：状态关系**只对 PENDING/COMMITTED** 要求非空锚 ⇒ **NONE 槽可以是空锚**，
+request-cancel 便能在空锚上提交一条 anchor 为 null 的晚取消并返回 ALREADY_TERMINAL；
+锚层**只按 action** 判定（run-terminal / run-no-child 都接受），而观察绑定**只在 action 为 run-terminal 时**执行
+⇒ 把 run-terminal 单改 action=run-no-child 就能跳过资源/元数据/退出/身份的全部核对；
+历史形状门对认证终态**只查两个值是严格整数**，不查 producer 自己的编码关系 ⇒ **已换槽的旧终态**可以带着
+互相矛盾的两个整数通过全局前缀。
+
+## 76.U.2 P062-01 闭环：真实完成必有原锚、锚的种类必须符合原槽资源
+
+| 实现（两端同源） | 落点 | 措辞 |
+|---|---|---|
+| 状态关系：**TERMINAL 相的槽必须有锚** | runner `validate_state_relations`；checker `check_authority_relations` | `a terminal slot needs the anchor of its terminal` |
+| 锚层：**锚的种类必须与槽的资源一致**（NO_CHILD ⇔ run-no-child，否则 run-terminal） | runner `validate_slot_anchor`；checker `check_slot_anchor` | `the slot terminal anchor does not name the no child terminal of the run` / `the slot terminal anchor does not name the terminal of the run` |
+
+**为什么 UNKNOWN 相的槽不要求锚（MAIN：「不是所有 UNKNOWN 都可简单要求锚」）**：
+UNKNOWN 相的槽是**资源未结算**的运行，它的责任由那条未结算的资源持有，
+**四个写入口已经全部被 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 关闭**
+（run 4914、begin-write 4303、rebind 4538、request-cancel 4458）⇒
+在途与未结算的责任**一条都没有被削弱** ✓；而**真正闭合了的**是 TERMINAL 相的槽（形状 1、2、4）✓。
+
+**为什么 request-cancel 也被闭上而没有在它自己身上加兜底**：
+`command_request_cancel` 的第一件事是 `read_authority_state` ⇒ `validate_state` ⇒
+**空锚的 TERMINAL 槽在状态关系层就被拒**（`STATE_SCHEMA_INVALID`）⇒
+晚取消根本走不到提交窗口 ⇒ **不是只在 request-cancel 补 null 兜底** ✓（MAIN 的要求）。
+
+**为什么不是用坏记录回填 expected**：本票的两条新规则**只比较 producer 自己写下的事实**
+（槽的资源 ⇔ 锚的事件种类；槽是否持有锚）⇒ **没有任何 expected 从坏记录回填** ✓。
+
+**正反例（真实前置 → 单字段变异 → 精确首拒 → 零副作用 → 还原正控）**：
+
+| 用例 | 真实前置 | 单字段变异 | 精确首拒 | 零副作用 | 还原正控 |
+|---|---|---|---|---|---|
+| admission `test_a_no_child_slot_without_its_terminal_anchor_is_refused` | 真实 mock 启动失败：NO_CHILD/NONE/TERMINAL，锚是 run-no-child 事件 | 只把 `state.slot.terminal` 置 JSON **null** | status：`STATE_SCHEMA_INVALID` + `a terminal slot needs the anchor of its terminal`；request-cancel：`STATE_SCHEMA_INVALID` | journal 字节、记录数、head、slot、租约全不变；**无晚取消事件**；**无第二个子进程** | 还原 state 与 journal 后，**同锚的合法晚取消**成功（`ALREADY_TERMINAL`）；finally 把晚取消真实推进的 journal 与 state **一起**还原 |
+| admission `test_an_unqualified_slot_without_its_terminal_anchor_is_refused` | 真实 CLEAN 但元数据不合格：TERMINAL/NONE，锚是 run-terminal 事件 | 同上 | 同上 | 同上 | 同上 |
+| handoff `test_an_unsettled_successor_whose_anchor_claims_no_child_is_refused` | 完整旧 A 包（先过、字节冻结）+ 真实 DIRTY/null/NONE 后继 B（原 owner 与阻塞保持） | 只把**所锚** journal 记录的 action 改成 `run-no-child`（detail、event_id、sequence、原 DIRTY 槽全不动） | checker：`REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor does not name the terminal of the run`；runner status：同名 | checker **零业务读取**；B 仍**无 receipt、无 admitted**；四入口与晚取消仍被 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 挡住 | 还原原字节后**旧 A 包可验** ✓ |
+
+**补的正控**：真实合法 **NO_CHILD/NONE** 与 **UNKNOWN/NONE** 仍合法（UNKNOWN 不被禁在历史里）
+⇒ 前者由两个 admission 正例的前提本身证明，后者由 handoff 的 DIRTY 后继前提证明 ✓。
+
+## 76.U.3 P062-02 闭环：认证终态必须带 producer 的退出编码关系
+
+| 实现（两端同源） | 落点 | 措辞 |
+|---|---|---|
+| 认证（`metadata_ok=true`）时：两个退出都必须是已观察的严格整数、**等待不得为负**、**等待必须等于退出所蕴含的编码**（复用 `expected_outer_for_inner`） | `run_terminal_shape_problems`（**历史形状门**，两端逐字节相同） | `the wait of a terminal event is negative although it is certified` / `the wait of a terminal event does not carry the exit that it implies` |
+
+- **门的位置**：在**历史形状门**里 ⇒ 它覆盖**前缀里的每一条已提交终态**，**包括已换槽的历史终态**
+  （MAIN：「该门应覆盖已换槽的历史 terminal，而非只当前 slot」）✓；
+  **不是**拿当前槽的观察不等去冒充旧历史覆盖 ✓。
+- **`metadata_ok=false` 全部保留**：真实错配、null、UNKNOWN、未结算资源**都仍是合法形状**
+  ⇒ **不把实际失败记录当坏历史** ✓。
+- **非零预期退出的认证正控保留**：负 inner（-15）的编码是 `inner & 255 = 241` ⇒ 关系成立 ⇒ 不被拒 ✓。
+
+**正反例**：
+
+| 用例 | 真实前置 | 单字段变异 | 精确首拒 | 零副作用 | 还原正控 |
+|---|---|---|---|---|---|
+| handoff `test_a_certified_terminal_that_is_no_longer_the_slot_contradicts_its_exit` | 真实双发布链：A、B 都已认证；**当前槽是第二个 run 的终态** ⇒ 第一个 run 的终态是**已换槽的历史终态** | 只把 A 的 `terminal.outer` 由真实的 0 改成严格整数 **1**（inner 0、CLEAN、metadata true、锚/身份/receipt/文件全不动） | checker：`REJECTED_JOURNAL_BROKEN: the wait of a terminal event does not carry the exit that it implies`；runner status：同名；runner `begin-write`：`JOURNAL_HISTORY_UNRESOLVED` | checker **零业务读取**（含**只消费另一个合法 run 的包**：换一个只含另一 run 的一次证据的包，仍是同一个全局拒绝、仍是零读取）；runner 的真实写入口**不推进 journal、不推进 head** | 还原原字节后**链可验** ✓ |
+
+## 76.U.4 现有首拒矩阵的同步核对（两端、全部受影响处）
+
+层序：**required → type → shape → 关系 → 锚**（MAIN 指定）。本批把 **shape 层**补全了，
+于是**关系/锚层之前**的既有首拒**合法地前移**到 shape 层 ⇒ 既有矩阵必须同步：
+
+| 冻结用例 | 改前首拒 | 改后首拒 | 条款与真实分支 |
+|---|---|---|---|
+| admission `assert_the_publication_refused_the_other_exit`（两个「实际 append」与两个「第一读」用例共用） | `TERMINAL_NOT_QUALIFIED` / `SLOT_ANCHOR_UNRESOLVED` +「…carries another wait/exit than the run observed」 | `JOURNAL_HISTORY_UNRESOLVED` + **`the wait of a terminal event does not carry the exit that it implies`** | 认证终态的退出关系属于 **shape**；shape 在关系之前 ⇒ 被 shape 拒 |
+| admission `test_a_committed_slot_whose_terminal_carries_another_wait_is_refused` | status：「the terminal that the published slot binds carries another wait than the run observed」；begin-write：`SLOT_ANCHOR_UNRESOLVED` | status：shape 措辞；begin-write：**`JOURNAL_HISTORY_UNRESOLVED`** | 同上（历史形状门在槽锚比较之前） |
+| admission `test_a_committed_slot_whose_terminal_carries_another_exit_is_refused` | 同上（exit 版） | 同上 | 同上 |
+| admission `test_a_pending_slot_whose_terminal_carries_another_exit_is_refused` | status：「the terminal that the published slot binds carries another exit than the run observed」 | status：shape 措辞（**begin-write 仍是 `RECEIPT_PENDING`**：开着的发布先挡，authority 未被再读） | 同上 |
+| handoff `test_a_terminal_that_carries_another_exit_is_refused_before_any_evidence` | 「the terminal that the published slot binds carries … than the run observed」 | shape 措辞（**零业务读取不变**） | 同上 |
+
+**其余冻结用例逐条核过且未动**（理由写在括号里）：
+`test_proc0_06_unknown_state_blocks_and_locks_are_never_removed`（种子 UNKNOWN 槽**无锚**：UNKNOWN 相**不要求锚**，四个入口仍被资源挡住）、
+`test_a_contradictory_authority_state_is_refused_everywhere`（种子 TERMINAL 槽无锚 ⇒ 多一条关系问题，**理由仍是 `STATE_SCHEMA_INVALID`**）、
+`test_a_slot_that_became_no_child_after_its_terminal/receipt_is_not_published`（槽资源变 NO_CHILD ⇒ **状态关系层**先拒 ⇒ 仍是 `STATE_SCHEMA_INVALID` +「needs a clean resource」）、
+`test_a_slot_anchor_of_another_sequence_is_refused`（锚坏了，**锚存在**⇒ 新规则不触发）、
+`test_a_published_slot_anchored_to_another_action_is_refused_before_any_evidence`（锚指向 run-starting ⇒ **既有措辞**「is bound to an event that is not a run terminal」）、
+三处把后继槽写成 STARTING 且 `terminal=None` 的用例（**在途相不要求锚**）、
+`test_a_receipt_that_carries_another_exit` 类（动的是**收据**不是终态）、
+B3 self-test 的 31 条拒绝（合成终态 `outer = inner & 255` ⇒ 关系成立；唯一的 journal 变异 `metadata_ok=False` 是**合法形状**）✓。
+
+## 76.U.5 静态核
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过 ✓（**不落 pycache**：用 `compile()` 不用 `py_compile`）✓ |
+| 两端对称 | 五个成对 helper 的 AST **逐字节相同** ✓；新规则两端的措辞逐字相同 ✓ |
+| `commit_event` 参数表 | **未变** ⇒ **33 处 mock 包装**（admission 31 + handoff 2）仍全部透传 ✓ |
+| 未定义名 / 重名 / 循环解包 | 四文件未定义全局名 **[]**（只有模块 dunder `__file__`）✓；类内重名 **[]** ✓；本票未新增任何解包循环 ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓；新增 admission **3**、handoff **2** ✓ |
+| bytes/text | 本票新增的期望串**全是 str**（JSON 文本）✓；NUL/bytes 语义未引入 ✓ |
+| 缺失与 null | 本票的新用例用 **JSON null**（`slot["terminal"] = None` 写进 state.json）与**删键**（`REMOVE_FIELD`）两件事分开 ✓ |
+| 单字段变异证明 | 每个新用例都先证**原值与错值不同**、**只动计划字段**、**其余字段逐条未动** ✓；**noevent 基线从变异之后取** ✓ |
+| 旧证据 | 056–062 的全部原件与 OWN 章节**一字未动** ✓ |
+
+## 76.U.6 未解决限制与 NOT_RUN
+
+- **动态验证全 NOT_RUN**：本票**没有**跑过任何测试、self-test、runner、helper、observer、recorder、
+  真实 FS、内核、Host、产品或 R6 ⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓；
+  **060 旧字节的 L1 绿不代本批新字节的验收** ✓（本批连 L1 都没有）。
+- **本票新写与更新的用例全部 NOT_RUN** ⇒ 它们的**首拒措辞**是按生产的实际分支静态推出来的，
+  **尚未由一次真实运行证实** ⇒ 列为 OPEN（待 063 L1 grant 实跑）。
+- **UNKNOWN 相的槽仍可没有锚**：这是**有意的取舍**（MAIN 明示），它的责任由未结算的资源持有，
+  四个入口已全部关闭 ⇒ 未列为缺口，但**如实标注**在此。
+- **认证终态的退出关系只在 `metadata_ok=true` 时查**：`metadata_ok=false` 的真实错配/null/UNKNOWN
+  一律保留为合法形状 ⇒ 与 D2 的「不得把实际失败记录当坏历史」一致 ✓。
+- **两层首拒的关系层被 shape 层遮蔽**：被 shape 拒的历史**不再**到达关系层 ⇒
+  既有矩阵已按条款更新（§76.U.4），**未删任何用例名** ✓。
+
+# §76.V · post062 静态前置修正：两项可直接确认的 fixture 问题
+
+Task `task_d8816074f090` / Dispatch `ctx_e3f55f27e531`。基线完整 HEAD
+`62dd5df8f644ee6885c6bf73accf20fa0c8df07d` ✓；**本批六路径的既有修复全部保留，未重写生产、未回滚** ✓；
+**未 Git** ✓。
+**本票只写六路径**（两个生产源、两个测试、两份 OWN）✓；helper / 合同 / pins / B / 旧证据**只读** ✓。
+**运行权限仍未释放**（063 未授权）⇒ **动态验证全 NOT_RUN** ✓。
+
+## 76.V.0 MAIN 指出的三项与本票的落点
+
+| # | MAIN 的发现 | 本票的修正 |
+|---|---|---|
+| 1 | `assert_a_finished_slot_without_its_anchor_is_refused` 固定 `assertEqual(len(self.fake.calls), 1)`；**NO_CHILD 前提根本没进入 FakeRecorder.popen**（setUp 后 calls=[]）⇒ 该断言必为 0 | helper **进入时取真实 calls/waits 基线**，拒绝各入口后比较**不变**；两个 caller **各自明确前提**：NO_CHILD `calls=0, waits=0`、真实 child `calls=1, waits=1`；helper 再证明**不增加** ⇒ **没有改成掩盖无副作用的恒真断言** |
+| 2 | handoff 的 P062-02 用例在历史被破坏期间 `build_final(...仅fail_payload)`：**build_final 硬编码两槽 required_evidence** ⇒ 只给 fail 证据仍是**缺项包**，不能称合法「仅消费另一 run」正控；且它**重写同一个 FINAL_CHAIN.json**，而 finally 只恢复 packet | `build_final` 增加**可选**参数（`final_name` / `packet_name` / `required_slots`，**默认行为逐字节不变**，已用 JSON 比对证明）；P062-02 用例在**变异前另建一套独立合法 final+packet**（`FINAL_CHAIN_ONE_RUN.json` / `PACKET_CHAIN_ONE_RUN.json`，其**自己的 required_evidence 只含该 run 的槽**），**先由 checker 验证通过**并**冻结四个文件的摘要**；变异后**原两槽包与独立 B-only 包都核全局拒绝与零业务读取**；还原后**两个包都再次可验**且**四个文件字节未变**（原两槽 final/packet **逐字节未动**，不再被重写） |
+| 3 | 交还正文里的 `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY` 是**历史笔误**，生产与现 helper 都是 `HOLDS` | **不动生产一个字**去迎合错词；**新增的可执行断言与 OWN 的逐条引用一律用 `HOLDS`**：本批 §76.U 报告与交还里新写的三处「四入口被 … 关闭/挡住」已改为 `HOLDS`；**旧 §76 记录里作为“被纠正的误拼”被引用的那几处保持原样**（那是那段纠正本身的引文）⇒ **可执行断言里 `HOLLS` 为 0 处** |
+
+## 76.V.1 修正后的四个新用例的静态复验（真实前置 → 单字段变异 → 真实首拒 → 零副作用 → 还原正控）
+
+| 用例 | 真实前置 | 变异 | 真实首拒 | 零副作用（**真实基线**） | 还原 |
+|---|---|---|---|---|---|
+| admission `test_a_no_child_slot_without_its_terminal_anchor_is_refused` | 真实 mock 启动失败（NO_CHILD/NONE/TERMINAL） | 只把 `state.slot.terminal` 置 **JSON null**（**其余字段逐条比对未动**） | status 与 request-cancel：`STATE_SCHEMA_INVALID` + `a terminal slot needs the anchor of its terminal` | 基线 **calls=0 / waits=0**（前提断言）⇒ 拒绝后**不变**；journal 字节与记录数不变、head 不变、slot 不变、无租约、**无晚取消事件** | 还原 state 与 journal ⇒ **同锚合法晚取消**成功（`ALREADY_TERMINAL`）；finally **把晚取消真实推进的 journal 与 state 一起还原** ⇒ 不留半截推进 |
+| admission `test_an_unqualified_slot_without_its_terminal_anchor_is_refused` | 真实 CLEAN 但元数据不合格（TERMINAL/NONE） | 同上 | 同上 | 基线 **calls=1 / waits=1**（前提断言）⇒ 拒绝后**不变**；晚取消正控**也不增加** | 同上 |
+| handoff `test_an_unsettled_successor_whose_anchor_claims_no_child_is_refused` | 完整旧 A 包（先过、字节冻结）+ 真实 DIRTY 后继 B | 只改**所锚** journal 记录的 action（detail、event_id、sequence、原 DIRTY 槽全不动） | checker `REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor does not name the terminal of the run`；runner status 同名 | checker **零业务读取**；B 无 receipt/admitted；四入口与晚取消仍被 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 挡住 | finally 还原 journal ⇒ **state 的字节断言未变**、**旧 A 包可验**、旧包与 release 的 SHA 未变 |
+| handoff `test_a_certified_terminal_that_is_no_longer_the_slot_contradicts_its_exit` | 双发布链；当前槽是第二个 run 的终态 ⇒ 第一个 run 的终态是**已换槽的历史终态**；**另建独立的合法 B-only 声明并先验证通过** | 只把 A 的 `terminal.outer` 由 0 改成 1（inner 0、CLEAN、metadata true、锚/身份/receipt/文件全不动） | checker `REJECTED_JOURNAL_BROKEN: the wait of a terminal event does not carry the exit that it implies`（**两个包都是**）；runner status 同名；`begin-write` `JOURNAL_HISTORY_UNRESOLVED` | checker **零业务读取**（两个包各一次）；runner 的真实写入口**不推进 journal、不推进 head、不取租约** | 还原 journal ⇒ **四个文件的摘要逐条未变**、**两个包都再次可验** |
+
+**同类副作用的全局查**：本批新增的四个用例**逐一**核过 child/wait 的断言
+⇒ 固定常量的四处都在**真实跑过一个子进程**的前提里（060 批的 phase、收据 NUL、DIRTY NONE 三个用例），
+**062 批的两个 NO_CHILD/未合格用例已改为真实基线**；handoff 侧的两个用例**没有**任何 child/wait 断言 ✓。
+
+## 76.V.2 静态核查
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()` | 四文件通过（**不落 pycache**）✓ |
+| `build_final` 的默认行为 | 用 JSON 逐字节比对证明**与改前完全相同** ⇒ 既有链的 final/packet **字节不变** ✓ |
+| 生产两源 | **本票一字未改**（三条新门是上一票的）✓；`HOLLS` 在生产里 **0 处** ✓ |
+| 可执行断言里的 `HOLLS` | **0 处** ✓（`grep` 两套件）✓ |
+| 未定义名 / 重名 / 测试名 | 四文件未定义全局名 **[]** ✓；类内重名 **[]** ✓；对 HEAD **removed = []** ✓；**本票没有增删任何用例**：测试数仍是本批 062 之后的 **admission 229 / handoff 129**（227 + 本批 062 的 2 个、127 + 本批 062 的 2 个；§76.21 记录的 227/127 是**本批 062 之前**的数）✓ |
+| 冻结用例 | **未删任何用例名** ✓；`build_final` 只是**增加可选参数** ⇒ 既有调用点与既有字节都不变 ✓ |
+
+## 76.V.3 未解决限制与 NOT_RUN
+
+- **动态验证全 NOT_RUN**（本票没有跑过任何测试、selftest、runner、checker、helper、observer、recorder、
+  真实 FS、内核、Host、产品或 R6；**没有生成 capture 或 pycache**）⇒ **不是 PASS** ✓；
+  **不签 L2 / 阶段 / 业务 PASS** ✓；**060 旧字节的 L1 绿不代本批新字节的验收** ✓。
+- 本票新增与更新的断言（真实基线、独立 B-only 声明、四个文件的摘要冻结）**都未由一次真实运行证实**
+  ⇒ 列为 OPEN，待 063 L1 grant 实跑。
+- **独立 B-only 声明的可行性**：本票确认**合同支持**它——final release 的 `case_bindings` 声明它自己
+  需要的槽，packet 带该槽的证据 ⇒ 是**合法准入**，不是缺项包；**本票没有扩任何通用合同**，
+  只是让**夹具**能另建一套带自己声明的文件 ⇒ 若 MAIN 认为「一个 final 只声明一个槽」超出
+  本链的既定形态，则该子场景应降级为**限制**并如实标注，**不以缺项包冒充该覆盖**。

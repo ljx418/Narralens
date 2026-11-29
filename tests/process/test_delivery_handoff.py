@@ -634,7 +634,31 @@ class ChainCase(unittest.TestCase):
         payload = runner.command_run(args)
         return stage_path, stage_sha, payload
 
-    def build_final(self, stage_path, stage_sha, payloads):
+    def build_final(self, stage_path, stage_sha, payloads, final_name="FINAL_CHAIN.json",
+                    packet_name="PACKET_CHAIN.json", required_slots=None):
+        """The final release of this chain and the packet that carries its evidence.
+
+        The two names and the slots that the declaration of that final
+        release requires are parameters: a **separate** declaration for one
+        run only is a separate pair of files with its own complete
+        required evidence, and it never touches the complete two slot pair
+        of the chain.  Without those parameters the pair is exactly the
+        one that the chain of this project has always had.
+        """
+        success_slot = {
+            "slot_id": "L3_SUCCESS", "approved_stage_release": "L3",
+            "command_id": "helper0", "capture_basename": "chain-pass-001",
+            "run_id": "chain-run-pass", "level": "TOOL_RUNTIME",
+            "expected_inner_exit": 0, "expected_failure_requirement": None}
+        failure_slot = {
+            "slot_id": "L3_EXPECTED_FAILURE", "approved_stage_release": "L3",
+            "command_id": "helper1", "capture_basename": "chain-fail-001",
+            "run_id": "chain-run-fail", "level": "TOOL_RUNTIME", "expected_inner_exit": 1,
+            "expected_failure_requirement": {"assertion": "TOOL_HELPER_EXPECTED_FAILURE",
+                                              "cleanup_required": True}}
+        declared = [success_slot, failure_slot]
+        if required_slots is not None:
+            declared = [slot for slot in declared if slot["slot_id"] in required_slots]
         final = {
             "format": "narralens.proc0-release@3", "release_id": "CHAIN_FINAL",
             "phase": "FINAL_METADATA", "owner_task": self.owner_task, "generation": 2,
@@ -647,17 +671,8 @@ class ChainCase(unittest.TestCase):
             "protected_inputs": self.protected_inputs,
             "commands": {},
             "required_cases": ["PROC0-13"],
-            "case_bindings": {"PROC0-13": {"required_evidence": [
-                {"slot_id": "L3_SUCCESS", "approved_stage_release": "L3",
-                 "command_id": "helper0", "capture_basename": "chain-pass-001",
-                 "run_id": "chain-run-pass", "level": "TOOL_RUNTIME",
-                 "expected_inner_exit": 0, "expected_failure_requirement": None},
-                {"slot_id": "L3_EXPECTED_FAILURE", "approved_stage_release": "L3",
-                 "command_id": "helper1", "capture_basename": "chain-fail-001",
-                 "run_id": "chain-run-fail", "level": "TOOL_RUNTIME", "expected_inner_exit": 1,
-                 "expected_failure_requirement": {"assertion": "TOOL_HELPER_EXPECTED_FAILURE",
-                                                   "cleanup_required": True}},
-            ], "alternatives": []}},
+            "case_bindings": {"PROC0-13": {"required_evidence": declared,
+                                           "alternatives": []}},
             "capture_allocations": [],
             "approved_stage_releases": {
                 "L3": {"path": str(stage_path), "sha256": stage_sha, "phase": "TOOL_RUNTIME",
@@ -665,7 +680,7 @@ class ChainCase(unittest.TestCase):
                        "protected_inputs": self.protected_inputs},
             },
         }
-        final_path = self.root / "FINAL_CHAIN.json"
+        final_path = self.root / final_name
         final_path.write_text(json.dumps(final, ensure_ascii=False, indent=2, sort_keys=True))
         evidence = []
         for payload, slot_id, command_id, run_id, basename, artifact in payloads:
@@ -694,7 +709,7 @@ class ChainCase(unittest.TestCase):
                        "test_name": "chain direct test, not executed",
                        "evidence": evidence}],
         }
-        packet_path = self.root / "PACKET_CHAIN.json"
+        packet_path = self.root / packet_name
         packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2, sort_keys=True))
         return final_path, sha256_of(final_path), packet_path
 
@@ -5641,9 +5656,16 @@ class ChainCase(unittest.TestCase):
                         final_path, final_sha, packet_path)
                     self.assertTrue(problems,
                                     "the contradictory authority is refused: %s" % problems)
-                    self.assertTrue(any("the terminal that the published slot binds carries %s"
-                                        % named in problem for problem in problems),
-                                    "the exit of the terminal is named: %s" % problems)
+                    # A certified terminal carries the wait that its exit
+                    # implies: the producer withdraws the certification when
+                    # the two disagree, so the **shape** of the record is
+                    # broken and the history is refused before any evidence
+                    # of the run is read.
+                    self.assertTrue(any("the wait of a terminal event does not carry "
+                                        "the exit that it implies" in problem
+                                        for problem in problems),
+                                    "the exit of the terminal is named (%s): %s"
+                                    % (named, problems))
                     self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
                                      "no evidence is read below the refusal: %s" % read_paths)
                     journal.write_bytes(original)
@@ -6839,6 +6861,273 @@ class ChainCase(unittest.TestCase):
             {"release_path": path, "release_sha": digest, "run_id": "chain-run-successor"})
         self.assert_the_authority_refuses_the_late_cancel(
             {"release_path": path, "release_sha": digest, "run_id": "chain-run-successor"})
+
+    # ------------------------------------------------------------------
+    # P062-01 and P062-02: the anchor of a finished slot and the
+    # certified exits of a run
+    # ------------------------------------------------------------------
+
+    def test_an_unsettled_successor_whose_anchor_claims_no_child_is_refused(self):
+        """The anchor of a slot and the child fact of that slot are one fact.
+
+        The premise is the complete old packet of this project, verified
+        and frozen before the successor runs, and a successor that never
+        qualified: the group of the recorder still holds a member, so the
+        resource of the run is DIRTY, the slot of the authority is UNKNOWN
+        with the publication NONE, and the terminal that the slot anchors
+        is the terminal of that very run.
+
+        Only the action of the anchored journal event changes, into the
+        action of a run that never had a child: the slot still holds the
+        resource of a run that really had one, so the two contradict each
+        other and the history is broken.  Both ends refuse it before a
+        single piece of evidence is read, the responsibility of the
+        successor and the blocking of its write entries stay exactly as
+        they were, and the restored bytes make the old packet admissible
+        again.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-successor", "chain-successor-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-successor", "unsettled")
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of the successor is not settled: %s" % payload)
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        state_path = self.authority_dir() / "state.json"
+        original_state = state_path.read_bytes()
+        state = json.loads(original_state.decode("utf-8"))
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the successor never published: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "DIRTY",
+                         "the slot holds the resource of the successor: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the successor holds the anchor of its terminal: %s" % state)
+        try:
+            # Only the action of the anchored event changes: its detail,
+            # its event id, its sequence and the slot of the authority keep
+            # their values.
+            records = [json.loads(line) for line in
+                       original.decode("utf-8").splitlines() if line.strip()]
+            touched = 0
+            for record in records:
+                if record.get("event_id") != anchor.get("event_id"):
+                    continue
+                self.assertEqual(record.get("action"), "run-terminal",
+                                 "the anchored event is the terminal of the run: %s" % record)
+                record["action"] = "run-no-child"
+                touched += 1
+            self.assertEqual(touched, 1,
+                             "exactly the anchored event changed: %s" % records)
+            journal.write_text("".join(
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                for record in records))
+            layout = self.chain_evidence_layout()
+            problems, read_paths = self.check_with_read_probe(
+                old["final_path"], old["final_sha"], old["packet_path"])
+            self.assertTrue(problems,
+                            "the contradictory authority is refused: %s" % problems)
+            self.assertTrue(any("REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor "
+                                "does not name the terminal of the run" in problem
+                                for problem in problems),
+                            "the anchor is refused: %s" % problems)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence is read below the refusal: %s" % read_paths)
+            # The runner reads the same history and refuses it too.
+            status = runner.command_status(argparse.Namespace(
+                release=str(path), expected_release_sha256=digest,
+                owner_task=self.owner_task))
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is not proven: %s" % status)
+            self.assertTrue(any("the slot terminal anchor does not name the terminal "
+                                "of the run" in problem
+                                for problem in (status.get("history_problems") or [])),
+                            "the anchor is refused by the runner too: %s" % status)
+            # The responsibility of the successor does not move: it has no
+            # receipt and no admission event and every entry of that
+            # authority is still refused by the resource that holds it.
+            self.assert_the_successor_never_published("chain-run-successor")
+            self.assert_the_authority_refuses_every_entry(
+                {"release_path": path, "release_sha": digest,
+                 "run_id": "chain-run-successor"})
+            self.assert_the_authority_refuses_the_late_cancel(
+                {"release_path": path, "release_sha": digest,
+                 "run_id": "chain-run-successor"})
+        finally:
+            journal.write_bytes(original)
+        # The state of the authority was never touched by the mutation: it
+        # is a journal event that changed and the state is restored to the
+        # very bytes of the premise.
+        self.assertEqual(state_path.read_bytes(), original_state,
+                         "the state of the authority is unchanged")
+        problems = checker.check(old["final_path"], old["final_sha"], old["packet_path"])
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+        self.assert_the_old_packet_is_unchanged(old)
+
+    def test_a_certified_terminal_that_is_no_longer_the_slot_contradicts_its_exit(self):
+        """A certified terminal keeps the wait that its exit implies.
+
+        The premise is the complete two run chain: both publications are
+        real and both terminals are certified.  The current slot of the
+        authority is the terminal of the **second** run, so the terminal of
+        the first run is a historical one.
+
+        Only the wait of that historical terminal changes, from the
+        observed zero to another strict integer, while its exit, its
+        resource, its certification, its anchor, its identity and its
+        receipt stay: the producer reads the wait of the child and
+        withdraws the certification when the two disagree, so that
+        terminal is a fact that the producer never produced.
+
+        The history is broken and both ends refuse it: the runner's status
+        reports it and a real write entry advances neither the journal nor
+        the head, and the checker refuses the history before a single
+        piece of evidence is read.  The refusal does not depend on what
+        the packet consumes: the complete two slot packet of the chain
+        and a **separate** legal declaration that requires only the other
+        run are refused the same way.  The restored bytes make both of
+        them admissible again and none of the four files was rewritten.
+        """
+        stage_path, stage_sha, pass_payload = self.run_chain(
+            "helper0", "chain-run-pass", 0, "ADMISSION_HELPER_PASS\n")
+        _stage_path, _stage_sha, fail_payload = self.run_chain(
+            "helper1", "chain-run-fail", 1, "TOOL_HELPER_EXPECTED_FAILURE\n")
+        final_path, final_sha, packet_path = self.build_final(
+            stage_path, stage_sha,
+            [(pass_payload, "L3_SUCCESS", "helper0", "chain-run-pass",
+              "chain-pass-001", False),
+             (fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        # A **separate** declaration for the other run only: it has its own
+        # final release, its own complete required evidence and its own
+        # packet, and it never touches the pair of the chain.  It is a
+        # legal declaration and not a packet with a missing item: the
+        # binding of that final release requires exactly the slot of that
+        # run and the packet carries exactly that evidence.  It is
+        # verified and frozen **before** the mutation.
+        one_run_path, one_run_sha, one_run_packet = self.build_final(
+            stage_path, stage_sha,
+            [(fail_payload, "L3_EXPECTED_FAILURE", "helper1", "chain-run-fail",
+              "chain-fail-001", True)],
+            final_name="FINAL_CHAIN_ONE_RUN.json",
+            packet_name="PACKET_CHAIN_ONE_RUN.json",
+            required_slots=("L3_EXPECTED_FAILURE",))
+        self.assertEqual(checker.check(one_run_path, one_run_sha, one_run_packet), [],
+                         "the one run declaration is admissible before the change")
+        # The bytes of all four files are frozen before the mutation.
+        frozen = {
+            "final": sha256_of(final_path),
+            "packet": sha256_of(packet_path),
+            "one_run_final": sha256_of(one_run_path),
+            "one_run_packet": sha256_of(one_run_packet),
+        }
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), "chain-run-fail",
+                         "the current slot is the terminal of the second run: %s" % state)
+        layout = self.chain_evidence_layout()
+        try:
+            # Only the wait of the terminal of the **first** run changes:
+            # the historical terminal is not the terminal of the current
+            # slot any more.
+            records = [json.loads(line) for line in
+                       original.decode("utf-8").splitlines() if line.strip()]
+            touched = 0
+            for record in records:
+                if record.get("action") != "run-terminal":
+                    continue
+                detail = dict(record.get("detail") or {})
+                if detail.get("run_id") != "chain-run-pass":
+                    continue
+                self.assertEqual(detail.get("outer"), 0,
+                                 "the terminal holds the wait that the run observed: %s" % detail)
+                self.assertEqual(detail.get("inner_exit"), 0,
+                                 "the terminal holds the exit that the run observed: %s" % detail)
+                self.assertIs(detail.get("metadata_ok"), True,
+                              "the terminal of that run was certified: %s" % detail)
+                detail["outer"] = 1
+                record["detail"] = detail
+                touched += 1
+            self.assertEqual(touched, 1,
+                             "exactly the terminal of the first run changed: %s" % records)
+            journal.write_text("".join(
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                for record in records))
+            # The refusal does not depend on what the packet consumes: the
+            # complete two slot packet and the separate one run packet are
+            # both refused the same way and neither of them reads a byte of
+            # evidence.
+            for label, packet_args in (
+                    ("the complete two slot packet",
+                     (final_path, final_sha, packet_path)),
+                    ("the separate one run packet",
+                     (one_run_path, one_run_sha, one_run_packet))):
+                problems, read_paths = self.check_with_read_probe(*packet_args)
+                self.assertTrue(problems,
+                                "%s: the contradictory history is refused: %s"
+                                % (label, problems))
+                self.assertTrue(any("REJECTED_JOURNAL_BROKEN: the wait of a terminal event "
+                                    "does not carry the exit that it implies" in problem
+                                    for problem in problems),
+                                "%s: the wait of the terminal is named: %s" % (label, problems))
+                self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                 "%s: no evidence is read below the refusal: %s"
+                                 % (label, read_paths))
+            # The runner reads the same history and refuses it, and a real
+            # write entry advances neither the journal nor the head.
+            status = runner.command_status(argparse.Namespace(
+                release=str(stage_path), expected_release_sha256=stage_sha,
+                owner_task=self.owner_task))
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is not proven: %s" % status)
+            self.assertTrue(any("the wait of a terminal event does not carry the exit "
+                                "that it implies" in problem
+                                for problem in (status.get("history_problems") or [])),
+                            "the wait of the terminal is named: %s" % status)
+            state_before = json.loads((self.authority_dir() / "state.json").read_text())
+            journal_before = journal.read_bytes()
+            with self.assertRaises(runner.AdmissionError) as raised:
+                runner.command_begin_write(argparse.Namespace(
+                    release=str(stage_path), expected_release_sha256=stage_sha,
+                    owner_task=self.owner_task))
+            self.assertEqual(raised.exception.reason, "JOURNAL_HISTORY_UNRESOLVED",
+                             "the broken history refuses the write entry: %s"
+                             % raised.exception)
+            self.assertEqual(journal.read_bytes(), journal_before,
+                             "the refused write entry wrote no journal byte")
+            self.assertEqual(json.loads((self.authority_dir() / "state.json").read_text())
+                             .get("committed_head"), state_before.get("committed_head"),
+                             "the refused write entry advanced no head")
+            after_state = json.loads((self.authority_dir() / "state.json").read_text())
+            self.assertIsNone(after_state.get("write_lease"),
+                              "the refused write entry took no lease: %s" % after_state)
+        finally:
+            journal.write_bytes(original)
+        # The restored chain is admissible again and **none** of the four
+        # files of the declarations was rewritten: the complete two slot
+        # pair of the chain and the separate one run pair keep their bytes.
+        self.assertEqual(sha256_of(final_path), frozen["final"],
+                         "the final release of the chain is unchanged")
+        self.assertEqual(sha256_of(packet_path), frozen["packet"],
+                         "the packet of the chain is unchanged")
+        self.assertEqual(sha256_of(one_run_path), frozen["one_run_final"],
+                         "the final release of the one run declaration is unchanged")
+        self.assertEqual(sha256_of(one_run_packet), frozen["one_run_packet"],
+                         "the packet of the one run declaration is unchanged")
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the restored chain is admissible again: %s" % problems)
+        problems = checker.check(one_run_path, one_run_sha, one_run_packet)
+        self.assertEqual(problems, [],
+                         "the restored one run declaration is admissible again: %s" % problems)
 
 
 if __name__ == "__main__":

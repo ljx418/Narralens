@@ -8192,27 +8192,29 @@ class RunnerCase(unittest.TestCase):
     def assert_the_publication_refused_the_other_exit(self, payload, field, boundary):
         """The publication refused the terminal that carries another exit.
 
-        The reason is the one of the boundary that refused it and the
-        diagnostic names the exit that the run observed.  The two
-        boundaries are two different facts and they are not mixed: the
-        first read of the publication judges the terminal of the run
-        itself, while the actual append reads the committed prefix again
-        and the anchor of the slot is proved on that very prefix.
+        The producer reads the wait of the child and withdraws the
+        certification of the metadata when that wait does not carry the
+        exit of the run: a **certified** terminal that carries another
+        wait is a fact that the producer never produced, so the shape of
+        the record refuses it and the refusal belongs to the history.
+
+        The two boundaries are two different facts and they are not mixed:
+        the first read of the publication judges the terminal of the run
+        itself, while the actual append reads the committed prefix again.
+        Since the shape of the record is proved on that prefix, both
+        boundaries are refused by the same layer now, and **which**
+        boundary refused it is proved by the place where the case applied
+        the mutation and not by the reason of the refusal.
         """
         self.assertFalse(payload["admitted"], "the run is not published: %s" % payload)
-        if boundary == "the first read":
-            reason = "TERMINAL_NOT_QUALIFIED"
-            named = ("the terminal that the publication binds carries another %s "
-                     "than the run observed")
-        else:
-            reason = "SLOT_ANCHOR_UNRESOLVED"
-            named = ("the terminal that the published slot binds carries another %s "
-                     "than the run observed")
+        reason = "JOURNAL_HISTORY_UNRESOLVED"
+        named = "the wait of a terminal event does not carry the exit that it implies"
         self.assertEqual(payload["publish_error"]["reason"], reason,
-                         "the terminal does not qualify: %s" % payload["publish_error"])
+                         "the history does not hold a certified terminal that "
+                         "contradicts itself (%s): %s" % (boundary, payload["publish_error"]))
         problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
-        self.assertTrue(any(named % field in problem for problem in problems),
-                        "the exit of the terminal is named: %s" % problems)
+        self.assertTrue(any(named in problem for problem in problems),
+                        "the wait of the terminal is named: %s" % problems)
 
     def test_a_terminal_that_carries_another_wait_is_not_published(self):
         """The wait of a terminal is the wait that the owner of that run observed.
@@ -8381,13 +8383,13 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(status.get("admission"), "UNKNOWN",
                          "the authority is not proven: %s" % status)
         problems = status.get("history_problems") or []
-        self.assertTrue(any("the terminal that the published slot binds carries another wait "
-                            "than the run observed" in problem for problem in problems),
+        self.assertTrue(any("the wait of a terminal event does not carry the exit "
+                            "that it implies" in problem for problem in problems),
                         "the wait of the terminal is named: %s" % problems)
         code, refused = self.cli("begin-write")
         self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
-        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
-                         "the anchor of the published slot refuses the entry: %s" % refused)
+        self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                         "the broken history refuses the entry: %s" % refused)
         after = self.state()
         self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
         actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
@@ -8689,13 +8691,13 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(status.get("admission"), "UNKNOWN",
                          "the authority is not proven: %s" % status)
         problems = status.get("history_problems") or []
-        self.assertTrue(any("the terminal that the published slot binds carries another exit "
-                            "than the run observed" in problem for problem in problems),
+        self.assertTrue(any("the wait of a terminal event does not carry the exit "
+                            "that it implies" in problem for problem in problems),
                         "the exit of the terminal is named: %s" % problems)
         code, refused = self.cli("begin-write")
         self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
-        self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
-                         "the anchor of the published slot refuses the entry: %s" % refused)
+        self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                         "the broken history refuses the entry: %s" % refused)
         after = self.state()
         self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
         actions = [record.get("action") for record in run_delivery.read_journal(self.authority)]
@@ -8740,8 +8742,8 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(status.get("admission"), "UNKNOWN",
                          "the authority is not proven: %s" % status)
         problems = status.get("history_problems") or []
-        self.assertTrue(any("the terminal that the published slot binds carries another exit "
-                            "than the run observed" in problem for problem in problems),
+        self.assertTrue(any("the wait of a terminal event does not carry the exit "
+                            "that it implies" in problem for problem in problems),
                         "the exit of the terminal is named: %s" % problems)
         code, refused = self.cli("begin-write")
         self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
@@ -10145,6 +10147,209 @@ class RunnerCase(unittest.TestCase):
                              % self.fake.calls)
         finally:
             journal.write_bytes(original)
+
+    # ------------------------------------------------------------------
+    # P062-01: a finished slot holds the anchor that the producer
+    # committed for it
+    # ------------------------------------------------------------------
+
+    def assert_a_finished_slot_without_its_anchor_is_refused(self, calls, waits):
+        """A finished slot without the anchor of its terminal is refused.
+
+        The **real** baseline of the premise is taken here, at the entry
+        of the helper: the caller states how many children the premise
+        really started and how many times the owner really waited, and the
+        helper proves that the refused entries start **no** further child
+        and wait **no** further time.  The count is never a constant of
+        the helper: the premise of a run that never had a child really
+        started no child at all, and the premise of a run that had one
+        really started one.
+
+        The state on the disk is the one of the premise and the anchor of
+        the slot is the only thing that is removed.  A slot of a run that
+        really closed holds the anchor that the producer committed for
+        it: the terminal event of a run that had a child or the no child
+        event of a run that never had one.  A slot without that anchor is
+        a slot whose terminal was never committed, and the relations of
+        the authority refuse it.
+
+        The status reports the broken relations, the real request-cancel
+        refuses to record a late cancellation on a terminal that does not
+        exist, and nothing is written: no event, no lease and no child.
+        The real bytes are restored and the legal late cancellation of
+        the same anchor works again.
+        """
+        baseline_calls = len(self.fake.calls)
+        baseline_waits = self.fake.waits
+        self.assertEqual(baseline_calls, calls,
+                         "the premise really started %d children: %s"
+                         % (calls, self.fake.calls))
+        self.assertEqual(baseline_waits, waits,
+                         "the premise really waited %d times: %s"
+                         % (waits, self.fake.waits))
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = json.loads(original_state.decode("utf-8"))
+        state = dict(original)
+        slot = dict(original.get("slot") or {})
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the run never published: %s" % state)
+        self.assertEqual(slot.get("phase"), "TERMINAL",
+                         "the slot of a run that closed: %s" % state)
+        anchor = slot.get("terminal")
+        self.assertIsInstance(anchor, dict,
+                              "the finished slot holds its anchor: %s" % state)
+        self.assertTrue(anchor.get("event_id"),
+                        "the finished slot holds its anchor: %s" % state)
+        # The mutation is proved: the anchor is the only thing that changes
+        # and every other field of the state and of the slot keeps its value.
+        for field, value in state.items():
+            if field == "slot":
+                continue
+            self.assertEqual(value, original.get(field),
+                             "the field %s is untouched" % field)
+        for field, value in slot.items():
+            if field == "terminal":
+                continue
+            self.assertEqual(value, original["slot"].get(field),
+                             "the field %s of the slot is untouched" % field)
+        slot["terminal"] = None
+        state["slot"] = slot
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        try:
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is not ready: %s" % status)
+            error = status.get("state_error") or {}
+            self.assertEqual(error.get("reason"), "STATE_SCHEMA_INVALID",
+                             "the relations of the authority refuse it: %s" % status)
+            problems = ((error.get("detail") or {}).get("problems") or [])
+            self.assertTrue(any("a terminal slot needs the anchor of its terminal"
+                                in problem for problem in problems),
+                            "the missing anchor is named: %s" % problems)
+            # The baseline is taken after the mutation of the fixture: the
+            # refused entries are measured against the state that they
+            # really find.  The state is read as bytes: the relations of
+            # the authority refuse it and it cannot be read through the
+            # production any more.
+            baseline_journal = journal_path.read_bytes()
+            baseline_records = [json.loads(line) for line in
+                                baseline_journal.decode("utf-8").splitlines() if line.strip()]
+            baseline_state = json.loads(state_path.read_text())
+            baseline_head = baseline_state.get("committed_head")
+            baseline_slot = baseline_state.get("slot")
+            code, refused = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 2, "the late cancellation is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "STATE_SCHEMA_INVALID",
+                             "the broken state refuses the entry: %s" % refused)
+            self.assertEqual(journal_path.read_bytes(), baseline_journal,
+                             "the refused entry wrote no journal byte: %s" % refused)
+            self.assertEqual([json.loads(line) for line in
+                              journal_path.read_text().splitlines() if line.strip()],
+                             baseline_records,
+                             "the refused entry appended no record: %s" % refused)
+            after_state = json.loads(state_path.read_text())
+            self.assertEqual(after_state.get("committed_head"), baseline_head,
+                             "the refused entry advanced no head: %s" % after_state)
+            self.assertEqual(after_state.get("slot"), baseline_slot,
+                             "the refused entry changed no slot: %s" % after_state)
+            self.assertIsNone(after_state.get("write_lease"),
+                              "no lease is taken: %s" % after_state)
+            self.assertEqual(len(self.fake.calls), baseline_calls,
+                             "no further child is started: %s" % self.fake.calls)
+            self.assertEqual(self.fake.waits, baseline_waits,
+                             "the owner does not wait again: %s" % self.fake.waits)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("request-cancel-already-terminal", actions,
+                             "no late cancellation is written: %s" % actions)
+            # The positive control: the real bytes of the premise are back
+            # and the legal late cancellation of the same anchor works.
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+            code, payload = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 0, "the legal late cancellation is accepted: %s" % payload)
+            self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                             "the late cancellation of the same anchor: %s" % payload)
+            self.assertEqual(len(self.fake.calls), baseline_calls,
+                             "the late cancellation started no child: %s" % self.fake.calls)
+            self.assertEqual(self.fake.waits, baseline_waits,
+                             "the late cancellation waited for nothing: %s" % self.fake.waits)
+        finally:
+            # The late cancellation of the positive control really advanced
+            # the journal and the state: both are restored together, so that
+            # no half of that advance survives.
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_no_child_slot_without_its_terminal_anchor_is_refused(self):
+        """A run that never had a child still holds the anchor of that fact.
+
+        The premise is a real run whose child was never returned: the
+        producer committed a no child event and the slot of that run is a
+        NONE slot in the TERMINAL phase with the resource NO_CHILD.
+
+        Only the anchor of the slot is removed.  The status reports the
+        broken relations, the real request-cancel refuses to record a late
+        cancellation on a terminal that does not exist, nothing is written
+        and the legal late cancellation of the same anchor works again
+        once the real bytes are back.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError("cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("resource_status"), "NO_CHILD",
+                         "the slot holds the resource of that run: %s" % state)
+        self.assertEqual((state.get("slot") or {}).get("publication"), "NONE",
+                         "the run never published: %s" % state)
+        # The premise of this case really started **no** child: the
+        # recorder was never created, so there is nothing to wait for.
+        self.assertEqual(self.fake.calls, [],
+                         "the premise never started a child: %s" % self.fake.calls)
+        self.assertEqual(self.fake.waits, 0,
+                         "the premise never waited: %s" % self.fake.waits)
+        self.assert_a_finished_slot_without_its_anchor_is_refused(calls=0, waits=0)
+
+    def test_an_unqualified_slot_without_its_terminal_anchor_is_refused(self):
+        """A run that settled its resource but never qualified holds its anchor.
+
+        The premise is a real run whose resource really settled and whose
+        metadata did not qualify: the producer committed a terminal event
+        and the slot of that run is a NONE slot in the TERMINAL phase with
+        the resource CLEAN.
+
+        Only the anchor of the slot is removed.  The status reports the
+        broken relations, the real request-cancel refuses to record a late
+        cancellation on a terminal that does not exist, nothing is written
+        and the legal late cancellation of the same anchor works again
+        once the real bytes are back.
+        """
+        self.fake.inner_exit = 7
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never qualifies: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("resource_status"), "CLEAN",
+                         "the slot holds the resource of that run: %s" % state)
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the run never published: %s" % state)
+        self.assertIs(slot.get("metadata_ok"), False,
+                      "the metadata of that run did not qualify: %s" % state)
+        # The premise of this case really started **one** child and the
+        # owner really waited for it exactly once.
+        self.assertEqual(len(self.fake.calls), 1,
+                         "the premise started one child: %s" % self.fake.calls)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waited for the returned child exactly once: %s"
+                         % self.fake.waits)
+        self.assert_a_finished_slot_without_its_anchor_is_refused(calls=1, waits=1)
 
 
 if __name__ == "__main__":

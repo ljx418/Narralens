@@ -956,6 +956,18 @@ def check_authority_relations(state, problems):
                     isinstance(terminal, dict) and terminal.get("event_id")):
                 problems.append(prefix
                                 + "an open or committed publication needs its terminal anchor")
+            if slot_phase == "TERMINAL" and not (
+                    isinstance(terminal, dict) and terminal.get("event_id")):
+                # A run that really closed holds the anchor that the
+                # producer committed for it: the terminal event of a run
+                # that had a child or the no child event of a run that
+                # never had one.  A slot of a run that is still in flight
+                # (STARTING, RUNNING) has no anchor yet and that is legal:
+                # the responsibility of that run is not settled and it
+                # stays with its owner.  A slot whose resource never settled
+                # (UNKNOWN) keeps the responsibility of that resource and
+                # every entry of the authority is closed by it.
+                problems.append(prefix + "a terminal slot needs the anchor of its terminal")
             if slot_phase == "TERMINAL" \
                     and slot.get("resource_status") not in ("CLEAN", "NO_CHILD"):
                 problems.append(prefix + "a terminal slot must be settled")
@@ -1111,9 +1123,13 @@ def run_terminal_shape_problems(detail, label):
     really reports and the certification is a boolean.  A certified run
     has a settled resource and both of its exits were really observed:
     a certificate beside an exit that was never observed would be a
-    claim that nobody made.  A run that was not certified may carry an
-    exit that was never observed and a wait that failed, and both of
-    those are legal: they are saved unknowns and not broken shapes.
+    claim that nobody made.  A certified run also carries the wait that
+    its exit implies: the producer withdraws the certification when the
+    two disagree, so a certified terminal that carries another wait is a
+    fact that the producer never produced.  A run that was not certified
+    may carry an exit that was never observed, a wait that failed and a
+    resource that never settled, and all of those are legal: they are
+    saved facts of a run that did not qualify and not broken shapes.
     """
     problems = []
     resource = detail.get("resource_status")
@@ -1130,6 +1146,18 @@ def run_terminal_shape_problems(detail, label):
             if not _is_strict_int(detail.get(field)):
                 problems.append("the %s of %s is not observed although it is certified"
                                 % (field, label))
+        inner = detail.get("inner_exit")
+        outer = detail.get("outer")
+        if _is_strict_int(inner) and _is_strict_int(outer):
+            # The wait of a certified run is the encoding of its exit: the
+            # producer reads the wait of the child and withdraws the
+            # certification when the two disagree or when the child was
+            # never observed at all.
+            if outer < 0:
+                problems.append("the wait of %s is negative although it is certified" % label)
+            elif outer != expected_outer_for_inner(inner):
+                problems.append("the wait of %s does not carry the exit that it implies"
+                                % label)
     return problems
 
 
@@ -1383,6 +1411,16 @@ def check_slot_anchor(state, records):
         # run: it may not name another kind of event.  A slot that is not
         # published may anchor a run that never had a child.
         problems.append("the slot terminal anchor names an event that is not a terminal")
+    elif (slot.get("resource_status") == "NO_CHILD") != (record.get("action") == "run-no-child"):
+        # The kind of the anchor and the child fact of the slot are one
+        # fact: a run that never had a child committed a no child event and
+        # a run that had one committed a terminal event.  A slot that claims
+        # one and anchors the other hides the contradiction, and the shape of
+        # the run is not proved by the kind of the event alone.
+        if slot.get("resource_status") == "NO_CHILD":
+            problems.append("the slot terminal anchor does not name the no child terminal of the run")
+        else:
+            problems.append("the slot terminal anchor does not name the terminal of the run")
     detail = record.get("detail")
     if not isinstance(detail, dict):
         problems.append("the journal detail of the terminal event is not an object")
