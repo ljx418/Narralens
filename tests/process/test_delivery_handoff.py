@@ -8299,5 +8299,205 @@ class ChainCase(unittest.TestCase):
                          "the restored chain is admissible again: %s" % problems)
 
 
+    def run_with_a_published_slot_of_another_generation(self, generation):
+        """The published slot of a two slot chain with another generation.
+
+        The premise is the real two slot chain of this project: both runs
+        really published themselves and the authority is READY.  Only the
+        **generation** of the current slot takes the given value: the
+        journal, the head, the receipt, the terminal and the whole package
+        stay exactly as they were.
+
+        The three entries are called on that same state: the status and the
+        independent checker are read only and the real write entry either
+        refuses or is granted its lease.  The facts are collected from the
+        bytes that the entries really left on the disk, and the fixture is
+        restored in the end.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        authority = self.authority_dir()
+        state_path = authority / "state.json"
+        journal_path = authority / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        stage_root = Path(json.loads(
+            (self.root / "L3_CHAIN.json").read_text())["state_root"])
+        receipt_path = stage_root / "receipts" / (self.target_run() + ".json")
+        original_receipt = receipt_path.read_bytes() if receipt_path.is_file() else None
+        broken = json.loads(original_state.decode("utf-8"))
+        slot = broken.get("slot") or {}
+        slot["generation"] = generation
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        broken_state = state_path.read_bytes()
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_sha = sha256_of(stage_path)
+        observed = {"broken_state": broken_state,
+                    "original_state": original_state,
+                    "original_journal": original_journal,
+                    "original_receipt": original_receipt,
+                    "receipt_path": str(receipt_path)}
+        try:
+            status = runner.command_status(argparse.Namespace(
+                release=str(stage_path), expected_release_sha256=stage_sha,
+                owner_task=self.owner_task))
+            observed["status"] = status
+            observed["state_after_status"] = state_path.read_bytes()
+            observed["journal_after_status"] = journal_path.read_bytes()
+            observed["receipt_after_status"] = (
+                receipt_path.read_bytes() if receipt_path.is_file() else None)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            observed["problems"] = problems
+            observed["reads"] = self.run_evidence_reads(read_paths, self.chain_evidence_layout())
+            observed["state_after_check"] = state_path.read_bytes()
+            observed["journal_after_check"] = journal_path.read_bytes()
+            observed["receipt_after_check"] = (
+                receipt_path.read_bytes() if receipt_path.is_file() else None)
+            refused = None
+            lease = None
+            try:
+                lease = runner.command_begin_write(argparse.Namespace(
+                    release=str(stage_path), expected_release_sha256=stage_sha,
+                    owner_task=self.owner_task))
+            except runner.AdmissionError as error:
+                refused = error
+            observed["refused"] = refused
+            observed["lease"] = lease
+            observed["state_after_write"] = state_path.read_bytes()
+            observed["journal_after_write"] = journal_path.read_bytes()
+            observed["receipt_after_write"] = (
+                receipt_path.read_bytes() if receipt_path.is_file() else None)
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        return observed
+
+    def assert_the_published_slot_of_another_generation_is_refused(self, observed):
+        """Every entry refuses the slot whose generation is of another type."""
+        status = observed["status"]
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the authority is not executable: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("generation" in problem for problem in problems),
+                        "the status names the generation: %s" % problems)
+        # The independent checker refuses the package before it reads one
+        # piece of the evidence of the run.
+        self.assertTrue(observed["problems"],
+                        "the package is refused: %s" % observed["problems"])
+        self.assertTrue(any("generation" in problem for problem in observed["problems"]),
+                        "the checker names the generation: %s" % observed["problems"])
+        self.assertEqual(observed["reads"], [],
+                         "no evidence of the run is read below the refusal: %s"
+                         % observed["reads"])
+        # The real write entry is refused and it writes nothing.
+        self.assertIsNotNone(observed["refused"],
+                             "the write entry is refused: %s" % observed["lease"])
+        self.assertEqual(observed["refused"].reason, "SLOT_ANCHOR_UNRESOLVED",
+                         "the broken slot is refused: %s" % observed["refused"])
+        self.assertEqual(observed["state_after_write"], observed["broken_state"],
+                         "the refused write entry wrote no state byte")
+        self.assertEqual(observed["journal_after_write"], observed["original_journal"],
+                         "the refused write entry wrote no journal byte")
+        self.assertEqual(observed["state_after_status"], observed["broken_state"],
+                         "the status wrote no state byte")
+        self.assertEqual(observed["state_after_check"], observed["broken_state"],
+                         "the checker wrote no state byte")
+        self.assertEqual(observed["journal_after_status"], observed["original_journal"],
+                         "the status wrote no journal byte")
+        self.assertEqual(observed["journal_after_check"], observed["original_journal"],
+                         "the checker wrote no journal byte")
+        # The receipt of that run is the very same bytes after every entry.
+        self.assertIsNotNone(observed["original_receipt"],
+                              "the receipt of that run was written")
+        self.assertEqual(observed["receipt_after_status"], observed["original_receipt"],
+                         "the status did not touch the receipt of that run")
+        self.assertEqual(observed["receipt_after_check"], observed["original_receipt"],
+                         "the checker did not touch the receipt of that run")
+        self.assertEqual(observed["receipt_after_write"], observed["original_receipt"],
+                         "the refused write entry did not touch the receipt of that run")
+
+    def test_a_published_slot_whose_generation_is_a_boolean_is_refused(self):
+        """A boolean is not the integer generation of that terminal.
+
+        The premise is the real two slot chain of this project with both
+        publications real and the authority READY.  Only the generation of
+        the **current slot** becomes a boolean: the journal, the head, the
+        receipt and the whole package stay exactly as they were.
+
+        The generation is one fact with one type: the status does not
+        report that authority as executable any more, the independent
+        checker refuses the package before it reads one piece of the
+        evidence of the run, and the real write entry writes nothing.
+        """
+        observed = self.run_with_a_published_slot_of_another_generation(True)
+        self.assert_the_published_slot_of_another_generation_is_refused(observed)
+
+    def test_a_published_slot_whose_generation_is_a_float_is_refused(self):
+        """A float is not the integer generation of that terminal.
+
+        The premise is the real two slot chain of this project with both
+        publications real and the authority READY.  Only the generation of
+        the **current slot** becomes a float: the journal, the head, the
+        receipt and the whole package stay exactly as they were.
+
+        The generation is one fact with one type: the status does not
+        report that authority as executable any more, the independent
+        checker refuses the package before it reads one piece of the
+        evidence of the run, and the real write entry writes nothing.
+        """
+        observed = self.run_with_a_published_slot_of_another_generation(1.0)
+        self.assert_the_published_slot_of_another_generation_is_refused(observed)
+
+    def test_a_published_slot_whose_generation_is_the_same_integer_is_accepted(self):
+        """The same strict integer generation is the generation of that run.
+
+        The premise is the real two slot chain of this project with both
+        publications real and the authority READY.  The generation of the
+        current slot takes the very integer that its terminal carries:
+        nothing is broken.
+
+        The healthy contract of the status is what it really is: the
+        authority is READY and the status carries **no** list of history
+        problems, because it only carries one when the history has
+        problems.  The checker of that healthy package really reads the
+        evidence of the run: the spy must see the six pieces, the sidecar,
+        the credential and the receipt.  The write entry is granted and
+        holds a real lease.
+        """
+        observed = self.run_with_a_published_slot_of_another_generation(1)
+        status = observed["status"]
+        self.assertEqual(status.get("admission"), "READY",
+                         "the authority is executable: %s" % status)
+        self.assertFalse(status.get("history_problems"),
+                         "the healthy status carries no problem of the history: %s" % status)
+        self.assertEqual(observed["problems"], [],
+                         "the package is admissible: %s" % observed["problems"])
+        # The healthy checker really reads the evidence of the run.
+        state_root = Path(json.loads(
+            (self.root / "L3_CHAIN.json").read_text())["state_root"])
+        categories = {"piece": 0, "sidecar": 0, "credential": 0, "receipt": 0}
+        for path in observed["reads"]:
+            parent = os.path.dirname(path)
+            if parent == str(self.recorder_dir):
+                categories["piece"] += 1
+            elif parent == str(state_root / "sidecars"):
+                categories["sidecar"] += 1
+            elif parent == str(state_root / "credentials"):
+                categories["credential"] += 1
+            elif parent == str(state_root / "receipts"):
+                categories["receipt"] += 1
+        for name in sorted(categories):
+            self.assertGreater(categories[name], 0,
+                               "the spy must see the %s of the run: %s"
+                               % (name, observed["reads"]))
+        self.assertIsNone(observed["refused"],
+                          "the write entry is not refused: %s" % observed["lease"])
+        self.assertIsNotNone(observed["lease"],
+                              "the write entry is granted: %s" % observed["lease"])
+        self.assertTrue(observed["lease"].get("write_lease"),
+                        "the lease of the write entry is real: %s" % observed["lease"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

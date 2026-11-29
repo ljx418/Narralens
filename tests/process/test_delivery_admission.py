@@ -10911,6 +10911,177 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(journal_path.read_bytes(), observed["original_journal"],
                          "the fixture restored the journal of the authority")
 
+    def run_with_a_broken_slot_at_the_actual_append(self, generation):
+        """One real run whose slot is broken in the window of the append.
+
+        The premise is the real one: the terminal is committed, the
+        receipt is really written, the epoch is really compared and the
+        first read of the publication passes.  Only then, in the window
+        between that first read and the **actual append**, is the state
+        that is on the disk broken: the generation of the current slot
+        takes the given value while the candidate of the transaction stays
+        a legal integer.
+
+        The real commit reads the authority again and it refuses: the
+        earliest gate that it reaches is the comparison of the slot that is
+        on the disk with the candidate of the transaction, because a
+        boolean is not the integer one.  No pending write, no staged state,
+        no admitted event, no ready authority, no new lease and no new head
+        or event.  The facts are collected from the bytes that the run
+        really left on the disk, before the fixture is restored.
+        """
+        real_commit = run_delivery.commit_event
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        receipt_path = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        observed = {"original_state": None, "broken_state": None,
+                    "original_journal": None, "broken_journal": None,
+                    "original_receipt": None, "after_run_receipt": None}
+
+        def commit_with_a_broken_slot(authority, new_state, action, detail=None,
+                                       proof=None, terminal_anchor=None,
+                                       expected_promises=None):
+            if action == "run-admitted":
+                # Only the state on the disk is broken.  The candidate of
+                # this transaction is the legal one that the run built.
+                original = state_path.read_bytes()
+                observed["original_state"] = original
+                observed["original_journal"] = journal_path.read_bytes()
+                # The receipt of that run is already written when the
+                # publication appends: its bytes are the baseline of the
+                # proof that the refused append did not touch it.
+                if receipt_path.is_file():
+                    observed["original_receipt"] = receipt_path.read_bytes()
+                broken = json.loads(original.decode("utf-8"))
+                slot = broken.get("slot") or {}
+                slot["generation"] = generation
+                broken["slot"] = slot
+                state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+                observed["broken_state"] = state_path.read_bytes()
+                observed["broken_journal"] = journal_path.read_bytes()
+            return real_commit(authority, new_state, action, detail, proof,
+                               terminal_anchor, expected_promises)
+
+        try:
+            with mock.patch.object(run_delivery, "commit_event",
+                                   commit_with_a_broken_slot):
+                code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+            # The facts of the run are collected before the cleanup.
+            observed["code"] = code
+            observed["payload"] = payload
+            observed["after_run_state"] = state_path.read_bytes()
+            observed["after_run_journal"] = journal_path.read_bytes()
+            if receipt_path.is_file():
+                observed["after_run_receipt"] = receipt_path.read_bytes()
+        finally:
+            if observed["original_state"] is not None:
+                state_path.write_bytes(observed["original_state"])
+                journal_path.write_bytes(observed["original_journal"])
+        return observed
+
+    def assert_the_broken_slot_refused_the_actual_append(self, observed):
+        """The real append refused the slot that it read from the disk.
+
+        The **earliest** reachable gate is the one that compares the slot
+        that is on the disk with the candidate of the transaction: the
+        candidate keeps the legal integer and the slot on the disk carries
+        a boolean, and a boolean is not the integer one.  The anchor gate
+        comes after it and is not reached here; the anchor gate of the
+        same relation is proved by the stable state entry of the handoff
+        suite, and this case does not claim it.
+        """
+        payload = observed["payload"]
+        self.assertEqual(observed["code"], 2, "the publication is refused: %s" % payload)
+        self.assertIsNotNone(payload.get("publish_error"),
+                             "the publication failed: %s" % payload)
+        self.assertEqual(payload["publish_error"]["reason"], "SLOT_IDENTITY_MISMATCH",
+                         "the broken slot is refused: %s" % payload["publish_error"])
+        detail = payload["publish_error"].get("detail") or {}
+        self.assertEqual(detail.get("authoritative_run_id"), "run-a",
+                         "the slot of the disk names that run: %s" % detail)
+        self.assertEqual(detail.get("given_run_id"), "run-a",
+                         "the candidate names that run: %s" % detail)
+        observation = detail.get("commit_observation") or {}
+        commit = observation.get("commit") or {}
+        self.assertEqual(commit.get("outcome"), "NOT_COMMITTED",
+                         "the transaction did not commit: %s" % observation)
+        self.assertEqual(commit.get("replacement"), "NOT_REPLACED",
+                         "the state of the disk was not replaced: %s" % observation)
+        self.assertEqual(commit.get("durability"), "NOT_PROVEN",
+                         "the durability was never proven: %s" % observation)
+        self.assertEqual(commit.get("reason"), "SLOT_IDENTITY_MISMATCH",
+                         "the refusal owns the reason: %s" % observation)
+        # The state that the run really left is the broken one: nothing was
+        # staged, nothing was admitted and no head moved.
+        self.assertEqual(observed["after_run_state"], observed["broken_state"],
+                         "the refused append wrote no state byte")
+        self.assertEqual(observed["after_run_journal"], observed["broken_journal"],
+                         "the refused append wrote no journal byte")
+        state = json.loads(observed["after_run_state"].decode("utf-8"))
+        broken = json.loads(observed["broken_state"].decode("utf-8"))
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        self.assertEqual(state.get("committed_head"), broken.get("committed_head"),
+                         "the committed head did not move")
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not published: %s" % state)
+        records = [json.loads(line) for line in
+                   observed["after_run_journal"].decode("utf-8").splitlines() if line.strip()]
+        actions = [record.get("action") for record in records]
+        self.assertNotIn("run-admitted", actions,
+                         "no admission event is written: %s" % actions)
+        self.assertIn("run-terminal", actions,
+                      "the terminal of that run stays: %s" % actions)
+        receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+        # The receipt of that run is the very same bytes: the baseline was
+        # taken at the injection point and the state after the run was taken
+        # before the fixture was restored.
+        self.assertIsNotNone(observed["original_receipt"],
+                              "the receipt of that run was written before the append")
+        self.assertIsNotNone(observed["after_run_receipt"],
+                              "the receipt of that run was collected after the run")
+        self.assertEqual(observed["after_run_receipt"], observed["original_receipt"],
+                         "the refused append did not touch the receipt of that run")
+        self.assertTrue(receipt.is_file(),
+                        "the receipt of that run stays: %s" % payload)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s"
+                         % self.fake.waits)
+
+    def test_a_publication_of_a_slot_whose_generation_is_a_boolean_is_refused_at_the_append(self):
+        """The actual append refuses the slot whose generation is a boolean.
+
+        The premise is the real run: the terminal is committed, the receipt
+        is written, the epoch is compared and the first read of the
+        publication passes.  Only then is the state on the disk broken: the
+        generation of the current slot becomes a boolean while the
+        candidate of the transaction stays a legal integer.
+
+        The real commit reads the authority again and it refuses the slot
+        that it reads: nothing is staged, nothing is admitted, the head
+        does not move and the owner waits exactly once.
+        """
+        observed = self.run_with_a_broken_slot_at_the_actual_append(True)
+        self.assert_the_broken_slot_refused_the_actual_append(observed)
+
+    def test_a_publication_of_a_slot_whose_generation_is_a_float_is_refused_at_the_append(self):
+        """The actual append refuses the slot whose generation is a float.
+
+        The premise is the real run: the terminal is committed, the receipt
+        is written, the epoch is compared and the first read of the
+        publication passes.  Only then is the state on the disk broken: the
+        generation of the current slot becomes a float while the candidate
+        of the transaction stays a legal integer.
+
+        The real commit reads the authority again and it refuses the slot
+        that it reads: nothing is staged, nothing is admitted, the head
+        does not move and the owner waits exactly once.
+        """
+        observed = self.run_with_a_broken_slot_at_the_actual_append(1.0)
+        self.assert_the_broken_slot_refused_the_actual_append(observed)
+
     def test_a_publication_refuses_a_current_slot_that_is_not_the_terminal_of_the_run(self):
         """The current slot must be the one that the committed terminal holds.
 

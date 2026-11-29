@@ -923,7 +923,8 @@ def check_authority_relations(state, problems):
                     if slot.get("owner_task") != state.get("bound_owner_task"):
                         problems.append(prefix
                                         + "the live slot does not belong to the bound owner")
-                    if slot.get("generation") != state.get("generation"):
+                    if not same_fact(slot.get("generation"),
+                                       state.get("generation")):
                         problems.append(prefix
                                         + "the live slot does not belong to the bound generation")
             if publication in ("PENDING", "COMMITTED"):
@@ -998,7 +999,7 @@ def check_authority_relations(state, problems):
             if bound_owner is not None and lease.get("owner_task") != bound_owner:
                 problems.append(prefix
                                 + "the write lease does not belong to the bound owner")
-            if lease.get("generation") != state.get("generation"):
+            if not same_fact(lease.get("generation"), state.get("generation")):
                 problems.append(prefix
                                 + "the write lease does not belong to the bound generation")
     if phase == "WRITING":
@@ -1044,7 +1045,10 @@ def run_identity_problems(expected, detail, label, fields=RUN_IDENTITY_FIELDS):
         if not isinstance(expected, dict) or field not in expected:
             problems.append("the %s of %s is not known" % (field, label))
             continue
-        if detail.get(field) != expected.get(field):
+        # The identity is a comparison of facts: a boolean is not the
+        # integer one and a float is not the integer one, and a run that
+        # carries another type of its own generation is another run.
+        if not same_fact(detail.get(field), expected.get(field)):
             problems.append("the %s of %s does not match the run" % (field, label))
     return problems
 
@@ -1659,7 +1663,7 @@ def terminal_publication_problems(record, run_id=None, label="the publication",
             and outer != expected_outer_for_inner(inner):
         problems.append("the terminal that %s binds does not carry the wait that its exit implies"
                         % label)
-    if run_id is not None and detail.get("run_id") != run_id:
+    if run_id is not None and not same_fact(detail.get("run_id"), run_id):
         problems.append("the terminal that %s binds belongs to another run" % label)
     return problems
 
@@ -1794,7 +1798,7 @@ def check_slot_anchor(state, records):
         problems.append("the journal detail of the terminal event is not an object")
         return problems
     run_id = slot.get("run_id")
-    if run_id is not None and detail.get("run_id") != run_id:
+    if run_id is not None and not same_fact(detail.get("run_id"), run_id):
         problems.append("the slot terminal anchor names another run")
     if slot.get("publication") not in ("PENDING", "COMMITTED") \
             and record.get("action") == "run-terminal":

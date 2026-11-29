@@ -4357,3 +4357,88 @@ tripwire 窗口 = 首次真实 SHA 之后 ✓；bytes/text 两层各自使用 �
 本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；待 MAIN 发 **070 具名 grant** 后实跑 B1→B2→B3 ✓；
 本票只更正**证据的来源**，生产与旧预期未动 ✓；旧 069 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
 不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §76.AE · post070 P070-01 交还
+
+Task `task_c9efb7edfc98` / Dispatch `ctx_59495cd73464` / terminal `term_29b2984f6b2fee8bda9027ef057d3983`。
+基线完整 HEAD `450c2ac601f5c9144687ec5139a29d93d3cd16c5` ✓；**未 Git** ✓；同批六路径 WRITE_ONLY ✓；
+helper/合同/pins/observer/recorder/旧证据/B **只读** ✓；**动态验证全 NOT_RUN** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓。
+
+## 76.AE.1 生产改动（两端，文案一字未改）
+
+| # | 位置 | 改动 |
+|---|---|---|
+| 1 | runner `:4090` / checker `:1051` | `run_identity_problems`：`!=` ⇒ **`not same_fact(...)`** ⇒ **六个 caller 全覆盖**（两端各六处）⇒ 布尔/浮点不再与严格整数「相等」 |
+| 2 | runner `:1805`、`:1811` | `commit_event` 重读盘上 existing 后的**同 run**与**代次**比较 ⇒ `same_fact` ⇒ **合法 candidate 不再覆盖盘上坏槽**（`:1845` 的锚门随身份函数变严格） |
+| 3 | runner `:3055`/`:4211`/`:4312`、checker `:1801`/`:1666` | 锚门、终态资格门、终态定位的 run_id 比较 ⇒ `same_fact` |
+| 4 | runner `:865`/`:937`/`:3536`/`:6329`、checker `:926`/`:1002` | 活槽代次、租约代次、绑定代次（两端各两处）⇒ `same_fact` |
+
+⇒ 缺键与未知 expected 的两条独立诊断**保留**；**未**用 `int()` 正规化损坏证据、**未**从坏槽构造 expected；
+**未**动 P069-01 的 `current_slot_terminal_problems`（位置与 068 五条原专用首拒顺序**保留**）；
+保 NO_CHILD 精简例外、UNKNOWN 原锚、晚请求双向关系、候选 event ID 唯一、正常严格整数正控与全部旧资格/退出码门；
+其余字符串/摘要比较**刻意未改**（理由见 OWN 报告 §76.AH.2）。
+
+## 76.AE.2 新增直接行为测试（本票禁止动态运行）
+
+**handoff（3 个）**：`test_a_published_slot_whose_generation_is_a_boolean_is_refused`、
+`test_a_published_slot_whose_generation_is_a_float_is_refused`、
+`test_a_published_slot_whose_generation_is_the_same_integer_is_accepted`
+—— 真实两槽正控 ⇒ 只改 `state.slot.generation` ⇒ 分别调用**真实 status**、**独立 checker**（读探针证明证据读取 0）、**真实 begin-write**
+⇒ 逐入口记录**精确首拒**；严格整数 1 的同夹具**正控**仍全部成功（status READY、checker 可验、begin-write 拿到真实 lease）。
+
+**admission（2 个）**：`test_a_publication_of_a_slot_whose_generation_is_a_boolean_is_refused_at_the_append`、
+`test_a_publication_of_a_slot_whose_generation_is_a_float_is_refused_at_the_append`
+—— 真实运行、首读与 receipt/epoch 合法通过后，**包装 `run-admitted` 的 `commit_event`**，在调用保存的真实 commit 前
+**只**改**盘上** `existing.slot.generation`，candidate 保持合法整数 ⇒ 真实 commit 重读并拒
+⇒ 无 pending/staged/admitted/READY、无新租约、无 head/event 推进、原 journal/receipt 保留、wait 恰一次。
+
+**清理前采证**：全部新用例沿用 pre070 的纪律 —— 原件与注入后字节都保留，CLI 返回/异常后**先采**实际 state/journal/receipt/lease/head，
+**之后 finally 才恢复**夹具；断言只用这些实际快照；恢复后的文件**只**作 fixture 一致性、不作受测无写的证明；
+**注入的坏字段应仍保留在清理前 state**。
+
+## 76.AE.3 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全局审计 `[]` ✓；类内重名 `[]` ✓；
+两端共用 helper 未增未改仍逐字节相同（`run_identity_problems` 与 `same_fact` 相同）✓；`commit_event` 签名未变（33 处包装仍透传）✓；
+测试名对 HEAD **removed = []** ✓；**admission 244 / handoff 139** ✓；
+128 条历史映射、070 八变体、068 五首拒与其它旧 Gate **未删名、未放宽断言** ✓。
+
+## 76.AE.4 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.AE.5 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；待 MAIN 发 **071 具名 grant** 后实跑 B1→B2→B3 ✓；
+本票只把**同一来源**的身份比较改成严格同类型同值，**未**重构协议、**未**改合同编号、**未**动 P069-01 的位置 ✓；
+旧 069 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。
+
+# §76.AF · pre071 静态退回交还
+
+Task `task_8b5440fad622` / Dispatch `ctx_f12fd11ce060` / terminal `term_f96eea9fc3ce116741de4a59e0b7459c`。
+基线完整 HEAD `450c2ac601f5c9144687ec5139a29d93d3cd16c5` ✓；**未 Git、未执行、未动态导入、未 capture** ✓；
+同批两测试文件 + 两 OWN 改动 ✓；**两生产文件保持 `981cdb19…` / `b7d18ce6…` 原字节** ✓。
+
+## 76.AF.1 五项修正（映射 OWN 报告 §76.AI.0）
+
+1. **晚窗用例改断言实际最早门** `SLOT_IDENTITY_MISMATCH`（同 run 严格比较在锚门之前）+ 其现有 detail（两个 run id + `NOT_COMMITTED`/`NOT_REPLACED`/`NOT_PROVEN` observation）⇒ **不改门顺序/文案迁就测试**；**锚门由 handoff 稳定状态入口承担**，晚窗用例不假称命中更后的门 ✓。
+2. **健康 status 的实际合同**：只在 snapshot 有问题时才带 `history_problems` ⇒ 正控改 `assertFalse(status.get("history_problems"))` + `READY` ⇒ 生产 API 未动 ✓。
+3. **正控的读取**：健康 checker **真的**读证据 ⇒ 按既有 `test_the_read_probe_sees_the_evidence_of_a_normal_chain` 的口径逐类断言 piece/sidecar/credential/receipt **每类 > 0**；**负控仍零业务读**，探针未挪动 ✓。
+4. **receipt 与 journal 证据**：两个入口都补**注入前**与**清理前 after**的 receipt 字节并断言**逐字节相同**（存在性只是附加）；handoff 的 `journal_after_status` / `journal_after_check` / `receipt_after_*` **由收集改为断言**；state/journal 无写、无 lease/head 推进、wait 一次的断言保留 ✓。
+5. **语气与复查**：五个用例的 docstring 按**实际合同**改写；OWN 中原先「相同整数继续成功」等语气**更正为静态设计、动态 NOT_RUN**；**我写错的两处断言**（晚窗的最早门、健康 status 的缺键）已写明并修复，不隐藏 ✓。
+
+## 76.AF.2 静态核查
+
+AST+compile 四文件通过（不落 pycache）✓；**有效的**未定义全局审计 `[]` ✓；类内重名 `[]` ✓；
+测试名对 HEAD **removed = []** ✓（新增名与上一轮相同、未改名）✓；**admission 244 / handoff 139** ✓；
+**生产两文件 `981cdb19…` / `b7d18ce6…` 与交还时原字节相同** ✓。
+
+## 76.AF.3 六路径 SHA256
+
+见交还正文（同批六路径）✓。
+
+## 76.AF.4 剩下什么与限制
+
+本轮新字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 071、不生成 capture**，待 MAIN 静态核完再发具名 grant ✓；
+本轮只改**测试与 OWN**，**生产一字未改** ✓；旧 069 绿不代新字节，**L2 仍 REQUEST_CHANGES** ✓；
+不签 L2/阶段/业务 PASS ✓，未做独立外审 ✓。

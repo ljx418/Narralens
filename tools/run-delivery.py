@@ -862,7 +862,8 @@ def validate_state_relations(state):
                         problems.append("the live slot does not belong to the bound release")
                     if slot.get("owner_task") != state.get("bound_owner_task"):
                         problems.append("the live slot does not belong to the bound owner")
-                    if slot.get("generation") != state.get("generation"):
+                    if not same_fact(slot.get("generation"),
+                                       state.get("generation")):
                         problems.append("the live slot does not belong to the bound generation")
             if publication in ("PENDING", "COMMITTED"):
                 # An open or committed publication belongs to a run that
@@ -933,7 +934,7 @@ def validate_state_relations(state):
             bound_owner = state.get("bound_owner_task")
             if bound_owner is not None and lease.get("owner_task") != bound_owner:
                 problems.append("the write lease does not belong to the bound owner")
-            if lease.get("generation") != state.get("generation"):
+            if not same_fact(lease.get("generation"), state.get("generation")):
                 problems.append("the write lease does not belong to the bound generation")
     if phase == "WRITING":
         if not isinstance(lease, dict) or not lease:
@@ -1796,13 +1797,21 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
                 "commit_observation": _not_committed_observation("PENDING_AUDIT_NOT_CLEARED"),
             })
         if existing.get("slot") is not None and new_state.get("slot") is not None:
-            same_run = existing["slot"].get("run_id") == new_state["slot"].get("run_id")
+            # The identity of the slot that is on the disk and the identity
+            # of the candidate are compared as facts: a boolean is not the
+            # integer one and a float is not the integer one, and a slot
+            # whose generation is of another type is not the slot of that
+            # generation.
+            same_run = same_fact(existing["slot"].get("run_id"),
+                                 new_state["slot"].get("run_id"))
             # A slot of a run that is still in flight is never taken over by
             # another run; the terminal slot of a finished run may be.  A
             # transaction that continues the same run keeps its identity.
             if same_run or slot_is_active(existing):
-                if (existing["slot"].get("run_id") != new_state["slot"].get("run_id")
-                        or existing["slot"].get("generation") != new_state["slot"].get("generation")):
+                if (not same_fact(existing["slot"].get("run_id"),
+                                  new_state["slot"].get("run_id"))
+                        or not same_fact(existing["slot"].get("generation"),
+                                         new_state["slot"].get("generation"))):
                     raise AdmissionError("SLOT_IDENTITY_MISMATCH", {
                         "authoritative_run_id": existing["slot"].get("run_id"),
                         "given_run_id": new_state["slot"].get("run_id"),
@@ -3043,7 +3052,7 @@ def validate_slot_anchor(state, records):
         problems.append("the journal detail of the terminal event is not an object")
         return problems
     run_id = slot.get("run_id")
-    if run_id is not None and detail.get("run_id") != run_id:
+    if run_id is not None and not same_fact(detail.get("run_id"), run_id):
         problems.append("the slot terminal anchor names another run")
     if slot.get("publication") not in ("PENDING", "COMMITTED") \
             and record.get("action") == "run-terminal":
@@ -3524,7 +3533,7 @@ def require_binding(state, release, release_sha256, allow_initial=False):
         raise AdmissionError("OWNER_TASK_MISMATCH",
                              {"bound": state.get("bound_owner_task"),
                               "given": release["owner_task"]})
-    if state.get("generation") != release["generation"]:
+    if not same_fact(state.get("generation"), release["generation"]):
         raise AdmissionError("GENERATION_MISMATCH",
                              {"bound": state.get("generation"),
                               "given": release["generation"]})
@@ -4075,7 +4084,10 @@ def run_identity_problems(expected, detail, label, fields=RUN_IDENTITY_FIELDS):
         if not isinstance(expected, dict) or field not in expected:
             problems.append("the %s of %s is not known" % (field, label))
             continue
-        if detail.get(field) != expected.get(field):
+        # The identity is a comparison of facts: a boolean is not the
+        # integer one and a float is not the integer one, and a run that
+        # carries another type of its own generation is another run.
+        if not same_fact(detail.get(field), expected.get(field)):
             problems.append("the %s of %s does not match the run" % (field, label))
     return problems
 
@@ -4196,7 +4208,7 @@ def terminal_publication_problems(record, run_id=None, label="the publication",
             and outer != expected_outer_for_inner(inner):
         problems.append("the terminal that %s binds does not carry the wait that its exit implies"
                         % label)
-    if run_id is not None and detail.get("run_id") != run_id:
+    if run_id is not None and not same_fact(detail.get("run_id"), run_id):
         problems.append("the terminal that %s binds belongs to another run" % label)
     return problems
 
@@ -4297,7 +4309,7 @@ def committed_terminal_record(authority, head, event_id, run_id=None, state=None
         # A detail that is not an object is a broken record: it is
         # never read as an empty detail.
         return None, ["the terminal event has no detail"]
-    if run_id is not None and detail.get("run_id") != run_id:
+    if run_id is not None and not same_fact(detail.get("run_id"), run_id):
         return None, ["the anchored terminal belongs to another run"]
     return record, []
 
@@ -6314,7 +6326,8 @@ def command_run(args):
                     raise AdmissionError("OWNER_TASK_MISMATCH",
                                          {"bound": current.get("bound_owner_task"),
                                           "given": release["owner_task"]})
-                if current.get("generation") != release["generation"]:
+                if not same_fact(current.get("generation"),
+                                  release["generation"]):
                     raise AdmissionError("GENERATION_MISMATCH",
                                          {"bound": current.get("generation"),
                                           "given": release["generation"]})
