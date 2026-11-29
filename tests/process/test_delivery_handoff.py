@@ -465,6 +465,10 @@ class ChainRecorder:
         # recorder when it is not set; a text that is not a number is the exit
         # that could not be evaluated.
         self.exit_text = None
+        # The error that the wait of the owner raises, when it is set.  It is
+        # the failure of the wait itself and not a failure of the fixture:
+        # the owner waits once and the wait raises.
+        self.wait_error = None
         self.calls = []
         self.wait_called = False
 
@@ -494,6 +498,8 @@ class ChainRecorder:
 
         def wait():
             self.wait_called = True
+            if self.wait_error is not None:
+                raise self.wait_error
             return self.inner_exit & 255
 
         return types.SimpleNamespace(pid=4242, argv=argv, wait=wait)
@@ -924,14 +930,29 @@ class ChainCase(unittest.TestCase):
         self.assertTrue(target_slot and other_slot, "the packet names both slots")
         fields = ("run_id", "command_id", "capture_basename", "release_sha256",
                   "owner_task", "generation", "phase")
-        # The run of the terminal is bound to the anchor of the slot, and that
-        # relation is proved at the authority layer before the evidence of the
-        # run is read.  The change of the run of the terminal event is
-        # therefore refused there, with that reason, and not with the
-        # per-field diagnosis of the event itself.
+        # The exact first refusal of every field, as the production makes
+        # it.  The history of the authority is read before the evidence of
+        # the run: the admission event that publishes the terminal binds
+        # the **complete identity** of that run, so a terminal that
+        # carries another identity is refused there, with that wording, and
+        # before a single piece of evidence is read.  The run of the
+        # terminal is bound by the same relation and it is checked before
+        # the identity of the run.
         earlier_refusal = {
             "run_id": "REJECTED_JOURNAL_BROKEN: the admission event binds a "
                       "terminal of another run",
+            "command_id": "REJECTED_JOURNAL_BROKEN: the command_id of the "
+                          "admission event does not match the run",
+            "capture_basename": "REJECTED_JOURNAL_BROKEN: the capture_basename "
+                                "of the admission event does not match the run",
+            "release_sha256": "REJECTED_JOURNAL_BROKEN: the release_sha256 of "
+                              "the admission event does not match the run",
+            "owner_task": "REJECTED_JOURNAL_BROKEN: the owner_task of the "
+                          "admission event does not match the run",
+            "generation": "REJECTED_JOURNAL_BROKEN: the generation of the "
+                          "admission event does not match the run",
+            "phase": "REJECTED_JOURNAL_BROKEN: the phase of the admission "
+                     "event does not match the run",
         }
         layout = self.chain_evidence_layout()
         for field in fields:
@@ -951,26 +972,16 @@ class ChainCase(unittest.TestCase):
                                  "the target is the terminal event of this run")
                 problems = checker.check(final_path, final_sha, packet_path)
                 self.assertTrue(problems, field)
-                if field in earlier_refusal:
-                    # The run of the terminal is bound to the anchor of the
-                    # slot: the same obligation is found at the earlier
-                    # authority layer, which refuses the whole history
-                    # before a single piece of evidence is read.  The case
-                    # proves that refusal and not "any refusal".
-                    self.assertTrue(
-                        any(earlier_refusal[field] in problem for problem in problems),
-                        "%s is refused at the earlier authority layer: %s"
-                        % (field, problems))
-                    _problems, read_paths = self.check_with_read_probe(
-                        final_path, final_sha, packet_path)
-                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
-                                     "no evidence of the run is read below the earlier "
-                                     "refusal: %s" % read_paths)
-                else:
-                    self.assertTrue(
-                        any("%s: the terminal event does not carry %s" % (target_slot, field)
-                            in problem for problem in problems),
-                        "%s must be refused on its own: %s" % (field, problems))
+                self.assertTrue(
+                    any(earlier_refusal[field] in problem for problem in problems),
+                    "%s is refused at the authority layer: %s" % (field, problems))
+                # The same refusal is proved below the history layer: no
+                # piece of evidence of the run is read.
+                _problems, read_paths = self.check_with_read_probe(
+                    final_path, final_sha, packet_path)
+                self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                 "no evidence of the run is read below the refusal: %s"
+                                 % read_paths)
                 self.assertFalse(any(other_slot in problem for problem in problems),
                                  "the untouched slot is not refused: %s" % problems)
                 journal.write_bytes(original)
@@ -992,20 +1003,34 @@ class ChainCase(unittest.TestCase):
         target_slot = self.slot_of_run(packet_path, target_run)
         other_slot = self.other_slot_of_run(packet_path, target_run)
         self.assertTrue(target_slot and other_slot, "the packet names both slots")
+        layout = self.chain_evidence_layout()
         # The exact refusal of every field, as the production check really
         # makes it: the run id is the key that locates the publication, the
         # other six identity fields are compared one by one and the last
         # three bind the receipt of this run.
+        # The exact first refusal of every field, as the production makes
+        # it.  The history of the authority is read before the evidence of
+        # the run: the admission event binds the **complete identity** of
+        # the run that it publishes and it declares a receipt of that run,
+        # so those fields are refused there, with that wording, and before
+        # a single piece of evidence is read.  The run of the admission is
+        # bound by the same relation and it is checked before the
+        # identity of the run.
         expected = {
             "run_id": "REJECTED_JOURNAL_BROKEN: the admission event binds a "
                       "terminal of another run",
-            "command_id": "%s: the admission event does not carry command_id" % target_slot,
-            "capture_basename":
-                "%s: the admission event does not carry capture_basename" % target_slot,
-            "release_sha256": "%s: the admission event does not carry release_sha256" % target_slot,
-            "owner_task": "%s: the admission event does not carry owner_task" % target_slot,
-            "generation": "%s: the admission event does not carry generation" % target_slot,
-            "phase": "%s: the admission event does not carry phase" % target_slot,
+            "command_id": "REJECTED_JOURNAL_BROKEN: the command_id of the "
+                          "admission event does not match the run",
+            "capture_basename": "REJECTED_JOURNAL_BROKEN: the capture_basename "
+                                "of the admission event does not match the run",
+            "release_sha256": "REJECTED_JOURNAL_BROKEN: the release_sha256 of "
+                              "the admission event does not match the run",
+            "owner_task": "REJECTED_JOURNAL_BROKEN: the owner_task of the "
+                          "admission event does not match the run",
+            "generation": "REJECTED_JOURNAL_BROKEN: the generation of the "
+                          "admission event does not match the run",
+            "phase": "REJECTED_JOURNAL_BROKEN: the phase of the admission "
+                     "event does not match the run",
             "terminal_event_id":
                 "REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission "
                 "event names another event",
@@ -1013,7 +1038,8 @@ class ChainCase(unittest.TestCase):
                 "REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission "
                 "event names another sequence",
             "receipt_sha256":
-                "%s: the admission event does not bind the receipt digest" % target_slot,
+                "REJECTED_JOURNAL_BROKEN: the receipt digest of an admission "
+                "event is not a digest",
         }
         fields = ("run_id", "command_id", "capture_basename", "release_sha256",
                   "owner_task", "generation", "phase", "terminal_event_id",
@@ -1037,6 +1063,13 @@ class ChainCase(unittest.TestCase):
                 self.assertTrue(problems, field)
                 self.assertTrue(any(expected[field] in problem for problem in problems),
                                 "%s must be refused on its own: %s" % (field, problems))
+                # The refusal is proved below the history layer: no piece of
+                # evidence of the run is read.
+                _problems, read_paths = self.check_with_read_probe(
+                    final_path, final_sha, packet_path)
+                self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                 "no evidence of the run is read below the refusal: %s"
+                                 % read_paths)
                 self.assertFalse(any(other_slot in problem for problem in problems),
                                  "the untouched slot is not refused: %s" % problems)
                 journal.write_bytes(original)
@@ -2906,13 +2939,20 @@ class ChainCase(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_an_admission_event_that_names_another_receipt_is_refused(self):
-        """The admission event names the receipt that was really read.
+        """The admission event names the receipt of that run.
 
         The chain publishes one admission for the success run and one for
         the other run of the chain.  The event of the success run is the
-        target: it names the path of another receipt, the derived path of
-        the receipt of this run is checked and the chain is refused.  The
-        event of the other run keeps its own content.
+        target: it names the path of another receipt, the declaration of
+        the proof is checked and the chain is refused.  The event of the
+        other run keeps its own content.
+
+        The declaration of the proof is checked in the **history** of the
+        authority, before the evidence of the run is read: the path of the
+        receipt of a proof must be the path of the receipt of that run.
+        The later stage that compares the declared path with the receipt
+        that was really read is therefore **masked** here and this case
+        does not claim to prove it.
         """
         final_path, final_sha, packet_path = self.build_two_run_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [])
@@ -2928,6 +2968,7 @@ class ChainCase(unittest.TestCase):
                    and (record.get("detail") or {}).get("run_id") == "chain-run-pass"]
         self.assertEqual(len(targets), 1,
                          "the success run publishes exactly one admission: %s" % records)
+        layout = self.chain_evidence_layout()
         target = records[targets[0]]
         others = [record for index, record in enumerate(records) if index != targets[0]]
         others_before = json.dumps(others, sort_keys=True)
@@ -2938,13 +2979,21 @@ class ChainCase(unittest.TestCase):
         try:
             problems = checker.check(final_path, final_sha, packet_path)
             self.assertTrue(problems)
-            self.assertTrue(any("the admission event does not name the receipt of this run"
-                                in problem for problem in problems),
-                            "the derived path of the receipt is checked: %s" % problems)
+            self.assertTrue(any("REJECTED_JOURNAL_BROKEN: the receipt of an admission "
+                                "event names the receipt of another run" in problem
+                                for problem in problems),
+                            "the declaration of the receipt is checked: %s" % problems)
             self.assertEqual(json.dumps(others, sort_keys=True), others_before,
                              "the event of the other run is not touched")
             self.assertEqual((target.get("detail") or {}).get("run_id"), "chain-run-pass",
                              "the changed event belongs to the success run")
+            # The refusal is proved below the history layer: no piece of
+            # evidence of the run is read.
+            _problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                             "no evidence of the run is read below the refusal: %s"
+                             % read_paths)
         finally:
             journal.write_bytes(original)
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
@@ -4525,6 +4574,12 @@ class ChainCase(unittest.TestCase):
         into a missing field or into a value of another type: the history is
         a broken history then and the checker refuses it before any business
         evidence is read.
+
+        The unsettled resource is **not** one of those broken shapes: a run
+        that never qualified reports a dirty or an unobservable resource
+        honestly and that report is a legal history.  The variant that is
+        refused here is the report that contradicts itself: a certified
+        metadata beside an exit that was never observed.
         """
         final_path, final_sha, packet_path = self.build_unobserved_exit_chain()
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
@@ -4547,7 +4602,8 @@ class ChainCase(unittest.TestCase):
             for label, detail in (("a null claim", {"metadata_ok": None}),
                                   ("a claim of another type", {"metadata_ok": "false"}),
                                   ("a missing claim", {"metadata_ok": None, "drop": True}),
-                                  ("an illegal resource", {"resource_status": "DIRTY"}),
+                                  ("a certified claim with an unknown exit",
+                                   {"metadata_ok": True}),
                                   ("a missing wait", {"outer": None, "drop": True})):
                 with self.subTest(claim=label):
                     broken = [json.loads(line) for line in
@@ -5683,6 +5739,751 @@ class ChainCase(unittest.TestCase):
             # read are the bytes that it writes back, and the state is never
             # re-encoded on the way out.
             path.write_bytes(original_state_bytes)
+
+    # ------------------------------------------------------------------
+    # P055-01 and P055-02: the complete identity of a run and the proof
+    # of a committed publication
+    # ------------------------------------------------------------------
+
+    def change_the_field_of_the_committed_record(self, action, run_id, field, value):
+        """Change one field of one committed record of one run.
+
+        The event id, the sequence, the action and every other field of
+        that record stay exactly as they were, so the history is still
+        continuous and only the fact under test is broken.  The mutation
+        is proved: exactly one record changed.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        changed = []
+        for record in records:
+            if record.get("action") == action \
+                    and (record.get("detail") or {}).get("run_id") == run_id:
+                detail = dict(record.get("detail") or {})
+                if value is None:
+                    # A key that is not there any more is not a fact of
+                    # another type: the field is removed.
+                    detail.pop(field, None)
+                else:
+                    detail[field] = value
+                record["detail"] = detail
+                changed.append(record)
+        self.assertEqual(len(changed), 1,
+                         "the journal holds one %s event of %s: %s"
+                         % (action, run_id, records))
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        return changed[0]
+
+    def the_committed_record_of_the_run(self, run_id, action):
+        """The committed record of one action of one run, as it was committed.
+
+        The identity of a run is a fact of the record and not a table of
+        constant values: it is read from the committed journal before any
+        mutation, so that a wrong value can always be another value than
+        the one that was really committed.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        targets = [record for record in records
+                   if record.get("action") == action
+                   and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertEqual(len(targets), 1,
+                         "the journal holds exactly one %s event of that run: %s"
+                         % (action, records))
+        return targets[0]
+
+    def the_bound_record_of_the_run(self, run_id, action):
+        """The record that the terminal or the admission of a run is bound to."""
+        other = "run-admitted" if action == "run-terminal" else "run-terminal"
+        return self.the_committed_record_of_the_run(run_id, other)
+
+    def the_wrong_identity_value(self, field, real, bound):
+        """The wrong value of one identity field, of the same legal type.
+
+        The value is never the value that was really committed and never
+        the value of the record that it is bound to: the mutation is a
+        contradiction and not a copy.  A generation is the next strict
+        integer of the real one, because a fixed constant collides with a
+        release of that very generation.
+        """
+        if field == "generation":
+            self.assertIsInstance(real, int)
+            self.assertNotIsInstance(real, bool)
+            value = real + 1
+            while value == bound:
+                value += 1
+            return value
+        value = dict(self.the_identity_fields_of_a_run())[field]
+        while value == real or value == bound:
+            value = value + "!"
+        return value
+
+    def change_one_identity_field(self, run_id, action, field, bound=None):
+        """Change exactly one identity field of one committed record.
+
+        The wrong value keeps the legal type of the real one and it is
+        never the real value, so the mutation is proved before it is
+        written: exactly that field differs, the identity of the record
+        (its event id and its sequence) is untouched and every other field
+        of the detail keeps its value.  The run of the record is the field
+        under test itself in that one variant, and it is not required to
+        keep its own value there.
+        """
+        record = self.the_committed_record_of_the_run(run_id, action)
+        detail = dict(record.get("detail") or {})
+        if bound is None:
+            bound = dict((self.the_bound_record_of_the_run(run_id, action).get("detail")
+                          or {}))
+        real = detail.get(field)
+        value = self.the_wrong_identity_value(field, real, bound.get(field))
+        self.assertNotEqual(value, real,
+                            "%s: the wrong value is another one than the real one" % field)
+        self.assertIs(type(value), type(real),
+                      "%s: the wrong value keeps the type of the real one" % field)
+        changed = self.change_the_field_of_the_committed_record(
+            action, run_id, field, value)
+        new_detail = changed.get("detail") or {}
+        for other in sorted(detail):
+            if other == field: continue
+            if other == "run_id" and field == "run_id": continue
+            self.assertEqual(new_detail.get(other), detail.get(other),
+                             "%s: the field %s is untouched" % (field, other))
+        self.assertEqual(changed.get("event_id"), record.get("event_id"),
+                         "%s: the event id of the record is untouched" % field)
+        self.assertEqual(changed.get("sequence"), record.get("sequence"),
+                         "%s: the sequence of the record is untouched" % field)
+        self.assertEqual(new_detail.get(field), value,
+                         "%s: the field really changed" % field)
+        return changed, value, real
+
+    def the_identity_fields_of_a_run(self):
+        """The seven identity fields and a legal value that is not the one of the run.
+
+        Every value keeps the type that the contract asks for, so the
+        mutation cannot be refused by a type gate instead of the relation
+        that this case measures.
+        """
+        return (("release_sha256", "b" * 64),
+                ("owner_task", "another-owner"),
+                ("generation", 2),
+                ("phase", "OTHER_PHASE"),
+                ("run_id", "run-other"),
+                ("command_id", "other-command"),
+                ("capture_basename", "capture-other"))
+
+    def the_history_identity_message(self, field):
+        """The diagnostic that the history layer produces for one field.
+
+        The admission event of that run is already committed and it binds
+        the terminal that this case changes: the run of the terminal is
+        checked first and the identity of the run is checked after it.
+        """
+        if field == "run_id":
+            return "the admission event binds a terminal of another run"
+        return "the %s of the admission event does not match the run" % field
+
+    def the_receipt_declaration_variants(self):
+        """The ways in which the receipt declaration of a proof can be broken.
+
+        A key that is not there any more and a key that is there with a
+        null or with a value of another type are **two different
+        obligations**: the missing key is caught by the required shape of
+        the admission event and the present but wrong one by the
+        declaration of the receipt.  The two are never merged into one
+        wording and the deletion is never turned into a null.
+        """
+        return (("a missing receipt path", "receipt", None,
+                 "the receipt of a admission event is missing"),
+                ("a null receipt path", "receipt", "",
+                 "the receipt of an admission event names no receipt"),
+                ("a receipt path of another type", "receipt", 42,
+                 "the receipt of an admission event names no receipt"),
+                ("a missing receipt digest", "receipt_sha256", None,
+                 "the receipt_sha256 of a admission event is missing"),
+                ("a null receipt digest", "receipt_sha256", "",
+                 "the receipt digest of an admission event is not a digest"),
+                ("a receipt digest of another type", "receipt_sha256", 42,
+                 "the receipt digest of an admission event is not a digest"),
+                ("a receipt digest of a bad format", "receipt_sha256", "z" * 64,
+                 "the receipt digest of an admission event is not a digest"))
+
+    def test_a_published_history_whose_terminal_carries_another_identity_is_refused_before_any_evidence(self):
+        """The committed history binds the terminal and the admission of one run.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only one identity field of the committed terminal of the run
+        of the slot changes, into another value of its own type: the
+        admission no longer carries the identity of the terminal that it
+        binds, so the **history** of the authority contradicts itself and
+        that is the first refusal of the checker.
+
+        The slot of that authority holds the same identity as the run, but
+        the history is read before the slot and the slot comparison is
+        therefore **masked** here; this case does not claim to prove it.
+        The direct proof of the slot comparison is the open publication of
+        the next case, where the authority holds no admission event at all.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        try:
+            for field, _value in self.the_identity_fields_of_a_run():
+                with self.subTest(field=field):
+                    # Every round starts from the same original bytes: no
+                    # round inherits the field that a previous round broke.
+                    journal.write_bytes(original)
+                    changed, _value, _real = self.change_one_identity_field(
+                        target, "run-terminal", field)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (field, problems))
+                    named = self.the_history_identity_message(field)
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the history names the identity: %s"
+                                    % (field, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (field, read_paths))
+            journal.write_bytes(original)
+            self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                             "the restored chain is admissible again")
+        finally:
+            journal.write_bytes(original)
+
+    def test_a_publication_whose_admission_carries_another_identity_is_refused_before_any_evidence(self):
+        """The admission carries the complete identity of the run it publishes.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only one identity field of the committed admission event
+        changes, into another value of its own type: the proof of the
+        publication no longer carries the identity of the terminal that
+        it binds, so the checker refuses the history before a single
+        piece of evidence is read.  The seven fields are proved one by
+        one here and the restored chain is admissible again.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        try:
+            for field, _value in self.the_identity_fields_of_a_run():
+                with self.subTest(field=field):
+                    # Every round starts from the same original bytes: no
+                    # round inherits the field that a previous round broke.
+                    journal.write_bytes(original)
+                    changed, _value, _real = self.change_one_identity_field(
+                        target, "run-admitted", field)
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (field, problems))
+                    named = self.the_history_identity_message(field)
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the history names the identity: %s"
+                                    % (field, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (field, read_paths))
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    def test_a_publication_whose_admission_declares_no_real_receipt_is_refused_before_any_evidence(self):
+        """The proof of a publication declares the receipt of that run.
+
+        The premise is a chain of two real runs whose publications are
+        real.  Only the declaration of the receipt in the committed
+        admission event changes: the path is missing, null or of another
+        type, or the digest is missing, null, of another type or of a bad
+        format.  A proof that does not declare a receipt is not a proof,
+        so the checker refuses the history before a single piece of
+        evidence is read.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the complete chain is admissible before the change")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = self.target_run()
+        try:
+            for label, field, value, named in self.the_receipt_declaration_variants():
+                with self.subTest(declaration=label):
+                    # Every round starts from the same original bytes: no
+                    # round inherits the declaration that a previous round
+                    # broke.
+                    journal.write_bytes(original)
+                    # The declaration is broken against the value that was
+                    # really committed: the mutation is a contradiction and
+                    # not a copy of the real value.
+                    real = (self.the_committed_record_of_the_run(target, "run-admitted")
+                            .get("detail") or {}).get(field)
+                    if value is None:
+                        self.assertIsNotNone(real,
+                                             "%s: the real declaration is there" % label)
+                    else:
+                        self.assertNotEqual(value, real,
+                                            "%s: the new declaration is another one "
+                                            "than the real one" % label)
+                    changed = self.change_the_field_of_the_committed_record(
+                        "run-admitted", target, field, value)
+                    detail = changed.get("detail") or {}
+                    if value is None:
+                        self.assertNotIn(field, detail,
+                                         "%s: the key is really gone: %s" % (label, detail))
+                    else:
+                        self.assertEqual(detail.get(field), value,
+                                         "%s: the declaration really changed: %s"
+                                         % (label, detail))
+                    problems, read_paths = self.check_with_read_probe(
+                        final_path, final_sha, packet_path)
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (label, problems))
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the declaration is named: %s" % (label, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (label, read_paths))
+        finally:
+            journal.write_bytes(original)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the restored chain is admissible again")
+
+    # ------------------------------------------------------------------
+    # P055-03: an unsettled successor does not take the evidence of the
+    # published run before it away
+    # ------------------------------------------------------------------
+
+    def the_slot_identity_fields_of_a_run(self):
+        """The six identity fields that the slot of the authority carries.
+
+        The slot carries **no phase of the run**: the phase of the slot is
+        the lifecycle phase of the state and the phase of the run is the
+        phase of the release.  The slot layer can therefore compare only
+        the six fields that the slot really holds, and the enumeration is
+        proved against the table of the production so that no field is
+        silently dropped.
+        """
+        fields = [field for field, _value in self.the_identity_fields_of_a_run()
+                  if field in checker.SLOT_IDENTITY_FIELDS]
+        self.assertEqual(set(fields), set(checker.SLOT_IDENTITY_FIELDS),
+                         "the six fields of the slot are the ones of the production: %s"
+                         % fields)
+        self.assertEqual(len(fields), 6,
+                         "the slot carries six identity fields: %s" % fields)
+        self.assertNotIn("phase", fields,
+                         "the slot holds no phase of the run: %s" % fields)
+        return fields
+
+    def assert_the_identity_of_the_run_is_the_seven_fields(self):
+        """The history and the publication compare the seven fields of the identity.
+
+        The slot layer compares the six fields that the slot holds, but the
+        committed history and the publication compare the **complete**
+        identity of the run, the phase of the release included.  This
+        assertion pins that rule so that it cannot be narrowed silently.
+        """
+        self.assertEqual(set(checker.RUN_IDENTITY_FIELDS),
+                         set(field for field, _value in self.the_identity_fields_of_a_run()),
+                         "the history compares the seven fields of the identity: %s"
+                         % (checker.RUN_IDENTITY_FIELDS,))
+
+    def the_complete_old_packet(self):
+        """The complete old packet of this authority and its frozen bytes.
+
+        The old packet is the complete two slot chain of this project: two
+        runs that really published themselves and the packet that carries
+        their evidence.  It is verified **before** the successor runs and
+        its bytes are frozen: the release that it cites and the packet
+        itself never change again, so the verification after the
+        successor is the verification of the very same packet.
+
+        The old packet is never rebuilt with fewer requirements and the
+        successor is never given evidence of its own.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        problems = checker.check(final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old packet is admissible before the successor: %s" % problems)
+        return {"final_path": final_path, "final_sha": final_sha,
+                "packet_path": packet_path, "packet_sha": sha256_of(packet_path)}
+
+    def assert_the_old_packet_is_unchanged(self, old):
+        """The old packet and the release that it cites are the very same bytes.
+
+        The successor of the old packet never rewrites them: the check
+        after the successor is the check of the same bytes that were
+        verified before it.
+        """
+        self.assertEqual(sha256_of(old["final_path"]), old["final_sha"],
+                         "the release of the old packet is unchanged: %s" % old["final_path"])
+        self.assertEqual(sha256_of(old["packet_path"]), old["packet_sha"],
+                         "the old packet is unchanged: %s" % old["packet_path"])
+
+    def book_a_successor_on_a_later_generation(self, command_id, run_id, basename):
+        """Book a successor run on a later generation of the release.
+
+        The rebind writes a **new** release file with a new generation, a
+        new allocation, a new capture and a new run id.  The release that
+        the old packet cites is another file and it is never touched, so
+        the old packet stays the old packet and the successor is a legal
+        run of the same authority.
+        """
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_release = json.loads(stage_path.read_text())
+        rebound = dict(stage_release)
+        rebound["release_id"] = "CHAIN_L3_REBOUND_" + run_id
+        rebound["generation"] = int(stage_release["generation"]) + 1
+        rebound["capture_allocations"] = list(stage_release["capture_allocations"]) + [
+            {"basename": basename, "command_id": command_id, "run_id": run_id,
+             "phase": "TOOL_RUNTIME", "case_ids": ["PROC0-13"],
+             "recorder_directory": str(self.recorder_dir)},
+        ]
+        path = self.root / ("REBOUND_" + run_id + ".json")
+        path.write_text(json.dumps(rebound, indent=2, sort_keys=True))
+        digest = sha256_of(path)
+        rebind_args = argparse.Namespace(
+            release=str(path), expected_release_sha256=digest,
+            owner_task=self.owner_task)
+        runner.command_rebind(rebind_args)
+        return path, digest
+
+    def run_the_successor(self, path, digest, command_id, run_id, mode):
+        """Run the successor of the old packet; it never publishes.
+
+        The mode says how that run ends: an unsettled resource with an
+        exit that cannot be evaluated, a wait of the owner that fails, or
+        a receipt that cannot be written.  The run is a real production
+        run of the real runner and it is booked on its own ticket.
+        """
+        args = argparse.Namespace(
+            release=str(path), expected_release_sha256=digest,
+            owner_task=self.owner_task, command_id=command_id, run_id=run_id)
+        inner_exit, log_text = self.fake.inner_exit, self.fake.log_text
+        self.fake.inner_exit = 0
+        self.fake.log_text = "ADMISSION_HELPER_PASS\n"
+        try:
+            if mode == "wait_failed":
+                # The wait of the owner fails: the exit of the child was
+                # never observed and the resource is never signed clean.
+                self.fake.exit_text = "not-a-number\n"
+                self.fake.wait_error = OSError(5, "the wait of the child failed")
+                try:
+                    return runner.command_run(args)
+                finally:
+                    self.fake.wait_error = None
+                    self.fake.exit_text = None
+            if mode == "unsettled":
+                # The exit cannot be evaluated and the group of the
+                # recorder still holds a member.
+                self.fake.exit_text = "not-a-number\n"
+                try:
+                    with mock.patch.object(
+                            runner, "scan_group_members",
+                            return_value=([{"pid": 555, "state": "S",
+                                            "start_ticks": 3}], 0, 0)):
+                        return runner.command_run(args)
+                finally:
+                    self.fake.exit_text = None
+            # The open publication: the run qualifies and the receipt of
+            # that qualification cannot be written.
+            def failing_the_receipt(*args, **kwargs):
+                raise OSError(5, "the receipt could not be written")
+            with mock.patch.object(runner, "_write_receipt", failing_the_receipt):
+                return runner.command_run(args)
+        finally:
+            self.fake.inner_exit = inner_exit
+            self.fake.log_text = log_text
+
+    def assert_the_authority_refuses_every_entry(self, chain,
+                                                 reason="UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"):
+        """Every entry of that authority is refused with the reason that holds it.
+
+        The write entry, the next run, the rebind and the late cancel are
+        all refused with the reason that holds the responsibility of that
+        authority: the resource that never settled, or the receipt that
+        was never written.  None of them takes a lease or starts a child.
+        """
+        args = argparse.Namespace(
+            release=str(chain["release_path"]),
+            expected_release_sha256=chain["release_sha"],
+            owner_task=self.owner_task)
+        with self.assertRaises(runner.AdmissionError) as raised:
+            runner.command_begin_write(args)
+        self.assertEqual(raised.exception.reason, reason,
+                         "the write entry is refused: %s" % raised.exception)
+        run_args = argparse.Namespace(
+            release=str(chain["release_path"]),
+            expected_release_sha256=chain["release_sha"],
+            owner_task=self.owner_task, command_id="helper0", run_id="chain-run-pass")
+        with self.assertRaises(runner.AdmissionError) as raised:
+            runner.command_run(run_args)
+        self.assertEqual(raised.exception.reason, reason,
+                         "the next run is refused: %s" % raised.exception)
+        with self.assertRaises(runner.AdmissionError) as raised:
+            runner.command_rebind(args)
+        self.assertEqual(raised.exception.reason, reason,
+                         "the rebind is refused: %s" % raised.exception)
+        after = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+
+    def assert_the_authority_refuses_the_late_cancel(self, chain,
+                                                     reason="UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"):
+        """The late cancel of that authority is refused by the reason that holds it.
+
+        A run whose resource never settled is not a terminal that a late
+        cancel may be recorded for: the cancel is refused with the reason
+        of the resource that holds the responsibility.
+        """
+        cancel_args = argparse.Namespace(
+            release=str(chain["release_path"]),
+            expected_release_sha256=chain["release_sha"],
+            owner_task=self.owner_task, run_id=chain["run_id"])
+        with self.assertRaises(runner.AdmissionError) as raised:
+            runner.command_request_cancel(cancel_args)
+        self.assertEqual(raised.exception.reason, reason,
+                         "the late cancel is refused: %s" % raised.exception)
+
+    def assert_the_successor_never_published(self, run_id):
+        """The successor of the old packet has no receipt and no admission.
+
+        The run never qualified, so it never published: the history of the
+        authority holds its terminal and no admission event, and the
+        receipts of the authority hold nothing of it.
+        """
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        admitted = [record for record in records
+                    if record.get("action") == "run-admitted"
+                    and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertEqual(admitted, [],
+                         "the successor never published itself: %s" % records)
+        receipts = Path(self.artefact_root) / "receipts"
+        self.assertFalse((receipts / (run_id + ".json")).exists(),
+                         "the successor has no receipt: %s"
+                         % sorted(os.listdir(receipts)))
+
+    def test_a_published_run_stays_verifiable_after_an_unsettled_successor(self):
+        """An unsettled successor does not take the evidence of the old packet away.
+
+        The premise is the complete old packet of this project: two runs
+        that really published themselves and the packet that carries their
+        evidence.  That packet is verified and its bytes are frozen before
+        the successor runs.
+
+        The successor is a new run of the same authority, booked on a
+        later generation of the release with its own allocation, its own
+        capture and its own run id: it returned a child whose exit cannot
+        be evaluated while the recorder still holds a live group member.
+        It never qualified, it reports that honestly, and the old packet
+        is still verified afterwards.
+
+        The responsibility of the successor does not move: it has no
+        receipt and no admission event, and every entry of that authority
+        is refused with the reason of the resource that holds it.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-successor", "chain-successor-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-successor", "unsettled")
+        self.assertNotEqual(payload.get("admission"), "READY",
+                            "the successor is not published: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of the successor is not settled: %s" % payload)
+        self.assertIs(payload.get("metadata_ok"), False,
+                      "the successor never qualified: %s" % payload)
+        self.assert_the_successor_never_published("chain-run-successor")
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        unsettled = [record for record in records if record.get("action") == "run-terminal"
+                     and (record.get("detail") or {}).get("run_id") == "chain-run-successor"]
+        self.assertEqual(len(unsettled), 1,
+                         "the successor has a terminal of its own: %s" % records)
+        detail = unsettled[0].get("detail") or {}
+        self.assertIsNone(detail.get("inner_exit"),
+                           "the exit of the successor was never observed: %s" % detail)
+        self.assertEqual(detail.get("resource_status"), "DIRTY",
+                         "the resource of the successor is not settled: %s" % detail)
+        self.assertIs(detail.get("metadata_ok"), False,
+                      "the successor never qualified: %s" % detail)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by the resource: %s" % state)
+        self.assertEqual(state.get("blocked_reason"), "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the reason of the successor holds the responsibility: %s" % state)
+        self.assert_the_old_packet_is_unchanged(old)
+        problems = checker.check(old["final_path"], old["final_sha"], old["packet_path"])
+        self.assertEqual(problems, [],
+                         "the old packet is still verified: %s" % problems)
+        self.assert_the_authority_refuses_every_entry(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-successor"})
+        self.assert_the_authority_refuses_the_late_cancel(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-successor"})
+
+    def test_a_published_run_stays_verifiable_after_a_wait_that_failed(self):
+        """A successor whose wait failed does not take the evidence of the old packet away.
+
+        The premise is the complete old packet of this project, verified
+        and frozen before the successor runs.
+
+        The successor is a new run of the same authority, booked on a later
+        generation of the release with its own allocation, its own capture
+        and its own run id: it returned a child and the wait of the owner
+        failed, so the exit was never observed and the resource was never
+        signed clean.  It never qualified and it reports that honestly,
+        and the old packet is still verified afterwards.
+
+        The responsibility of the successor does not move: it has no
+        receipt and no admission event, and every entry of that authority
+        is refused with the reason of the resource that holds it.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-waited", "chain-waited-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-waited", "wait_failed")
+        self.assertNotEqual(payload.get("admission"), "READY",
+                            "the successor is not published: %s" % payload)
+        self.assertIsNone(payload.get("recorder_wait_returncode"),
+                          "the wait of the successor failed: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "UNKNOWN",
+                         "the resource of the successor is not settled: %s" % payload)
+        self.assertIs(payload.get("metadata_ok"), False,
+                      "the successor never qualified: %s" % payload)
+        self.assert_the_successor_never_published("chain-run-waited")
+        journal = self.authority_dir() / "journal.jsonl"
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        unsettled = [record for record in records if record.get("action") == "run-terminal"
+                     and (record.get("detail") or {}).get("run_id") == "chain-run-waited"]
+        self.assertEqual(len(unsettled), 1,
+                         "the successor has a terminal of its own: %s" % records)
+        detail = unsettled[0].get("detail") or {}
+        self.assertIsNone(detail.get("inner_exit"),
+                           "the exit of the successor was never observed: %s" % detail)
+        self.assertIsNone(detail.get("outer"),
+                          "the wait of the successor failed: %s" % detail)
+        self.assertEqual(detail.get("resource_status"), "UNKNOWN",
+                         "the resource of the successor is not settled: %s" % detail)
+        self.assertIs(detail.get("metadata_ok"), False,
+                      "the successor never qualified: %s" % detail)
+        self.assert_the_old_packet_is_unchanged(old)
+        problems = checker.check(old["final_path"], old["final_sha"], old["packet_path"])
+        self.assertEqual(problems, [],
+                         "the old packet is still verified: %s" % problems)
+        self.assert_the_authority_refuses_every_entry(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-waited"})
+        self.assert_the_authority_refuses_the_late_cancel(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-waited"})
+
+    def test_an_open_publication_whose_terminal_carries_another_identity_is_refused_before_any_evidence(self):
+        """An open publication binds its slot to the terminal of the run.
+
+        The premise is the complete old packet of this project, verified
+        and frozen before the successor runs.
+
+        The successor is a new run of the same authority, booked on a
+        later generation of the release: it really qualified and the
+        receipt of that qualification could not be written, so the slot of
+        that run stays open with the terminal that it anchors and the
+        authority holds **no admission event** for it.
+
+        Only one identity field of that committed terminal changes, into
+        another value of its own type: the slot still holds the identity
+        of the run, so the anchor of the slot is the first refusal of
+        the checker.  With no admission event in the history nothing else
+        can refuse it first, so this is the direct proof of the slot
+        comparison.  The restored chain is admissible again.
+        """
+        old = self.the_complete_old_packet()
+        path, digest = self.book_a_successor_on_a_later_generation(
+            "helper0", "chain-run-open", "chain-open-001")
+        payload = self.run_the_successor(path, digest, "helper0",
+                                         "chain-run-open", "open_publication")
+        receipt_error = payload.get("receipt_error") or {}
+        self.assertEqual(receipt_error.get("reason"), "OSError",
+                         "the receipt failed with the injected error: %s" % receipt_error)
+        self.assertIn("Errno 5", str(receipt_error.get("detail")),
+                      "the errno of the injected error is kept: %s" % receipt_error)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertEqual((state.get("slot") or {}).get("publication"), "PENDING",
+                         "the publication of the slot stays open: %s" % state)
+        self.assertEqual(state.get("blocked_reason"), "RECEIPT_PENDING",
+                         "the reason of the authority is the receipt: %s" % state)
+        self.assert_the_successor_never_published("chain-run-open")
+        layout = self.chain_evidence_layout()
+        journal = self.authority_dir() / "journal.jsonl"
+        original = journal.read_bytes()
+        target = "chain-run-open"
+        # The identity of the run is still the seven fields at the history
+        # and at the publication; only the slot holds six of them.
+        self.assert_the_identity_of_the_run_is_the_seven_fields()
+        # The slot of the authority is the record that the terminal of
+        # that run is compared with: it holds the same six fields.
+        slot_detail = dict(state.get("slot") or {})
+        for field in self.the_slot_identity_fields_of_a_run():
+            with self.subTest(field=field):
+                # Every round starts from the same original bytes: no round
+                # inherits the field that a previous round broke.
+                journal.write_bytes(original)
+                try:
+                    changed, _value, _real = self.change_one_identity_field(
+                        target, "run-terminal", field, bound=slot_detail)
+                    problems, read_paths = self.check_with_read_probe(
+                        old["final_path"], old["final_sha"], old["packet_path"])
+                    self.assertTrue(problems,
+                                    "%s: the contradictory authority is refused: %s"
+                                    % (field, problems))
+                    self.assertTrue(any("the %s of the terminal that the published slot "
+                                        "binds does not match the run" % field in problem
+                                        for problem in problems),
+                                    "%s: the anchor of the slot names the identity: %s"
+                                    % (field, problems))
+                    self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                                     "%s: no evidence is read below the refusal: %s"
+                                     % (field, read_paths))
+                finally:
+                    # The journal of the authority is restored byte for byte
+                    # after every round.
+                    journal.write_bytes(original)
+                # The restored authority is the open publication that it
+                # was: the old packet is admissible again and the history
+                # holds no contradiction.
+                problems = checker.check(old["final_path"], old["final_sha"],
+                                         old["packet_path"])
+                self.assertEqual(problems, [],
+                                 "%s: the restored chain is admissible again: %s"
+                                 % (field, problems))
+                restored = json.loads((self.authority_dir() / "state.json").read_text())
+                self.assertEqual((restored.get("slot") or {}).get("publication"), "PENDING",
+                                 "%s: the restored publication stays open: %s"
+                                 % (field, restored))
+                self.assertEqual(restored.get("blocked_reason"), "RECEIPT_PENDING",
+                                 "%s: the restored reason is the receipt: %s"
+                                 % (field, restored))
+        self.assert_the_old_packet_is_unchanged(old)
+        self.assert_the_authority_refuses_every_entry(
+            {"release_path": path, "release_sha": digest, "run_id": "chain-run-open"},
+            reason="RECEIPT_PENDING")
 
 
 if __name__ == "__main__":

@@ -8999,16 +8999,16 @@ status 不再报 READY，写入口不再拿到 lease，追加不再发生 ✓。
 
 | 路径 | SHA-256 | 本轮 |
 |---|---|---|
-| `tools/run-delivery.py` | `1979c458ac340a68726c15dc727b493387c90c5a73a35b22df4bf43c76c9ca0b` | 已改 |
-| `tools/check-delivery-spec.py` | `3c5b620ab2c002f35f7064838e41f6ee182f6ac8f759354209a13ff627f60ac4` | 已改 |
-| `tests/process/test_delivery_admission.py` | `1f0bea338dc9b4dc3f418ba9fce78f94d8ddb713fa7a372e2dedd644b8041661` | 已改 |
+| `tools/run-delivery.py` | `db341a93528e1698c0046719c4c8341a14291f5c1647b8d5e98c0328e2856f08` | 已改 |
+| `tools/check-delivery-spec.py` | `f71cfc264032e485c8d9674ce52c9165af39c7eda95cb1e583c5726dfe30e2a4` | 已改 |
+| `tests/process/test_delivery_admission.py` | `ef6fc9fe4ac2e7ca26fc9d983f1772b74fdabeb6da2c3362cb6ad7909dc7d6da` | 已改 |
 | `tests/process/test_delivery_handoff.py` | `e18d3aec9384554f15ee85ffa53151324acd7a7553e5dc506536fe6560856f7b` | 已改 |
 | `docs/process/proc-0/OWN_L2_REPAIR_REPORT.md` | 本文件（**自引用**：交还时以 MAIN 在交付字节上实算为准） | 已改（§76 + §76.10 + §76.11） |
 | `docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` | **自引用**：交还时以 MAIN 在交付字节上实算为准 | 已改（§76 + §76.G + §76.H） |
 
-diffstat（对 HEAD）：`tools/run-delivery.py` **+267 / −5**、`tools/check-delivery-spec.py` **+119 / −6**、
-`tests/process/test_delivery_admission.py` **+1165 / −37**、`tests/process/test_delivery_handoff.py` **+371 / −2**
-⇒ 合计 **+1922 / −50**（四文件）；两份 OWN 报告的增量见 §76.8。
+diffstat（对 HEAD）：`tools/run-delivery.py` **+171 / −16**、`tools/check-delivery-spec.py` **+147 / −14**、
+`tests/process/test_delivery_admission.py` **+536 / −9**、`tests/process/test_delivery_handoff.py` **+842 / −41**
+⇒ 合计 **+1696 / −80**（四文件）；两份 OWN 报告的增量见 §76.8。
 
 > 本表随每一票更新；**最后一票是 §76.11（post053 三处测试错误定点修复）**，
 > 它只改了 admission 测试与这两份 OWN ⇒ 生产两源的摘要在本票**未变** ✓。
@@ -9187,7 +9187,7 @@ Task `task_2c4daab83111` / Dispatch `ctx_fb85403c3008`（上一票 `task_51d6598
 | `commit_event` 包装 | admission **30** + handoff **2** = **32**，全部透传七参，问题 **[]** ✓ |
 | 测试名逐名比对（对 HEAD） | admission **200 → 218**（新增 18，**removed = []**）；handoff **112 → 118**（新增 6，**removed = []**）⇒ **未删名 / 未改名** ✓ |
 | 类内重名用例 | admission `RunnerCase` 274、handoff `ChainCase` 130，**重名 []** ✓ |
-| diffstat（对 HEAD，四文件） | runner **+267 / −5**、checker **+119 / −6**、admission **+1044 / −37**、handoff **+371 / −2** ⇒ 合计 **+1801 / −50** ✓ |
+| diffstat（对 HEAD，四文件） | runner **+171 / −16**、checker **+147 / −14**、admission **+536 / −9**、handoff **+842 / −41** ⇒ 合计 **+1696 / −80** ✓ |
 | HEAD / 索引 / Git | HEAD 仍 `81ccdd12a86629c9fdb39fdf25c6f92d87e962ad` ✓、**索引为空** ✓、**未 Git 写** ✓ |
 | 历史 capture / 旧 Gate 记录 | **全部保留未动** ✓；**§75 及更早的历史封存段一字未动** ✓ |
 
@@ -9407,3 +9407,625 @@ Task `task_132cac0956d6` / Dispatch `ctx_5020bca1cffd`（前票：`task_56735a60
 按 053/054 的同一流程跑 B1 → B2 → B3（各一次、前台串行、首非零即停）✓。
 **待 MAIN 复核**：§76.12.2 的类型表（尤其 `_encode_json` 与 `json.dumps(...).encode` 两条 bytes 路径）✓。
 
+
+---
+
+# §76.13 · post055 整批修复：完整运行身份、准入证明、合法 UNKNOWN 历史
+
+Task `task_fd2ece0e37b9` / Dispatch `ctx_a73be78fe91d`。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710`
+（“PROC0: freeze P052 fact-binding repair and L1 055 evidence; L2 pending”）✓，工作树 clean、索引为空 ✓。
+允许写**恰六路径** ✓；**helper / 合同 / 配置 / 依赖 / pins / 原 recorder / observer / B / 旧 capture 只读** ✓。
+依据：post055 独立 L2 复审（**REQUEST_CHANGES**：1 BLOCKER / 2 MAJOR）、
+`MAIN_UNKNOWN_HISTORY_SUPERSESSION.json`（**取代** post052 的 `MAIN_UNKNOWN_HISTORY_RULING.json`）、
+批准补充合同 D2/D3/D4/D5 与原合同 rev5 ✓。
+
+## 76.13.0 输入事实（逐条引用，不复述历史）
+
+| 来源 | 事实 |
+|---|---|
+| post055 REVIEW.md | P055-01 BLOCKER：终态的 **generation** 只查严格整数，**未与原 release / slot / 真实收据比较**；首读（`run-delivery.py:5478–5515`）与最终追加（`:1783–1834`）都漏这一层 ⇒ 可写 run-admitted + READY ✓ |
+| post055 REVIEW.md | P055-02 MAJOR：两端历史**不比较 admitted 的完整身份与真实更早 terminal**；`receipt_sha256` 只是 required 字段（**键存在而 null 仍当证明**）；checker 到 `:1450–1460` 才在业务证据进入后才发现 ✓ |
+| post055 REVIEW.md | P055-03 MAJOR：**合法 UNKNOWN 终态**（真实 returned child、inner 未知、真实 wait、DIRTY/UNKNOWN）使**先前已发布的 A 证据失效**（checker `:2850–2854` 对整包提前退出）✓ |
+| MAIN_UNKNOWN_HISTORY_SUPERSESSION.json | 取代旧裁决：两端**认可 producer 诚实报告的未合格 UNKNOWN/NONE 历史**，保留资源阻塞与严格发布资格，**不新增恢复机制**；要求：A 已发布后 B UNKNOWN 时 **A-only packet 仍可验**、**B 无 receipt/admitted**、**B 不许 rebind/lease/child/cancel**、**不一致的假 UNKNOWN 仍拒** ✓ |
+| 055 L1 | B1 218 OK / B2 118 OK / B3 1 正控 + 31 拒绝（`SYNTHETIC_METADATA_ONLY`、`business_acceptance=false`）✓ —— **是静态清单之外的实录，但仍是 L1 pure/mock** ✓ |
+
+## 76.13.1 完整运行身份关系表（根因：不再只补本次反例的那一个字段）
+
+| 身份字段 | producer 原始来源 | slot | terminal.detail | receipt | admitted.detail | 期望来源（本批采用） | consumer |
+|---|---|---|---|---|---|---|---|
+| `release_sha256` | release 文件的 SHA-256 | ✓ | ✓ | ✓ | ✓ | **release（本票持握的字节）** | 发布首读 / 实际 append / 槽锚层 / 历史层 |
+| `owner_task` | release 的 owner | ✓ | ✓ | ✓ | ✓ | **release** | 同上 |
+| `generation` | release 的 generation | ✓ | ✓ | ✓ | ✓ | **release** | 同上 |
+| `phase` | release 的 phase（**运行相位**） | ✗（槽的 phase 是**状态生命周期相位**） | ✓ | ✓ | ✓ | **release** | 发布首读 / 实际 append / 历史层 |
+| `run_id` | allocation | ✓ | ✓ | ✓ | ✓ | **slot / release 的 allocation** | 同上 |
+| `command_id` | allocation | ✓ | ✓ | ✓ | ✓ | 同上 | 同上 |
+| `capture_basename` | allocation | ✓ | ✓ | ✓ | ✓ | 同上 | 同上 |
+
+⇒ **相位陷阱已避开**：`RUN_IDENTITY_FIELDS`（7 字段，运行身份）与 `SLOT_IDENTITY_FIELDS`（6 字段，
+**不含 phase**）分开写；槽的 `phase` 是 `"STARTING"/"RUNNING"/"TERMINAL"/"UNKNOWN"`，
+**从不**当作运行的相位 ✓（合同 D2 的状态矩阵与 D3 的运行身份是两组事实）✓。
+⇒ **统一验证器**：新增一个最小私有函数 `run_identity_problems(expected, detail, label, fields)`
+（两端**逐字节相同** ✓）+ 一个表 `RUN_IDENTITY_FIELDS` / `SLOT_IDENTITY_FIELDS` ✓
+—— **没有另建第二份权威** ✓，也没有新签名（`commit_event` 的参数表**未变** ⇒ 32 处 mock 包装**全部仍成立** ✓）。
+
+## 76.13.2 P055-01（BLOCKER）· 终态完整身份绑定
+
+| 边界 | 实现 | 反例 |
+|---|---|---|
+| 发布首读（`command_run`） | 新增 `run_identity_problems(run_identity_of(release, release_sha, run_id, command_id, basename), terminal_detail, …)`；不符 ⇒ `TERMINAL_NOT_QUALIFIED` | `test_a_terminal_that_carries_another_generation_is_not_published`：真实终态已提交、**原锁已释放**、有效收据已写后，把 `generation` 改成另一个严格整数 ⇒ 首读拒 ✓ |
+| 真正 append（`commit_event` 的 `run-admitted` 分支） | 期望取**本事务的 admitted detail**（发布时由 release/slot 在内存中构造，**不是从被测 journal 回填**）⇒ 终态身份与之逐字段相等 | `test_a_terminal_that_carries_another_generation_is_not_published_at_the_append`：**收据已读之后、真正 append 之前**的晚窗变异 ⇒ append 读前缀时拒 ✓（变异是 fixture 自己的写，基线取在变异之后 ⇒ 写零可证）✓ |
+| 当前 PENDING / COMMITTED 槽 | `validate_slot_anchor` / `check_slot_anchor` 新增槽↔终态身份比较（6 字段）⇒ 状态不再是 READY，写入口不再是可推进 | `test_a_published_slot_whose_terminal_carries_another_identity_is_refused`（runner，**7 个身份字段各一个合法类型单变异**）✓；checker 侧同名用例**零业务读取** ✓ |
+
+- 每个身份字段的变异都**保持合法类型**（digest 仍是 digest、generation 仍是严格整数、
+  run 仍是同语法的 run）⇒ **不可能被类型门先拒** ✓。
+- 保留：原收据**原字节与 SHA** ✓、原锚 ✓、**真实 wait 恰一次** ✓、
+  **无 admitted / 无 READY / 无新 lease / 无 child** ✓；**合法非零预期失败发布正控**
+  （`test_a_specified_failure_that_really_qualified_is_published`）**未动** ✓。
+
+## 76.13.3 P055-02（MAJOR）· COMMITTED 与历史准入的完整证明
+
+| 实现 | 位置 | 内容 |
+|---|---|---|
+| admitted ↔ 真实更早 terminal 的**完整身份** | 两端历史层（runner `journal_record_problems`、checker `committed_history`） | 7 个身份字段逐字段相等，否则 `REJECTED_JOURNAL_BROKEN` / `JOURNAL_HISTORY_UNRESOLVED` ✓ |
+| admitted 的**收据声明形状** | 同上 | `receipt` 必须是**非空字符串**且其**文件名**是该 run 的收据（`<run_id>.json`，producer 的既有规则）⇒ **别的 run 的收据不算本 run 的证明** ✓；`receipt_sha256` 必须是**严格 64 位小写十六进制**（`_is_digest`，两端同名同义）⇒ **键存在而 null / 错类型 / 错格式都不算证明** ✓ |
+| **不代替后置层** | — | authority 层**只核已知 state/journal 关系与声明形状**，**不读实际收据或业务产物** ✓；真实收据字节仍由既有 per-run 层独立核 ✓ |
+
+- 反例：runner 侧三条（`admitted.generation` 改成另一个合法整数 / `receipt_sha256` 置 null 且保键 /
+  `receipt` 置空）⇒ **status 与写入口在全局关系处拒绝**，无新 event / lease / child ✓；
+  checker 侧三条同名用例 ⇒ **全局门拒绝且零业务内容读取** ✓。
+- 保留正控：完整合法链 ✓、重绑后的旧 run ✓、晚取消 ✓、后继 head ✓、PENDING 无准入 ✓、NO_CHILD ✓。
+
+## 76.13.4 P055-03（MAJOR）· 合法 UNKNOWN 终态不再吃掉先前已发布的证据
+
+### 76.13.4.1 实现：两端“诚实报告的未合格终态”与“谎报”分开
+
+新增两端**逐字节相同**的 `unqualified_terminal_problems(detail)`：一个**永不合格**的终态
+（`inner_exit is None` 或 `outer is None`）只有在其形状**诚实**时才被历史接受 ✓：
+
+| 条件 | 生产者的事实 | 处理 |
+|---|---|---|
+| `metadata_ok is False` | 生产者从不为未合格 run 认证元数据 | **必须**，否则“带着未观测退出却声称已认证”是谎报 ⇒ 拒 ✓ |
+| `resource_status ∈ {CLEAN, DIRTY, UNKNOWN}` | 生产者真正报告的三种资源事实 | 必须在此集合内 ⇒ 别的值（NO_CHILD 等）拒 ✓ |
+| `outer` 是严格整数 | 真实 wait（含被信号杀死的负值） | 合法 ✓ |
+| `outer is None` | **owner 的 wait 自身失败** | 只有 `resource_status == "UNKNOWN"` 才合法 ⇒ **“失败的 wait 却报已结算的资源”是谎报** ⇒ 拒 ✓ |
+| `inner_exit is None` | capture 的退出无法评价 | 与上面四条一起才被接受 ✓ |
+
+⇒ **不是简单地删掉 CLEAN 条件**：CLEAN 只是三种合法资源之一，
+**谎报组合（已认证 + 未观测退出、失败的 wait + 已结算资源、别的资源值）仍然全局拒绝** ✓。
+
+> **§76.14 更正**：本段当时写的是“honesty 门在 `inner_exit` 为 null 时被调用”。
+> **真实 consumer 当时并没有那样做**：两端的历史循环遍历 `TERMINAL_DETAIL_INTS`，
+> **只在 `field == "inner_exit"` 时**才问 honesty 门，循环的下一个字段 `outer` 遇 null
+> 会**直接无条件**返回“不是整数”⇒ **wait 失败的形状（`outer is None`）当时并未被接受**，
+> P055-03 的该分支**当时没有闭合**。修复与逐分支核对见 **§76.14.1–§76.14.2** ✓。
+
+### 76.13.4.2 直接反例与正控
+
+| 用例 | 形态 | 期望 |
+|---|---|---|
+| `test_a_published_run_stays_verifiable_after_an_unsettled_successor`（handoff，**新**） | 真实链：A 正常发布；同 authority 的 B 真实 returned child、退出无法评价、group 有存活成员 ⇒ DIRTY 的诚实终态；**packet 只含 A** | **A-only packet 仍被 checker 采证** ✓；B **无 receipt、无 admitted** ✓；authority 仍 BLOCKED 且理由是资源 ✓；`begin-write` 仍以 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` 拒绝、无 lease ✓ |
+| `test_an_unsettled_run_with_an_unknown_exit_keeps_the_responsibility`（admission，**旧名保留、期望改写**） | 生产入口真实产生 inner=None + DIRTY 的诚实终态 | 历史**可证**（`history_problems` 为空）✓；status 的有效准入是 **BLOCKED**（原资源理由）而不是 UNKNOWN ✓；写入口与下一次 run 仍以资源理由拒 ✓；无第二个 child ✓；一次真实 wait ✓；该 run **无 admitted** ✓ |
+
+### 76.13.4.3 旧期望的更正理由（逐条）
+
+| 旧期望 | 旧理由 | 新首拒/新事实 | 依据 |
+|---|---|---|---|
+| admission `test_an_unsettled_run_with_an_unknown_exit_keeps_the_responsibility` 断言历史里有「the inner_exit of a terminal event is not an integer」、status 为 UNKNOWN | 把**所有 DIRTY/null 组合**当成坏历史 | 合法 UNKNOWN/NONE 终态是**诚实报告**且**合法历史**；status 回到 **BLOCKED** 且带原资源理由 | MAIN_UNKNOWN_HISTORY_SUPERSESSION 的 decision 与 requires（**取代**旧裁决）✓ |
+| handoff `test_a_terminal_with_a_broken_metadata_claim_is_refused_before_any_evidence` 的变体「an illegal resource: resource_status=DIRTY」 | 把 DIRTY 当成非法资源 | DIRTY 是**生产者真报的合法资源**；该变体换成**自相矛盾的谎报**「a certified claim with an unknown exit」（`metadata_ok=True` + 未观测退出）⇒ 仍全局拒绝 | 同上 ✓；**用例名保留、变体理由写清** ✓ |
+
+## 76.13.5 首拒层迁移清单（被挪动的首拒逐条）
+
+| 用例 | 旧首拒 | 新首拒 | 理由 |
+|---|---|---|---|
+| admission `test_an_unsettled_run_with_an_unknown_exit_keeps_the_responsibility` | 历史层「inner_exit … is not an integer」 | **不再有历史问题**；status = BLOCKED（资源理由） | P055-03 + supersession ✓ |
+| handoff `test_a_terminal_with_a_broken_metadata_claim_is_refused_before_any_evidence` 的 DIRTY 变体 | 「REJECTED_JOURNAL_BROKEN: the inner_exit of a terminal event is not an integer」 | 变体换成「已认证 + 未观测退出」⇒ 同一层同一句式仍拒 | DIRTY 合法 ⇒ 谎报才拒 ✓ |
+| 新增三处（admitted 的 generation / receipt_sha256=null / receipt 为空） | — | 历史层「the generation of the admission event does not match the run」/「the receipt digest of an admission event is not a digest」/「the receipt of an admission event names no receipt」 | P055-02 ✓ |
+| 新增（终态身份不符） | — | 槽锚层「the <字段> of the terminal that the published slot binds does not match the run」；发布层「the <字段> of the terminal that the publication binds does not match the run」 | P055-01 ✓ |
+
+⇒ **没有用宽 OR 或任意 problem 求绿**：每条都断言**该层的确切诊断串** ✓；
+旧的正控（合法链、重绑后的旧 run、晚取消、后继 head、PENDING 无准入、NO_CHILD、
+合法非零预期失败）**全部保留** ✓。
+
+## 76.13.6 本批自检（静态）
+
+| 项 | 结果 |
+|---|---|
+| 完整身份关系表 | §76.13.1 ✓（7 字段 × producer/slot/terminal/receipt/admitted/期望来源/consumer）✓ |
+| 两端一致性 | `run_identity_problems`、`unqualified_terminal_problems`、`terminal_publication_problems` **逐字节相同** ✓；常量表逐字相同 ✓ |
+| 公开接口 | `commit_event` **参数表未变** ⇒ 32 处 mock 包装**全部仍成立** ✓；无新签名、无跨脚本 import ✓ |
+| 测试名 | admission **218 → 224**（新增 6，**removed = []**）；handoff **118 → 123**（新增 5，**removed = []**）✓ —— **§76.14 把 admission 的三条合并成两条，最终为 223**，handoff 仍 123 ✓ |
+| 旧期望改写 | 只有 §76.13.4.3 的两处，**逐条给出条款与实际首拒理由** ✓ |
+| fixture 数据流 | 变异在**身份采样之后** ✓；no-event 基线在**fixture 变异之后** ✓；journal 全量不变用字节+记录+身份+head+slot+lease 比对 ✓；`write_bytes/write_text` 实参来源见 §76.12.2（**本批未新增写入点**）✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+## 76.13.7 未解决风险（如实）
+
+- **本批的新字节从未运行过** ⇒ 三个 finding 的反例与正控都只是**静态可证**，**不是实测绿** ✓。
+- **`phase` 的来源**：发布层用 release 的 phase、槽层用 6 字段（无 phase）⇒
+  **一个被篡改的 phase 在“发布首读/实际 append”可查，在“槽锚层”不可查**（槽本来就没有它）⇒
+  这是**槽的事实边界**，不是缺口 ✓；已在 §76.13.1 写明 ✓。
+- **UNKNOWN 历史的其余边界**：本票只放宽“诚实报告的未合格终态”；**未合格终态仍然不能发布**
+  （发布要求严格整数退出 + CLEAN + metadata 合格 + epoch + 路径）✓，**仍然没有 receipt/admitted** ✓，
+  **仍然不许写/运行/换绑/晚取消** ✓ ⇒ **没有新增恢复机制** ✓。
+- **独立 L2 仍未做**：本批的实现仍待本轮动态验证与独立复审 ⇒ **不签独立 L2** ✓。
+
+---
+
+# §76.14 · post055 交还静态补齐：outer=null 仍被外层循环拒绝
+
+Task `task_3c3df9510b1c` / Dispatch `ctx_9272d9f83b49`（前票：`task_fd2ece0e37b9` /
+`ctx_a73be78fe91d`）。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710` ✓，
+六路径 dirty、索引为空 ✓。**仍原六路径 WRITE_ONLY**，无新合同、无新范围 ✓；
+helper / 合同 / pins / 原 recorder / observer / B / 旧 capture **只读** ✓。
+
+## 76.14.0 MAIN 定位的真实缺陷（已复核，确实存在）
+
+上一票的 honesty 门**只对 `inner_exit` 生效**：两端的历史循环遍历 `TERMINAL_DETAIL_INTS`
+= `("inner_exit", "outer", "generation")`，**只有 `field == "inner_exit"` 时**才问 honesty 门，
+循环的下一个字段 **`outer` 遇 null 会直接无条件返回「不是整数」** ⇒
+**P055-03 的 wait 失败分支（`outer is None`）当时并未被真正 consumer 接受**，
+§76.13 的自评与真实循环**不一致** ⇒ 本票按真实 consumer 修，不按报告文字修 ✓。
+
+## 76.14.1 两端循环的逐分支核对（修复前 → 修复后）
+
+| 字段 | 值 | 修复前 | 修复后 |
+|---|---|---|---|
+| `generation` | 严格整数 | 通过 | 通过 ✓ |
+| `generation` | null / bool / float / 其他 | 拒 | **拒（且现在最先核，generation 永远是严格整数）** ✓ |
+| `inner_exit` | 严格整数 | 通过 | 通过 ✓ |
+| `inner_exit` | null + **诚实形状** | 通过（honesty 门） | 通过（honesty 门）✓ |
+| `inner_exit` | null + 不诚实 | 拒（并列出谎报理由） | 拒（并列出谎报理由）✓ |
+| `inner_exit` | bool / float / 其他类型 | 拒 | 拒 ✓ |
+| `outer` | 严格整数 | 通过 | 通过 ✓ |
+| **`outer`** | **null + 诚实形状** | **拒（无条件）** | **通过（honesty 门）** ← **本票修复** ✓ |
+| `outer` | null + 不诚实 | 拒 | 拒（并列出谎报理由）✓ |
+| `outer` | bool / float / 其他类型 | 拒 | 拒 ✓ |
+
+⇒ 修复后的两端循环（**逐字相同**）：
+
+```
+generation 不是严格整数            ⇒ 拒（“the generation of a terminal event is not an integer”）
+inner_exit / outer 不是严格整数：
+    值为 null ⇒ 问 honesty 门：诚实 ⇒ 接受；不诚实 ⇒ 拒并列出谎报理由
+    值为其它类型 ⇒ 拒
+```
+
+⇒ **缺键仍按 required 拒**（`TERMINAL_DETAIL_REQUIRED` 的存在性门在前）✓；
+**bool / float / 错资源 / metadata 真而 exit 未知 / outer 未知但资源 CLEAN 均拒** ✓；
+**发布资格完全未放宽**（`terminal_publication_problems` 仍要求严格整数退出 + CLEAN + metadata 合格）✓。
+
+## 76.14.2 producer 的可达形状（先核 producer，不猜不可能）
+
+| # | `inner_exit` | `outer` | `resource_status` | `metadata_ok` | 生产路径（`tools/run-delivery.py`） |
+|---|---|---|---|---|---|
+| 1 | 整数 | 整数 | CLEAN / DIRTY / UNKNOWN | False | 退出可评价，但 run 未合格（资源未结算、源漂移、epoch 未持久化）⇒ `metadata_ok=False` ✓ |
+| 2 | **None** | 整数 | CLEAN / DIRTY / UNKNOWN | False | capture 无法评价（缺件 / `.exit` 不是整数 / 评估抛错）⇒ `metadata_details["inner_exit"] is None` ⇒ `metadata_ok=False` ✓ |
+| 3 | 整数 | **None** | **UNKNOWN** | False | **owner 的 wait 自身失败**：`outer = owned.wait()` 抛异常 ⇒ `wait_error` ⇒ `outer=None` ⇒ `resource_status="UNKNOWN"`、`metadata_ok=False` ✓ |
+| 4 | **None** | **None** | **UNKNOWN** | False | 3 + capture 无法评价 ⇒ **双 UNKNOWN** ✓ |
+
+⇒ **不可达 / 必须拒的组合**（不是 producer 会写出来的形状）：
+`outer is None` 且 `resource_status != "UNKNOWN"`（producer 从不这样写）⇒ 拒 ✓；
+`metadata_ok is True` 而 `inner_exit` 或 `outer` 未知 ⇒ 拒 ✓；
+`resource_status` 是 `CLEAN/DIRTY/UNKNOWN` 之外的值 ⇒ 拒 ✓；
+`generation` 不是严格整数 ⇒ 拒 ✓。
+
+## 76.14.3 真实 mock producer：wait 失败的链
+
+⇒ handoff 测试的 fake recorder 新增 `wait_error`：**owner 的 wait 自己抛一个已知异常**
+（`OSError(5, …)`，**不是 fixture 的 TypeError**）⇒ 生产入口 `owned.wait()` 的
+`except Exception` 捕获它 ⇒ `wait_error` ⇒ `outer=None` ⇒ 与 capture 无法评价叠加 ⇒
+**双 UNKNOWN** 的真实终态 ✓。
+
+| 用例 | 形态 | 期望 |
+|---|---|---|
+| `test_a_published_run_stays_verifiable_after_a_wait_that_failed`（handoff，**新**） | 真实链：**A 正常发布**（helper0，inner 0）→ 同 authority 的 B 真实 returned child、**owner 的 wait 抛异常**、capture 也无法评价 ⇒ B 的终态是**双 UNKNOWN + publication NONE**；**packet 只含 A** | **A-only packet 仍被 checker 采证** ✓；B **无 receipt、无 admitted** ✓；authority 的 `admission=BLOCKED`、`blocked_reason=UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` ✓；**write entry / 下一次 run / rebind / late cancel 四个入口全部以资源理由拒** ✓；**无新 lease、无新 child**（`self.fake.calls` 仍为两次运行）✓；**无自动恢复** ✓ |
+| `test_a_published_run_stays_verifiable_after_an_unsettled_successor`（handoff，**保留**） | 同链但 B 的资源是 **DIRTY**（group 有存活成员）且退出未知 | 同上的四入口保责拒 + A-only 可验 ✓（**DIRTY 未知 inner 的正控保留** ✓） |
+
+⇒ 两个形状都用**原生产入口**构建（`runner.command_run`），**不直接调 helper** ✓。
+
+## 76.14.4 身份表与收据声明的表驱动覆盖（具体 test 与 subTest 表）
+
+### 76.14.4.1 七个身份字段（每个字段一个合法类型的错值）
+
+| 覆盖层 | 用例 | subTest | 变异 | 期望首拒 |
+|---|---|---|---|---|
+| **已发布历史**（槽↔终态） | runner `test_a_published_slot_whose_terminal_carries_another_identity_is_refused` | 7 个（`release_sha256` / `owner_task` / `generation` / `phase` / `run_id` / `command_id` / `capture_basename`） | 终态 detail 的对应字段改成**同类型的另一个值**（digest 仍是 digest、generation 仍是严格整数、run 仍是同语法） | status `UNKNOWN` + 「the <字段> of the terminal that the published slot binds does not match the run」；写入口 `SLOT_ANCHOR_UNRESOLVED`；无 lease / 无 event ✓ |
+| **已发布历史**（checker） | handoff `test_a_published_slot_whose_terminal_carries_another_identity_is_refused_before_any_evidence` | 同 7 个 | 同上 | 全局门拒绝 + **零业务内容读取** ✓ |
+| **发布首读** | runner `test_a_terminal_that_carries_another_identity_is_not_published_before_the_first_read` | 代表用例（`generation`） | 原锁释放后改终态 generation | `TERMINAL_NOT_QUALIFIED` + 精确诊断 ✓ |
+| **实际 append** | runner `test_a_terminal_that_carries_another_generation_is_not_published_at_the_append` | 代表用例（`generation`） | 收据读后、真正 append 前改终态 generation | `TERMINAL_NOT_QUALIFIED`；**journal 相对“变异之后”的基线写零** ✓ |
+| **历史准入**（admitted↔terminal） | runner `test_a_publication_whose_admission_carries_another_identity_is_refused` | 7 个 | 准入 detail 的对应字段 | 历史层「the <字段> of the admission event does not match the run」+ 写入口 `JOURNAL_HISTORY_UNRESOLVED` ✓ |
+| **历史准入**（checker） | handoff `test_a_publication_whose_admission_carries_another_identity_is_refused_before_any_evidence` | 7 个 | 同上 | 全局门拒绝 + 零业务读取 ✓ |
+
+⇒ **七个字段逐个有合法类型的错值覆盖** ✓；三个边界（首读 / 实际 append / 已发布历史）
+**各有代表直接入口** ✓（首读与 append 每个边界一次真实 run，故取 `generation` 为代表；
+七字段的逐字段覆盖落在不需要重跑 run 的两层上）✓。
+
+### 76.14.4.2 收据声明（缺失 / null / 坏类型 / 坏格式）与准入身份错值
+
+| 用例 | subTest | 变异 | 期望首拒 |
+|---|---|---|---|
+| runner `test_a_publication_whose_admission_declares_no_real_receipt_is_refused` | 7 个：`receipt` 缺失 / `receipt` 为 null / `receipt` 坏类型 / `receipt_sha256` 缺失 / `receipt_sha256` 为 null / `receipt_sha256` 坏类型 / `receipt_sha256` 坏格式（`"z"*64`） | 准入 detail 的收据声明 | 路径类：「the receipt of an admission event names no receipt」；摘要类：「the receipt digest of an admission event is not a digest」✓ |
+| handoff `test_a_publication_whose_admission_declares_no_real_receipt_is_refused_before_any_evidence` | 同 7 个 | 同上 | 同上 + **零业务内容读取** ✓ |
+| runner / handoff 的准入身份用例 | 7 个身份字段 | 准入 detail 的身份字段 | 「the <字段> of the admission event does not match the run」✓ |
+
+⇒ **表驱动直接 case** ✓（不是“代码里写了检查”而是**逐条 subTest**）✓。
+
+## 76.14.5 §76.13 的更正（只改本批新增段落，不改封存历史）
+
+| 位置 | 原文 | 更正 |
+|---|---|---|
+| §76.13.4.1 | “honesty 门在 `inner_exit` 为 null 时被调用” | **加更正框**：真实 consumer 当时只对 `inner_exit` 问 honesty 门，`outer` 遇 null 无条件拒 ⇒ wait 失败分支当时未闭合；修复见 §76.14.1 ✓ |
+| §76.13.4.2 表 | `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY` | **`UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`** ✓（只改这一个**未加引号的使用**；§76.11/§76.12 里作为“被纠正的误拼”被引用的两处**保持原样** ✓） |
+| 生产 | — | **未改一行生产去迁就拼写** ✓（生产本就是 `HOLDS`）✓ |
+
+## 76.14.6 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰六路径** ✓；helper / 合同 / pins / 原 recorder / observer / B / 旧 capture **未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓；两端 `run_identity_problems` / `unqualified_terminal_problems` / `terminal_publication_problems` **逐字节相同** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ 33 处 mock 包装仍全部成立 ✓；mock 目标 admission **120** / handoff **24**，缺失 **[]** ✓ |
+| 测试名 | admission **218 → 223**（新增 5，**removed = []**）；handoff **118 → 123**（新增 5，**removed = []**）✓ |
+| 写入 API 类型 | 两套件全量扫描（admission 98 / handoff 217 处写入）：**确认的类型错 0 处** ✓；新增的写入点都是 `write_text(str)` ✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+**交还**：本票**停止写入** ✓；请 MAIN 静态核齐六路径摘要后另发 **056 身份绑定 grant**，
+按 053/054/055 的同一流程跑 B1 → B2 → B3（各一次、前台串行、首非零即停）✓。
+
+---
+
+# §76.15 · post056 首拒映射整批校正（生产冻结）
+
+Task `task_10cac6b8461f` / Dispatch `ctx_fa57f92d829c`（前票：`task_80c0df59bb67` /
+`ctx_157e9a42dbc0` = 056 运行票）。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710` ✓，
+六路径 dirty、056 失败六件保留、索引为空 ✓。**允许写恰四路径**：两份测试 + 两份 OWN ✓；
+**runner / checker / helper / 合同 / pins / 原 observer / recorder / B / 旧 capture 只读** ✓
+⇒ **生产门一行未改、门序未改、未删反例、未放宽为 OR / 任意 problem** ✓。
+
+## 76.15.0 输入事实（056 真实原件）
+
+- **B1 真实 223 tests / 11 failures**（`docs/execution/.../proc0-l1-admission-056.txt`）✓；
+  **B2 / B3 NOT_RUN**（首非零即停）✓；656 source + 8 protected + OWN 跑前跑后**零漂移** ✓。
+- 11 处失败**全部是本实现自己新写用例的期望**，生产每次都以精确诊断拒绝 ✓。
+
+## 76.15.1 完整的 subTest 首拒映射表（前置 → 变异 → 首个 consumer → reason → 诊断 → 基线）
+
+| # | 用例（端） | subTest | 前置 publication / 链上 admitted | 变异 | **首个实际 consumer** | 精确 reason | 精确诊断 | 零副作用比较基线 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `test_a_published_history_whose_terminal_carries_another_identity_is_refused`（admission，**由 `…_published_slot_…` 改名**） | 7 个身份字段各一个合法类型错值 | **COMMITTED**，**已有 admitted** | 终态 detail 的该身份字段 | **历史层**（admitted ↔ 更早 terminal 的身份）先于槽层 | 写入口 `JOURNAL_HISTORY_UNRESOLVED`；status `admission=UNKNOWN` | 除 run_id 外「the `<field>` of the admission event does not match the run」；run_id「the admission event binds a terminal of another run」 | status 的 `history_problems` 同时含槽诊断（「the `<field>` of the terminal that the published slot binds does not match the run」）⇒ **槽层被历史层遮蔽**，本 case **不再声称直接证明槽 consumer** ✓ |
+| 2 | `test_a_publication_whose_admission_carries_another_identity_is_refused`（admission） | 7 个身份字段 | COMMITTED，已有 admitted | 准入 detail 的该身份字段 | 历史层（同 run 门 → identity 门） | `JOURNAL_HISTORY_UNRESOLVED` | 同 #1 的两句（run_id 用**同 run 门专用文案**）✓ | status + 写入口，无 lease / 无 event ✓ |
+| 3 | `test_a_publication_whose_admission_declares_no_real_receipt_is_refused`（admission） | **7 个变体**：路径 缺失/null/坏类型；摘要 缺失/null/坏类型/坏格式 | COMMITTED，已有 admitted | 准入 detail 的收据声明 | **必需字段门**（缺失）→ **声明形状门**（存在但错） | `JOURNAL_HISTORY_UNRESOLVED` | 缺失：「the receipt of a admission event is missing」/「the receipt_sha256 of a admission event is missing」；其余：「the receipt of an admission event names no receipt」/「the receipt digest of an admission event is not a digest」 | **删键与 null 是两个义务，未合并、未把删键改成 null** ✓ |
+| 4 | `test_a_terminal_that_carries_another_generation_is_not_published_at_the_append`（admission） | generation 0→1 | PENDING（发布中） | **收据已读之后、真正 append 之前** | **`validate_slot_anchor`**（在 `commit_event` 里先于发布资格门） | `SLOT_ANCHOR_UNRESOLVED` | 「the generation of the terminal that the published slot binds does not match the run」 | no-write 基线取在**变异之后**（`the_journal_baseline`）⇒ 逐字节 / 记录数 / (sequence,event_id) / head / slot / lease 全等 ✓ |
+| 5 | `test_a_terminal_that_carries_another_identity_is_not_published_before_the_first_read`（admission，**不变**） | generation 0→1 | PENDING（发布中），原锁释放后 | 首读之前 | 发布首读的资格门（`terminal_publication_problems` 之后） | `TERMINAL_NOT_QUALIFIED` | 「the generation of the terminal that the publication binds does not match the run」 | 原收据仍在、无 admitted、非 READY、wait 恰一次 ✓ **首读变体保留自身首拒，未被全局替换** ✓ |
+| 6 | **`test_an_open_publication_whose_terminal_carries_another_identity_is_refused`（admission，新增）** | 7 个身份字段 | **PENDING 且无 admitted**（收据写失败的 run ⇒ 原生产前置） | 终态 detail 的该身份字段 | **槽层**（`validate_slot_anchor`）⇒ 历史层无 admitted 可拒 ⇒ **槽比较的直接证明** | 写入口 `RECEIPT_PENDING`（未决发布挡下）；status `admission=UNKNOWN` | 「the `<field>` of the terminal that the published slot binds does not match the run」 | status 的诊断即槽诊断；写入口无 lease / 无 event ✓ |
+| 7 | **`test_a_published_history_whose_terminal_carries_another_identity_is_refused_before_any_evidence`（handoff，**改名**）** | 7 个身份字段 | COMMITTED，已有 admitted | 终态 detail 的该身份字段 | **历史层**（checker 的历史循环）先于 `check_slot_anchor` | `REJECTED_JOURNAL_BROKEN` | 「the `<field>` of the admission event does not match the run」；run_id「the admission event binds a terminal of another run」 | **零业务内容读取** ✓；槽层被遮蔽 ⇒ 不声称直接覆盖 ✓ |
+| 8 | `test_a_publication_whose_admission_carries_another_identity_is_refused_before_any_evidence`（handoff） | 7 个身份字段 | COMMITTED | 准入 detail 的该身份字段 | 历史层 | `REJECTED_JOURNAL_BROKEN` | 同 #7 ✓ | 零业务读取 ✓ |
+| 9 | `test_a_publication_whose_admission_declares_no_real_receipt_is_refused_before_any_evidence`（handoff） | 7 个变体 | COMMITTED | 准入 detail 的收据声明 | 必需字段门 → 声明形状门 | `REJECTED_JOURNAL_BROKEN` | 同 #3 ✓ | 零业务读取 ✓ |
+| 10 | **`test_an_open_publication_whose_terminal_carries_another_identity_is_refused_before_any_evidence`（handoff，新增）** | 7 个身份字段 | **PENDING 且无 admitted** | 终态 detail 的该身份字段 | **`check_slot_anchor`**（历史层通过）⇒ **槽比较的直接证明** | `REJECTED_UNSTABLE_AUTHORITY` | 「the `<field>` of the terminal that the published slot binds does not match the run」 | 零业务读取 ✓ |
+
+⇒ **#1/#7 如实改名为“历史关系反例”**，槽比较的直接证明由 **#6/#10**（PENDING 无 admitted 的原生产前置）承担 ⇒
+**被历史门遮蔽的槽检查不再被称直接覆盖** ✓；无法直接触达者（本批没有）未伪称闭合 ✓。
+
+## 76.15.2 B3 self-test 的逐变体核对（只读 checker，未越界改）
+
+⇒ fixture（`build_synthetic_fixture`）与 consumer 逐条读过 ✓：
+
+| 核对项 | fixture 的事实 | consumer | 结论 |
+|---|---|---|---|
+| 准入 ↔ 终态的完整身份 | 两者同写 `run_id/command_id/capture_basename/release_sha256=stage_sha/owner_task/generation/phase` | checker 历史循环的 identity 门 | **相等 ⇒ 不触发** ✓ |
+| 准入的收据声明 | `receipt` = `<stage_root>/receipts/<run_id>.json`（文件名即该 run 的收据）、`receipt_sha256` = 64 位十六进制 | 声明形状门 | **合法 ⇒ 不触发** ✓ |
+| 槽的锚层 | fixture 的 state `"slot": None` ⇒ `check_slot_anchor` 直接返回 | 槽层 | **不触发** ✓ |
+| 32 个变体 | 变体改的是 packet / receipt / credential / sidecar / state 的 head / journal 的一行坏 JSON | 各按 action 的门 | **无一变体把终态的 inner_exit/outer 置 null**，⇒ 新诚实门不改变任何变体的首拒 ⇒ **B3 无需改动** ✓ |
+| `terminal_event_does_not_certify_the_metadata` | 把终态 `metadata_ok` 改成 False（inner_exit 仍是整数 ⇒ 不走诚实门） | 同 run 门 | 原诊断仍在 ⇒ **不变** ✓ |
+
+⇒ **B3 的 32 个标签（1 正控 + 31 拒绝）无需任何期望改动** ⇒ **不越界改只读 checker** ✓。
+
+## 76.15.3 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰四路径** ✓；**生产两源、helper、合同、pins、observer、recorder、B、旧 capture 未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓；`terminal_publication_problems` 等三个 helper 仍两端**逐字节相同** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ 33 处 mock 包装仍全部成立（问题 **[]**）✓；mock 目标 admission **121** / handoff **25**，缺失 **[]** ✓ |
+| 测试名 | admission **218 → 224**（新增 6，**removed = []**）；handoff **118 → 124**（新增 6，**removed = []**）✓；类内重名 **[]** ✓ |
+| 写入 API 类型 | admission 102 / handoff 221 处写入：**确认的类型错 0 处** ✓；新增写入点都是 `write_text(str)` ✓；finally 的原字节还原沿用既有 helper ✓ |
+| 旧证据 | **056 六件、053/054/055 原件全部保留未动** ✓；封存历史一字未改 ✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+---
+
+# §76.16 · 057 前静态矛盾补齐：PENDING 槽只覆盖它真有的六字段
+
+Task `task_ea21e1587362` / Dispatch `ctx_1a4c43ae22c3`（前票：`task_10cac6b8461f` /
+`ctx_fa57f92d829c`）。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710` ✓。
+**原四路径 WRITE_ONLY 继续**（两套件 + 两份 OWN）✓；**生产 / 合同 / pins / helper / observer /
+recorder / B / 旧 capture 只读** ✓；**未 Git** ✓。
+
+## 76.16.0 MAIN 指出的静态矛盾（确实存在，已在运行前闭合）
+
+上一票新增的两个 PENDING 用例循环 `the_identity_fields_of_a_run()`（**七字段，含运行 phase**），
+而生产的两端槽层用的是 `SLOT_IDENTITY_FIELDS`（**六字段，不含 phase**）⇒
+**phase 变体在 PENDING 槽上永远产不出期望的槽诊断** ⇒ 该用例会带着一个**永不触发的变体**去跑
+⇒ **静态矛盾**，必须在 057 之前闭合 ✓。
+
+⇒ **闭合方式（按 MAIN 的裁决，未改生产）**：
+
+| 项 | 处理 |
+|---|---|
+| 槽层直接证明的范围 | **只覆盖槽真有的独立期望**：`SLOT_IDENTITY_FIELDS` **六字段** ⇒ 两个 PENDING 用例改用**显式枚举筛选** `the_slot_identity_fields_of_a_run()`：按生产的表筛出六字段 ⇒ **集合相等断言**（`set(fields) == set(生产表)`）+ **计数断言**（6）+ **`phase` 不在其中**的断言 ⇒ **没有字段会被静默丢掉** ✓ |
+| 运行 phase 与生命周期 phase | 槽的 `phase` 是**状态生命周期相位**，运行的 `phase` 是**release 的相位** ⇒ 两者从不混用；**没有为了让新用例通过而改生产** ✓ |
+| 七字段规则的去向 | `RUN_IDENTITY_FIELDS` **七字段**仍由生产在**发布首读 / 真正 append / COMMITTED 历史**三处比较 ⇒ 新增断言 `assert_the_identity_of_the_run_is_the_seven_fields()` **把这七字段钉在**那三个反例里（admission 的首读、append、COMMITTED 历史；handoff 的历史）⇒ **规则不可被静默收窄** ✓ |
+| 新 PENDING 用例的声称 | **只声称六字段的直接槽覆盖**；`phase` 在当前槽**没有独立事实**这一边界**如实记录**，**不把未执行的比较称直接覆盖** ✓ |
+
+## 76.16.1 两个新 PENDING 用例的静态核（helper / callsite / 数据流 / 门序 / 原因 / bytes-text / finally）
+
+| 项 | admission | handoff |
+|---|---|---|
+| 前置的生产真实性 | 收据写失败（`OSError(5, "the receipt could not be written")`）⇒ 真实 run 的真实槽是 **PENDING**、真实 `blocked_reason=RECEIPT_PENDING`、真实 `admission=BLOCKED`、**真实无 admitted** ✓ | 同链（packet 只含已发布的 A）⇒ 真实 PENDING 槽 ✓ **未用假 READY 正控替代 PENDING** ✓ |
+| 失败注入 | 断言 `receipt_error.reason == "OSError"` 与 `Errno 5` **明确保留** ✓ | 同上（断言已加） ✓ |
+| 身份采样 | 变异取自**真实提交的终态记录**（`change_the_identity_field_of_the_committed_terminal` / `change_the_field_of_the_committed_record`），不手造 ✓ | 同上 ✓ |
+| 变异窗口 | 变异在**读 status / 写入口之前**落盘；**基线取在变异之后**（`the_journal_baseline`）⇒ 区分 fixture 自己的写与被测入口的写 ✓ | 同上 ✓ |
+| 门序与精确原因 | 首个 consumer = `validate_slot_anchor` ⇒ status 诊断「the `<field>` of the terminal that the published slot binds does not match the run」；写入口仍被**未决发布**以 `RECEIPT_PENDING` 挡下 ✓ | 首个 consumer = `check_slot_anchor` ⇒ `REJECTED_UNSTABLE_AUTHORITY` + 同一诊断；**零业务内容读取** ✓ |
+| finally 原字节还原 | 每个变体在 `finally` 里 `journal.write_bytes(original)` ✓ | 同上 ✓ |
+| 还原后的验证 | 还原后 status 仍是 **BLOCKED**、**`history_problems` 为空**、槽仍是 **PENDING**、理由仍是 **RECEIPT_PENDING** ⇒ 还原确实回到原前置且**无历史矛盾** ✓ | 还原后 `checker.check(...) == []`、槽仍 PENDING、理由仍 RECEIPT_PENDING ✓ |
+| 无 `seen` 之类未定义键 | 新用例不使用 `seen`；既有 `seen` 仍由既有 helper 写入 ✓ | 同上 ✓ |
+| 不新建 admitted 补证明 | 两条用例都**不写任何 admitted**；证明缺失正是被测事实 ✓ | 同上 ✓ |
+| bytes / text | 新增写入点只有 `journal.write_bytes(original)`（bytes ✓）与既有 `path.write_text(json.dumps(...))`（str ✓）⇒ 类型扫描**确认类型错 0 处** ✓ | 同上 ✓ |
+
+## 76.16.2 改名映射与清单（**不把两件事混成一件**）
+
+- **对冻结 HEAD `79acaaa`**：两份套件的**全部原 test 名逐个保留**，**removed = []**
+  （admission 218 → 224、handoff 118 → 124）✓。
+- **对上一票的 dirty 候选**：本票**没有改名**；**改名发生在上一票**，映射**明确如下**，原 case 未丢 ✓：
+
+| 端 | 旧名（上一票的 dirty 候选，**不在冻结 HEAD 里**） | 新名 |
+|---|---|---|
+| admission | `test_a_published_slot_whose_terminal_carries_another_identity_is_refused` | `test_a_published_history_whose_terminal_carries_another_identity_is_refused` |
+| handoff | `test_a_published_slot_whose_terminal_carries_another_identity_is_refused_before_any_evidence` | `test_a_published_history_whose_terminal_carries_another_identity_is_refused_before_any_evidence` |
+
+⇒ **两条旧名都不在冻结 HEAD 里**（已逐名核过）⇒ **冻结 HEAD 的原 test 名一个都没动** ✓；
+⇒ 而“对 HEAD removed=[]”**不等于**“对上一 dirty 候选无改名” ⇒ 两句分开写 ✓。
+
+## 76.16.3 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰四路径** ✓；**生产两源、合同、pins、helper、observer、recorder、B、旧 capture 未动** ✓（生产摘要 `db341a93…` / `f71cfc26…` 与上一票**逐字节相同** ✓） |
+| AST + `compile()` | 四文件通过 ✓；两端 `terminal_publication_problems` / `run_identity_problems` / `unqualified_terminal_problems` 仍**逐字节相同** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ 33 处 mock 包装仍全部成立（问题 **[]**）✓；mock 目标 admission **121** / handoff **25**，缺失 **[]** ✓ |
+| 测试名 | admission **218 → 224**、handoff **118 → 124**，**对 HEAD removed = []** ✓；**对上一 dirty 候选的改名映射见 §76.16.2** ✓；类内重名 **[]** ✓ |
+| 写入 API 类型 | admission 102 / handoff 221 处写入：**确认的类型错 0 处** ✓ |
+| 四组首拒修正 | 保持 §76.15 的四组（历史层优先、同 run 门专用文案、缺失键与 null 分开、append 由槽锚层先拒）✓，**未用宽 OR / 任意 problem** ✓ |
+| 旧证据 | **056 六件与 053/054/055 原件全部保留未动** ✓；封存历史一字未改 ✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+---
+
+# §76.17 · post057 旧包 fixture 与全部首拒映射整批修正（生产冻结）
+
+Task `task_af476876dd8b` / Dispatch `ctx_ed3f785f7cfe`（前票：`task_48bc49137beb` /
+`ctx_d42cf27e88a0` = 057 运行票）。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710` ✓；
+**六路径 dirty、056 与 057 全部失败原件保留、索引为空、未 Git** ✓。
+**唯一允许三路径**：`tests/process/test_delivery_handoff.py`（相关 fixture 与矩阵）、两份 OWN ✓；
+**runner / checker / admission / helper / 合同 / 配置 / pins / recorder / observer / B / 旧 capture 只读** ✓
+⇒ **生产两源一行未改**（`db341a93…` / `f71cfc26…`）✓。
+
+## 76.17.0 输入事实（057 真实原件）
+
+- **B1 真实 224 tests 全过** ✓；**B2 真实 124 tests / 17 failures** ✓；**B3 NOT_RUN**（首非零即停）✓。
+- 17 处失败三组：**①3 处**是本实现自己三个“A-only 正控”的旧包前置不可构造；
+  **②13 处**是**冻结矩阵两例**的首拒漂移到新的历史层；**③1 处**是 `test_an_admission_event_that_names_another_receipt_is_refused`
+  的首拒漂移到新的收据声明门 ⇒ ⇒ **三组都不是只改新用例能解决的** ✓。
+
+## 76.17.1 三个正控：完整的旧包 + 合法后继（本票的核心）
+
+### 76.17.1.1 为什么旧的前置不成立
+
+三个用例原来把**只含 A 成功证据**的包当作“旧包”，而 fixture 的 final release **同时承诺
+`L3_SUCCESS` 与 `L3_EXPECTED_FAILURE` 两个必需槽** ⇒ 只含 A 证据的包在**缺证据门**就被拒
+（`REJECTED_MISSING_REQUIRED_EVIDENCE: PROC0-13 has no evidence for slot L3_EXPECTED_FAILURE`）⇒
+**P055-03 与 PENDING 槽根本没有被证明** ✓。
+
+### 76.17.1.2 修法（复用既有两槽链，不建第二套框架）
+
+| 步 | 事实 | 实现 |
+|---|---|---|
+| 1 | **完整旧包** = 既有**两条必需槽都已发布**的链（`build_two_run_chain()`）⇒ 旧包**事前可验** | `the_complete_old_packet()`：**先** `checker.check(...) == []` **再**冻结 `final_sha` 与 `packet_sha` ✓ |
+| 2 | 后继 B 是**同 authority 的合法新 run**：在**更晚 generation 的 release**（rebind 写**新文件**）上以**新的唯一 allocation / capture / run_id / ticket** 登记 | `book_a_successor_on_a_later_generation()`：读回 stage release 的**原字节**、写 `REBOUND_<run_id>.json`（generation +1、一个新 allocation）、`runner.command_rebind` ⇒ **旧包引用的 release 是另一个文件，从未被改** ✓ |
+| 3 | B 真实跑、**永不发布** | `run_the_successor()`：真实 `runner.command_run` ✓；三种形态：`unsettled`（退出无法评价 + group 有存活成员 ⇒ DIRTY）、`wait_failed`（**owner 的 wait 抛 `OSError(5)`** ⇒ outer=None + resource UNKNOWN ⇒ 双 UNKNOWN）、`open_publication`（B 真的合格但**收据写失败** ⇒ 槽 PENDING、无 admitted）✓ |
+| 4 | **旧包原字节在 B 前后不变**，且 B 后**旧包仍可验** | `assert_the_old_packet_is_unchanged(old)` 逐个复核 release 与 packet 的 SHA ✓；随后 `checker.check(旧包)` == [] ✓ |
+
+⇒ **没有**删除必需 failure 槽 / required case ✓；**没有**改 checker ✓；**没有**把 B 伪造成已发布或给 B 填假证据 ✓；
+**没有**在 B 之后重新生成一个删了要求的包来冒充旧包 ✓（B 后复核的是**同一份字节**的旧包）✓。
+
+### 76.17.1.3 三个用例各自保留的义务
+
+| 用例 | 保住的义务 |
+|---|---|
+| `test_a_published_run_stays_verifiable_after_an_unsettled_successor` | 真实生产 `command_run` ✓；B 无 receipt / 无 admitted ✓；B 的终态诚实（inner=None、DIRTY、metadata_ok=False）✓；authority BLOCKED + `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY` ✓；**写入口 / 下一次 run / rebind / late cancel 四入口全部以资源理由拒** ✓；无新 lease / 无新 child ✓；旧包 B 前后字节不变且 B 后仍可验 ✓ |
+| `test_a_published_run_stays_verifiable_after_a_wait_that_failed` | 同上，且 B 的 wait 是**明确的 OSError(5)** ⇒ outer=None、resource=UNKNOWN、**双 UNKNOWN** ✓ |
+| `test_an_open_publication_whose_terminal_carries_another_identity_is_refused_before_any_evidence` | 收据写失败的**明确 OSError/Errno 5** ✓；PENDING、**无 admitted** ✓；六个槽身份字段逐个单变异 ⇒ 槽层首拒 ⇒ **零业务读取** ✓；每轮 finally 逐字节还原 journal ✓；还原后旧包仍可验且槽仍 PENDING / `RECEIPT_PENDING` ✓；写入口、下一次 run、rebind 以 `RECEIPT_PENDING` 拒 ✓（late cancel 在 PENDING 槽上是合同允许的晚请求 ⇒ 不断言它被拒）✓ |
+
+## 76.17.2 两个冻结矩阵用例：逐字段的真实首拒（**不改 test 名、不改变异规格**）
+
+⇒ 变异规格不变（`rewrite_journal` 把该字段改成**另一个类型的错值**），**新增逐字段首拒表**并对每个字段都断言**零下游读取**：
+
+| 字段 | 实际首拒层 | 精确文案 | 零业务读取 |
+|---|---|---|---|
+| `run_id` | 历史层**同 run 门**（先于 identity） | `REJECTED_JOURNAL_BROKEN: the admission event binds a terminal of another run` | ✓ |
+| `command_id` / `capture_basename` / `release_sha256` / `owner_task` / `generation` / `phase` | 历史层**identity 门** | `REJECTED_JOURNAL_BROKEN: the <字段> of the admission event does not match the run` | ✓ |
+| `terminal_event_id` | 历史层**锚门** | `REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission event names another event` | ✓ |
+| `terminal_sequence` | 历史层**锚门** | `REJECTED_JOURNAL_BROKEN: the terminal anchor of an admission event names another sequence` | ✓ |
+| `receipt_sha256` | 历史层**收据声明形状门** | `REJECTED_JOURNAL_BROKEN: the receipt digest of an admission event is not a digest` | ✓ |
+
+⇒ **不是把原期望整体替换成任意历史错误**：每个字段有自己的门和自己的文案 ✓；两个 test 名、十个/七个字段的变异规格、还原正控**全部保留** ✓。
+
+## 76.17.3 `test_an_admission_event_that_names_another_receipt_is_refused`
+
+⇒ 变异不变（准入的 `receipt` 指向另一个收据），**首拒改为收据声明形状门**：
+`REJECTED_JOURNAL_BROKEN: the receipt of an admission event names the receipt of another run` ✓，
+并补上**零业务读取**断言 ✓；docstring 如实写明**后置的“声明路径 vs 实际收据”层被前门遮蔽**、
+**本 case 不再声称直接证明那个 consumer** ✓。
+
+## 76.17.4 B3 self-test：逐变体核新历史门（checker 只读，未越界改）
+
+| 变体 | 变异前事实 | 实际变异 | 首拒层 | 新门是否触发 |
+|---|---|---|---|---|
+| `missing_l1_direct` / `missing_l3_success` / `missing_l3_expected_failure` | 三个必需槽齐备 | 去掉一个槽的证据 | 缺证据门 | 否 ✓ |
+| `empty_evidence` / `partial_status` | 完整包 | 清空 evidence / 改 status | packet 门 | 否 ✓ |
+| `replaced_release_reference` / `missing_contract_binding` | 引用真实文件 | 换引用 / 去绑定 | 引用门 | 否 ✓ |
+| `trimmed_source_inventory` / `trimmed_case_inventory` | 清单齐备 | 裁剪清单 | 清单门 | 否 ✓ |
+| `stage_alias_swapped` / `unapproved_same_source_stage` / `wrong_evidence_level` / `capture_from_another_case` | 槽绑定真实 | 换 alias / 未获批 stage / 换 level / 换 capture | 绑定门 | 否 ✓ |
+| `external_sidecar_path` / `external_capture_path` / `credential_references_another_credential` | 派生路径 | 换外部路径 | 派生路径门 | 否 ✓ |
+| `sidecar_is_not_an_object` / `credential_is_not_an_object` | JSON 对象 | 换成数组 | 对象门 | 否 ✓ |
+| `sidecar_inner_differs_from_originals` | inner 一致 | 改 sidecar inner | 逐 run 绑定门 | 否 ✓ |
+| `assertion_not_reached_in_log` | 断言在日志里 | 去掉断言 | 断言门 | 否 ✓ |
+| `terminal_receipt_missing` | 收据在 | **删收据文件** | 逐 run 收据门 | 否 ✓ |
+| `receipt_names_an_uncommitted_event` | 收据绑定已提交事件 | 改成未提交事件 | 逐 run 收据门 | 否 ✓ |
+| `credential_cleanup_source_differs` | cleanup 一致 | 改 credential cleanup **并重新绑定**（`rebind_runtime_capture` 同步改终态的 capture/sidecar/credential 摘要与准入的 receipt_sha256） | cleanup 门 | **否**：重新绑定后准入的身份字段未动、收据声明仍合法 ✓ |
+| `sidecar_formats_are_not_interchangeable` | runtime 格式 | 换 bootstrap 格式 | 格式门 | 否 ✓ |
+| `run_credential_is_missing` | 凭据在 | 删凭据文件 | 逐 run 凭据门 | 否 ✓ |
+| `receipt_does_not_bind_the_credential` | 摘要一致 | 改收据的凭据摘要 **并重新绑定** | 摘要绑定门 | 否 ✓ |
+| `sidecar_does_not_certify_the_metadata` | metadata 合格 | 改 sidecar metadata | sidecar 门 | 否 ✓ |
+| `terminal_event_does_not_certify_the_metadata` | 终态 metadata 合格 | **改终态 `metadata_ok=False`**（`inner_exit` 仍是整数 ⇒ 不走诚实门） | 历史层**同 run 门** | **否**：文案与位置不变 ✓ |
+| `the_committed_head_names_no_event` | head 与 state 一致 | 去掉 head 的事件 | **state 关系门**（早于 journal） | 否 ✓ |
+| `a_broken_journal_line_is_not_skipped` | journal 完整 | 追加一行坏 JSON | journal 读 | 否 ✓ |
+| `complete_packet_admitted`（正控）/ `wrong_external_sha_rejected` | 完整包 | 不变 / 换外部摘要 | 正控 / 外部摘要门 | 否 ✓ |
+
+⇒ **32 个标签没有一个触碰新历史门**：没有变体改准入的身份字段、收据声明或把终态的 inner_exit/outer 置 null
+⇒ ⇒ **B3 无需任何期望改动** ⇒ **未越界改只读 checker** ✓。
+
+## 76.17.5 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰三路径** ✓；**生产两源、admission 测试、合同、pins、helper、observer、recorder、B、旧 capture 未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓；三个 helper 仍两端**逐字节相同** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ 33 处 mock 包装仍全部成立（问题 **[]**）✓；mock 目标 admission **121** / handoff **25**，缺失 **[]** ✓ |
+| 测试名 | admission **218 → 224**、handoff **118 → 124**，**对 HEAD removed = []** ✓；类内重名 **[]** ✓ |
+| 写入 API 类型 | 两套件全量扫描：确认的类型错 **0 处** ✓；新写入点只有 `write_bytes(original)`（bytes ✓）与既有 `write_text(json.dumps(...))`（str ✓）✓ |
+| 旧证据 | **056 与 057 的全部失败原件保留未动** ✓；封存历史一字未改 ✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+---
+
+# §76.18 · post058 定点修复：generation 反例实际未变异
+
+Task `task_af7e7b49b38d` / Dispatch `ctx_72457c48a3c8`（前票：`task_7d0b11a43464` /
+`ctx_e25511d43365` = 058 运行票）。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710` ✓；
+**六路径 dirty、056–058 原件保留、索引为空、未 Git** ✓。
+**唯一允许三路径**：`tests/process/test_delivery_handoff.py`（相关变异 fixture 与用例）、两份 OWN ✓；
+**生产 / 其他测试 / helper / 合同 / pins / observer / recorder / B / 旧 capture 只读** ✓
+⇒ **生产两源一行未改**（`db341a93…` / `f71cfc26…`）✓。
+
+## 76.18.0 输入事实（058 真实原件）
+
+- **B1 真实 224 tests 全过** ✓；**B2 真实 124 tests / 1 failure** ✓；**B3 NOT_RUN** ✓。
+- 唯一错误：`test_an_open_publication_whose_terminal_carries_another_identity_is_refused_before_any_evidence`
+  的 **generation 变体** —— checker 报出的 problems 是**空列表**（断言要求非空）。
+  **根因（MAIN 已核、本票复核）**：该变体的错值取自**固定常量表**（`generation` → **2**），
+  而这个后继跑在 **rebind 出来的那一代 release** 上，它的槽与终态的 generation **本来就是 2**
+  ⇒ ⇒ **变异没有构造出矛盾** ⇒ ⇒ **checker 正确地什么都没拒** ⇒ ⇒ **生产是对的，用例是错的** ✓。
+
+## 76.18.1 修法：错值由**已提交记录的真实值**推出
+
+| 步 | 实现 | 约束 |
+|---|---|---|
+| 1 | `the_committed_record_of_the_run(run_id, action)`：**变异前**从已提交 journal 里取**恰一个**目标记录（`assertEqual(len(targets), 1)`）⇒ 真实身份是**记录的事实**，不是常量表 ✓ | 「恰一个目标 run-terminal」✓ |
+| 2 | `the_wrong_identity_value(field, real, bound)`：**generation** = **真实严格 int + 1**（若恰等于对照值则再加一）；其余字段仍用**原合法 type 错值**，若恰等于真实值或对照值则再改一位 ⇒ **类型仍合法、值必不相同** ✓ | 「严格 int 原值 + 1」✓ |
+| 3 | `change_one_identity_field(run_id, action, field, bound)`：**先**断言 `value != real` 与 `type(value) is type(real)`（**先明确，再写**）⇒ **写后**核**只变了计划字段**、其余 detail 字段原值不变、**event_id/sequence 不变** ✓ | 「先明确原值!=新值、类型仍合法，再写」✓；「核实际只变计划字段」✓ |
+| 4 | `run_id` 变体：**只**要求记录身份（event_id/sequence）不变，**不**要求原 run 字段仍相等 ✓ | ✓ |
+
+⇒ 三个 handoff 身份用例（**已发布历史**的终态七字段、**准入身份**的七字段、**PENDING 槽**的六字段）
+现在都用这一个机制 ⇒ ⇒ **generation 反例真正变异了**（真实 2 ⇒ 错值 3）⇒ ⇒ ⇒
+且 PENDING 那条以**槽的六个字段**为对照（后继没有 admitted，对照者就是槽）✓。
+
+## 76.18.2 静态扫：全部身份字段单变异的「真实原值 vs 新值」前置
+
+| 路径 | 用例 | 变异来源 | 真实原值 vs 新值 | 结论 |
+|---|---|---|---|---|
+| handoff（**本票可写**） | `…_published_history_whose_terminal_carries_another_identity_…` | **真实值 + 1 / 类型合法错值** | 逐变体断言 `!=` 且类型相同 ✓ | **已闭合** ✓ |
+| handoff（**本票可写**） | `…_publication_whose_admission_carries_another_identity_…` | 同上 | 同上 ✓ | **已闭合** ✓ |
+| handoff（**本票可写**） | `…_open_publication_whose_terminal_carries_another_identity_…` | 同上，对照者是**槽** | 同上 ✓ | **已闭合**（058 的那处失败即此）✓ |
+| handoff（**本票可写**） | `…_admission_declares_no_real_receipt_…` | 声明变体（缺失/null/坏类型/坏格式） | 新增「真实声明存在」与「新值 != 真实值」断言 ✓ | **已闭合** ✓ |
+| **admission（只读，未改）** | 四处身份单变异（`test_a_published_slot_…`、`test_a_publication_whose_admission_carries_another_identity_…`、`test_a_terminal_…_before_the_first_read`、`test_a_terminal_…_at_the_append`） | **固定常量表** | 该 fixture 的 release 是 **generation 1**，而表的错值是 **2** ⇒ **不相等**；digest/owner/phase/run/command/capture 的真实值也都与表的错值不同 ⇒ ⇒ **今天没有实际的同值冲突** ✓ | **盲区仍在**：这些用例只断言「写后等于新值」⇒ 若将来某个 release 的 generation 恰是 2，同样的空变异会再现 ⇒ ⇒ **最小修复**是把本票的 `the_wrong_identity_value` + `change_one_identity_field` 同样接到 admission 的四处 ⇒ ⇒ **按 MAIN 的范围本票未改 admission** ⇒ ⇒ 交 MAIN 决定 ✓ |
+
+⇒ **不再只以「写后等于新值」当作变异发生**（本批可写范围内全部改掉）✓；未改范围的全部冲突清单已列在上表 ✓。
+
+## 76.18.3 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰三路径** ✓；**生产两源、admission 测试、合同、pins、helper、observer、recorder、B、旧 capture 未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓；三个 helper 仍两端**逐字节相同** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ 33 处 mock 包装仍全部成立（问题 **[]**）✓；mock 目标 admission **121** / handoff **25**，缺失 **[]** ✓ |
+| 测试名 | admission **218 → 224**、handoff **118 → 124**，**对 HEAD removed = []** ✓；类内重名 **[]** ✓ |
+| 写入 API 类型 | 两套件全量扫描：确认的类型错 **0 处** ✓ |
+| 旧证据 | **056–058 的全部原件保留未动** ✓；封存历史一字未改 ✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |
+
+---
+
+# §76.19 · post059 两处循环解包定点修正
+
+Task `task_284238055604` / Dispatch `ctx_fa054d641558`（前票：`task_1f8455414503` /
+`ctx_5603f7c9b72e` = 059 运行票）。基线 HEAD `79acaaa30373fe7fbc917d3f2e4d46d72ed8a710` ✓；
+**六路径 dirty、056–059 原件保留、索引为空、未 Git** ✓。
+**唯一允许三路径**：`tests/process/test_delivery_handoff.py`（**这两处循环**）、两份 OWN ✓；
+**生产 / 其他测试 / helper / 合同 / pins / observer / recorder / B / 旧 capture 只读** ✓
+⇒ **生产两源一行未改**（`db341a93…` / `f71cfc26…`）✓。
+
+## 76.19.0 输入事实（059 真实原件）
+
+- **B1 真实 224 tests 全过** ✓；**B2 真实 124 tests / 14 errors** ✓；**B3 NOT_RUN** ✓；656+8+OWN 无漂移 ✓。
+- 14 处 error 同源：`the_identity_fields_of_a_run()` 返回的是 **(字段, 值) 的对**，
+  而上一票把两处循环写成 `for field in …` ⇒ ⇒ `field` 成了元组 ⇒ ⇒
+  `the_wrong_identity_value` 查常量表时 `KeyError` ⇒ ⇒ **七字段 × 两用例 = 14** ✓；
+  ⇒ **生产没有问题，是用例的循环解包写错了** ✓。
+
+## 76.19.1 本票的改动：**恰两行**，且不全局替换
+
+| 用例 | 行 | 改前 | 改后 |
+|---|---|---|---|
+| `test_a_published_history_whose_terminal_carries_another_identity_is_refused_before_any_evidence` | 5938 | `for field in self.the_identity_fields_of_a_run():` | `for field, _value in self.the_identity_fields_of_a_run():` |
+| `test_a_publication_whose_admission_carries_another_identity_is_refused_before_any_evidence` | 5982 | `for field in self.the_identity_fields_of_a_run():` | `for field, _value in self.the_identity_fields_of_a_run():` |
+
+⇒ **`the_slot_identity_fields_of_a_run()` 返回的是字段名**字符串列表 ⇒ ⇒
+**它的 `for field in …` 是正确的，保持不动** ✓（未全局替换）✓；
+⇒ **`change_one_identity_field` 与 `the_wrong_identity_value` 仍然接收字段名**、
+**仍从原记录动态生成错值**，**没有恢复固定错误值** ✓；
+⇒ **七个字段全部保留**、**原值 != 错值**、**只变计划字段**、**精确拒绝**、**零业务读取**、
+**finally 原字节还原与还原正控**、**未删用例** ✓。
+
+## 76.19.2 全文件静态核：helper 返回形状 → 迭代目标绑定 → consumer 参数
+
+| 文件 | 行 | 形状与绑定 | 判定 |
+|---|---|---|---|
+| handoff | 5820 | `dict(the_identity_fields_of_a_run())[field]` ⇒ **按字段名取表** | ✓ |
+| handoff | **5938** | `for field, _value in` ← (字段, 值) 对 | ✓ **本票修正** |
+| handoff | **5982** | `for field, _value in` ← (字段, 值) 对 | ✓ **本票修正** |
+| handoff | 6025 | `for label, field, value, named in` ← 四元组 | ✓ |
+| handoff | 6083 | 列表推导 `field, _value` ← (字段, 值) 对 | ✓ |
+| handoff | 6103 | 集合推导 `field, _value` ← (字段, 值) 对 | ✓ |
+| handoff | 6443 | `for field in` ← **字段名字符串列表** | ✓ **保持不动** |
+| handoff | 5842 / 5943 / 5987 / 6449 | `the_wrong_identity_value(field, real, bound)` / `change_one_identity_field(run_id, action, field, bound)` ⇒ 实参均为**字段名** | ✓ |
+| admission（只读） | 9260 / 9283 / 9570 | `for other,_value` / `for field,value` ← (字段, 值) 对 | ✓（其中 9283/9570 用固定表 ⇒ §76.18.2 已列的残留，本票未改）✓ |
+| admission（只读） | 9405 / 9426 / 9474 | 列表推导 / 集合推导 / `dict(...)[field]` | ✓ |
+| admission（只读） | 9475 | `for field in` ← 字段名字符串列表 | ✓ |
+| admission（只读） | 9728 | `for label, field, value, named in` ← 四元组 | ✓ |
+
+⇒ **本票只改两行**的机器证明：把当前文件里那两行循环头**还原**为 058 的写法后，
+整文件 SHA-256 恰为 **058 当时的 `df4e1489d81fcfe5b661069d709bb5981f5d370b7af1ae44532b67295e6848b5`** ✓
+⇒ ⇒ **本票对源码的改动只有那两行**（其余差异来自更早的票）✓。
+
+## 76.19.3 本票的静态核查与交还
+
+| 项 | 结果 |
+|---|---|
+| 允许写路径 | **恰三路径** ✓；**生产两源、admission 测试、合同、pins、helper、observer、recorder、B、旧 capture 未动** ✓ |
+| AST + `compile()` | 四文件通过 ✓；三个 helper 仍两端**逐字节相同** ✓ |
+| `commit_event` 参数表 | **未变** ⇒ 33 处 mock 包装仍全部成立（问题 **[]**）✓；mock 目标 admission **121** / handoff **25**，缺失 **[]** ✓ |
+| 测试名 | admission **218 → 224**、handoff **118 → 124**，**对 HEAD removed = []** ✓；类内重名 **[]** ✓ |
+| 写入 API 类型 | admission **103** / handoff **221** 处写入：确认的类型错 **0 处** ✓ |
+| 旧证据 | **056–059 的全部原件保留未动** ✓；封存历史一字未改 ✓ |
+| 动态验证 | **全 NOT_RUN**（本票一次都没有跑过）⇒ **不是 PASS** ✓；**不签 L2 / 阶段 / 业务 PASS** ✓ |

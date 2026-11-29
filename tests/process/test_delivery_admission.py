@@ -9157,9 +9157,9 @@ class RunnerCase(unittest.TestCase):
         metadata of the run is not certified, its resource is not settled,
         its terminal says so with both facts and the run is never
         published.  That terminal carries an unknown exit and an unsettled
-        resource, which is outside the exact shape of the saved unknown
-        exit, so the committed history is a broken history and the status
-        names it.
+        resource, and that is exactly the shape that the producer reports
+        honestly for a run that never qualified: the committed history is
+        a provable history and the status names no broken shape.
 
         The responsibility of the run does not move: every entry refuses
         that authority with the reason of the resource that holds it, and
@@ -9185,14 +9185,20 @@ class RunnerCase(unittest.TestCase):
                            "the exit was never observed: %s" % detail)
         self.assertEqual(detail.get("resource_status"), "DIRTY",
                          "the resource of the run is not settled: %s" % detail)
+        self.assertIs(detail.get("metadata_ok"), False,
+                      "the terminal says that the run never qualified: %s" % detail)
+        self.assertIsInstance(detail.get("outer"), int,
+                              "the wait of the run is known: %s" % detail)
         code, status = self.cli("status")
         self.assertEqual(code, 0, "the status reports the authority: %s" % status)
-        self.assertEqual(status.get("admission"), "UNKNOWN",
-                         "the authority is not proven: %s" % status)
-        problems = status.get("history_problems") or []
-        self.assertTrue(any("the inner_exit of a terminal event is not an integer" in problem
-                            for problem in problems),
-                        "the broken shape of the history is named: %s" % problems)
+        # The history of the authority is provable: the terminal of the
+        # run reports its unknown exit honestly and it is not a broken
+        # shape, so the authority keeps its own reason and does not lose
+        # the evidence of the runs that came before it.
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is blocked by the resource: %s" % status)
+        self.assertEqual(status.get("history_problems"), None,
+                         "the honest unknown exit is not a broken history: %s" % status)
         # The raw facts of the authority stay visible: the reason of the run
         # is the one that holds the responsibility.
         self.assertEqual(status.get("state_blocked_reason"),
@@ -9212,6 +9218,527 @@ class RunnerCase(unittest.TestCase):
                          "no second child is started: %s" % self.fake.calls)
         self.assertEqual(self.fake.waits, 1,
                          "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+        # The run that never qualified never published: it has no receipt
+        # and no admission event, and the authority never became ready.
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions,
+                         "the run that never qualified never published: %s" % actions)
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+
+    # ------------------------------------------------------------------
+    # P055-01: the complete identity of a run binds the terminal, the
+    # receipt and the admission to the same ticket
+    # ------------------------------------------------------------------
+
+    def the_identity_fields_of_a_run(self):
+        """The seven identity fields and a legal value that is not the one of the run.
+
+        Every value keeps the type that the contract asks for: a digest is
+        a digest, a generation is a strict integer, a run is a run of the
+        same syntax.  Only the value of the field is another one, so the
+        mutation cannot be refused by a type gate instead of the relation
+        that this case measures.
+        """
+        return (("release_sha256", "b" * 64),
+                ("owner_task", "another-owner"),
+                ("generation", 2),
+                ("phase", "OTHER_PHASE"),
+                ("run_id", "run-other"),
+                ("command_id", "other-command"),
+                ("capture_basename", "capture-other"))
+
+    def change_the_identity_field_of_the_committed_terminal(self, field, value):
+        """Change one identity field of the committed terminal.
+
+        The mutation is proved: exactly the terminal of this run changed,
+        the other identity fields keep their values and the identity of
+        the terminal (its event id and its sequence) is untouched.
+        """
+        changed = self.change_the_exit_of_the_committed_terminal(field, value)
+        detail = changed.get("detail") or {}
+        for other, _value in self.the_identity_fields_of_a_run():
+            if other != field and other in detail:
+                self.assertIn(other, detail, "the other identity fields stay: %s" % detail)
+        self.assertTrue(changed.get("event_id"),
+                        "the terminal keeps its identity: %s" % changed)
+        return changed
+
+    def the_identity_rows_of_a_publication(self):
+        """Every identity field, its legal wrong value and the refusal it produces.
+
+        The run of the terminal is checked by the read of the terminal
+        itself and the other six fields by the identity of the run: the
+        two layers are two different facts and each of them has its own
+        reason.  Every value keeps the type of the contract, so the
+        mutation cannot be refused by a type gate instead of the relation
+        that this case measures.
+
+        The rows are the coverage of the **identity table**: the seven
+        fields are proved one by one at the layer that holds the terminal
+        of a published run, and the two publication boundaries prove the
+        same seven fields with the generation as their representative.
+        """
+        rows = []
+        for field, value in self.the_identity_fields_of_a_run():
+            if field == "run_id":
+                rows.append((field, value, "TERMINAL_EVENT_CHANGED",
+                             "the anchored terminal belongs to another run"))
+            else:
+                rows.append((field, value, "TERMINAL_NOT_QUALIFIED",
+                             "the %s of the terminal that the publication binds "
+                             "does not match the run" % field))
+        return rows
+
+    def test_a_terminal_that_carries_another_identity_is_not_published_before_the_first_read(self):
+        """The terminal of a run carries the identity of its ticket.
+
+        The premise is a run whose terminal is really committed, whose
+        barrier is released and whose receipt is really written.  Only the
+        generation of the committed terminal changes, into another strict
+        integer, after the release of the terminal's own lock: the
+        terminal no longer carries the identity of the run, so the first
+        read of the publication refuses it before it writes anything.
+        No admission event is written, the authority is not ready, the
+        receipt and the identity of the terminal stay and the owner waits
+        exactly once.
+
+        The seven identity fields are proved one by one at the layer of
+        the published history (`test_a_published_slot_whose_terminal_carries_another_identity_is_refused`):
+        this case is the representative of the **first read** of that
+        same rule, and the append has its own representative.
+        """
+        # The identity of the run is the seven fields at this boundary.
+        self.assert_the_identity_of_the_run_is_the_seven_fields()
+        seen, observing = self.observe_the_terminal_after_its_release(
+            lambda: self.change_the_identity_field_of_the_committed_terminal(
+                "generation", 2))
+        with mock.patch.object(run_delivery, "commit_observation", observing):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertTrue(seen["event_id"],
+                        "the terminal of the run was really committed: %s" % seen)
+        self.assertEqual(payload["publish_error"]["reason"], "TERMINAL_NOT_QUALIFIED",
+                         "the terminal does not qualify: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the generation of the terminal that the publication binds "
+                            "does not match the run" in problem for problem in problems),
+                        "the generation of the terminal is named: %s" % problems)
+        state = self.state()
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not ready: %s" % state)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions, "no admission event is written: %s" % actions)
+        receipt = Path(payload["receipt_path"]) if payload.get("receipt_path") else None
+        self.assertIsNotNone(receipt, "the receipt of the run stays: %s" % payload)
+        self.assertTrue(receipt.is_file(), "the receipt of the run stays: %s" % payload)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def test_a_terminal_that_carries_another_generation_is_not_published_at_the_append(self):
+        """The prefix that the append really reads is the prefix that is proved.
+
+        The premise is a run whose terminal is really committed, whose
+        barrier is released and whose receipt is really written.  Only the
+        generation of the committed terminal changes, into another strict
+        integer, in the window between the receipt that was read and the
+        actual append of the publication: the append reads the committed
+        prefix again and refuses the terminal that no longer carries the
+        identity of the run.  The mutation of the fixture is measured
+        against the journal after it and the append itself writes nothing.
+
+        The first refusal of that append is the **anchor of the slot**:
+        the anchor is proved before the publication is judged and the
+        terminal of that slot no longer carries the identity of the run.
+        The first read of the same publication is a different boundary and
+        it keeps its own first refusal.
+        """
+        # The identity of the run is the seven fields at this boundary.
+        self.assert_the_identity_of_the_run_is_the_seven_fields()
+        seen = {"changed": False, "baseline": None}
+        real_commit = run_delivery.commit_event
+
+        def changing_the_generation_before_the_append(authority, new_state, action,
+                                                      detail=None, proof=None,
+                                                      terminal_anchor=None,
+                                                      expected_promises=None):
+            if action == "run-admitted":
+                # The mutation is between the receipt that was really read
+                # and the append that really writes: the append itself
+                # refuses the terminal.
+                self.change_the_identity_field_of_the_committed_terminal("generation", 2)
+                seen["changed"] = True
+                seen["baseline"] = self.the_journal_baseline(
+                    "the mutation of the fixture")
+            return real_commit(authority, new_state, action, detail, proof,
+                               terminal_anchor, expected_promises)
+
+        with mock.patch.object(run_delivery, "commit_event",
+                               changing_the_generation_before_the_append):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the publication is refused: %s" % payload)
+        self.assertTrue(seen["changed"], "the terminal really changed: %s" % seen)
+        self.assertEqual(payload["publish_error"]["reason"], "SLOT_ANCHOR_UNRESOLVED",
+                         "the anchor of the slot refuses the append: %s" % payload["publish_error"])
+        problems = ((payload["publish_error"].get("detail") or {}).get("problems") or [])
+        self.assertTrue(any("the generation of the terminal that the published slot binds "
+                            "does not match the run" in problem for problem in problems),
+                        "the generation of the terminal is named: %s" % problems)
+        self.assert_the_refused_entry_wrote_nothing(seen["baseline"])
+        state = self.state()
+        self.assertNotEqual(state.get("admission"), "READY",
+                            "the authority is not ready: %s" % state)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s" % self.fake.waits)
+
+    def the_slot_identity_fields_of_a_run(self):
+        """The six identity fields that the slot of the authority carries.
+
+        The slot carries **no phase of the run**: the phase of the slot is
+        the lifecycle phase of the state and the phase of the run is the
+        phase of the release.  The slot layer can therefore compare only
+        the six fields that the slot really holds, and the enumeration is
+        proved against the table of the production so that no field is
+        silently dropped.
+        """
+        fields = [field for field, _value in self.the_identity_fields_of_a_run()
+                  if field in run_delivery.SLOT_IDENTITY_FIELDS]
+        self.assertEqual(set(fields), set(run_delivery.SLOT_IDENTITY_FIELDS),
+                         "the six fields of the slot are the ones of the production: %s"
+                         % fields)
+        self.assertEqual(len(fields), 6,
+                         "the slot carries six identity fields: %s" % fields)
+        self.assertNotIn("phase", fields,
+                         "the slot holds no phase of the run: %s" % fields)
+        return fields
+
+    def assert_the_identity_of_the_run_is_the_seven_fields(self):
+        """The publication and the history compare the seven fields of the identity.
+
+        The slot layer compares the six fields that the slot holds, but the
+        publication of the first read, the actual append and the committed
+        history compare the **complete** identity of the run, the phase of
+        the release included.  This assertion pins that rule so that it
+        cannot be narrowed silently.
+        """
+        self.assertEqual(set(run_delivery.RUN_IDENTITY_FIELDS),
+                         set(field for field, _value in self.the_identity_fields_of_a_run()),
+                         "the publication compares the seven fields of the identity: %s"
+                         % (run_delivery.RUN_IDENTITY_FIELDS,))
+
+    def test_an_open_publication_whose_terminal_carries_another_identity_is_refused(self):
+        """An open publication binds its slot to the terminal of the run.
+
+        The premise is a run that really qualified and whose receipt
+        could not be written: the slot of that run stays open with the
+        terminal that it anchors and the authority holds **no admission
+        event** for it.  Only one identity field of the committed terminal
+        changes, into another value of its own type: the slot still holds
+        the identity of the run, so the anchor of the slot is the first
+        refusal of that authority.
+
+        This is the direct proof of the slot comparison: with no admission
+        event in the history, nothing else can refuse it first.  The write
+        entry is still kept out by the open publication, and no event, no
+        lease and no child are added.
+        """
+        def failing_the_receipt(*args, **kwargs):
+            raise OSError(5, "the receipt could not be written")
+
+        with mock.patch.object(run_delivery, "_write_receipt", failing_the_receipt):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run is refused: %s" % payload)
+        receipt_error = payload.get("receipt_error") or {}
+        self.assertEqual(receipt_error.get("reason"), "OSError",
+                         "the receipt failed with the injected error: %s" % receipt_error)
+        self.assertIn("Errno 5", str(receipt_error.get("detail")),
+                      "the errno of the injected error is kept: %s" % receipt_error)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("publication"), "PENDING",
+                         "the publication of the slot stays open: %s" % state)
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by the receipt: %s" % state)
+        self.assertEqual(state.get("blocked_reason"), "RECEIPT_PENDING",
+                         "the reason of the authority is the receipt: %s" % state)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("run-admitted", actions,
+                         "the authority holds no admission event: %s" % actions)
+        # The identity of the run is still the seven fields at the
+        # publication and at the history; only the slot holds six of them.
+        self.assert_the_identity_of_the_run_is_the_seven_fields()
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        values = dict(self.the_identity_fields_of_a_run())
+        for field in self.the_slot_identity_fields_of_a_run():
+            with self.subTest(field=field):
+                # Every round starts from the same original bytes: no round
+                # inherits the field that a previous round broke.
+                journal.write_bytes(original)
+                try:
+                    changed = self.change_the_identity_field_of_the_committed_terminal(
+                        field, values[field])
+                    detail = changed.get("detail") or {}
+                    self.assertEqual(detail.get(field), values[field],
+                                     "%s: the identity field really changed: %s"
+                                     % (field, detail))
+                    named = ("the %s of the terminal that the published slot binds "
+                             "does not match the run" % field)
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                    self.assertEqual(status.get("admission"), "UNKNOWN",
+                                     "%s: the authority is not proven: %s" % (field, status))
+                    problems = status.get("history_problems") or []
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "%s: the anchor of the slot names the identity: %s"
+                                    % (field, problems))
+                    code, refused = self.cli("begin-write")
+                    self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+                    # The open publication is the barrier that keeps the
+                    # write entry out and it is refused before the authority
+                    # is read any further.
+                    self.assertEqual(refused.get("reason"), "RECEIPT_PENDING",
+                                     "%s: the open publication refuses the entry: %s"
+                                     % (field, refused))
+                    after = self.state()
+                    self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+                    actions = [record.get("action")
+                               for record in run_delivery.read_journal(self.authority)]
+                    self.assertNotIn("begin-write", actions,
+                                     "no event is written: %s" % actions)
+                finally:
+                    # The journal of the authority is restored byte for byte
+                    # after every round.
+                    journal.write_bytes(original)
+                # The restored authority is the open publication that it was:
+                # the run is still blocked by its receipt and the history
+                # holds no contradiction.
+                code, status = self.cli("status")
+                self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                self.assertEqual(status.get("admission"), "BLOCKED",
+                                 "%s: the restored authority is the blocked one: %s"
+                                 % (field, status))
+                self.assertEqual(status.get("history_problems"), None,
+                                 "%s: the restored history has no contradiction: %s"
+                                 % (field, status))
+                restored = self.state()
+                self.assertEqual((restored.get("slot") or {}).get("publication"), "PENDING",
+                                 "%s: the restored publication stays open: %s"
+                                 % (field, restored))
+                self.assertEqual(restored.get("blocked_reason"), "RECEIPT_PENDING",
+                                 "%s: the restored reason is the receipt: %s"
+                                 % (field, restored))
+
+    def the_history_identity_message(self, field):
+        """The diagnostic that the history layer produces for one field.
+
+        The admission event of that run is already committed and it binds
+        the terminal that this case changes: the run of the terminal is
+        checked first and the identity of the run is checked after it.
+        """
+        if field == "run_id":
+            return "the admission event binds a terminal of another run"
+        return "the %s of the admission event does not match the run" % field
+
+    def test_a_published_history_whose_terminal_carries_another_identity_is_refused(self):
+        """The committed history binds the terminal and the admission of one run.
+
+        The premise is a run that really published itself: its admission
+        event is committed and it binds the terminal of that run.  Only one
+        identity field of the committed terminal changes, into another value
+        of its own type: the admission no longer carries the identity of
+        the terminal that it binds, so the **history** of the authority
+        contradicts itself and that is the first refusal.
+
+        The slot of that authority holds the same identity as the run, so
+        the status may name the slot as well; the slot is **not** the first
+        refusal here and this case does not claim to prove it.  The direct
+        proof of the slot comparison is the open publication of the next
+        case, where the authority holds no admission event at all.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the publication of the slot is committed: %s" % state)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        # The identity of the run is the seven fields at this boundary.
+        self.assert_the_identity_of_the_run_is_the_seven_fields()
+        for field, value in self.the_identity_fields_of_a_run():
+            with self.subTest(field=field):
+                # Every round starts from the same original bytes: no round
+                # inherits the field that a previous round broke.
+                journal.write_bytes(original)
+                changed = self.change_the_identity_field_of_the_committed_terminal(
+                    field, value)
+                detail = changed.get("detail") or {}
+                self.assertEqual(detail.get(field), value,
+                                 "the identity field really changed: %s" % detail)
+                named = self.the_history_identity_message(field)
+                code, status = self.cli("status")
+                self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                self.assertEqual(status.get("admission"), "UNKNOWN",
+                                 "the authority is not proven: %s" % status)
+                problems = status.get("history_problems") or []
+                self.assertTrue(any(named in problem for problem in problems),
+                                "%s: the history names the identity: %s" % (field, problems))
+                code, refused = self.cli("begin-write")
+                self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+                self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                                 "%s: the broken history refuses the entry: %s"
+                                 % (field, refused))
+                refused_problems = ((refused.get("detail") or {}).get("problems") or [])
+                self.assertTrue(any(named in problem for problem in refused_problems),
+                                "%s: the history names the identity: %s"
+                                % (field, refused_problems))
+                after = self.state()
+                self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+                actions = [record.get("action")
+                           for record in run_delivery.read_journal(self.authority)]
+                self.assertNotIn("begin-write", actions,
+                                 "no event is written: %s" % actions)
+
+    # ------------------------------------------------------------------
+    # P055-02: the proof of a committed publication carries the complete
+    # identity and a real declaration of the receipt
+    # ------------------------------------------------------------------
+
+    def change_the_field_of_the_committed_admission(self, field, value):
+        """Change one field of the committed admission event.
+
+        The mutation is proved: exactly the admission event of this run
+        changed, its identity is untouched and the terminal of the run
+        keeps its own bytes.  A value of None removes the field: a key
+        that is not there any more is not a fact of another type.
+        """
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        records = [json.loads(line) for line in
+                   journal.read_text().splitlines() if line.strip()]
+        changed = []
+        for record in records:
+            if record.get("action") == "run-admitted":
+                detail = dict(record.get("detail") or {})
+                if value is None:
+                    detail.pop(field, None)
+                else:
+                    detail[field] = value
+                record["detail"] = detail
+                changed.append(record)
+        self.assertEqual(len(changed), 1,
+                         "the journal holds exactly one admission event of this run")
+        journal.write_text("".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+            for record in records))
+        return changed[0]
+
+    def the_receipt_declaration_variants(self):
+        """The ways in which the receipt declaration of a proof can be broken.
+
+        A key that is not there any more and a key that is there with a
+        null or with a value of another type are **two different
+        obligations**: the missing key is caught by the required shape of
+        the admission event and the present but wrong one by the
+        declaration of the receipt.  The two are never merged into one
+        wording and the deletion is never turned into a null.
+        """
+        return (("a missing receipt path", "receipt", None,
+                 "the receipt of a admission event is missing"),
+                ("a null receipt path", "receipt", "",
+                 "the receipt of an admission event names no receipt"),
+                ("a receipt path of another type", "receipt", 42,
+                 "the receipt of an admission event names no receipt"),
+                ("a missing receipt digest", "receipt_sha256", None,
+                 "the receipt_sha256 of a admission event is missing"),
+                ("a null receipt digest", "receipt_sha256", "",
+                 "the receipt digest of an admission event is not a digest"),
+                ("a receipt digest of another type", "receipt_sha256", 42,
+                 "the receipt digest of an admission event is not a digest"),
+                ("a receipt digest of a bad format", "receipt_sha256", "z" * 64,
+                 "the receipt digest of an admission event is not a digest"))
+
+    def assert_the_authority_refuses_the_broken_proof(self, named):
+        """The broken proof is refused by the history and by the write entry.
+
+        The history of the authority is broken by the mutation, so the
+        status reports it and the write entry refuses it.  Neither of them
+        writes an event, a lease or a child.
+        """
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "UNKNOWN",
+                         "the authority is not proven: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any(named in problem for problem in problems),
+                        "the broken proof is named: %s" % problems)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "JOURNAL_HISTORY_UNRESOLVED",
+                         "the broken history refuses the entry: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("begin-write", actions, "no event is written: %s" % actions)
+
+    def test_a_publication_whose_admission_carries_another_identity_is_refused(self):
+        """The admission carries the complete identity of the run it publishes.
+
+        The premise is a run that really published itself.  Only one
+        identity field of the committed admission event changes, into
+        another value of its own type: the proof of the publication no
+        longer carries the identity of the terminal that it binds, so the
+        history is broken and the authority refuses itself.  The seven
+        fields are proved one by one here.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        for field, value, _reason, _named in self.the_identity_rows_of_a_publication():
+            with self.subTest(field=field):
+                # Every round starts from the same original bytes: no round
+                # inherits the field that a previous round broke.
+                journal.write_bytes(original)
+                changed = self.change_the_field_of_the_committed_admission(field, value)
+                detail = changed.get("detail") or {}
+                self.assertEqual(detail.get(field), value,
+                                 "%s: the identity field really changed: %s" % (field, detail))
+                # The run of the terminal is checked before the identity of
+                # the run: the run id has its own wording.
+                self.assert_the_authority_refuses_the_broken_proof(
+                    self.the_history_identity_message(field))
+
+    def test_a_publication_whose_admission_declares_no_real_receipt_is_refused(self):
+        """The proof of a publication declares the receipt of that run.
+
+        The premise is a run that really published itself.  Only the
+        declaration of the receipt in the committed admission event
+        changes: the path is missing, null or of another type, or the
+        digest is missing, null, of another type or of a bad format.  A
+        proof that does not declare a receipt is not a proof, so the
+        history is broken and the authority refuses itself.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run is published: %s" % payload)
+        journal = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal.read_bytes()
+        for label, field, value, named in self.the_receipt_declaration_variants():
+            with self.subTest(declaration=label):
+                # Every round starts from the same original bytes: no round
+                # inherits the declaration that a previous round broke.
+                journal.write_bytes(original)
+                changed = self.change_the_field_of_the_committed_admission(field, value)
+                detail = changed.get("detail") or {}
+                if value is None:
+                    self.assertNotIn(field, detail,
+                                     "%s: the key is really gone: %s" % (label, detail))
+                else:
+                    self.assertEqual(detail.get(field), value,
+                                     "%s: the declaration really changed: %s" % (label, detail))
+                self.assert_the_authority_refuses_the_broken_proof(named)
 
 
 if __name__ == "__main__":

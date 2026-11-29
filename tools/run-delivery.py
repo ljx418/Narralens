@@ -99,6 +99,27 @@ ADMISSION_DETAIL_INTS = ("generation", "terminal_sequence")
 # sentinel is written down in the checker.
 NO_EXPECTED_FACT = object()
 
+# The complete identity of one run: the facts that the release, the slot,
+# the terminal, the receipt and the admission all carry.  The phase of the
+# run is the phase of the release and never the phase of the state: the
+# state has a lifecycle phase of its own ("TERMINAL", "UNKNOWN", ...) and
+# the two are never the same field.  The same set is written down in the
+# checker, so that the two validators are compared field by field.
+RUN_IDENTITY_FIELDS = (
+    "release_sha256", "owner_task", "generation", "phase",
+    "run_id", "command_id", "capture_basename",
+)
+# The identity that the slot of the authority carries: it holds no phase
+# of the run, and the phase of the state is a different fact.
+SLOT_IDENTITY_FIELDS = (
+    "release_sha256", "owner_task", "generation",
+    "run_id", "command_id", "capture_basename",
+)
+# The resources that the producer really reports for a run that never
+# qualified: a settled resource, a group that still holds members and a
+# resource that could not be observed are three different facts.
+UNQUALIFIED_RESOURCES = ("CLEAN", "DIRTY", "UNKNOWN")
+
 STATE_PHASES = ("IDLE", "WRITING", "STARTING", "RUNNING", "TERMINAL", "UNKNOWN")
 # The phases a slot of the authority may carry.  A live slot is STARTING,
 # RUNNING or UNKNOWN, a closed one is TERMINAL: the phase of a slot is one
@@ -1813,6 +1834,15 @@ def commit_event(authority, new_state, action, detail=None, proof=None,
             # The anchor and the event that it names are the same fact: the
             # sequence of the one is the sequence of the other.
             qualification.append("the terminal that the publication binds has another sequence")
+        # The complete identity of the run is proved on the very prefix that
+        # this transaction appends to: the terminal that it binds carries the
+        # same release, owner, generation, phase and run binding as the
+        # admission that publishes it.  The expectation is the detail of
+        # this transaction and never the record that is examined.
+        if published_record is not None:
+            qualification.extend(run_identity_problems(
+                detail, published_record.get("detail"),
+                "the terminal that the publication binds"))
         if qualification:
             raise AdmissionError("TERMINAL_NOT_QUALIFIED",
                                  {"problems": qualification,
@@ -2116,7 +2146,7 @@ def committed_journal_records(authority, head):
             # The shape of the record is proved on the committed history
             # itself: a record that does not hold the frozen shape is a
             # broken history and no transaction may grow on top of it.
-            problems.append(shape[0])
+            problems.extend(shape)
             break
         prefix.append(record)
         previous = {"sequence": sequence, "event_id": event_id}
@@ -2166,22 +2196,36 @@ def journal_record_problems(record, prefix):
         if field not in detail:
             return ["the %s of a %s event is missing" % (field, label)]
     if action == "run-terminal":
-        for field in TERMINAL_DETAIL_INTS:
-            if not _is_strict_int(detail.get(field)):
-                if (field == "inner_exit"
-                        and detail.get(field) is None
-                        and detail.get("metadata_ok") is False
-                        and detail.get("resource_status") == "CLEAN"
-                        and _is_strict_int(detail.get("outer"))):
-                    # A terminal that never qualified may carry an exit
-                    # that could not be observed: that is an explicit fact
-                    # of the contract and not a broken history.  The shape
-                    # of that terminal is exact: the metadata is present
-                    # and false, the resource is settled and the wait is
-                    # known.  A run-no-child carries a different detail and
-                    # is not asked for that shape.
+        # The generation of a run is always a strict integer: it is not an
+        # exit and it is never unknown.
+        if not _is_strict_int(detail.get("generation")):
+            return ["the generation of a terminal event is not an integer"]
+        for field in ("inner_exit", "outer"):
+            value = detail.get(field)
+            if _is_strict_int(value):
+                continue
+            if value is None:
+                honesty = unqualified_terminal_problems(detail)
+                if not honesty:
+                    # A terminal of a run that never qualified may carry an
+                    # exit that could not be observed and a wait that
+                    # failed: that is an explicit fact of the contract and
+                    # not a broken history.  The shape of that terminal is
+                    # exact and the producer is honest about it: the
+                    # metadata is false, the resource is one of the states
+                    # that it really reports, the wait is known or the wait
+                    # itself failed, and a failed wait comes with an
+                    # unsettled resource.  Such a terminal never publishes
+                    # and it never carries a receipt.  A run-no-child
+                    # carries a different detail and is not asked for that
+                    # shape.
                     continue
-                return ["the %s of a terminal event is not an integer" % field]
+                # The terminal reports an unknown exit or an unknown wait and
+                # it reports it dishonestly: the reasons are named beside
+                # the shape.
+                return (["the %s of a terminal event is not an integer" % field]
+                        + honesty)
+            return ["the %s of a terminal event is not an integer" % field]
         return []
     if action == "run-no-child":
         # The run of a terminal that never had a child is a real run: it
@@ -2226,6 +2270,24 @@ def journal_record_problems(record, prefix):
             return ["the terminal that the admission event binds does not certify its metadata"]
         if published_detail.get("resource_status") != "CLEAN":
             return ["the terminal that the admission event binds is not clean"]
+        # The admission carries the complete identity of the run that it
+        # publishes: the terminal that it binds is the terminal of that
+        # very run and not the terminal of another one.
+        identity_problems = run_identity_problems(
+            published_detail, detail, "the admission event")
+        if identity_problems:
+            return identity_problems
+        # The admission is the proof of a committed publication and it
+        # carries a declaration of the receipt: the declaration is proved
+        # by its shape here and the real bytes of the receipt are proved
+        # by the per run stage that reads it.
+        receipt_path = detail.get("receipt")
+        if not isinstance(receipt_path, str) or not receipt_path:
+            return ["the receipt of an admission event names no receipt"]
+        if os.path.basename(receipt_path) != str(detail.get("run_id")) + ".json":
+            return ["the receipt of an admission event names the receipt of another run"]
+        if not _is_digest(detail.get("receipt_sha256")):
+            return ["the receipt digest of an admission event is not a digest"]
         return []
     return []
 
@@ -2326,6 +2388,13 @@ def validate_slot_anchor(state, records):
                 expected_inner=slot.get("inner_exit"),
                 expected_outer=slot.get("recorder_wait_returncode")):
             problems.append(problem)
+        # The identity of the run is one fact: the slot of the authority
+        # and the terminal that it anchors carry the same release, the same
+        # owner, the same generation and the same run binding.  A terminal
+        # that carries another identity is not the terminal of that run.
+        problems.extend(run_identity_problems(
+            slot, record.get("detail"),
+            "the terminal that the published slot binds", SLOT_IDENTITY_FIELDS))
         if slot.get("publication") == "COMMITTED":
             # A committed publication is proved by the one committed
             # admission event that published it.  The proof is in the
@@ -3283,6 +3352,80 @@ def committed_promise_problems(promised, detail):
         elif committed != expected:
             problems.append("the capture piece %s was promised twice with two different digests"
                             % suffix)
+    return problems
+
+
+def run_identity_problems(expected, detail, label, fields=RUN_IDENTITY_FIELDS):
+    """The complete identity of one run against the identity that was expected.
+
+    The identity is one fact with seven fields: the release that the run
+    was booked on, the owner that holds it, the generation and the phase
+    of that release, and the run, the command and the capture of that run.
+    The expectation comes from the release, from the slot or from the
+    receipt of the run and never from the record that is examined.
+    """
+    problems = []
+    if not isinstance(detail, dict):
+        return ["%s carries no detail" % label]
+    for field in fields:
+        if field not in detail:
+            problems.append("the %s of %s is missing" % (field, label))
+            continue
+        if not isinstance(expected, dict) or field not in expected:
+            problems.append("the %s of %s is not known" % (field, label))
+            continue
+        if detail.get(field) != expected.get(field):
+            problems.append("the %s of %s does not match the run" % (field, label))
+    return problems
+
+
+def run_identity_of(release, release_sha, run_id, command_id, capture_basename):
+    """The identity of one run as the ticket that booked it states it.
+
+    The release holds the facts of the ticket and the run holds its own
+    binding; the phase is the phase of the release and never the phase
+    of the state.
+    """
+    return {
+        "release_sha256": release_sha,
+        "owner_task": release.get("owner_task"),
+        "generation": release.get("generation"),
+        "phase": release.get("phase"),
+        "run_id": run_id,
+        "command_id": command_id,
+        "capture_basename": capture_basename,
+    }
+
+
+def unqualified_terminal_problems(detail):
+    """The terminal of a run that never qualified must report itself honestly.
+
+    A run that never qualified may carry an exit that was never observed
+    and a wait that failed: those are saved unknowns and not missing
+    facts.  The shape of such a terminal is exact: the metadata is false,
+    the resource is one of the states that the producer really reports,
+    the exit and the wait are known integers or nulls, and a failed wait
+    comes with an unsettled resource.  A terminal that claims a certified
+    metadata with an unknown exit or an unknown wait, that reports a
+    failed wait with a settled resource, or that reports an exit or a wait
+    of another type, is an inconsistent report and it is refused.
+    """
+    problems = []
+    if detail.get("metadata_ok") is not False:
+        problems.append("the terminal that never qualified claims a certified metadata")
+    resource = detail.get("resource_status")
+    if resource not in UNQUALIFIED_RESOURCES:
+        problems.append("the terminal that never qualified reports an unknown resource")
+    outer = detail.get("outer")
+    if outer is None:
+        if resource != "UNKNOWN":
+            problems.append("the terminal that never qualified reports a failed wait "
+                            "with a settled resource")
+    elif not _is_strict_int(outer):
+        problems.append("the terminal that never qualified carries a wait of another type")
+    inner = detail.get("inner_exit")
+    if inner is not None and not _is_strict_int(inner):
+        problems.append("the terminal that never qualified carries an exit of another type")
     return problems
 
 
@@ -5494,6 +5637,18 @@ def command_run(args):
                     raise AdmissionError("TERMINAL_NOT_QUALIFIED",
                                          {"problems": qualification})
                 terminal_detail = (terminal_record or {}).get("detail") or {}
+                # The complete identity of the run is proved against the
+                # ticket that booked it: the release, the owner, the
+                # generation and the phase of that release and the run,
+                # the command and the capture of that run.  The expectation
+                # is the release and the slot of this call and never the
+                # record that is examined.
+                identity_problems = run_identity_problems(
+                    run_identity_of(release, release_sha, run_id, command_id, basename),
+                    terminal_detail, "the terminal that the publication binds")
+                if identity_problems:
+                    raise AdmissionError("TERMINAL_NOT_QUALIFIED",
+                                         {"problems": identity_problems})
                 changed = verify_promised_artefacts(promised_artefacts, terminal_detail)
                 if changed:
                     raise AdmissionError("PROMISED_ARTEFACT_CHANGED", {"artefacts": changed})
