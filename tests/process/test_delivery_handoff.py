@@ -9534,5 +9534,129 @@ class ChainCase(unittest.TestCase):
                          % read_paths)
 
 
+    def test_the_checker_refuses_a_no_child_slot_that_claims_to_be_in_flight(self):
+        """A run that really closed cannot be declared to be in flight.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project never created a
+        child and committed its slim no child terminal as the current
+        slot of the authority: that slot is TERMINAL, its resource is
+        NO_CHILD, its publication is NONE and it holds the anchor of that
+        very event.  Under that healthy terminal the old package is still
+        verifiable and the checker really reads the four kinds of
+        evidence of it.
+
+        Only the lifecycle of that slot is changed: the authority phase
+        and the slot phase are both STARTING now, because they express
+        one and the same fact.  Every other fact keeps its value: the
+        anchor of the committed terminal of that run is still the anchor
+        of that slot.
+
+        A run in flight has not committed a terminal, so that slot cannot
+        hold the anchor of one: the checker refuses the package through
+        the global history gate, it names the contradiction and it reads
+        no piece of the evidence of the old package below that refusal.
+
+        The facts of the tested path are collected **before** the cleanup
+        restores the authority: the state, the journal and every receipt
+        of the old package are read from the disk as the tested run
+        really left them, and the collection is a read of the test and
+        never a business read of the checker.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_no_child_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        # The receipts of the two published runs are sampled **before** the
+        # append: their existence and their bytes are facts of their own
+        # and they are never defaulted to an absence.
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_no_child_run()
+        # The append is over and the injection is not made yet: the two
+        # receipts of the old package are sampled again, on their own, and
+        # they are compared with the bytes of before the append.
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        # The healthy terminal of the current slot keeps the old package
+        # verifiable and the checker really reads its evidence.
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original = self.the_facts_of_the_authority()
+        original_state = original["state"]
+        original_journal = original["journal"]
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken = json.loads(original_state.decode("utf-8"))
+            slot = dict(broken.get("slot") or {})
+            # The lifecycle of the slot is one fact: the authority phase and
+            # the slot phase are changed together, so that the case does
+            # not fall into an earlier gate.  The anchor of the committed
+            # terminal of that run stays the anchor of that slot.
+            slot["phase"] = "STARTING"
+            broken["slot"] = slot
+            broken["phase"] = "STARTING"
+            self.assertEqual((broken.get("slot") or {}).get("terminal"),
+                             (json.loads(original_state.decode("utf-8"))
+                              .get("slot") or {}).get("terminal"),
+                             "the anchor of the committed terminal is untouched")
+            state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+            broken_state = state_path.read_bytes()
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        # The baseline of the refused check is not a false proof: the two
+        # receipts of the old package are the ones that were really there
+        # before the append and their bytes are the bytes of that moment.
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        # The run that never had a child has no receipt at all and that
+        # absence is a fact of its own.
+        self.assertEqual(original_receipts.get("chain-run-nochild"), (False, None),
+                         "the run that never had a child has no receipt: %s"
+                         % original_receipts)
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the slot of a run in flight cannot hold the anchor "
+                            "of a committed terminal" in problem
+                            for problem in problems),
+                        "the contradiction is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

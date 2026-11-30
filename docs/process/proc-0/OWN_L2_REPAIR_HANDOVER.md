@@ -4717,3 +4717,66 @@ handoff **未动**（150 ⇒ 150）✓；**两生产源未动** ✓。
 ## 81.4 摘要
 
 见交还正文（**三条允许路径 SHA** + **六路径最终摘要**）✓。
+
+# §82 · P074-01 集中修复交还：在途 phase 与已提交终态锚必须一致
+
+Task `task_ba6ead0f649b` / Dispatch `ctx_00ba458525db`。
+基线完整 HEAD `5fc560925f8dd406d94d142980be7a7ff9fb86ee` ✓；branch `agent-driven/main-a-integration` ✓；
+开工前工作树**干净** ✓；六路径白名单内改动 ✓；
+**未 Git、未执行、未动态导入、未 capture** ✓ ⇒ **本节新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**此前全部 CLOSED 未回退** ✓。
+
+## 82.1 改了什么（映射 OWN §82.1–§82.7）
+
+1. **生产（两端同义）**：新增**一个共享关系函数** `slot_phase_anchor_problems(slot, record)`（两端**逐字节相同**）——
+   **STARTING/RUNNING 的槽不得持有已提交终态的锚**；它只对 **STARTING/RUNNING** 生效，
+   **TERMINAL** 照旧持有本次合法锚、**UNKNOWN** 照旧可能持有**已提交但未清理**的终态与它的责任 ✓。
+   两端锚门在**同一条已证 prefix** 上调用它（锚的记录被定位、且 event id 相符**之后**）⇒ 无第二次读 ✓。
+2. **为什么不是共同 schema 层**（冲突定位）：schema 层会让**状态本身**变成 `STATE_SCHEMA_INVALID`，
+   那会成为 status / cancel 的**最早**门并把 status 推到 `state_error` ⇒ 比“最小保持顺序的共同门”更宽；
+   锚门保持顺序：状态仍可读、既有专用诊断**不被改写** ✓。
+   既有冻结用例不受影响：producer 只在**提交终态**时写锚，那时槽的 phase 是 TERMINAL 或 UNKNOWN
+   ⇒ **在途槽从不持有锚** ✓。
+3. **没有**新状态、没有新 phase、没有新字段、没有新框架、没有发信号、没有自动恢复；
+   UNKNOWN 的任何语义**未动** ✓。
+4. **测试**：admission **271 → 274**（新增 **3**）、handoff **151 → 152**（新增 **1**），对 HEAD **removed = []** ✓；
+   两个变体都**同时**改 `state.phase` 与 `slot.phase`（它们表达同一事实）⇒ 不落入既有的 phase 一致门 ✓。
+5. **正控**：真实 STARTING 无锚的合法 sticky 取消与资源阻塞（§77 冻结用例）、
+   真实 RUNNING 无锚（§81 用例）、原 NO_CHILD TERMINAL 同锚 late 取消（冻结用例 + **本轮新增**“不改在途 sticky”断言）、
+   真实 UNKNOWN 含未清理终态的责任与不可写（冻结用例）⇒ OWN §82.6 逐条标明哪些是**旧回归的直接证据** ✓；
+   **没有**用 seed 无预约的坏状态当正控（pre074 已裁决）✓。
+
+## 82.2 生产入口顺序（本轮坏锚下的真实首拒）
+
+`status` → 只读，`history_problems` 点名矛盾、`admission=UNKNOWN` ✓；
+`checker` → `REJECTED_UNSTABLE_AUTHORITY: …` 且**旧业务 0 读** ✓；
+**实际 commit 重读** → **`SLOT_ANCHOR_UNRESOLVED`**（staging 之前）✓；
+`request-cancel` → 落在 **ordinary** 分支（sticky 位只写进**候选**）⇒ 候选被 commit 重读拒 ⇒ **无** ordinary/late 事件、sticky 位未落盘 ✓；
+`begin-write` → **更早**的 `ACTIVE_RUN_BLOCKS_WRITE`（活槽持权）⇒ **不得**据此宣称命中了锚门 ✓（已如实标注）。
+
+## 82.3 计数与名字
+
+admission **271 → 274**（新增 **3**：`test_a_no_child_slot_that_claims_to_be_starting_is_refused`、
+`test_a_no_child_slot_that_claims_to_be_running_is_refused`、
+`test_a_late_cancel_of_a_no_child_run_does_not_set_the_in_flight_flags`）；
+handoff **151 → 152**（新增 **1**：`test_the_checker_refuses_a_no_child_slot_that_claims_to_be_in_flight`）；
+对 HEAD **removed = []** ✓；**旧名未删、旧断言未放宽、旧证据未改写** ✓。
+
+## 82.4 静态核查
+
+四文件 AST + compile 通过（`-I -S -B`，**不落 pycache**）✓；磁盘 **零** bytecode ✓；
+**有效的**未定义全局审计（`symtable`，先自证能失败）四文件 **[]** ✓；类内重名 **[]** ✓；
+两端共用函数 common **34 → 35** / identical **25 → 26**（新增 `slot_phase_anchor_problems` **逐字节相同**），
+九个本就不同的函数名单**未变** ✓；新门的**调用点**两端**逐字节相同**（11 行切片比较）✓；
+`commit_event` 签名**未变** ✓；**发布路径的五道专用门顺序未变**（新门只在锚门内）✓。
+
+## 82.5 剩下什么与限制
+
+本节新增字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 075、不生成 capture**，
+待 MAIN 静态核完再发具名 grant ✓；**L2 仍 REQUEST_CHANGES** ✓。
+**如实标注**：§82.2 的“真实首拒预期”与新增用例的每一条断言都是**静态**结论：
+新用例**从未被观测过**，既有 271/151 是否仍绿**未由本轮观测** ⇒ 075 之前一律按 `NOT_RUN` 对待 ✓。
+
+## 82.6 摘要
+
+见交还正文（**六路径最终摘要**）✓。

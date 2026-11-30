@@ -12892,3 +12892,142 @@ UNKNOWN 由**既有真实用例**直接证明 ✓；“无槽”由**新增的�
 （**未动的三条**：`tools/run-delivery.py` = `e258aadc2883edf975bbd5bf2d306d307725178360bad8fc7db5f03f6f380dc2`、
 `tools/check-delivery-spec.py` = `cdc7fcd4ceacee38bfc0c4c648be0e592f56e82424c2939d5167845883b98fa6`、
 `tests/process/test_delivery_handoff.py` = `f5816562ab1acd10fcd27926fb507e0a82b20624ee407db31c9ea2a57ed10f33` ✓）
+
+# §82 · P074-01：在途 phase 与已提交终态锚必须一致
+
+Task `task_ba6ead0f649b` / Dispatch `ctx_00ba458525db`。
+基线完整 HEAD `5fc560925f8dd406d94d142980be7a7ff9fb86ee` ✓（= 上次交还的冻结点）；
+branch `agent-driven/main-a-integration` ✓；开工前 **工作树干净**（0 modified / 0 untracked / index 空）✓。
+六路径白名单内改动 ✓；helper / 合同 / pins / observer / recorder / 全部 B 与旧证据**只读** ✓；
+**未 Git、未执行、未动态导入、未 capture** ✓ ⇒ **本节新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；
+**P073-01 / P073-02 与此前全部 CLOSED 未回退** ✓。
+
+## 82.1 MAIN 的事实与最小修复（逐项映射）
+
+| MAIN 的事实 | 本轮的落点 |
+|---|---|
+| 真实 Popen 返回前 OSError ⇒ TERMINAL / NO_CHILD / NONE、BLOCKED、真实预约之后的真实 NO_CHILD 锚、cancel_requested=false | 本轮的新用例直接用这条**真实前提**（`run_that_never_had_a_child()`）✓ |
+| 只把 `state.phase` 与 `slot.phase` **一致地**改为 STARTING 或 RUNNING（两处表达同一事实） | 本轮的两个变体都**同时**改两处（`the_slot_claims_to_be_in_flight()`）✓ ⇒ 不落入既有的 phase 一致门 ✓ |
+| 现有 schema 与锚门**都未**识别“已结束”与“在途”的矛盾 | 已核：schema 对 STARTING 只核 phase 一致、绑定、无 lease（**不禁**已有终态锚）；锚门只核锚的记录/序号/预约/kind/run（**不核**槽的 phase）✓ |
+| 真实 request-cancel 会选 **ordinary** 分支，实际 commit 重读也接受 ⇒ 置两个 sticky 位并推进 head | 已核并**已封**：`command_request_cancel` 的分支选择确实落在 ordinary（sticky 位只写进**候选**），但**候选从未被写盘**——`commit_event` 在 staging 之前就重读并拒绝 ⇒ 本轮新增的门让它**在 staging 之前**被拒 ✓ |
+| 在两端**共同状态/锚关系**的适当位置明确：STARTING/RUNNING 不能携带已提交终态锚 | **两端共门** `slot_phase_anchor_problems(slot, record)`（**逐字节相同**）✓，由两端锚门在**同一条已证 prefix** 上调用 ✓ |
+| 不能仅靠 status 显示 BLOCKED 掩盖实际写允许 | 门在 `validate_slot_anchor` / `check_slot_anchor` ⇒ **status、checker、commit 重读**三条路径都命中 ✓ |
+| 保 TERMINAL 本次合法锚 | 门只对 STARTING/RUNNING 生效 ✓ |
+| 保 UNKNOWN 可能持有已提交但未清理终态及责任 | 门**明确排除 UNKNOWN** ✓；UNKNOWN 的原责任与“不可写”由既有门承担，**未改** ✓ |
+| 不得把 UNKNOWN 一律当 TERMINAL 或清责任；不发信号、不新增自动恢复 | **未动** UNKNOWN 的任何语义 ✓；本轮**没有**发信号、**没有**新增任何恢复路径 ✓ |
+| 只补合同内缺失关系，不展开新状态机/架构 | 只新增**一个**共享关系函数，**没有**新状态、没有新 phase、没有新字段 ✓ |
+| 不借此把原五终态首拒改成其它错误 | 新门**不**在发布路径上；发布路径的五道专用门顺序**一字未动** ✓（§82.4） |
+| 若共同 schema 层会改变既有专用诊断，先定位冲突，选最小保持顺序的共同门 | 已定位并选择**锚门**（§82.4）✓ |
+
+## 82.2 已冻结关系的静态梳理（slot phase / authority phase / anchor / publication / resource）
+
+| 关系 | 冻结规则 | 位置 | 本轮 |
+|---|---|---|---|
+| `slot.phase` ∈ {STARTING, RUNNING, TERMINAL, UNKNOWN} | 四个 phase 之一 | 两端 schema | 未改 ✓ |
+| 活槽 ⇒ `authority.phase == slot.phase`（两处表达同一事实） | 活 authority 必须有同一 phase 的活槽 | 两端 schema | 未改 ✓ |
+| 活槽 ⇒ 无 write lease | 活槽不持写租约 | 两端 schema | 未改 ✓ |
+| 活槽 ⇒ 绑定 / owner / 代次与当前 binding 一致 | 活槽属于当前 binding | 两端 schema | 未改 ✓ |
+| `publication` ∈ {PENDING, COMMITTED} ⇒ 槽是 TERMINAL、metadata 合格、resource CLEAN、**有锚** | 开放的发布属于一个真的结束了的 run | 两端 schema | 未改 ✓ |
+| `slot.phase == TERMINAL` ⇒ **有锚**且 resource ∈ {CLEAN, NO_CHILD} | 真的结束了的 run 持有它终态的锚 | 两端 schema | 未改 ✓ |
+| `slot.phase == UNKNOWN` ⇒ 有 owner | 未决责任 | 两端 schema | 未改 ✓ |
+| 锚 ⇒ 记录存在、event id 相符、序号已提交、属于本次预约、kind 与 resource 相符、run 相符 | 锚属于本次预约的终态 | 两端锚门 | 未改 ✓ |
+| **活槽（STARTING/RUNNING）⇒ 不得持有已提交终态的锚** | **在途 run 还没有提交终态** | **两端共门（本轮新增）** | **新增** ✓ |
+
+⇒ 本轮只**补上**最后一行这一条缺失关系，其余**全部未动** ✓。
+
+## 82.3 两端共门与生产入口的顺序（本轮坏锚下的**真实首拒**）
+
+| 入口 | 实际路径 | 本轮坏锚下的真实结果 |
+|---|---|---|
+| `status` | `command_status` → `stable_authority_snapshot` → `validate_slot_anchor` | **不是拒**（只读）：`admission=UNKNOWN`、`blocked_reason=AUTHORITY_HISTORY_UNRESOLVED`、`history_problems` 点名 `the slot of a run in flight cannot hold the anchor of a committed terminal`；state/journal **零写** ✓ |
+| `checker` | `check` → `committed_history` → `check_slot_anchor` | `REJECTED_UNSTABLE_AUTHORITY: the slot of a run in flight cannot hold the anchor of a committed terminal` ⇒ **旧业务 0 读** ✓ |
+| **实际 commit 重读** | `commit_event` → `validate_slot_anchor(existing, records)` | **`SLOT_ANCHOR_UNRESOLVED`** ⇒ staging **之前**拒绝 ⇒ state/journal/head **零写** ✓ |
+| `request-cancel` 的**分支选择** | `command_request_cancel`：UNKNOWN ⇒ 原责任；TERMINAL ⇒ **late**；**其它 ⇒ ordinary** | 本轮坏锚落在 **ordinary** 分支（两个 sticky 位只写进**候选**）⇒ 候选被上面的 commit 重读拒 ⇒ **SLOT_ANCHOR_UNRESOLVED**，**没有** ordinary 事件、**没有** late 事件、sticky 位未落盘 ✓ |
+| `begin-write` | `command_begin_write` → `slot_is_active`（活槽持权） | **更早**的门：`ACTIVE_RUN_BLOCKS_WRITE` ⇒ **不得**据此宣称命中了锚门 ✓（OWN §82.6 已如实标注） |
+
+## 82.4 为什么放在**锚门**而不是共同 schema 层（冲突定位）
+
+- **冲突定位**：schema 层若加上这条，**状态本身**会被判为 `STATE_SCHEMA_INVALID` ⇒ 它会成为 status / cancel 的**最早**门，
+  且 status 会走 `state_error` 而不是 `history_problems` ⇒ 这比“最小保持顺序的共同门”**更宽**。
+- **锚门**保持顺序：state 仍可读；新关系**追加**在锚的记录被定位、且 event id 相符**之后** ⇒
+  一个“锚指向另一个事件”的槽仍只得到它自己的那一条理由（`the slot terminal anchor names another event`）✓，
+  既有专用诊断**不被改写** ✓。
+- **同一条已证 prefix**：新门吃的就是调用方**已经证过**的 `records` ⇒ 无第二次读、无全局 cache、无影子权威 ✓。
+- **既有冻结用例不受影响**：生产里 producer 只在**提交终态**时写锚，而那一刻槽的 phase 是 TERMINAL 或 UNKNOWN
+  ⇒ **在途槽从不持有锚** ⇒ 新关系对任何既有首拒都不可能抢先 ⇒ 既有测试名与断言**未动** ✓。
+
+## 82.5 新增用例：实际前置 / 真实首拒 / 清理前采证
+
+**admission**（HEAD 271 ⇒ **274**，新增 **3**；对 HEAD **removed = []** ✓）
+
+| 新增测试名 | 实际前置 | 真实首拒预期 | 清理前采证 |
+|---|---|---|---|
+| `test_a_no_child_slot_that_claims_to_be_starting_is_refused` | 真实 Popen 返回前 OSError ⇒ TERMINAL / NO_CHILD / NONE / BLOCKED / 真实 NO_CHILD 锚 / cancel_requested=false；**只**把 `state.phase` 与 `slot.phase` 同时改成 STARTING | status：`admission != READY` 且 `history_problems` 点名 `the slot of a run in flight cannot hold the anchor of a committed terminal`（**不**是别的门）；request-cancel：**`SLOT_ANCHOR_UNRESOLVED`**（**最早**门就是锚门，不是更晚的分支） | state == 注入坏基线、journal == 原件；`cancel_requested` 与 `slot.cancel_requested` **均为 false**；`pending_audit` false；`write_lease` None；head 与 sequence 未动；journal 无 `request-cancel`、无 `request-cancel-already-terminal`；该 run **无收据**；authority 目录**无残留临时文件** ✓ |
+| `test_a_no_child_slot_that_claims_to_be_running_is_refused` | 同上，两处同时改成 RUNNING | 同上 | 同上 ✓ |
+| `test_a_late_cancel_of_a_no_child_run_does_not_set_the_in_flight_flags`（**正控**） | 同一真实 NO_CHILD 前提 | 晚取消**真的被记录**（`ALREADY_TERMINAL`），且请求指向**同一真实锚** | `state.cancel_requested` 与 `slot.cancel_requested` **均为 false**（晚到请求**不**改在途 sticky）；`pending_audit` false；`write_lease` None；status **无** `history_problems` 且 `admission == BLOCKED` ✓ |
+
+**handoff**（HEAD 151 ⇒ **152**，新增 **1**；对 HEAD **removed = []** ✓）
+
+| 新增测试名 | 实际前置 | 真实首拒预期 | 清理前采证 |
+|---|---|---|---|
+| `test_the_checker_refuses_a_no_child_slot_that_claims_to_be_in_flight` | 真实两槽旧包**先可验** → 同票追加**真实 NO_CHILD**（独立 allocation）⇒ 当前槽 TERMINAL / NO_CHILD / NONE / 真实锚；**健康终态下**旧包仍可验且**四类 probe 真读取**；**只**同时改两 phase 为 STARTING | checker：**`REJECTED_UNSTABLE_AUTHORITY`** 且点名 `the slot of a run in flight cannot hold the anchor of a committed terminal`；**旧业务 0 读** | 旧两 receipt 在**追加前 / 追加后注入前**均存在且**同字节**；probe 关闭后、恢复前采 actual 的 state/journal/**每份 receipt** 并断言**无写**；新 NO_CHILD 的**无收据**另验（`(False, None)`）✓ |
+
+## 82.6 正控映射：哪些是**旧回归的直接证据**
+
+| 语义 | 直接覆盖的用例 | 性质 |
+|---|---|---|
+| 真实 STARTING 无锚 ⇒ 合法 sticky 取消 + 资源阻塞 | `test_a_live_slot_of_a_legal_shape_keeps_the_responsibility_of_its_run`（§77，冻结） | **旧回归的直接证据** ✓ |
+| 真实 RUNNING 无锚 ⇒ `history_problems` 空 + 在途责任 + 一次 wait | `test_a_running_slot_without_an_anchor_is_legal_while_its_run_has_not_closed`（§81） | 已有 ✓ |
+| 原 NO_CHILD TERMINAL **同锚** late 取消**不改**在途 sticky | `test_a_late_cancel_of_a_no_child_run_is_kept_and_proved`（冻结）+ **本轮新增** `test_a_late_cancel_of_a_no_child_run_does_not_set_the_in_flight_flags` | 旧回归 + 本轮补强 ✓ |
+| 真实 UNKNOWN（含**未清理**终态）⇒ 责任保留、**不可写**继续 | `test_an_unsettled_run_with_an_unknown_exit_keeps_the_responsibility`（冻结） | **旧回归的直接证据** ✓ |
+| 真实无预约槽是**损坏**（不是正控） | `test_a_starting_slot_without_a_reservation_is_refused`（§80） | 反例 ✓（pre074 已裁决：不得用 seed 无预约当正控）✓ |
+
+**如实标注**：本轮坏锚下 `begin-write` 的首拒是**更早**的 `ACTIVE_RUN_BLOCKS_WRITE`（活槽持权），
+**不得**据此宣称命中了锚门；本轮的锚门证据来自 status 的诊断、request-cancel 的 `SLOT_ANCHOR_UNRESOLVED`
+与 checker 的 `REJECTED_UNSTABLE_AUTHORITY` 三处 ✓。
+
+## 82.7 保留的旧门（未删名、未放宽断言、未改写旧证据）
+
+- **P073 无锚预约**（absent / mismatched 三态）、**发布首读同 prefix**（第三返回值 + 第六道门）✓ 未动；
+- **068 五专用拒**、**070 八变体**、**P070 actualappend 严格代次**、**两种 ID 碰撞**、
+  **晚请求双向/owner**、**NO_CHILD 跨代与真实 bridge 旧锚**、**旧 receipt 基线**、**UNKNOWN 原锚**、**旧包/非零** ✓ 全部保留；
+- **旧名未删**：本轮对 HEAD **removed = []** ✓；**旧证据未改写** ✓；
+- **P070 的发布窗口 harness** 本轮**未动** ✓。
+
+## 82.8 静态核查
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()`（`-I -S -B`，不落 pycache） | 四文件通过 ✓ |
+| 磁盘 bytecode | **零** ✓ |
+| **有效的**未定义全局审计（`symtable`，先自证能失败） | 四文件 **[]** ✓ |
+| 类内重名 | 两文件 **[]** ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓（admission 271→274、handoff 151→152） |
+| 两端共用函数 | common **34 → 35** / identical **25 → 26**（新增 `slot_phase_anchor_problems`，**逐字节相同**）✓；九个本就不同的函数名单**未变** ✓ |
+| 新门的**调用点** | 两端**逐字节相同**（11 行切片比较）✓ |
+| `commit_event` 签名 | **未变** ✓ |
+| 发布路径的五道专用门顺序 | **未变** ✓（新门只在锚门内，发布路径未加门）✓ |
+
+## 82.9 限制（**动态全 NOT_RUN**）
+
+- 本节新增字节**动态全 NOT_RUN**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS / kernel / Host / media / R6、未 capture、未联网、未付费、未碰 J 盘 ⇒ **不是 PASS** ✓；
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；
+- 旧 074 绿**不代**本轮新字节 ⇒ **L2 仍 REQUEST_CHANGES** ✓；
+- 待 MAIN 静态核完再发 **075 具名 grant** ⇒ **本轮不自行运行、不生成 capture** ✓；
+- **如实标注**：§82.5 的“真实首拒预期”全部是**静态**结论：新用例**从未被观测过**；
+  既有 271/151 是否仍绿**未由本轮观测** ⇒ 075 之前一律按 `NOT_RUN` 对待 ✓。
+
+## 82.10 六路径 SHA256（本轮交还时）
+
+| 路径 | SHA256 | 字节 |
+|---|---|---|
+| `tools/run-delivery.py` | `6cc4c8a9ed81834efdb5b5a3282f675824b8d0d3ea2bbe9f3a970544e1b5291e` | 340072 |
+| `tools/check-delivery-spec.py` | `6ee96786e5c5a020cf0b4e51aaa394f3106e615c55e94285b9934a1cbd4e3527` | 248923 |
+| `tests/process/test_delivery_admission.py` | `c13756f65a93edc8f77a1fabd3a32b6446af1df5aee4c3f9a506392e27f67429` | 785932 |
+| `tests/process/test_delivery_handoff.py` | `aa996fdf594bdfb63cca3853875be37a3af95e446fe8d001865573ab25c841f4` | 565874 |
+| `docs/process/proc-0/OWN_L2_REPAIR_REPORT.md` | **自引用**：本行写入后本文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+| `docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` | **自引用**：本行写入后该文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+
+（四个**代码/测试**路径的摘要在本表写入后**不再变化**（本表只改 OWN 文档）⇒ 上表即为它们的最终值 ✓。）

@@ -1239,6 +1239,32 @@ def slot_reservation_problems(slot, records, anchor_sequence):
         problems.append("the slot terminal anchor does not name a terminal "
                         "after the reservation of that run")
     return problems
+def slot_phase_anchor_problems(slot, record):
+    """A slot of a run in flight cannot hold the anchor of a committed terminal.
+
+    A run that is still in flight has not committed a terminal: the
+    producer writes the anchor of the terminal when it commits that
+    terminal.  A slot that is STARTING or RUNNING and that holds the
+    anchor of a **committed** terminal contradicts itself, and the
+    contradiction is proved on the very prefix that the caller already
+    proved and on no other one.
+
+    A slot that is UNKNOWN is a different fact: that run really did
+    commit its terminal and its resource never settled, so the slot keeps
+    the anchor of that terminal and the responsibility of its owner.  A
+    slot that is TERMINAL holds the anchor of its own terminal and that
+    is the normal shape.
+    """
+    if slot.get("phase") not in ("STARTING", "RUNNING"):
+        return []
+    if not isinstance(record, dict):
+        return []
+    if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+        return []
+    return ["the slot of a run in flight cannot hold the anchor "
+            "of a committed terminal"]
+
+
 def late_cancel_request_problems(record, requests):
     """The request of a late cancellation must be the one that was kept.
 
@@ -1901,6 +1927,13 @@ def check_slot_anchor(state, records):
     record = records[sequence - 1]
     if record.get("event_id") != event_id:
         problems.append("the slot terminal anchor names another event")
+    else:
+        # The lifecycle of the slot and the anchor of that slot are one
+        # fact: a run that is still in flight has not committed a
+        # terminal, so it cannot hold the anchor of one.  The relation is
+        # proved on the very prefix that is proved here, it never reads
+        # another prefix and it never repairs the slot.
+        problems.extend(slot_phase_anchor_problems(slot, record))
     # The anchor of the slot must be the terminal of the run that **this**
     # slot holds.  The reservation of that run is the boundary: the run id
     # of a ticket may be reused by a later generation, so a terminal that

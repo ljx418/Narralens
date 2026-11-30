@@ -13281,5 +13281,233 @@ class RunnerCase(unittest.TestCase):
                          % self.fake.waits)
 
 
+    # ------------------------------------------------------------------
+    # P074-01: a run in flight cannot hold the anchor of a committed
+    # terminal
+    # ------------------------------------------------------------------
+
+    def run_that_never_had_a_child(self):
+        """A real run whose child was never created and that closed as NO_CHILD.
+
+        The premise is the real one: the start of the child fails before
+        the recorder is created, so the producer commits the slim no
+        child terminal of that run and the slot of that run holds the
+        anchor of that very event.  The slot is TERMINAL, its resource is
+        NO_CHILD, its publication is NONE, the authority is blocked and
+        no cancellation was recorded.
+        """
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never had a child: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("phase"), "TERMINAL",
+                         "the slot of that run is closed: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "NO_CHILD",
+                         "the slot holds the resource of that run: %s" % state)
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the run that never had a child is never published: %s" % state)
+        self.assertFalse(state.get("cancel_requested"),
+                         "no cancellation was recorded: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the slot holds the anchor of that event: %s" % state)
+        self.assertTrue(run_delivery._is_strict_int(anchor.get("sequence")),
+                        "the anchor names a strict sequence: %s" % anchor)
+        return dict(anchor)
+
+    def the_slot_claims_to_be_in_flight(self, phase):
+        """Make the slot claim the phase of a run in flight, and nothing else.
+
+        The lifecycle of a slot is one fact that the authority phase and
+        the slot phase both express: **both** are changed together, so
+        that the relation of the two phases still holds and the case
+        does not fall into an earlier gate.  Every other fact of the
+        slot, of the state, of the journal and of the tickets keeps its
+        value: the anchor of the committed terminal of that run stays
+        the anchor of that slot.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["phase"] = phase
+        broken["slot"] = slot
+        broken["phase"] = phase
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def assert_the_in_flight_claim_is_refused(self, phase):
+        """The slot of a closed run cannot be declared to be in flight.
+
+        The premise is a real run that never created a child: the
+        producer committed the slim no child terminal of that run and the
+        slot of that run holds the anchor of that very event.  Only the
+        lifecycle of that slot is changed: the authority phase and the
+        slot phase are both ``phase`` now, because they express one and
+        the same fact.  Every other fact keeps its value.
+
+        A run in flight has not committed a terminal, so that slot cannot
+        hold the anchor of one.  The status names the contradiction and
+        the authority is not healthy, and the real cancellation of the
+        same owner is refused by the gate of the anchor: no ordinary
+        request, no late request, no in flight flag, no head, no lease
+        and no pending write.
+
+        The facts of the tested path are read from the bytes that the
+        run really left on the disk, before the fixture is restored.
+        """
+        anchor = self.run_that_never_had_a_child()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_slot_claims_to_be_in_flight(phase)
+        try:
+            # The mutation is proved: only the two phases changed and the
+            # anchor of the committed terminal is still the anchor of the
+            # slot.
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual(broken.get("phase"), phase,
+                             "the authority claims the phase of a run in flight: %s" % broken)
+            self.assertEqual((broken.get("slot") or {}).get("phase"), phase,
+                             "the slot claims the phase of a run in flight: %s" % broken)
+            self.assertEqual((broken.get("slot") or {}).get("terminal"), anchor,
+                             "the anchor of the committed terminal is untouched: %s" % broken)
+            for field, value in original.items():
+                if field in ("slot", "phase"):
+                    continue
+                self.assertEqual(broken.get(field), value,
+                                 "the field %s of the state is untouched" % field)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the journal was not touched")
+            # The status of that authority is not healthy and it names the
+            # contradiction between the phase and the committed terminal.
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the broken relation is not an executable authority: %s" % status)
+            problems = status.get("history_problems") or []
+            self.assertTrue(any("the slot of a run in flight cannot hold the anchor "
+                                "of a committed terminal" in problem
+                                for problem in problems),
+                            "the contradiction is named: %s" % problems)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+            # The real cancellation of the same owner is refused by the gate
+            # of the anchor and it writes nothing at all.
+            code, refused = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 2, "the cancellation is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the gate of the anchor refuses the request: %s" % refused)
+            refused_problems = ((refused.get("detail") or {}).get("problems") or [])
+            self.assertTrue(any("the slot of a run in flight cannot hold the anchor "
+                                "of a committed terminal" in problem
+                                for problem in refused_problems),
+                            "the contradiction is named by the refusal: %s" % refused)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused cancellation wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused cancellation wrote no journal byte")
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertFalse(after.get("cancel_requested"),
+                             "no in flight flag was set: %s" % after)
+            self.assertFalse((after.get("slot") or {}).get("cancel_requested"),
+                             "no in flight flag was set on the slot: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending write is left behind: %s" % after)
+            self.assertIsNone(after.get("write_lease"),
+                              "no write lease is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            self.assertEqual(after.get("sequence"), original.get("sequence"),
+                             "the state did not advance: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("request-cancel", actions,
+                             "no ordinary cancellation was written: %s" % actions)
+            self.assertNotIn("request-cancel-already-terminal", actions,
+                             "no late cancellation was written: %s" % actions)
+            # The run that never had a child has no receipt at all and that
+            # absence is a fact of its own.
+            receipt = Path(self.state_root) / run_delivery.RECEIPTS_DIRNAME / "run-a.json"
+            self.assertFalse(receipt.exists(),
+                             "the run that never had a child has no receipt: %s" % receipt)
+            leftovers = sorted(path.name for path in self.authority.iterdir()
+                               if path.name not in ("state.json", "journal.jsonl"))
+            self.assertEqual(leftovers, [],
+                             "no staged file is left behind: %s" % leftovers)
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_no_child_slot_that_claims_to_be_starting_is_refused(self):
+        """A run that really closed cannot be declared to be in flight.
+
+        The premise is the real one and the two phases are changed
+        together, because they express one and the same fact.  The gate
+        of the anchor refuses the claim and the real cancellation writes
+        nothing.
+        """
+        self.assert_the_in_flight_claim_is_refused("STARTING")
+
+    def test_a_no_child_slot_that_claims_to_be_running_is_refused(self):
+        """A run that really closed cannot be declared to be running.
+
+        The premise is the real one and the two phases are changed
+        together, because they express one and the same fact.  The gate
+        of the anchor refuses the claim and the real cancellation writes
+        nothing.
+        """
+        self.assert_the_in_flight_claim_is_refused("RUNNING")
+
+    def test_a_late_cancel_of_a_no_child_run_does_not_set_the_in_flight_flags(self):
+        """A late cancellation never claims that a run is still in flight.
+
+        The premise is the real one: the start of the child failed before
+        the recorder was created, so the producer committed the slim no
+        child terminal of that run and the slot of that run holds the
+        anchor of that very event.
+
+        The owner asks for a cancellation after that terminal and the
+        authority really records it as a **late** request of that very
+        anchor.  The in flight flags of the authority and of the slot stay
+        false: a request that arrives after a terminal never claims that
+        the run is still running, it is a request of a run that is closed.
+        """
+        anchor = self.run_that_never_had_a_child()
+        code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the late cancellation is recorded: %s" % payload)
+        self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation of that terminal is recorded: %s" % payload)
+        state = self.state()
+        requests = state.get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1, "the authority keeps the one request: %s" % requests)
+        self.assertEqual(requests[0].get("terminal_event_id"), anchor.get("event_id"),
+                         "the request names the anchor of that terminal: %s" % requests[0])
+        self.assertEqual(requests[0].get("terminal_sequence"), anchor.get("sequence"),
+                         "the request names the sequence of that anchor: %s" % requests[0])
+        self.assertFalse(state.get("cancel_requested"),
+                         "a late request does not claim that the run is in flight: %s" % state)
+        self.assertFalse((state.get("slot") or {}).get("cancel_requested"),
+                         "a late request does not claim that the slot is in flight: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertNotIn("history_problems", status,
+                         "the history of that authority has no problem: %s" % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is still blocked by the run that never had a "
+                         "child: %s" % status)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
