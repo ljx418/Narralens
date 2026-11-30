@@ -1140,8 +1140,18 @@ def late_cancel_reference_problems(record, prefix):
 
 
 
-def the_reservation_of(slot, records):
-    """The reservation of the run that a slot holds, in the committed prefix.
+# The three outcomes of the reservation of a slot.  They are three
+# different obligations and never one fact: a slot whose reservation is
+# proved is the slot of that reservation, a slot whose reservation does
+# not agree with it is a broken relation and a slot whose run was never
+# reserved cannot prove the source of its responsibility at all.
+RESERVATION_PROVED = "proved"
+RESERVATION_MISMATCHED = "mismatched"
+RESERVATION_ABSENT = "absent"
+
+
+def the_reservation_verdict_of(slot, records):
+    """The reservation of the run that a slot holds, and the verdict on it.
 
     A run is reserved by a run-starting event that names its run, its
     command and its capture.  The reservation of the **current** run of a
@@ -1149,16 +1159,21 @@ def the_reservation_of(slot, records):
     a ticket may be reused by a later generation, and only the last
     reservation of that run id says which run the slot really holds.
 
-    The identity of that reservation is then **proved** against the slot:
-    the command and the capture of the reservation are the ones of the
-    slot.  A reservation that does not prove that identity is no
-    reservation at all, so that a damaged field of the slot can never be
-    masked by an older match that would hide the current reservation
-    behind it.  The caller fails closed on that absence and it never
-    falls back to an older reservation.
+    The three outcomes are kept apart, because they are three different
+    obligations:
 
-    A terminal of an earlier generation that carries the same run id is
-    not the terminal of this slot and it does not close this run.
+    - ``proved``: that reservation carries the command and the capture of
+      the slot, so the slot is the slot of that reservation;
+    - ``mismatched``: that reservation exists and carries another command
+      or another capture, so the slot is not the slot of it;
+    - ``absent``: the history holds no run-starting of that run id at
+      all, so the source of the responsibility of the slot cannot be
+      proved.
+
+    The identity of the reservation is never taken from the terminal and
+    never from another prefix: it is proved on the prefix that the caller
+    already proved, and the caller never falls back to an older match
+    that would hide the current reservation behind it.
     """
     candidate = None
     for record in records or []:
@@ -1171,14 +1186,59 @@ def the_reservation_of(slot, records):
             continue
         candidate = record
     if candidate is None:
-        return None
+        return RESERVATION_ABSENT, None
     detail = candidate.get("detail")
     detail = detail if isinstance(detail, dict) else {}
     if detail.get("command_id") != slot.get("command_id"):
-        return None
+        return RESERVATION_MISMATCHED, candidate
     if detail.get("basename") != slot.get("capture_basename"):
-        return None
-    return candidate
+        return RESERVATION_MISMATCHED, candidate
+    return RESERVATION_PROVED, candidate
+
+
+def the_reservation_of(slot, records):
+    """The reservation of the run that a slot holds, in the committed prefix.
+
+    A reservation that does not prove its identity against the slot is no
+    reservation at all, so that a damaged field of the slot can never be
+    masked by an older match that would hide the current reservation
+    behind it.  The caller fails closed on that absence and it never falls
+    back to an older reservation.
+
+    A terminal of an earlier generation that carries the same run id is
+    not the terminal of this slot and it does not close this run.
+    """
+    verdict, candidate = the_reservation_verdict_of(slot, records)
+    return candidate if verdict == RESERVATION_PROVED else None
+
+
+def slot_reservation_problems(slot, records, anchor_sequence):
+    """The anchor of the slot must belong to the reservation that it holds.
+
+    The reservation of the run of the slot is the one that the caller
+    proved on its own prefix, and the anchor of the slot must be the
+    terminal of **that** reservation: the anchor comes after it, never
+    before it and never at the same place.
+
+    The relations are kept apart: a reservation that cannot be proved, a
+    reservation whose sequence is not a strict integer of the proved
+    prefix and an anchor that does not come after the reservation are
+    three different facts and none of them hides another.
+    """
+    problems = []
+    reservation = the_reservation_of(slot, records)
+    if reservation is None:
+        problems.append("the reservation of the current slot cannot be proved")
+        return problems
+    reservation_sequence = reservation.get("sequence")
+    if not _is_strict_int(reservation_sequence):
+        problems.append("the reservation of the current slot has no sequence")
+    elif reservation_sequence < 1 or reservation_sequence > len(records or []):
+        problems.append("the reservation of the current slot is not in the proved prefix")
+    elif anchor_sequence is not None and reservation_sequence >= anchor_sequence:
+        problems.append("the slot terminal anchor does not name a terminal "
+                        "after the reservation of that run")
+    return problems
 def late_cancel_request_problems(record, requests):
     """The request of a late cancellation must be the one that was kept.
 
@@ -1431,9 +1491,35 @@ def slot_anchor_absence_problems(slot, records):
     has committed the end of that run and the slot must name it.  Nothing
     is written back and nothing is recovered: the history is only read and
     a broken one is refused.
+
+    The absence of the anchor is one relation and the reservation of the
+    slot is another one: a slot whose reservation is proved and that has
+    no terminal yet is a run that is really in flight, and a slot whose
+    reservation does not agree with it, or that has no reservation at all,
+    is a broken relation that is never read as a run in flight.  Neither
+    problem is dropped when the other one is found.
     """
     problems = []
-    reservation = the_reservation_of(slot, records)
+    verdict, reservation = the_reservation_verdict_of(slot, records)
+    proved = reservation if verdict == RESERVATION_PROVED else None
+    if verdict == RESERVATION_ABSENT:
+        # The history holds no reservation of that run at all: the source
+        # of the responsibility of the slot cannot be proved.  The slot is
+        # a broken relation and it is never read as a run that is simply in
+        # flight; no anchor and no terminal are invented for it and the
+        # responsibility is not cleared.
+        problems.append("the current slot has no reservation of its run")
+    elif verdict == RESERVATION_MISMATCHED:
+        # The latest reservation of that run id carries another command or
+        # another capture than the slot: the slot is not the slot of that
+        # reservation and the absence of a terminal is not the reason.
+        problems.append("the reservation of the current slot cannot be proved")
+    else:
+        reservation_sequence = (reservation or {}).get("sequence")
+        if not _is_strict_int(reservation_sequence):
+            problems.append("the reservation of the current slot has no sequence")
+        elif reservation_sequence < 1 or reservation_sequence > len(records or []):
+            problems.append("the reservation of the current slot is not in the proved prefix")
     for record in records or []:
         if record.get("action") not in TERMINAL_EVENT_ACTIONS:
             continue
@@ -1450,10 +1536,10 @@ def slot_anchor_absence_problems(slot, records):
             # Another run or another generation: it is not the terminal of
             # this slot and it does not prove that this slot closed.
             continue
-        if reservation is not None \
+        if proved is not None \
                 and _is_strict_int(record.get("sequence")) \
-                and _is_strict_int(reservation.get("sequence")) \
-                and record.get("sequence") <= reservation.get("sequence"):
+                and _is_strict_int(proved.get("sequence")) \
+                and record.get("sequence") <= proved.get("sequence"):
             # The terminal of an earlier generation that carries the same
             # run id: it does not close the run of this slot.
             continue
@@ -1821,21 +1907,10 @@ def check_slot_anchor(state, records):
     # carries the same run id is not the terminal of this reservation.  The
     # boundary is proved on the very prefix that is proved here, it is
     # never read from another prefix and it is never derived from the
-    # terminal itself.
-    reservation = the_reservation_of(slot, records)
-    if reservation is None:
-        # The reservation of this slot cannot be proved: the identity of the
-        # slot does not agree with the reservation of its run.  The anchor
-        # is refused instead of being proved against an older reservation
-        # that would hide the current one behind a damaged field.
-        problems.append("the reservation of the current slot cannot be proved")
-    else:
-        reservation_sequence = reservation.get("sequence")
-        if not _is_strict_int(reservation_sequence):
-            problems.append("the reservation of the current slot has no sequence")
-        elif reservation_sequence >= sequence:
-            problems.append("the slot terminal anchor does not name a terminal "
-                            "after the reservation of that run")
+    # terminal itself.  A reservation that cannot be proved is refused
+    # instead of being proved against an older reservation that would hide
+    # the current one behind a damaged field.
+    problems.extend(slot_reservation_problems(slot, records, sequence))
     if slot.get("publication") in ("PENDING", "COMMITTED"):
         # The current slot of the authority is a fact of its own: a slot
         # whose publication is open or committed is bound to the terminal of

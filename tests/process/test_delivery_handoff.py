@@ -9430,5 +9430,109 @@ class ChainCase(unittest.TestCase):
                          % read_paths)
 
 
+    def test_the_checker_refuses_a_live_slot_whose_reservation_does_not_match(self):
+        """A live slot must be the slot of the reservation that the history holds.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project reserved its slot
+        and its recorder was never created, so the current slot of the
+        authority is STARTING and it has **no terminal anchor**.  The
+        shape of that slot is legal and the run really has no terminal.
+
+        Only the **command** of that live slot becomes another legal name.
+        The slot is then not the slot of the reservation that the history
+        holds for that run, and the absence of a terminal is not the
+        reason: the checker refuses the package through the global history
+        gate of the authority, it names the reservation and it reads no
+        piece of the evidence of the old package below that refusal.
+
+        The facts of the tested path are collected **before** the cleanup
+        restores the authority, and the receipts of the two published runs
+        are sampled before the append, after the append and after the
+        refused check: their existence and their bytes are three facts and
+        none of them is ever defaulted to an absence.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_live_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        # The receipts of the two published runs are sampled **before** the
+        # append: their existence and their bytes are facts of their own
+        # and they are never defaulted to an absence.
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_live_run_in_this_project()
+        # The append is over and the injection is not made yet: the two
+        # receipts of the old package are sampled again, on their own, and
+        # they are compared with the bytes of before the append.
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        # The healthy live slot keeps the old package verifiable and the
+        # checker really reads the evidence of that package.
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy slot: %s"
+                         % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        # Only the command of the live slot becomes another legal name: the
+        # shape of that field is legal and only the relation with the
+        # reservation of the run is broken.
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        broken = json.loads(original_state.decode("utf-8"))
+        slot = dict(broken.get("slot") or {})
+        slot["command_id"] = "helper-other"
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        broken_state = state_path.read_bytes()
+        try:
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        # The baseline of the refused check is not a false proof: the two
+        # receipts of the old package are the ones that were really there
+        # before the append and their bytes are the bytes of that moment.
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the reservation of the current slot cannot be proved"
+                            in problem for problem in problems),
+                        "the broken relation is named: %s" % problems)
+        self.assertFalse(any("the command of the current slot is not a name"
+                             in problem for problem in problems),
+                         "the shape of that field is legal: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

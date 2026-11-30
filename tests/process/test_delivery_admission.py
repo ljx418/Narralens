@@ -10444,52 +10444,166 @@ class RunnerCase(unittest.TestCase):
     def test_a_slot_without_an_anchor_is_legal_while_its_run_has_not_closed(self):
         """A slot without an anchor is a slot of a run that has not closed.
 
-        The premise is an authority whose history holds **no** terminal of
-        the run of its slot: the end of that run cannot be confirmed and it
-        keeps the responsibility of its owner, so its slot has no anchor
-        and that is legal.  The status reports the resource and not a
-        missing anchor, and the history stays usable.
+        The premise is the real one: the reservation of a real run is
+        committed and its recorder was never created, so the slot of that
+        run is STARTING, it has no terminal anchor and the history holds
+        no terminal of that run at all.
 
-        The three other shapes of a slot without an anchor are the same
-        fact: an authority without a slot, a run that is only reserved
-        and a run whose child came back while its terminal is not
-        committed yet.
+        A slot without an anchor is legal while the reservation of that
+        slot is **proved**: the status reports the block of the run in
+        flight, it carries **no** list of history problems at all, and the
+        authority is not executable.
+
+        The three other shapes of that old matrix are not built here any
+        more: an authority without a slot, a run whose child came back and
+        a run whose end cannot be confirmed each have their own case, and
+        the mapping is in the OWN report.  A shape is never built on top
+        of an unresolved one, and a slot that the history never reserved
+        is a broken relation and not a legal shape.
         """
-        for label, slot_phase, authority_phase in (
-                ("an authority without a slot", None, "TERMINAL"),
-                ("a run that is only reserved", "STARTING", "STARTING"),
-                ("a run whose child came back", "RUNNING", "RUNNING"),
-                ("a run whose end cannot be confirmed", "UNKNOWN", "UNKNOWN")):
-            with self.subTest(shape=label):
-                state = run_delivery.read_authority_state(self.authority) \
-                    or run_delivery.initial_state()
-                state["slot"] = self.seeded_slot(slot_phase) if slot_phase else None
-                state["phase"] = authority_phase
-                state["admission"] = "BLOCKED"
-                state["blocked_reason"] = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
-                state["bound_release_sha256"] = self.release_sha
-                state["bound_owner_task"] = self.owner_task
-                state["generation"] = 1
-                run_delivery.commit_event(self.authority, state, "seed-" + label.replace(" ", "-"))
-                # The history of that authority holds no terminal of the run
-                # of its slot: the end of that run is not confirmed.
+        self.run_that_reserved_its_slot_and_never_started_a_child()
+        # The history of that authority holds the reservation of the run and
+        # no terminal of it: the end of that run is not confirmed.
+        records = run_delivery.read_journal(self.authority)
+        reservations = [record for record in records
+                        if record.get("action") == "run-starting"]
+        self.assertEqual(len(reservations), 1,
+                         "the run was really reserved once: %s" % records)
+        terminals = [record for record in records
+                     if record.get("action") in ("run-terminal", "run-no-child")]
+        self.assertEqual(terminals, [],
+                         "the history holds no terminal of that run: %s" % records)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is blocked by the run in flight: %s" % status)
+        self.assertEqual(status.get("blocked_reason"), "RUN_IN_FLIGHT",
+                         "the block of that run is named: %s" % status)
+        # The absence of the anchor is not a broken history at all: the
+        # list of the problems of the history is empty and not merely free
+        # of one wording.
+        self.assertEqual(status.get("history_problems"), None,
+                         "the absence of the anchor is not a broken history: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertFalse(any("the anchor of its terminal" in problem
+                             for problem in problems),
+                         "no anchor is missing: %s" % problems)
+        self.assertFalse(any("the slot of a run that closed" in problem
+                             for problem in problems),
+                         "the run has not closed: %s" % problems)
+        self.assertFalse(any("the reservation of the current slot" in problem
+                             for problem in problems),
+                         "the reservation of that slot is proved: %s" % problems)
+
+    def test_an_authority_without_a_slot_has_no_missing_anchor(self):
+        """An authority without a slot has no anchor to miss.
+
+        The premise is an authority that really committed one event and
+        that holds **no** slot at all: there is no run in it and no run
+        that has not closed.  The status of that authority carries **no**
+        list of history problems and the authority is not executable.
+        """
+        state = run_delivery.read_authority_state(self.authority) \
+            or run_delivery.initial_state()
+        state["slot"] = None
+        state["phase"] = "TERMINAL"
+        state["admission"] = "BLOCKED"
+        state["blocked_reason"] = "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY"
+        state["bound_release_sha256"] = self.release_sha
+        state["bound_owner_task"] = self.owner_task
+        state["generation"] = 1
+        run_delivery.commit_event(self.authority, state, "seed-no-slot")
+        records = run_delivery.read_journal(self.authority)
+        terminals = [record for record in records
+                     if record.get("action") in ("run-terminal", "run-no-child")]
+        self.assertEqual(terminals, [],
+                         "the history holds no terminal: %s" % records)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the authority is not executable: %s" % status)
+        self.assertEqual(status.get("history_problems"), None,
+                         "an authority without a slot has no broken history: %s" % status)
+
+    def test_a_running_slot_without_an_anchor_is_legal_while_its_run_has_not_closed(self):
+        """A run whose child came back is a slot of a run that has not closed.
+
+        The premise is the real one: a real run starts, its recorder is
+        really created, its child really comes back and the owner is
+        really waiting for it.  The slot of that run is RUNNING, it has no
+        terminal anchor and the history holds no terminal of that run.
+
+        The status of that authority carries **no** list of history
+        problems and the authority is not executable: the run in flight
+        holds it.  The owner waits for its child exactly once, the gate of
+        that wait is released and the thread of the run is joined before
+        this case ends, and nothing of the run in flight is changed while
+        it is observed.
+        """
+        gate = threading.Event()
+        running_persisted = threading.Event()
+        self.fake.wait_gate = gate
+        real_commit = run_delivery.commit_event
+
+        def commit_and_signal(authority, new_state, action, detail=None, proof=None,
+                              terminal_anchor=None, expected_promises=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                                 terminal_anchor, expected_promises)
+            if action == "run-running":
+                running_persisted.set()
+            return result
+
+        holder = {}
+
+        def worker():
+            try:
+                holder["result"] = run_delivery.command_run(self.run_args())
+            except run_delivery.AdmissionError as error:
+                holder["result"] = {"status": "REJECTED", "reason": error.reason}
+            except Exception as error:
+                holder["error"] = repr(error)
+
+        with mock.patch.object(run_delivery, "commit_event", commit_and_signal):
+            thread = threading.Thread(target=worker, daemon=True)
+            thread.start()
+            try:
+                self.assertTrue(running_persisted.wait(20),
+                                "the run must reach a persisted RUNNING state")
+                # The owner really waits for its child there: the running
+                # transaction released the authority lock before that point,
+                # so the status of the authority is a stable snapshot.
+                self.assertTrue(self.fake.wait_entered.wait(20),
+                                "the owner must reach the wait of its child")
+                state = self.state()
+                slot = state.get("slot") or {}
+                self.assertEqual(slot.get("phase"), "RUNNING",
+                                 "the slot of that run is in flight: %s" % state)
+                self.assertIsNone(slot.get("terminal"),
+                                  "the slot of a run in flight has no anchor: %s" % state)
                 records = run_delivery.read_journal(self.authority)
                 terminals = [record for record in records
                              if record.get("action") in ("run-terminal", "run-no-child")]
                 self.assertEqual(terminals, [],
-                                 "%s: the history holds no terminal: %s" % (label, records))
+                                 "the history holds no terminal of that run: %s" % records)
                 code, status = self.cli("status")
-                self.assertEqual(code, 0, "%s: the status reports the authority: %s"
-                                 % (label, status))
-                self.assertNotEqual(status.get("admission"), "READY",
-                                    "%s: the authority is not ready: %s" % (label, status))
-                problems = status.get("history_problems") or []
-                self.assertFalse(any("the anchor of its terminal" in problem
-                                     for problem in problems),
-                                 "%s: no anchor is missing: %s" % (label, problems))
-                self.assertFalse(any("the slot of a run that closed" in problem
-                                     for problem in problems),
-                                 "%s: the run has not closed: %s" % (label, problems))
+                self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+                self.assertEqual(status.get("admission"), "BLOCKED",
+                                 "the authority is blocked by the run in flight: %s" % status)
+                self.assertEqual(status.get("blocked_reason"), "RUN_IN_FLIGHT",
+                                 "the block of that run is named: %s" % status)
+                self.assertEqual(status.get("history_problems"), None,
+                                 "the absence of the anchor is not a broken history: %s"
+                                 % status)
+            finally:
+                # The gate is released and the thread is joined: the owner
+                # waits for its child exactly once and the run really ends.
+                gate.set()
+                thread.join(20)
+        self.assertFalse(thread.is_alive(), "the worker thread must be finished")
+        self.assertIsNone(holder.get("error"),
+                          "the background run raised: %s" % holder.get("error"))
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waited for its child exactly once: %s" % self.fake.waits)
 
     # ------------------------------------------------------------------
     # P064-01: the run id of a ticket may be used again by a later
@@ -10684,7 +10798,8 @@ class RunnerCase(unittest.TestCase):
         self.assertFalse(status.get("pending_audit"),
                          "no pending audit is left behind: %s" % status)
 
-    def run_with_a_current_slot_that_is_broken(self, mutate):
+    def run_with_a_current_slot_that_is_broken(self, mutate, mutate_journal=None,
+                                               tripwire=True):
         """One real run whose current slot is broken in the publication window.
 
         The premise is the real one: the terminal is committed, a **legal**
@@ -10697,9 +10812,21 @@ class RunnerCase(unittest.TestCase):
         journal, the head, the late requests, the anchor, the receipt and
         the six original pieces stay exactly as they were.
 
+        With ``mutate_journal`` the **reservation** of the run is broken in
+        that same window instead: the given mutation receives the detail of
+        the committed ``run-starting`` of this run and may change it.  Only
+        that detail changes: the sequence, the previous head, the event id
+        and the head of the authority keep their values and the journal
+        stays continuous.  The broken journal is the one that the tested
+        run really reads, and the cleanup restores the journal of the
+        fixture afterwards.
+
         The reader of the artefacts of the run is a tripwire: if the
         publication ever reaches it, the run fails instead of hiding the
         order of the refusals.  The refusals themselves are reported.
+        With ``tripwire`` off the reader only **counts** the reads of the
+        artefacts of the run: that is the control of the probe, the run
+        that is not broken really reads them and really publishes.
 
         The evidence of the tested run is collected **before** the
         cleanup: the bytes that the run really left on the disk are read
@@ -10715,6 +10842,7 @@ class RunnerCase(unittest.TestCase):
                     "first_sha": None, "producer_sha": None, "receipt_path": None,
                     "original_state": None, "original_journal": None,
                     "preinject_receipt": None, "injected_state": None,
+                    "injected_journal": None,
                     "after_run_state": None, "after_run_journal": None,
                     "after_run_receipt": None}
         window = {"open": False}
@@ -10739,7 +10867,8 @@ class RunnerCase(unittest.TestCase):
             if window["open"] and is_an_artefact_of_the_run(path):
                 observed["reads"].append("sha256_file " + str(path))
                 observed["tripwire"] = True
-                raise RuntimeError("the artefact reader was reached")
+                if tripwire:
+                    raise RuntimeError("the artefact reader was reached")
             digest = real_sha(path)
             if observed["producer_sha"] is not None and observed["first_sha"] is None \
                     and str(path) == observed["receipt_path"]:
@@ -10761,6 +10890,30 @@ class RunnerCase(unittest.TestCase):
                 # nothing else.  The tested run must leave exactly this
                 # state on the disk.
                 observed["injected_state"] = state_path.read_bytes()
+                if mutate_journal is not None:
+                    # The reservation of this run is broken in the journal
+                    # of the authority: only the detail of the committed
+                    # run-starting changes and every other line of the
+                    # journal keeps its bytes, so the prefix stays
+                    # continuous and the head does not move.
+                    lines = journal_path.read_text().splitlines(True)
+                    broken = []
+                    changed = False
+                    for line in lines:
+                        if not line.strip() or changed:
+                            broken.append(line)
+                            continue
+                        record = json.loads(line)
+                        if record.get("action") == "run-starting":
+                            detail = dict(record.get("detail") or {})
+                            mutate_journal(detail)
+                            record = dict(record)
+                            record["detail"] = detail
+                            line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                            changed = True
+                        broken.append(line)
+                    journal_path.write_text("".join(broken))
+                    observed["injected_journal"] = journal_path.read_bytes()
                 observed["injected"] += 1
                 window["open"] = True
             return digest
@@ -10769,7 +10922,8 @@ class RunnerCase(unittest.TestCase):
             if window["open"] and is_an_artefact_of_the_run(path):
                 observed["reads"].append("read_json_and_digest_constrained " + str(path))
                 observed["tripwire"] = True
-                raise RuntimeError("the receipt reader was reached")
+                if tripwire:
+                    raise RuntimeError("the receipt reader was reached")
             return real_json(path, base=base, pin=pin)
 
         def receipt_after_a_legal_late_cancel(*args, **kwargs):
@@ -10823,7 +10977,8 @@ class RunnerCase(unittest.TestCase):
         observed["payload"] = payload
         return observed
 
-    def assert_the_publication_refused_the_broken_slot(self, observed, reason, named):
+    def assert_the_publication_refused_the_broken_slot(self, observed, reason, named,
+                                                        injected_journal=None):
         """The publication refused the broken slot before it read an artefact.
 
         Every fact below comes from the bytes that the **tested run**
@@ -10831,6 +10986,11 @@ class RunnerCase(unittest.TestCase):
         restored the authority, so a run that wrote something cannot hide
         behind that restore.  The fixture itself is checked apart, and its
         consistency is never the proof that the tested run wrote nothing.
+
+        With ``injected_journal`` the journal that the injection really
+        left behind is the baseline of the journal: the broken
+        reservation stays broken in the journal of the tested run and the
+        tested run is never asked to restore it.
         """
         payload = observed["payload"]
         self.assertEqual(observed["code"], 2, "the publication is refused: %s" % payload)
@@ -10869,8 +11029,12 @@ class RunnerCase(unittest.TestCase):
                          "the tested run wrote no state byte: %s"
                          % json.loads(after_state.decode("utf-8")))
         # The tested run wrote nothing to the journal: it is the journal of
-        # the run before the injection, byte for byte.
-        self.assertEqual(after_journal, observed["original_journal"],
+        # the run before the injection, byte for byte.  When the injection
+        # broke the reservation, the journal of the tested run is the
+        # broken one and the tested run is never asked to restore it.
+        expected_journal = observed["original_journal"] if injected_journal is None \
+            else injected_journal
+        self.assertEqual(after_journal, expected_journal,
                          "the tested run wrote no journal byte")
         records = [json.loads(line) for line in
                    after_journal.decode("utf-8").splitlines() if line.strip()]
@@ -12826,6 +12990,295 @@ class RunnerCase(unittest.TestCase):
         self.assertEqual(status.get("admission"), "BLOCKED",
                          "the authority is still blocked by the run that never had a "
                          "child: %s" % status)
+
+
+    # ------------------------------------------------------------------
+    # P073-01: the slot of a run in flight must belong to the
+    # reservation that this run really made
+    # ------------------------------------------------------------------
+
+    def test_a_starting_slot_whose_command_is_not_the_reserved_one_is_refused(self):
+        """A run in flight must be the run that the history reserved.
+
+        The premise is the real one: the reservation of a real run is
+        committed and its recorder was never created, so the slot of that
+        run is STARTING and it has no terminal anchor.  The shape of that
+        slot is legal and the run really has no terminal yet.
+
+        Only the **command** of that slot becomes another legal name.  The
+        slot is then not the slot of the reservation that the history
+        holds for that run, and the absence of a terminal is not the
+        reason: the status names the reservation and the real cancellation
+        of the same owner is refused by the anchor gate instead of being
+        recorded.
+        """
+        observed = self.run_with_a_live_slot_that_is_broken(
+            lambda slot: slot.__setitem__("command_id", "direct-other"))
+        status = observed["status"]
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the broken relation is not an executable authority: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the reservation of the current slot cannot be proved"
+                            in problem for problem in problems),
+                        "the status names the reservation: %s" % problems)
+        self.assertFalse(any("the command of the current slot is not a name"
+                             in problem for problem in problems),
+                         "the shape of that field is legal: %s" % problems)
+        self.assertFalse(any("the current slot has no reservation of its run"
+                             in problem for problem in problems),
+                         "the run really was reserved: %s" % problems)
+        self.assertEqual(observed["state_after_status"], observed["broken_state"],
+                         "the status wrote no state byte")
+        self.assertEqual(observed["journal_after_status"], observed["original_journal"],
+                         "the status wrote no journal byte")
+        # The real cancellation of the same owner is refused by the anchor
+        # gate and it writes nothing at all.
+        self.assertIsNotNone(observed["cancel_refused"],
+                             "the cancellation is refused: %s" % observed["cancel_result"])
+        self.assertEqual(observed["cancel_refused"].reason, "SLOT_ANCHOR_UNRESOLVED",
+                         "the broken reservation refuses the request: %s"
+                         % observed["cancel_refused"])
+        self.assertEqual(observed["state_after_cancel"], observed["broken_state"],
+                         "the refused cancellation wrote no state byte")
+        self.assertEqual(observed["journal_after_cancel"], observed["original_journal"],
+                         "the refused cancellation wrote no journal byte")
+        state = json.loads(observed["state_after_cancel"].decode("utf-8"))
+        self.assertFalse(state.get("cancel_requested"),
+                         "no cancellation was recorded: %s" % state)
+        self.assertFalse(state.get("pending_audit"),
+                         "no pending write is left behind: %s" % state)
+        self.assertIsNone(state.get("write_lease"),
+                          "no write lease is left behind: %s" % state)
+        self.assertEqual(state.get("committed_head"),
+                         json.loads(observed["broken_state"].decode("utf-8"))
+                         .get("committed_head"),
+                         "the committed head did not move: %s" % state)
+        actions = [record.get("action")
+                   for record in run_delivery.read_journal(self.authority)]
+        self.assertNotIn("request-cancel", actions,
+                         "no cancellation event was written: %s" % actions)
+        # The write entry keeps its own earlier refusal: the run in flight
+        # holds the authority and that is not the reservation gate.
+        self.assertIsNotNone(observed["write_refused"],
+                             "the write entry is refused: %s" % observed["lease"])
+        self.assertEqual(observed["write_refused"].reason, "ACTIVE_RUN_BLOCKS_WRITE",
+                         "the run in flight holds the authority: %s" % observed["write_refused"])
+        self.assertEqual(observed["state_after_write"], observed["broken_state"],
+                         "the refused write entry wrote no state byte")
+        self.assertEqual(observed["journal_after_write"], observed["original_journal"],
+                         "the refused write entry wrote no journal byte")
+        self.assertEqual(observed["temp_after_write"], [],
+                         "the refused write entry left no temporary file")
+
+    def test_a_starting_slot_whose_capture_is_not_the_reserved_one_is_refused(self):
+        """The capture of a run in flight is the capture of its reservation.
+
+        The premise is the real one: the reservation of a real run is
+        committed and its recorder was never created, so the slot of that
+        run is STARTING and it has no terminal anchor.  The shape of that
+        slot is legal and the run really has no terminal yet.
+
+        Only the **capture** of that slot becomes another legal
+        identifier.  The slot is then not the slot of the reservation that
+        the history holds for that run, and the status names the
+        reservation instead of reading the slot as a run in flight.
+        """
+        observed = self.run_with_a_live_slot_that_is_broken(
+            lambda slot: slot.__setitem__("capture_basename", "capture-other"))
+        status = observed["status"]
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the broken relation is not an executable authority: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the reservation of the current slot cannot be proved"
+                            in problem for problem in problems),
+                        "the status names the reservation: %s" % problems)
+        self.assertFalse(any("the capture of the current slot is not an identifier"
+                             in problem for problem in problems),
+                         "the shape of that field is legal: %s" % problems)
+        self.assertEqual(observed["state_after_status"], observed["broken_state"],
+                         "the status wrote no state byte")
+        self.assertEqual(observed["journal_after_status"], observed["original_journal"],
+                         "the status wrote no journal byte")
+        self.assertIsNotNone(observed["cancel_refused"],
+                             "the cancellation is refused: %s" % observed["cancel_result"])
+        self.assertEqual(observed["cancel_refused"].reason, "SLOT_ANCHOR_UNRESOLVED",
+                         "the broken reservation refuses the request: %s"
+                         % observed["cancel_refused"])
+        self.assertEqual(observed["state_after_cancel"], observed["broken_state"],
+                         "the refused cancellation wrote no state byte")
+        self.assertEqual(observed["journal_after_cancel"], observed["original_journal"],
+                         "the refused cancellation wrote no journal byte")
+
+    def test_a_starting_slot_without_a_reservation_is_refused(self):
+        """A slot of a run that the history never reserved is a broken relation.
+
+        The premise is the real one: the reservation of a real run is
+        committed and its recorder was never created, so the slot of that
+        run is STARTING and it has no terminal anchor.  Only the **run id**
+        of that slot becomes another legal identifier: the history holds
+        no run-starting of that run at all, so the source of the
+        responsibility of that slot cannot be proved.
+
+        That is a different obligation from the one of a reservation that
+        does not agree with the slot, and the status names it as such: no
+        anchor and no terminal are invented for the slot and the
+        responsibility is not cleared.
+        """
+        observed = self.run_with_a_live_slot_that_is_broken(
+            lambda slot: slot.__setitem__("run_id", "run-absent"))
+        status = observed["status"]
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the broken relation is not an executable authority: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any("the current slot has no reservation of its run"
+                            in problem for problem in problems),
+                        "the status names the missing reservation: %s" % problems)
+        self.assertFalse(any("the reservation of the current slot cannot be proved"
+                             in problem for problem in problems),
+                         "the reservation exists and it disagrees, it is not absent: %s"
+                         % problems)
+        self.assertEqual(observed["state_after_status"], observed["broken_state"],
+                         "the status wrote no state byte")
+        self.assertEqual(observed["journal_after_status"], observed["original_journal"],
+                         "the status wrote no journal byte")
+        # The cancellation of that run is refused by the earlier gate of the
+        # run that is not found: that refusal is not the reservation gate
+        # and it is not counted as one.
+        self.assertIsNotNone(observed["cancel_refused"],
+                             "the cancellation is refused: %s" % observed["cancel_result"])
+        self.assertEqual(observed["cancel_refused"].reason, "RUN_NOT_FOUND",
+                         "the run of that request is not the run of the slot: %s"
+                         % observed["cancel_refused"])
+        self.assertEqual(observed["state_after_cancel"], observed["broken_state"],
+                         "the refused cancellation wrote no state byte")
+        self.assertEqual(observed["journal_after_cancel"], observed["original_journal"],
+                         "the refused cancellation wrote no journal byte")
+
+    # ------------------------------------------------------------------
+    # P073-02: the publication proves the reservation of the anchor on
+    # the prefix that its first read proved
+    # ------------------------------------------------------------------
+
+    def test_the_publication_refuses_a_reservation_that_agrees_with_no_slot(self):
+        """The publication proves the reservation of the anchor before it reads.
+
+        The premise is the real one: the terminal is committed, a legal
+        late cancellation of the same anchor stands between the terminal
+        and the publication, the receipt of the run is really written and
+        its first digest after that write is really verified.  Only then,
+        in the window between that verification and the publication lock,
+        the **command** of the committed run-starting becomes another legal
+        name.  The sequence, the previous head, the event id, the head,
+        the slot, the terminal, the receipt and every artefact of the run
+        stay exactly as they were.
+
+        The publication reads the artefacts of the run only after it proved
+        that the anchor of the slot belongs to the reservation that the
+        same prefix holds.  The reservation no longer agrees with the
+        slot, so the publication refuses it before it reads one piece of
+        evidence of the run.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: None,
+            lambda detail: detail.__setitem__("command_id", "direct-other"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the reservation of the current slot cannot be proved",
+            injected_journal=observed["injected_journal"])
+        # The broken reservation really is the one of the committed run and
+        # the prefix of the journal is still continuous.
+        records = [json.loads(line) for line in
+                   observed["after_run_journal"].decode("utf-8").splitlines() if line.strip()]
+        starting = [record for record in records
+                    if record.get("action") == "run-starting"]
+        self.assertEqual(len(starting), 1,
+                         "the run was really reserved once: %s" % records)
+        self.assertEqual((starting[0].get("detail") or {}).get("command_id"),
+                         "direct-other",
+                         "the reservation of the run is the broken one: %s" % starting[0])
+        self.assertEqual([record.get("sequence") for record in records],
+                         list(range(1, len(records) + 1)),
+                         "the prefix of the journal is still continuous: %s" % records)
+        for record in records:
+            self.assertTrue(record.get("event_id"),
+                            "every record keeps its identity: %s" % record)
+
+    def test_the_publication_refuses_a_reservation_with_another_capture(self):
+        """The capture of the reservation is proved before the publication reads.
+
+        The premise is the real one: the terminal is committed, a legal
+        late cancellation of the same anchor stands between the terminal
+        and the publication, the receipt of the run is really written and
+        its first digest after that write is really verified.  Only then,
+        in the window between that verification and the publication lock,
+        the **capture** of the committed run-starting becomes another legal
+        identifier.  Everything else stays exactly as it was.
+
+        The publication refuses the reservation before it reads one piece
+        of evidence of the run, and the refusal names the reservation.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: None,
+            lambda detail: detail.__setitem__("basename", "capture-other"))
+        self.assert_the_publication_refused_the_broken_slot(
+            observed, "SLOT_ANCHOR_UNRESOLVED",
+            "the reservation of the current slot cannot be proved",
+            injected_journal=observed["injected_journal"])
+        records = [json.loads(line) for line in
+                   observed["after_run_journal"].decode("utf-8").splitlines() if line.strip()]
+        starting = [record for record in records
+                    if record.get("action") == "run-starting"]
+        self.assertEqual(len(starting), 1,
+                         "the run was really reserved once: %s" % records)
+        self.assertEqual((starting[0].get("detail") or {}).get("basename"),
+                         "capture-other",
+                         "the reservation of the run is the broken one: %s" % starting[0])
+        self.assertEqual([record.get("sequence") for record in records],
+                         list(range(1, len(records) + 1)),
+                         "the prefix of the journal is still continuous: %s" % records)
+
+
+    def test_the_publication_of_an_unchanged_reservation_reads_the_artefacts(self):
+        """The same window with an unchanged reservation really reads the artefacts.
+
+        The premise is the real one: the terminal is committed, a legal
+        late cancellation of the same anchor stands between the terminal
+        and the publication, the receipt of the run is really written and
+        its first digest after that write is really verified.  Nothing is
+        broken in that window: the slot and the reservation of the run
+        keep their values.
+
+        The publication really reads the artefacts of the run there and it
+        really publishes.  That is the control of the probe: a reader that
+        never counts a read of the artefacts of the run would make the
+        refusal of a broken reservation vacuous.
+        """
+        observed = self.run_with_a_current_slot_that_is_broken(
+            lambda slot: None, tripwire=False)
+        payload = observed["payload"]
+        self.assertEqual(observed["code"], 0,
+                         "the publication of an unchanged reservation succeeds: %s" % payload)
+        self.assertTrue(payload.get("admitted"),
+                        "the run is really admitted: %s" % payload)
+        self.assertEqual(observed["injected"], 1,
+                         "the window really opened: %s" % observed)
+        self.assertEqual(observed["first_sha"], observed["producer_sha"],
+                         "the first digest of the receipt is the digest of the producer: %s"
+                         % observed)
+        self.assertTrue(observed["reads"],
+                        "the publication really read the artefacts of the run: %s"
+                        % observed["reads"])
+        records = [json.loads(line) for line in
+                   observed["after_run_journal"].decode("utf-8").splitlines() if line.strip()]
+        actions = [record.get("action") for record in records]
+        self.assertIn("run-admitted", actions,
+                      "the admission event is really written: %s" % actions)
+        state = json.loads(observed["after_run_state"].decode("utf-8"))
+        self.assertEqual(state.get("admission"), "READY",
+                         "the authority is really published: %s" % state)
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waits for the returned child exactly once: %s"
+                         % self.fake.waits)
 
 
 if __name__ == "__main__":

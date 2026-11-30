@@ -1,0 +1,298 @@
+test_a_bootstrap_slot_without_an_authority_is_judged_by_its_approved_chain (__main__.ChainCase.test_a_bootstrap_slot_without_an_authority_is_judged_by_its_approved_chain)
+A bootstrap slot needs no authority: its own chain is the evidence. ... ok
+test_a_broken_authority_is_refused_and_never_raises (__main__.ChainCase.test_a_broken_authority_is_refused_and_never_raises)
+Every broken authority shape is refused by the checker entry itself. ... ok
+test_a_broken_journal_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_broken_journal_stops_the_reading_of_the_evidence)
+A journal that is broken is refused before any evidence is read. ... ok
+test_a_broken_original_stops_the_reading_of_the_sidecar (__main__.ChainCase.test_a_broken_original_stops_the_reading_of_the_sidecar)
+An original that disagrees with the command ends its branch. ... ok
+test_a_broken_packet_binding_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_broken_packet_binding_stops_the_reading_of_the_evidence)
+A broken global binding of the packet ends the whole check. ... ok
+test_a_broken_stage_root_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_broken_stage_root_stops_the_reading_of_the_evidence)
+A stage whose root leaves the var area ends the branch at once. ... ok
+test_a_capture_piece_that_cannot_be_closed_is_unreadable_and_not_missing (__main__.ChainCase.test_a_capture_piece_that_cannot_be_closed_is_unreadable_and_not_missing)
+A capture piece that cannot be closed is unreadable, not missing. ... ok
+test_a_capture_piece_that_leaves_the_recorder_directory_is_refused (__main__.ChainCase.test_a_capture_piece_that_leaves_the_recorder_directory_is_refused)
+A capture piece that is a link out of the recorder directory is never read. ... ok
+test_a_case_that_is_not_allocated_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_case_that_is_not_allocated_stops_the_reading_of_the_evidence)
+An allocation that does not cover the case ends its branch. ... ok
+test_a_case_with_a_broken_head_is_not_read (__main__.ChainCase.test_a_case_with_a_broken_head_is_not_read)
+A case whose head is refused does not have its evidence read. ... ok
+test_a_certified_terminal_that_is_no_longer_the_slot_contradicts_its_exit (__main__.ChainCase.test_a_certified_terminal_that_is_no_longer_the_slot_contradicts_its_exit)
+A certified terminal keeps the wait that its exit implies. ... ok
+test_a_changed_original_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_changed_original_piece_is_refused_by_the_real_checker)
+The sidecar is bound to the actual bytes of the original pieces. ... ok
+test_a_checker_ancestor_that_cannot_be_inspected_is_closed_exactly_once (__main__.ChainCase.test_a_checker_ancestor_that_cannot_be_inspected_is_closed_exactly_once)
+A descriptor of the checker is registered before it is inspected. ... ok
+test_a_checker_read_whose_ancestor_cannot_be_closed_is_refused (__main__.ChainCase.test_a_checker_read_whose_ancestor_cannot_be_closed_is_refused)
+A checker read whose descriptors cannot all be closed is refused. ... ok
+test_a_committed_chain_whose_two_records_carry_the_same_illegal_phase_is_refused (__main__.ChainCase.test_a_committed_chain_whose_two_records_carry_the_same_illegal_phase_is_refused)
+A phase that the runner never produces is refused by its own shape. ... ok
+test_a_committed_late_cancel_whose_anchor_is_broken_is_refused (__main__.ChainCase.test_a_committed_late_cancel_whose_anchor_is_broken_is_refused)
+Every committed late cancellation names a terminal that really exists. ... ok
+test_a_committed_unsettled_successor_whose_anchor_is_lost_is_refused (__main__.ChainCase.test_a_committed_unsettled_successor_whose_anchor_is_lost_is_refused)
+A run that really closed keeps the anchor of the terminal it committed. ... ok
+test_a_contradictory_authority_slot_stops_the_reading_of_the_evidence (__main__.ChainCase.test_a_contradictory_authority_slot_stops_the_reading_of_the_evidence)
+A slot that contradicts the authority is refused before any evidence. ... ok
+test_a_credential_that_does_not_report_the_assertion_never_reads_the_receipt (__main__.ChainCase.test_a_credential_that_does_not_report_the_assertion_never_reads_the_receipt)
+A credential that did not reach the assertion ends the branch of its run. ... ok
+test_a_credential_that_is_bound_to_another_release_never_reads_its_receipt (__main__.ChainCase.test_a_credential_that_is_bound_to_another_release_never_reads_its_receipt)
+The qualification of a credential is decided before its receipt. ... ok
+test_a_credential_that_is_not_an_object_ends_the_branch (__main__.ChainCase.test_a_credential_that_is_not_an_object_ends_the_branch)
+A credential that is not an object is refused before the receipt. ... ok
+test_a_credential_that_names_another_sidecar_never_reads_its_receipt (__main__.ChainCase.test_a_credential_that_names_another_sidecar_never_reads_its_receipt)
+The sidecar that the credential names is decided before the receipt. ... ok
+test_a_credential_whose_cleanup_differs_from_the_sidecar_is_refused (__main__.ChainCase.test_a_credential_whose_cleanup_differs_from_the_sidecar_is_refused)
+The cleanup of the credential is the cleanup of the sidecar. ... ok
+test_a_credential_with_the_digests_of_another_capture_never_reads_its_receipt (__main__.ChainCase.test_a_credential_with_the_digests_of_another_capture_never_reads_its_receipt)
+The digests of the capture that the credential carries are decided ... ok
+test_a_dangling_authority_state_is_refused_without_reading_the_evidence (__main__.ChainCase.test_a_dangling_authority_state_is_refused_without_reading_the_evidence)
+A state entry that is a link is never read through. ... ok
+test_a_history_whose_no_child_run_is_not_an_identifier_is_refused_before_any_evidence (__main__.ChainCase.test_a_history_whose_no_child_run_is_not_an_identifier_is_refused_before_any_evidence)
+The run of a terminal that never had a child is a real run. ... ok
+test_a_journal_record_without_a_detail_is_refused (__main__.ChainCase.test_a_journal_record_without_a_detail_is_refused)
+A journal record without a detail is a broken record. ... ok
+test_a_kept_request_that_contradicts_its_event_is_refused (__main__.ChainCase.test_a_kept_request_that_contradicts_its_event_is_refused)
+The request that the authority keeps is the one of the event. ... ok
+test_a_kept_request_that_names_another_owner_is_refused (__main__.ChainCase.test_a_kept_request_that_names_another_owner_is_refused)
+The owner of a request is the owner of the run that it names. ... ok
+test_a_kept_request_without_a_committed_cancellation_is_refused (__main__.ChainCase.test_a_kept_request_without_a_committed_cancellation_is_refused)
+Every request that the authority kept is the one of an event. ... ok
+test_a_late_cancel_of_a_terminal_that_never_settled_is_refused (__main__.ChainCase.test_a_late_cancel_of_a_terminal_that_never_settled_is_refused)
+A late cancellation names a terminal that can really receive one. ... ok
+test_a_late_cancel_with_a_float_anchor_sequence_is_refused (__main__.ChainCase.test_a_late_cancel_with_a_float_anchor_sequence_is_refused)
+A committed late cancellation with a float anchor is refused. ... ok
+test_a_late_cancellation_is_bound_to_its_run_and_sequence (__main__.ChainCase.test_a_late_cancellation_is_bound_to_its_run_and_sequence)
+A late cancellation names the run and the sequence of its terminal. ... ok
+test_a_linked_authority_is_refused_without_reading_the_evidence (__main__.ChainCase.test_a_linked_authority_is_refused_without_reading_the_evidence)
+An authority that is a link out of the project is never read. ... ok
+test_a_no_child_authority_keeps_the_old_package_verifiable (__main__.ChainCase.test_a_no_child_authority_keeps_the_old_package_verifiable)
+A no child authority does not take the old package down. ... ok
+test_a_no_child_terminal_without_a_valid_run_is_refused_before_any_evidence (__main__.ChainCase.test_a_no_child_terminal_without_a_valid_run_is_refused_before_any_evidence)
+The run of a terminal that never had a child is a real run. ... ok
+test_a_pending_audit_refuses_every_piece_of_evidence (__main__.ChainCase.test_a_pending_audit_refuses_every_piece_of_evidence)
+Any pending audit refuses the history, even when the lock is gone. ... ok
+test_a_pinned_row_that_cannot_be_read_is_refused_as_unreadable (__main__.ChainCase.test_a_pinned_row_that_cannot_be_read_is_refused_as_unreadable)
+A pinned file that exists but cannot be read is refused. ... ok
+test_a_predecessor_of_another_type_is_refused_before_any_evidence (__main__.ChainCase.test_a_predecessor_of_another_type_is_refused_before_any_evidence)
+The predecessor of a record is a strict head before it is compared. ... ok
+test_a_publication_that_committed_and_then_failed_is_still_admitted (__main__.ChainCase.test_a_publication_that_committed_and_then_failed_is_still_admitted)
+A publication that really committed is usable by the successor. ... ok
+test_a_publication_whose_admission_binds_no_terminal_is_refused_before_any_evidence (__main__.ChainCase.test_a_publication_whose_admission_binds_no_terminal_is_refused_before_any_evidence)
+A committed publication is proved by the admission event that published it. ... ok
+test_a_publication_whose_admission_carries_another_identity_is_refused_before_any_evidence (__main__.ChainCase.test_a_publication_whose_admission_carries_another_identity_is_refused_before_any_evidence)
+The admission carries the complete identity of the run it publishes. ... ok
+test_a_publication_whose_admission_declares_no_real_receipt_is_refused_before_any_evidence (__main__.ChainCase.test_a_publication_whose_admission_declares_no_real_receipt_is_refused_before_any_evidence)
+The proof of a publication declares the receipt of that run. ... ok
+test_a_publication_whose_admission_is_another_action_is_refused_before_any_evidence (__main__.ChainCase.test_a_publication_whose_admission_is_another_action_is_refused_before_any_evidence)
+A committed publication is proved by the admission event that published it. ... ok
+test_a_published_history_whose_terminal_carries_another_identity_is_refused_before_any_evidence (__main__.ChainCase.test_a_published_history_whose_terminal_carries_another_identity_is_refused_before_any_evidence)
+The committed history binds the terminal and the admission of one run. ... ok
+test_a_published_run_stays_verifiable_after_a_wait_that_failed (__main__.ChainCase.test_a_published_run_stays_verifiable_after_a_wait_that_failed)
+A successor whose wait failed does not take the evidence of the old packet away. ... ok
+test_a_published_run_stays_verifiable_after_an_unsettled_successor (__main__.ChainCase.test_a_published_run_stays_verifiable_after_an_unsettled_successor)
+An unsettled successor does not take the evidence of the old packet away. ... ok
+test_a_published_slot_anchored_to_another_action_is_refused_before_any_evidence (__main__.ChainCase.test_a_published_slot_anchored_to_another_action_is_refused_before_any_evidence)
+The current slot of the authority is bound to the terminal that qualified. ... ok
+test_a_published_slot_whose_generation_is_a_boolean_is_refused (__main__.ChainCase.test_a_published_slot_whose_generation_is_a_boolean_is_refused)
+A boolean is not the integer generation of that terminal. ... ok
+test_a_published_slot_whose_generation_is_a_float_is_refused (__main__.ChainCase.test_a_published_slot_whose_generation_is_a_float_is_refused)
+A float is not the integer generation of that terminal. ... ok
+test_a_published_slot_whose_generation_is_the_same_integer_is_accepted (__main__.ChainCase.test_a_published_slot_whose_generation_is_the_same_integer_is_accepted)
+The same strict integer generation is the generation of that run. ... ok
+test_a_published_slot_without_the_exit_of_its_run_is_refused_before_any_evidence (__main__.ChainCase.test_a_published_slot_without_the_exit_of_its_run_is_refused_before_any_evidence)
+A committed publication carries the strict exits of its run. ... ok
+test_a_raw_write_error_keeps_the_wait_and_the_responsibility (__main__.ChainCase.test_a_raw_write_error_keeps_the_wait_and_the_responsibility) ... ok
+test_a_receipt_that_names_another_sidecar_is_refused (__main__.ChainCase.test_a_receipt_that_names_another_sidecar_is_refused)
+The receipt of a run names the sidecar of that very run. ... ok
+test_a_receipt_with_a_bad_integer_ends_the_branch_of_that_run (__main__.ChainCase.test_a_receipt_with_a_bad_integer_ends_the_branch_of_that_run)
+A refused receipt ends the branch of that run and not another one. ... ok
+test_a_receipt_with_a_boolean_inner_exit_is_refused (__main__.ChainCase.test_a_receipt_with_a_boolean_inner_exit_is_refused)
+The receipt of a run that declares a boolean exit is refused. ... ok
+test_a_receipt_with_a_boolean_outer_wait_is_refused (__main__.ChainCase.test_a_receipt_with_a_boolean_outer_wait_is_refused)
+The outer wait of the receipt is a strict integer. ... ok
+test_a_receipt_with_a_sequence_of_another_type_is_refused (__main__.ChainCase.test_a_receipt_with_a_sequence_of_another_type_is_refused)
+The sequence of the receipt is a strict integer before it is compared. ... ok
+test_a_receipt_without_a_committed_admission_is_refused (__main__.ChainCase.test_a_receipt_without_a_committed_admission_is_refused)
+A legal terminal without its own publication is refused precisely. ... ok
+test_a_recorder_behind_a_link_is_refused_by_the_checker (__main__.ChainCase.test_a_recorder_behind_a_link_is_refused_by_the_checker)
+A recorder behind a link is not the recorder of this project. ... ok
+test_a_refused_sidecar_stops_the_reading_of_the_credential (__main__.ChainCase.test_a_refused_sidecar_stops_the_reading_of_the_credential)
+A sidecar that is refused ends the branch below it. ... ok
+test_a_repeated_request_id_is_refused_before_the_commit (__main__.ChainCase.test_a_repeated_request_id_is_refused_before_the_commit)
+A request that takes the id of another one is refused before it writes. ... ok
+test_a_run_whose_assertion_was_not_reached_is_never_published (__main__.ChainCase.test_a_run_whose_assertion_was_not_reached_is_never_published)
+The expected exit alone does not publish a run without its assertion. ... ok
+test_a_run_whose_assertion_was_reached_is_published (__main__.ChainCase.test_a_run_whose_assertion_was_reached_is_published)
+The positive control of the qualification: the assertion is reached. ... ok
+test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker (__main__.ChainCase.test_a_run_without_an_exact_slot_match_is_refused_by_the_real_checker) ... ok
+test_a_run_without_its_credential_is_refused (__main__.ChainCase.test_a_run_without_its_credential_is_refused)
+A successful run is bound to the credential it really produced. ... ok
+test_a_runtime_slot_without_an_authority_is_refused_before_its_evidence_is_read (__main__.ChainCase.test_a_runtime_slot_without_an_authority_is_refused_before_its_evidence_is_read)
+A runtime slot needs the committed authority of this project. ... ok
+test_a_runtime_wrapper_without_its_whole_identity_is_refused (__main__.ChainCase.test_a_runtime_wrapper_without_its_whole_identity_is_refused)
+The wrapper epoch carries the whole identity of the wrapper. ... ok
+test_a_sidecar_that_declares_no_digest_for_a_file_that_cannot_be_read_is_refused (__main__.ChainCase.test_a_sidecar_that_declares_no_digest_for_a_file_that_cannot_be_read_is_refused)
+A file that cannot be read is a refusal and not an absent digest. ... ok
+test_a_sidecar_that_does_not_prove_the_identity_is_refused (__main__.ChainCase.test_a_sidecar_that_does_not_prove_the_identity_is_refused)
+The runtime sidecar must prove the identity of its recorder. ... ok
+test_a_single_changed_identity_field_of_the_admission_is_refused (__main__.ChainCase.test_a_single_changed_identity_field_of_the_admission_is_refused)
+Every identity field of the admission event is bound on its own. ... ok
+test_a_single_changed_identity_field_of_the_terminal_is_refused (__main__.ChainCase.test_a_single_changed_identity_field_of_the_terminal_is_refused)
+Every identity field of the terminal event is bound on its own. ... ok
+test_a_slot_anchor_of_another_sequence_is_refused (__main__.ChainCase.test_a_slot_anchor_of_another_sequence_is_refused)
+The anchor of the slot is an event of the committed history. ... ok
+test_a_slot_of_an_unknown_phase_is_refused_before_any_evidence (__main__.ChainCase.test_a_slot_of_an_unknown_phase_is_refused_before_any_evidence)
+A slot of a phase that the contract does not know is refused. ... ok
+test_a_slot_with_a_publication_of_another_type_is_refused_before_any_evidence (__main__.ChainCase.test_a_slot_with_a_publication_of_another_type_is_refused_before_any_evidence)
+A publication of the slot of another type is refused. ... ok
+test_a_source_and_a_protected_input_that_both_declare_no_digest_are_refused (__main__.ChainCase.test_a_source_and_a_protected_input_that_both_declare_no_digest_are_refused)
+Two absent digests do not cancel each other out. ... ok
+test_a_stage_release_whose_root_leaves_the_var_area_is_refused (__main__.ChainCase.test_a_stage_release_whose_root_leaves_the_var_area_is_refused)
+The bad-root stage is cited consistently, so the root check is really reached. ... ok
+test_a_state_of_another_phase_or_head_is_refused_before_any_evidence (__main__.ChainCase.test_a_state_of_another_phase_or_head_is_refused_before_any_evidence)
+A phase or a head of another type is refused and never compared. ... ok
+test_a_state_that_is_no_child_and_published_is_refused_before_any_evidence (__main__.ChainCase.test_a_state_that_is_no_child_and_published_is_refused_before_any_evidence)
+A published slot of a run that never had a child is refused. ... ok
+test_a_state_without_the_pending_audit_field_is_refused (__main__.ChainCase.test_a_state_without_the_pending_audit_field_is_refused)
+A state that does not carry the pending audit is refused. ... ok
+test_a_substituted_stage_release_is_refused (__main__.ChainCase.test_a_substituted_stage_release_is_refused)
+A stage release that is replaced by another file is refused as well. ... ok
+test_a_tampered_capture_piece_is_refused_by_the_real_checker (__main__.ChainCase.test_a_tampered_capture_piece_is_refused_by_the_real_checker) ... ok
+test_a_terminal_anchor_that_names_another_event_of_the_same_run_is_refused (__main__.ChainCase.test_a_terminal_anchor_that_names_another_event_of_the_same_run_is_refused)
+The anchor of a published slot may not name another event of its run. ... ok
+test_a_terminal_event_with_a_boolean_inner_exit_is_refused (__main__.ChainCase.test_a_terminal_event_with_a_boolean_inner_exit_is_refused)
+A boolean is not the integer zero. ... ok
+test_a_terminal_of_a_run_that_never_started_a_child_is_a_legal_history (__main__.ChainCase.test_a_terminal_of_a_run_that_never_started_a_child_is_a_legal_history)
+The terminal of a run that never started a child has its own shape. ... ok
+test_a_terminal_that_carries_another_exit_is_refused_before_any_evidence (__main__.ChainCase.test_a_terminal_that_carries_another_exit_is_refused_before_any_evidence)
+The exits of a terminal are the facts that the owner of the run observed. ... ok
+test_a_terminal_that_never_qualified_does_not_break_the_history (__main__.ChainCase.test_a_terminal_that_never_qualified_does_not_break_the_history)
+A terminal whose exit was never observed does not break the history. ... ok
+test_a_terminal_with_a_broken_metadata_claim_is_refused_before_any_evidence (__main__.ChainCase.test_a_terminal_with_a_broken_metadata_claim_is_refused_before_any_evidence)
+The exception of an unobserved exit has an exact shape. ... ok
+test_a_terminal_without_its_exit_or_generation_is_refused_before_any_evidence (__main__.ChainCase.test_a_terminal_without_its_exit_or_generation_is_refused_before_any_evidence)
+The detail of a terminal has a required shape. ... ok
+test_a_wrapper_without_a_list_of_missing_fields_is_refused (__main__.ChainCase.test_a_wrapper_without_a_list_of_missing_fields_is_refused)
+The wrapper epoch names what it could not observe as a list. ... ok
+test_a_writing_phase_without_a_lease_is_refused_before_any_evidence_is_read (__main__.ChainCase.test_a_writing_phase_without_a_lease_is_refused_before_any_evidence_is_read)
+A writing authority without a lease is refused by the checker. ... ok
+test_a_wrong_credential_declaration_stops_the_reading_of_the_credential (__main__.ChainCase.test_a_wrong_credential_declaration_stops_the_reading_of_the_credential)
+A failure artefact that points at another run ends its branch. ... ok
+test_an_admission_event_that_names_another_receipt_is_refused (__main__.ChainCase.test_an_admission_event_that_names_another_receipt_is_refused)
+The admission event names the receipt of that run. ... ok
+test_an_admission_with_a_broken_nested_anchor_is_refused_before_any_evidence (__main__.ChainCase.test_an_admission_with_a_broken_nested_anchor_is_refused_before_any_evidence)
+The nested anchor of a publication is the identity of its terminal. ... ok
+test_an_after_return_identity_read_error_keeps_the_wait (__main__.ChainCase.test_an_after_return_identity_read_error_keeps_the_wait) ... ok
+test_an_authority_state_that_cannot_be_read_is_refused_before_any_evidence (__main__.ChainCase.test_an_authority_state_that_cannot_be_read_is_refused_before_any_evidence)
+A state that cannot be read is refused before any evidence. ... ok
+test_an_authority_state_that_changes_during_the_check_is_refused (__main__.ChainCase.test_an_authority_state_that_changes_during_the_check_is_refused)
+The state of the check must be the state that was read at its start. ... ok
+test_an_authority_that_appears_during_the_check_is_refused (__main__.ChainCase.test_an_authority_that_appears_during_the_check_is_refused)
+An authority that appears between two stable snapshots is refused. ... ok
+test_an_authority_with_a_sequence_that_is_not_an_integer_is_refused (__main__.ChainCase.test_an_authority_with_a_sequence_that_is_not_an_integer_is_refused)
+A sequence that is not a strict integer is refused, not compared. ... ok
+test_an_open_publication_whose_terminal_carries_an_illegal_phase_is_refused_before_any_evidence (__main__.ChainCase.test_an_open_publication_whose_terminal_carries_an_illegal_phase_is_refused_before_any_evidence)
+The phase of a run is a fact of the run itself. ... ok
+test_an_open_publication_whose_terminal_carries_another_identity_is_refused_before_any_evidence (__main__.ChainCase.test_an_open_publication_whose_terminal_carries_another_identity_is_refused_before_any_evidence)
+An open publication binds its slot to the terminal of the run. ... ok
+test_an_unresolved_authority_stops_the_reading_of_the_evidence (__main__.ChainCase.test_an_unresolved_authority_stops_the_reading_of_the_evidence)
+An authority that cannot be read stops the check before the evidence. ... ok
+test_an_unsettled_resource_never_yields_a_verified_credential (__main__.ChainCase.test_an_unsettled_resource_never_yields_a_verified_credential) ... ok
+test_an_unsettled_successor_whose_anchor_claims_no_child_is_refused (__main__.ChainCase.test_an_unsettled_successor_whose_anchor_claims_no_child_is_refused)
+The anchor of a slot and the child fact of that slot are one fact. ... ok
+test_an_unsettled_successor_whose_terminal_contradicts_its_slot_is_refused (__main__.ChainCase.test_an_unsettled_successor_whose_terminal_contradicts_its_slot_is_refused)
+The slot of an unsettled run holds the same observation as its terminal. ... ok
+test_the_bootstrap_observation_binds_its_epoch_and_its_identity (__main__.ChainCase.test_the_bootstrap_observation_binds_its_epoch_and_its_identity)
+The bootstrap observation carries the facts of the fixed observer. ... ok
+test_the_chain_uses_the_project_var_area_and_no_second_authority (__main__.ChainCase.test_the_chain_uses_the_project_var_area_and_no_second_authority)
+The current L3 shape enters the producer and is admitted by the real checker. ... ok
+test_the_checker_admits_the_old_package_of_a_live_authority (__main__.ChainCase.test_the_checker_admits_the_old_package_of_a_live_authority)
+A run in flight does not take the old package down. ... ok
+test_the_checker_refuses_a_live_slot_whose_command_is_not_a_name (__main__.ChainCase.test_the_checker_refuses_a_live_slot_whose_command_is_not_a_name)
+A live slot carries the same identity as any other slot. ... ok
+test_the_checker_refuses_a_live_slot_whose_reservation_does_not_match (__main__.ChainCase.test_the_checker_refuses_a_live_slot_whose_reservation_does_not_match)
+A live slot must be the slot of the reservation that the history holds. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_boolean (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_boolean)
+A boolean is not the integer generation of that slot. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_float (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_float)
+A float is not the integer generation of that slot. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_string (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_generation_is_a_string)
+A string is not the integer generation of that slot. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_generation_is_negative (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_generation_is_negative)
+A negative generation is not the generation of a release. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_run_id_is_empty (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_run_id_is_empty)
+An empty run is not the run of that slot. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_run_id_is_not_an_identifier (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_run_id_is_not_an_identifier)
+A run of another syntax is not the run of that slot. ... ok
+test_the_checker_refuses_a_no_child_slot_whose_run_id_is_null (__main__.ChainCase.test_the_checker_refuses_a_no_child_slot_whose_run_id_is_null)
+A null run is not the run of that slot. ... ok
+test_the_checker_refuses_a_runtime_chain_while_a_successor_holds_the_lock (__main__.ChainCase.test_the_checker_refuses_a_runtime_chain_while_a_successor_holds_the_lock)
+A successor that holds the lock closes the chain for the checker. ... ok
+test_the_checker_refuses_an_anchor_of_an_older_generation (__main__.ChainCase.test_the_checker_refuses_an_anchor_of_an_older_generation)
+The anchor of the current slot must be the terminal of this reservation. ... ok
+test_the_committed_state_must_agree_with_the_committed_head (__main__.ChainCase.test_the_committed_state_must_agree_with_the_committed_head)
+The committed state and the committed head are one fact. ... ok
+test_the_credential_binds_the_run_and_the_sidecar (__main__.ChainCase.test_the_credential_binds_the_run_and_the_sidecar)
+The credential of a successful run names its own run. ... ok
+test_the_helper_must_be_the_one_exact_helper_of_the_project (__main__.ChainCase.test_the_helper_must_be_the_one_exact_helper_of_the_project)
+The helper is bound to one exact path, not to a suffix. ... ok
+test_the_nested_identity_facts_are_strictly_typed (__main__.ChainCase.test_the_nested_identity_facts_are_strictly_typed)
+The nested identity facts are strictly typed before they are compared. ... ok
+test_the_occupancy_of_a_capture_piece_keeps_the_errno_of_its_lstat (__main__.ChainCase.test_the_occupancy_of_a_capture_piece_keeps_the_errno_of_its_lstat)
+The occupancy of a piece that cannot be observed keeps its facts. ... ok
+test_the_original_bootstrap_observation_is_still_admitted (__main__.ChainCase.test_the_original_bootstrap_observation_is_still_admitted)
+The original observation format still closes a historical stage. ... ok
+test_the_read_probe_sees_the_evidence_of_a_normal_chain (__main__.ChainCase.test_the_read_probe_sees_the_evidence_of_a_normal_chain)
+The same spy observes the evidence of a chain that is admitted. ... ok
+test_the_readers_of_the_checker_keep_the_facts_of_a_failure (__main__.ChainCase.test_the_readers_of_the_checker_keep_the_facts_of_a_failure)
+The readers of the checker keep the facts of a failure. ... ok
+test_the_real_runner_output_is_accepted_by_the_real_checker (__main__.ChainCase.test_the_real_runner_output_is_accepted_by_the_real_checker) ... ok
+test_the_receipt_binds_the_release_and_the_epoch (__main__.ChainCase.test_the_receipt_binds_the_release_and_the_epoch)
+The receipt names the stage, the owner and the epoch of its run. ... ok
+test_the_run_sidecar_is_refused_in_a_bootstrap_slot (__main__.ChainCase.test_the_run_sidecar_is_refused_in_a_bootstrap_slot)
+The runtime sidecar is not a bootstrap observation. ... ok
+test_the_sidecar_binds_its_owner_and_its_generation (__main__.ChainCase.test_the_sidecar_binds_its_owner_and_its_generation)
+The runtime sidecar names the owner and the generation of its run. ... ok
+test_the_sidecar_read_that_cannot_close_its_ancestor_keeps_the_errno (__main__.ChainCase.test_the_sidecar_read_that_cannot_close_its_ancestor_keeps_the_errno)
+The failure of the cleanup of a read reaches the problem of the sidecar. ... ok
+test_the_terminal_event_binds_the_real_sidecar_and_credential (__main__.ChainCase.test_the_terminal_event_binds_the_real_sidecar_and_credential)
+The committed terminal names the artefacts it really produced. ... ok
+test_the_two_sidecar_formats_are_not_interchangeable (__main__.ChainCase.test_the_two_sidecar_formats_are_not_interchangeable)
+A runtime sidecar is not a bootstrap observation. ... ok
+test_two_artefacts_that_agree_with_each_other_are_refused (__main__.ChainCase.test_two_artefacts_that_agree_with_each_other_are_refused)
+Two declarations that agree with each other are not the real bytes. ... ok
+test_a_ready_packet_exits_zero_and_never_claims_business_acceptance (__main__.HandoffCase.test_a_ready_packet_exits_zero_and_never_claims_business_acceptance) ... ok
+test_an_artefact_outside_the_derived_location_is_never_read (__main__.HandoffCase.test_an_artefact_outside_the_derived_location_is_never_read)
+An artefact outside the derived location is never read. ... ok
+test_proc0_14_a_missing_contract_binding_is_refused (__main__.HandoffCase.test_proc0_14_a_missing_contract_binding_is_refused) ... ok
+test_proc0_14_a_partial_or_trimmed_packet_is_refused (__main__.HandoffCase.test_proc0_14_a_partial_or_trimmed_packet_is_refused) ... ok
+test_proc0_14_an_unapproved_same_source_stage_release_is_refused (__main__.HandoffCase.test_proc0_14_an_unapproved_same_source_stage_release_is_refused) ... ok
+test_proc0_15_a_capture_from_another_case_is_refused (__main__.HandoffCase.test_proc0_15_a_capture_from_another_case_is_refused) ... ok
+test_the_cli_never_runs_without_the_external_trust_root (__main__.HandoffCase.test_the_cli_never_runs_without_the_external_trust_root) ... usage: check-delivery-spec.py [-h] [--release RELEASE]
+                              [--expected-release-sha256 EXPECTED_RELEASE_SHA256]
+                              [--packet PACKET] [--self-test]
+check-delivery-spec.py: error: --release, --expected-release-sha256 and --packet are required (only --self-test may run without the external MAIN trust root)
+ok
+test_the_complete_packet_is_admitted_for_review (__main__.HandoffCase.test_the_complete_packet_is_admitted_for_review) ... ok
+test_the_helper_barrier_refuses_a_link_in_its_own_path (__main__.HandoffCase.test_the_helper_barrier_refuses_a_link_in_its_own_path)
+No link of the whole ancestor chain is a barrier root of this project. ... ok
+test_the_helper_barrier_root_must_be_new_and_free_of_links (__main__.HandoffCase.test_the_helper_barrier_root_must_be_new_and_free_of_links)
+A barrier root is a new subroot and no level of it may be a link. ... ok
+test_the_helper_barrier_validation_is_bounded (__main__.HandoffCase.test_the_helper_barrier_validation_is_bounded)
+The barrier belongs to one real project and never leaves it. ... ok
+test_the_helper_marker_name_profile_is_exact (__main__.HandoffCase.test_the_helper_marker_name_profile_is_exact)
+The marker name is one exact profile: letters, digits, _ and - only. ... ok
+test_the_helper_refuses_a_link_at_every_level_of_the_chain (__main__.HandoffCase.test_the_helper_refuses_a_link_at_every_level_of_the_chain)
+A link in the project, in var, in the area or in the leaf is refused. ... ok
+test_the_helper_refuses_an_existing_barrier_root (__main__.HandoffCase.test_the_helper_refuses_an_existing_barrier_root)
+An existing ordinary directory is never reused as a barrier root. ... ok
+test_the_helper_refuses_an_unobservable_barrier_chain (__main__.HandoffCase.test_the_helper_refuses_an_unobservable_barrier_chain)
+An observation that cannot be made is never read as an absence. ... ok
+test_the_real_checker_self_test_completes_with_its_established_negatives (__main__.HandoffCase.test_the_real_checker_self_test_completes_with_its_established_negatives)
+The real self test must run to the end. ... ok
+
+----------------------------------------------------------------------
+Ran 151 tests in 73.360s
+
+OK
