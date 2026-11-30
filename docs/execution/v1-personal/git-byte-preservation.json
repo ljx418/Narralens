@@ -8,6 +8,10 @@
     "docs/execution/v1-personal/h3-native-video-schema.json",
     "docs/execution/v1-personal/install-personal-shortcut-001.json"
   ],
-  "fix": "folder-local .gitattributes * -text; re-add exact six original raw JSON files",
-  "business_source_unchanged": "fe665c32c491d2acc526fa4f05d334e58e436841"
+  "fix": "folder-local .gitattributes * -text + git add --renormalize on this tracked evidence folder; no global config/history edits",
+  "business_source_unchanged": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "index_original_byte_match": {
+    "files": 885,
+    "mismatches": []
+  }
 }

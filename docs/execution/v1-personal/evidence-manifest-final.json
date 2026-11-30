@@ -561,8 +561,8 @@
     },
     {
       "path": "git-byte-preservation.json",
-      "bytes": 671,
-      "sha256": "3f789396f69cb4090f2a7513597a183b793a7e2ed8d33ffa76d8452215c3f46d"
+      "bytes": 794,
+      "sha256": "e89aa4f6be0a25cee3012be1bcec671a73d418fcb6972335544b2e1c3443983f"
     },
     {
       "path": "h3-native-video-schema.json",
