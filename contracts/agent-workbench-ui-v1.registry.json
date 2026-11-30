@@ -8,9 +8,9 @@
   "frozen_cp_a0_files": "historical base preserved; additive personal-v1 definitions documented in CONTRACT_EXTENSIONS.md",
   "counting": {
     "frozen_host_http": 31,
-    "reviewed_adjunct_host_http": 6,
+    "reviewed_adjunct_host_http": 7,
     "additional_gateway_http": 2,
-    "note": "31 base Host route skeletons + 6 adjunct Host routes (including owner-scoped final delivery GET) + 2 Gateway aliases; final delivery uses the existing scoped binary alias, no third alias."
+    "note": "31 base Agent routes remain unchanged. This adjunct count covers 4 local-asset HTTP operations + review-media GET + final-delivery GET + pending-intakes GET. It does not count the separate owned-project navigation or workbench-session authentication routes; it is not the total Host HTTP count. Gateway aliases remain exactly 2."
   },
   "operation_allowlist": {
     "agent.v1": [

@@ -4,6 +4,8 @@ import type {
   HealthRead,
   Meta,
   ReviewDecision,
+  WorkflowRun,
+  RunAuthorization,
   ReviewPackage,
   ReviewPart,
   Workflow,
@@ -693,6 +695,14 @@ export class AgentWorkbenchClient {
     if (decision.package_version !== document.version) throw new Error("INVALID_REVIEW_DECISION");
     if (decision.run_id !== document.run_id) throw new Error("INVALID_REVIEW_DECISION");
     return decision;
+  }
+
+  async authorizeRun(run:WorkflowRun,meta:Meta):Promise<RunAuthorization>{
+    if(run.project_id!==this.projectId||run.workflow.template_id!=='personal-short-film'||!isMeta(meta))throw Error('INVALID_RUN_AUTHORIZATION');
+    const value=await this.#call<unknown>('agent.v1','workflow.run.authorize',{meta,project_id:this.projectId,run_id:run.run_id,scope_digest:run.scope_digest,choice:'authorize'});
+    const grant=validateDefinition<RunAuthorization>('RunAuthorization',value,'INVALID_RUN_AUTHORIZATION');
+    if(grant.scope.project_id!==this.projectId||grant.scope.run_id!==run.run_id||grant.scope_digest!==run.scope_digest||grant.state!=='active'||Date.parse(grant.expires_at)<=Date.now())throw Error('RUN_AUTHORIZATION_MISMATCH');
+    return grant;
   }
 
   /** The service health. A stale or missing sample is unknown, not ready. */

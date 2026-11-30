@@ -1004,12 +1004,17 @@ export class CreativeService {
       questions.push({ ...question.question_json, state });
     }
 
+    const currentConfirmation = tx.list("intake_confirmation", { intake_id: intakeId })
+      .filter(row => row.intake_version === intakeVersion && row.input_digest === version.input_digest
+        && row.principal_id === version.principal_id && row.channel === 'trusted_ui'
+        && row.action === 'project.create' && row.issued_at <= this.#now() && row.expires_at > this.#now())
+      .sort((a,b) => b.issued_at-a.issued_at || b.confirmation_id.localeCompare(a.confirmation_id))[0];
     const confirmation = tx.list("intake_confirmation", { intake_id: intakeId })
       .some((row) => row.intake_version === intakeVersion);
     const nextActions: string[] = [];
-    if (!confirmation) nextActions.push("confirm_brief");
+    if (!currentConfirmation) nextActions.push("confirm_brief");
     if (questions.some((question) => question.state === "open")) nextActions.push("answer_questions");
-    if (confirmation && !questions.some((question) => question.state === "open")) {
+    if (currentConfirmation && !questions.some((question) => question.state === "open")) {
       nextActions.push("create_project");
     }
 
@@ -1019,6 +1024,12 @@ export class CreativeService {
       brief: version.content_json,
       brief_sha256: version.input_digest,
       confirmed: confirmation,
+      ...(currentConfirmation ? {creation_decision: {
+        decision_id: currentConfirmation.confirmation_id, intake_id: intakeId, intake_version: intakeVersion,
+        brief_sha256: version.input_digest, choice: 'confirm_brief' as const,
+        issued_at: new Date(currentConfirmation.issued_at*1000).toISOString(),
+        expires_at: new Date(currentConfirmation.expires_at*1000).toISOString(),
+      }} : {}),
       next_actions: nextActions.slice(0, 8),
       questions,
       current_answers: currentAnswers,

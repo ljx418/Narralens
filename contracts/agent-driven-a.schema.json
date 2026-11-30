@@ -190,6 +190,9 @@
             "$ref": "#/$defs/QuestionAnswer"
           },
           "maxItems": 1000
+        },
+        "creation_decision": {
+          "$ref": "#/$defs/Decision"
         }
       },
       "required": [

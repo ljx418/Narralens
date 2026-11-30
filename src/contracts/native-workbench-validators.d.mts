@@ -15,3 +15,7 @@ export function agentReviewDecision(value:unknown):value is ReviewDecision;
 export function agentHealthRead(value:unknown):value is HealthRead;
 
 export function agentDelivery(value:unknown):value is import("./agent-driven-types.js").Delivery;
+
+export function agentIntake(value:unknown):value is import("./agent-driven-types.js").Intake;
+export function agentDecision(value:unknown):value is import("./agent-driven-types.js").Decision;
+export function agentRunAuthorization(value:unknown):value is import("./agent-driven-types.js").RunAuthorization;

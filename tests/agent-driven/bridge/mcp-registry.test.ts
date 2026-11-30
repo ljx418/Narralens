@@ -654,7 +654,7 @@ describe("A-MCP workbench UI registry", () => {
     expect(ui.format).toBe("narralens.gateway-ui-runtime-registry@1");
     expect(ui.counting).toEqual({
       frozen_host_http: 31,
-      reviewed_adjunct_host_http: 5,
+      reviewed_adjunct_host_http: 7,
       additional_gateway_http: 2,
       note: ui.counting.note,
     });

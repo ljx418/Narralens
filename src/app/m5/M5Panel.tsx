@@ -1,3 +1,4 @@
+import {PersonalRunControl} from '../observation/PersonalRunControl.js';
 import {DeliveryCard} from '../observation/DeliveryCard.js';
 import type {NativeWorkbenchProjection} from '../../contracts/created-workbench.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1638,7 +1639,7 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
     return <div className="m5-panel" data-narralens-panel="loading"><h2>Narralens</h2><p>正在读取工作台…</p></div>;
   }
 
-  return <div className="m5-panel" data-narralens-panel="ready" data-stage="refine" data-phase={projection.format==='narralens.created-workbench@1.0'?'not_started':ui.phase}
+  return <div className="m5-panel" data-narralens-panel="ready" data-stage="refine" data-phase={projection.format==='narralens.created-workbench@1.0'?(projection.frame_count>0?'saved':'not_started'):ui.phase}
     data-target={projection.project_id} data-revision={projection.revision}
     data-control-revision={projection.control_revision}
     data-selection-clip={selection?.clip_id ?? ""}
@@ -1660,6 +1661,7 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
         {...(observedAt === null ? {} : { observedAt })}
       />
     )}
+    {uiClient?<PersonalRunControl client={uiClient} run={context?.active_run??null} nowMs={nowMs}/>:null}
     {uiClient && workflow?.nodes.find(n=>n.node_id==='delivery')?.job_id ? <DeliveryCard client={uiClient} api={api} jobId={workflow.nodes.find(n=>n.node_id==='delivery')!.job_id!} /> : null}
     {observation === "" ? null : (
       <p className="nl-muted" data-nl-observation="unavailable" role="status">{observation}</p>
@@ -1682,7 +1684,7 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
     {projection.format === "narralens.created-workbench@1.0" ? (
       <section className="m5-section" aria-labelledby="m5-preview-title">
         <h3 id="m5-preview-title">准备预览</h3>
-        <p className="nl-muted">准备预览，尚未采用：预览只占用下面这一个槽位，不接管原生时间线。</p>
+        <p className="nl-muted">候选内容用于审片，当前已保存内容以原生剪辑区为准；采用和加载状态见工作流与同步提示。</p>
         {preview === null ? null : (
           <figure data-nl-prepared-preview={preview.part.kind}>
             {preview.url === null ? (
@@ -1801,7 +1803,7 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
         <span>r{projection.revision} · c{projection.control_revision}</span>
         <span>{projection.frame_count} 帧 · 旁白 {projection.narration === "present" ? "有" : projection.narration === "absent" ? "无" : "未知"}</span>
       </p>
-      <p className="m5-phase" role="status" aria-live="polite">{projection.format==='narralens.created-workbench@1.0'?'尚未开始制作；原生版本待确认':PHASE_LABELS[ui.phase] ?? ui.phase}</p>
+      <p className="m5-phase" role="status" aria-live="polite">{projection.format==='narralens.created-workbench@1.0'?(projection.frame_count>0?'已有保存的制作内容；原生加载请查看同步状态':'尚未开始制作；原生版本待确认'):PHASE_LABELS[ui.phase] ?? ui.phase}</p>
     </header>
 
     {ui.error !== null && <div className="m5-error" role="alert" data-error-code={ui.error.code}>

@@ -21,7 +21,7 @@ export function DeliveryCard({client,api,jobId}:{client:AgentWorkbenchClient;api
   }catch(e){if(own===generation.current)setError(e instanceof Error?e.message:'成片读取失败');}finally{if(own===generation.current)setBusy(false);}
  }
  return <section className="m5-section" aria-label="成片与导出" data-nl-delivery-state={delivery?.state??'loading'}>
-  <h3>成片与导出</h3><p role="status">{error||(!delivery?'正在读取真实导出任务…':delivery.state==='ready'?'成片已生成，自动音画与解码检查通过，请审片。':delivery.state==='preparing'?'正在导出与质检，可继续查看工程。':delivery.state==='blocked'?'导出需要处理阻塞，请查看任务详情。':'导出失败，请查看任务详情。')}</p>
+  <h3>成片与导出</h3><p role="status">{error||(!delivery?'正在读取真实导出任务…':delivery.state==='ready'?'成片已生成，自动格式与解码检查通过，请审片。':delivery.state==='preparing'?'正在导出与质检，可继续查看工程。':delivery.state==='blocked'?'导出需要处理阻塞，请查看任务详情。':'导出失败，请查看任务详情。')}</p>
   {delivery?.state==='ready'?<><p className="nl-muted">快照 {delivery.snapshot_id} · {delivery.manifest?.render_spec.width}×{delivery.manifest?.render_spec.height} · 个人模板仅用于本地非商用审片；不代表素材已获商用许可。自动检查不代替人工审片。</p>
    {url?<><a href={url} download={`Narralens-${jobId}.mp4`}>保存 MP4</a><details><summary>展开成片预览</summary><video controls muted preload="metadata" src={url} style={{width:'100%'}} /></details></>:<button type="button" disabled={busy} onClick={()=>void load()}>{busy?'读取并校验成片…':'打开成片 / 下载'}</button>}</>:null}
  </section>;

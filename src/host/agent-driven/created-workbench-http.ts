@@ -10,7 +10,7 @@ import type {CreatedWorkbenchService} from './created-workbench-service.js';
 const statuses=new Map(registry.errorMapping.map(row=>[row.code,row.http_status]));
 /** UI-only pure read. No new Agent tool, operator secret, or anonymous Gateway authority. */
 export class CreatedWorkbenchHttp {
- constructor(private readonly auth:ScopedAgentAuth,private readonly origin:()=>string,private readonly service:CreatedWorkbenchService,private readonly openNative?:(projectId:string,principal:AgentPrincipal)=>Promise<unknown>){}
+ constructor(private readonly auth:ScopedAgentAuth,private readonly origin:()=>string,private readonly service:CreatedWorkbenchService,private readonly openNative?:(projectId:string,principal:AgentPrincipal)=>Promise<unknown>,private readonly pendingIntakes?:(principal:AgentPrincipal)=>Promise<unknown>){}
  async handle(request:IncomingMessage,response:ServerResponse):Promise<boolean>{
   const url=new URL(request.url??'/',this.origin());
   if(!url.pathname.startsWith('/api/ui/v1/'))return false;
@@ -23,6 +23,13 @@ export class CreatedWorkbenchHttp {
    // A local same-host service receives cookies across ports. It cannot read this UI
    // without the proof held only in the correct origin's sessionStorage.
    if(!headers.csrf)throw new AgentRouteError('ORIGIN_REJECTED');
+   if(url.pathname==='/api/ui/v1/intakes'){
+    if(request.method!=='GET'||!this.pendingIntakes)throw new AgentRouteError('NOT_FOUND');
+    if(url.search||request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)throw new AgentRouteError('INVALID_REQUEST');
+    const result=await this.pendingIntakes(principal),current=this.auth.authenticate(headers,'trusted_ui');
+    if(current.session_ref!==principal.session_ref||current.principal_id!==principal.principal_id)throw new AgentRouteError('UNAUTHORIZED');
+    send(200,result);return true;
+   }
    if(url.pathname==='/api/ui/v1/projects'){
     if(request.method!=='GET')throw new AgentRouteError('NOT_FOUND');
     if([...url.searchParams.keys()].some(k=>k!=='after')||url.searchParams.getAll('after').length>1||request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)throw new AgentRouteError('INVALID_REQUEST');

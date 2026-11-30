@@ -30,6 +30,15 @@ export class CreatedWorkbenchService {
   });
   return validateOwnedProjects({format:'narralens.owned-projects@1.0',projects,next_after:rows.length>24?projects[projects.length-1]!.project_id:null});
  }
+ pendingIntakeIds(caller:TrustedCallerContext):string[]{
+  if(this.#closed)throw new ProductError('CAPABILITY_UNAVAILABLE','The workbench is closing');
+  if(!isTrustedCallerContext(caller)||caller.channel!=='trusted_ui')throw new ProductError('ORIGIN_REJECTED','A trusted workbench session is required');
+  return this.host.revisions.compose(db=>db.prepare(`SELECT h.intake_id FROM cp_a0_intake_head h
+    JOIN cp_a0_intake_version v ON v.intake_id=h.intake_id AND v.version=h.current_version
+    WHERE v.principal_id=? AND NOT EXISTS(SELECT 1 FROM cp_a0_project_origin o
+      JOIN cp_a0_intake_confirmation c ON c.confirmation_id=o.intake_confirmation_id WHERE c.intake_id=h.intake_id)
+    ORDER BY v.created_at DESC,h.intake_id LIMIT 17`).all(caller.principal_id).map(row=>String(row.intake_id)));
+ }
  async read(projectId:string,caller:TrustedCallerContext):Promise<CreatedWorkbenchProjection>{
   if(this.#closed)throw new ProductError('CAPABILITY_UNAVAILABLE','The workbench is closing');
   if(!isTrustedCallerContext(caller)||caller.channel!=='trusted_ui')throw new ProductError('ORIGIN_REJECTED','A trusted workbench session is required');

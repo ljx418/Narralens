@@ -123,7 +123,12 @@ export class CreationApplication implements AgentHostApplication {
   this.nativeWorkspaces=new CreatedNativeWorkspaceService(host.revisions,this.creation,this.committedSnapshots,{root:options.nativeWorkspaceRoot??options.createdRoot+'-native-workspaces',protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot,...(host.nativeStudioRuntimeRoot?[host.nativeStudioRuntimeRoot]:[])]});
   this.nativeObservation=new CreatedNativeObservation({host,creation:this.creation,authority:this.committedSnapshots,workspaces:this.nativeWorkspaces,privateRoot:options.createdRoot+'-native-proof-cache'});
   this.createdWorkbench=new CreatedWorkbenchService(host,this.creation,this.nativeObservation.service);
-  this.#workbenchRead=new CreatedWorkbenchHttp(this.auth,()=>host.origin,this.createdWorkbench,async(projectId,principal)=>this.#openNative(projectId,principal));
+  this.#workbenchRead=new CreatedWorkbenchHttp(this.auth,()=>host.origin,this.createdWorkbench,async(projectId,principal)=>this.#openNative(projectId,principal),async principal=>{
+   const caller=createTrustedCallerContext({principal_id:principal.principal_id,channel:'trusted_ui',source:'trusted_ui',session_ref:principal.session_ref});
+   const ids=this.createdWorkbench.pendingIntakeIds(caller),intakes=[];
+   for(const id of ids.slice(0,16))intakes.push(await this.dispatcher.invoke('intake.read',{intake_id:id},principal));
+   return {format:'narralens.pending-intakes@1',intakes,has_more:ids.length>16};
+  });
   this.localAssets=options.localAssets?new LocalAssetRegistry(host.revisions,this.creation,{...options.localAssets,projectsRoot:options.createdRoot,snapshotsRoot:host.snapshots.projectRoot('')}):null;
   // The adjunct local-material transport. It exists only when the Host configured a
   // source root; without one there is nothing to list, to register or to read.

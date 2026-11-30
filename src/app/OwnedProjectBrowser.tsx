@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {OwnedProjectsPage} from '../contracts/owned-projects.js';
 import {readOwnedProjects,openOwnedProject} from './owned-project-client.js';
+import {IntakeInbox} from './observation/IntakeInbox.js';
 import {OwnedProjectEntry} from './observation/OwnedProjectEntry.js';
 /** Root navigation only. Editing, player and clock remain in the actual native Studio. */
 export function OwnedProjectBrowser(){
@@ -23,5 +24,5 @@ export function OwnedProjectBrowser(){
   catch{if(serial.current===request)setError('工程暂时无法打开，请刷新状态后重试。');}
   finally{if(serial.current===request){opening.current=false;setOpening(null);}}
  };
- return <div data-owned-projects={loading?'loading':error?'error':'ready'}><OwnedProjectEntry projects={page?.projects??[]} loading={loading} error={error} openingProjectId={openingProjectId} hasNext={!!page?.next_after} onReload={()=>void load(null)} onNext={()=>{if(page?.next_after)void load(page.next_after);}} onOpen={id=>void open(id)}/></div>;
+ return <div data-owned-projects={loading?'loading':error?'error':'ready'}><IntakeInbox/><OwnedProjectEntry projects={page?.projects??[]} loading={loading} error={error} openingProjectId={openingProjectId} hasNext={!!page?.next_after} onReload={()=>void load(null)} onNext={()=>{if(page?.next_after)void load(page.next_after);}} onOpen={id=>void open(id)}/></div>;
 }
