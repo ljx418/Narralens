@@ -17,7 +17,7 @@ visual把真实素材制成目标fps/分辨率的派生代理，固定源hash、
 Agent通过intake.put提交规格，提示用户从正常工作台首页确认。再intake.read读取实际未过期creation_decision后project.create；不使用UI密钥、不代签。已有工程改片保持project_id，artifact.put更新script/storyboard版本，保留旧版本。素材登记走工作台既有本地素材入口，随后读local-assets资源取得真实asset_id与hash。
 
 ## 4 制作与审片
-content.relay仅转述用户明确内容决定，不能伪造source_message。workflow.run.prepare固定personal-short-film@1并绑定input_refs/input_digest；提示用户点击工作台同Run授权，Agent读回授权后start。task.prepare assemble_draft只准备原生可编辑source。等待真实preview/ReviewPackage，工作台可播放完整95秒等真实粗剪，不仅看缩略图。用户accept_and_adopt后Agent读取原Approval再change.apply；采用成功以revision/snapshot为准，Job成功不等于采用。
+content.relay仅转述用户明确内容决定，不能伪造source_message。workflow.run.prepare固定personal-short-film@1并绑定input_refs/input_digest；提示用户点击工作台同Run授权，Agent读回授权后start。task.prepare assemble_draft只准备原生可编辑source。等待真实preview/ReviewPackage，工作台可播放完整95秒等真实粗剪，不仅看缩略图。用户accept_and_adopt后Agent通过review.read读取同包adoption_approval原许可（必须active且未过期）再change.apply；采用成功以revision/snapshot为准，Job成功不等于采用。工作台出现“载入已保存版本”时点击它，重新点选镜头核对原生版本；审批不等于已经载入。
 
 ## 5 导出与局部修订
 render_snapshot绑定已提交snapshot，使用Host固定正式导出规格；等待同Job真实ready与技术QC/完整decode。工作台下载并校验hash后预览。技术QC不代表人类认可内容/配音。

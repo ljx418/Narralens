@@ -1,3 +1,4 @@
+import {validateNativeEntry} from '../../contracts/owned-projects.js';
 import {PersonalRunControl} from '../observation/PersonalRunControl.js';
 import {DeliveryCard} from '../observation/DeliveryCard.js';
 import type {NativeWorkbenchProjection} from '../../contracts/created-workbench.js';
@@ -1349,6 +1350,18 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
    * The same package and the same choice keep the same request key, so an unknown
    * result is reconciled with the same key instead of being re-sent under a new one.
    */
+  const reloadSavedNative=useCallback(async()=>{
+    if(!uiClient||!projection||!context)return;
+    setBusy('native-reopen');closePreview('正在载入已保存版本。');
+    try{
+      const entry=validateNativeEntry(await uiClient.reopenNative());
+      if(entry.project_id!==projection.project_id||entry.revision!==context.project_revision
+        ||entry.snapshot_id!==context.snapshot_id||entry.expires_at<=Date.now())throw new Error('NATIVE_ENTRY_MOVED');
+      window.location.assign(entry.url);
+    }catch{setObservation('已保存版本入口暂不可用，请刷新观察后重试。');}
+    finally{setBusy('');}
+  },[uiClient,projection,context,closePreview]);
+
   const decisionKeys = useRef(new Map<string, string>());
   const decideReview = useCallback(async (
     choice: "accept" | "changes_requested" | "reject" | "accept_and_adopt",
@@ -1679,6 +1692,9 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
         onClose={() => setSystemOpen(false)}
       />
       <NativeSyncIndicator context={context} />
+      {uiClient&&context&&projection.format==='narralens.created-workbench@1.0'&&context.snapshot_id!==projection.active_snapshot_id&&
+        <button type="button" data-nl-native-reopen="true" disabled={busy!==''} onClick={()=>void reloadSavedNative()}>载入已保存版本（r{context.project_revision}）</button>}
+
     </section>
 
     {projection.format === "narralens.created-workbench@1.0" ? (
