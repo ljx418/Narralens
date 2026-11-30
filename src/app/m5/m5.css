@@ -147,3 +147,26 @@ html[data-theme="light"] [data-lane-type="visual"] .justify-center { background-
 @media (prefers-reduced-motion: reduce) {
   #narralens-m5-panel * { animation: none !important; transition: none !important; }
 }
+
+/* The existing candidate video and its clock expand together; no second player. */
+[data-nl-prepared-preview]:fullscreen {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 20px;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #edf4ef;
+  background: #102326;
+  overflow: auto;
+}
+[data-nl-prepared-preview]:fullscreen video {
+  width: 100%;
+  max-height: calc(100vh - 180px);
+  object-fit: contain;
+}
+[data-nl-prepared-preview]:fullscreen .nl-muted { color: #c4d8d0; }

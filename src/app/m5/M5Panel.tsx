@@ -1763,6 +1763,13 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
                     />
                   </label>
                   <span className="nl-muted">第 {frame} 帧</span>
+                  {preview.descriptor.media_facts.kind !== "video" ? null : (
+                    <button type="button" data-nl-preview-fullscreen="true" onClick={() => {
+                      const figure = preparedPreviewFigure.current;
+                      if (!figure?.requestFullscreen) { setPreviewReason("当前浏览器不支持全屏审片，可继续在此播放。"); return; }
+                      void figure.requestFullscreen().catch(() => setPreviewReason("未能进入全屏，请再次点击全屏审片，或继续在此播放。"));
+                    }}>全屏审片</button>
+                  )}
                 </div>
               </>
             )}

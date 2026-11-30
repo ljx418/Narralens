@@ -21,7 +21,7 @@ export class PersonalCapabilities {
  constructor(private readonly options:{upstreamRoot:string;width:number;height:number;executorsReady:()=>boolean}){
   const sources=new Map<string,string>();
   const digest=(path:string)=>{const hash=createHash('sha256').update(readFileSync(new URL(path,import.meta.url))).digest('hex');sources.set(path,hash);return hash;};
-  const common=['personal-preview-profile.ts','personal-use-policy.ts','creation-application.ts','created-task-store.ts','created-task-gate.ts','personal-template-schema.ts','../creative/execution-profile.ts','../creative/fixed-workflow-service.ts','../../contracts/agent-driven-types.ts','../../../contracts/agent-driven-a.schema.json'];
+  const common=['personal-preview-profile.ts','personal-use-policy.ts','personal-delivery-root.ts','creation-application.ts','created-task-store.ts','created-task-gate.ts','personal-template-schema.ts','../creative/execution-profile.ts','../creative/fixed-workflow-service.ts','../../contracts/agent-driven-types.ts','../../../contracts/agent-driven-a.schema.json'];
   this.#descriptors=A_CAPABILITIES.map(id=>({id,version:1,implementation_digest:canonicalDigest([...common,...IMPLEMENTATIONS[id]].map(path=>({path,sha256:digest(path)}))),
    configuration_digest:canonicalDigest({format:'personal-local-v1',intended_use:'personal_noncommercial',preview:personalPreviewProfile(options.width,options.height),preview_timeout_ms:1800000,width:options.width,height:options.height,fps:30,render_pin:RENDER_PIN,paid:false,external_write:false})}));
   this.#sources=sources;

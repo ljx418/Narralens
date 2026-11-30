@@ -1,5 +1,6 @@
 import {personalPreviewProfile} from './personal-preview-profile.js';
 import {personalLocalUse} from './personal-use-policy.js';
+import {personalDeliveryRoot} from './personal-delivery-root.js';
 import {enablePersonalTemplateSchema} from './agent-schema.js';
 import {CreatedDeliveryHttp} from './created-delivery-http.js';
 import {PersonalCapabilities} from './personal-capabilities.js';
@@ -75,6 +76,8 @@ export interface CreationApplicationOptions {
   readonly nativeStage?: { readonly width: number; readonly height: number };
   /** Private object domain shared by the real preview producer and media reader. */
   readonly reviewMediaObjectRoot?: string;
+  /** Host/operator-only local media storage, independent of the control database. */
+  readonly deliveryRoot?:string;
   readonly worker?: Pick<CreationServiceDeps,'leaseMs'|'pollMs'|'boundary'>;
   readonly instance?: () => Instance;
   /** Cheap lifecycle identity; querying it never recomputes capability readiness. */
@@ -171,7 +174,8 @@ export class CreationApplication implements AgentHostApplication {
    this.#tasks=new CreatedTaskApplication({revisions:host.revisions,repository,workflow,authority,jobs,worker:{capacity:1,pollMs:options.worker?.pollMs??250},createProcessor:(store)=>{
     const draft=new CreatedDraftTaskProcessor(host,store,gate,repository,workflow,authority,this.localAssets!,verifier,{root:taskRoot,vendorRoot:options.vendorRoot,protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot],width:stage.width,height:stage.height});
     this.#render=new CreatedRenderProcessor({host,tasks:store,gate,repository,workflow,authority,snapshots:this.committedSnapshots,
-     upstreamRoot:options.vendorRoot,packageRoot:options.createdRoot+'-deliveries',width:stage.width,height:stage.height});
+     upstreamRoot:options.vendorRoot,packageRoot:personalDeliveryRoot(options.deliveryRoot,options.createdRoot+'-deliveries',
+      [options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot,taskRoot,options.localAssets!.sourceRoot,options.localAssets!.storageRoot]),width:stage.width,height:stage.height});
     return createdMediaProcessor(draft,this.#render);
    }});
    this.#source=new CreatedSourceApplication({host,creation:this.creation,tasks:this.#tasks.tasks,assets:this.localAssets,verifier,

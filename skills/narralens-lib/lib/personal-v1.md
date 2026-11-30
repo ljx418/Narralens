@@ -44,3 +44,6 @@ corepack pnpm exec tsx tools/personal-media.ts creative-digest closure.json
 已有本地Comfy工作流可用tools/personal-comfy.py的submit/collect/download，在Windows服务所在环境运行；固定localhost origin、实际workflow JSON与新attempt。submit报busy不抢共享任务；已有prompt必须collect同一任务，不盲重提；缺节点/模型或费用授权则如实说明，不自动下载权重/调用付费伙伴节点。需启动时只使用已核定自有core服务配置，原有共享服务不得停止。模板与产物必须带原receipt，不能以静态示意图宣称实际生成。
 
 原素材登记、Run授权、样片审阅从当前工作台入口执行；Agent读回原决定后继续。不要把开发验收脚本中的自动UI请求用作正常创作者的审批。第二主题和同工程改片必须实际重跑对应链，不从旧视频复制一份改名当作完成。
+
+
+个人启动入口为Narralens-Personal-V1.cmd（Windows）或tools/launch-personal-v1.sh（WSL）；使用同一个既有owned runtime。较大的正式渲染/交付放本仓库var/v1-personal/host-deliveries；Linux控制数据库与工程版本保持原位置。NARRALENS_DELIVERY_ROOT仅是Host操作者配置，Agent不能在MCP请求指定文件系统输出路径。已有交付目录切换须停服务、逐文件校验复制并保留原件；不能仅切一个环境变量就丢失旧包。全屏审片按钮使用同一个候选播放器/时间钟，ESC回工作台。

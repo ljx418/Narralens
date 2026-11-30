@@ -25,7 +25,7 @@ cwd: <active repository root>
 The launcher must already have made that runtime ready; this wrapper reads only its
 private Agent connection, refreshes credentials and refuses a replaced instance.
 Do not read the separate workbench operator secret. Use the normal startup icon or
-an explicitly owned `tools/agent-runtime.ts start` process; do not restart unknown services.
+`bash tools/launch-personal-v1.sh start` for this personal setup; it preserves the owned runtime and places large deliveries on the configured local media volume. The default private runtime remains `/home/administrator/.local/state/narralens-v1-personal-film-001`; connect the MCP wrapper to that same root. Do not restart unknown services.
 
 The following explicit-configuration façade remains available for existing setups:
 

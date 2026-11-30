@@ -34,6 +34,7 @@ async function start(){
    workbench:{principalId:'local-owner',operatorSecret},
    ...(process.env.NARRALENS_LOCAL_ASSETS_ROOT?{localAssets:{sourceRoot:resolve(process.env.NARRALENS_LOCAL_ASSETS_ROOT),storageRoot:join(root,'local-assets')}}:{}),
    instanceGeneration:()=>identity.generation,
+   ...(process.env.NARRALENS_DELIVERY_ROOT?{deliveryRoot:process.env.NARRALENS_DELIVERY_ROOT}:{}),
    instance:()=>validateAgentDefinition<Instance>('Instance',{instance_id:identity.instance_id,generation:identity.generation,api_version:'agent.v1',contract_version:app?.productionCapabilities().length?'cp-a0-r4+personal-v1':'cp-a0-r4',capabilities:app?.productionCapabilities()??[],health:listening?(app?.productionReadiness().available?'ready':'degraded'):'starting'}),
    health:()=>registry.read(identity.instance_id),
   })});
