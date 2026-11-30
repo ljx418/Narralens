@@ -4372,6 +4372,10 @@
             "rejected",
             "stale"
           ]
+        },
+        "adoption_approval": {
+          "$ref": "#/$defs/Approval",
+          "description": "Read-only projection of the same recorded trusted-UI adoption approval; absent without a matching live or historical authority."
         }
       },
       "required": [

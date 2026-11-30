@@ -15,6 +15,7 @@ import {
   meta,
   NOW_ISO,
   RELAY_CALLER,
+  OTHER_RELAY_CALLER,
   TestAdoptionAuthority,
   TestFactPort,
   TRUSTED_CALLER,
@@ -819,6 +820,8 @@ describe("the fixed workflow service", () => {
       allowed_choices: ["accept", "accept_and_adopt"],
       impact: IMPACT,
     });
+    const readInput={project_id:'project-1',run_id:context.runId,package_id:'package-sample'};
+    expect((await context.service.readReview(readInput,RELAY_CALLER)).adoption_approval).toBeUndefined();
     const decision = await context.service.decideReview(
       {
         meta: meta("k-adopt"),
@@ -837,6 +840,15 @@ describe("the fixed workflow service", () => {
       TRUSTED_CALLER,
     );
     expect(decision.approval).not.toBeNull();
+    const beforeApprovals=context.adoption.approvals.length,beforeConfirmations=context.adoption.confirmations.length;
+    const observed=await context.service.readReview(readInput,RELAY_CALLER);
+    expect(observed.adoption_approval).toEqual(decision.approval);
+    expect(context.adoption.approvals.length).toBe(beforeApprovals);
+    expect(context.adoption.confirmations.length).toBe(beforeConfirmations);
+    // Same service-component caller boundary only; Host ownership is tested separately.
+    expect((await context.service.readReview(readInput,OTHER_RELAY_CALLER)).adoption_approval).toBeUndefined();
+    const later=new FixedWorkflowService({repository:context.repository,adoption:context.adoption,facts:context.facts,now:()=>fixedClock()+7200});
+    expect((await later.readReview(readInput,RELAY_CALLER)).adoption_approval).toBeUndefined();
     expect(decision.approval?.impact_id).toBe(IMPACT.impact_id);
     const approval = context.adoption.approvals[0];
     expect(approval?.step_id).toBe("sample");

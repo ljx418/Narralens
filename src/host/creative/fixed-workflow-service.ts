@@ -1141,7 +1141,29 @@ export class FixedWorkflowService {
           details: { package_id: request.package_id },
         });
       }
-      return this.#readPackageDocument(tx, review) as ReviewPackage;
+      const document=this.#readPackageDocument(tx,review) as ReviewPackage;
+      delete document.adoption_approval;
+      // Read the SAME UI-issued authority. Never mint, renew or infer an approval
+      // from accepted state alone; ordinary Agents do not receive UI credentials.
+      if(document.state==='accepted'&&document.impact){
+        const scope={project_id:review.project_id,run_id:review.run_id};
+        const confirmations=new Map(tx.list('trusted_confirmation',scope).filter(c=>
+          c.review_id===document.package_id&&c.purpose==='change.approve'&&c.channel==='trusted_ui'
+          &&c.authenticated_actor===caller.principal_id&&c.input_digest===document.input_digest
+          &&c.action_digest===document.impact!.plan_sha256).map(c=>[c.confirmation_id,c] as const));
+        const approvals=tx.list('approval',scope).filter(a=>confirmations.has(a.confirmation_id)
+          &&a.expires_at<=confirmations.get(a.confirmation_id)!.expires_at
+          &&a.run_scope_digest===review.run_scope_digest&&a.plan_version===document.plan_version
+          &&a.input_digest===document.input_digest&&a.impact_id===document.impact!.impact_id
+          &&a.action_digest===document.impact!.plan_sha256);
+        if(approvals.length===1){
+          const a=approvals[0]!;
+          if(a.state!=='active'||a.expires_at>this.#now())document.adoption_approval={
+            approval_id:a.approval_id,project_id:a.project_id,impact_id:a.impact_id,
+            plan_sha256:a.action_digest,expires_at:new Date(a.expires_at*1000).toISOString(),state:a.state};
+        }
+      }
+      return validateAgentRouteOutput('review.read',document) as ReviewPackage;
     });
   }
 
