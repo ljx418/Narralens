@@ -1,3 +1,4 @@
+import {personalPreviewProfile} from './personal-preview-profile.js';
 import {personalLocalUse} from './personal-use-policy.js';
 import {enablePersonalTemplateSchema} from './agent-schema.js';
 import {CreatedDeliveryHttp} from './created-delivery-http.js';
@@ -149,7 +150,7 @@ export class CreationApplication implements AgentHostApplication {
    registerApproval:(tx,input)=>requireAuthority().registerApproval(tx,input),
    ...(this.localAssets?{reviewTransaction}:{}),
   };
-  const workflow=new FixedWorkflowService({repository,facts,adoption,observePreparation:(project,run,step,attempt)=>this.#previews?.observe(project,run,step,attempt)??null});
+  const workflow=new FixedWorkflowService({repository,facts,adoption,observePreparation:(project,run,step,attempt,state)=>this.#previews?.observe(project,run,step,attempt,state)??null});
   // The created-task chain is assembled over the ORIGINAL database. It is activated
   // only with the local material registry, because the real preparation proof needs
   // the registered bytes; without them the chain stays unavailable.
@@ -170,7 +171,7 @@ export class CreationApplication implements AgentHostApplication {
    this.#previews=new CreatedPreviewWorker({revisions:host.revisions,jobs,creation:this.creation,source:this.#source,
     tasks:this.#tasks.tasks,verifier,workflow,upstreamRoot:options.vendorRoot,workspaceRoot:options.createdRoot+'-preview-workspaces',
     objectRoot:options.reviewMediaObjectRoot??options.createdRoot+'-preview-objects',protectedRoots:[options.createdRoot,taskRoot,host.snapshots.projectRoot(''),options.vendorRoot,...this.localAssets.protectedRoots()],
-    width:stage.width,height:stage.height,pollMs:options.worker?.pollMs??250});
+    ...personalPreviewProfile(stage.width,stage.height),pollMs:options.worker?.pollMs??250});
    this.#capabilities=new PersonalCapabilities({upstreamRoot:options.vendorRoot,width:stage.width,height:stage.height,executorsReady:()=>!!this.#tasks&&!!this.#source&&!!this.#previews&&this.#render?.ready()===true&&!this.#closing});
    runAuthority=this.#source.reviewAuthority;
   }else runAuthority=new CreatedRunAuthority({sessionGuard});
@@ -408,7 +409,7 @@ export class CreationApplication implements AgentHostApplication {
  nativeSourceRootFor(projectId:string){return this.nativeWorkspaces.rootFor(projectId).then(root=>root.value);}
  closeAfterNative(){return this.nativeWorkspaces.disposeAfterNative();}
  leaseReaperExclusions(){return [...this.creation.pending().map(row=>row.job_id),...(this.#tasks?.leaseReaperExclusions()??[]),...(this.#previews?.exclusions()??[])];}
- async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();this.#previews?.recoverBeforeGeneric();await this.#capabilities?.initialize();}
+ async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();await this.#previews?.recoverBeforeGeneric();await this.#capabilities?.initialize();}
  start(){this.worker.start();this.#tasks?.start();this.#previews?.start();}
  productionReadiness(){return this.#capabilities?.readiness()??{available:false,reason:"no_personal_producers_registered"};}
  productionCapabilities(){const status=this.productionReadiness();return (this.#capabilities?.descriptors()??[]).map(c=>({id:c.id.replaceAll('.','_'),version:c.version,state:status.available?"available" as const:"blocked" as const,reason:status.reason}));}

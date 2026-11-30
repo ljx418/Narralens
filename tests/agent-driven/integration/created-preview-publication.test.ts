@@ -171,5 +171,54 @@ it('cancels an owned preview Job without publishing a review or changing the aut
   const mapping=source.prepared.byJob(f.task.job_id)!;
   expect(source.prepared.packageBinding(mapping.prepared_source_id)).toBeUndefined();
   expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
- }finally{await worker?.close();await source?.close();await f.close();}
+ }finally{const failures:unknown[]=[];for(const closer of [()=>worker?.close(),()=>source?.close(),()=>f.close()])try{await closer();}catch(e){failures.push(e);}if(failures.length)throw new AggregateError(failures,'Preview test cleanup failed');}
+},90000);
+
+it('persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt',async()=>{
+ const f=await preparedDraftFixture();let source:CreatedSourceApplication|undefined,worker:CreatedPreviewWorker|undefined;
+ try{
+  source=new CreatedSourceApplication({host:f.host,creation:f.app.creation,tasks:f.tasks,assets:f.registry,verifier:f.verifier,
+   selection:f.app.nativeObservation.service,stageDomainRoot:f.taskRoot,privateRoot:join(f.root,'publication'),createdRoot:join(f.root,'projects'),
+   sessionGuard:({principal_id,session_ref})=>f.app.auth.isPrincipalActive({principal_id,session_ref,channel:'trusted_ui',expires_at:0})});
+  const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
+  worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
+   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10,timeoutMs:1});
+  f.worker.start();await waitForCompletedDraft(f);worker.start();
+  let id:string|undefined;const deadline=Date.now()+60000;
+  while(Date.now()<deadline){id=f.host.revisions.compose(db=>db.prepare('SELECT job_id FROM created_preview_input').get()?.job_id as string|undefined);
+   if(id&&['failed','attention'].includes(f.host.revisions.readJob(id)!.state))break;await new Promise(r=>setTimeout(r,25));}
+  expect(id).toBeTruthy();expect(f.host.revisions.readJob(id!)?.state).toBe('failed');
+  const raw=f.host.revisions.compose(db=>db.prepare('SELECT provider_receipt_json FROM job WHERE job_id=?').get(id!));
+  expect(JSON.parse(String(raw?.provider_receipt_json))).toMatchObject({kind:'local.prepared-preview@1',error_code:'CAPABILITY_UNAVAILABLE',renderer_code:'RENDER_TIMEOUT'});
+  expect(f.host.revisions.readJob(f.task.job_id)).toMatchObject({state:'succeeded',terminal_reason:'SOURCE_ONLY'});
+  const step=()=>f.repo.transaction(tx=>tx.list('step_attempt',{project_id:f.projectId,run_id:f.run.run_id,step_id:'sample'}).sort((a,b)=>b.attempt-a.attempt)[0]);
+  expect(await step()).toMatchObject({state:'failed',attempt:1});
+  expect(worker.observe(f.projectId,f.run.run_id,'sample',1,'failed')).toMatchObject({state:'failed',job_id:id});
+  expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
+  const e=f.task.request.execution;await worker.close();worker=undefined;
+  const next=f.tasks.reserve({...f.task.request,meta:{idempotency_key:'retry-after-real-preview-timeout',correlation_id:'retry'},execution:{...e,attempt:2}},'owner',
+   {job_kind:f.task.job_kind,max_attempts:f.task.max_attempts});expect(next.task.job_id).not.toBe(f.task.job_id);
+  const until=Date.now()+30000;while(Date.now()<until&&f.host.revisions.readJob(next.task.job_id)?.state!=='succeeded')await new Promise(r=>setTimeout(r,25));
+  expect(f.host.revisions.readJob(next.task.job_id)?.state).toBe('succeeded');
+  // Seed the OLD version's crash gap on the genuine second SOURCE_ONLY preparation.
+  // This is fixture setup, not proof of another real renderer timeout. No terminal
+  // step is rewound: the real second step is still waiting_user when the old Job fails.
+  const mapping=source.prepared.byJob(next.task.job_id)!;expect(mapping).toBeTruthy();
+  const old=jobs.create({projectId:f.projectId,kind:'render',payload:{prepared_source_id:mapping.prepared_source_id}});
+  f.host.revisions.compose(db=>db.prepare('INSERT INTO created_preview_input(prepared_source_id,job_id,principal_id) VALUES(?,?,?)').run(mapping.prepared_source_id,old.job_id,'owner'));
+  expect(jobs.acquireLease(old.job_id,{owner:'legacy-preview-fixture',leaseMs:30000})).toBe(true);
+  const oldAttempt=f.host.revisions.readJob(old.job_id)!.attempt;
+  jobs.recordCallback(old.job_id,{owner:'legacy-preview-fixture',attempt:oldAttempt},{state:'failed',terminalReason:'PREVIEW_FAILED',providerReceipt:{kind:'local.prepared-preview@1',error_code:'CAPABILITY_UNAVAILABLE'}});
+  expect(await step()).toMatchObject({state:'waiting_user',attempt:2});
+  worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
+   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10,timeoutMs:1});
+  await worker.recoverBeforeGeneric();expect(await step()).toMatchObject({state:'failed',attempt:2});
+  const before=await workflow.readRun({project_id:f.projectId,run_id:f.run.run_id},f.owner);await worker.recoverBeforeGeneric();
+  expect((await workflow.readRun({project_id:f.projectId,run_id:f.run.run_id},f.owner)).checkpoint_id).toBe(before.checkpoint_id);
+  const third=f.tasks.reserve({...f.task.request,meta:{idempotency_key:'retry-after-old-checkpoint-gap',correlation_id:'retry'},execution:{...e,attempt:3}},'owner',
+   {job_kind:f.task.job_kind,max_attempts:f.task.max_attempts});expect(third.task.request.execution.attempt).toBe(3);
+
+ }finally{const failures:unknown[]=[];for(const closer of [()=>worker?.close(),()=>source?.close(),()=>f.close()])try{await closer();}catch(e){failures.push(e);}if(failures.length)throw new AggregateError(failures,'Preview test cleanup failed');}
 },90000);

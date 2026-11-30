@@ -222,7 +222,7 @@ export interface PublishReviewPackageInput {
 }
 
 export interface FixedWorkflowServiceOptions {
-  readonly observePreparation?: (projectId:string,runId:string,stepId:string,attempt:number)=>Pick<WorkflowNode,'state'|'reason'|'job_id'>|null;
+  readonly observePreparation?: (projectId:string,runId:string,stepId:string,attempt:number,state:WorkflowNode['state'])=>Pick<WorkflowNode,'state'|'reason'|'job_id'>|null;
   readonly repository: ProductRepository;
   /**
    * MAIN's trusted adoption authority.
@@ -1491,7 +1491,7 @@ export class FixedWorkflowService {
           attempt: latest?.attempt ?? 0,
           dependencies: [...stage.after],
           allowed_actions: [CAPABILITY_SLUG[stage.id] ?? "clip_prepare"],
-          ...(latest?.state==='waiting_user' ? this.#observePreparation?.(projectId,run.run_id,stage.id,latest.attempt)??{} : {}),
+          ...(latest&&['waiting_user','failed'].includes(latest.state) ? this.#observePreparation?.(projectId,run.run_id,stage.id,latest.attempt,latest.state)??{} : {}),
         };
       });
       const workflow = validateAgentRouteOutput("workflow.read", {
@@ -1886,7 +1886,10 @@ export class FixedWorkflowService {
     const actions: string[] = [];
     if (run.state === "ready") actions.push("authorize_run");
     if (run.state === "waiting_user") actions.push("review_package");
-    if (run.state === "running") actions.push("await_step");
+    if (run.state === "running") {
+      const failed=executionProfile(run.template_id).plan.stages.some(stage=>run.checkpoint_json.attempts.filter(a=>a.step_id===stage.id).at(-1)?.state==='failed');
+      actions.push(failed?"retry_failed_step":"await_step");
+    }
     if (run.state === "paused") actions.push("resume_run");
     return actions.slice(0, 8);
   }

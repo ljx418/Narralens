@@ -53,7 +53,7 @@ function failure(error:unknown):never {
   if(error instanceof ProductError)throw error;
   if(error instanceof SnapshotCopyError)throw new ProductError('REVISION_CONFLICT','The prepared source names a file outside its own tree');
   if(error instanceof NativeRenderCancelled)throw new ProductError('CAPABILITY_UNAVAILABLE','The prepared preview was cancelled');
-  if(error instanceof NativeRenderError)throw new ProductError('CAPABILITY_UNAVAILABLE',`The prepared preview could not be rendered (${error.code})`);
+  if(error instanceof NativeRenderError)throw new ProductError('CAPABILITY_UNAVAILABLE',`The prepared preview could not be rendered (${error.code})`,{details:{renderer_code:error.code,renderer_group_settled:error.group_settled}});
  }
  throw unavailable();
 }

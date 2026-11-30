@@ -1,3 +1,4 @@
+import type {ProductTransaction} from '../creative/product-repository.js';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,7 +40,7 @@ export class CreatedPreviewWorker {
  readonly #owner='preview_worker_'+randomUUID().replaceAll('-','');
  #timer:ReturnType<typeof setInterval>|undefined;#closed=false;#pumping=false;
  #active:{input:Input;lease:LeaseIdentity;controller:AbortController;done:Promise<void>}|undefined;
- #close:Promise<void>|undefined;#fatal:unknown;readonly #leaseMs=30000;
+ #starting:Promise<void>|undefined;#close:Promise<void>|undefined;#fatal:unknown;readonly #leaseMs=30000;
  constructor(private readonly o:Options){
   this.#db=o.revisions.compose(db=>db);this.#repo=new ProductSqliteRepository(o.revisions);
   this.receipts=new CreatedPreviewReceipts(o.revisions);
@@ -47,12 +48,15 @@ export class CreatedPreviewWorker {
   else if(!matchesFrozenSchemaNamespace(this.#db,DDL,'created_preview_input'))throw new ProductError('CAPABILITY_UNAVAILABLE','Preview input schema differs');
   runtimeRoot(o.workspaceRoot);runtimeRoot(o.objectRoot);
  }
- start(){if(this.#closed)throw Error('Preview worker closed');if(this.#timer)return;
-  this.recoverBeforeGeneric();this.#timer=setInterval(()=>this.drain(),this.o.pollMs??250);this.#timer.unref();this.drain();}
+ start(){if(this.#closed)throw Error('Preview worker closed');if(this.#timer||this.#starting)return;
+  this.#starting=(async()=>{await this.recoverBeforeGeneric();if(this.#closed)return;
+   this.#timer=setInterval(()=>this.drain(),this.o.pollMs??250);this.#timer.unref();this.drain();
+  })().catch(error=>{this.#fatal=error;console.error(JSON.stringify({source:'created-preview-worker',code:'PREVIEW_RECOVERY_FAILED'}));}).finally(()=>{this.#starting=undefined;});
+ }
  exclusions():string[]{return this.#db.prepare('SELECT job_id FROM created_preview_input').all().map(r=>String(r.job_id));}
  /** Unknown pre-crash renderer ownership is never assumed dead or resubmitted. A
   * clean close aborts and awaits the owned renderer before returning work to queued. */
- recoverBeforeGeneric():void{
+ async recoverBeforeGeneric():Promise<void>{
   this.o.revisions.atomic(()=>{
    for(const row of this.#db.prepare(`SELECT j.job_id,j.lease_owner,j.attempt,j.state FROM job j JOIN created_preview_input p ON p.job_id=j.job_id
     WHERE j.state IN ('running','cancel_requested') AND j.lease_expires_at<=?`).all(Date.now())){
@@ -63,7 +67,28 @@ export class CreatedPreviewWorker {
     if(changed.changes)this.o.revisions.appendJobEvent(String(row.job_id),'attention',new Date().toISOString(),{message:'Interrupted preview requires renderer reconciliation; not automatically retried'},true);
    }
   });
+  // A settled failed preview may predate checkpoint propagation. Reconcile once,
+  // preserving its failed Job and the successful SOURCE_ONLY parent.
+  await this.#repo.transaction(tx=>{
+   for(const row of this.#db.prepare("SELECT p.job_id,p.prepared_source_id,p.principal_id FROM created_preview_input p JOIN job j ON j.job_id=p.job_id WHERE j.state='failed' AND j.terminal_reason='PREVIEW_FAILED'").all())
+    this.#recordFailedStep(tx,{job_id:String(row.job_id),prepared_source_id:String(row.prepared_source_id),principal_id:String(row.principal_id)});
+  });
  }
+ #recordFailedStep(tx:ProductTransaction,input:Input){
+  const mapping=this.o.source.prepared.read(input.prepared_source_id);if(!mapping||this.o.creation.ownerOf(mapping.project_id)!==input.principal_id)return;
+  const task=this.o.tasks.read(mapping.job_id,input.principal_id),e=mapping.execution;
+  if(canonicalDigest(task.request.execution)!==canonicalDigest(e)||task.request.project_id!==mapping.project_id)return;
+  const parent=this.o.revisions.readJob(mapping.job_id),run=tx.get('run',{project_id:mapping.project_id,run_id:e.run_id});
+  const attempts=tx.list('step_attempt',{project_id:mapping.project_id,run_id:e.run_id,step_id:e.step_id});
+  const latest=attempts.sort((a,b)=>b.attempt-a.attempt)[0];
+  if(!parent||parent.state!=='succeeded'||parent.terminal_reason!=='SOURCE_ONLY'||!run||!['ready','running','waiting_user','paused'].includes(run.state)
+   ||!latest||latest.attempt!==e.attempt||latest.state!=='waiting_user'||latest.job_id!==mapping.job_id
+   ||latest.input_digest!==e.input_digest||latest.grant_id!==e.authorization_id||run.run_scope_digest!==e.run_scope_digest)return;
+  this.o.workflow.recordStepAttemptInTransaction(tx,{project_id:mapping.project_id,run_id:e.run_id,plan_version:1,step_id:e.step_id,attempt:e.attempt,
+   grant_id:e.authorization_id,input_digest:e.input_digest,state:'failed',job_id:mapping.job_id,observed_at:new Date().toISOString()},
+   createTrustedCallerContext({principal_id:input.principal_id,channel:'authenticated',source:'driver_relay',session_ref:input.job_id}));
+ }
+
  #enqueue():void{
   this.o.revisions.atomic(()=>{
    const candidates=this.#db.prepare(`SELECT s.prepared_source_id,s.project_id,s.job_id,s.execution_json FROM created_prepared_source s
@@ -90,14 +115,15 @@ export class CreatedPreviewWorker {
   return row?{prepared_source_id:String(row.prepared_source_id),job_id:String(row.job_id),principal_id:String(row.principal_id)}:undefined;
  }
  /** Read-only projection of the actual preview Job; never replaces step authority. */
- observe(project:string,run:string,step:string,attempt:number):Pick<import('../../contracts/agent-driven-types.js').WorkflowNode,'state'|'reason'|'job_id'>|null{
+ observe(project:string,run:string,step:string,attempt:number,stepState?:import('../../contracts/agent-driven-types.js').WorkflowNode['state']):Pick<import('../../contracts/agent-driven-types.js').WorkflowNode,'state'|'reason'|'job_id'>|null{
   const row=this.#db.prepare(`SELECT p.job_id,j.state FROM created_prepared_source s
    LEFT JOIN created_preview_input p ON p.prepared_source_id=s.prepared_source_id LEFT JOIN job j ON j.job_id=p.job_id
    WHERE s.project_id=? AND json_extract(s.execution_json,'$.run_id')=? AND json_extract(s.execution_json,'$.step_id')=?
    AND json_extract(s.execution_json,'$.attempt')=?`).get(project,run,step,attempt);
   if(!row)return null;
   const state=String(row.state??'queued'),job_id=row.job_id?String(row.job_id):null;
-  if(state==='succeeded')return null; // actual published review gate governs user decision
+  if(state==='succeeded'&&stepState==='failed')return null;
+  if(state==='succeeded')return {state:'waiting_user',reason:'完整粗剪已就绪，请审片',job_id}; // called only while the actual step awaits its decision
   return {state:state==='queued'?'pending':state==='running'||state==='cancel_requested'?'running':state==='attention'?'unknown':state==='cancelled'?'cancelled':'failed',
    reason:state==='queued'?'完整粗剪预览排队中':state==='running'?'正在生成完整粗剪预览，完成后再审片':state==='attention'?'预览进程结果需要核对':`preview_${state}`,job_id};
  }
@@ -111,7 +137,7 @@ export class CreatedPreviewWorker {
   if(bound){const review=this.#db.prepare('SELECT package_digest,artifact_id,artifact_version FROM cp_a0_review_request WHERE project_id=? AND run_id=? AND review_id=?')
    .get(mapping.project_id,mapping.execution.run_id,bound.package_id);if(review)result={id:String(review.artifact_id),version:Number(review.artifact_version),sha256:String(review.package_digest)};}
   return {job_id:jobId,project_id:mapping.project_id,state:job.state,attempt:job.attempt,snapshot_id:null,result_ref:result,
-   next_actions:job.state==='succeeded'?['review_rough_cut']:job.state==='attention'?['inspect_preview_failure']:[],execution:mapping.execution,bootstrap:null};
+   next_actions:job.state==='succeeded'?['review_rough_cut']:job.state==='attention'?['inspect_preview_failure']:job.state==='failed'?['retry_failed_step']:[],execution:mapping.execution,bootstrap:null};
  }
  execution(jobId:string,principal:string){const receipt=this.receipt(jobId,principal);return receipt?.execution??null;}
  drain():void{
@@ -157,7 +183,7 @@ export class CreatedPreviewWorker {
    facts=await source.facts.acquire(request,input.principal_id);read=await source.facts.acquirePreview(request,input.principal_id,facts);
    const draft=JSON.parse(await readFile(join(read.completed.root,'draft-plan.json'),'utf8'));
    preview=new PreparedPreviewService(verifier,{upstreamRoot:this.o.upstreamRoot,workspaceRoot:this.o.workspaceRoot,objectRoot:this.o.objectRoot,
-    protectedRoots:this.o.protectedRoots,width:this.o.width,height:this.o.height,timeoutMs:this.o.timeoutMs??600000,
+    protectedRoots:this.o.protectedRoots,width:this.o.width,height:this.o.height,timeoutMs:this.o.timeoutMs??1800000,
     assertCurrentAuthorAndRights:()=>{this.#assertLease(input,lease,controller.signal);source.facts.assertCurrent(request,input.principal_id,facts!);}});
    const receipt=await preview.preview({format:'narralens.prepared-preview-request@1',...read,signal:controller.signal});
    // Do not publish until the renderer and its isolated read handles have settled.
@@ -191,8 +217,20 @@ export class CreatedPreviewWorker {
      if(this.o.revisions.completeCancelledCallback(input.job_id,lease.owner,lease.attempt))this.o.revisions.appendJobEvent(input.job_id,'cancelled',new Date().toISOString(),{},true);
     });settled=true;}
     else if((this.#closed||this.#runState(input)==='paused')&&!cleanupFailed){/* requeue after proof cleanup below */}
-    else {this.o.jobs.recordCallback(input.job_id,lease,{state:cleanupFailed?'attention':'failed',terminalReason:cleanupFailed?'PREVIEW_CLEANUP_REQUIRED':'PREVIEW_FAILED',
-     providerReceipt:{kind:'local.prepared-preview@1',error_code:error instanceof ProductError?error.code:'PREVIEW_FAILED'}});settled=true;}
+    else {
+     const details=error instanceof ProductError?error.details:undefined;
+     const renderer=details&&typeof details.renderer_code==='string'&&/^[A-Z0-9_]{1,64}$/.test(details.renderer_code)?details.renderer_code:undefined;
+     await this.#repo.transaction(tx=>{
+      const state=cleanupFailed?'attention':'failed',reason=cleanupFailed?'PREVIEW_CLEANUP_REQUIRED':'PREVIEW_FAILED';
+      const receipt={kind:'local.prepared-preview@1',error_code:error instanceof ProductError?error.code:'PREVIEW_FAILED',...(renderer?{renderer_code:renderer}:{})};
+      // completeCallback is the existing transaction-joining CAS. recordCallback
+      // owns BEGIN itself and must never be nested inside this checkpoint commit.
+      const changed=this.o.revisions.completeCallback(input.job_id,lease.owner,lease.attempt,state,'known',JSON.stringify(receipt),reason);
+      if(changed){this.o.revisions.appendJobEvent(input.job_id,state,new Date().toISOString(),{message:reason,...(renderer?{renderer_code:renderer}:{})},true);
+       if(!cleanupFailed)this.#recordFailedStep(tx,input);
+      }
+     });settled=true;
+    }
    }
    if(cleanupFailed)throw new ProductError('CAPABILITY_UNAVAILABLE','Preview cleanup requires reconciliation');
   }finally{
@@ -202,5 +240,5 @@ export class CreatedPreviewWorker {
   }
  }
  close():Promise<void>{return this.#close??=(async()=>{this.#closed=true;if(this.#timer)clearInterval(this.#timer);this.#timer=undefined;
-  const active=this.#active;if(active){active.controller.abort();await active.done;}if(this.#fatal)throw this.#fatal;})();}
+  await this.#starting;const active=this.#active;if(active){active.controller.abort();await active.done;}if(this.#fatal)throw this.#fatal;})();}
 }
