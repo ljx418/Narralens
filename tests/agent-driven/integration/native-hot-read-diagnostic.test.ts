@@ -20,6 +20,7 @@ it('keeps captions readable across repeated controlled opens with overlapping ol
   const executable=await findChrome();if(!executable)throw Error('NO_LOCAL_HEADLESS_CHROME');profile=await makeProfile(executable,'narralens-native-hot-diag-');browser=await launchChrome({profileRoot:profile,proxyOrigin:'http://127.0.0.1:1'});tab=await CdpSession.open(browser.endpoint);
   const wait=async(expression:string)=>{for(const until=Date.now()+45000;Date.now()<until;){if(await tab!.evaluateWithRetry(expression))return;await new Promise(r=>setTimeout(r,100));}throw Error('DIAGNOSTIC_NATIVE_NOT_READY');};
   for(let round=0;round<4;round++){
+   if(round>0){tab.close();await browser.close();await rm(profile!,{recursive:true,force:true});profile=await makeProfile(executable,'narralens-native-fresh-profile-');browser=await launchChrome({profileRoot:profile,proxyOrigin:'http://127.0.0.1:1'});tab=await CdpSession.open(browser.endpoint);}
    await tab.navigate('about:blank');await tab.navigate((await open()).url);await tab.call('Page.bringToFront');
    await wait(`!!globalThis.narralensNativeTransport&&!!document.querySelector('[data-narralens-panel=ready]')`);
    const state=await tab.evaluate(`(async()=>{const t=globalThis.narralensNativeTransport;const response=await fetch('/api/projects/'+t.nativeProjectId+'/captions');return {status:response.status,body:await response.json()};})()`);
@@ -36,6 +37,11 @@ it('keeps captions readable across repeated controlled opens with overlapping ol
     expect(entries.filter(p=>/film-duration\.json|pageframes|film-poster/.test(p))).toEqual([]);
     records.push({phase:'no_implicit_poster_cache',forbidden_cache_files:[]});
    }
+   await wait(`!!document.querySelector('[data-block-id]')`);
+   const clip=await tab.evaluate(`(()=>{const e=document.querySelector('[data-block-id]'),r=e.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/2),y:r.top+r.height/2};})()`) as {x:number;y:number};
+   await tab.call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,...clip});await tab.call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',buttons:0,clickCount:1,...clip});
+   let context;for(const until=Date.now()+30000;Date.now()<until;){context=await f.app.nativeObservation.service.read(f.projectId);if(context.sync==='loaded')break;await new Promise(r=>setTimeout(r,100));}
+   expect(context?.sync,JSON.stringify(context)).toBe('loaded');records.push({phase:'fresh_profile_real_ack',round,ack:context!.ack});
    // Real reads, not mocked outputs. Navigation aborts old consumers normally.
    await tab.evaluate(`void Promise.allSettled(Array.from({length:20},()=>fetch('/api/projects/'+globalThis.narralensNativeTransport.nativeProjectId+'/captions')));true`);
    await new Promise(r=>setTimeout(r,100));

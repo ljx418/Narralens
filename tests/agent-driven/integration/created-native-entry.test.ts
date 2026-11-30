@@ -40,11 +40,12 @@ it('opens the real owned committed project and scopes native API, film assets an
   expect((await fetch(native.folder+'film.html')).status).toBe(409);
  }finally{await f.close();}
 },90000);
-it('preserves existing tab proofs when reopening the same scope and revokes old native IDs when the actual prepared copy changes',async()=>{
+it('retires observed tab proofs on explicit reopen and revokes old native IDs when the actual prepared copy changes',async()=>{
  const f=await createdProjectFixture();
  try{
-  const one=await exchange(await entry(f)),two=await exchange(await entry(f));expect(one.cookie).toBe(two.cookie);expect(one.csrf).toBe(two.csrf);
-  for(const session of [one,two])expect((await fetch(session.origin+'/api/projects/'+session.native_project_id,{headers:headers(session)})).status).toBe(200);
+  const one=await exchange(await entry(f)),two=await exchange(await entry(f));expect(one.cookie).toBe(two.cookie);expect(one.csrf).not.toBe(two.csrf);
+  expect((await fetch(one.origin+'/api/projects/'+one.native_project_id,{headers:headers(one)})).status).toBe(409);
+  expect((await fetch(two.origin+'/api/projects/'+two.native_project_id,{headers:headers(two)})).status).toBe(200);
   const prepared=await f.app.nativeWorkspaces.prepare(f.projectId,f.owner);await writeFile(join(prepared.source_root.value,'film.html'),'damaged disposable copy');await f.app.nativeWorkspaces.prepare(f.projectId,f.owner);
   const fresh=await exchange(await entry(f));expect(fresh.native_project_id).not.toBe(one.native_project_id);
   const listed=await (await fetch(fresh.origin+'/api/projects',{headers:headers(fresh)})).json() as {projects:{id:string}[]};expect(listed.projects.map(p=>p.id)).toEqual([fresh.native_project_id]);

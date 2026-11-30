@@ -1068,7 +1068,7 @@ describe("the controlled session and the observation binding", () => {
     expect(closed[0]).toBe(binding);
   });
 
-  it("tells the producer again when the editor opens again on the same session", async () => {
+  it("replaces the observed bridge on explicit reopen without resetting its old sequence", async () => {
     const opened: NativeObservationSessionBinding[] = [];
     const closed: NativeObservationSessionBinding[] = [];
     const access = new ControlledStudioAccess(() => ORIGIN);
@@ -1083,12 +1083,13 @@ describe("the controlled session and the observation binding", () => {
     };
     await exchange();
     expect(opened.length).toBe(1);
-    // The editor opened again: the same session, and the producer is told again, so
-    // that the profile of the view that is gone can be voided.
+    // A fresh browser may restart its local counter. Its new view gets a new
+    // bridge; the old bridge is closed instead of resetting its high-water mark.
     await exchange();
     expect(opened.length).toBe(2);
-    // And it is the same session: the same bridge session id.
-    expect(opened[1]?.bridge_session_id).toBe(opened[0]?.bridge_session_id);
+    expect(closed).toEqual([opened[0]]);
+    expect(opened[1]?.bridge_session_id).not.toBe(opened[0]?.bridge_session_id);
+    access.close();expect(closed).toEqual([opened[0],opened[1]]);
   });
 
   it("refuses an exchange from another origin", async () => {

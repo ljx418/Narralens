@@ -403,6 +403,17 @@ export class ControlledStudioAccess {
   const stored=this.#tickets.get(key(ticket));if(!stored||this.now()>=stored.expires_at)throw new StudioAccessError(401,'UNAUTHORIZED');
   this.#alive(stored.grant);
   let session=this.#existing(stored.grant);
+  if(session?.observation){
+   // An explicit native open is a new observed view, including a fresh browser
+   // profile whose local sequence starts at one. Do not reset an old bridge's
+   // high-water mark or let its late events enter the new view. Retire only this
+   // scope's native credentials; the independent UI delegate keeps its lifetime.
+   this.#proofs.delete(key(session.proof));this.#reads.delete(key(session.read_token));
+   const expires=Math.min(session.expires_at,this.now()+300000);
+   this.#retired.set('p:'+key(session.proof),expires);this.#retired.set('r:'+key(session.read_token),expires);
+   while(this.#retired.size>256)this.#retired.delete(this.#retired.keys().next().value!);
+   this.#closeObservation(session);session=undefined;
+  }
   if(!session){
    if(this.#proofs.size>=64)throw new StudioAccessError(503,'CAPABILITY_UNAVAILABLE');
    // The observation binding is created here, at the exchange, and only here: the
@@ -416,12 +427,6 @@ export class ControlledStudioAccess {
     try{stored.grant.nativeObservation?.port.sessionOpened(observation);}
     catch{this.#proofs.delete(key(session.proof));this.#reads.delete(key(session.read_token));throw new StudioAccessError(503,'CAPABILITY_UNAVAILABLE');}
    }
-  }else if(session.observation!==undefined){
-   // The editor opened again on the same session. The producer is told, so that the
-   // profile of the previous view is void until the new view reports: an
-   // acknowledgement of a view that is gone must not survive the editor's reopening.
-   try{stored.grant.nativeObservation?.port.sessionOpened(session.observation);}
-   catch{throw new StudioAccessError(503,'CAPABILITY_UNAVAILABLE');}
   }
   this.#tickets.delete(key(ticket));
   // The UI delegate is minted from the grant alone. A native entry without one stays
