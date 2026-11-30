@@ -84,6 +84,14 @@ it('renders a real prepared preview, binds durable current media, and adopts onl
       impact_id: impact.impact_id, approval_id: decision.approval!.approval_id, execution: f.task.request.execution }, 'owner');
     expect(applied.project_revision).toBe(f.commit.revision + 1);
     expect(f.host.revisions.activeCommit(f.projectId)?.snapshot_id).toBe(applied.snapshot_id);
+    const committed=f.host.revisions.activeCommit(f.projectId)!;
+    const exportClosure=await f.app.committedSnapshots.readerForTransaction(f.projectId,committed.transaction_id,'owner')
+      .readSnapshot({project_id:f.projectId,snapshot_id:applied.snapshot_id,source_digest:committed.source_digest});
+    expect(exportClosure.entries.filter(e=>e.kind==='supplement').map(e=>e.role).sort()).toEqual(['rights','subtitles']);
+    for(const entry of exportClosure.entries.filter(e=>e.kind==='supplement'))
+      expect(exportClosure.rights.find(r=>r.ref===entry.rights_ref)).toMatchObject({status:'cleared',commercial_use:true});
+    expect(exportClosure.rights.filter(r=>!r.asset_id.startsWith('source_document_'))).toHaveLength(completed.fact.files.filter(file=>/\.(mp4|wav)$/.test(file.relative_path)).length);
+
     expect(await bindings.currentByReference(f.projectId, part.download_ref!)).not.toBeNull();
     await workflow.cancelRun({ meta: { idempotency_key: 'cancel-test', correlation_id: 'cancel-test' }, project_id: f.projectId,
       run_id: f.run.run_id, expected_plan_version: 1, run_scope_digest: f.run.scope_digest, authorization_id: f.grant.authorization_id }, f.owner);

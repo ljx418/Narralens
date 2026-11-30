@@ -351,6 +351,8 @@ export class CommittedSnapshotAuthority {
   };
   const metadata=await readJson('prepared-native.json') as Parameters<typeof preparedSourceConsumerGraph>[0]&{format:string;plan_digest:string};
   const draft=await readJson('draft-plan.json') as Parameters<typeof preparedSourceConsumerGraph>[1];
+  const rights=await readJson('rights.json') as {format?:unknown;project_id?:unknown;assets?:unknown};
+  if(rights.format!=='narralens.staged-rights@1'||rights.project_id!==binding.project_id||canonicalDigest(rights.assets)!==canonicalDigest(metadata.assets))throw changed();
   if(metadata.format!=='narralens.prepared-native-output@1'||metadata.project_id!==binding.project_id||metadata.plan_digest!==plan.native_plan.native_plan_sha256)throw changed();
   const geometry=validateCreatedSourceFact({schema_version:1,roots:['film.html',...plan.roots.filter(path=>path!=='film.html')],subtitles:metadata.subtitles,frame_count:metadata.frame_count,fps:metadata.fps,
    assets:metadata.assets.map(asset=>({asset_id:asset.asset_id,path:asset.path,sha256:asset.sha256,bytes:asset.bytes,duration_frames:asset.duration_frames,
@@ -692,7 +694,8 @@ export class CommittedSnapshotAuthority {
   const observedMedia=digest.manifest.assets.map(row=>({path:row.path,sha256:row.sha256,bytes:row.size})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
   const recordedMedia=binding.fact.assets.map(row=>({path:row.path,sha256:row.sha256,bytes:row.bytes})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
   if(canonicalDigest(observedMedia)!==canonicalDigest(recordedMedia))throw changed();
-  if(!await this.#verifyAdoptedNative(binding,root,digest)){
+  const lineage=await this.#nativeLineage(binding,root,digest.manifest);
+  if(!lineage){
    const projection=await (await this.#loadAdapter()).inspectSnapshot({root,roots:binding.fact.roots,subtitles:binding.fact.subtitles},binding.source_digest,{projectId:binding.project_id,correlationId:binding.transaction_id,signal:AbortSignal.timeout(20000)});
    if(projection.problems.length||projection.frame_count!==binding.fact.frame_count||projection.fps.num!==binding.fact.fps.num||projection.fps.den!==binding.fact.fps.den||projection.source_digest!==binding.source_digest)throw changed();
   }
@@ -711,10 +714,17 @@ export class CommittedSnapshotAuthority {
    const asset=assets.get(file.path);
    // Third-party fonts and unknown files are assets, never implicitly first-party source.
    const role='role' in file?file.role:undefined;
-   const kind=subtitles.has(file.path)?'supplement':asset||role==='font'||role===undefined?'asset':'native_source';
-   entries.push({relative_path:file.path,absolute_path:path,sha256:file.sha256,bytes:file.size,kind,rights_ref:asset?.asset_id??null,role:kind==='supplement'?'subtitles':null});
+   // Only the verified native producer's own documents receive this reference.
+   // It does not clear any imported media, fonts or unknown sidecar. rights.json
+   // was matched byte-for-byte to the committed producer metadata above.
+   const ownDocument=lineage!==null&&(subtitles.has(file.path)||file.path==='rights.json');
+   const kind=ownDocument||subtitles.has(file.path)?'supplement':asset||role==='font'||role===undefined?'asset':'native_source';
+   entries.push({relative_path:file.path,absolute_path:path,sha256:file.sha256,bytes:file.size,kind,
+    rights_ref:ownDocument?'source_document_'+binding.snapshot_id:asset?.asset_id??null,
+    role:kind==='supplement'?(file.path==='rights.json'?'rights':'subtitles'):null});
   }
   assertBinding();
-  return {project_id:binding.project_id,snapshot_id:binding.snapshot_id,source_digest:binding.source_digest,project_revision:binding.project_revision,expected_frames:binding.fact.frame_count,expected_duration_seconds:binding.fact.frame_count*binding.fact.fps.den/binding.fact.fps.num,native_root:root,native_entry:'film.html',entries,rights:binding.fact.assets.map(asset=>({asset_id:asset.asset_id,status:asset.license.status,commercial_use:asset.license.commercial_use,ref:asset.asset_id}))};
+  return {project_id:binding.project_id,snapshot_id:binding.snapshot_id,source_digest:binding.source_digest,project_revision:binding.project_revision,expected_frames:binding.fact.frame_count,expected_duration_seconds:binding.fact.frame_count*binding.fact.fps.den/binding.fact.fps.num,native_root:root,native_entry:'film.html',entries,rights:[...binding.fact.assets.map(asset=>({asset_id:asset.asset_id,status:asset.license.status,commercial_use:asset.license.commercial_use,ref:asset.asset_id})),
+   ...(lineage?[{asset_id:'source_document_'+binding.snapshot_id,status:'cleared' as const,commercial_use:true,ref:'source_document_'+binding.snapshot_id}]:[])]};
  }
 }
