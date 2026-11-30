@@ -1,3 +1,4 @@
+import {personalLocalUse} from './personal-use-policy.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, copyFile, mkdir, open, rename, rm, type FileHandle } from 'node:fs/promises';
@@ -250,12 +251,12 @@ export class CreatedSourcePublisher {
       ||approval.impact_id!==fact.impact_id||impact.state!=='active'||Date.parse(String(impact.expires_at))<=this.#now().getTime())fail('REVISION_CONFLICT','Publication approval expired');
     return plan;
   }
-  #registry(project:string,metadata:readonly {asset_id:string}[]):LocalAsset[]{
+  #registry(project:string,metadata:readonly {asset_id:string}[],run:string):LocalAsset[]{
     return metadata.map(asset=>{
       const row=this.#row('SELECT fact_json,fact_sha256 FROM created_local_asset WHERE project_id=? AND asset_id=?',project,asset.asset_id);
       const fact=JSON.parse(String(row.fact_json)) as LocalAsset;
       if(canonicalDigest(fact)!==row.fact_sha256||fact.project_id!==project||fact.asset_id!==asset.asset_id
-        ||fact.license.status!=='cleared'||fact.license.commercial_use!==true)fail('REVISION_CONFLICT','Source rights are unavailable');
+        ||fact.license.status!=='cleared'||(fact.license.commercial_use!==true&&!personalLocalUse(this.#owner,project,run)))fail('REVISION_CONFLICT','Source rights are unavailable');
       this.#assets.blobPathForFact(fact);return fact;
     }).sort((a,b)=>a.asset_id<b.asset_id?-1:a.asset_id>b.asset_id?1:0);
   }
@@ -316,7 +317,7 @@ export class CreatedSourcePublisher {
       ||metadata.fps.num!==plan.fps_numerator||metadata.fps.den!==plan.fps_denominator)fail('REVISION_CONFLICT','Prepared native geometry differs');
     const geometry=freeze(validateCreatedSourceFact({schema_version:1,roots:['film.html',...plan.roots.filter(root=>root!=='film.html')],subtitles:metadata.subtitles,
       frame_count:metadata.frame_count,fps:metadata.fps,assets:metadata.assets.map(a=>({asset_id:a.asset_id,path:a.path,sha256:a.sha256,bytes:a.bytes,duration_frames:a.duration_frames,media_type:a.media_type,source:a.source,license:a.license}))}));
-    const registry=this.#registry(input.project_id,geometry.assets);
+    const registry=this.#registry(input.project_id,geometry.assets,plan.producer_execution.run_id);
     const prepared=this.#row('SELECT rights_digest FROM created_prepared_source WHERE prepared_source_id=?',input.prepared_source_id);
     if(canonicalDigest(registry)!==prepared.rights_digest)fail('REVISION_CONFLICT','Prepared rights drifted');
     for(const asset of geometry.assets){const registered=registry.find(a=>a.asset_id===asset.asset_id);if(!registered||registered.sha256!==asset.sha256||registered.bytes!==asset.bytes
@@ -478,11 +479,11 @@ export class CreatedSourcePublisher {
       ||journal.project_id!==expected.project_id||journal.transaction_id!==expected.transaction_id||journal.prepared_source_id!==expected.prepared_source_id
       ||journal.original_source_digest!==expected.original_source_digest||journal.published_source_digest!==expected.published_source_digest
       ||journal.target_snapshot_id!==expected.target_snapshot_id||canonicalDigest(journal.files)!==canonicalDigest(proof.facts.published_files))fail('REVISION_CONFLICT','Publication journal differs');
-    const registry=this.#registry(expected.project_id,proof.geometry.assets);
+    const registry=this.#registry(expected.project_id,proof.geometry.assets,proof.plan.producer_execution.run_id);
     if(canonicalDigest(registry)!==canonicalDigest(proof.registry))fail('REVISION_CONFLICT','Publication rights changed');
     this.#semanticPlan(proof.plan,proof.metadata,proof.draft,registry,proof.completed);
     this.#verifier.assertCurrentForAdoption(proof.completed,proof.adoptionBinding,proof.preparedProof,()=>{
-      const actual=this.#registry(expected.project_id,proof.geometry.assets);
+      const actual=this.#registry(expected.project_id,proof.geometry.assets,proof.plan.producer_execution.run_id);
       if(canonicalDigest(actual)!==canonicalDigest(proof.registry))fail('REVISION_CONFLICT','Source rights changed');
     });
     for(const guard of proof.guards)guard.verify();

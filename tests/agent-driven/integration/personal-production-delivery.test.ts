@@ -38,7 +38,7 @@ it('runs the registered personal pipeline through full preview, actual review ad
   for(const [file,kind]of [['video.mp4','video'],['voice.wav','audio']] as const){const bytes=await readFile(join(f.root,'inputs',file));
    assets.push(await f.app.localAssets!.import({project_id:f.projectId,idempotency_key:'import-'+kind,relative_path:file,
     expected_sha256:createHash('sha256').update(bytes).digest('hex'),kind,source:{kind:'generated',label:'Locally generated diagnostic, no creator video claim'},
-    license:{status:'cleared',label:'Self-generated test signal only',commercial_use:true},recording_origin:kind==='audio'?'synthetic':null,attestation_ref:'diagnostic-'+kind},ui));
+    license:{status:'cleared',label:'Self-generated local noncommercial test signal only',commercial_use:false},recording_origin:kind==='audio'?'synthetic':null,attestation_ref:'diagnostic-'+kind},ui));
   }
   const created=f.app.creation.forProject(f.projectId)!,brief=structuredClone(created.brief);
   brief.duration_seconds=60;brief.local_asset_ids=assets.map(a=>a.asset_id);brief.narration_asset_id=assets[1]!.asset_id;
@@ -90,6 +90,7 @@ it('runs the registered personal pipeline through full preview, actual review ad
   const response=await f.request(`/api/agent/v1/projects/${f.projectId}/delivery/${render.job_id}`);expect(response.status).toBe(200);
   const delivery=validateAgentRouteOutput('delivery.read',await response.json());expect(delivery).toMatchObject({state:'ready',qc:'passed',snapshot_id:applied.snapshot_id});
   expect(delivery.manifest!.render_spec).toEqual(spec);
+  expect(delivery.manifest!.qc.find(q=>q.id==='inputs_rights')?.reason).toContain('commercial permission is NOT certified');
   expect(delivery.manifest!.qc.every(q=>['pass','not_applicable'].includes(q.status))).toBe(true);
   const url=`${f.host.origin}/api/ui/v1/projects/${f.projectId}/delivery/${render.job_id}/${delivery.download_ref}`;
   const download=await fetch(url,{headers:{Authorization:'Bearer '+f.driver.token,Origin:f.host.origin,Range:'bytes=0-63'}});

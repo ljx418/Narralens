@@ -58,6 +58,7 @@ export function packageRefId(deliveryId: string, role: string): string {
 
 /** The key a delivery is identified by: one film, one configuration. */
 export interface DeliveryKey {
+ readonly intended_use?:'personal_noncommercial';
   readonly project_id: string;
   readonly snapshot_id: string;
   readonly render_config_digest: string;
@@ -100,6 +101,6 @@ export function deriveDownloadRef(packageId: string): string {
 
 function digestOfKey(key: DeliveryKey): string {
   return createHash("sha256")
-    .update(`${key.project_id}|${key.snapshot_id}|${key.render_config_digest}`, "utf8")
+    .update(`${key.project_id}|${key.snapshot_id}|${key.render_config_digest}${key.intended_use?'|'+key.intended_use:''}`, "utf8")
     .digest("hex");
 }

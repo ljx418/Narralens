@@ -45,6 +45,7 @@ export interface PreflightReport {
 
 /** What the preflight is given. */
 export interface PreflightInput {
+ readonly intended_use?:'personal_noncommercial';
   readonly closure: SnapshotClosure;
   readonly render_spec: RenderSpec;
   /** The project the render was asked for. */
@@ -175,7 +176,7 @@ export async function runPreflight(input: PreflightInput): Promise<PreflightRepo
       rightsProblems.push(`the rights of ${entry.relative_path} are ${fact.status}, not cleared`);
       continue;
     }
-    if (!fact.commercial_use) {
+    if (!fact.commercial_use && input.intended_use !== 'personal_noncommercial') {
       rightsProblems.push(`the rights of ${entry.relative_path} do not permit this use`);
     }
   }
@@ -183,7 +184,7 @@ export async function runPreflight(input: PreflightInput): Promise<PreflightRepo
     id: "inputs_rights",
     status: rightsProblems.length === 0 ? "pass" : "block",
     reason: rightsProblems.length === 0
-      ? `${assetEntries.length} asset(s) and supplement(s) are cleared for this use`
+      ? `${assetEntries.length} asset(s) and supplement(s) are cleared for ${input.intended_use==='personal_noncommercial'?'local noncommercial review only; commercial permission is NOT certified':'this use'}`
       : rightsProblems.join("; "),
   });
 

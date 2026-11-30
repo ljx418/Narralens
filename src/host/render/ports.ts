@@ -235,6 +235,7 @@ export interface DeliveryCommitPort {
 
 /** Everything one render needs to know. */
 export interface RenderRequest {
+ readonly intended_use?:'personal_noncommercial';
   readonly project_id: string;
   readonly job_id: string;
   readonly snapshot_id: string;

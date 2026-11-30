@@ -1,3 +1,4 @@
+import {personalLocalUse} from './personal-use-policy.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { NarralensHost } from '../server.js';
@@ -1131,7 +1132,7 @@ export class CreatedSourceRecovery {
       if (matches.length === 0) return { valid: false, reason: 'RIGHTS_CHANGED' };
       for (const match of matches) {
         if (!match.intact || match.fact.registration_digest !== right.sha256
-          || match.fact.license.status !== 'cleared' || match.fact.license.commercial_use !== true) {
+          || match.fact.license.status !== 'cleared' || (match.fact.license.commercial_use !== true && !personalLocalUse(this.options.host.revisions,adoption.project_id,plan.producer_execution.run_id))) {
           return { valid: false, reason: 'RIGHTS_CHANGED' };
         }
       }

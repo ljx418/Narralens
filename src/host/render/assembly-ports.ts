@@ -14,6 +14,8 @@ export interface NativeDraftAsset {
  readonly recording_origin:'human_recording'|'synthetic'|'unknown'|null;
 }
 export interface NativeDraftRequest {
+ /** Host-selected use; omitted preserves the legacy commercial gate. */
+ readonly intended_use?:'personal_noncommercial';
  readonly project_id:string;readonly script:Script;readonly storyboard:Storyboard;
  readonly assets:readonly NativeDraftAsset[];readonly narration_asset_id:string|null;
  /** Host-chosen private output directory that must not already exist. */

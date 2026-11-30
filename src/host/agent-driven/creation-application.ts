@@ -1,3 +1,4 @@
+import {personalLocalUse} from './personal-use-policy.js';
 import {enablePersonalTemplateSchema} from './agent-schema.js';
 import {CreatedDeliveryHttp} from './created-delivery-http.js';
 import {PersonalCapabilities} from './personal-capabilities.js';
@@ -156,7 +157,7 @@ export class CreationApplication implements AgentHostApplication {
   const stage=options.nativeStage??{width:1280,height:720};
   if(this.localAssets){
    const gate=new CreatedTaskGate(host.revisions,repository,authority);
-   const verifier=new PreparedDraftVerifier(options.vendorRoot,{stageDomainRoot:taskRoot,blobPath:asset=>this.localAssets!.blobPathForFact(asset)});
+   const verifier=new PreparedDraftVerifier(options.vendorRoot,{stageDomainRoot:taskRoot,personalUse:task=>personalLocalUse(host.revisions,task.request.project_id,task.request.execution.run_id),blobPath:asset=>this.localAssets!.blobPathForFact(asset)});
    const jobs=host.jobs instanceof PersistentJobStore?host.jobs:new PersistentJobStore(host.revisions);
    this.#tasks=new CreatedTaskApplication({revisions:host.revisions,repository,workflow,authority,jobs,worker:{capacity:1,pollMs:options.worker?.pollMs??250},createProcessor:(store)=>{
     const draft=new CreatedDraftTaskProcessor(host,store,gate,repository,workflow,authority,this.localAssets!,verifier,{root:taskRoot,vendorRoot:options.vendorRoot,protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot],width:stage.width,height:stage.height});
@@ -410,7 +411,7 @@ export class CreationApplication implements AgentHostApplication {
  async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();this.#previews?.recoverBeforeGeneric();await this.#capabilities?.initialize();}
  start(){this.worker.start();this.#tasks?.start();this.#previews?.start();}
  productionReadiness(){return this.#capabilities?.readiness()??{available:false,reason:"no_personal_producers_registered"};}
- productionCapabilities(){const status=this.productionReadiness();return (this.#capabilities?.descriptors()??[]).map(c=>({id:c.id,version:c.version,state:status.available?"available" as const:"blocked" as const,reason:status.reason}));}
+ productionCapabilities(){const status=this.productionReadiness();return (this.#capabilities?.descriptors()??[]).map(c=>({id:c.id.replaceAll('.','_'),version:c.version,state:status.available?"available" as const:"blocked" as const,reason:status.reason}));}
  close(){this.createdWorkbench.close();this.workbenchSessions?.close();return this.#closing??=this.#closeSequence();}
  /** The close order is a sequence, not a race: the worker, then the task chain and its
   * processor, then the registry it reads its bytes from, then the native lifecycle. */

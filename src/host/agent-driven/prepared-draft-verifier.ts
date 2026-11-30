@@ -66,12 +66,14 @@ interface NativeFormat {readFilmFile:(text:string)=>{doc:unknown;problems:readon
 export interface PreparedDraftVerifierOptions {
  /** Fixed Host-selected existing private stage domain; never a request field. */
  readonly stageDomainRoot:string;
+ readonly personalUse?:(task:TaskReservation)=>boolean;
  /** Actual registry resolver, equality/anchor checked by MAIN. No URL/path DTO. */
  readonly blobPath:(asset:LocalAsset)=>string;
 }
 /** Read-only source proof. Current job/lease/Run/base gates remain TaskStore/MAIN.
  * Descriptors have explicit release/close ownership; GC is never relied on. */
 export class PreparedDraftVerifier {
+ readonly #personalUse:(task:TaskReservation)=>boolean;
  readonly #domain:string;
  readonly #blobPath:(asset:LocalAsset)=>string;
  readonly #proofs=new WeakMap<object,RecordProof>();
@@ -82,6 +84,7 @@ export class PreparedDraftVerifier {
  #closed=false;
  constructor(private readonly vendorRoot:string,options:PreparedDraftVerifierOptions){
   check(process.platform==='linux'&&typeof process.getuid==='function'&&options&&typeof options.blobPath==='function');
+  this.#personalUse=options.personalUse??(()=>false);
   this.#domain=absolute(options.stageDomainRoot);this.#blobPath=options.blobPath;
  }
  #bindingTask(task:TaskReservation):void {
@@ -187,7 +190,7 @@ export class PreparedDraftVerifier {
   for(const a of copy){
    check(obj(a)&&Object.keys(a).sort().join(',')==='asset_id,attestation,bytes,license,media,project_id,registration_digest,rights_ref,sha256,source');
    check(typeof a.asset_id==='string'&&typeof a.registration_digest==='string'&&HASH.test(a.registration_digest)&&obj(a.media)&&obj(a.source)&&obj(a.license)&&obj(a.attestation));
-   check(a.project_id===task.request.project_id&&!ids.has(a.asset_id)&&typeof a.sha256==='string'&&HASH.test(a.sha256)&&Number.isSafeInteger(a.bytes)&&a.bytes>0&&a.license.status==='cleared'&&a.license.commercial_use===true);
+   check(a.project_id===task.request.project_id&&!ids.has(a.asset_id)&&typeof a.sha256==='string'&&HASH.test(a.sha256)&&Number.isSafeInteger(a.bytes)&&a.bytes>0&&a.license.status==='cleared'&&(a.license.commercial_use===true||this.#personalUse(task)));
    const core={project_id:a.project_id,sha256:a.sha256,bytes:a.bytes,media:a.media,source:a.source,license:a.license,recording_origin:a.attestation.recording_origin,attestation_ref:a.attestation.source_message_ref,operator_id:a.attestation.operator_id};
    check(canonicalDigest(core)===a.registration_digest&&a.asset_id==='asset_'+a.registration_digest.slice(0,56)&&a.rights_ref==='rights_'+a.registration_digest.slice(0,56));ids.add(a.asset_id);
   }
@@ -200,7 +203,7 @@ export class PreparedDraftVerifier {
    return {project_id:a.project_id,asset_id:a.asset_id,absolute_path:blob.path,sha256:a.sha256,bytes:a.bytes,duration_frames:a.media.duration_frames,kind:a.media.kind,mime_type:a.media.media_type,source:a.source,license:a.license,rights_ref:a.rights_ref,recording_origin:a.attestation.recording_origin};
   });
   check(assets.length===record.registry.length);
-  const plan=planNativeDraft({project_id:task.request.project_id,script:raw.script as DraftPlan['script'],storyboard:raw.storyboard as DraftPlan['storyboard'],assets,narration_asset_id:raw.narration_asset_id as string|null,width:raw.width as number,height:raw.height as number,target_root:record.root,protected_roots:[this.#domain]});
+  const plan=planNativeDraft({...(this.#personalUse(task)?{intended_use:'personal_noncommercial' as const}:{}),project_id:task.request.project_id,script:raw.script as DraftPlan['script'],storyboard:raw.storyboard as DraftPlan['storyboard'],assets,narration_asset_id:raw.narration_asset_id as string|null,width:raw.width as number,height:raw.height as number,target_root:record.root,protected_roots:[this.#domain]});
   check(same(raw,JSON.parse(plan.factJson))&&draft.plan_digest===plan.digest&&draft.frame_count===plan.totalFrames&&same(draft.fps,{num:30,den:1}));
   check(task.request.input_refs.some(ref=>ref.sha256===canonicalDigest(plan.script))&&task.request.input_refs.some(ref=>ref.sha256===canonicalDigest(plan.storyboard)));
   check(same(this.#json(record,'.film/settings.json'),{fps:30})&&same(this.#json(record,'.film/subtitles.json'),format.style));

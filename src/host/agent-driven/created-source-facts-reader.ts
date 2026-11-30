@@ -1,3 +1,4 @@
+import {personalLocalUse} from './personal-use-policy.js';
 import {resolve} from 'node:path';
 import type {SQLInputValue} from 'node:sqlite';
 import type {ExecutionBinding} from '../../contracts/agent-driven-types.js';
@@ -74,11 +75,11 @@ export class CreatedSourceFactsReader {
    task,producer_attempt:attempt,job:this.options.tasks.receipt(task.job_id,principal),terminal_reason:'SOURCE_ONLY',
    provider_receipt:JSON.parse(String(job.provider_receipt_json)) as CompletedPreparedSourceV1['provider_receipt'],fact,root})};
  }
- #registry(project:string,principal:string,ids:readonly string[]):LocalAsset[]{
+ #registry(project:string,principal:string,ids:readonly string[],run:string):LocalAsset[]{
   const caller=createTrustedCallerContext({principal_id:principal,channel:'authenticated',source:'driver_relay',session_ref:'host-prepared-facts'});
   const all=this.options.assets.list(project,caller);
   const rows=ids.map(id=>{const row=all.find(a=>a.asset_id===id);if(!row||row.project_id!==project
-    ||row.license.status!=='cleared'||row.license.commercial_use!==true)changed('Prepared rights are unavailable');return row;});
+    ||row.license.status!=='cleared'||(row.license.commercial_use!==true&&!personalLocalUse(this.options.host.revisions,project,run)))changed('Prepared rights are unavailable');return row;});
   if(new Set(ids).size!==ids.length)changed('Duplicate prepared rights');
   return rows.sort((a,b)=>a.asset_id<b.asset_id?-1:a.asset_id>b.asset_id?1:0);
  }
@@ -94,7 +95,7 @@ export class CreatedSourceFactsReader {
   if(current.mappingDigest!==record.mappingDigest||canonicalDigest(current.completed)!==canonicalDigest(record.completed))changed();
   record.original.verify();
   this.options.verifier.assertCurrentForRead(record.completed,record.binding,record.preparedProof,()=>{
-   const actual=this.#registry(input.project_id,principal,record.registry.map(a=>a.asset_id));
+   const actual=this.#registry(input.project_id,principal,record.registry.map(a=>a.asset_id),input.execution.run_id);
    if(canonicalDigest(actual)!==canonicalDigest(record.registry))changed('Prepared rights changed');
   });
   record.original.verify();
@@ -118,7 +119,7 @@ export class CreatedSourceFactsReader {
    stage=new RetainedSourceTree(completed.root,completed.fact.files);
    const metadata=JSON.parse(stage.readBytes('prepared-native.json').toString('utf8')) as Metadata;
    const draft=JSON.parse(stage.readBytes('draft-plan.json').toString('utf8')) as Draft;this.#open();
-   const registry=this.#registry(input.project_id,principal,metadata.assets.map(a=>a.asset_id));
+   const registry=this.#registry(input.project_id,principal,metadata.assets.map(a=>a.asset_id),input.execution.run_id);
    const selection=this.options.selection.currentSelectionVersion(input.project_id);
    const binding:PreparedReadBindingV1&{purpose:'impact'}={purpose:'impact',project_id:input.project_id,run_id:input.execution.run_id,execution:input.execution,
     prepared_source_id:input.prepared_source_id,prepared_job_id:completed.task.job_id,fact_digest:canonicalDigest(completed.fact),base_revision:view.revision,

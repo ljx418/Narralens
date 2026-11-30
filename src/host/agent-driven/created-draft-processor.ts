@@ -1,3 +1,4 @@
+import {personalLocalUse} from './personal-use-policy.js';
 import {asHostResourceError} from '../api-error.js';
 import {createHash} from 'node:crypto';
 import {constants,lstatSync,realpathSync,openSync,fstatSync,readFileSync,closeSync} from 'node:fs';
@@ -139,7 +140,7 @@ export class CreatedDraftTaskProcessor implements CreatedTaskProcessor {
    await this.options.boundary?.('before_prepare',task);this.#checkAbort(signal);
    this.tasks.withRunningTask(task.job_id,lease,(rows,current,now)=>this.gate.assertWorker(rows,current,now));
    const root=await this.#stage(task,lease.attempt);
-   draft=await this.#metadata(await this.#assembler.prepare({project_id:task.request.project_id,script:input.script,storyboard:input.storyboard,assets:assets.native,narration_asset_id:input.brief.narration_asset_id,target_root:root,protected_roots:[...this.options.protectedRoots,...this.assets.protectedRoots(),this.options.vendorRoot],width:this.options.width,height:this.options.height,signal}));
+   draft=await this.#metadata(await this.#assembler.prepare({...(personalLocalUse(this.host.revisions,task.request.project_id,task.request.execution.run_id)?{intended_use:'personal_noncommercial' as const}:{}),project_id:task.request.project_id,script:input.script,storyboard:input.storyboard,assets:assets.native,narration_asset_id:input.brief.narration_asset_id,target_root:root,protected_roots:[...this.options.protectedRoots,...this.assets.protectedRoots(),this.options.vendorRoot],width:this.options.width,height:this.options.height,signal}));
    await this.options.boundary?.('after_prepare',task);this.#checkAbort(signal);
    ({fact,proof}=await this.verifier.prove(task,lease,draft,assets.facts));
   }

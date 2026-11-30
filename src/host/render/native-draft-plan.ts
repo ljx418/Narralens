@@ -79,7 +79,7 @@ export function planNativeDraft(request: NativeDraftRequest): DraftPlan {
     draftCheck(asset.kind === 'video' || asset.kind === 'audio', 'Unsupported registry media kind');
     draftCheck(asset.kind === 'video' ? asset.mime_type === 'video/mp4' : ['audio/wav', 'audio/x-wav', 'audio/mpeg', 'audio/mp4', 'audio/flac', 'audio/ogg', 'audio/webm'].includes(asset.mime_type), 'Unsupported registered media type');
     draftCheck(asset.recording_origin === null || ['human_recording', 'synthetic', 'unknown'].includes(asset.recording_origin), 'Invalid recording origin');
-    if (asset.license?.status !== 'cleared' || asset.license.commercial_use !== true || !textOk(asset.rights_ref) || !textOk(asset.license.label)) throw new NativeDraftError('DRAFT_RIGHTS_BLOCKED', 'Every used asset requires explicit cleared commercial rights');
+    if (asset.license?.status !== 'cleared' || (asset.license.commercial_use !== true && request.intended_use !== 'personal_noncommercial') || !textOk(asset.rights_ref) || !textOk(asset.license.label)) throw new NativeDraftError('DRAFT_RIGHTS_BLOCKED', 'Every used asset requires explicit cleared commercial rights');
     draftCheck(Object.keys(asset.license).sort().join(',') === 'commercial_use,label,status', 'Unexpected license fields');
     draftCheck(asset.source && ['owned', 'generated', 'licensed', 'derived'].includes(asset.source.kind) && textOk(asset.source.label), 'Invalid asset provenance');
     const sourceKeys = Object.keys(asset.source).sort().join(',');
@@ -90,7 +90,8 @@ export function planNativeDraft(request: NativeDraftRequest): DraftPlan {
       draftCheck(['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash, 'Provenance URI must not contain local paths or credentials');
     }
   }
-  const facts = { format: 'narralens.native-draft-plan@1', status: 'SOURCE_ONLY', timing_basis: 'storyboard_plan', project_id: request.project_id, script, storyboard, narration_asset_id: request.narration_asset_id, width: request.width, height: request.height, fps: { num: 30, den: 1 }, assets: assets.map(({ absolute_path: _hostPath, ...asset }) => asset) };
+  draftCheck(request.intended_use === undefined || request.intended_use === 'personal_noncommercial', 'Unknown intended use');
+  const facts = { ...(request.intended_use?{intended_use:request.intended_use}:{}), format: 'narralens.native-draft-plan@1', status: 'SOURCE_ONLY', timing_basis: 'storyboard_plan', project_id: request.project_id, script, storyboard, narration_asset_id: request.narration_asset_id, width: request.width, height: request.height, fps: { num: 30, den: 1 }, assets: assets.map(({ absolute_path: _hostPath, ...asset }) => asset) };
   const factJson = canonicalDraftJson(facts);
   return { projectId: request.project_id, script, storyboard, assets, narration: narration ?? null, totalFrames, width: request.width, height: request.height, factJson, digest: digestBytes(factJson) };
 }

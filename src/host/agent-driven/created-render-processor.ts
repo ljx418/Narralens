@@ -84,7 +84,7 @@ export class CreatedRenderProcessor implements CreatedTaskProcessor {
    ...(this.o.timeoutMs===undefined?{}:{render_timeout_ms:this.o.timeoutMs})});
   const outcome=await service.render({project_id:task.request.project_id,job_id:task.job_id,snapshot_id:task.request.snapshot_id,
    source_digest:task.request.source_digest,render_spec:task.request.render_spec,execution:task.request.execution,attempt:lease.attempt,
-   qc_dispositions:[],required_supplements:['subtitles','rights'],signal});
+   intended_use:'personal_noncommercial',qc_dispositions:[],required_supplements:['subtitles','rights'],signal});
   if(outcome.requires_reconciliation){this.#uncertain=true;
    this.o.tasks.markRenderAttention(task.job_id,lease,(rows,current,now)=>this.#progress(rows,current,'failed',now));
    throw new ProductError('PROVIDER_RESULT_UNKNOWN','Render process settlement is unknown');}

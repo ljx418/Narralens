@@ -15,8 +15,8 @@ import type {IntakePut,Intake,Instance,HealthRead} from '../../../src/contracts/
 const loader=createRequire(import.meta.url).resolve('tsx/esm');
 const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
 interface Started {event:'host.listening'|'host.reused';instance_id:string;generation:number;pid:number;origin:string;health:string;}
-function launch(root:string){
- const child=spawn(process.execPath,['--import',loader,resolve('tools/agent-runtime.ts'),'start','--root',root,'--vendor',vendorRoot,'--port','0'],{stdio:['ignore','pipe','pipe'],env:{...process.env,NARRALENS_AGENT_TOKEN_TTL_MS:'8000'}});
+function launch(root:string,sourceRoot?:string){
+ const child=spawn(process.execPath,['--import',loader,resolve('tools/agent-runtime.ts'),'start','--root',root,'--vendor',vendorRoot,'--port','0'],{stdio:['ignore','pipe','pipe'],env:{...process.env,NARRALENS_AGENT_TOKEN_TTL_MS:'8000',...(sourceRoot?{NARRALENS_LOCAL_ASSETS_ROOT:sourceRoot}:{})}});
  let output='',stderr='';child.stderr.on('data',b=>{stderr=(stderr+String(b)).slice(-2000);});
  const exited=new Promise<{code:number|null;signal:NodeJS.Signals|null}>((r,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>r({code,signal}));});
  const ready=new Promise<Started>((r,reject)=>{
@@ -174,3 +174,26 @@ it('cancels only its spawned Host when TERM reaches the wrapper before Host read
   await new Promise(r=>setTimeout(r,100));await rm(root,{recursive:true,force:true});
  }
 },40000);
+
+it('advertises the actual personal producers through the real launcher HTTP and stdio handshake',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'narralens-personal-runtime-')),inputs=join(root,'inputs');await mkdir(inputs);
+ const wrapper=launch(root,inputs);let pid:number|undefined,start:string|undefined;
+ try{
+  const ready=await wrapper.ready;pid=ready.pid;start=processStart(pid);
+  expect(ready.health).toBe('ready');const snapshot=await probeRuntime(root);
+  expect(snapshot.instance).toMatchObject({contract_version:'cp-a0-r4+personal-v1',health:'ready'});
+  expect(snapshot.instance.capabilities.map(c=>c.id)).toEqual(['clip_prepare','snapshot_render','qc_inspect','delivery_package']);
+  expect(snapshot.instance.capabilities.every(c=>c.state==='available')).toBe(true);
+  const transport=new StdioClientTransport({command:process.execPath,args:['--import',loader,resolve('tools/agent-mcp.ts'),'--root',root],cwd:process.cwd(),stderr:'pipe'});
+  const client=new Client({name:'personal-runtime-real-mcp',version:'1.0.0'},{capabilities:{}});
+  try{await client.connect(transport);const result=await client.callTool({name:'narralens_capabilities',arguments:{}});expect(result.isError).not.toBe(true);expect(result.structuredContent).toEqual(snapshot.instance);}
+  finally{await client.close();await transport.close();}
+  const stopped=await control(root,'stop');expect(stopped.code,stopped.err).toBe(0);await wrapper.exited;
+ }finally{
+  if(pid&&start)spawnSync('python3',['-I',resolve('tools/agent-signal-owned.py'),String(pid),start],{stdio:'ignore'});
+  // If launch observation failed, recover only this test's current root-bound child.
+  const state=readRuntimeState(root);if(state&&state.state!=='stopped')spawnSync('python3',['-I',resolve('tools/agent-signal-owned.py'),String(state.pid),state.process_start],{stdio:'ignore'});
+  if(wrapper.child.exitCode===null&&wrapper.child.signalCode===null)wrapper.child.kill('SIGTERM');await wrapper.exited;
+  await rm(root,{recursive:true,force:true});
+ }
+},90000);

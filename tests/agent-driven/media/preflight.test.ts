@@ -246,3 +246,17 @@ describe("the preflight", () => {
     expect(findingStatus(report, "output_space")).toBe("block");
   });
 });
+
+it('accepts explicitly cleared local noncommercial use without upgrading rights or sharing commercial package identity',async()=>{
+ const source=await directory('personal-preflight'),staging=await directory('personal-preflight-stage');
+ const closure=await makeClosure({directory:source,with_asset:true,rights:[{asset_id:'clip.mp4',status:'cleared',commercial_use:false,ref:'rights_01'}]});
+ const args={closure,render_spec:renderSpec(),project_id:closure.project_id,snapshot_id:closure.snapshot_id,expected_source_digest:closure.source_digest,upstream_root:source,staging_parent:staging,required_supplements:[]};
+ expect(findingStatus(await runPreflight(args),'inputs_rights')).toBe('block');
+ const local=await runPreflight({...args,intended_use:'personal_noncommercial'});
+ expect(findingStatus(local,'inputs_rights')).toBe('pass');expect(local.findings.find(f=>f.id==='inputs_rights')?.reason).toContain('commercial permission is NOT certified');
+ expect(closure.rights[0]!.commercial_use).toBe(false);
+ const {renderStageKeys}=await import('../../../src/host/render/render-snapshot.js');
+ expect(renderStageKeys(closure.project_id,closure.snapshot_id,args.render_spec,'personal_noncommercial').package_id).not.toBe(renderStageKeys(closure.project_id,closure.snapshot_id,args.render_spec).package_id);
+ const restricted={...closure,rights:closure.rights.map(r=>({...r,status:'restricted' as const}))};
+ expect(findingStatus(await runPreflight({...args,closure:restricted,intended_use:'personal_noncommercial'}),'inputs_rights')).toBe('block');
+});

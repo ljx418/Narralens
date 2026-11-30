@@ -118,13 +118,13 @@ export interface RenderStageKeys {
 }
 
 /** Derive the delivery keys of one render. */
-export function renderStageKeys(project_id: string, snapshot_id: string, render_spec: RenderSpec): RenderStageKeys {
+export function renderStageKeys(project_id: string, snapshot_id: string, render_spec: RenderSpec,intended_use?:'personal_noncommercial'): RenderStageKeys {
   const config_digest = computeRenderConfigDigest({
     render_spec,
     upstream_sha: RENDER_PIN.upstream_sha,
     worker_sha256: RENDER_PIN.worker_sha256,
   });
-  const key = { project_id, snapshot_id, render_config_digest: config_digest };
+  const key = { project_id, snapshot_id, render_config_digest: config_digest,...(intended_use?{intended_use}:{}) };
   const package_id = derivePackageId(key);
   return {
     config_digest,
@@ -329,6 +329,7 @@ export class SnapshotRenderService implements RenderPort {
 
       // 2. Everything that can be checked without a frame.
       const preflight = await runPreflight({
+        ...(request.intended_use?{intended_use:request.intended_use}:{}),
         closure,
         render_spec: request.render_spec,
         project_id: request.project_id,
@@ -352,7 +353,7 @@ export class SnapshotRenderService implements RenderPort {
       // 3. The delivery key. One key, one package: a second attempt for the same film
       //    and the same configuration finds the first one's package instead of
       //    publishing a second copy.
-      const stageKeys = renderStageKeys(request.project_id, request.snapshot_id, request.render_spec);
+      const stageKeys = renderStageKeys(request.project_id, request.snapshot_id, request.render_spec,request.intended_use);
       const configDigest = stageKeys.config_digest;
       const deliveryId = stageKeys.delivery_id;
       const packageId = stageKeys.package_id;
