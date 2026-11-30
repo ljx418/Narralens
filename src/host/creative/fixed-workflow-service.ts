@@ -1,3 +1,4 @@
+import {executionProfile, executionIdentity} from './execution-profile.js';
 /**
  * The PRODUCT lane's fixed-workflow service: the `local-short-film@1` run, its gates and
  * its review packages.
@@ -49,7 +50,6 @@ import { assertBriefConsistency } from "./creative-service.js";
 import {
   canonicalDigest,
   contentDigest,
-  FIXED_PLAN,
   FIXED_PLAN_EXECUTION_DIGEST,
 } from "./digest.js";
 import {trustedGrantConfirmation} from './trusted-grant.js';
@@ -356,9 +356,7 @@ export class FixedWorkflowService {
         project_id: request.project_id,
         run_id: runId,
         plan_version: 1,
-        template_id: request.template_id,
-        template_version: request.template_version,
-        execution_digest: FIXED_PLAN_EXECUTION_DIGEST,
+        ...executionIdentity(request.template_id),
         input_digest: closureDigest,
         content_type: request.content_type,
         style_ref: request.style_ref,
@@ -381,12 +379,12 @@ export class FixedWorkflowService {
       const now = this.#now();
       const createdAt = new Date(now * 1000).toISOString();
 
-      this.#ensureTemplate(tx, createdAt);
+      this.#ensureTemplate(tx, createdAt, request.template_id);
 
       const checkpoint: RunCheckpoint = {
         workflow_revision: 1,
         observed_at: createdAt,
-        gates: RUN_GATE_KINDS.map((kind) => ({
+        gates: executionProfile(request.template_id).gates.map((kind) => ({
           gate_id: `gate-${kind}`,
           kind,
           // The definition is the content decision itself, so it starts accepted. Every
@@ -427,7 +425,7 @@ export class FixedWorkflowService {
         plan_version: 1,
         run_scope_digest: scopeDigest,
         input_digest: closureDigest,
-        plan_json: FIXED_PLAN,
+        plan_json: executionProfile(request.template_id).plan,
         created_at: createdAt,
       });
 
@@ -716,6 +714,8 @@ export class FixedWorkflowService {
   ): WorkflowRun {
     this.#requireContext(caller);
       const run = this.#requireRun(tx, input.project_id, input.run_id);
+      if (!executionProfile(run.template_id).plan.stages.some(stage => stage.id === input.step_id))
+        throw new ProductError('CAPABILITY_UNAVAILABLE', 'This step is outside the registered profile');
       const existing = tx.list("step_attempt", {
         project_id: input.project_id,
         run_id: input.run_id,
@@ -793,7 +793,7 @@ export class FixedWorkflowService {
         grant_id: input.grant_id,
         input_digest: input.input_digest,
         dependencies_json: [
-          ...(FIXED_PLAN.stages.find((stage) => stage.id === input.step_id)?.after ?? []),
+          ...(executionProfile(run.template_id).plan.stages.find((stage) => stage.id === input.step_id)?.after ?? []),
         ],
         state: input.state,
         job_id: input.job_id ?? null,
@@ -1422,7 +1422,7 @@ export class FixedWorkflowService {
         }) as Workflow;
       }
       const run = this.#selectActiveRun(tx, projectId);
-      const nodes: WorkflowNode[] = FIXED_PLAN.stages.map((stage) => {
+      const nodes: WorkflowNode[] = executionProfile(run.template_id).plan.stages.map((stage) => {
         const attempts = run.checkpoint_json.attempts.filter((attempt) => attempt.step_id === stage.id);
         const latest = attempts.length === 0 ? undefined : attempts[attempts.length - 1];
         const gate = run.checkpoint_json.gates.find((candidate) => candidate.kind === STAGE_GATE[stage.id]);
@@ -1467,23 +1467,21 @@ export class FixedWorkflowService {
     return run;
   }
 
-  #ensureTemplate(tx: ProductTransaction, createdAt: string): void {
-    const existing = tx.get("template_version", { template_id: "local-short-film", version: 1 });
-    if (existing !== null) return;
-    tx.put("template_version", { template_id: "local-short-film", version: 1 }, {
-      template_id: "local-short-film",
-      version: 1,
-      parent_version: null,
-      execution_digest: FIXED_PLAN_EXECUTION_DIGEST,
-      capability_id: "clip.prepare",
-      capability_version: "1",
-      definition_json: FIXED_WORKFLOW_VERSION,
-      created_at: createdAt,
+  #ensureTemplate(tx: ProductTransaction, createdAt: string, templateId: RunScope['template_id']): void {
+    const profile = executionProfile(templateId), identity = executionIdentity(templateId);
+    const existing = tx.get("template_version", { template_id: templateId, version: 1 });
+    if (existing !== null) {
+      if (existing.execution_digest !== identity.execution_digest || canonicalDigest(existing.definition_json) !== canonicalDigest(profile.workflow))
+        throw new ProductError('RUN_PLAN_STALE', 'The registered template facts differ');
+      return;
+    }
+    tx.put("template_version", { template_id: templateId, version: 1 }, {
+      template_id: templateId, version: 1, parent_version: null,
+      execution_digest: identity.execution_digest, capability_id: "clip.prepare", capability_version: "1",
+      definition_json: profile.workflow, created_at: createdAt,
     });
-    tx.compareAndSet("template_head", { template_id: "local-short-film" }, 0, {
-      template_id: "local-short-film",
-      draft_version: 1,
-      published_version: 1,
+    tx.compareAndSet("template_head", { template_id: templateId }, 0, {
+      template_id: templateId, draft_version: 1, published_version: 1,
     });
   }
 
@@ -1593,6 +1591,8 @@ export class FixedWorkflowService {
   /** The gates a package of this kind depends on. */
   #assertGatePrerequisites(run: RunRecord, input: PublishReviewPackageInput): void {
     const gateKind = PACKAGE_GATE[input.kind];
+    if (run.template_id === 'personal-short-film' && !['sample','audio'].includes(input.kind))
+      throw new ProductError('CAPABILITY_UNAVAILABLE', 'This package is outside the personal short film profile');
     if (gateKind === null) return;
     const needed: RunGate["kind"][] = gateKind === "chapter_pack"
       ? ["sample", "first_chapter"]
@@ -1869,7 +1869,7 @@ export class FixedWorkflowService {
       project_id: run.project_id,
       run_id: run.run_id,
       plan_version: run.current_plan_version,
-      workflow: FIXED_WORKFLOW_VERSION,
+      workflow: executionProfile(run.template_id).workflow,
       scope: run.scope_json,
       scope_digest: run.run_scope_digest,
       authorization,

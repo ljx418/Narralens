@@ -1,3 +1,6 @@
+import {CreatedPreviewWorker} from './created-preview-worker.js';
+import {CreatedPreviewBindings} from './created-preview-bindings.js';
+import {canonicalDigest} from '../creative/digest.js';
 import {validateNativeEntry} from '../../contracts/owned-projects.js';
 import {CreatedWorkbenchService} from './created-workbench-service.js';
 import {CreatedWorkbenchHttp} from './created-workbench-http.js';
@@ -63,9 +66,7 @@ export interface CreationApplicationOptions {
   readonly nativeWorkspaceRoot?: string;
   readonly taskRoot?: string;
   readonly nativeStage?: { readonly width: number; readonly height: number };
-  /** The private domain the prepared preview objects live in. The real MEDIA reader is
-   * bound to it; the review package publication that would register a binding is not
-   * produced in this ticket, so the surface stays fail closed. */
+  /** Private object domain shared by the real preview producer and media reader. */
   readonly reviewMediaObjectRoot?: string;
   readonly worker?: Pick<CreationServiceDeps,'leaseMs'|'pollMs'|'boundary'>;
   readonly instance?: () => Instance;
@@ -93,6 +94,7 @@ export class CreationApplication implements AgentHostApplication {
   readonly #reviewMedia:ReviewMediaHttp;
   #tasks:CreatedTaskApplication|null=null;
   #source:CreatedSourceApplication|null=null;
+  #previews:CreatedPreviewWorker|null=null;
   readonly #runAuthority:CreatedRunAuthority;
   readonly #nativeRefs=new WeakMap<PreparedNativeWorkspace,Map<string,string>>();
   #closing:Promise<void>|undefined;
@@ -118,12 +120,6 @@ export class CreationApplication implements AgentHostApplication {
   this.#inventory=this.localAssets?new AssetInventory({registry:this.localAssets}):null;
   this.#localAssetsHttp=this.#inventory?new LocalAssetHttp(this.auth,()=>host.origin,this.#inventory):null;
   const authority=new CreativeProjectAuthority(this.creation);
-  // The review media transport uses the REAL MEDIA reader over the private preview
-  // object domain. It has NO binding producer, because the real current package and
-  // the immutable receipt linkage are not published in this ticket: every request
-  // answers 503 until that producer exists, and nothing is ever served from an
-  // in-memory map.
-  this.#reviewMedia=new ReviewMediaHttp({auth:this.auth,origin:()=>host.origin,assertOwner:(projectId,principalId)=>authority.assertOwner(projectId,principalId),reader:new PreparedReviewMediaReaderImpl(options.reviewMediaObjectRoot??options.createdRoot+'-preview-objects')});
   this.worker=new ProjectCreationService({store:this.creation,coordinator:host.coordinator,snapshots:host.snapshots,verifier,createdRoot:options.createdRoot,...options.worker});
   const repository=new ProductSqliteRepository(host.revisions);
   // The facts are the real ones: the active commit, the control revision, the CURRENT
@@ -156,9 +152,17 @@ export class CreationApplication implements AgentHostApplication {
    this.#tasks=new CreatedTaskApplication({revisions:host.revisions,repository,workflow,authority,jobs,worker:{pollMs:options.worker?.pollMs??250},createProcessor:(store)=>new CreatedDraftTaskProcessor(host,store,gate,repository,workflow,authority,this.localAssets!,verifier,{root:taskRoot,vendorRoot:options.vendorRoot,protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot],width:stage.width,height:stage.height})});
    this.#source=new CreatedSourceApplication({host,creation:this.creation,tasks:this.#tasks.tasks,assets:this.localAssets,verifier,
     selection:this.nativeObservation.service,stageDomainRoot:taskRoot,privateRoot:options.createdRoot+'-publication',createdRoot:options.createdRoot,sessionGuard});
+   this.#previews=new CreatedPreviewWorker({revisions:host.revisions,jobs,creation:this.creation,source:this.#source,
+    tasks:this.#tasks.tasks,verifier,workflow,upstreamRoot:options.vendorRoot,workspaceRoot:options.createdRoot+'-preview-workspaces',
+    objectRoot:options.reviewMediaObjectRoot??options.createdRoot+'-preview-objects',protectedRoots:[options.createdRoot,taskRoot,host.snapshots.projectRoot(''),options.vendorRoot,...this.localAssets.protectedRoots()],
+    width:stage.width,height:stage.height,pollMs:options.worker?.pollMs??250});
    runAuthority=this.#source.reviewAuthority;
   }else runAuthority=new CreatedRunAuthority({sessionGuard});
   this.#runAuthority=runAuthority;
+  this.#reviewMedia=new ReviewMediaHttp({auth:this.auth,origin:()=>host.origin,
+   assertOwner:(projectId,principalId)=>authority.assertOwner(projectId,principalId),
+   ...(this.#previews?{bindings:new CreatedPreviewBindings({revisions:host.revisions,creation:this.creation,workflow,receipts:this.#previews.receipts})}:{}),
+   reader:new PreparedReviewMediaReaderImpl(options.reviewMediaObjectRoot??options.createdRoot+'-preview-objects')});
   // One owner/project/Job lookup, shared by Context and job.read. An unknown
   // producer is unavailable, not a bootstrap revision conflict or hidden Job.
   const jobReceipts:ProjectJobReceiptPort={read:(projectId,jobId,principalId)=>{
@@ -167,6 +171,7 @@ export class CreationApplication implements AgentHostApplication {
    if(!this.creation.ownsProject(projectId,principalId))throw new AgentRouteError('NOT_FOUND');
    const job=host.revisions.readJob(jobId);
    if(!job||job.project_id!==projectId)throw new AgentRouteError('NOT_FOUND');
+   const previewReceipt=this.#previews?.receipt(jobId,principalId);if(previewReceipt)return previewReceipt;
    const taskReceipt=this.#tasks?.tasks.taskReceipt(jobId,principalId)??null;
    if(taskReceipt){if(taskReceipt.project_id!==projectId)throw new AgentRouteError('NOT_FOUND');return taskReceipt;}
    if(this.creation.forProject(projectId)?.job_id!==jobId)return null;
@@ -229,6 +234,13 @@ export class CreationApplication implements AgentHostApplication {
     if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
     if(!this.#tasks)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
     if(!this.creation.ownsProject(input.project_id,principal.principal_id))throw new AgentRouteError('NOT_FOUND');
+    const previewExecution=this.#previews?.execution(input.job_id,principal.principal_id);
+    if(previewExecution){
+     if(canonicalDigest(previewExecution)!==canonicalDigest(input.execution))throw new AgentRouteError('RUN_SCOPE_REQUIRED');
+     const jobs=host.jobs instanceof PersistentJobStore?host.jobs:new PersistentJobStore(host.revisions);
+     jobs.requestCancel(input.job_id);
+     return this.#previews!.receipt(input.job_id,principal.principal_id)!;
+    }
     const task=this.#tasks.tasks.read(input.job_id,principal.principal_id);
     if(task.request.project_id!==input.project_id)throw new AgentRouteError('NOT_FOUND');
     // The cancellation must name the very execution binding of the reservation.
@@ -370,14 +382,15 @@ export class CreationApplication implements AgentHostApplication {
  async handleWorkbenchSession(request:IncomingMessage,response:ServerResponse){if(await this.workbenchSessions?.handle(request,response))return true;if(await this.#localAssetsHttp?.handle(request,response))return true;if(await this.#reviewMedia.handle(request,response))return true;return this.#workbenchRead.handle(request,response);}
  nativeSourceRootFor(projectId:string){return this.nativeWorkspaces.rootFor(projectId).then(root=>root.value);}
  closeAfterNative(){return this.nativeWorkspaces.disposeAfterNative();}
- leaseReaperExclusions(){return [...this.creation.pending().map(row=>row.job_id),...(this.#tasks?.leaseReaperExclusions()??[])];}
- async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();}
- start(){this.worker.start();this.#tasks?.start();}
+ leaseReaperExclusions(){return [...this.creation.pending().map(row=>row.job_id),...(this.#tasks?.leaseReaperExclusions()??[]),...(this.#previews?.exclusions()??[])];}
+ async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();this.#previews?.recoverBeforeGeneric();}
+ start(){this.worker.start();this.#tasks?.start();this.#previews?.start();}
  close(){this.createdWorkbench.close();this.workbenchSessions?.close();return this.#closing??=this.#closeSequence();}
  /** The close order is a sequence, not a race: the worker, then the task chain and its
   * processor, then the registry it reads its bytes from, then the native lifecycle. */
  async #closeSequence():Promise<void>{
   await this.worker.close();
+  await this.#previews?.close();
   if(this.#source)await this.#source.close();else await this.#runAuthority.close();
   await this.#tasks?.close();
   await this.nativeObservation.close();

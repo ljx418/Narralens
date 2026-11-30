@@ -3304,150 +3304,296 @@
       ]
     },
     "FixedWorkflowVersion": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "template_id": {
-          "enum": [
-            "local-short-film"
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "template_id": {
+              "enum": [
+                "local-short-film"
+              ]
+            },
+            "template_version": {
+              "enum": [
+                1
+              ]
+            },
+            "execution_digest": {
+              "const": "b70615d5ad4246caac7d0e770022429de5826831b222447e4be7637e4a07ca32"
+            },
+            "stage_ids": {
+              "const": [
+                "definition",
+                "sample",
+                "first_chapter",
+                "chapters",
+                "cover",
+                "delivery"
+              ]
+            },
+            "capability_ids": {
+              "const": [
+                "clip.prepare",
+                "snapshot.render",
+                "qc.inspect",
+                "delivery.package"
+              ]
+            },
+            "status": {
+              "enum": [
+                "published"
+              ]
+            },
+            "composition": {
+              "enum": [
+                "fixed_a"
+              ]
+            }
+          },
+          "required": [
+            "template_id",
+            "template_version",
+            "execution_digest",
+            "stage_ids",
+            "capability_ids",
+            "status",
+            "composition"
           ]
         },
-        "template_version": {
-          "enum": [
-            1
-          ]
-        },
-        "execution_digest": {
-          "const": "b70615d5ad4246caac7d0e770022429de5826831b222447e4be7637e4a07ca32"
-        },
-        "stage_ids": {
-          "const": [
-            "definition",
-            "sample",
-            "first_chapter",
-            "chapters",
-            "cover",
-            "delivery"
-          ]
-        },
-        "capability_ids": {
-          "const": [
-            "clip.prepare",
-            "snapshot.render",
-            "qc.inspect",
-            "delivery.package"
-          ]
-        },
-        "status": {
-          "enum": [
-            "published"
-          ]
-        },
-        "composition": {
-          "enum": [
-            "fixed_a"
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "template_id": {
+              "const": "personal-short-film"
+            },
+            "template_version": {
+              "enum": [
+                1
+              ]
+            },
+            "execution_digest": {
+              "const": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f"
+            },
+            "stage_ids": {
+              "const": [
+                "definition",
+                "sample",
+                "delivery"
+              ]
+            },
+            "capability_ids": {
+              "const": [
+                "clip.prepare",
+                "snapshot.render",
+                "qc.inspect",
+                "delivery.package"
+              ]
+            },
+            "status": {
+              "enum": [
+                "published"
+              ]
+            },
+            "composition": {
+              "const": "fixed_personal_v1"
+            }
+          },
+          "required": [
+            "template_id",
+            "template_version",
+            "execution_digest",
+            "stage_ids",
+            "capability_ids",
+            "status",
+            "composition"
           ]
         }
-      },
-      "required": [
-        "template_id",
-        "template_version",
-        "execution_digest",
-        "stage_ids",
-        "capability_ids",
-        "status",
-        "composition"
       ]
     },
     "RunScope": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "project_id": {
-          "type": "string",
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-        },
-        "run_id": {
-          "type": "string",
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-        },
-        "plan_version": {
-          "const": 1
-        },
-        "template_id": {
-          "enum": [
-            "local-short-film"
-          ]
-        },
-        "template_version": {
-          "enum": [
-            1
-          ]
-        },
-        "execution_digest": {
-          "const": "b70615d5ad4246caac7d0e770022429de5826831b222447e4be7637e4a07ca32"
-        },
-        "input_digest": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "content_type": {
-          "enum": [
-            "short_film"
-          ]
-        },
-        "style_ref": {
-          "$ref": "#/$defs/Ref"
-        },
-        "capability_fingerprint": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "allowed_actions": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "clip.prepare",
-              "snapshot.render",
-              "qc.inspect",
-              "delivery.package",
-              "change.prepare",
-              "change.apply"
-            ]
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "plan_version": {
+              "const": 1
+            },
+            "template_id": {
+              "enum": [
+                "local-short-film"
+              ]
+            },
+            "template_version": {
+              "enum": [
+                1
+              ]
+            },
+            "execution_digest": {
+              "const": "b70615d5ad4246caac7d0e770022429de5826831b222447e4be7637e4a07ca32"
+            },
+            "input_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "content_type": {
+              "enum": [
+                "short_film"
+              ]
+            },
+            "style_ref": {
+              "$ref": "#/$defs/Ref"
+            },
+            "capability_fingerprint": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "allowed_actions": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "clip.prepare",
+                  "snapshot.render",
+                  "qc.inspect",
+                  "delivery.package",
+                  "change.prepare",
+                  "change.apply"
+                ]
+              },
+              "maxItems": 1000
+            },
+            "allow_paid": {
+              "enum": [
+                false
+              ]
+            },
+            "allow_external_write": {
+              "enum": [
+                false
+              ]
+            },
+            "allow_runtime_mutation": {
+              "enum": [
+                false
+              ]
+            }
           },
-          "maxItems": 1000
-        },
-        "allow_paid": {
-          "enum": [
-            false
+          "required": [
+            "project_id",
+            "run_id",
+            "plan_version",
+            "template_id",
+            "template_version",
+            "execution_digest",
+            "input_digest",
+            "content_type",
+            "style_ref",
+            "capability_fingerprint",
+            "allowed_actions",
+            "allow_paid",
+            "allow_external_write",
+            "allow_runtime_mutation"
           ]
         },
-        "allow_external_write": {
-          "enum": [
-            false
-          ]
-        },
-        "allow_runtime_mutation": {
-          "enum": [
-            false
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "plan_version": {
+              "const": 1
+            },
+            "template_id": {
+              "const": "personal-short-film"
+            },
+            "template_version": {
+              "enum": [
+                1
+              ]
+            },
+            "execution_digest": {
+              "const": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f"
+            },
+            "input_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "content_type": {
+              "enum": [
+                "short_film"
+              ]
+            },
+            "style_ref": {
+              "$ref": "#/$defs/Ref"
+            },
+            "capability_fingerprint": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "allowed_actions": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "clip.prepare",
+                  "snapshot.render",
+                  "qc.inspect",
+                  "delivery.package",
+                  "change.prepare",
+                  "change.apply"
+                ]
+              },
+              "maxItems": 1000
+            },
+            "allow_paid": {
+              "enum": [
+                false
+              ]
+            },
+            "allow_external_write": {
+              "enum": [
+                false
+              ]
+            },
+            "allow_runtime_mutation": {
+              "enum": [
+                false
+              ]
+            }
+          },
+          "required": [
+            "project_id",
+            "run_id",
+            "plan_version",
+            "template_id",
+            "template_version",
+            "execution_digest",
+            "input_digest",
+            "content_type",
+            "style_ref",
+            "capability_fingerprint",
+            "allowed_actions",
+            "allow_paid",
+            "allow_external_write",
+            "allow_runtime_mutation"
           ]
         }
-      },
-      "required": [
-        "project_id",
-        "run_id",
-        "plan_version",
-        "template_id",
-        "template_version",
-        "execution_digest",
-        "input_digest",
-        "content_type",
-        "style_ref",
-        "capability_fingerprint",
-        "allowed_actions",
-        "allow_paid",
-        "allow_external_write",
-        "allow_runtime_mutation"
       ]
     },
     "RunAuthorization": {
@@ -3523,7 +3669,8 @@
         },
         "template_id": {
           "enum": [
-            "local-short-film"
+            "local-short-film",
+            "personal-short-film"
           ]
         },
         "template_version": {
@@ -3854,6 +4001,60 @@
         "checkpoint_id",
         "observed_at",
         "next_actions"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "workflow": {
+                "properties": {
+                  "template_id": {
+                    "const": "local-short-film"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "properties": {
+                  "template_id": {
+                    "const": "local-short-film"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "workflow": {
+                "properties": {
+                  "template_id": {
+                    "const": "personal-short-film"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "properties": {
+                  "template_id": {
+                    "const": "personal-short-film"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        }
       ]
     },
     "ExecutionBinding": {

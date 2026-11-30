@@ -1,6 +1,7 @@
+import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import type {TaskPrepare,Ref} from '../../contracts/agent-driven-types.js';
 import {validateAgentDefinition} from '../../contracts/agent-driven-validator.js';
-import {canonicalDigest,FIXED_PLAN} from '../creative/digest.js';
+import {canonicalDigest} from '../creative/digest.js';
 import {creativeInputClosure} from '../creative/creative-closure.js';
 import {guardExecution,readGuardFacts} from '../creative/execution-guard.js';
 import {ProductError} from '../creative/trusted-context.js';
@@ -58,7 +59,7 @@ export class CreatedTaskGate {
   if(!created||!head||canonicalDigest(creativeInputClosure(tx,created.request.intake_id,head.current_version))!==request.execution.input_digest)throw new ProductError('REVIEW_STALE','The current creative closure differs');
   const run=tx.get('run',{project_id:project,run_id:request.execution.run_id});
   const plan=tx.get('plan_version',{project_id:project,run_id:request.execution.run_id,plan_version:1});
-  if(!run||!plan||plan.input_digest!==request.execution.input_digest||plan.run_scope_digest!==run.run_scope_digest||canonicalDigest(plan.plan_json)!==canonicalDigest(FIXED_PLAN))throw new ProductError('RUN_PLAN_STALE','The durable fixed plan differs');
+  if(!run||!plan||plan.input_digest!==request.execution.input_digest||plan.run_scope_digest!==run.run_scope_digest||!registeredExecutionPlanMatches(plan.plan_json,run.scope_json))throw new ProductError('RUN_PLAN_STALE','The durable fixed plan differs');
   const events=rows.prepare(`SELECT o.payload_json FROM outbox o JOIN cp_a0_event e ON e.event_id=o.event_id WHERE e.project_id=? AND e.run_id=? AND o.topic='workflow.run.prepared' ORDER BY e.event_id`).all(project,run.run_id);
   if(events.length!==1)throw new ProductError('RUN_PLAN_STALE','The immutable run inputs are unavailable');
   let allowed:Ref[];
@@ -72,6 +73,12 @@ export class CreatedTaskGate {
    if(seen.has(ref.id)||!allowed.some(value=>canonicalDigest(value)===canonicalDigest(ref)))throw new ProductError('REVIEW_STALE','Task inputs exceed the approved run inputs');
    seen.add(ref.id);const resolved=this.authority.ref(tx,project,ref);
    if(resolved.namespace!=='artifact')throw new ProductError('INVALID_REQUEST','Task inputs must name immutable content artifacts');
+   if(request.kind==='assemble_draft'&&run.template_id==='personal-short-film'&&resolved.record.kind==='storyboard'){
+    const board=validateAgentDefinition<import('../../contracts/agent-driven-types.js').Storyboard>('Storyboard',resolved.record.content_json);
+    const frames=board.shots.reduce((total,shot)=>total+shot.duration_frames,0);
+    if(board.fps!==30||!Number.isSafeInteger(frames)||frames<1800||frames>5400)
+      throw new ProductError('INVALID_REQUEST','Personal V1 requires a complete 60–180 second rough cut');
+   }
    kinds.add(resolved.record.kind);
   }
   if(request.kind==='assemble_draft'&&(!kinds.has('script')||!kinds.has('storyboard')||request.input_refs.length!==2))throw new ProductError('INVALID_REQUEST','Assembly requires exactly the authorized Script and Storyboard');

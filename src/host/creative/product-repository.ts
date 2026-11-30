@@ -159,7 +159,7 @@ export interface AnswerHeadRecord {
 }
 
 export interface TemplateVersionRecord {
-  readonly template_id: "local-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film";
   readonly version: 1;
   readonly parent_version: number | null;
   readonly execution_digest: string;
@@ -170,7 +170,7 @@ export interface TemplateVersionRecord {
 }
 
 export interface TemplateHeadRecord {
-  readonly template_id: "local-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film";
   readonly draft_version: number;
   readonly published_version: number | null;
 }
@@ -211,7 +211,7 @@ export interface RunRecord {
   readonly project_id: string;
   readonly run_id: string;
   readonly run_scope_digest: string;
-  readonly template_id: "local-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film";
   readonly template_version: 1;
   readonly current_plan_version: 1;
   readonly state: RunState;
@@ -289,7 +289,7 @@ export interface PlanVersionRecord {
  * `b70615d5…07ca32`. `assertFixedPlanDigest` checks that at runtime.
  */
 export interface FixedPlan {
-  readonly template_id: "local-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film";
   readonly template_version: 1;
   readonly stages: ReadonlyArray<FixedPlanStage>;
   readonly capabilities: ReadonlyArray<FixedPlanCapability>;
@@ -530,8 +530,8 @@ export interface ProductRecordKeys {
     readonly question_id: string;
     readonly question_version: number;
   };
-  readonly template_version: { readonly template_id: "local-short-film"; readonly version: 1 };
-  readonly template_head: { readonly template_id: "local-short-film" };
+  readonly template_version: { readonly template_id: "local-short-film" | "personal-short-film"; readonly version: 1 };
+  readonly template_head: { readonly template_id: "local-short-film" | "personal-short-film" };
   readonly artifact_version: {
     readonly project_id: string;
     readonly artifact_id: string;
@@ -589,8 +589,8 @@ export interface ProductRecordScopes {
     readonly intake_version: number;
     readonly question_id: string;
   };
-  readonly template_version: { readonly template_id: "local-short-film" };
-  readonly template_head: { readonly template_id: "local-short-film" };
+  readonly template_version: { readonly template_id: "local-short-film" | "personal-short-film" };
+  readonly template_head: { readonly template_id: "local-short-film" | "personal-short-film" };
   readonly artifact_version: { readonly project_id: string; readonly artifact_id?: string };
   readonly artifact_head: { readonly project_id: string };
   readonly run: { readonly project_id: string; readonly run_id?: string };

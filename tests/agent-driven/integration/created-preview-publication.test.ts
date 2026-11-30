@@ -1,0 +1,167 @@
+import {CreatedPreviewWorker} from '../../../src/host/agent-driven/created-preview-worker.js';
+import {PersistentJobStore} from '../../../src/host/persistent-job-store.js';
+import { expect, it } from 'vitest';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { preparedDraftFixture, waitForCompletedDraft } from './helpers/created-draft-fixture.js';
+import { CreatedSourceApplication } from '../../../src/host/agent-driven/created-source-application.js';
+import { CreatedPreviewReceipts } from '../../../src/host/agent-driven/created-preview-receipts.js';
+import { CreatedPreviewBindings } from '../../../src/host/agent-driven/created-preview-bindings.js';
+import { PreparedPreviewService, PreparedReviewMediaReaderImpl } from '../../../src/host/render/preview-prepared-source.js';
+import { FixedWorkflowService } from '../../../src/host/creative/fixed-workflow-service.js';
+import { canonicalDigest } from '../../../src/host/creative/digest.js';
+import { createTrustedCallerContext } from '../../../src/host/creative/trusted-context.js';
+import type { PreparedPreviewRequestV1 } from '../../../src/host/render/assembly-ports.js';
+
+/** Real source worker/media/render/review/adoption over one DB. The fixture's
+ * initial Run capability eligibility is explicit test support. No production MCP,
+ * browser playback, human approval, 60s duration or final-delivery claim. */
+it('renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision', async () => {
+  const f = await preparedDraftFixture();
+  let preview: PreparedPreviewService | undefined, source: CreatedSourceApplication | undefined;
+  let request: Omit<PreparedPreviewRequestV1, 'format' | 'signal'> | undefined, proof: Awaited<ReturnType<CreatedSourceApplication['facts']['acquire']>> | undefined;
+  try {
+    f.worker.start(); const completed = await waitForCompletedDraft(f);
+    source = new CreatedSourceApplication({ host: f.host, creation: f.app.creation, tasks: f.tasks,
+      assets: f.registry, verifier: f.verifier, selection: f.app.nativeObservation.service,
+      stageDomainRoot: f.taskRoot, privateRoot: join(f.root, 'publication'), createdRoot: join(f.root, 'projects'),
+      sessionGuard: ({ principal_id, session_ref }) => f.app.auth.isPrincipalActive({ principal_id, session_ref, channel: 'trusted_ui', expires_at: 0 }) });
+    const mapping = source.prepared.byJob(f.task.job_id)!;
+    const input = { project_id: f.projectId, prepared_source_id: mapping.prepared_source_id, execution: f.task.request.execution };
+    proof = await source.facts.acquire(input, 'owner');
+    request = await source.facts.acquirePreview(input, 'owner', proof);
+    expect(request.binding.purpose).toBe('preview'); expect(request.proof.purpose).toBe('preview');
+    const objects = join(f.root, 'objects'), workspace = join(f.root, 'preview');
+    await mkdir(objects, { mode: 0o700 }); await mkdir(workspace, { mode: 0o700 });
+    preview = new PreparedPreviewService(f.verifier, { upstreamRoot: '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',
+      objectRoot: objects, workspaceRoot: workspace, protectedRoots: [f.authorRoot, f.taskRoot, ...f.registry.protectedRoots()],
+      width: 320, height: 180, timeoutMs: 120000,
+      assertCurrentAuthorAndRights: () => { source!.facts.assertCurrent(input, 'owner', proof!); } });
+    const receipt = await preview.preview({ format: 'narralens.prepared-preview-request@1', ...request });
+    expect(receipt.frame_count).toBe(90); expect(receipt.parts).toHaveLength(5);
+    const receipts = new CreatedPreviewReceipts(f.host.revisions);
+    const workflow = new FixedWorkflowService({ repository: f.repo, adoption: source.reviewAuthority });
+    const bindings = new CreatedPreviewBindings({ revisions: f.host.revisions, creation: f.app.creation, workflow, receipts });
+    receipts.record(receipt);
+    expect(receipts.record(receipt)).toEqual(receipt);
+    const changed = { ...receipt, frame_count: 91 }; const { receipt_digest: _, ...changedContent } = changed;
+    expect(() => receipts.record({ ...changed, receipt_digest: canonicalDigest(changedContent) })).toThrow();
+    const parts = CreatedPreviewReceipts.parts(receipt), part = parts.find(p => p.kind === 'preview')!;
+    expect(await bindings.currentByReference(f.projectId, part.download_ref!)).toBeNull(); // receipt alone is not publication
+    const impact = await source.changes.prepare({ meta: { idempotency_key: 'preview-impact', correlation_id: 'preview-impact' },
+      project_id: f.projectId, materialization_id: mapping.prepared_source_id, base_revision: f.commit.revision,
+      source_digest: f.commit.source_digest, selection_version: 0, execution: f.task.request.execution }, 'owner');
+    const draft = JSON.parse(await readFile(join(completed.root, 'draft-plan.json'), 'utf8'));
+    const pkg = await f.repo.transaction(tx => {
+      const result = workflow.publishReviewPackageInScope(tx, { project_id: f.projectId, run_id: f.run.run_id,
+        package_id: 'review_actual_preview', kind: 'sample', chapter_id: null, input_digest: f.task.request.execution.input_digest,
+        output_digest: receipt.source_digest, quality_digest: receipt.parts.find(p => p.slot === 'rights_quality')!.sha256,
+        parts, source_shot_ids: draft.storyboard.shots.map((s: { shot_id: string }) => s.shot_id),
+        selection_reason: 'Real local diagnostic preview; automated component exercise, not human acceptance',
+        allowed_choices: ['accept_and_adopt', 'changes_requested', 'reject'], impact, step_id: 'sample', attempt: 1 }, f.owner);
+      source!.prepared.bindPackage({ prepared_source_id: mapping.prepared_source_id, package_id: result.package_id,
+        package_version: result.version, receipt_digest: receipt.receipt_digest });
+      return result;
+    });
+    const current = await bindings.currentPart({ project_id: f.projectId, run_id: f.run.run_id, part_kind: 'preview', artifact_ref: part.artifact_ref });
+    expect(current?.receipt.receipt_digest).toBe(receipt.receipt_digest);
+    expect(await new CreatedPreviewBindings({ revisions: f.host.revisions, creation: f.app.creation, workflow,
+      receipts: new CreatedPreviewReceipts(f.host.revisions) }).currentByReference(f.projectId, part.download_ref!)).toEqual(current);
+    expect(await bindings.currentByReference('foreign', part.download_ref!)).toBeNull();
+    const handle = await new PreparedReviewMediaReaderImpl(objects).open(receipt, current!.object_id);
+    try { expect(handle.media_facts).toMatchObject({ kind: 'video', frame_count: 90 }); expect((await handle.read({ offset: 0, length: 32 })).length).toBe(32); }
+    finally { await handle.close(); }
+    expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit); // preview/publication never adopts
+    await f.verifier.release(request.proof); request = undefined; source.facts.release(proof); proof = undefined;
+    const ui = createTrustedCallerContext({ principal_id: 'owner', channel: 'trusted_ui', source: 'trusted_ui', session_ref: f.ui.principal.session_ref });
+    const decision = await workflow.decideReview({ meta: { idempotency_key: 'actual-review', correlation_id: 'actual-review' },
+      project_id: f.projectId, run_id: f.run.run_id, package_id: pkg.package_id, package_version: pkg.version, plan_version: 1,
+      input_digest: pkg.input_digest, output_digest: pkg.output_digest, quality_digest: pkg.quality_digest,
+      choice: 'accept_and_adopt', impact_id: impact.impact_id, plan_sha256: impact.plan_sha256 }, ui);
+    expect(decision.approval?.approval_id).toBeTruthy();
+    const applied = await source.adoptions.apply({ meta: { idempotency_key: 'adopt-preview', correlation_id: 'adopt-preview' },
+      project_id: f.projectId, base_revision: f.commit.revision, source_digest: f.commit.source_digest,
+      impact_id: impact.impact_id, approval_id: decision.approval!.approval_id, execution: f.task.request.execution }, 'owner');
+    expect(applied.project_revision).toBe(f.commit.revision + 1);
+    expect(f.host.revisions.activeCommit(f.projectId)?.snapshot_id).toBe(applied.snapshot_id);
+    expect(await bindings.currentByReference(f.projectId, part.download_ref!)).not.toBeNull();
+    await workflow.cancelRun({ meta: { idempotency_key: 'cancel-test', correlation_id: 'cancel-test' }, project_id: f.projectId,
+      run_id: f.run.run_id, expected_plan_version: 1, run_scope_digest: f.run.scope_digest, authorization_id: f.grant.authorization_id }, f.owner);
+    expect(await bindings.currentByReference(f.projectId, part.download_ref!)).toBeNull();
+  } finally {
+    await preview?.close();
+    if (request) await f.verifier.release(request.proof);
+    if (proof) source?.facts.release(proof);
+    await source?.close(); await f.close();
+  }
+}, 180000);
+
+
+it('automatically renders a completed source from the original persistent queue without a manual render call',async()=>{
+ const f=await preparedDraftFixture();let source:CreatedSourceApplication|undefined,worker:CreatedPreviewWorker|undefined;
+ try{
+  source=new CreatedSourceApplication({host:f.host,creation:f.app.creation,tasks:f.tasks,assets:f.registry,verifier:f.verifier,
+   selection:f.app.nativeObservation.service,stageDomainRoot:f.taskRoot,privateRoot:join(f.root,'publication'),createdRoot:join(f.root,'projects'),
+   sessionGuard:({principal_id,session_ref})=>f.app.auth.isPrincipalActive({principal_id,session_ref,channel:'trusted_ui',expires_at:0})});
+  const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
+  worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
+   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10,timeoutMs:120000});
+  f.worker.start();await waitForCompletedDraft(f);
+  const command={project_id:f.projectId,run_id:f.run.run_id,expected_plan_version:1 as const,run_scope_digest:f.run.scope_digest,authorization_id:f.grant.authorization_id};
+  await workflow.startRun({...command,meta:{idempotency_key:'start-preview',correlation_id:'preview'}},f.owner);
+  await workflow.pauseRun({...command,meta:{idempotency_key:'pause-preview',correlation_id:'preview'}},f.owner);
+  worker.start();expect(worker.exclusions()).toEqual([]); // paused producer does not consume a lease
+  await workflow.resumeRun({...command,meta:{idempotency_key:'resume-preview',correlation_id:'preview'}},f.owner);
+  let id:string|undefined;
+  const deadline=Date.now()+150000;
+  while(Date.now()<deadline){
+   id=f.host.revisions.compose(db=>db.prepare('SELECT job_id FROM created_preview_input').get()?.job_id as string|undefined);
+   if(id&&['succeeded','failed','cancelled','attention'].includes(f.host.revisions.readJob(id)!.state))break;
+   await new Promise<void>(done=>setTimeout(done,25));
+  }
+  expect(id).toBeTruthy();const receipt=worker.receipt(id!,'owner');expect(receipt).toMatchObject({state:'succeeded',result_ref:{version:1}});
+  expect(receipt!.execution).toEqual(f.task.request.execution);
+  expect(()=>worker!.receipt(id!,'foreign')).toThrow();
+  const mapping=source.prepared.byJob(f.task.job_id)!,stored=worker.receipts.read(mapping.prepared_source_id)!;
+  expect(stored.frame_count).toBe(90);expect(stored.parts).toHaveLength(5);
+  const bindings=new CreatedPreviewBindings({revisions:f.host.revisions,creation:f.app.creation,workflow,receipts:worker.receipts});
+  expect(await bindings.currentByReference(f.projectId,CreatedPreviewReceipts.parts(stored)[0]!.download_ref!)).not.toBeNull();
+  expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
+  await worker.close();worker=undefined;
+  const second=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
+   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10});
+  worker=second;second.start();expect(second.receipt(id!,'owner')).toEqual(receipt);
+  expect(f.host.revisions.compose(db=>db.prepare('SELECT count(*) n FROM created_preview_input').get()?.n)).toBe(1);
+ }finally{await worker?.close();await source?.close();await f.close();}
+},180000);
+
+
+it('cancels an owned preview Job without publishing a review or changing the author',async()=>{
+ const f=await preparedDraftFixture();let source:CreatedSourceApplication|undefined,worker:CreatedPreviewWorker|undefined;
+ try{
+  source=new CreatedSourceApplication({host:f.host,creation:f.app.creation,tasks:f.tasks,assets:f.registry,verifier:f.verifier,
+   selection:f.app.nativeObservation.service,stageDomainRoot:f.taskRoot,privateRoot:join(f.root,'publication'),createdRoot:join(f.root,'projects'),
+   sessionGuard:({principal_id,session_ref})=>f.app.auth.isPrincipalActive({principal_id,session_ref,channel:'trusted_ui',expires_at:0})});
+  const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
+  worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
+   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10});
+  worker.start();f.worker.start();await waitForCompletedDraft(f);
+  let id:string|undefined;const deadline=Date.now()+30000;
+  while(Date.now()<deadline){
+   id=f.host.revisions.compose(db=>db.prepare('SELECT job_id FROM created_preview_input').get()?.job_id as string|undefined);
+   if(id&&f.host.revisions.readJob(id)!.state==='running')break;
+   await new Promise<void>(done=>setTimeout(done,10));
+  }
+  expect(id).toBeTruthy();expect(f.host.revisions.readJob(id!)!.state).toBe('running');
+  jobs.requestCancel(id!);
+  while(Date.now()<deadline&&f.host.revisions.readJob(id!)!.state==='cancel_requested')await new Promise<void>(done=>setTimeout(done,10));
+  expect(worker.receipt(id!,'owner')).toMatchObject({state:'cancelled',result_ref:null});
+  await worker.close();worker=undefined;
+  const mapping=source.prepared.byJob(f.task.job_id)!;
+  expect(source.prepared.packageBinding(mapping.prepared_source_id)).toBeUndefined();
+  expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
+ }finally{await worker?.close();await source?.close();await f.close();}
+},90000);

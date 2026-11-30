@@ -4,5 +4,5 @@
   "contracts/public-lock.schema.json": "01a1864a1c39bfb89a82f85f331aaa8cb1ad8927ab67c61590721c2e3468d784",
   "contracts/owned-projects.schema.json": "57f49ddefd649ac0ef69f619ec88232a3254f80b4f31ac293a91f3f5380eb036",
   "contracts/native-entry.schema.json": "edcf2e3f0a84bc523ce3006279fe29adf12b01eff56c5a4bdc16ceb00796b7de",
-  "contracts/agent-driven-a.schema.json": "088a451e9646199618261a6cc95a84e3767dbf4cc87004f3e5995dda86b60964"
+  "contracts/agent-driven-a.schema.json": "3ce2aecfd0a7fa2413c65d3be700519943cc5228c2f43f997981c21d9265ce23"
 }

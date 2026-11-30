@@ -1,8 +1,9 @@
+import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import {randomUUID} from 'node:crypto';
 import type {Change,PrepareChange} from '../../contracts/agent-driven-types.js';
 import {validateAgentDefinition} from '../../contracts/agent-driven-validator.js';
 import {ProductError} from '../creative/trusted-context.js';
-import {canonicalDigest,contentDigest,FIXED_PLAN} from '../creative/digest.js';
+import {canonicalDigest,contentDigest} from '../creative/digest.js';
 import {creativeInputClosure} from '../creative/creative-closure.js';
 import {guardExecution,readGuardFacts} from '../creative/execution-guard.js';
 import type {ProductTransaction} from '../creative/product-repository.js';
@@ -71,7 +72,7 @@ export class CreatedSourceChangeService {
   if(!head||canonicalDigest(creativeInputClosure(tx,creation.request.intake_id,head.current_version))!==input.execution.input_digest)
    throw new ProductError('RUN_PLAN_STALE','The creative input closure changed');
   const fixed=tx.get('plan_version',{project_id:input.project_id,run_id:input.execution.run_id,plan_version:1});
-  if(!fixed||canonicalDigest(fixed.plan_json)!==canonicalDigest(FIXED_PLAN)
+  if(!fixed||!registeredExecutionPlanMatches(fixed.plan_json,tx.get('run',{project_id:input.project_id,run_id:input.execution.run_id})?.scope_json)
    ||fixed.input_digest!==input.execution.input_digest||fixed.run_scope_digest!==input.execution.run_scope_digest)
    throw new ProductError('RUN_PLAN_STALE','The fixed workflow facts changed');
   const readInput:CreatedPreparedReadInput={project_id:input.project_id,prepared_source_id:input.materialization_id,execution:input.execution};

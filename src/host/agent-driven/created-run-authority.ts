@@ -1,8 +1,9 @@
+import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import { randomUUID } from 'node:crypto';
 import { PublicationCleanupError } from './publication-cleanup.js';
 import { isTrustedCallerContext } from '../creative/product-repository.js';
 import type { ReviewDecisionInput, ReviewPackage } from '../../contracts/agent-driven-types.js';
-import { canonicalDigest, contentDigest, FIXED_PLAN } from '../creative/digest.js';
+import { canonicalDigest, contentDigest } from '../creative/digest.js';
 import { guardExecution, readGuardFacts } from '../creative/execution-guard.js';
 import { creativeInputClosure } from '../creative/creative-closure.js';
 import { ProductSqliteRepository } from './product-sqlite-repository.js';
@@ -187,7 +188,7 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
     const document = artifact?.content_json as ReviewPackage | undefined;
     const lineage = run?.checkpoint_json.review_packages.find(p => p.package_id === request.package_id);
     if (!run || run.state === 'cancelled' || run.run_scope_digest !== read.execution.run_scope_digest
-      || !fixed || canonicalDigest(fixed.plan_json) !== canonicalDigest(FIXED_PLAN)
+      || !fixed || !registeredExecutionPlanMatches(fixed.plan_json,run.scope_json)
       || fixed.input_digest !== request.input_digest || fixed.run_scope_digest !== run.run_scope_digest
       || !review || review.state !== 'pending' || review.run_scope_digest !== run.run_scope_digest
       || !artifact || !document || contentDigest(document) !== review.package_digest

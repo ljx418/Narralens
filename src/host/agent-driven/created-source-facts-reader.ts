@@ -9,7 +9,7 @@ import {computeSourceDigest} from '../engine/source-digest-v1.js';
 import {OPENFILM_UPSTREAM_SHA} from '../engine/engine-binding-store.js';
 import type {NarralensHost} from '../server.js';
 import {snapshotIdFor} from '../projects/snapshot-store.js';
-import type {CompletedPreparedSourceV1,PreparedReadBindingV1,PreparedReadProofV1} from '../render/assembly-ports.js';
+import type {CompletedPreparedSourceV1,PreparedReadBindingV1,PreparedReadProofV1,PreparedPreviewRequestV1} from '../render/assembly-ports.js';
 import {CreativeProjectAuthority} from './creative-project-authority.js';
 import {CreatedPreparedSourceStore} from './created-prepared-source-store.js';
 import {CreatedTaskStore} from './created-task-store.js';
@@ -163,6 +163,22 @@ export class CreatedSourceFactsReader {
   const record=value&&typeof value==='object'?this.#proofs.get(value):undefined;
   if(!record||record.principal!==principal||canonicalDigest(record.input)!==canonicalDigest(input))changed('Prepared read proof is not owned or bound');
   this.#current(record);return record.facts;
+ }
+ /** Acquire a SEPARATE preview-purpose proof over the same real completed source.
+  * The caller retains the original facts read until preview/publication finishes;
+  * an impact-purpose token is never passed off as a preview token. */
+ async acquirePreview(input:CreatedPreparedReadInput,principal:string,value:CreatedPreparedFactsProof):Promise<Omit<PreparedPreviewRequestV1,'format'|'signal'>>{
+  this.assertCurrent(input,principal,value);
+  const record=this.#proofs.get(value)!;
+  const binding={...record.binding,purpose:'preview' as const};
+  const proof=await this.options.verifier.proveForRead(record.completed,binding,record.registry);
+  try{
+   this.assertCurrent(input,principal,value);
+   return {completed:record.completed,binding,proof};
+  }catch(error){
+   try{this.options.verifier.release(proof);}catch(cleanup){this.#failed=true;throw new PublicationCleanupError([error,cleanup]);}
+   throw error;
+  }
  }
  /** Projection for the common Host-only narrow guard. It is derived only after
   * checking this reader's live token; a structural projection never replaces it. */

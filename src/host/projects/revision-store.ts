@@ -1,3 +1,4 @@
+import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { MigrationStore } from "./migration-store.js";
@@ -10,7 +11,7 @@ import { assertPreparedAdoptionPlan, preparedAdoptionPlanDigest, type PreparedAd
   isCreatedSourceApplyTransaction, type CommitPreparedCreatedSourceInput, type CreatedSourceCommitScope } from "../agent-driven/created-source-ports.js";
 import type { Applied, ReviewPackage } from "../../contracts/agent-driven-types.js";
 import { validateAgentDefinition } from "../../contracts/agent-driven-validator.js";
-import { canonicalDigest, canonicalJson, FIXED_PLAN } from "../creative/digest.js";
+import { canonicalDigest, canonicalJson } from "../creative/digest.js";
 import { ProductSqliteRepository } from "../agent-driven/product-sqlite-repository.js";
 import { OperationIdempotencyStore } from "./operation-idempotency-store.js";
 import { snapshotIdFor } from "./snapshot-store.js";
@@ -578,7 +579,7 @@ export class RevisionStore {
         const step = tx.get('step_attempt', stepKey);
         const fixed = tx.get('plan_version',{project_id:input.project_id,run_id:execution.run_id,plan_version:1});
         if(!fixed||fixed.input_digest!==execution.input_digest||fixed.run_scope_digest!==execution.run_scope_digest
-          ||canonicalDigest(fixed.plan_json)!==canonicalDigest(FIXED_PLAN)) fail('FIXED_PLAN_CHANGED');
+          ||!registeredExecutionPlanMatches(fixed.plan_json,run?.scope_json)) fail('FIXED_PLAN_CHANGED');
         const currentAttempt = tx.list('step_attempt', {project_id:input.project_id,run_id:execution.run_id,step_id:execution.step_id})
           .reduce((highest, entry) => Math.max(highest, entry.attempt), 0);
         if (!run || !grant || !approval || !step || !['ready','running','waiting_user'].includes(run.state)

@@ -1,9 +1,10 @@
+import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import {join} from 'node:path';
 import type {ApplyChange,Applied} from '../../contracts/agent-driven-types.js';
 import {validateAgentDefinition} from '../../contracts/agent-driven-validator.js';
 import type {NarralensHost} from '../server.js';
 import {ProductError} from '../creative/trusted-context.js';
-import {canonicalDigest,canonicalJson,contentDigest,FIXED_PLAN} from '../creative/digest.js';
+import {canonicalDigest,canonicalJson,contentDigest} from '../creative/digest.js';
 import {creativeInputClosure} from '../creative/creative-closure.js';
 import {guardExecution,readGuardFacts,readNarrowEffectFacts} from '../creative/execution-guard.js';
 import type {ProductTransaction} from '../creative/product-repository.js';
@@ -72,7 +73,7 @@ export class CreatedSourceAdoptionService {
   const creation=this.options.authority.creation.forProject(input.project_id),head=creation&&tx.get('intake_head',{intake_id:creation.request.intake_id});
   const fixed=tx.get('plan_version',{project_id:input.project_id,run_id:input.execution.run_id,plan_version:1});
   if(!creation||!head||canonicalDigest(creativeInputClosure(tx,creation.request.intake_id,head.current_version))!==input.execution.input_digest
-   ||!fixed||canonicalDigest(fixed.plan_json)!==canonicalDigest(FIXED_PLAN)||fixed.input_digest!==input.execution.input_digest)stale('Current creative input or fixed plan differs');
+   ||!fixed||!registeredExecutionPlanMatches(fixed.plan_json,tx.get('run',{project_id:input.project_id,run_id:input.execution.run_id})?.scope_json)||fixed.input_digest!==input.execution.input_digest)stale('Current creative input or fixed plan differs');
   const {rights_digest,...observed}=this.options.facts.assertCurrent({project_id:input.project_id,prepared_source_id:plan.materialization_id,execution:input.execution},principal,proof);
   const {format:_format,version:_version,source_kind:_kind,expires_at:_expires,...expected}=plan;
   if(canonicalDigest(observed)!==canonicalDigest(expected)||rights_digest!==impact.rights_digest)stale('Actual prepared facts differ');

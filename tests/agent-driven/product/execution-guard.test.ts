@@ -607,3 +607,27 @@ describe("the narrow effect facts reader", () => {
     expect(narrow.impact).toBeNull();
   });
 });
+
+describe('personal V1 stage fences',()=>{
+ function personal(stage='delivery'){
+  const scope={...SCOPE,template_id:'personal-short-film' as const,
+   execution_digest:'4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f' as const};
+  const digest=canonicalDigest(scope),f=facts();
+  return {binding:{...BINDING,step_id:stage,run_scope_digest:digest},facts:{...f,
+   run:{...f.run,scope,run_scope_digest:digest},grant:{...f.grant!,run_scope_digest:digest},
+   attempt:{...f.attempt!,step_id:stage},gates:[gate('definition','accepted'),gate('sample','accepted'),gate('qc','pending'),gate('adoption','pending')]}};
+ }
+ it('permits committed snapshot rendering after sample but does not skip QC packaging',()=>{
+  const p=personal();
+  expect(()=>guardExecution(p.binding,{kind:'action',stage_id:'delivery',action:'snapshot.render'},p.facts)).not.toThrow();
+  expect(()=>guardExecution(p.binding,{kind:'action',stage_id:'delivery',action:'delivery.package'},p.facts)).toThrow();
+  p.facts.gates.find(g=>g.kind==='qc')!.state='accepted';
+  expect(()=>guardExecution(p.binding,{kind:'action',stage_id:'delivery',action:'delivery.package'},p.facts)).not.toThrow();
+ });
+ it('blocks rendering without full-rough-cut acceptance and rejects old chapter stage',()=>{
+  const p=personal();p.facts.gates.find(g=>g.kind==='sample')!.state='pending';
+  expect(()=>guardExecution(p.binding,{kind:'action',stage_id:'delivery',action:'snapshot.render'},p.facts)).toThrow();
+  const old=personal('first_chapter');
+  expect(()=>guardExecution(old.binding,{kind:'action',stage_id:'first_chapter',action:'clip.prepare'},old.facts)).toThrow();
+ });
+});

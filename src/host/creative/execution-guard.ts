@@ -1,3 +1,4 @@
+import {executionProfile} from './execution-profile.js';
 /**
  * The single gate every actual side effect has to pass.
  *
@@ -683,7 +684,12 @@ function assertAttemptIdentity(facts: ExecutionGuardFacts, binding: ExecutionBin
  * not a way around the fixed plan.
  */
 function assertStageAndAction(stage: string, action: GuardedAction, facts: ExecutionGuardFacts): void {
-  const allowed = A_STAGE_ACTIONS[stage];
+  const personal = facts.run.scope.template_id === 'personal-short-film';
+  const actions: Readonly<Record<string, readonly GuardedAction[]>> = {
+    sample: ['clip.prepare','change.prepare','change.apply'],
+    delivery: ['snapshot.render','qc.inspect','delivery.package'],
+  };
+  const allowed = (personal ? actions : A_STAGE_ACTIONS)[stage];
   if (allowed === undefined) {
     throw new ProductError("CAPABILITY_UNAVAILABLE", "Unknown step for this workflow", {
       details: { stage_id: stage },
@@ -711,7 +717,7 @@ function assertGates(
   facts: ExecutionGuardFacts,
 ): void {
   const required = new Set<RunGate["kind"]>([
-    ...(A_STAGE_GATE_REQUIREMENTS[stage] ?? []),
+    ...((facts.run.scope.template_id === 'personal-short-film' ? ({sample:['definition'],delivery:['sample']} as Readonly<Record<string,readonly RunGate['kind'][]>>) : A_STAGE_GATE_REQUIREMENTS)[stage] ?? []),
     ...(A_ACTION_GATE_REQUIREMENTS[action] ?? []),
   ]);
   for (const kind of required) {
@@ -750,7 +756,7 @@ export function assertAbleScope(scope: RunScope): void {
   if (scope.allow_paid || scope.allow_external_write || scope.allow_runtime_mutation) {
     throw new ProductError("CAPABILITY_UNAVAILABLE", "This round does not authorize paid, external or runtime actions");
   }
-  if (scope.template_id !== "local-short-film" || scope.template_version !== 1) {
+  if (scope.template_version !== 1 || executionProfile(scope.template_id).workflow.execution_digest !== scope.execution_digest) {
     throw new ProductError("CAPABILITY_UNAVAILABLE", "Only the fixed local short film template is available");
   }
   for (const action of scope.allowed_actions) {

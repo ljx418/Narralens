@@ -1,3 +1,5 @@
+import {validateAgentDefinition} from '../../../src/contracts/agent-driven-validator.js';
+import {executionIdentity} from '../../../src/host/creative/execution-profile.js';
 import { describe, expect, it } from "vitest";
 import type { Brief, Change, ReviewPart } from "../../../src/contracts/agent-driven-types.js";
 import { creativeInputClosure } from "../../../src/host/creative/creative-closure.js";
@@ -75,7 +77,7 @@ interface Prepared {
   readonly intakeVersion: number;
 }
 
-async function prepared(options: { adoption?: TestAdoptionAuthority; facts?: TestFactPort; styleCarrier?: Brief | typeof SCRIPT | typeof STORYBOARD } = {}): Promise<Prepared> {
+async function prepared(options: { template?: "local-short-film" | "personal-short-film"; adoption?: TestAdoptionAuthority; facts?: TestFactPort; styleCarrier?: Brief | typeof SCRIPT | typeof STORYBOARD } = {}): Promise<Prepared> {
   const repository = new MemoryProductRepository();
   const adoption = options.adoption ?? new TestAdoptionAuthority();
   const facts = options.facts ?? new TestFactPort();
@@ -135,7 +137,7 @@ async function prepared(options: { adoption?: TestAdoptionAuthority; facts?: Tes
       meta: meta("k-run"),
       project_id: "project-1",
       intake_decision_id: decision.decision_id,
-      template_id: "local-short-film",
+      template_id: options.template ?? "local-short-film",
       template_version: 1,
       input_refs: [inputArtifact.ref],
       input_digest: closureDigest,
@@ -993,4 +995,29 @@ describe("the fixed workflow service", () => {
     expect(untouched?.attempt).toBe(0);
     expect(untouched?.state).toBe("pending");
   });
+});
+
+
+describe('personal V1 fixed execution profile',()=>{
+ it('projects the actual three stages and four gates without accepting any old chapter gate',async()=>{
+  const f=await prepared({template:'personal-short-film'});
+  const run=await f.service.readRun({project_id:'project-1',run_id:f.runId},RELAY_CALLER);
+  expect(run.workflow.template_id).toBe('personal-short-film');
+  expect(()=>validateAgentDefinition('WorkflowRun',{...run,scope:{...run.scope,...executionIdentity('local-short-film')}})).toThrow();
+  expect(run.workflow.stage_ids).toEqual(['definition','sample','delivery']);
+  expect(run.gates.map(g=>[g.kind,g.state])).toEqual([['definition','accepted'],['sample','pending'],['qc','pending'],['adoption','pending']]);
+  const view=await f.service.readWorkflow('project-1',RELAY_CALLER);
+  expect(view.nodes.map(n=>n.node_id)).toEqual(['definition','sample','delivery']);
+  const grant=await authorized(f);
+  await recordAttempt(f,grant,'sample');
+  await expect(recordAttempt(f,grant,'first_chapter')).rejects.toMatchObject({code:'CAPABILITY_UNAVAILABLE'});
+  const stored=await f.repository.transaction(tx=>tx.get('plan_version',{project_id:'project-1',run_id:f.runId,plan_version:1}));
+  expect(stored?.plan_json.template_id).toBe('personal-short-film');
+ });
+ it('retains the original six-stage workflow and its unaccepted review gates',async()=>{
+  const f=await prepared();
+  const run=await f.service.readRun({project_id:'project-1',run_id:f.runId},RELAY_CALLER);
+  expect(run.workflow.stage_ids).toHaveLength(6);expect(run.gates).toHaveLength(7);
+  expect(run.gates.filter(g=>g.state==='accepted').map(g=>g.kind)).toEqual(['definition']);
+ });
 });
