@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "corepack",
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "--config",
+    "vitest.config.ts",
+    "tests/agent-driven/media/personal-outline-plan.test.ts"
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "exit": 0,
+  "elapsed_seconds": 7.355,
+  "input_hashes": {
+    "src/host/creative/personal-outline-plan.ts": "0ff374e2da6a3301454cda276f0843c318d6979e4f885881c1536bd653d69df8",
+    "tests/agent-driven/media/personal-outline-plan.test.ts": "fcf4bd05e096344d75ecfc850bdb61825833f3f70cc08738130e7aae509d94bf"
+  },
+  "input_unchanged": true,
+  "scope": "unit planning only; NOT real services/video"
+}

@@ -1,0 +1,43 @@
+{
+  "commit": "a7b9f2926515e254aa16de6cef0f905dc8d0dd17",
+  "source_files": {
+    "contracts/agent-driven-a.schema.json": "0d29d4c61bf202d1fa40a9b6067d93524ee3d8b806aa056f93d974e0d86b68e6",
+    "contracts/agent-workbench-ui-v1.registry.json": "0637bc638a033e47e7cd639db980b21c8f44412b224d76d42a0090954ffd123b",
+    "src/app/OwnedProjectBrowser.tsx": "53411ac8acb3b8337e3f93804bbc1987fc0ad2418d3763468a1907127416e9e5",
+    "src/app/agent-workbench-client.ts": "a8b17b66a4f5e39bb48a2e048af8f9e2a39d5b2d0fd1cab3897a7033fa0a6f75",
+    "src/app/intake-client.ts": "1cd1f834aa7219672bf33a3f03632540475eead1dbdf86ac5351237a44c17cb7",
+    "src/app/m5/M5Panel.tsx": "60a9729187c03981e5023f0ec4d3972e262a48120175c3a11dfd629ad729ff57",
+    "src/app/observation/DeliveryCard.tsx": "900d47a22281c4455f5411e19328cd3a388adfedc28018aafd7413a9bbb88319",
+    "src/app/observation/IntakeInbox.css": "a793a8239ad42bee70e85dbf32bd9b9968170069018f5f3845f2fb29abaa0865",
+    "src/app/observation/IntakeInbox.tsx": "a1b8a81cb13315c6abcaf38874119e7f58a71f0bb3a11fce9518249e470ba77d",
+    "src/app/observation/PersonalRunControl.tsx": "b1981b57ccde8f7146b8cae7b0bc118d0a873aa4ae146da27afddd72d2b95922",
+    "src/contracts/agent-driven-types.ts": "14d366efbe454fbe91301b49d1cd996a9330c0ce1d50afef45da3944cf08f3b2",
+    "src/contracts/agent-workbench-validator.ts": "1e0dba911bfb42268662e30f3f47bdb9a5b0010ba59b6c35358c377f55c37fc9",
+    "src/contracts/native-workbench-validator-inputs.json": "ac632e171ad261ffb5af13d51b0554862e54f88bf80957016fbf93d31ce455b5",
+    "src/contracts/native-workbench-validators.d.mts": "74a4c0009b51f6ce2c682773b9b36ca09ec25b45603dc583f4d34839f94e8779",
+    "src/contracts/native-workbench-validators.mjs": "94bedf9b59627809b73ef90dcebe56f67d1d7b5732e7c87fc1fbdc833e314973",
+    "src/host/agent-driven/created-workbench-http.ts": "ad90eebc65dcbe3eb9ce8f54ee9bf53cb09f3b4db519f157e9546a7a2d7cb110",
+    "src/host/agent-driven/created-workbench-service.ts": "0da1ff04c69f6a61e646a05bc69c314a2bee878d8e5f919704f3628c9199edc8",
+    "src/host/agent-driven/creation-application.ts": "895be0d00a810ccefbe98a0e1a1f9945c6075abbfa626e568fefc4a227eee8bd",
+    "src/host/creative/creative-service.ts": "b658078cadd780e3d2b7e1a7e765989b536f0d955b24074070cfa12888afb425",
+    "src/host/media/personal-curl-download.ts": "4a7113228657865df9afd96bef3c1f9baba2736d8dd7b4909b8367ecadd3b7c3",
+    "src/host/media/personal-download.ts": "bbe36540c3690c8b1f894d0a43222ca78b90899fd9da0c599b83cf6c52cf2372",
+    "tests/agent-driven/bridge/mcp-registry.test.ts": "29ee8a421d1c77dcaf3ed23da85f436361fd770b24198c198197036bfcb6a86f",
+    "tests/agent-driven/headless/personal-intake-entry.test.ts": "d9296f1c9f3304d62e73dda49a4ac9782e812e3631eb1105761a14ca222a0d59",
+    "tests/agent-driven/integration/pending-intakes.test.ts": "d3bf6711b75f6870b3f6a77e7897887f6a12bd884d2f486957b5e593b36698d1",
+    "tests/agent-driven/media/personal-media-cli.test.ts": "ccd0c9d3b9335785d9ef6209c62a9ec4833e3263b3fedea1dd92fae19f4c8aea",
+    "tests/agent-driven/product/intake-creation-decision.test.ts": "a539e999fe940e7af18bbd8b1e1e7dc2d25dbbf8dd28cd5c46b6c2bdede17b5a",
+    "tools/build-native-workbench-validators.ts": "dec19b7847c27fa1f17a124f39904fafa646fe86d020e9a89fd7a4bfddb40750",
+    "tools/personal-media.ts": "92faf45bbf22f750b587c84468fa9368b97ff3b37e2c105eb30c7bec41266039"
+  },
+  "checks": [
+    "workbench-entry-checks-001:5files66PASS",
+    "workbench-entry-checks-002:tsc0+4files14PASS+build0",
+    "workbench-entry-headless-003:1 actual normal UI path PASS; captures001/002 preserved"
+  ],
+  "real_download": "download-port-real-004.json:83962833 bytes SHA matches original NASA file; no license grant",
+  "independent_review": "NOT_RUN",
+  "human": "NOT_RUN",
+  "declaration": "IMPLEMENTING_NOT_V1_READY",
+  "network_observation_correction": "headless-network-correction-001.json; intake UI DOM path actual, network no-external claim withdrawn pending explicit Network.enable rerun"
+}

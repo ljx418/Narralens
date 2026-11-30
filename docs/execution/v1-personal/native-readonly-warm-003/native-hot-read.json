@@ -1,0 +1,184 @@
+{
+  "scope": "3-second real-media component diagnosis; NOT personal V1/human acceptance",
+  "records": [
+    {
+      "round": 0,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "after_upstream_implicit_poster_delay",
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "no_implicit_poster_cache",
+      "forbidden_cache_files": []
+    },
+    {
+      "round": 1,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "round": 2,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "round": 3,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    }
+  ]
+}

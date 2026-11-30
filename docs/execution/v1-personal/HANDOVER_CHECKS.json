@@ -1,0 +1,15 @@
+{
+  "type": "DOCUMENT_AND_HANDOVER_ONLY",
+  "user_route": "A",
+  "Codex_implementation_authorized": true,
+  "Claude_resumed": false,
+  "tasks": 17,
+  "execution_batches": 7,
+  "PROC0": "DEFERRED_NOT_PASSED",
+  "original_six_source_wip_hashes_unchanged": true,
+  "W_AGENTS_changed_by_MAIN_explicit_role_update": true,
+  "historical_capture_pins_not_rewritten": true,
+  "business_tests": "NOT_RUN_THIS_TURN",
+  "video_generated": false,
+  "independent_acceptance": "NOT_CLAIMED"
+}

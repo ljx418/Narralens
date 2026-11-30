@@ -1,0 +1,19 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/media/download.test.ts",
+      "tests/agent-driven/product/observation-ui.test.tsx",
+      "tests/agent-driven/product/fixed-workflow-service.test.ts",
+      "tests/agent-driven/integration/created-preview-publication.test.ts"
+    ],
+    "exit": 1,
+    "sha256": "3c55c2217c17085613e5e556797ffa72cc9c42786572a8bc211a428e1b99154e"
+  }
+]

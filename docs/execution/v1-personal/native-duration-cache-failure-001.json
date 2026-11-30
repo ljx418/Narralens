@@ -1,0 +1,7 @@
+{
+  "source_host_generation": 24,
+  "capture_status": "raw cache not retained: initial capture used incorrect cwd before owned Host cleanup",
+  "prior_observed_file": ".film/cache/film-duration.json",
+  "evidence": "real-workbench-ui-018/observed.json and native-duration-cache-diagnostic-001.txt",
+  "note": "do not claim a raw cache SHA was preserved"
+}

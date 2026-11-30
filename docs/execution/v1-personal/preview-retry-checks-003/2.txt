@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (35 tests) 173ms
+ ✓ tests/agent-driven/product/personal-preview-profile.test.ts (1 test) 2ms
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  19:04:00
+   Duration  7.18s (transform 420ms, setup 0ms, collect 2.75s, tests 174ms, environment 0ms, prepare 2.83s)
+

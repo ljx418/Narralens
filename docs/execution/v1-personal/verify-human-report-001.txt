@@ -1,0 +1,9 @@
+FAILED
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/verify-human-report-001.mts:14
+ if(!result.desktop.status.includes('V1_READY_FOR_HUMAN_REVIEW')||result.desktop.videos.some((v:any)=>v.error||v.duration<60||v.duration>180||v.width!==1920)||result.desktop.scrollWidth>result.desktop.width||result.desktop.missingImages.length)throw Error('REPORT_DESKTOP_OR_MEDIA_FAILED');
+                                                                                                                                                                                                                                                          ^
+
+Error: REPORT_DESKTOP_OR_MEDIA_FAILED
+    at <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/verify-human-report-001.mts:14:251)
+
+Node.js v22.22.1

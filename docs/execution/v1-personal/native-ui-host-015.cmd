@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "tsx", "tools/agent-runtime.ts", "start", "--root", "/home/administrator/.local/state/narralens-v1-personal-film-001", "--vendor", "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm"]

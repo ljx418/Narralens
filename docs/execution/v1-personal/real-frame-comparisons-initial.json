@@ -1,0 +1,11 @@
+{
+  "scope": "actual retained formal video frames; no synthetic evidence",
+  "frames": {
+    "concept-before-37s.png": "520f7387cdc5e02d4af23c4f233db111f68eae790d7f51dbbaf31da454cd1c9e",
+    "concept-after-37s.png": "2aa41e49aeb214fd02b1d70f9176ce7daf25ef1f0a3761d1b50aa6824b4e83e4",
+    "swap-before-2s.png": "3a9410c846417ee7066e038f2d40fa8648a606aef249ae9c8fb0507bec032b19"
+  },
+  "concept_frame_second": 37,
+  "source_clip_frame_second": 2,
+  "human": "NOT_RUN"
+}

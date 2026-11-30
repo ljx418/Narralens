@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-30T17:22:00.605068+00:00",
+  "host_generation": 21,
+  "host_pid": 1949044,
+  "host_process_gone": true,
+  "stop_command_exit": 0,
+  "unit_list_after_stop": "",
+  "unit_gone": true,
+  "developer_only": true
+}

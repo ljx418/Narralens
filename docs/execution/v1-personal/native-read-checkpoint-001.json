@@ -1,0 +1,34 @@
+{
+  "checkpoint_sha": "db5ce7262f23a59047f64225c91472000a11bc2c",
+  "scope": "implementation checkpoint, NOT V1 readiness or independent acceptance",
+  "source_hashes": {
+    "src/app/m5/M5Panel.tsx": "10fc175af17cc45209e9aa521a4c148851424e50f1734872aa9b3e979215a7d2",
+    "src/host/agent-driven/created-native-observation.ts": "9ab2e4d3f614749ab9d38e823c7a8beace5938d93f60b96b2c358c12ff997326",
+    "src/host/agent-driven/created-native-source-reader.ts": "a31bc30c3cb4b243a3f202dd4ebb32bfebd48c3cabe41648bb3509023abf8bca",
+    "src/host/agent-driven/creation-application.ts": "0440106f3cd21478acc007d9e287584c80a0c67117b7cc0dc7d21962eda8f09e",
+    "src/host/agent-driven/start-runtime.ts": "0c89132213df43f275af853e13ba6c27ffef197e149ea809053f0444b22a2901",
+    "src/host/m5/controlled-studio-access.ts": "f72727bdaa27d1e133ea6faee8fb5f83dad7a786a23502eaed4c0308784eaba2",
+    "src/host/m5/openfilm-studio-gateway.ts": "176cccec1fed61e856c421b48a52f1d77a26b9011c72c68da4030f11b287c4fd",
+    "tests/agent-driven/headless/personal-intake-entry.test.ts": "ccc734c7a0b3fbf50324624b3702b6d4e3d7610bc04cd9a37ca250612b2bdce9",
+    "tests/agent-driven/integration/created-native-source-reader.test.ts": "4d90d0daa79b446f5a8f3f62bd6766387f188aebb2a76137d6aeed6245c8bd6d",
+    "tests/agent-driven/integration/created-native-ui-transport.test.ts": "35f6570fb963953a1619f2b96eca43ff43d41da33c99d932d98be4ccc4873b75",
+    "tests/agent-driven/integration/helpers/native-source-fixture.ts": "a7f99e1a6e4578f683961e1a13e054126f8d12bb278785cc807761d386db8cf9",
+    "tests/agent-driven/integration/created-selection-read-cost.test.ts": "feff77ec857d7d4675c249289b8898a345f5b4a82d1a75db39d2b872c237b149"
+  },
+  "preserved_proc0_wip": {
+    "docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md": "f1beb7c7f8fd0d71dca87201b25fc25eb92e67118640fd9693de0015a2774bfb",
+    "docs/process/proc-0/OWN_L2_REPAIR_REPORT.md": "3723577a97a3ac9b5b42853499178bcd2aef21f9d79e8977e23adfcb7280a2a0",
+    "tests/process/test_delivery_admission.py": "7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978",
+    "tests/process/test_delivery_handoff.py": "a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326",
+    "tools/check-delivery-spec.py": "b827cb4b46a9306ad0d958fc7554678e71f5ef5c65393c928f4087323bbe793a",
+    "tools/run-delivery.py": "9b88ea94724e673c014b7cdbea730e1bc99ace2c5a2e73f0ebf4c06236bbfb70"
+  },
+  "checks": [
+    "native-read-checks-005",
+    "native-read-checks-006",
+    "native-read-final-checks-001"
+  ],
+  "real_ui": "real-workbench-ui-011/observed.json",
+  "legacy_failure": "native-read-fix-cache-002.txt: existing unaccepted cache custodian digest mismatch, not refreshed",
+  "human": "NOT_RUN"
+}

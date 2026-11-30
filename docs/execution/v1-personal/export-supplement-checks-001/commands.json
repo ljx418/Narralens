@@ -1,0 +1,17 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/integration/created-preview-publication.test.ts",
+      "tests/agent-driven/integration/committed-snapshot-host.test.ts"
+    ],
+    "exit": 0,
+    "sha256": "113648c7dfa96e9c9d0aec773e7cc99fd6f1f6759e5029c1873aa15d0c832604"
+  }
+]

@@ -1,0 +1,140 @@
+{
+  "scope": "operator media-store copy; no project/DB/revision migration; original retained",
+  "source": "/home/administrator/.local/state/narralens-v1-personal-film-001/projects-deliveries",
+  "target": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/host-deliveries",
+  "source_retained": true,
+  "files": [
+    {
+      "relative_path": "quarantine/blocked-1/media.mp4",
+      "bytes": 90744673,
+      "sha256": "292dc2ca90cde42d353ef86c5f4a881346651ba38b6c1c28813dc9d935cd51bc"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/render-response.json",
+      "bytes": 382,
+      "sha256": "fcaa917618f7bf983ecdb3147600e4d9fd3e2e5b3c6895da8ed624a79262a32a"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/render-request.json",
+      "bytes": 734,
+      "sha256": "f1972c3c63a8ec9fc902893856330be0461c7246ef59a8d83a8465eb16541ca1"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/rights.json",
+      "bytes": 2740,
+      "sha256": "29dfdbf635bcf10737cf36d89e97bc2d4abbb1a2e4dfb79a59dee39363f37db2"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/draft-plan.json",
+      "bytes": 7980,
+      "sha256": "7caac455edb72b9bfdc5806f8880f2533092955103dcb7d88206d92387ae8689"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/prepared-native.json",
+      "bytes": 3342,
+      "sha256": "7e85bbdf2205735a9ef3aab88b3ce0453e695a172bf4443afc359cf0f05f6232"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/film.html",
+      "bytes": 2627,
+      "sha256": "8c1f8bf7bf68930ade8564ff82588e9f25d96c16e208ad9e8a11d098c7d5db48"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.vtt",
+      "bytes": 1840,
+      "sha256": "f8f43aabc7b1c84a2280627c7e0914b9fd363175f5d390fe44bc7d9983d311cb"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.wav",
+      "bytes": 9200078,
+      "sha256": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/assets/video/003-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4",
+      "bytes": 612840,
+      "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+      "bytes": 11756727,
+      "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/assets/video/001-c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4",
+      "bytes": 2054045,
+      "sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/.film/subtitles.json",
+      "bytes": 530,
+      "sha256": "2ac9c6ecad02ee5b179565bb0d73ff6e0a88051c4cbd52bd5b2bb398077d97d2"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/.film/settings.json",
+      "bytes": 11,
+      "sha256": "5f098b8911b608c4f0ebefa7a838289331f490c8fb79880249941c10866e2ad9"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/.film/cache/narralens-subtitle-burn/index.html",
+      "bytes": 5461,
+      "sha256": "ecaac9f476b59e63ecdcb731caad8c760c3d5e82dd9a372ba6bdce43ae644b16"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/.film/cache/narralens-subtitle-burn/film-subtitle.mjs",
+      "bytes": 36308,
+      "sha256": "be4b1852bc254ff597e43694a732044ef51dd43a78df13735c2ff023957687dd"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/.film/cache/probe/f81ff11a0b0b3b69e2aa.3.json",
+      "bytes": 35,
+      "sha256": "1680acb5ad64b212df31963f9b49d5fef5ac973de70ff758f378946e1d8a57a2"
+    },
+    {
+      "relative_path": "quarantine/blocked-1/project/scenes/006.html",
+      "bytes": 1020,
+      "sha256": "0a5b5080d08c3a1f75fdd6129c119c93d918a07ab04427dfd5ca48ac2bbe6139"
+    },
+    {
+      "relative_path": "published/pkg_096609161aa39fa80988e6ed9dfa60a7",
+      "bytes": 8922,
+      "sha256": "98a947341fd2c121d00217326f884f75f4b5f635fa531d87c68891834cd964cd"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/media.mp4",
+      "bytes": 90562374,
+      "sha256": "ff34750aaa9314a3116b0fb50e1ff538494b548fc90c44ea2f378eedbdea51e4"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/supplement_1.json",
+      "bytes": 2740,
+      "sha256": "29dfdbf635bcf10737cf36d89e97bc2d4abbb1a2e4dfb79a59dee39363f37db2"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/ffprobe.json",
+      "bytes": 611,
+      "sha256": "fdbd988fb975ae4ec614faed5d585c50bf444569cc48c747627b2bb2cd966e4b"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/native_film.html",
+      "bytes": 2627,
+      "sha256": "8c1f8bf7bf68930ade8564ff82588e9f25d96c16e208ad9e8a11d098c7d5db48"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/supplement_0.vtt",
+      "bytes": 1782,
+      "sha256": "65081dad39fa1eba16b8f3afe84659026b05e1668fa5b1a5250be5829c9ce61a"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/full_decode.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "objects/obj_bf12f7e4fb2f49078c6c2ece9232c309/native_source.json",
+      "bytes": 2923,
+      "sha256": "74ed97eb0e49dc9273db20c4a381487c0c7ec563ba66b919e4a0ea6b19dc7967"
+    }
+  ],
+  "bytes": 205013352,
+  "all_sha256_equal": true
+}

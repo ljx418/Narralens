@@ -1,0 +1,609 @@
+{
+  "format": "personal-real-media-development@1",
+  "runtime": "/home/administrator/.local/state/narralens-v1-personal-film-001",
+  "scope": "automated development UI; NOT human approval",
+  "events": [
+    {
+      "sequence": 1,
+      "channel": "real_stdio_mcp",
+      "operation": "context.read",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "origin": "created",
+        "project_revision": 2,
+        "control_revision": 0,
+        "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+        "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+        "workflow_revision": 14,
+        "selection_version": 0,
+        "current_selection": null,
+        "active_jobs": [],
+        "artifacts": [
+          {
+            "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+            "version": 1,
+            "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+          },
+          {
+            "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+            "version": 1,
+            "sha256": "f70f6242ba3398a7d880e0ed452a0131ba83c2cdc61be13bac3a064be071ea28"
+          },
+          {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "version": 1,
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+          },
+          {
+            "id": "review_f03b8de7de00ea7256b41fdbfc54412d1a990d2e99e3ae4f",
+            "version": 1,
+            "sha256": "51165999cbae23453196af8d54ba2a358c7082c55617dca6c7412641e554176f"
+          }
+        ],
+        "capabilities": [],
+        "next_actions": [],
+        "active_run": {
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+          "plan_version": 1,
+          "workflow": {
+            "template_id": "personal-short-film",
+            "template_version": 1,
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "stage_ids": [
+              "definition",
+              "sample",
+              "delivery"
+            ],
+            "capability_ids": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package"
+            ],
+            "status": "published",
+            "composition": "fixed_personal_v1"
+          },
+          "scope": {
+            "allow_external_write": false,
+            "allow_paid": false,
+            "allow_runtime_mutation": false,
+            "allowed_actions": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package",
+              "change.prepare",
+              "change.apply"
+            ],
+            "capability_fingerprint": "ba9aaea39c6eabf8d2b54a60963b9a0d3f06ebaf060eeca0ff874c8b43788a33",
+            "content_type": "short_film",
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "plan_version": 1,
+            "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+            "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+            "style_ref": {
+              "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+              "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+              "version": 1
+            },
+            "template_id": "personal-short-film",
+            "template_version": 1
+          },
+          "scope_digest": "d51baa1240817040092306be4ca871998cf5592c9e482e6881e03c89921f2a4b",
+          "authorization": {
+            "authorization_id": "grant-45b7453e-5ac5-4ec2-b4d2-5476ceb9015a",
+            "scope": {
+              "allow_external_write": false,
+              "allow_paid": false,
+              "allow_runtime_mutation": false,
+              "allowed_actions": [
+                "clip.prepare",
+                "snapshot.render",
+                "qc.inspect",
+                "delivery.package",
+                "change.prepare",
+                "change.apply"
+              ],
+              "capability_fingerprint": "ba9aaea39c6eabf8d2b54a60963b9a0d3f06ebaf060eeca0ff874c8b43788a33",
+              "content_type": "short_film",
+              "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "plan_version": 1,
+              "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+              "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+              "style_ref": {
+                "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+                "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+                "version": 1
+              },
+              "template_id": "personal-short-film",
+              "template_version": 1
+            },
+            "scope_digest": "d51baa1240817040092306be4ca871998cf5592c9e482e6881e03c89921f2a4b",
+            "principal_id": "local-owner",
+            "decision_id": "confirm_93a2d7b061c447939f86f776025bff03",
+            "state": "expired",
+            "issued_at": "2026-11-30T11:15:20.000Z",
+            "expires_at": "2026-11-30T12:15:20.000Z",
+            "channel": "trusted_ui"
+          },
+          "state": "completed",
+          "gates": [
+            {
+              "chapter_id": null,
+              "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+              "gate_id": "gate-definition",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "definition",
+              "output_digest": null,
+              "reason": "bound_to_content_decision",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "accepted"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": "review-decision-e7634823-86db-40d9-ac39-8b60b1622b08",
+              "gate_id": "gate-sample",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "sample",
+              "output_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+              "reason": "decision_accepted",
+              "reuse_of_gate_id": null,
+              "review_package_id": "review_f03b8de7de00ea7256b41fdbfc54412d1a990d2e99e3ae4f",
+              "state": "accepted"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-qc",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "qc",
+              "output_digest": "1157949909f2a61806eb94201308a79f8233505e18b1391a85b394144f6d4198",
+              "reason": "technical_qc_proven_by_render_and_full_decode",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "accepted"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-adoption",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "adoption",
+              "output_digest": "69b33e2ce0f158138a8f3225dad71a436de4165769e2ab958e411b7976781239",
+              "reason": "committed_source_adoption",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "accepted"
+            }
+          ],
+          "checkpoint_id": "checkpoint-14",
+          "observed_at": "2026-11-30T12:01:48.000Z",
+          "next_actions": []
+        },
+        "native_ack": null,
+        "native_sync": "unknown"
+      }
+    },
+    {
+      "sequence": 2,
+      "channel": "real_stdio_mcp",
+      "operation": "artifact.put",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "ref": {
+          "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+          "version": 2,
+          "sha256": "1150071ac9f3b04bb85cab5020226a7c3f682e220e652adf3052343828347569"
+        },
+        "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+        "content": {
+          "kind": "storyboard",
+          "fps": 30,
+          "shots": [
+            {
+              "shot_id": "shot_opening_0",
+              "paragraph_id": "opening",
+              "asset_id": "asset_370114bb967493690f66ce1d84098ca23a3ae02e9dd7eabb14f1fa7c",
+              "concept_text": "",
+              "duration_frames": 130,
+              "caption": "做视频最容易浪费时间的地方，是一边找素材，\n一边决定自己到底想说什么。\nAI 概念示意"
+            },
+            {
+              "shot_id": "shot_opening_1",
+              "paragraph_id": "opening",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 129,
+              "caption": "做视频最容易浪费时间的地方，是一边找素材，\n一边决定自己到底想说什么。"
+            },
+            {
+              "shot_id": "shot_question_0",
+              "paragraph_id": "question",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 294,
+              "caption": "开始之前，先问自己：看完这条视频，观众应该\n明白什么？把答案写成一句话。"
+            },
+            {
+              "shot_id": "shot_focus_0",
+              "paragraph_id": "focus",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 275,
+              "caption": "暂时放下与这句话无关的材料。不是每一段漂亮\n的画面，都必须放进这条视频。"
+            },
+            {
+              "shot_id": "shot_structure_0",
+              "paragraph_id": "structure",
+              "asset_id": "asset_626f433033cc29c43d5ebd3ce2db789122274dcbda94ddbf67ca499b",
+              "concept_text": "",
+              "duration_frames": 242,
+              "caption": "再把答案拆成三个部分：先说明问题，再给出解\n释，最后回到结论。\nAI 概念示意"
+            },
+            {
+              "shot_id": "shot_section_0",
+              "paragraph_id": "section",
+              "asset_id": null,
+              "concept_text": "大纲先行\n每段回答一个问题\n画面服务旁白，先审片再细调",
+              "duration_frames": 146,
+              "caption": "每一段只承担一个任务。这样，你能看见哪里缺\n少解释，哪里又在重复同一件事。"
+            },
+            {
+              "shot_id": "shot_section_1",
+              "paragraph_id": "section",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 145,
+              "caption": "每一段只承担一个任务。这样，你能看见哪里缺\n少解释，哪里又在重复同一件事。"
+            },
+            {
+              "shot_id": "shot_voice_0",
+              "paragraph_id": "voice",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 286,
+              "caption": "然后把大纲写成适合说出来的旁白。先试听声音\n，再用实际时长安排镜头。"
+            },
+            {
+              "shot_id": "shot_visual_0",
+              "paragraph_id": "visual",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 310,
+              "caption": "真实素材提供背景，概念图帮助说明关系。生成\n画面要明确标注，不能冒充真实证据。"
+            },
+            {
+              "shot_id": "shot_review_0",
+              "paragraph_id": "review",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 285,
+              "caption": "先看一遍完整粗剪，检查有没有漏句、坏字幕，\n或者画面和旁白说的不是同一件事。"
+            },
+            {
+              "shot_id": "shot_edit_0",
+              "paragraph_id": "edit",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 326,
+              "caption": "需要修改时，说清楚改哪一段。只换画面，就保\n留声音；改了旁白，就重新核对时间。"
+            },
+            {
+              "shot_id": "shot_finish_0",
+              "paragraph_id": "finish",
+              "asset_id": "asset_ad7f8a02ff0fbb8a7fbc94f54c9433cc472dab19821fe87481f16979",
+              "concept_text": "",
+              "duration_frames": 307,
+              "caption": "大纲不是限制创作，而是让每一次取舍都有依据\n。先把话说明白，再让画面帮你表达。\n实拍来源：NASA Johnson（示例画面）"
+            }
+          ]
+        },
+        "created_at": "2026-11-30T13:53:56.000Z",
+        "input_refs": [
+          {
+            "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+            "version": 1,
+            "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 3,
+      "channel": "real_stdio_mcp",
+      "operation": "workflow.run.prepare",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-6a8610a5-99ac-4279-afd7-73c349a79c46",
+        "plan_version": 1,
+        "workflow": {
+          "template_id": "personal-short-film",
+          "template_version": 1,
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "stage_ids": [
+            "definition",
+            "sample",
+            "delivery"
+          ],
+          "capability_ids": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package"
+          ],
+          "status": "published",
+          "composition": "fixed_personal_v1"
+        },
+        "scope": {
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-6a8610a5-99ac-4279-afd7-73c349a79c46",
+          "plan_version": 1,
+          "template_id": "personal-short-film",
+          "template_version": 1,
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "content_type": "short_film",
+          "style_ref": {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "version": 1,
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+          },
+          "capability_fingerprint": "455ea0ec76c336cf43343177bd6a5aeff2e53b2b4faa3003672f44230463d0db",
+          "allowed_actions": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package",
+            "change.prepare",
+            "change.apply"
+          ],
+          "allow_paid": false,
+          "allow_external_write": false,
+          "allow_runtime_mutation": false
+        },
+        "scope_digest": "b07de98b9facf32131bf82718db4d495253a010faec2e52924a7b30df62fe994",
+        "authorization": null,
+        "state": "ready",
+        "gates": [
+          {
+            "gate_id": "gate-definition",
+            "kind": "definition",
+            "state": "accepted",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "bound_to_content_decision"
+          },
+          {
+            "gate_id": "gate-sample",
+            "kind": "sample",
+            "state": "pending",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": null,
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "waiting_for_step"
+          },
+          {
+            "gate_id": "gate-qc",
+            "kind": "qc",
+            "state": "pending",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": null,
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "waiting_for_step"
+          },
+          {
+            "gate_id": "gate-adoption",
+            "kind": "adoption",
+            "state": "pending",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": null,
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "waiting_for_step"
+          }
+        ],
+        "checkpoint_id": "checkpoint-1",
+        "observed_at": "2026-11-30T13:53:57.000Z",
+        "next_actions": [
+          "authorize_run"
+        ]
+      }
+    },
+    {
+      "sequence": 4,
+      "channel": "real_stdio_mcp",
+      "operation": "context.read",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "origin": "created",
+        "project_revision": 2,
+        "control_revision": 0,
+        "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+        "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+        "workflow_revision": 1,
+        "selection_version": 0,
+        "current_selection": null,
+        "active_jobs": [],
+        "artifacts": [
+          {
+            "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+            "version": 1,
+            "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+          },
+          {
+            "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+            "version": 2,
+            "sha256": "1150071ac9f3b04bb85cab5020226a7c3f682e220e652adf3052343828347569"
+          },
+          {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "version": 1,
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+          },
+          {
+            "id": "review_f03b8de7de00ea7256b41fdbfc54412d1a990d2e99e3ae4f",
+            "version": 1,
+            "sha256": "51165999cbae23453196af8d54ba2a358c7082c55617dca6c7412641e554176f"
+          }
+        ],
+        "capabilities": [],
+        "next_actions": [
+          "authorize_run"
+        ],
+        "active_run": {
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-6a8610a5-99ac-4279-afd7-73c349a79c46",
+          "plan_version": 1,
+          "workflow": {
+            "template_id": "personal-short-film",
+            "template_version": 1,
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "stage_ids": [
+              "definition",
+              "sample",
+              "delivery"
+            ],
+            "capability_ids": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package"
+            ],
+            "status": "published",
+            "composition": "fixed_personal_v1"
+          },
+          "scope": {
+            "allow_external_write": false,
+            "allow_paid": false,
+            "allow_runtime_mutation": false,
+            "allowed_actions": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package",
+              "change.prepare",
+              "change.apply"
+            ],
+            "capability_fingerprint": "455ea0ec76c336cf43343177bd6a5aeff2e53b2b4faa3003672f44230463d0db",
+            "content_type": "short_film",
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "plan_version": 1,
+            "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+            "run_id": "run-6a8610a5-99ac-4279-afd7-73c349a79c46",
+            "style_ref": {
+              "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+              "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+              "version": 1
+            },
+            "template_id": "personal-short-film",
+            "template_version": 1
+          },
+          "scope_digest": "b07de98b9facf32131bf82718db4d495253a010faec2e52924a7b30df62fe994",
+          "authorization": null,
+          "state": "ready",
+          "gates": [
+            {
+              "chapter_id": null,
+              "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+              "gate_id": "gate-definition",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "definition",
+              "output_digest": null,
+              "reason": "bound_to_content_decision",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "accepted"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-sample",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "sample",
+              "output_digest": null,
+              "reason": "waiting_for_step",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "pending"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-qc",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "qc",
+              "output_digest": null,
+              "reason": "waiting_for_step",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "pending"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-adoption",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "adoption",
+              "output_digest": null,
+              "reason": "waiting_for_step",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "pending"
+            }
+          ],
+          "checkpoint_id": "checkpoint-1",
+          "observed_at": "2026-11-30T13:53:57.000Z",
+          "next_actions": [
+            "authorize_run"
+          ]
+        },
+        "native_ack": null,
+        "native_sync": "unknown"
+      }
+    },
+    {
+      "scope": "development request only, no human approval",
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-6a8610a5-99ac-4279-afd7-73c349a79c46",
+        "original_snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+        "original_source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+        "script_ref": {
+          "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+          "version": 1,
+          "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+        },
+        "storyboard_ref": {
+          "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+          "version": 2,
+          "sha256": "1150071ac9f3b04bb85cab5020226a7c3f682e220e652adf3052343828347569"
+        },
+        "edited_card": true,
+        "edited_caption_layout": true,
+        "frames_unchanged": true,
+        "next": "normal UI Run authorization"
+      }
+    }
+  ]
+}

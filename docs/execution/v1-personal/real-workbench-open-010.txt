@@ -1,0 +1,9 @@
+{"state":"FAILED","failure":"Error: ACTUAL_NATIVE_ACK_NOT_PROVEN","phase":"已有保存的制作内容；原生加载请查看同步状态"}
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-010.mts:42
+ if(observed?.project_revision!==2||observed.snapshot_id!==record.snapshot_id||observed.native_sync!=='loaded')throw Error('ACTUAL_NATIVE_ACK_NOT_PROVEN');
+                                                                                                                     ^
+
+Error: ACTUAL_NATIVE_ACK_NOT_PROVEN
+    at <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-010.mts:42:118)
+
+Node.js v22.22.1

@@ -1,0 +1,10 @@
+{"state":"FAILED","failure":"Error: SECOND_DRIVER_FAILED"}
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-swap-ui-001.mts:18
+async function driverSignal(name:string,timeout=300000){for(const end=Date.now()+timeout;Date.now()<end;){try{return JSON.parse(await readFile(B+'/real-swap-001-'+name+'.json','utf8'));}catch{}try{const p=JSON.parse(await readFile(B+'/real-swap-001-progress.json','utf8'));if(p.events.some((e:any)=>e.failure))throw Error('SECOND_DRIVER_FAILED');}catch(e){if(String(e).includes('SECOND_DRIVER_FAILED'))throw e;}await new Promise(r=>setTimeout(r,500));}throw Error('NO_DRIVER_SIGNAL_'+name);}
+                                                                                                                                                                                                                                                                                                                            ^
+
+Error: SECOND_DRIVER_FAILED
+    at driverSignal (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-swap-ui-001.mts:18:317)
+    at async <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-swap-ui-001.mts:44:14)
+
+Node.js v22.22.1

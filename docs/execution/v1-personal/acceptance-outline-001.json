@@ -1,0 +1,67 @@
+{
+  "format": "narralens.personal-outline@1",
+  "topic": "为什么制作视频要先列大纲",
+  "version": 1,
+  "sections": [
+    {
+      "section_id": "opening",
+      "heading": "先明确问题",
+      "narration": "做视频最容易浪费时间的地方，是一边找素材，一边决定自己到底想说什么。",
+      "visual_intent": "先明确问题：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "question",
+      "heading": "只回答一个问题",
+      "narration": "开始之前，先问自己：看完这条视频，观众应该明白什么？把答案写成一句话。",
+      "visual_intent": "只回答一个问题：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "focus",
+      "heading": "删掉无关内容",
+      "narration": "暂时放下与这句话无关的材料。不是每一段漂亮的画面，都必须放进这条视频。",
+      "visual_intent": "删掉无关内容：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "structure",
+      "heading": "安排讲述顺序",
+      "narration": "再把答案拆成三个部分：先说明问题，再给出解释，最后回到结论。",
+      "visual_intent": "安排讲述顺序：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "section",
+      "heading": "每段承担一个任务",
+      "narration": "每一段只承担一个任务。这样，你能看见哪里缺少解释，哪里又在重复同一件事。",
+      "visual_intent": "每段承担一个任务：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "voice",
+      "heading": "旁白决定时间",
+      "narration": "然后把大纲写成适合说出来的旁白。先试听声音，再用实际时长安排镜头。",
+      "visual_intent": "旁白决定时间：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "visual",
+      "heading": "画面服务内容",
+      "narration": "真实素材提供背景，概念图帮助说明关系。生成画面要明确标注，不能冒充真实证据。",
+      "visual_intent": "画面服务内容：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "review",
+      "heading": "先看完整粗剪",
+      "narration": "先看一遍完整粗剪，检查有没有漏句、坏字幕，或者画面和旁白说的不是同一件事。",
+      "visual_intent": "先看完整粗剪：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "edit",
+      "heading": "修改具体位置",
+      "narration": "需要修改时，说清楚改哪一段。只换画面，就保留声音；改了旁白，就重新核对时间。",
+      "visual_intent": "修改具体位置：真实素材与可编辑概念层"
+    },
+    {
+      "section_id": "finish",
+      "heading": "从大纲回到成片",
+      "narration": "大纲不是限制创作，而是让每一次取舍都有依据。先把话说明白，再让画面帮你表达。",
+      "visual_intent": "从大纲回到成片：真实素材与可编辑概念层"
+    }
+  ]
+}

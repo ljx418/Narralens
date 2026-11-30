@@ -1,0 +1,8 @@
+{
+  "scope": "offline actual production-class diagnostic only",
+  "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+  "outer_error": {
+    "code": "ENGINE_UNAVAILABLE",
+    "message": "Engine openfilm is bound but not installed in this Host"
+  }
+}

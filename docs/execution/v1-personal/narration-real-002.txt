@@ -1,0 +1,113 @@
+{
+  "format": "narralens.personal-narration@1",
+  "outline_sha256": "1d9914b5d0ffe7cd66207c2d253d8b3ea9e4cdc8ffc9e1bab1216f8b96d775a9",
+  "provider": "windows-sapi",
+  "voice": "Microsoft Huihui Desktop",
+  "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/narration.wav",
+  "sha256": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202",
+  "bytes": 10531278,
+  "frame_count": 3291,
+  "fps": 30,
+  "segments": [
+    {
+      "section_id": "opening",
+      "text_sha256": "e87e8aa461658b876b4edc31fae5ea72f936a8a8b4e8538a605b7675d3939ac0",
+      "duration_frames": 548
+    },
+    {
+      "section_id": "observation",
+      "text_sha256": "3161e2a174bb90dda7d0fa485e5098340fedf73fab2240d46359b2f2e48db989",
+      "duration_frames": 532
+    },
+    {
+      "section_id": "context",
+      "text_sha256": "f183bdb6714bf2930a3cdff2b45b12f15b9f2177ded6793013301f738c528e58",
+      "duration_frames": 535
+    },
+    {
+      "section_id": "limits",
+      "text_sha256": "95ce7817591e3f42cd9950ee383b82d9e94b561fb01a4ade133318990a7756bd",
+      "duration_frames": 538
+    },
+    {
+      "section_id": "edit",
+      "text_sha256": "a142374f3657d0cf641dcc7491db395f201a52afda47008ae3e9e14b27941cbd",
+      "duration_frames": 561
+    },
+    {
+      "section_id": "review",
+      "text_sha256": "b7021798f6ac705905176b09c0e9975bb5bfd445352d1e917bf6b56132bb108e",
+      "duration_frames": 577
+    }
+  ],
+  "raw_segments": [
+    {
+      "provider": "windows-sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/opening/narration.wav",
+      "text_sha256": "e87e8aa461658b876b4edc31fae5ea72f936a8a8b4e8538a605b7675d3939ac0",
+      "sha256": "7d5d0b04e20ed8cc28d6c445905cb936514029fa7e046d740745d37079489957",
+      "bytes": 805458,
+      "duration_seconds": 18.263311,
+      "duration_frames": 548,
+      "timing_basis": "probed_audio_30fps"
+    },
+    {
+      "provider": "windows-sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/observation/narration.wav",
+      "text_sha256": "3161e2a174bb90dda7d0fa485e5098340fedf73fab2240d46359b2f2e48db989",
+      "sha256": "7ed580c06c2f94c2de42f7143d1a337e2c78aeada715f384d747b7890ad9381c",
+      "bytes": 781196,
+      "duration_seconds": 17.713152,
+      "duration_frames": 531,
+      "timing_basis": "probed_audio_30fps"
+    },
+    {
+      "provider": "windows-sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/context/narration.wav",
+      "text_sha256": "f183bdb6714bf2930a3cdff2b45b12f15b9f2177ded6793013301f738c528e58",
+      "sha256": "d230c7c93b547ff4001a3c8f5dea662dd591daabfa695077dbf299f2d0867cfd",
+      "bytes": 785820,
+      "duration_seconds": 17.818005,
+      "duration_frames": 535,
+      "timing_basis": "probed_audio_30fps"
+    },
+    {
+      "provider": "windows-sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/limits/narration.wav",
+      "text_sha256": "95ce7817591e3f42cd9950ee383b82d9e94b561fb01a4ade133318990a7756bd",
+      "sha256": "0e6745b5301a278ff340fca4e355755c2b0cbf10a3fc81737f994a1e3299c2b2",
+      "bytes": 789808,
+      "duration_seconds": 17.908435,
+      "duration_frames": 537,
+      "timing_basis": "probed_audio_30fps"
+    },
+    {
+      "provider": "windows-sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/edit/narration.wav",
+      "text_sha256": "a142374f3657d0cf641dcc7491db395f201a52afda47008ae3e9e14b27941cbd",
+      "sha256": "2fd27755320fae988525cab9d0cd1263c3df2a45fc01d759d16bdca58e68f482",
+      "bytes": 824190,
+      "duration_seconds": 18.688073,
+      "duration_frames": 561,
+      "timing_basis": "probed_audio_30fps"
+    },
+    {
+      "provider": "windows-sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/review/narration.wav",
+      "text_sha256": "b7021798f6ac705905176b09c0e9975bb5bfd445352d1e917bf6b56132bb108e",
+      "sha256": "f9359334d732af7b593bc22b3ab82896d1ae6536abd1431bd34e651ab7cf135d",
+      "bytes": 847342,
+      "duration_seconds": 19.213061,
+      "duration_frames": 576,
+      "timing_basis": "probed_audio_30fps"
+    }
+  ],
+  "timing_basis": "measured_segment_audio_with_subframe_tail_padding",
+  "audible": false
+}

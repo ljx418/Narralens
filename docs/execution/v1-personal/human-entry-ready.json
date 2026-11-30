@@ -1,0 +1,18 @@
+{
+  "state": "V1_READY_FOR_HUMAN_REVIEW",
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "recorded_at": "2026-11-30T19:06:55.545364+00:00",
+  "scope": "personal PRD v1.4 narration-led 60–180s mixed-media workflow",
+  "independent_reviewer": "/root/personal_v1_readonly_review",
+  "review_record": "independent-review-final.md",
+  "report_qa": "human-report-headless-003/observed.json",
+  "human": "NOT_RUN",
+  "not_claimed": [
+    "V1_PERSONAL_WORKFLOW_READY",
+    "historical V1-Full",
+    "all historical Gates",
+    "V2",
+    "V3"
+  ],
+  "independent_review": "PASS_PERSONAL_SCOPE_FOR_HUMAN_ENTRY"
+}

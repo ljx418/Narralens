@@ -1,0 +1,17 @@
+{
+  "scope": "actual exported AAC elementary streams, no regeneration",
+  "before_job": "job_10be9569c06947ffb966541e2464868b",
+  "after_job": "job_8ec808e1e80b4daeba7ed6e396aaa369",
+  "before": {
+    "sha256": "9164ebc78a76333384e9410c28dbae7406d4738f942ab90e9ccbd8392a8c5469",
+    "bytes": 2240195,
+    "command_exit": 0
+  },
+  "after": {
+    "sha256": "9164ebc78a76333384e9410c28dbae7406d4738f942ab90e9ccbd8392a8c5469",
+    "bytes": 2240195,
+    "command_exit": 0
+  },
+  "encoded_narration_identical": true,
+  "human": "NOT_RUN"
+}

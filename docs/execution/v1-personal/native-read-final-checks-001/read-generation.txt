@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1778520) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-native-source-reader.test.ts (94 tests | 91 skipped) 26047ms
+   ✓ G06 refuses a stale generation at the reader  9067ms
+   ✓ K06-e refuses the round when the issued view was replaced  8745ms
+   ✓ accepts Host generation 9 with workspace generation 1 and rejects a later Host generation  8233ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 91 skipped (94)
+   Start at  21:37:21
+   Duration  35.32s (transform 4.41s, setup 0ms, collect 7.39s, tests 26.05s, environment 0ms, prepare 1.21s)
+

@@ -1,0 +1,39 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1690280) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/agent-driven/integration/created-preview-publication.test.ts (4 tests | 1 failed | 3 skipped) 25507ms
+   × renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision 25507ms
+     → expected 503 to be 200 // Object.is equality
+   ↓ automatically renders a completed source from the original persistent queue without a manual render call
+   ↓ cancels an owned preview Job without publishing a review or changing the author
+   ↓ persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/created-preview-publication.test.ts > renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ tests/agent-driven/integration/created-preview-publication.test.ts:88:29
+     86|     expect(f.host.revisions.activeCommit(f.projectId)?.snapshot_id).to…
+     87|     const observed=await f.request('/api/agent/v1/projects/'+f.project…
+     88|     expect(observed.status).toBe(200);expect(await observed.json()).to…
+       |                             ^
+     89|     const committed=f.host.revisions.activeCommit(f.projectId)!;
+     90|     const exportClosure=await f.app.committedSnapshots.readerForTransa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  19:43:55
+   Duration  35.40s (transform 4.81s, setup 0ms, collect 7.93s, tests 25.51s, environment 0ms, prepare 1.27s)
+

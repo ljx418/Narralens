@@ -1,0 +1,8 @@
+{
+  "format": "read-only-partial-avcc-diagnostic",
+  "observed_at": 1796037836.631041,
+  "file_bytes": 36962352,
+  "completed_vcl_nal_units": 2414,
+  "planned_frames": 2875,
+  "scope": "VCL count is diagnostic, not official frame/QC PASS; final ffprobe/decode still required"
+}

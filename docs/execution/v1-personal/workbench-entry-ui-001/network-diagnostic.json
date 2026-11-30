@@ -1,0 +1,20 @@
+{
+  "host_origin": "http://127.0.0.1:54836",
+  "denied_browser_hosts": [
+    "clients2.google.com",
+    "www.google.com",
+    "www.gstatic.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "accounts.google.com"
+  ],
+  "external_page_requests": [],
+  "exceptions": 0
+}

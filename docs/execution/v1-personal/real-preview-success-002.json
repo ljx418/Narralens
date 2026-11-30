@@ -1,0 +1,110 @@
+{
+  "scope": "real 2875-frame Chinese mixed-media PREVIEW and controlled adoption only; NOT final delivery/human PASS",
+  "receipt": {
+    "execution_attempt": 1,
+    "format": "narralens.prepared-preview-receipt@1",
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "frame_count": 2875,
+    "parts": [
+      {
+        "bytes": 47923462,
+        "content_type": "video/mp4",
+        "media_facts": {
+          "fps": {
+            "den": 1,
+            "num": 30
+          },
+          "frame_count": 2875,
+          "kind": "video"
+        },
+        "object_id": "obj_baee32f5d07e4fb383a99e14cd4dcae7",
+        "sha256": "306996f8cc6e172359cfdc6f07c7150bd7cd609546b18b30954ea27b0f0c5f5d",
+        "slot": "preview"
+      },
+      {
+        "bytes": 9200078,
+        "content_type": "audio/wav",
+        "media_facts": {
+          "channels": 1,
+          "kind": "audio",
+          "sample_count": 4600000,
+          "sample_rate": 48000
+        },
+        "object_id": "obj_3daab35df4a74659b31f6617d6c0bc2e",
+        "sha256": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553",
+        "slot": "narration"
+      },
+      {
+        "bytes": 1782,
+        "content_type": "text/vtt; charset=utf-8",
+        "media_facts": {
+          "kind": "text"
+        },
+        "object_id": "obj_729f80a7783d475c9e2ba3b23cf970d1",
+        "sha256": "65081dad39fa1eba16b8f3afe84659026b05e1668fa5b1a5250be5829c9ce61a",
+        "slot": "subtitles"
+      },
+      {
+        "bytes": 2232,
+        "content_type": "application/json; charset=utf-8",
+        "media_facts": {
+          "kind": "json"
+        },
+        "object_id": "obj_ed41a40b1b0b4069aaae7e40d1619895",
+        "sha256": "c879ca83306bfdfcf0a55e12fc2ea9fa4c56ede2b8b01e8095ab02103a93a3d0",
+        "slot": "shot_summary"
+      },
+      {
+        "bytes": 2865,
+        "content_type": "application/json; charset=utf-8",
+        "media_facts": {
+          "kind": "json"
+        },
+        "object_id": "obj_6758fcf8e5a346ae8d3decdf102e67ae",
+        "sha256": "4045c2faef1d2b56601c07f616fb0b9058af4882b72681cd7c6ddab132f45788",
+        "slot": "rights_quality"
+      }
+    ],
+    "plan_digest": "a277443995024caff89f215a98a5a3f892f4ca5a8098f7f3e7d438c3613873c8",
+    "plan_version": 1,
+    "prepared_job_id": "job_adaaac6bbae442eda160029e1065b1a2",
+    "prepared_source_id": "ps_6d456a7824a23b1fdb7ac5fb005a8cda46b311fb1b4c7ed73aa0a116eb3f",
+    "producer_attempt": 1,
+    "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+    "receipt_digest": "0f4d27c0a5df8f417b2c3ee391a0094dbf57f79b67811d7f991581fc615359af",
+    "rights_digest": "6105a22861147fe29707fc135d0daeb1bb4b1277625793aef09ba81cc0a1cf82",
+    "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+    "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+    "step_id": "sample"
+  },
+  "copied_media": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/film-001-evidence/full-preview-960.mp4",
+  "media_sha256": "306996f8cc6e172359cfdc6f07c7150bd7cd609546b18b30954ea27b0f0c5f5d",
+  "frames": [
+    {
+      "second": 2,
+      "file": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/film-001-frames-001/preview-02s.png",
+      "sha256": "f83056a32f47821800463d53ae4aaef32b8a50af90062691e39dfe70b98d4f5e"
+    },
+    {
+      "second": 18,
+      "file": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/film-001-frames-001/preview-18s.png",
+      "sha256": "6ba7a8a34a6bb3365ade1ad17ad664b89a6e5df829a19aedba2b26634d473f89"
+    },
+    {
+      "second": 36,
+      "file": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/film-001-frames-001/preview-36s.png",
+      "sha256": "94fe2bed018cb13a3c73303d94eddf3571ee23fd1334feb27de569aa22ce201b"
+    },
+    {
+      "second": 70,
+      "file": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/film-001-frames-001/preview-70s.png",
+      "sha256": "06da053b7ca9382cbce801ebe0663884962eeb7e3bb9b6a5dbede54bb19b91ae"
+    }
+  ],
+  "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+  "source_snapshot_revision": 2,
+  "download_port": "FAILED_ETIMEDOUT; existing imported media unaffected"
+}

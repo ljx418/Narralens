@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:2037800) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/agent-driven/integration/native-hot-read-diagnostic.test.ts > keeps captions readable across repeated controlled opens with overlapping old reads
+{"event":"native.captions_read_failed","host_generation":1,"project_revision":2,"error_names":["NativeSourceReaderError"],"error_codes":["NATIVE_SOURCE_CACHE_UNWITNESSED"],"source_frames":["created-native-source-reader.ts:44:73","created-native-source-reader.ts:1259:22","created-native-source-reader.ts:1188:5","created-native-source-reader.ts:801:3","created-native-source-reader.ts:667:15"],"reader":{"closed":false,"cleanup_uncertain":false,"descriptors_used":0,"descriptors_limit":8192,"uncertain_releases":0,"in_flight_reads":0,"in_flight_acquisitions":0,"owned_children":0,"cleanup_failures":{"error_names":[],"error_codes":[],"source_frames":[]}}}
+
+ ❯ tests/agent-driven/integration/native-hot-read-diagnostic.test.ts (2 tests | 1 failed | 1 skipped) 30383ms
+   × keeps captions readable across repeated controlled opens with overlapping old reads 30383ms
+     → {"status":503,"body":{"code":"CAPABILITY_UNAVAILABLE","message":"该能力当前不可用，未伪造可用。"}}: expected 503 to be 200 // Object.is equality
+   ↓ opens the new committed source in the same Host after old native reads overlap adoption
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/native-hot-read-diagnostic.test.ts > keeps captions readable across repeated controlled opens with overlapping old reads
+AssertionError: {"status":503,"body":{"code":"CAPABILITY_UNAVAILABLE","message":"该能力当前不可用，未伪造可用。"}}: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ tests/agent-driven/integration/native-hot-read-diagnostic.test.ts:33:61
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  02:35:22
+   Duration  39.03s (transform 4.12s, setup 0ms, collect 6.92s, tests 30.38s, environment 0ms, prepare 1.14s)
+

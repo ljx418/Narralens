@@ -1,0 +1,32 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/product/personal-render-defaults.test.ts",
+      "tests/agent-driven/product/fixed-workflow-service.test.ts",
+      "tests/agent-driven/product/static-agent-validation.test.ts",
+      "tests/agent-driven/integration/created-task-store.test.ts",
+      "tests/agent-driven/integration/personal-template-schema.test.ts",
+      "tests/agent-driven/integration/agent-schema.test.ts"
+    ],
+    "exit": 1,
+    "sha256": "3e417cc1d3953269c959c4d27e34637bcd3428964ac053718122b328af8ef6cb"
+  }
+]

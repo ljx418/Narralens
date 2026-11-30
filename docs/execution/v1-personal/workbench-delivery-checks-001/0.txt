@@ -1,0 +1,52 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/product/observation-ui.test.tsx (81 tests) 777ms
+(node:1615790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-preview-publication.test.ts (3 tests) 46371ms
+   ✓ renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision  21045ms
+   ✓ automatically renders a completed source from the original persistent queue without a manual render call  16640ms
+   ✓ cancels an owned preview Job without publishing a review or changing the author  8685ms
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (35 tests) 166ms
+ ❯ tests/agent-driven/media/download.test.ts (15 tests | 1 failed) 427ms
+   ✓ a byte range > reads a range from the start 1ms
+   ✓ a byte range > reads a range to the end 0ms
+   ✓ a byte range > reads the last bytes 0ms
+   ✓ a byte range > refuses a range that starts past the end 0ms
+   ✓ a byte range > refuses a range that ends before it starts 0ms
+   ✓ a byte range > refuses several ranges at once 0ms
+   ✓ a byte range > treats no header as the whole file 0ms
+   ✓ downloading a published delivery > serves the whole file with the real digest as the ETag 64ms
+   ✓ downloading a published delivery > serves one range and says which one 49ms
+   ✓ downloading a published delivery > answers an unsatisfiable range with 416 and the size of the file 48ms
+   ✓ downloading a published delivery > refuses to serve another project's package 47ms
+   ✓ downloading a published delivery > refuses a reference that is not a reference 57ms
+   ✓ downloading a published delivery > refuses bytes that were changed after the package was published 49ms
+   ✓ downloading a published delivery > serves the same bytes when it is asked twice 50ms
+   × the scoped Gateway delivery handle > serves verified positional ranges and rejects owner mismatch, invalid reads and post-open mutation 60ms
+     → the package's media.mp4 does not hash to its digest
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/media/download.test.ts > the scoped Gateway delivery handle > serves verified positional ranges and rejects owner mismatch, invalid reads and post-open mutation
+PublishedPackageError: the package's media.mp4 does not hash to its digest
+ ❯ PublishedPackageStore.#verifyReceipt src/host/delivery/published-package-store.ts:506:15
+    504|       const digest = await sha256File(path);
+    505|       if (digest !== file.sha256) {
+    506|         throw new PublishedPackageError("RECEIPT_DIGEST_MISMATCH", `th…
+       |               ^
+    507|       }
+    508|     }
+ ❯ PublishedPackageStore.verifyPackage src/host/delivery/published-package-store.ts:474:12
+ ❯ openDeliveryMedia src/host/delivery/download.ts:252:17
+ ❯ tests/agent-driven/media/download.test.ts:238:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 133 passed (134)
+   Start at  18:20:31
+   Duration  83.65s (transform 5.24s, setup 0ms, collect 18.10s, tests 47.74s, environment 9.14s, prepare 5.73s)
+

@@ -1,0 +1,47 @@
+{
+  "outline": {
+    "format": "narralens.personal-outline@1",
+    "topic": "从太空看地球：一段画面能告诉我们什么",
+    "version": 1,
+    "sections": [
+      {
+        "section_id": "opening",
+        "heading": "先看见，再解释",
+        "narration": "从太空望向地球，画面很容易让人震撼。但做一条知识短片，不能只把漂亮镜头排在一起。我们先问一个简单的问题：这一段画面，究竟能告诉观众什么？",
+        "visual_intent": "NASA空间站实拍开场；保持真实画面可见。"
+      },
+      {
+        "section_id": "observation",
+        "heading": "描述可见的景象",
+        "narration": "第一层，是描述。云层的纹理、海洋的颜色、地球边缘的弧线，都是观众可以直接观察的内容。旁白先把视线引向一个明确的位置，不急着给出很大的结论。",
+        "visual_intent": "使用同源实拍不同区段，字幕只说明本段观察。"
+      },
+      {
+        "section_id": "context",
+        "heading": "补上画面之外的语境",
+        "narration": "第二层，是语境。一个镜头有它的来源、拍摄方式和观看角度。剪辑时留下这些信息，能够帮助观众区分真实拍摄与概念示意，也能让后续的修改更有依据。",
+        "visual_intent": "实拍为主；必要处短暂展示有明确AI标签的概念素材。"
+      },
+      {
+        "section_id": "limits",
+        "heading": "一张图不是全部证据",
+        "narration": "第三层，是边界。单独一段影像，可以呈现景象，却不足以证明长期变化，更不能替代完整的数据。遇到画面没有支持的判断，宁可把旁白说得具体一点。",
+        "visual_intent": "原生可编辑概念卡：观察、语境、边界；独立画面，不遮盖实拍。"
+      },
+      {
+        "section_id": "edit",
+        "heading": "让每个镜头有作用",
+        "narration": "回到制作流程，每一段旁白只承担一个任务，再选择能帮助理解的镜头。实拍负责呈现，概念图负责解释结构。两者可以混合，但不要把示意画面说成现场记录。",
+        "visual_intent": "NASA实拍与已有Comfy概念图短段交替，AI标签保留。"
+      },
+      {
+        "section_id": "review",
+        "heading": "带着问题审片",
+        "narration": "最后完整看一遍：观众知道自己在看什么吗？旁白是否超过了画面能说明的范围？字幕读得完吗？把这些问题改清楚，比再加几种转场，更接近一条可以交流的短片。",
+        "visual_intent": "实拍收尾，末段保留素材来源署名 NASA Johnson。"
+      }
+    ]
+  },
+  "approved_outline_sha256": "1d9914b5d0ffe7cd66207c2d253d8b3ea9e4cdc8ffc9e1bab1216f8b96d775a9",
+  "attempt_root": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002"
+}

@@ -1,0 +1,25 @@
+{
+  "commit": "21ea072d2e4a8cb6bf0195729fe579341ec32242",
+  "source_files": {
+    "src/host/agent-driven/created-preview-worker.ts": "649e9a0db2e5b1fc90db22ca8e1481274bf07b4437e97b05f2e492ba864d6f60",
+    "src/host/agent-driven/creation-application.ts": "9064b780038c54051fa39f5114bd4839c032a82a1f790e3032c99cea8acd551c",
+    "src/host/agent-driven/personal-capabilities.ts": "0d1256210bc71f750886f4851d017fc1b6efb8a5cb18bc92e21b21be34de13e9",
+    "src/host/creative/fixed-workflow-service.ts": "0ee7f349a9d2899394622be951ddd5a4a171e342b3eb2fd9dca413e6fb9b007c",
+    "src/host/render/preview-prepared-source.ts": "848c9cc3535f99fd6f6f6e2bb5772d3ff73a4fe11ae0003025ba55043a249445",
+    "tests/agent-driven/integration/created-preview-publication.test.ts": "09652addb1e0e23a21bc525d5358d59e2ed05e80d4c36b2308435a0e4535ec38",
+    "src/host/agent-driven/personal-preview-profile.ts": "b0b1519cb89e15852dbf6a2a8da6027a397aa7f3270613f79ae7b83907f5c931",
+    "tests/agent-driven/product/personal-preview-profile.test.ts": "845dee9f0a598c5a4346521bc3f3703fb4f70afb844138040e3376f832ca5b0a"
+  },
+  "preserved_proc0_wip": {
+    "docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md": "f1beb7c7f8fd0d71dca87201b25fc25eb92e67118640fd9693de0015a2774bfb",
+    "docs/process/proc-0/OWN_L2_REPAIR_REPORT.md": "3723577a97a3ac9b5b42853499178bcd2aef21f9d79e8977e23adfcb7280a2a0",
+    "tests/process/test_delivery_admission.py": "7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978",
+    "tests/process/test_delivery_handoff.py": "a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326",
+    "tools/check-delivery-spec.py": "b827cb4b46a9306ad0d958fc7554678e71f5ef5c65393c928f4087323bbe793a",
+    "tools/run-delivery.py": "9b88ea94724e673c014b7cdbea730e1bc99ace2c5a2e73f0ebf4c06236bbfb70"
+  },
+  "validation": "preview-retry-checks-003/commands.json; real renderer timeout test1 PASS/3 SKIPPED, profile+workflow36 PASS, tsc0. Prior capture001 three successful preview/adoption/cancel regression cases PASS; no current whole-V1 claim.",
+  "declaration": "IMPLEMENTING_NOT_V1_READY",
+  "human": "NOT_RUN",
+  "independent_review": "NOT_RUN_THIS_INCREMENT"
+}

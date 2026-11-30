@@ -1,0 +1,46 @@
+{
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "scope": "read-only byte comparison after normal readback; no resampling or rewriting binding",
+  "projects": [
+    {
+      "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+      "snapshot_id": "bee41862f9b9d48a07215f56566559173b68d88a4f38c7e9fbb43ac14ea3e2c5",
+      "author_matches_committed_snapshot_bytes": true,
+      "files": {
+        "rights.json": "29dfdbf635bcf10737cf36d89e97bc2d4abbb1a2e4dfb79a59dee39363f37db2",
+        "draft-plan.json": "7caac455edb72b9bfdc5806f8880f2533092955103dcb7d88206d92387ae8689",
+        "prepared-native.json": "7e85bbdf2205735a9ef3aab88b3ce0453e695a172bf4443afc359cf0f05f6232",
+        "film.html": "8c1f8bf7bf68930ade8564ff82588e9f25d96c16e208ad9e8a11d098c7d5db48",
+        ".film/subtitles.json": "2ac9c6ecad02ee5b179565bb0d73ff6e0a88051c4cbd52bd5b2bb398077d97d2",
+        ".film/settings.json": "5f098b8911b608c4f0ebefa7a838289331f490c8fb79880249941c10866e2ad9",
+        "scenes/006.html": "0a5b5080d08c3a1f75fdd6129c119c93d918a07ab04427dfd5ca48ac2bbe6139",
+        "assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.vtt": "f8f43aabc7b1c84a2280627c7e0914b9fd363175f5d390fe44bc7d9983d311cb",
+        "assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.wav": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553",
+        "assets/video/003-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "assets/video/001-c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211"
+      }
+    },
+    {
+      "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+      "snapshot_id": "6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9",
+      "author_matches_committed_snapshot_bytes": true,
+      "files": {
+        "rights.json": "8f0a282c29b96dbedd4e8d0bb619b804351fd33323b40a4446c86d52f5806f1e",
+        "draft-plan.json": "e6fd998716d6c7ca5d724591ff53a4e7cb5a574d88abbfff8876fc6dcbcc8ba6",
+        "prepared-native.json": "be0cca599c6f7eec8845aa92895d21e1a00640e64bf64184fc9e37ec4cc772b7",
+        "film.html": "1ce0c3719f0e316b1517c9c704a3782895a65a6bc7c1f4eaff1d4f9435659132",
+        ".film/subtitles.json": "2ac9c6ecad02ee5b179565bb0d73ff6e0a88051c4cbd52bd5b2bb398077d97d2",
+        ".film/settings.json": "5f098b8911b608c4f0ebefa7a838289331f490c8fb79880249941c10866e2ad9",
+        "scenes/010.html": "06dc2aab97c9e9a53dca906a35dea99ec65223712fd851a839efd5f4718d3f36",
+        "assets/vo/006-e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202.vtt": "0c24fb1604d6a575b6f3cd90b56b54c277d9341b737b43358d2486a2df96afdb",
+        "assets/vo/006-e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202.wav": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202",
+        "assets/video/002-b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "assets/video/003-c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211",
+        "assets/video/005-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "assets/video/001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "assets/video/004-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b"
+      }
+    }
+  ]
+}

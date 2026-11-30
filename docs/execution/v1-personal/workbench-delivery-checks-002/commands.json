@@ -1,0 +1,39 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/media/download.test.ts",
+      "tests/agent-driven/product/observation-ui.test.tsx",
+      "tests/agent-driven/product/fixed-workflow-service.test.ts",
+      "tests/agent-driven/integration/created-preview-publication.test.ts"
+    ],
+    "exit": 0,
+    "sha256": "368774ecb6da1efea35e11d1f269bdd38a6ca964c14a0b01de764d96710345ca"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "build"
+    ],
+    "exit": 0,
+    "sha256": "a3c863860530514547c1b18bf921d423b8e9d5297a1f7dcb6cf42a1fea7e5110"
+  }
+]

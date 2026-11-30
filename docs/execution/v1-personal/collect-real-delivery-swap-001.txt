@@ -1,0 +1,1 @@
+{"state":"downloaded_and_hash_verified","bytes":109969323,"sha256":"366caffa23b61247becbeb24fb5cafed9eb9a81656e9746c36f9a4e2edaeaf84"}

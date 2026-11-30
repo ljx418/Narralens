@@ -1,0 +1,20 @@
+{
+  "status": "TRANSPORT_COMPLETE",
+  "matches_prior": true,
+  "receipt": {
+    "format": "narralens.personal-download@1",
+    "url": "https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030771/ISS_Crew_Earth_Observations_2160p.mp4",
+    "source_page": "https://svs.gsfc.nasa.gov/30771/",
+    "credit": "NASA Johnson",
+    "rights_evidence_ref": "download-nasa-002-existing-official-provenance-not-a-new-rights-grant",
+    "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/download-port-nasa-004/source.mp4",
+    "sha256": "7b32ed0d0f6402f2e4cb66343857b86b0863634f95d558ff3e3d0dbfc170299f",
+    "bytes": 83962833,
+    "content_type": "video/mp4",
+    "transport": "local-curl-https",
+    "state": "candidate_requires_probe_and_registration",
+    "license_clearance": "NOT_GRANTED_BY_DOWNLOAD",
+    "human_review": "NOT_RUN"
+  },
+  "scope": "no registration, no human or V1 PASS"
+}

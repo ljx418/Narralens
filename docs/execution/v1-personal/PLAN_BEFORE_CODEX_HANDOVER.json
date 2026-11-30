@@ -1,0 +1,141 @@
+{
+  "execution": {
+    "spec": "docs/process/11_V1_EXECUTION_SPEC.md",
+    "detail": "docs/process/10_V1_EXECUTION_PLAN.md",
+    "long_goal": "docs/process/06_NEXT_GOAL.md",
+    "batches": [
+      {
+        "key": "A-INT/接手与最小接缝",
+        "packages": [
+          "IT-P01",
+          "IT-P02",
+          "IT-A01"
+        ],
+        "days": [
+          0.5,
+          1
+        ],
+        "depends": [],
+        "owner": "MAIN计划，Claude在明确恢复后核生产入口与最小试跑",
+        "output": "当前SHA/dirty/唯一writer；固定来源/声音/Comfy两模板配置；首片调用图、必要修复/后置表及精确改动路径",
+        "gate": "确定存在可执行的原生组装/渲染路线；若无则给具体阻塞及增加量，不返回全套工具框架；未配置服务不可假报可用"
+      },
+      {
+        "key": "A-INT/大纲与媒体准备",
+        "packages": [
+          "IT-A02",
+          "IT-A03",
+          "IT-A04",
+          "IT-B02",
+          "IT-B04",
+          "IT-B05"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-INT/接手与最小接缝"
+        ],
+        "owner": "Claude主实现，MAIN按需复核媒体/接口",
+        "output": "真实Agent入口、大纲/脚本段、实际旁白/字幕、下载与Comfy图视频文件及出处",
+        "gate": "任意用户主题可形成实际内容输入，不是写死录制片；当前固定服务真实产出，时长可读、坏输出有错误，不修改已提交影片"
+      },
+      {
+        "key": "A-INT/组装与第一条视频",
+        "packages": [
+          "IT-A05",
+          "IT-A06",
+          "IT-B03"
+        ],
+        "days": [
+          1.5,
+          2
+        ],
+        "depends": [
+          "A-INT/大纲与媒体准备"
+        ],
+        "owner": "Claude贯通Host/原生渲染，MAIN看真实成片",
+        "output": "第一条60–180秒视频、可编辑原生工程、工作台入口、字幕/来源记录",
+        "gate": "下载/服务配音/Comfy一图一视频实际入片，含可编辑概念层；整片decode与试听/画面检查，无缺材；A-INT展示后可继续已授权开发，不需再次审批工程任务"
+      },
+      {
+        "key": "A-EXIT/审片与修改",
+        "packages": [
+          "IT-A05",
+          "IT-B03",
+          "IT-B05"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-INT/组装与第一条视频"
+        ],
+        "owner": "Claude实现UI/修改接线，MAIN审核用户路径",
+        "output": "真实阶段Bar/系统面板必要状态；工作台预览、选镜/修改入口及Agent读到同一项目事实",
+        "gate": "保留原编辑区和R4布局；能说清改哪里/保留什么；没有第二时间轴或Agent聊天控制台，不以面板动效代替功能"
+      },
+      {
+        "key": "A-EXIT/修改再导出",
+        "packages": [
+          "IT-A05",
+          "IT-A06",
+          "IT-B05"
+        ],
+        "days": [
+          2,
+          3
+        ],
+        "depends": [
+          "A-EXIT/审片与修改"
+        ],
+        "owner": "Claude实现与自验证，MAIN代码/证据复核",
+        "output": "换一镜后导出；改一句旁白或字幕后导出；旧片与旧素材保留",
+        "gate": "变化正确、未改素材不无故重生成、旁白时长变化正确传播；同工程可关闭重开；无需手改DB/工程；实际路径过期写入/失败保全用例通过"
+      },
+      {
+        "key": "A-EXIT/重复制作与易用收口",
+        "packages": [
+          "IT-A01",
+          "IT-A06"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-EXIT/修改再导出"
+        ],
+        "owner": "Claude修实用阻塞，MAIN组织组合验收",
+        "output": "第二个不同主题视频；启动入口；必要失败提示/重试；两工程保存重开",
+        "gate": "第二主题不是换标题复用第一片；一条启动路径可打开同一工程，失败不覆盖旧片/盲重付费；不要求第二片重复凑齐所有AI类型"
+      },
+      {
+        "key": "A-EXIT/阶段复核与人工入口",
+        "packages": [
+          "IT-A06"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-EXIT/重复制作与易用收口"
+        ],
+        "owner": "MAIN集中复核，未参与实现者按需审风险，Claude修复",
+        "output": "冻结候选、相关回归/构建与真实制作证据、中文HTML报告和最小体验步骤",
+        "gate": "V1全部场景真实通过、无阻塞出片/损坏工程问题；人工状态仍PENDING。停在用户体验入口，不代签、不进V2"
+      }
+    ],
+    "batch_keys": "原A-INT/A-EXIT里程碑内操作标签，不是新增项目工作包编号",
+    "status": "DOCUMENTS_PREPARED_AGENTS_NOT_DISPATCHED",
+    "resume_required": true
+  },
+  "approval": {
+    "date": "2026-11-23",
+    "scope": "USER_APPROVED_PERSONAL_V1_TARGETS_AND_REQUESTED_EXECUTION_PLAN_TEAM_SPEC_AND_GOAL",
+    "implementation_started": false
+  }
+}

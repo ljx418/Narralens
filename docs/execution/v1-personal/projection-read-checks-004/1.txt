@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/wave2/m4a/openfilm-projection-completeness.test.ts (14 tests) 70ms
+(node:1697564) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/wave2/m4a/consumer-graph.test.ts (19 tests) 9ms
+
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  19:49:24
+   Duration  8.55s (transform 2.22s, setup 0ms, collect 4.97s, tests 79ms, environment 0ms, prepare 2.35s)
+

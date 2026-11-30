@@ -1,0 +1,10 @@
+{"state":"FAILED","failure":"Error: UI_NOT_READY_new-project"}
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-topic-ui-003.mts:19
+async function wait(expression:string,label:string,timeout=90000){for(const end=Date.now()+timeout;Date.now()<end;){if(await tab.evaluateWithRetry(expression))return;await new Promise(r=>setTimeout(r,200));}throw Error('UI_NOT_READY_'+label);}
+                                                                                                                                                                                                                     ^
+
+Error: UI_NOT_READY_new-project
+    at wait (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-topic-ui-003.mts:19:214)
+    at async <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-topic-ui-003.mts:25:65)
+
+Node.js v22.22.1

@@ -1,0 +1,304 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1593011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/agent-driven/integration/created-task-store.test.ts (46 tests | 43 failed) 472ms
+   × commits one existing job, original ledger/input, synchronous link, event and outbox on the real same connection 38ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × replays the original accepted receipt after real job success and correlation change, with no duplicate effects 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × checks access before replay and rejects different key payload/principal or duplicate execution job 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × permits a distinct execution-attempt storage identity under fixture authority without duplicate jobs 5ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × reads a real same-DB fixture gate before any write/replay and accepts again only after that row is restored 19ms
+     → expected [Function] to throw error including 'fixture SQL gate denied' but got 'strict mode: required property "use_h…'
+   × rolls back job/input/fixture link and all effects on synchronous hook failure 2ms
+     → expected [Function] to throw error including 'injected' but got 'strict mode: required property "use_h…'
+   × rolls back all already-written effects when final same-transaction authorization fails 2ms
+     → expected [Function] to throw error including 'final authorization revoked' but got 'strict mode: required property "use_h…'
+   ✓ poisons a swallowed SQL hook failure so an outer transaction cannot partially commit 2ms
+   × rejects thenable hooks, rolls back, and revokes escaped SQL methods before delayed continuation 2ms
+     → expected [Function] to throw error including 'Async SQL hooks' but got 'strict mode: required property "use_h…'
+   ✓ requires explicit policy instead of inventing attempts or a legacy task kind 2ms
+   × persists immutable input and server-selected opaque token over a real close/reopen 300ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × records only a prepared fact under the real lease and never completes the existing job 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects owner late worker facts without inserting a prepared result 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects attempt late worker facts without inserting a prepared result 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects expiry late worker facts without inserting a prepared result 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects cancel late worker facts without inserting a prepared result 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects terminal late worker facts without inserting a prepared result 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × uses actual lease CAS and reclaim: old worker facts stay late while the newly leased worker can record 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects a wrong Host proof/token and rolls back if the lease expires at the final proof boundary 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects absolute/traversing/aliased closure facts and disallows mutation of recorded facts 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects runtime namespace tampering rather than silently recreating an immutable trigger 2ms
+     → expected [Function] to throw error including 'schema differs' but got 'strict mode: required property "use_h…'
+   × joins the live same-connection product transaction and atomically mirrors a product event 12ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × poisons the task reservation if a joined product callback fails even when the hook swallows it 7ms
+     → expected [Function] to throw error including 'joined work failed' but got 'strict mode: required property "use_h…'
+   × rejects a foreign connection and forged SQL capability without treating it as a joined transaction 14ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   ✓ rolls back joined async work and rejects product continuation after its synchronous scope ends 7ms
+   × rejects ignored async-within before partial task or SQL-prefix effects can commit 2ms
+     → expected [Function] to throw error including 'Async SQL hooks' but got 'strict mode: required property "use_h…'
+   × settles an actually prepared fact and product-side row with the original job in one transaction 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rolls back settlement/checkpoint-side writes and job state when completion fails after a prepared fact exists 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × keeps cancelled work cancelled during failure settlement and refuses stale-lease failure writes 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × guards synchronous worker composition and rejects an ignored asynchronous continuation atomically 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × recovers requeue with synchronous workflow-side effects in the same original DB 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × recovers exhausted with synchronous workflow-side effects in the same original DB 1ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × recovers cancel-expired with synchronous workflow-side effects in the same original DB 1ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × recovers cancel-queued with synchronous workflow-side effects in the same original DB 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rolls back expired-job recovery as well as workflow-side SQL when the recovery hook fails 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rechecks expiry after a synchronous recoverable-retry hook and rolls back its prefix 1ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rechecks attempt after a synchronous recoverable-retry hook and rolls back its prefix 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rechecks policy after a synchronous recoverable-retry hook and rolls back its prefix 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × never permits a recovery hook to consume or forge an additional lease attempt 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × releases the live lease and returns the bound checkpoint in ONE same-database transaction 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rolls back the lease release and the checkpoint when the settlement callback faults 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × rejects an asynchronous settlement callback and rolls the whole release back 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × never releases a owner job through the shutdown path 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × never releases a attempt job through the shutdown path 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × never releases a expiry job through the shutdown path 2ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+   × never releases a settled job through the shutdown path 1ms
+     → strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+(node:1593169) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/personal-template-schema.test.ts (3 tests) 418ms
+   ✓ migrates the actual frozen SQLite CHECK without changing legacy rows/receipt and retains a verifiable backup  384ms
+(node:1593284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/agent-schema.test.ts (8 tests) 405ms
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (35 tests) 159ms
+ ❯ tests/agent-driven/product/personal-render-defaults.test.ts (3 tests | 2 failed) 22ms
+   × requires the explicit pinned-default intent instead of silently accepting an absent RenderSpec 18ms
+     → expected [Function] to not throw an error but 'Error: strict mode: required property…' was thrown
+   × rejects ambiguous explicit and default configuration, and preserves unknown-field refusal 1ms
+     → expected [Function] to not throw an error but 'Error: strict mode: required property…' was thrown
+   ✓ advertises the additive personal contract explicitly and refuses an unknown version 3ms
+ ✓ tests/agent-driven/product/static-agent-validation.test.ts (65 tests) 88ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 45 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > commits one existing job, original ledger/input, synchronous link, event and outbox on the real same connection
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > replays the original accepted receipt after real job success and correlation change, with no duplicate effects
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > checks access before replay and rejects different key payload/principal or duplicate execution job
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > permits a distinct execution-attempt storage identity under fixture authority without duplicate jobs
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > persists immutable input and server-selected opaque token over a real close/reopen
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > records only a prepared fact under the real lease and never completes the existing job
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects owner late worker facts without inserting a prepared result
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects attempt late worker facts without inserting a prepared result
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects expiry late worker facts without inserting a prepared result
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects cancel late worker facts without inserting a prepared result
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects terminal late worker facts without inserting a prepared result
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > uses actual lease CAS and reclaim: old worker facts stay late while the newly leased worker can record
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects a wrong Host proof/token and rolls back if the lease expires at the final proof boundary
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects absolute/traversing/aliased closure facts and disallows mutation of recorded facts
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > joins the live same-connection product transaction and atomically mirrors a product event
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects a foreign connection and forged SQL capability without treating it as a joined transaction
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > settles an actually prepared fact and product-side row with the original job in one transaction
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rolls back settlement/checkpoint-side writes and job state when completion fails after a prepared fact exists
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > keeps cancelled work cancelled during failure settlement and refuses stale-lease failure writes
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > guards synchronous worker composition and rejects an ignored asynchronous continuation atomically
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > recovers requeue with synchronous workflow-side effects in the same original DB
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > recovers exhausted with synchronous workflow-side effects in the same original DB
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > recovers cancel-expired with synchronous workflow-side effects in the same original DB
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > recovers cancel-queued with synchronous workflow-side effects in the same original DB
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rolls back expired-job recovery as well as workflow-side SQL when the recovery hook fails
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rechecks expiry after a synchronous recoverable-retry hook and rolls back its prefix
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rechecks attempt after a synchronous recoverable-retry hook and rolls back its prefix
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rechecks policy after a synchronous recoverable-retry hook and rolls back its prefix
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > never permits a recovery hook to consume or forge an additional lease attempt
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > releases the live lease and returns the bound checkpoint in ONE same-database transaction
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rolls back the lease release and the checkpoint when the settlement callback faults
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects an asynchronous settlement callback and rolls the whole release back
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > never releases a owner job through the shutdown path
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > never releases a attempt job through the shutdown path
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > never releases a expiry job through the shutdown path
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > never releases a settled job through the shutdown path
+Error: strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)
+ ❯ checkStrictMode node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/util.ts:211:28
+ ❯ Object.code node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/vocabularies/validation/required.ts:45:26
+ ❯ keywordCode node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/validate/index.ts:532:9
+ ❯ node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/validate/index.ts:265:9
+ ❯ CodeGen.code node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/codegen/index.ts:545:33
+ ❯ CodeGen.block node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/codegen/index.ts:700:20
+ ❯ iterateKeywords node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/validate/index.ts:262:7
+ ❯ groupKeywords node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/validate/index.ts:241:7
+ ❯ node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/validate/index.ts:233:38
+ ❯ CodeGen.code node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/lib/compile/codegen/index.ts:545:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > reads a real same-DB fixture gate before any write/replay and accepts again only after that row is restored
+AssertionError: expected [Function] to throw error including 'fixture SQL gate denied' but got 'strict mode: required property "use_h…'
+
+Expected: "fixture SQL gate denied"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:73:57
+     71|  const f=fixture();try{
+     72|   f.revisions.compose(db=>db.prepare('UPDATE fixture_task_gate SET act…
+     73|   expect(()=>f.store.reserve(request(),'owner',policy)).toThrow('fixtu…
+       |                                                         ^
+     74|   f.revisions.compose(db=>db.prepare('UPDATE fixture_task_gate SET act…
+     75|   const accepted=f.store.reserve(request(),'owner',policy).task;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rolls back job/input/fixture link and all effects on synchronous hook failure
+AssertionError: expected [Function] to throw error including 'injected' but got 'strict mode: required property "use_h…'
+
+Expected: "injected"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:85:57
+     83|  const f=fixture();try{
+     84|   f.ports.bindStep=(db,{task})=>{db.prepare('INSERT INTO fixture_task_…
+     85|   expect(()=>f.store.reserve(request(),'owner',policy)).toThrow('injec…
+       |                                                         ^
+     86|  }finally{f.close();}
+     87| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rolls back all already-written effects when final same-transaction authorization fails
+AssertionError: expected [Function] to throw error including 'final authorization revoked' but got 'strict mode: required property "use_h…'
+
+Expected: "final authorization revoked"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:91:57
+     89|  const f=fixture();try{
+     90|   f.ports.assertAllowed=(_db,context)=>{if(context.phase==='final_rese…
+     91|   expect(()=>f.store.reserve(request(),'owner',policy)).toThrow('final…
+       |                                                         ^
+     92|  }finally{f.close();}
+     93| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects thenable hooks, rolls back, and revokes escaped SQL methods before delayed continuation
+AssertionError: expected [Function] to throw error including 'Async SQL hooks' but got 'strict mode: required property "use_h…'
+
+Expected: "Async SQL hooks"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:105:57
+    103|  try{
+    104|   f.ports.bindStep=async db=>{escaped=db;await Promise.resolve();db.pr…
+    105|   expect(()=>f.store.reserve(request(),'owner',policy)).toThrow('Async…
+       |                                                         ^
+    106|   empty(f);expect(()=>escaped!.prepare('SELECT 1').get()).toThrow('lif…
+    107|  }finally{f.close();}
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects runtime namespace tampering rather than silently recreating an immutable trigger
+AssertionError: expected [Function] to throw error including 'schema differs' but got 'strict mode: required property "use_h…'
+
+Expected: "schema differs"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:161:156
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > poisons the task reservation if a joined product callback fails even when the hook swallows it
+AssertionError: expected [Function] to throw error including 'joined work failed' but got 'strict mode: required property "use_h…'
+
+Expected: "joined work failed"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:179:57
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/45]⎯
+
+ FAIL  tests/agent-driven/integration/created-task-store.test.ts > rejects ignored async-within before partial task or SQL-prefix effects can commit
+AssertionError: expected [Function] to throw error including 'Async SQL hooks' but got 'strict mode: required property "use_h…'
+
+Expected: "Async SQL hooks"
+Received: "strict mode: required property "use_host_render_defaults" is not defined at "urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not" (strictRequired)"
+
+ ❯ tests/agent-driven/integration/created-task-store.test.ts:200:57
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/45]⎯
+
+ FAIL  tests/agent-driven/product/personal-render-defaults.test.ts > requires the explicit pinned-default intent instead of silently accepting an absent RenderSpec
+AssertionError: expected [Function] to not throw an error but 'Error: strict mode: required property…' was thrown
+
+- Expected: 
+undefined
+
++ Received: 
+"Error: strict mode: required property \"use_host_render_defaults\" is not defined at \"urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not\" (strictRequired)"
+
+ ❯ tests/agent-driven/product/personal-render-defaults.test.ts:7:98
+      5| it('requires the explicit pinned-default intent instead of silently ac…
+      6|  expect(()=>validateAgentDefinition('TaskPrepare',input)).toThrow();
+      7|  expect(()=>validateAgentDefinition('TaskPrepare',{...input,use_host_r…
+       |                                                                                                  ^
+      8|  expect(()=>validateAgentDefinition('TaskPrepare',{...input,use_host_r…
+      9|  expect(()=>validateAgentDefinition('TaskPrepare',{...input,use_host_r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/45]⎯
+
+ FAIL  tests/agent-driven/product/personal-render-defaults.test.ts > rejects ambiguous explicit and default configuration, and preserves unknown-field refusal
+AssertionError: expected [Function] to not throw an error but 'Error: strict mode: required property…' was thrown
+
+- Expected: 
+undefined
+
++ Received: 
+"Error: strict mode: required property \"use_host_render_defaults\" is not defined at \"urn:narralens:cp-a0-r4:contracts#/allOf/0/then/anyOf/0/not\" (strictRequired)"
+
+ ❯ tests/agent-driven/product/personal-render-defaults.test.ts:14:85
+     12| it('rejects ambiguous explicit and default configuration, and preserve…
+     13|  const spec={engine_id:'openfilm',engine_version:'fixed',config_digest…
+     14|  expect(()=>validateAgentDefinition('TaskPrepare',{...input,render_spe…
+       |                                                                                     ^
+     15|  expect(()=>validateAgentDefinition('TaskPrepare',{...input,render_spe…
+     16|  expect(()=>validateAgentDefinition('TaskPrepare',{...input,use_host_r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/45]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  45 failed | 115 passed (160)
+   Start at  17:58:58
+   Duration  28.15s (transform 1.28s, setup 0ms, collect 14.30s, tests 1.56s, environment 1ms, prepare 8.40s)
+

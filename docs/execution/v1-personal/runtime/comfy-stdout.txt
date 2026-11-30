@@ -1,0 +1,106 @@
+[START] Security scan
+[DONE] Security scan
+## ComfyUI-Manager: installing dependencies done.
+** ComfyUI startup time: 2026-11-30 16:01:45.660
+** Platform: Windows
+** Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+** Python executable: C:\ComfyUI-aki-v2\python\python.exe
+** ComfyUI Path: C:\ComfyUI-aki-v2\ComfyUI
+** ComfyUI Base Folder Path: C:\ComfyUI-aki-v2\ComfyUI
+** User directory: C:\ComfyUI-aki-v2\ComfyUI\user
+** ComfyUI-Manager config path: C:\ComfyUI-aki-v2\ComfyUI\user\__manager\config.ini
+** Log path: C:\ComfyUI-aki-v2\ComfyUI\user\comfyui.log
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+==================================================
+
+[AICG3D-Integrated] System Initialized
+Namespace: AICG3D_H3_ (Conflict-Free Mode)
+Loaded 44 production-ready nodes
+==================================================
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+[AICG3D SKILLS] Loaded 8 Skill-driven prompt nodes
+C:\ComfyUI-aki-v2\python\python.exe
+Hello World
+Could not find efficiency nodes
+DWPose: Onnxruntime with acceleration providers detected
+Loaded comfyui_controlnet_aux nodes from C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\comfyui_controlnet_aux
+Could not find AdvancedControlNet nodes
+Could not find AnimateDiff nodes
+Loaded IPAdapter nodes from C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\ComfyUI_IPAdapter_plus
+Loaded VideoHelperSuite from C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\ComfyUI-VideoHelperSuite
+Loaded ImpactPack nodes from C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\ComfyUI-Impact-Pack
+[34m[ComfyUI-Easy-Use] server: [0mv1.4.1 [92mLoaded[0m
+[34m[ComfyUI-Easy-Use] web root: [0mC:\ComfyUI-aki-v2\ComfyUI\custom_nodes\comfyui-easy-use\web_version/v2 [92mLoaded[0m
+
+----------------------------------------------------------------------
+[ComfyUI-Manager] NOTICE: Legacy backup exists
+  - Your old Manager data was backed up to:
+      C:\ComfyUI-aki-v2\ComfyUI\user\__manager\.legacy-manager-backup
+  - Please verify and remove it when no longer needed.
+----------------------------------------------------------------------
+
+ComfyUI-Multiband loaded: 15 nodes registered
+
+[0;33m[ReActor][0m - [38;5;173mSTATUS[0m - [0;32mRunning v0.7.2-b2 in ComfyUI[0m
+Torch version: 2.9.0+cu130
+[36m[ComfyUI-RMBG][0m v[93m3.4.0[0m | [37m49 nodes[0m [92mLoaded[0m
+� SeedVR2 optimizations check: SageAttention � | Flash Attention � | Triton �
+💡 Optional: pip install flash-attn
+🔧 Conv3d workaround active: PyTorch 2.9.0, cuDNN 91200 (fixing VAE 3x memory bug)
+📊 Initial CUDA memory: 22.46GB free / 23.99GB total
+(pysssss:WD14Tagger) [DEBUG] Available ORT providers: TensorrtExecutionProvider, CUDAExecutionProvider, CPUExecutionProvider
+(pysssss:WD14Tagger) [DEBUG] Using ORT providers: CUDAExecutionProvider, CPUExecutionProvider
+### ComfyUI-Workflow-Encrypt: Copy .js from 'C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\ComfyUI-Workflow-Encrypt-master\js\comfyui-workflow-encrypt.js' to 'C:\ComfyUI-aki-v2\ComfyUI\web\extensions\comfyui-workflow-encrypt'
+Workspace manager - Openning file hash dict
+�🦄Loading: Workspace Manager (V2.1.0)
+[XH-图片列表] � �机文件夹图片接口已注册：/xh/imglist/list · /xh/imglist/file
+[XH-提示词表] � �机文件夹提示词接口已注册�/xh/promptlist/list
+[XH-加载音�] � �机音频接口已注册�/xh/audioload/probe · /xh/audiolist/list · /xh/audioload/file
+[XH-Toolbox] � Comfyui-XH_Toolbox v1.15.7 已加� 72 �节点，来� 18 �模块
+------------------------------------------
+[34mComfyroll Studio v1.76 : [92m 175 Nodes Loaded[0m
+------------------------------------------
+** For changes, please see patch notes at https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes/blob/main/Patch_Notes.md
+** For help, please see the wiki at https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes/wiki
+------------------------------------------
+[1;35m
+### [START] ComfyUI AlekPet Nodes [1;34mv1.3.0[0m[1;35m ###[0m
+[92mNode -> ArgosTranslateNode: [93mArgosTranslateCLIPTextEncodeNode, ArgosTranslateTextNode[0m [92m[92m[Loading][0m[0m
+[92mNode -> ChatGLMNode: [93mChatGLM4TranslateCLIPTextEncodeNode, ChatGLM4TranslateTextNode, ChatGLM4InstructNode, ChatGLM4InstructMediaNode, ChatGLMImageGenerateNode, ChatGLMVideoGenerateNode[0m [92m[92m[Loading][0m[0m
+[92mNode -> DeepLXTranslateNode:  [92m[92m[Loading][0m[0m
+[92mNode -> DeepTranslatorNode: [93mDeepTranslatorCLIPTextEncodeNode, DeepTranslatorTextNode[0m [92m[92m[Loading][0m[0m
+[92mNode -> ExtrasNode: [93mPreviewTextNode, HexToHueNode, ColorsCorrectNode[0m [92m[92m[Loading][0m[0m
+[92mNode -> GoogleTranslateNode: [93mGoogleTranslateCLIPTextEncodeNode, GoogleTranslateTextNode[0m [92m[92m[Loading][0m[0m
+[92mNode -> IDENode: [93mIDENode[0m [92m[92m[Loading][0m[0m
+[92mNode -> PainterNode: [93mPainterNode[0m [92m[92m[Loading][0m[0m
+[92mNode -> PoseNode: [93mPoseNode[0m [92m[92m[Loading][0m[0m
+[1;35m### [END] ComfyUI AlekPet Nodes ###[0m
+[DreamID-V Wrapper] Loaded 3 nodes: Model Loader, Pose Extractor, Sampler
+[34mMinimax Hybrid Loader: [92mloaded[0m!
+
+使用mediapipe�API (v0.10.21)
+[92m[GoohaiTools][0m [93m98 nodes[0m loaded | [94mColorWidget enabled[0m
+✨提示词小助� V2.0.6 已启�
+
+[92m[rgthree-comfy] Loaded 48 extraordinary nodes. 🎉[0m
+
+[33m[rgthree-comfy] ComfyUI's new Node 2.0 rendering may be incompatible with some rgthree-comfy nodes and features, breaking some rendering as well as losing the ability to access a node's properties (a vital part of many nodes). It also appears to run MUCH more slowly spiking CPU usage and causing jankiness and unresponsiveness, especially with large workflows. Personally I am not planning to use the new Nodes 2.0 and, unfortunately, am not able to invest the time to investigate and overhaul rgthree-comfy where needed. If you have issues when Nodes 2.0 is enabled, I'd urge you to switch it off as well and join me in hoping ComfyUI is not planning to deprecate the existing, stable canvas rendering all together.
+[0m
+[34mWAS Node Suite: [0mOpenCV Python FFMPEG support is enabled[0m
+[34mWAS Node Suite [93mWarning: [0m`ffmpeg_bin_path` is not set in `C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\was-node-suite-comfyui\was_suite_config.json` config file. Will attempt to use system ffmpeg binaries if available.[0m
+[34mWAS Node Suite: [0mFinished.[0m [32mLoaded[0m [0m220[0m [32mnodes successfully.[0m
+
+	[3m[93m"Dream big and dare to fail."[0m[3m - Norman Vaughan[0m
+
+[34mWAS Node Suite: [0mOpenCV Python FFMPEG support is enabled[0m
+[34mWAS Node Suite [93mWarning: [0m`ffmpeg_bin_path` is not set in `C:\ComfyUI-aki-v2\ComfyUI\custom_nodes\was-ns\was_suite_config.json` config file. Will attempt to use system ffmpeg binaries if available.[0m
+[34mWAS Node Suite: [0mFinished.[0m [32mLoaded[0m [0m220[0m [32mnodes successfully.[0m
+
+	[3m[93m"Success is not final, failure is not fatal: It is the courage to continue that counts."[0m[3m - Winston Churchill[0m
+
+Cannot connect to comfyregistry.
+FETCH DATA from: https://raw.githubusercontent.com/ltdrdata/ComfyUI-Manager/main/custom-node-list.json [DONE]

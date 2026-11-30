@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "--config", "vitest.config.ts", "tests/agent-driven/integration/personal-delivery-root.test.ts", "tests/agent-driven/integration/personal-production-delivery-external.test.ts", "--maxWorkers=1"]

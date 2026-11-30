@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1479287) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-source-adoption.test.ts (34 tests | 32 skipped) 24023ms
+   ✓ actual closed created-source commit and publisher > D10 recovery issuer reopens actual published source and commits the original transaction exactly once  14524ms
+   ✓ actual closed created-source commit and publisher > publishes complete native source, commits once, preserves R1 geometry and replays without a second commit  9498ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 32 skipped (34)
+   Start at  16:14:22
+   Duration  36.98s (transform 5.74s, setup 0ms, collect 10.04s, tests 24.02s, environment 0ms, prepare 1.90s)
+

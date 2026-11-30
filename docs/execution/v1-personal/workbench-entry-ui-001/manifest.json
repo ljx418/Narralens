@@ -1,0 +1,15 @@
+{
+  "source": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/docs/execution/A/logs/personal-intake-1796040977789",
+  "files": {
+    "before-confirm.png": "b7b81f685f31cea5630f70f76b3a1d967a765c0689b805ced74528fa5776be3a",
+    "network-diagnostic.json": "d6899ef96e01a407d7721efa3ac789f836d2214b815577e0c38188b4cd3218d5",
+    "observed.json": "091d29f5768c81a37790d1ce25719b771d5650889b09dc9a93077df8348194de",
+    "project-created.png": "a76fc6260961bf5610935877e3c5285265250139faf938eac98a9e96158b98d6"
+  },
+  "scope": "headless normal root intake UI only; fixture strings are diagnostic placeholders, NOT real film or human approval",
+  "failed_captures_preserved": [
+    "workbench-entry-headless-001",
+    "workbench-entry-headless-002"
+  ],
+  "diagnosis": "Denied browser-process requests were Chrome Google update/account endpoints. CDP page external requests were empty; proxy kept all blocked. Final assertion concerns page requests, background blocks still recorded."
+}

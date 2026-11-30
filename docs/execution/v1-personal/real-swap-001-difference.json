@@ -1,0 +1,17 @@
+{
+  "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+  "shot_id": "shot_opening_0",
+  "old_asset": {
+    "asset_id": "asset_865303d4471370f09d1c82b03bfda24541dd7cac409e624014b9ce34",
+    "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b"
+  },
+  "new_asset": {
+    "asset_id": "asset_07fa05f40f29d2530ca3924b52f3a941a86a0f7c693b87b154496dea",
+    "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd"
+  },
+  "narration_asset_id": "asset_28cb9268ba814940c6bd1b481c8204c6a1fbf5b72f07e303ab9471b2",
+  "narration_sha256": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202",
+  "frame_count": 3291,
+  "caption_script_and_all_other_shots_unchanged": true,
+  "baseline_snapshot": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0"
+}

@@ -1,0 +1,10 @@
+{
+  "format": "personal-real-media-development@1",
+  "runtime": "/home/administrator/.local/state/narralens-v1-personal-film-001",
+  "scope": "automated development UI; NOT human approval",
+  "events": [
+    {
+      "failure": "McpError: MCP error -32000: Connection closed"
+    }
+  ]
+}

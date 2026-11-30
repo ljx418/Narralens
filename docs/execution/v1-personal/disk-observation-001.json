@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-11-30T13:07:12.417184+00:00",
+  "filesystem": "WSL /",
+  "total_bytes": 421606629376,
+  "used_bytes": 398003785728,
+  "free_bytes": 2111229952,
+  "scope": "read-only resource observation; not attributed to tests or project",
+  "project_runtime_observed_bytes_approx": 277872640,
+  "temporary_root_observed_bytes_approx": 847249408,
+  "deleted_paths": []
+}

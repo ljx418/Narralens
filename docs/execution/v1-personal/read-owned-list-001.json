@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "body": {
+    "format": "narralens.owned-projects@1.0",
+    "projects": [
+      {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "title": "开发验收样片：为什么制作视频要先列大纲",
+        "project_revision": 3,
+        "snapshot_id": "bee41862f9b9d48a07215f56566559173b68d88a4f38c7e9fbb43ac14ea3e2c5",
+        "saved_at": "2026-11-30T15:49:01.371Z",
+        "frame_count": 2875,
+        "state": "saved"
+      },
+      {
+        "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+        "title": "开发验收第二主题：从太空看地球：一段画面能告诉我们什么",
+        "project_revision": 1,
+        "snapshot_id": "6cf4d0818f76f8db6fdea768887a296e9fbf81226abf4820b5d2b9f3376ab418",
+        "saved_at": "2026-11-30T16:46:47.548Z",
+        "frame_count": 0,
+        "state": "saved"
+      }
+    ],
+    "next_after": null
+  }
+}

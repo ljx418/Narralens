@@ -1,0 +1,27 @@
+
+> narralens@0.1.0 build /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+> tsx tools/build-native-workbench-validators.ts --check && vite build && vite build --config vite.m5.config.ts
+
+Verified static native workbench validators for 6 unchanged contract inputs
+vite v7.1.7 building for production...
+transforming...
+✓ 52 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:   0.32 kB
+dist/assets/index-DO0AWba8.css   17.16 kB │ gzip:   4.00 kB
+dist/assets/index-Cow0aeA3.js   684.11 kB │ gzip: 112.91 kB │ map: 2,285.72 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.97s
+vite v7.1.7 building for production...
+transforming...
+✓ 54 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/m5/narralens-panel.css     12.47 kB │ gzip:   2.96 kB
+dist/m5/narralens-panel.js   1,182.30 kB │ gzip: 159.10 kB
+✓ built in 1.21s

@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1647883) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-preview-publication.test.ts (4 tests | 3 skipped) 10626ms
+   ✓ persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt  10625ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  19:03:35
+   Duration  20.65s (transform 4.65s, setup 0ms, collect 7.98s, tests 10.63s, environment 0ms, prepare 1.35s)
+

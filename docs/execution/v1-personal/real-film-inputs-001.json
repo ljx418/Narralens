@@ -1,0 +1,26 @@
+[
+  {
+    "source": "var/v1-personal/nasa-proxy-001/visual.mp4",
+    "candidate": "var/v1-personal/creator-inputs/camera-nasa-001.mp4",
+    "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+    "bytes": 11756727
+  },
+  {
+    "source": "var/v1-personal/concept-image-proxy-001/visual.mp4",
+    "candidate": "var/v1-personal/creator-inputs/concept-image-001.mp4",
+    "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+    "bytes": 612840
+  },
+  {
+    "source": "var/v1-personal/concept-video-proxy-001/visual.mp4",
+    "candidate": "var/v1-personal/creator-inputs/concept-video-001.mp4",
+    "sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211",
+    "bytes": 2054045
+  },
+  {
+    "source": "var/v1-personal/narration-001/narration.wav",
+    "candidate": "var/v1-personal/creator-inputs/narration-001.wav",
+    "sha256": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553",
+    "bytes": 9200078
+  }
+]

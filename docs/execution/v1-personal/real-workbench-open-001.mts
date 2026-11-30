@@ -1,0 +1,49 @@
+/** Actual retained film in the normal workbench; headless/muted developer UI
+ * exercise only. No new content approval, source write or human acceptance. */
+import {createServer} from 'node:http';
+import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
+const W='/mnt/c/workspace/videoworkline/Narralens-agents/main-integration';
+const B='/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal';
+const runtime='/home/administrator/.local/state/narralens-v1-personal-film-001';
+const {launchChrome,makeProfile,findChrome}=await import(W+'/tests/m5/headless/chrome.ts');
+const {CdpSession}=await import(W+'/tests/m5/headless/cdp.ts');
+const {requestWorkbenchEntry}=await import(W+'/src/launcher/workbench-entry.ts');
+const record=JSON.parse(await readFile(B+'/real-delivery-success-003.json','utf8'));
+const connection=JSON.parse(await readFile(runtime+'/connection.json','utf8'));
+const evidence=B+'/real-workbench-ui-001';await mkdir(evidence);
+let browser:any,tab:any,profile:string|undefined,exceptions=0;
+const blockedHosts:string[]=[];
+const proxy=createServer((req,res)=>{try{blockedHosts.push(new URL(req.url??'').hostname);}catch{}res.writeHead(403);res.end();});
+proxy.on('connect',(req,socket)=>{blockedHosts.push((req.url??'').split(':')[0]!);socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');});
+const result:any={scope:'actual retained Chinese film browser exercise, NOT human approval or complete V1 acceptance',project_id:record.project_id,headless:true,muted:true};
+async function context(){const response=await fetch(connection.origin+`/api/agent/v1/projects/${record.project_id}/context`,{headers:{Origin:connection.origin,Authorization:'Bearer '+connection.token},signal:AbortSignal.timeout(60000)});if(!response.ok)throw Error('ACTUAL_CONTEXT_REFUSED_'+response.status);return response.json();}
+try{
+ await new Promise<void>(ready=>proxy.listen(0,'127.0.0.1',ready));
+ const executable=await findChrome();if(!executable)throw Error('NO_LOCAL_CHROME');
+ profile=await makeProfile(executable,'narralens-real-film-ui-');browser=await launchChrome({profileRoot:profile,proxyOrigin:'http://127.0.0.1:'+((proxy.address() as {port:number}).port)});tab=await CdpSession.open(browser.endpoint);
+ tab.on('Runtime.exceptionThrown',()=>exceptions++);
+ const wait=async(expression:string,label:string)=>{for(const end=Date.now()+90000;Date.now()<end;){if(await tab.evaluateWithRetry(expression))return;await new Promise(r=>setTimeout(r,150));}throw Error('UI_NOT_READY_'+label);};
+ const entry=await requestWorkbenchEntry(runtime);await tab.navigate(entry.url);
+ await wait(`document.querySelector('[data-owned-projects=ready]')&&location.hash===''`,'chooser');
+ result.root_text=await tab.evaluate(`document.querySelector('.nl-owned-entry-list')?.innerText||''`);
+ await writeFile(evidence+'/01-chooser.png',Buffer.from(await tab.screenshot(),'base64'));
+ await tab.evaluate(`(()=>{const row=Array.from(document.querySelectorAll('.nl-owned-entry-row')).find(row=>row.innerText.includes(${JSON.stringify(record.project_id)}));if(!row)throw Error('ORIGINAL_PROJECT_NOT_LISTED');row.querySelector('.nl-owned-entry-open').click();})()`);
+ await wait(`!!document.querySelector('[data-narralens-panel=ready]')&&!!document.querySelector('.tl-scroll')`,'native');
+ result.phase=await tab.evaluate(`document.querySelector('.m5-phase')?.innerText||''`);
+ if(!result.phase.includes('已有保存的制作内容'))throw Error('SAVED_FILM_LABEL_WRONG');
+ await writeFile(evidence+'/02-native-film.png',Buffer.from(await tab.screenshot(),'base64'));
+ let observed:any;
+ for(const end=Date.now()+60000;Date.now()<end;){observed=await context();if(observed.native_sync==='loaded'&&observed.native_ack?.loaded_snapshot_id===record.snapshot_id)break;await new Promise(r=>setTimeout(r,500));}
+ result.context=observed;
+ if(observed?.project_revision!==2||observed.snapshot_id!==record.snapshot_id||observed.native_sync!=='loaded')throw Error('ACTUAL_NATIVE_ACK_NOT_PROVEN');
+ await wait(`!!document.querySelector('[data-nl-delivery-state=ready] button')`,'delivery');
+ await tab.evaluate(`document.querySelector('[data-nl-delivery-state=ready]').scrollIntoView({block:'center'});document.querySelector('[data-nl-delivery-state=ready] button').click()`);
+ await wait(`!!document.querySelector('[data-nl-delivery-state=ready] video')`,'delivery-bytes');
+ await tab.evaluate(`document.querySelector('[data-nl-delivery-state=ready] details').open=true`);
+ await wait(`document.querySelector('[data-nl-delivery-state=ready] video').readyState>=2`,'delivery-video');
+ result.video=await tab.evaluate(`(()=>{const v=document.querySelector('[data-nl-delivery-state=ready] video');v.muted=true;v.currentTime=18;return {width:v.videoWidth,height:v.videoHeight,duration:v.duration,muted:v.muted,paused:v.paused};})()`);
+ if(result.video.width!==1920||result.video.height!==1080||Math.abs(result.video.duration-2875/30)>.1||!result.video.muted)throw Error('DELIVERY_VIDEO_FACTS_WRONG');
+ await new Promise(r=>setTimeout(r,600));await writeFile(evidence+'/03-delivery-preview.png',Buffer.from(await tab.screenshot(),'base64'));
+ result.exceptions=exceptions;if(exceptions)throw Error('UI_EXCEPTION');result.state='PASS_DEVELOPER_UI_ONLY';
+}catch(error){result.state='FAILED';result.failure=String(error);if(tab)try{result.failure_dom=await tab.evaluate(`({title:document.title,text:document.body.innerText.slice(0,6000)})`);await writeFile(evidence+'/failure.png',Buffer.from(await tab.screenshot(),'base64'));}catch{}throw error;}
+finally{result.blocked_browser_hosts=blockedHosts;tab?.close();try{await browser?.close();}finally{proxy.closeAllConnections();await new Promise<void>(done=>proxy.close(()=>done()));if(profile)await rm(profile,{recursive:true,force:true});await writeFile(evidence+'/observed.json',JSON.stringify(result,null,2)+'\n',{flag:'wx'});}console.log(JSON.stringify({state:result.state,failure:result.failure,phase:result.phase}));}

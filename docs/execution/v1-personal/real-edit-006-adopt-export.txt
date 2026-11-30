@@ -1,0 +1,9 @@
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-006-adopt-export.mts:28
+ const value=result.structuredContent;events.push({sequence:++sequence,channel:'real_stdio_mcp',operation:id,isError:result.isError??false,result:value});await save();if(result.isError)throw Error('MCP_'+id+':'+(value as any)?.code);return validateAgentRouteOutput(id,value) as any;}
+                                                                                                                                                                                               ^
+
+Error: MCP_change.apply:INTERNAL_ERROR
+    at call (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-006-adopt-export.mts:28:192)
+    at async <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-006-adopt-export.mts:38:16)
+
+Node.js v22.22.1

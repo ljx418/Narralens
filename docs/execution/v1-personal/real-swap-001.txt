@@ -1,0 +1,8 @@
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-swap-001.mts:56
+ const secondNative=await call('context.read',{project_id:project});if(secondNative.project_revision!==3||secondNative.snapshot_id!==applied.snapshot_id||secondNative.native_sync!=='loaded')throw Error('SWAP_SAVED_NATIVE_ACK_NOT_LOADED');
+                                                                                                                                                                                                    ^
+
+Error: SWAP_SAVED_NATIVE_ACK_NOT_LOADED
+    at <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-swap-001.mts:56:197)
+
+Node.js v22.22.1

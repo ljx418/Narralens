@@ -1,0 +1,29 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/integration/owned-runtime.test.ts",
+      "-t",
+      "advertises the actual personal producers"
+    ],
+    "exit": 0,
+    "sha256": "9cc7e0b67813bfe83d5670dafaffe87f7fdf5dfa64b90dc8f072492a5cc8d1de"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

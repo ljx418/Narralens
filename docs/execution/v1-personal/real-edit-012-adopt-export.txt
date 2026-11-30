@@ -1,0 +1,9 @@
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-012-adopt-export.mts:29
+async function terminal(project:string,job:any){const deadline=Date.now()+3000000;while(Date.now()<deadline){const value=await call('job.read',{project_id:project,job_id:job.job_id});if(['succeeded','failed','cancelled','attention'].includes(value.state)){if(value.state!=='succeeded')throw Error('JOB_'+value.state+':'+job.job_id);return value;}await new Promise(r=>setTimeout(r,2000));}throw Error('JOB_TIMEOUT');}
+                                                                                                                                                                                                                                                                                                   ^
+
+Error: JOB_failed:job_88bb9babbcf24a4da085b0679ba11d3d
+    at terminal (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-012-adopt-export.mts:29:292)
+    at async <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-012-adopt-export.mts:42:337)
+
+Node.js v22.22.1

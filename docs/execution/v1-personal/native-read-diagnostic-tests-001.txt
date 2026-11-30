@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/integration/native-read-diagnostic.test.ts (2 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  02:00:15
+   Duration  2.09s (transform 59ms, setup 0ms, collect 159ms, tests 8ms, environment 0ms, prepare 1.28s)
+

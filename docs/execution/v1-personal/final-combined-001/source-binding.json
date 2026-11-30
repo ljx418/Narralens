@@ -1,0 +1,15 @@
+{
+  "current_source_sha": "9540136e76151e6cfa31ba0991dba4c18e72b1dc",
+  "type_and_tests_capture_sha": "a465bbe7c5a3021eaa0a5953d3d03eba6d523b93",
+  "changed_paths_since_tests": [
+    "src/app/m5/m5.css",
+    "tools/launch-personal-v1.sh"
+  ],
+  "typescript_implementation_and_tests_unchanged": true,
+  "build_capture_sha": "9540136e76151e6cfa31ba0991dba4c18e72b1dc",
+  "css_real_ui_validation": "PENDING_SWAP_001",
+  "typecheck_exit": 0,
+  "pure_exit": 0,
+  "native_session_exit": 0,
+  "build_exit": 0
+}

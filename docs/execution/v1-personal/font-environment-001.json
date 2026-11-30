@@ -1,0 +1,23 @@
+{
+  "correction": "Earlier lang=zh probe did not establish missing CJK fonts. Existing installed WenQuanYi covers inspected Chinese characters; do NOT claim font absence/tofu was proven.",
+  "existing_font": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+  "existing_font_sha256": "79c18ebe7b811951e8311bad7103ebeae8c337ed9988ea69e8a78a66cfe029b9",
+  "charset_probes": {
+    "大": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "纲": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "旁": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "白": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "剪": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "辑": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+  },
+  "unnecessary_link_added_by_this_turn": "/home/administrator/.local/share/fonts/narralens-personal-v1/msyh.ttc",
+  "link_target": "/mnt/c/Windows/Fonts/msyh.ttc",
+  "copied_or_downloaded_font_bytes": false,
+  "cleanup": "Keep environment stable while owned render is active, then unlink ONLY this verified own link and remove own directory if empty; refresh font cache. Do not remove system fonts.",
+  "actual_pixel_legibility": "Four real preview frames inspected; Chinese subtitles and native concept text legible, no observed tofu. Audio semantics NOT human-reviewed.",
+  "cleanup_result": {
+    "only_own_link_removed": true,
+    "system_font_deleted": false,
+    "current_chinese_match": "WenQuanYi Zen Hei,文泉驛正黑,文泉驿正黑|/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+  }
+}

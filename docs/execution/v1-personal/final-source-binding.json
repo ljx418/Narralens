@@ -1,0 +1,70 @@
+{
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "frozen_paths": [
+    {
+      "path": "src/host/m5/openfilm-studio-child.mjs",
+      "sha256": "8eea0873122ac262f5de41ca62bc133a8f31c7b3e2bdd214ce819ad420f1e74c"
+    },
+    {
+      "path": "src/host/m5/openfilm-studio-readonly-pageframes.mjs",
+      "sha256": "2aaff78dc4793953f165d55ae0aebf13b4711e45300abe7d0c62043ec6d37842"
+    },
+    {
+      "path": "src/host/m5/controlled-studio-access.ts",
+      "sha256": "dd303778c19721e3ebd1b91c528ccac1b8c43f2e53ed26af9a547b0a8059e00f"
+    },
+    {
+      "path": "tests/agent-driven/integration/native-hot-read-diagnostic.test.ts",
+      "sha256": "f0cc30b36082319a944e5dec8e32f8828543e738485839c08bfe49cb7bfbe989"
+    },
+    {
+      "path": "tests/agent-driven/integration/created-native-ack.test.ts",
+      "sha256": "d0684e5cdcad3e260ee8f49a5395516072a3bde201031021c54f6ab46d9db347"
+    },
+    {
+      "path": "tests/agent-driven/integration/created-native-entry.test.ts",
+      "sha256": "954e99baedae1f2856c57f83b37156ec0cceb7c1f772fb288d92e02d349f4b20"
+    },
+    {
+      "path": "tests/agent-driven/integration/controlled-native-session-capacity.test.ts",
+      "sha256": "e70fb3a269f833c8d6f26b42ea2ff409c1ae24b0c57605aa85be0e64164949ac"
+    }
+  ],
+  "typecheck": {
+    "capture": "native-fresh-open-002",
+    "exit": 0
+  },
+  "build": {
+    "capture": "native-fresh-open-002",
+    "exit": 0
+  },
+  "captures": [
+    {
+      "path": "native-readonly-warm-003",
+      "tests": 119,
+      "exit": 0,
+      "scope": "warm fix/guard/legacy/gateway; before observed-session rotation"
+    },
+    {
+      "path": "native-fresh-open-001",
+      "tests_passed": 92,
+      "tests_failed": 2,
+      "exit": 1,
+      "scope": "real fresh-browser four ACKs and adoption delay passed; old expectation and UI-cap fixture failed; NOT whole-suite pass"
+    },
+    {
+      "path": "native-fresh-open-002",
+      "tests": 92,
+      "exit": 0,
+      "scope": "final rotation/entry/ACK/native-capacity; source fe665c3 byte matching"
+    },
+    {
+      "path": "final-combined-002",
+      "tests": 38,
+      "exit": 0,
+      "scope": "personal planning/media profile; earlier 3f2244c, unrelated files unchanged"
+    }
+  ],
+  "not_claimed": "full repository suite or all historical Gates passed",
+  "original_wip": "six PROC0 paths preserved; working tree is not globally clean"
+}

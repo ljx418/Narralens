@@ -1,0 +1,33 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ❯ tests/agent-driven/integration/owned-runtime.test.ts (8 tests | 1 failed | 7 skipped) 14361ms
+   × uses real flock, persistent instance generations, authenticated HTTP and actual MCP without fake readiness 14361ms
+     → expected '{"contents":[{"uri":"narralens://proj…' to contain 'NOT_FOUND'
+   ↓ rejects a symlink ancestor before creating an aliased runtime and never loosens an existing directory
+   ↓ bounds and no-follows private JSON, rejecting unknown names, permissions and malformed metadata
+   ↓ refuses the actual Host child entry without an inherited kernel lock
+   ↓ refuses a second Host after its live predecessor lock path is unlinked, then permits a real stopped restart
+   ↓ rejects a private FIFO without blocking the launcher event loop
+   ↓ cancels only its spawned Host when TERM reaches the wrapper before Host readiness
+   ↓ advertises the actual personal producers through the real launcher HTTP and stdio handshake
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/owned-runtime.test.ts > uses real flock, persistent instance generations, authenticated HTTP and actual MCP without fake readiness
+AssertionError: expected '{"contents":[{"uri":"narralens://proj…' to contain 'NOT_FOUND'
+
+Expected: "NOT_FOUND"
+Received: "{"contents":[{"uri":"narralens://projects/missing_project/local-assets?limit=64","mimeType":"application/json","text":"{\"schema_version\":\"agent.v1\",\"correlation_id\":\"e6d614c6-3f0b-45a7-bb75-cf230a74cf3d\",\"code\":\"ORIGIN_REJECTED\",\"http_status\":403,\"message\":\"The host responded with status 403.\",\"retryable\":false,\"next_actions\":[\"resync_snapshot\"]}"}]}"
+
+ ❯ tests/agent-driven/integration/owned-runtime.test.ts:70:148
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  22:51:41
+   Duration  20.23s (transform 235ms, setup 0ms, collect 4.01s, tests 14.36s, environment 0ms, prepare 1.22s)
+

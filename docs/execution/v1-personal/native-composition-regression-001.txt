@@ -1,0 +1,30 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1492325) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-native-entry.test.ts (4 tests) 28052ms
+   ✓ opens the real owned committed project and scopes native API, film assets and panel reads without elevating a cookie or read token  7204ms
+   ✓ preserves existing tab proofs when reopening the same scope and revokes old native IDs when the actual prepared copy changes  7413ms
+   ✓ requires actual UI authority and an empty validated open command before starting native  3260ms
+   ✓ revokes the old native child capability before networking and closes its previous Gateways when replacing that child  10173ms
+(node:1493431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-workbench-read.test.ts (5 tests) 16731ms
+   ✓ reads the actual HTTP-created zero-frame native project without starting native or creating a workspace or revision  4158ms
+   ✓ rejects anonymous, driver, cross-origin, and cookie-only reads before resolving an unavailable project  3091ms
+   ✓ refuses genuine source drift and closed service reads without publishing stale committed facts  2960ms
+   ✓ validates explicit created lineage, zero frames and unknown native state rather than permitting old migration claims  3129ms
+   ✓ rechecks the genuine UI credential after the actual project read before returning any private projection  3390ms
+(node:1493722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-workbench-headless.test.ts (3 tests) 9715ms
+   ✓ the workbench of a created project > claims no native load, because nothing was ever acknowledged  3131ms
+   ✓ the workbench of a created project > keeps the durable acknowledgement table empty  3242ms
+   ✓ the workbench of a created project > refuses to read the context of another project for a foreign principal  3341ms
+
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+   Start at  16:25:56
+   Duration  72.69s (transform 3.62s, setup 0ms, collect 12.43s, tests 54.50s, environment 0ms, prepare 3.86s)
+

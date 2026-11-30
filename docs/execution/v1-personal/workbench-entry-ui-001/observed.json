@@ -1,0 +1,27 @@
+{
+  "scope": "headless actual UI confirmation and driver creation; NOT creator/human acceptance or film playback",
+  "headless": true,
+  "muted": true,
+  "confirmed_in_ui": true,
+  "driver_received_same_decision": true,
+  "created": true,
+  "old_project_unchanged": true,
+  "external_page_attempts": 0,
+  "blocked_browser_background_requests": 13,
+  "blocked_browser_hosts": [
+    "clients2.google.com",
+    "www.google.com",
+    "www.gstatic.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "accounts.google.com"
+  ],
+  "exceptions": 0
+}

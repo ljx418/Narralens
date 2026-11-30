@@ -1,0 +1,7 @@
+{
+  "path": "/mnt/c/ComfyUI-aki-v2/ComfyUI/input/narralens-v1-outline-003731bd.png",
+  "sha256": "003731bd33d426e33f2bec58ecaa8e9a01d32c8dc9e56110f40d736ba2e79948",
+  "purpose": "local input only; own AI concept image",
+  "original_template": "installed core MiniMaxH3 I2V; res_multistep + existing 4step LoRA",
+  "models_downloaded": false
+}

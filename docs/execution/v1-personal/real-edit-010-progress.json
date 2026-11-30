@@ -1,0 +1,634 @@
+{
+  "format": "personal-real-media-development@1",
+  "runtime": "/home/administrator/.local/state/narralens-v1-personal-film-001",
+  "scope": "automated development UI; NOT human approval",
+  "events": [
+    {
+      "sequence": 1,
+      "channel": "real_stdio_mcp",
+      "operation": "workflow.run.read",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+        "plan_version": 1,
+        "workflow": {
+          "template_id": "personal-short-film",
+          "template_version": 1,
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "stage_ids": [
+            "definition",
+            "sample",
+            "delivery"
+          ],
+          "capability_ids": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package"
+          ],
+          "status": "published",
+          "composition": "fixed_personal_v1"
+        },
+        "scope": {
+          "allow_external_write": false,
+          "allow_paid": false,
+          "allow_runtime_mutation": false,
+          "allowed_actions": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package",
+            "change.prepare",
+            "change.apply"
+          ],
+          "capability_fingerprint": "cbe52c77fa76dd48e727d457b5ac3b8100bb0b3f6be7b064f69ea7574c6c023d",
+          "content_type": "short_film",
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "plan_version": 1,
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+          "style_ref": {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+            "version": 1
+          },
+          "template_id": "personal-short-film",
+          "template_version": 1
+        },
+        "scope_digest": "6b00c2e265c69b7520f4ee2bdf513eab3eb00ba32f2e34857e023e90ae815391",
+        "authorization": {
+          "authorization_id": "grant-62421703-c375-4cad-af58-d534e3851b3e",
+          "scope": {
+            "allow_external_write": false,
+            "allow_paid": false,
+            "allow_runtime_mutation": false,
+            "allowed_actions": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package",
+              "change.prepare",
+              "change.apply"
+            ],
+            "capability_fingerprint": "cbe52c77fa76dd48e727d457b5ac3b8100bb0b3f6be7b064f69ea7574c6c023d",
+            "content_type": "short_film",
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "plan_version": 1,
+            "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+            "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+            "style_ref": {
+              "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+              "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+              "version": 1
+            },
+            "template_id": "personal-short-film",
+            "template_version": 1
+          },
+          "scope_digest": "6b00c2e265c69b7520f4ee2bdf513eab3eb00ba32f2e34857e023e90ae815391",
+          "principal_id": "local-owner",
+          "decision_id": "confirm_4bee2e9822ef4fb29d072720d6e4ce58",
+          "state": "active",
+          "issued_at": "2026-11-30T15:03:21.000Z",
+          "expires_at": "2026-11-30T16:03:21.000Z",
+          "channel": "trusted_ui"
+        },
+        "state": "running",
+        "gates": [
+          {
+            "chapter_id": null,
+            "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+            "gate_id": "gate-definition",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "definition",
+            "output_digest": null,
+            "reason": "bound_to_content_decision",
+            "reuse_of_gate_id": null,
+            "review_package_id": null,
+            "state": "accepted"
+          },
+          {
+            "chapter_id": null,
+            "decision_id": "review-decision-8eb79999-4884-4a46-9fa1-bcf1c65071d8",
+            "gate_id": "gate-sample",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "sample",
+            "output_digest": "b1680de2bcd82c896c7f96c7eb9dd55cee561d11e4f7ccc94cdd89cb904b5fd7",
+            "reason": "decision_accepted",
+            "reuse_of_gate_id": null,
+            "review_package_id": "review_c79d331ccd3b58902cc574d49c73c33b18dc61ef61c997b2",
+            "state": "accepted"
+          },
+          {
+            "chapter_id": null,
+            "decision_id": null,
+            "gate_id": "gate-qc",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "qc",
+            "output_digest": null,
+            "reason": "waiting_for_step",
+            "reuse_of_gate_id": null,
+            "review_package_id": null,
+            "state": "pending"
+          },
+          {
+            "chapter_id": null,
+            "decision_id": null,
+            "gate_id": "gate-adoption",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "adoption",
+            "output_digest": null,
+            "reason": "waiting_for_step",
+            "reuse_of_gate_id": null,
+            "review_package_id": null,
+            "state": "pending"
+          }
+        ],
+        "checkpoint_id": "checkpoint-7",
+        "observed_at": "2026-11-30T15:14:41.000Z",
+        "next_actions": [
+          "await_step"
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "channel": "real_stdio_mcp",
+      "operation": "workflow.run.cancel",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+        "plan_version": 1,
+        "workflow": {
+          "template_id": "personal-short-film",
+          "template_version": 1,
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "stage_ids": [
+            "definition",
+            "sample",
+            "delivery"
+          ],
+          "capability_ids": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package"
+          ],
+          "status": "published",
+          "composition": "fixed_personal_v1"
+        },
+        "scope": {
+          "allow_external_write": false,
+          "allow_paid": false,
+          "allow_runtime_mutation": false,
+          "allowed_actions": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package",
+            "change.prepare",
+            "change.apply"
+          ],
+          "capability_fingerprint": "cbe52c77fa76dd48e727d457b5ac3b8100bb0b3f6be7b064f69ea7574c6c023d",
+          "content_type": "short_film",
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "plan_version": 1,
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+          "style_ref": {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+            "version": 1
+          },
+          "template_id": "personal-short-film",
+          "template_version": 1
+        },
+        "scope_digest": "6b00c2e265c69b7520f4ee2bdf513eab3eb00ba32f2e34857e023e90ae815391",
+        "authorization": {
+          "authorization_id": "grant-62421703-c375-4cad-af58-d534e3851b3e",
+          "scope": {
+            "allow_external_write": false,
+            "allow_paid": false,
+            "allow_runtime_mutation": false,
+            "allowed_actions": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package",
+              "change.prepare",
+              "change.apply"
+            ],
+            "capability_fingerprint": "cbe52c77fa76dd48e727d457b5ac3b8100bb0b3f6be7b064f69ea7574c6c023d",
+            "content_type": "short_film",
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "plan_version": 1,
+            "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+            "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+            "style_ref": {
+              "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+              "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+              "version": 1
+            },
+            "template_id": "personal-short-film",
+            "template_version": 1
+          },
+          "scope_digest": "6b00c2e265c69b7520f4ee2bdf513eab3eb00ba32f2e34857e023e90ae815391",
+          "principal_id": "local-owner",
+          "decision_id": "confirm_4bee2e9822ef4fb29d072720d6e4ce58",
+          "state": "active",
+          "issued_at": "2026-11-30T15:03:21.000Z",
+          "expires_at": "2026-11-30T16:03:21.000Z",
+          "channel": "trusted_ui"
+        },
+        "state": "cancelled",
+        "gates": [
+          {
+            "chapter_id": null,
+            "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+            "gate_id": "gate-definition",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "definition",
+            "output_digest": null,
+            "reason": "bound_to_content_decision",
+            "reuse_of_gate_id": null,
+            "review_package_id": null,
+            "state": "accepted"
+          },
+          {
+            "chapter_id": null,
+            "decision_id": "review-decision-8eb79999-4884-4a46-9fa1-bcf1c65071d8",
+            "gate_id": "gate-sample",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "sample",
+            "output_digest": "b1680de2bcd82c896c7f96c7eb9dd55cee561d11e4f7ccc94cdd89cb904b5fd7",
+            "reason": "decision_accepted",
+            "reuse_of_gate_id": null,
+            "review_package_id": "review_c79d331ccd3b58902cc574d49c73c33b18dc61ef61c997b2",
+            "state": "accepted"
+          },
+          {
+            "chapter_id": null,
+            "decision_id": null,
+            "gate_id": "gate-qc",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "qc",
+            "output_digest": null,
+            "reason": "waiting_for_step",
+            "reuse_of_gate_id": null,
+            "review_package_id": null,
+            "state": "pending"
+          },
+          {
+            "chapter_id": null,
+            "decision_id": null,
+            "gate_id": "gate-adoption",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "kind": "adoption",
+            "output_digest": null,
+            "reason": "waiting_for_step",
+            "reuse_of_gate_id": null,
+            "review_package_id": null,
+            "state": "pending"
+          }
+        ],
+        "checkpoint_id": "checkpoint-8",
+        "observed_at": "2026-11-30T15:32:30.000Z",
+        "next_actions": []
+      }
+    },
+    {
+      "sequence": 3,
+      "channel": "real_stdio_mcp",
+      "operation": "context.read",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "origin": "created",
+        "project_revision": 2,
+        "control_revision": 0,
+        "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+        "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+        "workflow_revision": 8,
+        "selection_version": 0,
+        "current_selection": null,
+        "active_jobs": [],
+        "artifacts": [
+          {
+            "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+            "version": 1,
+            "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+          },
+          {
+            "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+            "version": 2,
+            "sha256": "1150071ac9f3b04bb85cab5020226a7c3f682e220e652adf3052343828347569"
+          },
+          {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "version": 1,
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+          },
+          {
+            "id": "review_c54fe40903c11e0a048f62799c89bfffe24eebda7fef081f",
+            "version": 1,
+            "sha256": "ac9713bfa890e440c7b93286d4d2d310bcec7467c7ec07cd7d95c0061e84a4cc"
+          },
+          {
+            "id": "review_c79d331ccd3b58902cc574d49c73c33b18dc61ef61c997b2",
+            "version": 1,
+            "sha256": "5abe88ff38e787ecdbd6a371c4a4bf571737313f5a9ae84e35357e0c455a60e1"
+          },
+          {
+            "id": "review_f03b8de7de00ea7256b41fdbfc54412d1a990d2e99e3ae4f",
+            "version": 1,
+            "sha256": "51165999cbae23453196af8d54ba2a358c7082c55617dca6c7412641e554176f"
+          }
+        ],
+        "capabilities": [],
+        "next_actions": [],
+        "active_run": {
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+          "plan_version": 1,
+          "workflow": {
+            "template_id": "personal-short-film",
+            "template_version": 1,
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "stage_ids": [
+              "definition",
+              "sample",
+              "delivery"
+            ],
+            "capability_ids": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package"
+            ],
+            "status": "published",
+            "composition": "fixed_personal_v1"
+          },
+          "scope": {
+            "allow_external_write": false,
+            "allow_paid": false,
+            "allow_runtime_mutation": false,
+            "allowed_actions": [
+              "clip.prepare",
+              "snapshot.render",
+              "qc.inspect",
+              "delivery.package",
+              "change.prepare",
+              "change.apply"
+            ],
+            "capability_fingerprint": "cbe52c77fa76dd48e727d457b5ac3b8100bb0b3f6be7b064f69ea7574c6c023d",
+            "content_type": "short_film",
+            "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "plan_version": 1,
+            "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+            "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+            "style_ref": {
+              "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+              "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+              "version": 1
+            },
+            "template_id": "personal-short-film",
+            "template_version": 1
+          },
+          "scope_digest": "6b00c2e265c69b7520f4ee2bdf513eab3eb00ba32f2e34857e023e90ae815391",
+          "authorization": {
+            "authorization_id": "grant-62421703-c375-4cad-af58-d534e3851b3e",
+            "scope": {
+              "allow_external_write": false,
+              "allow_paid": false,
+              "allow_runtime_mutation": false,
+              "allowed_actions": [
+                "clip.prepare",
+                "snapshot.render",
+                "qc.inspect",
+                "delivery.package",
+                "change.prepare",
+                "change.apply"
+              ],
+              "capability_fingerprint": "cbe52c77fa76dd48e727d457b5ac3b8100bb0b3f6be7b064f69ea7574c6c023d",
+              "content_type": "short_film",
+              "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "plan_version": 1,
+              "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+              "run_id": "run-00e48601-2819-4847-bf95-c8cd52a6c96f",
+              "style_ref": {
+                "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+                "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+                "version": 1
+              },
+              "template_id": "personal-short-film",
+              "template_version": 1
+            },
+            "scope_digest": "6b00c2e265c69b7520f4ee2bdf513eab3eb00ba32f2e34857e023e90ae815391",
+            "principal_id": "local-owner",
+            "decision_id": "confirm_4bee2e9822ef4fb29d072720d6e4ce58",
+            "state": "active",
+            "issued_at": "2026-11-30T15:03:21.000Z",
+            "expires_at": "2026-11-30T16:03:21.000Z",
+            "channel": "trusted_ui"
+          },
+          "state": "cancelled",
+          "gates": [
+            {
+              "chapter_id": null,
+              "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+              "gate_id": "gate-definition",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "definition",
+              "output_digest": null,
+              "reason": "bound_to_content_decision",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "accepted"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": "review-decision-8eb79999-4884-4a46-9fa1-bcf1c65071d8",
+              "gate_id": "gate-sample",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "sample",
+              "output_digest": "b1680de2bcd82c896c7f96c7eb9dd55cee561d11e4f7ccc94cdd89cb904b5fd7",
+              "reason": "decision_accepted",
+              "reuse_of_gate_id": null,
+              "review_package_id": "review_c79d331ccd3b58902cc574d49c73c33b18dc61ef61c997b2",
+              "state": "accepted"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-qc",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "qc",
+              "output_digest": null,
+              "reason": "waiting_for_step",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "pending"
+            },
+            {
+              "chapter_id": null,
+              "decision_id": null,
+              "gate_id": "gate-adoption",
+              "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+              "kind": "adoption",
+              "output_digest": null,
+              "reason": "waiting_for_step",
+              "reuse_of_gate_id": null,
+              "review_package_id": null,
+              "state": "pending"
+            }
+          ],
+          "checkpoint_id": "checkpoint-8",
+          "observed_at": "2026-11-30T15:32:30.000Z",
+          "next_actions": []
+        },
+        "native_ack": null,
+        "native_sync": "unknown"
+      }
+    },
+    {
+      "sequence": 4,
+      "channel": "real_stdio_mcp",
+      "operation": "workflow.run.prepare",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-743dc23e-df14-40e8-bf23-d0fb2ba182d8",
+        "plan_version": 1,
+        "workflow": {
+          "template_id": "personal-short-film",
+          "template_version": 1,
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "stage_ids": [
+            "definition",
+            "sample",
+            "delivery"
+          ],
+          "capability_ids": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package"
+          ],
+          "status": "published",
+          "composition": "fixed_personal_v1"
+        },
+        "scope": {
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-743dc23e-df14-40e8-bf23-d0fb2ba182d8",
+          "plan_version": 1,
+          "template_id": "personal-short-film",
+          "template_version": 1,
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "content_type": "short_film",
+          "style_ref": {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "version": 1,
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+          },
+          "capability_fingerprint": "3105eab746066dfd2cf7b7d5b79b7a03cfff6a5e31475941be3e563fb389b546",
+          "allowed_actions": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package",
+            "change.prepare",
+            "change.apply"
+          ],
+          "allow_paid": false,
+          "allow_external_write": false,
+          "allow_runtime_mutation": false
+        },
+        "scope_digest": "7159b0a5d584a3f3bd5d1553559f37453bdd50fb988e6c859690c5f4381931b0",
+        "authorization": null,
+        "state": "ready",
+        "gates": [
+          {
+            "gate_id": "gate-definition",
+            "kind": "definition",
+            "state": "accepted",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "bound_to_content_decision"
+          },
+          {
+            "gate_id": "gate-sample",
+            "kind": "sample",
+            "state": "pending",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": null,
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "waiting_for_step"
+          },
+          {
+            "gate_id": "gate-qc",
+            "kind": "qc",
+            "state": "pending",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": null,
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "waiting_for_step"
+          },
+          {
+            "gate_id": "gate-adoption",
+            "kind": "adoption",
+            "state": "pending",
+            "chapter_id": null,
+            "review_package_id": null,
+            "decision_id": null,
+            "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+            "output_digest": null,
+            "reuse_of_gate_id": null,
+            "reason": "waiting_for_step"
+          }
+        ],
+        "checkpoint_id": "checkpoint-1",
+        "observed_at": "2026-11-30T15:32:31.000Z",
+        "next_actions": [
+          "authorize_run"
+        ]
+      }
+    },
+    {
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-743dc23e-df14-40e8-bf23-d0fb2ba182d8",
+        "original_snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+        "original_source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+        "script_ref": {
+          "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+          "version": 1,
+          "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+        },
+        "storyboard_ref": {
+          "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+          "version": 2,
+          "sha256": "1150071ac9f3b04bb85cab5020226a7c3f682e220e652adf3052343828347569"
+        },
+        "scope": "same retained project; new legitimate attempt, old failed capture preserved"
+      }
+    }
+  ]
+}

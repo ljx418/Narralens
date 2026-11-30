@@ -1,0 +1,65 @@
+[
+  {
+    "file": "01_H3_R2V_Character_Cinematic_5s.api.json",
+    "missing_nodes": [
+      "MiniMaxH3TurboLoRA",
+      "MiniMaxH3TurboSampler"
+    ]
+  },
+  {
+    "file": "02_H3_FL2V_Storyboard_5s.api.json",
+    "missing_nodes": [
+      "MiniMaxH3TurboLoRA",
+      "MiniMaxH3TurboSampler"
+    ]
+  },
+  {
+    "file": "03B_Wan22_I2V_Wrapper_LowMem_Smoke.api.json",
+    "missing_nodes": [
+      "WanVideoBlockSwap",
+      "WanVideoDecode",
+      "WanVideoImageToVideoEncode",
+      "WanVideoLoraSelectMulti",
+      "WanVideoModelLoader",
+      "WanVideoSampler",
+      "WanVideoTextEncodeCached",
+      "WanVideoVAELoader"
+    ]
+  },
+  {
+    "file": "03_Wan22_I2V_Turbo_Motion_5s.api.json",
+    "missing_nodes": []
+  },
+  {
+    "file": "04_Wan22_Animate_Driven_5s.api.json",
+    "missing_nodes": []
+  },
+  {
+    "file": "05A_Finish_RIFE_Prepare_30fps.api.json",
+    "missing_nodes": []
+  },
+  {
+    "file": "05B_Finish_Fast_AnimeSharp_1080p.api.json",
+    "missing_nodes": []
+  },
+  {
+    "file": "06_Finish_HQ_SeedVR2_1080p.api.json",
+    "missing_nodes": [
+      "LocalLongJobStatus",
+      "LocalSeedVR2LongJob"
+    ]
+  },
+  {
+    "file": "07_DreamID_V_Local_Preview.api.json",
+    "missing_nodes": [
+      "LocalDreamIDLongJob",
+      "LocalLongJobStatus"
+    ]
+  },
+  {
+    "file": "08_GHOST_Native_Temporal_Preview.api.json",
+    "missing_nodes": [
+      "NativeGHOSTTemporalRun"
+    ]
+  }
+]

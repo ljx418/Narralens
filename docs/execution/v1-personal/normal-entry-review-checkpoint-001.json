@@ -1,0 +1,34 @@
+{
+  "checkpoint_sha": "c5448c3ab787fbe24c03431ecb8e7c7694f479f0",
+  "scope": "normal personal V1 entry and preview/adoption failure cleanup, NOT V1 acceptance",
+  "source_hashes": {
+    "src/host/agent-driven/created-preview-worker.ts": "997ca00a1bb9e59cffb7d673aaad3c0d0b7dc4260e679366aad852d7eaec8022",
+    "src/host/agent-driven/created-source-adoption-service.ts": "ad94265dffaf73919d40deeda0eff545d17d076817885c717574cc0154f7212f",
+    "src/host/agent-driven/created-source-facts-reader.ts": "589326757a87e8419945b839c261c6c9e89fe2505c75499f8832207eb07df0d2",
+    "src/host/agent-driven/creation-application.ts": "c205672afa1d65428061c8455fb96b33e93bddd5ec7c131f0ff5ff51fcf721fa",
+    "src/host/creative/personal-outline-plan.ts": "aa277bdc0f70c34c223d915946f9666c08b105bd436290166dbbdc977199c26c",
+    "tests/agent-driven/integration/created-preview-publication.test.ts": "9802e35ff1176a9a39390a0058647fcfb46ba5b3302ab5b8af05a4022f4d1d8a",
+    "tests/agent-driven/integration/owned-runtime.test.ts": "fdbe06f2847e0223a2c1da40ad4437f2727e6c4a7bb825c27e4d3a0ad5d3e285",
+    "tests/agent-driven/media/personal-media-cli.test.ts": "0ac4d8026bf5817900d3beed754c2aab00fb5e230ef3c1a10e10914d55837a7b",
+    "tests/agent-driven/media/personal-outline-plan.test.ts": "27cfcf1f77352de74609618849248025cd6dfa22cfb94466190c126d00e27c6f",
+    "tools/agent-mcp.ts": "d367503df6cba7b38e79e85919bba3750f24d82919da96c89298c5105545b55d"
+  },
+  "preserved_proc0_wip": {
+    "docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md": "f1beb7c7f8fd0d71dca87201b25fc25eb92e67118640fd9693de0015a2774bfb",
+    "docs/process/proc-0/OWN_L2_REPAIR_REPORT.md": "3723577a97a3ac9b5b42853499178bcd2aef21f9d79e8977e23adfcb7280a2a0",
+    "tests/process/test_delivery_admission.py": "7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978",
+    "tests/process/test_delivery_handoff.py": "a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326",
+    "tools/check-delivery-spec.py": "b827cb4b46a9306ad0d958fc7554678e71f5ef5c65393c928f4087323bbe793a",
+    "tools/run-delivery.py": "9b88ea94724e673c014b7cdbea730e1bc99ace2c5a2e73f0ebf4c06236bbfb70"
+  },
+  "checks": {
+    "002": "typecheck+normal plan tests+actual selection-changing render PASS",
+    "004": "typecheck+five actual preview/publication/cancel/timeout cases PASS",
+    "005": "real owned runtime/MCP two selected cases PASS, six unselected; build PASS",
+    "006": "latest typecheck/build PASS"
+  },
+  "real_edit006": "FAILED; actual 500 unknown; author revision2 intact; startup recovery subsequently PROVEN_ABORTED",
+  "real_edit007": "IN_PROGRESS: same original project, new legitimate Run, full actual preview rendering",
+  "external_review": "source follow-up no additional mandatory findings; real same-project export/second topic pending",
+  "human": "NOT_RUN"
+}

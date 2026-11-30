@@ -1,0 +1,34 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1694643) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/agent-driven/integration/created-preview-publication.test.ts (4 tests | 1 failed | 3 skipped) 18680ms
+   × renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision 18679ms
+     → {"schema_version":"agent.v1","correlation_id":"request_26256fdbdae0b607afa02a27","code":"CAPABILITY_UNAVAILABLE","http_status":503,"message":"请求未完成，请按当前权限和状态处理","retryable":false,"next_actions":["read_current_context"]}: expected 503 to be 200 // Object.is equality
+   ↓ automatically renders a completed source from the original persistent queue without a manual render call
+   ↓ cancels an owned preview Job without publishing a review or changing the author
+   ↓ persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/created-preview-publication.test.ts > renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision
+AssertionError: {"schema_version":"agent.v1","correlation_id":"request_26256fdbdae0b607afa02a27","code":"CAPABILITY_UNAVAILABLE","http_status":503,"message":"请求未完成，请按当前权限和状态处理","retryable":false,"next_actions":["read_current_context"]}: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ tests/agent-driven/integration/created-preview-publication.test.ts:88:99
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  19:46:39
+   Duration  27.63s (transform 4.12s, setup 0ms, collect 7.10s, tests 18.68s, environment 0ms, prepare 1.24s)
+

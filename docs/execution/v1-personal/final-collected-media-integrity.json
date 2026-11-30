@@ -1,0 +1,30 @@
+{
+  "scope": "actual four retained MP4s read and rehashed, not re-rendered",
+  "films": [
+    {
+      "record": "real-delivery-success-003.json",
+      "sha256": "ff34750aaa9314a3116b0fb50e1ff538494b548fc90c44ea2f378eedbdea51e4",
+      "bytes": 90562374,
+      "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd"
+    },
+    {
+      "record": "real-delivery-success-013.json",
+      "sha256": "292dc2ca90cde42d353ef86c5f4a881346651ba38b6c1c28813dc9d935cd51bc",
+      "bytes": 90744673,
+      "snapshot_id": "bee41862f9b9d48a07215f56566559173b68d88a4f38c7e9fbb43ac14ea3e2c5"
+    },
+    {
+      "record": "real-topic-delivery-success-002.json",
+      "sha256": "0cca587816d37609ff1caf61c4034c6e0832e73a393fe9b3a440b252baf02d9f",
+      "bytes": 107427351,
+      "snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0"
+    },
+    {
+      "record": "real-swap-delivery-success-001.json",
+      "sha256": "366caffa23b61247becbeb24fb5cafed9eb9a81656e9746c36f9a4e2edaeaf84",
+      "bytes": 109969323,
+      "snapshot_id": "6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9"
+    }
+  ],
+  "human": "NOT_RUN"
+}

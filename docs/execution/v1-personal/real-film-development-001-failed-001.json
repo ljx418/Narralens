@@ -1,0 +1,231 @@
+{
+  "format": "personal-real-media-development@1",
+  "runtime": "/home/administrator/.local/state/narralens-v1-personal-film-001",
+  "scope": "automated development UI; NOT human approval",
+  "events": [
+    {
+      "sequence": 1,
+      "channel": "real_stdio_mcp",
+      "operation": "intake.put",
+      "isError": false,
+      "result": {
+        "intake_id": "intake-f71d9b27-4331-46ab-b027-3f6f2644e23c",
+        "version": 1,
+        "brief": {
+          "audience": "个人视频创作者",
+          "concept_summary": "隔离自动化开发演练，不是用户内容批准。实拍镜头仅作示例，不作为观点事实证据。",
+          "content_brief": {
+            "material_strategy": {
+              "asset_ids": [],
+              "mode": "authorized_local_only",
+              "narration_asset_id": null,
+              "rights_refs": [],
+              "selection_notes": "本轮已下载NASA Johnson公开实拍+本地Comfy概念图/视频+本地SAPI旁白，不读取J盘、不新增外呼。"
+            },
+            "script_ref": null,
+            "style": {
+              "style_digest": "c1a7a68dfce3556460c2d06ce44d02afe5e765ce5a0363b5b08d4c24c3b8d537",
+              "style_id": "personal-rough-cut",
+              "subtitle_direction": "段落级中文字幕，不声称逐字对齐",
+              "version": 1,
+              "visual_direction": "真实素材为示例，AI概念素材明确标注；保留可编辑文字",
+              "voice_direction": "中文旁白主导，按实际音频长度剪辑"
+            }
+          },
+          "duration_seconds": 96,
+          "local_asset_ids": [],
+          "narration_asset_id": null,
+          "tone": "explanatory",
+          "topic": "开发验收样片：为什么制作视频要先列大纲"
+        },
+        "brief_sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+        "confirmed": false,
+        "next_actions": [
+          "confirm_brief"
+        ],
+        "questions": [],
+        "current_answers": []
+      }
+    },
+    {
+      "sequence": 2,
+      "channel": "automated_development_ui_not_human",
+      "path": "/api/agent/v1/intakes/intake-f71d9b27-4331-46ab-b027-3f6f2644e23c/decision",
+      "status": 200,
+      "result": {
+        "decision_id": "intake-confirmation-adb62d1b-1ec2-4b8f-9545-55c9edc58e9b",
+        "intake_id": "intake-f71d9b27-4331-46ab-b027-3f6f2644e23c",
+        "intake_version": 1,
+        "brief_sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+        "choice": "confirm_brief",
+        "issued_at": "2026-11-30T10:39:23.000Z",
+        "expires_at": "2026-11-30T10:54:23.000Z"
+      }
+    },
+    {
+      "sequence": 3,
+      "channel": "real_stdio_mcp",
+      "operation": "project.create",
+      "isError": false,
+      "result": {
+        "job_id": "job_4e27e06461904a3e852a910a4bf0c1d2",
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "state": "queued",
+        "attempt": 0,
+        "snapshot_id": null,
+        "result_ref": null,
+        "next_actions": [
+          "poll_job"
+        ],
+        "execution": null,
+        "bootstrap": null
+      }
+    },
+    {
+      "sequence": 4,
+      "channel": "real_stdio_mcp",
+      "operation": "job.read",
+      "isError": false,
+      "result": {
+        "attempt": 0,
+        "bootstrap": null,
+        "execution": null,
+        "job_id": "job_4e27e06461904a3e852a910a4bf0c1d2",
+        "next_actions": [
+          "poll_job"
+        ],
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "result_ref": null,
+        "snapshot_id": null,
+        "state": "queued"
+      }
+    },
+    {
+      "sequence": 5,
+      "channel": "real_stdio_mcp",
+      "operation": "job.read",
+      "isError": false,
+      "result": {
+        "attempt": 1,
+        "bootstrap": {
+          "control_revision": 0,
+          "initial_snapshot_id": "958698b6caffc4cd6d7c145f2272c9e81bfe6bd03b50a0b8282049deb4c8c201",
+          "initial_transaction_id": "txn_4e27e06461904a3e852a910a4bf0c1d2",
+          "intake_ref": {
+            "id": "intake-f71d9b27-4331-46ab-b027-3f6f2644e23c",
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+            "version": 1
+          },
+          "native_ack": null,
+          "native_state": "unconfirmed",
+          "origin": "created",
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "project_revision": 1,
+          "source_digest": "deb8d69a668e8b5b252a0213742bb427c440d307946783e97ec41f788342eb78"
+        },
+        "execution": null,
+        "job_id": "job_4e27e06461904a3e852a910a4bf0c1d2",
+        "next_actions": [
+          "read_context"
+        ],
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "result_ref": null,
+        "snapshot_id": "958698b6caffc4cd6d7c145f2272c9e81bfe6bd03b50a0b8282049deb4c8c201",
+        "state": "succeeded"
+      }
+    },
+    {
+      "sequence": 6,
+      "channel": "real_stdio_mcp",
+      "operation": "context.read",
+      "isError": false,
+      "result": {
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "origin": "created",
+        "project_revision": 1,
+        "control_revision": 0,
+        "snapshot_id": "958698b6caffc4cd6d7c145f2272c9e81bfe6bd03b50a0b8282049deb4c8c201",
+        "source_digest": "deb8d69a668e8b5b252a0213742bb427c440d307946783e97ec41f788342eb78",
+        "workflow_revision": 0,
+        "selection_version": 0,
+        "current_selection": null,
+        "active_jobs": [],
+        "artifacts": [
+          {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "version": 1,
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+          }
+        ],
+        "capabilities": [],
+        "next_actions": [
+          "define_content"
+        ],
+        "active_run": null,
+        "native_ack": null,
+        "native_sync": "unknown"
+      }
+    },
+    {
+      "sequence": 7,
+      "channel": "automated_development_ui_not_human",
+      "path": "/api/ui/v1/projects/project_4e27e06461904a3e852a910a4bf0c1d2/local-source-files?limit=64",
+      "status": 200,
+      "result": {
+        "format": "narralens.local-source-files@1",
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "items": [
+          {
+            "candidate_id": "cand_b47c289a905f5bf882f5f8818f91b31658f00d74fb33b2f5f16518b6",
+            "display_name": "camera-nasa-001.mp4",
+            "kind": "video",
+            "bytes": 11756727,
+            "expires_at": "2026-11-30T10:54:26.184Z"
+          },
+          {
+            "candidate_id": "cand_165c4bac60157147d489c06f42c414edbb78a039834bc8dc8b320fa3",
+            "display_name": "concept-image-001.mp4",
+            "kind": "video",
+            "bytes": 612840,
+            "expires_at": "2026-11-30T10:54:26.184Z"
+          },
+          {
+            "candidate_id": "cand_1a0989f134ba36d5505c62aee6f515a4c3bbd342bb8cdd3306ab8d04",
+            "display_name": "concept-video-001.mp4",
+            "kind": "video",
+            "bytes": 2054045,
+            "expires_at": "2026-11-30T10:54:26.184Z"
+          },
+          {
+            "candidate_id": "cand_ed89cadbfa9e5233b51dc81c98b941faa58778c386f06aace9fab982",
+            "display_name": "narration-001.wav",
+            "kind": "audio",
+            "bytes": 9200078,
+            "expires_at": "2026-11-30T10:54:26.184Z"
+          }
+        ],
+        "cursor_next": null
+      }
+    },
+    {
+      "sequence": 8,
+      "channel": "automated_development_ui_not_human",
+      "path": "/api/ui/v1/projects/project_4e27e06461904a3e852a910a4bf0c1d2/local-assets",
+      "status": 400,
+      "result": {
+        "schema_version": "agent.v1",
+        "correlation_id": "6abbebb0-0545-4310-8bd7-b31a55944038",
+        "code": "INVALID_REQUEST",
+        "http_status": 400,
+        "message": "无法读取或登记本地素材，请确认会话、权限与素材状态。",
+        "retryable": false,
+        "next_actions": [
+          "open_trusted_workbench"
+        ]
+      }
+    },
+    {
+      "failure": "Error: UI_400:INVALID_REQUEST"
+    }
+  ]
+}
