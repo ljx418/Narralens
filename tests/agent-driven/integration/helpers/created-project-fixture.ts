@@ -1,4 +1,4 @@
-import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,mkdir} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -12,11 +12,12 @@ import type {IntakePut,Intake,Decision,JobReceipt} from '../../../../src/contrac
 export const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
 /** Real HTTP/bootstrap/pinned snapshot, not a synthetic migration or verifier. UI
  * credentials below are fixture authority; these tests never claim human acceptance. */
-export async function createdProjectFixture(options:{observedHealth?:boolean;workbench?:{principalId:string;operatorSecret:string};studioBeforeGatewayPublish?:(state:{gateway_origin:string;studio_origin:string;film_origin:string;close_native:()=>Promise<void>;gateway_is_listening:()=>boolean})=>Promise<void>}={}){
+export async function createdProjectFixture(options:{localInputs?:boolean;observedHealth?:boolean;workbench?:{principalId:string;operatorSecret:string};studioBeforeGatewayPublish?:(state:{gateway_origin:string;studio_origin:string;film_origin:string;close_native:()=>Promise<void>;gateway_is_listening:()=>boolean})=>Promise<void>}={}){
  const root=await mkdtemp(join(tmpdir(),'narralens-created-workspace-'));let app!:CreationApplication;
- const {workbench,observedHealth,...hostOptions}=options;
+ const {workbench,observedHealth,localInputs,...hostOptions}=options;
+ if(localInputs)await mkdir(join(root,'inputs'),{mode:0o700});
  const health=new ServiceHealthRegistry();
- const host=new NarralensHost({...hostOptions,catalog:new ProjectCatalog(new Map()),dbPath:join(root,'host.sqlite'),snapshotsRoot:join(root,'snapshots'),adoptionStagingRoot:join(root,'stage'),migrationsRoot:join(root,'migrations'),derivedRoot:join(root,'derived'),openFilmVendorRoot:vendorRoot,isolatedStudioRuntimeRoot:join(root,'studio-runtime'),agentApplication:instance=>app=new CreationApplication(instance,{createdRoot:join(root,'projects'),vendorRoot,...(workbench?{workbench}:{}),...(observedHealth?{health:()=>health.read('fixture-runtime')} :{}),worker:{pollMs:10}})});
+ const host=new NarralensHost({...hostOptions,catalog:new ProjectCatalog(new Map()),dbPath:join(root,'host.sqlite'),snapshotsRoot:join(root,'snapshots'),adoptionStagingRoot:join(root,'stage'),migrationsRoot:join(root,'migrations'),derivedRoot:join(root,'derived'),openFilmVendorRoot:vendorRoot,isolatedStudioRuntimeRoot:join(root,'studio-runtime'),agentApplication:instance=>app=new CreationApplication(instance,{createdRoot:join(root,'projects'),vendorRoot,...(workbench?{workbench}:{}),...(localInputs?{localAssets:{sourceRoot:join(root,'inputs'),storageRoot:join(root,'local-assets')}}:{}),...(observedHealth?{health:()=>health.read('fixture-runtime')} :{}),worker:{pollMs:10}})});
  try{
   await host.listen(0);
   if(observedHealth)health.record({service_id:'host',instance_id:'fixture-runtime',ownership:'owned',state:'ready',reason:'fixture_loopback_listener_bound',sampled_at_ms:Date.now(),metrics:[]});

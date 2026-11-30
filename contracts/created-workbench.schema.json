@@ -261,7 +261,52 @@
       "const": "created"
     },
     "native_sync": {
-      "const": "unknown"
+      "enum": [
+        "unknown",
+        "pending",
+        "loaded"
+      ]
+    },
+    "native_ack": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "urn:narralens:cp-a0-r4:contracts#/$defs/NativeAck"
+        }
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "native_sync": {
+            "const": "loaded"
+          }
+        },
+        "required": [
+          "native_sync"
+        ]
+      },
+      "then": {
+        "required": [
+          "native_ack"
+        ],
+        "properties": {
+          "native_ack": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "native_ack": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
 }

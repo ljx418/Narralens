@@ -1,7 +1,10 @@
 import {validateNativeEntry} from '../../contracts/owned-projects.js';
 import {CreatedWorkbenchService} from './created-workbench-service.js';
 import {CreatedWorkbenchHttp} from './created-workbench-http.js';
-import {CreatedNativeWorkspaceService} from './created-native-workspace.js';
+import {CreatedNativeWorkspaceService,type PreparedNativeWorkspace} from './created-native-workspace.js';
+import {CreatedNativeObservation} from './created-native-observation.js';
+import {CreatedSourceApplication} from './created-source-application.js';
+import type {TrustedAdoptionAuthority} from '../creative/product-repository.js';
 import {createHash,randomUUID} from 'node:crypto';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {WorkbenchSessionService} from './workbench-session.js';
@@ -82,12 +85,16 @@ export class CreationApplication implements AgentHostApplication {
   readonly committedSnapshots:CommittedSnapshotAuthority;
   readonly localAssets:LocalAssetRegistry|null;
   readonly nativeWorkspaces:CreatedNativeWorkspaceService;
+  readonly nativeObservation:CreatedNativeObservation;
   readonly createdWorkbench:CreatedWorkbenchService;
   readonly #workbenchRead:CreatedWorkbenchHttp;
   readonly #inventory:AssetInventory|null;
   readonly #localAssetsHttp:LocalAssetHttp|null;
   readonly #reviewMedia:ReviewMediaHttp;
   #tasks:CreatedTaskApplication|null=null;
+  #source:CreatedSourceApplication|null=null;
+  readonly #runAuthority:CreatedRunAuthority;
+  readonly #nativeRefs=new WeakMap<PreparedNativeWorkspace,Map<string,string>>();
   #closing:Promise<void>|undefined;
   readonly worker:ProjectCreationService;
   readonly #host:NarralensHost;
@@ -102,7 +109,8 @@ export class CreationApplication implements AgentHostApplication {
   host.projectResolver.attachCreatedProjects(this.creation,options.createdRoot);
   this.committedSnapshots=new CommittedSnapshotAuthority(host.revisions,host.snapshots,this.creation,options.vendorRoot);
   this.nativeWorkspaces=new CreatedNativeWorkspaceService(host.revisions,this.creation,this.committedSnapshots,{root:options.nativeWorkspaceRoot??options.createdRoot+'-native-workspaces',protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot,...(host.nativeStudioRuntimeRoot?[host.nativeStudioRuntimeRoot]:[])]});
-  this.createdWorkbench=new CreatedWorkbenchService(host,this.creation);
+  this.nativeObservation=new CreatedNativeObservation({host,creation:this.creation,authority:this.committedSnapshots,workspaces:this.nativeWorkspaces,privateRoot:options.createdRoot+'-native-proof-cache'});
+  this.createdWorkbench=new CreatedWorkbenchService(host,this.creation,this.nativeObservation.service);
   this.#workbenchRead=new CreatedWorkbenchHttp(this.auth,()=>host.origin,this.createdWorkbench,async(projectId,principal)=>this.#openNative(projectId,principal));
   this.localAssets=options.localAssets?new LocalAssetRegistry(host.revisions,this.creation,{...options.localAssets,projectsRoot:options.createdRoot,snapshotsRoot:host.snapshots.projectRoot('')}):null;
   // The adjunct local-material transport. It exists only when the Host configured a
@@ -124,7 +132,17 @@ export class CreationApplication implements AgentHostApplication {
   const facts=new CreatedRunFacts({revisions:host.revisions,creation:this.creation,repository,...(this.#inventory?{inventory:this.#inventory}:{})});
   // The trusted confirmation is bound to a real trusted UI session. The guard re-checks
   // the STORED session lifetime; the probe's own expiry field is not part of that check.
-  const adoption=new CreatedRunAuthority({sessionGuard:({principal_id,session_ref})=>this.auth.isPrincipalActive({principal_id,channel:'trusted_ui',session_ref,expires_at:0})});
+  const sessionGuard=({principal_id,session_ref}:{principal_id:string;session_ref:string})=>this.auth.isPrincipalActive({principal_id,channel:'trusted_ui',session_ref,expires_at:0});
+  let runAuthority:CreatedRunAuthority|undefined;
+  const requireAuthority=()=>{if(!runAuthority)throw new ProductError('CAPABILITY_UNAVAILABLE','The review authority is not assembled');return runAuthority;};
+  const reviewTransaction:NonNullable<TrustedAdoptionAuthority['reviewTransaction']>=(input,caller,work)=>{const actual=requireAuthority();if(!actual.reviewTransaction)throw new ProductError('CAPABILITY_UNAVAILABLE','Prepared review is unavailable');return actual.reviewTransaction(input,caller,work);};
+  // Resolve the constructor cycle only. No call is admitted before the real
+  // TaskStore/verifier-backed authority below has been assembled.
+  const adoption:TrustedAdoptionAuthority={
+   registerConfirmation:(tx,input)=>requireAuthority().registerConfirmation(tx,input),
+   registerApproval:(tx,input)=>requireAuthority().registerApproval(tx,input),
+   ...(this.localAssets?{reviewTransaction}:{}),
+  };
   const workflow=new FixedWorkflowService({repository,facts,adoption});
   // The created-task chain is assembled over the ORIGINAL database. It is activated
   // only with the local material registry, because the real preparation proof needs
@@ -136,7 +154,11 @@ export class CreationApplication implements AgentHostApplication {
    const verifier=new PreparedDraftVerifier(options.vendorRoot,{stageDomainRoot:taskRoot,blobPath:asset=>this.localAssets!.blobPathForFact(asset)});
    const jobs=host.jobs instanceof PersistentJobStore?host.jobs:new PersistentJobStore(host.revisions);
    this.#tasks=new CreatedTaskApplication({revisions:host.revisions,repository,workflow,authority,jobs,worker:{pollMs:options.worker?.pollMs??250},createProcessor:(store)=>new CreatedDraftTaskProcessor(host,store,gate,repository,workflow,authority,this.localAssets!,verifier,{root:taskRoot,vendorRoot:options.vendorRoot,protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot],width:stage.width,height:stage.height})});
-  }
+   this.#source=new CreatedSourceApplication({host,creation:this.creation,tasks:this.#tasks.tasks,assets:this.localAssets,verifier,
+    selection:this.nativeObservation.service,stageDomainRoot:taskRoot,privateRoot:options.createdRoot+'-publication',createdRoot:options.createdRoot,sessionGuard});
+   runAuthority=this.#source.reviewAuthority;
+  }else runAuthority=new CreatedRunAuthority({sessionGuard});
+  this.#runAuthority=runAuthority;
   // One owner/project/Job lookup, shared by Context and job.read. An unknown
   // producer is unavailable, not a bootstrap revision conflict or hidden Job.
   const jobReceipts:ProjectJobReceiptPort={read:(projectId,jobId,principalId)=>{
@@ -150,7 +172,7 @@ export class CreationApplication implements AgentHostApplication {
    if(this.creation.forProject(projectId)?.job_id!==jobId)return null;
    return this.creation.receiptForJob(jobId,principalId);
   }};
-  const context=new ProjectContextService(host,this.creation,authority,workflow,undefined,options.instance?()=>options.instance!().generation:undefined,jobReceipts);
+  const context=new ProjectContextService(host,this.creation,authority,workflow,this.nativeObservation.service,options.instance?()=>options.instance!().generation:undefined,jobReceipts);
   const creative=creativeHandlers(new CreativeService({repository,artifactAuthority:authority.assertArtifact,contentAuthority:authority.assertContent}));
   const caller=(principal:AgentPrincipal)=>{
    if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
@@ -172,6 +194,16 @@ export class CreationApplication implements AgentHostApplication {
    'workflow.run.cancel':(input,principal)=>{authority.assertOwner(input.project_id,principal.principal_id);return workflow.cancelRun(input,caller(principal));},
    'review.read':(input,principal)=>{authority.assertOwner(input.project_id,principal.principal_id);return workflow.readReview(input,caller(principal));},
    'review.decide':(input,principal)=>{authority.assertOwner(input.project_id,principal.principal_id);return workflow.decideReview(input,caller(principal));},
+   'change.prepare':async(input,principal)=>{
+    if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
+    if(!this.#source)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
+    return this.#source.changes.prepare(input,principal.principal_id);
+   },
+   'change.apply':async(input,principal)=>{
+    if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
+    if(!this.#source)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
+    return this.#source.adoptions.apply(input,principal.principal_id);
+   },
    'project.create':async(input,principal)=>{
     if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
     if(!host.openFilmComposition)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
@@ -220,7 +252,21 @@ export class CreationApplication implements AgentHostApplication {
   if(!this.nativeWorkspaces.isPrepared(prepared))throw new ProductError('REVISION_CONFLICT','The prepared native version changed');
   const path=new URL(descriptor.url).pathname.match(/^\/projects\/([A-Za-z0-9_-]{1,200})$/);if(!path)throw new ProductError('CAPABILITY_UNAVAILABLE','The native project identity is unavailable');
   const generation=this.#options.instance?.().generation??1;
-  const entry=this.#host.issueNativeEntry({project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent:()=>(this.#options.instance?.().generation??1)===generation&&this.auth.isPrincipalActive(principal)&&this.nativeWorkspaces.isPrepared(prepared),readWorkbench:()=>this.createdWorkbench.read(projectId,caller),ui:this.#uiDelegate(projectId,principal,generation)});
+  const commit=this.#host.revisions.activeCommit(projectId);
+  if(!commit||commit.revision!==prepared.revision||commit.snapshot_id!==prepared.snapshot_id||commit.source_digest!==prepared.source_digest)throw new ProductError('REVISION_CONFLICT','The native opening base changed');
+  let refs=this.#nativeRefs.get(prepared);if(!refs){refs=new Map();this.#nativeRefs.set(prepared,refs);}
+  let workspace_ref=refs.get(path[1]!);
+  if(!workspace_ref){
+   workspace_ref='ws_'+randomUUID().replaceAll('-','');
+   this.nativeWorkspaces.registerWorkspaceRef(prepared,workspace_ref,{project_id:projectId,principal_id:principal.principal_id,
+    transaction_id:commit.transaction_id,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,native_project_id:path[1]!});
+   refs.set(path[1]!,workspace_ref);
+  }
+  const isCurrent=()=>(this.#options.instance?.().generation??1)===generation&&this.auth.isPrincipalActive(principal)&&this.nativeWorkspaces.isPrepared(prepared);
+  const entry=this.#host.issueNativeEntry({project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,readWorkbench:()=>this.createdWorkbench.read(projectId,caller),ui:this.#uiDelegate(projectId,principal,generation),
+   nativeObservation:{port:this.nativeObservation.service,project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,
+    revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,
+    workspace:{workspace_ref,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest}}});
   return validateNativeEntry({format:'narralens.native-entry@1.0',project_id:projectId,revision:prepared.revision,snapshot_id:prepared.snapshot_id,native_state:'unconfirmed',...entry});
  }
 
@@ -325,14 +371,16 @@ export class CreationApplication implements AgentHostApplication {
  nativeSourceRootFor(projectId:string){return this.nativeWorkspaces.rootFor(projectId).then(root=>root.value);}
  closeAfterNative(){return this.nativeWorkspaces.disposeAfterNative();}
  leaseReaperExclusions(){return [...this.creation.pending().map(row=>row.job_id),...(this.#tasks?.leaseReaperExclusions()??[])];}
- async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();}
+ async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();}
  start(){this.worker.start();this.#tasks?.start();}
  close(){this.createdWorkbench.close();this.workbenchSessions?.close();return this.#closing??=this.#closeSequence();}
  /** The close order is a sequence, not a race: the worker, then the task chain and its
   * processor, then the registry it reads its bytes from, then the native lifecycle. */
  async #closeSequence():Promise<void>{
   await this.worker.close();
+  if(this.#source)await this.#source.close();else await this.#runAuthority.close();
   await this.#tasks?.close();
+  await this.nativeObservation.close();
   await this.localAssets?.close();
   await this.nativeWorkspaces.close();
  }

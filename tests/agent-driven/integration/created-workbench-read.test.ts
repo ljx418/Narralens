@@ -48,6 +48,13 @@ it('validates explicit created lineage, zero frames and unknown native state rat
  try{
   const value=validateCreatedWorkbench(await (await f.request(path(f.projectId),undefined,true)).json());
   for(const patch of [{migration_id:'fake-migration'},{source_project_id:'legacy-source'},{frame_count:-1},{native_sync:'loaded'},{preview:{kind:'openfilm-studio',url:'http://127.0.0.1:9',bridge_version:1}},{author_path:f.authorRoot}])expect(()=>validateCreatedWorkbench({...value,...patch})).toThrow();
+  // Structural contract vectors only: not evidence that an editor loaded anything.
+  const ack={project_id:f.projectId,bridge_session_id:'contract_only',instance_generation:1,
+   loaded_project_revision:value.revision,loaded_snapshot_id:value.active_snapshot_id,source_digest:value.source_digest,
+   selection_version:0,observed_at:new Date().toISOString()};
+  expect(validateCreatedWorkbench({...value,native_sync:'loaded',native_ack:ack}).native_sync).toBe('loaded');
+  for(const patch of [{project_id:'foreign'},{loaded_project_revision:value.revision+1},{loaded_snapshot_id:'0'.repeat(64)},{source_digest:'f'.repeat(64)}])
+   expect(()=>validateCreatedWorkbench({...value,native_sync:'loaded',native_ack:{...ack,...patch}})).toThrow();
  }finally{await f.close();}
 },60000);
 

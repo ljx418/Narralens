@@ -20,6 +20,7 @@ import {OPENFILM_UPSTREAM_SHA} from '../engine/engine-binding-store.js';
 import {PinnedNativeDraftAssembler} from '../render/native-draft-assembler.js';
 import type {StagedNativeDraft,NativeDraftAsset,PreparedSourceProofPort} from '../render/assembly-ports.js';
 import {runtimeRoot} from './owned-runtime.js';
+import {CreatedPreparedSourceStore} from './created-prepared-source-store.js';
 
 /** The proof surface of the preparation lane. The running-task path keeps its own
  * lease-bound proof; the completed-source path adds the purpose-separated read and
@@ -49,11 +50,13 @@ function fileHash(path:string,bytes:number,digest:string):void {
  * registry resolution + fixed assembler; all durable writes share the original DB. */
 export class CreatedDraftTaskProcessor implements CreatedTaskProcessor {
  readonly #proofs=new WeakMap<object,Evidence>();readonly #assembler:PinnedNativeDraftAssembler;
+ readonly #prepared:CreatedPreparedSourceStore;
  readonly #path:string;#root:Promise<FileHandle>|undefined;#closing=false;
  constructor(private readonly host:NarralensHost,private readonly tasks:CreatedTaskStore,private readonly gate:CreatedTaskGate,private readonly repo:ProductSqliteRepository,private readonly workflow:FixedWorkflowService,private readonly authority:CreativeProjectAuthority,private readonly assets:LocalAssetRegistry,private readonly verifier:PreparedDraftProofPort,private readonly options:ProcessorOptions){
   this.#path=resolve(options.root);this.#assembler=new PinnedNativeDraftAssembler(options.vendorRoot);
   for(const path of [...options.protectedRoots,...assets.protectedRoots(),options.vendorRoot])if(overlaps(prospective(this.#path),prospective(path)))throw unavailable();
   if(!Number.isSafeInteger(options.width)||!Number.isSafeInteger(options.height)||options.width<16||options.height<16||options.width>8192||options.height>8192)throw unavailable();
+  this.#prepared=new CreatedPreparedSourceStore(host.revisions);
  }
  #caller(task:TaskReservation){return createTrustedCallerContext({principal_id:task.principal_id,channel:'authenticated',source:'driver_relay',session_ref:task.job_id});}
  #checkAbort(signal:AbortSignal){if(signal.aborted||this.#closing)throw new ProductError('CAPABILITY_UNAVAILABLE','Native preparation was interrupted');}
@@ -145,7 +148,20 @@ export class CreatedDraftTaskProcessor implements CreatedTaskProcessor {
    this.#checkAbort(signal);await this.options.boundary?.('before_record',task);this.#checkAbort(signal);
    this.tasks.recordPrepared(task.job_id,lease,fact,proof);
    await this.options.boundary?.('before_finish',task);this.#checkAbort(signal);
-   this.tasks.finishPrepared(task.job_id,lease,proof,(rows,current,_fact,now)=>{this.gate.assertWorker(rows,current,now);this.#progress(rows,current,'waiting_user',now);});
+   this.tasks.finishPrepared(task.job_id,lease,proof,(rows,current,preparedFact,now)=>{
+    this.gate.assertWorker(rows,current,now);
+    if(!preparedFact.plan_digest)throw changed();
+    // The original task transaction owns BOTH the completed Job and its immutable
+    // lookup. A successful task must not leave an undiscoverable source, and a
+    // failed settlement must not leave a mapping that looks ready for review.
+    this.#prepared.register({project_id:current.request.project_id,job_id:current.job_id,
+     request_digest:current.request_digest,fact_digest:canonicalDigest(preparedFact),execution:current.request.execution,
+     base_revision:current.request.base_revision,source_digest:current.request.source_digest,
+     plan_sha256:preparedFact.plan_digest,rights_digest:preparedFact.rights_digest,
+     frame_count:draft.frame_count,fps_numerator:draft.fps.num,fps_denominator:draft.fps.den,
+     stage_root:draft.root,roots:preparedFact.roots,files:preparedFact.files});
+    this.#progress(rows,current,'waiting_user',now);
+   });
   }finally{if(proof){this.#proofs.delete(proof);await this.verifier.release(proof);}}
  }
  recover():void{this.tasks.reapExpired((rows,task,state,now)=>this.#progress(rows,task,state,now));}
