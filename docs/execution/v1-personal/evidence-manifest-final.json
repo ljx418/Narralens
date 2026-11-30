@@ -5,6 +5,11 @@
   "human": "NOT_RUN",
   "artifacts": [
     {
+      "path": ".gitattributes",
+      "bytes": 89,
+      "sha256": "c8c136c7a2ff5dda1e726dc7f021ad16eaf6e19db1a773567563d001733c4166"
+    },
+    {
       "path": "ADR-native-presentation-projection.md",
       "bytes": 2038,
       "sha256": "07bdb7fd651b2b11e239f572d70068071f84da4d9284c8baf94a25b641a27aac"
@@ -553,6 +558,11 @@
       "path": "font-environment-001.json",
       "bytes": 1827,
       "sha256": "d283a26c6b64c6867b8c871f5d8982e938de890a1ca88e02621a6b3405e63e3c"
+    },
+    {
+      "path": "git-byte-preservation.json",
+      "bytes": 671,
+      "sha256": "3f789396f69cb4090f2a7513597a183b793a7e2ed8d33ffa76d8452215c3f46d"
     },
     {
       "path": "h3-native-video-schema.json",

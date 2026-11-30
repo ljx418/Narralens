@@ -1,0 +1,13 @@
+{
+  "scope": "raw evidence bytes and checkout preservation; no history rewrite",
+  "initial_git_normalization_mismatches": [
+    "docs/execution/v1-personal/comfy-node-schemas.json",
+    "docs/execution/v1-personal/comfy-service-observed.json",
+    "docs/execution/v1-personal/comfy-video-schemas.json",
+    "docs/execution/v1-personal/comfy-video-template-check.json",
+    "docs/execution/v1-personal/h3-native-video-schema.json",
+    "docs/execution/v1-personal/install-personal-shortcut-001.json"
+  ],
+  "fix": "folder-local .gitattributes * -text; re-add exact six original raw JSON files",
+  "business_source_unchanged": "fe665c32c491d2acc526fa4f05d334e58e436841"
+}
