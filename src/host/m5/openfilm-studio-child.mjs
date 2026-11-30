@@ -31,6 +31,12 @@ try{
  installMediaProcessPolicy();
  process.env.NARRALENS_OPENFILM_ROOT=vendor;
  register(new URL('../render/openfilm-offline-hooks.mjs',import.meta.url),{data:{host_url:pathToFileURL(resolve(vendor,'packages/openfilm/src/host.mjs')).href,wrapper_url:new URL('./openfilm-studio-offline-wrapper.mjs',import.meta.url).href,marker:'?narralens-original'}});
+ // Opening a native project must not schedule an unrequested source-local poster
+ // render. Keep the original pinned reader and explicit frame functions intact;
+ // only the owned child's implicit warm-up is suppressed (legacy is untouched).
+ // A distinct module URL is essential: loader initialize() has per-instance state.
+ // Re-registering the exact guard URL would replace its existing host mapping.
+ register(new URL('../render/openfilm-offline-hooks.mjs?narralens-pageframes',import.meta.url),{data:{host_url:pathToFileURL(resolve(vendor,'packages/openfilm/studio/server/pageframes.mjs')).href,wrapper_url:new URL('./openfilm-studio-readonly-pageframes.mjs',import.meta.url).href,marker:'?narralens-pageframes-original'}});
  stage='module_load';
  const upstream=await import(pathToFileURL(resolve(vendor,'packages/openfilm/studio/server/server.mjs')).href);
  if(globalThis.__narralensOfflineGuard?.installed!==true)throw new Error('Offline guard absent');

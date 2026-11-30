@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {writeFile,rm} from 'node:fs/promises';
+import {writeFile,rm,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {nativeSourceFixture} from './helpers/native-source-fixture.js';
 import {launchChrome,makeProfile,findChrome} from '../../m5/headless/chrome.js';
@@ -24,6 +24,18 @@ it('keeps captions readable across repeated controlled opens with overlapping ol
    await wait(`!!globalThis.narralensNativeTransport&&!!document.querySelector('[data-narralens-panel=ready]')`);
    const state=await tab.evaluate(`(async()=>{const t=globalThis.narralensNativeTransport;const response=await fetch('/api/projects/'+t.nativeProjectId+'/captions');return {status:response.status,body:await response.json()};})()`);
    records.push({round,...state as object});expect((state as any).status,JSON.stringify(state)).toBe(200);
+   if(round===0){
+    // The pinned GET-project handler schedules its implicit poster after 10s.
+    // A short reopen test misses the actual cache producer entirely.
+    await new Promise(r=>setTimeout(r,12000));
+    const delayed=await tab.evaluate(`(async()=>{const response=await fetch('/api/projects/'+globalThis.narralensNativeTransport.nativeProjectId+'/captions');return {status:response.status,body:await response.json()};})()`);
+    records.push({phase:'after_upstream_implicit_poster_delay',...delayed as object});
+    expect((delayed as any).status,JSON.stringify(delayed)).toBe(200);
+    const root=await f.app.nativeSourceRootFor(f.projectId);
+    const entries=await readdir(join(root,'.film'),{recursive:true});
+    expect(entries.filter(p=>/film-duration\.json|pageframes|film-poster/.test(p))).toEqual([]);
+    records.push({phase:'no_implicit_poster_cache',forbidden_cache_files:[]});
+   }
    // Real reads, not mocked outputs. Navigation aborts old consumers normally.
    await tab.evaluate(`void Promise.allSettled(Array.from({length:20},()=>fetch('/api/projects/'+globalThis.narralensNativeTransport.nativeProjectId+'/captions')));true`);
    await new Promise(r=>setTimeout(r,100));
@@ -50,7 +62,7 @@ it('opens the new committed source in the same Host after old native reads overl
    await open();records.push({phase:'bootstrap_before_adoption',result:await captions()});
    await tab.evaluate(`void Promise.allSettled(Array.from({length:12},()=>fetch('/api/projects/'+globalThis.narralensNativeTransport.nativeProjectId+'/captions')));true`);
   }});
-  await open();const after=await captions();records.push({phase:'rich_source_after_adoption',result:after});expect((after as any).status,JSON.stringify(after)).toBe(200);
+  await open();await new Promise(r=>setTimeout(r,12000));const after=await captions();records.push({phase:'rich_source_after_adoption',result:after});expect((after as any).status,JSON.stringify(after)).toBe(200);
  }finally{
   try{await capture('native-hot-adoption.json',{scope:'real 3-second adoption and native HTTP diagnosis; fixture content decisions, NOT human acceptance',records});}finally{tab?.close();try{await browser?.close();}finally{if(profile)await rm(profile,{recursive:true,force:true});await f?.close();}}
  }
