@@ -63,6 +63,8 @@ export class CreatedSourceAdoptionService {
   if(plan.project_id!==input.project_id||plan.base_revision!==input.base_revision||plan.base_source_digest!==input.source_digest
    ||impact.native_plan_sha256!==digest||canonicalDigest(input.execution)!==canonicalDigest(plan.producer_execution))stale('Adoption request does not name the approved plan');
   const approval=tx.get('approval',{project_id:input.project_id,run_id:input.execution.run_id,approval_id:input.approval_id});
+  const prior=this.options.host.revisions.compose(db=>db.prepare('SELECT transaction_id FROM cp_a0_prepared_authorization WHERE project_id=? AND run_id=? AND approval_id=?').get(input.project_id,input.execution.run_id,input.approval_id));
+  if(prior)throw new ProductError('APPROVAL_REQUIRED','This approval already belongs to a prepared transaction; reconcile it and review a new attempt');
   if(!approval||approval.state!=='active'||approval.impact_id!==input.impact_id||approval.action_digest!==digest||approval.facts_digest!==digest
    ||approval.change_id!==plan.materialization_id||approval.base_revision!==plan.base_revision||approval.control_revision!==plan.control_revision
    ||approval.step_id!==input.execution.step_id||approval.attempt!==input.execution.attempt||approval.input_digest!==input.execution.input_digest
@@ -103,8 +105,10 @@ export class CreatedSourceAdoptionService {
     if(error instanceof PublicationCleanupError)this.#uncertain.set(input.project_id,error);throw error;
    }
    let publisher:CreatedSourcePublisher|undefined,transactionId:string|undefined,failed=false,primary:unknown;
+   let base:{root:string;roots:readonly string[];snapshot_id:string}|undefined;
    try{
     const view=await this.options.host.projectResolver.resolveCreated(input.project_id);
+    base={root:view.source_root.value,roots:[...view.source_fact.roots],snapshot_id:view.snapshot_id};
     const original=await computeSourceDigest({root:view.source_root.value,roots:view.source_fact.roots,engine:'openfilm',engineUpstreamSha:OPENFILM_UPSTREAM_SHA});
     if(original.source_digest!==plan.base_source_digest||original.external_reference_count!==0)stale('Original rollback closure differs from the committed base');
     await this.#repository.transaction(tx=>this.#preflight(tx,input,principal,plan,proof));
@@ -123,6 +127,12 @@ export class CreatedSourceAdoptionService {
     return this.options.host.revisions.commitPreparedCreatedSource({project_id:input.project_id,transaction_id:transactionId,impact_id:input.impact_id,approval_id:input.approval_id,
      prepared_source_id:mapping.prepared_source_id,execution:input.execution,idempotency_key:input.meta.idempotency_key,request_digest:digest,publication_proof:publication});
    }catch(error){failed=true;primary=error;
+    // Keep internal source locations, never request data, tokens or filesystem
+    // error messages. Public errors remain the existing bounded contract.
+    console.error(JSON.stringify({source:'created-source-adoption',transaction_id:transactionId??null,
+     error_name:error instanceof Error?error.name:'unknown',
+     error_code:typeof (error as {code?:unknown}|null)?.code==='string'?(error as {code:string}).code:null,
+     frames:error instanceof Error?error.stack?.split('\n').slice(1,7).map(line=>line.trim()):[]}));
     if(transactionId){
      // An interrupted publication is not a terminal attention. The prepared row stays
      // with the dedicated recovery, and the original gate keeps blocking writes for this
@@ -131,7 +141,7 @@ export class CreatedSourceAdoptionService {
      const published=publisher?.journalOf(transactionId).some(row=>row.phase==='published');
      // An abort is only legal after the complete original closure is proved at the
      // author root. An empty publication journal is not a proof of anything.
-     const holds=await this.#authorHoldsBase(input.project_id,plan.base_source_digest);
+     const holds=base?await this.#authorHoldsBase(input.project_id,plan.base_source_digest,base):'unknown';
      if(!published&&holds==='holds')
       this.options.host.coordinator.abort(transactionId,'CREATED_SOURCE_ADOPTION_FAILED');
     }
@@ -158,11 +168,15 @@ export class CreatedSourceAdoptionService {
   * failure such as ENOMEM or EIO. A machine failure is never turned into "the author
   * does not hold the source": the prepared row simply stays with the dedicated
   * recovery, and the original error is still thrown to the caller. */
- async #authorHoldsBase(projectId:string,baseSourceDigest:string):Promise<'holds'|'differs'|'unknown'>{
+ async #authorHoldsBase(projectId:string,baseSourceDigest:string,base:{root:string;roots:readonly string[];snapshot_id:string}):Promise<'holds'|'differs'|'unknown'>{
   try{
-   const view=await this.options.host.projectResolver.resolveCreated(projectId);
-   const now=await computeSourceDigest({root:view.source_root.value,roots:view.source_fact.roots,engine:'openfilm',engineUpstreamSha:OPENFILM_UPSTREAM_SHA});
-   return now.external_reference_count===0&&now.source_digest===baseSourceDigest?'holds':'differs';
+   // The resolver correctly refuses pending writes, including this very transaction.
+   // Reuse ONLY the root/geometry captured under this queue before prepare; never
+   // bypass the public recovery gate or accept a path from the failed request.
+   const current=()=>{const commit=this.options.host.revisions.activeCommit(projectId);return commit?.source_digest===baseSourceDigest&&commit.snapshot_id===base.snapshot_id;};
+   if(!current())return 'differs';
+   const now=await computeSourceDigest({root:base.root,roots:base.roots,engine:'openfilm',engineUpstreamSha:OPENFILM_UPSTREAM_SHA});
+   return current()&&now.external_reference_count===0&&now.source_digest===baseSourceDigest?'holds':'differs';
   }catch(error){
    // A confirmed absence or a proven conflict is a fact about the author. Every other
    // failure is the machine, and the machine is not a verdict about the source.

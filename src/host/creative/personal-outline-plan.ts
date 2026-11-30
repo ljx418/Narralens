@@ -81,6 +81,7 @@ export function compilePersonalDraft(input: PersonalDraftInput): NativeDraftRequ
     draftCheck(visual.asset_id === null ? text(visual.concept_text) : id(visual.asset_id), 'A visual needs an asset or editable concept text');
   }
   const request: NativeDraftRequest = {
+    intended_use: 'personal_noncommercial',
     project_id: value.project_id, target_root: value.target_root, protected_roots: value.protected_roots,
     width: 1920, height: 1080, assets: value.assets, narration_asset_id: value.narration_asset_id,
     script: { kind: 'script', paragraphs: [] }, storyboard: { kind: 'storyboard', fps: 30, shots: [] },

@@ -66,6 +66,8 @@ it('uses real flock, persistent instance generations, authenticated HTTP and act
   try{
    await client.connect(transport);
    const handshake=await client.callTool({name:'narralens_capabilities',arguments:{}});expect(handshake.isError).not.toBe(true);expect(handshake.structuredContent).toEqual(instance);
+   expect((await client.listResourceTemplates()).resourceTemplates.some(r=>r.uriTemplate==='narralens://projects/{id}/local-assets')).toBe(true);
+
    const vectors=JSON.parse(readFileSync('docs/agent-driven-v1/cp-a0/contract-vectors.json','utf8')) as {vectors:{id:string;value:unknown}[]};
    const input=structuredClone(vectors.vectors.find(v=>v.id==='definition:IntakePut:valid')!.value) as IntakePut;
    input.intake_id=null;input.base_version=0;input.brief.narration_asset_id=null;input.brief.content_brief.material_strategy.narration_asset_id=null;input.brief.content_brief.script_ref=null;input.brief.content_brief.style.style_digest=styleDigest(input.brief.content_brief.style);
@@ -74,7 +76,7 @@ it('uses real flock, persistent instance generations, authenticated HTTP and act
    const beforeRotation=readRuntimeConnection(root)!;await new Promise(r=>setTimeout(r,9000));const afterRotation=readRuntimeConnection(root)!;expect(afterRotation.generation).toBe(beforeRotation.generation);expect(afterRotation.token===beforeRotation.token).toBe(false);
    const after=await client.callTool({name:'narralens_intake_read',arguments:{intake_id:intake.intake_id}});expect(after.isError).not.toBe(true);expect(after.structuredContent).toEqual(intake);
    const currentState=readRuntimeState(root)!;
-   try{await writePrivateJson(root,'instance.json',{...currentState,generation:currentState.generation+1});const blocked=await client.callTool({name:'narralens_intake_put',arguments:{...input,meta:{...input.meta,idempotency_key:'stale-generation-write'}}});expect(blocked.isError).toBe(true);expect(blocked.structuredContent).toMatchObject({code:'UNAUTHORIZED',next_actions:['reconnect_authorized_instance']});}
+   try{await writePrivateJson(root,'instance.json',{...currentState,generation:currentState.generation+1});const blocked=await client.callTool({name:'narralens_intake_put',arguments:{...input,meta:{...input.meta,idempotency_key:'stale-generation-write'}}});expect(blocked.isError).toBe(true);expect(blocked.structuredContent).toMatchObject({code:'UNAUTHORIZED',next_actions:['reconnect_authorized_instance']});const blockedInventory=await client.readResource({uri:'narralens://projects/missing_project/local-assets?limit=64'});expect(JSON.stringify(blockedInventory)).toContain('UNAUTHORIZED');}
    finally{await writePrivateJson(root,'instance.json',currentState);}
    const stillThere=await client.callTool({name:'narralens_intake_read',arguments:{intake_id:intake.intake_id}});expect(stillThere.isError).not.toBe(true);expect(stillThere.structuredContent).toEqual(intake);
   }finally{await client.close();await transport.close();}
@@ -186,7 +188,7 @@ it('advertises the actual personal producers through the real launcher HTTP and 
   expect(snapshot.instance.capabilities.every(c=>c.state==='available')).toBe(true);
   const transport=new StdioClientTransport({command:process.execPath,args:['--import',loader,resolve('tools/agent-mcp.ts'),'--root',root],cwd:process.cwd(),stderr:'pipe'});
   const client=new Client({name:'personal-runtime-real-mcp',version:'1.0.0'},{capabilities:{}});
-  try{await client.connect(transport);const result=await client.callTool({name:'narralens_capabilities',arguments:{}});expect(result.isError).not.toBe(true);expect(result.structuredContent).toEqual(snapshot.instance);}
+  try{await client.connect(transport);const result=await client.callTool({name:'narralens_capabilities',arguments:{}});expect(result.isError).not.toBe(true);expect(result.structuredContent).toEqual(snapshot.instance);const inventory=await client.readResource({uri:'narralens://projects/missing_project/local-assets?limit=64'});expect(JSON.stringify(inventory)).toContain('NOT_FOUND');expect(JSON.stringify(inventory)).not.toContain('ORIGIN_REJECTED');}
   finally{await client.close();await transport.close();}
   const stopped=await control(root,'stop');expect(stopped.code,stopped.err).toBe(0);await wrapper.exited;
  }finally{

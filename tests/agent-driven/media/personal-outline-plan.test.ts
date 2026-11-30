@@ -74,11 +74,12 @@ describe('personal V1 approved-outline to existing native draft', () => {
 
 it('keeps noncommercial permission separate from legacy commercial rights and from unknown rights',()=>{
  const draft=compilePersonalDraft(input());
+ const {intended_use:_personal,...legacy}=draft;
  const assets=draft.assets.map(a=>({...a,license:{...a.license,commercial_use:false}}));
- expect(()=>planNativeDraft({...draft,assets})).toThrow(/rights/);
+ expect(()=>planNativeDraft({...legacy,assets})).toThrow(/rights/);
  const personal=planNativeDraft({...draft,assets,intended_use:'personal_noncommercial'});
  expect(personal.assets.every(a=>a.license.commercial_use===false)).toBe(true);
  expect(JSON.parse(personal.factJson).intended_use).toBe('personal_noncommercial');
- expect(personal.digest).not.toBe(planNativeDraft(draft).digest);
+ expect(personal.digest).not.toBe(planNativeDraft(legacy).digest);
  expect(()=>planNativeDraft({...draft,intended_use:'personal_noncommercial',assets:assets.map(a=>({...a,license:{...a.license,status:'unknown'}})) as typeof assets})).toThrow(/rights/);
 });

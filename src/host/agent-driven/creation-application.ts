@@ -180,7 +180,7 @@ export class CreationApplication implements AgentHostApplication {
     tasks:this.#tasks.tasks,verifier,workflow,upstreamRoot:options.vendorRoot,workspaceRoot:options.createdRoot+'-preview-workspaces',
     objectRoot:options.reviewMediaObjectRoot??options.createdRoot+'-preview-objects',protectedRoots:[options.createdRoot,taskRoot,host.snapshots.projectRoot(''),options.vendorRoot,...this.localAssets.protectedRoots()],
     ...personalPreviewProfile(stage.width,stage.height),pollMs:options.worker?.pollMs??250});
-   this.#capabilities=new PersonalCapabilities({upstreamRoot:options.vendorRoot,width:stage.width,height:stage.height,executorsReady:()=>!!this.#tasks&&!!this.#source&&!!this.#previews&&this.#render?.ready()===true&&!this.#closing});
+   this.#capabilities=new PersonalCapabilities({upstreamRoot:options.vendorRoot,width:stage.width,height:stage.height,executorsReady:()=>!!this.#tasks&&!!this.#source&&this.#previews?.ready()===true&&this.#render?.ready()===true&&!this.#closing});
    runAuthority=this.#source.reviewAuthority;
   }else runAuthority=new CreatedRunAuthority({sessionGuard});
   this.#runAuthority=runAuthority;

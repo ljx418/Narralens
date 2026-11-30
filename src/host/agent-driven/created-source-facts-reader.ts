@@ -83,13 +83,13 @@ export class CreatedSourceFactsReader {
   if(new Set(ids).size!==ids.length)changed('Duplicate prepared rights');
   return rows.sort((a,b)=>a.asset_id<b.asset_id?-1:a.asset_id>b.asset_id?1:0);
  }
- #current(record:RecordOfRead):void{
+ #current(record:RecordOfRead,selectionBound=true):void{
   this.#open();const {input,principal,facts}=record;this.options.authority.assertOwner(input.project_id,principal);
   const revisions=this.options.host.revisions,active=revisions.activeCommit(input.project_id),engine=revisions.readEngineBinding(input.project_id);
   if(!active||active.engine!=='openfilm'||active.revision!==facts.base_revision||active.source_digest!==facts.base_source_digest
    ||revisions.controlRevision(input.project_id,0)!==facts.control_revision||revisions.recoveryGate(input.project_id,0)
    ||engine?.engine!=='openfilm'||engine.engine_upstream_sha!==OPENFILM_UPSTREAM_SHA
-   ||this.options.selection.currentSelectionVersion(input.project_id)!==facts.selection_version)changed();
+   ||(selectionBound&&this.options.selection.currentSelectionVersion(input.project_id)!==facts.selection_version))changed();
   if(revisions.activeLocks(input.project_id).some(l=>l.active))throw new ProductError('TARGET_LOCKED','Source replacement affects a locked project');
   const current=this.#completed(input,principal);
   if(current.mappingDigest!==record.mappingDigest||canonicalDigest(current.completed)!==canonicalDigest(record.completed))changed();
@@ -164,6 +164,14 @@ export class CreatedSourceFactsReader {
   const record=value&&typeof value==='object'?this.#proofs.get(value):undefined;
   if(!record||record.principal!==principal||canonicalDigest(record.input)!==canonicalDigest(input))changed('Prepared read proof is not owned or bound');
   this.#current(record);return record.facts;
+ }
+ /** Rendering uses the full prepared source, not the currently highlighted clip.
+  * This guard cannot issue impact facts; adoption still uses assertCurrent and a
+  * fresh selection-bound proof acquired after the renderer has settled. */
+ assertCurrentPreviewSource(input:CreatedPreparedReadInput,principal:string,value:unknown):void{
+  const record=value&&typeof value==='object'?this.#proofs.get(value):undefined;
+  if(!record||record.principal!==principal||canonicalDigest(record.input)!==canonicalDigest(input))changed('Preview source proof is not owned or bound');
+  this.#current(record,false);
  }
  /** Acquire a SEPARATE preview-purpose proof over the same real completed source.
   * The caller retains the original facts read until preview/publication finishes;

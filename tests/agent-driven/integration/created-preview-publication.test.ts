@@ -1,6 +1,7 @@
+import {CreatedSourcePublisher} from '../../../src/host/agent-driven/created-source-publisher.js';
 import {CreatedPreviewWorker} from '../../../src/host/agent-driven/created-preview-worker.js';
 import {PersistentJobStore} from '../../../src/host/persistent-job-store.js';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { preparedDraftFixture, waitForCompletedDraft } from './helpers/created-draft-fixture.js';
@@ -16,7 +17,7 @@ import type { PreparedPreviewRequestV1 } from '../../../src/host/render/assembly
 /** Real source worker/media/render/review/adoption over one DB. The fixture's
  * initial Run capability eligibility is explicit test support. No production MCP,
  * browser playback, human approval, 60s duration or final-delivery claim. */
-it('renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision', async () => {
+it.each([false,true])('renders a real prepared preview with strict approval and safely settles publication failure=%s', async (failPublication) => {
   const f = await preparedDraftFixture();
   let preview: PreparedPreviewService | undefined, source: CreatedSourceApplication | undefined;
   let request: Omit<PreparedPreviewRequestV1, 'format' | 'signal'> | undefined, proof: Awaited<ReturnType<CreatedSourceApplication['facts']['acquire']>> | undefined;
@@ -79,6 +80,20 @@ it('renders a real prepared preview, binds durable current media, and adopts onl
       input_digest: pkg.input_digest, output_digest: pkg.output_digest, quality_digest: pkg.quality_digest,
       choice: 'accept_and_adopt', impact_id: impact.impact_id, plan_sha256: impact.plan_sha256 }, ui);
     expect(decision.approval?.approval_id).toBeTruthy();
+    if(failPublication){
+    const fault=new Error('Observed publisher failure before rename');
+    const interrupted=vi.spyOn(CreatedSourcePublisher.prototype,'publish').mockRejectedValueOnce(fault);
+    try{
+     await expect(source.adoptions.apply({meta:{idempotency_key:'adopt-publish-fault',correlation_id:'adopt-publish-fault'},project_id:f.projectId,base_revision:f.commit.revision,source_digest:f.commit.source_digest,impact_id:impact.impact_id,approval_id:decision.approval!.approval_id,execution:f.task.request.execution},'owner')).rejects.toBe(fault);
+    }finally{interrupted.mockRestore();}
+    const failed=f.host.revisions.projectTransactions(f.projectId).find(row=>row.correlation_id==='adopt-publish-fault')!;
+    expect(failed.state).toBe('aborted');expect(f.host.revisions.recoveryGate(f.projectId,0)).toBe(false);
+    expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
+    expect(await f.host.projectResolver.resolveCreated(f.projectId)).toMatchObject({revision:f.commit.revision});
+    const count=f.host.revisions.projectTransactions(f.projectId).length;
+    await expect(source.adoptions.apply({meta:{idempotency_key:'same-approval-new-attempt',correlation_id:'same-approval-new-attempt'},project_id:f.projectId,base_revision:f.commit.revision,source_digest:f.commit.source_digest,impact_id:impact.impact_id,approval_id:decision.approval!.approval_id,execution:f.task.request.execution},'owner')).rejects.toMatchObject({code:'APPROVAL_REQUIRED'});
+    expect(f.host.revisions.projectTransactions(f.projectId)).toHaveLength(count);return;
+    }
     const applied = await source.adoptions.apply({ meta: { idempotency_key: 'adopt-preview', correlation_id: 'adopt-preview' },
       project_id: f.projectId, base_revision: f.commit.revision, source_digest: f.commit.source_digest,
       impact_id: impact.impact_id, approval_id: decision.approval!.approval_id, execution: f.task.request.execution }, 'owner');
@@ -110,12 +125,19 @@ it('renders a real prepared preview, binds durable current media, and adopts onl
 }, 180000);
 
 
-it('automatically renders a completed source from the original persistent queue without a manual render call',async()=>{
- const f=await preparedDraftFixture();let source:CreatedSourceApplication|undefined,worker:CreatedPreviewWorker|undefined;
+it('renders while selection changes and captures a fresh strict selection only for final impact',async()=>{
+ let selection=0;const f=await preparedDraftFixture();let source:CreatedSourceApplication|undefined,worker:CreatedPreviewWorker|undefined;
  try{
   source=new CreatedSourceApplication({host:f.host,creation:f.app.creation,tasks:f.tasks,assets:f.registry,verifier:f.verifier,
-   selection:f.app.nativeObservation.service,stageDomainRoot:f.taskRoot,privateRoot:join(f.root,'publication'),createdRoot:join(f.root,'projects'),
+   selection:{currentSelectionVersion:()=>selection},stageDomainRoot:f.taskRoot,privateRoot:join(f.root,'publication'),createdRoot:join(f.root,'projects'),
    sessionGuard:({principal_id,session_ref})=>f.app.auth.isPrincipalActive({principal_id,session_ref,channel:'trusted_ui',expires_at:0})});
+  const actualPreview=source.facts.acquirePreview.bind(source.facts);
+  vi.spyOn(source.facts,'acquirePreview').mockImplementation(async(input,principal,proof)=>{
+   const request=await actualPreview(input,principal,proof);selection++;
+   expect(()=>source!.facts.assertCurrent(input,principal,proof)).toThrow();
+   expect(()=>source!.facts.assertCurrentPreviewSource(input,principal,proof)).not.toThrow();
+   return request;
+  });
   const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
   worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
    upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
@@ -137,7 +159,7 @@ it('automatically renders a completed source from the original persistent queue 
   expect(receipt!.execution).toEqual(f.task.request.execution);
   expect(()=>worker!.receipt(id!,'foreign')).toThrow();
   const mapping=source.prepared.byJob(f.task.job_id)!,stored=worker.receipts.read(mapping.prepared_source_id)!;
-  expect(stored.frame_count).toBe(90);expect(stored.parts).toHaveLength(5);
+  expect(selection).toBe(1);const plan=f.host.revisions.compose(db=>db.prepare('SELECT plan_json FROM created_impact_fact ORDER BY rowid DESC LIMIT 1').get());expect(JSON.parse(String(plan!.plan_json)).selection_version).toBe(1);expect(stored.frame_count).toBe(90);expect(stored.parts).toHaveLength(5);
   const bindings=new CreatedPreviewBindings({revisions:f.host.revisions,creation:f.app.creation,workflow,receipts:worker.receipts});
   expect(await bindings.currentByReference(f.projectId,CreatedPreviewReceipts.parts(stored)[0]!.download_ref!)).not.toBeNull();
   expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);

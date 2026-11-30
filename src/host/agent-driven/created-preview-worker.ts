@@ -140,6 +140,7 @@ export class CreatedPreviewWorker {
    next_actions:job.state==='succeeded'?['review_rough_cut']:job.state==='attention'?['inspect_preview_failure']:job.state==='failed'?['retry_failed_step']:[],execution:mapping.execution,bootstrap:null};
  }
  execution(jobId:string,principal:string){const receipt=this.receipt(jobId,principal);return receipt?.execution??null;}
+ ready():boolean{return !this.#closed&&!this.#fatal;}
  drain():void{
   if(this.#closed||this.#fatal||this.#pumping)return;this.#pumping=true;
   try{
@@ -151,7 +152,7 @@ export class CreatedPreviewWorker {
     WHERE j.state IN ('queued','running') AND r.state IN ('cancelled','failed')`).all())this.o.jobs.requestCancel(String(row.job_id));
    if(this.#active){if(!this.o.jobs.holdsLease(this.#active.input.job_id,this.#active.lease)
     ||!['ready','running','waiting_user'].includes(this.#runState(this.#active.input)))this.#active.controller.abort();return;}
-   this.#enqueue();this.recoverBeforeGeneric();
+   this.#enqueue();void this.recoverBeforeGeneric().catch(error=>{this.#fatal=error;console.error(JSON.stringify({source:'created-preview-worker',code:'PREVIEW_RECOVERY_FAILED'}));});
    const row=this.#db.prepare(`SELECT p.* FROM created_preview_input p JOIN job j ON j.job_id=p.job_id
     JOIN created_prepared_source s ON s.prepared_source_id=p.prepared_source_id
     JOIN cp_a0_run r ON r.project_id=s.project_id AND r.run_id=json_extract(s.execution_json,'$.run_id')
@@ -184,10 +185,15 @@ export class CreatedPreviewWorker {
    const draft=JSON.parse(await readFile(join(read.completed.root,'draft-plan.json'),'utf8'));
    preview=new PreparedPreviewService(verifier,{upstreamRoot:this.o.upstreamRoot,workspaceRoot:this.o.workspaceRoot,objectRoot:this.o.objectRoot,
     protectedRoots:this.o.protectedRoots,width:this.o.width,height:this.o.height,timeoutMs:this.o.timeoutMs??1800000,
-    assertCurrentAuthorAndRights:()=>{this.#assertLease(input,lease,controller.signal);source.facts.assertCurrent(request,input.principal_id,facts!);}});
+    assertCurrentAuthorAndRights:()=>{this.#assertLease(input,lease,controller.signal);source.facts.assertCurrentPreviewSource(request,input.principal_id,facts!);}});
    const receipt=await preview.preview({format:'narralens.prepared-preview-request@1',...read,signal:controller.signal});
    // Do not publish until the renderer and its isolated read handles have settled.
    await preview.close();preview=undefined;this.#assertLease(input,lease,controller.signal);
+   // Release the render's old selection and capture the current one only when
+   // preparing approval. Viewing another clip cannot invalidate an encode.
+   await verifier.release(read.proof);read=undefined;
+   source.facts.release(facts);facts=undefined;
+   facts=await source.facts.acquire(request,input.principal_id);
    const impact=await source.changes.prepare({meta:{idempotency_key:'preview_'+input.job_id,correlation_id:input.job_id},
     project_id:mapping.project_id,materialization_id:mapping.prepared_source_id,base_revision:mapping.base_revision,
     source_digest:mapping.source_digest,selection_version:facts.facts.selection_version,execution:mapping.execution},input.principal_id);
