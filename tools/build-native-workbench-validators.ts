@@ -11,7 +11,7 @@ import lock from '../contracts/public-lock.schema.json' with {type:'json'};
 import agent from '../contracts/agent-driven-a.schema.json' with {type:'json'};
 // Static, CSP-compatible validators. Never ship Ajv's dynamic compiler to the native page.
 const ajv=new Ajv2020({strict:true,allErrors:true,code:{source:true,esm:true,lines:true}});addFormats(ajv);ajv.addSchema(lock);ajv.addSchema(schema);ajv.addSchema(legacy);ajv.addSchema(owned);ajv.addSchema(nativeEntry);ajv.addSchema(agent);
-let code=standaloneCode(ajv,{created:schema.$id,legacy:legacy.$id,owned:owned.$id,nativeEntry:nativeEntry.$id,...Object.fromEntries(['Context','Workflow','ReviewPackage','ReviewDecision','HealthRead'].map(name=>['agent'+name,agent.$id+'#/$defs/'+name]))});
+let code=standaloneCode(ajv,{created:schema.$id,legacy:legacy.$id,owned:owned.$id,nativeEntry:nativeEntry.$id,...Object.fromEntries(['Context','Workflow','ReviewPackage','ReviewDecision','HealthRead','Delivery'].map(name=>['agent'+name,agent.$id+'#/$defs/'+name]))});
 const imports:string[]=[];
 for(const [name,path] of [['nativeFormats','ajv-formats/dist/formats'],['nativeUcs2','ajv/dist/runtime/ucs2length'],['nativeEqual','ajv/dist/runtime/equal']] as const){
  const exact='require('+JSON.stringify(path)+')';if(code.includes(exact)){imports.push('import '+name+' from '+JSON.stringify(path+'.js')+';');code=code.replaceAll(exact,name);}

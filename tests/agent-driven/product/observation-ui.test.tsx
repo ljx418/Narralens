@@ -1783,3 +1783,10 @@ describe("the committed revision and the adoption", () => {
     expect(state.reason).toContain("7");
   });
 });
+
+it('uses personal stage names in the summary, rail and node dialog without changing legacy labels',()=>{
+ render(<WorkflowTopBar workflow={WORKFLOW} stageLabels={{sample:'完整粗剪'}} expanded />);
+ expect(screen.getByText('等你决定：完整粗剪')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'完整粗剪 待你决定'}));
+ expect(screen.getByRole('heading',{name:'完整粗剪'})).toBeTruthy();
+});

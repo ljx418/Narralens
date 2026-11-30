@@ -222,6 +222,7 @@ export interface PublishReviewPackageInput {
 }
 
 export interface FixedWorkflowServiceOptions {
+  readonly observePreparation?: (projectId:string,runId:string,stepId:string,attempt:number)=>Pick<WorkflowNode,'state'|'reason'|'job_id'>|null;
   readonly repository: ProductRepository;
   /**
    * MAIN's trusted adoption authority.
@@ -245,6 +246,7 @@ export interface FixedWorkflowServiceOptions {
 }
 
 export class FixedWorkflowService {
+  readonly #observePreparation: FixedWorkflowServiceOptions['observePreparation'];
   readonly #repository: ProductRepository;
   readonly #adoption: TrustedAdoptionAuthority | undefined;
   readonly #facts: ProductFactPort | undefined;
@@ -252,6 +254,7 @@ export class FixedWorkflowService {
   readonly #authorizationTtl: number;
 
   constructor(options: FixedWorkflowServiceOptions) {
+    this.#observePreparation=options.observePreparation;
     this.#repository = options.repository;
     this.#adoption = options.adoption;
     this.#facts = options.facts;
@@ -1488,6 +1491,7 @@ export class FixedWorkflowService {
           attempt: latest?.attempt ?? 0,
           dependencies: [...stage.after],
           allowed_actions: [CAPABILITY_SLUG[stage.id] ?? "clip_prepare"],
+          ...(latest?.state==='waiting_user' ? this.#observePreparation?.(projectId,run.run_id,stage.id,latest.attempt)??{} : {}),
         };
       });
       const workflow = validateAgentRouteOutput("workflow.read", {

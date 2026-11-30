@@ -13,3 +13,5 @@ export function agentWorkflow(value:unknown):value is Workflow;
 export function agentReviewPackage(value:unknown):value is ReviewPackage;
 export function agentReviewDecision(value:unknown):value is ReviewDecision;
 export function agentHealthRead(value:unknown):value is HealthRead;
+
+export function agentDelivery(value:unknown):value is import("./agent-driven-types.js").Delivery;

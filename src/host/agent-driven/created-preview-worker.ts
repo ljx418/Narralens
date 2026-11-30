@@ -89,6 +89,18 @@ export class CreatedPreviewWorker {
   const row=this.#db.prepare('SELECT * FROM created_preview_input WHERE job_id=?').get(jobId);
   return row?{prepared_source_id:String(row.prepared_source_id),job_id:String(row.job_id),principal_id:String(row.principal_id)}:undefined;
  }
+ /** Read-only projection of the actual preview Job; never replaces step authority. */
+ observe(project:string,run:string,step:string,attempt:number):Pick<import('../../contracts/agent-driven-types.js').WorkflowNode,'state'|'reason'|'job_id'>|null{
+  const row=this.#db.prepare(`SELECT p.job_id,j.state FROM created_prepared_source s
+   LEFT JOIN created_preview_input p ON p.prepared_source_id=s.prepared_source_id LEFT JOIN job j ON j.job_id=p.job_id
+   WHERE s.project_id=? AND json_extract(s.execution_json,'$.run_id')=? AND json_extract(s.execution_json,'$.step_id')=?
+   AND json_extract(s.execution_json,'$.attempt')=?`).get(project,run,step,attempt);
+  if(!row)return null;
+  const state=String(row.state??'queued'),job_id=row.job_id?String(row.job_id):null;
+  if(state==='succeeded')return null; // actual published review gate governs user decision
+  return {state:state==='queued'?'pending':state==='running'||state==='cancel_requested'?'running':state==='attention'?'unknown':state==='cancelled'?'cancelled':'failed',
+   reason:state==='queued'?'完整粗剪预览排队中':state==='running'?'正在生成完整粗剪预览，完成后再审片':state==='attention'?'预览进程结果需要核对':`preview_${state}`,job_id};
+ }
  receipt(jobId:string,principal:string):JobReceipt|null{
   const input=this.#input(jobId);if(!input)return null;
   const mapping=this.o.source.prepared.read(input.prepared_source_id);

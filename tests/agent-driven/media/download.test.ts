@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { PublishedPackageStore } from "../../../src/host/delivery/published-package-store.js";
 import { buildDeliveryManifest } from "../../../src/host/delivery/manifest.js";
-import { openDeliveryDownload, parseByteRange } from "../../../src/host/delivery/download.js";
+import { openDeliveryDownload, openDeliveryMedia, parseByteRange } from "../../../src/host/delivery/download.js";
 import { PACKAGE_FILES, PACKAGE_ROLES, packageRefId } from "../../../src/host/delivery/package-layout.js";
 import { removeDirectory, renderSpec, sha256Of, temporaryDirectory } from "./support.js";
 
@@ -222,4 +222,19 @@ describe("downloading a published delivery", () => {
     await first?.close();
     await second?.close();
   });
+});
+
+describe('the scoped Gateway delivery handle',()=>{
+ it('serves verified positional ranges and rejects owner mismatch, invalid reads and post-open mutation',async()=>{
+  const {store,objectDir}=await publishedStore('gateway-delivery');
+  expect(await openDeliveryMedia(store,'other-project',DOWNLOAD_REF)).toBeNull();
+  const media=await openDeliveryMedia(store,'proj_media_01',DOWNLOAD_REF);expect(media).not.toBeNull();
+  try{
+   expect(Buffer.from(await media!.read({offset:4,length:4})).toString()).toBe(MEDIA.slice(4,8));
+   await expect(media!.read({offset:-1,length:4})).rejects.toThrow('INVALID_MEDIA_RANGE');
+   await writeFile(join(objectDir,PACKAGE_FILES.media),'x'.repeat(MEDIA.length));
+   await expect(media!.read({offset:0,length:4})).rejects.toThrow('DELIVERY_BYTES_CHANGED');
+  }finally{await media!.close();await media!.close();}
+  expect(await openDeliveryMedia(store,'proj_media_01',DOWNLOAD_REF)).toBeNull();
+ });
 });

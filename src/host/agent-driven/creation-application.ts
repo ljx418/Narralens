@@ -148,7 +148,7 @@ export class CreationApplication implements AgentHostApplication {
    registerApproval:(tx,input)=>requireAuthority().registerApproval(tx,input),
    ...(this.localAssets?{reviewTransaction}:{}),
   };
-  const workflow=new FixedWorkflowService({repository,facts,adoption});
+  const workflow=new FixedWorkflowService({repository,facts,adoption,observePreparation:(project,run,step,attempt)=>this.#previews?.observe(project,run,step,attempt)??null});
   // The created-task chain is assembled over the ORIGINAL database. It is activated
   // only with the local material registry, because the real preparation proof needs
   // the registered bytes; without them the chain stays unavailable.
@@ -325,6 +325,8 @@ export class CreationApplication implements AgentHostApplication {
    openReviewMedia:async(input:{readonly ref:string;readonly range?:{readonly offset:number;readonly length:number};readonly signal?:AbortSignal})=>{
     // The supplied signal is forwarded into the real reader, and the owner and the
     // current package binding are checked before and after the open.
+    if(input.signal?.aborted)throw new AgentRouteError('INVALID_REQUEST');
+    if(input.ref.startsWith('dl_')){if(!this.#render)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');return this.#render.openMediaForReference(projectId,input.ref,principal.principal_id);}
     const media=await this.#reviewMedia.openMedia(projectId,input.ref,{principal_id:principal.principal_id,channel:principal.channel,session_ref:principal.session_ref},{...(input.range===undefined?{}:{range:input.range}),...(input.signal===undefined?{}:{signal:input.signal})});
     return media;
    },

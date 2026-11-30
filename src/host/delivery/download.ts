@@ -244,3 +244,28 @@ export async function openDeliveryDownload(
     return null;
   }
 }
+
+/** Same verified package bytes through the existing scoped Gateway media reader.
+ * Positional reads retain the hashed descriptor; no path crosses the delegate. */
+export async function openDeliveryMedia(store:PublishedPackageStore,projectId:string,ref:string){
+ const resolved=await store.resolveDownloadRef(ref,projectId);if(!resolved)return null;
+ let verified;try{verified=await store.verifyPackage(resolved.package_id);}catch{return null;}if(!verified)return null;
+ const entry=verified.files.find(f=>f.id===verified.manifest.media_ref.id);if(!entry)return null;
+ const file=await store.resolvePackageFile(resolved.package_id,entry.id);if(!file)return null;
+ let handle:FileHandle;try{handle=await open(file.path,constants.O_RDONLY|constants.O_NOFOLLOW);}catch{return null;}
+ let closed=false;const close=async()=>{if(!closed){closed=true;await handle.close().catch(()=>undefined);}};
+ try{
+  const before=await handle.stat({bigint:true});
+  const fingerprint=(s:typeof before)=>[s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].join(':');
+  const identity=fingerprint(before);
+  if(!before.isFile()||before.size!==BigInt(entry.bytes)||await digestOf(handle)!==entry.sha256||fingerprint(await handle.stat({bigint:true}))!==identity){await close();return null;}
+  return {content_type:'video/mp4',bytes:entry.bytes,sha256:entry.sha256,etag:`"${entry.sha256}"`,close,
+   read:async(range:{offset:number;length:number})=>{
+    if(closed||!Number.isSafeInteger(range.offset)||!Number.isSafeInteger(range.length)||range.offset<0||range.length<1||range.length>1024*1024||range.offset+range.length>entry.bytes)throw Error('INVALID_MEDIA_RANGE');
+    if(fingerprint(await handle.stat({bigint:true}))!==identity)throw Error('DELIVERY_BYTES_CHANGED');
+    const bytes=Buffer.alloc(range.length);let done=0;
+    while(done<bytes.length){const r=await handle.read(bytes,done,bytes.length-done,range.offset+done);if(!r.bytesRead)throw Error('DELIVERY_BYTES_CHANGED');done+=r.bytesRead;}
+    if(fingerprint(await handle.stat({bigint:true}))!==identity)throw Error('DELIVERY_BYTES_CHANGED');return new Uint8Array(bytes);
+   }};
+ }catch(error){await close();throw error;}
+}

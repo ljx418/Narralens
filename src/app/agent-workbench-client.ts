@@ -1,5 +1,6 @@
 import type {
   Context,
+  Delivery,
   HealthRead,
   Meta,
   ReviewDecision,
@@ -613,6 +614,12 @@ export class AgentWorkbenchClient {
     return context;
   }
 
+  async readDelivery(jobId:string,signal?:AbortSignal):Promise<Delivery>{
+    if(!ID_PATTERN.test(jobId))throw new Error('INVALID_JOB_ID');
+    const body=await this.#call<unknown>('agent.v1','delivery.read',{project_id:this.projectId,job_id:jobId},signal);
+    const delivery=validateDefinition<Delivery>('Delivery',body,'INVALID_DELIVERY');
+    if(delivery.project_id!==this.projectId||delivery.job_id!==jobId)throw new Error('INVALID_DELIVERY');return delivery;
+  }
   /** The project's workflow. */
   async readWorkflow(signal?: AbortSignal): Promise<Workflow> {
     const value = await this.#call<unknown>("agent.v1", "workflow.read", { project_id: this.projectId }, signal);

@@ -1,3 +1,4 @@
+import {DeliveryCard} from '../observation/DeliveryCard.js';
 import type {NativeWorkbenchProjection} from '../../contracts/created-workbench.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComparisonReplayResponseV1, WorkbenchProjectionV1 } from "../../contracts/wave3-types.js";
@@ -1654,10 +1655,12 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
     {workflow === null ? null : (
       <WorkflowTopBar
         workflow={workflow}
+        {...(context?.active_run?.workflow.template_id==='personal-short-film'?{stageLabels:{definition:'创作确认',sample:'完整粗剪',delivery:'质检与导出'}}:{})}
         connection={connection}
         {...(observedAt === null ? {} : { observedAt })}
       />
     )}
+    {uiClient && workflow?.nodes.find(n=>n.node_id==='delivery')?.job_id ? <DeliveryCard client={uiClient} api={api} jobId={workflow.nodes.find(n=>n.node_id==='delivery')!.job_id!} /> : null}
     {observation === "" ? null : (
       <p className="nl-muted" data-nl-observation="unavailable" role="status">{observation}</p>
     )}

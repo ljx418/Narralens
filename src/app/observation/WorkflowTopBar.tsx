@@ -33,6 +33,7 @@ export type ObservationConnection = "connected" | "disconnected" | "unknown";
 export interface WorkflowTopBarProps {
   /** The workflow to show. */
   readonly workflow: Workflow;
+  readonly stageLabels?: Readonly<Record<string,string>>;
   /** The one-line summary of the current task. */
   readonly title?: string;
   /** The one-line status under the title. */
@@ -101,7 +102,7 @@ export function WorkflowTopBar(props: WorkflowTopBarProps) {
   const currentNode = openNodeId === null
     ? undefined
     : workflow.nodes.find((node) => node.node_id === openNodeId);
-  const summary = summarize(workflow, props.connection);
+  const summary = summarize(workflow, props.connection, props.stageLabels);
 
   return (
     <section className="nl-topbar" aria-label="当前工作流">
@@ -132,7 +133,7 @@ export function WorkflowTopBar(props: WorkflowTopBarProps) {
                 aria-current={node.state === "running" ? "step" : undefined}
                 onClick={(event) => openNode(node.node_id, event.currentTarget)}
               >
-                <span className="nl-stage-name">{STAGE_LABELS[node.node_id] ?? node.node_id}</span>
+                <span className="nl-stage-name">{props.stageLabels?.[node.node_id] ?? STAGE_LABELS[node.node_id] ?? node.node_id}</span>
                 <span className="nl-stage-state">{STATE_LABEL[node.state] ?? node.state}</span>
               </button>
             </li>
@@ -141,7 +142,7 @@ export function WorkflowTopBar(props: WorkflowTopBarProps) {
         <p className="nl-stage-hint">点击阶段查看真实任务、输入与输出；查看不会暂停或改动工程。</p>
       </div>
       {currentNode === undefined ? null : (
-        <TaskDetailDialog node={currentNode} onClose={closeNode} />
+        <TaskDetailDialog node={currentNode} onClose={closeNode} {...(props.stageLabels?{stageLabels:props.stageLabels}:{})} />
       )}
     </section>
   );
@@ -159,6 +160,7 @@ export function WorkflowTopBar(props: WorkflowTopBarProps) {
  */
 export function TaskDetailDialog(props: {
   readonly node: WorkflowNode;
+  readonly stageLabels?: Readonly<Record<string,string>>;
   readonly onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -207,7 +209,7 @@ export function TaskDetailDialog(props: {
       >
         <header className="nl-dialog-head">
           <h2 id="nl-task-dialog-title" tabIndex={-1}>
-            {STAGE_LABELS[node.node_id] ?? node.node_id}
+            {props.stageLabels?.[node.node_id] ?? STAGE_LABELS[node.node_id] ?? node.node_id}
           </h2>
           <button type="button" onClick={props.onClose} aria-label="关闭任务详情">关闭</button>
         </header>
@@ -241,14 +243,14 @@ export function TaskDetailDialog(props: {
 }
 
 /** The collapsed summary: the stage that is running, or the first one that is not done. */
-function summarize(workflow: Workflow, connection: ObservationConnection | undefined): string {
+function summarize(workflow: Workflow, connection: ObservationConnection | undefined,labels?:Readonly<Record<string,string>>): string {
   if (connection === "disconnected") return "连接中断 · 保留最后已知状态";
   const running = workflow.nodes.find((node) => node.state === "running");
-  if (running !== undefined) return `进行中：${STAGE_LABELS[running.node_id] ?? running.node_id}`;
+  if (running !== undefined) return `进行中：${labels?.[running.node_id] ?? STAGE_LABELS[running.node_id] ?? running.node_id}`;
   const waiting = workflow.nodes.find((node) => node.state === "waiting_user");
-  if (waiting !== undefined) return `等你决定：${STAGE_LABELS[waiting.node_id] ?? waiting.node_id}`;
+  if (waiting !== undefined) return `等你决定：${labels?.[waiting.node_id] ?? STAGE_LABELS[waiting.node_id] ?? waiting.node_id}`;
   const next = workflow.nodes.find((node) => node.state === "pending");
-  if (next !== undefined) return `下一步：${STAGE_LABELS[next.node_id] ?? next.node_id}`;
+  if (next !== undefined) return `下一步：${labels?.[next.node_id] ?? STAGE_LABELS[next.node_id] ?? next.node_id}`;
   return `共 ${workflow.nodes.length} 个阶段`;
 }
 

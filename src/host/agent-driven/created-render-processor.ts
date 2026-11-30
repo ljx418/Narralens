@@ -1,3 +1,4 @@
+import {openDeliveryMedia} from '../delivery/download.js';
 import {computeRenderConfigDigest} from '../render/render-profile.js';
 import {RENDER_PIN} from '../render/upstream-pin.js';
 import type { Delivery, RenderSpec } from '../../contracts/agent-driven-types.js';
@@ -129,6 +130,17 @@ export class CreatedRenderProcessor implements CreatedTaskProcessor {
   const after=this.o.host.revisions.compose(db=>db.prepare('SELECT state,provider_receipt_json FROM job WHERE job_id=?').get(jobId));
   if(after?.state!=='succeeded'||after.provider_receipt_json!==row?.provider_receipt_json)throw new ProductError('REVISION_CONFLICT','Delivery changed while it was read');
   return buildDelivery({project_id:projectId,snapshot_id:manifest.snapshot_id,job_id:jobId,state:'ready',artifact_ref:manifest.media_ref,qc:'passed',download_ref:manifest.download_ref,manifest});
+ }
+ async openMediaForReference(projectId:string,ref:string,principal:string){
+  this.o.authority.assertOwner(projectId,principal);
+  const rows=this.o.host.revisions.compose(db=>db.prepare(`SELECT j.job_id FROM job j JOIN created_task_input t ON t.job_id=j.job_id
+   WHERE t.project_id=? AND t.principal_id=? AND j.state='succeeded' AND CASE WHEN json_valid(j.provider_receipt_json)
+   THEN json_extract(j.provider_receipt_json,'$.kind')='local.snapshot-delivery@1' AND json_extract(j.provider_receipt_json,'$.manifest.download_ref')=? ELSE 0 END`).all(projectId,principal,ref));
+  if(rows.length!==1)throw new ProductError('NOT_FOUND','No such delivery');
+  const job=String(rows[0]!.job_id),delivery=await this.read(projectId,job,principal);
+  if(delivery.state!=='ready'||delivery.download_ref!==ref)throw new ProductError('NOT_FOUND','Delivery not ready');
+  const media=await openDeliveryMedia(this.packages,projectId,ref);if(!media)throw new ProductError('NOT_FOUND','Delivery bytes unavailable');
+  try{await this.read(projectId,job,principal);return media;}catch(e){await media.close();throw e;}
  }
  ready(){return !this.#closed&&!this.#uncertain;}
  close(){this.#closed=true;if(this.#uncertain)throw new ProductError('PROVIDER_RESULT_UNKNOWN','Render requires process reconciliation');}
