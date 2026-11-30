@@ -14,9 +14,17 @@ case "$command" in
  status|stop|open) exec bash tools/start-agent-runtime.sh "$command" --root "$RUNTIME_ROOT" ;;
  start)
   if ! bash tools/start-agent-runtime.sh status --root "$RUNTIME_ROOT" >/dev/null 2>&1; then
+   vendor="${NARRALENS_PERSONAL_OPENFILM_ROOT:-}"
+   if [[ -z "$vendor" ]]; then
+    for candidate in "$PWD/../Narralens-openfilm-m1b/vendor/openfilm" "$PWD/../../Narralens-openfilm-m1b/vendor/openfilm"; do
+     if [[ -f "$candidate/packages/openfilm/package.json" ]]; then vendor="$candidate"; break; fi
+    done
+   fi
+   [[ -n "$vendor" && -f "$vendor/packages/openfilm/package.json" ]] || { printf 'Pinned OpenFilm is missing; set NARRALENS_PERSONAL_OPENFILM_ROOT to the existing vendor/openfilm directory.\n' >&2; exit 1; }
+   vendor="$(realpath -- "$vendor")"
    mkdir -p var/personal-startup
    log="$(mktemp "$PWD/var/personal-startup/start-XXXXXXXX.txt")"
-   nohup bash tools/start-agent-runtime.sh start --root "$RUNTIME_ROOT" >"$log" 2>&1 </dev/null &
+   nohup bash tools/start-agent-runtime.sh start --root "$RUNTIME_ROOT" --vendor "$vendor" >"$log" 2>&1 </dev/null &
   fi
   for ((attempt=0;attempt<60;attempt++)); do
    if bash tools/start-agent-runtime.sh status --root "$RUNTIME_ROOT"; then exit 0; fi
