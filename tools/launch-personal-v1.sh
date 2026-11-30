@@ -22,9 +22,21 @@ case "$command" in
    fi
    [[ -n "$vendor" && -f "$vendor/packages/openfilm/package.json" ]] || { printf 'Pinned OpenFilm is missing; set NARRALENS_PERSONAL_OPENFILM_ROOT to the existing vendor/openfilm directory.\n' >&2; exit 1; }
    vendor="$(realpath -- "$vendor")"
+   command -v systemd-run >/dev/null || { printf 'The local user service manager is required for desktop startup.\n' >&2; exit 1; }
+   systemctl --user show-environment >/dev/null 2>&1 || { printf 'The local user service manager is unavailable.\n' >&2; exit 1; }
    mkdir -p var/personal-startup
    log="$(mktemp "$PWD/var/personal-startup/start-XXXXXXXX.txt")"
-   nohup bash tools/start-agent-runtime.sh start --root "$RUNTIME_ROOT" --vendor "$vendor" >"$log" 2>&1 </dev/null &
+   # Hold the existing owned launcher outside the short-lived Windows/WSL
+   # command. Its lock, authenticated probe and safe stop remain authoritative.
+   unit="narralens-personal-$(printf '%s' "$RUNTIME_ROOT" | sha256sum | cut -c1-16)"
+   if ! systemctl --user is-active --quiet "$unit.service"; then
+    systemd-run --user --quiet --collect --unit="$unit" \
+     --property="WorkingDirectory=$PWD" --property="StandardOutput=append:$log" --property="StandardError=append:$log" \
+     --setenv="PATH=$PATH" --setenv="NARRALENS_DELIVERY_ROOT=$NARRALENS_DELIVERY_ROOT" \
+     --setenv="NARRALENS_LOCAL_ASSETS_ROOT=$NARRALENS_LOCAL_ASSETS_ROOT" \
+     bash tools/start-agent-runtime.sh start --root "$RUNTIME_ROOT" --vendor "$vendor" || \
+      systemctl --user is-active --quiet "$unit.service"
+   fi
   fi
   for ((attempt=0;attempt<60;attempt++)); do
    if bash tools/start-agent-runtime.sh status --root "$RUNTIME_ROOT"; then exit 0; fi
