@@ -12132,3 +12132,416 @@ owner 保留该 run 的责任），而 **recorder 从未被创建** ⇒ 槽**没
 
 **限制**：本节新增字节同样**动态全 NOT_RUN**（未跑测试、未跑 selftest、未动态导入、未 capture、未 Git）⇒ **不是 PASS** ✓；
 **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**不生成 072 证据** ✓ ⇒ 待 MAIN 另发 072 具名 grant ✓。
+
+# §78 · P072-01 / P072-02 集中修复：已有 NO_CHILD 锚必须属于本次预约；旧收据独立基线
+
+Task `task_8a88433d80b7` / Dispatch `ctx_137ae05d7b95`（同 Task 的恢复派发；原 Dispatch `ctx_49c110629de8`）。
+基线完整 HEAD `1f29815cf6d80a4413d122f2a1ac34ed211cf98e` ✓；branch `agent-driven/main-a-integration` ✓；
+六路径白名单内改动 ✓；helper / 合同 / pins / observer / recorder / 全部 B 与旧证据**只读** ✓；
+**未 Git、未执行、未动态导入、未 capture** ✓ ⇒ **本节新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**P071-01 与 P070-01 的 CLOSED 未回退** ✓。
+
+## 78.0 中断续作与零漂移
+
+本轮从服务器中断的停点**续作**，不从 HEAD 覆盖、不重做替代工程：
+
+| 项 | 停点记录 | 本轮起点实测 | 结论 |
+|---|---|---|---|
+| `tools/run-delivery.py` SHA256 | `0d0b3375cfe5e33cae4f41ccb8a7d55c9485ff2d33e8e1334812a160c1429719` | 同左 | **零漂移** ✓ |
+| `tools/check-delivery-spec.py` SHA256 | `aa932d706b1ecfb65a26cf29ab74598d81c877e498d78f8be3709dd9f2e286e3` | 同左 | **零漂移** ✓ |
+| 工作树 diff SHA256 | `b902c25870df67e6d5ecd49ee920c54883f1e8d2724f7a1e6f129114c6a81e47` | 同左 | **零漂移** ✓ |
+| index | 空 | 空 | ✓ |
+
+停点已存在的两文件改动是**生产边界改动**（`the_reservation_of` 与两端锚门），本轮在其上**接着改**，
+并补齐**剩余的三票测试**、**旧收据追加前后的存在/字节证明**、**静态核查**与**本节交接** ✓。
+
+## 78.1 P072-01（MAJOR）逐项映射
+
+| MAIN 的诊断 | 本轮的落点 | 状态 |
+|---|---|---|
+| 有锚分支只核该记录 ID/序号、NO_CHILD 动作和 run_id；`the_reservation_of` 只在无锚分支使用 | `the_reservation_of`（两端共享、逐字节相同）改为**先取该 run id 的最后一条 `run-starting`，再对它取证**；**有锚分支新增预约边界块**（两端逐字节相同，21 行） | 已改（静态） ✓ |
+| “同名字的终态”不代表“本次预约的终态” | 边界块要求 `reservation_sequence < anchor_sequence`，且预约的身份（run/command/capture）必须与当前槽一致，否则 fail closed | 已改（静态） ✓ |
+| 不得只按 run_id 找“任意过去匹配” | `the_reservation_of` **不再**用“最后一条同时匹配 run/command/capture 的 run-starting”；它先按 run_id 取**最后一条**，再对其身份取证 ⇒ 损坏的 command/capture **不会**被更老的匹配掩盖 | 已改（静态） ✓ |
+| 不得另读影子前缀 | 边界块只使用 `validate_slot_anchor` / `check_slot_anchor` **已经拿到的那一条**已证前缀（`records`）⇒ 无第二次读取 | 已改（静态） ✓ |
+| 不得从 terminal 反推允许的 reservation | 预约只从 `run-starting` 记录取；锚记录本身不参与预约的确定 | 已改（静态） ✓ |
+| 不得破坏连续 journal / 旧 record 序号 | 本轮**没有**改动任何 journal 写入路径；`run-no-child` 的精简 detail 仍是 `{"run_id": …}`，未新增 generation/owner/退出字段 | 未改 ✓ |
+| 不得把 slot 历史代次强制等新 binding | 边界块**不比较 generation**；合法重绑保留已完成旧 slot、同 run 跨代复用、旧包可核继续有效 | 未改 ✓ |
+| 共同历史锚门与实际 commit 重读都须生效 | 两端锚门都改；`commit_event` 的重读路径（`run-delivery.py:1854`）与 checker 的全局门（`check-delivery-spec.py:2225`）走**同一份** `the_reservation_of` | 已改（静态） ✓ |
+| 坏锚不能因已有 BLOCKED 状态而当健康 | `status` 的 `snapshot["problems"]` 非空 ⇒ `admission=UNKNOWN`、`blocked_reason=AUTHORITY_HISTORY_UNRESOLVED` 且 `history_problems` 键存在；status 仍是只读 | 已由既有语义承担 ✓ |
+| 不能只改 request-cancel 而留 checker/写租约绕过 | request-cancel / begin-write / rebind / run 全部经 `commit_event` ⇒ 同一门；checker 走自己的全局门 | 已改（静态） ✓ |
+| 核 late-cancel 目标关系与已有 slot 锚关系的边界；保合法历史旧晚请求 | 晚取消的**目标**仍由 `late_cancel_target_problems`（资源 CLEAN 或 no child）判定，**不**由预约边界判定 ⇒ 以前确实合法的旧取消不被最新预约否定 | 未改（刻意） ✓ |
+| 无法证明应 fail closed；不造回填/宽松兼容 | 预约不可证 ⇒ `the reservation of the current slot cannot be proved`；**没有**任何回填、默认值或宽松分支 | 已改（静态） ✓ |
+
+## 78.2 生产改动的正文
+
+### 78.2.1 `the_reservation_of`（两端共享函数，逐字节相同）
+
+**改前**：遍历已证前缀，取**最后一条** `run-starting` 且其 detail 的 `run_id`/`command_id`/`basename`
+**同时**等于槽的 `run_id`/`command_id`/`capture_basename` 的记录。
+⇒ 一个被损坏的槽字段（command 或 capture）会让这条**更老的**匹配落空或落错，
+而**槽自身的预约**（同一 run id 的最后一条 `run-starting`）就藏在它后面。
+
+**改后**：先取该 run id 的**最后一条** `run-starting`（`candidate`），再对它取证：
+`command_id` 与 `basename` 必须等于槽的 `command_id` 与 `capture_basename`；
+不等则**返回 None**（“这不是预约”），**不再**回退去找一个更老的匹配。
+
+⇒ 三件事同时成立：
+1. 槽自己的预约就是那一条（同 run id 的最后一条预约）；
+2. 损坏的槽字段**不能**被更老的匹配掩盖（不回退）；
+3. 预约不可证 ⇒ 调用方 fail closed。
+
+### 78.2.2 锚门新增的预约边界块（两端逐字节相同，21 行）
+
+位置：`run-delivery.py:3071-3091`（`validate_slot_anchor` 内）与 `check-delivery-spec.py:1818-1838`
+（`check_slot_anchor` 内）；两端该块**逐字节相同**（审计脚本按标记切片后逐行比较，结果相同）。
+
+块的内容（语义）：
+- 预约取不到 ⇒ `the reservation of the current slot cannot be proved`；
+- 预约的 `sequence` 不是严格整数 ⇒ `the reservation of the current slot has no sequence`；
+- `reservation_sequence >= anchor_sequence` ⇒
+  `the slot terminal anchor does not name a terminal after the reservation of that run`
+  （即锚**不得**来自本次预约**之前或同序**）。
+
+### 78.2.3 `the_reservation_of` 的调用处审计（两处，均已覆盖）
+
+| 调用处 | 旧行为 | 新行为 | 合法场景是否被破坏 |
+|---|---|---|---|
+| `slot_anchor_absence_problems`（无锚分支，`run-delivery.py:2621` / `check-delivery-spec.py:1436`） | 预约按 run/command/capture 三者匹配 | 预约按 run id 取最后一条再取证 | 合法无锚（run in flight）的槽，其自身预约就是该 run id 的最后一条且身份一致 ⇒ 仍取到；**无锚语义一字未改** ✓ |
+| 锚门有锚分支（**本轮新增**） | 从不调用 | 调用并要求预约在锚之前 | 这正是 P072-01 的缺口 ✓ |
+
+### 78.2.4 刻意未做（并说明理由）
+
+- **未**把预约边界提到 state schema 或 `slot_identity_shape_problems` ⇒ 旧首拒顺序不动 ✓；
+- **未**给 NO_CHILD 的精简 journal 补字段（generation/owner/退出）✓；
+- **未**比较槽的 generation 与当前 binding ⇒ 合法跨代复用与“重绑保留旧 slot”继续有效 ✓；
+- **未**改 `late_cancel_target_problems` ⇒ 晚取消的资格仍由“资源是否结算”判定，
+  **不**由“最新预约”否定 ⇒ 历史上确实合法的旧晚请求仍然合法 ✓；
+- **未**改 `slot_anchor_absence_problems` 的文案与顺序 ✓；
+- **未**新增产品/平台能力：只改**证明关系** ✓。
+
+## 78.3 入口控制流表（预约 / 已有锚 / 历史取消）
+
+| 入口 | 实际控制流（生产行号） | 本轮坏锚下的**真实首拒** |
+|---|---|---|
+| `status` | `command_status`（`run-delivery.py:4789`）→ `stable_authority_snapshot`（`3220`）→ `validate_slot_anchor`（`3260`）→ 有锚分支的边界块 | **不拒**：只读，报 `admission=UNKNOWN`、`blocked_reason=AUTHORITY_HISTORY_UNRESOLVED`、`history_problems=[…after the reservation of that run…]`；**state/journal 逐字节不变** ✓ |
+| `request-cancel` | `command_request_cancel`（`5087`）→ 晚取消分支 → `commit_event`（`1776`）→ **重读 existing** → `validate_slot_anchor`（`1854`） | `SLOT_ANCHOR_UNRESOLVED`（`detail.problems` 点名边界）⇒ **不登记任何 late request、不追加 event、state/journal 不动** ✓ |
+| `begin-write` | `command_begin_write`（`4925`）→ 前置门（pending / publication / unknown / active / lease / binding）全过（槽是 TERMINAL、NO_CHILD、非 UNKNOWN）→ `commit_event`（`4978`）→ `validate_slot_anchor`（`1854`） | `SLOT_ANCHOR_UNRESOLVED` ⇒ **无 lease、无 pending、head 未动、authority 目录无残留临时文件** ✓ |
+| `rebind` | `command_rebind`（`5164`）→ 前置门（pending / publication / lease / unknown / active / 同 sha / 代次）全过（代次 4 > 3）→ `commit_event`（`5222`）→ `validate_slot_anchor`（`1854`） | `SLOT_ANCHOR_UNRESOLVED` ⇒ **binding 与 generation 不动、无 rebind event** ✓ |
+| `run` | `command_run` → 前置门（binding / pending / publication / unknown / active / lease / **admission=BLOCKED**）→ `commit_event("run-starting")`（`5635`）→ `validate_slot_anchor`（`1854`）→ 之后才 `Popen` | 在**坏锚 + authority 仍 BLOCKED**（NO_CHILD 之后）时首拒是**更早**的 `ADMISSION_BLOCKED`；为证明**共同门本身**拦得住 run，本轮另用一张前提（坏锚 + authority READY）⇒ 首拒 `SLOT_ANCHOR_UNRESOLVED` 且**未起任何 child** ✓ |
+| checker | `check`（`check-delivery-spec.py:3566`）→ `committed_history`（`~2100`）→ `check_slot_anchor`（`1768`）→ 边界块 → `return [], None, None, "unresolved"` | `REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor does not name a terminal after the reservation of that run` ⇒ **全局门之前不读任何业务证据（旧包四类读取 = 0）** ✓ |
+
+**坏锚不因已有 BLOCKED 状态而当健康**：`status` 的 `admission` 是 `UNKNOWN`（不是 `READY`，也不是那个 BLOCKED 表面值），
+`history_problems` 键**存在**且点名该关系 ✓。
+
+**历史取消与预约边界的关系**（刻意分开）：
+
+| 关系 | 由谁判定 | 本轮是否改动 |
+|---|---|---|
+| 晚取消**能不能**登记（目标是否可取消） | `late_cancel_target_problems`：目标是 `run-terminal` 且资源 CLEAN，或是一个 no child 终态 | **未改** ✓ |
+| 晚取消**记到哪个终态上** | `command_request_cancel` 取 `slot["terminal"]` | 间接被本轮约束：锚被共同门证伪 ⇒ 登记被拒 ✓ |
+| 晚请求的**两份副本**是否一致 | `late_cancel_request_problems` / `late_cancel_kept_request_problems` | **未改** ✓ |
+| 锚**是不是**本次预约的终态 | **本轮新增的边界块** | 已改 ✓ |
+
+## 78.4 同源边界一次核完（一个前提、六个变体、一个正控）
+
+前提：真实三票（ticket A：`run-a`/`capture-a`，Popen 前失败 ⇒ A 自己的 NO_CHILD；
+ticket B：`run-b`/`capture-b`，真实成功发布；ticket C：**同一个 run id** `run-a`/`capture-c`，Popen 前失败 ⇒ C 自己的 NO_CHILD）。
+A 与 C 的真实锚都从磁盘读回，**测试不自己造锚**。
+
+| 变体 | 改哪一个事实 | 期望首拒文案 |
+|---|---|---|
+| 锚在本次预约**之前** | 整个 anchor 对象换成 A 的 `{event_id, sequence}` | `the slot terminal anchor does not name a terminal after the reservation of that run` |
+| 锚与本次预约**同序** | 整个 anchor 对象换成 C 自己那条 `run-starting` 的 `{event_id, sequence}` | 同上 |
+| **缺**本次预约 | 槽的 `run_id` 换成从未被预约过的 `run-absent` | `the reservation of the current slot cannot be proved` |
+| 同 run、**不同 command** | 槽的 `command_id` 换成 `direct-other` | 同上 |
+| 同 run、**不同 capture** | 槽的 `capture_basename` 换成 `capture-other` | 同上 |
+| 同 run、**更老一代的 capture** | 槽的 `capture_basename` 换成 `capture-a`（A 的） | 同上（**旧匹配若生效就会被 A 的更老预约掩盖**，这正是本轮改掉的洞） |
+| **合法**锚（正控） | 不改 | 无 `history_problems`，`admission` 仍是 `BLOCKED`（该 run 没起过 child） |
+
+每个变体只改**槽的一个事实**；journal、head、其余槽字段与三张票**逐字节不动** ✓。
+
+## 78.5 取证纪律
+
+### 78.5.1 清理前快照（admission 与 handoff 两侧一致）
+
+- **注入前**：原 state 字节、原 journal 字节；
+- **注入后**：`broken_state`（坏基线）；
+- **受测入口返回后、`finally` 恢复前**：`actual` 的 state / journal / receipts；
+- 断言分两段：**受测结果**（`actual.state == 坏基线`、`actual.journal == 原件`、
+  `actual.receipts == 原件`、无 `write_lease`、无 `pending_audit`、`committed_head` 与 `sequence` 未动）
+  与 **fixture 一致性**（`finally` 还原）；
+- **不在恢复之后才采证** ✓；receipt 记成 `(存在?, 字节|None)` 二元组 ⇒
+  “没有这个 receipt”与“读不出字节的 receipt”**不混同** ✓。
+
+### 78.5.2 旧收据的**追加前后**存在/字节基线（P072-02 的核心）
+
+MAIN 的诊断成立：旧 helper 在**追加之后**才采 `original_receipts`，
+于是“追加时收据消失”这一情形下，之后两次 `(False, None)` 依然相等 ⇒ 假证明。
+
+本轮的修法（**在同一个负控内**，两处 helper 一并改）：
+
+1. **追加前**采两份已发布旧 run 的 receipt（`chain-run-pass`、`chain-run-fail`）：
+   各自**明确** `is_file` 且**可读字节**，**不默认为 None** ⇒ `assert_the_published_receipts_are_there`；
+2. **追加结束、注入之前**再**独立**采一次：仍存在，且**字节等于追加前**（`assertEqual(published_after, published_before)`）；
+3. **受测 checker 之后、probe 关闭 / fixture 恢复之前**采 `actual`，断言等于原字节；
+4. **新 NO_CHILD / live run 的“无收据”是独立事实**：`(False, None)` 单独断言，
+   复用该 run id 的新反例则直接断言它自己的 receipt 路径**不存在**；
+5. **正控不变**：健康四类内容读取（piece / sidecar / credential / receipt）仍由探针**真读到**；
+   **负控零业务读**不变（`run_evidence_reads(...) == []`）；
+6. 追加的三处基线**互相咬合**：`original_receipts[run_id] == published_before[run_id]`
+   ⇒ “追加没碰旧包收据”不再依赖追加后的单点采样 ✓。
+
+**新跨代反例亦用同一基线**：`test_the_checker_refuses_an_anchor_of_an_older_generation`
+在追加前 / 追加后 / 受测之后三处都采，且断言旧包在**健康锚**下仍可验且四类 probe 真读取 ✓。
+
+## 78.6 新增测试名与计数
+
+**admission**（`tests/process/test_delivery_admission.py`）：HEAD 255 ⇒ **263**（新增 **8**）；对 HEAD **removed = []** ✓
+
+| 新增测试名 | 断言的事实 |
+|---|---|
+| `test_a_no_child_anchor_of_an_older_generation_is_refused` | 坏锚 ⇒ status 精确点名边界、`admission≠READY`、只读无写 ✓ |
+| `test_a_late_cancel_is_not_bound_to_an_anchor_of_an_older_generation` | 真实 C 票的 request-cancel 被共同门拒 ⇒ 不登记到 A、无新 late request、无新 event、无 pending/lease ✓ |
+| `test_a_broken_anchor_takes_no_write_lease` | begin-write 被拒 ⇒ 无 lease、无 staged、head 未动、authority 目录无残留 ✓ |
+| `test_a_broken_anchor_takes_no_rebind` | rebind 被共同门拒 ⇒ binding/generation 不动、无 rebind event ✓ |
+| `test_a_broken_anchor_starts_no_child` | 坏锚 + READY 前提下 run 被共同门拒 ⇒ **未起任何 child**、无预约 ✓ |
+| `test_the_reservation_boundary_of_the_anchor_of_the_current_slot` | 同源边界六个变体 + 一个合法正控（§78.4） ✓ |
+| `test_the_legal_anchor_of_a_reused_run_id_is_still_proved` | C 原锚正控：合法晚取消（记到 **C 的**锚）+ 合法写租约，按顺序分别可用 ✓ |
+| `test_the_late_cancellation_of_an_older_generation_is_still_kept` | A 的历史旧取消仍被保留，历史仍健康 ✓ |
+
+**handoff**（`tests/process/test_delivery_handoff.py`）：HEAD 149 ⇒ **150**（新增 **1**）；对 HEAD **removed = []** ✓
+
+| 新增测试名 | 断言的事实 |
+|---|---|
+| `test_the_checker_refuses_an_anchor_of_an_older_generation` | checker 的全局门拒坏锚 ⇒ **旧业务读取 = 0**；健康锚下旧包仍可验且四类 probe 真读取 ✓ |
+
+**改写（不是新增）**：P072-02 的两个负控 helper
+（`check_with_a_broken_no_child_slot`、`test_the_checker_refuses_a_live_slot_whose_command_is_not_a_name`）
+**未删名、未放宽断言、未改首拒顺序** ⇒ 只是把收据基线前移并补上追加后的独立采样 ✓。
+
+## 78.7 静态核查
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()`（`-I -S -B`，**不落 pycache**） | 四文件通过 ✓ |
+| 磁盘 bytecode | `__pycache__` / `.pyc` **零** ✓ |
+| **有效的**未定义全局审计（`symtable`，先自证能失败：对真有未定义名的探针恰报 1 处） | 四文件 **[]** ✓ |
+| 类内重名 | 两文件 **[]** ✓ |
+| 测试名 | 对 HEAD **removed = []** ✓（admission 255→263、handoff 149→150） |
+| 两端共用函数 | common **32** / identical **23**（与 §77 基线**相同**）；九个本就不同的函数名单**未变** ✓ |
+| 新增的**预约边界块** | 两端切片后**逐字节相同**（21 行）✓ |
+| `the_reservation_of` | 两端**逐字节相同** ✓ |
+| `commit_event` 签名 | **未变** ⇒ 既有 mock 包装仍透传 ✓ |
+| 旧 Gate | 129 条历史映射（含 P071-01）、070 八变体、068 五首拒、071 五新增、两种 ID 碰撞、晚请求双向关系/owner、UNKNOWN 原锚、NO_CHILD 精简与跨代、旧包/非零与 actualappend 晚窗 **未删名、未放宽断言** ✓ |
+| checker 自检（B3） | 合成夹具的 state 是 `"slot": None` ⇒ `check_slot_anchor` 直接返回 ⇒ **本轮改动对 B3 是 no-op** ✓ |
+
+## 78.8 报告纠偏（**不改旧原件**）
+
+072 worker 与 MAIN 之前把 B3 的 `wrong_external_sha_rejected` 说成“observer 分支”，**不准确**。
+独立审查的定位是：它由 `tools/check-delivery-spec.py` 的**自检调用自己的 `check()`** 产生 ——
+冻结 HEAD 上是 `tools/check-delivery-spec.py:4592` 的 `if check(release_path, "0" * 64, packet_path):`，
+本轮工作字节上是同一处的 `4626` ⇒ **它不是一次 observer 拒绝，而是自检里对 checker 自身入口的一次调用**。
+
+**仍然是 32 标签 = 1 合成正控 + 31 拒绝**，`business_acceptance=false` ✓。
+**不改** 072 的捕获、**不改**原 release、**不改**任何旧 MAIN 证据；本节只是**新增**这条更正 ✓。
+
+## 78.9 限制与未覆盖边界（**全部动态 NOT_RUN**）
+
+- 本节新增字节**动态全 NOT_RUN**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS / kernel / Host / media / R6、未 capture、未联网、未付费、未碰 J 盘 ⇒ **不是 PASS** ✓；
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；
+- 旧 071 绿**不代**本轮新字节 ⇒ **L2 仍 REQUEST_CHANGES** ✓；
+- 待 MAIN 静态核完再发 **073 具名 grant** ⇒ **本轮不自行运行、不生成 capture** ✓。
+
+**明确未覆盖的边界（如实标注，不臆断）**：
+
+1. **checker 侧的跨代顺序**：**【本条已被 §79 更正：当时的写法的前提不可达，“完全等价”的说法不成立】**
+   `test_the_checker_refuses_an_older_generation` 用的是
+   **B（包的两槽）→ A（第一次复用该 run id 的 NO_CHILD）→ C（第二次复用的 NO_CHILD）**，
+   而不是 MAIN 票面写的 A→B→C。原因：`build_two_run_chain` 的 stage 票**代次为 1** 且被 final 票按 sha 批准，
+   若让 A 先跑，A 的 NO_CHILD 会把 authority 置为 BLOCKED，B 的两次运行需要一次**代次 ≥ 2** 的新票，
+   而那会改变 receipts 所引用的 stage sha ⇒ **旧包先被 stage 批准门拒**（“绑定先拒”），
+   违反票面“不得用本来不可验的包冒充反例、不得让绑定先拒”。
+   本轮因此让 **A 落在 B 与 C 之间**：A 的锚**仍然严格早于 C 的预约**，
+   边界条件（锚不得来自本次预约之前或同序）**完全等价**，
+   且 B 的票**全程未被改写**、旧包**真实可验** ✓（票面要求的“不改写 B 票、不用不可验包冒充反例”**被满足**）。
+   —— **§79 更正**：上句“**完全等价**”是**错误的**。当时的那条 B→A→C 前提**不可达**：
+   A 之后当前槽的 `run_id` 仍是 `chain-run-reused`，C 的 `run-starting` 在 `commit_event` 的
+   **槽身份关系**处就被拒（`same_run` 成立且 `existing.generation 2 != candidate.generation 3`
+   ⇒ `SLOT_IDENTITY_MISMATCH`），**根本到不了 `Popen`**，反例达不到旧锚注入点。
+   §79 已在 A 与 C 之间补上一条**真实且不同 run id 的成功运行（桥接）**，使前提真正可达 ✓。
+2. **run 入口的首拒**：`run` 在“坏锚 + authority 仍 BLOCKED”时首拒是**更早**的 `ADMISSION_BLOCKED`；
+   本轮用“坏锚 + READY”的另一张前提证明共同门本身拦得住 run（首拒 `SLOT_ANCHOR_UNRESOLVED`、未起 child）✓。
+3. **同 run 跨代的 `run` 预约**：同一 run id 的新一次 run 会被**更早**的 `SLOT_IDENTITY_MISMATCH` 拒
+   （commit 的槽身份关系在锚门之前）⇒ 第四张票因此订**另一个 run id**，以免首拒被身份门遮蔽 ✓。
+4. **动态行为**：以上全部是**静态**推理与**写好但未跑**的用例；真实的首拒文案、事件数、收据字节、
+   探针读取数**都还没有被观测过** ⇒ 073 之前一律按 `NOT_RUN` 对待 ✓。
+
+## 78.10 六路径 SHA256（本轮交还时）
+
+| 路径 | SHA256 | 字节 |
+|---|---|---|
+| `tools/run-delivery.py` | `0d0b3375cfe5e33cae4f41ccb8a7d55c9485ff2d33e8e1334812a160c1429719` | 333110 |
+| `tools/check-delivery-spec.py` | `aa932d706b1ecfb65a26cf29ab74598d81c877e498d78f8be3709dd9f2e286e3` | 243373 |
+| `tests/process/test_delivery_admission.py` | `ce3c9e9e3f07768e65bdaa7337fbf3e683ebf9d8c83f1516f0a819b9a6287f8c` | 745111 |
+| `tests/process/test_delivery_handoff.py` | `b74ff4eebbdd79e6327df30f483ad08a707de5a61b892a45f35338f191250f7e` | 541147 |
+| `docs/process/proc-0/OWN_L2_REPAIR_REPORT.md` | **自引用**：本行写入后本文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+| `docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` | **自引用**：本行写入后该文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+
+（四个**代码/测试**路径的摘要在本表写入后**不再变化**（本表只改 OWN 文档）⇒ 上表即为它们的最终值 ✓；
+两份 OWN 文档互相引用对方，**自引用摘要无法在文内自洽** ⇒ 最终值以**交还正文**（最后一次写入之后从磁盘实测）为准 ✓。）
+
+# §79 · pre073 MAIN 静态退回：checker 跨代 NO_CHILD 前提必须实际可达
+
+Task `task_58e48a4355b6` / Dispatch `ctx_f11e31892a00`（继续 P072-01/02 原票）。
+基线完整 HEAD `1f29815cf6d80a4413d122f2a1ac34ed211cf98e` ✓；branch `agent-driven/main-a-integration` ✓；
+本轮**只改三条路径**：`tests/process/test_delivery_handoff.py`、`OWN_L2_REPAIR_REPORT.md`、`OWN_L2_REPAIR_HANDOVER.md` ✓；
+**生产两源与 admission 保持本次交还字节，未为测试改生产身份约束** ✓；
+**未 Git、未执行、未动态导入、未 capture** ✓ ⇒ **本节新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓。
+
+## 79.1 MAIN 的退回（成立，已核）
+
+MAIN 的诊断：**checker 侧的跨代前提不可达**。
+
+- 退回前的前提是：`build_two_run_chain()`（B 旧包）→ `run_a_reused_no_child_run(A, gen 2)` →
+  `run_a_reused_no_child_run(C, gen 3)`，两次 helper 都是「直接 rebind → Popen OSError 跑同一个
+  `chain-run-reused`」。
+- **复核（成立）**：
+  - A 结束后，当前槽的 `run_id` **仍是** `chain-run-reused`（A 的 NO_CHILD 槽）；
+  - C 的 rebind **不换槽**（`command_rebind` 只改绑定与代次，`tools/run-delivery.py:5164`）⇒ 槽仍是 A 的；
+  - C 的 `run-starting` 进入 `commit_event`（`1776`）后，最早命中的是**槽身份关系**（`1799-1819`）：
+    `same_run` 成立（existing 与 candidate 的 `run_id` 都是 `chain-run-reused`）**且**
+    `existing.generation (2) != candidate.generation (3)` ⇒ 抛 **`SLOT_IDENTITY_MISMATCH`**；
+  - ⇒ **C 根本到不了 `Popen`**，helper 却要求 `POPEN_FAILED_NO_CHILD` ⇒
+    **反例达不到旧锚注入点**，该用例的前提是错的。
+- 旁证（生产语义，非猜测）：**同一 run id 的跨代预约在本产品里本来就不可达** ——
+  身份关系门就是为它写的；因此任何“同 run 跨代”的前提**必须**有一条
+  **不同 run id 的运行**先把槽替掉。
+
+## 79.2 修法：在 A 与 C 之间补一条真实的桥接运行
+
+| 项 | 取值 |
+|---|---|
+| 桥接的 run id | `chain-run-bridge`（**与被复用的 `chain-run-reused` 不同**）✓ |
+| 桥接的 capture | `chain-bridge-001`（**唯一**，不复用任何既有 capture）✓ |
+| 桥接的命令 | `helper0`（真实存在的 command），**mock 结果与日志对应真实 command**：`inner_exit=0`、`log_text="ADMISSION_HELPER_PASS\n"` ⇒ **不是**沿用旧 B 失败分支的 `inner_exit=1` ✓ |
+| 桥接的票 | **不可变的 C 票**（`CHAIN_REUSED_C`，代次 3）**预先登记两个 allocation**：桥接 `chain-run-bridge` 与被复用的 `chain-run-reused`（capture `chain-reuse-002`）✓；票**只写一次**，全程不改写 ✓ |
+| 桥接的 case binding | `L3_BRIDGE` 槽（`helper0`/`chain-bridge-001`/`chain-run-bridge`/`expected_inner_exit 0`/`expected_failure_requirement None`）⇒ 桥接**真的能发布**（资格由真实 credential 决定）✓ |
+| 被复用 run 的 case binding | `L3_REUSED` 槽（`helper0`/`chain-reuse-002`/`chain-run-reused`）⇒ 票的 `required_evidence` 非空且与 allocation 同形 ✓ |
+
+**新的真实顺序**：
+
+```
+B 旧包（两槽发布，可验）
+  → rebind 到 A 票（代次 2，订 chain-run-reused / chain-reuse-001）
+  → A：run-starting 真实提交 → Popen OSError → A 自己的 run-no-child（锚 = A）
+  → rebind 到 C 票（代次 3，订桥接 + chain-run-reused / chain-reuse-002）
+  → 桥接：run-starting 真实提交 → 真实成功 → 真实发布并**替掉槽**
+  → C：run-starting 真实提交（**独立于 A 的那一次**，capture 不同）→ Popen OSError
+        → C 自己的 run-no-child（锚 = C）
+```
+
+**每一步都过真实生产入口**：没有手改 slot、没有清空/换 run、没有放宽期望去接受
+`SLOT_IDENTITY_MISMATCH` ✓。
+
+## 79.3 前提的显式证明（新增断言）
+
+| 要证明的事实 | 断言 |
+|---|---|
+| 桥接**真的发布并替槽** | `run_the_bridge_of` 断言 `admitted` 为真、`admission == READY`、当前槽 `run_id == chain-run-bridge`、`publication == COMMITTED`、`resource_status == CLEAN`、`inner_exit == 0` ✓ |
+| 桥接**真的写了收据** | 桥接收据文件存在，且其**字节**在注入前采样、在受测后逐字节相等 ⇒ 发布为真且 checker 未写它 ✓ |
+| C.X 是**真实独立**的 `run-starting` | `the_reservations_of("chain-run-reused")` 恰 **2** 条，capture 分别是 `chain-reuse-001` 与 `chain-reuse-002`，**event_id 互异** ✓ |
+| C.X 的 `run-no-child` **真的提交** | journal 中 `chain-run-reused` 的 `run-no-child` 恰 **2** 条；**第二条**（C 的）序号 **晚于** C 的 `run-starting` ✓ |
+| 桥接在两次预约**之间** | C 的 `run-starting` 序号 **晚于** 桥接的 `run-starting` ✓ |
+| C 锚**晚于** C.X 预约且**异于** A 锚 | `newer.sequence > reservations[1].sequence` ✓、`newer.event_id != older.event_id` ✓、`newer.sequence > older.sequence` ✓ |
+| 旧锚**早于**本次预约（这正是被测缺陷） | `older.sequence < reservations[1].sequence` ✓ |
+| 健康原 C 锚下旧包仍可验且探针四类真读 | `problems == []` ✓ + `evidence_categories` 四类均非空 ✓ |
+| 只换 C 整个锚为 A 锚 ⇒ 全局边界拒 + 零业务读 | `REJECTED_UNSTABLE_AUTHORITY: the slot terminal anchor does not name a terminal after the reservation of that run` ✓ + `run_evidence_reads(...) == []` ✓ |
+| 旧收据**追加前 / 注入前 / 受测后**逐字节基线 | 三处采样 + 与 `original_receipts` 互相咬合 ✓ |
+| 恢复前无写 | `actual.state == 坏基线`、`actual.journal == 原件`、`actual.receipts == 原件`、无 lease / pending、head 未动 ✓（在 `finally` 恢复**之前**采）✓ |
+
+## 79.4 为什么这条桥接**不改变**旧锚/当前预约这个反例
+
+- 被测的**不变量**是：`state.slot.terminal` 必须是**当前槽自己的** `run-starting` **之后**的终态。
+- 桥接只**多**了一个 run id 和一次真实的替槽；当前槽的 `run_id`、其 `run-starting`、
+  其 `run-no-child` 与其锚**一个字节都没有被改动** ✓。
+- 注入只换**整个锚对象**（event_id + sequence 成对）为 A 的**真实**锚 ✓；
+  A 的锚严格早于 C 的预约 ⇒ 违反的正是那条不变量 ✓。
+- 桥接**没有**替 A 的锚“挡”在前面：C 的预约仍然发生在桥接**之后**，A 的锚仍然早于它 ✓。
+- 旧包**全程真实可验**：B 的票 `L3_CHAIN.json` **全程未被改写**，A 票与 C 票都是**各自的文件**，
+  旧包的两份收据在追加前 / 注入前 / 受测后**逐字节相等** ✓。
+
+## 79.5 OWN §78.9 第 1 条的更正（**原说明不准确**）
+
+- **原文的错误**：“本轮因此让 A 落在 B 与 C 之间：……边界条件……**完全等价**”。
+  ① “完全等价”**不成立**：当时那条前提**不可达**（§79.1）；
+  ② 引用的用例名 `test_the_checker_refuses_an_older_generation` **不是真实的名字**
+  （真实名字是 `test_the_checker_refuses_an_anchor_of_an_older_generation`）；
+  ③ “A 落在 B 与 C 之间”的**理由**说成了“stage 票代次为 1 / 绑定先拒”，那只是**顺序**上的困难，
+  **不是**不可达的**原因** —— 真正的原因是**槽身份关系门**（§79.1）。
+- **更正后的说明**：顺序仍是 **B → A → 桥接 → C**，
+  但**多了一条真实且不同 run id 的成功桥接运行**，它才是使前提可达的**原因** ✓。
+  §78.9 第 1 条已在原处标注 **【本条已被 §79 更正】**（保留原文，不删改）✓。
+
+## 79.6 同类前提的静态核查（**同类直接同 run 跨代预约**）
+
+静态审计脚本按**源码顺序**读出每个测试方法里**真实运行**的 run id
+（识别 `self.cli("run", …)`、`run_chain`、`run_with`、`command_run` 与本轮新增的
+`run_a_no_child_run_of` / `run_the_bridge_of`），并把**互斥分支**（同一 `if` 的两臂）
+识别为“同一时刻只发生一次”，然后检查**每一个被重复预约的 run id**
+在两次预约之间**是否有另一个 run id 的运行**。
+
+| 结论 | 明细 |
+|---|---|
+| **NEW 方法**：无一缺桥接 | `the_reused_run_id_premise`（admission，`run-a` 两次，中间是 `run-b`）⇒ **BRIDGE OK** ✓；`test_the_checker_refuses_an_anchor_of_an_older_generation`（handoff，`chain-run-reused` 两次，中间是 `chain-run-bridge`）⇒ **BRIDGE OK** ✓ |
+| **FROZEN 方法**：7 处“无桥接”**全部是拒绝用例** | `test_proc0_01`/`02`/`03`、`test_proc0_16_a_capture_is_never_overwritten_and_rebind_is_exact`、`test_proc0_16_two_tickets_share_one_authority`、`test_a_linked_authority_state_is_never_read_through`、`test_the_authority_chain_is_proved_again_before_a_reservation`、`test_a_recorder_behind_a_link_is_not_the_recorder_of_this_project` —— 这些的**第二次运行本来就被更早的门拒**（未知命令、漂移、已占用 capture、链接 authority、链未证……），**从不构成第二次预约**；且它们是 **HEAD 冻结字节**，其 L1 在冻结字节上**是绿的** ⇒ 不是前提缺陷 ✓ |
+| **互斥分支**：1 处 | handoff 的 `build_unobserved_exit_chain`：`chain-run-fail` 在 `no_child` 与 `unobserved_exit` **两臂**各出现一次 ⇒ 运行时只发生一次 ✓ |
+| **既有 admission 三票** | `the_reused_run_id_premise` 里的 `run-b` 就是那条**不同 run id 的替槽运行** ⇒ 前提可达 ⇒ **不动它** ✓；既有的 `test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation` 同样是 **BRIDGE OK** ✓ |
+
+## 79.7 静态核查与计数
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()`（`-I -S -B`，不落 pycache） | 本轮改动的 `test_delivery_handoff.py` 通过 ✓ |
+| 磁盘 bytecode | **零** ✓ |
+| **有效的**未定义全局审计（`symtable`，先自证能失败） | 四文件 **[]** ✓ |
+| 类内重名 | **[]** ✓ |
+| 测试名 | handoff 对 HEAD **removed = []**、**149 → 150**（**1** 个新增）✓；admission **255 → 263**（**8** 个新增，**本轮未动**）✓ |
+| 两端共用函数 | common **32** / identical **23**（**未变**）✓ |
+| `commit_event` 签名 | **未变** ⇒ 既有 mock 包装仍透传 ✓ |
+| 生产两源字节 | **未变**（`0d0b3375…` / `aa932d70…`）✓；admission 字节 **未变**（`ce3c9e9e…`）✓ |
+
+**精确新增名（handoff，1 个）**：`test_the_checker_refuses_an_anchor_of_an_older_generation`
+（**名字未删、未改**；本轮只改它的前提与断言）✓。
+**精确新增名（admission，8 个，本轮未动）**：
+`test_a_no_child_anchor_of_an_older_generation_is_refused`、
+`test_a_late_cancel_is_not_bound_to_an_anchor_of_an_older_generation`、
+`test_a_broken_anchor_takes_no_write_lease`、
+`test_a_broken_anchor_takes_no_rebind`、
+`test_a_broken_anchor_starts_no_child`、
+`test_the_reservation_boundary_of_the_anchor_of_the_current_slot`、
+`test_the_legal_anchor_of_a_reused_run_id_is_still_proved`、
+`test_the_late_cancellation_of_an_older_generation_is_still_kept` ✓。
+
+## 79.8 限制（**动态全 NOT_RUN**）
+
+- 本节新增字节**动态全 NOT_RUN**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未动真实 FS / kernel / Host / media / R6、未 capture、未联网、未付费、未碰 J 盘 ⇒ **不是 PASS** ✓；
+- **不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；
+- 旧 071/072 绿**不代**本轮新字节 ⇒ **L2 仍 REQUEST_CHANGES** ✓；
+- 待 MAIN 静态核完再发 **073 具名 grant** ⇒ **本轮不自行运行、不生成 capture** ✓；
+- **如实标注**：桥接的**资格**（`case_qualified`）与**发布**（`run-admitted`）在本轮**只经静态推理**，
+  真实的首拒文案、事件数、收据字节、探针读取数**都还没有被观测过** ⇒ 073 之前一律按 `NOT_RUN` 对待 ✓。
+
+## 79.9 本轮三条改动路径 SHA256
+
+| 路径 | SHA256 | 字节 |
+|---|---|---|
+| `tests/process/test_delivery_handoff.py` | 见交还正文 | — |
+| `docs/process/proc-0/OWN_L2_REPAIR_REPORT.md` | **自引用**：本行写入后本文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+| `docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` | **自引用**：本行写入后该文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+
+（未改的三条：`tools/run-delivery.py` = `0d0b3375cfe5e33cae4f41ccb8a7d55c9485ff2d33e8e1334812a160c1429719`、
+`tools/check-delivery-spec.py` = `aa932d706b1ecfb65a26cf29ab74598d81c877e498d78f8be3709dd9f2e286e3`、
+`tests/process/test_delivery_admission.py` = `ce3c9e9e3f07768e65bdaa7337fbf3e683ebf9d8c83f1516f0a819b9a6287f8c` ✓）

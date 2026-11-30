@@ -8625,6 +8625,170 @@ class ChainCase(unittest.TestCase):
                         "the current slot holds the anchor of that event: %s" % state)
         return state
 
+    def a_reused_allocation(self, basename):
+        """The allocation of a run that reuses one run id in a later generation.
+
+        The run has a capture and a run id of its own, so that no file ever
+        books that run id twice and the file of the package is never
+        written again.
+        """
+        return {"basename": basename, "command_id": "helper0",
+                "run_id": "chain-run-reused", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def a_bridge_allocation(self):
+        """The allocation of the run that really takes the slot over.
+
+        The bridge is a run of **another** run id with a capture of its own.
+        It is the run that replaces the slot between the two reservations
+        of the reused run id: the reservation of the reused run id that
+        comes after it is then a reservation of another run and not a
+        second reservation of the same one.
+        """
+        return {"basename": "chain-bridge-001", "command_id": "helper0",
+                "run_id": "chain-run-bridge", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def a_bridge_slot(self):
+        """The authorised slot of the bridge run.
+
+        The bridge really publishes, so its run must be qualified by a slot
+        that names the same case, the same command, the same capture and
+        the same run.  The expected failure of the chain is not reused
+        here: the bridge is a run that succeeds.
+        """
+        return {"slot_id": "L3_BRIDGE", "approved_stage_release": "SELF",
+                "command_id": "helper0", "capture_basename": "chain-bridge-001",
+                "run_id": "chain-run-bridge", "level": "TOOL_RUNTIME",
+                "expected_inner_exit": 0, "expected_failure_requirement": None}
+
+    def a_reused_slot(self, basename):
+        """The authorised slot of the run that reuses a run id.
+
+        The reused run never has a child, so it is never published and it
+        never writes a credential.  Its slot is registered anyway: it is
+        the case binding of the run and it names the same command, the
+        same capture and the same run.
+        """
+        return {"slot_id": "L3_REUSED", "approved_stage_release": "SELF",
+                "command_id": "helper0", "capture_basename": basename,
+                "run_id": "chain-run-reused", "level": "TOOL_RUNTIME",
+                "expected_inner_exit": 0, "expected_failure_requirement": None}
+
+    def a_ticket_file(self, release_id, generation, allocations, slots):
+        """A release file of its own that books the given allocations.
+
+        The file of the package is never written again: this file is a
+        copy of it with its own release id, its own generation and its own
+        allocations, and it is written once.
+        """
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        release = dict(stage)
+        release["release_id"] = release_id
+        release["generation"] = generation
+        release["capture_allocations"] = list(allocations)
+        release["case_bindings"] = {
+            "PROC0-13": {"required_evidence": list(slots), "alternatives": []}}
+        path = self.root / (release_id + ".json")
+        path.write_text(json.dumps(release, indent=2, sort_keys=True))
+        return path, sha256_of(path)
+
+    def rebind_the_authority_to(self, path, release_sha):
+        """The authority takes the binding of that ticket with an explicit rebind."""
+        rebind_args = argparse.Namespace(
+            release=str(path), expected_release_sha256=release_sha,
+            owner_task=self.owner_task)
+        runner.command_rebind(rebind_args)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        self.assertEqual(state.get("bound_release_sha256"), release_sha,
+                         "the authority is bound to that ticket: %s" % state)
+        return state
+
+    def run_a_no_child_run_of(self, path, release_sha, run_id, basename):
+        """A real run of that ticket that never creates a child.
+
+        The child is never created: the producer commits the slim no child
+        terminal and the slot of that run holds the anchor of that event.
+        The anchor is read back from the disk: the test never writes an
+        anchor of its own.
+        """
+        args = argparse.Namespace(
+            release=str(path), expected_release_sha256=release_sha,
+            owner_task=self.owner_task, command_id="helper0", run_id=run_id)
+        failure = None
+        with mock.patch.object(runner.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            try:
+                runner.command_run(args)
+            except runner.AdmissionError as error:
+                failure = error
+        self.assertIsNotNone(failure, "the run never had a child")
+        self.assertEqual(failure.reason, "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % failure.detail)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), run_id,
+                         "the current slot is the slot of that run: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "NO_CHILD",
+                         "the current slot holds the resource of that run: %s" % state)
+        self.assertEqual(slot.get("capture_basename"), basename,
+                         "the current slot holds the capture of that run: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the current slot holds the anchor of that event: %s" % state)
+        return dict(anchor)
+
+    def run_the_bridge_of(self, path, release_sha):
+        """A real run of another run id that really publishes and takes the slot over.
+
+        The bridge is the ordinary successful run of this project: the
+        helper that passes, with its own inner exit and its own log.  The
+        expected failure of the chain is not reused here: the bridge
+        succeeds and it publishes.
+        """
+        self.fake.inner_exit = 0
+        self.fake.log_text = "ADMISSION_HELPER_PASS\n"
+        args = argparse.Namespace(
+            release=str(path), expected_release_sha256=release_sha,
+            owner_task=self.owner_task, command_id="helper0",
+            run_id="chain-run-bridge")
+        try:
+            payload = runner.command_run(args)
+        except runner.AdmissionError as error:
+            self.fail("the bridge run was refused: %s" % error.detail)
+        finally:
+            self.fake.inner_exit = 0
+            self.fake.log_text = "chain log\n"
+        self.assertTrue(payload.get("admitted"),
+                        "the bridge really publishes: %s" % payload)
+        self.assertEqual(payload.get("admission"), "READY",
+                         "the bridge really publishes: %s" % payload)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), "chain-run-bridge",
+                         "the bridge really took the slot over: %s" % state)
+        self.assertEqual(slot.get("publication"), "COMMITTED",
+                         "the bridge really published: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "CLEAN",
+                         "the bridge really settled its resource: %s" % state)
+        self.assertEqual(payload.get("inner_exit"), 0,
+                         "the bridge really ran the passing helper: %s" % payload)
+        return payload
+
+    def the_reservations_of(self, run_id):
+        """Every committed reservation of that run id, in the order of the journal."""
+        records, _problems = checker.read_journal_events(self.project)
+        return [record for record in records
+                if record.get("action") == "run-starting"
+                and (record.get("detail") or {}).get("run_id") == run_id]
+
+    def the_receipt_path_of(self, run_id):
+        """The path of the receipt of that run in the state root of this project."""
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        return Path(stage["state_root"]) / runner.RECEIPTS_DIRNAME / (run_id + ".json")
+
     def receipts_of_the_package(self):
         """The receipt of every run that the stage release of this project books.
 
@@ -8664,6 +8828,41 @@ class ChainCase(unittest.TestCase):
             "journal": (self.authority_dir() / "journal.jsonl").read_bytes(),
             "receipts": self.snapshot_of_the_receipts(receipts),
         }
+
+    def the_published_receipts_of_the_package(self):
+        """The receipts of the two published runs of the package, as they are now.
+
+        The existence of a receipt is a fact of its own: the receipt of a
+        run that was really published is a file and its bytes can be read.
+        It is never defaulted to an absence, and the two facts are kept
+        apart: a receipt that is not there and a receipt whose bytes could
+        not be read never collapse into one value.
+        """
+        receipts = self.receipts_of_the_package()
+        published = {}
+        for run_id in ("chain-run-pass", "chain-run-fail"):
+            path = receipts.get(run_id)
+            published[run_id] = (bool(path is not None and path.is_file()),
+                                 path.read_bytes() if path is not None and path.is_file()
+                                 else None)
+        return published
+
+    def assert_the_published_receipts_are_there(self, published, label):
+        """Every published receipt of the package is a file with readable bytes.
+
+        The bytes of a receipt that could not be read are never allowed to
+        pass for the bytes of a receipt that is not there: the existence
+        and the bytes are two facts and both of them are proved here.
+        """
+        self.assertEqual(sorted(published), ["chain-run-fail", "chain-run-pass"],
+                         "the two published runs of the package are the ones that "
+                         "are sampled: %s" % published)
+        for run_id, (existed, blob) in sorted(published.items()):
+            self.assertTrue(existed,
+                            "the receipt of %s is there %s: %s" % (run_id, label, published))
+            self.assertIsNotNone(blob,
+                                 "the receipt of %s is readable %s: %s"
+                                 % (run_id, label, published))
 
     def assert_the_refused_check_wrote_nothing(self, actual, broken_state,
                                                 original_journal, original_receipts):
@@ -8719,7 +8918,22 @@ class ChainCase(unittest.TestCase):
             extra_allocations=[self.a_no_child_allocation()])
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the old package is really verifiable before it is broken")
+        # The receipts of the two published runs are sampled **before** the
+        # append: their existence and their bytes are facts of their own
+        # and they are never defaulted to an absence.
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
         self.run_a_no_child_run()
+        # The append is over and the injection is not made yet: the two
+        # receipts of the old package are sampled again, on their own, and
+        # they are compared with the bytes of before the append.
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
         state_path = self.authority_dir() / "state.json"
         journal_path = self.authority_dir() / "journal.jsonl"
         original = self.the_facts_of_the_authority()
@@ -8748,6 +8962,13 @@ class ChainCase(unittest.TestCase):
             journal_path.write_bytes(original_journal)
         self.assert_the_refused_check_wrote_nothing(
             actual, broken_state, original_journal, original_receipts)
+        # The baseline of the refused check is not a false proof: the two
+        # receipts of the old package are the ones that were really there
+        # before the append and their bytes are the bytes of that moment.
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
         # A run that never had a child has no receipt at all and that
         # absence is a fact of its own.
         self.assertEqual(original_receipts.get("chain-run-nochild"), (False, None),
@@ -8937,7 +9158,22 @@ class ChainCase(unittest.TestCase):
             extra_allocations=[self.a_live_allocation()])
         self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
                          "the old package is really verifiable before it is broken")
+        # The receipts of the two published runs are sampled **before** the
+        # append: their existence and their bytes are facts of their own
+        # and they are never defaulted to an absence.
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
         self.run_a_live_run_in_this_project()
+        # The append is over and the injection is not made yet: the two
+        # receipts of the old package are sampled again, on their own, and
+        # they are compared with the bytes of before the append.
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
         state_path = self.authority_dir() / "state.json"
         journal_path = self.authority_dir() / "journal.jsonl"
         original = self.the_facts_of_the_authority()
@@ -8966,6 +9202,13 @@ class ChainCase(unittest.TestCase):
             journal_path.write_bytes(original_journal)
         self.assert_the_refused_check_wrote_nothing(
             actual, broken_state, original_journal, original_receipts)
+        # The baseline of the refused check is not a false proof: the two
+        # receipts of the old package are the ones that were really there
+        # before the append and their bytes are the bytes of that moment.
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
         # A run that never had a child has no receipt at all and that
         # absence is a fact of its own.
         self.assertEqual(original_receipts.get("chain-run-live"), (False, None),
@@ -8978,6 +9221,210 @@ class ChainCase(unittest.TestCase):
         self.assertTrue(any("the command of the current slot is not a name" in problem
                             for problem in problems),
                         "the broken field is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+
+    def test_the_checker_refuses_an_anchor_of_an_older_generation(self):
+        """The anchor of the current slot must be the terminal of this reservation.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then the reused run id is reserved twice in two later
+        generations and a run of **another** run id takes the slot over
+        between the two reservations.
+
+        The bridge matters: the identity relation of the commit refuses a
+        transaction that takes over the slot of the **same** run in
+        another generation, so a second reservation of that run id could
+        never be reached without a run of another run id in between.  The
+        bridge is that run: it really publishes and it really replaces the
+        slot.  The first reservation of the reused run id never created a
+        child and the second one never created a child either, so the
+        authority holds two real no child anchors of that one run id, and
+        the current slot holds the terminal of the **second** reservation.
+
+        Only the anchor object of the current slot is replaced by the
+        anchor of the older generation: the event id and the sequence are
+        the two real values of that older event and they are replaced as a
+        pair.  The journal, the head, the two published slots and the
+        whole package keep their bytes.
+
+        The run id of a ticket may be used again by a later generation, so
+        a terminal that carries that run id is not the terminal of the
+        reservation that the current slot holds.  The checker refuses the
+        package through the global history gate of the authority, it names
+        the broken relation and it reads no piece of the evidence of the
+        old package below that refusal.
+
+        The facts of the tested path are collected **before** the cleanup
+        restores the authority.  The receipts of the two published runs
+        are sampled before the append, after the append and after the
+        refused check: their existence and their bytes are three facts and
+        none of them is ever defaulted to an absence.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain()
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        # The receipts of the two published runs are sampled **before** the
+        # append: their existence and their bytes are facts of their own
+        # and they are never defaulted to an absence.
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        # The first ticket of the reused run id: the run is really reserved
+        # and its child is never created, so the authority holds a real no
+        # child anchor of that run id.
+        ticket_a_path, ticket_a_sha = self.a_ticket_file(
+            "CHAIN_REUSED_A", 2, [self.a_reused_allocation("chain-reuse-001")],
+            [self.a_reused_slot("chain-reuse-001")])
+        self.rebind_the_authority_to(ticket_a_path, ticket_a_sha)
+        older = self.run_a_no_child_run_of(ticket_a_path, ticket_a_sha,
+                                           "chain-run-reused", "chain-reuse-001")
+        # The second ticket books **two** allocations: the bridge and the
+        # reused run id.  The bridge is a run of another run id that really
+        # publishes and really takes the slot over; it is what makes the
+        # reservation of the reused run id that follows it a reservation of
+        # another run and not a second reservation of the same one.  The
+        # ticket is written once and it is never written again.
+        ticket_c_path, ticket_c_sha = self.a_ticket_file(
+            "CHAIN_REUSED_C", 3,
+            [self.a_bridge_allocation(), self.a_reused_allocation("chain-reuse-002")],
+            [self.a_bridge_slot(), self.a_reused_slot("chain-reuse-002")])
+        self.rebind_the_authority_to(ticket_c_path, ticket_c_sha)
+        self.run_the_bridge_of(ticket_c_path, ticket_c_sha)
+        # The receipt of the bridge is sampled right after that run and
+        # before the injection: it is the proof that the bridge really
+        # published and it is the baseline of the refused check.
+        bridge_receipt = self.the_receipt_path_of("chain-run-bridge")
+        self.assertTrue(bridge_receipt.is_file(),
+                        "the bridge really published and wrote its receipt: %s"
+                        % bridge_receipt)
+        bridge_receipt_before = bridge_receipt.read_bytes()
+        newer = self.run_a_no_child_run_of(ticket_c_path, ticket_c_sha,
+                                           "chain-run-reused", "chain-reuse-002")
+        # The premise is proved: the reused run id was really reserved
+        # twice, by two different captures, the bridge really took the slot
+        # over between them, and the current slot holds the terminal of the
+        # **second** reservation of that run id.
+        reservations = self.the_reservations_of("chain-run-reused")
+        self.assertEqual(len(reservations), 2,
+                         "the reused run id was really reserved twice: %s" % reservations)
+        self.assertEqual((reservations[0].get("detail") or {}).get("basename"),
+                         "chain-reuse-001",
+                         "the first reservation has its own capture: %s" % reservations[0])
+        self.assertEqual((reservations[1].get("detail") or {}).get("basename"),
+                         "chain-reuse-002",
+                         "the second reservation has its own capture: %s" % reservations[1])
+        bridge_reservations = self.the_reservations_of("chain-run-bridge")
+        self.assertEqual(len(bridge_reservations), 1,
+                         "the bridge was really reserved once: %s" % bridge_reservations)
+        self.assertGreater(reservations[1].get("sequence"),
+                           bridge_reservations[0].get("sequence"),
+                           "the second reservation of the reused run id comes after the "
+                           "bridge: %s" % reservations)
+        self.assertNotEqual(reservations[0].get("event_id"),
+                            reservations[1].get("event_id"),
+                            "the two reservations of that run id are two events: %s"
+                            % reservations)
+        records, _problems = checker.read_journal_events(self.project)
+        no_child = [record for record in records
+                    if record.get("action") == "run-no-child"
+                    and (record.get("detail") or {}).get("run_id") == "chain-run-reused"]
+        self.assertEqual(len(no_child), 2,
+                         "the reused run id really closed twice without a child: %s"
+                         % records)
+        self.assertGreater(no_child[1].get("sequence"),
+                           reservations[1].get("sequence"),
+                           "the second terminal comes after the second reservation: %s"
+                           % no_child)
+        self.assertGreater(newer.get("sequence"), older.get("sequence"),
+                           "the second anchor is the later one")
+        self.assertNotEqual(newer.get("event_id"), older.get("event_id"),
+                            "the two anchors are two different events")
+        self.assertGreater(newer.get("sequence"), reservations[1].get("sequence"),
+                           "the anchor of the current slot is the terminal of its own "
+                           "reservation")
+        self.assertLess(older.get("sequence"), reservations[1].get("sequence"),
+                        "the anchor of the older generation is before the reservation "
+                        "of the current slot: that is the defect under test")
+        # The append is over and the injection is not made yet: the two
+        # receipts of the old package are sampled again, on their own, and
+        # they are compared with the bytes of before the append.
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        # The healthy anchor of the current slot keeps the old package
+        # verifiable and the checker really reads its evidence.
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy anchor: %s"
+                         % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        # Only the anchor object of the current slot is replaced by the
+        # anchor of the older generation.
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        broken = json.loads(original_state.decode("utf-8"))
+        slot = dict(broken.get("slot") or {})
+        slot["terminal"] = {"event_id": older.get("event_id"),
+                            "sequence": older.get("sequence")}
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        broken_state = state_path.read_bytes()
+        try:
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        # The baseline of the refused check is not a false proof: the two
+        # receipts of the old package are the ones that were really there
+        # before the append and their bytes are the bytes of that moment.
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        # The run that reused the run id never had a child and it has no
+        # receipt at all: that absence is a fact of its own.
+        reused_receipt = self.the_receipt_path_of("chain-run-reused")
+        self.assertFalse(reused_receipt.exists(),
+                         "the run that never had a child has no receipt: %s"
+                         % reused_receipt)
+        # The bridge really published: it has a receipt of its own and the
+        # refused check did not touch it.
+        self.assertTrue(bridge_receipt.is_file(),
+                        "the bridge really published and wrote its receipt: %s"
+                        % bridge_receipt)
+        self.assertEqual(bridge_receipt.read_bytes(), bridge_receipt_before,
+                         "the refused check wrote no byte of the receipt of the bridge")
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the slot terminal anchor does not name a terminal "
+                            "after the reservation of that run" in problem
+                            for problem in problems),
+                        "the broken relation is named: %s" % problems)
         self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
                          "no evidence of the old package is read below the refusal: %s"
                          % read_paths)

@@ -2326,13 +2326,22 @@ def the_reservation_of(slot, records):
 
     A run is reserved by a run-starting event that names its run, its
     command and its capture.  The reservation of the **current** run of a
-    slot is the last one of those: the run id of a ticket may be reused
-    by a later generation, and only the reservation of that later run
-    says which run the slot really holds.  A terminal of an earlier
-    generation that carries the same run id is not the terminal of this
-    slot and it does not close this run.
+    slot is the **last** run-starting event of that run id: the run id of
+    a ticket may be reused by a later generation, and only the last
+    reservation of that run id says which run the slot really holds.
+
+    The identity of that reservation is then **proved** against the slot:
+    the command and the capture of the reservation are the ones of the
+    slot.  A reservation that does not prove that identity is no
+    reservation at all, so that a damaged field of the slot can never be
+    masked by an older match that would hide the current reservation
+    behind it.  The caller fails closed on that absence and it never
+    falls back to an older reservation.
+
+    A terminal of an earlier generation that carries the same run id is
+    not the terminal of this slot and it does not close this run.
     """
-    reservation = None
+    candidate = None
     for record in records or []:
         if record.get("action") != "run-starting":
             continue
@@ -2341,12 +2350,16 @@ def the_reservation_of(slot, records):
             continue
         if detail.get("run_id") != slot.get("run_id"):
             continue
-        if detail.get("command_id") != slot.get("command_id"):
-            continue
-        if detail.get("basename") != slot.get("capture_basename"):
-            continue
-        reservation = record
-    return reservation
+        candidate = record
+    if candidate is None:
+        return None
+    detail = candidate.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    if detail.get("command_id") != slot.get("command_id"):
+        return None
+    if detail.get("basename") != slot.get("capture_basename"):
+        return None
+    return candidate
 
 
 def late_cancel_request_problems(record, requests):
@@ -3055,6 +3068,27 @@ def validate_slot_anchor(state, records):
     record = records[sequence - 1]
     if record.get("event_id") != event_id:
         problems.append("the slot terminal anchor names another event")
+    # The anchor of the slot must be the terminal of the run that **this**
+    # slot holds.  The reservation of that run is the boundary: the run id
+    # of a ticket may be reused by a later generation, so a terminal that
+    # carries the same run id is not the terminal of this reservation.  The
+    # boundary is proved on the very prefix that is proved here, it is
+    # never read from another prefix and it is never derived from the
+    # terminal itself.
+    reservation = the_reservation_of(slot, records)
+    if reservation is None:
+        # The reservation of this slot cannot be proved: the identity of the
+        # slot does not agree with the reservation of its run.  The anchor
+        # is refused instead of being proved against an older reservation
+        # that would hide the current one behind a damaged field.
+        problems.append("the reservation of the current slot cannot be proved")
+    else:
+        reservation_sequence = reservation.get("sequence")
+        if not _is_strict_int(reservation_sequence):
+            problems.append("the reservation of the current slot has no sequence")
+        elif reservation_sequence >= sequence:
+            problems.append("the slot terminal anchor does not name a terminal "
+                            "after the reservation of that run")
     if slot.get("publication") in ("PENDING", "COMMITTED"):
         # The current slot of the authority is a fact of its own: a slot
         # whose publication is open or committed is bound to the terminal of

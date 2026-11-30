@@ -12212,5 +12212,621 @@ class RunnerCase(unittest.TestCase):
             journal_path.write_bytes(original_journal)
 
 
+    # ------------------------------------------------------------------
+    # P072-01: the anchor of the current slot must be the terminal of
+    # the reservation that this slot holds
+    # ------------------------------------------------------------------
+
+    def the_reused_run_id_premise(self, ready_for_a_run=False,
+                                  late_cancel_of_the_first=False):
+        """Three real tickets on one authority and two real no child anchors.
+
+        The first ticket books the run ``run-a`` with the capture
+        ``capture-a``; its child is never created, so the producer commits
+        a slim no child terminal and the slot of that run holds the anchor
+        of that very event.  The second ticket books another run with a
+        capture of its own and that run really publishes: it takes the
+        authority and it replaces the slot.  The third ticket is a higher
+        generation that books the **same run id** as the first one with a
+        new capture; its child is never created either, so the authority
+        holds a second real no child anchor of the same run id.
+
+        Every ticket is a file of its own and none of them is written
+        again by a later ticket.  Both anchors are read back from the
+        disk: the test never writes an anchor of its own.
+
+        With ``ready_for_a_run`` the premise takes one more ticket and
+        one more rebind and nothing else: the admission of the authority
+        is READY again and the slot of the third ticket still holds its
+        own anchor, so that the run entry reaches the transaction that
+        proves the anchor of the slot.
+        """
+        ticket_a_path = self.root / "TICKET_A.json"
+        self.release_path = ticket_a_path
+        first = self.make_a_legal_ticket("PROC0_TEST_TICKET_A", 1, "run-a", "capture-a",
+                                          "ticket-a")
+        self.write_release(first)
+        ticket_a_sha = self.release_sha
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run of the first ticket never had a child: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        anchor_a = dict((state.get("slot") or {}).get("terminal") or {})
+        self.assertTrue(anchor_a.get("event_id"),
+                        "the first ticket holds a real anchor: %s" % state)
+        self.assertTrue(run_delivery._is_strict_int(anchor_a.get("sequence")),
+                        "the first anchor names a strict sequence: %s" % anchor_a)
+        if late_cancel_of_the_first:
+            # The late cancellation of the first ticket is made while that
+            # ticket is the current one: it is legal then and it is legal
+            # later, when a later ticket has taken the authority.
+            code, payload = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 0,
+                             "the late cancellation of the first ticket is "
+                             "recorded: %s" % payload)
+            self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                             "the late cancellation of that terminal is recorded: %s"
+                             % payload)
+            requests = self.state().get("late_cancel_requests") or []
+            self.assertEqual(len(requests), 1,
+                             "the authority keeps the one request: %s" % requests)
+            self.assertEqual(requests[0].get("terminal_event_id"),
+                             anchor_a.get("event_id"),
+                             "the request names the anchor of the first ticket: %s"
+                             % requests[0])
+        # The second ticket: another run that really publishes and that
+        # really replaces the slot of the authority.
+        ticket_b_path = self.root / "TICKET_B.json"
+        self.release_path = ticket_b_path
+        second = self.make_a_legal_ticket("PROC0_TEST_TICKET_B", 2, "run-b", "capture-b",
+                                           "ticket-b")
+        self.write_release(second)
+        ticket_b_sha = self.release_sha
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the second ticket takes the authority: %s" % payload)
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-b")
+        self.assertEqual(code, 0, "the run of the second ticket really publishes: %s" % payload)
+        self.assertTrue(payload.get("admitted"),
+                        "the run of the second ticket is admitted: %s" % payload)
+        self.assertEqual((self.state().get("slot") or {}).get("run_id"), "run-b",
+                         "the slot is the one of the second run: %s" % self.state())
+        # The third ticket: the same run id as the first one, a new capture.
+        ticket_c_path = self.root / "TICKET_C.json"
+        self.release_path = ticket_c_path
+        third = self.make_a_legal_ticket("PROC0_TEST_TICKET_C", 3, "run-a", "capture-c",
+                                          "ticket-c")
+        self.write_release(third)
+        ticket_c_sha = self.release_sha
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the third ticket takes the authority: %s" % payload)
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run of the third ticket never had a child: %s" % payload)
+        self.assertEqual(payload["reason"], "POPEN_FAILED_NO_CHILD",
+                         "the reason of that run is named: %s" % payload)
+        state = self.state()
+        anchor_c = dict((state.get("slot") or {}).get("terminal") or {})
+        self.assertTrue(anchor_c.get("event_id"),
+                        "the third ticket holds a real anchor: %s" % state)
+        self.assertTrue(run_delivery._is_strict_int(anchor_c.get("sequence")),
+                        "the third anchor names a strict sequence: %s" % anchor_c)
+        self.assertNotEqual(anchor_c.get("event_id"), anchor_a.get("event_id"),
+                            "the two anchors are two different events: %s" % state)
+        self.assertGreater(anchor_c.get("sequence"), anchor_a.get("sequence"),
+                           "the second anchor is the later one: %s" % state)
+        premise = {
+            "ticket_a": (ticket_a_path, ticket_a_sha),
+            "ticket_b": (ticket_b_path, ticket_b_sha),
+            "ticket_c": (ticket_c_path, ticket_c_sha),
+            "anchor_a": anchor_a,
+            "anchor_c": anchor_c,
+        }
+        if not ready_for_a_run:
+            return premise
+        # One more ticket and one more rebind: the admission of the
+        # authority is READY again and the slot of the third ticket still
+        # holds its own anchor.  The fourth ticket books a run of its own:
+        # a run of the same id would be refused by the identity relation
+        # of the commit before the anchor of the slot is proved at all.
+        ticket_d_path = self.root / "TICKET_D.json"
+        self.release_path = ticket_d_path
+        fourth = self.make_a_legal_ticket("PROC0_TEST_TICKET_D", 4, "run-d", "capture-d",
+                                           "ticket-d")
+        self.write_release(fourth)
+        premise["ticket_d"] = (ticket_d_path, self.release_sha)
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the fourth ticket takes the authority: %s" % payload)
+        state = self.state()
+        self.assertEqual(state.get("admission"), "READY",
+                         "the authority is executable again: %s" % state)
+        self.assertEqual((state.get("slot") or {}).get("terminal"), anchor_c,
+                         "the slot of the third ticket still holds its own anchor: %s" % state)
+        return premise
+
+    def replace_the_anchor_of_the_current_slot(self, anchor):
+        """Replace the whole anchor object of the current slot with another one.
+
+        The anchor is written as a pair: the event id and the sequence of
+        one real event.  Nothing else of the slot, of the state, of the
+        journal or of the tickets changes, so the refusal that follows is
+        the refusal of that one relation and not of a broken history.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        slot = dict(original.get("slot") or {})
+        slot["terminal"] = {"event_id": anchor.get("event_id"),
+                            "sequence": anchor.get("sequence")}
+        broken = dict(original)
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_reservation_of_the_current_run(self):
+        """The last reservation of the run of the current slot, as it is committed."""
+        state = self.state()
+        run_id = (state.get("slot") or {}).get("run_id")
+        records = run_delivery.read_journal(self.authority)
+        starting = [record for record in records
+                    if record.get("action") == "run-starting"
+                    and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertTrue(starting, "the run of the slot was reserved: %s" % records)
+        return starting[-1]
+
+    def test_a_no_child_anchor_of_an_older_generation_is_refused(self):
+        """The anchor of the current slot must be the terminal of this reservation.
+
+        The premise is the real one: three real tickets on one authority.
+        The first ticket books the run ``run-a`` and its child is never
+        created, so the authority holds a real no child anchor of that
+        run.  The second ticket really publishes another run.  The third
+        ticket books the **same run id** again with a new capture and its
+        child is never created either, so the authority holds a second
+        real no child anchor of the same run id.
+
+        Only the anchor object of the current slot is replaced by the
+        anchor of the older generation: the event id and the sequence are
+        the two real values of that older event and they are replaced as a
+        pair.  Every other fact of the slot, of the state and of the
+        journal keeps its value.
+
+        The run id of a ticket may be used again by a later generation, so
+        a terminal that carries that run id is not the terminal of the
+        reservation that the current slot holds.  The status reports the
+        broken relation and the authority is not healthy because of it.
+        """
+        premise = self.the_reused_run_id_premise()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.replace_the_anchor_of_the_current_slot(
+            premise["anchor_a"])
+        try:
+            # The mutation is proved: the anchor is the only thing that
+            # changed and every other field keeps its value.
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual(broken.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % broken)
+            for field, value in original.items():
+                if field == "slot":
+                    continue
+                self.assertEqual(broken.get(field), value,
+                                 "the field %s of the state is untouched" % field)
+            for field, value in (original.get("slot") or {}).items():
+                if field == "terminal":
+                    continue
+                self.assertEqual((broken.get("slot") or {}).get(field), value,
+                                 "the field %s of the slot is untouched" % field)
+            self.assertEqual((broken.get("slot") or {}).get("terminal"),
+                             {"event_id": premise["anchor_a"].get("event_id"),
+                              "sequence": premise["anchor_a"].get("sequence")},
+                             "the anchor is the one of the older event: %s" % broken)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the journal was not touched")
+            # The status of that authority is not healthy: the relation is
+            # broken and the status names it.
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status is read only and it succeeds")
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is not executable: %s" % status)
+            self.assertEqual(status.get("blocked_reason"), "AUTHORITY_HISTORY_UNRESOLVED",
+                             "the history of that authority is unresolved: %s" % status)
+            problems = status.get("history_problems") or []
+            self.assertTrue(any("the slot terminal anchor does not name a terminal "
+                                "after the reservation of that run" in problem
+                                for problem in problems),
+                            "the broken relation is named: %s" % problems)
+            # The status is read only: it wrote nothing.
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+            self.assertFalse((self.authority / "lock").exists(),
+                             "the status leaves no barrier behind")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_late_cancel_is_not_bound_to_an_anchor_of_an_older_generation(self):
+        """A late cancellation is never bound to the terminal of an older generation.
+
+        The premise is the real one of the reused run id: three real
+        tickets, two real no child anchors of the same run id and a real
+        third slot that holds its own anchor.  Only the anchor object of
+        that slot is replaced by the anchor of the older generation.
+
+        The request of the third ticket is refused: the request would
+        name the terminal of the older generation and the history would
+        keep that request as a fact of a run that never closed.  No late
+        request is registered, no event is appended and no byte of the
+        state or of the journal moves.
+        """
+        premise = self.the_reused_run_id_premise()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.replace_the_anchor_of_the_current_slot(
+            premise["anchor_a"])
+        try:
+            code, refused = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 2, "the late cancellation is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the broken anchor refuses the request: %s" % refused)
+            problems = (refused.get("detail") or {}).get("problems") or []
+            self.assertTrue(any("the slot terminal anchor does not name a terminal "
+                                "after the reservation of that run" in problem
+                                for problem in problems),
+                            "the broken relation is named: %s" % refused)
+            # Nothing was written: the facts of the tested path are read
+            # before the fixture is restored.
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused request wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused request wrote no journal byte")
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertEqual(after.get("late_cancel_requests"),
+                             original.get("late_cancel_requests"),
+                             "no late request was registered: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending audit is left behind: %s" % after)
+            self.assertIsNone(after.get("write_lease"),
+                              "no write lease is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            self.assertFalse((self.authority / "lock").exists(),
+                             "the barrier of the refused request is released")
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("request-cancel-already-terminal", actions,
+                             "no late cancellation was written: %s" % actions)
+            for request in after.get("late_cancel_requests") or []:
+                self.assertNotEqual(request.get("terminal_event_id"),
+                                    premise["anchor_a"].get("event_id"),
+                                    "no request names the terminal of the older "
+                                    "generation: %s" % request)
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_broken_anchor_takes_no_write_lease(self):
+        """A broken anchor of the current slot takes no write lease.
+
+        The premise is the real one of the reused run id and only the
+        anchor object of the current slot is replaced by the anchor of the
+        older generation.  The write entry is refused: the lease would be
+        taken on a broken authority.  No lease is taken, no staged file is
+        left behind, the committed head does not move and the state keeps
+        the bytes of the broken baseline.
+        """
+        premise = self.the_reused_run_id_premise()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.replace_the_anchor_of_the_current_slot(
+            premise["anchor_a"])
+        try:
+            # The premise really holds an anchor of its own and the
+            # corruption really replaced it with another real event.
+            reservation = self.the_reservation_of_the_current_run()
+            self.assertNotEqual(reservation.get("sequence"),
+                                json.loads(broken_state.decode("utf-8"))
+                                .get("slot", {}).get("terminal", {}).get("sequence"),
+                                "the corrupted anchor is not the terminal of this "
+                                "reservation")
+            code, refused = self.cli("begin-write")
+            self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the broken anchor refuses the write: %s" % refused)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused write wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused write wrote no journal byte")
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertIsNone(after.get("write_lease"),
+                              "no write lease is left behind: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending audit is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            leftovers = sorted(path.name for path in self.authority.iterdir()
+                               if path.name not in ("state.json", "journal.jsonl"))
+            self.assertEqual(leftovers, [],
+                             "no staged file is left behind: %s" % leftovers)
+            self.assertFalse((self.authority / "lock").exists(),
+                             "the barrier of the refused write is released")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_broken_anchor_takes_no_rebind(self):
+        """A broken anchor of the current slot takes no new binding.
+
+        The premise is the real one of the reused run id and only the
+        anchor object of the current slot is replaced by the anchor of the
+        older generation.  A rebind of a higher generation is refused: the
+        binding of the authority would be moved by a transaction that
+        extends a broken history.  The binding keeps its value, the
+        committed head does not move and no event is appended.
+        """
+        premise = self.the_reused_run_id_premise()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.replace_the_anchor_of_the_current_slot(
+            premise["anchor_a"])
+        try:
+            # A ticket of its own with a higher generation: the rebind is
+            # not refused for the generation of the release.
+            rebinds_before = len([record for record in run_delivery.read_journal(self.authority)
+                                  if record.get("action") == "rebind"])
+            ticket_d_path = self.root / "TICKET_D.json"
+            self.release_path = ticket_d_path
+            fourth = self.make_a_legal_ticket("PROC0_TEST_TICKET_D", 4, "run-d",
+                                               "capture-d", "ticket-d")
+            self.write_release(fourth)
+            code, refused = self.cli("rebind")
+            self.assertEqual(code, 2, "the rebind is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the broken anchor refuses the rebind: %s" % refused)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused rebind wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused rebind wrote no journal byte")
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertEqual(after.get("bound_release_sha256"),
+                             original.get("bound_release_sha256"),
+                             "the binding of the authority did not move: %s" % after)
+            self.assertEqual(after.get("generation"), original.get("generation"),
+                             "the generation of the authority did not move: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending audit is left behind: %s" % after)
+            rebinds_after = len([record for record in run_delivery.read_journal(self.authority)
+                                 if record.get("action") == "rebind"])
+            self.assertEqual(rebinds_after, rebinds_before,
+                             "no rebind was written")
+            self.assertFalse((self.authority / "lock").exists(),
+                             "the barrier of the refused rebind is released")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_broken_anchor_starts_no_child(self):
+        """A broken anchor of the current slot starts no child.
+
+        The premise is the real one of the reused run id with one more
+        ticket: the authority is READY again and the slot of the third
+        ticket still holds its own anchor.  Only that anchor object is
+        replaced by the anchor of the older generation.
+
+        The run entry is refused by the transaction that proves the anchor
+        of the slot, and it is refused before any child is started: the
+        producer never creates the recorder of a run whose authority is
+        broken.
+        """
+        premise = self.the_reused_run_id_premise(ready_for_a_run=True)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        calls = len(self.fake.calls)
+        broken_state, original = self.replace_the_anchor_of_the_current_slot(
+            premise["anchor_a"])
+        try:
+            reservations = [record for record in run_delivery.read_journal(self.authority)
+                            if record.get("action") == "run-starting"]
+            code, refused = self.cli("run", "--command-id", "direct", "--run-id", "run-d")
+            self.assertEqual(code, 2, "the run is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the broken anchor refuses the run: %s" % refused)
+            self.assertEqual(len(self.fake.calls), calls,
+                             "no child was started: %s" % self.fake.calls)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused run wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused run wrote no journal byte")
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending audit is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            after_reservations = [record for record in run_delivery.read_journal(self.authority)
+                                  if record.get("action") == "run-starting"]
+            self.assertEqual(len(after_reservations), len(reservations),
+                             "no reservation was written: %s" % after_reservations)
+            self.assertFalse(any((record.get("detail") or {}).get("run_id") == "run-d"
+                                 for record in after_reservations),
+                             "the run of the fourth ticket was never reserved: %s"
+                             % after_reservations)
+            self.assertFalse((self.authority / "lock").exists(),
+                             "the barrier of the refused run is released")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_the_reservation_boundary_of_the_anchor_of_the_current_slot(self):
+        """The anchor of the current slot must be the terminal of this reservation.
+
+        One premise, one boundary, many cases.  The premise is the real one
+        of the reused run id and every case replaces exactly one fact of
+        the current slot:
+
+        - the anchor of an older generation of the same run id,
+        - the anchor of the reservation of the run itself,
+        - a run id that the authority never reserved,
+        - another command for the same run,
+        - another capture for the same run,
+        - the capture of the older generation of the same run, which an
+          older match of the reservation would hide behind it,
+        - and the anchor of the run itself, which is legal.
+
+        The legal case is proved as well: the boundary refuses what it must
+        refuse and it keeps what it must keep.  Every case is a single
+        fact of the slot and the journal of the authority is never
+        touched.
+        """
+        premise = self.the_reused_run_id_premise()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = json.loads(original_state.decode("utf-8"))
+        reservation = self.the_reservation_of_the_current_run()
+        self.assertTrue(run_delivery._is_strict_int(reservation.get("sequence")),
+                        "the reservation of the run names a strict sequence: %s" % reservation)
+        cases = [
+            ("the anchor of an older generation of the same run",
+             {"terminal": {"event_id": premise["anchor_a"].get("event_id"),
+                           "sequence": premise["anchor_a"].get("sequence")}},
+             "the slot terminal anchor does not name a terminal after the reservation "
+             "of that run"),
+            ("the anchor of the reservation of the run itself",
+             {"terminal": {"event_id": reservation.get("event_id"),
+                           "sequence": reservation.get("sequence")}},
+             "the slot terminal anchor does not name a terminal after the reservation "
+             "of that run"),
+            ("a run id that the authority never reserved",
+             {"run_id": "run-absent"},
+             "the reservation of the current slot cannot be proved"),
+            ("another command for the same run",
+             {"command_id": "direct-other"},
+             "the reservation of the current slot cannot be proved"),
+            ("another capture for the same run",
+             {"capture_basename": "capture-other"},
+             "the reservation of the current slot cannot be proved"),
+            ("the capture of the older generation of the same run",
+             {"capture_basename": "capture-a"},
+             "the reservation of the current slot cannot be proved"),
+        ]
+        try:
+            for label, mutation, named in cases:
+                with self.subTest(case=label):
+                    slot = dict(original.get("slot") or {})
+                    for field, value in mutation.items():
+                        slot[field] = value
+                    broken = dict(original)
+                    broken["slot"] = slot
+                    broken_bytes = json.dumps(broken, indent=2, sort_keys=True).encode("utf-8")
+                    state_path.write_bytes(broken_bytes)
+                    code, status = self.cli("status")
+                    self.assertEqual(code, 0, "the status is read only: %s" % status)
+                    problems = status.get("history_problems") or []
+                    self.assertTrue(problems,
+                                    "the broken relation is reported: %s" % status)
+                    self.assertTrue(any(named in problem for problem in problems),
+                                    "the broken relation is named: %s" % problems)
+                    self.assertNotEqual(status.get("admission"), "READY",
+                                        "the authority is not executable: %s" % status)
+                    self.assertEqual(state_path.read_bytes(), broken_bytes,
+                                     "the status wrote no state byte")
+                    self.assertEqual(journal_path.read_bytes(), original_journal,
+                                     "the status wrote no journal byte")
+            # The legal anchor of the run is kept: the boundary refuses
+            # nothing when the slot holds its own terminal.
+            state_path.write_bytes(original_state)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status is read only: %s" % status)
+            self.assertNotIn("history_problems", status,
+                             "the history of that authority has no problem: %s" % status)
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the authority is still blocked by the run that never "
+                                "had a child: %s" % status)
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_the_legal_anchor_of_a_reused_run_id_is_still_proved(self):
+        """The anchor of the current slot is legal and it still works.
+
+        The premise is the real one of the reused run id and nothing is
+        broken.  The late cancellation of the third ticket is recorded
+        against the anchor of that ticket and not against the anchor of
+        the older generation, and the write lease is granted after it.
+        The history of that authority has no problem at all.
+        """
+        premise = self.the_reused_run_id_premise()
+        anchor_c = premise["anchor_c"]
+        code, payload = self.cli("request-cancel", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the late cancellation is recorded: %s" % payload)
+        self.assertEqual(payload.get("result"), "ALREADY_TERMINAL",
+                         "the late cancellation of that terminal is recorded: %s" % payload)
+        state = self.state()
+        requests = state.get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1, "the authority keeps the one request: %s" % requests)
+        self.assertEqual(requests[0].get("terminal_event_id"), anchor_c.get("event_id"),
+                         "the request names the anchor of the third ticket: %s" % requests[0])
+        self.assertEqual(requests[0].get("terminal_sequence"), anchor_c.get("sequence"),
+                         "the request names the sequence of that anchor: %s" % requests[0])
+        self.assertNotEqual(requests[0].get("terminal_event_id"),
+                            premise["anchor_a"].get("event_id"),
+                            "the request does not name the anchor of the older generation")
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status is read only and it succeeds")
+        self.assertNotIn("history_problems", status,
+                         "the history of that authority has no problem: %s" % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is still blocked by the run that never had a "
+                         "child: %s" % status)
+        # The write lease is granted after the late cancellation: the anchor
+        # of the slot is the terminal of its own reservation.
+        code, payload = self.cli("begin-write")
+        self.assertEqual(code, 0, "the write entry is granted: %s" % payload)
+        self.assertIsNotNone(payload.get("write_lease"),
+                              "the lease of the write entry is real: %s" % payload)
+
+    def test_the_late_cancellation_of_an_older_generation_is_still_kept(self):
+        """A late cancellation that was legal when it was made is still legal.
+
+        The premise is the real one of the reused run id and the late
+        cancellation of the **first** ticket is made while that ticket is
+        the current one.  The second and the third ticket take the
+        authority after it, and the history of that authority is proved at
+        the end: the request of the older generation is still kept and the
+        boundary of the anchor does not deny a cancellation that was
+        really legal when it was made.
+        """
+        premise = self.the_reused_run_id_premise(late_cancel_of_the_first=True)
+        requests = self.state().get("late_cancel_requests") or []
+        self.assertEqual(len(requests), 1,
+                         "the request of the older generation is still kept: %s" % requests)
+        self.assertEqual(requests[0].get("terminal_event_id"),
+                         premise["anchor_a"].get("event_id"),
+                         "the request still names the terminal of the first ticket: %s"
+                         % requests[0])
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status is read only and it succeeds")
+        self.assertNotIn("history_problems", status,
+                         "the history of that authority has no problem: %s" % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the authority is still blocked by the run that never had a "
+                         "child: %s" % status)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
