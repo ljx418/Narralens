@@ -284,16 +284,16 @@ export class CreatedNativeWorkspaceService {
  /** The descriptor budget of this instance. It belongs to the service: the production
   *  of a cache entry draws from it, and a caller may not inject another one. */
  get descriptorPool():RetainedDescriptorPool{return this.#descriptorPool;}
- #bind(projectId:string,principalId:string):Binding{
+ #bind(projectId:string,principalId:string,livenessOnly=false):Binding{
   if(typeof projectId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(projectId)||typeof principalId!=='string'||!this.creation.ownsProject(projectId,principalId))throw new ProductError('NOT_FOUND','No owned created project');
   if(this.creation.origin(projectId)?.origin!=='created')throw conflict();
   const commit=this.revisions.activeCommit(projectId);
-  if(!commit||this.revisions.recoveryGate(projectId,0))throw conflict();
-  const state=this.revisions.compose(db=>db.prepare('SELECT revision,source_digest FROM project_state WHERE project_id=?').get(projectId));
-  if(Number(state?.revision)!==commit.revision||state?.source_digest!==commit.source_digest)throw conflict();
+  if(!commit||(!livenessOnly&&this.revisions.recoveryGate(projectId,0)))throw conflict();
+  const state=this.revisions.compose(db=>db.prepare('SELECT revision,source_digest,attention FROM project_state WHERE project_id=?').get(projectId));
+  if(state?.attention||Number(state?.revision)!==commit.revision||state?.source_digest!==commit.source_digest)throw conflict();
   return {project_id:projectId,principal_id:principalId,transaction_id:commit.transaction_id,snapshot_id:commit.snapshot_id,source_digest:commit.source_digest,revision:commit.revision};
  }
- #check(binding:Binding){if(this.#closing||this.#abort.signal.aborted)throw unavailable();if(!same(binding,this.#bind(binding.project_id,binding.principal_id)))throw conflict();}
+ #check(binding:Binding,livenessOnly=false){if(this.#closing||this.#abort.signal.aborted)throw unavailable();if(!same(binding,this.#bind(binding.project_id,binding.principal_id,livenessOnly)))throw conflict();}
  async #rootHandle():Promise<FileHandle>{
   return this.#rootPromise??=(async()=>{
    const path=runtimeRoot(this.#path),handle=await open(path,directoryFlags);
@@ -362,9 +362,19 @@ export class CreatedNativeWorkspaceService {
  /** Host-only delegate lease check: the exact issued object and directory identities,
   * not a client-supplied root or a fresh per-request copy of every large media asset. */
  isPrepared(view:PreparedNativeWorkspace):boolean {
+  return this.#isPrepared(view,false);
+ }
+ /** Host-only liveness of an already issued read-only copy and its selection.
+  * Pending publication does not change that independent old copy. Existing
+  * film/media reads may continue; new opens, source-proof acquisition and ACK
+  * publication still execute their separate strict recovery checks. */
+ isLivePrepared(view:PreparedNativeWorkspace):boolean {
+  return this.#isPrepared(view,true);
+ }
+ #isPrepared(view:PreparedNativeWorkspace,livenessOnly:boolean):boolean {
   try{
    const record=this.#prepared.get(view.project_id);if(!record||record.view!==view||!this.#root)return false;
-   this.#check(record.binding);
+   this.#check(record.binding,livenessOnly);
    const root=fstatSync(this.#root.fd),named=lstatSync(this.#path);
    if(!named.isDirectory()||named.isSymbolicLink()||named.dev!==root.dev||named.ino!==root.ino||realpathSync(this.#path)!==this.#path)return false;
    const held=fstatSync(record.directory.fd),path=fdPath(this.#root)+'/'+record.name,current=lstatSync(path);

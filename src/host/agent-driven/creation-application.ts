@@ -306,7 +306,7 @@ export class CreationApplication implements AgentHostApplication {
     transaction_id:commit.transaction_id,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,native_project_id:path[1]!});
    refs.set(path[1]!,workspace_ref);
   }
-  const isCurrent=()=>(this.#hostGeneration())===generation&&this.auth.isPrincipalActive(principal)&&this.nativeWorkspaces.isPrepared(prepared);
+  const isCurrent=()=>(this.#hostGeneration())===generation&&this.auth.isPrincipalActive(principal)&&this.nativeWorkspaces.isLivePrepared(prepared);
   const entry=this.#host.issueNativeEntry({project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,readWorkbench:()=>this.createdWorkbench.read(projectId,caller),readCaptions:binding=>this.nativeObservation.readCaptions(binding),ui:this.#uiDelegate(projectId,principal,generation),
    nativeObservation:{port:this.nativeObservation.service,project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,
     revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,

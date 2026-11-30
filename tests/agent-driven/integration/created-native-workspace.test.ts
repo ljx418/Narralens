@@ -1,6 +1,6 @@
 import {createServer} from 'node:http';
 import {OpenFilmStudioSupervisor} from '../../../src/host/m5/openfilm-studio-supervisor.js';
-import {it,expect} from 'vitest';
+import {it,expect,vi} from 'vitest';
 import {readFile,writeFile,readdir,stat,symlink,mkdir,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {CreatedNativeWorkspaceService} from '../../../src/host/agent-driven/created-native-workspace.js';
@@ -133,4 +133,26 @@ it('does not publish a preview when the actual native-open response races a prep
   await expect(supervisor.ensure(f.projectId,'response-version-window')).rejects.toMatchObject({code:'SOURCE_CHANGED'});
   expect((await stat(join(old.source_root.value,'.film','id'))).isFile()).toBe(true);expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
  }finally{await supervisor.close();proxy.closeAllConnections();await new Promise<void>((resolve,reject)=>proxy.close(error=>error?reject(error):resolve()));await f.close();}
+},60000);
+
+it('keeps the real issued observation selection alive during prepare while actual workspace reads and new opens remain gated',async()=>{
+ const f=await createdProjectFixture();let issued:Parameters<typeof f.host.issueNativeEntry>[0]|undefined;
+ const actual=f.host.issueNativeEntry.bind(f.host);const issue=vi.spyOn(f.host,'issueNativeEntry').mockImplementation(input=>{issued=input;return actual(input);});
+ try{
+  const response=await f.request('/api/ui/v1/projects/'+f.projectId+'/native-open',{},true);expect(response.status,await response.clone().text()).toBe(200);expect(issued?.nativeObservation).toBeTruthy();
+  const view=await f.app.nativeWorkspaces.prepare(f.projectId,f.owner),observation=issued!.nativeObservation!;
+  f.app.nativeObservation.service.sessionOpened({...observation,bridge_session_id:'observed-before-write'});
+  expect(f.app.nativeObservation.service.currentSelectionVersion(f.projectId)).toBe(0);
+  const c=f.host.coordinator,txn=c.beginTransaction({projectId:f.projectId,kind:'edit',requestJson:'{}',requestHash:'a'.repeat(64),baseRevision:f.commit.revision,correlationId:'selection-during-publication'});
+  c.preconditionsChecked(txn,f.commit.source_digest);c.stage(txn);c.validate(txn);c.prepare(txn);
+  expect(f.host.revisions.recoveryGate(f.projectId,0)).toBe(true);
+  expect(issued!.isCurrent()).toBe(true);expect(observation.isCurrent()).toBe(true);
+  expect(f.app.nativeObservation.service.currentSelectionVersion(f.projectId)).toBe(0);
+  expect(f.app.nativeWorkspaces.isPrepared(view)).toBe(false);expect(f.app.nativeWorkspaces.isLivePrepared(view)).toBe(true);
+  await expect(f.app.nativeWorkspaces.rootFor(f.projectId)).rejects.toMatchObject({code:'REVISION_CONFLICT'});
+  const reopening=await f.request('/api/ui/v1/projects/'+f.projectId+'/native-open',{},true);expect(reopening.status).toBe(409);expect(issue).toHaveBeenCalledTimes(1);
+  c.abort(txn,'DIAGNOSTIC_ABORT');expect(f.app.nativeWorkspaces.isPrepared(view)).toBe(true);
+  f.app.auth.revoke(f.ui.token);expect(issued!.isCurrent()).toBe(false);expect(()=>f.app.nativeObservation.service.currentSelectionVersion(f.projectId)).toThrow('NATIVE_OBSERVATION_SESSION_STALE');
+  expect(await readFile(join(f.authorRoot,'film.html'))).toEqual(f.authorBytes);expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
+ }finally{issue.mockRestore();await f.close();}
 },60000);

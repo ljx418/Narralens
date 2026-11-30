@@ -449,6 +449,10 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
   const [systemOpen, setSystemOpen] = useState(false);
   /** The one prepared-preview slot. There is never a second one. */
   const [preview, setPreview] = useState<PreparedPreview | null>(null);
+  const preparedPreviewFigure = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (preview !== null) preparedPreviewFigure.current?.scrollIntoView?.({ block: "center" });
+  }, [preview]);
   /** Whether the prepared media is playing right now. */
   const [previewPlaying, setPreviewPlaying] = useState(false);
   /** The reason a preview was refused, in the operator's words. */
@@ -1702,7 +1706,7 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
         <h3 id="m5-preview-title">准备预览</h3>
         <p className="nl-muted">候选内容用于审片，当前已保存内容以原生剪辑区为准；采用和加载状态见工作流与同步提示。</p>
         {preview === null ? null : (
-          <figure data-nl-prepared-preview={preview.part.kind}>
+          <figure ref={preparedPreviewFigure} data-nl-prepared-preview={preview.part.kind}>
             {preview.url === null ? (
               <PreparedTextView
                 contentType={preview.descriptor.content_type}
