@@ -75,6 +75,7 @@ export interface NativeSourceFixture {
 }
 
 export interface NativeSourceFixtureOptions {
+ readonly currentHostGeneration?:()=>number;
  /** The native project id the Host issued for the working copy. */
  readonly nativeProjectId?:string;
  /** A Host-private observation of the reader's own children: the real process and the
@@ -251,13 +252,13 @@ export async function nativeSourceFixture(options:NativeSourceFixtureOptions={})
   reader=new CreatedNativeSourceReader({authority:f.app.committedSnapshots,workspaces:service,library,
    // The ONE descriptor count of this instance: the two trees of a read and the
    // production of a cache entry draw from the same budget.
-   pool:service.descriptorPool,
+   pool:service.descriptorPool,currentHostGeneration:options.currentHostGeneration??(()=>1),
    ...(options.childEvents?{childEvents:options.childEvents}:{}),
    ...(options.closureOps?{closureOps:options.closureOps}:{}),
    ...(options.toolTransport?{toolTransport:options.toolTransport}:{})});
   const binding:NativeExpectedBinding={
    project_id:f.projectId,native_project_id:nativeProjectId,revision:applied.project_revision,snapshot_id:applied.snapshot_id,
-   source_digest:applied.source_digest,instance_generation:registration.generation,selection_version:0,
+   source_digest:applied.source_digest,instance_generation:options.currentHostGeneration?.()??1,selection_version:0,
    workspace:{workspace_ref:workspaceRef,snapshot_id:view.snapshot_id,source_digest:view.source_digest,revision:view.revision},
    // Component-fixture policy only: the session liveness callback of this fixture is
    // the truth of the fixture, not a production session authority. The producer, the

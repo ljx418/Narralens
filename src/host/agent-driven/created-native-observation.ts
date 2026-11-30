@@ -1,6 +1,6 @@
 import type { NarralensHost } from '../server.js';
 import { NativeAckStore } from '../m5/native-ack-store.js';
-import { NativeObservationService } from '../m5/native-observation.js';
+import { NativeObservationService,type NativeObservationSessionBinding,type NativeSelectionMappingPort } from '../m5/native-observation.js';
 import { OpenFilmNativeExpected, nativeExpectedApprovalFromPin, nativeExpectedLibraryLoader,
   type NativeExpectedLibrary } from '../m5/openfilm-native-expected.js';
 import { CreatedNativeSourceReader } from './created-native-source-reader.js';
@@ -13,13 +13,16 @@ import type { ProjectCreationStore } from '../projects/project-creation-store.js
  * shared lazy loader avoids two simultaneous copies/removals of the same build. */
 export class CreatedNativeObservation {
   readonly service: NativeObservationService;
+  readonly readCaptions:(binding:NativeObservationSessionBinding)=>Promise<unknown>;
+  /** The existing Host-only mapper port, also used for bounded-read verification. */
+  readonly selectionMapping:NativeSelectionMappingPort;
   #library: Promise<NativeExpectedLibrary> | undefined;
   #reader: Promise<CreatedNativeSourceReader> | undefined;
   #closed = false;
   #closing: Promise<void> | undefined;
 
   constructor(options: { host: NarralensHost; creation: ProjectCreationStore;
-    authority: CommittedSnapshotAuthority; workspaces: CreatedNativeWorkspaceService; privateRoot: string }) {
+    authority: CommittedSnapshotAuthority; workspaces: CreatedNativeWorkspaceService; privateRoot: string; currentHostGeneration?:()=>number }) {
     const approved = nativeExpectedApprovalFromPin();
     const loader = nativeExpectedLibraryLoader({ runtimeRoot: options.privateRoot });
     const library = () => {
@@ -30,14 +33,31 @@ export class CreatedNativeObservation {
       if (this.#closed) return Promise.reject(new Error('NATIVE_OBSERVATION_CLOSED'));
       return this.#reader ??= library().then(value => {
         if (this.#closed) throw new Error('NATIVE_OBSERVATION_CLOSED');
-        return new CreatedNativeSourceReader({ authority: options.authority, workspaces: options.workspaces, library: value });
+        return new CreatedNativeSourceReader({ authority: options.authority, workspaces: options.workspaces, library: value, currentHostGeneration:options.currentHostGeneration??(()=>1) });
       });
+    };
+    // Return the pinned captions consumer's independently proved result. Never proxy
+    // upstream GET captions: its implicit ffprobe may write an ungoverned cache.
+    this.readCaptions=async binding=>{
+      const facts=await (await reader()).readSource({binding:{...binding,selection_version:0}});
+      let primary:unknown;
+      try{
+        if(!facts.verifyClosure()||!binding.isCurrent())throw new Error('NATIVE_CAPTIONS_STALE');
+        if(facts.captions.state!=='present')throw new Error('NATIVE_CAPTIONS_UNPROVEN');
+        return facts.captions.value;
+      }catch(error){primary=error;throw error;}finally{
+        const failures:unknown[]=[];for(const handle of facts.retained)try{handle.close();}catch(error){failures.push(error);}
+        if(failures.length)throw new AggregateError(primary===undefined?failures:[primary,...failures],'NATIVE_CAPTIONS_CLEANUP_FAILED',{cause:primary});
+      }
     };
     const expected = new OpenFilmNativeExpected({ approved, loader: { load: library },
       source: { readSource: async input => (await reader()).readSource(input) } });
-    this.service = new NativeObservationService({ ackStore: new NativeAckStore({ revisions: options.host.revisions }), expected,
-      selectionMapping: { mapSelection: async ({ binding, selection }) => {
+    this.selectionMapping = Object.freeze<NativeSelectionMappingPort>({mapSelection: async ({ binding, selection }) => {
         if (this.#closed || !binding.isCurrent()) return null;
+        // A playhead/time/empty selection cannot map to a producer shot. Refuse it
+        // before acquiring or synchronously verifying an entire media closure.
+        if (selection.range != null || !selection.refs.length
+          || selection.refs.some(ref => !['clip', 'layer'].includes(ref.kind))) return null;
         const current = options.host.revisions.activeCommit(binding.project_id), owner = options.creation.ownerOf(binding.project_id);
         if (!current || !owner || current.revision !== binding.revision || current.snapshot_id !== binding.snapshot_id
           || current.source_digest !== binding.source_digest) return null;
@@ -46,10 +66,6 @@ export class CreatedNativeObservation {
           const graph = held.facts.consumer_graph as { clips?: unknown };
           if (!Array.isArray(graph?.clips)) return null;
           const consumers: unknown[] = graph.clips;
-          // Only explicit clip selections supported by the committed producer graph.
-          // Time/file/subtitle guesses do not become shot identity.
-          if (selection.range != null || !selection.refs.length
-            || selection.refs.some(ref => !['clip', 'layer'].includes(ref.kind))) return null;
           const ids = selection.refs.map(ref => ref.clipId ?? ref.id);
           const clips = ids.map(id => consumers.find(clip => !!clip && typeof clip === 'object'
             && (clip as Record<string, unknown>)['clip_id'] === id)) as Array<Record<string, unknown> | undefined>;
@@ -60,7 +76,8 @@ export class CreatedNativeObservation {
             start_frame: Math.min(...clips.map(clip => clip!['start_frame'] as number)),
             end_frame_exclusive: Math.max(...clips.map(clip => clip!['end_frame_exclusive'] as number)) };
         } finally { held.release(); }
-      } } });
+      }});
+    this.service = new NativeObservationService({ackStore:new NativeAckStore({revisions:options.host.revisions}),expected,selectionMapping:this.selectionMapping});
   }
 
   close(): Promise<void> {

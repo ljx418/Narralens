@@ -19,7 +19,7 @@ it('confirms the actual pending brief in the normal root UI and lets the driver 
   const input=await f.request('/api/agent/v1/intakes',{meta:{idempotency_key:'headless-intake',correlation_id:'headless-intake'},intake_id:null,base_version:0,brief});expect(input.status).toBe(200);const intake=await input.json();
   const opened=await fetch(f.host.origin+'/api/workbench/session/open',{method:'POST',headers:{Origin:f.host.origin,Authorization:'Bearer '+operator,'Content-Type':'application/json'},body:'{}'});expect(opened.status).toBe(200);const entry=await opened.json();
   const executable=await findChrome();if(!executable)throw Error('BLOCKED_ENV_NO_LOCAL_CHROME');
-  profile=await makeProfile(executable,'narralens-personal-intake-');browser=await launchChrome({profileRoot:profile,proxyOrigin:'http://127.0.0.1:'+((proxy.address() as {port:number}).port)});tab=await CdpSession.open(browser.endpoint);
+  profile=await makeProfile(executable,'narralens-personal-intake-');browser=await launchChrome({profileRoot:profile,proxyOrigin:'http://127.0.0.1:'+((proxy.address() as {port:number}).port)});tab=await CdpSession.open(browser.endpoint);await tab.call('Network.enable');
   tab.on('Runtime.exceptionThrown',()=>exceptions++);
   tab.on('Network.requestWillBeSent',value=>{const raw=(value as {request?:{url?:string}}).request?.url;try{const url=new URL(raw??'');if(['http:','https:'].includes(url.protocol)&&url.origin!==f.host.origin)externalPageRequests.push(url.origin+url.pathname);}catch{}});
   const wait=async(expression:string)=>{for(const until=Date.now()+30000;Date.now()<until;){if(await tab!.evaluateWithRetry<boolean>(expression))return;await new Promise(r=>setTimeout(r,100));}throw Error('PERSONAL_INTAKE_UI_NOT_READY');};

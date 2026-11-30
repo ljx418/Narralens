@@ -12,6 +12,14 @@ import { NATIVE_MUTATION_REGISTRY } from "../engine/native-mutation-registry.js"
 import type { StartedStudio } from "./openfilm-studio-supervisor.js";
 import { OPCODE, decodeFrames, encodeClientFrame, encodeFrame, writeHandshake } from "./websocket-relay.js";
 
+/** A managed WAV already is browser-decodable source audio. Avoid upstream
+ * film-sound's implicit AAC cache; legacy and other media retain their semantics. */
+export function nativeFilmReadUrl(origin:string,path:string,search:string,controlled:boolean):string{
+ const url=new URL(path+search,origin);
+ if(controlled&&/\.wav$/i.test(url.pathname)&&url.searchParams.getAll('film-sound').length===1&&url.searchParams.get('film-sound')==='1')
+  url.searchParams.delete('film-sound');
+ return url.href;
+}
 /**
  * `OpenFilmStudioGateway` (Wave 3 `04` §1).
  *
@@ -674,6 +682,19 @@ export class OpenFilmStudioGateway {
       if(method!=='GET'&&method!=='HEAD')throw new StudioAccessError(403,'ORIGIN_REJECTED');
       if(url.searchParams.has('native_read')&&!media)throw new StudioAccessError(403,'ORIGIN_REJECTED');
       url.searchParams.delete('native_read');
+      if(/^\/api\/projects\/[A-Za-z0-9_-]+\/captions$/.test(path)){
+        if(method!=='GET'||url.search||!session.observation||!session.grant.readCaptions)
+          throw new StudioAccessError(403,'ORIGIN_REJECTED');
+        const value=await session.grant.readCaptions(session.observation);
+        this.#access.recheck(session);
+        response.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+        response.end(JSON.stringify(value));return;
+      }
+      // These upstream GETs create source-local cache families which this Host
+      // cannot prove. Keep them unavailable; the full reviewed film remains playable.
+      if(/^\/api\/projects\/[A-Za-z0-9_-]+\/history(?:\/|$)/.test(path)
+        ||media&&(media[2]==='poster'||['frame','poster','wave','loudness'].includes(url.searchParams.get('what')??'')))
+        throw new StudioAccessError(503,'CAPABILITY_UNAVAILABLE');
       const allowed=ALLOWED_READS.some(entry=>(entry.method===method||method==='HEAD'&&entry.method==='GET')&&entry.pattern.test(path))
         || /^\/api\/projects\/[A-Za-z0-9_-]+\/(settings|markers|subtitles)$/.test(path)
         || path==='/api/prefs'||path==='/api/health';
@@ -954,7 +975,7 @@ export class OpenFilmStudioGateway {
     // turns every page clip into a false "missing src" error.
     const requestHeaders: Record<string, string> = { accept: request.headers.accept ?? "*/*" };
     if (typeof request.headers.range === "string") requestHeaders.range = request.headers.range;
-    const upstream = await fetch(`${this.#filmOrigin}${path}${url.search}`, {
+    const upstream = await fetch(nativeFilmReadUrl(this.#filmOrigin,path,url.search,session!==undefined), {
       method, headers: requestHeaders,...(session?{signal:AbortSignal.timeout(30000)}:{}),
     });
     if(session&&!upstream.ok){await upstream.arrayBuffer();this.#access!.recheck(session);throw new StudioAccessError(upstream.status>=400&&upstream.status<500?upstream.status:503,upstream.status===404?'NOT_FOUND':'INVALID_REQUEST');}

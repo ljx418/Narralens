@@ -77,6 +77,8 @@ export interface CreationApplicationOptions {
   readonly reviewMediaObjectRoot?: string;
   readonly worker?: Pick<CreationServiceDeps,'leaseMs'|'pollMs'|'boundary'>;
   readonly instance?: () => Instance;
+  /** Cheap lifecycle identity; querying it never recomputes capability readiness. */
+  readonly instanceGeneration?:()=>number;
   readonly health?: () => HealthRead;
   readonly workbench?: { readonly principalId: string; readonly operatorSecret: string };
   readonly localAssets?: Omit<LocalAssetRegistryOptions,'projectsRoot'|'snapshotsRoot'>;
@@ -111,7 +113,8 @@ export class CreationApplication implements AgentHostApplication {
   readonly worker:ProjectCreationService;
   readonly #host:NarralensHost;
   readonly #options:CreationApplicationOptions;
-  constructor(host:NarralensHost,options:CreationApplicationOptions){
+  #hostGeneration():number{return this.#options.instanceGeneration?.()??this.#options.instance?.().generation??1;}
+ constructor(host:NarralensHost,options:CreationApplicationOptions){
   this.#host=host;this.#options=options;
   const cookieName=options.instance?'narralens_a_'+createHash('sha256').update(options.instance().instance_id).digest('hex').slice(0,24):'narralens_a_session';
   this.auth=new ScopedAgentAuth(()=>host.origin,Date.now,cookieName,{requireUiReadProof:!!options.workbench});
@@ -121,7 +124,7 @@ export class CreationApplication implements AgentHostApplication {
   host.projectResolver.attachCreatedProjects(this.creation,options.createdRoot);
   this.committedSnapshots=new CommittedSnapshotAuthority(host.revisions,host.snapshots,this.creation,options.vendorRoot);
   this.nativeWorkspaces=new CreatedNativeWorkspaceService(host.revisions,this.creation,this.committedSnapshots,{root:options.nativeWorkspaceRoot??options.createdRoot+'-native-workspaces',protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot,...(host.nativeStudioRuntimeRoot?[host.nativeStudioRuntimeRoot]:[])]});
-  this.nativeObservation=new CreatedNativeObservation({host,creation:this.creation,authority:this.committedSnapshots,workspaces:this.nativeWorkspaces,privateRoot:options.createdRoot+'-native-proof-cache'});
+  this.nativeObservation=new CreatedNativeObservation({host,creation:this.creation,authority:this.committedSnapshots,workspaces:this.nativeWorkspaces,privateRoot:options.createdRoot+'-native-proof-cache',currentHostGeneration:()=>this.#hostGeneration()});
   this.createdWorkbench=new CreatedWorkbenchService(host,this.creation,this.nativeObservation.service);
   this.#workbenchRead=new CreatedWorkbenchHttp(this.auth,()=>host.origin,this.createdWorkbench,async(projectId,principal)=>this.#openNative(projectId,principal),async principal=>{
    const caller=createTrustedCallerContext({principal_id:principal.principal_id,channel:'trusted_ui',source:'trusted_ui',session_ref:principal.session_ref});
@@ -292,7 +295,7 @@ export class CreationApplication implements AgentHostApplication {
   if(!this.auth.isPrincipalActive(principal))throw new ProductError('UNAUTHORIZED','The workbench session ended');
   if(!this.nativeWorkspaces.isPrepared(prepared))throw new ProductError('REVISION_CONFLICT','The prepared native version changed');
   const path=new URL(descriptor.url).pathname.match(/^\/projects\/([A-Za-z0-9_-]{1,200})$/);if(!path)throw new ProductError('CAPABILITY_UNAVAILABLE','The native project identity is unavailable');
-  const generation=this.#options.instance?.().generation??1;
+  const generation=this.#hostGeneration();
   const commit=this.#host.revisions.activeCommit(projectId);
   if(!commit||commit.revision!==prepared.revision||commit.snapshot_id!==prepared.snapshot_id||commit.source_digest!==prepared.source_digest)throw new ProductError('REVISION_CONFLICT','The native opening base changed');
   let refs=this.#nativeRefs.get(prepared);if(!refs){refs=new Map();this.#nativeRefs.set(prepared,refs);}
@@ -303,8 +306,8 @@ export class CreationApplication implements AgentHostApplication {
     transaction_id:commit.transaction_id,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,native_project_id:path[1]!});
    refs.set(path[1]!,workspace_ref);
   }
-  const isCurrent=()=>(this.#options.instance?.().generation??1)===generation&&this.auth.isPrincipalActive(principal)&&this.nativeWorkspaces.isPrepared(prepared);
-  const entry=this.#host.issueNativeEntry({project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,readWorkbench:()=>this.createdWorkbench.read(projectId,caller),ui:this.#uiDelegate(projectId,principal,generation),
+  const isCurrent=()=>(this.#hostGeneration())===generation&&this.auth.isPrincipalActive(principal)&&this.nativeWorkspaces.isPrepared(prepared);
+  const entry=this.#host.issueNativeEntry({project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,readWorkbench:()=>this.createdWorkbench.read(projectId,caller),readCaptions:binding=>this.nativeObservation.readCaptions(binding),ui:this.#uiDelegate(projectId,principal,generation),
    nativeObservation:{port:this.nativeObservation.service,project_id:projectId,native_project_id:path[1]!,owner_session_ref:principal.session_ref,instance_generation:generation,
     revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest,isCurrent,
     workspace:{workspace_ref,revision:prepared.revision,snapshot_id:prepared.snapshot_id,source_digest:prepared.source_digest}}});
@@ -320,7 +323,7 @@ export class CreationApplication implements AgentHostApplication {
  #uiDelegate(projectId:string,principal:AgentPrincipal,generation:number):NativeStudioUiGrantV1 {
   const parentExpiry=principal.expires_at;
   const expiry=Math.min(parentExpiry,Date.now()+UI_MAX_LIFETIME_MS);
-  const isCurrent=()=>this.auth.isPrincipalActive(principal)&&(this.#options.instance?.().generation??1)===generation;
+  const isCurrent=()=>this.auth.isPrincipalActive(principal)&&(this.#hostGeneration())===generation;
   const caller=createTrustedCallerContext({principal_id:principal.principal_id,channel:'trusted_ui',source:'trusted_ui',session_ref:principal.session_ref});
   return {
    project_id:projectId,

@@ -3491,3 +3491,17 @@ it('F05-c refuses a media cache family this Host cannot prove',async()=>{
   });
  }
 },600000);
+
+// Host restarts and workspace prepares have separate counters.
+it('accepts Host generation 9 with workspace generation 1 and rejects a later Host generation',async()=>{
+ let generation=9;
+ await withFixtureOptions({currentHostGeneration:()=>generation},async f=>{
+  expect(f.generation).toBe(1);
+  expect(f.binding.instance_generation).toBe(9);
+  const facts=await readOnce(f);
+  expect(facts.verifyClosure()).toBe(true);
+  for(const handle of facts.retained)handle.close();
+  generation=10;
+  await expect(readOnce(f)).rejects.toMatchObject({code:'NATIVE_SOURCE_GENERATION_STALE'});
+ });
+},300000);

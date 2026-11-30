@@ -1,7 +1,8 @@
-import {it,expect,describe} from 'vitest';
+import {it,expect,describe,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {connect, type Socket} from 'node:net';
 import {
+  nativeFilmReadUrl,
   GATEWAY_UI_ALIASES,
   GATEWAY_UI_EXPOSURE_COUNTING,
   OpenFilmStudioGateway,
@@ -726,4 +727,40 @@ describe("MAIN transport lifecycle regressions", () => {
       expect(h.recorder.closes).toBe(1);
     } finally { socket?.destroy(); await h.close(); }
   });
+});
+
+// Delegate transport tests only: callback data is a fixture, never media proof.
+it('serves captions only through the same-scope Host delegate and rejects raw upstream access',async()=>{
+ const h=await harness();let reads=0;
+ try{
+  const base=grantFor(h),value={cues:[],sourceLanguage:null,languages:[],untranscribed:[]};
+  const grant:NativeStudioGrant={...base,readCaptions:async binding=>{reads++;expect(binding.project_id).toBe(base.project_id);return value;},nativeObservation:{...base,workspace:{workspace_ref:'fixture-workspace',revision:1,snapshot_id:base.snapshot_id,source_digest:base.source_digest},port:{sessionOpened:()=>{},sessionClosed:()=>{},observe:async()=>{throw Error('Not used');}}}};
+  const session=await h.exchange(grant);
+  const headers={Origin:h.origin,Cookie:session.nativeCookie,'X-Narralens-Native-CSRF':session.csrf};
+  const response=await fetch(h.origin+'/api/projects/native_ui/captions',{headers});expect(response.status).toBe(200);expect(await response.json()).toEqual(value);expect(reads).toBe(1);
+  for(const [path,method,code] of [['/api/projects/foreign/captions','GET',403],['/api/projects/native_ui/captions?extra=1','GET',403],['/api/projects/native_ui/captions','POST',403]] as const){expect((await fetch(h.origin+path,{method,headers})).status).toBe(code);}
+  expect((await fetch(h.origin+'/api/projects/native_ui/captions',{headers:{Origin:h.origin,Cookie:session.nativeCookie}})).status).toBe(401);expect(reads).toBe(1);
+ }finally{await h.close();}
+});
+it('refuses a late captions answer after its native session expires',async()=>{
+ let now=Date.now();vi.spyOn(Date,'now').mockImplementation(()=>now);
+ const h=await harness();let release!:()=>void,entered!:()=>void;
+ const started=new Promise<void>(r=>entered=r),pending=new Promise<void>(r=>release=r);
+ try{
+  const base=grantFor(h),grant:NativeStudioGrant={...base,readCaptions:async()=>{entered();await pending;return {cues:[]};},nativeObservation:{...base,workspace:{workspace_ref:'fixture-workspace',revision:1,snapshot_id:base.snapshot_id,source_digest:base.source_digest},port:{sessionOpened:()=>{},sessionClosed:()=>{},observe:async()=>{throw Error('Not used');}}}};
+  const session=await h.exchange(grant);const response=fetch(h.origin+'/api/projects/native_ui/captions',{headers:{Origin:h.origin,Cookie:session.nativeCookie,'X-Narralens-Native-CSRF':session.csrf}});
+  await started;now+=9*60*60*1000;release();expect((await response).status).toBe(401);
+ }finally{vi.restoreAllMocks();release?.();await h.close();}
+});
+
+it('keeps controlled WAV reads on original bytes and never widens legacy or other media queries',()=>{
+ const path='/p/owned/assets/vo/voice.wav';
+ expect(nativeFilmReadUrl('http://127.0.0.1:9',path,'?film-sound=1&v=7',true)).toBe('http://127.0.0.1:9'+path+'?v=7');
+ for(const [p,q,controlled]of [[path,'?film-sound=1',false],['/p/owned/a.mp4','?film-sound=1',true],[path,'?film-sound=0',true],[path,'?film-sound=1&film-sound=1',true]] as const)expect(nativeFilmReadUrl('http://127.0.0.1:9',p,q,controlled)).toBe('http://127.0.0.1:9'+p+q);
+});
+it('refuses source-local thumbnail and wave cache producers before contacting upstream',async()=>{
+ const h=await harness();try{const s=await h.exchange(grantFor(h)),headers={Origin:h.origin,Cookie:s.nativeCookie,'X-Narralens-Native-CSRF':s.csrf};
+ expect((await fetch(h.origin+'/api/projects/native_ui/history',{headers})).status).toBe(503);
+ for(const what of ['poster','frame','wave','loudness']){const r=await fetch(h.origin+'/api/projects/native_ui/media?what='+what+'&path=assets/video.mp4',{headers});expect(r.status).toBe(503);expect((await r.json()).code).toBe('CAPABILITY_UNAVAILABLE');}
+ }finally{await h.close();}
 });

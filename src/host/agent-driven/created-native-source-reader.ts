@@ -214,6 +214,8 @@ export function nativeClipPlacement(at:unknown,planStart:number|null|undefined):
 
 /** What the reader needs from the Host. */
 export interface CreatedNativeSourceReaderDeps {
+ /** Host startup generation, independent of per-project workspace generations. */
+ readonly currentHostGeneration?:()=>number;
  /** The committed producer, rights and consumer-graph authority. */
  readonly authority:CommittedSnapshotAuthority;
  /** The registry of the issued workspace views. */
@@ -309,7 +311,9 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
  #closed=false;
  #cleanupUncertain=false;
 
+ readonly #currentHostGeneration:()=>number;
  constructor(deps:CreatedNativeSourceReaderDeps){
+  this.#currentHostGeneration=deps.currentHostGeneration??(()=>1);
   this.#authority=deps.authority;
   this.#workspaces=deps.workspaces;
   this.#library=deps.library;
@@ -547,6 +551,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
    workspace_source_digest:binding.workspace.source_digest,workspace_revision:binding.workspace.revision,
   };
   if(binding.isCurrent()!==true)refuse('NATIVE_SOURCE_BINDING_STALE','The native binding is no longer current');
+  if(this.#currentHostGeneration()!==baseline.instance_generation)refuse('NATIVE_SOURCE_GENERATION_STALE','The Host startup generation moved');
   // The liveness callback is an external callback: it may have closed this reader.
   // No new dependency may start after that.
   if(this.#closed)refuse('NATIVE_SOURCE_READER_CLOSED','The native source reader was closed while it was reading');
@@ -565,7 +570,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
     native_project_id:baseline.native_project_id,
    });
    if(this.#closed)refuse('NATIVE_SOURCE_READER_CLOSED','The native source reader was closed while it was reading');
-   if(workspaceLease.generation!==baseline.instance_generation)refuse('NATIVE_SOURCE_GENERATION_STALE','The native workspace generation moved');
+   if(this.#currentHostGeneration()!==baseline.instance_generation)refuse('NATIVE_SOURCE_GENERATION_STALE','The Host startup generation moved');
    if(workspaceLease.assertCurrent()!==true)refuse('NATIVE_SOURCE_WORKSPACE_STALE','The native workspace view is no longer current');
    // The working copy this read is about has to be QUIET.
    //
@@ -653,7 +658,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
    };
 
    transfer=owned;
-   const read=await this.#readFacts(baseline,facts,sourceLease,workspaceLease,workspaceClosure,owned);
+   const read=await this.#readFacts({...baseline,workspace_generation:workspaceLease.generation},facts,sourceLease,workspaceLease,workspaceClosure,owned);
    // The linearization point of the delivery.
    //
    // Every callback and every await has returned by now, and NOTHING may run
@@ -671,6 +676,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
    // it uncertain and still answer true. So the closed/uncertain check comes AFTER
    // them, with nothing between it and the delivery.
    if(binding.isCurrent()!==true)refuse('NATIVE_SOURCE_BINDING_STALE','The native binding is no longer current');
+  if(this.#currentHostGeneration()!==baseline.instance_generation)refuse('NATIVE_SOURCE_GENERATION_STALE','The Host startup generation moved');
    if(sourceLease.assertCurrent()!==true)refuse('NATIVE_SOURCE_CLOSURE_MOVED','The committed source changed while it was read');
    if(workspaceLease.assertCurrent()!==true)refuse('NATIVE_SOURCE_WORKSPACE_STALE','The native workspace view is no longer current');
    if(this.#closed)refuse('NATIVE_SOURCE_READER_CLOSED','The native source reader was closed while it was reading');
@@ -708,7 +714,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
  /** The read itself, with the two closures open. */
  async #readFacts(
   baseline:{readonly project_id:string;readonly native_project_id:string;readonly revision:number;
-   readonly snapshot_id:string;readonly source_digest:string;readonly instance_generation:number;
+   readonly snapshot_id:string;readonly source_digest:string;readonly instance_generation:number;readonly workspace_generation:number;
    readonly selection_version:number;readonly workspace_ref:string;readonly workspace_snapshot_id:string;
    readonly workspace_source_digest:string;readonly workspace_revision:number},
   facts:VerifiedNativeFacts,
@@ -1142,7 +1148,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
   * upstream's own. Everything else is refused with its own reason — never ignored,
   * never deleted, and never replaced by a rebuild. */
  async #classifyDerived(derived:readonly string[],files:Map<string,RetainedNativeFile>,closure:RetainedNativeClosure,
-  facts:VerifiedNativeFacts,baseline:{readonly native_project_id:string;readonly workspace_ref:string;readonly instance_generation:number}):Promise<void>{
+  facts:VerifiedNativeFacts,baseline:{readonly native_project_id:string;readonly workspace_ref:string;readonly workspace_generation:number}):Promise<void>{
   const sourceEntries=new Set(facts.source_entries.map(entry=>entry.relative_path));
   const mediaKeys=new Map<string,string>();
   for(const [path,file] of files){
@@ -1186,7 +1192,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
   * the same bytes, field by field. Every other cache entry is accepted only when the
   * upstream's own key and pairing prove which producer made it. */
  async #classifyCache(path:string,files:Map<string,RetainedNativeFile>,closure:RetainedNativeClosure,
-  mediaKeys:Map<string,string>,baseline:{readonly workspace_ref:string;readonly instance_generation:number}):Promise<void>{
+  mediaKeys:Map<string,string>,baseline:{readonly workspace_ref:string;readonly workspace_generation:number}):Promise<void>{
   const relative=path.slice('.film/cache/'.length);
   const file=files.get(path);
   if(file===undefined)refuse('NATIVE_SOURCE_CACHE_UNKNOWN','The working copy holds a cache entry the reader did not retain');
@@ -1242,7 +1248,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
    // the same digest, the same size, the same device, the same inode, the same
    // nanosecond change times and the same number of names. A file that was replaced
    // by an equal copy, and a file that was changed and written back, are refused.
-   const witness=this.#workspaces.cacheWitnessByOutput(baseline.workspace_ref,baseline.instance_generation,
+   const witness=this.#workspaces.cacheWitnessByOutput(baseline.workspace_ref,baseline.workspace_generation,
     '.film/cache/film-duration.json');
    if(witness===null)refuse('NATIVE_SOURCE_CACHE_UNWITNESSED','The film duration cache entry was not produced by the fixed producer');
    const output=witness.outputs.find(entry=>entry.path==='.film/cache/film-duration.json');
@@ -1295,17 +1301,17 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
   * stand for that triple - but only for the very frame the poster was drawn of,
   * and only when no direct witness of that frame exists. */
  async #proveWitnessedCache(key:string,files:Map<string,RetainedNativeFile>,
-  baseline:{readonly workspace_ref:string;readonly instance_generation:number},kind:'pageframe'|'film-poster'):Promise<void>{
+  baseline:{readonly workspace_ref:string;readonly workspace_generation:number},kind:'pageframe'|'film-poster'):Promise<void>{
   // The witness of THIS frame. A direct one is always the answer, and it is never
   // replaced by another one.
-  let witness=this.#workspaces.cacheWitness(baseline.workspace_ref,baseline.instance_generation,key);
+  let witness=this.#workspaces.cacheWitness(baseline.workspace_ref,baseline.workspace_generation,key);
   let pairedWithPoster=false;
   if(witness===null&&kind==='pageframe'){
    // The FILM POSTER is the paired output of the very draw of the film's own page,
    // and that draw wrote THIS triple as well - the upstream writes the triple of
    // every draw. So the poster's witness may be the witness of this frame - but
    // only when it is about this very frame.
-   const poster=this.#workspaces.cacheWitness(baseline.workspace_ref,baseline.instance_generation,'film-poster');
+   const poster=this.#workspaces.cacheWitness(baseline.workspace_ref,baseline.workspace_generation,'film-poster');
    if(poster!==null&&poster.kind==='film-poster'&&poster.frame_key===key){witness=poster;pairedWithPoster=true;}
   }
   if(witness===null)refuse('NATIVE_SOURCE_CACHE_UNWITNESSED','The native cache entry was not produced by the fixed producer');

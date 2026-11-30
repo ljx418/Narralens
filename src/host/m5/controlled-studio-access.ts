@@ -86,6 +86,8 @@ export interface NativeStudioGrant {
  /** Captures authenticated owner and exact Host-issued prepared view, never body fields. */
  readonly isCurrent:()=>boolean;
  readonly readWorkbench:()=>Promise<CreatedWorkbenchProjection>;
+ /** Host-proved pinned captions; no raw upstream GET/probe side effects. */
+ readonly readCaptions?:(binding:NativeObservationSessionBinding)=>Promise<unknown>;
  /**
  * The optional independent UI delegate.
  *

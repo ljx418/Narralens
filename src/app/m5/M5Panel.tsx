@@ -831,11 +831,11 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
     }
   }, [focusedProxy, preview, projection === undefined]);
   useEffect(() => {
-    if (target === "") return;
+    if (target === "" || projection?.format!=="narralens.workbench@1.0") return;
     void api.inventory(target)
       .then((value) => { setInventory(value.assets); uiStore.patch({ error: null }); })
       .catch((reason) => { fail(reason); });
-  }, [api, fail, target, uiStore]);
+  }, [api, fail, target, uiStore, projection?.format]);
 
   // The materialization's own status. The page shows the real state and never a made-up
   // percentage, and the impact button only opens once the worker has really finished.
@@ -1803,6 +1803,7 @@ export function M5Panel({ client, targetProjectId, ui: uiProp }: M5PanelProps): 
         <span>r{projection.revision} · c{projection.control_revision}</span>
         <span>{projection.frame_count} 帧 · 旁白 {projection.narration === "present" ? "有" : projection.narration === "absent" ? "无" : "未知"}</span>
       </p>
+      {projection.format==='narralens.created-workbench@1.0'&&<p className="m5-note" role="note">个人 V1：点选一个时间轴镜头以核对原生版本。原生缩略图与波形暂不可用。请使用完整粗剪或成片预览审片；修改镜头、字幕或旁白时告诉 Agent，再在这里确认新版本。</p>}
       <p className="m5-phase" role="status" aria-live="polite">{projection.format==='narralens.created-workbench@1.0'?(projection.frame_count>0?'已有保存的制作内容；原生加载请查看同步状态':'尚未开始制作；原生版本待确认'):PHASE_LABELS[ui.phase] ?? ui.phase}</p>
     </header>
 
