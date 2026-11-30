@@ -2471,6 +2471,102 @@ def slot_phase_anchor_problems(slot, record):
     return []
 
 
+def the_terminal_was_published(terminal, records):
+    """Did the authority really publish that terminal?
+
+    A run that really published has an admission event that names its
+    terminal: that event is the proof that the run closed and that the
+    authority took it.  A run that never published is a run of the ticket
+    that still holds that ticket.
+    """
+    event_id = terminal.get("event_id")
+    for record in records or []:
+        if record.get("action") != "run-admitted":
+            continue
+        detail = record.get("detail")
+        if not isinstance(detail, dict):
+            continue
+        if same_fact(detail.get("terminal_event_id"), event_id):
+            return True
+    return False
+
+
+def authority_history_problems(state, records):
+    """The current authority and the history that it claims must agree.
+
+    Four relations bind the state of the authority to the history that it
+    really committed, and all of them are proved on the very prefix that
+    the caller already proved:
+
+    - the responsibility of a run whose resource never settled is kept by
+      **its own slot**: an authority that holds no slot cannot have
+      closed a run whose resource never settled, because that
+      responsibility is never cleared by a rebind and never by a new
+      ticket;
+    - an authority that is READY must not stand on an unfinished run of
+      its **current** binding: a run of that ticket that failed and was
+      never published still holds that ticket, and only an explicit
+      rebind of a higher generation may carry the old failure forward;
+    - an unknown resource never published: an open publication belongs to
+      a publication that really started, and the slot of a run whose
+      resource never settled cannot carry one;
+    - the reason of an unknown resource is the fact that names the
+      responsibility that is kept, and it is never cleared.
+
+    The last two relations are relations of the **state** and they are
+    proved here and not only beside the anchor of a slot: a slot without
+    an anchor keeps the same relation.
+
+    A legal empty slot stays legal: an authority that never ran has no
+    history at all, and the run before a legal write closure settled.
+    """
+    problems = []
+    if not isinstance(state, dict):
+        return problems
+    bound = state.get("bound_release_sha256")
+    slot = state.get("slot")
+    last_terminal = None
+    slot_terminal = None
+    for record in records or []:
+        if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+            continue
+        detail = record.get("detail")
+        if not isinstance(detail, dict):
+            continue
+        last_terminal = record
+        if isinstance(slot, dict) and same_fact(detail.get("run_id"), slot.get("run_id")):
+            slot_terminal = record
+    if last_terminal is not None:
+        detail = last_terminal.get("detail") or {}
+        if detail.get("resource_status") in UNSETTLED_RESOURCES:
+            # The run really closed and its resource never settled: the
+            # responsibility of that resource is still with its owner and
+            # it is kept by the slot of that very run.
+            if not isinstance(slot, dict) \
+                    or not same_fact(slot.get("run_id"), detail.get("run_id")):
+                problems.append("the run whose resource never settled must keep its slot")
+    if state.get("admission") == "READY" and isinstance(slot, dict) \
+            and bound is not None and same_fact(slot.get("release_sha256"), bound):
+        # The slot of the authority is the run that the current binding
+        # holds.  When that run really closed and was never published, the
+        # ticket of that run still holds it and the authority may not
+        # claim that it is ready.
+        if slot_terminal is not None \
+                and not the_terminal_was_published(slot_terminal, records):
+            problems.append("a ready authority must not stand on an unfinished run "
+                            "of its binding")
+    if isinstance(slot, dict) and slot.get("phase") == "UNKNOWN":
+        if slot.get("publication") != "NONE":
+            problems.append("an unknown slot cannot carry an open publication")
+    if state.get("phase") == "UNKNOWN" \
+            or (isinstance(slot, dict) and slot.get("phase") == "UNKNOWN"):
+        reason = state.get("blocked_reason")
+        if not isinstance(reason, str) or not reason:
+            problems.append("an unknown resource must keep the reason of that "
+                            "responsibility")
+    return problems
+
+
 def late_cancel_request_problems(record, requests):
     """The request of a late cancellation must be the one that was kept.
 
@@ -3185,6 +3281,11 @@ def validate_slot_anchor(state, records):
     problems = []
     if not isinstance(state, dict):
         return problems
+    # The relations between the authority and the history that it claims
+    # are proved before the slot is read: a responsibility that never
+    # settled cannot disappear with the slot that kept it, and a READY
+    # authority must not stand on an unfinished run of its binding.
+    problems.extend(authority_history_problems(state, records))
     slot = state.get("slot")
     if slot is None:
         return problems

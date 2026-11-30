@@ -10102,5 +10102,469 @@ class ChainCase(unittest.TestCase):
                          % read_paths)
 
 
+    # ------------------------------------------------------------------
+    # P077: the proved history and the current authority must agree
+    # ------------------------------------------------------------------
+
+    def a_never_settled_allocation(self):
+        """The allocation of a run of this project whose resource never settled.
+
+        The run has a capture and a run id of its own, so that it never
+        touches the pieces of the two runs of the chain.
+        """
+        return {"basename": "chain-unsettled-001", "command_id": "helper0",
+                "run_id": "chain-run-unsettled", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def run_a_never_settled_run(self):
+        """A real run of this project whose resource never settled.
+
+        The premise is the real one: the exit of the child cannot be read
+        and the recorder of the run still holds a live group member, so
+        the producer committed the terminal of that run with an unsettled
+        resource (DIRTY).  The slot of that run is UNKNOWN, it holds the
+        anchor of that terminal and its publication is NONE.
+        """
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_sha = sha256_of(stage_path)
+        args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, command_id="helper0",
+            run_id="chain-run-unsettled")
+        self.fake.exit_text = "not-a-number"
+        try:
+            with mock.patch.object(runner, "scan_group_members",
+                                   return_value=([{"pid": 555, "state": "S",
+                                                   "start_ticks": 3}], 0, 0)):
+                payload = runner.command_run(args)
+        finally:
+            self.fake.exit_text = None
+        self.assertFalse(payload.get("admitted"),
+                         "the run never qualified: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of that run never settled: %s" % payload)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), "chain-run-unsettled",
+                         "the current slot is the slot of that run: %s" % state)
+        self.assertEqual(slot.get("phase"), "UNKNOWN",
+                         "the slot of that run is unknown: %s" % state)
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "that run never published: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the current slot holds the anchor of that terminal: %s" % state)
+        return dict(anchor)
+
+    def the_current_slot_is_dropped(self):
+        """Drop the slot that keeps the responsibility of an unsettled run.
+
+        The lifecycle of the authority and the slot that keeps its
+        responsibility are two expressions of one fact, and this mutation
+        changes **both**: the authority claims to be TERMINAL and it holds
+        no slot at all.  Everything else keeps its value: the journal,
+        the head, the binding, the reason of that responsibility and the
+        evidence of the resource that never settled.
+        """
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["slot"] = None
+        broken["phase"] = "TERMINAL"
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_current_admission_claims_to_be_ready(self):
+        """Make the admission of the authority claim to be READY.
+
+        Only that one field changes: the run of that ticket really failed
+        and it was never published.
+        """
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["admission"] = "READY"
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_current_slot_claims_an_open_publication(self):
+        """Make the unknown slot claim that a publication really started.
+
+        Only that one field of the slot changes.
+        """
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["publication"] = "BLOCKED"
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_current_reason_is_cleared(self):
+        """Clear the reason of the responsibility that is kept.
+
+        Only that one field of the authority changes: the reason names
+        the responsibility that the unknown resource keeps, and it is never
+        cleared.
+        """
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["blocked_reason"] = None
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def test_the_checker_refuses_a_dropped_unsettled_slot(self):
+        """The responsibility of a run that never settled cannot disappear.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project really closed with
+        a resource that never settled: the current slot of the authority
+        is UNKNOWN and it holds the anchor of that terminal.  Under that
+        healthy terminal the old package is still verifiable and the
+        checker really reads the four kinds of evidence of it.
+
+        The slot that keeps that responsibility is then dropped and the
+        authority claims to be TERMINAL.  The journal, the head, the
+        binding and the reason all stay.
+
+        The checker refuses the package through the global history gate,
+        it names the dropped responsibility and it reads no piece of the
+        evidence of the old package below that refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_never_settled_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_never_settled_run()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken_state, _original = self.the_current_slot_is_dropped()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertIsNone(injected.get("slot"),
+                              "the slot that kept the responsibility is dropped: %s"
+                              % injected)
+            self.assertEqual(injected.get("phase"), "TERMINAL",
+                             "the authority claims to be closed: %s" % injected)
+            self.assertEqual(injected.get("blocked_reason"),
+                             "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                             "the reason of that responsibility is untouched: %s"
+                             % injected)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the run whose resource never settled must keep its slot"
+                            in problem for problem in problems),
+                        "the dropped responsibility is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+    def test_the_checker_refuses_a_ready_admission_after_a_failed_run(self):
+        """A ready admission must not stand on a run that never published.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project never created a
+        child and committed its slim no child terminal as the current slot
+        of the authority: that slot is TERMINAL, its resource is NO_CHILD
+        and it holds the anchor of that very event.  Under that healthy
+        terminal the old package is still verifiable and the checker really
+        reads the four kinds of evidence of it.
+
+        Only the admission of the authority changes: it claims to be READY
+        while the run of that ticket failed and was never published.
+
+        The checker refuses the package through the global history gate,
+        it names the unfinished run and it reads no piece of the evidence
+        of the old package below that refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_no_child_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_no_child_run()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken_state, _original = self.the_current_admission_claims_to_be_ready()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual(injected.get("admission"), "READY",
+                             "the admission really claims to be ready: %s" % injected)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertEqual(original_receipts.get("chain-run-nochild"), (False, None),
+                         "the run that never had a child has no receipt: %s"
+                         % original_receipts)
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("a ready authority must not stand on an unfinished run "
+                            "of its binding" in problem for problem in problems),
+                        "the unfinished run is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+    def test_the_checker_refuses_an_unknown_slot_that_claims_an_open_publication(self):
+        """A run whose resource never settled never published.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project really closed with
+        a resource that never settled: the current slot of the authority
+        is UNKNOWN, its publication is NONE and it holds the anchor of
+        that terminal.  Under that healthy terminal the old package is
+        still verifiable and the checker really reads the four kinds of
+        evidence of it.
+
+        Only the publication of that slot changes: it claims that a
+        publication really started.
+
+        The checker refuses the package through the global history gate,
+        it names the contradiction and it reads no piece of the evidence
+        of the old package below that refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_never_settled_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_never_settled_run()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken_state, _original = self.the_current_slot_claims_an_open_publication()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual((injected.get("slot") or {}).get("publication"), "BLOCKED",
+                             "the slot really claims an open publication: %s" % injected)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("an unknown slot cannot carry an open publication"
+                            in problem for problem in problems),
+                        "the contradiction is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+
+    def test_the_checker_refuses_an_unknown_slot_without_a_reason(self):
+        """The reason of an unresolved resource is never cleared.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project really closed with
+        a resource that never settled: the current slot of the authority
+        is UNKNOWN, it holds the anchor of that terminal and the authority
+        is blocked with the reason of that responsibility.  Under that
+        healthy terminal the old package is still verifiable and the
+        checker really reads the four kinds of evidence of it.
+
+        Only the reason of that responsibility changes: it is cleared.  An
+        authority that holds an unknown resource without a reason has no
+        responsibility left to name.
+
+        The checker refuses the package through the global history gate,
+        it names the missing reason and it reads no piece of the evidence
+        of the old package below that refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_never_settled_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_never_settled_run()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken_state, _original = self.the_current_reason_is_cleared()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertIsNone(injected.get("blocked_reason"),
+                              "the reason of that responsibility is really cleared: %s"
+                              % injected)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("an unknown resource must keep the reason of that "
+                            "responsibility" in problem for problem in problems),
+                        "the missing reason is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

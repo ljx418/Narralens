@@ -4973,3 +4973,134 @@ admission **274 → 278**（新增 4）、handoff **152 → 154**（新增 2）�
 ## 85.7 摘要
 
 见交还正文（**六路径最终摘要**）✓。
+
+# §86 · P077 集中闭合的交还：已证历史与当前 authority 的关系
+
+Task `task_a1926c18597f` / Dispatch `ctx_3abaf2c93176`（继续 P075 原票；中途一次**普通服务器错误**后同窗口续做，
+非新运行许可；MAIN 已保存当时的三路径 dirty diff 与摘要，本轮**未** reset、**未**覆盖已落盘改动）。
+基线完整 HEAD `9739e2da8e34974c2f236e02988be32d1ed71762` ✓；branch `agent-driven/main-a-integration` ✓；
+开工前工作树**干净** ✓；六路径白名单内改动 ✓；
+**未 Git 变更 / 未执行 / 未动态导入 / 未 capture** ✓ ⇒ **动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 业务 / 阶段 PASS** ✓；**未做独立外审** ✓；
+**137 条历史映射 / 原 109 编号 / 旧 Gate 全部保留** ✓；**P075 与 P074 的 CLOSED 未回退** ✓。
+
+## 86.1 集中的**单一关系校验**（两端共享，逐字节相同）
+
+新增**两个**共享函数（两端**逐字节相同** ✓）：`the_terminal_was_published(terminal, records)` 与
+`authority_history_problems(state, records)` —— 后者在**当前 authority** 与**它自己那份已证 prefix** 之间
+判定**四条关系**：**R1** 未清终态（资源 ∈ {DIRTY, UNKNOWN}）的责任必须由**自己的槽**保持；
+**R2** READY 必须有**当前绑定与历史支持**（当前槽的那次终态**真的被发布**）；
+**R3** 未清资源从未发布（UNKNOWN 槽的 publication 必须是 NONE）；
+**R4** 未决原因不得被清空（UNKNOWN 必须带非空 reason）。
+由两端的**共同历史门**调用（runner 的 `validate_slot_anchor` = commit 独立重读 + status 共用；
+checker 的 `check_slot_anchor` = 全局历史门）⇒ **没有**新状态机、**没有**第二 authority、**没有**缓存、
+**没有**额外 prefix ✓；R3/R4 是**状态**关系且**不限于有锚分支** ✓。
+
+## 86.2 三个 finding 的逐项实现
+
+- **P077-01（BLOCKER）**：真实 DIRTY 终态 ⇒ 只把顶层 phase 改 TERMINAL、slot 改 null ⇒ **R1** 拒绝 ⇒
+  status 点名、**真实 begin-write** 拒（无租约/无事件/binding/head/pending 不变）、
+  **真实更高代 rebind** 拒（binding/代次/事件/head 不变）、checker 有旧两槽包时**全局拒且业务 0 读** ✓。
+  责任**不从 absence 推“已清理”** ✓。
+- **P077-02（MAJOR）**：同票真实 **NO_CHILD** 与真实 **CLEAN/NONE 资格失败** 两个前提，只改 admission→READY ⇒
+  **R2** 拒绝 ⇒ status **不报 READY**；同票**第二个合法未用 allocation**（`direct-fail`/`run-b`/`capture-b`）
+  的**真实 run** 被拒 ⇒ **不追加 reservation、不 Popen**（`fake.calls` 不变）、journal/head/authority 无副作用 ✓；
+  checker 旧包**业务 0 读** ✓。**不是**只校枚举或 `blocked_reason** ✓；**不把旧票失败当永久封锁** ✓。
+- **P077-03（MAJOR）**：真实 DIRTY/UNKNOWN 正控上两个**独立单字段**变体（`slot.publication` NONE→BLOCKED；
+  `state.blocked_reason` 非空→null）⇒ **R3 / R4** 在**共同状态/历史关系**里拒绝 ⇒ status 给**结构化 history 问题**、
+  checker **业务 0 读**、坏基线**无写** ✓。
+
+## 86.3 兼容与顺序
+
+原五道终态专用首拒、**同一次 prefix 的预约证明 → 产物 → actualappend 独立重读**的先后**一字未动** ✓；
+新关系只在共同历史门内追加、**不改任何旧 reason** ✓；`commit_event` 签名**未变** ⇒ 37 个 wrapper 仍透传 ✓；
+合法初始空槽、合法写入闭合空槽、真正带槽 DIRTY/UNKNOWN 的旧包可读、更高代显式健康 rebind 携带旧 NONE 失败槽、
+真正 PENDING/BLOCKED 发布、合法无锚 UNKNOWN **全部保留** ✓（映射见 OWN §86.5）✓。
+
+## 86.4 计数、保留的旧名与静态结论
+
+admission **278 → 283**（新增 **5**）、handoff **154 → 157**（新增 **3**），对 HEAD **removed = []** ✓；
+**旧名未删、旧断言未放宽、旧证据未改写** ✓；
+四文件 AST + compile 通过（**不落 pycache**）✓、磁盘 **零** bytecode ✓、
+`symtable` 递归未定义 global 四文件 **[]**（**先自证能失败**）✓、类内重名 **[]** ✓、
+两端共用函数 common **35 → 37** / identical **26 → 28**（新增两个 helper **逐字节相同**）✓、
+`commit_event` 签名**未变** ✓、发布路径五道专用门顺序**未动** ✓。
+
+## 86.5 剩下什么与限制
+
+本节新增字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 078、不生成 capture**，
+待 MAIN 静态核完再发具名 grant ✓；**L2 仍 REQUEST_CHANGES** ✓。
+**如实标注**：本节全部“真实首拒预期”与每一条新断言都是**静态**结论：新用例**从未被观测过**，
+既有 278/154 是否仍绿**未由本轮观测** ⇒ 078 之前一律按 `NOT_RUN` 对待 ✓；
+**静态复核仍会漏**（076 那条失败与 078 的新前提都说明这一点）✓。
+
+## 86.6 摘要
+
+见交还正文（**六路径最终摘要**）✓。
+
+# §87 · P077 MAIN 静态补正的交还：仅测试与 OWN
+
+Task `task_dc669a0b784b` / Dispatch `ctx_4377dd0da4b8`（继续原 P077 票）。
+基线完整 HEAD `9739e2da8e34974c2f236e02988be32d1ed71762` ✓；branch `agent-driven/main-a-integration` ✓；
+六路径 dirty 全部保留，本轮**只改两测试文件与两 OWN** ✓；
+**生产两源保持现交付字节不动**（`b90cc98e…` / `2753f6b3…`）⇒ **未报告生产缺陷** ✓；
+**未 Git 变更 / 未执行 / 未动态导入 / 未 capture** ✓ ⇒ **动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 业务 / 阶段 PASS** ✓；**未做独立外审** ✓；**旧证据与旧测试名全保留** ✓；**078 尚未授权** ✓。
+
+## 87.1 MAIN 的三项：全部成立，已修
+
+1. **3 处 reason 拼写**（admission:13909、14021，handoff:10268）：`UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY`
+   → **`UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`** ⇒ **只改测试**，**生产码一字未动** ✓；
+   静态全文核：两测试与两生产源**已无** `HOLLS` ✓（剩下的只在**旧捕获** `proc0-l1-admission-053.txt` ——
+   那是**历史证据**，记录着当年这个 bug，**不得改写** ✓ —— 与本批 OWN 里对该历史错误的**明示引用** ✓）。
+2. **两条 READY 负控的整条 actions 断言**：前置 run-a 的真实 `run-starting` 必然在 journal 里 ⇒ 原断言**必然失败**
+   ⇒ 改为**按受测 run 限定**：拒绝**前**证 `run-b` **原本无任何记录**、拒绝**后**证 `run-b` **无新增 run-starting**
+   且 **run-a 的预约与终态逐条不变**；**拒后整个 journal 字节不变**与**Popen 计数不变**的断言**保留** ✓；
+   **没有**删除前置合法记录，**没有**弱化“无副作用”断言 ✓。
+3. **静态复查**（见 OWN §87.2）：全部新增测试的“有无历史”断言**已按实际 run/allocation 限定**（除第 2 项那两处，
+   已修；**没有第二处同根因**）✓；实际早门 reason 逐条核过（**没有**把 UNKNOWN 早门冒充锚门）✓；
+   新 helper 的 fake / Popen 参数与既有夹具**同款**（DIRTY 前提逐字复用冻结用例的 `exit_text` + scan 返回值）✓。
+
+## 87.2 两个正控的**旧实际测试映射**（本批**未**新增实跑）
+
+更高代**显式健康 rebind** 携带旧 NONE 失败槽并随后合法运行 ⇒ 映射到**冻结**用例
+`test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation`；
+正常**空槽写闭合** ⇒ 映射到**冻结**用例 `test_proc0_05_the_write_lease_identity_is_enforced`；
+合法**初始**空槽 ⇒ 全新 authority 的既有用例；真正带槽 DIRTY/UNKNOWN 且旧包可读 ⇒ 本批 H1 的**健康段** +
+冻结的 `test_an_unsettled_run_with_an_unknown_exit_keeps_the_responsibility`。
+⇒ 措辞上只写“**映射到既有冻结用例**”，**不写**“本批实跑证明仍成立” ✓。
+
+## 87.3 P077-03 在 checker 侧：已补**直接变体**
+
+checker 侧原先**只有** publication 的直接负控、空 reason **只有** admission 侧 ⇒ 本轮**补了**
+`test_the_checker_refuses_an_unknown_slot_without_a_reason`（真实 DIRTY 前提 → **只**清 `state.blocked_reason`
+⇒ checker 全局拒 + 点名 **R4** + **旧业务 0 读** + 坏基线无写）⇒ 现在 checker 侧两个单字段**各有**一个**直接**用例 ✓
+（且都**未实跑** ✓）。
+
+## 87.4 R1 的**依赖边界**（如实记录）
+
+R1 取 prefix 的**最后一条**终态，它的正确性**依赖**一条关于**当前生产实现**的**静态假设**：一条 authority 一旦有了一个
+**资源未清**的 run，**生产入口就不会再让它有后继 run**（`slot_is_unknown` 挡住 rebind/run/begin-write，且未清责任
+**不可被清除**）。⇒ 那**只是当前实现的静态性质**，**不是**对**任意被损坏的 journal** 已成立的**证明**：
+若 journal 被损坏成“未清终态之后还有一条别的已结算终态”，R1 会看最后那一条（已结算 ⇒ R1 不成立），
+而那条未清 run 的责任**也许**已不在当前槽里 ⇒ **该形状本轮既未证明也未处理**；
+本轮**没有**为此新增平台能力、新增自定义安全要求或改动合同 ✓ ⇒ 若 MAIN 认为该形状必须封住，那是**另一次**范围决定 ✓。
+
+## 87.5 计数、保留的旧名与静态结论
+
+admission **278 → 283**（新增 **5**）、handoff **154 → 158**（新增 **4**：原 3 + 本轮补的 checker 空 reason 直接变体），
+对 HEAD **removed = []** ✓；**旧名未删、旧断言未放宽、旧证据未改写** ✓；**生产两源字节未动** ✓；
+四文件 AST + compile 通过（**不落 pycache**）✓、磁盘 **零** bytecode ✓、
+`symtable` 递归未定义 global 四文件 **[]**（**先自证能失败**）✓、类内重名 **[]** ✓、
+两端共用函数 common **37** / identical **28**（未动 ✓）、`commit_event` 签名**未变** ✓。
+
+## 87.6 剩下什么与限制
+
+本轮新增字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 078、不生成 capture**，
+待 MAIN 静态核完再发具名 grant ✓；**L2 仍 REQUEST_CHANGES** ✓。
+**如实标注**：三处拼写与两处断言范围是**静态可证**的确定性错误（生产码固定、journal 必含前置 run-starting），
+但**用例是否因此全绿仍未由实跑观测** ⇒ 078 之前一律按 `NOT_RUN` 对待 ✓。
+
+## 87.7 摘要
+
+见交还正文（**六路径最终摘要**）✓。

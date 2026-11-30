@@ -13868,5 +13868,451 @@ class RunnerCase(unittest.TestCase):
                           "no write lease is taken: %s" % after)
 
 
+    # ------------------------------------------------------------------
+    # P077: the proved history and the current authority must agree
+    # ------------------------------------------------------------------
+
+    def run_that_never_settled(self):
+        """A real run whose resource never settled.
+
+        The premise is the real one: the exit of the child cannot be read
+        and the recorder of the run still holds a live group member, so the
+        producer committed the terminal of that run with an unsettled
+        resource (DIRTY).  The slot of that run is UNKNOWN, it holds the
+        anchor of that terminal, its publication is NONE, the authority is
+        blocked with the reason of that responsibility and it keeps the
+        owner of that run.
+        """
+        self.fake.exit_text = "not-a-number"
+        try:
+            with mock.patch.object(run_delivery, "scan_group_members",
+                                   return_value=([{"pid": 555, "state": "S",
+                                                   "start_ticks": 3}], 0, 0)):
+                code, payload = self.cli("run", "--command-id", "direct",
+                                         "--run-id", "run-a")
+        finally:
+            self.fake.exit_text = None
+        self.assertEqual(code, 2, "the run never qualified: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of that run never settled: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("phase"), "UNKNOWN",
+                         "the slot of that run is unknown: %s" % state)
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "that run never published: %s" % state)
+        self.assertEqual(state.get("phase"), "UNKNOWN",
+                         "the authority follows that slot: %s" % state)
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by that resource: %s" % state)
+        self.assertEqual(state.get("blocked_reason"),
+                         "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the reason of that responsibility is named: %s" % state)
+        self.assertTrue(slot.get("owner_task"),
+                        "the slot keeps the owner of that run: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the slot holds the anchor of that terminal: %s" % state)
+        return dict(anchor)
+
+    def the_slot_of_the_unsettled_run_is_dropped(self):
+        """Drop the slot that keeps the responsibility of an unsettled run.
+
+        The lifecycle of the authority and the slot that keeps its
+        responsibility are two expressions of one fact, and this mutation
+        changes **both**: the authority claims to be TERMINAL and it holds
+        no slot at all.  Everything else keeps its value: the journal,
+        the head, the binding, the reason of that responsibility, the
+        owner and the evidence of the resource that never settled.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["slot"] = None
+        broken["phase"] = "TERMINAL"
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_admission_claims_to_be_ready(self):
+        """Make the admission of the authority claim to be READY.
+
+        Only that one field changes: the run of that ticket really failed
+        and it was never published, and every other fact of the state
+        keeps its value.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["admission"] = "READY"
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_unknown_slot_claims_an_open_publication(self):
+        """Make the unknown slot claim that a publication really started.
+
+        Only that one field of the slot changes: the run whose resource
+        never settled never published, and every other fact keeps its
+        value.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["publication"] = "BLOCKED"
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_unknown_reason_is_cleared(self):
+        """Clear the reason of the responsibility that is kept.
+
+        Only that one field of the authority changes: the reason names
+        the responsibility that the unknown resource keeps, and every
+        other fact keeps its value.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["blocked_reason"] = None
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def assert_the_history_gate_refused(self, status, named):
+        """The status names the broken relation and is not executable."""
+        self.assertNotEqual(status.get("admission"), "READY",
+                            "the broken authority is not executable: %s" % status)
+        problems = status.get("history_problems") or []
+        self.assertTrue(any(named in problem for problem in problems),
+                        "the broken relation is named: %s" % problems)
+        return problems
+
+
+    def test_a_dropped_unsettled_slot_takes_no_lease_and_no_rebind(self):
+        """The responsibility of a run that never settled cannot disappear.
+
+        The premise is the real one: the resource of the run never
+        settled, so the producer committed the terminal of that run with
+        an unsettled resource, the slot of that run is UNKNOWN and it
+        holds the anchor of that terminal.  The authority is blocked with
+        the reason of that responsibility and the slot keeps its owner.
+
+        The slot that keeps that responsibility is then dropped and the
+        authority claims to be TERMINAL.  The journal, the head, the
+        binding, the reason and the evidence of the resource all stay.
+
+        The write entry and a legal rebind of a higher generation are
+        both refused: a responsibility that never settled is never
+        cleared by a rebind and never by a new ticket.  Nothing is
+        written: no event, no lease, no binding and no head.
+        """
+        self.run_that_never_settled()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_slot_of_the_unsettled_run_is_dropped()
+        try:
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertIsNone(broken.get("slot"),
+                              "the slot that kept the responsibility is dropped: %s" % broken)
+            self.assertEqual(broken.get("phase"), "TERMINAL",
+                             "the authority claims to be closed: %s" % broken)
+            self.assertEqual(broken.get("blocked_reason"),
+                             "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                             "the reason of that responsibility is untouched: %s" % broken)
+            self.assertEqual(broken.get("bound_release_sha256"),
+                             original.get("bound_release_sha256"),
+                             "the binding is untouched: %s" % broken)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the journal is untouched")
+            # The status names the dropped responsibility.
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "the run whose resource never settled must keep its slot")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            # The write entry is refused and it writes nothing.
+            code, refused = self.cli("begin-write")
+            self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the write: %s" % refused)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending write is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            self.assertEqual(after.get("bound_release_sha256"),
+                             original.get("bound_release_sha256"),
+                             "the binding did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("begin-write", actions, "no event was written: %s" % actions)
+            # A legal rebind of a higher generation is refused as well.
+            self.release_path = self.root / "TICKET_HIGHER.json"
+            higher = self.make_a_legal_ticket("PROC0_TEST_TICKET_HIGHER", 2, "run-higher",
+                                              "capture-higher", "ticket-higher")
+            self.write_release(higher)
+            code, refused = self.cli("rebind")
+            self.assertEqual(code, 2, "the rebind is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the rebind: %s" % refused)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertEqual(after.get("bound_release_sha256"),
+                             original.get("bound_release_sha256"),
+                             "the binding did not move: %s" % after)
+            self.assertEqual(after.get("generation"), original.get("generation"),
+                             "the generation did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("rebind", actions, "no rebind was written: %s" % actions)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused rebind wrote no journal byte")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused rebind wrote no state byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_ready_admission_after_a_no_child_run_starts_no_run(self):
+        """A ready admission must not stand on a run that never published.
+
+        The premise is the real one: the start of the child failed before
+        the recorder was created, so the producer committed the slim no
+        child terminal of that run and the authority is blocked with the
+        reason of that run.  That run was never published.
+
+        Only the admission of the authority changes: it claims to be
+        READY while the run of that ticket failed and was never
+        published.
+
+        The status does not report a ready authority, and the second
+        allocation of that same ticket really runs: it appends no
+        reservation, it starts no child, and the journal, the head and the
+        authority keep their bytes.
+        """
+        self.run_that_never_had_a_child()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_admission_claims_to_be_ready()
+        try:
+            self.assertEqual(json.loads(broken_state.decode("utf-8")).get("admission"),
+                             "READY", "the admission really claims to be ready")
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "a ready authority must not stand on an unfinished run "
+                        "of its binding")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            # The second allocation of that same ticket is legal and unused:
+            # it may not start because the run of that ticket failed.
+            calls = len(self.fake.calls)
+            # Before the refused run, the second run of that ticket had no
+            # record at all: only the first run was ever reserved.
+            before = run_delivery.read_journal(self.authority)
+            second_run_before = [record for record in before
+                                 if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_before, [],
+                             "the second run was never reserved before: %s" % before)
+            code, refused = self.cli("run", "--command-id", "direct-fail",
+                                     "--run-id", "run-b")
+            self.assertEqual(code, 2, "the run is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the run: %s" % refused)
+            self.assertEqual(len(self.fake.calls), calls,
+                             "no child was started: %s" % self.fake.calls)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            self.assertEqual(after.get("slot"), original.get("slot"),
+                             "the slot of the authority is untouched: %s" % after)
+            # The reservation of the second run is what the refused run
+            # would have appended: before the refusal that run had no
+            # record at all, and after it the journal is byte for byte the
+            # one that was there, so the first run keeps its own
+            # reservation and its own terminal.
+            records = run_delivery.read_journal(self.authority)
+            second_run_after = [record for record in records
+                                if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_after, [],
+                             "the refused run appended no reservation: %s" % records)
+            first_run_before = [record for record in before
+                                if (record.get("detail") or {}).get("run_id") == "run-a"]
+            first_run_after = [record for record in records
+                              if (record.get("detail") or {}).get("run_id") == "run-a"]
+            self.assertEqual(first_run_after, first_run_before,
+                             "the reservation and the terminal of the first run are "
+                             "untouched: %s" % records)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused run wrote no journal byte")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused run wrote no state byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_ready_admission_after_a_failed_qualification_starts_no_run(self):
+        """A ready admission must not stand on a run that never published.
+
+        The premise is the real one: the child of the run really came
+        back with an exit that the ticket did not expect, so the producer
+        committed the detailed terminal of that run, its resource settled
+        but its metadata was not certified and the run was never
+        published.  The authority is blocked with the reason of that run.
+
+        Only the admission of the authority changes: it claims to be
+        READY while the run of that ticket failed and was never
+        published.
+
+        The status does not report a ready authority, and the second
+        allocation of that same ticket really runs: it appends no
+        reservation, it starts no child, and the journal, the head and the
+        authority keep their bytes.
+        """
+        self.run_that_never_qualified()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_admission_claims_to_be_ready()
+        try:
+            self.assertEqual(json.loads(broken_state.decode("utf-8")).get("admission"),
+                             "READY", "the admission really claims to be ready")
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "a ready authority must not stand on an unfinished run "
+                        "of its binding")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            calls = len(self.fake.calls)
+            # Before the refused run, the second run of that ticket had no
+            # record at all: only the first run was ever reserved.
+            before = run_delivery.read_journal(self.authority)
+            second_run_before = [record for record in before
+                                 if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_before, [],
+                             "the second run was never reserved before: %s" % before)
+            code, refused = self.cli("run", "--command-id", "direct-fail",
+                                     "--run-id", "run-b")
+            self.assertEqual(code, 2, "the run is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the run: %s" % refused)
+            self.assertEqual(len(self.fake.calls), calls,
+                             "no child was started: %s" % self.fake.calls)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertEqual(after.get("committed_head"), original.get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            self.assertEqual(after.get("slot"), original.get("slot"),
+                             "the slot of the authority is untouched: %s" % after)
+            # The reservation of the second run is what the refused run
+            # would have appended: before the refusal that run had no
+            # record at all, and after it the journal is byte for byte the
+            # one that was there, so the first run keeps its own
+            # reservation and its own terminal.
+            records = run_delivery.read_journal(self.authority)
+            second_run_after = [record for record in records
+                                if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_after, [],
+                             "the refused run appended no reservation: %s" % records)
+            first_run_before = [record for record in before
+                                if (record.get("detail") or {}).get("run_id") == "run-a"]
+            first_run_after = [record for record in records
+                              if (record.get("detail") or {}).get("run_id") == "run-a"]
+            self.assertEqual(first_run_after, first_run_before,
+                             "the reservation and the terminal of the first run are "
+                             "untouched: %s" % records)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused run wrote no journal byte")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused run wrote no state byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_an_unknown_slot_that_claims_an_open_publication_is_refused(self):
+        """A run whose resource never settled never published.
+
+        The premise is the real one: the resource of the run never
+        settled, so the slot of that run is UNKNOWN, its publication is
+        NONE and the authority is blocked with the reason of that
+        responsibility.
+
+        Only the publication of that slot changes: it claims that a
+        publication really started.  A slot whose resource never settled
+        cannot carry an open publication, and the relation is proved for
+        the state and not only beside the anchor of the slot.
+
+        The status names the contradiction and the authority is not
+        healthy; the broken state is left exactly as the injection left
+        it.
+        """
+        self.run_that_never_settled()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_unknown_slot_claims_an_open_publication()
+        try:
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual((broken.get("slot") or {}).get("publication"), "BLOCKED",
+                             "the slot really claims an open publication: %s" % broken)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "an unknown slot cannot carry an open publication")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_an_unknown_slot_without_a_reason_is_refused(self):
+        """The reason of an unresolved resource is never cleared.
+
+        The premise is the real one: the resource of the run never
+        settled, so the slot of that run is UNKNOWN, the authority is
+        blocked with the reason of that responsibility and the reason
+        names the responsibility that is kept.
+
+        Only that reason changes: it is cleared.  An authority that holds
+        an unknown resource without a reason has no responsibility left
+        to name, and the relation is proved for the state and not only
+        beside the anchor of the slot.
+
+        The status names the contradiction and the authority is not
+        healthy; the broken state is left exactly as the injection left
+        it.
+        """
+        self.run_that_never_settled()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_unknown_reason_is_cleared()
+        try:
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertIsNone(broken.get("blocked_reason"),
+                              "the reason of that responsibility is really cleared: %s"
+                              % broken)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "an unknown resource must keep the reason of that responsibility")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

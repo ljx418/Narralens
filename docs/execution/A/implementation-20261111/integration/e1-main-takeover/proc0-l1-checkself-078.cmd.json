@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/usr/bin/python3.12",
+    "-I",
+    "-S",
+    "-B",
+    "tools/check-delivery-spec.py",
+    "--self-test"
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "started_at": "2026-11-30T06:19:11.637824+00:00",
+  "runner_version": 3,
+  "git_head": "9739e2da8e34974c2f236e02988be32d1ed71762",
+  "input_scope": "source/contracts/test/tool text, config/lock, D09 vectors and this runner; upstream pin and binary fixture receipts remain separate"
+}
