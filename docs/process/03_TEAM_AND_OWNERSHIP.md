@@ -1,16 +1,25 @@
-# 实际分工与窗口规范
+# V1多Agent职责与写入分工（2026-11-30当前权威）
+用户已批准方案A与Codex直接实施到个人V1完成，覆盖旧Claude默认实施/逐层转派安排；原票和失败证据不改签。
 
-|角色|负责|不负责|当前状态|
-|MAIN Codex|总架构/单一合同/根因合并/精确release/工具准入设计/总验收/Git和目录治理|不在Claude429时自动接实现；不代签人验|流程与归档已落实；PROC-0合同待独立审查，产品实现未启动|
-|领域Codex|真实代码图、状态机/合法非法样例、详细验收及未参与实现的复核|不各写第二套总体合同；不隐式扩scope|按需派发；本次PROC-0审查启动被consumer_fenced拒绝，无新成功派发|
-|ClaudeCode（现有供应商）|精确范围内编码、接线、direct cases、自验证、失败保全|不自行裁决架构/放宽测试/自签外审|上次429任务已停止；当前未发新实施release、未启动|
-|独立Codex|绑定候选commit/实际输入，按影响审源码与证据|不把same-source摘要核对称全部文件语义审计|候选完整后启动|
-|用户|A/B/C人工体验与高风险规格/权限决策|不承担低价值命令操作、每内部步骤批准|本轮批准流程调整和Git备份|
+| 角色 | 职责 | 状态与写入边界 |
+|---|---|---|
+| MAIN Codex | 总计划、最小架构/接口、依赖裁决、具体代码/接线、自验证、集成和人工入口 | 当前主控，可直接实施；默认唯一源码writer，自测不自签独立外审 |
+| MEDIA/PRODUCT/BRIDGE Codex | 按具体问题提供媒体/前端/MCP分析或实现 | 按需派发，未派发不报已启动；同文件不得双写，接口和隔离明确才可并行 |
+| REVIEW Codex | 冻结候选后集中审查代码与真实制作、修改、重开证据 | 必须未参与实现，只读源码；重大变更才针对性复审，不能代签人验 |
+| ClaudeCode | 可选辅助，不是V1依赖 | 当前429窗口保持停止，不自动重试/换供应商；不等待额度才推进Codex已授权工作 |
+| 用户 | 关键内容、新费用/外传/模型下载及重大路线、最终实际体验 | 普通编码、相关自测及可逆修复不重复审批 |
 
-工作目录：Narralens为canonical docs/Git管理；Narralens-agents/main-integration为当前源码；固定Narralens-openfilm-m1b只读保留。不同目录历史内容不覆盖相互独有草稿；文档权威按process入口，源码候选按具体source branch完整SHA。
+## 目录与唯一writer
+B=/mnt/c/workspace/videoworkline/Narralens为权威文档；W=/mnt/c/workspace/videoworkline/Narralens-agents/main-integration为产品实施。先复用W，不新增嵌套worktree；Orca窗口在videoWorkLine平铺。
+MAIN写同源时其他Agent只读；如分配实现者，MAIN在其范围内只读，归还后接写。server/DDL/合同/Coordinator/渲染/索引一次一个owner。重型渲染/Comfy/GPU串行占位，源冻结测试期间不改输入。
+窗口管理常设授权继续有效：精确身份和guarded stop，回执确认停止才替换，不把窗口清理当删除源码/用户数据/证据的授权。
 
-并行只允许不同写路径、稳定接口或只读审查。C/Host同一协议仍单writer；可并行制作验收样例或后续文档，但发布前MAIN统一裁决。审查者角色不等于天然独立：参与实现者不能签该实现独立外审。
+## 推进与审查
+顺序为实际依赖/服务核查→首片→工作台修改与再导出→重开/第二主题→阶段集中验收→人验；沿用17个IT编号。
+PROC0通用工具后置V2、DEFERRED_NOT_PASSED，不用未接受runner/checker出片。R6/R7/R8只按V1实际调用分类，不整包前置，也不跳实际工程/进程缺陷。
+同主题超过两次返工，由MAIN集中分析producer/事件/consumer及整批反例，不机械转发。普通局部自测/修复按已授权批次连续完成，最终冻结后一次正式捕获/独立复核，不逐字段外审。
+MAIN参与实现后必须由未参与者独立审查。自动通过只到V1_READY_FOR_HUMAN_REVIEW，用户通过后才V1_PERSONAL_WORKFLOW_READY。
 
-每个实际Orca任务登记真实task/dispatch/terminal/cwd/owner/release/hash/state，不凭计划岗位冒充已启动。禁止手填旧task ID；closed/unknown不得因静默就恢复。新窗口应在videoWorkLine目录上下文直接显示，无Narralens项目入口中间层。冗余旧工作区在归档并验证独有资料后移出，不删除分支历史。
-
-可选Codex亲写高风险核心尚未启用；若将来用户明确指定，重新分配唯一writer并另派独立审查。不能以“同意流程优化”猜测已撤销Claude实施约定。
+## 429与授权
+用户本次明确授权Codex接手个人V1，当前不再等待Claude恢复；原Claude任务保持停止。未来若另用Claude而新报429，立即停其任务保全、不自动重试/切供应商；不相关且已获授权的Codex工作不自动撤销，有共享输入/资源风险则暂停相关动作。
+新费用/外传/模型下载、关键创作或高风险路线、真实不可消除阻塞与最终人验仍是停点。没有这些阻塞就连续推进。
