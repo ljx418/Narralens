@@ -7,10 +7,27 @@ description: Drive the local Narralens Host through its MCP server — read proj
 
 Narralens is a local film-production Host. This skill is the **only** sanctioned way
 for an agent to reach it. The Host is reached over a stdio MCP server that speaks the
-frozen `agent.v1` contract; there is no direct database, no arbitrary path and no
-shell access.
+frozen `agent.v1` contract. Do not access its database, author source, UI operator
+credentials or approval endpoints. Personal V1 additionally permits the fixed
+source-only preparation commands in `skills/narralens-lib/lib/personal-v1.md`;
+these do not authorize a project commit or a human decision.
 
 ## Starting the server
+
+For the owned personal runtime, prefer the existing discovery wrapper:
+
+```
+command: node
+args: ["--import", "tsx/esm", "tools/agent-mcp.ts", "--root", "<owned runtime root>"]
+cwd: <active repository root>
+```
+
+The launcher must already have made that runtime ready; this wrapper reads only its
+private Agent connection, refreshes credentials and refuses a replaced instance.
+Do not read the separate workbench operator secret. Use the normal startup icon or
+an explicitly owned `tools/agent-runtime.ts start` process; do not restart unknown services.
+
+The following explicit-configuration façade remains available for existing setups:
 
 The MCP client spawns the façade itself. Point it at:
 
@@ -123,3 +140,13 @@ Reusable fragments live in `skills/narralens-lib/`:
   codes) for scripts that need to reason about the façade.
 - `lib/errors.md` — the error code table and what each code means.
 - `lib/reconnect.md` — the reconnect and backoff runbook.
+
+## Personal V1 production route
+
+Read `skills/narralens-lib/lib/personal-v1.md` for fixed preparation commands and
+the outline → measured narration → mixed material → editable draft → workbench
+review → snapshot export → local revision/re-export workflow. The complete video
+is the review surface. Native thumbnail/wave cache generation is currently
+unavailable; it is not required to play the original video or WAV narration.
+A pending native version requires selecting an actual timeline clip after loading.
+Do not invoke deferred PROC0 tools or call a failed historical cache gate passed.

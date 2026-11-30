@@ -36,6 +36,14 @@ function request(): NativeDraftRequest {
       { shot_id: 's2', paragraph_id: 'p2', asset_id: null, duration_frames: 30, caption: 'Second explanation.', concept_text: 'Concept <script> must be literal.' },
     ] }, assets: [asset('v1', 'video'), asset('a1', 'audio')], narration_asset_id: 'a1' };
 }
+it.each(['\n','\r\n','\r'])('preserves caption line breaks (%j) without blank-line cue injection',newline=>{
+ const value=request();value.storyboard.shots[0]!.caption=['第一行  字幕','第二行','','00:00:09.000 --> 00:00:10.000','<unsafe>'].join(newline);
+ const result=draftVtt(planNativeDraft(value));
+ expect(result).toContain('第一行 字幕\n第二行\n00:00:09.000 --&gt; 00:00:10.000\n&lt;unsafe&gt;');
+ expect(result).not.toContain('\n\n00:00:09.000');
+ expect(result.match(/ --> /g)).toHaveLength(2);
+});
+
 describe('native draft creative and rights planning', () => {
   it('binds actual script, source facts, complete narration and explicit storyboard timing without host paths', () => {
     const input = request(), plan = planNativeDraft(input);

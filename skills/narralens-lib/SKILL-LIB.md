@@ -7,6 +7,7 @@ parts that more than one skill needs, kept apart so they can be corrected once.
 | fragment | what it is |
 |---|---|
 | `lib/agent-registry.ts` | The typed view of the frozen registry: tool names, resource URIs, route metadata and the error table, read from the same modules the façade uses. |
+| `lib/personal-v1.md` | 个人V1固定素材准备、测时旁白、正常工作台决定与重导出流程。 |
 | `lib/errors.md` | The contract's error codes, what each one means and what to do about it. |
 | `lib/reconnect.md` | What to do when the Host is unreachable, a cursor expires or a call is interrupted. |
 

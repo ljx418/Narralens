@@ -107,7 +107,7 @@ export function draftVtt(plan: DraftPlan): string {
   let frame = 0;
   const cues = plan.storyboard.shots.flatMap(shot => {
     const start = frame; frame += shot.duration_frames;
-    const payload = shot.caption.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\s+/g, ' ').trim();
+    const payload = shot.caption.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').split(/\r\n?|\n/).map(line => line.replace(/[^\S\r\n]+/g, ' ').trim()).filter(Boolean).join('\n');
     return shot.caption ? [`${vttStamp(start)} --> ${vttStamp(frame)}\n${payload}`] : [];
   });
   // Fixed transcripts.mjs CUT_NOTE_RE accepts this prefix; the suffix states real plan provenance.
