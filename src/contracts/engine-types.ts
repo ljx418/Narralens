@@ -77,6 +77,11 @@ export interface PreviewDescriptor {
 export type EngineClipKind = "page" | "video" | "sound" | "still";
 
 export interface EngineClip {
+  /** Explicit native mute and pixel layout, read-only in the personal extension.
+   * Legacy write planners reject these until their impact model supports them. */
+  readonly muted?: true;
+  readonly layout_box?: Readonly<{left:number;top:number;width:number;height:number}>;
+
   readonly clip_id: string;
   readonly track_id: string;
   readonly kind: EngineClipKind;

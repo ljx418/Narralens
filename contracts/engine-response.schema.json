@@ -72,7 +72,18 @@
         "frame_range": { "$ref": "#/$defs/range" },
         "source_frame_range": { "anyOf": [{ "$ref": "#/$defs/range" }, { "type": "null" }] },
         "source_ref": { "type": "string", "minLength": 1 },
-        "overrides_digest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+        "overrides_digest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "muted": { "const": true },
+        "layout_box": {
+          "type": "object", "additionalProperties": false,
+          "required": ["left", "top", "width", "height"],
+          "properties": {
+            "left": { "type": "integer", "minimum": 0, "maximum": 8192 },
+            "top": { "type": "integer", "minimum": 0, "maximum": 8192 },
+            "width": { "type": "integer", "minimum": 1, "maximum": 8192 },
+            "height": { "type": "integer", "minimum": 1, "maximum": 8192 }
+          }
+        }
       }
     },
     "track": {

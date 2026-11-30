@@ -56,6 +56,9 @@ interface UpstreamClip {
   at?: unknown;
   time?: unknown;
   overrides?: unknown;
+  style?: unknown;
+  volume?: unknown;
+  box?: unknown;
 }
 
 export interface M4BOpenFilmSetOp {
@@ -96,7 +99,43 @@ const SOUND_EXTENSIONS = /\.(mp3|m4a|wav|aac|ogg|oga|opus|flac|aif|aiff|weba)$/i
  * Every clip attribute this projection models. A new upstream attribute is therefore a
  * deliberate decision to model or to report, never something that is quietly ignored.
  */
-const MODELLED_CLIP_FIELDS: ReadonlySet<string> = new Set(["id", "src", "at", "time", "overrides"]);
+const MODELLED_CLIP_FIELDS: ReadonlySet<string> = new Set(["id", "src", "at", "time", "overrides", "style", "volume", "box"]);
+
+/** Model ONLY the producer's default contain or explicit page pixel box. Arbitrary
+ * CSS, transforms, gain and upstream overrides remain incomplete, never dropped. */
+function nativePresentation(clip:UpstreamClip,kind:EngineClipKind,problems:string[]):Pick<EngineClip,'muted'|'layout_box'>{
+ const result:{muted?:true;layout_box?:{left:number;top:number;width:number;height:number}}={};
+ if(clip.box!==undefined){
+  const b=clip.box as Record<string,unknown>;
+  if(kind==='page'&&b&&typeof b==='object'&&!Array.isArray(b)&&Object.keys(b).sort().join(',')==='h,w,x,y'
+   &&Object.entries(b).every(([key,value])=>typeof value==='number'&&Number.isSafeInteger(value)&&value<=8192&&value>=(key==='x'||key==='y'?0:1))){
+   result.layout_box={left:b.x as number,top:b.y as number,width:b.w as number,height:b.h as number};
+  }else problems.push(`${PROBLEM_PREFIX}CLIP_UNMODELED_FIELD:${String(clip.id)}:box`);
+ }
+
+ if(clip.volume!==undefined){
+  if(kind==='video'&&clip.volume===0)result.muted=true;
+  else problems.push(`${PROBLEM_PREFIX}CLIP_UNMODELED_FIELD:${String(clip.id)}:volume`);
+ }
+ if(clip.style!==undefined){
+  const values=new Map<string,string>();let valid=typeof clip.style==='string';
+  if(valid)for(const entry of (clip.style as string).split(';').map(s=>s.trim()).filter(Boolean)){
+   const match=/^([a-z-]+)\s*:\s*([^:]+)$/i.exec(entry);
+   if(!match||values.has(match[1]!.toLowerCase())){valid=false;break;}
+   values.set(match[1]!.toLowerCase(),match[2]!.trim().toLowerCase());
+  }
+  // object-fit:contain is the pinned upstream default for pictures, so explicit
+  // spelling is semantically identical to the existing implicit representation.
+  if(valid&&(kind==='video'||kind==='still')&&values.size===1&&values.get('object-fit')==='contain'){}
+  else if(valid&&kind==='page'&&[...values.keys()].sort().join(',')==='height,left,top,width'){
+   const box=Object.fromEntries([...values].map(([key,value])=>[key,/^\d+px$/.test(value)?Number(value.slice(0,-2)):NaN])) as {left:number;top:number;width:number;height:number};
+   if(Object.entries(box).every(([key,value])=>Number.isSafeInteger(value)&&value<=(8192)&&value>=(key==='left'||key==='top'?0:1))){if(result.layout_box&&(['left','top','width','height'] as const).some(key=>result.layout_box![key]!==box[key]))valid=false;else result.layout_box=box;}
+   else valid=false;
+  }else valid=false;
+  if(!valid)problems.push(`${PROBLEM_PREFIX}CLIP_UNMODELED_FIELD:${String(clip.id)}:style`);
+ }
+ return result;
+}
 
 /**
  * Track kinds the consumer graph can classify. `data-track` outside this set is a hint the
@@ -148,13 +187,22 @@ function finite(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+/** Native HTML stores frame-aligned times as JS decimal seconds. Recover only
+ * floating-point representations within one billionth of a frame of the grid;
+ * actual sub-frame input retains the contract's directed floor/ceil rounding. */
+function nativeFrame(seconds:number,rounding:'floor'|'ceil'):number{
+ const frame=seconds*30,nearest=Math.round(frame);
+ if(Number.isSafeInteger(nearest)&&Math.abs(frame-nearest)<=1e-9)return nearest;
+ return secondsToFrame(rationalFromNumber(seconds),FPS_30,rounding);
+}
+
 function asRange(value: unknown): HalfOpenFrameRange | null {
   if (!Array.isArray(value) || value.length !== 2) return null;
   const start = finite(value[0]);
   const end = finite(value[1]);
   if (start === null || end === null || end <= start || start < 0) return null;
-  const from = secondsToFrame(rationalFromNumber(start), FPS_30, "floor");
-  const to = secondsToFrame(rationalFromNumber(end), FPS_30, "ceil");
+  const from = nativeFrame(start,"floor");
+  const to = nativeFrame(end,"ceil");
   return to > from ? { start_frame: from, end_frame_exclusive: to } : null;
 }
 
@@ -318,7 +366,7 @@ export class OpenFilmEngineAdapter implements EnginePort {
         seenClipIds.add(clip.id);
         // The upstream omits `at` for a clip that starts at the beginning of its track.
         const start = finite(clip.at) ?? 0;
-        const startFrame = secondsToFrame(rationalFromNumber(start), FPS_30, "floor");
+        const startFrame = nativeFrame(start,"floor");
         // `time` is the trim inside the clip's own source, not its timeline position, so
         // the timeline length is the source span laid out from `at`.
         const sourceRange = asRange(clip.time);
@@ -327,6 +375,7 @@ export class OpenFilmEngineAdapter implements EnginePort {
         frameCount = Math.max(frameCount, frameRange.end_frame_exclusive);
         clipIds.push(clip.id);
         clips.push({
+          ...nativePresentation(clip,kind,problems),
           clip_id: clip.id,
           track_id: trackId,
           kind,

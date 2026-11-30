@@ -342,3 +342,7 @@ describe("TX-03A: locks follow the real change and nothing else", () => {
     for (const lock of result.affected_locks) expect(lock.target_id).toMatch(/^shot-/u);
   });
 });
+
+it('refuses newly modeled read-only presentation instead of silently omitting it from legacy impact',()=>{
+ const p=projection();expect(()=>graph({projection:{...p,clips:p.clips.map(c=>({...c,muted:true as const}))}})).toThrow(/read-only/);
+});

@@ -154,6 +154,8 @@ export function buildConsumerGraph(input: ConsumerGraphInput, projectId: string)
         : { problem_count: projection.problems.length, problems: projection.problems.slice(0, 8) });
   }
 
+  if(projection.clips.some(clip=>clip.muted!==undefined||clip.layout_box!==undefined))
+    throw fail(projectId,'Native presentation attributes are read-only in this legacy impact path');
   validatePlanCoverage(plan, frameCount, projectId);
 
   const ledgerByPath = resolveLedgerByPath(input.ledgerAssets, projectId);

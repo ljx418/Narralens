@@ -84,6 +84,11 @@ it('renders a real prepared preview, binds durable current media, and adopts onl
       impact_id: impact.impact_id, approval_id: decision.approval!.approval_id, execution: f.task.request.execution }, 'owner');
     expect(applied.project_revision).toBe(f.commit.revision + 1);
     expect(f.host.revisions.activeCommit(f.projectId)?.snapshot_id).toBe(applied.snapshot_id);
+    const view=await f.host.projectResolver.resolveNative(f.projectId);await f.host.projections.layoutFor(view);
+    const nativeProjection=await f.host.engines.resolve(f.projectId).port.inspect({project_id:f.projectId,engine:'openfilm',source_digest:view.source_digest},{projectId:f.projectId,correlationId:'post-adoption-context',signal:AbortSignal.timeout(20000)});
+    expect(nativeProjection.problems).toEqual([]);
+    const observed=await f.request('/api/agent/v1/projects/'+f.projectId+'/context');
+    const observedBody=await observed.json();expect(observed.status,JSON.stringify(observedBody)).toBe(200);expect(observedBody).toMatchObject({project_revision:applied.project_revision,snapshot_id:applied.snapshot_id,native_sync:'unknown'});
     const committed=f.host.revisions.activeCommit(f.projectId)!;
     const exportClosure=await f.app.committedSnapshots.readerForTransaction(f.projectId,committed.transaction_id,'owner')
       .readSnapshot({project_id:f.projectId,snapshot_id:applied.snapshot_id,source_digest:committed.source_digest});

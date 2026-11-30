@@ -60,7 +60,7 @@ async function project(): Promise<{ root: string; adapter: OpenFilmEngineAdapter
   return { root: dir, adapter };
 }
 
-async function problemsFor(doc: unknown): Promise<readonly string[]> {
+async function projectionFor(doc: unknown) {
   const { root, adapter } = await project();
   adapter.registerLayout("p1", { root, roots: ["film.html"] });
   const stub = new OpenFilmEngineAdapter({
@@ -71,10 +71,33 @@ async function problemsFor(doc: unknown): Promise<readonly string[]> {
   } as never);
   stub.registerLayout("p1", { root, roots: ["film.html"] });
   const projection = await stub.inspect({ ...snapshot, source_digest: "" }, ctx);
-  return projection.problems;
+  return projection;
 }
 
+async function problemsFor(doc:unknown){return (await projectionFor(doc)).problems;}
+
 describe("M4A-P01: the adapter reports every node it could not map", () => {
+  it("models the pinned parser's page box and refuses unmodeled rotation or malformed bounds",async()=>{
+    const doc=(box:unknown)=>({...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[{id:'page',src:'scenes/shot-001.html',time:[0,10],box}]}]});
+    const mapped=await projectionFor(doc({x:198,y:11,w:109,h:133}));
+    expect(mapped.problems).toEqual([]);expect(mapped.clips[0]!.layout_box).toEqual({left:198,top:11,width:109,height:133});
+    for(const box of [{x:0,y:0,w:100,h:100,r:1},{x:0,y:0,w:0,h:100},{x:0,y:0,w:100,h:100,extra:true},null])
+      expect(await problemsFor(doc(box))).toContain(`${OPENFILM_PROJECTION_PROBLEM_PREFIX}CLIP_UNMODELED_FIELD:page:box`);
+  });
+
+  it("recovers native frame-grid decimals without inventing overlaps or expanding the source",async()=>{
+    const p=await projectionFor({...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[
+      {id:'first',src:'scenes/shot-001.html',at:0,time:[0,130/30]},
+      {id:'next',src:'scenes/shot-001.html',at:130/30,time:[0,128/30]},
+      {id:'off-grid',src:'scenes/shot-001.html',at:10.01,time:[0.01,1.01]},
+    ]}]});
+    expect(p.clips[0]!.frame_range).toEqual({start_frame:0,end_frame_exclusive:130});
+    expect(p.clips[1]!.frame_range).toEqual({start_frame:130,end_frame_exclusive:258});
+    expect(p.clips[1]!.source_frame_range).toEqual({start_frame:0,end_frame_exclusive:128});
+    expect(p.clips[2]!.frame_range).toEqual({start_frame:300,end_frame_exclusive:331});
+    expect(p.clips[2]!.source_frame_range).toEqual({start_frame:0,end_frame_exclusive:31});
+  });
+
   it("maps a clean document completely, with no problems", async () => {
     expect(await problemsFor(CLEAN)).toEqual([]);
   });
@@ -153,4 +176,19 @@ describe("M4A-P01: the adapter reports every node it could not map", () => {
     expect(projection.clips.map((clip) => clip.clip_id)).toEqual(["shot-001"]);
     expect(projection.problems).toHaveLength(1);
   });
+});
+
+it('models only explicit muted video and bounded pixel page layout, retaining unsupported style/volume failures',async()=>{
+ const doc={...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[
+  {id:'video',src:'assets/camera.mp4',time:[0,3],style:'object-fit: contain',volume:0},
+  {id:'page',src:'scenes/shot-001.html',time:[0,3],style:'left: 5px; top: 4px; width: 300px; height: 200px'}]}]};
+ const projection=await projectionFor(doc);expect(projection.problems).toEqual([]);
+ expect(projection.clips[0]).toMatchObject({clip_id:'video',muted:true});
+ expect(projection.clips[1]).toMatchObject({clip_id:'page',layout_box:{left:5,top:4,width:300,height:200}});
+ for(const change of [{style:'object-fit: cover'},{style:'opacity: 0.2'},{style:'object-fit: contain; color: red'},{volume:0.5},{volume:'0'}]){
+  const invalid={...doc,tracks:[{...doc.tracks[0],clips:[{...doc.tracks[0]!.clips[0],...change}]}]};
+  expect((await projectionFor(invalid)).problems.some(p=>p.includes('CLIP_UNMODELED_FIELD'))).toBe(true);
+ }
+ const {projectionDigest}=await import('../../../src/host/history/history-restore-plan.js');
+ expect(()=>projectionDigest(projection)).toThrow(/not supported/);
 });

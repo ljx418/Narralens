@@ -91,6 +91,8 @@ function fail(projectId: string, message: string, details?: Record<string, unkno
  * reproduce it byte for byte from the same rules.
  */
 export function projectionDigest(projection: EngineProjection): string {
+  if(projection.clips.some(clip=>clip.muted!==undefined||clip.layout_box!==undefined))
+    throw fail('history-projection','Native presentation attributes are not supported by legacy history restore');
   const tracks = normalizedTrackTopology(projection);
   const document = {
     format: "narralens.history-restore-projection@1.0",
