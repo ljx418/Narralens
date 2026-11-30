@@ -75,6 +75,8 @@ export interface NativeSourceFixture {
 }
 
 export interface NativeSourceFixtureOptions {
+ /** Diagnostic observer before the real rich-source adoption. Grants no facts. */
+ readonly beforeAdoption?:(state:{host:NarralensHost;app:CreationApplication;projectId:string})=>Promise<void>;
  readonly currentHostGeneration?:()=>number;
  /** The native project id the Host issued for the working copy. */
  readonly nativeProjectId?:string;
@@ -193,6 +195,7 @@ export async function nativeSourceFixture(options:NativeSourceFixtureOptions={})
     expires_at:plan.expires_at,state:'active',summary:'module fixture'},
    reuse_of_package_id:null,review_url:`/workbench/projects/${f.projectId}/reviews/${reviewId}`,state:'accepted'};
   const packageDigest=canonicalDigest(pkg),actionDigest=planDigest;
+  await options.beforeAdoption?.({host:f.host,app:f.app,projectId:f.projectId});
   revisions.beginTransaction({transaction_id:transactionId,project_id:f.projectId,kind:'edit',correlation_id:'native-source-fixture',
    request_json:canonicalJson({operation:'agent.created_source.apply@1',input:applyChange}),request_hash:requestDigest,base_revision:1});
   await repo.transaction(tx=>{

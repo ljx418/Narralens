@@ -8,6 +8,7 @@ import type {NativeCacheWitness} from './native-cache-witness.js';
 import {RetainedNativeClosure,RetainedDescriptorBudget,RETAINED_NATIVE_BUDGET,mergeRetainedCleanupCauses,retainedCleanupFailures,markRetainedCleanupFailures} from './retained-native-closure.js';
 import type {RetainedNativeDescriptorOps,RetainedDescriptorPool,RetainedNativeFile} from './retained-native-closure.js';
 import {cacheProductionRootState} from '../../adapters/openfilm/cache-production-scope.js';
+import {nativeReadFailureDiagnostic} from './native-read-diagnostic.js';
 import {computeNativeEffectiveSidecars,NATIVE_SIDECARS_UPSTREAM} from '../m5/native-effective-sidecars.js';
 import type {NativeSidecarInputs,NativeSidecarResult} from '../m5/native-effective-sidecars.js';
 import type {
@@ -344,7 +345,8 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
  /** Host-only failure diagnostics. Never clears a refusal or exposes file paths. */
  get diagnosticState(){return {closed:this.#closed,cleanup_uncertain:this.#cleanupUncertain,
   descriptors_used:this.#pool.used,descriptors_limit:this.#pool.limit,uncertain_releases:this.#pool.uncertain,
-  in_flight_reads:this.#reads.size,in_flight_acquisitions:this.#acquisitions.size,owned_children:this.#children.size};}
+  in_flight_reads:this.#reads.size,in_flight_acquisitions:this.#acquisitions.size,owned_children:this.#children.size,
+  cleanup_failures:nativeReadFailureDiagnostic({errors:this.#cleanupFailures.slice(0,4)})};}
  /** The directories this reader retained, of both trees.
   *
   * It is a Host-private fact, and it is what shows that an empty directory is

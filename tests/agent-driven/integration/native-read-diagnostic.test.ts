@@ -13,3 +13,10 @@ it('bounds cyclic causes and drops unstructured codes',()=>{
  const value={name:'Error',code:'/private/token',cause:null as unknown};value.cause=value;
  expect(nativeReadFailureDiagnostic(value)).toEqual({error_names:['Error'],error_codes:[],source_frames:[]});
 });
+it('retains the actual non-enumerable cleanup ledger reason without its private message',()=>{
+ const error=Object.assign(new Error('private root'),{code:'NATIVE_SOURCE_READER_UNCERTAIN'});
+ Object.defineProperty(error,'cleanup_errors',{value:[Object.assign(new Error('private handle /source.wav'),{code:'EBADF'})],enumerable:false});
+ const result=nativeReadFailureDiagnostic(error);
+ expect(result.error_codes).toEqual(['NATIVE_SOURCE_READER_UNCERTAIN','EBADF']);
+ expect(JSON.stringify(result)).not.toMatch(/private|source\.wav/);
+});
