@@ -13509,5 +13509,364 @@ class RunnerCase(unittest.TestCase):
                          "child: %s" % status)
 
 
+    # ------------------------------------------------------------------
+    # P075-01 / P075-02: the candidate terminal of this run and the
+    # resource of a slot that keeps a responsibility
+    # ------------------------------------------------------------------
+
+    def run_that_never_qualified(self):
+        """A real run that really closed but never qualified.
+
+        The premise is the real one: the child of the run really came
+        back with an exit that the ticket did not expect, so the producer
+        committed the **detailed** terminal of that run: its resource
+        settled (CLEAN) but its metadata was not certified, the run was
+        never published and the authority holds no admission event for it.
+        The slot of that run is TERMINAL and it holds the anchor of that
+        terminal.
+        """
+        self.fake.inner_exit = 7
+        try:
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        finally:
+            self.fake.inner_exit = 0
+        self.assertEqual(code, 2, "the run never qualified: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("phase"), "TERMINAL",
+                         "the slot of that run is closed: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "CLEAN",
+                         "the resource of that run settled: %s" % state)
+        self.assertIs(slot.get("metadata_ok"), False,
+                      "the metadata of that run is not certified: %s" % state)
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the run that never qualified is never published: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the slot holds the anchor of that terminal: %s" % state)
+        records = run_delivery.read_journal(self.authority)
+        admitted = [record for record in records if record.get("action") == "run-admitted"]
+        self.assertEqual(admitted, [],
+                         "the run that never qualified is never admitted: %s" % records)
+        terminals = [record for record in records if record.get("action") == "run-terminal"]
+        self.assertEqual(len(terminals), 1,
+                         "the terminal of that run is committed: %s" % records)
+        return dict(anchor)
+
+    def the_slot_claims_the_phase_of(self, phase):
+        """Make the slot claim that phase, and nothing else.
+
+        The lifecycle of a slot is one fact that the authority phase and
+        the slot phase both express: **both** are changed together, so
+        that the relation of the two phases still holds.  The anchor of
+        the slot, its resource, its identity and every other fact keep
+        their value.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["phase"] = phase
+        broken["slot"] = slot
+        broken["phase"] = phase
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_terminal_of_the_run_claims_another_command(self, command_id):
+        """Make the committed terminal of this run carry another command.
+
+        Only the command of the detail of that terminal changes: the
+        journal stays continuous, the sequence, the previous head, the
+        event id and the head of the authority keep their values, and the
+        run id of the terminal, its resource and its exits are the ones
+        that the producer really wrote.
+        """
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal_path.read_bytes()
+        lines = original.decode("utf-8").splitlines(True)
+        broken = []
+        changed = False
+        for line in lines:
+            if not line.strip() or changed:
+                broken.append(line)
+                continue
+            record = json.loads(line)
+            if record.get("action") == "run-terminal":
+                detail = dict(record.get("detail") or {})
+                detail["command_id"] = command_id
+                record = dict(record)
+                record["detail"] = detail
+                line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                changed = True
+            broken.append(line)
+        self.assertTrue(changed, "the run really committed a terminal")
+        journal_path.write_text("".join(broken))
+        return journal_path.read_bytes(), original
+
+    def test_a_contradictory_terminal_of_this_run_is_not_a_run_in_flight(self):
+        """A terminal of this run that contradicts the slot is a broken history.
+
+        The premise is the real one: the child of the run really came
+        back with an exit that the ticket did not expect, so the producer
+        committed the detailed terminal of that run: its resource settled
+        but its metadata was not certified and the run was never
+        published.  The reservation of the run, the head of the authority
+        and the journal of that run are the ones that the producer really
+        wrote.
+
+        The slot is then dressed as a run in flight: the authority phase
+        and the slot phase are both RUNNING, because they express one and
+        the same fact, the anchor of the slot is removed and the terminal
+        of that run claims another command.  The six identities of the
+        slot are still legal shapes.
+
+        That terminal is the candidate of **this** run: it sits after the
+        reservation that is proved and it carries the run id of that run.
+        It contradicts the slot, and that contradiction is a broken
+        history and not the absence of a terminal: the status names it
+        and the real cancellation of the same owner is refused by the
+        gate of the anchor.  It writes nothing: no in flight flag, no
+        event, no head, no lease and no pending write.
+        """
+        self.run_that_never_qualified()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            # Only the command of the committed terminal changes; the
+            # journal stays continuous and its head does not move.
+            broken_journal, _original = self.the_terminal_of_the_run_claims_another_command(
+                "direct-other")
+            self.assertNotEqual(broken_journal, original_journal,
+                                "the terminal of the run really changed")
+            # The slot is then dressed as a run in flight: the two phases
+            # change together and the anchor of the slot is removed.
+            broken = json.loads(original_state.decode("utf-8"))
+            slot = dict(broken.get("slot") or {})
+            self.assertTrue(slot.get("terminal"),
+                            "the premise holds the anchor of the terminal: %s" % broken)
+            slot["terminal"] = None
+            slot["phase"] = "RUNNING"
+            broken["slot"] = slot
+            broken["phase"] = "RUNNING"
+            state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+            broken_state = state_path.read_bytes()
+            # The status names the contradiction between the slot and the
+            # terminal of that run.
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the broken relation is not an executable authority: %s"
+                                % status)
+            problems = status.get("history_problems") or []
+            self.assertTrue(any("the command_id of the terminal of that run does not "
+                                "match the run" in problem for problem in problems),
+                            "the contradiction is named: %s" % problems)
+            self.assertFalse(any("the slot of a run that closed needs the anchor of "
+                                 "its terminal" in problem for problem in problems),
+                             "the terminal of that run is not simply missing: %s" % problems)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), broken_journal,
+                             "the status wrote no journal byte")
+            # The real cancellation of the same owner is refused by the gate
+            # of the anchor and it writes nothing at all.
+            code, refused = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 2, "the cancellation is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the gate of the anchor refuses the request: %s" % refused)
+            refused_problems = ((refused.get("detail") or {}).get("problems") or [])
+            self.assertTrue(any("the command_id of the terminal of that run does not "
+                                "match the run" in problem
+                                for problem in refused_problems),
+                            "the contradiction is named by the refusal: %s" % refused)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused cancellation wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), broken_journal,
+                             "the refused cancellation wrote no journal byte")
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertFalse(after.get("cancel_requested"),
+                             "no in flight flag was set: %s" % after)
+            self.assertFalse((after.get("slot") or {}).get("cancel_requested"),
+                             "no in flight flag was set on the slot: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending write is left behind: %s" % after)
+            self.assertIsNone(after.get("write_lease"),
+                              "no write lease is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"),
+                             json.loads(broken_state.decode("utf-8")).get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("request-cancel", actions,
+                             "no ordinary cancellation was written: %s" % actions)
+            self.assertNotIn("request-cancel-already-terminal", actions,
+                             "no late cancellation was written: %s" % actions)
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_an_unknown_slot_that_holds_a_settled_terminal_is_refused(self):
+        """A slot of an unknown resource cannot hold the anchor of a settled terminal.
+
+        The premise is the real one: the start of the child failed before
+        the recorder was created, so the producer committed the slim no
+        child terminal of that run and the slot of that run holds the
+        anchor of that very event.  Its resource settled: that run never
+        had a child and it settled that.
+
+        Only the lifecycle of that slot is changed: the authority phase
+        and the slot phase are both UNKNOWN, because they express one and
+        the same fact.  The anchor, the resource, the reservation, the
+        owner and every other fact keep their value.
+
+        A slot that is UNKNOWN keeps the responsibility of a resource
+        that never settled; the run of that slot settled its resource, so
+        the slot is a closed run that is dressed as an open one.  The
+        status names the contradiction and the authority is not healthy.
+        """
+        anchor = self.run_that_never_had_a_child()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_slot_claims_the_phase_of("UNKNOWN")
+        try:
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual((broken.get("slot") or {}).get("terminal"), anchor,
+                             "the anchor of that terminal is untouched: %s" % broken)
+            self.assertEqual((broken.get("slot") or {}).get("resource_status"), "NO_CHILD",
+                             "the resource of that run is untouched: %s" % broken)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the broken relation is not an executable authority: %s"
+                                % status)
+            problems = status.get("history_problems") or []
+            self.assertTrue(any("the slot of an unknown resource holds the anchor of a "
+                                "terminal that settled its resource" in problem
+                                for problem in problems),
+                            "the contradiction is named: %s" % problems)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+            code, refused = self.cli("request-cancel", "--run-id", "run-a")
+            self.assertEqual(code, 2, "the cancellation is refused: %s" % refused)
+            # The slot is UNKNOWN, so the **earlier** gate of the unresolved
+            # resource refuses the request and the gate of the anchor is
+            # never reached by this entry.  That earlier refusal is not
+            # evidence that the anchor relation was proved: the status
+            # above is the evidence of that.
+            self.assertEqual(refused.get("reason"), "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                             "the resource holds the responsibility: %s" % refused)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the refused cancellation wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused cancellation wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_an_unknown_slot_that_holds_a_clean_terminal_is_refused(self):
+        """A slot of an unknown resource cannot hold the anchor of a clean terminal.
+
+        The premise is the real one: the child of the run really came
+        back with an exit that the ticket did not expect, so the producer
+        committed the detailed terminal of that run: its resource settled
+        (CLEAN) but its metadata was not certified and the run was never
+        published.
+
+        Only the lifecycle of that slot is changed: the authority phase
+        and the slot phase are both UNKNOWN, because they express one and
+        the same fact.  The anchor, the resource, the reservation and
+        every other fact keep their value.
+
+        The resource of that run settled, so the slot is a closed run that
+        is dressed as an open one: the status names the contradiction and
+        the authority is not healthy.
+        """
+        anchor = self.run_that_never_qualified()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        broken_state, original = self.the_slot_claims_the_phase_of("UNKNOWN")
+        try:
+            broken = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual((broken.get("slot") or {}).get("terminal"), anchor,
+                             "the anchor of that terminal is untouched: %s" % broken)
+            self.assertEqual((broken.get("slot") or {}).get("resource_status"), "CLEAN",
+                             "the resource of that run is untouched: %s" % broken)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assertNotEqual(status.get("admission"), "READY",
+                                "the broken relation is not an executable authority: %s"
+                                % status)
+            problems = status.get("history_problems") or []
+            self.assertTrue(any("the slot of an unknown resource holds the anchor of a "
+                                "terminal that settled its resource" in problem
+                                for problem in problems),
+                            "the contradiction is named: %s" % problems)
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_an_unknown_slot_of_an_unsettled_resource_keeps_its_responsibility(self):
+        """A slot of a resource that never settled keeps its responsibility.
+
+        The premise is the real one: the child of the run really came
+        back with an exit that could not be read and its recorder really
+        still held a live group member, so the producer committed the
+        terminal of that run, its resource never settled (DIRTY) and the
+        slot of that run is UNKNOWN and holds the anchor of that terminal.
+
+        That is the shape that keeps a responsibility: the resource of the
+        slot and the resource of the terminal that it anchors are the same
+        unsettled resource, the history of that authority is provable and
+        the status carries **no** list of history problems.  The write
+        entry is refused by the resource that holds it and not by the
+        history, and the responsibility is not cleared.
+        """
+        self.fake.exit_text = "not-a-number"
+        with mock.patch.object(run_delivery, "scan_group_members",
+                               return_value=([{"pid": 555, "state": "S",
+                                               "start_ticks": 3}], 0, 0)):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the run never qualified: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "DIRTY",
+                         "the resource of that run never settled: %s" % payload)
+        state = self.state()
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("phase"), "UNKNOWN",
+                         "the slot of that run is unknown: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "DIRTY",
+                         "the resource of that run never settled: %s" % state)
+        self.assertTrue(slot.get("terminal"),
+                        "the slot holds the anchor of that terminal: %s" % state)
+        code, status = self.cli("status")
+        self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+        self.assertEqual(status.get("history_problems"), None,
+                         "a responsibility that is really kept is not a broken history: %s"
+                         % status)
+        self.assertEqual(status.get("admission"), "BLOCKED",
+                         "the resource holds the authority: %s" % status)
+        self.assertEqual(status.get("state_blocked_reason"),
+                         "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the reason of the run stays visible: %s" % status)
+        code, refused = self.cli("begin-write")
+        self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+        self.assertEqual(refused.get("reason"), "UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY",
+                         "the resource holds the responsibility: %s" % refused)
+        after = self.state()
+        self.assertIsNone(after.get("write_lease"),
+                          "no write lease is taken: %s" % after)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -758,6 +758,12 @@ SLOT_IDENTITY_FIELDS = (
 # qualified: a settled resource, a group that still holds members and a
 # resource that could not be observed are three different facts.
 UNQUALIFIED_RESOURCES = ("CLEAN", "DIRTY", "UNKNOWN")
+# The resources that never settled: a run whose resource is one of them
+# keeps the responsibility of that resource with its owner, and a run
+# whose resource settled (CLEAN or NO_CHILD) does not.  The same set is
+# written down in the checker, so that the two validators are compared
+# field by field.
+UNSETTLED_RESOURCES = ("DIRTY", "UNKNOWN")
 # The phase of a **run** is the phase of the release it was booked on,
 # and the formal runner only ever produces TOOL_RUNTIME: the bootstrap
 # observation is another artefact with a format of its own and it never
@@ -1240,7 +1246,7 @@ def slot_reservation_problems(slot, records, anchor_sequence):
                         "after the reservation of that run")
     return problems
 def slot_phase_anchor_problems(slot, record):
-    """A slot of a run in flight cannot hold the anchor of a committed terminal.
+    """The phase of a slot and the anchor that it holds are one fact.
 
     A run that is still in flight has not committed a terminal: the
     producer writes the anchor of the terminal when it commits that
@@ -1249,20 +1255,37 @@ def slot_phase_anchor_problems(slot, record):
     contradiction is proved on the very prefix that the caller already
     proved and on no other one.
 
-    A slot that is UNKNOWN is a different fact: that run really did
-    commit its terminal and its resource never settled, so the slot keeps
-    the anchor of that terminal and the responsibility of its owner.  A
-    slot that is TERMINAL holds the anchor of its own terminal and that
+    A slot that is UNKNOWN keeps the responsibility of a resource that
+    never settled: its run really did commit its terminal and that
+    terminal really did report a resource that is not settled.  A slot
+    that holds the anchor of a terminal that **settled** its resource
+    (CLEAN or NO_CHILD) is a closed run that is dressed as an open one,
+    and the slot and the terminal must agree on the resource that they
+    name.
+
+    A slot that is TERMINAL holds the anchor of its own terminal and that
     is the normal shape.
     """
-    if slot.get("phase") not in ("STARTING", "RUNNING"):
-        return []
     if not isinstance(record, dict):
         return []
     if record.get("action") not in TERMINAL_EVENT_ACTIONS:
         return []
-    return ["the slot of a run in flight cannot hold the anchor "
-            "of a committed terminal"]
+    phase = slot.get("phase")
+    if phase in ("STARTING", "RUNNING"):
+        return ["the slot of a run in flight cannot hold the anchor "
+                "of a committed terminal"]
+    if phase != "UNKNOWN":
+        return []
+    detail = record.get("detail")
+    detail = detail if isinstance(detail, dict) else {}
+    resource = detail.get("resource_status")
+    if resource not in UNSETTLED_RESOURCES:
+        return ["the slot of an unknown resource holds the anchor of a terminal "
+                "that settled its resource"]
+    if not same_fact(slot.get("resource_status"), resource):
+        return ["the resource of the slot of an unknown resource is not the "
+                "resource of the terminal that it anchors"]
+    return []
 
 
 def late_cancel_request_problems(record, requests):
@@ -1511,12 +1534,22 @@ def slot_anchor_absence_problems(slot, records):
     has not committed a terminal yet: the run is in flight or its end
     cannot be confirmed, and it keeps the responsibility of its owner.
 
-    The committed prefix is what proves the difference: when it holds a
-    terminal of **that** run (the same identity, not another run and not
-    another generation) **after the reservation of that run**, the producer
-    has committed the end of that run and the slot must name it.  Nothing
-    is written back and nothing is recovered: the history is only read and
-    a broken one is refused.
+    The committed prefix is what proves the difference, and the candidate
+    terminal of **this** run is chosen by the run id and by the interval of
+    the reservation that is proved: a terminal of an older generation sits
+    before that interval and it does not close this run, and a terminal of
+    another run is not a terminal of this run at all.
+
+    The identity of that candidate is never used to **choose** it: a
+    detailed terminal of this run inside the interval of its reservation
+    that carries another identity is a corrupted history and not the
+    absence of a terminal.  Such a contradiction is reported and it is
+    never washed away into "the run is still in flight".  A terminal that
+    matches the slot exactly and that the slot does not anchor keeps the
+    refusal of the missing anchor.
+
+    Nothing is written back and nothing is recovered: the history is only
+    read and a broken one is refused.
 
     The absence of the anchor is one relation and the reservation of the
     slot is another one: a slot whose reservation is proved and that has
@@ -1552,23 +1585,37 @@ def slot_anchor_absence_problems(slot, records):
         detail = record.get("detail")
         if not isinstance(detail, dict):
             continue
+        if proved is not None:
+            # The reservation of this run is proved: the candidate terminal
+            # of this run is a terminal of **that** run id after **that**
+            # reservation.  The identity of the candidate is never used to
+            # choose it.
+            if not same_fact(detail.get("run_id"), slot.get("run_id")):
+                continue
+            if not _is_strict_int(record.get("sequence")) \
+                    or not _is_strict_int(proved.get("sequence")) \
+                    or record.get("sequence") <= proved.get("sequence"):
+                continue
         # The identity that the record really carries is the identity that
         # is compared: a run that never had a child carries its run only,
         # a run that had one carries its complete identity.
         fields = [field for field in SLOT_IDENTITY_FIELDS if field in detail]
         if not fields:
             continue
-        if run_identity_problems(slot, detail, "the terminal of that run", fields):
-            # Another run or another generation: it is not the terminal of
-            # this slot and it does not prove that this slot closed.
-            continue
-        if proved is not None \
-                and _is_strict_int(record.get("sequence")) \
-                and _is_strict_int(proved.get("sequence")) \
-                and record.get("sequence") <= proved.get("sequence"):
-            # The terminal of an earlier generation that carries the same
-            # run id: it does not close the run of this slot.
-            continue
+        identity = run_identity_problems(slot, detail, "the terminal of that run", fields)
+        if identity:
+            if proved is None:
+                # The reservation of this run is not proved: the terminal
+                # of another run or of another generation is not its
+                # terminal and the absence of the anchor keeps its own
+                # meaning.
+                continue
+            # The candidate of this run carries another identity: that is a
+            # corrupted history and not the absence of a terminal.  The
+            # contradiction is reported and it is never washed away into
+            # "the run is still in flight".
+            problems.extend(identity)
+            break
         problems.append("the slot of a run that closed needs the anchor of its terminal")
         break
     return problems

@@ -4780,3 +4780,196 @@ handoff **151 → 152**（新增 **1**：`test_the_checker_refuses_a_no_child_sl
 ## 82.6 摘要
 
 见交还正文（**六路径最终摘要**）✓。
+
+# §83 · P075-01 / P075-02 集中修复交还：本次预约区间的矛盾终态与 UNKNOWN 资源关系
+
+Task `task_e78abe137888` / Dispatch `ctx_da157bd0303c`。
+基线完整 HEAD `f603ade0319c3ec1962d9e68cb2ffcd913b61c5c` ✓；branch `agent-driven/main-a-integration` ✓；
+开工前工作树**干净** ✓；六路径白名单内改动 ✓；
+**未 Git、未执行、未动态导入、未 capture** ✓ ⇒ **本节新增字节动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**P074-01 与此前 CLOSED 未回退** ✓。
+
+## 83.1 改了什么（映射 OWN §83.1–§83.7）
+
+1. **P075-01（两端同义）**：无锚分支的**候选终态选择**改为**先由 run_id + 本次已证预约区间**确定**本次候选**，
+   **再**校验身份 ⇒ 区间内同名详细终态的 identity 不符**累积**明确问题
+   （如 `the command_id of the terminal of that run does not match the run`）**不再**被 `continue` 洗成仍在途；
+   身份**完全匹配**的已提交终态仍保**原 missing anchor** 诊断 ✓；
+   区间外旧代、不同 run、真正无终态、精简 NO_CHILD **保原语义** ✓；
+   预约不可证仍**先**由 P073 拒绝，**不从终态回推**预约，**没有**新读、**没有**补假锚/终态 ✓。
+2. **P075-02（两端同义）**：`slot_phase_anchor_problems` 现在也判 **UNKNOWN**：
+   带**真实已证锚**的 UNKNOWN 槽必须与**它所锚的**终态**资源证据相符**（`same_fact`）
+   且该资源**确为未清**（新共享常量 `UNSETTLED_RESOURCES = ("DIRTY", "UNKNOWN")`）⇒
+   CLEAN / NO_CHILD 的终态**不能**被当成“保留责任” ✓；
+   P074-01 的 STARTING/RUNNING 拒绝**原样保留** ✓；
+   合法**无锚** UNKNOWN 的责任来源、真正 DIRTY/UNKNOWN 终态锚、合法 TERMINAL/NONE/NO_CHILD/CLEAN **保原语义** ✓；
+   **没有**发信号、**没有**清责任、**没有**自动恢复 ✓。
+3. **测试**：admission **274 → 278**（新增 **4**）、handoff **152 → 154**（新增 **2**），对 HEAD **removed = []** ✓；
+   两个反例的 journal 都**连续**、序号与 head 不变，只有**一个 detail 字段**被改 ✓（没有用不连续/缺字段的 journal 冒充反例）。
+4. **正控**：沿用真实 mock helper 并在 OWN §83.6 逐条标明哪些是**旧回归的直接证据** ✓；
+   **没有**用 seed 无预约的坏状态当健康正控（pre074 已裁决）✓。
+
+## 83.2 静态复核交还
+
+- **phase × anchor × 本次终态资源**关系表与**无锚候选选择顺序**：OWN §83.3 / §83.1 ✓；
+- **所有 existing helper 的早返回 / continue 是否吞掉已知错误**：OWN §83.4 逐条列出 ⇒
+  本轮把候选矛盾**累积**进无锚分支（P075-01 的洞已闭），其余早返回**既有行为未改** ✓；
+- 两端被改的共享函数（`slot_phase_anchor_problems` 44 行、`slot_anchor_absence_problems` 88 行）
+  **逐字节相同** ✓；新常量两端相同 ✓；common **35** / identical **26** 未变 ✓；
+  `commit_event` 签名**未变**（37 个 wrapper 不受影响）✓；**发布路径的五道专用门顺序未变** ✓；
+- 四文件 compile 通过（`-I -S -B`，**不落 pycache**）✓；磁盘 **零** bytecode ✓；
+  `symtable` 未定义全局四文件 **[]**（审计先自证能失败）✓；类内重名 **[]** ✓。
+
+## 83.3 计数与名字
+
+admission **274 → 278**（新增 **4**：`test_a_contradictory_terminal_of_this_run_is_not_a_run_in_flight`、
+`test_an_unknown_slot_that_holds_a_settled_terminal_is_refused`、
+`test_an_unknown_slot_that_holds_a_clean_terminal_is_refused`、
+`test_an_unknown_slot_of_an_unsettled_resource_keeps_its_responsibility`）；
+handoff **152 → 154**（新增 **2**：`test_the_checker_refuses_a_contradictory_terminal_of_the_current_run`、
+`test_the_checker_refuses_an_unknown_slot_that_holds_a_settled_terminal`）；
+对 HEAD **removed = []** ✓；**旧名未删、旧断言未放宽、旧证据未改写** ✓。
+
+## 83.4 剩下什么与限制
+
+本节新增字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 076、不生成 capture**，
+待 MAIN 静态核完再发具名 grant ✓；**L2 仍 REQUEST_CHANGES** ✓。
+**如实标注**：§83.5 的“真实首拒预期”与每一条新断言都只是**静态**结论：新用例**从未被观测过**，
+既有 274/152 是否仍绿**未由本轮观测** ⇒ 076 之前一律按 `NOT_RUN` 对待 ✓。
+**如实标注（既有边界，未改）**：锚**不是对象 / 不完整 / 序号未提交**时锚门**既有**的早返回不判预约诊断；
+**如实标注**：本轮坏锚下 `run` / `rebind` / `request-cancel` 的**更早**门**不得**被说成动态命中了锚关系门 ✓。
+
+## 83.5 摘要
+
+见交还正文（**六路径最终摘要**）✓。
+
+# §84 · MAIN 静态复核补正的交还：P075 六路径 WRITE_ONLY
+
+Task `task_18e377f039a9` / Dispatch `ctx_c86f055b25ef`（继续 P075-01/02 原票）。
+基线完整 HEAD `f603ade0319c3ec1962d9e68cb2ffcd913b61c5c` ✓；branch `agent-driven/main-a-integration` ✓；
+六路径脏改动**全部是我上一票的交付**并**保留** ✓；
+**未运行测试、未动态导入、未 capture、未做 Git 变更** ✓ ⇒ **动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 阶段 / 业务 PASS** ✓；**未做独立外审** ✓；**保护输入 / 旧证据 / B 文档未改** ✓。
+**本票不是 076 的运行授权** ✓。
+
+## 84.1 MAIN 抓到的三项：**全部成立**，已按最小改动修全
+
+1. **拼写**：新正控期待 `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY`，生产真实码是
+   `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`（`run-delivery.py:5113` 等）⇒ **只改测试的期望字符串**，
+   **生产错误码一字未动** ✓。
+2. **helper 的 `terminal=None` 语义**：handoff 的 `the_current_slot_claims_the_phase_of(phase, terminal=None)`
+   内 `if terminal is not None` ⇒ 调用 `terminal=None` 时**不移除锚** ⇒ 那个反例的前提**未成立**。
+   改为**独立的 `remove_terminal=False` 开关**（“未提供”与“显式移除”不再共用一个值），
+   调用处用 `remove_terminal=True`，并**在调用后直接断言** `slot.terminal is None`、
+   `state.phase == "RUNNING"`、`slot.phase == "RUNNING"`；**UNKNOWN 用例不动锚**且**直接断言锚仍在**、
+   两处 phase 都是 UNKNOWN ✓。
+3. **journal 基线**：矛盾终态那个 checker 测试改了 journal 却把 `original_journal` 传给
+   `assert_the_refused_check_wrote_nothing` ⇒ 被测路径**不该写** ⇒ actual 的 journal **就是**注入后的那份
+   ⇒ 基线改为**注入后的 `broken_journal`**，`finally` 仍只恢复原始文件，并**直接断言注入确有变化**
+   （`broken_journal != original_journal`）；旧 receipt **追加前后存在且同字节**的断言**保留** ✓。
+
+## 84.2 同根因的**自审**发现（一次修全）
+
+逐条静态复查新六条用例的 fixture 参数、错误码、注入基线、首拒预期与正控可达性后，
+**又发现一项同类错误**：`test_an_unknown_slot_that_holds_a_settled_terminal_is_refused`
+期待 request-cancel 的 reason 是 `SLOT_ANCHOR_UNRESOLVED`，但该槽的 phase 是 **UNKNOWN**
+⇒ `command_request_cancel` 的 **UNKNOWN 早门**（`run-delivery.py:5103`）**先**拒
+⇒ 真实 reason 是 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`，**锚关系门根本没被动态命中**
+⇒ 期望改为真实 reason，并在断言旁**明写**这是更早的门、不是锚关系门的证据 ✓。
+
+其余五项经复核**无需改动**：`inner_exit=7` 与 ticket 的 `expected_inner_exit=0` 不同 ⇒ 生产记
+`inner_exit_mismatch` ⇒ `metadata_ok=false`、槽 TERMINAL / resource CLEAN / publication NONE /
+**无 run-admitted** ✓；P075-01 的 request-cancel 落在 ordinary 分支 ⇒ `SLOT_ANCHOR_UNRESOLVED` ✓；
+checker 侧 ⇒ `REJECTED_UNSTABLE_AUTHORITY` ✓；真正未清 DIRTY 的 UNKNOWN 正控因终态 resource DIRTY
+∈ `UNSETTLED_RESOURCES` 且槽的 resource 与终态相等 ⇒ 新规则**不触发** ✓。
+
+## 84.3 计数、保留的旧名与静态结论
+
+admission **274 → 278**（新增 **4**）、handoff **152 → 154**（新增 **2**），对 HEAD **removed = []** ✓；
+**旧名未删、旧断言未放宽、旧证据未改写** ✓；
+**生产两源字节未动**（`230754f1…` / `9e05cabc…`）——本轮**不需要**生产改动 ✓；
+AST + compile 四文件通过（**不落 pycache**）✓；磁盘 **零** bytecode ✓；
+`symtable` 未定义全局四文件 **[]**（**先自证能失败**）✓；类内重名 **[]** ✓；
+两端共用函数 common **35** / identical **26** 未变 ✓；`commit_event` 签名**未变**（37 个 wrapper 不受影响）✓。
+
+## 84.4 如实说明
+
+上一节的“逐条静态已核”**不能**冒充本次的运行证据：§83 的静态复核**没有**抓到本节这四项
+（三项由 MAIN 的静态复核抓到、第四项由本轮自审抓到）⇒ **静态复核本身也会漏**，
+**任何“已核”都不等于“已跑”**；本票**没有**运行任何测试，§84 的四项修正同样**未经运行验证**
+⇒ 全部动态 **NOT_RUN** ✓。
+
+## 84.5 摘要
+
+见交还正文（**六路径最终摘要**）✓。
+
+# §85 · MAIN 静态复核补正（076 失败之后）的交还：最小测试修正
+
+Task `task_bfc7273c0083` / Dispatch `ctx_ed899728f873`（继续 P075-01/02 原票）。
+基线完整 HEAD `f603ade0319c3ec1962d9e68cb2ffcd913b61c5c` ✓；branch `agent-driven/main-a-integration` ✓；
+六路径脏修复与 **12 个 076 捕获全部保留** ✓；
+**未运行测试、未动态导入、未 capture、未做 Git 变更** ✓ ⇒ **动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 业务 / 阶段 PASS** ✓；**未做独立外审** ✓；
+**生产两源、admission、保护输入、合同、observer、recorder、旧证据、B 文档全部未改** ✓。
+
+## 85.1 MAIN 抓到的三项：**全部成立**，已按最小改动修全（**只改 handoff 测试**）
+
+1. **整条 journal 的 `admitted == []`** ⇒ 断言**限定到受测 run** `chain-run-unqualified` ✓；
+   并核选出的详细 terminal **恰一条**、其 `run_id` / `capture_basename`（`chain-unqualified-001`）/
+   `command_id`（`helper0`）**符合本次 allocation**、其 `event_id` 与 `sequence` **与当前 slot 的真实 anchor 对应** ✓；
+   **旧两槽包的合法记录保留并被明确断言**（各恰一条 `run-admitted`、各恰一条 `run-terminal`，
+   **不弱化为“至少一条”**）✓。
+2. **“第一条 `run-terminal` 即改”** ⇒ 改为**先选本次 run 的真实终态**（当前 slot 的 `run_id` 或显式参数）✓：
+   必须**恰一条** ✓、必须**就是当前 slot 所锚的那条终态**（`event_id` 与 `sequence` 相等）✓、
+   必须**在该 run 的预约之后** ✓；只改**该条** `detail.command_id`（按 `event_id` 定位，`changed == 1`）✓。
+3. **坏 journal 基线** ⇒ 已在上一票（§84）修正，本轮**复核仍在位**并**加强**：注入前后记录**条数相等**、
+   **有且仅有一条**记录不同、其余每条的 `sequence` / `event_id` / `previous_head` **逐条相等**且**整条逐字相等**
+   （旧两个 run 的全部记录因此**逐字节保持**）✓、被改那条的 `run_id` 是受测 run 且 `command_id` 确已改变 ✓、
+   **除 `command_id` 外该 detail 其余字段相等** ✓、注入后 prefix 的序号仍 **1..N 连续** ✓、**authority 的 head 未动** ✓。
+
+## 85.2 我上一轮 worker_done 的**不准确陈述**（据实更正）
+
+我上一轮写过“同 helper 里还有第二条同样未限定的 `assertEqual(len(terminals) == 1, …)`”。
+**按真实源码更正**：handoff 的 `run_a_never_qualified_run`（`9672`–`9717`）**只有**那一条 `admitted` 断言，
+**并没有** `len(terminals) == 1`；那条在 **admission** 的 `run_that_never_qualified`（`13547`–`13553`）
+⇒ 我上一轮**引用了不存在的代码**，在此更正 ✓（结论不变：该 helper 在 handoff 场景下的
+`admitted == []` 断言**必然失败**，076 B2 的失败点就是它 ✓）。
+
+## 85.3 第 4 项：admission 对应 helper 的**同步核**（**安全 ⇒ 字节不动**）
+
+admission 的每个测试方法有**全新**的 `setUp`（新 tmpdir ⇒ 新 authority ⇒ 新 journal），
+且 `run_that_never_qualified()` 是**第一个**触碰 authority 的动作（`13631` / `13790`）
+⇒ 其 journal **只含该 run 的记录** ⇒ `admitted == []` 与 `len(terminals) == 1` **恒真** ✓；
+其 `the_terminal_of_the_run_claims_another_command()` 的“第一条 `run-terminal`”**就是**本次 run 的终态 ✓
+⇒ 两个 admission helper **安全**、**字节保持不动** ✓（本轮也未在允许路径内）✓。
+handoff 的同名 helper 必须改，是因为它的 journal 里**还有旧两槽包的两个已发布 run** ✓。
+
+## 85.4 第 5 项：新测试的逐项复核（只读）
+
+`actual` 在 `finally` **之前**采集 ✓；坏 journal 基线（矛盾终态用例用注入后的 `broken_journal`、
+UNKNOWN 用例不改 journal 故用 `original_journal`）✓；旧 receipt **追加前后存在且同字节**并与
+`original_receipts` 逐条相等 ✓（UNKNOWN 用例另验新 NO_CHILD 的 `(False, None)`）✓；
+四类正控读 **> 0**（`evidence_categories` 恒返回四类 ⇒ 逐类断言 ≥1）✓；拒绝后 **0** 业务读 ✓。
+
+## 85.5 076 的动态结果（如实，**不**宣称 checker 反例已被证明）
+
+**B1**（admission）exit **0**、`Ran 278 tests` / **OK**（本批四条新 admission 用例全部通过）✓；
+**B2**（handoff）exit **1**、`Ran 154 tests` / **FAILED (failures=1)** —— 唯一失败是我自己新写的
+`test_the_checker_refuses_a_contradictory_terminal_of_the_current_run`，失败点是 `run_a_never_qualified_run`
+的 `assertEqual(admitted, [], …)`（整条 journal 的断言被旧两槽包的两个合法 admitted 击败）
+⇒ **测试侧前提/断言范围缺陷，不是生产行为问题**（同批其余新 handoff 用例**均通过**）✓；
+**B3 未执行**（按 grant 在首个非零后停止）⇒ **本批在 checker 侧没有新的动态证据** ✓
+⇒ **不得**宣称本批的 checker 反例已被证明 ✓。本票**没有**重新运行任何东西，新运行须待 **077** 的具名 grant ✓。
+
+## 85.6 计数、保留的旧名与静态结论
+
+admission **274 → 278**（新增 4）、handoff **152 → 154**（新增 2），对 HEAD **removed = []** ✓；
+**旧名未删、旧断言未放宽、旧证据未改写** ✓；本轮**只**改 handoff 测试（**生产两源与 admission 字节未动**）✓；
+四文件 AST+compile 通过（**不落 pycache**）✓、磁盘 **零** bytecode ✓、
+`symtable` 递归未定义 global 四文件 **[]**（**先自证能失败**）✓、类内重名 **[]** ✓、
+两端共用函数 common **35** / identical **26** 未变 ✓、`commit_event` 签名**未变**（37 个 wrapper 不受影响）✓；
+076 的 **12 个捕获**与 076 唯一根的 **4** 件**原样保留** ✓；git 仍 6 modified + 12 untracked + index 空 ✓。
+
+## 85.7 摘要
+
+见交还正文（**六路径最终摘要**）✓。

@@ -9658,5 +9658,449 @@ class ChainCase(unittest.TestCase):
                          % read_paths)
 
 
+    def a_never_qualified_allocation(self):
+        """The allocation of a run of this project that never qualified.
+
+        The run has a capture and a run id of its own, so that it never
+        touches the pieces of the two runs of the chain.
+        """
+        return {"basename": "chain-unqualified-001", "command_id": "helper0",
+                "run_id": "chain-run-unqualified", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def run_a_never_qualified_run(self):
+        """A real run of this project that closed but never qualified.
+
+        The premise is the real one: the child of the run really comes
+        back with an exit that the ticket did not expect, so the producer
+        commits the **detailed** terminal of that run: its resource settled
+        (CLEAN) but its metadata was not certified, the run is never
+        published and the authority holds no admission event for it.  The
+        slot of that run is TERMINAL and it holds the anchor of that
+        terminal.
+        """
+        stage_path = self.root / "L3_CHAIN.json"
+        stage_sha = sha256_of(stage_path)
+        args = argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=stage_sha,
+            owner_task=self.owner_task, command_id="helper0",
+            run_id="chain-run-unqualified")
+        self.fake.inner_exit = 7
+        try:
+            payload = runner.command_run(args)
+        finally:
+            self.fake.inner_exit = 0
+        self.assertFalse(payload.get("admitted"),
+                         "the run never qualified: %s" % payload)
+        self.assertEqual(payload.get("resource_status"), "CLEAN",
+                         "the resource of that run settled: %s" % payload)
+        self.assertIs(payload.get("metadata_ok"), False,
+                      "the metadata of that run is not certified: %s" % payload)
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        self.assertEqual(slot.get("run_id"), "chain-run-unqualified",
+                         "the current slot is the slot of that run: %s" % state)
+        self.assertEqual(slot.get("phase"), "TERMINAL",
+                         "the slot of that run is closed: %s" % state)
+        self.assertEqual(slot.get("resource_status"), "CLEAN",
+                         "the resource of that run settled: %s" % state)
+        self.assertEqual(slot.get("publication"), "NONE",
+                         "the run that never qualified is never published: %s" % state)
+        anchor = slot.get("terminal") or {}
+        self.assertTrue(anchor.get("event_id"),
+                        "the current slot holds the anchor of that terminal: %s" % state)
+        records, _problems = checker.read_journal_events(self.project)
+        # The records of **this** run: the two published runs of the old
+        # package have their own legitimate records in the same journal and
+        # they are never counted as the records of this run.
+        mine = [record for record in records
+                if (record.get("detail") or {}).get("run_id") == "chain-run-unqualified"]
+        admitted = [record for record in mine if record.get("action") == "run-admitted"]
+        self.assertEqual(admitted, [],
+                         "the run that never qualified is never admitted: %s" % mine)
+        terminals = [record for record in mine if record.get("action") == "run-terminal"]
+        self.assertEqual(len(terminals), 1,
+                         "the run that never qualified committed exactly one terminal: %s"
+                         % mine)
+        detail = terminals[0].get("detail") or {}
+        self.assertEqual(detail.get("run_id"), "chain-run-unqualified",
+                         "the terminal is the one of that run: %s" % detail)
+        self.assertEqual(detail.get("capture_basename"), "chain-unqualified-001",
+                         "the terminal is the one of this allocation: %s" % detail)
+        self.assertEqual(detail.get("command_id"), "helper0",
+                         "the terminal is the one of this command: %s" % detail)
+        self.assertEqual(terminals[0].get("event_id"), anchor.get("event_id"),
+                         "the terminal of that run is the one the slot anchors: %s"
+                         % terminals[0])
+        self.assertEqual(terminals[0].get("sequence"), anchor.get("sequence"),
+                         "the terminal of that run is the one the slot anchors: %s"
+                         % terminals[0])
+        # The two published runs of the old package keep their own records:
+        # they are not deleted and they are not weakened to "at least one".
+        for old_run in ("chain-run-pass", "chain-run-fail"):
+            old_admitted = [record for record in records
+                            if record.get("action") == "run-admitted"
+                            and (record.get("detail") or {}).get("run_id") == old_run]
+            self.assertEqual(len(old_admitted), 1,
+                             "the old run %s really published: %s"
+                             % (old_run, old_admitted))
+            old_terminals = [record for record in records
+                             if record.get("action") == "run-terminal"
+                             and (record.get("detail") or {}).get("run_id") == old_run]
+            self.assertEqual(len(old_terminals), 1,
+                             "the old run %s really closed once: %s"
+                             % (old_run, old_terminals))
+        return dict(anchor)
+
+    def the_current_slot_claims_the_phase_of(self, phase, remove_terminal=False):
+        """Make the current slot claim that phase, and nothing else.
+
+        The lifecycle of a slot is one fact that the authority phase and
+        the slot phase both express: **both** are changed together, so
+        that the relation of the two phases still holds.  The anchor of the
+        slot, its resource, its identity and every other fact keep their
+        value.
+
+        ``remove_terminal`` is the **explicit** way of removing the anchor
+        of the slot: it is a separate flag and not a value of the anchor,
+        so that "no anchor was asked for" and "the anchor must be gone"
+        can never be confused with one another.
+        """
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["phase"] = phase
+        if remove_terminal:
+            slot["terminal"] = None
+        broken["slot"] = slot
+        broken["phase"] = phase
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_terminal_of_the_run_claims_another_command(self, command_id, run_id=None):
+        """Make the committed terminal of **that** run carry another command.
+
+        The terminal that is changed is the terminal of the run under
+        test: the run id of the **current slot** of the authority, or the
+        one that is given.  It is selected by that run id, and it must be
+        exactly one, it must be the terminal that the current slot
+        anchors and it must sit after the reservation of that run.
+
+        Only the command of its detail changes: every other record of the
+        journal keeps its bytes, the sequence, the previous head, the event
+        id and the head of the authority keep their values and the prefix
+        stays continuous.
+        """
+        state = json.loads((self.authority_dir() / "state.json").read_text())
+        slot = state.get("slot") or {}
+        if run_id is None:
+            run_id = slot.get("run_id")
+        self.assertTrue(run_id, "the current slot names its run: %s" % state)
+        anchor = slot.get("terminal") or {}
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original = journal_path.read_bytes()
+        records = [json.loads(line) for line in
+                   original.decode("utf-8").splitlines() if line.strip()]
+        reservations = [record for record in records
+                        if record.get("action") == "run-starting"
+                        and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertEqual(len(reservations), 1,
+                         "the run under test was really reserved once: %s" % reservations)
+        terminals = [record for record in records
+                     if record.get("action") == "run-terminal"
+                     and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertEqual(len(terminals), 1,
+                         "the run under test committed exactly one terminal: %s" % terminals)
+        target = terminals[0]
+        self.assertEqual(target.get("event_id"), anchor.get("event_id"),
+                         "the terminal of that run is the one the slot anchors: %s" % target)
+        self.assertEqual(target.get("sequence"), anchor.get("sequence"),
+                         "the terminal of that run is the one the slot anchors: %s" % target)
+        self.assertGreater(target.get("sequence"), reservations[0].get("sequence"),
+                           "the terminal of that run comes after its reservation: %s"
+                           % target)
+        lines = original.decode("utf-8").splitlines(True)
+        broken = []
+        changed = 0
+        for line in lines:
+            if not line.strip():
+                broken.append(line)
+                continue
+            record = json.loads(line)
+            if record.get("event_id") == target.get("event_id"):
+                detail = dict(record.get("detail") or {})
+                detail["command_id"] = command_id
+                record = dict(record)
+                record["detail"] = detail
+                line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                changed += 1
+            broken.append(line)
+        self.assertEqual(changed, 1,
+                         "exactly one record of that run changed: %s" % changed)
+        journal_path.write_text("".join(broken))
+        return journal_path.read_bytes(), original
+
+    def test_the_checker_refuses_a_contradictory_terminal_of_the_current_run(self):
+        """A terminal of this run that contradicts the slot is a broken history.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project really closed with
+        an exit that the ticket did not expect: the producer committed the
+        detailed terminal of that run, its resource settled but its
+        metadata was not certified and the run was never published.  Under
+        that healthy terminal the old package is still verifiable and the
+        checker really reads the four kinds of evidence of it.
+
+        The current slot is then dressed as a run in flight: the authority
+        phase and the slot phase are both RUNNING, because they express
+        one and the same fact, the anchor of the slot is removed and the
+        terminal of that run claims another command.
+
+        That terminal is the candidate of **this** run: it sits after the
+        reservation that is proved and it carries the run id of that run.
+        It contradicts the slot, so the checker refuses the package
+        through the global history gate, it names the contradiction and it
+        reads no piece of the evidence of the old package below that
+        refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_never_qualified_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_never_qualified_run()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken_journal, _journal = self.the_terminal_of_the_run_claims_another_command(
+                "helper-other")
+            broken_state, _original = self.the_current_slot_claims_the_phase_of(
+                "RUNNING", remove_terminal=True)
+            # The premise of this case is proved on the bytes that the
+            # injection really left behind: the journal really changed and
+            # the slot really lost its anchor and really claims to be in
+            # flight.
+            self.assertNotEqual(broken_journal, original_journal,
+                                "the terminal of that run really changed: %s"
+                                % broken_journal)
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertIsNone((injected.get("slot") or {}).get("terminal"),
+                              "the slot really lost its anchor: %s" % injected)
+            self.assertEqual(injected.get("phase"), "RUNNING",
+                             "the authority really claims to be in flight: %s" % injected)
+            self.assertEqual((injected.get("slot") or {}).get("phase"), "RUNNING",
+                             "the slot really claims to be in flight: %s" % injected)
+            # The injection changed exactly the terminal of the run under
+            # test: every other record of the journal is byte for byte the
+            # one it was, every sequence, every previous head and every
+            # event id keep their values, the prefix stays continuous and
+            # the head of the authority does not move.
+            before_records = [json.loads(line) for line in
+                              original_journal.decode("utf-8").splitlines() if line.strip()]
+            after_records = [json.loads(line) for line in
+                             broken_journal.decode("utf-8").splitlines() if line.strip()]
+            self.assertEqual(len(before_records), len(after_records),
+                             "the injection added and removed no record: %s"
+                             % len(after_records))
+            changed = [index for index in range(len(before_records))
+                       if before_records[index] != after_records[index]]
+            self.assertEqual(len(changed), 1,
+                             "exactly one record of the journal changed: %s" % changed)
+            for index in range(len(before_records)):
+                old = before_records[index]
+                new = after_records[index]
+                self.assertEqual(old.get("sequence"), new.get("sequence"),
+                                 "the sequence of the record %d is unchanged" % index)
+                self.assertEqual(old.get("event_id"), new.get("event_id"),
+                                 "the event id of the record %d is unchanged" % index)
+                self.assertEqual(old.get("previous_head"), new.get("previous_head"),
+                                 "the previous head of the record %d is unchanged" % index)
+                if index != changed[0]:
+                    self.assertEqual(old, new,
+                                     "the record %d is byte for byte the one it was"
+                                     % index)
+            target_old = before_records[changed[0]]
+            target_new = after_records[changed[0]]
+            self.assertEqual((target_old.get("detail") or {}).get("run_id"),
+                             "chain-run-unqualified",
+                             "the changed record is the terminal of the run under "
+                             "test: %s" % target_old)
+            self.assertEqual((target_new.get("detail") or {}).get("command_id"),
+                             "helper-other",
+                             "the terminal of that run really claims another command: %s"
+                             % target_new)
+            old_detail = dict(target_old.get("detail") or {})
+            new_detail = dict(target_new.get("detail") or {})
+            old_detail.pop("command_id", None)
+            new_detail.pop("command_id", None)
+            self.assertEqual(old_detail, new_detail,
+                             "only the command of that detail changed: %s" % new_detail)
+            self.assertEqual([record.get("sequence") for record in after_records],
+                             list(range(1, len(after_records) + 1)),
+                             "the prefix of the journal stays continuous: %s" % after_records)
+            self.assertEqual(json.loads(original_state.decode("utf-8")).get("committed_head"),
+                             injected.get("committed_head"),
+                             "the head of the authority did not move: %s" % injected)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        # The baseline of the journal is the journal that the injection
+        # really left behind: the tested path must not write a byte of it,
+        # and the cleanup restores the original file afterwards.
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, broken_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the command_id of the terminal of that run does not match "
+                            "the run" in problem for problem in problems),
+                        "the contradiction is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+    def test_the_checker_refuses_an_unknown_slot_that_holds_a_settled_terminal(self):
+        """A slot of an unknown resource cannot hold the anchor of a settled terminal.
+
+        The premise is the real one: the two slot chain of this project
+        really published itself and the checker really admitted that
+        package.  Then a real run of the same project never created a
+        child and committed its slim no child terminal as the current slot
+        of the authority: that slot is TERMINAL, its resource is NO_CHILD
+        and it holds the anchor of that very event.  Under that healthy
+        terminal the old package is still verifiable and the checker
+        really reads the four kinds of evidence of it.
+
+        Only the lifecycle of that slot is changed: the authority phase
+        and the slot phase are both UNKNOWN, because they express one and
+        the same fact.  The anchor, the resource, the reservation and
+        every other fact keep their value.
+
+        The resource of that run settled, so the slot is a closed run that
+        is dressed as an open one: the checker refuses the package through
+        the global history gate, it names the contradiction and it reads
+        no piece of the evidence of the old package below that refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=[self.a_no_child_allocation()])
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        self.run_a_no_child_run()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        actual = {}
+        try:
+            broken_state, _original = self.the_current_slot_claims_the_phase_of("UNKNOWN")
+            # The premise of this case is proved on the bytes that the
+            # injection really left behind: the slot really keeps its
+            # anchor and really claims to be unknown.
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertTrue((injected.get("slot") or {}).get("terminal"),
+                            "the slot really keeps its anchor: %s" % injected)
+            self.assertEqual(injected.get("phase"), "UNKNOWN",
+                             "the authority really claims to be unknown: %s" % injected)
+            self.assertEqual((injected.get("slot") or {}).get("phase"), "UNKNOWN",
+                             "the slot really claims to be unknown: %s" % injected)
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        # This case did not touch the journal: the baseline of the journal
+        # is the original one.
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, original_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        # The run that never had a child has no receipt at all and that
+        # absence is a fact of its own.
+        self.assertEqual(original_receipts.get("chain-run-nochild"), (False, None),
+                         "the run that never had a child has no receipt: %s"
+                         % original_receipts)
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any("the slot of an unknown resource holds the anchor of a "
+                            "terminal that settled its resource" in problem
+                            for problem in problems),
+                        "the contradiction is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
