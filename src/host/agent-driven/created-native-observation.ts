@@ -7,6 +7,7 @@ import { CreatedNativeSourceReader } from './created-native-source-reader.js';
 import type { CreatedNativeWorkspaceService } from './created-native-workspace.js';
 import type { CommittedSnapshotAuthority } from './committed-snapshot-authority.js';
 import type { ProjectCreationStore } from '../projects/project-creation-store.js';
+import { nativeReadFailureDiagnostic } from './native-read-diagnostic.js';
 
 /** Production composition of the already implemented native observation chain.
  * The editor is observed, never treated as its own expected-value authority. The
@@ -18,6 +19,7 @@ export class CreatedNativeObservation {
   readonly selectionMapping:NativeSelectionMappingPort;
   #library: Promise<NativeExpectedLibrary> | undefined;
   #reader: Promise<CreatedNativeSourceReader> | undefined;
+  #readerInstance: CreatedNativeSourceReader | undefined;
   #closed = false;
   #closing: Promise<void> | undefined;
 
@@ -33,12 +35,13 @@ export class CreatedNativeObservation {
       if (this.#closed) return Promise.reject(new Error('NATIVE_OBSERVATION_CLOSED'));
       return this.#reader ??= library().then(value => {
         if (this.#closed) throw new Error('NATIVE_OBSERVATION_CLOSED');
-        return new CreatedNativeSourceReader({ authority: options.authority, workspaces: options.workspaces, library: value, currentHostGeneration:options.currentHostGeneration??(()=>1) });
+        this.#readerInstance=new CreatedNativeSourceReader({ authority: options.authority, workspaces: options.workspaces, library: value, currentHostGeneration:options.currentHostGeneration??(()=>1) });
+        return this.#readerInstance;
       });
     };
     // Return the pinned captions consumer's independently proved result. Never proxy
     // upstream GET captions: its implicit ffprobe may write an ungoverned cache.
-    this.readCaptions=async binding=>{
+    const readCaptions=async(binding:NativeObservationSessionBinding)=>{
       const facts=await (await reader()).readSource({binding:{...binding,selection_version:0}});
       let primary:unknown;
       try{
@@ -48,6 +51,15 @@ export class CreatedNativeObservation {
       }catch(error){primary=error;throw error;}finally{
         const failures:unknown[]=[];for(const handle of facts.retained)try{handle.close();}catch(error){failures.push(error);}
         if(failures.length)throw new AggregateError(primary===undefined?failures:[primary,...failures],'NATIVE_CAPTIONS_CLEANUP_FAILED',{cause:primary});
+      }
+    };
+    this.readCaptions=async binding=>{
+      try{return await readCaptions(binding);}catch(error){
+        // Diagnostics must never replace the original refusal, even if stderr fails.
+        try{console.error(JSON.stringify({event:'native.captions_read_failed',
+          host_generation:binding.instance_generation,project_revision:binding.revision,
+          ...nativeReadFailureDiagnostic(error),reader:this.#readerInstance?.diagnosticState??null}));}catch{}
+        throw error;
       }
     };
     const expected = new OpenFilmNativeExpected({ approved, loader: { load: library },

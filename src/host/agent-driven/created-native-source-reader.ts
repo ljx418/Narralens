@@ -341,6 +341,10 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
   * It is a Host-private fact: the tests of this Host read it to see that the two
   * trees and the parallel proofs share ONE count. */
  get descriptorPool():RetainedDescriptorPool{return this.#pool;}
+ /** Host-only failure diagnostics. Never clears a refusal or exposes file paths. */
+ get diagnosticState(){return {closed:this.#closed,cleanup_uncertain:this.#cleanupUncertain,
+  descriptors_used:this.#pool.used,descriptors_limit:this.#pool.limit,uncertain_releases:this.#pool.uncertain,
+  in_flight_reads:this.#reads.size,in_flight_acquisitions:this.#acquisitions.size,owned_children:this.#children.size};}
  /** The directories this reader retained, of both trees.
   *
   * It is a Host-private fact, and it is what shows that an empty directory is
