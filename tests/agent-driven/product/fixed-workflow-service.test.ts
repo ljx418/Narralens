@@ -1021,3 +1021,14 @@ describe('personal V1 fixed execution profile',()=>{
   expect(run.gates.filter(g=>g.state==='accepted').map(g=>g.kind)).toEqual(['definition']);
  });
 });
+
+
+it('does not treat a successful preparation or a claimed transaction as an actually adopted personal source',async()=>{
+ const f=await prepared({template:'personal-short-film'}),grant=await authorized(f);
+ await recordAttempt(f,grant,'sample');
+ const execution={run_id:f.runId,plan_version:1 as const,step_id:'sample',attempt:1,input_digest:f.inputDigest,run_scope_digest:f.scopeDigest,authorization_id:grant};
+ await expect(f.repository.transaction(tx=>f.service.recordSourceAdoptionInScope(tx,{project_id:'project-1',execution,
+  approval_id:'invented',transaction_id:'invented',snapshot_id:'invented'},RELAY_CALLER))).rejects.toMatchObject({code:'APPROVAL_REQUIRED'});
+ const run=await f.service.readRun({project_id:'project-1',run_id:f.runId},RELAY_CALLER);
+ expect(run.gates.find(g=>g.kind==='adoption')?.state).toBe('pending');
+});

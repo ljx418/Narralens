@@ -307,6 +307,16 @@ describe("A-MCP error mapping", () => {
 });
 
 describe("A-MCP contract handshake", () => {
+  it('accepts the explicit personal extension without exposing UI approvals over MCP',async()=>{
+    const {ports,calls}=fakePorts({instance:{...INSTANCE,contract_version:'cp-a0-r4+personal-v1'},'context.read':CONTEXT});
+    const client=await connect(ports);
+    try{
+      const result=await client.callTool({name:'narralens_context_read',arguments:{project_id:'p1'}});
+      expect(result.isError).toBeFalsy();expect(calls).toContain('context.read');
+      const tools=await client.listTools();expect(tools.tools.map(t=>t.name)).not.toContain('narralens_review_decide');
+    }finally{await client.close();}
+  });
+
   it("verifies the host's contract version before the first dispatch", async () => {
     const { ports, calls } = fakePorts({ instance: INSTANCE, "context.read": CONTEXT });
     const client = await connect(ports);

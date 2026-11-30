@@ -86,6 +86,8 @@ export const MCP_SERVER_VERSION = "1.0.0";
 
 /** The contract version this façade speaks. */
 export const FACADE_CONTRACT_VERSION = "cp-a0-r4";
+/** Explicitly reviewed additive personal profile; no prefix/range matching. */
+export const FACADE_SUPPORTED_CONTRACTS:readonly string[]=[FACADE_CONTRACT_VERSION,"cp-a0-r4+personal-v1"];
 /** The API version this façade speaks. */
 export const FACADE_API_VERSION = "agent.v1";
 
@@ -270,7 +272,7 @@ export function createMcpServer(options: McpFacadeOptions): Server {
       const contractVersion = isRecord(raw) && typeof raw["contract_version"] === "string"
         ? raw["contract_version"]
         : "unknown";
-      if (apiVersion !== FACADE_API_VERSION || contractVersion !== FACADE_CONTRACT_VERSION) {
+      if (apiVersion !== FACADE_API_VERSION || !FACADE_SUPPORTED_CONTRACTS.includes(contractVersion)) {
         throw new HandshakeMismatchError(apiVersion, contractVersion);
       }
       return validateAgentRouteOutput("instance", raw);

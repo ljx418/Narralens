@@ -33,7 +33,7 @@ async function start(){
   agentApplication:instance=>app=new CreationApplication(instance,{createdRoot:join(root,'projects'),vendorRoot,nativeWorkspaceRoot:join(root,'native-workspaces'),nativeStage:{width:1920,height:1080},
    workbench:{principalId:'local-owner',operatorSecret},
    ...(process.env.NARRALENS_LOCAL_ASSETS_ROOT?{localAssets:{sourceRoot:resolve(process.env.NARRALENS_LOCAL_ASSETS_ROOT),storageRoot:join(root,'local-assets')}}:{}),
-   instance:()=>validateAgentDefinition<Instance>('Instance',{instance_id:identity.instance_id,generation:identity.generation,api_version:'agent.v1',contract_version:'cp-a0-r4',capabilities:[],health:listening?'degraded':'starting'}),
+   instance:()=>validateAgentDefinition<Instance>('Instance',{instance_id:identity.instance_id,generation:identity.generation,api_version:'agent.v1',contract_version:app?.productionCapabilities().length?'cp-a0-r4+personal-v1':'cp-a0-r4',capabilities:app?.productionCapabilities()??[],health:listening?(app?.productionReadiness().available?'ready':'degraded'):'starting'}),
    health:()=>registry.read(identity.instance_id),
   })});
  const sample=()=>{
@@ -42,7 +42,7 @@ async function start(){
    {id:'host',state:listening?'ready' as const:'starting' as const,reason:listening?'loopback_listener_bound':'starting'},
    {id:'openfilm',state:host.openFilmComposition?'ready' as const:'degraded' as const,reason:host.openFilmComposition?'pinned_parser_verified':'pinned_engine_unavailable'},
    {id:'credentials',state:!rotationFailed&&credential&&credential.expires_at>at?'ready' as const:'degraded' as const,reason:rotationFailed?'credential_rotation_failed':credential&&credential.expires_at>at?'credential_current':'credential_expired'},
-   {id:'video-production',state:'degraded' as const,reason:'full_run_render_delivery_producers_not_registered'},
+   {id:'video-production',state:app.productionReadiness().available?'ready' as const:'degraded' as const,reason:app.productionReadiness().reason},
   ])registry.record({service_id:service.id,instance_id:identity.instance_id,ownership:'owned',state:service.state,reason:service.reason,sampled_at_ms:at,metrics:[]});
  };
  let sampler:ReturnType<typeof setInterval>|undefined;
@@ -61,7 +61,7 @@ async function start(){
   await writePrivateJson(root,'instance.json',identity);
   sample();sampler=setInterval(sample,HEALTH_SAMPLE_INTERVAL_MS);sampler.unref();
   rotator=setInterval(()=>{void rotate().catch(()=>{registry.record({service_id:'credentials',instance_id:identity.instance_id,ownership:'owned',state:'degraded',reason:'credential_rotation_failed',sampled_at_ms:Date.now(),metrics:[]});});},Math.min(5000,Math.floor(ttl/4)));rotator.unref();
-  process.stdout.write(JSON.stringify({event:'host.listening',instance_id:identity.instance_id,generation:identity.generation,pid:process.pid,origin:host.origin,health:'degraded'})+'\n');
+  process.stdout.write(JSON.stringify({event:'host.listening',instance_id:identity.instance_id,generation:identity.generation,pid:process.pid,origin:host.origin,health:app.productionReadiness().available?'ready':'degraded'})+'\n');
  }catch(error){await stop().catch(()=>undefined);throw error;}
 }
 void start().catch(()=>{process.stderr.write('NARRALENS_RUNTIME_START_FAILED\n');process.exitCode=1;});

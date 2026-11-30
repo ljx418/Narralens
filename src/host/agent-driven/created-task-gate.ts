@@ -60,6 +60,7 @@ export class CreatedTaskGate {
   const run=tx.get('run',{project_id:project,run_id:request.execution.run_id});
   const plan=tx.get('plan_version',{project_id:project,run_id:request.execution.run_id,plan_version:1});
   if(!run||!plan||plan.input_digest!==request.execution.input_digest||plan.run_scope_digest!==run.run_scope_digest||!registeredExecutionPlanMatches(plan.plan_json,run.scope_json))throw new ProductError('RUN_PLAN_STALE','The durable fixed plan differs');
+  if(request.kind==='render_snapshot'&&(run.template_id!=='personal-short-film'||request.execution.step_id!=='delivery'||source.frame_count<=0))throw new ProductError('CAPABILITY_UNAVAILABLE','This final render executor requires a committed personal short film');
   const events=rows.prepare(`SELECT o.payload_json FROM outbox o JOIN cp_a0_event e ON e.event_id=o.event_id WHERE e.project_id=? AND e.run_id=? AND o.topic='workflow.run.prepared' ORDER BY e.event_id`).all(project,run.run_id);
   if(events.length!==1)throw new ProductError('RUN_PLAN_STALE','The immutable run inputs are unavailable');
   let allowed:Ref[];

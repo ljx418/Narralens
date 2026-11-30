@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { DatabaseSync, StatementSync, SQLInputValue } from 'node:sqlite';
-import type { TaskPrepare, JobReceipt } from '../../contracts/agent-driven-types.js';
+import type { TaskPrepare, JobReceipt, DeliveryManifest } from '../../contracts/agent-driven-types.js';
 import { validateAgentDefinition } from '../../contracts/agent-driven-validator.js';
 import { canonicalJson, canonicalDigest } from '../creative/digest.js';
 import { RevisionStore } from '../projects/revision-store.js';
@@ -42,6 +42,7 @@ export interface PreparedTaskFact {
   readonly files:readonly {readonly relative_path:string;readonly bytes:number;readonly sha256:string}[];
   readonly roots:readonly string[];
 }
+export interface RenderedTaskFact {readonly manifest:DeliveryManifest;readonly package_id:string;readonly object_id:string;}
 export interface TaskLease {readonly owner:string;readonly attempt:number;}
 /** Revocable synchronous SQL capability over the SAME compose connection, never another DB.
  * Statements cannot escape this callback lifetime or asynchronously write after rollback. */
@@ -54,6 +55,7 @@ export interface TaskGuardContext {
   readonly phase:'access'|'new_reserve'|'replay'|'final_reserve';readonly job_id:string|null;
 }
 export interface CreatedTaskPorts {
+  assertRendered?(db:TaskTransactionDb,context:{readonly task:TaskReservation;readonly fact:RenderedTaskFact;readonly proof:unknown;readonly lease:TaskLease;readonly now:Date}):void;
   assertAllowed(db:TaskTransactionDb,context:TaskGuardContext):void;
   bindStep(db:TaskTransactionDb,context:{readonly task:TaskReservation;readonly now:Date}):void;
   /** Must idempotently validate MAIN's nonforgeable verified-stage proof and current rights/scope.
@@ -235,6 +237,32 @@ export class CreatedTaskStore {
       this.revisions.appendJobEvent(jobId,'succeeded',date(this.now).toISOString(),{message:'Native source prepared; project remains unchanged'},true);
     });
   }
+  /** A real MEDIA delivery proof, original Job and workflow settle atomically.
+   * This has a separate proof hook: a prepared source cannot masquerade as a render. */
+  finishRendered(jobId:string,lease:TaskLease,raw:RenderedTaskFact,proof:unknown,
+    settle:(db:TaskTransactionDb,task:TaskReservation,fact:RenderedTaskFact,now:Date)=>void):void {
+    const fact=frozen(structuredClone(raw));validateAgentDefinition('DeliveryManifest',fact.manifest);
+    this.#atomic(()=>{
+      const task=this.#task(jobId);if(task.request.kind!=='render_snapshot'||!this.ports.assertRendered)fail('CAPABILITY_UNAVAILABLE','No real delivery proof authority');
+      const check=()=>{const at=date(this.now);this.#lease(task,lease,at);this.#hook(db=>this.ports.assertRendered!(db,{task,fact,proof,lease,now:at}));this.#lease(task,lease,date(this.now));};
+      check();this.#hook(db=>settle(db,task,fact,date(this.now)));check();
+      if(!this.revisions.completeCallback(jobId,lease.owner,lease.attempt,'succeeded','known',canonicalJson({kind:'local.snapshot-delivery@1',...fact}),'DELIVERY_READY',undefined,undefined,date(this.now)))fail('REVISION_CONFLICT','Delivery completion lost its lease');
+      this.revisions.appendJobEvent(jobId,'succeeded',date(this.now).toISOString(),{message:'Committed snapshot rendered and fully decoded'},true);
+    });
+  }
+  /** A renderer whose process tree cannot be proven stopped is never requeued. */
+  markRenderAttention(jobId:string,lease:TaskLease,settle:(db:TaskTransactionDb,task:TaskReservation,now:Date)=>void):void {
+    this.#atomic(()=>{
+      const task=this.#task(jobId),job=this.#job(task),at=date(this.now);
+      if(task.request.kind!=='render_snapshot'||!['running','cancel_requested'].includes(job.state)||job.lease_owner!==lease.owner||job.attempt!==lease.attempt)return;
+      const changed=this.#db.prepare(`UPDATE job SET state='attention',lease_owner=NULL,lease_expires_at=NULL,
+        terminal_reason='RENDER_PROCESS_RECONCILIATION_REQUIRED',updated_at=? WHERE job_id=? AND state=? AND lease_owner=? AND attempt=?`)
+        .run(at.toISOString(),jobId,job.state,lease.owner,lease.attempt);
+      if(!changed.changes)return;
+      this.#hook(db=>settle(db,task,at));
+      this.revisions.appendJobEvent(jobId,'attention',at.toISOString(),{message:'Renderer settlement unknown; retained for reconciliation'},true);
+    });
+  }
   finishFailed(jobId:string,lease:TaskLease,code:string,settle:(db:TaskTransactionDb,task:TaskReservation,state:'failed'|'cancelled',now:Date)=>void):boolean {
     return this.#atomic(()=>{
       const task=this.#task(jobId),job=this.#job(task),at=date(this.now);
@@ -265,6 +293,17 @@ export class CreatedTaskStore {
     for(const id of ids)this.#atomic(()=>{
       const task=this.#task(String(id.job_id)),job=this.#job(task),at=date(this.now);
       if(!['running','cancel_requested'].includes(job.state)||job.state==='running'&&job.lease_expires_at===null||job.lease_expires_at!==null&&job.lease_expires_at>at.getTime())return;
+      if(task.request.kind==='render_snapshot'){
+        // A browser/ffmpeg may outlive a lost lease. Never reuse the source-only
+        // retry policy, and never declare an unobserved renderer cancelled.
+        const changed=this.#db.prepare(`UPDATE job SET state='attention',lease_owner=NULL,lease_expires_at=NULL,
+          terminal_reason='RENDER_INTERRUPTED_RECONCILIATION_REQUIRED',updated_at=?
+          WHERE job_id=? AND state=? AND attempt=? AND lease_owner IS ? AND lease_expires_at IS ?`)
+          .run(at.toISOString(),job.job_id,job.state,job.attempt,job.lease_owner,job.lease_expires_at);
+        if(!changed.changes)return;
+        this.#hook(db=>settle(db,task,'failed',at));
+        this.revisions.appendJobEvent(job.job_id,'attention',at.toISOString(),{message:'Interrupted render requires process reconciliation; no automatic retry'},true);count++;return;
+      }
       const cancel=job.state==='cancel_requested',requeue=!cancel&&job.attempt<job.max_attempts;
       const applied=cancel?(job.lease_owner!==null?this.revisions.completeCancelledCallback(job.job_id,job.lease_owner,job.attempt,at):this.revisions.completeUnownedCancellation(job.job_id,job.attempt,job.lease_expires_at,at)):this.revisions.reclaimLease(job.job_id,requeue,at);
       if(!applied)return;
@@ -313,7 +352,15 @@ export class CreatedTaskStore {
   }
   receipt(jobId:string,principalId:string):JobReceipt {
     const task=this.read(jobId,principalId),job=this.#job(task);
-    return validateAgentDefinition<JobReceipt>('JobReceipt',{...task.accepted,state:job.state,attempt:job.attempt,next_actions:job.state==='succeeded'?['review_prepared_source']:['queued','running','cancel_requested'].includes(job.state)?['poll_job']:['inspect_task_result']});
+    let result=task.accepted.result_ref;
+    if(task.request.kind==='render_snapshot'&&job.state==='succeeded'){
+      const row=this.#db.prepare('SELECT provider_receipt_json FROM job WHERE job_id=?').get(jobId);
+      const receipt=JSON.parse(String(row?.provider_receipt_json));
+      if(receipt.kind!=='local.snapshot-delivery@1')fail('REVISION_CONFLICT','Delivery receipt differs');
+      result=validateAgentDefinition<DeliveryManifest>('DeliveryManifest',receipt.manifest).media_ref;
+    }
+    return validateAgentDefinition<JobReceipt>('JobReceipt',{...task.accepted,state:job.state,attempt:job.attempt,result_ref:result,
+      next_actions:job.state==='succeeded'?[task.request.kind==='render_snapshot'?'read_delivery':'review_prepared_source']:['queued','running','cancel_requested'].includes(job.state)?['poll_job']:['inspect_task_result']});
   }
   readPrepared(jobId:string,principalId:string):PreparedTaskFact|null {
     const task=this.read(jobId,principalId),row=this.#db.prepare('SELECT fact_json,fact_digest,stage_token FROM created_task_prepared WHERE job_id=?').get(jobId);

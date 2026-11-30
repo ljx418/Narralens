@@ -22,6 +22,10 @@ function normalize(input:readonly string[]):string[]{
  const value=[...input];
  const kind=value[1]?.toUpperCase()==='UNIQUE'?2:1;
  if(value[kind+1]?.toUpperCase()==='IF'&&value[kind+2]?.toUpperCase()==='NOT'&&value[kind+3]?.toUpperCase()==='EXISTS')value.splice(kind+1,3);
+ // ALTER TABLE RENAME quotes the declaration identifier. Normalize only that
+ // identifier (never CHECK literals/expressions); name/tbl_name are compared too.
+ const declaration=kind+1;
+ if(value[kind]?.toUpperCase()==='TABLE'&&/^"[a-z][a-z0-9_]*"$/.test(value[declaration]??''))value[declaration]=value[declaration]!.slice(1,-1);
  if(value.at(-1)===';')value.pop();
  return value;
 }

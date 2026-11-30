@@ -19,6 +19,7 @@ import { CreatedTaskWorker, type CreatedTaskProcessor } from './created-task-wor
  * processor may not be injected into production, and this composition never fabricates
  * a success: the processor settles the original job through the original authorities. */
 export interface CreatedTaskApplicationProcessor extends CreatedTaskProcessor {
+  assertRendered?:NonNullable<CreatedTaskPorts['assertRendered']>;
   assertPrepared(
     rows: TaskTransactionDb,
     context: {
@@ -85,6 +86,7 @@ export class CreatedTaskApplication {
       assertAllowed: (db, context) => gate.assertAllowed(db, context),
       bindStep: (db, { task, now }) => this.progress(db, task, 'pending', now),
       assertPrepared: (db, context) => processor.assertPrepared(db, context),
+      assertRendered:(db,context)=>{if(!processor.assertRendered)throw Error('No render processor');processor.assertRendered(db,context);},
     };
     this.tasks = new CreatedTaskStore(revisions, ports);
     processor = options.createProcessor(this.tasks);

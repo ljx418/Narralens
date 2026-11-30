@@ -696,6 +696,9 @@ export class RevisionStore {
           state:'succeeded',job_id:step.job_id,observed_at:at,
         },createTrustedCallerContext({principal_id:grant.principal_id,channel:'authenticated',
           source:'driver_relay',session_ref:grantConfirmation.session_ref}));
+        new FixedWorkflowService({repository:repo}).recordSourceAdoptionInScope(tx,{project_id:input.project_id,execution,
+          approval_id:input.approval_id,transaction_id:input.transaction_id,snapshot_id:plan.target_snapshot_id},
+          createTrustedCallerContext({principal_id:grant.principal_id,channel:'authenticated',source:'driver_relay',session_ref:grantConfirmation.session_ref}));
         const response: Applied = {project_id:input.project_id,transaction_id:input.transaction_id,project_revision:plan.base_revision+1,
           snapshot_id:plan.target_snapshot_id,source_digest:plan.target_source_digest,replayed:false};
         // Same shared command authority and envelope as every Agent operation.

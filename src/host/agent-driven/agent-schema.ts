@@ -1,3 +1,4 @@
+import {hasPersonalSchema,verifyPersonalSchema,migratePersonalSchema} from './personal-template-schema.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
@@ -28,6 +29,10 @@ export function applyAgentSchema(db: DatabaseSync, hooks: { beforeReceipt?: () =
     const receipt = db.prepare("SELECT schema_sha256,schema_fingerprint FROM agent_driven_schema_receipt WHERE id='cp-a0-r4'").get();
     if (receipt) {
       if (Number(db.prepare('SELECT count(*) AS n FROM agent_driven_schema_receipt').get()?.n) !== 1) throw new AgentSchemaError();
+      if(hasPersonalSchema(db)){
+        if(receipt.schema_sha256!==migrationSHA||!verifyPersonalSchema(db,migration,receiptDDL))throw new AgentSchemaError();
+        return {schema_sha256:migrationSHA,schema_fingerprint:fingerprint(db)};
+      }
       if (receipt.schema_sha256 !== migrationSHA || receipt.schema_fingerprint !== fingerprint(db) || !matchesFrozenAgentSchema(db,migration,receiptDDL)) throw new AgentSchemaError();
       return { schema_sha256: String(receipt.schema_sha256), schema_fingerprint: String(receipt.schema_fingerprint) };
     }
@@ -49,4 +54,10 @@ export function applyAgentSchema(db: DatabaseSync, hooks: { beforeReceipt?: () =
     db.exec('COMMIT');
     return { schema_sha256: migrationSHA, schema_fingerprint };
   } catch (error) { db.exec('ROLLBACK'); throw error; }
+}
+
+/** Explicit personal feature activation after the original baseline validates.
+ * Not called by a legacy repository open, and never inside a business transaction. */
+export function enablePersonalTemplateSchema(db:DatabaseSync,databasePath:string,hooks:{afterCopy?:()=>void}={}):void{
+ applyAgentSchema(db);migratePersonalSchema(db,databasePath,migration,receiptDDL,hooks);applyAgentSchema(db);
 }

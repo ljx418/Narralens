@@ -1,3 +1,8 @@
+import {enablePersonalTemplateSchema} from './agent-schema.js';
+import {CreatedDeliveryHttp} from './created-delivery-http.js';
+import {PersonalCapabilities} from './personal-capabilities.js';
+import {CreatedRenderProcessor} from './created-render-processor.js';
+import {createdMediaProcessor} from './created-media-processor.js';
 import {CreatedPreviewWorker} from './created-preview-worker.js';
 import {CreatedPreviewBindings} from './created-preview-bindings.js';
 import {canonicalDigest} from '../creative/digest.js';
@@ -92,9 +97,12 @@ export class CreationApplication implements AgentHostApplication {
   readonly #inventory:AssetInventory|null;
   readonly #localAssetsHttp:LocalAssetHttp|null;
   readonly #reviewMedia:ReviewMediaHttp;
+  readonly #deliveryHttp:CreatedDeliveryHttp;
   #tasks:CreatedTaskApplication|null=null;
   #source:CreatedSourceApplication|null=null;
   #previews:CreatedPreviewWorker|null=null;
+  #render:CreatedRenderProcessor|null=null;
+  #capabilities:PersonalCapabilities|null=null;
   readonly #runAuthority:CreatedRunAuthority;
   readonly #nativeRefs=new WeakMap<PreparedNativeWorkspace,Map<string,string>>();
   #closing:Promise<void>|undefined;
@@ -122,10 +130,11 @@ export class CreationApplication implements AgentHostApplication {
   const authority=new CreativeProjectAuthority(this.creation);
   this.worker=new ProjectCreationService({store:this.creation,coordinator:host.coordinator,snapshots:host.snapshots,verifier,createdRoot:options.createdRoot,...options.worker});
   const repository=new ProductSqliteRepository(host.revisions);
+  if(this.localAssets)host.revisions.compose(db=>enablePersonalTemplateSchema(db,host.revisions.databasePath));
   // The facts are the real ones: the active commit, the control revision, the CURRENT
   // creative closure and the registered capability manifest. A missing or malformed
   // capability manifest is not a capability, so a run stays unavailable.
-  const facts=new CreatedRunFacts({revisions:host.revisions,creation:this.creation,repository,...(this.#inventory?{inventory:this.#inventory}:{})});
+  const facts=new CreatedRunFacts({revisions:host.revisions,creation:this.creation,repository,capabilities:()=>this.#capabilities?.descriptors()??[],capabilityReadiness:()=>this.productionReadiness(),...(this.#inventory?{inventory:this.#inventory}:{})});
   // The trusted confirmation is bound to a real trusted UI session. The guard re-checks
   // the STORED session lifetime; the probe's own expiry field is not part of that check.
   const sessionGuard=({principal_id,session_ref}:{principal_id:string;session_ref:string})=>this.auth.isPrincipalActive({principal_id,channel:'trusted_ui',session_ref,expires_at:0});
@@ -149,16 +158,23 @@ export class CreationApplication implements AgentHostApplication {
    const gate=new CreatedTaskGate(host.revisions,repository,authority);
    const verifier=new PreparedDraftVerifier(options.vendorRoot,{stageDomainRoot:taskRoot,blobPath:asset=>this.localAssets!.blobPathForFact(asset)});
    const jobs=host.jobs instanceof PersistentJobStore?host.jobs:new PersistentJobStore(host.revisions);
-   this.#tasks=new CreatedTaskApplication({revisions:host.revisions,repository,workflow,authority,jobs,worker:{pollMs:options.worker?.pollMs??250},createProcessor:(store)=>new CreatedDraftTaskProcessor(host,store,gate,repository,workflow,authority,this.localAssets!,verifier,{root:taskRoot,vendorRoot:options.vendorRoot,protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot],width:stage.width,height:stage.height})});
+   this.#tasks=new CreatedTaskApplication({revisions:host.revisions,repository,workflow,authority,jobs,worker:{capacity:1,pollMs:options.worker?.pollMs??250},createProcessor:(store)=>{
+    const draft=new CreatedDraftTaskProcessor(host,store,gate,repository,workflow,authority,this.localAssets!,verifier,{root:taskRoot,vendorRoot:options.vendorRoot,protectedRoots:[options.createdRoot,host.snapshots.projectRoot(''),options.vendorRoot],width:stage.width,height:stage.height});
+    this.#render=new CreatedRenderProcessor({host,tasks:store,gate,repository,workflow,authority,snapshots:this.committedSnapshots,
+     upstreamRoot:options.vendorRoot,packageRoot:options.createdRoot+'-deliveries',width:stage.width,height:stage.height});
+    return createdMediaProcessor(draft,this.#render);
+   }});
    this.#source=new CreatedSourceApplication({host,creation:this.creation,tasks:this.#tasks.tasks,assets:this.localAssets,verifier,
     selection:this.nativeObservation.service,stageDomainRoot:taskRoot,privateRoot:options.createdRoot+'-publication',createdRoot:options.createdRoot,sessionGuard});
    this.#previews=new CreatedPreviewWorker({revisions:host.revisions,jobs,creation:this.creation,source:this.#source,
     tasks:this.#tasks.tasks,verifier,workflow,upstreamRoot:options.vendorRoot,workspaceRoot:options.createdRoot+'-preview-workspaces',
     objectRoot:options.reviewMediaObjectRoot??options.createdRoot+'-preview-objects',protectedRoots:[options.createdRoot,taskRoot,host.snapshots.projectRoot(''),options.vendorRoot,...this.localAssets.protectedRoots()],
     width:stage.width,height:stage.height,pollMs:options.worker?.pollMs??250});
+   this.#capabilities=new PersonalCapabilities({upstreamRoot:options.vendorRoot,width:stage.width,height:stage.height,executorsReady:()=>!!this.#tasks&&!!this.#source&&!!this.#previews&&this.#render?.ready()===true&&!this.#closing});
    runAuthority=this.#source.reviewAuthority;
   }else runAuthority=new CreatedRunAuthority({sessionGuard});
   this.#runAuthority=runAuthority;
+  this.#deliveryHttp=new CreatedDeliveryHttp(this.auth,()=>host.origin,()=>this.#render);
   this.#reviewMedia=new ReviewMediaHttp({auth:this.auth,origin:()=>host.origin,
    assertOwner:(projectId,principalId)=>authority.assertOwner(projectId,principalId),
    ...(this.#previews?{bindings:new CreatedPreviewBindings({revisions:host.revisions,creation:this.creation,workflow,receipts:this.#previews.receipts})}:{}),
@@ -214,6 +230,11 @@ export class CreationApplication implements AgentHostApplication {
     if(!host.openFilmComposition)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
     return this.worker.create(input,principal.principal_id);
    },
+   'delivery.read':async(input,principal)=>{
+    if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
+    if(!this.#render)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
+    return this.#render.read(input.project_id,input.job_id,principal.principal_id);
+   },
    'job.read':async(input,principal)=>{
     if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
     const receipt=jobReceipts.read(input.project_id,input.job_id,principal.principal_id);
@@ -222,12 +243,13 @@ export class CreationApplication implements AgentHostApplication {
    },
    'task.prepare':async(input,principal)=>{
     if(principal.channel==='native_bridge')throw new AgentRouteError('ORIGIN_REJECTED');
+    validateAgentRouteInput('task.prepare',input);
     if(!this.#tasks)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
-    // Only the kind that has a real executor is admitted. The other kind stays
-    // unavailable rather than occupying a job with nothing behind it.
-    if(input.kind!=='assemble_draft')throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
+    if(input.kind==='render_snapshot'&&!this.#render)throw new AgentRouteError('CAPABILITY_UNAVAILABLE');
     if(!this.creation.ownsProject(input.project_id,principal.principal_id))throw new AgentRouteError('NOT_FOUND');
-    const reserved=this.#tasks.tasks.reserve(input,principal.principal_id,{job_kind:'snapshot_publish',max_attempts:3});
+    const {use_host_render_defaults:defaults,...request}=input;
+    const normalized=input.kind==='render_snapshot'&&input.render_spec===null&&defaults===true?{...request,render_spec:this.#render!.defaultSpec()}:request;
+    const reserved=this.#tasks.tasks.reserve(normalized,principal.principal_id,{job_kind:input.kind==='render_snapshot'?'render':'snapshot_publish',max_attempts:3});
     return reserved.task.accepted;
    },
    'job.cancel':async(input,principal)=>{
@@ -379,16 +401,19 @@ export class CreationApplication implements AgentHostApplication {
   return out;
  }
 
- async handleWorkbenchSession(request:IncomingMessage,response:ServerResponse){if(await this.workbenchSessions?.handle(request,response))return true;if(await this.#localAssetsHttp?.handle(request,response))return true;if(await this.#reviewMedia.handle(request,response))return true;return this.#workbenchRead.handle(request,response);}
+ async handleWorkbenchSession(request:IncomingMessage,response:ServerResponse){if(await this.workbenchSessions?.handle(request,response))return true;if(await this.#localAssetsHttp?.handle(request,response))return true;if(await this.#reviewMedia.handle(request,response))return true;if(await this.#deliveryHttp.handle(request,response))return true;return this.#workbenchRead.handle(request,response);}
  nativeSourceRootFor(projectId:string){return this.nativeWorkspaces.rootFor(projectId).then(root=>root.value);}
  closeAfterNative(){return this.nativeWorkspaces.disposeAfterNative();}
  leaseReaperExclusions(){return [...this.creation.pending().map(row=>row.job_id),...(this.#tasks?.leaseReaperExclusions()??[]),...(this.#previews?.exclusions()??[])];}
- async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();this.#previews?.recoverBeforeGeneric();}
+ async recoverBeforeGeneric(){await this.worker.recoverBeforeGeneric();await this.#source?.recoverBeforeGeneric();this.#tasks?.recoverBeforeGeneric();this.#previews?.recoverBeforeGeneric();await this.#capabilities?.initialize();}
  start(){this.worker.start();this.#tasks?.start();this.#previews?.start();}
+ productionReadiness(){return this.#capabilities?.readiness()??{available:false,reason:"no_personal_producers_registered"};}
+ productionCapabilities(){const status=this.productionReadiness();return (this.#capabilities?.descriptors()??[]).map(c=>({id:c.id,version:c.version,state:status.available?"available" as const:"blocked" as const,reason:status.reason}));}
  close(){this.createdWorkbench.close();this.workbenchSessions?.close();return this.#closing??=this.#closeSequence();}
  /** The close order is a sequence, not a race: the worker, then the task chain and its
   * processor, then the registry it reads its bytes from, then the native lifecycle. */
  async #closeSequence():Promise<void>{
+  this.#capabilities?.close();
   await this.worker.close();
   await this.#previews?.close();
   if(this.#source)await this.#source.close();else await this.#runAuthority.close();

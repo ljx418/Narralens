@@ -734,6 +734,10 @@
               "type": "null"
             }
           ]
+        },
+        "use_host_render_defaults": {
+          "const": true,
+          "description": "Personal V1 only: explicitly request the pinned Host configuration when render_spec is null. The Host materializes the full spec before original Task reservation."
         }
       },
       "required": [
@@ -764,17 +768,56 @@
               "snapshot_id": {
                 "type": "string",
                 "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-              },
-              "render_spec": {
-                "$ref": "#/$defs/RenderSpec"
               }
-            }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "render_spec": {
+                    "$ref": "#/$defs/RenderSpec"
+                  }
+                },
+                "not": {
+                  "properties": {
+                    "use_host_render_defaults": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "use_host_render_defaults"
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "render_spec": {
+                    "type": "null"
+                  },
+                  "use_host_render_defaults": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "use_host_render_defaults"
+                ]
+              }
+            ]
           },
           "else": {
             "properties": {
               "render_spec": {
                 "type": "null"
               }
+            },
+            "not": {
+              "properties": {
+                "use_host_render_defaults": {
+                  "const": true
+                }
+              },
+              "required": [
+                "use_host_render_defaults"
+              ]
             }
           }
         }
@@ -1222,7 +1265,10 @@
           "const": "agent.v1"
         },
         "contract_version": {
-          "const": "cp-a0-r4"
+          "enum": [
+            "cp-a0-r4",
+            "cp-a0-r4+personal-v1"
+          ]
         },
         "capabilities": {
           "type": "array",

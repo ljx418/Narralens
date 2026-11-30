@@ -24,6 +24,8 @@ import {executionProfile, executionIdentity} from './execution-profile.js';
 import { randomUUID } from "node:crypto";
 import type {
   Change,
+  DeliveryManifest,
+  ExecutionBinding,
   Brief,
   FixedWorkflowVersion,
   Ref,
@@ -53,7 +55,7 @@ import {
   FIXED_PLAN_EXECUTION_DIGEST,
 } from "./digest.js";
 import {trustedGrantConfirmation} from './trusted-grant.js';
-import { assertAbleScope } from "./execution-guard.js";
+import { guardExecution, readGuardFacts, assertAbleScope } from "./execution-guard.js";
 import { assertProjectFacts, requireFactPort, type ProductFactPort } from "./product-facts.js";
 import type {
   ArtifactVersionRecord,
@@ -682,6 +684,55 @@ export class FixedWorkflowService {
       );
       return workflowRun;
     });
+  }
+
+  /** Technical adoption fact, inside the Coordinator's actual source-commit
+   * transaction. This records consumption, never invents a human decision. The
+   * legacy fixed template's historical gate behaviour stays unchanged. */
+  recordSourceAdoptionInScope(tx:ProductTransaction,input:{project_id:string;execution:ExecutionBinding;approval_id:string;transaction_id:string;snapshot_id:string},caller:TrustedCallerContext):void {
+    this.#requireContext(caller);const e=input.execution;
+    const run=this.#requireRun(tx,input.project_id,e.run_id);if(run.template_id!=='personal-short-film')return;
+    const approval=tx.get('approval',{project_id:input.project_id,run_id:e.run_id,approval_id:input.approval_id});
+    const confirmation=approval&&tx.get('trusted_confirmation',{project_id:input.project_id,run_id:e.run_id,confirmation_id:approval.confirmation_id});
+    const review=confirmation?.review_id?tx.get('review_request',{project_id:input.project_id,run_id:e.run_id,review_id:confirmation.review_id}):null;
+    if(!approval||approval.state!=='consumed'||approval.consumed_transaction_id!==input.transaction_id||approval.step_id!==e.step_id||approval.attempt!==e.attempt
+      ||approval.run_scope_digest!==e.run_scope_digest||!confirmation||confirmation.authenticated_actor!==caller.principal_id||review?.state!=='accepted')
+      throw new ProductError('APPROVAL_REQUIRED','No actually consumed source adoption for this Run');
+    if(!run.checkpoint_json.gates.some(g=>g.kind==='adoption'))throw new ProductError('RUN_PLAN_STALE','Adoption gate is missing');
+    const at=new Date(this.#now()*1000).toISOString(),digest=canonicalDigest({transaction_id:input.transaction_id,snapshot_id:input.snapshot_id});
+    const checkpoint={...run.checkpoint_json,workflow_revision:run.checkpoint_json.workflow_revision+1,observed_at:at,
+      gates:run.checkpoint_json.gates.map(g=>g.kind==='adoption'?{...g,state:'accepted' as const,output_digest:digest,reason:'committed_source_adoption'}:g)};
+    tx.put('run',{project_id:run.project_id,run_id:run.run_id},{...run,checkpoint_json:checkpoint});
+    tx.emit({topic:'workflow.gate.changed',source:'host',scope:{kind:'run',project_id:input.project_id,run_id:e.run_id,run_scope_digest:e.run_scope_digest,plan_version:1},
+      entity:{type:'task',id:e.step_id,version:e.attempt,state:'committed'},attempt:e.attempt,input_digest:e.input_digest,observed_at:at,
+      payload:{gate_kind:'adoption',transaction_id:input.transaction_id,snapshot_id:input.snapshot_id,approval_id:input.approval_id}});
+  }
+
+  /** Host-only final delivery composition, called only after MAIN verifies the real
+   * renderer's opaque proof. No HTTP/tool entry and no human/content decision here.
+   * The caller commits this checkpoint together with the original Job and manifest. */
+  recordTechnicalDeliveryInScope(tx:ProductTransaction,input:{project_id:string;job_id:string;execution:ExecutionBinding;manifest:DeliveryManifest},caller:TrustedCallerContext):void {
+    this.#requireContext(caller);validateAgentDefinition('DeliveryManifest',input.manifest);
+    const {execution:e,manifest}=input;
+    let run=this.#requireRun(tx,input.project_id,e.run_id);
+    if(manifest.project_id!==input.project_id||!manifest.qc.length||manifest.qc.some(item=>!['pass','not_applicable'].includes(item.status)))
+      throw new ProductError('RUN_GATE_BLOCKED','Final quality checks are not all proven');
+    guardExecution(e,{kind:'action',stage_id:e.step_id,action:'snapshot.render'},readGuardFacts(tx,input.project_id,e,caller.principal_id,this.#now()));
+    guardExecution(e,{kind:'action',stage_id:e.step_id,action:'qc.inspect'},readGuardFacts(tx,input.project_id,e,caller.principal_id,this.#now()));
+    if(e.step_id!=='delivery'||!run.checkpoint_json.gates.some(g=>g.kind==='qc'))
+      throw new ProductError('RUN_PLAN_STALE','Final delivery must belong to its registered delivery step');
+    const now=new Date(this.#now()*1000).toISOString();
+    const checkpoint={...run.checkpoint_json,workflow_revision:run.checkpoint_json.workflow_revision+1,observed_at:now,
+      gates:run.checkpoint_json.gates.map(g=>g.kind==='qc'?{...g,state:'accepted' as const,output_digest:canonicalDigest(manifest.qc),reason:'technical_qc_proven_by_render_and_full_decode'}:g)};
+    tx.put('run',{project_id:run.project_id,run_id:run.run_id},{...run,checkpoint_json:checkpoint});
+    guardExecution(e,{kind:'action',stage_id:e.step_id,action:'delivery.package'},readGuardFacts(tx,input.project_id,e,caller.principal_id,this.#now()));
+    this.recordStepAttemptInTransaction(tx,{project_id:input.project_id,run_id:e.run_id,plan_version:1,step_id:e.step_id,attempt:e.attempt,
+      grant_id:e.authorization_id,input_digest:e.input_digest,state:'succeeded',job_id:input.job_id,output_refs:[manifest.media_ref],observed_at:now},caller);
+    run=this.#requireRun(tx,input.project_id,e.run_id);
+    tx.put('run',{project_id:run.project_id,run_id:run.run_id},{...run,state:run.checkpoint_json.gates.every(g=>g.state==='accepted')?'completed':'running'});
+    tx.emit({topic:'workflow.run.state_changed',source:'worker',scope:{kind:'run',project_id:input.project_id,run_id:e.run_id,run_scope_digest:e.run_scope_digest,plan_version:1},
+      entity:{type:'job',id:input.job_id,version:e.attempt,state:'succeeded'},attempt:e.attempt,input_digest:e.input_digest,observed_at:now,
+      payload:{job_id:input.job_id,snapshot_id:manifest.snapshot_id,delivery_id:manifest.delivery_id,media_ref:manifest.media_ref}});
   }
 
   /* ------------------------------------------------------------------------------------ */
