@@ -23,7 +23,7 @@ case "$command" in
    [[ -n "$vendor" && -f "$vendor/packages/openfilm/package.json" ]] || { printf 'Pinned OpenFilm is missing; set NARRALENS_PERSONAL_OPENFILM_ROOT to the existing vendor/openfilm directory.\n' >&2; exit 1; }
    vendor="$(realpath -- "$vendor")"
    command -v systemd-run >/dev/null || { printf 'The local user service manager is required for desktop startup.\n' >&2; exit 1; }
-   systemctl --user show-environment >/dev/null 2>&1 || { printf 'The local user service manager is unavailable.\n' >&2; exit 1; }
+   systemctl --user list-units --no-legend --no-pager >/dev/null 2>&1 || { printf 'The local user service manager is unavailable.\n' >&2; exit 1; }
    mkdir -p var/personal-startup
    log="$(mktemp "$PWD/var/personal-startup/start-XXXXXXXX.txt")"
    # Hold the existing owned launcher outside the short-lived Windows/WSL

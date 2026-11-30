@@ -170,3 +170,8 @@ html[data-theme="light"] [data-lane-type="visual"] .justify-center { background-
   object-fit: contain;
 }
 [data-nl-prepared-preview]:fullscreen .nl-muted { color: #c4d8d0; }
+#narralens-m5-panel [data-nl-prepared-preview]:fullscreen button {
+  color: #183a3b;
+  background: #edf4ef;
+  border-color: #94b3a7;
+}
