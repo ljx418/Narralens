@@ -1,0 +1,1435 @@
+{
+  "format": "narralens.unified-project-plan@1",
+  "updated_at": "2026-11-30",
+  "project": "Narralens",
+  "canonical_task_namespace": "IT-*",
+  "task_count": 17,
+  "stages": "AD-S0..AD-S5",
+  "acceptance_namespace": "AD-T01..AD-T35 (named subcases)",
+  "product_milestones": [
+    "A-INT",
+    "A-EXIT",
+    "B-EXIT",
+    "C-EXIT"
+  ],
+  "historical_aliases_only": [
+    "OF-0",
+    "OF-1",
+    "OF-2",
+    "OF-3",
+    "SHORT_FILM_REVIEWABLE"
+  ],
+  "implementation_release": true,
+  "tasks": [
+    {
+      "id": "IT-P01",
+      "stage": "AD-S0",
+      "original_scope": "交互原型、需求与实现差距、用户核对闭环",
+      "observed_status": "R4原型已批准；新大纲目标已确认；本轮非产品验收",
+      "original_package_acceptance_dependencies": [],
+      "acceptance_families": [],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S0",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "复用R4布局与本次目标，不重做原型；用户认可本次V1边界"
+      },
+      "historical_completion_gate": "原型/目标对齐，不能替代运行验收",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "复用R4布局与本次目标，不重做原型；用户认可本次V1边界",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "复核新目标对已批准交互的增量，保持原工作台",
+      "remaining": "复用R4布局与本次目标，不重做原型；用户认可本次V1边界"
+    },
+    {
+      "id": "IT-P02",
+      "stage": "AD-S0",
+      "original_scope": "首轮合同/DDL/测试/回退、内部及独立文档审查、明确实现授权",
+      "observed_status": "方案A/Codex实施已获明确授权；实际生产依赖核查待执行；PROC0未验WIP后置V2并保全",
+      "original_package_acceptance_dependencies": [
+        "IT-P01"
+      ],
+      "acceptance_families": [],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S0",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "首片阶段核一个来源/配音/两条Comfy模板及当前渲染调用；冻结要改接口和必要失败行为，不等待通用文档/runner平台"
+      },
+      "historical_completion_gate": "完整合同与依赖裁决、独立文档审查，无实施许可自动继承",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "首片阶段核一个来源/配音/两条Comfy模板及当前渲染调用；冻结要改接口和必要失败行为，不等待通用文档/runner平台",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "现有代码/来源/语音/Comfy核查；冻结精确port与验收；逐项裁决PROC-0/R6依赖",
+      "remaining": "首片阶段核一个来源/配音/两条Comfy模板及当前渲染调用；冻结要改接口和必要失败行为，不等待通用文档/runner平台"
+    },
+    {
+      "id": "IT-A01",
+      "stage": "AD-S1",
+      "original_scope": "生产实例supervisor、持久目录/启动停止、基础服务就绪与健康TTL",
+      "observed_status": "已有启动与服务相关实体，当前整包验收未证",
+      "original_package_acceptance_dependencies": [
+        "IT-P02"
+      ],
+      "acceptance_families": [
+        "AD-T01",
+        "AD-T32",
+        "AD-T34"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S1",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "复用启动入口；单实例、固定本地目录、服务就绪/失败、保存重开"
+      },
+      "historical_completion_gate": "真实冷/热启动与重开；不全机kill",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "复用启动入口；单实例、固定本地目录、服务就绪/失败、保存重开",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "核单实例、持久目录、ready与模型服务归属，补生产接线",
+      "remaining": "复用启动入口；单实例、固定本地目录、服务就绪/失败、保存重开"
+    },
+    {
+      "id": "IT-A02",
+      "stage": "AD-S1",
+      "original_scope": "MCP façade/能力目录、入口Skill、首端真实连接与三端探针",
+      "observed_status": "MCP源码存在，首片真实贯通未验",
+      "original_package_acceptance_dependencies": [
+        "IT-P02"
+      ],
+      "acceptance_families": [
+        "AD-T02",
+        "AD-T03",
+        "AD-T04",
+        "AD-T22"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S1",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "一个实际驱动Agent通过现有Skill/MCP操作同一项目；不做三端兼容矩阵"
+      },
+      "historical_completion_gate": "首端真实调用；三端矩阵保留后续完整范围",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "一个实际驱动Agent通过现有Skill/MCP操作同一项目；不做三端兼容矩阵",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "首端经Skill/MCP读写同一项目，发现明确blocked能力",
+      "remaining": "一个实际驱动Agent通过现有Skill/MCP操作同一项目；不做三端兼容矩阵"
+    },
+    {
+      "id": "IT-A03",
+      "stage": "AD-S1",
+      "original_scope": "公共创作合同/事件快照游标、提问回答、任务幂等/恢复接缝、Comfy只读目录",
+      "observed_status": "固定工作流及观测实体存在，大纲驱动增量未实现/验收",
+      "original_package_acceptance_dependencies": [
+        "IT-P02"
+      ],
+      "acceptance_families": [
+        "AD-T09",
+        "AD-T26",
+        "AD-T27",
+        "AD-T33"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S1",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "主题/大纲/逐段脚本及最少任务/决定事实；复用仓储与事件，不新建编排系统"
+      },
+      "historical_completion_gate": "确认版本与同一Decision/事件；非第二timeline",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "主题/大纲/逐段脚本及最少任务/决定事实；复用仓储与事件，不新建编排系统",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "大纲/稿件/问答/批准/依赖版本和任务投影，复用原仓储",
+      "remaining": "主题/大纲/逐段脚本及最少任务/决定事实；复用仓储与事件，不新建编排系统"
+    },
+    {
+      "id": "IT-A04",
+      "stage": "AD-S2",
+      "original_scope": "一般项目创建/Resolver、初始snapshot、Agent简报与结构化脚本/分镜入库（不新建前端）",
+      "observed_status": "新建/Resolver相关源码存在，当前任意主题首链未验",
+      "original_package_acceptance_dependencies": [
+        "IT-A01",
+        "IT-A03"
+      ],
+      "acceptance_families": [
+        "AD-T05",
+        "AD-T07",
+        "AD-T27"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S2",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "实际创建可重开项目；将确认段落、旁白和素材绑定，不新建前端"
+      },
+      "historical_completion_gate": "两不同主题持久工程，版本/幂等/初始提交",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "实际创建可重开项目；将确认段落、旁白和素材绑定，不新建前端",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "大纲段落→旁白脚本/分镜及真实新项目，不用固定fixture代替",
+      "remaining": "实际创建可重开项目；将确认段落、旁白和素材绑定，不新建前端"
+    },
+    {
+      "id": "IT-A05",
+      "stage": "AD-S2",
+      "original_scope": "本地资产/录音→所选分镜→原生可编辑工程、只读实时业务图/审批、最小局部修改",
+      "observed_status": "原生组装/采用/面板已有实体，接线与安全余项未完成",
+      "original_package_acceptance_dependencies": [
+        "IT-A02",
+        "IT-A03",
+        "IT-A04"
+      ],
+      "acceptance_families": [
+        "AD-T06",
+        "AD-T10",
+        "AD-T11",
+        "AD-T33",
+        "AD-T12",
+        "AD-T15"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S2",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "原生多clip/字幕/音轨及可编辑概念层组装；工作台审片、换镜与局部文字声音修改"
+      },
+      "historical_completion_gate": "选案/批准/提交分离；锁/版本/许可；不改旁白的换镜",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "原生多clip/字幕/音轨及可编辑概念层组装；工作台审片、换镜与局部文字声音修改",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "真实资产→原生可编辑镜头；样片/全片审阅，局部修改及R4接线",
+      "remaining": "原生多clip/字幕/音轨及可编辑概念层组装；工作台审片、换镜与局部文字声音修改"
+    },
+    {
+      "id": "IT-A06",
+      "stage": "AD-S2",
+      "original_scope": "committed snapshot渲染/QC/持久交付、关服重开/中断/改单镜双导出，首轮冻结",
+      "observed_status": "原生渲染/底层修复部分存在，R6/R7/R8未关闭",
+      "original_package_acceptance_dependencies": [
+        "IT-A01",
+        "IT-A02",
+        "IT-A04",
+        "IT-A05"
+      ],
+      "acceptance_families": [
+        "AD-T06",
+        "AD-T07",
+        "AD-T08",
+        "AD-T09",
+        "AD-T20",
+        "AD-T35"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S2",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V1",
+        "V1_slice": "同项目snapshot真实导出、修改再导出、第二主题制作、重开与阶段合并验收；只闭环实际依赖的底层缺陷"
+      },
+      "historical_completion_gate": "原底层case+正式渲染、独立审查与A人工出口；不能proxy代成片",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "同项目snapshot真实导出、修改再导出、第二主题制作、重开与阶段合并验收；只闭环实际依赖的底层缺陷",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "完成实际所需进程责任和资源闭环、snapshot导出/QC、重开、双导出、阶段冻结",
+      "remaining": "同项目snapshot真实导出、修改再导出、第二主题制作、重开与阶段合并验收；只闭环实际依赖的底层缺陷"
+    },
+    {
+      "id": "IT-B01",
+      "stage": "AD-S3",
+      "original_scope": "3–6任意选案与真实前后对比、NodeInspector/产物编辑、依赖影响与局部重算",
+      "observed_status": "局部采用/历史底座存在，完整任意多案与节点编辑未验",
+      "original_package_acceptance_dependencies": [
+        "IT-A06"
+      ],
+      "acceptance_families": [
+        "AD-T10",
+        "AD-T11",
+        "AD-T15",
+        "AD-T27",
+        "AD-T31"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": false,
+      "full_package_stage": "AD-S3",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V2",
+        "V1_slice": "无；本包按V2或V3实施"
+      },
+      "historical_completion_gate": "任意选择与依赖重算、未改分支保留",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "无；本包按V2或V3实施",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "A后补齐3–6案与节点级编辑/影响图",
+      "remaining": "3–6任意选案与真实前后对比、NodeInspector/产物编辑、依赖影响与局部重算"
+    },
+    {
+      "id": "IT-B02",
+      "stage": "AD-S3",
+      "original_scope": "DriverSession/fencing、三类锁与审批、IO/CPU子任务并行、冲突/取消/恢复",
+      "observed_status": "锁/job底座存在，完整多驱动/并行尚未验",
+      "original_package_acceptance_dependencies": [
+        "IT-A06"
+      ],
+      "acceptance_families": [
+        "AD-T12",
+        "AD-T13",
+        "AD-T14",
+        "AD-T28",
+        "AD-T31"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S3",
+      "early_slice_stage": "AD-S2",
+      "version_allocation": {
+        "primary": "V2",
+        "V1_slice": "单项目串行；必要取消/重复请求保护；不扩建通用租约/并行调度"
+      },
+      "historical_completion_gate": "首片子集不关闭整包；原责任未决不能释放",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "单项目串行；必要取消/重复请求保护；不扩建通用租约/并行调度",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "首片必要子集：有界任务/资源/取消与未知结果；其余接力与并行A后",
+      "remaining": "单项目串行；必要取消/重复请求保护；不扩建通用租约/并行调度"
+    },
+    {
+      "id": "IT-B03",
+      "stage": "AD-S3",
+      "original_scope": "完整监控面板、队列/资源/告警与节点关联、实时事件重连与故障恢复",
+      "observed_status": "Bar/系统面板/观测实体存在，整包监控未验",
+      "original_package_acceptance_dependencies": [
+        "IT-A06"
+      ],
+      "acceptance_families": [
+        "AD-T01",
+        "AD-T03",
+        "AD-T04",
+        "AD-T15",
+        "AD-T32",
+        "AD-T33",
+        "AD-T34",
+        "AD-T35"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S3",
+      "early_slice_stage": "AD-S2",
+      "version_allocation": {
+        "primary": "V2",
+        "V1_slice": "顶部折叠Bar真实步骤/失败信息；系统面板必要就绪/重试；不做完整监控平台"
+      },
+      "historical_completion_gate": "真实事件/TTL/归属控制；完整资源告警另验",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "顶部折叠Bar真实步骤/失败信息；系统面板必要就绪/重试；不做完整监控平台",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "首片子集：真实进度/等待/失败/健康未知；其余完整监控A后",
+      "remaining": "顶部折叠Bar真实步骤/失败信息；系统面板必要就绪/重试；不做完整监控平台"
+    },
+    {
+      "id": "IT-B04",
+      "stage": "AD-S4",
+      "original_scope": "分阶段AssetPlan/下载、Comfy固定一图一视频与后期、GPU资源池/异步子job、概念与转场",
+      "observed_status": "本机模板仅历史静态清单；真实下载/Comfy生产链未验",
+      "original_package_acceptance_dependencies": [
+        "IT-B01",
+        "IT-B02",
+        "IT-B03"
+      ],
+      "acceptance_families": [
+        "AD-T16",
+        "AD-T18",
+        "AD-T26",
+        "AD-T28",
+        "AD-T29",
+        "AD-T30"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S4",
+      "early_slice_stage": "AD-S2",
+      "version_allocation": {
+        "primary": "V2",
+        "V1_slice": "一个允许下载来源和固定Comfy生图/生视频工作流；结果入原生工程；不扩展模板/资源市场"
+      },
+      "historical_completion_gate": "下载来源/许可/Comfy真实job→资产→clip→导出，不能示例替代",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "一个允许下载来源和固定Comfy生图/生视频工作流；结果入原生工程；不扩展模板/资源市场",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "前移首片子集：一个允许来源、固定一图一视频及原生入片；其余模板/并发/后期保留B",
+      "remaining": "一个允许下载来源和固定Comfy生图/生视频工作流；结果入原生工程；不扩展模板/资源市场"
+    },
+    {
+      "id": "IT-B05",
+      "stage": "AD-S4",
+      "original_scope": "本人录音/授权TTS/ASR/字幕对齐与音频锁、真实时长/采样/费用与未知结果",
+      "observed_status": "语音服务/对齐当前能力未复核，生产闭环未验",
+      "original_package_acceptance_dependencies": [
+        "IT-B02",
+        "IT-B03"
+      ],
+      "acceptance_families": [
+        "AD-T17",
+        "AD-T18",
+        "AD-T29",
+        "AD-T32"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": true,
+      "full_package_stage": "AD-S4",
+      "early_slice_stage": "AD-S2",
+      "version_allocation": {
+        "primary": "V2",
+        "V1_slice": "一种配音与字幕/真实时长对齐；改一句旁白或字幕后可再导出；不做通用ASR/多声音平台"
+      },
+      "historical_completion_gate": "真实合成/局部重做/不重复未知收费；录音不代替配音验收",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "一种配音与字幕/真实时长对齐；改一句旁白或字幕后可再导出；不做通用ASR/多声音平台",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "前移首片子集：一项授权配音、分段真实时长/字幕对齐/音频锁；其余声音与规模化保留B",
+      "remaining": "一种配音与字幕/真实时长对齐；改一句旁白或字幕后可再导出；不做通用ASR/多声音平台"
+    },
+    {
+      "id": "IT-B06",
+      "stage": "AD-S4",
+      "original_scope": "8标题/4封面、全QC/来源许可/交付包、候选独立审查与人工闭环",
+      "observed_status": "完整标题/封面/QC/交付未完成",
+      "original_package_acceptance_dependencies": [
+        "IT-B01",
+        "IT-B03",
+        "IT-B04",
+        "IT-B05"
+      ],
+      "acceptance_families": [
+        "AD-T19",
+        "AD-T20",
+        "AD-T25",
+        "AD-T30",
+        "AD-T35"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": false,
+      "full_package_stage": "AD-S4",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V2",
+        "V1_slice": "无；本包按V2或V3实施"
+      },
+      "historical_completion_gate": "Beta冻结、人验；原P0/NFR满足才另审V1-P0",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "无；本包按V2或V3实施",
+        "remaining_release": "V2"
+      },
+      "historical_remaining": "A后8标题4封面、事实风险/许可/生成记录与完整交付",
+      "remaining": "8标题/4封面、全QC/来源许可/交付包、候选独立审查与人工闭环"
+    },
+    {
+      "id": "IT-C01",
+      "stage": "AD-S5",
+      "original_scope": "StyleProfile/局部override/回滚、评论锚点、原PRD后期操作逐项补齐",
+      "observed_status": "设计与部分底座保留，完整精修/风格未完成",
+      "original_package_acceptance_dependencies": [
+        "IT-B06"
+      ],
+      "acceptance_families": [
+        "AD-T11",
+        "AD-T12",
+        "AD-T14",
+        "AD-T23"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": false,
+      "full_package_stage": "AD-S5",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V3",
+        "V1_slice": "无；本包按V2或V3实施"
+      },
+      "historical_completion_gate": "可渲染的真实操作矩阵，不以disabled算完成",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "无；本包按V2或V3实施",
+        "remaining_release": "V3"
+      },
+      "historical_remaining": "StyleProfile/局部override/反馈/原PRD后期补齐",
+      "remaining": "StyleProfile/局部override/回滚、评论锚点、原PRD后期操作逐项补齐"
+    },
+    {
+      "id": "IT-C02",
+      "stage": "AD-S5",
+      "original_scope": "三驱动真实接力、10–15分钟母片/3–5分钟章节/跨章重算与性能故障矩阵",
+      "observed_status": "真实长片/三端接力及性能未完成",
+      "original_package_acceptance_dependencies": [
+        "IT-B06"
+      ],
+      "acceptance_families": [
+        "AD-T09",
+        "AD-T13",
+        "AD-T21",
+        "AD-T22",
+        "AD-T24",
+        "AD-T28",
+        "AD-T31",
+        "AD-T35"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": false,
+      "full_package_stage": "AD-S5",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V3",
+        "V1_slice": "无；本包按V2或V3实施"
+      },
+      "historical_completion_gate": "真实长片/局部修改/重开/接力，短片不能代替",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "无；本包按V2或V3实施",
+        "remaining_release": "V3"
+      },
+      "historical_remaining": "10–15分钟母片、3–5分钟20+镜章节、多端与恢复性能",
+      "remaining": "三驱动真实接力、10–15分钟母片/3–5分钟章节/跨章重算与性能故障矩阵"
+    },
+    {
+      "id": "IT-C03",
+      "stage": "AD-S5",
+      "original_scope": "P0/P1/NFR/21体验逐项总审计、全量实证/独立外审/人工签署与Git同步",
+      "observed_status": "最终总审未完成",
+      "original_package_acceptance_dependencies": [
+        "IT-C01",
+        "IT-C02"
+      ],
+      "acceptance_families": [
+        "AD-T01",
+        "AD-T02",
+        "AD-T03",
+        "AD-T04",
+        "AD-T05",
+        "AD-T06",
+        "AD-T07",
+        "AD-T08",
+        "AD-T09",
+        "AD-T10",
+        "AD-T11",
+        "AD-T12",
+        "AD-T13",
+        "AD-T14",
+        "AD-T15",
+        "AD-T16",
+        "AD-T17",
+        "AD-T18",
+        "AD-T19",
+        "AD-T20",
+        "AD-T21",
+        "AD-T22",
+        "AD-T23",
+        "AD-T24",
+        "AD-T25",
+        "AD-T26",
+        "AD-T27",
+        "AD-T28",
+        "AD-T29",
+        "AD-T30",
+        "AD-T31",
+        "AD-T32",
+        "AD-T33",
+        "AD-T34",
+        "AD-T35"
+      ],
+      "current_target_acceptance": "NOT_RUN",
+      "first_film_scope": false,
+      "full_package_stage": "AD-S5",
+      "early_slice_stage": null,
+      "version_allocation": {
+        "primary": "V3",
+        "V1_slice": "无；本包按V2或V3实施"
+      },
+      "historical_completion_gate": "完整V1-Full；无partial伪绿",
+      "completion_gate": "以本包release_slices与version_roadmap对应版本的实际场景门为准；历史整包门保留，不作V1全量前置",
+      "release_slices": {
+        "V1": "无；本包按V2或V3实施",
+        "remaining_release": "V3"
+      },
+      "historical_remaining": "原P0/P1/NFR/AD-E/AD-T/R4逐行实证、独立审查、人验与Git",
+      "remaining": "P0/P1/NFR/21体验逐项总审计、全量实证/独立外审/人工签署与Git同步"
+    }
+  ],
+  "technical_work": [
+    {
+      "canonical": "IT-P02/PROC-0",
+      "legacy": "PROC-0",
+      "status": "DEFERRED_NOT_PASSED_UNACCEPTED_WIP_PRESERVED",
+      "dependency": "NO_AUTOMATIC_V1_PREREQUISITE",
+      "release_allocation": "V1仅修复实际出片/数据保全/子进程归属所依赖部分；其余V2，长片专有部分V3",
+      "historical_next": "原六项合并修复/C01..08完整交还→新同源L1→独立L2→另票FS/L3→L4，若需后置先获具名依赖裁决；失败不删除",
+      "next": "保留原红灯/WIP；停止079通用续修，不用未接受runner；核真实V1调用后仅修必要生产缺陷"
+    },
+    {
+      "canonical": "IT-A06/R6",
+      "legacy": "R6",
+      "status": "PARTIAL_UNACCEPTED",
+      "dependency": "CALL_PATH_CLASSIFICATION_REQUIRED_NOT_AUTOMATIC_V1_PREREQUISITE",
+      "release_allocation": "V1仅修复实际出片/数据保全/子进程归属所依赖部分；其余V2，长片专有部分V3",
+      "historical_next": "C06..08 producer-consumer、同源门、独立安全复核、具名C09及原17+ISO18适用实证",
+      "next": "先核现有生产调用及已知缺陷；必要缺陷绑定用户场景最小修复。未使用范围列DEFERRED_NOT_PASSED，保全旧证据；不可调用已知危险路径出片"
+    },
+    {
+      "canonical": "IT-A06/R7",
+      "legacy": "R7",
+      "status": "CONDITIONAL_DOCUMENT_READY_IMPLEMENTATION_NOT_DONE",
+      "dependency": "CALL_PATH_CLASSIFICATION_REQUIRED_NOT_AUTOMATIC_V1_PREREQUISITE",
+      "release_allocation": "V1仅修复实际出片/数据保全/子进程归属所依赖部分；其余V2，长片专有部分V3",
+      "historical_next": "重锚条件设计、closure/PRE/POST/drain/FD与资源归属真实接缝",
+      "next": "先核现有生产调用及已知缺陷；必要缺陷绑定用户场景最小修复。未使用范围列DEFERRED_NOT_PASSED，保全旧证据；不可调用已知危险路径出片"
+    },
+    {
+      "canonical": "IT-A06/R8",
+      "legacy": "R8",
+      "status": "NOT_COMPLETE",
+      "dependency": "CALL_PATH_CLASSIFICATION_REQUIRED_NOT_AUTOMATIC_V1_PREREQUISITE",
+      "release_allocation": "V1仅修复实际出片/数据保全/子进程归属所依赖部分；其余V2，长片专有部分V3",
+      "historical_next": "组合冻结、真实Chrome/帧/poster/Q2/媒体双片、适用全量/build/security/独立审",
+      "next": "先核现有生产调用及已知缺陷；必要缺陷绑定用户场景最小修复。未使用范围列DEFERRED_NOT_PASSED，保全旧证据；不可调用已知危险路径出片"
+    },
+    {
+      "canonical": "IT-A05/NEXT",
+      "legacy": "NEXT",
+      "status": "START_PACKAGE_NOT_REANCHORED",
+      "dependency": "CALL_PATH_CLASSIFICATION_REQUIRED_NOT_AUTOMATIC_V1_PREREQUISITE",
+      "release_allocation": "V1仅修复实际出片/数据保全/子进程归属所依赖部分；其余V2，长片专有部分V3",
+      "historical_next": "重锚原28项接线计划与port/回退；原goal仍止于该开工门，不能自动实施28项",
+      "next": "先核现有生产调用及已知缺陷；必要缺陷绑定用户场景最小修复。未使用范围列DEFERRED_NOT_PASSED，保全旧证据；不可调用已知危险路径出片"
+    }
+  ],
+  "first_film_schedule": {
+    "meaning": "explicit limited slices on frozen ports, not full-package PASS dependencies",
+    "order": [
+      "IT-P02",
+      "IT-A01",
+      "IT-A02",
+      "IT-A03",
+      "IT-A04",
+      "IT-B02",
+      "IT-B03",
+      "IT-B04",
+      "IT-B05",
+      "IT-A05",
+      "IT-A06"
+    ],
+    "dependencies": {
+      "IT-P02": [],
+      "IT-A01": [
+        "IT-P02"
+      ],
+      "IT-A02": [
+        "IT-P02",
+        "IT-A01"
+      ],
+      "IT-A03": [
+        "IT-P02",
+        "IT-A01"
+      ],
+      "IT-A04": [
+        "IT-A01",
+        "IT-A03"
+      ],
+      "IT-B02": [
+        "IT-A01",
+        "IT-A03"
+      ],
+      "IT-B03": [
+        "IT-A01",
+        "IT-A03"
+      ],
+      "IT-B04": [
+        "IT-A02",
+        "IT-A03",
+        "IT-A04",
+        "IT-B02",
+        "IT-B03"
+      ],
+      "IT-B05": [
+        "IT-A03",
+        "IT-A04",
+        "IT-B02",
+        "IT-B03"
+      ],
+      "IT-A05": [
+        "IT-A02",
+        "IT-A03",
+        "IT-A04",
+        "IT-B04",
+        "IT-B05"
+      ],
+      "IT-A06": [
+        "IT-A05"
+      ]
+    },
+    "scope_control": "B02..05仅个人创作子集前移V1；整包余项V2；A也只验V1切片，不要求历史整包矩阵",
+    "safety": "不以未裁决默认全计整套PROC-0/R6/R7/R8。按真实调用证据分类；直接损害素材/工程或实际导出进程的已知缺陷修复或用经验证的现有路径；不静默忽略风险"
+  },
+  "retired_stage_alias_map": [
+    {
+      "alias": "OF-0",
+      "packages": [
+        "IT-P02",
+        "IT-A01",
+        "IT-A02"
+      ],
+      "status": "HISTORICAL_ONLY_NOT_A_TASK"
+    },
+    {
+      "alias": "OF-1",
+      "packages": [
+        "IT-A03",
+        "IT-A04",
+        "IT-B04",
+        "IT-B05"
+      ],
+      "status": "HISTORICAL_ONLY_NOT_A_TASK"
+    },
+    {
+      "alias": "OF-2",
+      "packages": [
+        "IT-A05",
+        "IT-A06"
+      ],
+      "status": "HISTORICAL_ONLY_NOT_A_TASK"
+    },
+    {
+      "alias": "OF-3",
+      "packages": [
+        "IT-A06",
+        "IT-B03"
+      ],
+      "status": "HISTORICAL_ONLY_NOT_A_TASK"
+    }
+  ],
+  "retired_acceptance_alias_map": [
+    {
+      "alias": "OF-AT01",
+      "canonical": "AD-T05/outline-version",
+      "owner": "IT-A04",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT02",
+      "canonical": "AD-T17/narration-segments",
+      "owner": "IT-B05",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT03",
+      "canonical": "AD-T16/licensed-download",
+      "owner": "IT-B04",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT04",
+      "canonical": "AD-T29/comfy-image",
+      "owner": "IT-B04",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT05",
+      "canonical": "AD-T29/comfy-video",
+      "owner": "IT-B04",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT06",
+      "canonical": "AD-T27/sample-decision",
+      "owner": "IT-A03",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT07",
+      "canonical": "AD-T06/editable-assembly",
+      "owner": "IT-A05",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT08",
+      "canonical": "AD-T08/shot-double-export",
+      "owner": "IT-A06",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT09",
+      "canonical": "AD-T11/narration-impact",
+      "owner": "IT-A05",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT10",
+      "canonical": "AD-T33/workflow-observation",
+      "owner": "IT-B03",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT11",
+      "canonical": "AD-T07/project-reopen",
+      "owner": "IT-A06",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    },
+    {
+      "alias": "OF-AT12",
+      "canonical": "AD-T06/two-topic-first-film",
+      "owner": "IT-A06",
+      "status": "NOT_RUN_CURRENT_TARGET"
+    }
+  ],
+  "time": {
+    "estimate_kind": "PROVISIONAL_PERSONAL_WORKFLOW_REMAINING_SCOPE",
+    "confidence": "LOW_UNTIL_RUNTIME_AND_CALL_PATH_CHECK",
+    "basis": "复用现有工程；MAIN Codex直接实施与集成，未参与者阶段独立验收；固定来源/配音/Comfy模板；不重写、不建通用框架",
+    "stages": [
+      {
+        "milestone": "A-INT",
+        "release": "V1",
+        "packages": [
+          "IT-P01",
+          "IT-P02",
+          "IT-A01",
+          "IT-A02",
+          "IT-A03",
+          "IT-A04",
+          "IT-A05",
+          "IT-A06",
+          "IT-B02",
+          "IT-B03",
+          "IT-B04",
+          "IT-B05"
+        ],
+        "scope": "固定一条大纲驱动的真实制作链；只完成实际调用所需的接口与底层修复",
+        "additional_days": [
+          3,
+          5
+        ],
+        "cumulative_days": [
+          3,
+          5
+        ],
+        "gate": "一个真实主题60–180秒；授权下载、真实配音、固定Comfy生图与生视频均实际入片；原生多clip与可编辑概念层；音画字幕完整，MP4可全片解码与审看",
+        "declaration": "FIRST_FILM_DEMONSTRATED_NOT_V1_ACCEPTED"
+      },
+      {
+        "milestone": "A-EXIT/editable-review",
+        "release": "V1",
+        "packages": [
+          "IT-A05",
+          "IT-A06",
+          "IT-B03",
+          "IT-B05"
+        ],
+        "scope": "在现有工作台看状态、审片、改单镜与一句旁白/字幕，再导出",
+        "additional_days": [
+          3,
+          5
+        ],
+        "cumulative_days": [
+          6,
+          10
+        ],
+        "gate": "真实进度/失败原因可见；一次换镜保留其余素材与旁白，一次旁白或字幕修改正确同步；再次导出；工程无须手改数据库",
+        "declaration": "EDITABLE_PERSONAL_WORKFLOW_DEMONSTRATED"
+      },
+      {
+        "milestone": "A-EXIT",
+        "release": "V1",
+        "packages": [
+          "IT-A01",
+          "IT-A06"
+        ],
+        "scope": "换主题重复创作、修复实用阻塞、启动入口与必要失败重试",
+        "additional_days": [
+          2,
+          4
+        ],
+        "cumulative_days": [
+          8,
+          14
+        ],
+        "gate": "第二个不同主题完成真实视频；两个工程均可保存重开；启动不需手动拼命令；相关失败提示/重试不覆盖旧产物、不盲重付费；一次集中代码/证据复核与用户人工体验通过",
+        "declaration": "V1_PERSONAL_WORKFLOW_READY"
+      }
+    ],
+    "V1_effective_days": [
+      8,
+      14
+    ],
+    "first_video_effective_days": [
+      3,
+      5
+    ],
+    "T0": "NOT_STARTED_CURRENT_429_STOP_REQUIRES_EXPLICIT_RESUME",
+    "includes": "实际路径必要修复、直接自测、阶段合并回归/一次集中复核及普通修订",
+    "excludes": "额度/授权等待、未安装模型及不可用外部服务的等待；关键路径机器时间应计入实际日历",
+    "qualification": "非实测吞吐或交付承诺；IT-P02在第一阶段开始即核实服务与渲染依赖，如发现必要底层大修立即报告超出8–14日的具体差额，不隐藏也不自动追回全框架",
+    "V2_V3": "暂不承诺工期，分别在上一版真实使用后按需求排",
+    "superseded_estimates": [
+      "20–35 days",
+      "42–74 days first-film",
+      "84–145 days legacy complete scope"
+    ],
+    "implementation_release": false
+  },
+  "retired_quality_alias_map": [
+    {
+      "alias": "OF-Q01",
+      "canonical_requirements": "P0-02",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q02",
+      "canonical_requirements": "AD-T17",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q03",
+      "canonical_requirements": "P0-03",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q04",
+      "canonical_requirements": "AD-T20",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q05",
+      "canonical_requirements": "AD-T16/AD-T17/AD-T29",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q06",
+      "canonical_requirements": "AD-T08",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q07",
+      "canonical_requirements": "NFR-02/NFR-03",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    },
+    {
+      "alias": "OF-Q08",
+      "canonical_requirements": "AD-T20/AD-T25",
+      "status": "HISTORICAL_ALIAS_ONLY"
+    }
+  ],
+  "release_policy": "USER_APPROVED_PERSONAL_CREATOR_V1_THEN_V2_V3",
+  "current_release": "V1",
+  "version_roadmap": {
+    "V1": {
+      "goal": "个人大纲驱动、旁白为主的混合素材创作工作流可重复使用",
+      "milestone": "A-EXIT",
+      "declaration": "V1_PERSONAL_WORKFLOW_READY",
+      "stages": [
+        {
+          "milestone": "A-INT",
+          "release": "V1",
+          "packages": [
+            "IT-P01",
+            "IT-P02",
+            "IT-A01",
+            "IT-A02",
+            "IT-A03",
+            "IT-A04",
+            "IT-A05",
+            "IT-A06",
+            "IT-B02",
+            "IT-B03",
+            "IT-B04",
+            "IT-B05"
+          ],
+          "scope": "固定一条大纲驱动的真实制作链；只完成实际调用所需的接口与底层修复",
+          "additional_days": [
+            3,
+            5
+          ],
+          "cumulative_days": [
+            3,
+            5
+          ],
+          "gate": "一个真实主题60–180秒；授权下载、真实配音、固定Comfy生图与生视频均实际入片；原生多clip与可编辑概念层；音画字幕完整，MP4可全片解码与审看",
+          "declaration": "FIRST_FILM_DEMONSTRATED_NOT_V1_ACCEPTED"
+        },
+        {
+          "milestone": "A-EXIT/editable-review",
+          "release": "V1",
+          "packages": [
+            "IT-A05",
+            "IT-A06",
+            "IT-B03",
+            "IT-B05"
+          ],
+          "scope": "在现有工作台看状态、审片、改单镜与一句旁白/字幕，再导出",
+          "additional_days": [
+            3,
+            5
+          ],
+          "cumulative_days": [
+            6,
+            10
+          ],
+          "gate": "真实进度/失败原因可见；一次换镜保留其余素材与旁白，一次旁白或字幕修改正确同步；再次导出；工程无须手改数据库",
+          "declaration": "EDITABLE_PERSONAL_WORKFLOW_DEMONSTRATED"
+        },
+        {
+          "milestone": "A-EXIT",
+          "release": "V1",
+          "packages": [
+            "IT-A01",
+            "IT-A06"
+          ],
+          "scope": "换主题重复创作、修复实用阻塞、启动入口与必要失败重试",
+          "additional_days": [
+            2,
+            4
+          ],
+          "cumulative_days": [
+            8,
+            14
+          ],
+          "gate": "第二个不同主题完成真实视频；两个工程均可保存重开；启动不需手动拼命令；相关失败提示/重试不覆盖旧产物、不盲重付费；一次集中代码/证据复核与用户人工体验通过",
+          "declaration": "V1_PERSONAL_WORKFLOW_READY"
+        }
+      ],
+      "status": "PLANNED_NOT_ACCEPTED"
+    },
+    "V2": {
+      "goal": "制作效率与服务完善",
+      "milestone": "B-EXIT",
+      "scope": [
+        "3–6套方案与复杂节点编辑",
+        "多驱动接管、fencing与并行调度",
+        "完整监控/告警/资源池与服务生命周期平台",
+        "更多下载/配音/模型/Comfy模板和生成策略",
+        "8标题/4封面及完整QC交付包",
+        "非首片依赖的PROC-0/R6/R7/R8/NEXT工程完善"
+      ],
+      "estimate": "NOT_COMMITTED_REESTIMATE_AFTER_V1"
+    },
+    "V3": {
+      "goal": "长片、风格与通用产品能力",
+      "milestone": "C-EXIT",
+      "scope": [
+        "长10–15分钟/100+镜工程和3–5分钟20+镜章节性能",
+        "StyleProfile、账号风格、反馈锚点及高级精修",
+        "三驱动全面兼容/接力及完整故障性能矩阵",
+        "历史全部P0/P1/NFR/AD-E/AD-T扩展规格的综合核验"
+      ],
+      "estimate": "NOT_COMMITTED_REESTIMATE_AFTER_V2"
+    }
+  },
+  "declaration_policy": {
+    "current_v1": "V1_PERSONAL_WORKFLOW_READY",
+    "historical_AD_SHORT_FILM_READY": "historical alias; previous signature not granted",
+    "historical_V1_P0_and_V1_Full": "legacy full-scope gates remain unpassed; migrated obligations to V2/V3, not current V1 blockers or synonyms for new V1",
+    "historical_gate_records": "immutable; defer is not PASS"
+  },
+  "requirement_version_allocation": [
+    {
+      "id": "P0-01",
+      "release": "V1",
+      "scope": "单用户项目创建/保存；复杂任务包兼容V2"
+    },
+    {
+      "id": "P0-02",
+      "release": "V1",
+      "scope": "一个大纲与逐段旁白/镜头关系"
+    },
+    {
+      "id": "P0-03",
+      "release": "V1",
+      "scope": "真实预览/字幕/时间对应"
+    },
+    {
+      "id": "P0-04",
+      "release": "V1+V3",
+      "scope": "复用现有时间轴；新增高级精修V3"
+    },
+    {
+      "id": "P0-05",
+      "release": "V1+V3",
+      "scope": "选镜和局部修改V1；专业逐帧能力扩展V3"
+    },
+    {
+      "id": "P0-06",
+      "release": "V2",
+      "scope": "3–6案比较"
+    },
+    {
+      "id": "P0-07",
+      "release": "V1+V2",
+      "scope": "既有约束保持、换镜保留旁白时长；完整三锁交互矩阵V2"
+    },
+    {
+      "id": "P0-08",
+      "release": "V1+V2",
+      "scope": "固定来源/本地素材可用与来源记录；多来源通用适配V2"
+    },
+    {
+      "id": "P0-09",
+      "release": "V1",
+      "scope": "修改范围可说明与确认，不新增通用影响分析框架"
+    },
+    {
+      "id": "P0-10",
+      "release": "V1+V2",
+      "scope": "保存旧产物、旧版本可找回；高级历史/并发冲突UX扩展V2"
+    },
+    {
+      "id": "P0-11",
+      "release": "V1",
+      "scope": "工程重开、真实MP4再次导出"
+    },
+    {
+      "id": "P0-12",
+      "release": "V2",
+      "scope": "完整标题封面候选区"
+    },
+    {
+      "id": "P0-13",
+      "release": "V1+V2",
+      "scope": "基本音画字幕/缺材检查V1；完整QC规则平台V2"
+    },
+    {
+      "id": "NFR-01",
+      "release": "V1",
+      "scope": "保留本地默认、必要外调授权与凭据保护"
+    },
+    {
+      "id": "NFR-02",
+      "release": "V1+V2",
+      "scope": "已保存工程重开/旧文件保全V1；完整崩溃恢复矩阵V2"
+    },
+    {
+      "id": "NFR-03",
+      "release": "V1+V2",
+      "scope": "真实步骤状态/失败提示V1；全面实时监控与告警V2"
+    },
+    {
+      "id": "NFR-04",
+      "release": "V1+V3",
+      "scope": "真实制作/修改/导出及必要负例V1；全合同/故障矩阵扩展V3"
+    },
+    {
+      "id": "NFR-05",
+      "release": "V3",
+      "scope": "长片/100+镜性能；V1只要求短片可用"
+    },
+    {
+      "id": "NFR-06",
+      "release": "V1+V3",
+      "scope": "保留现有可访问能力、不引入明显操作障碍；专项全面审计V3"
+    },
+    {
+      "id": "AD-E01",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E02",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E03",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E04",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E05",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E06",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E07",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E08",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E09",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E10",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E11",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E12",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E13",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E14",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E15",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E16",
+      "release": "V3",
+      "scope": "长片/风格/多驱动综合体验"
+    },
+    {
+      "id": "AD-E17",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E18",
+      "release": "V1+V2",
+      "scope": "V1可编辑概念文字/图形；专场模板/高级AI转场V2"
+    },
+    {
+      "id": "AD-E19",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E20",
+      "release": "V1+V2",
+      "scope": "V1真实步骤/失败提示；精确延迟SLO、事件补偿/版本ack全面体验V2"
+    },
+    {
+      "id": "AD-E21",
+      "release": "V1+V2",
+      "scope": "V1已有系统面板显示固定服务就绪/失败与必要重试；完整模型生命周期/资源采样/共享服务治理V2"
+    }
+  ],
+  "p1_allocation": [
+    {
+      "scope": "固定下载/配音/字幕/Comfy图视频",
+      "release": "V1",
+      "extension": "通用provider/模板/队列V2"
+    },
+    {
+      "scope": "完整长片、账号风格、评论反馈",
+      "release": "V3"
+    },
+    {
+      "scope": "预算/完整失败重试/队列",
+      "release": "V2",
+      "V1": "必要付费受控与有限重试"
+    }
+  ],
+  "acceptance_rule": "AD-T01..35保留为用例族；当前V1验收子集见02_DEVELOPMENT_ACCEPTANCE，不要求35族全部完整通过。后置项明确DEFERRED，不写PASS",
+  "execution": {
+    "spec": "docs/process/11_V1_EXECUTION_SPEC.md",
+    "detail": "docs/process/10_V1_EXECUTION_PLAN.md",
+    "long_goal": "docs/process/06_NEXT_GOAL.md",
+    "batches": [
+      {
+        "key": "A-INT/接手与最小接缝",
+        "packages": [
+          "IT-P01",
+          "IT-P02",
+          "IT-A01"
+        ],
+        "days": [
+          0.5,
+          1
+        ],
+        "depends": [],
+        "owner": "MAIN Codex核依赖/服务并实施最小接缝",
+        "output": "当前SHA/dirty/唯一writer；固定来源/声音/Comfy两模板配置；首片调用图、必要修复/后置表及精确改动路径",
+        "gate": "确定存在可执行的原生组装/渲染路线；若无则给具体阻塞及增加量，不返回全套工具框架；未配置服务不可假报可用"
+      },
+      {
+        "key": "A-INT/大纲与媒体准备",
+        "packages": [
+          "IT-A02",
+          "IT-A03",
+          "IT-A04",
+          "IT-B02",
+          "IT-B04",
+          "IT-B05"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-INT/接手与最小接缝"
+        ],
+        "owner": "Codex实施大纲与媒体接线",
+        "output": "真实Agent入口、大纲/脚本段、实际旁白/字幕、下载与Comfy图视频文件及出处",
+        "gate": "任意用户主题可形成实际内容输入，不是写死录制片；当前固定服务真实产出，时长可读、坏输出有错误，不修改已提交影片"
+      },
+      {
+        "key": "A-INT/组装与第一条视频",
+        "packages": [
+          "IT-A05",
+          "IT-A06",
+          "IT-B03"
+        ],
+        "days": [
+          1.5,
+          2
+        ],
+        "depends": [
+          "A-INT/大纲与媒体准备"
+        ],
+        "owner": "Codex贯通原生工程与真实首片",
+        "output": "第一条60–180秒视频、可编辑原生工程、工作台入口、字幕/来源记录",
+        "gate": "下载/服务配音/Comfy一图一视频实际入片，含可编辑概念层；整片decode与试听/画面检查，无缺材；A-INT展示后可继续已授权开发，不需再次审批工程任务"
+      },
+      {
+        "key": "A-EXIT/审片与修改",
+        "packages": [
+          "IT-A05",
+          "IT-B03",
+          "IT-B05"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-INT/组装与第一条视频"
+        ],
+        "owner": "Codex实现原工作台审片修改",
+        "output": "真实阶段Bar/系统面板必要状态；工作台预览、选镜/修改入口及Agent读到同一项目事实",
+        "gate": "保留原编辑区和R4布局；能说清改哪里/保留什么；没有第二时间轴或Agent聊天控制台，不以面板动效代替功能"
+      },
+      {
+        "key": "A-EXIT/修改再导出",
+        "packages": [
+          "IT-A05",
+          "IT-A06",
+          "IT-B05"
+        ],
+        "days": [
+          2,
+          3
+        ],
+        "depends": [
+          "A-EXIT/审片与修改"
+        ],
+        "owner": "Codex实现再导出与局部自验",
+        "output": "换一镜后导出；改一句旁白或字幕后导出；旧片与旧素材保留",
+        "gate": "变化正确、未改素材不无故重生成、旁白时长变化正确传播；同工程可关闭重开；无需手改DB/工程；实际路径过期写入/失败保全用例通过"
+      },
+      {
+        "key": "A-EXIT/重复制作与易用收口",
+        "packages": [
+          "IT-A01",
+          "IT-A06"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-EXIT/修改再导出"
+        ],
+        "owner": "Codex完成重复制作与实用收口",
+        "output": "第二个不同主题视频；启动入口；必要失败提示/重试；两工程保存重开",
+        "gate": "第二主题不是换标题复用第一片；一条启动路径可打开同一工程，失败不覆盖旧片/盲重付费；不要求第二片重复凑齐所有AI类型"
+      },
+      {
+        "key": "A-EXIT/阶段复核与人工入口",
+        "packages": [
+          "IT-A06"
+        ],
+        "days": [
+          1,
+          2
+        ],
+        "depends": [
+          "A-EXIT/重复制作与易用收口"
+        ],
+        "owner": "未参与实现Codex独立审查，MAIN组织人验，实施Codex修复",
+        "output": "冻结候选、相关回归/构建与真实制作证据、中文HTML报告和最小体验步骤",
+        "gate": "V1全部场景真实通过、无阻塞出片/损坏工程问题；人工状态仍PENDING。停在用户体验入口，不代签、不进V2"
+      }
+    ],
+    "batch_keys": "原A-INT/A-EXIT里程碑内操作标签，不是新增项目工作包编号",
+    "status": "ROUTE_A_CODEX_AUTHORIZED_DEPENDENCY_CHECK_NEXT",
+    "resume_required": false,
+    "implementation_owner": "MAIN_CODEX_SINGLE_WRITER",
+    "claude_required": false,
+    "independent_review": "UNINVOLVED_CODEX_AT_STAGE_FREEZE"
+  },
+  "approval": {
+    "date": "2026-11-30",
+    "scope": "USER_APPROVED_ROUTE_A_CODEX_IMPLEMENTATION_THROUGH_PERSONAL_V1",
+    "implementation_authorized": true,
+    "implementation_started": false,
+    "human_acceptance": "PENDING"
+  }
+}

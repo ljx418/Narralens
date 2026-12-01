@@ -1,0 +1,28 @@
+{
+  "scope": "documentation structure and cross-file consistency only; NOT business acceptance",
+  "checks": {
+    "task_ids_preserved": true,
+    "master_active_matches_packet": true,
+    "all_phase_refs_existing": true,
+    "phase_order_five": true,
+    "combined_review_no_split_approval": true,
+    "estimated_days_sum_matches": true,
+    "original_master_hash": true,
+    "source_unchanged": true,
+    "no_business_started": true,
+    "html_has_complete_plan": true
+  },
+  "product_tests": "NOT_RUN_DOCUMENTATION_ONLY",
+  "new_stage_acceptance": "NOT_RUN",
+  "independent_document_review": {
+    "state": "PASS_DOCUMENTS_ONLY",
+    "reviewer": "/root/personal_v1_readonly_review",
+    "record": "DOC_REVIEW.md",
+    "unclosed_blocker": 0,
+    "unclosed_major": 0
+  },
+  "local_html_links": {
+    "count": 6,
+    "missing": []
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "format": "narralens.personal-v1-creative-followup-plan@1",
+  "date": "2026-12-01",
+  "release": "V1 personal creative-quality follow-up; not V2 platform",
+  "milestone": "A-EXIT",
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "namespace": "existing IT-* only; phase order is not a new work-package namespace",
+  "baseline_state": "TECHNICAL_WORKFLOW_EVIDENCED_USER_CONTENT_AND_SUBTITLE_FEEDBACK_RECEIVED",
+  "baseline_report": "../v1-personal/checks-final.json",
+  "user_feedback": "../v1-personal-review-20261201.md",
+  "implementation_state": "NOT_STARTED_THIS_STAGE_DOCUMENTS_ONLY",
+  "implementation_owner": "MAIN_CODEX_SINGLE_WRITER",
+  "claude_required": false,
+  "phases": [
+    {
+      "order": 1,
+      "label": "大纲与旁白稿",
+      "packages": [
+        "IT-A03"
+      ],
+      "state": "PLANNED_NOT_IMPLEMENTED",
+      "days": [
+        0.25,
+        0.5
+      ],
+      "deliverable": "一个主题的受众/核心问题/结论、逐段旁白、取舍说明及确认版本",
+      "gate": "大纲草稿就绪；与镜头草稿合并由用户确认，不能要求镜头准备前先单独人审大纲",
+      "human": "与第2步合并一次创作方案核对",
+      "key": "A-EXIT/创作质量/大纲与旁白稿",
+      "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+      "output": "一个主题的受众/核心问题/结论、逐段旁白、取舍说明及确认版本",
+      "depends": [],
+      "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+      "human_gate": "内容镜头合审",
+      "separate_human_approval_required": false
+    },
+    {
+      "order": 2,
+      "label": "镜头设计与贴题素材",
+      "packages": [
+        "IT-A04",
+        "IT-B04"
+      ],
+      "state": "PLANNED_NOT_IMPLEMENTED",
+      "days": [
+        0.5,
+        1.0
+      ],
+      "deliverable": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+      "gate": "大纲/镜头合审认可；每镜用途/来源可见，不用无关风景凑时长",
+      "human": "与第1步合并确认；默认沿用第二主题作为对照，可在确认前换题",
+      "key": "A-EXIT/创作质量/镜头设计与贴题素材",
+      "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+      "output": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+      "depends": [
+        "A-EXIT/创作质量/大纲与旁白稿"
+      ],
+      "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+      "human_gate": "内容镜头合审",
+      "separate_human_approval_required": false
+    },
+    {
+      "order": 3,
+      "label": "人工配音导入与真实计时",
+      "packages": [
+        "IT-B05",
+        "IT-A05"
+      ],
+      "state": "GENERIC_AUDIO_IMPORT_EXISTS_PERSONAL_WORKFLOW_GAP",
+      "days": [
+        0.75,
+        1.5
+      ],
+      "deliverable": "优先每段一个真实录音文件，经既有资产入口登记；保留原录音，测样本/时长并绑定段落版本",
+      "gate": "真实人工录音可试听/替换、与已确认稿一致；实际音频决定时长；不伪造SAPI回执，不把文本hash当说对了的证明",
+      "human": "实际录音输入尚未提供；接口可先实现自测，真实业务验收等待录音",
+      "key": "A-EXIT/创作质量/人工配音导入与真实计时",
+      "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+      "output": "优先每段一个真实录音文件，经既有资产入口登记；保留原录音，测样本/时长并绑定段落版本",
+      "depends": [
+        "A-EXIT/创作质量/镜头设计与贴题素材"
+      ],
+      "independent_preparation_allowed": [
+        "internal contract and adapter implementation after next goal invocation",
+        "component tests using honestly labelled fixtures; not human voice acceptance"
+      ],
+      "business_inputs_required": [
+        "confirmed script and shots",
+        "actual human recording"
+      ],
+      "business_acceptance_without_real_inputs": false
+    },
+    {
+      "order": 4,
+      "label": "字幕核对与镜头节奏",
+      "packages": [
+        "IT-A05",
+        "IT-B05"
+      ],
+      "state": "SHOT_TIMED_CAPTIONS_EXIST_QUALITY_GAP",
+      "days": [
+        0.5,
+        1.0
+      ],
+      "deliverable": "按最终录音/段界生成短句字幕；显式镜头时长；字幕不再因每次切镜重复整段旁白",
+      "gate": "没有漏字错字/越界cue；段界与录音对应，文字可读；cue与镜头切换分别表达，最终仍只写原生工程",
+      "human": "用真实录音的代表性小样合并核对画面、声音、字幕",
+      "key": "A-EXIT/创作质量/字幕核对与镜头节奏",
+      "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+      "output": "按最终录音/段界生成短句字幕；显式镜头时长；字幕不再因每次切镜重复整段旁白",
+      "depends": [
+        "A-EXIT/创作质量/人工配音导入与真实计时"
+      ],
+      "independent_preparation_allowed": [
+        "internal contract and adapter implementation after next goal invocation",
+        "component tests using honestly labelled fixtures; not human voice acceptance"
+      ],
+      "business_inputs_required": [
+        "confirmed script and shots",
+        "actual human recording"
+      ],
+      "business_acceptance_without_real_inputs": false
+    },
+    {
+      "order": 5,
+      "label": "完整审片、局部修改、再导出",
+      "packages": [
+        "IT-A05",
+        "IT-A06"
+      ],
+      "state": "TECHNICAL_CHAIN_REUSABLE_CREATIVE_ACCEPTANCE_PENDING",
+      "days": [
+        0.5,
+        1.5
+      ],
+      "deliverable": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+      "gate": "用户认可贴合度/声音/字幕；修改点正确，未改录音不重生成，旧片保留，保存重开；技术全解码/QC与人工创作结论分开",
+      "human": "完整审片与最后认可，旧人验未报告的交互项可顺便核对",
+      "key": "A-EXIT/创作质量/完整审片、局部修改、再导出",
+      "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+      "output": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+      "depends": [
+        "A-EXIT/创作质量/字幕核对与镜头节奏"
+      ]
+    }
+  ],
+  "incremental_effective_days": [
+    2.5,
+    5.5
+  ],
+  "calendar_commitment": false,
+  "excludes": [
+    "creator script/shot approval wait",
+    "human recording and retakes",
+    "new service/model/provider setup",
+    "V2/V3 productization"
+  ],
+  "next_stop": "creative script/shot confirmation and actual human-recording handoff; no synthetic audio signed as human",
+  "master_before_sha256": "9336b21b5b7f37dcb31b41bb6c505e24bf79e867db3994dd34804c8428c17efc",
+  "dependency_semantics": "depends refers to draft/technical output availability, NOT a separate human approval at every phase; steps1+2 share one content approval",
+  "human_gates": [
+    {
+      "label": "内容镜头合审",
+      "after_draft_steps": [
+        1,
+        2
+      ],
+      "required_before": "final script recording and bulk content production"
+    },
+    {
+      "label": "真实声画字幕小样审看",
+      "after_real_inputs_steps": [
+        3,
+        4
+      ],
+      "required_before": "bulk final creative production"
+    },
+    {
+      "label": "完整片审改与认可",
+      "after_real_inputs_steps": [
+        5
+      ],
+      "required_before": "creator quality acceptance"
+    }
+  ]
+}
