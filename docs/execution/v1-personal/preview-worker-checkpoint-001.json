@@ -1,0 +1,106 @@
+{
+  "commit": "a58c3f6a428baba106eccf79fc69c01aecfd379f",
+  "updated_at": "2026-11-30T09:20:03.296893+00:00",
+  "files": [
+    {
+      "path": "contracts/agent-driven-a.schema.json",
+      "sha256": "3ce2aecfd0a7fa2413c65d3be700519943cc5228c2f43f997981c21d9265ce23"
+    },
+    {
+      "path": "src/contracts/agent-driven-types.ts",
+      "sha256": "bc4d1b75d0eed27d9ea897178d94e4d02f2dac02acb194c6e03ea4e917f68165"
+    },
+    {
+      "path": "src/contracts/native-workbench-validator-inputs.json",
+      "sha256": "5af97aaf523990a40b9a4a27ab1a2956c20139c709a674cc771a1adb53096912"
+    },
+    {
+      "path": "src/contracts/native-workbench-validators.mjs",
+      "sha256": "71a896305522771a4a2c13a8ee7e442b8311c095ee6f6c1fcd06c71da9b8eddc"
+    },
+    {
+      "path": "src/host/agent-driven/created-run-authority.ts",
+      "sha256": "1b7f053bf5ecab00a360f5da91e3a820df48527e6b210b1780fa767b9cc7c834"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-adoption-service.ts",
+      "sha256": "107a3d3c7bb05b5728ffa600ab3312579c7f1b24d3789b74eb9181cb1c715545"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-change-service.ts",
+      "sha256": "f1188d17b393cd230f7049e60753e5ae6fd1e2843df094ec6b48859a34310966"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-facts-reader.ts",
+      "sha256": "6d9c59258eb2ed5676845b3ec83ae5cbd89b29cd3ec6e8dfdd0191f97787e30c"
+    },
+    {
+      "path": "src/host/agent-driven/created-task-gate.ts",
+      "sha256": "d39a2f41f21929f9383d5277d91489981e8273669ff531f99fc5370aafc2ed28"
+    },
+    {
+      "path": "src/host/agent-driven/creation-application.ts",
+      "sha256": "841a50bbe65dd0432634d8b3deb964268621436a928631e4c4390c89890d7a4d"
+    },
+    {
+      "path": "src/host/creative/execution-guard.ts",
+      "sha256": "73225355e03e6f44a3403218a8904635bab9a0db0a4285b5452599d503eccd5e"
+    },
+    {
+      "path": "src/host/creative/fixed-workflow-service.ts",
+      "sha256": "fbe727dea0e0dff18bda382d24a726ed30fa7ac3012a628dbf02d045f43426ec"
+    },
+    {
+      "path": "src/host/creative/product-repository.ts",
+      "sha256": "f35a892fbed532cdabce0776043d6e4d0b017436cdd07eb4572f4386366f5269"
+    },
+    {
+      "path": "src/host/projects/revision-store.ts",
+      "sha256": "bc2c617df198f9439b2443f75ee23492309dabbad3de5e362aeb0d2b7304050b"
+    },
+    {
+      "path": "tests/agent-driven/product/execution-guard.test.ts",
+      "sha256": "856d6f34eca78b2b56f6e0a5cc56b244861b2d5ea13194dd087673b8120ccfb8"
+    },
+    {
+      "path": "tests/agent-driven/product/fixed-workflow-service.test.ts",
+      "sha256": "19fb407c012c8ae3769f2f0bd25e7e8f3360e3ac11cd9ff2c49ae94427bd308c"
+    },
+    {
+      "path": "src/host/agent-driven/created-preview-bindings.ts",
+      "sha256": "2109d7b60dcfb4036cf3696ce68b5f2d604d9e8d399de54df68be58e9bb7a6a9"
+    },
+    {
+      "path": "src/host/agent-driven/created-preview-receipts.ts",
+      "sha256": "bf51dbab3b6ef6a6ae6114b79ca88d7456c51a8540b304f3868972923b5313d7"
+    },
+    {
+      "path": "src/host/agent-driven/created-preview-worker.ts",
+      "sha256": "f67f845e68667fe6baacdfd2993d5c610b3dff1da2ee48b49af0020a4ee16cee"
+    },
+    {
+      "path": "src/host/creative/execution-profile.ts",
+      "sha256": "795d110f4ae5e78e0a1fec693a14f3fa8cd260b8badad76d43b7578185a067dd"
+    },
+    {
+      "path": "tests/agent-driven/integration/created-preview-publication.test.ts",
+      "sha256": "495a2ffc276b8ec2e779c5e90801d82c347e10e3c82e20323336aa2bbbbad6a0"
+    },
+    {
+      "path": "tests/agent-driven/product/personal-execution-profile.test.ts",
+      "sha256": "ea1eed5ccaf22837d3623a74d17639d118325bb2577253260ea1c1235ce0fe1a"
+    }
+  ],
+  "preserved_proc0_wip": {
+    "docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md": "f1beb7c7f8fd0d71dca87201b25fc25eb92e67118640fd9693de0015a2774bfb",
+    "docs/process/proc-0/OWN_L2_REPAIR_REPORT.md": "3723577a97a3ac9b5b42853499178bcd2aef21f9d79e8977e23adfcb7280a2a0",
+    "tests/process/test_delivery_admission.py": "7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978",
+    "tests/process/test_delivery_handoff.py": "a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326",
+    "tools/check-delivery-spec.py": "b827cb4b46a9306ad0d958fc7554678e71f5ef5c65393c928f4087323bbe793a",
+    "tools/run-delivery.py": "9b88ea94724e673c014b7cdbea730e1bc99ace2c5a2e73f0ebf4c06236bbfb70"
+  },
+  "verification": "preview-worker-checks-001/commands.json",
+  "declaration": "INCREMENT_INTERNAL_TESTED_NOT_V1_ACCEPTANCE",
+  "human": "NOT_RUN",
+  "independent_review": "NOT_RUN"
+}

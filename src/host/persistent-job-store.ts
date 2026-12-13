@@ -6,6 +6,10 @@ import {
   maxAttemptsFor, type JobKind,
 } from "./job-defaults.js";
 import type { JobRow, RevisionStore } from "./projects/revision-store.js";
+import {
+  assertMediaCapacity,
+  type MediaAdmissionOutcome, type MediaAdmissionRequest, type MediaProducer,
+} from "./media-admission.js";
 
 /**
  * PersistentJobStore (`03_M2_M4_MODULE_DESIGN.md` §2.4, AC-012).
@@ -63,27 +67,46 @@ export class PersistentJobStore {
   readonly #store: RevisionStore;
   readonly #listeners = new Map<string, Set<Listener>>();
 
-  constructor(store: RevisionStore) { this.#store = store; }
+  constructor(store: RevisionStore) {
+    this.#store = store;
+  }
 
   // ── lifecycle ───────────────────────────────────────────────────────────────────────
 
   create(spec: JobSpec | string, now = new Date()): JobResponse {
     // A bare string keeps the legacy `create(projectId)` shape working for existing callers.
     const resolved: JobSpec = typeof spec === "string" ? { projectId: spec, kind: "proposal_comparison", payload: {} } : spec;
+    const made = this.#store.atomic(() => this.createWithinTransaction(resolved, now));
+    // The observers hear about the job only once it is committed: an event published
+    // inside the transaction would describe a row that a rollback can take away.
+    made.publish();
+    return made.job;
+  }
+
+  /**
+   * Creates the job row inside a transaction the caller already owns.
+   *
+   * The idempotency decision and the job row have to be one write. A job created outside
+   * that transaction is a job nobody may ever run: the request that lost the race has
+   * already been told which job won, so the row it created would sit in the queue for
+   * ever, holding a place in the shared media budget that no worker will ever claim.
+   *
+   * The queued event is returned rather than published, so the caller can publish it
+   * after the transaction commits.
+   */
+  createWithinTransaction(spec: JobSpec, now = new Date()): { job: JobResponse; publish: () => void } {
     const jobId = `job_${randomUUID().replaceAll("-", "")}`;
     const at = now.toISOString();
-    const event = this.#store.atomic(() => {
-      this.#store.createJobRow({
-        job_id: jobId, project_id: resolved.projectId, kind: resolved.kind,
-        payload_digest: createHash("sha256").update(JSON.stringify(resolved.payload ?? null)).digest("hex"),
-        state: "queued", lease_owner: null, lease_expires_at: null, attempt: 0,
-        max_attempts: maxAttemptsFor(resolved.kind, resolved.maxAttempts), cost_status: "unknown",
-        created_at: at, updated_at: at,
-      });
-      return this.#store.appendJobEvent(jobId, "queued", at, { message: "Job queued" }, true);
+    this.#store.createJobRow({
+      job_id: jobId, project_id: spec.projectId, kind: spec.kind,
+      payload_digest: createHash("sha256").update(JSON.stringify(spec.payload ?? null)).digest("hex"),
+      state: "queued", lease_owner: null, lease_expires_at: null, attempt: 0,
+      max_attempts: maxAttemptsFor(spec.kind, spec.maxAttempts), cost_status: "unknown",
+      created_at: at, updated_at: at,
     });
-    this.#notify(event as unknown as JobEvent);
-    return this.#toResponse(this.require(jobId));
+    const event = this.#store.appendJobEvent(jobId, "queued", at, { message: "Job queued" }, true);
+    const job = this.#toResponse(this.require(jobId));
+    return { job, publish: () => { this.#notify(event as unknown as JobEvent); } };
   }
 
   get(jobId: string): JobResponse | undefined {
@@ -116,6 +139,46 @@ export class PersistentJobStore {
     if (!won) return false;
     this.#notify(event as unknown as JobEvent);
     return true;
+  }
+
+  /**
+   * NL-011-A4 · take one local-media job under the shared budget.
+   *
+   * The capacity check, the global candidate choice, the lease compare-and-set and the
+   * `running` event are one transaction, so two Hosts on one database cannot both take the
+   * last slot. A refusal is not an error: the job stays `queued` with no event and the
+   * producer's own scheduling loop tries again later.
+   *
+   * The budget is this database's configured capacity. A request may lower it for one
+   * claim; it may never raise it. The candidate is chosen from the durable job row and the
+   * committed facts of every producer; the caller does not say which job it wants, and a
+   * caller that does not own the global head is told to wait.
+   */
+  claimMedia(request: MediaAdmissionRequest): MediaAdmissionOutcome {
+    const leaseMs = request.leaseMs ?? DEFAULT_LEASE_MS;
+    const clock = request.clock ?? (() => Date.now());
+    const { outcome, event } = this.#store.claimMediaJob({
+      owner: request.owner,
+      leaseMs,
+      clock,
+      producer: request.producer,
+      ...(request.expectJobId === undefined ? {} : { expectJobId: request.expectJobId }),
+      ...(request.capacity === undefined ? {} : { requestedCapacity: assertMediaCapacity(request.capacity) }),
+      ...(request.fault === undefined ? {} : { fault: request.fault }),
+    });
+    if (outcome.claimed && event !== undefined) this.#notify(event as unknown as JobEvent);
+    return outcome;
+  }
+
+  /**
+   * The head of the global media queue, read without taking anything.
+   *
+   * A producer that must not take a job it is already running reads the head first and
+   * names it in `claimMedia`. A head that moved in between is refused with `HEAD_MOVED`
+   * rather than replaced, so the queue is never narrowed to the caller's own rows.
+   */
+  mediaHead(): { readonly job_id: string; readonly producer: MediaProducer } | undefined {
+    return this.#store.mediaHead();
   }
 
   /**
@@ -250,6 +313,45 @@ export class PersistentJobStore {
     return { applied: true, quarantined: false };
   }
 
+  /**
+   * NL-011-A2 · settle a proposal job and record its comparison in the same transaction.
+   *
+   * The result and the terminal state are one write. Either both are there or neither
+   * is: there is no state in which the comparison is readable but the job is not settled,
+   * and none in which the job is settled but its comparison was never written. The lease
+   * is re-checked inside that transaction, so a lease lost while the caller was waiting
+   * for the write lock loses the settlement too.
+   *
+   * Every other kind keeps the lifecycle its own callback always had.
+   */
+  settleProposalComparison(jobId: string, lease: LeaseIdentity, input: {
+    readonly comparisonId: string;
+    readonly receiptJson: string;
+    readonly message: string;
+    readonly terminalReason?: string;
+    readonly costStatus?: "unknown" | "known";
+  }): { applied: boolean; reason: string } {
+    const outcome = this.#store.settleProposalComparison({
+      jobId, owner: lease.owner, attempt: lease.attempt, kind: "proposal_comparison",
+      comparisonId: input.comparisonId, receiptJson: input.receiptJson,
+      costStatus: input.costStatus ?? "unknown", terminalReason: input.terminalReason ?? "",
+      message: input.message,
+    });
+    if (outcome.applied && outcome.event !== undefined) this.#notify(outcome.event as unknown as JobEvent);
+    return { applied: outcome.applied, reason: outcome.reason };
+  }
+
+  /**
+   * The comparison a settled job recorded, or `undefined` when no settled job owns it.
+   *
+   * This is the read authority for a comparison this Host settled. The quarantined
+   * artifact of a late result is never returned: a quarantined result is a result that
+   * was refused, and a refused result is not readable.
+   */
+  readRecordedComparison(comparisonId: string): unknown | undefined {
+    return this.#store.readRecordedProposalComparison(comparisonId);
+  }
+
   // ── events and SSE ──────────────────────────────────────────────────────────────────
 
   /** Per-job monotonic sequence. `after` is a seq, so a reconnect never repeats or skips. */
@@ -306,8 +408,20 @@ export class PersistentJobStore {
     this.#notify(event as unknown as JobEvent);
   }
 
+  /**
+   * Tell the observers about an event that is already committed.
+   *
+   * A broken observer cannot undo what was committed and must not look like it did: the
+   * claim that produced this event is durable, so a listener that throws is isolated here
+   * instead of travelling back into the producer as if the claim itself had failed. The
+   * other observers still receive the event, and anybody can read the committed state back
+   * from the database.
+   */
   #notify(event: JobEvent): void {
-    for (const listener of this.#listeners.get(event.job_id) ?? []) listener(event);
+    for (const listener of this.#listeners.get(event.job_id) ?? []) {
+      try { listener(event); }
+      catch { /* a broken observer cannot consume a committed result */ }
+    }
   }
 
   #toResponse(row: JobRow): JobResponse {

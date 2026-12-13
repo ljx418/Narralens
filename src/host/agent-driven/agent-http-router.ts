@@ -5,7 +5,11 @@ import { agentRoutes,validateAgentRouteInput,validateAgentRouteOutput,validateAg
 import registry from '../../../contracts/agent-driven-a.registry.json' with {type:'json'};
 import { ScopedAgentAuth,type AgentPrincipal,type AgentChannel } from './scoped-auth.js';
 import {agentErrorCode} from './agent-error-alias.js';
+import { ProductError } from '../creative/trusted-context.js';
 import { CursorRejection,rejectionToCode } from '../observability/cursor.js';
+import { isWorkflowRouteOperation, validateWorkflowRouteInput, validateWorkflowRouteOutput, WORKFLOW_ROUTE_PATH, type WorkflowRouteOperation } from '../../contracts/workflow-route-contract.js';
+
+export type WorkflowRouteDispatch = (operation: WorkflowRouteOperation, input: unknown, principal: AgentPrincipal) => Promise<unknown>;
 
 export interface AgentDispatcher {
  invoke<K extends AgentRouteId>(id:K,input:Parameters<ApplicationPorts[K]>[0],principal:AgentPrincipal):Promise<Awaited<ReturnType<ApplicationPorts[K]>>>;
@@ -24,7 +28,7 @@ function pathFields(pattern:string,path:string):Record<string,string>|null {
   let value:string;try{value=decodeURIComponent(actual[i]!);}catch{throw new AgentRouteError('INVALID_REQUEST');}
   if(!value||/[\\/\0]/.test(value))throw new AgentRouteError('INVALID_REQUEST');
   const name=part.slice(1);
-  const field=name==='id'?(pattern.includes('/intakes/')?'intake_id':'project_id'):({job:'job_id',run:'run_id',impact:'impact_id',question:'question_id',package:'package_id'} as Record<string,string>)[name];
+  const field=name==='id'?(pattern.includes('/intakes/')?'intake_id':'project_id'):({job:'job_id',run:'run_id',impact:'impact_id',question:'question_id',package:'package_id',feedback:'feedback_id'} as Record<string,string>)[name];
   if(!field)throw new AgentRouteError('INTERNAL_ERROR');out[field]=value;
  }
  return out;
@@ -50,17 +54,50 @@ function send(response:ServerResponse,status:number,body:unknown){
  if(response.destroyed||response.writableEnded)return;
  response.statusCode=status;response.setHeader('Content-Type','application/json; charset=utf-8');response.setHeader('Cache-Control','no-store');response.end(JSON.stringify(body));
 }
-function failure(error:unknown,correlation:string):WireError {
+const routeGraphFailureMessages = new Map<string, string>([
+ ['capability_not_registered', '路线包含尚未注册的能力'],
+ ['after_dependency_missing', '路线引用了缺失的前置节点'],
+ ['dependency_cycle', '路线包含循环依赖'],
+]);
+/**
+ * The one refusal whose reason a client may read: a render whose process settlement is
+ * unknown, which only the settlement pass can lift.
+ *
+ * The key is the settlement authority's own closed reason and the value is a fixed
+ * sentence, so no pid, path, job identifier or attempt number can reach the wire. A
+ * reason that is not in this map - and every other RUN_GATE_BLOCKED - keeps the generic
+ * answer and the generic next action it always had.
+ */
+const renderReconciliationMessages = new Map<string, string>([
+ ['RENDER_SETTLEMENT_UNBOUND', '该步骤上一次渲染的进程未被记录，无法证明它已经结束。'],
+ ['RENDER_SETTLEMENT_MISSING', '该步骤上一次渲染的进程结束证明尚未生成，暂时不能再次渲染。'],
+ ['RENDER_SETTLEMENT_NOT_BOUND_TO_ATTEMPT', '已有的进程结束证明不属于该步骤上一次渲染尝试，暂时不能再次渲染。'],
+ ['RENDER_SETTLEMENT_GENERATION_MISMATCH', '已有的进程结束证明与记录进程时的运行代次不一致，暂时不能再次渲染。'],
+ ['RENDER_SETTLEMENT_PROOF_DAMAGED', '已有的进程结束证明未通过校验，暂时不能再次渲染。'],
+]);
+/** The action the settlement authority itself proposes for an unsettled render. */
+const RENDER_RECONCILIATION_ACTION = 'reconcile_render_process';
+function failure(error:unknown,correlation:string,routeSave=false):WireError {
  let code:string=error instanceof CursorRejection?rejectionToCode(error.kind):agentErrorCode(error);
  if(!statusMap.has(code))code='INTERNAL_ERROR';
- const next=code==='UNAUTHORIZED'?['reconnect_authorized_instance']:code==='ORIGIN_REJECTED'?['open_trusted_workbench']:code==='CURSOR_EXPIRED'?['resync_snapshot']:code==='PROVIDER_RESULT_UNKNOWN'?['reconcile_same_idempotency_key']:code==='INVALID_REQUEST'?['correct_request']:['read_current_context'];
- return validateAgentDefinition<WireError>('Error',{schema_version:'agent.v1',correlation_id:correlation,code,http_status:statusMap.get(code),message:'请求未完成，请按当前权限和状态处理',retryable:code==='HOST_RESOURCE_EXHAUSTED',next_actions:next});
+ // A render reconciliation is recognized by the authority's own pair - its closed reason
+ // AND the action it proposes - never by a message, so no other RUN_GATE_BLOCKED moves.
+ const renderReason=code==='RUN_GATE_BLOCKED'&&error instanceof ProductError&&typeof error.details?.reason==='string'
+  &&error.next_actions.includes(RENDER_RECONCILIATION_ACTION)?error.details.reason:undefined;
+ const renderMessage=renderReason===undefined?undefined:renderReconciliationMessages.get(renderReason);
+ const next=renderMessage!==undefined?[RENDER_RECONCILIATION_ACTION,'read_current_context']
+  :code==='UNAUTHORIZED'?['reconnect_authorized_instance']:code==='ORIGIN_REJECTED'?['open_trusted_workbench']:code==='CURSOR_EXPIRED'?['resync_snapshot']:code==='PROVIDER_RESULT_UNKNOWN'?['reconcile_same_idempotency_key']:code==='INVALID_REQUEST'?['correct_request']:['read_current_context'];
+ const reason=routeSave && error instanceof ProductError ? error.details?.reason : undefined;
+ const message=renderMessage ?? (typeof reason==='string' ? routeGraphFailureMessages.get(reason) : undefined) ?? '请求未完成，请按当前权限和状态处理';
+ return validateAgentDefinition<WireError>('Error',{schema_version:'agent.v1',correlation_id:correlation,code,http_status:statusMap.get(code),message,retryable:code==='HOST_RESOURCE_EXHAUSTED',next_actions:next});
 }
 /** Mounted by the ONE Host. Transport owns validation/identity, never domain facts or project commits. */
 export class AgentHttpRouter {
- constructor(private readonly auth:ScopedAgentAuth,private readonly origin:()=>string,private readonly dispatcher:AgentDispatcher){}
+ constructor(private readonly auth:ScopedAgentAuth,private readonly origin:()=>string,private readonly dispatcher:AgentDispatcher,
+  private readonly workflowRoute?:WorkflowRouteDispatch){}
  async handle(request:IncomingMessage,response:ServerResponse):Promise<void> {
   let correlation='request_'+randomBytes(12).toString('hex');
+  let routeSave=false;
   try {
    const headers={method:request.method??'',origin:request.headers.origin,authorization:request.headers.authorization,
     ...(request.headers.cookie?{cookie:request.headers.cookie}:{}),
@@ -70,6 +107,24 @@ export class AgentHttpRouter {
    this.auth.authenticate(headers); // BEFORE route/resource lookup and body parse.
    const url=new URL(request.url??'/',this.origin());
    if(url.origin!==new URL(this.origin()).origin)throw new AgentRouteError('ORIGIN_REJECTED');
+   if (this.workflowRoute && request.method === 'POST' && url.pathname.startsWith(WORKFLOW_ROUTE_PATH)) {
+    const operation = 'workflow.route.' + url.pathname.slice(WORKFLOW_ROUTE_PATH.length);
+    if (!isWorkflowRouteOperation(operation)) throw new AgentRouteError('NOT_FOUND');
+    if (url.search) throw new AgentRouteError('INVALID_REQUEST');
+    const channel = operation === 'workflow.route.publish' ? 'trusted_ui' : 'authenticated';
+    const principal = this.auth.authenticate(headers, channel);
+    const input = validateWorkflowRouteInput(operation, await jsonBody(request));
+    const current = this.auth.authenticate(headers, channel);
+    if (current.principal_id !== principal.principal_id || current.session_ref !== principal.session_ref ||
+        current.channel !== principal.channel) throw new AgentRouteError('UNAUTHORIZED');
+    routeSave = operation === 'workflow.route.save';
+    const value = await this.workflowRoute(operation, input, current);
+    let output;
+    try { output = validateWorkflowRouteOutput(operation, value); }
+    catch { throw new AgentRouteError('INTERNAL_ERROR'); }
+    send(response, 200, output);
+    return;
+   }
    let found:(typeof agentRoutes)[number]|undefined,params:Record<string,string>|null=null;
    for(const route of agentRoutes){if(route.method!==request.method)continue;const fields=pathFields(route.path,url.pathname);if(fields){found=route;params=fields;break;}}
    if(!found||!params)throw new AgentRouteError('NOT_FOUND');
@@ -108,7 +163,7 @@ export class AgentHttpRouter {
    let output:unknown;try{output=validateAgentRouteOutput(id,result);}catch{throw new AgentRouteError('INTERNAL_ERROR');}
    send(response,id==='project.create'||id==='task.prepare'?202:200,output);
   } catch(error){
-   const body=failure(error,correlation);
+   const body=failure(error,correlation,routeSave);
    if(!request.complete)response.setHeader('Connection','close');
    send(response,body.http_status,body);
   }

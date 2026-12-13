@@ -71,7 +71,41 @@ export type ProductCollection =
   | "native_ack"
   | "event";
 
-export type ArtifactDocument = Brief | Script | Storyboard | ReviewPackage;
+/**
+ * THE NARROW COVER CANDIDATE DOCUMENT (Host internal storage only).
+ *
+ * An `artifact_version` row of kind `cover` carries ONE immutable body: the candidate
+ * set the review package names by reference. It is **not** a review package and it is
+ * **not** a public artifact content: it is distinguished from the review package by its
+ * `format` (`narralens.cover-candidates@1`), because the review package has no `format`
+ * at all — it has a `kind`.
+ *
+ * MAIN's ruling on the cover lane: the candidate set's format and the public contract
+ * stay unchanged, and the internal storage gains **only** this narrow member, so the
+ * row's body is typed by the storage instead of being forced through an unchecked cast.
+ */
+export interface CoverCandidateSetDocument {
+  readonly format: "narralens.cover-candidates@1";
+  readonly project_id: string;
+  readonly asset_id: string;
+  readonly source_sha256: string;
+  readonly set_id: string;
+  readonly covers: readonly {
+    readonly cover_id: string;
+    readonly frame_index: number;
+    readonly media_type: string;
+    readonly relative_path: string;
+    readonly sha256: string;
+    readonly bytes: number;
+    readonly width: number;
+    readonly height: number;
+    readonly source: unknown;
+    readonly license: unknown;
+    readonly rights_ref: string;
+  }[];
+}
+
+export type ArtifactDocument = Brief | Script | Storyboard | ReviewPackage | CoverCandidateSetDocument;
 export type ArtifactKind = "brief" | "script" | "storyboard" | "chapter" | "cover";
 export type ReviewGateKind = "brief" | "sample" | "first_chapter" | "chapter" | "cover" | "risk";
 
@@ -159,7 +193,7 @@ export interface AnswerHeadRecord {
 }
 
 export interface TemplateVersionRecord {
-  readonly template_id: "local-short-film" | "personal-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film";
   readonly version: 1;
   readonly parent_version: number | null;
   readonly execution_digest: string;
@@ -170,7 +204,7 @@ export interface TemplateVersionRecord {
 }
 
 export interface TemplateHeadRecord {
-  readonly template_id: "local-short-film" | "personal-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film";
   readonly draft_version: number;
   readonly published_version: number | null;
 }
@@ -211,7 +245,7 @@ export interface RunRecord {
   readonly project_id: string;
   readonly run_id: string;
   readonly run_scope_digest: string;
-  readonly template_id: "local-short-film" | "personal-short-film";
+  readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film";
   readonly template_version: 1;
   readonly current_plan_version: 1;
   readonly state: RunState;
@@ -289,7 +323,8 @@ export interface PlanVersionRecord {
  * `b70615d5…07ca32`. `assertFixedPlanDigest` checks that at runtime.
  */
 export interface FixedPlan {
-  readonly template_id: "local-short-film" | "personal-short-film";
+  readonly limits?: {readonly fps:30;readonly max_frames:108000};
+  readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film";
   readonly template_version: 1;
   readonly stages: ReadonlyArray<FixedPlanStage>;
   readonly capabilities: ReadonlyArray<FixedPlanCapability>;
@@ -530,8 +565,8 @@ export interface ProductRecordKeys {
     readonly question_id: string;
     readonly question_version: number;
   };
-  readonly template_version: { readonly template_id: "local-short-film" | "personal-short-film"; readonly version: 1 };
-  readonly template_head: { readonly template_id: "local-short-film" | "personal-short-film" };
+  readonly template_version: { readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film"; readonly version: 1 };
+  readonly template_head: { readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film" };
   readonly artifact_version: {
     readonly project_id: string;
     readonly artifact_id: string;
@@ -589,8 +624,8 @@ export interface ProductRecordScopes {
     readonly intake_version: number;
     readonly question_id: string;
   };
-  readonly template_version: { readonly template_id: "local-short-film" | "personal-short-film" };
-  readonly template_head: { readonly template_id: "local-short-film" | "personal-short-film" };
+  readonly template_version: { readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film" };
+  readonly template_head: { readonly template_id: "local-short-film" | "personal-short-film" | "personal-research-film" };
   readonly artifact_version: { readonly project_id: string; readonly artifact_id?: string };
   readonly artifact_head: { readonly project_id: string };
   readonly run: { readonly project_id: string; readonly run_id?: string };
@@ -1061,7 +1096,10 @@ export interface TrustedAdoptionAuthority {
   /** Host-only same-DB review scope. The concrete authority holds actual prepared
    * read capabilities until the synchronous review/approval transaction completes. */
   reviewTransaction?<T>(input: ReviewDecisionInput, caller: TrustedCallerContext,
-    work: (tx: ProductTransaction, preparedPlanDigest: string | null) => T): Promise<T>;
+    work: (tx: ProductTransaction, preparedPlanDigest: string | null, currentImpact?: Change) => T): Promise<T>;
+
+  /** Read-only validation of a renewed prepared approval against its immutable review origin. */
+  reviewImpactMatches?(original: Change, approval: ApprovalRecord, issuedAt: number): boolean;
 
   /**
    * Registers the trusted confirmation for this exact action inside the caller's

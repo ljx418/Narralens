@@ -1,0 +1,1 @@
+资源恢复后，确认本轮WIP、源码hash、证据和已有TTS终态，禁止重生已完成声音。按原预算运行run_final_checks.py，完成固定源码静态生成物、类型、受影响worker/篡改/旧合同回归及build；失败保留独立attempt并停，不碰运气重试。通过后复用既有NativeRenderer对82.97秒SOURCE_ONLY候选做一次渲染，全解码并核字体、96px单行字幕、实际音频/reveal和源映射，集中交样本审片。资源不够不启动，不降预算或动共享服务。正式项目/Host prepared及Coordinator采用另经D准入，不直接重制整片，不新增Renderer/timeline/Job库，不代签人耳/画面/V1。

@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/integration/created-native-ui-transport.test.ts (32 tests) 3894ms
+   ✓ MAIN transport lifecycle regressions > shutdown cancels a pending reader and actually closes both Gateway listeners  3029ms
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  21:31:26
+   Duration  6.25s (transform 219ms, setup 0ms, collect 365ms, tests 3.89s, environment 0ms, prepare 1.32s)
+

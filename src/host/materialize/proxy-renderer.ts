@@ -1,6 +1,8 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { constants, createReadStream } from "node:fs";
+import { access, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { canonicalJson } from "../engine/source-digest-v1.js";
 import { asHostResourceError, HttpError } from "../api-error.js";
@@ -40,6 +42,14 @@ export const GLOBAL_CONCURRENCY = 2;
 export const PER_PROJECT_CONCURRENCY = 1;
 /** Each admitted encoder is itself bounded; two unbounded libx264 thread pools are not a ceiling. */
 export const ENCODER_THREADS = 1;
+/**
+ * The command the proxy renderer drives.
+ *
+ * It is a NAME and never a path. A path would let whoever assembled the render choose
+ * which binary signs the proxy, and the identity this ticket records has to name the
+ * binary the Host itself resolved.
+ */
+export const FFMPEG_COMMAND = "ffmpeg";
 
 export interface ProxySegmentInput {
   readonly segment_id: string;
@@ -68,12 +78,35 @@ export interface ProxyRenderObserver {
 export interface ProxyRenderResult {
   readonly proxy: MaterializationProxy;
   readonly lineage: readonly LineageEntryV1[];
-  readonly tool: { readonly profile_id: string; readonly version: string; readonly argv_is_fixed: true };
+  readonly tool: {
+    readonly profile_id: string;
+    readonly version: string;
+    readonly argv_is_fixed: true;
+    /**
+     * The absolute path of the binary that really ran, when it could be confirmed.
+     *
+     * It is paired with `binary_sha256`: either both are present or neither is. A path
+     * without a digest names a file whose bytes are unknown, and a digest without a path
+     * names bytes whose file is unknown; neither identifies the renderer.
+     */
+    readonly binary_path?: string;
+    /** The SHA-256 of that binary, lower-case hex. */
+    readonly binary_sha256?: string;
+  };
 }
 
 export class ProxyRenderer {
   readonly #artifacts: DerivedArtifactStore;
   readonly #profile: string;
+  /**
+   * The machine the renderer drives.
+   *
+   * It holds no state about a render: the identity of the binary belongs to ONE
+   * materialization and is a local value there, because this renderer is a singleton that
+   * serves several projects at once and an identity kept on the instance could answer for
+   * a render that did not happen.
+   */
+  readonly #tool: ProxyToolHost;
 
   readonly #observer: ProxyRenderObserver;
   readonly #globalSlots: Semaphore;
@@ -84,10 +117,13 @@ export class ProxyRenderer {
     profile: string;
     concurrency?: { global: number; perProject: number };
     observer?: ProxyRenderObserver;
+    /** The machine seam. The default is the real one; a test may supply its own. */
+    tool?: ProxyToolHost;
   }) {
     const concurrency = deps.concurrency;
     this.#artifacts = deps.artifacts;
     this.#profile = deps.profile;
+    this.#tool = deps.tool ?? nodeProxyToolHost;
     this.#observer = deps.observer ?? {};
     this.#globalSlots = new Semaphore(concurrency?.global ?? GLOBAL_CONCURRENCY);
     this.#projectSlots = new Map();
@@ -235,25 +271,38 @@ export class ProxyRenderer {
     const stagingPath = await this.#artifacts.stagingPath("mp4");
     const listPath = await this.#artifacts.stagingPath("txt");
     let bytes: Buffer;
+    let toolIdentity!: ProxyToolIdentityReport;
     try {
       await writeFile(listPath, `${concatList}\n`, { encoding: "utf8", mode: 0o600 });
-      await this.#runFixed([
-        "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
-        // The concat demuxer refuses anything not explicitly allowed. `file` is what
-        // reads the local segments; nothing that could reach the network is listed, which
-        // is the point of naming them rather than using the default.
-        "-protocol_whitelist", "file,pipe",
-        "-f", "concat", "-safe", "0", "-i", listPath,
-        "-an",
-        "-filter_threads", String(ENCODER_THREADS),
-        "-filter_complex_threads", String(ENCODER_THREADS),
-        "-vf", `fps=${input.plan.fps.num}/${input.plan.fps.den},scale=${WIDTH_OF_PROFILE}:${HEIGHT_OF_PROFILE}`,
-        "-c:v", "libx264", "-threads", String(ENCODER_THREADS), "-preset", "veryfast", "-crf", "23",
-        "-pix_fmt", "yuv420p", "-r", `${input.plan.fps.num}/${input.plan.fps.den}`,
-        "-frames:v", String(totalFrames),
-        "-movflags", "+faststart",
-        stagingPath,
-      ]);
+      // ONE resolution for this materialization, and it is a local value.
+      //
+      // The encoder and the version query both run through the absolute path this
+      // resolves to, and the file is confirmed again before the proxy is published: a
+      // binary that was replaced while the proxy was being made did not make it.
+      toolIdentity = await resolveProxyToolIdentity({
+        host: this.#tool,
+        command: FFMPEG_COMMAND,
+        env: toolEnvironment(),
+        platform: process.platform,
+        encode: (binaryPath) => this.#runFixed(binaryPath, [
+          "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
+          // The concat demuxer refuses anything not explicitly allowed. `file` is what
+          // reads the local segments; nothing that could reach the network is listed, which
+          // is the point of naming them rather than using the default.
+          "-protocol_whitelist", "file,pipe",
+          "-f", "concat", "-safe", "0", "-i", listPath,
+          "-an",
+          "-filter_threads", String(ENCODER_THREADS),
+          "-filter_complex_threads", String(ENCODER_THREADS),
+          "-vf", `fps=${input.plan.fps.num}/${input.plan.fps.den},scale=${WIDTH_OF_PROFILE}:${HEIGHT_OF_PROFILE}`,
+          "-c:v", "libx264", "-threads", String(ENCODER_THREADS), "-preset", "veryfast", "-crf", "23",
+          "-pix_fmt", "yuv420p", "-r", `${input.plan.fps.num}/${input.plan.fps.den}`,
+          "-frames:v", String(totalFrames),
+          "-movflags", "+faststart",
+          stagingPath,
+        ], input.signal),
+        version: (binaryPath) => this.#ffmpegVersion(binaryPath),
+      });
       bytes = await readFile(stagingPath);
     } finally {
       await this.#artifacts.discardStaging(stagingPath);
@@ -306,7 +355,17 @@ export class ProxyRenderer {
     return {
       proxy: { token, sha256: proxySha, frame_count: totalFrames, profile_id: this.#profile },
       lineage,
-      tool: { profile_id: this.#profile, version: await this.#ffmpegVersion(), argv_is_fixed: true },
+      // The identity pair is published only when both halves could be confirmed. A
+      // version banner on its own is evidence of a version, not of a binary.
+      tool: toolIdentity.binary_sha256 === null
+        ? { profile_id: this.#profile, version: toolIdentity.version, argv_is_fixed: true }
+        : {
+          profile_id: this.#profile,
+          version: toolIdentity.version,
+          argv_is_fixed: true,
+          binary_path: toolIdentity.binary_path,
+          binary_sha256: toolIdentity.binary_sha256,
+        },
     };
   }
 
@@ -316,16 +375,19 @@ export class ProxyRenderer {
    * Arguments are passed as an array to `execFile`, so there is no shell and no string to
    * escape into one. The concat list arrives on stdin rather than as a filename precisely so
    * that no path can become an argument.
+   *
+   * The binary is named by its ABSOLUTE path, not by a command name: the name is resolved
+   * once for this materialization, and everything this render does to ffmpeg goes through
+   * the file that resolution named.
    */
-  async #runFixed(args: readonly string[], signal?: AbortSignal): Promise<void> {
-    await new Promise<void>((resolvePromise, rejectPromise) => {
-      if (signal?.aborted === true) {
-        rejectPromise(new HttpError(503, "MEDIA_TOOL_UNAVAILABLE", "Materialization was stopped before rendering"));
-        return;
-      }
+  async #runFixed(binaryPath: string, args: readonly string[], signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted === true) {
+      throw new HttpError(503, "MEDIA_TOOL_UNAVAILABLE", "Materialization was stopped before rendering");
+    }
+    try {
       // `execFile` with no shell and an argument array: nothing in `args` can become shell
       // syntax, and nothing can reach the network because no protocol that could is passed.
-      const child = execFile("ffmpeg", [...args], {
+      await this.#tool.exec(binaryPath, args, {
         timeout: SEGMENT_TIMEOUT_MS,
         maxBuffer: 4 * 1024 * 1024,
         windowsHide: true,
@@ -333,18 +395,12 @@ export class ProxyRenderer {
         // Without this the signal travels from the Host's abort controller into a field
         // nobody reads, and a closing Host leaves ffmpeg encoding for up to two minutes.
         ...(signal === undefined ? {} : { signal }),
-      }, (error, _stdout, stderr) => {
-        // The callback fires on *exit*, which is what makes reading the output file safe:
-        // awaiting the ChildProcess object instead would resolve immediately and the file
-        // would not exist yet.
-        if (error === null) { resolvePromise(); return; }
-        const detail = String(stderr ?? "").trim();
-        rejectPromise(classifyProxyToolError(error,
-          `The proxy encoder failed${detail.length > 0 ? `: ${detail.slice(0, 200)}` : ""}`));
       });
-      // `-nostdin` above means ffmpeg reads no stdin, so closing it is enough.
-      child.stdin?.end();
-    });
+    } catch (error) {
+      const detail = String((error as { stderr?: unknown }).stderr ?? "").trim();
+      throw classifyProxyToolError(error,
+        `The proxy encoder failed${detail.length > 0 ? `: ${detail.slice(0, 200)}` : ""}`);
+    }
   }
 
   /** Container and stream shape, read from the media itself rather than trusted. */
@@ -381,22 +437,310 @@ export class ProxyRenderer {
     return (await this.#probe(path)).frames;
   }
 
-  async #ffmpegVersion(): Promise<string> {
-    try {
-      const { stdout } = await run("ffmpeg", ["-version"], { timeout: 15_000, maxBuffer: 256 * 1024 });
-      return /ffmpeg version [^\s]+/u.exec(stdout)?.[0] ?? "unknown";
-    } catch (error) {
-      const resourceError = asHostResourceError(error);
-      if (resourceError !== undefined) throw resourceError;
-      return "unknown";
+  /**
+   * The banner, read through the SAME absolute path the encoder used.
+   *
+   * Asking the PATH for a version is how two different binaries end up answering for one
+   * render: the banner says which version claims to be there, not which file was run.
+   */
+  async #ffmpegVersion(binaryPath: string): Promise<string> {
+    return readProxyToolVersion(this.#tool, binaryPath);
+  }
+}
+
+/* ------------------------------------------------------------- the tool's identity */
+
+/**
+ * The identity of the binary that really ran.
+ *
+ * A version banner is not an identity. Two binaries on one machine can print the same
+ * banner, and the banner does not say which file was executed. The absolute path says
+ * which file; the digest says which bytes. Both are needed, and the digest cannot be
+ * derived from the banner.
+ */
+export interface ProxyToolIdentity {
+  /** The absolute, symlink-resolved path of the binary that was executed. */
+  readonly binary_path: string;
+  /** The SHA-256 of that binary, lower-case hex. */
+  readonly binary_sha256: string;
+}
+
+/** What one materialization learned about the binary that made its proxy. */
+export interface ProxyToolIdentityReport {
+  /** The absolute path every invocation of this materialization used. */
+  readonly binary_path: string;
+  /**
+   * The digest of that binary, or null when it could not be confirmed afterwards.
+   *
+   * A null is not a failure to try. It is the refusal to publish an identity the file no
+   * longer supports, and it is deliberately paired with the path: one without the other
+   * identifies nothing.
+   */
+  readonly binary_sha256: string | null;
+  /** The banner the binary printed, or "unknown" when it could not be read. */
+  readonly version: string;
+}
+
+export interface ProxyToolExecOptions {
+  readonly timeout: number;
+  readonly maxBuffer: number;
+  readonly windowsHide: boolean;
+  /** Undefined inherits the Host's own environment. */
+  readonly env?: Record<string, string>;
+  readonly signal?: AbortSignal;
+}
+
+export type ProxyToolExec = (
+  file: string,
+  args: readonly string[],
+  options: ProxyToolExecOptions,
+) => Promise<{ readonly stdout: string; readonly stderr: string }>;
+
+/**
+ * The seam between the renderer and the machine it runs on.
+ *
+ * It exists so that the identity contract can be exercised without media, and so there is
+ * exactly one place in the renderer where a command name becomes a file.
+ */
+export interface ProxyToolHost {
+  /** Turn a command name into the absolute path of the binary that will run. */
+  readonly resolve: (command: string,
+    options: { readonly env: NodeJS.ProcessEnv; readonly platform: NodeJS.Platform }) => Promise<string>;
+  /** The SHA-256 of a file, read as a stream rather than into memory. */
+  readonly digest: (path: string) => Promise<string>;
+  /** A fingerprint of the file at a path, or null when it cannot be read. */
+  readonly fingerprint: (path: string) => Promise<string | null>;
+  /** Run a binary. */
+  readonly exec: ProxyToolExec;
+}
+
+/**
+ * The extensions Windows will actually run.
+ *
+ * Only real executables are listed. `.BAT` and `.CMD` are deliberately ABSENT: a batch
+ * file is a script for the command interpreter, so running one means a shell ran it —
+ * and this renderer runs ffmpeg through `execFile` with no shell, so that nothing a
+ * caller controls can become shell syntax. Selecting a batch file would hand that
+ * guarantee away for the sake of a file that only looked like an executable.
+ */
+const WINDOWS_EXECUTABLE_EXTENSIONS: readonly string[] = [".COM", ".EXE"];
+
+/** The real machine. A test may supply its own; the renderer never assumes one. */
+export const nodeProxyToolHost: ProxyToolHost = {
+  resolve: resolveOnPath,
+  digest: digestFile,
+  fingerprint: fingerprintFile,
+  exec: execTool,
+};
+
+/**
+ * The PATH the renderer and the tool agree on.
+ *
+ * The child process is given exactly the PATH it was given before this ticket, and the
+ * resolution reads the same string, so the file that is resolved is the file that would
+ * have been found by the lookup the renderer used to rely on.
+ */
+function toolEnvironment(): NodeJS.ProcessEnv {
+  return { ...process.env, PATH: process.env.PATH ?? "/usr/bin:/bin" };
+}
+
+/**
+ * Resolve a command name to the absolute path of the binary that will run.
+ *
+ * The name is looked up in PATH, in order, and the first entry that is a runnable file
+ * wins. The result is a REAL path: a symlink names a link, and the link is not what ran.
+ */
+async function resolveOnPath(command: string,
+  options: { readonly env: NodeJS.ProcessEnv; readonly platform: NodeJS.Platform }): Promise<string> {
+  // A command name is a name. A path is refused here: the tool is the Host's to choose,
+  // and a caller who could name a file could name anything.
+  if (command.length === 0 || command.includes("/") || command.includes("\\")) {
+    throw new HttpError(503, "MEDIA_TOOL_UNAVAILABLE", "The proxy media tool could not be resolved");
+  }
+  const pathValue = options.env.PATH ?? options.env.Path ?? "";
+  const directories = pathValue.split(delimiter).filter((entry) => entry.length > 0);
+  // Windows runs an extensionless name through a supported executable extension; POSIX
+  // does not. Both spellings of each extension are tried, so the resolution does not
+  // depend on how the file happens to be cased.
+  const windowsNames = WINDOWS_EXECUTABLE_EXTENSIONS
+    .flatMap((extension) => [extension, extension.toLowerCase()])
+    .map((extension) => `${command}${extension}`);
+  const names = options.platform === "win32" && !/\.[A-Za-z0-9]+$/u.test(command)
+    ? [command, ...windowsNames]
+    : [command];
+  for (const directory of directories) {
+    for (const name of names) {
+      const candidate = join(directory, name);
+      if (!await isRunnableFile(candidate, options.platform)) continue;
+      return await realpath(candidate);
     }
+  }
+  throw new HttpError(503, "MEDIA_TOOL_UNAVAILABLE", "The proxy media tool is unavailable");
+}
+
+/**
+ * Whether a path is a file this platform can actually run.
+ *
+ * POSIX keeps the executable-permission check: a readable file that cannot be executed is
+ * not a tool. Windows has no such bit, so the extension list is the gate there.
+ */
+async function isRunnableFile(path: string, platform: NodeJS.Platform): Promise<boolean> {
+  try {
+    const info = await stat(path);
+    if (!info.isFile()) return false;
+    if (platform === "win32") return true;
+    await access(path, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The digest of a file, read as a stream.
+ *
+ * An encoder binary is tens of megabytes; reading it into memory to hash it would put
+ * the whole binary in the Host's heap for no reason.
+ */
+async function digestFile(path: string): Promise<string> {
+  const hash = createHash("sha256");
+  const stream = createReadStream(path);
+  await new Promise<void>((resolvePromise, rejectPromise) => {
+    stream.on("data", (chunk) => { hash.update(chunk); });
+    stream.on("error", rejectPromise);
+    stream.on("end", () => { resolvePromise(); });
+  });
+  return hash.digest("hex");
+}
+
+/**
+ * A fingerprint of the file at a path: which file it is, not what it contains.
+ *
+ * The digest says the bytes are the same; the fingerprint says it is still the SAME file.
+ * Both are compared after the render, because a binary replaced by an identical copy is
+ * a different file that happened to have the same content.
+ */
+async function fingerprintFile(path: string): Promise<string | null> {
+  try {
+    const info = await stat(path);
+    return `${info.dev}:${info.ino}:${info.size}:${info.mtimeMs}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Run a binary with an argument array, and no shell. */
+function execTool(file: string, args: readonly string[],
+  options: ProxyToolExecOptions): Promise<{ stdout: string; stderr: string }> {
+  return new Promise((resolvePromise, rejectPromise) => {
+    const child = execFile(file, [...args], {
+      timeout: options.timeout,
+      maxBuffer: options.maxBuffer,
+      windowsHide: options.windowsHide,
+      ...(options.env === undefined ? {} : { env: options.env }),
+      ...(options.signal === undefined ? {} : { signal: options.signal }),
+    }, (error, stdout, stderr) => {
+      // The callback fires on *exit*, which is what makes reading the output file safe:
+      // awaiting the ChildProcess object instead would resolve immediately and the file
+      // would not exist yet.
+      if (error === null) {
+        resolvePromise({ stdout: String(stdout), stderr: String(stderr) });
+        return;
+      }
+      // The stderr belongs to the failure as well as to the success path: the classifier
+      // names it in the message it hands to the caller.
+      const failure = error as NodeJS.ErrnoException & { stderr?: string };
+      failure.stderr = String(stderr);
+      rejectPromise(failure);
+    });
+    // `-nostdin` means ffmpeg reads no stdin, so closing it is enough.
+    child.stdin?.end();
+  });
+}
+
+/**
+ * Resolve the binary once for one materialization, use it for everything, and confirm
+ * afterwards that the file is still the file that ran.
+ *
+ * The resolution is a LOCAL value on purpose. The renderer serves several projects at
+ * once, so an identity kept on the instance would let one project's render answer for
+ * another's.
+ *
+ * The order is the contract: resolve, digest, ENCODE, read the banner through the same
+ * absolute path, and only then confirm the file. A binary that was replaced while the
+ * proxy was being made did not make it, so its identity is not published — the digest
+ * comes back null and the row keeps the pair absent.
+ */
+export async function resolveProxyToolIdentity(options: {
+  readonly host: ProxyToolHost;
+  readonly command: string;
+  readonly env: NodeJS.ProcessEnv;
+  readonly platform: NodeJS.Platform;
+  /** The encode step. It receives the resolved absolute path and nothing else. */
+  readonly encode: (binaryPath: string) => Promise<void>;
+  /** The version query. Defaults to running `<binaryPath> -version`. */
+  readonly version?: (binaryPath: string) => Promise<string>;
+}): Promise<ProxyToolIdentityReport> {
+  const binaryPath = await options.host.resolve(options.command,
+    { env: options.env, platform: options.platform });
+  let digestBefore: string;
+  try {
+    digestBefore = await options.host.digest(binaryPath);
+  } catch {
+    // The binary could not even be read. That is an unusable tool, not an unusable
+    // source, so it takes the existing recoverable media-tool path.
+    throw new HttpError(503, "MEDIA_TOOL_UNAVAILABLE", "The proxy media tool is unavailable");
+  }
+  const fingerprintBefore = await options.host.fingerprint(binaryPath);
+
+  await options.encode(binaryPath);
+
+  const version = await (options.version
+    ?? ((path: string) => readProxyToolVersion(options.host, path)))(binaryPath);
+
+  // The confirmation happens AFTER the encode and AFTER the version query, and BEFORE
+  // the proxy is published. Both readings are taken again: the fingerprint says it is
+  // still the SAME file, and the digest says it still holds the same bytes. Either one
+  // failing is enough to withhold the identity.
+  const fingerprintAfter = await options.host.fingerprint(binaryPath);
+  let digestAfter: string | null = null;
+  try {
+    digestAfter = await options.host.digest(binaryPath);
+  } catch {
+    // The file could not be read again. Unknown is not confirmed.
+    digestAfter = null;
+  }
+  const sameFile = fingerprintBefore !== null && fingerprintAfter !== null && fingerprintAfter === fingerprintBefore;
+  const sameBytes = digestAfter !== null && digestAfter === digestBefore;
+  return {
+    binary_path: binaryPath,
+    binary_sha256: sameFile && sameBytes ? digestBefore : null,
+    version,
+  };
+}
+
+/**
+ * The version banner, read from a NAMED binary.
+ *
+ * "unknown" is a real answer and a bad one: a renderer that could not name itself has not
+ * been identified, and the identity that reads this banner refuses it.
+ */
+export async function readProxyToolVersion(host: ProxyToolHost, binaryPath: string): Promise<string> {
+  try {
+    const { stdout } = await host.exec(binaryPath, ["-version"], {
+      timeout: 15_000, maxBuffer: 256 * 1024, windowsHide: true,
+    });
+    return /ffmpeg version [^\s]+/u.exec(stdout)?.[0] ?? "unknown";
+  } catch (error) {
+    const resourceError = asHostResourceError(error);
+    if (resourceError !== undefined) throw resourceError;
+    return "unknown";
   }
 }
 
 const TOOL_UNAVAILABLE_CODES: ReadonlySet<string> = new Set([
   "ENOENT", "EACCES", "ENOEXEC", "ETIMEDOUT", "ERR_CHILD_PROCESS_STDIO_MAXBUFFER", "ABORT_ERR",
 ]);
-
 /**
  * Translate process-launch failures without erasing retryability.
  *

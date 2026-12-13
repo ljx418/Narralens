@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const PREP='/tmp/nl011-v2run.iwXHIy';
+const origin='http://127.0.0.1:39418';
+const operator=JSON.parse(readFileSync(`${PREP}/runtime-v2/workbench-operator.json`,'utf8'));
+const open=await fetch(origin+'/api/workbench/session/open',{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+operator.token,'Content-Type':'application/json'},body:'{}'});
+const openBody=await open.json();
+const ticket=new URL(openBody.url).hash.replace('#workbench_ticket=','');
+const ex=await fetch(origin+'/api/workbench/session/exchange',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({ticket})});
+const session=await ex.json();
+const cookie=ex.headers.getSetCookie?.[0]?.split(';')[0]??'';
+writeFileSync(`${PREP}/evidence/.v2-session`,JSON.stringify({cookie,csrf:session.csrf,session_ref:session.session_ref}));
+const inst=await fetch(origin+'/api/agent/v1/instance',{headers:{Origin:origin,Cookie:cookie,'X-Narralens-CSRF':session.csrf}});
+console.log('open:',open.status,'exchange:',ex.status);
+console.log('instance:',inst.status,await inst.text());

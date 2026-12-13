@@ -1,0 +1,35 @@
+{
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "host_generation": 26,
+  "original_live_identities": [
+    {
+      "pid": 2052520,
+      "start": "14543448"
+    },
+    {
+      "pid": 2052551,
+      "start": "14543468"
+    },
+    {
+      "pid": 2052588,
+      "start": "14543478"
+    },
+    {
+      "pid": 2052618,
+      "start": "14543582"
+    },
+    {
+      "pid": 2052688,
+      "start": "14543802"
+    },
+    {
+      "pid": 2053422,
+      "start": "14548542"
+    }
+  ],
+  "same_identity_still_alive": [],
+  "user_units": "",
+  "state": "OWNED_HOST_LAUNCHER_CHILDREN_AND_UNIT_STOPPED",
+  "browser_profiles": "023/024/025 each closed in finally; report QA separate next",
+  "preserved": "author/snapshots/inputs/old and new delivery files retained; only disposable own runtime listeners/work copies closed"
+}

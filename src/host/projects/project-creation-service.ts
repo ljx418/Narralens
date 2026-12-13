@@ -7,6 +7,7 @@ import {canonicalJson} from '../creative/digest.js';
 import {OPENFILM_UPSTREAM_SHA} from '../engine/engine-binding-store.js';
 import {FPS_30} from '../engine/time-model.js';
 import {PersistentJobStore} from '../persistent-job-store.js';
+import type {MediaAdmissionOutcome,MediaAdmissionReason} from '../media-admission.js';
 import {ProjectCreationStore,type CreationReservation,type CreatedSourceFact} from './project-creation-store.js';
 import {CreationSourceVerifier} from './creation-source-verifier.js';
 import type {ProjectCoordinator} from './project-coordinator.js';
@@ -15,6 +16,21 @@ import {filmHtml} from './openfilm-migrator.js';
 
 export const CREATION_WORK_BOUNDARIES=['after_lease','after_project_directory','after_owner_claim','after_source','after_snapshot','before_commit','after_commit'] as const;
 export type CreationWorkBoundary=(typeof CREATION_WORK_BOUNDARIES)[number];
+/**
+ * What one execution of a creation command did.
+ *
+ * The shared media admission refuses work for reasons that are not failures: the budget
+ * is spent, the global head belongs to another producer, the write lock was busy. Such a
+ * refusal is a wait. The producer's own poll asks again, and nothing was taken: no lease,
+ * no attempt, no event, no rotation.
+ */
+export type CreationExecutionOutcome=
+ /** The command reached a terminal state, or its owner settled it. */
+ |{readonly kind:'settled'}
+ /** The shared media admission refused this command. Nothing was taken. */
+ |{readonly kind:'waiting';readonly reason:MediaAdmissionReason}
+ /** The command was not in a state this producer may run. */
+ |{readonly kind:'skipped'};
 class CreationInterrupted extends Error{}
 class CreationLeaseLost extends Error{}
 class CreationCancelled extends Error{}
@@ -33,7 +49,7 @@ export interface CreationServiceDeps {
 export class ProjectCreationService {
  readonly #jobs:PersistentJobStore;
  readonly #owner='creator_'+randomUUID().replaceAll('-','');
- readonly #running=new Map<string,Promise<void>>();
+ readonly #running=new Map<string,Promise<CreationExecutionOutcome>>();
  readonly #retryAfter=new Map<string,number>(); // Scheduling only; SQL remains the state authority.
  readonly #failures:{job_id:string;code:string}[]=[];
  #timer:ReturnType<typeof setInterval>|undefined;
@@ -54,18 +70,40 @@ export class ProjectCreationService {
  }
  drain():void{
   if(this.#closing)return;
+  // The recovery cases that need no lease of their own: a cancelled job and a lease that
+  // expired. They are settled by the producer that owns them, as they always were.
   for(const reservation of this.deps.store.pending()){
    if(this.#running.has(reservation.command_id)||(this.#retryAfter.get(reservation.command_id)??0)>Date.now())continue;
    const job=this.deps.store.revisions.readJob(reservation.job_id);
-   if(job?.state==='queued'||job?.state==='cancel_requested'||(job?.state==='running'&&job.lease_expires_at!==null&&job.lease_expires_at<=Date.now()))void this.run(reservation.command_id);
+   if(job?.state==='cancel_requested'||(job?.state==='running'&&job.lease_expires_at!==null&&job.lease_expires_at<=Date.now()))void this.run(reservation.command_id);
   }
+  // NL-011-A4: new work starts only through the shared media admission. A project
+  // creation publishes a snapshot, which spends the same local media a render spends, so
+  // it takes a slot of the same budget instead of a lease of its own. The admission names
+  // the head of the global queue; this producer runs exactly that command.
+  //
+  // NL-011-A5: the head is read first and the refusal happens BEFORE the claim. A
+  // command that is already running, or that is backing off after a retryable
+  // dependency, is not taken and handed back: a claim that is handed back still costs
+  // an attempt, a `running` event and a project rotation, and none of them belong to a
+  // producer run that never happened.
+  const head=this.#jobs.mediaHead();
+  if(head===undefined)return;
+  if(head.producer!=='project_creation')return;// another producer's head; its owner takes it
+  const reservation=this.deps.store.pending().find(row=>row.job_id===head.job_id);
+  if(!reservation)return;// the head is a creation job this service does not own
+  if(this.#running.has(reservation.command_id)||(this.#retryAfter.get(reservation.command_id)??0)>Date.now())return;
+  const claim=this.#jobs.claimMedia({owner:this.#owner,leaseMs:this.deps.leaseMs??60000,producer:'project_creation',expectJobId:head.job_id});
+  if(!claim.claimed)return;
+  void this.run(reservation.command_id,claim);
  }
- run(commandId:string):Promise<void>{
+ run(commandId:string,claim?:MediaAdmissionOutcome):Promise<CreationExecutionOutcome>{
   const existing=this.#running.get(commandId);if(existing)return existing;
-  if(this.#closing)return Promise.resolve();
-  const operation=this.execute(commandId).catch(error=>{
+  if(this.#closing)return Promise.resolve({kind:'skipped'});
+  const operation=this.execute(commandId,claim).catch(error=>{
    const reservation=this.deps.store.read(commandId);
    if(reservation)this.recordFailure(reservation.job_id,error);
+   return{kind:'settled'} as CreationExecutionOutcome;
   }).finally(()=>{this.#running.delete(commandId);});
   this.#running.set(commandId,operation);return operation;
  }
@@ -73,12 +111,36 @@ export class ProjectCreationService {
   // Reclaim only OUR expired jobs. Do not use the global reaper before old journal recovery.
   for(const reservation of this.deps.store.pending()){
    await this.deps.store.reclaimExpired(reservation.command_id);
-   await this.run(reservation.command_id);
+   const outcome=await this.run(reservation.command_id);
    const current=this.deps.store.read(reservation.command_id);
    if(current&&['reserved','staging','compensating'].includes(current.state)){
+    // NL-011-A5: a command that is still nothing but queued work is waiting for the
+    // shared media budget. That is not a startup failure: the Host starts, the command
+    // keeps its recovery facts, and the existing producer poll converges it as soon as
+    // the budget is free. A command whose read or publish state cannot be read from the
+    // durable facts keeps its recovery fact and still fails the start.
+    if(outcome.kind==='waiting'&&this.#isQueuedWork(current))continue;
     throw new ProductError('CAPABILITY_UNAVAILABLE','Project creation recovery is not settled; another live worker or a retryable dependency still owns it');
    }
   }
+ }
+ /**
+  * Whether this command is still only queued work.
+  *
+  * Nothing was read and nothing was published: the command is still `reserved`, its
+  * journal transaction is still `received` and its job is queued without a lease. Such a
+  * command is waiting for the shared media admission, and the ordinary poll converges
+  * it. Anything else — a staged command, an advanced transaction, a leased job — is a
+  * journal whose read or publish state is not knowable from the facts, and it keeps its
+  * recovery fact.
+  */
+ #isQueuedWork(reservation:CreationReservation):boolean{
+  if(reservation.state!=='reserved')return false;
+  const job=this.deps.store.revisions.readJob(reservation.job_id);
+  if(!job||job.state!=='queued'||job.lease_owner!==null||job.lease_expires_at!==null)return false;
+  const transaction=this.deps.store.revisions.projectTransaction(reservation.transaction_id);
+  if(!transaction||transaction.state!=='received')return false;
+  return true;
  }
  async close():Promise<void>{
   this.#closing=true;if(this.#timer)clearInterval(this.#timer);this.#timer=undefined;
@@ -89,15 +151,25 @@ export class ProjectCreationService {
   this.#failures.push({job_id:jobId,code:/^[A-Z][A-Z0-9_]{0,63}$/.test(raw)?raw:'INTERNAL_ERROR'});
   if(this.#failures.length>64)this.#failures.shift();
  }
- private async execute(commandId:string):Promise<void>{
-  const reservation=this.deps.store.read(commandId);if(!reservation||!['reserved','staging'].includes(reservation.state))return;
+ private async execute(commandId:string,claim?:MediaAdmissionOutcome):Promise<CreationExecutionOutcome>{
+  const reservation=this.deps.store.read(commandId);if(!reservation||!['reserved','staging'].includes(reservation.state))return{kind:'skipped'};
   await this.deps.store.reclaimExpired(commandId);
   const prior=this.deps.store.revisions.readJob(reservation.job_id);
   if(prior?.state==='cancel_requested'){
-   if(prior.lease_expires_at===null||prior.lease_expires_at<=Date.now())await this.deps.store.fail(commandId,prior.lease_owner,prior.attempt,'INVALID_REQUEST');
-   return;
+   if(prior.lease_expires_at===null||prior.lease_expires_at<=Date.now()){await this.deps.store.fail(commandId,prior.lease_owner,prior.attempt,'INVALID_REQUEST');return{kind:'settled'};}
+   return{kind:'skipped'};
   }
-  if(!this.#jobs.acquireLease(reservation.job_id,{owner:this.#owner,leaseMs:this.deps.leaseMs??60000}))return;
+  if(claim===undefined){
+   // The shared media admission owns the budget: this creation may only start when it is
+   // the head of the global media queue. A refusal is a wait, not a failure.
+   //
+   // NL-011-A5: the command asks for ITS OWN job by name. A command that is not the head
+   // waits instead of taking the head of another command and handing it back: a claim
+   // that is taken and handed back still costs an attempt, a `running` event and a
+   // project rotation, and none of them belong to a producer run that never happened.
+   const outcome=this.#jobs.claimMedia({owner:this.#owner,leaseMs:this.deps.leaseMs??60000,producer:'project_creation',expectJobId:reservation.job_id});
+   if(!outcome.claimed)return{kind:'waiting',reason:outcome.reason};
+  }
   const job=this.#jobs.record(reservation.job_id)!;const identity={owner:this.#owner,attempt:job.attempt};
   let lost=false;
   const heartbeat=setInterval(()=>{try{if(!this.#jobs.renewLease(reservation.job_id,identity,this.deps.leaseMs??60000))lost=true;}catch{lost=true;}},Math.max(250,Math.floor((this.deps.leaseMs??60000)/3)));heartbeat.unref();
@@ -125,16 +197,17 @@ export class ProjectCreationService {
     this.#retryAfter.delete(commandId);await boundary('after_commit');
    },reservation.transaction_id);
   }catch(error){
-   if(error instanceof CreationCancelled){await this.deps.store.fail(commandId,this.#owner,identity.attempt,'INVALID_REQUEST');return;}
-   if(error instanceof CreationLeaseLost)return;
-   if(error instanceof CreationInterrupted){this.#jobs.releaseLease(reservation.job_id,this.#owner);return;}
+   if(error instanceof CreationCancelled){await this.deps.store.fail(commandId,this.#owner,identity.attempt,'INVALID_REQUEST');return{kind:'settled'};}
+   if(error instanceof CreationLeaseLost)return{kind:'skipped'};
+   if(error instanceof CreationInterrupted){this.#jobs.releaseLease(reservation.job_id,this.#owner);return{kind:'skipped'};}
    this.recordFailure(reservation.job_id,error);
    if(error&&typeof error==='object'&&'code' in error&&['HOST_RESOURCE_EXHAUSTED','CAPABILITY_UNAVAILABLE','ENGINE_UNAVAILABLE'].includes(String(error.code))){
     if(this.#jobs.holdsLease(reservation.job_id,identity))this.#jobs.releaseLease(reservation.job_id,this.#owner);
-    this.#retryAfter.set(commandId,Date.now()+Math.min(30000,1000*2**Math.min(identity.attempt,5)));return;
+    this.#retryAfter.set(commandId,Date.now()+Math.min(30000,1000*2**Math.min(identity.attempt,5)));return{kind:'skipped'};
    }
    await this.deps.store.fail(commandId,this.#owner,identity.attempt,error&&typeof error==='object'&&'code' in error?String(error.code):'INTERNAL_ERROR');
   }finally{clearInterval(heartbeat);}
+  return{kind:'settled'};
  }
  private async publishEmptySource(reservation:CreationReservation,boundary:(point:CreationWorkBoundary)=>Promise<void>):Promise<string>{
   await mkdir(this.deps.createdRoot,{recursive:true});const base=await realpath(this.deps.createdRoot);

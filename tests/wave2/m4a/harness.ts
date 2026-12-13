@@ -212,10 +212,10 @@ export async function readyMaterialization(host: NarralensHost, projectId: strin
   host.materializations.transition(materializationId, "running", "validating");
   await host.materializations.setPlan(materializationId, plan);
   const proxySha256 = "2".repeat(64);
-  await host.materializations.setProxy(materializationId, {
+  await host.materializations.setProxyAndTool(materializationId, {
     token: `proxies/${materializationId}.mp4`, sha256: proxySha256,
     frame_count: plan.total_frames, profile_id: "wave2-proxy-720p30-v1",
-  });
+  }, { profile_id: "wave2-proxy-720p30-v1", version: "ffmpeg test fixture", argv_is_fixed: true });
   // The store refuses to promote a row whose proxy is not covered by its lineage, so the
   // last segment is given the proxy's own digest. That is not a shortcut around the check:
   // the check is that every produced output is attributed, and this attributes it.

@@ -1,0 +1,1383 @@
+{
+ "results": [
+  {
+   "mutation": "runner-shim-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:22:47.479+00:00",
+   "finished_at": "2026-12-10T04:22:52.463+00:00",
+   "expected_red": [
+    "a missing runner shim refuses the round, and the PATH is never a fallback"
+   ],
+   "observed_red": [
+    "a missing runner shim refuses the round, and the PATH is never a fallback"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a missing runner shim refuses the round, and the PATH is never a fallback: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "runner-shim-ignores-the-path",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:22:52.470+00:00",
+   "finished_at": "2026-12-10T04:22:57.490+00:00",
+   "expected_red": [
+    "a missing runner shim refuses the round, and the PATH is never a fallback"
+   ],
+   "observed_red": [
+    "a missing runner shim refuses the round, and the PATH is never a fallback"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a missing runner shim refuses the round, and the PATH is never a fallback: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "root-containment-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:22:57.497+00:00",
+   "finished_at": "2026-12-10T04:23:02.552+00:00",
+   "expected_red": [
+    "every root the round writes has to be inside the root it was given"
+   ],
+   "observed_red": [
+    "every root the round writes has to be inside the root it was given"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "every root the round writes has to be inside the root it was given: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "is-inside-always-true",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:02.560+00:00",
+   "finished_at": "2026-12-10T04:23:07.803+00:00",
+   "expected_red": [
+    "a path is inside a root only when it really is",
+    "every root the round writes has to be inside the root it was given",
+    "a production root is recognised in both directions",
+    "the delivery root is the round's own, and a leftover configuration is a decidable failure"
+   ],
+   "observed_red": [
+    "a path is inside a root only when it really is",
+    "every root the round writes has to be inside the root it was given",
+    "a production root is recognised in both directions",
+    "the delivery root is the round's own, and a leftover configuration is a decidable failure"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a path is inside a root only when it really is: AssertionError: expected true to be false // Object.is equality",
+    "every root the round writes has to be inside the root it was given: AssertionError: expected true to be false // Object.is equality",
+    "a production root is recognised in both directions: AssertionError: expected true to be false // Object.is equality",
+    "the delivery root is the round's own, and a leftover configuration is a decidable failure: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "catalog-fixture-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:07.810+00:00",
+   "finished_at": "2026-12-10T04:23:13.018+00:00",
+   "expected_red": [
+    "the catalog fixture is the one the sheet names, byte for byte"
+   ],
+   "observed_red": [
+    "the catalog fixture is the one the sheet names, byte for byte"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the catalog fixture is the one the sheet names, byte for byte: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "secret-scan-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:13.026+00:00",
+   "finished_at": "2026-12-10T04:23:18.203+00:00",
+   "expected_red": [
+    "a trusted secret in the evidence is a failed round"
+   ],
+   "observed_red": [
+    "a trusted secret in the evidence is a failed round"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a trusted secret in the evidence is a failed round: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "preflight-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:18.209+00:00",
+   "finished_at": "2026-12-10T04:23:23.185+00:00",
+   "expected_red": [
+    "the preflight refuses the round, and the plan still reads the execute checks"
+   ],
+   "observed_red": [
+    "the preflight refuses the round, and the plan still reads the execute checks"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the preflight refuses the round, and the plan still reads the execute checks: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "sheet-reader-never-refuses",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:23.193+00:00",
+   "finished_at": "2026-12-10T04:23:28.717+00:00",
+   "expected_red": [
+    "the sheet is read strictly: a field that is missing stops the round",
+    "the sheet without the execution manifest or the delivery root is refused"
+   ],
+   "observed_red": [
+    "the sheet is read strictly: a field that is missing stops the round",
+    "the sheet without the execution manifest or the delivery root is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the sheet is read strictly: a field that is missing stops the round: AssertionError: expected { \u2026(12) } to be undefined",
+    "the sheet without the execution manifest or the delivery root is refused: AssertionError: expected { \u2026(12) } to be undefined"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "bounded-close-always-true",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:28.724+00:00",
+   "finished_at": "2026-12-10T04:23:33.591+00:00",
+   "expected_red": [
+    "the cleanup is bounded: a close that never settles is a fact, not a hang"
+   ],
+   "observed_red": [
+    "the cleanup is bounded: a close that never settles is a fact, not a hang"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the cleanup is bounded: a close that never settles is a fact, not a hang: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "budget-verdict-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:33.598+00:00",
+   "finished_at": "2026-12-10T04:23:38.488+00:00",
+   "expected_red": [
+    "the budget is one row that says one, and nothing else",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "observed_red": [
+    "the budget is one row that says one, and nothing else",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the budget is one row that says one, and nothing else: AssertionError: expected true to be false // Object.is equality",
+    "the round's verdicts are all named, and a check that did not run is not green: AssertionError: expected [ \u2026(10) ] to deeply equal [ \u2026(11) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "peak-verdict-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:38.495+00:00",
+   "finished_at": "2026-12-10T04:23:43.383+00:00",
+   "expected_red": [
+    "the peak verdict refuses a peak above the limit and refuses an unobserved peak",
+    "the peak states that it is a SAMPLED peak, and what that limit is",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "observed_red": [
+    "the peak verdict refuses a peak above the limit and refuses an unobserved peak",
+    "the peak states that it is a SAMPLED peak, and what that limit is",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the peak verdict refuses a peak above the limit and refuses an unobserved peak: AssertionError: expected true to be false // Object.is equality",
+    "the peak states that it is a SAMPLED peak, and what that limit is: AssertionError: expected +0 to be 1 // Object.is equality",
+    "the round's verdicts are all named, and a check that did not run is not green: AssertionError: expected [ \u2026(10) ] to deeply equal [ \u2026(11) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "contention-verdict-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:43.390+00:00",
+   "finished_at": "2026-12-10T04:23:48.638+00:00",
+   "expected_red": [
+    "the contention verdict refuses every shape that does not prove a real wait",
+    "the contention has to be ACROSS producers, not inside one producer's own queue",
+    "an observation that did not come back whole is a refusal, not an observation that found nothing",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "observed_red": [
+    "the contention verdict refuses every shape that does not prove a real wait",
+    "the contention has to be ACROSS producers, not inside one producer's own queue",
+    "an observation that did not come back whole is a refusal, not an observation that found nothing",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the contention verdict refuses every shape that does not prove a real wait: AssertionError: expected true to be false // Object.is equality",
+    "the contention has to be ACROSS producers, not inside one producer's own queue: AssertionError: expected true to be false // Object.is equality",
+    "an observation that did not come back whole is a refusal, not an observation that found nothing: AssertionError: expected true to be false // Object.is equality",
+    "the round's verdicts are all named, and a check that did not run is not green: AssertionError: expected [ \u2026(9) ] to deeply equal [ \u2026(11) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "contention-ignores-an-incomplete-observation",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:48.645+00:00",
+   "finished_at": "2026-12-10T04:23:53.934+00:00",
+   "expected_red": [
+    "an observation that did not come back whole is a refusal, not an observation that found nothing"
+   ],
+   "observed_red": [
+    "an observation that did not come back whole is a refusal, not an observation that found nothing"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "an observation that did not come back whole is a refusal, not an observation that found nothing: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "materialization-outcome-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:53.942+00:00",
+   "finished_at": "2026-12-10T04:23:59.066+00:00",
+   "expected_red": [
+    "the materialization has to be ready, with its proxy, its lineage and the slot given back",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "observed_red": [
+    "the materialization has to be ready, with its proxy, its lineage and the slot given back",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the materialization has to be ready, with its proxy, its lineage and the slot given back: AssertionError: expected true to be false // Object.is equality",
+    "the round's verdicts are all named, and a check that did not run is not green: AssertionError: expected [ \u2026(10) ] to deeply equal [ \u2026(11) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "cleanup-verdict-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:23:59.073+00:00",
+   "finished_at": "2026-12-10T04:24:03.906+00:00",
+   "expected_red": [
+    "a Host that did not close in time is not a cleanup and not a stopped round",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "observed_red": [
+    "a Host that did not close in time is not a cleanup and not a stopped round",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a Host that did not close in time is not a cleanup and not a stopped round: AssertionError: expected true to be false // Object.is equality",
+    "the round's verdicts are all named, and a check that did not run is not green: AssertionError: expected [ \u2026(10) ] to deeply equal [ \u2026(11) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "producer-verdict-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:03.912+00:00",
+   "finished_at": "2026-12-10T04:24:08.970+00:00",
+   "expected_red": [
+    "a producer's job has to be a job of this round, taken once, ending where it should"
+   ],
+   "observed_red": [
+    "a producer's job has to be a job of this round, taken once, ending where it should"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a producer's job has to be a job of this round, taken once, ending where it should: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "output-verdict-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:08.977+00:00",
+   "finished_at": "2026-12-10T04:24:13.783+00:00",
+   "expected_red": [
+    "the outputs have to be there for every producer",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "observed_red": [
+    "the outputs have to be there for every producer",
+    "the round's verdicts are all named, and a check that did not run is not green"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the outputs have to be there for every producer: AssertionError: expected true to be false // Object.is equality",
+    "the round's verdicts are all named, and a check that did not run is not green: AssertionError: expected [ \u2026(10) ] to deeply equal [ \u2026(11) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "pinned-files-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:13.790+00:00",
+   "finished_at": "2026-12-10T04:24:18.581+00:00",
+   "expected_red": [
+    "the pinned files are verified from their ACTUAL bytes, not against the sheet"
+   ],
+   "observed_red": [
+    "the pinned files are verified from their ACTUAL bytes, not against the sheet"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the pinned files are verified from their ACTUAL bytes, not against the sheet: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "isolated-ledger-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:18.587+00:00",
+   "finished_at": "2026-12-10T04:24:23.454+00:00",
+   "expected_red": [
+    "the isolated ledger is the pinned copy, inside an isolated root"
+   ],
+   "observed_red": [
+    "the isolated ledger is the pinned copy, inside an isolated root"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the isolated ledger is the pinned copy, inside an isolated root: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "execution-manifest-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:23.461+00:00",
+   "finished_at": "2026-12-10T04:24:28.517+00:00",
+   "expected_red": [
+    "the execution manifest is the pinned file AND carries the digests the round needs"
+   ],
+   "observed_red": [
+    "the execution manifest is the pinned file AND carries the digests the round needs"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the execution manifest is the pinned file AND carries the digests the round needs: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "delivery-root-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:28.525+00:00",
+   "finished_at": "2026-12-10T04:24:34.448+00:00",
+   "expected_red": [
+    "the delivery root is the round's own, and a leftover configuration is a decidable failure"
+   ],
+   "observed_red": [
+    "the delivery root is the round's own, and a leftover configuration is a decidable failure"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the delivery root is the round's own, and a leftover configuration is a decidable failure: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "source-pin-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:34.455+00:00",
+   "finished_at": "2026-12-10T04:24:39.533+00:00",
+   "expected_red": [
+    "the source pin carries a freeze, and the freeze names who signed it"
+   ],
+   "observed_red": [
+    "the source pin carries a freeze, and the freeze names who signed it"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the source pin carries a freeze, and the freeze names who signed it: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "production-root-always-false",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:39.540+00:00",
+   "finished_at": "2026-12-10T04:24:44.498+00:00",
+   "expected_red": [
+    "a production root is recognised in both directions"
+   ],
+   "observed_red": [
+    "a production root is recognised in both directions"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a production root is recognised in both directions: AssertionError: expected false to be true // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "execution-closure-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:44.504+00:00",
+   "finished_at": "2026-12-10T04:24:49.530+00:00",
+   "expected_red": [
+    "a driver that changed after the preparation is detected",
+    "a fixture runner that changed after the preparation is detected",
+    "a dependency that changed after the preparation is detected",
+    "a file that disappeared after the preparation is detected",
+    "a file that appeared after the preparation is detected",
+    "a pinned closure of nothing detects nothing",
+    "a package that is resolved from two places is pinned by both of them"
+   ],
+   "observed_red": [
+    "a driver that changed after the preparation is detected",
+    "a fixture runner that changed after the preparation is detected",
+    "a dependency that changed after the preparation is detected",
+    "a file that disappeared after the preparation is detected",
+    "a file that appeared after the preparation is detected",
+    "a pinned closure of nothing detects nothing",
+    "a package that is resolved from two places is pinned by both of them"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a driver that changed after the preparation is detected: AssertionError: expected true to be false // Object.is equality",
+    "a fixture runner that changed after the preparation is detected: AssertionError: expected true to be false // Object.is equality",
+    "a dependency that changed after the preparation is detected: AssertionError: expected true to be false // Object.is equality",
+    "a file that disappeared after the preparation is detected: AssertionError: expected true to be false // Object.is equality",
+    "a file that appeared after the preparation is detected: AssertionError: expected true to be false // Object.is equality",
+    "a pinned closure of nothing detects nothing: AssertionError: expected true to be false // Object.is equality",
+    "a package that is resolved from two places is pinned by both of them: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "execution-closure-ignores-a-lost-entry",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:49.537+00:00",
+   "finished_at": "2026-12-10T04:24:54.578+00:00",
+   "expected_red": [
+    "a file that disappeared after the preparation is detected"
+   ],
+   "observed_red": [
+    "a file that disappeared after the preparation is detected"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a file that disappeared after the preparation is detected: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-coverage-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:54.586+00:00",
+   "finished_at": "2026-12-10T04:24:59.585+00:00",
+   "expected_red": [
+    "a closure that misses the round's own file is refused",
+    "a closure that misses the package is refused",
+    "a closure without the Node runtime is refused",
+    "a closure that carries another Node version is refused",
+    "a closure that misses the materialized dependency tree is refused",
+    "a dependency tree whose links point out of the copy is refused"
+   ],
+   "observed_red": [
+    "a closure that misses the round's own file is refused",
+    "a closure that misses the package is refused",
+    "a closure without the Node runtime is refused",
+    "a closure that carries another Node version is refused",
+    "a closure that misses the materialized dependency tree is refused",
+    "a dependency tree whose links point out of the copy is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a closure that misses the round's own file is refused: AssertionError: expected true to be false // Object.is equality",
+    "a closure that misses the package is refused: AssertionError: expected true to be false // Object.is equality",
+    "a closure without the Node runtime is refused: AssertionError: expected true to be false // Object.is equality",
+    "a closure that carries another Node version is refused: AssertionError: expected true to be false // Object.is equality",
+    "a closure that misses the materialized dependency tree is refused: AssertionError: expected true to be false // Object.is equality",
+    "a dependency tree whose links point out of the copy is refused: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-coverage-ignores-the-node-version",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:24:59.592+00:00",
+   "finished_at": "2026-12-10T04:25:04.592+00:00",
+   "expected_red": [
+    "a closure that carries another Node version is refused"
+   ],
+   "observed_red": [
+    "a closure that carries another Node version is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a closure that carries another Node version is refused: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-drops-the-resolutions-of-a-package",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "ccaefa8dc1fe45ab699f457bc296b4373198794aff43bf2c75617d7a66a1350c",
+   "sha_after": "ccaefa8dc1fe45ab699f457bc296b4373198794aff43bf2c75617d7a66a1350c",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:04.601+00:00",
+   "finished_at": "2026-12-10T04:25:09.779+00:00",
+   "expected_red": [
+    "a package that is resolved from two places is pinned by both of them"
+   ],
+   "observed_red": [
+    "a package that is resolved from two places is pinned by both of them"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a package that is resolved from two places is pinned by both of them: AssertionError: expected 1 to be 2 // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-drops-the-resolution-of-a-file",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "ccaefa8dc1fe45ab699f457bc296b4373198794aff43bf2c75617d7a66a1350c",
+   "sha_after": "ccaefa8dc1fe45ab699f457bc296b4373198794aff43bf2c75617d7a66a1350c",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:09.787+00:00",
+   "finished_at": "2026-12-10T04:25:15.539+00:00",
+   "expected_red": [
+    "a package that is resolved from two places is pinned by both of them"
+   ],
+   "observed_red": [
+    "a package that is resolved from two places is pinned by both of them"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a package that is resolved from two places is pinned by both of them: AssertionError: expected 1 to be 2 // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-isolation-always-ok",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:15.546+00:00",
+   "finished_at": "2026-12-10T04:25:20.752+00:00",
+   "expected_red": [
+    "a link that points out of the copy is refused",
+    "a package that is resolved out of the copy is refused"
+   ],
+   "observed_red": [
+    "a link that points out of the copy is refused",
+    "a package that is resolved out of the copy is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a link that points out of the copy is refused: AssertionError: expected true to be false // Object.is equality",
+    "a package that is resolved out of the copy is refused: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-coverage-ignores-the-materialized-tree",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:20.758+00:00",
+   "finished_at": "2026-12-10T04:25:27.560+00:00",
+   "expected_red": [
+    "a closure that misses the materialized dependency tree is refused"
+   ],
+   "observed_red": [
+    "a closure that misses the materialized dependency tree is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a closure that misses the materialized dependency tree is refused: TypeError: Cannot read properties of undefined (reading 'value')"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-coverage-ignores-the-escaping-links",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "sha_after": "efb3c78a307f9d9f6d1e5b3b94de78596f3198ea525255088f9cd93766fa07e4",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:27.567+00:00",
+   "finished_at": "2026-12-10T04:25:32.805+00:00",
+   "expected_red": [
+    "a dependency tree whose links point out of the copy is refused"
+   ],
+   "observed_red": [
+    "a dependency tree whose links point out of the copy is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a dependency tree whose links point out of the copy is refused: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "closure-drops-the-modules-entry",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+   "sha_before": "ccaefa8dc1fe45ab699f457bc296b4373198794aff43bf2c75617d7a66a1350c",
+   "sha_after": "ccaefa8dc1fe45ab699f457bc296b4373198794aff43bf2c75617d7a66a1350c",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:32.812+00:00",
+   "finished_at": "2026-12-10T04:25:37.953+00:00",
+   "expected_red": [
+    "a closure that carries everything the round runs is accepted",
+    "the closure carries the materialized dependency tree of the copy",
+    "a dependency tree whose links point out of the copy is refused"
+   ],
+   "observed_red": [
+    "a closure that carries everything the round runs is accepted",
+    "the closure carries the materialized dependency tree of the copy",
+    "a dependency tree whose links point out of the copy is refused"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a closure that carries everything the round runs is accepted: AssertionError: expected false to be true // Object.is equality",
+    "the closure carries the materialized dependency tree of the copy: AssertionError: expected undefined to be defined",
+    "a dependency tree whose links point out of the copy is refused: AssertionError: expected 'the execution closure does not carry \u2026' to contain 'the dependency tree of the copy has 2\u2026'"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "owned-roots-are-left-world-readable",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-owned-roots.mjs",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts",
+   "sha_before": "077dd43d2062d5a88a8a2614e22d66b0af76575889ef4fe51d533c08a711711a",
+   "sha_after": "077dd43d2062d5a88a8a2614e22d66b0af76575889ef4fe51d533c08a711711a",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:37.960+00:00",
+   "finished_at": "2026-12-10T04:25:43.162+00:00",
+   "expected_red": [
+    "the roots the round creates are private",
+    "the root the round creates is private",
+    "production's own runtime root accepts the root the round creates",
+    "a root that is already there is made private, not accepted as it is"
+   ],
+   "observed_red": [
+    "the roots the round creates are private",
+    "the root the round creates is private",
+    "production's own runtime root accepts the root the round creates",
+    "a root that is already there is made private, not accepted as it is"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the roots the round creates are private: Error: PRECONDITION_MISSING: the root /tmp/nl011-owned-roots-Ju9DYe/local-assets/source is not private (mode 755)",
+    "the root the round creates is private: Error: PRECONDITION_MISSING: the root /tmp/nl011-owned-roots-mRH15V/local-assets/storage is not private (mode 755)",
+    "production's own runtime root accepts the root the round creates: Error: PRECONDITION_MISSING: the root /tmp/nl011-owned-roots-rZwMId/local-assets/source is not private (mode 755)",
+    "a root that is already there is made private, not accepted as it is: Error: PRECONDITION_MISSING: the root /tmp/nl011-owned-roots-CFHCLR/local-assets/storage is not private (mode 755)"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-idempotency-key-is-not-bounded",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+   "sha_before": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "sha_after": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:43.169+00:00",
+   "finished_at": "2026-12-10T04:25:49.674+00:00",
+   "expected_red": [
+    "the content decision the round sends is accepted by the frozen contract",
+    "the key the round really sent is refused by the frozen contract, and only for that",
+    "a key for an intake whose id fills the contract still fits",
+    "the same closure asks twice with the same key, and a different closure with a different one",
+    "every key this lane builds is inside the frozen limit"
+   ],
+   "observed_red": [
+    "the content decision the round sends is accepted by the frozen contract",
+    "the key the round really sent is refused by the frozen contract, and only for that",
+    "a key for an intake whose id fills the contract still fits",
+    "the same closure asks twice with the same key, and a different closure with a different one",
+    "every key this lane builds is inside the frozen limit"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the content decision the round sends is accepted by the frozen contract: Error: IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "the key the round really sent is refused by the frozen contract, and only for that: Error: IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "a key for an intake whose id fills the contract still fits: Error: IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "the same closure asks twice with the same key, and a different closure with a different one: Error: IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "every key this lane builds is inside the frozen limit: Error: IDEMPOTENCY_KEY_UNBOUNDED:80"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-driver-spells-the-key-out-again",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+   "sha_before": "f41c2eb2342f3e323de1bc788046acde560aeea487f33a2653bfc3ddcba196fb",
+   "sha_after": "f41c2eb2342f3e323de1bc788046acde560aeea487f33a2653bfc3ddcba196fb",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:49.682+00:00",
+   "finished_at": "2026-12-10T04:25:56.678+00:00",
+   "expected_red": [
+    "no idempotency key of this lane is spelled out as a template",
+    "every key of this lane comes from the one bounded helper"
+   ],
+   "observed_red": [
+    "no idempotency key of this lane is spelled out as a template",
+    "every key of this lane comes from the one bounded helper"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "no idempotency key of this lane is spelled out as a template: AssertionError: nl011-v2-materialize-host-driver.ts:1728: expected [ Array(1) ] to deeply equal []",
+    "every key of this lane comes from the one bounded helper: AssertionError: expected [ { \u2026(2) }, { \u2026(2) } ] to deeply equal [ { \u2026(2) } ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "a-terminal-job-keeps-its-lease",
+   "file": "src/host/projects/revision-store.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts",
+   "sha_before": "dae33c813a6e03d932230188b42b0d1e8fec8b03b87811d9f2cb4d35b356af8a",
+   "sha_after": "dae33c813a6e03d932230188b42b0d1e8fec8b03b87811d9f2cb4d35b356af8a",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:25:56.689+00:00",
+   "finished_at": "2026-12-10T04:26:06.516+00:00",
+   "expected_red": [
+    "a job that fails holds no lease",
+    "every terminal state holds no lease",
+    "the release of a settled job is a no-op, so the transition itself must clear the lease"
+   ],
+   "observed_red": [
+    "a job that fails holds no lease",
+    "every terminal state holds no lease",
+    "the release of a settled job is a no-op, so the transition itself must clear the lease"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a job that fails holds no lease: AssertionError: expected 'materialize_worker' to be null",
+    "every terminal state holds no lease: AssertionError: succeeded: expected 'materialize_worker' to be null",
+    "the release of a settled job is a no-op, so the transition itself must clear the lease: AssertionError: expected 'materialize_worker' to be null"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "only-the-first-segment-is-bound",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+   "sha_before": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "sha_after": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:06.524+00:00",
+   "finished_at": "2026-12-10T04:26:13.386+00:00",
+   "expected_red": [
+    "the bindings the driver builds become a native plan on production's own classes",
+    "a plan whose clips do not map one to one onto the segments is caught, field by field",
+    "each segment is cut from its own asset when the assets allow it, and never over the same frames"
+   ],
+   "observed_red": [
+    "the bindings the driver builds become a native plan on production's own classes",
+    "a plan whose clips do not map one to one onto the segments is caught, field by field",
+    "each segment is cut from its own asset when the assets allow it, and never over the same frames"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the bindings the driver builds become a native plan on production's own classes: AssertionError: expected [ { segment_id: 'segment_2_1', \u2026(3) } ] to have a length of 2 but got 1",
+    "a plan whose clips do not map one to one onto the segments is caught, field by field: Error: The proposal has 2 segment(s) and 1 binding(s); they must correspond one to one",
+    "each segment is cut from its own asset when the assets allow it, and never over the same frames: AssertionError: expected [ 'asset_visual_baseline' ] to deeply equal [ 'asset_visual_baseline', \u2026(1) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "an-unknown-pin-is-replaced-by-another-proposal",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+   "sha_before": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "sha_after": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:13.393+00:00",
+   "finished_at": "2026-12-10T04:26:20.027+00:00",
+   "expected_red": [
+    "a pin that names a proposal the comparison does not carry refuses, and never substitutes one"
+   ],
+   "observed_red": [
+    "a pin that names a proposal the comparison does not carry refuses, and never substitutes one"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a pin that names a proposal the comparison does not carry refuses, and never substitutes one: AssertionError: expected { \u2026(10) } to be undefined"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "any-reason-passes-as-the-binding-refusal",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:20.034+00:00",
+   "finished_at": "2026-12-10T04:26:24.860+00:00",
+   "expected_red": [
+    "a stale row with an unrelated reason is not the binding refusal",
+    "every predicate of the malformed-binding control is load-bearing"
+   ],
+   "observed_red": [
+    "every predicate of the malformed-binding control is load-bearing",
+    "a stale row with an unrelated reason is not the binding refusal"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "every predicate of the malformed-binding control is load-bearing: AssertionError: expected UNSUPPORTED_EDIT: expected true to be false // Object.is equality",
+    "a stale row with an unrelated reason is not the binding refusal: AssertionError: expected 'the malformed job does not carry the \u2026' to contain 'expected UNSUPPORTED_EDIT'"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-one-to-one-count-is-not-compared",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:24.869+00:00",
+   "finished_at": "2026-12-10T04:26:29.711+00:00",
+   "expected_red": [
+    "a malformed control over a three-segment proposal is compared with three"
+   ],
+   "observed_red": [
+    "a malformed control over a three-segment proposal is compared with three"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a malformed control over a three-segment proposal is compared with three: AssertionError: expected false to be true // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "any-count-passes-as-the-binding-refusal",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:29.718+00:00",
+   "finished_at": "2026-12-10T04:26:34.721+00:00",
+   "expected_red": [
+    "a malformed job that quotes another segment count is not the binding refusal"
+   ],
+   "observed_red": [
+    "a malformed job that quotes another segment count is not the binding refusal"
+   ],
+   "expected_green": [
+    "a malformed job that quotes another binding count is not the binding refusal"
+   ],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a malformed job that quotes another segment count is not the binding refusal: AssertionError: expected true to be false // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-one-to-one-reason-is-not-required",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:34.728+00:00",
+   "finished_at": "2026-12-10T04:26:39.932+00:00",
+   "expected_red": [
+    "a stale row with an unrelated reason is not the binding refusal",
+    "every predicate of the malformed-binding control is load-bearing",
+    "a malformed job that quotes another segment count is not the binding refusal",
+    "a malformed job that quotes another binding count is not the binding refusal",
+    "a malformed job refused for another UNSUPPORTED_EDIT is not the binding refusal"
+   ],
+   "observed_red": [
+    "every predicate of the malformed-binding control is load-bearing",
+    "a malformed job that quotes another segment count is not the binding refusal",
+    "a malformed job that quotes another binding count is not the binding refusal",
+    "a malformed job refused for another UNSUPPORTED_EDIT is not the binding refusal",
+    "a stale row with an unrelated reason is not the binding refusal"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "every predicate of the malformed-binding control is load-bearing: AssertionError: the malformed job does not carry the one-to-one binding reason: expected true to be false // Object.is equality",
+    "a malformed job that quotes another segment count is not the binding refusal: AssertionError: expected true to be false // Object.is equality",
+    "a malformed job that quotes another binding count is not the binding refusal: AssertionError: expected true to be false // Object.is equality",
+    "a malformed job refused for another UNSUPPORTED_EDIT is not the binding refusal: AssertionError: expected true to be false // Object.is equality",
+    "a stale row with an unrelated reason is not the binding refusal: AssertionError: expected 'the malformed materialization is bloc\u2026' to contain 'one-to-one binding reason'"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-unreadable-state-row-is-observed-anyway",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:39.940+00:00",
+   "finished_at": "2026-12-10T04:26:45.235+00:00",
+   "expected_red": [
+    "a project whose state row could not be read cannot be observed as unchanged"
+   ],
+   "observed_red": [
+    "a project whose state row could not be read cannot be observed as unchanged"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a project whose state row could not be read cannot be observed as unchanged: AssertionError: expected 'the project_state row is missing' to contain 'could not be read'"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-missing-state-row-is-observed-anyway",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:45.242+00:00",
+   "finished_at": "2026-12-10T04:26:50.400+00:00",
+   "expected_red": [
+    "a project whose state row is missing cannot be observed as unchanged"
+   ],
+   "observed_red": [
+    "a project whose state row is missing cannot be observed as unchanged"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a project whose state row is missing cannot be observed as unchanged: AssertionError: expected 'the project_state row has no usable r\u2026' to be 'the project_state row is missing' // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "an-unreadable-count-is-observed-anyway",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:50.408+00:00",
+   "finished_at": "2026-12-10T04:26:55.647+00:00",
+   "expected_red": [
+    "a project whose count could not be read cannot be observed as unchanged"
+   ],
+   "observed_red": [
+    "a project whose count could not be read cannot be observed as unchanged"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a project whose count could not be read cannot be observed as unchanged: AssertionError: expected 'the count of transactions is not a va\u2026' to be 'the count of transactions could not b\u2026' // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "an-invalid-count-is-observed-anyway",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:26:55.655+00:00",
+   "finished_at": "2026-12-10T04:27:00.892+00:00",
+   "expected_red": [
+    "a project whose count is not a count cannot be observed as unchanged"
+   ],
+   "observed_red": [
+    "a project whose count is not a count cannot be observed as unchanged"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a project whose count is not a count cannot be observed as unchanged: AssertionError: expected null to be 'the count of snapshots is not a valid\u2026' // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-unobservable-project-is-called-unchanged",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:27:00.902+00:00",
+   "finished_at": "2026-12-10T04:27:07.244+00:00",
+   "expected_red": [
+    "a project whose state row is missing cannot be observed as unchanged",
+    "a project whose state row could not be read cannot be observed as unchanged",
+    "a project whose count could not be read cannot be observed as unchanged",
+    "a project whose count is not a count cannot be observed as unchanged"
+   ],
+   "observed_red": [
+    "a project whose state row is missing cannot be observed as unchanged",
+    "a project whose state row could not be read cannot be observed as unchanged",
+    "a project whose count could not be read cannot be observed as unchanged",
+    "a project whose count is not a count cannot be observed as unchanged"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "a project whose state row is missing cannot be observed as unchanged: AssertionError: expected true to be null // Object.is equality",
+    "a project whose state row could not be read cannot be observed as unchanged: AssertionError: expected true to be null // Object.is equality",
+    "a project whose count could not be read cannot be observed as unchanged: AssertionError: expected false to be null // Object.is equality",
+    "a project whose count is not a count cannot be observed as unchanged: AssertionError: expected true to be null // Object.is equality"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-unobservable-project-is-not-distinguished-from-a-moved-one",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+   "sha_before": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "sha_after": "b2069d0b5a02a782f7a487dcc2f5ad5aec8d0f29e2c646c5e1fa67990aa8ed31",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:27:07.253+00:00",
+   "finished_at": "2026-12-10T04:27:14.884+00:00",
+   "expected_red": [
+    "every predicate of the malformed-binding control is load-bearing",
+    "a project whose state row is missing cannot be observed as unchanged",
+    "no branch of the malformed-binding control reads an unobserved ledger as unchanged"
+   ],
+   "observed_red": [
+    "every predicate of the malformed-binding control is load-bearing",
+    "a project whose state row is missing cannot be observed as unchanged",
+    "no branch of the malformed-binding control reads an unobserved ledger as unchanged"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "every predicate of the malformed-binding control is load-bearing: AssertionError: could not be observed: expected 'the project moved while the malformed\u2026' to contain 'could not be observed'",
+    "a project whose state row is missing cannot be observed as unchanged: AssertionError: expected 'the project moved while the malformed\u2026' to contain 'could not be observed'",
+    "no branch of the malformed-binding control reads an unobserved ledger as unchanged: AssertionError: exercised: expected 'the project moved while the malformed\u2026' to contain 'could not be observed'"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-second-segment-takes-the-asset-of-the-first",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+   "sha_before": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "sha_after": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:27:14.892+00:00",
+   "finished_at": "2026-12-10T04:27:24.457+00:00",
+   "expected_red": [
+    "each segment is cut from its own asset when the assets allow it, and never over the same frames"
+   ],
+   "observed_red": [
+    "each segment is cut from its own asset when the assets allow it, and never over the same frames"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "each segment is cut from its own asset when the assets allow it, and never over the same frames: AssertionError: expected [ 'asset_visual_baseline', \u2026(1) ] to deeply equal [ 'asset_visual_baseline', \u2026(1) ]"
+   ],
+   "suite_errors": []
+  },
+  {
+   "mutation": "the-proposal-segments-are-not-in-their-own-order",
+   "file": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+   "test_file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+   "sha_before": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "sha_after": "dacdfdf4f62a67c1b6a85c65edbbeed769f84817fd3895f93942ee19a1957ef6",
+   "restored": true,
+   "exit_code": 1,
+   "started_at": "2026-12-10T04:27:24.469+00:00",
+   "finished_at": "2026-12-10T04:27:33.430+00:00",
+   "expected_red": [
+    "the bindings the driver builds become a native plan on production's own classes",
+    "a plan whose clips do not map one to one onto the segments is caught, field by field"
+   ],
+   "observed_red": [
+    "the bindings the driver builds become a native plan on production's own classes",
+    "a plan whose clips do not map one to one onto the segments is caught, field by field"
+   ],
+   "expected_green": [],
+   "attribution": "exact",
+   "problems": [],
+   "failure_messages": [
+    "the bindings the driver builds become a native plan on production's own classes: AssertionError: expected [ { \u2026(6) }, { \u2026(6) } ] to deeply equal [ { \u2026(6) }, { \u2026(6) } ]",
+    "a plan whose clips do not map one to one onto the segments is caught, field by field: AssertionError: expected [ { \u2026(6) }, { \u2026(6) } ] to deeply equal [ { \u2026(6) }, { \u2026(6) } ]"
+   ],
+   "suite_errors": []
+  }
+ ],
+ "failures": [],
+ "collect": false,
+ "attribution": "the reporter's own failing set, compared with the expected set for exact equality"
+}

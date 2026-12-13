@@ -1,0 +1,262 @@
+{
+ "format": "narralens.nl011-v2-candidate-capture@1",
+ "written_at": "2026-12-10T07:04:43.109Z",
+ "candidate": {
+  "id": "nl011-v2-candidate-077d81bf20ddfd03",
+  "base_root": "/tmp/nl011-v2cand.2026-12-10h4",
+  "built_at": "2026-12-10T07:03:32.543Z",
+  "migration_id": "mig_0a7bc42f38134a1cb0c2bc539c3f96c0",
+  "comparison_id": "comparison_16f4b9dd_0bb1_4bb1_b8da_5fa0bd6c23f4",
+  "comparison_base_revision": 2
+ },
+ "independently_frozen": false,
+ "frozen_by": null,
+ "signature_note": "this capture is unsigned by construction: only an independent acceptance may freeze a candidate",
+ "isolated_db": {
+  "candidate": {
+   "path": "/tmp/nl011-v2cand.2026-12-10h4/runtime/host.sqlite",
+   "sha256": "a1e87dfea7c846554c9412ab169bf770592f0571bdab4431598020818f423a9d"
+  },
+  "prepared_copy": {
+   "path": "/tmp/nl011-v2prep.2026-12-10h4/runtime/host.sqlite",
+   "sha256": "a1e87dfea7c846554c9412ab169bf770592f0571bdab4431598020818f423a9d"
+  },
+  "same_bytes": true
+ },
+ "catalog": [
+  {
+   "project_id": "d1-30s",
+   "descriptor": "/tmp/nl011-v2prep.2026-12-10h4/repo/fixtures/d1-30s/narralens.project.json",
+   "descriptor_sha256": "9e9c4ecff456c72c08cd2154e6a4994004bed7f0ff735ad947ec573fbb76213c",
+   "pinned_sha256": "9e9c4ecff456c72c08cd2154e6a4994004bed7f0ff735ad947ec573fbb76213c"
+  }
+ ],
+ "source_manifest": {
+  "path": "/tmp/nl011-v2prep.2026-12-10h4/execution-manifest.txt",
+  "sha256": "c11993a27c315df2f55f3825cd2d9b5437b879def8bc68c35dd9543562baa362",
+  "pinned_sha256": "c11993a27c315df2f55f3825cd2d9b5437b879def8bc68c35dd9543562baa362",
+  "entries": 454
+ },
+ "execution_closure": {
+  "path": "/tmp/nl011-v2prep.2026-12-10h4/execution-closure.txt",
+  "sha256": "cc3076a2b540e1c75fa3e70f5fedacd97ef1fde6018cd70422750e9328160187",
+  "pinned_sha256": "cc3076a2b540e1c75fa3e70f5fedacd97ef1fde6018cd70422750e9328160187",
+  "root": "/tmp/nl011-v2prep.2026-12-10h4/repo",
+  "entries": 4623,
+  "packages": 103,
+  "resolutions": 104,
+  "node": "v22.22.1\t/usr/bin/node",
+  "resolved_packages": [
+   "@esbuild/linux-x64",
+   "@hono/node-server",
+   "@modelcontextprotocol/sdk",
+   "accepts",
+   "ajv",
+   "ajv-formats",
+   "body-parser",
+   "busboy",
+   "bytes",
+   "call-bind-apply-helpers",
+   "call-bound",
+   "content-disposition",
+   "content-type",
+   "cookie",
+   "cookie-signature",
+   "cors",
+   "cross-spawn",
+   "debug",
+   "depd",
+   "dunder-proto",
+   "ee-first",
+   "encodeurl",
+   "es-define-property",
+   "es-errors",
+   "es-object-atoms",
+   "esbuild",
+   "escape-html",
+   "etag",
+   "eventsource",
+   "eventsource-parser",
+   "express",
+   "express-rate-limit",
+   "fast-deep-equal",
+   "fast-uri",
+   "finalhandler",
+   "forwarded",
+   "fresh",
+   "function-bind",
+   "get-intrinsic",
+   "get-proto",
+   "get-tsconfig",
+   "gopd",
+   "has-symbols",
+   "hasown",
+   "hono",
+   "http-errors",
+   "iconv-lite",
+   "inherits",
+   "ip-address",
+   "ipaddr.js",
+   "is-promise",
+   "isexe",
+   "jose",
+   "json-schema-traverse",
+   "json-schema-typed",
+   "math-intrinsics",
+   "media-typer",
+   "merge-descriptors",
+   "mime-db",
+   "mime-types",
+   "ms",
+   "negotiator",
+   "object-assign",
+   "object-inspect",
+   "on-finished",
+   "once",
+   "parseurl",
+   "path-key",
+   "path-to-regexp",
+   "pkce-challenge",
+   "proxy-addr",
+   "qs",
+   "range-parser",
+   "raw-body",
+   "react",
+   "react-dom",
+   "require-from-string",
+   "resolve-pkg-maps",
+   "router",
+   "safer-buffer",
+   "saxes",
+   "scheduler",
+   "send",
+   "serve-static",
+   "setprototypeof",
+   "shebang-command",
+   "shebang-regex",
+   "side-channel",
+   "side-channel-list",
+   "side-channel-map",
+   "side-channel-weakmap",
+   "statuses",
+   "streamsearch",
+   "toidentifier",
+   "tsx",
+   "type-is",
+   "unpipe",
+   "vary",
+   "which",
+   "wrappy",
+   "xmlchars",
+   "zod",
+   "zod-to-json-schema"
+  ]
+ },
+ "dependency_tree": {
+  "prepared": {
+   "path": "/tmp/nl011-v2prep.2026-12-10h4/repo/node_modules",
+   "source": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/node_modules",
+   "materialized": true,
+   "is_a_link": false,
+   "files": 14482,
+   "bytes": 131332249,
+   "links": 676,
+   "escaping_links": 0,
+   "broken_links": 0,
+   "link_inventory_sha256": "74c7ca77fbccd2e8728d1e95facc24cc4bd14470dcbf1a16d7f1302346c7b845",
+   "verified": true,
+   "replaced": {
+    "exists": false,
+    "is_link": false,
+    "is_dir": false,
+    "target": ""
+   },
+   "resolution": {
+    "package": "tsx",
+    "resolved": "/tmp/nl011-v2prep.2026-12-10h4/repo/node_modules/.pnpm/tsx@4.20.5/node_modules/tsx/dist/loader.mjs",
+    "inside": true,
+    "error": ""
+   },
+   "isolation_verdict": {
+    "ok": true,
+    "reasons": []
+   },
+   "coverage_verdict": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "candidate": {
+   "path": "/tmp/nl011-v2cand.2026-12-10h4/repo/node_modules",
+   "source": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/node_modules",
+   "materialized": true,
+   "is_a_link": false,
+   "files": 14482,
+   "bytes": 131332249,
+   "links": 676,
+   "escaping_links": 0,
+   "broken_links": 0,
+   "link_inventory_sha256": "74c7ca77fbccd2e8728d1e95facc24cc4bd14470dcbf1a16d7f1302346c7b845",
+   "verified": true,
+   "replaced": {
+    "exists": false,
+    "is_link": false,
+    "is_dir": false,
+    "target": ""
+   }
+  },
+  "the_prepared_tree_is_a_link": false,
+  "the_candidate_tree_is_a_link": false,
+  "every_link_stays_inside": true,
+  "the_loader_resolves_inside_the_copy": true,
+  "the_loader_resolves_to": "/tmp/nl011-v2prep.2026-12-10h4/repo/node_modules/.pnpm/tsx@4.20.5/node_modules/tsx/dist/loader.mjs"
+ },
+ "roots": {
+  "acceptance_root": "/tmp/nl011-v2prep.2026-12-10h4/runtime",
+  "delivery_root": "/tmp/nl011-v2prep.2026-12-10h4/runtime/deliveries",
+  "vendor_root": "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm",
+  "production_roots_untouched": [
+   "/home/administrator/.local/state/narralens-v1-personal-film-001",
+   "/home/administrator/.local/state/nl010-live-d43749afa54e"
+  ],
+  "delivery_root_inside_acceptance_root": true
+ },
+ "runner": {
+  "shim_path": "/tmp/nl011-v2prep.2026-12-10h4/bin/claude",
+  "shim_sha256": "a1309a32ab211705ef49be976b35f9925a7893902cff4b54facb944141701830",
+  "pinned_shim_sha256": "a1309a32ab211705ef49be976b35f9925a7893902cff4b54facb944141701830",
+  "target_path": "/tmp/nl011-v2cand.2026-12-10h4/repo/tests/fixtures/fake-runner.mjs",
+  "target_sha256": "db4852eca0f904ce8c52d2fee1a89ecf6f71b1c62a56095a9bc011fb01670224",
+  "prepared_target_path": "/tmp/nl011-v2prep.2026-12-10h4/repo/tests/fixtures/fake-runner.mjs",
+  "prepared_target_sha256": "db4852eca0f904ce8c52d2fee1a89ecf6f71b1c62a56095a9bc011fb01670224"
+ },
+ "proof_prepare_read_the_candidate": {
+  "preparation_base_root": "/tmp/nl011-v2cand.2026-12-10h4",
+  "sheet_base_root": "/tmp/nl011-v2cand.2026-12-10h4",
+  "same_base_root": true,
+  "candidate_id_in_sheet": "nl011-v2-candidate-077d81bf20ddfd03",
+  "candidate_id_derived_from": "the base root and the digest of the ledger that holds the facts",
+  "ledger_sha256_in_preparation": "a1e87dfea7c846554c9412ab169bf770592f0571bdab4431598020818f423a9d",
+  "ledger_sha256_of_the_candidate": "a1e87dfea7c846554c9412ab169bf770592f0571bdab4431598020818f423a9d",
+  "ledger_sha256_equal": true,
+  "facts_read_from_that_ledger": {
+   "migration_id": "mig_0a7bc42f38134a1cb0c2bc539c3f96c0",
+   "source_project_id": "d1-30s",
+   "target_project_id": "of_d1-30s_4179b536",
+   "source_revision": 2,
+   "source_comparison_id": "comparison_16f4b9dd_0bb1_4bb1_b8da_5fa0bd6c23f4",
+   "budget_rows": 1,
+   "budget_capacity": 1
+  }
+ },
+ "not_run": [
+  "EXECUTE — the round was not executed; the freeze is not signed, so the driver refuses to start it",
+  "the classic Host of the round, the browser, the media renderers and the provider",
+  "the four-producer contention itself: this capture is a candidate and its freeze, not a run"
+ ],
+ "old_evidence": {
+  "statement": "the earlier rounds' source was lost with the machine restart; this candidate does not recover it and does not overwrite it",
+  "lost_base_root": "/tmp/nl011-v2run.iwXHIy",
+  "old_evidence_untouched": "round-e-evidence/ and NL011_ROUND_E_MATERIALIZE_PROXY_RECEIPT.md were not written by this capture"
+ }
+}

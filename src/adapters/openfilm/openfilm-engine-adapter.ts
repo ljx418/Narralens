@@ -187,12 +187,13 @@ function finite(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-/** Native HTML stores frame-aligned times as JS decimal seconds. Recover only
- * floating-point representations within one billionth of a frame of the grid;
- * actual sub-frame input retains the contract's directed floor/ceil rounding. */
+/** Recover the frame grid through the pinned parser's documented millisecond
+ * normalization. A normalized time is on-grid only when that exact frame rounds
+ * back to the same millisecond; other sub-frame values retain directed rounding. */
 function nativeFrame(seconds:number,rounding:'floor'|'ceil'):number{
  const frame=seconds*30,nearest=Math.round(frame);
- if(Number.isSafeInteger(nearest)&&Math.abs(frame-nearest)<=1e-9)return nearest;
+ if(Number.isSafeInteger(nearest)&&(Math.abs(frame-nearest)<=1e-9
+   ||Math.round(nearest/30*1000)/1000===seconds))return nearest;
  return secondsToFrame(rationalFromNumber(seconds),FPS_30,rounding);
 }
 

@@ -1,0 +1,1472 @@
+{
+ "cases": {
+  "a-failed-read-is-an-empty-answer": {
+   "a read that FAILED is a failure, and never an empty answer": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:464:25",
+    "title": "a read that FAILED is a failure, and never an empty answer"
+   }
+  },
+  "a-malformed-count-is-masked-by-the-reader": {
+   "the project's ledger, observed from a real database a malformed count is preserved by the reader, and a query that fails is not one": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts:186:55",
+    "title": "a malformed count is preserved by the reader, and a query that fails is not one"
+   }
+  },
+  "a-malformed-count-is-reported-as-unreadable": {
+   "a count that came back as something else is not a count that could not be read": {
+    "anchor": "expect(projectLedgerObservationProblem(text)).toBe(\"the count of snapshots is not a valid count\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(text)).toBe(\"the count of snapshots is not a valid count\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:968:49",
+    "title": "a count that came back as something else is not a count that could not be read"
+   },
+   "a project whose count is not a count cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the count of snapshots is not a valid count\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the count of snapshots is not a valid count\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:902:53",
+    "title": "a project whose count is not a count cannot be observed as unchanged"
+   }
+  },
+  "a-missing-control-revision-is-accepted": {
+   "a project whose control revision is not a revision cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(missing)).toBe(\"the control revision of the project could not be read\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(missing)).toBe(\"the control revision of the project could not be read\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:932:52",
+    "title": "a project whose control revision is not a revision cannot be observed as unchanged"
+   }
+  },
+  "a-missing-source-digest-is-accepted": {
+   "a project whose source digest is not a digest cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(missing)).toBe(\"the source digest of the project could not be read\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(missing)).toBe(\"the source digest of the project could not be read\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:947:52",
+    "title": "a project whose source digest is not a digest cannot be observed as unchanged"
+   }
+  },
+  "a-negative-revision-is-accepted": {
+   "a project whose revision is not a revision cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the project_state row has no usable revision\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the project_state row has no usable revision\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:918:53",
+    "title": "a project whose revision is not a revision cannot be observed as unchanged"
+   }
+  },
+  "a-producer-may-not-be-observed-at-all": {
+   "a producer's job has to be a job of this round, taken once, ending where it should": {
+    "anchor": "expect(unobserved, \"the verdict of the producer that was not observed at all must be there\").toBeDefined();",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:627:96",
+    "r11_anchor": "expect(missing.find((entry) => entry.producer === \"materialize\")!.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:626:66",
+    "title": "a producer's job has to be a job of this round, taken once, ending where it should"
+   }
+  },
+  "a-producer-may-own-no-job": {
+   "a producer's job has to be a job of this round, taken once, ending where it should": {
+    "anchor": ").find((entry) => entry.producer === \"created_task\")!.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": ").find((entry) => entry.producer === \"created_task\")!.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:623:61",
+    "title": "a producer's job has to be a job of this round, taken once, ending where it should"
+   }
+  },
+  "a-terminal-job-keeps-its-lease": {
+   "a job that fails holds no lease": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts:45:27",
+    "title": "a job that fails holds no lease"
+   },
+   "every terminal state holds no lease": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts:56:36",
+    "title": "every terminal state holds no lease"
+   },
+   "the release of a settled job is a no-op, so the transition itself must clear the lease": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-terminal-job-lease.test.ts:77:49",
+    "title": "the release of a settled job is a no-op, so the transition itself must clear the lease"
+   }
+  },
+  "a-waiter-may-hold-a-lease": {
+   "a waiter that spent an attempt or holds a lease was not waiting, it was competing": {
+    "anchor": "expect(lease.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(lease.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:494:20",
+    "title": "a waiter that spent an attempt or holds a lease was not waiting, it was competing"
+   }
+  },
+  "a-waiter-may-spend-an-attempt": {
+   "a waiter that spent an attempt or holds a lease was not waiting, it was competing": {
+    "anchor": "expect(attempt.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(attempt.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:488:22",
+    "title": "a waiter that spent an attempt or holds a lease was not waiting, it was competing"
+   }
+  },
+  "an-invalid-control-revision-is-accepted": {
+   "a project whose control revision is not a revision cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the control revision of the project is not a valid revision\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the control revision of the project is not a valid revision\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:935:53",
+    "title": "a project whose control revision is not a revision cannot be observed as unchanged"
+   }
+  },
+  "an-invalid-count-is-observed-anyway": {
+   "a count that came back as something else is not a count that could not be read": {
+    "anchor": "expect(projectLedgerObservationProblem(text)).toBe(\"the count of snapshots is not a valid count\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(text)).toBe(\"the count of snapshots is not a valid count\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:968:49",
+    "title": "a count that came back as something else is not a count that could not be read"
+   },
+   "a project whose count is not a count cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the count of snapshots is not a valid count\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(negative)).toBe(\"the count of snapshots is not a valid count\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:902:53",
+    "title": "a project whose count is not a count cannot be observed as unchanged"
+   }
+  },
+  "an-invalid-source-digest-is-accepted": {
+   "a project whose source digest is not a digest cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(garbage)).toBe(\"the source digest of the project is not a digest\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(garbage)).toBe(\"the source digest of the project is not a digest\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:950:52",
+    "title": "a project whose source digest is not a digest cannot be observed as unchanged"
+   }
+  },
+  "an-output-may-be-missing": {
+   "the outputs have to be there for every producer": {
+    "anchor": "expect(missingPreview.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(missingPreview.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:467:29",
+    "title": "the outputs have to be there for every producer"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "an-unknown-pin-is-replaced-by-another-proposal": {
+   "a pin that names a proposal the comparison does not carry refuses, and never substitutes one": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:225:81",
+    "title": "a pin that names a proposal the comparison does not carry refuses, and never substitutes one"
+   }
+  },
+  "an-unobserved-producer-may-have-an-output": {
+   "the outputs have to be there for every producer": {
+    "anchor": "expect(notObserved.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(notObserved.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:471:26",
+    "title": "the outputs have to be there for every producer"
+   }
+  },
+  "an-unreadable-count-is-observed-anyway": {
+   "a count that came back as something else is not a count that could not be read": {
+    "anchor": ".toBe(\"the count of snapshots could not be read\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": ".toBe(\"the count of snapshots could not be read\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:977:6",
+    "title": "a count that came back as something else is not a count that could not be read"
+   },
+   "a project whose count could not be read cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(unreadable)).toBe(\"the count of transactions could not be read\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(unreadable)).toBe(\"the count of transactions could not be read\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:893:55",
+    "title": "a project whose count could not be read cannot be observed as unchanged"
+   }
+  },
+  "any-count-passes-as-the-binding-refusal": {
+   "a malformed job that quotes another segment count is not the binding refusal": {
+    "anchor": "expect(wrongCount.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(wrongCount.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:785:25",
+    "title": "a malformed job that quotes another segment count is not the binding refusal"
+   }
+  },
+  "any-reason-passes-as-the-binding-refusal": {
+   "a stale row with an unrelated reason is not the binding refusal": {
+    "anchor": "expect(unrelated.reasons.join(\" \")).toContain(\"expected UNSUPPORTED_EDIT\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(unrelated.reasons.join(\" \")).toContain(\"expected UNSUPPORTED_EDIT\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:840:39",
+    "title": "a stale row with an unrelated reason is not the binding refusal"
+   },
+   "every predicate of the malformed-binding control is load-bearing": {
+    "anchor": "expect(verdict.ok, expected).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok, expected).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:772:34",
+    "title": "every predicate of the malformed-binding control is load-bearing"
+   }
+  },
+  "bounded-close-always-true": {
+   "the cleanup is bounded: a close that never settles is a fact, not a hang": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:263:17",
+    "title": "the cleanup is bounded: a close that never settles is a fact, not a hang"
+   }
+  },
+  "budget-verdict-always-ok": {
+   "the budget is one row that says one, and nothing else": {
+    "anchor": "expect(judgeBudget([]).ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(judgeBudget([]).ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:315:30",
+    "title": "the budget is one row that says one, and nothing else"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "catalog-fixture-always-ok": {
+   "the catalog fixture is the one the sheet names, byte for byte": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:216:22",
+    "title": "the catalog fixture is the one the sheet names, byte for byte"
+   }
+  },
+  "cleanup-verdict-always-ok": {
+   "a Host that did not close in time is not a cleanup and not a stopped round": {
+    "anchor": "expect(late.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(late.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:455:19",
+    "title": "a Host that did not close in time is not a cleanup and not a stopped round"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "closure-coverage-always-ok": {
+   "a closure that carries another Node version is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:250:22",
+    "title": "a closure that carries another Node version is refused"
+   },
+   "a closure that misses the materialized dependency tree is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:376:22",
+    "title": "a closure that misses the materialized dependency tree is refused"
+   },
+   "a closure that misses the package is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:219:22",
+    "title": "a closure that misses the package is refused"
+   },
+   "a closure that misses the round's own file is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:204:22",
+    "title": "a closure that misses the round's own file is refused"
+   },
+   "a closure without the Node runtime is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:235:22",
+    "title": "a closure without the Node runtime is refused"
+   },
+   "a dependency tree whose links point out of the copy is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:397:22",
+    "title": "a dependency tree whose links point out of the copy is refused"
+   }
+  },
+  "closure-coverage-ignores-the-escaping-links": {
+   "a dependency tree whose links point out of the copy is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:397:22",
+    "title": "a dependency tree whose links point out of the copy is refused"
+   }
+  },
+  "closure-coverage-ignores-the-materialized-tree": {
+   "a closure that misses the materialized dependency tree is refused": {
+    "anchor": "expect(judged.refusal?.message ?? \"\", \"the closure must be refused by name, not crash the guard\").toBe(\"\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:376:101",
+    "r11_anchor": "const verdict = judgeClosureCoverage({",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:370:19",
+    "title": "a closure that misses the materialized dependency tree is refused"
+   }
+  },
+  "closure-coverage-ignores-the-node-version": {
+   "a closure that carries another Node version is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:250:22",
+    "title": "a closure that carries another Node version is refused"
+   }
+  },
+  "closure-drops-the-modules-entry": {
+   "a closure that carries everything the round runs is accepted": {
+    "anchor": "expect(verdict.ok).toBe(true);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(true);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:190:22",
+    "title": "a closure that carries everything the round runs is accepted"
+   },
+   "a dependency tree whose links point out of the copy is refused": {
+    "anchor": "expect(verdict.reasons.join(\" \")).toContain(\"the dependency tree of the copy has 2 link(s) that point out of the copy\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.reasons.join(\" \")).toContain(\"the dependency tree of the copy has 2 link(s) that point out of the copy\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:398:37",
+    "title": "a dependency tree whose links point out of the copy is refused"
+   },
+   "the closure carries the materialized dependency tree of the copy": {
+    "anchor": "expect(modules).toBeDefined();",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(modules).toBeDefined();",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:356:19",
+    "title": "the closure carries the materialized dependency tree of the copy"
+   }
+  },
+  "closure-drops-the-resolution-of-a-file": {
+   "a package that is resolved from two places is pinned by both of them": {
+    "anchor": "expect(depfile?.value.split(\" | \").length).toBe(2);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(depfile?.value.split(\" | \").length).toBe(2);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:337:46",
+    "title": "a package that is resolved from two places is pinned by both of them"
+   }
+  },
+  "closure-drops-the-resolutions-of-a-package": {
+   "a package that is resolved from two places is pinned by both of them": {
+    "anchor": "expect(dependency?.value.split(\" | \").length).toBe(2);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(dependency?.value.split(\" | \").length).toBe(2);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:333:49",
+    "title": "a package that is resolved from two places is pinned by both of them"
+   }
+  },
+  "closure-isolation-always-ok": {
+   "a link that points out of the copy is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:408:22",
+    "title": "a link that points out of the copy is refused"
+   },
+   "a package that is resolved out of the copy is refused": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:419:22",
+    "title": "a package that is resolved out of the copy is refused"
+   }
+  },
+  "composition-verdict-always-ok": {
+   "the composition has to be COMPLETE: the material, the inputs, the source and the preview": {
+    "anchor": "expect(noAudio.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(noAudio.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:513:22",
+    "title": "the composition has to be COMPLETE: the material, the inputs, the source and the preview"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "contention-ignores-an-incomplete-observation": {
+   "an observation that did not come back whole is a refusal, not an observation that found nothing": {
+    "anchor": "expect(incomplete.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(incomplete.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:405:25",
+    "title": "an observation that did not come back whole is a refusal, not an observation that found nothing"
+   }
+  },
+  "contention-verdict-always-ok": {
+   "a waiter that spent an attempt or holds a lease was not waiting, it was competing": {
+    "anchor": "expect(attempt.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(attempt.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:488:22",
+    "title": "a waiter that spent an attempt or holds a lease was not waiting, it was competing"
+   },
+   "an observation that did not come back whole is a refusal, not an observation that found nothing": {
+    "anchor": "expect(incomplete.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(incomplete.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:405:25",
+    "title": "an observation that did not come back whole is a refusal, not an observation that found nothing"
+   },
+   "the contention has to be ACROSS producers, not inside one producer's own queue": {
+    "anchor": "expect(own.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(own.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:382:18",
+    "title": "the contention has to be ACROSS producers, not inside one producer's own queue"
+   },
+   "the contention verdict refuses every shape that does not prove a real wait": {
+    "anchor": "expect(contention(holder(), []).ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(contention(holder(), []).ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:356:39",
+    "title": "the contention verdict refuses every shape that does not prove a real wait"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "delivery-root-always-ok": {
+   "the delivery root is the round's own, and a leftover configuration is a decidable failure": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:544:23",
+    "title": "the delivery root is the round's own, and a leftover configuration is a decidable failure"
+   }
+  },
+  "execution-closure-always-ok": {
+   "a dependency that changed after the preparation is detected": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:141:22",
+    "title": "a dependency that changed after the preparation is detected"
+   },
+   "a driver that changed after the preparation is detected": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:115:22",
+    "title": "a driver that changed after the preparation is detected"
+   },
+   "a file that appeared after the preparation is detected": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:164:22",
+    "title": "a file that appeared after the preparation is detected"
+   },
+   "a file that disappeared after the preparation is detected": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:152:22",
+    "title": "a file that disappeared after the preparation is detected"
+   },
+   "a fixture runner that changed after the preparation is detected": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:127:22",
+    "title": "a fixture runner that changed after the preparation is detected"
+   },
+   "a package that is resolved from two places is pinned by both of them": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:344:22",
+    "title": "a package that is resolved from two places is pinned by both of them"
+   },
+   "a pinned closure of nothing detects nothing": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:175:22",
+    "title": "a pinned closure of nothing detects nothing"
+   }
+  },
+  "execution-closure-ignores-a-lost-entry": {
+   "a file that disappeared after the preparation is detected": {
+    "anchor": "expect(verdict.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-freeze.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-freeze.test.ts:152:22",
+    "title": "a file that disappeared after the preparation is detected"
+   }
+  },
+  "execution-manifest-always-ok": {
+   "the execution manifest is the pinned file AND carries the digests the round needs": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:503:22",
+    "title": "the execution manifest is the pinned file AND carries the digests the round needs"
+   }
+  },
+  "is-inside-always-true": {
+   "a path is inside a root only when it really is": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:182:72",
+    "title": "a path is inside a root only when it really is"
+   },
+   "a production root is recognised in both directions": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:479:57",
+    "title": "a production root is recognised in both directions"
+   },
+   "every root the round writes has to be inside the root it was given": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:201:22",
+    "title": "every root the round writes has to be inside the root it was given"
+   },
+   "the delivery root is the round's own, and a leftover configuration is a decidable failure": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:544:23",
+    "title": "the delivery root is the round's own, and a leftover configuration is a decidable failure"
+   }
+  },
+  "isolated-ledger-always-ok": {
+   "the isolated ledger is the pinned copy, inside an isolated root": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:461:22",
+    "title": "the isolated ledger is the pinned copy, inside an isolated root"
+   }
+  },
+  "materialization-outcome-always-ok": {
+   "the materialization has to be ready, with its proxy, its lineage and the slot given back": {
+    "anchor": "expect(judgeMaterializationOutcome(materialization({ job_state: \"failed\" })).ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(judgeMaterializationOutcome(materialization({ job_state: \"failed\" })).ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:432:84",
+    "title": "the materialization has to be ready, with its proxy, its lineage and the slot given back"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "only-the-first-segment-is-bound": {
+   "a plan whose clips do not map one to one onto the segments is caught, field by field": {
+    "anchor": "",
+    "boundary": "2 segment(s) and 1 binding(s)",
+    "error_code": "The proposal has 2 segment(s) and 1 binding(s); they must correspond one to one",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "refusal",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:293:17",
+    "title": "a plan whose clips do not map one to one onto the segments is caught, field by field"
+   },
+   "each segment is cut from its own asset when the assets allow it, and never over the same frames": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:342:6",
+    "title": "each segment is cut from its own asset when the assets allow it, and never over the same frames"
+   },
+   "the bindings the driver builds become a native plan on production's own classes": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:242:20",
+    "title": "the bindings the driver builds become a native plan on production's own classes"
+   }
+  },
+  "output-verdict-always-ok": {
+   "the outputs have to be there for every producer": {
+    "anchor": "expect(missingPreview.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(missingPreview.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:467:29",
+    "title": "the outputs have to be there for every producer"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "owned-roots-are-left-world-readable": {
+   "a root that is already there is made private, not accepted as it is": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the root that is already there must be made private\").not.toMatch(/is not private ",
+    "boundary": "is not private",
+    "error_code": "PRECONDITION_MISSING",
+    "file": "tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:84:99",
+    "r11_anchor": "const facts = createPrivateRoot(target);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:78:17",
+    "title": "a root that is already there is made private, not accepted as it is"
+   },
+   "production's own runtime root accepts the root the round creates": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the round must create its roots private\").not.toMatch(/is not private \\(mode 755\\)",
+    "boundary": "is not private",
+    "error_code": "PRECONDITION_MISSING",
+    "file": "tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:65:87",
+    "r11_anchor": "createRoundRoots(root);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:60:3",
+    "title": "production's own runtime root accepts the root the round creates"
+   },
+   "the root the round creates is private": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the root the round creates must be private\").not.toMatch(/is not private \\(mode 75",
+    "boundary": "is not private",
+    "error_code": "PRECONDITION_MISSING",
+    "file": "tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:53:90",
+    "r11_anchor": "const facts = createPrivateRoot(target);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:50:17",
+    "title": "the root the round creates is private"
+   },
+   "the roots the round creates are private": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the round must create its roots private\").not.toMatch(/is not private \\(mode 755\\)",
+    "boundary": "is not private",
+    "error_code": "PRECONDITION_MISSING",
+    "file": "tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:39:87",
+    "r11_anchor": "const facts = createRoundRoots(root);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts:38:17",
+    "title": "the roots the round creates are private"
+   }
+  },
+  "peak-verdict-always-ok": {
+   "the peak states that it is a SAMPLED peak, and what that limit is": {
+    "anchor": "expect(verdict.peak).toBe(1);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.peak).toBe(1);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:413:24",
+    "title": "the peak states that it is a SAMPLED peak, and what that limit is"
+   },
+   "the peak verdict refuses a peak above the limit and refuses an unobserved peak": {
+    "anchor": "expect(over.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(over.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:327:19",
+    "title": "the peak verdict refuses a peak above the limit and refuses an unobserved peak"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "pinned-files-always-ok": {
+   "the pinned files are verified from their ACTUAL bytes, not against the sheet": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:431:22",
+    "title": "the pinned files are verified from their ACTUAL bytes, not against the sheet"
+   }
+  },
+  "preflight-always-ok": {
+   "the preflight refuses the round, and the plan still reads the execute checks": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:241:28",
+    "title": "the preflight refuses the round, and the plan still reads the execute checks"
+   }
+  },
+  "producer-verdict-always-ok": {
+   "a producer's job has to be a job of this round, taken once, ending where it should": {
+    "anchor": "expect(stale.find((entry) => entry.producer === \"created_task\")!.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(stale.find((entry) => entry.producer === \"created_task\")!.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:616:72",
+    "title": "a producer's job has to be a job of this round, taken once, ending where it should"
+   }
+  },
+  "production-root-always-false": {
+   "a production root is recognised in both directions": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:481:53",
+    "title": "a production root is recognised in both directions"
+   }
+  },
+  "root-containment-always-ok": {
+   "every root the round writes has to be inside the root it was given": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:201:22",
+    "title": "every root the round writes has to be inside the root it was given"
+   }
+  },
+  "runner-shim-always-ok": {
+   "a missing runner shim refuses the round, and the PATH is never a fallback": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:144:22",
+    "title": "a missing runner shim refuses the round, and the PATH is never a fallback"
+   }
+  },
+  "runner-shim-ignores-the-path": {
+   "a missing runner shim refuses the round, and the PATH is never a fallback": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:157:23",
+    "title": "a missing runner shim refuses the round, and the PATH is never a fallback"
+   }
+  },
+  "secret-scan-always-ok": {
+   "a trusted secret in the evidence is a failed round": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:231:18",
+    "title": "a trusted secret in the evidence is a failed round"
+   }
+  },
+  "sheet-reader-never-refuses": {
+   "the sheet is read strictly: a field that is missing stops the round": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:278:31",
+    "title": "the sheet is read strictly: a field that is missing stops the round"
+   },
+   "the sheet names the diagnostic material the round registers, and it names it strictly": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:333:25",
+    "title": "the sheet names the diagnostic material the round registers, and it names it strictly"
+   },
+   "the sheet without the execution manifest or the delivery root is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:383:32",
+    "title": "the sheet without the execution manifest or the delivery root is refused"
+   }
+  },
+  "source-pin-always-ok": {
+   "the source pin carries a freeze, and the freeze names who signed it": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:563:23",
+    "title": "the source pin carries a freeze, and the freeze names who signed it"
+   }
+  },
+  "the-digest-of-the-receipt-is-not-recomputed": {
+   "a digest that is not the digest of its own content is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:368:6",
+    "title": "a digest that is not the digest of its own content is refused"
+   }
+  },
+  "the-driver-does-not-read-the-receipt-through-the-module": {
+   "the driver reads the receipt through this module, and records a failed read": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:501:18",
+    "title": "the driver reads the receipt through this module, and records a failed read"
+   }
+  },
+  "the-driver-does-not-record-a-failed-read": {
+   "the driver reads the receipt through this module, and records a failed read": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:502:18",
+    "title": "the driver reads the receipt through this module, and records a failed read"
+   }
+  },
+  "the-driver-spells-the-key-out-again": {
+   "every key of this lane comes from the one bounded helper": {
+    "anchor": ".toEqual([{ file: \"nl011-v2-isolated-host.ts\", text: \"`nl011-v2-${scope}-${digest}`\" }]);",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "assertion",
+    "r11_anchor": ".toEqual([{ file: \"nl011-v2-isolated-host.ts\", text: \"`nl011-v2-${scope}-${digest}`\" }]);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:147:6",
+    "title": "every key of this lane comes from the one bounded helper"
+   },
+   "no idempotency key of this lane is spelled out as a template": {
+    "anchor": "expect(spelled, `${file}:${index + 1}`).toEqual([]);",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(spelled, `${file}:${index + 1}`).toEqual([]);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:128:47",
+    "title": "no idempotency key of this lane is spelled out as a template"
+   }
+  },
+  "the-five-slots-are-not-required": {
+   "the composition has to be COMPLETE: the material, the inputs, the source and the preview": {
+    "anchor": "expect(threeSlots.reasons.join(\" \")).toContain(\"the preview receipt carries no shot_summary part\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(threeSlots.reasons.join(\" \")).toContain(\"the preview receipt carries no shot_summary part\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:554:40",
+    "title": "the composition has to be COMPLETE: the material, the inputs, the source and the preview"
+   }
+  },
+  "the-idempotency-key-is-not-bounded": {
+   "a key for an intake whose id fills the contract still fits": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the key of an intake that fills the contract must still be built\").toBe(\"\");",
+    "boundary": "IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "error_code": "IDEMPOTENCY_KEY_UNBOUNDED",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:94:108",
+    "r11_anchor": "const body = contentDecisionBody({ intakeId: longIntake, intakeVersion: 1, inputDigest: DIGEST });",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:89:16",
+    "title": "a key for an intake whose id fills the contract still fits"
+   },
+   "every key this lane builds is inside the frozen limit": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"every key of this lane must be built inside the frozen limit\").toBe(\"\");",
+    "boundary": "IDEMPOTENCY_KEY_UNBOUNDED:80",
+    "error_code": "IDEMPOTENCY_KEY_UNBOUNDED",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:119:104",
+    "r11_anchor": "const keys = scopes.map((scope) => boundedIdempotencyKey(scope, `identity|${scope}`));",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:110:38",
+    "title": "every key this lane builds is inside the frozen limit"
+   },
+   "the content decision the round sends is accepted by the frozen contract": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the key the round sends must be built inside the frozen limit\").toBe(\"\");",
+    "boundary": "IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "error_code": "IDEMPOTENCY_KEY_UNBOUNDED",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:63:105",
+    "r11_anchor": "const body = contentDecisionBody({ intakeId: INTAKE, intakeVersion: 1, inputDigest: DIGEST });",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:62:16",
+    "title": "the content decision the round sends is accepted by the frozen contract"
+   },
+   "the key the round really sent is refused by the frozen contract, and only for that": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the key the round sends must be built inside the frozen limit\").toBe(\"\");",
+    "boundary": "IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "error_code": "IDEMPOTENCY_KEY_UNBOUNDED",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:80:105",
+    "r11_anchor": "const body = contentDecisionBody({ intakeId: INTAKE, intakeVersion: 1, inputDigest: DIGEST });",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:77:16",
+    "title": "the key the round really sent is refused by the frozen contract, and only for that"
+   },
+   "the same closure asks twice with the same key, and a different closure with a different one": {
+    "anchor": "expect(built.refusal?.message ?? \"\", \"the key of a closure must be built inside the frozen limit\").toBe(\"\");",
+    "boundary": "IDEMPOTENCY_KEY_UNBOUNDED:81",
+    "error_code": "IDEMPOTENCY_KEY_UNBOUNDED",
+    "file": "tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts",
+    "kind": "refusal",
+    "live_site": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:102:102",
+    "r11_anchor": "const first = contentDecisionBody({ intakeId: INTAKE, intakeVersion: 1, inputDigest: DIGEST });",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-idempotency-key.test.ts:95:17",
+    "title": "the same closure asks twice with the same key, and a different closure with a different one"
+   }
+  },
+  "the-illegal-control-revision-is-masked-by-the-reader": {
+   "the project's ledger, observed from a real database a control revision that is not a revision cannot prove that the project did not move": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts:143:43",
+    "title": "a control revision that is not a revision cannot prove that the project did not move"
+   }
+  },
+  "the-illegal-digest-is-masked-by-the-reader": {
+   "the project's ledger, observed from a real database a source digest that is not a digest cannot prove that the project did not move": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts:150:33",
+    "title": "a source digest that is not a digest cannot prove that the project did not move"
+   }
+  },
+  "the-illegal-revision-is-masked-by-the-reader": {
+   "the project's ledger, observed from a real database a negative revision really is stored, and it cannot prove that the project did not move": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-project-ledger.test.ts:134:28",
+    "title": "a negative revision really is stored, and it cannot prove that the project did not move"
+   }
+  },
+  "the-missing-narration-is-not-a-missing-narration": {
+   "the composition has to be COMPLETE: the material, the inputs, the source and the preview": {
+    "anchor": "expect(noAudio.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(noAudio.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:513:22",
+    "title": "the composition has to be COMPLETE: the material, the inputs, the source and the preview"
+   },
+   "the round's verdicts are all named, and a check that did not run is not green": {
+    "anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(Object.entries(bad.verdicts).filter(([, ok]) => !ok).map(([name]) => name).sort()).toEqual([",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:729:93",
+    "title": "the round's verdicts are all named, and a check that did not run is not green"
+   }
+  },
+  "the-missing-state-row-is-observed-anyway": {
+   "a project whose state row is missing cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(missing)).toBe(\"the project_state row is missing\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(missing)).toBe(\"the project_state row is missing\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:869:52",
+    "title": "a project whose state row is missing cannot be observed as unchanged"
+   }
+  },
+  "the-narration-may-be-anything": {
+   "a narration that is not the local AUDIO the round registered is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:453:33",
+    "title": "a narration that is not the local AUDIO the round registered is refused"
+   }
+  },
+  "the-one-to-one-count-is-not-compared": {
+   "a malformed control over a three-segment proposal is compared with three": {
+    "anchor": "expect(three.ok).toBe(true);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(three.ok).toBe(true);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:820:20",
+    "title": "a malformed control over a three-segment proposal is compared with three"
+   }
+  },
+  "the-one-to-one-reason-is-not-required": {
+   "a malformed job refused for another UNSUPPORTED_EDIT is not the binding refusal": {
+    "anchor": "expect(other.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(other.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:807:20",
+    "title": "a malformed job refused for another UNSUPPORTED_EDIT is not the binding refusal"
+   },
+   "a malformed job that quotes another binding count is not the binding refusal": {
+    "anchor": "expect(wrongBindings.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(wrongBindings.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:796:28",
+    "title": "a malformed job that quotes another binding count is not the binding refusal"
+   },
+   "a malformed job that quotes another segment count is not the binding refusal": {
+    "anchor": "expect(wrongCount.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(wrongCount.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:785:25",
+    "title": "a malformed job that quotes another segment count is not the binding refusal"
+   },
+   "a stale row with an unrelated reason is not the binding refusal": {
+    "anchor": "expect(unrelated.reasons.join(\" \")).toContain(\"one-to-one binding reason\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(unrelated.reasons.join(\" \")).toContain(\"one-to-one binding reason\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:841:39",
+    "title": "a stale row with an unrelated reason is not the binding refusal"
+   },
+   "every predicate of the malformed-binding control is load-bearing": {
+    "anchor": "expect(verdict.ok, expected).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.ok, expected).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:772:34",
+    "title": "every predicate of the malformed-binding control is load-bearing"
+   }
+  },
+  "the-preview-may-come-from-another-source": {
+   "the composition has to be COMPLETE: the material, the inputs, the source and the preview": {
+    "anchor": "expect(otherSource.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(otherSource.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:538:26",
+    "title": "the composition has to be COMPLETE: the material, the inputs, the source and the preview"
+   }
+  },
+  "the-preview-receipt-is-asked-for-a-job-id": {
+   "a digest in the row that is not the digest of the receipt is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:357:48",
+    "title": "a digest in the row that is not the digest of the receipt is refused"
+   },
+   "a digest that is not the digest of its own content is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:368:6",
+    "title": "a digest that is not the digest of its own content is refused"
+   },
+   "a narration that is not the local AUDIO the round registered is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:455:6",
+    "title": "a narration that is not the local AUDIO the round registered is refused"
+   },
+   "a part whose media kind is not the one of its slot is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:444:6",
+    "title": "a part whose media kind is not the one of its slot is refused"
+   },
+   "a receipt that carries a sixth slot is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:429:19",
+    "title": "a receipt that carries a sixth slot is refused"
+   },
+   "a receipt that carries fewer than the five slots is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:409:19",
+    "title": "a receipt that carries fewer than the five slots is refused"
+   },
+   "a receipt that is about another prepared source is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:510:12",
+    "title": "a receipt that is about another prepared source is refused"
+   },
+   "a receipt that names another job is refused": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:510:12",
+    "title": "a receipt that names another job is refused"
+   },
+   "the receipt is verified, not counted: the digest, the identity and the five slots": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:341:19",
+    "title": "the receipt is verified, not counted: the digest, the identity and the five slots"
+   },
+   "the receipt that IS there is found: the false negative of round 10 is gone": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-preview-receipts.test.ts:329:33",
+    "title": "the receipt that IS there is found: the false negative of round 10 is gone"
+   }
+  },
+  "the-proposal-segments-are-not-in-their-own-order": {
+   "a plan whose clips do not map one to one onto the segments is caught, field by field": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:303:29",
+    "title": "a plan whose clips do not map one to one onto the segments is caught, field by field"
+   },
+   "the bindings the driver builds become a native plan on production's own classes": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:263:29",
+    "title": "the bindings the driver builds become a native plan on production's own classes"
+   }
+  },
+  "the-second-segment-takes-the-asset-of-the-first": {
+   "each segment is cut from its own asset when the assets allow it, and never over the same frames": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts:342:6",
+    "title": "each segment is cut from its own asset when the assets allow it, and never over the same frames"
+   }
+  },
+  "the-sheet-does-not-check-the-digest-of-the-media": {
+   "the sheet names the diagnostic material the round registers, and it names it strictly": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:359:27",
+    "title": "the sheet names the diagnostic material the round registers, and it names it strictly"
+   }
+  },
+  "the-sheet-does-not-check-the-frames-of-the-media": {
+   "the sheet names the diagnostic material the round registers, and it names it strictly": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:372:26",
+    "title": "the sheet names the diagnostic material the round registers, and it names it strictly"
+   }
+  },
+  "the-sheet-does-not-need-a-narration": {
+   "the sheet names the diagnostic material the round registers, and it names it strictly": {
+    "anchor": "",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-guards.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-guards.test.ts:346:29",
+    "title": "the sheet names the diagnostic material the round registers, and it names it strictly"
+   }
+  },
+  "the-task-may-end-as-something-else": {
+   "the composition has to be COMPLETE: the material, the inputs, the source and the preview": {
+    "anchor": "expect(notSourceOnly.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(notSourceOnly.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:529:28",
+    "title": "the composition has to be COMPLETE: the material, the inputs, the source and the preview"
+   }
+  },
+  "the-task-may-name-one-input": {
+   "the composition has to be COMPLETE: the material, the inputs, the source and the preview": {
+    "anchor": "expect(oneInput.ok).toBe(false);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(oneInput.ok).toBe(false);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:517:23",
+    "title": "the composition has to be COMPLETE: the material, the inputs, the source and the preview"
+   }
+  },
+  "the-unobservable-project-is-called-unchanged": {
+   "a count that came back as something else is not a count that could not be read": {
+    "anchor": "expect(sameProjectLedger(text, text)).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(text, text)).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:969:41",
+    "title": "a count that came back as something else is not a count that could not be read"
+   },
+   "a project whose control revision is not a revision cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(missing, missing)).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(missing, missing)).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:933:47",
+    "title": "a project whose control revision is not a revision cannot be observed as unchanged"
+   },
+   "a project whose count could not be read cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(unreadable, ledger())).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(unreadable, ledger())).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:894:51",
+    "title": "a project whose count could not be read cannot be observed as unchanged"
+   },
+   "a project whose count is not a count cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(negative, negative)).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(negative, negative)).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:903:49",
+    "title": "a project whose count is not a count cannot be observed as unchanged"
+   },
+   "a project whose revision is not a revision cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(negative, negative)).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(negative, negative)).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:919:49",
+    "title": "a project whose revision is not a revision cannot be observed as unchanged"
+   },
+   "a project whose source digest is not a digest cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(missing, missing)).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(missing, missing)).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:948:47",
+    "title": "a project whose source digest is not a digest cannot be observed as unchanged"
+   },
+   "a project whose state row could not be read cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(unreadable, ledger())).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(unreadable, ledger())).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:886:51",
+    "title": "a project whose state row could not be read cannot be observed as unchanged"
+   },
+   "a project whose state row is missing cannot be observed as unchanged": {
+    "anchor": "expect(sameProjectLedger(missing, missing)).toBe(null);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(sameProjectLedger(missing, missing)).toBe(null);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:870:47",
+    "title": "a project whose state row is missing cannot be observed as unchanged"
+   }
+  },
+  "the-unobservable-project-is-not-distinguished-from-a-moved-one": {
+   "a project whose state row is missing cannot be observed as unchanged": {
+    "anchor": "expect(verdict.reasons.join(\" \")).toContain(\"could not be observed\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.reasons.join(\" \")).toContain(\"could not be observed\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:877:37",
+    "title": "a project whose state row is missing cannot be observed as unchanged"
+   },
+   "every predicate of the malformed-binding control is load-bearing": {
+    "anchor": "expect(verdict.reasons.join(\" \"), expected).toContain(expected);",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.reasons.join(\" \"), expected).toContain(expected);",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:773:49",
+    "title": "every predicate of the malformed-binding control is load-bearing"
+   },
+   "no branch of the malformed-binding control reads an unobserved ledger as unchanged": {
+    "anchor": "expect(verdict.reasons.join(\" \"), status).toContain(\"could not be observed\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(verdict.reasons.join(\" \"), status).toContain(\"could not be observed\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:1003:49",
+    "title": "no branch of the malformed-binding control reads an unobserved ledger as unchanged"
+   },
+   "the malformed-binding verdict says what could not be observed, not that the project moved": {
+    "anchor": "expect(unobserved.reasons.join(\" \")).toContain(\"could not be observed\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(unobserved.reasons.join(\" \")).toContain(\"could not be observed\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:989:40",
+    "title": "the malformed-binding verdict says what could not be observed, not that the project moved"
+   }
+  },
+  "the-unreadable-state-row-is-observed-anyway": {
+   "a project whose state row could not be read cannot be observed as unchanged": {
+    "anchor": "expect(projectLedgerObservationProblem(unreadable)).toContain(\"could not be read\");",
+    "file": "tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts",
+    "kind": "assertion",
+    "r11_anchor": "expect(projectLedgerObservationProblem(unreadable)).toContain(\"could not be read\");",
+    "r11_site": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/tests/agent-driven/integration/nl-011-v2-host-verdicts.test.ts:884:55",
+    "title": "a project whose state row could not be read cannot be observed as unchanged"
+   }
+  }
+ },
+ "note": "What every mutation declares about the failures it expects. `kind` is `assertion` (the default: the rule refused and an expectation did not hold) or `refusal` (the lane refuses on purpose, and the failure has to be caused by that refusal \u2014 the `error_code` and the `boundary` say which one). `anchor` is the source of the assertion the failure has to be at, `r11_anchor` the one of the R11 run.",
+ "schema": "nl011-v2-mutation-expectations@1",
+ "semantic_notes": {
+  "a-producer-may-not-be-observed-at-all": {
+   "evidence": "docs/execution/nl-011-queue-recovery/round11-evidence/mutation-reports/a-producer-may-not-be-observed-at-all.json",
+   "kind": "assertion",
+   "reviewer_note": "repaired in R12: the case now expects the verdict itself, so the failure is an assertion and not a TypeError.",
+   "why": "the target is the refusal of a producer that was not observed at all; the mutant leaves the verdict out and the case read a verdict that was not there"
+  },
+  "closure-coverage-ignores-the-materialized-tree": {
+   "evidence": "docs/execution/nl-011-queue-recovery/round11-evidence/mutation-reports/closure-coverage-ignores-the-materialized-tree.json",
+   "kind": "assertion",
+   "reviewer_note": "repaired in R12: the case now names the refusal it expects instead of crashing on the mutant.",
+   "why": "the target is the refusal of a closure without the materialized tree; the mutant crashes on the way to it, so the failure has to be the assertion that names the refusal"
+  },
+  "only-the-first-segment-is-bound": {
+   "evidence": "src/host/materialize/binding-service.ts (the refusal) and tests/agent-driven/integration/nl-011-v2-materialize-bindings.test.ts (rejects.toThrow(/they must correspond one to one/))",
+   "kind": "refusal",
+   "reviewer_note": "the refusal sentence is asserted by the lane's own tests; the counts are what the refusal is about.",
+   "why": "the driver binds one segment of two, and the binder refuses with the counts it compared"
+  },
+  "owned-roots-are-left-world-readable": {
+   "boundary": "is not private \u2014 the refusal says the root is not private; the mode it refused (755) is what the mutant leaves behind and is spelled out in the case's own expectation.",
+   "evidence": "docs/execution/nl-011-queue-recovery/nl011-v2-owned-roots.mjs (createPrivateRoot) and the refusal of a link in tests/agent-driven/integration/nl-011-v2-owned-roots.test.ts",
+   "kind": "refusal",
+   "reviewer_note": "the mutant does NOT leave a world-readable root behind: it refuses. The negative control therefore proves the fail-closed path, not the 'world-readable root' path.",
+   "why": "the mutant cannot make the root private, and the module refuses with PRECONDITION_MISSING and the mode it refused"
+  },
+  "the-idempotency-key-is-not-bounded": {
+   "evidence": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts (boundedIdempotencyKey)",
+   "kind": "refusal",
+   "reviewer_note": "the bound is enforced by the check as well as by the construction; the mutant is caught by the check, so the evidence is a fail-closed refusal and not a bound that was broken silently.",
+   "why": "the digest is no longer short, so the key no longer fits the frozen limit and the helper refuses with IDEMPOTENCY_KEY_UNBOUNDED and the length that broke it"
+  },
+  "the-preview-receipt-is-asked-for-a-job-id": {
+   "evidence": "docs/execution/nl-011-queue-recovery/round11-evidence/mutation-reports/the-preview-receipt-is-asked-for-a-job-id.json",
+   "kind": "assertion",
+   "reviewer_note": "the one mutation of R11 that stays a mismatch after R12; the repair is out of the write set of the R12 ticket.",
+   "why": "NOT a refusal: the mutated query asks for a column the table does not have, and SQLite raises 'no such column: r.job_id'. That is a crash of the mutant, not a refusal of the lane, so no code is declared and the failure does not count."
+  }
+ }
+}

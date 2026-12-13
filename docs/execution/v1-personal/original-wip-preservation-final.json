@@ -1,0 +1,12 @@
+{
+  "state": "SIX_ORIGINAL_UNACCEPTED_WIP_FILES_BYTE_IDENTICAL",
+  "paths_sha256": {
+    "docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md": "f1beb7c7f8fd0d71dca87201b25fc25eb92e67118640fd9693de0015a2774bfb",
+    "docs/process/proc-0/OWN_L2_REPAIR_REPORT.md": "3723577a97a3ac9b5b42853499178bcd2aef21f9d79e8977e23adfcb7280a2a0",
+    "tests/process/test_delivery_admission.py": "7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978",
+    "tests/process/test_delivery_handoff.py": "a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326",
+    "tools/check-delivery-spec.py": "b827cb4b46a9306ad0d958fc7554678e71f5ef5c65393c928f4087323bbe793a",
+    "tools/run-delivery.py": "9b88ea94724e673c014b7cdbea730e1bc99ace2c5a2e73f0ebf4c06236bbfb70"
+  },
+  "note": "preserved, not executed or accepted; other pre-existing main documentation not blanket-staged"
+}

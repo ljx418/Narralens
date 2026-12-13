@@ -1,0 +1,178 @@
+{
+  "state": "V1_READY_FOR_HUMAN_REVIEW",
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "observed_at": "2026-11-30T19:00:13.085260+00:00",
+  "scope": "PRD v1.4 personal 60-180 second narration-led rough cut; not historical V1-Full",
+  "human": "NOT_RUN",
+  "required_commands": [
+    {
+      "exit_file": "native-readonly-warm-003/tests.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "native-fresh-open-002/typecheck.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "native-fresh-open-002/tests.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "native-fresh-open-002/build.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "final-combined-002/pure-related.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "windows-personal-cold-start-007.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "real-workbench-open-023.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "real-workbench-open-024.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "real-workbench-open-025.exit",
+      "actual_exit": 0
+    },
+    {
+      "exit_file": "final-runtime-readback.exit",
+      "actual_exit": 0
+    }
+  ],
+  "browser_records": [
+    {
+      "path": "real-workbench-ui-023/observed.json",
+      "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+      "snapshot_id": "bee41862f9b9d48a07215f56566559173b68d88a4f38c7e9fbb43ac14ea3e2c5",
+      "source_digest": "b1680de2bcd82c896c7f96c7eb9dd55cee561d11e4f7ccc94cdd89cb904b5fd7",
+      "native_sync": "loaded",
+      "generation": 26,
+      "caption_gets": 16,
+      "video": {
+        "width": 1920,
+        "height": 1080,
+        "duration": 95.833333,
+        "muted": true,
+        "paused": true
+      },
+      "wav": {
+        "sha256": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553",
+        "duration": 95.83333333333333,
+        "channels": 1,
+        "sample_rate": 48000,
+        "played": false
+      }
+    },
+    {
+      "path": "real-workbench-ui-024/observed.json",
+      "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+      "snapshot_id": "6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9",
+      "source_digest": "1262d68e58521930e0b7383d8e729361ea578d9f808007b72f7d96ffaa0051b0",
+      "native_sync": "loaded",
+      "generation": 26,
+      "caption_gets": 16,
+      "video": {
+        "width": 1920,
+        "height": 1080,
+        "duration": 109.7,
+        "muted": true,
+        "paused": true
+      },
+      "wav": {
+        "sha256": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202",
+        "duration": 109.7,
+        "channels": 1,
+        "sample_rate": 48000,
+        "played": false
+      }
+    },
+    {
+      "path": "real-workbench-ui-025/observed.json",
+      "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+      "snapshot_id": "6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9",
+      "source_digest": "1262d68e58521930e0b7383d8e729361ea578d9f808007b72f7d96ffaa0051b0",
+      "native_sync": "loaded",
+      "generation": 26,
+      "caption_gets": 16,
+      "video": {
+        "width": 1920,
+        "height": 1080,
+        "duration": 109.7,
+        "muted": true,
+        "paused": true
+      },
+      "wav": {
+        "sha256": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202",
+        "duration": 109.7,
+        "channels": 1,
+        "sample_rate": 48000,
+        "played": false
+      }
+    }
+  ],
+  "films": [
+    {
+      "record": "real-delivery-success-003.json",
+      "output": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/film-001-evidence/final-1080-001.mp4",
+      "bytes": 90562374,
+      "sha256": "ff34750aaa9314a3116b0fb50e1ff538494b548fc90c44ea2f378eedbdea51e4",
+      "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd"
+    },
+    {
+      "record": "real-delivery-success-013.json",
+      "output": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/film-001-evidence/final-1080-edit-013.mp4",
+      "bytes": 90744673,
+      "sha256": "292dc2ca90cde42d353ef86c5f4a881346651ba38b6c1c28813dc9d935cd51bc",
+      "snapshot_id": "bee41862f9b9d48a07215f56566559173b68d88a4f38c7e9fbb43ac14ea3e2c5"
+    },
+    {
+      "record": "real-topic-delivery-success-002.json",
+      "output": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/film-002-evidence/final-1080-002.mp4",
+      "bytes": 107427351,
+      "sha256": "0cca587816d37609ff1caf61c4034c6e0832e73a393fe9b3a440b252baf02d9f",
+      "snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0"
+    },
+    {
+      "record": "real-swap-delivery-success-001.json",
+      "output": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/film-002-evidence/final-1080-swap-001.mp4",
+      "bytes": 109969323,
+      "sha256": "366caffa23b61247becbeb24fb5cafed9eb9a81656e9746c36f9a4e2edaeaf84",
+      "snapshot_id": "6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9"
+    }
+  ],
+  "media_comparisons": [
+    "real-frame-comparisons-final.json",
+    "swap-actual-audio-comparison-001.json",
+    "real-swap-001-difference.json"
+  ],
+  "source_capture_binding": "final-source-binding.json",
+  "limits": [
+    "no full-repository-suite or historical-Gate certification",
+    "native thumbnails/waveforms/implicit poster warm unavailable",
+    "UI delegates limited to 64 unexpired sessions per owner",
+    "fixed renderer uses chapter/shot-timed captions, not word alignment",
+    "real final read-only repair check did not re-adopt or re-render the four retained films",
+    "actual content and voice acceptability require human review",
+    "PROC0 unaccepted WIP and old cache producer pin gate not signed PASS; V2/V3 deferred"
+  ],
+  "preserved_wip": "six PROC0 original files plus pre-existing main docs; no reset/stash/blanket add",
+  "independent_review": {
+    "state": "PASS",
+    "reviewer": "/root/personal_v1_readonly_review",
+    "record": "independent-review-final.md",
+    "scope": "personal human-entry only; no self-sign, no historical Gate"
+  },
+  "report_qa": {
+    "record": "human-report-headless-003/observed.json",
+    "exit": 0,
+    "human": "NOT_RUN"
+  },
+  "owned_runtime_cleanup": "host-026-closure.json"
+}

@@ -1,3 +1,7 @@
+import {rankedRecipe,DATAMAGIC_RUNTIME_PATH,datamagicRuntimeSource} from './datamagic-ranked-recipe.js';
+import {explainerSubtitleStyle} from './explainer-subtitle-style.js';
+import {nativeDraftEntry} from './native-draft-entry.js';
+import {compileExplainerScene,explainerSourceSidecar,EXPLAINER_SOURCES_PATH} from './explainer-scene-compiler.js';
 import {asHostResourceError} from '../api-error.js';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -5,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import type { NativeDraftAssembler, NativeDraftAsset, NativeDraftFile, NativeDraftRequest, StagedNativeDraft } from './assembly-ports.js';
 import { verifyRenderPin } from './upstream-pin.js';
 import { DraftWorkspace } from './native-draft-io.js';
-import { NativeDraftError, canonicalDraftJson, checkDraftAbort, digestBytes, draftCheck, draftVtt, escapeDraftHtml, frameSeconds, planNativeDraft, type DraftPlan } from './native-draft-plan.js';
+import { NativeDraftError, canonicalDraftJson, checkDraftAbort, digestBytes, draftCheck, draftVtt, escapeDraftHtml, frameSeconds, planNativeDraft, planSubtitleSource, type DraftPlan } from './native-draft-plan.js';
 
 const STYLE_MODULE = 'packages/openfilm/studio/server/film-subtitle.mjs';
 const STYLE_SHA256 = 'be4b1852bc254ff597e43694a732044ef51dd43a78df13735c2ff023957687dd';
@@ -50,7 +54,8 @@ export class PinnedNativeDraftAssembler implements NativeDraftAssembler {
     let workspace: DraftWorkspace | undefined;
     try {
       const format = await loadDraftFormat(this.upstreamRoot, signal);
-      workspace = await DraftWorkspace.create(target, protectedRoots, plan.assets, signal);
+      workspace = await DraftWorkspace.create(target, protectedRoots, plan.assets, signal, undefined,
+        plan.cover ? { asset_id: plan.cover.asset_id, absolute_path: request.cover!.absolute_path, sha256: plan.cover.sha256, bytes: plan.cover.bytes } : undefined);
       const files: NativeDraftFile[] = [];
       const paths = new Map<string, string>();
       const assets: StagedNativeDraft['assets'][number][] = [];
@@ -59,6 +64,13 @@ export class PinnedNativeDraftAssembler implements NativeDraftAssembler {
         const copied = await workspace.copyAsset(asset.asset_id, path); files.push(copied); paths.set(asset.asset_id, path);
         assets.push({ asset_id: asset.asset_id, path, sha256: asset.sha256, bytes: asset.bytes, duration_frames: asset.duration_frames, media_type: asset.mime_type, source: asset.source, license: asset.license, rights_ref: asset.rights_ref, recording_origin: asset.recording_origin });
       }
+      // The confirmed cover is a supplement of this draft: it is copied into the tree
+      // and it enters the closure, but it is never a scene source.
+      if (plan.cover) {
+        const path = plan.cover.relative_path;
+        files.push(await workspace.copyAsset(plan.cover.asset_id, path));
+        assets.push({ asset_id: plan.cover.asset_id, path, sha256: plan.cover.sha256, bytes: plan.cover.bytes, duration_frames: 0, media_type: plan.cover.media_type, source: plan.cover.source, license: plan.cover.license, rights_ref: plan.cover.rights_ref, recording_origin: null });
+      }
       const visuals: string[] = [], concepts: string[] = [];
       const clipIds: string[] = [];
       let frame = 0;
@@ -66,14 +78,15 @@ export class PinnedNativeDraftAssembler implements NativeDraftAssembler {
         const id = `shot-${shot.shot_id}`;
         clipIds.push(id);
         const page = `scenes/${String(index + 1).padStart(3, '0')}.html`;
-        if (shot.concept_text) files.push(await workspace.writeText(page, conceptPage(plan, shot.concept_text, shot.duration_frames)));
+        const scene=plan.storyboard.explainer_scenes?.find(s=>s.shot_id===shot.shot_id);
+        if (scene||shot.concept_text) files.push(await workspace.writeText(page, scene?compileExplainerScene(scene,plan.width,plan.height):conceptPage(plan, shot.concept_text, shot.duration_frames)));
         const at = frameSeconds(frame), duration = frameSeconds(shot.duration_frames);
         if (shot.asset_id !== null) {
           visuals.push(`<video id="${id}" src="${paths.get(shot.asset_id)}#t=0,${duration}" at="${at}"${plan.narration ? ' muted' : ''} style="object-fit: contain"></video>`);
-          if (shot.concept_text) {
+          if (scene||shot.concept_text) {
             const overlay = `concept-${shot.shot_id}`; clipIds.push(overlay);
             // A separate editable page clip; it does not flatten the video's source into a composite MP4.
-            concepts.push(`<iframe id="${overlay}" src="${page}#t=0,${duration}" at="${at}" style="left: ${Math.round(plan.width * 0.62)}px; top: ${Math.round(plan.height * 0.06)}px; width: ${Math.round(plan.width * 0.34)}px; height: ${Math.round(plan.height * 0.74)}px"></iframe>`);
+            concepts.push(`<iframe id="${overlay}" src="${page}#t=0,${duration}" at="${at}" style="left: ${scene?0:Math.round(plan.width * 0.62)}px; top: ${scene?0:Math.round(plan.height * 0.06)}px; width: ${scene?plan.width:Math.round(plan.width * 0.34)}px; height: ${scene?plan.height:Math.round(plan.height * 0.74)}px"></iframe>`);
           }
         } else visuals.push(`<iframe id="${id}" src="${page}#t=0,${duration}" at="${at}"></iframe>`);
         frame += shot.duration_frames;
@@ -84,7 +97,7 @@ export class PinnedNativeDraftAssembler implements NativeDraftAssembler {
         const path = paths.get(plan.narration.asset_id)!;
         // No #t trim, no speed, no mute or gain: the complete source is its one native sound clip.
         sounds.push(`<audio id="narration" src="${path}" at="0"></audio>`); clipIds.push('narration');
-        if (plan.storyboard.shots.some(s => s.caption)) {
+        if (planSubtitleSource(plan)) {
           const vtt = path.replace(/\.[a-z0-9]+$/, '.vtt');
           files.push(await workspace.writeText(vtt, draftVtt(plan)));
           subtitles.push({ subtitle_id: 'storyboard-captions', path: vtt });
@@ -92,6 +105,7 @@ export class PinnedNativeDraftAssembler implements NativeDraftAssembler {
       }
       const sections = [concepts, visuals, sounds].filter(clips => clips.length).map(clips => `<section>\n${clips.join('\n')}\n</section>`).join('\n');
       const film = `<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=${plan.width}, height=${plan.height}"><title>Native draft</title></head><body>\n${sections}\n</body></html>\n`;
+      if(plan.storyboard.explainer_scenes) draftCheck(film===nativeDraftEntry(plan,assets),'Scene entry differs from the deterministic plan');
       const parsed = format.readFilmFile(film);
       if (!parsed.doc || parsed.problems.length) throw new NativeDraftError('DRAFT_FORMAT_UNAVAILABLE', 'The generated source was rejected by the fixed native parser');
       draftCheck(object(parsed.doc) && object(parsed.doc.stage) && parsed.doc.stage.w === plan.width && parsed.doc.stage.h === plan.height, 'The native parser did not preserve stage dimensions');
@@ -101,17 +115,22 @@ export class PinnedNativeDraftAssembler implements NativeDraftAssembler {
         return track.clips.map((clip: unknown) => { draftCheck(object(clip) && typeof clip.id === 'string', 'The native parser did not preserve clip identifiers'); return clip.id; });
       });
       draftCheck(nativeClipIds.length === clipIds.length && new Set(nativeClipIds).size === clipIds.length && clipIds.every(id => nativeClipIds.includes(id)), 'The native parser changed draft clip identities');
+      if(plan.storyboard.explainer_scenes?.some(scene=>rankedRecipe(scene)))files.push(await workspace.writeText(DATAMAGIC_RUNTIME_PATH,datamagicRuntimeSource()));
+      const sidecar=explainerSourceSidecar(plan.storyboard);
+      if(sidecar!==null) files.push(await workspace.writeText(EXPLAINER_SOURCES_PATH,sidecar));
       files.push(await workspace.writeText('film.html', film));
       files.push(await workspace.writeText('.film/settings.json', canonicalDraftJson({ fps: 30 }) + '\n'));
-      files.push(await workspace.writeText('.film/subtitles.json', canonicalDraftJson(format.subtitleStyle) + '\n'));
+      files.push(await workspace.writeText('.film/subtitles.json', canonicalDraftJson(explainerSubtitleStyle(plan.storyboard,format.subtitleStyle)) + '\n'));
       files.push(await workspace.writeText('draft-plan.json', plan.factJson + '\n'));
       files.push(await workspace.writeText('rights.json', canonicalDraftJson({ format: 'narralens.staged-rights@1', project_id: plan.projectId, assets }) + '\n'));
       files.sort((a, b) => a.relative_path < b.relative_path ? -1 : a.relative_path > b.relative_path ? 1 : 0);
       // VTT/editor settings are implicit native sidecars, not HTML src edges. Explicit roots bind them too.
       const mediaPaths = new Set(assets.map(asset => asset.path));
-      const roots = ['film.html', ...files.map(file => file.relative_path).filter(path => path !== 'film.html' && !mediaPaths.has(path))];
+      // The cover is not referenced by the film, so it is declared as a root of its own:
+      // that is what puts its bytes inside the commit closure.
+      const roots = ['film.html', ...files.map(file => file.relative_path).filter(path => path !== 'film.html' && !mediaPaths.has(path)), ...(plan.cover ? [plan.cover.relative_path] : [])];
       await workspace.finish(files);
-      return { format: 'narralens.staged-native-draft@1', project_id: plan.projectId, root: target, fps: { num: 30, den: 1 }, frame_count: plan.totalFrames, clip_ids: nativeClipIds, roots, files, subtitles, assets, plan_digest: plan.digest, subtitle_timing_basis: 'storyboard_plan' };
+      return { format: 'narralens.staged-native-draft@1', project_id: plan.projectId, root: target, fps: { num: 30, den: 1 }, frame_count: plan.totalFrames, clip_ids: nativeClipIds, roots, files, subtitles, assets, plan_digest: plan.digest, subtitle_timing_basis: plan.subtitleTimingBasis };
     } catch (error) {
       const resource=asHostResourceError(error);if(resource)throw resource;
       if (error instanceof NativeDraftError) throw error;

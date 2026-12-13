@@ -16,6 +16,12 @@ visual把真实素材制成目标fps/分辨率的派生代理，固定源hash、
 ## 3 工作台确认与工程
 Agent通过intake.put提交规格，提示用户从正常工作台首页确认。再intake.read读取实际未过期creation_decision后project.create；不使用UI密钥、不代签。已有工程改片保持project_id，artifact.put更新script/storyboard版本，保留旧版本。素材登记走工作台既有本地素材入口，随后读local-assets资源取得真实asset_id与hash。
 
+### Draqiva 旁白候选
+
+已创建工程且 Host 操作者已启用 Draqiva 时，Agent 将已确认的旁白段落交给创作者，并引导对方在工作台的本地素材区生成旁白候选。此入口使用工程的工作台会话。MCP 仍通过本地素材清单读取已登记的资产，Agent 不代替创作者确认导入。
+
+候选显示待完成时，用原文继续读取同一任务。显示提交结果不明时暂停，先核实 Draqiva 是否已受理；服务暂不可达时保留原稿和原任务。界面显示候选可用后，核对合成标记、文件名、时长和摘要，再从现有本地素材清单确认导入。Agent 读回实际 `asset_id` 与媒体摘要，按实测音频时长核对分镜，在冻结 Run 输入前引用该资产。若尚无可用旁白，可继续准备其他素材；当前 SAPI 准备命令的结果仍须明确标注，不能作为 Draqiva 成功凭证。
+
 ## 4 制作与审片
 content.relay仅转述用户明确内容决定，不能伪造source_message。workflow.run.prepare固定personal-short-film@1并绑定input_refs/input_digest；提示用户点击工作台同Run授权，Agent读回授权后start。task.prepare assemble_draft只准备原生可编辑source。等待真实preview/ReviewPackage，工作台可播放完整95秒等真实粗剪，不仅看缩略图。用户accept_and_adopt后Agent通过review.read读取同包adoption_approval原许可（必须active且未过期）再change.apply；采用成功以revision/snapshot为准，Job成功不等于采用。工作台出现“载入已保存版本”时点击它，重新点选镜头核对原生版本；审批不等于已经载入。
 

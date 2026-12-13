@@ -16,6 +16,7 @@ import { CreativeProjectAuthority } from './creative-project-authority.js';
 import { runtimeRoot } from './owned-runtime.js';
 import { assertSafeRelativePath } from '../render/snapshot-copy.js';
 import { probeLocalMedia, type LocalMediaFacts } from './local-media-probe.js';
+import { isSourcePathInProjectScope } from '../media/narration-candidate-path.js';
 import { asHostResourceError } from '../api-error.js';
 export interface LocalAssetInput {
     readonly project_id: string;
@@ -102,6 +103,10 @@ function canonicalLocation(path: string): string {
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;
 const invalid = () => new ProductError('INVALID_REQUEST', 'Invalid local asset input');
 const conflict = () => new ProductError('REVISION_CONFLICT', 'Local asset facts or bytes changed');
+/** A path this project may not use. It answers the same way whether the path does not
+ * exist or belongs to another project, so a refusal never confirms another project's
+ * material. */
+const outOfScope = () => new ProductError('NOT_FOUND', 'The selected source file is unavailable');
 function keys(value: unknown, expected: string): boolean { return !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join(',') === expected; }
 function fingerprint(info: BigIntStats): string { return [info.dev, info.ino, info.size, info.mtimeNs, info.ctimeNs].join(':'); }
 function core(asset: LocalAsset) { return { project_id: asset.project_id, sha256: asset.sha256, bytes: asset.bytes, media: asset.media, source: asset.source, license: asset.license, recording_origin: asset.attestation.recording_origin, attestation_ref: asset.attestation.source_message_ref, operator_id: asset.attestation.operator_id }; }
@@ -384,6 +389,8 @@ export class LocalAssetRegistry {
     async #import(input: LocalAssetInput, caller: TrustedCallerContext, signal?: AbortSignal): Promise<LocalAsset> {
         this.#access(input.project_id, caller, true);
         this.#validate(input);
+        // The same scope predicate as the listing, before a single byte is read.
+        if (!isSourcePathInProjectScope(input.relative_path, input.project_id)) throw outOfScope();
         signal?.throwIfAborted();
         const digest = canonicalDigest({ input, principal_id: caller.principal_id }), prior = this.#replay(input, digest);
         if (prior)
@@ -456,6 +463,9 @@ export class LocalAssetRegistry {
             return this.revisions.atomic(() => {
                 signal?.throwIfAborted();
                 this.#access(input.project_id, caller, true);
+                // The final landing gate: the scope is decided again here, on the same
+                // predicate, immediately before the row is written.
+                if (!isSourcePathInProjectScope(input.relative_path, input.project_id)) throw outOfScope();
                 const replay = this.#replay(input, digest);
                 if (replay)
                     return replay;
@@ -632,15 +642,20 @@ export class LocalAssetRegistry {
     /** Host-only: the safe, bounded listing of the configured source root. It returns
      * only relative paths and regular-file identities, never an absolute path, and it
      * never hashes a file. Symlinks, non-regular files and anything outside the
-     * configured root are skipped, so a listing cannot become a directory walk. */
-    async listSourceFiles(limit: number): Promise<readonly SourceFileCandidate[]> {
+     * configured root are skipped, so a listing cannot become a directory walk.
+     *
+     * The listing is scoped to one project: a narration candidate is listed only for the
+     * project that owns it. The scope is applied BEFORE a file counts against the limit,
+     * so another project's partition can never spend this listing's quota. */
+    async listSourceFiles(projectId: string, limit: number): Promise<readonly SourceFileCandidate[]> {
+        if (!ID.test(projectId)) throw invalid();
         if (!Number.isSafeInteger(limit) || limit < 1 || limit > 4096) throw invalid();
         this.#assertSourceRoot();
         const found: SourceFileCandidate[] = [];
-        await this.#walkSource('', 0, found, limit);
+        await this.#walkSource('', 0, found, limit, projectId);
         return found;
     }
-    async #walkSource(prefix: string, depth: number, found: SourceFileCandidate[], limit: number): Promise<void> {
+    async #walkSource(prefix: string, depth: number, found: SourceFileCandidate[], limit: number, projectId: string): Promise<void> {
         if (found.length >= limit || depth > MAX_SOURCE_DEPTH) return;
         let entries: Array<{ name: string; isSymbolicLink(): boolean; isDirectory(): boolean; isFile(): boolean }>;
         try {
@@ -656,10 +671,12 @@ export class LocalAssetRegistry {
             // A symlink is never followed and never listed: it is the only way a listing
             // could escape the configured root.
             if (entry.isSymbolicLink()) continue;
-            if (entry.isDirectory()) { await this.#walkSource(relative, depth + 1, found, limit); continue; }
+            if (entry.isDirectory()) { await this.#walkSource(relative, depth + 1, found, limit, projectId); continue; }
             if (!entry.isFile()) continue;
             const extension = entry.name.slice(entry.name.lastIndexOf('.') + 1).toLowerCase();
             if (!MEDIA_EXTENSIONS.has(extension)) continue;
+            // The scope decision comes before the file is counted against the limit.
+            if (!isSourcePathInProjectScope(relative, projectId)) continue;
             let stat: BigIntStats;
             try { stat = await lstat(resolve(this.#sourceRoot, relative), { bigint: true }); } catch { continue; }
             if (!stat.isFile() || stat.isSymbolicLink() || stat.size < 1n || stat.size > BigInt(MAX_BYTES)) continue;
@@ -675,8 +692,13 @@ export class LocalAssetRegistry {
     /** Host-only: hash ONE selected source file inside the configured root. The file is
      * opened without following a symlink, and its regular-file identity is re-checked
      * afterwards, so a file that was replaced between the listing and the import is
-     * refused instead of being registered under a stale identity. */
-    async hashSourceFile(relativePath: string, expectedIdentity: string): Promise<{ sha256: string; bytes: number }> {
+     * refused instead of being registered under a stale identity.
+     *
+     * The same scope predicate is applied here, so a path this project may not list is
+     * not hashable by it either. */
+    async hashSourceFile(projectId: string, relativePath: string, expectedIdentity: string): Promise<{ sha256: string; bytes: number }> {
+        if (!ID.test(projectId)) throw invalid();
+        if (!isSourcePathInProjectScope(relativePath, projectId)) throw outOfScope();
         this.#assertSourceRoot();
         const path = resolve(this.#sourceRoot, relativePath);
         if (!path.startsWith(this.#sourceRoot + sep) || await realpath(path) !== path) throw invalid();

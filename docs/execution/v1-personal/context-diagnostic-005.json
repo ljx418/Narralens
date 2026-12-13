@@ -1,0 +1,690 @@
+{
+  "scope": "offline actual production-class diagnostic only",
+  "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+  "before": {
+    "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+    "revision": 2,
+    "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+    "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+    "engine": "openfilm",
+    "transaction_id": "txn_e088dfa5a5cc4a71a6e9228f804d5ad0",
+    "created_at": "2026-11-30T11:25:57.055Z"
+  },
+  "projection": {
+    "engine": "openfilm",
+    "engine_upstream_sha": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+    "snapshot_id": "72ef163b9f886548042d41f275379036",
+    "project_revision": 0,
+    "control_revision": 0,
+    "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "frame_count": 2875,
+    "clips": [
+      {
+        "muted": true,
+        "clip_id": "shot-shot_opening_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 130
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 130
+        },
+        "source_ref": "assets/video/001-c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_opening_1",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 129,
+          "end_frame_exclusive": 258
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 129
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_question_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 258,
+          "end_frame_exclusive": 552
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 294
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_focus_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 552,
+          "end_frame_exclusive": 828
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 276
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_structure_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 828,
+          "end_frame_exclusive": 1071
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 243
+        },
+        "source_ref": "assets/video/003-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4",
+        "overrides_digest": null
+      },
+      {
+        "clip_id": "shot-shot_section_0",
+        "track_id": "track_0",
+        "kind": "page",
+        "frame_range": {
+          "start_frame": 1070,
+          "end_frame_exclusive": 1217
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 147
+        },
+        "source_ref": "scenes/006.html",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_section_1",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 1215,
+          "end_frame_exclusive": 1360
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 145
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_voice_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 1361,
+          "end_frame_exclusive": 1647
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 286
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_visual_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 1647,
+          "end_frame_exclusive": 1957
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 310
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_review_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 1956,
+          "end_frame_exclusive": 2241
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 285
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_edit_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 2241,
+          "end_frame_exclusive": 2568
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 327
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "muted": true,
+        "clip_id": "shot-shot_finish_0",
+        "track_id": "track_0",
+        "kind": "video",
+        "frame_range": {
+          "start_frame": 2568,
+          "end_frame_exclusive": 2875
+        },
+        "source_frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 307
+        },
+        "source_ref": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "overrides_digest": null
+      },
+      {
+        "clip_id": "narration",
+        "track_id": "track_1",
+        "kind": "sound",
+        "frame_range": {
+          "start_frame": 0,
+          "end_frame_exclusive": 1
+        },
+        "source_frame_range": null,
+        "source_ref": "assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.wav",
+        "overrides_digest": null
+      }
+    ],
+    "tracks": [
+      {
+        "track_id": "track_0",
+        "index": 0,
+        "clip_ids": [
+          "shot-shot_opening_0",
+          "shot-shot_opening_1",
+          "shot-shot_question_0",
+          "shot-shot_focus_0",
+          "shot-shot_structure_0",
+          "shot-shot_section_0",
+          "shot-shot_section_1",
+          "shot-shot_voice_0",
+          "shot-shot_visual_0",
+          "shot-shot_review_0",
+          "shot-shot_edit_0",
+          "shot-shot_finish_0"
+        ]
+      },
+      {
+        "track_id": "track_1",
+        "index": 1,
+        "clip_ids": [
+          "narration"
+        ]
+      }
+    ],
+    "subtitles": [
+      {
+        "subtitle_id": "storyboard-captions",
+        "source_ref": "assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.vtt",
+        "content_sha256": "65081dad39fa1eba16b8f3afe84659026b05e1668fa5b1a5250be5829c9ce61a"
+      }
+    ],
+    "asset_references": [
+      {
+        "asset_id": null,
+        "path": "assets/video/001-c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4",
+        "content_sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211"
+      },
+      {
+        "asset_id": null,
+        "path": "assets/video/002-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "content_sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b"
+      },
+      {
+        "asset_id": null,
+        "path": "assets/video/003-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4",
+        "content_sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266"
+      },
+      {
+        "asset_id": null,
+        "path": "assets/vo/004-52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553.wav",
+        "content_sha256": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553"
+      }
+    ],
+    "editable_capabilities": {
+      "entries": {
+        "timeline.set_visual_fit": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "timeline.replace_visual_asset": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "timeline.adopt_materialization": {
+          "state": "supported",
+          "reason": "M4B translates an authorised materialization into nine closed OpenFilm set operations"
+        },
+        "timeline.trim": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "timeline.move": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "timeline.split": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "timeline.speed": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "inspector.field.set": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "inspector.style.set": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "subtitle.line.set": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "subtitle.style.set": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "subtitle.transcribe": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "subtitle.translate": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "audio.track.replace": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "audio.mix.set": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "asset.relink": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "asset.collect": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "asset.delete": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "history.commit": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "history.discard": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "history.restore": {
+          "state": "supported",
+          "reason": "M4C translates an authorised restore into a new Narralens revision; it never moves the pointer"
+        },
+        "history.checkout": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "history.merge": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "history.undo": {
+          "state": "supported",
+          "reason": "M4C resolves an undo to a snapshot and still requires an impact and an explicit approval"
+        },
+        "history.redo": {
+          "state": "supported",
+          "reason": "M4C resolves a redo to a snapshot and still requires an impact and an explicit approval"
+        },
+        "history.branch.delete": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.rename": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.delete": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.move": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.fetch_remote": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.open_picker": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.import_template": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "project.template_apply": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "markers.put": {
+          "state": "read_only",
+          "reason": "Markers are a derived view and never change film content"
+        },
+        "settings.patch": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "provider.generate": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "provider.ask": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "provider.get": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "provider.key.set": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "provider.key.delete": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "cli.open": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "cli.look": {
+          "state": "read_only",
+          "reason": "Observation only; no side effect on author source"
+        },
+        "cli.render": {
+          "state": "read_only",
+          "reason": "Snapshot-bound export is an M6 capability; M2.1 exposes no render entry"
+        },
+        "cli.get": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "export.create": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "export.delete": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "export.reveal": {
+          "state": "read_only",
+          "reason": "A human explicit action that never enters headless automation"
+        },
+        "autosave.trigger": {
+          "state": "blocked",
+          "reason": "OpenFilm permits only the controlled adoption and history-restore write paths"
+        },
+        "filewatch.external_change": {
+          "state": "read_only",
+          "reason": "Detects an external change and raises attention; never accepts it automatically"
+        }
+      },
+      "fps": {
+        "num": 30,
+        "den": 1
+      },
+      "fps_verified": true
+    },
+    "preview": {
+      "kind": "openfilm-studio",
+      "url": "/api/migration/v1/projects/project_4e27e06461904a3e852a910a4bf0c1d2/preview"
+    },
+    "problems": []
+  },
+  "context": {
+    "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+    "origin": "created",
+    "project_revision": 2,
+    "control_revision": 0,
+    "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+    "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+    "workflow_revision": 10,
+    "selection_version": 0,
+    "current_selection": null,
+    "active_jobs": [],
+    "artifacts": [
+      {
+        "id": "artifact-161fe0d8-b6a4-436d-855f-0614f85263a8",
+        "version": 1,
+        "sha256": "e100aaef96eb8d7d1bc9766753fe1b818e8de5ae935c6597554408bc2eaf80c1"
+      },
+      {
+        "id": "artifact-9e4ba817-9021-4e67-a363-0dd51c3eca78",
+        "version": 1,
+        "sha256": "f70f6242ba3398a7d880e0ed452a0131ba83c2cdc61be13bac3a064be071ea28"
+      },
+      {
+        "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+        "version": 1,
+        "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af"
+      },
+      {
+        "id": "review_f03b8de7de00ea7256b41fdbfc54412d1a990d2e99e3ae4f",
+        "version": 1,
+        "sha256": "51165999cbae23453196af8d54ba2a358c7082c55617dca6c7412641e554176f"
+      }
+    ],
+    "capabilities": [],
+    "next_actions": [
+      "await_step"
+    ],
+    "active_run": {
+      "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+      "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+      "plan_version": 1,
+      "workflow": {
+        "template_id": "personal-short-film",
+        "template_version": 1,
+        "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+        "stage_ids": [
+          "definition",
+          "sample",
+          "delivery"
+        ],
+        "capability_ids": [
+          "clip.prepare",
+          "snapshot.render",
+          "qc.inspect",
+          "delivery.package"
+        ],
+        "status": "published",
+        "composition": "fixed_personal_v1"
+      },
+      "scope": {
+        "allow_external_write": false,
+        "allow_paid": false,
+        "allow_runtime_mutation": false,
+        "allowed_actions": [
+          "clip.prepare",
+          "snapshot.render",
+          "qc.inspect",
+          "delivery.package",
+          "change.prepare",
+          "change.apply"
+        ],
+        "capability_fingerprint": "ba9aaea39c6eabf8d2b54a60963b9a0d3f06ebaf060eeca0ff874c8b43788a33",
+        "content_type": "short_film",
+        "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+        "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+        "plan_version": 1,
+        "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+        "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+        "style_ref": {
+          "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+          "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+          "version": 1
+        },
+        "template_id": "personal-short-film",
+        "template_version": 1
+      },
+      "scope_digest": "d51baa1240817040092306be4ca871998cf5592c9e482e6881e03c89921f2a4b",
+      "authorization": {
+        "authorization_id": "grant-45b7453e-5ac5-4ec2-b4d2-5476ceb9015a",
+        "scope": {
+          "allow_external_write": false,
+          "allow_paid": false,
+          "allow_runtime_mutation": false,
+          "allowed_actions": [
+            "clip.prepare",
+            "snapshot.render",
+            "qc.inspect",
+            "delivery.package",
+            "change.prepare",
+            "change.apply"
+          ],
+          "capability_fingerprint": "ba9aaea39c6eabf8d2b54a60963b9a0d3f06ebaf060eeca0ff874c8b43788a33",
+          "content_type": "short_film",
+          "execution_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "plan_version": 1,
+          "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "run_id": "run-64e99b52-6618-4767-9fe5-62f7e0e04259",
+          "style_ref": {
+            "id": "brief_4e27e06461904a3e852a910a4bf0c1d2",
+            "sha256": "670e3240ba58886ccccc9ec59d1644273627cb5157c2633366c63eef7338b6af",
+            "version": 1
+          },
+          "template_id": "personal-short-film",
+          "template_version": 1
+        },
+        "scope_digest": "d51baa1240817040092306be4ca871998cf5592c9e482e6881e03c89921f2a4b",
+        "principal_id": "local-owner",
+        "decision_id": "confirm_93a2d7b061c447939f86f776025bff03",
+        "state": "active",
+        "issued_at": "2026-11-30T11:15:20.000Z",
+        "expires_at": "2026-11-30T12:15:20.000Z",
+        "channel": "trusted_ui"
+      },
+      "state": "running",
+      "gates": [
+        {
+          "chapter_id": null,
+          "decision_id": "content-decision-f50a033ff328a986f19c26e7d84aff57",
+          "gate_id": "gate-definition",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "kind": "definition",
+          "output_digest": null,
+          "reason": "bound_to_content_decision",
+          "reuse_of_gate_id": null,
+          "review_package_id": null,
+          "state": "accepted"
+        },
+        {
+          "chapter_id": null,
+          "decision_id": "review-decision-e7634823-86db-40d9-ac39-8b60b1622b08",
+          "gate_id": "gate-sample",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "kind": "sample",
+          "output_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+          "reason": "decision_accepted",
+          "reuse_of_gate_id": null,
+          "review_package_id": "review_f03b8de7de00ea7256b41fdbfc54412d1a990d2e99e3ae4f",
+          "state": "accepted"
+        },
+        {
+          "chapter_id": null,
+          "decision_id": null,
+          "gate_id": "gate-qc",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "kind": "qc",
+          "output_digest": null,
+          "reason": "waiting_for_step",
+          "reuse_of_gate_id": null,
+          "review_package_id": null,
+          "state": "pending"
+        },
+        {
+          "chapter_id": null,
+          "decision_id": null,
+          "gate_id": "gate-adoption",
+          "input_digest": "976c557ee2e38b1cf0758efc83c315db7245cd853f2c10ed34029004a2e23935",
+          "kind": "adoption",
+          "output_digest": "69b33e2ce0f158138a8f3225dad71a436de4165769e2ab958e411b7976781239",
+          "reason": "committed_source_adoption",
+          "reuse_of_gate_id": null,
+          "review_package_id": null,
+          "state": "accepted"
+        }
+      ],
+      "checkpoint_id": "checkpoint-10",
+      "observed_at": "2026-11-30T11:25:57.000Z",
+      "next_actions": [
+        "await_step"
+      ]
+    },
+    "native_ack": null,
+    "native_sync": "unknown"
+  },
+  "after": {
+    "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+    "revision": 2,
+    "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+    "source_digest": "72ef163b9f886548042d41f27537903684e5723fc144fc520f9a0a6f7aae7c23",
+    "engine": "openfilm",
+    "transaction_id": "txn_e088dfa5a5cc4a71a6e9228f804d5ad0",
+    "created_at": "2026-11-30T11:25:57.055Z"
+  }
+}

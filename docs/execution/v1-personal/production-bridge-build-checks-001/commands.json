@@ -1,0 +1,39 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/bridge/mcp-registry.test.ts",
+      "tests/agent-driven/bridge/mcp-stdio-client.test.ts",
+      "tests/agent-driven/product/agent-schema-compilation.test.ts",
+      "tests/agent-driven/product/personal-render-defaults.test.ts"
+    ],
+    "exit": 0,
+    "sha256": "cedff22dc0eee0ba12c58f11a6a588b0bb89092c2ceba14515f0c4d2489ba5df"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "build"
+    ],
+    "exit": 0,
+    "sha256": "4d7e791e2924c75361e7dd8ee54519cedbe9339db67ce5585c302e5982bd42cc"
+  }
+]

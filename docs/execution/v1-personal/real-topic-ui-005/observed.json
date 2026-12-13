@@ -1,0 +1,641 @@
+{
+  "scope": "second topic normal workbench automated development exercise; NOT human approval",
+  "headless": true,
+  "muted": true,
+  "intake_confirmation_prior_evidence": "real-topic-ui-003/observed.json",
+  "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+  "registered_prior_evidence": "real-topic-ui-004/observed.json",
+  "run_id": "run-a9036a10-e855-4e18-9861-dfb53fb83e49",
+  "authorization_prior_evidence": "real-topic-ui-004/observed.json",
+  "preview": {
+    "duration": 109.7,
+    "width": 960,
+    "height": 540,
+    "muted": true
+  },
+  "preview_played": true,
+  "fullscreen_before": {
+    "enabled": true,
+    "focus": true,
+    "top": true
+  },
+  "fullscreen": {
+    "width": 760,
+    "height": 420,
+    "muted": true,
+    "same_player": true
+  },
+  "adopted": {
+    "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+    "snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0",
+    "project_revision": 2
+  },
+  "delivery_job_id": "job_10be9569c06947ffb966541e2464868b",
+  "state": "PASS_SECOND_TOPIC_DEVELOPER_UI_ONLY",
+  "blocked_background_hosts": [
+    "clients2.google.com",
+    "www.gstatic.com",
+    "www.google.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "accounts.google.com",
+    "www.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "www.google.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "optimizationguide-pa.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.gstatic.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "update.googleapis.com",
+    "content-autofill.googleapis.com",
+    "clientservices.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "www.gstatic.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "optimizationguide-pa.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "accounts.google.com",
+    "optimizationguide-pa.googleapis.com",
+    "clientservices.googleapis.com",
+    "www.gstatic.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com"
+  ],
+  "native_events": [
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 1,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "ed6c2675-8ae1-4e5c-8b25-4ae6bc417340",
+        "document_epoch": 0,
+        "hydration_epoch": 1,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "failed",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 2,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "ed6c2675-8ae1-4e5c-8b25-4ae6bc417340",
+        "document_epoch": 1,
+        "hydration_epoch": 2,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "failed",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 3,
+      "event_kind": "document",
+      "event": {
+        "protocol_version": 1,
+        "kind": "document_dom_committed",
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "ed6c2675-8ae1-4e5c-8b25-4ae6bc417340",
+        "document_epoch": 1,
+        "native_rev": "6fa7da5e347efad2",
+        "film_sha256": "6fa7da5e347efad23a6a0cad2892445e6c643806dca0acc0b35f5e6c85d5a6bd",
+        "utf8_byte_length": 305
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 4,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "db1Jd2KD940D",
+        "time": 0,
+        "refs": [],
+        "range": null,
+        "stage": {
+          "w": 1280,
+          "h": 720
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 5,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "ed6c2675-8ae1-4e5c-8b25-4ae6bc417340",
+        "document_epoch": 1,
+        "hydration_epoch": 3,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "cd74363b2b4cce037495c2647c4633c58d6f7bbfc84837e81a5658d7e16069b6"
+          },
+          "subtitle_style": {
+            "state": "absent_default",
+            "origin": "explicit_default",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "failed",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 6,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 1,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 7,
+      "event_kind": "document",
+      "event": {
+        "protocol_version": 1,
+        "kind": "document_dom_committed",
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "native_rev": "a3815a923a755913",
+        "film_sha256": "a3815a923a7559130640a8177ba4a5e0bb9aa5a98779465faceb3a313b118a0b",
+        "utf8_byte_length": 3440
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 8,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 2,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 9,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 3,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 10,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 4,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 11,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 5,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 12,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 6,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 13,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 7,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "0e635b6b4e2cd2377c59d07ed59894055871b9bc4cfee1f99fbde27fff1d294a"
+          },
+          "subtitle_style": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 14,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "8xzyx9eubWmT",
+        "time": 0,
+        "refs": [],
+        "range": null,
+        "stage": {
+          "w": 1920,
+          "h": 1080
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 15,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 8,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 16,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 9,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 17,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "8xzyx9eubWmT",
+        "editor_view_id": "74eff6f7-cd13-4795-88f5-2acf8be53b0a",
+        "document_epoch": 1,
+        "hydration_epoch": 10,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "0e635b6b4e2cd2377c59d07ed59894055871b9bc4cfee1f99fbde27fff1d294a"
+          },
+          "subtitle_style": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f753ff935e13f07c1e5a367da849db33c1bdb7321540e6022cc0782529368dab"
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 18,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "8xzyx9eubWmT",
+        "time": 0,
+        "refs": [
+          {
+            "kind": "clip",
+            "id": "shot-shot_opening_0",
+            "loc": "film.html#0.0",
+            "label": "001-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+            "clipKind": "video",
+            "src": "assets/video/001-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+            "start": 0,
+            "end": 4.567,
+            "track": 0,
+            "in": 0,
+            "speed": 1,
+            "image": {
+              "src": "/api/projects/8xzyx9eubWmT/media?what=frame&path=assets%2Fvideo%2F001-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4&ms=500&w=320&v=1796058528238"
+            }
+          }
+        ],
+        "range": null,
+        "stage": {
+          "w": 1920,
+          "h": 1080
+        }
+      }
+    }
+  ]
+}

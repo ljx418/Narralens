@@ -1,0 +1,29 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1556497) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-preview-publication.test.ts (3 tests) 52451ms
+   ✓ renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision  25740ms
+   ✓ automatically renders a completed source from the original persistent queue without a manual render call  18253ms
+   ✓ cancels an owned preview Job without publishing a review or changing the author  8456ms
+(node:1558320) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/committed-snapshot-host.test.ts (11 tests) 29384ms
+   ✓ uses a real committed Host transaction and pinned native parser for its immutable snapshot, never claims a draft is a film  3162ms
+   ✓ continues to read the committed snapshot after the live author source drifts  3118ms
+   ✓ refuses another principal, another transaction, another snapshot and a false expected digest  2220ms
+   ✓ rechecks the committed transaction on every read rather than trusting a once-created reader  2219ms
+   ✓ rejects mutated immutable bytes even while the database digest stays unchanged  2300ms
+   ✓ refuses a snapshot source symlink to identical bytes outside its own snapshot directory  2120ms
+   ✓ refuses a FIFO substituted for a snapshot entry without occupying the request forever  2119ms
+   ✓ reports unavailable snapshot paths without leaking absolute server paths or latching a read failure  3051ms
+   ✓ retries a failed pinned upstream initialization instead of caching unavailable forever  3089ms
+   ✓ refuses a FIFO installed after the digest but immediately before the actual pinned parser reads the film  3097ms
+   ✓ refuses changed film bytes between digest and pinned parsing even when its editable document is equivalent  2888ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  17:23:00
+   Duration  98.47s (transform 5.35s, setup 0ms, collect 12.19s, tests 81.83s, environment 0ms, prepare 2.88s)
+

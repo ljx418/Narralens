@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "corepack",
+    "pnpm",
+    "exec",
+    "tsc",
+    "--noEmit"
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "exit": 0,
+  "seconds": 25.53,
+  "scope": "typecheck and affected planning/draft IO regression, not full product acceptance"
+}

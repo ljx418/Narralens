@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "corepack",
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "--config",
+    "vitest.config.ts",
+    "tests/agent-driven/media/personal-outline-plan.test.ts",
+    "tests/agent-driven/media/native-draft.test.ts"
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "exit": 0,
+  "seconds": 16.11,
+  "scope": "typecheck and affected planning/draft IO regression, not full product acceptance"
+}

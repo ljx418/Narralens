@@ -16,13 +16,42 @@ export interface NativeDraftAsset {
 export interface NativeDraftRequest {
  /** Host-selected use; omitted preserves the legacy commercial gate. */
  readonly intended_use?:'personal_noncommercial';
- readonly project_id:string;readonly script:Script;readonly storyboard:Storyboard;
+ readonly project_id:string;readonly script:Script;
+ /** Scene sources, if any, live inside this validated artifact and its input_ref. No arbitrary page path. */
+ readonly storyboard:Storyboard;
  readonly assets:readonly NativeDraftAsset[];readonly narration_asset_id:string|null;
+ /** The ONE confirmed cover of this draft, if the intake selection confirmed one.
+  *
+  * The cover is optional. Its absence is never a gate: a draft without a cover is an
+  * ordinary draft. When it is present it is a supplement: it is copied into the native
+  * tree and enters the commit closure, and it never becomes a scene source. */
+ readonly cover?:NativeDraftCover;
  /** Host-chosen private output directory that must not already exist. */
  readonly target_root:string;
  /** All author/snapshot/input/blob roots; overlaps must be rejected before any mkdir. */
  readonly protected_roots:readonly string[];
  readonly width:number;readonly height:number;readonly signal?:AbortSignal;
+}
+/** Host-only facts of ONE confirmed cover.
+ *
+ * The bytes are already selected and frozen by the intake selection: this carries the
+ * facts of the selected PNG and the binding that selected it. The absolute path is a
+ * Host-only input and never becomes a fact, a name or a message. */
+export interface NativeDraftCover {
+ readonly project_id:string;
+ /** The identifier of the selected candidate. */
+ readonly cover_id:string;
+ /** The candidate set the selection was frozen against. */
+ readonly candidate_set_id:string;
+ /** The registered asset the cover was derived from. It must be one of this draft's
+  *  registered assets: the cover inherits that asset's rights chain. */
+ readonly source_asset_id:string;
+ readonly absolute_path:string;
+ readonly sha256:string;readonly bytes:number;
+ readonly width:number;readonly height:number;
+ readonly source:AssetSource;readonly license:AssetLicense;readonly rights_ref:string;
+ /** The frozen binding of the selection this cover came from. */
+ readonly selection_digest:string;
 }
 export interface NativeDraftFile {readonly relative_path:string;readonly bytes:number;readonly sha256:string;}
 export interface StagedNativeDraft {
@@ -38,8 +67,9 @@ export interface StagedNativeDraft {
   recording_origin:NativeDraftAsset['recording_origin'];
  }[];
  readonly plan_digest:string;
- /** Approved storyboard intervals, never an ASR/word-alignment claim. */
- readonly subtitle_timing_basis:'storyboard_plan';
+ /** The timing authority of the planned subtitles: the storyboard plan, or the
+  * explicit cue intervals the storyboard carries. Never an ASR/word-alignment claim. */
+ readonly subtitle_timing_basis:'storyboard_plan'|'explicit_subtitle_cues';
 }
 /** Preparation only. MAIN owns real Run/Job fencing, current facts, review and commit. */
 export interface NativeDraftAssembler {prepare(request:NativeDraftRequest):Promise<StagedNativeDraft>;}

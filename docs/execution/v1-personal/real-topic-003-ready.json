@@ -1,0 +1,230 @@
+{
+  "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+  "run_id": "run-a9036a10-e855-4e18-9861-dfb53fb83e49",
+  "job_id": "job_10be9569c06947ffb966541e2464868b",
+  "snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0",
+  "project_revision": 2,
+  "frame_count": 3291,
+  "shots": 16,
+  "delivery": {
+    "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+    "snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0",
+    "job_id": "job_10be9569c06947ffb966541e2464868b",
+    "state": "ready",
+    "artifact_ref": {
+      "id": "d_edc137d552b14c887c20a24409b8bf36_media",
+      "sha256": "0cca587816d37609ff1caf61c4034c6e0832e73a393fe9b3a440b252baf02d9f",
+      "version": 1
+    },
+    "qc": "passed",
+    "download_ref": "dl_edc137d552b14c887c20a24409b8bf36",
+    "manifest": {
+      "attempt": 1,
+      "delivery_id": "d_edc137d552b14c887c20a24409b8bf36",
+      "download_ref": "dl_edc137d552b14c887c20a24409b8bf36",
+      "ffprobe_ref": {
+        "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+        "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+        "version": 1
+      },
+      "full_decode_ref": {
+        "id": "d_edc137d552b14c887c20a24409b8bf36_full_decode",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": 1
+      },
+      "media_ref": {
+        "id": "d_edc137d552b14c887c20a24409b8bf36_media",
+        "sha256": "0cca587816d37609ff1caf61c4034c6e0832e73a393fe9b3a440b252baf02d9f",
+        "version": 1
+      },
+      "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+      "published_at": "2026-11-30T17:20:25.101Z",
+      "qc": [
+        {
+          "evidence_ref": null,
+          "id": "snapshot_identity",
+          "reason": "the closure is snapshot 2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0 at revision 2",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "inputs_local",
+          "reason": "14 local file(s) with recorded digests",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "inputs_rights",
+          "reason": "8 asset(s) and supplement(s) are cleared for local noncommercial review only; commercial permission is NOT certified",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "inputs_complete",
+          "reason": "the snapshot carries 2 promised supplement(s) and the film's own source",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "render_spec",
+          "reason": "1920x1080 at 30/1 fps, mp4/h264/aac",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "render_config",
+          "reason": "the configuration digest names this renderer, this upstream and these options",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "upstream_pin",
+          "reason": "the pinned upstream e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3 and the worker match their digests",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "output_space",
+          "reason": "the staging area has room",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_container",
+          "reason": "the container is mov,mp4,m4a,3gp,3g2,mj2",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_video_codec",
+          "reason": "the video codec is h264",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_audio_codec",
+          "reason": "the audio codec is aac",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_dimensions",
+          "reason": "the picture is 1920x1080",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_frame_rate",
+          "reason": "the frame rate is 30/1",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_streams",
+          "reason": "the file holds one video stream and one audio stream",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_frames",
+          "reason": "the file holds 3291 frame(s), as the snapshot's native document says",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_ffprobe",
+            "sha256": "63fc287ae7c598368581b47a4b3dd6faba4929221a6b6337e6eade01b64e84ad",
+            "version": 1
+          },
+          "id": "media_duration",
+          "reason": "the film is 109.7s long, as the snapshot's native document says",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": {
+            "id": "d_edc137d552b14c887c20a24409b8bf36_full_decode",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "version": 1
+          },
+          "id": "media_full_decode",
+          "reason": "the whole file decodes",
+          "status": "pass"
+        },
+        {
+          "evidence_ref": null,
+          "id": "supplements",
+          "reason": "2 supplement(s) match their digests and every promised one is there",
+          "status": "pass"
+        }
+      ],
+      "render_config_digest": "0c3f0e7c474dd1835a3a1c9c1260cfe68b83840fb2da9df6a2eab98b5d744204",
+      "render_spec": {
+        "audio_codec": "aac",
+        "config_digest": "0c3f0e7c474dd1835a3a1c9c1260cfe68b83840fb2da9df6a2eab98b5d744204",
+        "container": "mp4",
+        "engine_id": "openfilm",
+        "engine_version": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+        "fps_denominator": 1,
+        "fps_numerator": 30,
+        "height": 1080,
+        "video_codec": "h264",
+        "width": 1920
+      },
+      "snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0",
+      "source_digest": "f0cabd395e180cd602837613f1ae1c6098c24586f392d7931deb2fc9534aa1c4",
+      "supplement_refs": [
+        {
+          "id": "d_edc137d552b14c887c20a24409b8bf36_sup0",
+          "sha256": "0c24fb1604d6a575b6f3cd90b56b54c277d9341b737b43358d2486a2df96afdb",
+          "version": 1
+        },
+        {
+          "id": "d_edc137d552b14c887c20a24409b8bf36_sup1",
+          "sha256": "545f57bc9c1e89ddd949453fae369a890e69ee8fbaee5fb1922d14c87aba40a0",
+          "version": 1
+        }
+      ]
+    }
+  },
+  "original_project_unchanged": true,
+  "native_loaded": "loaded",
+  "native_ack": {
+    "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+    "bridge_session_id": "5d92bb07740eae7bd7a13441ab6ea315",
+    "instance_generation": 21,
+    "loaded_project_revision": 2,
+    "loaded_snapshot_id": "2dbc024f63c485db4c221e04a72dd7f48039b10376bcc1cccedd74be971390e0",
+    "source_digest": "f0cabd395e180cd602837613f1ae1c6098c24586f392d7931deb2fc9534aa1c4",
+    "selection_version": 2,
+    "observed_at": "2026-11-30T17:08:58.075Z"
+  },
+  "human": "NOT_RUN"
+}

@@ -1,0 +1,207 @@
+{
+  "format": "narralens.nl011-execution-entry-replacement-contract@1",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION",
+  "purpose": "NL-011 执行入口的**实际入口替换契约**：把 R7 §6.3 里把「28 行」写死在断言中的五条来源校验命令（N-00a…N-00d、N-10）映射到新入口的三个具名阶段调用（SRC-00/SRC-01/SRC-02），并写明新入口与后续具名授权的关联、验证发生时点、日志归属与同轮绑定。它**不改写 R7**：R7 是已审历史原件；本契约只声明**替代关系**，替代的生效需要 MAIN 授权并重冻执行入口。",
+  "produced_by": {
+    "role": "ClaudeCode worker (candidate + offline verification)",
+    "task_id": "task_82dd17e4dcf6",
+    "dispatch_id": "ctx_71debb7537b9",
+    "produced_at_local": "2026-12-14T00:48:26+08:00"
+  },
+  "history_is_read_only": {
+    "r7_readiness": {
+      "path": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md",
+      "sha256": "ffeebed41899b30979799f997b737ec67b0be653904ab1d4de40a9d1bc2a2594",
+      "status": "R7_WORKING_DRAFT / NOT_FROZEN / NOT_INDEPENDENTLY_REVIEWED / H5_NO-GO / H5_NOT_RUN",
+      "treatment": "已审历史原件，逐字节不改；本契约只声明替代关系"
+    },
+    "r7_source_lock_template": {
+      "path": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_SOURCE_LOCK_TEMPLATE.json",
+      "sha256": "86166ec49527d46797ad6ce58afabb5efd8fa0f06c62f2a61179f1bd06112a6a",
+      "treatment": "历史原件不改；新入口**不使用**它作为行集来源"
+    },
+    "closure_candidate_originals": {
+      "path": "docs/process/V2_NL011_READINESS_CLOSURE_R1/",
+      "treatment": "五份原件逐字节保留（R1 独审已核）；本工作包在**新目录**里放修订候选与副本"
+    }
+  },
+  "replaced_commands": [
+    {
+      "old_id": "N-00a",
+      "old_semantics": "run_step N-00a \"$CHECKOUT\" \"$CP_BIN\" -- \"$SOURCE_LOCK_TEMPLATE\" \"$EVID/source-lock-template.json\"",
+      "old_problem": "复制的是 R7 那份 28 行模板",
+      "new_id": "SRC-00",
+      "new_semantics": "run_step SRC-00 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
+      "replacement": "不再复制旧模板；入口直接用**受审清单**（82 行）校验 checkout 根",
+      "verification_time": "A-1 只读观察窗内：**W-0 与 ENV-01…ENV-21 / T-01…T-21 身份采集完成之后**（此时 $NODE_BIN 已由 T-03 采集、$SHA256SUM_BIN 已由 T-07 采集），**且在任何对源码树的读取之前**；checkout 根此时已存在",
+      "log_ownership": "<EVID>/steps/SRC-00.stdout/.stderr/.exit（账本 run_step 采集）；入口的绑定摘要行在同一 stdout 内"
+    },
+    {
+      "old_id": "N-00b",
+      "old_semantics": "run_step N-00b … 取模板摘要，须为 86166ec4…",
+      "old_problem": "把模板的 SHA 写死成常量",
+      "new_id": "SRC-00",
+      "new_semantics": "（同 SRC-00；入口内部在加载前核对三件字节）",
+      "replacement": "冻结字节在**入口内部**核对并打印在摘要行里",
+      "verification_time": "同 SRC-00",
+      "log_ownership": "同 SRC-00"
+    },
+    {
+      "old_id": "N-00c",
+      "old_semantics": "从模板建执行锁，断言 len(files)==28 且路径唯一",
+      "old_problem": "**行数写死** ⇒ 清单一变就漂移（R9 独审 BLOCKER-01）",
+      "new_id": "SRC-00",
+      "new_semantics": "（同 SRC-00；入口 → verify_source_lock.r2.mjs）",
+      "replacement": "**行集只有清单一个来源**；入口与验证器都不按行数判断，只按清单内容与 SHA",
+      "verification_time": "同 SRC-00",
+      "log_ownership": "同 SRC-00"
+    },
+    {
+      "old_id": "N-00d",
+      "old_semantics": "run_step N-00d 对生成的 source-lock.json 取 SHA，喂给 N-10",
+      "old_problem": "锁文件自身的摘要在命令之间手工传递",
+      "new_id": "SRC-00 / SRC-01 / SRC-02",
+      "new_semantics": "（SRC-00 / SRC-01 / SRC-02 各自自核输入字节）",
+      "replacement": "三阶段的输入绑定各自独立成立（模板绑定 + 冻结表）",
+      "verification_time": "每阶段各一次；SRC-00 的时点同 N-00a，SRC-01/SRC-02 见 N-10 行",
+      "log_ownership": "各自 <EVID>/steps/<ID>.{stdout,stderr,exit}"
+    },
+    {
+      "old_id": "N-10",
+      "old_semantics": "一次调用对 source/CAND/PREP 三根断言 len(paths)==28 且逐文件字节一致",
+      "old_problem": "一次调用要求三个根**同时**存在；CAND/PREP 在 A-2 之后才有；且行数写死",
+      "new_id": "SRC-01（CAND）、SRC-02（PREP）",
+      "new_semantics": "run_step SRC-01 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"\nrun_step SRC-02 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+      "replacement": "**分阶段**：每个阶段在对应根存在后单独调用；同一份受审清单，三根各自独立校验",
+      "verification_time": "A-2 生成 CAND/PREP 之后、A-3 之前；SRC-01 先于 SRC-02；与 SRC-00 同一轮、同一 EVID 根",
+      "log_ownership": "<EVID>/steps/SRC-01.* 与 <EVID>/steps/SRC-02.*"
+    }
+  ],
+  "retained_commands": [
+    {
+      "id": "N-11",
+      "semantics": "按源码同序解析有效 Node 的 realpath 并绑定 NODE_REAL",
+      "treatment": "**保留原样**，顺序不变"
+    },
+    {
+      "id": "N-12",
+      "semantics": "capture_tool T-22（有效 Node 的版本与 SHA）",
+      "treatment": "**保留原样**"
+    },
+    {
+      "id": "N-13",
+      "semantics": "ACTION/PLAN 路径闭包与 20 个 PATH 工具的解析",
+      "treatment": "**保留原样**"
+    }
+  ],
+  "ledger_preconditions": {
+    "entry_sha_must_be_checked_before_loading": {
+      "why": "入口自己核的是**它的三个输入**；入口**自身**的字节必须由账本在加载它之前核一次",
+      "command": "run_step SRC-00-pre \"$CHECKOUT\" \"$SHA256SUM_BIN\" -- \"$ENTRY_FILE\"",
+      "expected": "摘要必须等于 MAIN 冻结的入口字节 01a2b075d9efd1371069db7481e3b31263602ca70816bc0c7d95b4876dca28b4",
+      "on_mismatch": "STOP；不得调用入口",
+      "note": "这一步发生在**加载入口之前**：账本先核入口自身的字节，再用下面的 SRC-00 调用它。R7 的 run_step 形式是 `run_step <ID> <CWD> <cmd...>`（shift 2 后直接执行 \"$@\"），这里的 `--` 是 **sha256sum 自己的**参数分隔符，属于命令的一部分，不是 run_step 的分隔符。",
+      "when": "与 SRC-00 同时点：在 W-0 与 ENV/T 采集之后（$SHA256SUM_BIN 已采）、读取源码树之前"
+    },
+    "node_must_be_the_verified_one": {
+      "rule": "所有调用一律用 **$NODE_BIN**（绝对路径），**不得**用 PATH 里的 node",
+      "a1_provenance": "A-1 用 **T-03 已采集的 NODE_BIN**（ENV/T 身份采集的一部分）—— 因此 SRC-00/SRC-00-pre **在 ENV/T 采集之后**执行，既不是 ENV/T 采集的前置，也不早于它",
+      "a2_chain_only": "**N-11 / N-12 / T-22 是 A-2 调用链的证据**（有效 Node 的解析与工具身份采集），**不得**被当作 A-1 的前置；它们保持原样、留在 A-2 链上。",
+      "note": "本工作包不引入新的 Node 解析，也不改动 N-11/N-12/N-13。"
+    },
+    "verifier_has_no_path_or_external_dependency": {
+      "rule": "已锁的验证器只用 node 内置模块（crypto/fs/path/url），**不查 PATH、不派生外部程序**",
+      "evidence": "离线用例断言其字节里没有 child_process / execFile / execSync / spawnSync / spawn，也没有 sha256sum / python / bash / ffmpeg / git"
+    },
+    "cross_platform": {
+      "rule": "入口与验证器的目录包含判定用 path.relative，CLI 判定用 pathToFileURL/fileURLToPath；不做字符串前缀拼接",
+      "evidence": "离线用例覆盖「路径含空格」的场景"
+    },
+    "command_shape": {
+      "run_step_shape": "run_step <ID> \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage <stage> --root \"<root>\"",
+      "rule": "R7 的 run_step 是 `run_step <ID> <CWD> <cmd...>`：**CWD 与命令之间不插单独的 `--`**。`--` 只能作为命令自身的参数分隔符出现（例如 sha256sum 的 `--`）。",
+      "verified_by": "entry_ledger_integration.test.mjs：从 R7 文档原样抽出 run_step，在临时目录跑原样调用并核对三联"
+    }
+  },
+  "same_round_binding": {
+    "rule": "SRC-00 / SRC-01 / SRC-02 属于**同一轮**：共享同一个 EVID 根与同一份清单/模板/验证器字节",
+    "binding_line": "入口在 stdout 里打印一行 JSON：entry/stage/root/manifest_sha256/template_sha256/verifier_sha256/verifier_exit",
+    "gate_consumption": "最终摘要校验**必须覆盖同一轮的三个根**（checkout / CAND / PREP），缺一不可：(1) SRC-00 / SRC-01 / SRC-02 三条三联都存在且 exit 均为 0；(2) 三行绑定摘要里的 manifest_sha256 / template_sha256 / verifier_sha256 **逐字相同**；(3) 三行绑定的 EVID 根相同、stage 名分别为 checkout / cand / prep；(4) 三行绑定的 root 分别是本轮的 checkout 根、CAND 根与 PREP 根。任一不符即该轮作废 —— 只核一个根不算通过。",
+    "not_a_new_gate": "这条绑定只是**证据消费规则**，不是新增的授权门；它不改变 A-1…A-5 的顺序",
+    "verified_offline": "entry_ledger_integration.test.mjs 已在临时目录用 R7 的 run_step 原样跑过 SRC-00（通过，三联齐全、exit=0）与一个被篡改的根（exit=1）"
+  },
+  "authorization_order": {
+    "unchanged": "A-1 → A-2 → A-3 → A-4 → A-5 的顺序不变；本契约不新增任何授权",
+    "where_the_new_commands_sit": [
+      "SRC-00 / SRC-00-pre 在 A-1 只读观察窗内执行，且**在 W-0 与 ENV/T 身份采集之后**（$NODE_BIN 取自 T-03、$SHA256SUM_BIN 取自 T-07）、**在读取源码树之前**；它们**不是** ENV/T 采集的前置，也不依赖 N-11/N-12/T-22（那是 A-2 链的证据）",
+      "SRC-01 / SRC-02 在 A-2 产出 CAND/PREP 之后执行（A-2 闭合 G-05-final；N-11/N-12/T-22 是这条链的证据，**不得**作 A-1 前置）",
+      "SRC-00 / SRC-01 / SRC-02 都**不是**授权：没有 MAIN 的具名授权就不得调用"
+    ],
+    "not_started": "A-1…A-5 一件未签发；H5 与 Route B 保持未运行；本契约不改变任何既有授权或状态文件"
+  },
+  "entry_contract": {
+    "entry_file": "source_check_entry.mjs",
+    "entry_sha256": "01a2b075d9efd1371069db7481e3b31263602ca70816bc0c7d95b4876dca28b4",
+    "invocation": "\"$NODE_BIN\" source_check_entry.mjs --stage <checkout|cand|prep> --root <绝对路径>",
+    "from_the_ledger": "run_step SRC-00 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"\nrun_step SRC-01 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"\nrun_step SRC-02 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+    "staged_method": [
+      "SRC-00（checkout 根已存在；A-1 只读观察窗内，NODE_BIN 取自 T-03）",
+      "A-2 之后 SRC-01（CAND 根已存在）",
+      "A-2 之后 SRC-02（PREP 根已存在）"
+    ],
+    "frozen_inputs": {
+      "note": "MAIN 冻结的字节表；入口在**加载任何东西之前**逐位核对，不符即 exit 3",
+      "EXECUTION_SOURCE_TEMPLATE_R1.json": "281d58eb1f3d9d224ccdba04929adf16ba63cb2a9ec279863e60e2a2a6a43de1",
+      "CLOSURE_MANIFEST_CANDIDATE_R1.json": "26ae65b5d3d1f94fb0b6d297d058e0460cfb0d7d09a17c31669a08ec4ac2cd4f",
+      "verify_source_lock.r2.mjs": "1106c118760b14f94f898f2fda97ce474a5bc7a2d7cb501bdfce2b2123cdb751"
+    },
+    "name_mapping": {
+      "EXECUTION_SOURCE_TEMPLATE_R1.json": "与 docs/process/V2_NL011_READINESS_CLOSURE_R1/EXECUTION_SOURCE_TEMPLATE_CANDIDATE_R1.json **逐字节相同**（仅文件名不同）",
+      "CLOSURE_MANIFEST_CANDIDATE_R1.json": "与闭包目录中的同名文件**逐字节相同**",
+      "verify_source_lock.r2.mjs": "闭包目录 verify_source_lock.mjs 的 **R2 修订**（四项修订 + 入口适配），原件不动"
+    },
+    "binding_rules": [
+      "三个输入从**入口所在目录**按精确相对文件名解析；越界即拒（exit 3）；包含判定用 path.relative",
+      "摘要校验覆盖输入的**全部字节**",
+      "模板的清单路径**从模板所在目录解析**，并核对**完整实际路径**（不再只比 basename）",
+      "入口**没有**清单/模板参数：无法被指向别处的清单；传入未知参数即用法错误（exit 2）",
+      "清单是**行数的唯一来源**：入口与验证器都不按行数判断"
+    ],
+    "exit_codes": {
+      "0": "该阶段全部通过",
+      "1": "验证器返回非零（该根与清单不符）",
+      "2": "用法错误（缺参数、阶段名未知、未知参数）",
+      "3": "冻结字节不符（加载前退出）",
+      "4": "输入文件缺失或异常",
+      "5": "阶段根缺失或不是目录"
+    },
+    "what_the_entry_does_not_do": [
+      "不创建目录、不写库、不启动 Host、不渲染、不改任何阶段状态",
+      "不执行清单里的任何命令（只调用验证器）",
+      "不改写 R7/R8/R9 历史",
+      "不构成授权：没有具名授权就不得调用"
+    ]
+  },
+  "scope_notes": [
+    "既有迁移 manifest（contracts/agent-driven-a.v2.source-manifest.json）**只覆盖它自己的用途**（v2 迁移控制实现的身份），与本入口的受审清单**不是同一把锁**，两者不混用",
+    "本入口替换的是**来源校验**这一段；判据、执行期断言、工具采集与授权顺序都不在替换范围内",
+    "候选通过 ≠ 执行窗口已切换：切换需要 MAIN 授权、重冻执行入口，并在新窗口按 SRC-00/SRC-01/SRC-02 调用",
+    "新 ID 使用 SRC-* 命名空间；既有 E-1 等执行期 ID 一律不动，语义不混淆"
+  ],
+  "offline_vs_execution": {
+    "offline_compatibility_verified": "本工作包只做了**离线**验证：临时目录里的成功与失败路径、跨平台路径判定、绑定强制性、清单换绑与行数无关性、三根任一被篡改即停，以及**用 R7 文档里原样抽出的 run_step** 跑新契约的原样调用并核对三联",
+    "actual_execution": "**未授权、未执行**：没有任何真实窗口、A-1…A-5、H5、Route B、PLAN、EXECUTE、Host、渲染或数据库写入；SRC-00/SRC-00-pre/SRC-01/SRC-02 的**实际时点**只在本契约里声明，未在真实窗口验证",
+    "statement": "离线兼容 ≠ 执行授权；本契约不改变任何授权或阶段状态"
+  },
+  "id_namespace": {
+    "new_ids": [
+      "SRC-00",
+      "SRC-00-pre",
+      "SRC-01",
+      "SRC-02"
+    ],
+    "rule": "新 ID 走 **SRC-** 命名空间，避免与既有账本 ID（尤其 **E-1** 这类执行期 ID）混淆",
+    "regex": "run_step 的 ID 正则 ^[A-Za-z0-9.-]+$（SRC-* 满足）",
+    "verified_offline": "entry_ledger_integration.test.mjs 逐条比对 R7 文档里已存在的 run_step ID，确认无碰撞"
+  }
+}

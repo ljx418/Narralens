@@ -266,12 +266,21 @@ export function classifyRenderFailure(error: NativeRenderError): { code: string;
  * for a decision that a person made, and the decision is MAIN's to hold. A warning
  * whose id is not among the recorded decisions blocks the delivery.
  *
+ * `output_space` is the one exception: it is an advisory measurement, not a content
+ * or media-quality decision. The configured free-space threshold is not a minimum
+ * disk reservation; if the measurement is low but positive, retain the warning in the
+ * delivery so the creator can see it at the consolidated review. A full/unmeasurable
+ * disk remains a preflight block. Every other warning still requires an explicit
+ * MAIN-held disposition.
+ *
  * The function is exported so that the rule can be checked on its own, with the checks
  * it is about, and not only through a whole render.
  */
 export function applyDispositionGate(items: readonly QCItem[], dispositions: readonly string[]): QCItem[] {
   const recorded = new Set(dispositions);
-  const undispositioned = items.filter((item) => item.status === "warn" && !recorded.has(item.id));
+  const undispositioned = items.filter((item) => item.status === "warn"
+    && item.id !== "output_space"
+    && !recorded.has(item.id));
   if (undispositioned.length === 0) return [...items];
   return [
     ...items,
@@ -289,6 +298,41 @@ export class SnapshotRenderService implements RenderPort {
 
   constructor(deps: SnapshotRenderServiceDeps) {
     this.#deps = deps;
+  }
+
+  /**
+   * Move this attempt's bytes out of the way - and never let that act speak for the
+   * outcome.
+   *
+   * An unsettled fact outranks file isolation: a group that may still be running has to
+   * be reported whether or not the filesystem cooperated. So no part of isolation - not
+   * the directory creation, not the rename, not an unexpected throw from the store - is
+   * allowed to escape this method, because a throw here would replace a
+   * `requires_reconciliation` answer with an ordinary failure (or with nothing at all).
+   * A failed isolation answers `null` and leaves the bytes exactly where they were,
+   * which is the conservative direction: nothing is lost and nothing is published.
+   */
+  async #isolate(staging: string, label: string, request: RenderRequest): Promise<string | null> {
+    try {
+      return await this.#deps.packages.quarantineStaging(staging, label, {
+        job_id: request.job_id,
+        attempt: request.attempt,
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Remove this attempt's staging directory without letting the removal decide the
+   * outcome that was already computed.
+   */
+  async #discard(staging: string): Promise<void> {
+    try {
+      await this.#deps.packages.discardStaging(staging);
+    } catch {
+      /* a leftover staging directory is a leak, not a result */
+    }
   }
 
   async render(request: RenderRequest): Promise<RenderOutcome> {
@@ -375,7 +419,7 @@ export class SnapshotRenderService implements RenderPort {
       // launching any browser/encoder; an AbortSignal is not the durable authority.
       const renderVerdict = await this.#deps.fence.checkAttempt(identity);
       if (renderVerdict !== "proceed" || request.signal?.aborted) {
-        await this.#deps.packages.quarantineStaging(staging, `fenced-before-render-${request.attempt}`);
+        await this.#isolate(staging, `fenced-before-render-${request.attempt}`, request);
         const cancelled = renderVerdict === "cancelled" || request.signal?.aborted;
         return failure(cancelled ? "ATTEMPT_CANCELLED" : "ATTEMPT_SUPERSEDED",
           "the persistent attempt changed while preparing the snapshot", true);
@@ -401,7 +445,7 @@ export class SnapshotRenderService implements RenderPort {
           // The renderer is gone; its children may not be. When they could not be seen
           // to end, MAIN has to record a reconciling fact and the attempt stays claimed.
           requiresReconciliation = error.group_settled !== true;
-          await this.#deps.packages.quarantineStaging(staging, `cancelled-${request.attempt}`);
+          await this.#isolate(staging, `cancelled-${request.attempt}`, request);
           return failure("RENDER_CANCELLED", "the render was cancelled", true, requiresReconciliation);
         }
         if (error instanceof NativeRenderError) {
@@ -410,7 +454,7 @@ export class SnapshotRenderService implements RenderPort {
           // failure and for a timeout, not only for a cancellation: whatever may still
           // be running has to be reported, and the attempt has to stay claimed.
           requiresReconciliation = error.group_settled !== true;
-          await this.#deps.packages.quarantineStaging(staging, `failed-${request.attempt}`);
+          await this.#isolate(staging, `failed-${request.attempt}`, request);
           return failure(classified.code, classified.message, classified.retryable, requiresReconciliation);
         }
         throw error;
@@ -421,7 +465,7 @@ export class SnapshotRenderService implements RenderPort {
         await verifySnapshotCopy(copy);
       } catch (error) {
         if (error instanceof SnapshotCopyError) {
-          await this.#deps.packages.quarantineStaging(staging, `tampered-${request.attempt}`);
+          await this.#isolate(staging, `tampered-${request.attempt}`, request);
           return failure(error.code, error.message, false);
         }
         throw error;
@@ -429,7 +473,7 @@ export class SnapshotRenderService implements RenderPort {
 
       const mediaSize = await stat(outPath).then((info) => info.size).catch(() => 0);
       if (mediaSize <= 0) {
-        await this.#deps.packages.quarantineStaging(staging, `empty-${request.attempt}`);
+        await this.#isolate(staging, `empty-${request.attempt}`, request);
         return failure("MEDIA_EMPTY", "the renderer produced no file", true);
       }
 
@@ -485,8 +529,23 @@ export class SnapshotRenderService implements RenderPort {
         delivery_id: deliveryId,
       });
 
+      if (requiresReconciliation) {
+        // A quality control tool whose group was never shown to be gone may still be
+        // writing into this staging directory. Nothing is published from bytes a
+        // process this Host could not account for may still be changing, and the fact
+        // is reported as what it is - a block that needs reconciliation - instead of
+        // being folded into an ordinary failure or, worse, into a publication. The
+        // attempt stays claimed and the job stays blocked. The bytes themselves are
+        // isolated by the `finally` below, which cannot turn this answer into another.
+        return blocked(
+          qcItems,
+          "a quality control process could not be shown to have ended",
+          true,
+        );
+      }
+
       if (qcItems.some((item) => item.status === "block")) {
-        await this.#deps.packages.quarantineStaging(staging, `blocked-${request.attempt}`);
+        await this.#isolate(staging, `blocked-${request.attempt}`, request);
         return blocked(
           qcItems,
           qcItems.filter((item) => item.status === "block").map((item) => `${item.id}: ${item.reason}`).join("; "),
@@ -498,7 +557,7 @@ export class SnapshotRenderService implements RenderPort {
       //    become a delivery afterwards.
       const verdict = await this.#deps.fence.checkAttempt(identity);
       if (verdict !== "proceed") {
-        await this.#deps.packages.quarantineStaging(staging, `fenced-${verdict}-${request.attempt}`);
+        await this.#isolate(staging, `fenced-${verdict}-${request.attempt}`, request);
         return failure(verdict === "cancelled" ? "ATTEMPT_CANCELLED" : "ATTEMPT_SUPERSEDED",
           verdict === "cancelled" ? "the attempt was cancelled before the package was published" : "another attempt took over", true);
       }
@@ -526,7 +585,7 @@ export class SnapshotRenderService implements RenderPort {
           // The copy does not match what the snapshot committed to. The committed
           // digest is the one that goes into the manifest; a copy that disagrees is
           // not published under it.
-          await this.#deps.packages.quarantineStaging(staging, `supplement-${request.attempt}`);
+          await this.#isolate(staging, `supplement-${request.attempt}`, request);
           return failure("SUPPLEMENT_CHANGED", `the copied ${entry.role ?? entry.relative_path} does not match the bytes the snapshot committed to`, false);
         }
         supplementRefs.push({ id: packageRefId(deliveryId, `sup${index}`), version: 1, sha256: digest });
@@ -542,7 +601,7 @@ export class SnapshotRenderService implements RenderPort {
       const nativeDocumentDigest = await sha256FileDigest(nativeDocumentPath);
       const nativeEntry = closure.entries.find((entry) => entry.relative_path === copy.native_entry);
       if (nativeDocumentDigest === null || nativeDocumentDigest !== nativeEntry?.sha256) {
-        await this.#deps.packages.quarantineStaging(staging, `native-${request.attempt}`);
+        await this.#isolate(staging, `native-${request.attempt}`, request);
         return failure("NATIVE_DOCUMENT_CHANGED", "the film's own document does not match the bytes the snapshot committed to", false);
       }
       const nativeSourcePath = resolve(staging, PACKAGE_FILES.nativeSource);
@@ -560,7 +619,7 @@ export class SnapshotRenderService implements RenderPort {
 
       const mediaDigest = await sha256FileDigest(outPath);
       if (mediaDigest === null) {
-        await this.#deps.packages.quarantineStaging(staging, `unreadable-${request.attempt}`);
+        await this.#isolate(staging, `unreadable-${request.attempt}`, request);
         return failure("MEDIA_UNREADABLE", "the rendered file could not be read", true);
       }
       const mediaBytes = (await stat(outPath)).size;
@@ -615,7 +674,7 @@ export class SnapshotRenderService implements RenderPort {
       //     written yet, and a cancelled attempt must not produce a record.
       const finalVerdict = await this.#deps.fence.checkAttempt(identity);
       if (finalVerdict !== "proceed") {
-        await this.#deps.packages.quarantineStaging(staging, `fenced-late-${request.attempt}`);
+        await this.#isolate(staging, `fenced-late-${request.attempt}`, request);
         return failure(finalVerdict === "cancelled" ? "ATTEMPT_CANCELLED" : "ATTEMPT_SUPERSEDED",
           finalVerdict === "cancelled"
             ? "the attempt was cancelled before the delivery was recorded; the package is published and awaits reconciliation"
@@ -660,9 +719,9 @@ export class SnapshotRenderService implements RenderPort {
         // published root and in the objects root, and is not touched here.
         if (requiresReconciliation) {
           // Something may still be running: the bytes are kept, not thrown away.
-          await this.#deps.packages.quarantineStaging(staging, `unsettled-${request.attempt}`);
+          await this.#isolate(staging, `unsettled-${request.attempt}`, request);
         } else {
-          await this.#deps.packages.discardStaging(staging);
+          await this.#discard(staging);
         }
       }
       if (requiresReconciliation) {

@@ -1,0 +1,38 @@
+import React from 'react';
+
+import {activeRow, EvidenceRow, reveal, sceneFont, validateRows} from './sceneTiming';
+const EntityIcon = (_props:unknown):never=>{throw new Error('External icons are not part of the closed recipe');};
+const SceneStage:React.FC<React.PropsWithChildren<{style:React.CSSProperties}>>=({style,children})=><div className="recipe-stage" style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',...style,background:'transparent'}}>{children}</div>;
+
+export type RankedRevealProps = {title: string; question: string; source: string; takeaway: string; rows: EvidenceRow[]; metricLabel: string; maximum: number; unit: string; plate?: boolean; fontFamily?: string};
+export const RankedReveal: React.FC<RankedRevealProps & {frame:number;fps:number;durationInFrames:number}> = ({frame,fps,durationInFrames,...props}) => {
+  const seconds = frame / fps;
+  validateRows(props.rows, props.maximum, durationInFrames / fps);
+  const sorted = [...props.rows].sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
+  const active = activeRow(props.rows, seconds);
+  const end = Math.max(...props.rows.map(row => row.at)) + 1.2;
+  return <SceneStage style={{background: '#fbfbfc', color: '#f4e8d3', fontFamily: props.fontFamily ?? sceneFont}}>
+    <div style={{position: 'absolute', left: 76, top: 76, width: 560}}>
+      <div style={{fontSize: 36, fontWeight: 700, color: '#ab3d48'}}>DataMagic Cards / 榜单解读</div>
+      <h1 style={{fontSize: 59, lineHeight: 1.2, margin: '40px 0 28px'}}>{props.title}</h1>
+      <p style={{fontSize: 36, lineHeight: 1.55, color: '#b9cece', margin: 0}}>{props.question}</p>
+      <div style={{marginTop: 68, paddingTop: 28, borderTop: '3px solid #ef9572', fontSize: 36, lineHeight: 1.55, color: '#efb581', visibility: props.plate ? 'hidden' : 'visible'}}>{seconds >= end ? props.takeaway : active?.caption || '先看比较口径，再逐项揭示。'}</div>
+      <div style={{marginTop: 32, fontSize: 36, color: '#b9cece'}}>{Math.min(props.rows.length, props.rows.filter(row => row.at <= seconds).length)} / {props.rows.length} 已揭晓</div>
+    </div>
+    <section style={{position: 'absolute', left: 735, right: 76, top: 102}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 36, color: '#b9cece', paddingBottom: 30}}><span>{props.metricLabel}</span><span>0–{props.maximum} {props.unit}</span></div>
+      {sorted.map((row, index) => {
+        const progress = reveal(seconds, row.at, 0.8);
+        const visible = seconds >= row.at;
+        const rank = sorted.findIndex(other => other.value === row.value) + 1;
+        const highlight = active?.id === row.id || (seconds >= end && rank === 1);
+        return <div key={row.id} style={{height: 166, position: 'relative', borderTop: '1px solid #3a5962', display: 'grid', gridTemplateColumns: '70px 1fr 110px', gap: 20, alignItems: 'center'}}>
+          <span style={{fontSize: 36, color: '#b9cece'}}>{String(rank).padStart(2, '0')}</span>
+          <div style={{opacity: visible ? 1 : 0.35}}><div style={{display: 'flex', alignItems: 'center', gap: 14}}>{row.iconSrc ? <div style={{width: 50, height: 50, flexShrink: 0, opacity: progress}}>{visible ? <EntityIcon src={row.iconSrc} size={50}/> : null}</div> : null}<strong style={{fontSize: 40, color: highlight ? row.color ?? 'var(--recipe-accent)' : '#c9d5d5'}}>{visible ? row.label : '待揭晓'}</strong></div><div style={{marginTop: 22, width: '100%', height: 20, background: '#263f48'}}><div style={{height: '100%', width: `${row.value / props.maximum * progress * 100}%`, background: row.color ?? (highlight ? 'var(--recipe-accent)' : '#48616b'), opacity: row.color && !highlight ? 0.72 : 1}} /></div></div>
+          <strong style={{fontSize: 64, textAlign: 'right', color: highlight ? 'var(--recipe-accent)' : '#c9d5d5', opacity: progress}}>{row.value}</strong>
+        </div>;
+      })}
+    </section>
+    <footer style={{position: 'absolute', left: 76, right: 76, bottom: 44, paddingTop: 20, borderTop: '1px solid #3a5962', color: '#b9cece', fontSize: 36}}>{props.source}</footer>
+  </SceneStage>;
+};

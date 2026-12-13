@@ -99,7 +99,12 @@ interface Harness {
 async function harness(): Promise<Harness> {
   const base = await mkdtemp(join(tmpdir(), "narralens-m3-drain-"));
   dirs.push(base);
-  const revisions = new RevisionStore(join(base, "narralens.sqlite"));
+  // NL-011: this file is about a *hung* render not starving the queue, so its assertions
+  // need several materializations running at once. The shared local-media budget is 1 by
+  // default (the production setting, covered by the A6 admission tests), so this fixture
+  // asks the store for a budget of three explicitly. Only the fixture changes: every
+  // capture and every assertion below is the historical one.
+  const revisions = new RevisionStore(join(base, "narralens.sqlite"), { mediaCapacity: 3 });
   stores.push(revisions);
   const jobs = new PersistentJobStore(revisions);
   const store = new MaterializationStore(revisions);

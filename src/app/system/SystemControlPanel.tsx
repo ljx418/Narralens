@@ -1,5 +1,15 @@
 import { useEffect, useRef } from "react";
-import type { HealthMetric, HealthRead, ServiceHealth } from "../../contracts/agent-driven-types.js";
+import type {
+  HealthMetric,
+  HealthRead,
+  JobReceipt,
+  ServiceHealth,
+  Workflow,
+  WorkflowNode,
+  WorkflowRun,
+} from "../../contracts/agent-driven-types.js";
+import { STAGE_LABELS } from "../observation/WorkflowTopBar.js";
+import { JobCancelControl, type JobCancelPort } from "../observation/JobCancelControl.js";
 
 /**
  * The R4 system control panel.
@@ -21,6 +31,14 @@ import type { HealthMetric, HealthRead, ServiceHealth } from "../../contracts/ag
  *
  * Every action is delegated to an optional MAIN callback. The component never executes a
  * system command itself.
+ *
+ * A third rule governs the optional run/workflow facts (NL-009):
+ *
+ * - **A fact that was not read back is unknown.** The run and workflow sections only ever
+ *   repeat what the Host reported. When the connection is down, or when nothing was read
+ *   back at all, every line says so — an older "succeeded" is never presented as the
+ *   present state, and neither an attempt counter nor the presence of the retry button is
+ *   ever read as proof that a retry worked.
  */
 
 export interface SystemControlActions {
@@ -43,6 +61,30 @@ export interface SystemControlPanelProps {
   readonly actions?: SystemControlActions;
   /** A note about the current blocker. */
   readonly impact?: string;
+  /** Health samples are historical while the workbench connection is down. */
+  readonly observationUnavailable?: boolean;
+  /** Navigates to the existing retry/authorization action for this Run. */
+  readonly onLocateRetry?: () => void;
+  /**
+   * The Run that was read back, or `null` when the read returned nothing.
+   *
+   * Omitted entirely means "this caller does not show run facts", which keeps the panel
+   * exactly as it was before NL-009.
+   */
+  readonly run?: WorkflowRun | null;
+  /** The workflow that was read back, or `null` when the read returned nothing. */
+  readonly workflow?: Workflow | null;
+  /**
+   * NL-011-B · the project this panel is showing, the active Jobs that were read back and
+   * the port over the existing `job.cancel`.
+   *
+   * Omitted entirely means "this caller does not offer a cancellation", which keeps the
+   * panel exactly as it was before NL-011. A cancellation is a WRITE: it is never offered
+   * from a cached sample, and never while the connection is not known to be live.
+   */
+  readonly projectId?: string;
+  readonly jobs?: readonly JobReceipt[] | null;
+  readonly cancel?: JobCancelPort;
 }
 
 /** The stale threshold of the contract. */
@@ -65,7 +107,7 @@ export function effectiveServiceState(
   if (sampledAt > nowMs) return "unknown";
   if (nowMs - sampledAt > staleAfterMs) return "unknown";
   const expiresAt = Date.parse(service.expires_at);
-  if (!Number.isNaN(expiresAt) && nowMs > expiresAt) return "unknown";
+  if (Number.isNaN(expiresAt) || nowMs >= expiresAt) return "unknown";
   return service.state;
 }
 
@@ -76,6 +118,108 @@ const SERVICE_STATE_LABEL: Readonly<Record<ServiceHealth["state"], string>> = {
   stopped: "已停止",
   unknown: "未知",
 };
+
+const MODEL_CONFIG_ID = "model-cosyvoice3";
+const SERVICE_NAMES: Readonly<Record<string, string>> = {
+  host: "Narralens Host",
+  openfilm: "OpenFilm",
+  credentials: "本机工作台授权",
+  "video-production": "本机视频制作",
+  draqiva: "Draqiva 配音",
+  comfyui: "ComfyUI",
+};
+
+/** The states of a Run, as the contract defines them. */
+const RUN_STATE_LABEL: Readonly<Record<WorkflowRun["state"], string>> = {
+  ready: "尚未开始",
+  running: "进行中",
+  waiting_user: "等待你的决定",
+  waiting_agent: "等待 Agent",
+  waiting_resource: "等待资源",
+  blocked: "已阻塞",
+  paused: "已暂停",
+  reconciling: "校准中",
+  completed: "已完成",
+  failed: "失败",
+  cancelled: "已取消",
+};
+
+/**
+ * The states of a workflow node.
+ *
+ * The wording is the workflow bar's own wording: the same fact must not read differently
+ * in two places. It is repeated here because that map is private to the bar.
+ */
+const NODE_STATE_LABEL: Readonly<Record<WorkflowNode["state"], string>> = {
+  pending: "待开始",
+  running: "进行中",
+  waiting_user: "待你决定",
+  succeeded: "已完成",
+  failed: "失败",
+  cancelled: "已取消",
+  stale: "已过期",
+  unknown: "未知",
+};
+
+/** The state of a Run authorization, exactly as it was read. */
+const AUTHORIZATION_LABEL: Readonly<Record<"active" | "revoked" | "expired", string>> = {
+  active: "有效",
+  revoked: "已撤销",
+  expired: "已过期",
+};
+
+/** What the panel says when it holds a fact it cannot vouch for. */
+const UNKNOWN_CURRENT = "未知（未取得当前状态）";
+const UNKNOWN_UNREAD = "未知（未读回）";
+
+/**
+ * The step the read facts point at.
+ *
+ * The choice is made from the node states alone, in a fixed order, and never from prose:
+ * what is running, then what waits for the user, then what failed, went stale or was
+ * cancelled, then what has not started, then what could not be read. When nothing is
+ * left, the furthest step that finished is shown — otherwise a step that recovered would
+ * vanish from the panel exactly when its recovery is the thing worth reading.
+ */
+export function selectCurrentNode(nodes: readonly WorkflowNode[]): WorkflowNode | undefined {
+  const finished = nodes.filter((node) => node.state === "succeeded");
+  return nodes.find((node) => node.state === "running")
+    ?? nodes.find((node) => node.state === "waiting_user")
+    ?? nodes.find((node) => node.state === "failed" || node.state === "stale" || node.state === "cancelled")
+    ?? nodes.find((node) => node.state === "pending")
+    ?? nodes.find((node) => node.state === "unknown")
+    ?? finished[finished.length - 1];
+}
+
+/**
+ * The recovery result of one node, told from the facts.
+ *
+ * The state decides whether anything succeeded; the attempt counter only says how many
+ * tries there have been. A second attempt that is still running therefore reads as a
+ * retry in progress, never as a recovery.
+ */
+export function describeNodeRecovery(node: WorkflowNode): string {
+  const retry = node.attempt > 1;
+  switch (node.state) {
+    case "succeeded":
+      return retry ? `恢复完成：第 ${node.attempt} 次尝试已成功` : "首次尝试已完成";
+    case "running":
+      return retry ? `重试进行中：第 ${node.attempt} 次尝试，尚无结果` : "首次尝试进行中，尚无结果";
+    case "failed":
+      return retry ? `第 ${node.attempt} 次尝试失败，待处理` : "首次尝试失败，待处理";
+    case "waiting_user":
+      return "等待你的决定";
+    case "pending":
+      return "尚未开始";
+    case "cancelled":
+      return "已取消";
+    case "stale":
+      return "已过期，待处理";
+    default:
+      return "未知";
+  }
+}
+
 
 export function SystemControlPanel(props: SystemControlPanelProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -105,18 +249,76 @@ export function SystemControlPanel(props: SystemControlPanelProps) {
     if (!props.open) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
         event.stopPropagation();
         props.onClose?.();
       }
     };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [props.open, props.onClose]);
 
   if (!props.open) return null;
 
   const staleAfterMs = props.health?.stale_after_ms ?? DEFAULT_STALE_AFTER_MS;
-  const services = props.health?.services ?? [];
+  const samples = props.health?.services ?? [];
+  const services = samples.filter((service) => service.service_id !== MODEL_CONFIG_ID);
+  const model = samples.find((service) => service.service_id === MODEL_CONFIG_ID);
+  const stateOf = (service: ServiceHealth) => props.observationUnavailable
+    ? "unknown" : effectiveServiceState(service, props.nowMs, staleAfterMs);
+  const owned = services.filter((service) => service.ownership === "owned");
+  const affected = owned.find((service) => stateOf(service) === "degraded" || stateOf(service) === "stopped");
+  const impact = props.impact ?? (affected
+    ? `${SERVICE_NAMES[affected.service_id] ?? affected.service_id}异常，相关操作可能暂不可用。`
+    : !owned.length || owned.some((service) => stateOf(service) !== "ready")
+      ? "当前依赖状态尚未确认。"
+      : "当前采样中未发现本项目服务异常。");
+  const verifiedModel = model && stateOf(model) === "ready"
+    ? /^configuration_verified:([a-zA-Z0-9._-]{1,80})$/.exec(model.reason)?.[1] : undefined;
+
+  // The run facts. They are shown only when a caller passes them, and every line is
+  // unknown unless the fact behind it was actually read back just now.
+  const run = props.run ?? null;
+  const workflow = props.workflow ?? null;
+  const showsRunFacts = props.run !== undefined || props.workflow !== undefined;
+  const unavailable = props.observationUnavailable === true;
+  const unknownText = unavailable ? UNKNOWN_CURRENT : UNKNOWN_UNREAD;
+  const openGates = run === null
+    ? []
+    : run.gates.filter((gate) => gate.state === "pending" || gate.state === "blocked");
+  const currentNode = workflow === null ? undefined : selectCurrentNode(workflow.nodes);
+  // A fact that is absent because nothing was read back is unknown; a fact that is absent
+  // because the read holds no step at all is stated as such. A lost connection wins over
+  // both: what the last read held is not what is true now.
+  const withoutNode = unavailable || workflow === null ? unknownText : "未读到可显示的步骤";
+
+  const runLines: ReadonlyArray<readonly [string, string]> = [
+    ["state", unavailable || run === null ? `运行状态：${unknownText}` : `运行状态：${RUN_STATE_LABEL[run.state]}`],
+    ["waiting", unavailable || run === null
+      ? `等待原因：${unknownText}`
+      : openGates.length === 0
+        ? "等待原因：未读到等待中的原因"
+        : `等待原因：${openGates.map((gate) => `${gate.kind} · ${gate.reason}`).join("；")}`],
+    ["authorization", unavailable || run === null
+      ? `授权：${unknownText}`
+      : run.authorization === null
+        ? "授权：尚未授权"
+        : `授权：${AUTHORIZATION_LABEL[run.authorization.state]}`],
+    ["step", unavailable || workflow === null
+      ? `当前步骤：${unknownText}`
+      : currentNode === undefined
+        ? "当前步骤：未读到可显示的步骤"
+        : `当前步骤：${STAGE_LABELS[currentNode.node_id] ?? currentNode.node_id} · ${NODE_STATE_LABEL[currentNode.state]}`],
+    ["step-reason", unavailable || currentNode === undefined
+      ? `已读取原因：${withoutNode}`
+      : `已读取原因：${currentNode.reason}`],
+    ["attempt", unavailable || currentNode === undefined
+      ? `已有尝试编号：${withoutNode}`
+      : `已有尝试编号：${currentNode.attempt}`],
+    ["recovery", unavailable || currentNode === undefined
+      ? `恢复结果：${withoutNode}`
+      : `恢复结果：${describeNodeRecovery(currentNode)}`],
+  ];
 
   return (
     <aside className="nl-system-panel" aria-labelledby="nl-system-title">
@@ -130,22 +332,21 @@ export function SystemControlPanel(props: SystemControlPanelProps) {
         )}
       </header>
 
-      <p className="nl-system-impact">{props.impact ?? "当前无已知阻塞。"}</p>
-
       <section aria-labelledby="nl-system-services">
-        <h3 id="nl-system-services">本项目服务</h3>
+        <h3 id="nl-system-services">本机服务</h3>
         {services.length === 0 ? (
           <p className="nl-muted">尚未采到健康样本。状态未知。</p>
         ) : (
           <ul className="nl-service-list">
             {services.map((service) => {
-              const state = effectiveServiceState(service, props.nowMs, staleAfterMs);
+              const state = stateOf(service);
               return (
                 <li key={service.service_id} className="nl-service-row">
-                  <strong>{service.service_id}</strong>
+                  <strong>{SERVICE_NAMES[service.service_id] ?? service.service_id}</strong>
                   <span>
                     {SERVICE_STATE_LABEL[state]}
-                    {state === "unknown" && service.state !== "unknown" ? "（样本已过期）" : ""}
+                    {state === "unknown" && service.state !== "unknown" ? "（未取得当前状态）" : ""}
+                    {state === "degraded" && service.reason === "provider_unreachable" ? "（Host 未获得有效应答）" : ""}
                   </span>
                   <span className="nl-muted">{service.ownership === "shared" ? "共享 · 只读" : "本项目所有"}</span>
                   {service.ownership === "shared" ? null : (
@@ -154,7 +355,7 @@ export function SystemControlPanel(props: SystemControlPanelProps) {
                       disabled={props.actions?.onCheckService === undefined}
                       onClick={() => props.actions?.onCheckService?.(service.service_id)}
                     >
-                      检查就绪状态
+                      读取最新状态
                     </button>
                   )}
                   {service.metrics.length === 0 ? null : (
@@ -175,22 +376,46 @@ export function SystemControlPanel(props: SystemControlPanelProps) {
       </section>
 
       <section aria-labelledby="nl-system-models">
-        <h3 id="nl-system-models">登记的生图运行配置</h3>
-        <p className="nl-muted">本轮不支持模型装载、预热或卸载：这些属于运行期写操作，未获授权。配置状态未经验证，显示为未知。</p>
-        <p className="nl-muted">请求受理不等于就绪；活动任务期间不允许卸载。</p>
+        <h3 id="nl-system-models">模型与工作流</h3>
+        <ul>
+          <li>CosyVoice3 配音 · {verifiedModel ? `配置已验证（${verifiedModel}）` : "配置未确认"} · 装载状态未上报</li>
+          <li>ComfyUI 生图 · 模型装载状态未上报</li>
+        </ul>
       </section>
+
+      {showsRunFacts ? (
+        <section aria-labelledby="nl-system-run">
+          <h3 id="nl-system-run">本次制作状态</h3>
+          <ul>
+            {runLines.map(([key, text]) => (
+              <li key={key} data-nl-run-fact={key}>{text}</li>
+            ))}
+          </ul>
+          <p className="nl-muted">只复述已读回的 Host 事实；未读回或连接中断时显示未知。</p>
+          {props.projectId === undefined ? null : (
+            <JobCancelControl
+              projectId={props.projectId}
+              runId={run?.run_id ?? null}
+              jobs={props.jobs ?? null}
+              {...(props.cancel === undefined ? {} : { cancel: props.cancel })}
+              unavailable={unavailable}
+            />
+          )}
+        </section>
+      ) : null}
 
       <section aria-labelledby="nl-system-recovery">
         <h3 id="nl-system-recovery">受影响的创作事项</h3>
-        <p className="nl-muted">{props.impact ?? "当前无待恢复事项。"}</p>
+        <p className="nl-muted" data-nl-system-impact>{impact}</p>
         <button
           type="button"
           disabled={props.actions?.onCheckDependencies === undefined}
           onClick={() => props.actions?.onCheckDependencies?.()}
         >
-          检查依赖
+          读取依赖状态
         </button>
-        <p className="nl-muted">只检查依赖，不重新执行媒体任务。结果未知先对账。</p>
+        {props.onLocateRetry ? <button type="button" onClick={props.onLocateRetry}>前往重试当前制作</button> : null}
+        <p className="nl-muted">刷新读取 Host 最新采样。共享服务由所属项目管理。</p>
       </section>
     </aside>
   );

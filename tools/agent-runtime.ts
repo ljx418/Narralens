@@ -44,4 +44,13 @@ async function main(){
   const exit=await ports.waitForChild();if(exit)process.exitCode=exit.code??(exit.signal?1:0);
  }finally{if(fd!==null)closeSync(fd);}
 }
-void main().catch(()=>{process.stderr.write('NARRALENS_RUNTIME_OPERATION_UNAVAILABLE\n');process.exitCode=1;});
+void main().catch((error:unknown)=>{
+ const reason=error instanceof Error&&[
+  'INSTANCE_STARTING_OR_UNVERIFIED',
+  'RUNTIME_PROCESS_TERMINATED',
+  'LAUNCHED_IDENTITY_MISMATCH',
+  'INSTANCE_UNVERIFIED',
+ ].includes(error.message)?' '+error.message:'';
+ process.stderr.write('NARRALENS_RUNTIME_OPERATION_UNAVAILABLE'+reason+'\n');
+ process.exitCode=1;
+});

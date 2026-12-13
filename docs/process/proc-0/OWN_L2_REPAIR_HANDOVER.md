@@ -5104,3 +5104,70 @@ admission **278 → 283**（新增 **5**）、handoff **154 → 158**（新增 *
 ## 87.7 摘要
 
 见交还正文（**六路径最终摘要**）✓。
+
+# §83 · P078 集中修复的交还：用已证事件顺序证明责任、READY 与发布
+
+Task `task_97fd39b2e837` / Dispatch `ctx_9a54ddf268cb`（继续 P073/P077 原票）。
+基线完整 HEAD `f0617ad13dbe0077bdc495951f9a342e44c15b98` ✓；branch `agent-driven/main-a-integration` ✓；
+开工前工作树**干净** ✓；六路径白名单内改动 ✓；
+**未 Git 变更 / 未执行 / 未动态导入 / 未 capture** ✓ ⇒ **动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 业务 / 阶段 PASS** ✓；**未做独立外审** ✓；
+**140 条历史映射 / 原 109 编号 / 旧 Gate 全部保留** ✓；**P074-01 与此前 CLOSED 未回退** ✓。
+
+## 83.1 改了什么（映射 OWN §83.1–§83.5）
+
+**根因**：共同关系只看**最后一条终态**、依赖**可篡改**的 `slot.release` / `publication` / `admission`，
+没有核**实际事件先后** ⇒ 后来的已清终态会遮蔽先前未清责任。
+
+**改法**：关系改为**从已证 prefix 的事件推导**（不新增持久状态机、第二 authority、journal 格式或事件溯源平台）：
+`rebind` 把历史切成 **epoch**；一次 **reservation**（`run-starting`）连同它的区间**就是**一个 run 的身份
+（**不是**只有 run id ⇒ 跨代同名时旧预约的终态**不是**新预约的终态）；每个 run 的事实取自区间内的
+`run-running` / 终态（含 `resource_status`）/ `run-admitted`（且其 `terminal_event_id` 指名那条终态）；`end-write` 记下真正关掉的租约。
+
+**五条关系**（全部由**事件**推导，不用状态的**声称**）：
+**R1a** 没结束的 run（在途）必须由**自己的槽**保持 ⇒ `the run that never closed must keep its slot`；
+**R1b/R1c** 资源未清的 run 必须由**自己的槽**保持，且 R1 **遍历 prefix 全部 run** ⇒ 更后的已清终态**遮蔽不了**先前未清责任
+⇒ `the run whose resource never settled must keep its slot`；
+**R2a** READY 必须由**当前票**的事件支持（同 epoch 内关了但从未发布的 run 仍持有该票）⇒ `…must not stand on an unfinished run of its binding`；
+**R2b** 同 epoch 内**真正关掉过写租约**的票仍被持有（**较早** admitted **不**越过**较晚** end-write）⇒ `…must not stand on a closed write of its binding`；
+**R2c** 状态声称的绑定必须是**历史装上的**那一个；
+**R3** UNKNOWN 槽从未发布 ⇒ publication 必须 NONE；
+**R4** **真合格**（`metadata_ok` true）却从未被发布的 run ⇒ 其发布**真开始过**，槽不得声称 NONE
+⇒ `the publication of that run really started and it never completed`（⇒ 真未合格的 CLEAN/NONE **不被**误判为 PENDING ✓）；
+**R5** UNKNOWN 必须有**非空白**的原因（`strip()` 后仍有内容）⇒ `an unknown resource must keep the reason of that responsibility`。
+
+**四项 finding**：P078-01 A（更早未清责任被更晚终态遮蔽）与 B（在途 run 丢槽）由 **R1** 关闭；
+P078-02 A（同票失败借空槽或未证摘要）与 B（借较早 admitted 越过较晚 end-write）由 **R2** 关闭；
+P078-03（伪 NONE 的未完成发布）由 **R4** 关闭；P078-04（纯空白原因）由 **R5** 关闭 ✓。
+
+**测试**：admission **283 → 289**（新增 **6**）、handoff **158 → 162**（新增 **4**），对 HEAD **removed = []** ✓；
+旧名未删、旧断言未放宽、旧证据未改写 ✓。
+新增 helper 一律**按实际 run + 预约区间 + anchor 对应**选记录（**不取第一条**）✓；
+所有“不得新增”断言**按受测 run 限定**或用**拒前后字节比较** ✓（**没有**整条历史的无 run-starting 断言 ✓）；
+actual 一律在 `finally` 恢复**之前**采集、基准是**注入后**的字节 ✓；
+在途用例**先恢复 authority 再释放 gate**，使 run 在它期待的字节上真实结束，`finally` 释放并 join，**不留后台线程** ✓；
+**没有** `UNKNOWN_RESOURCE_HOLLS_RESPONSIBILITY`（静态全文核）✓。
+
+## 83.2 静态核查
+
+四文件 AST + compile 通过（`-I -S -B`，**不落 pycache**）✓；磁盘 **零** bytecode ✓；
+`symtable` 递归未定义 global 四文件 **[]**（**先自证能失败**）✓；类内重名 **[]** ✓（本轮曾出现一个重复 helper，已删除并复查 ✓）；
+两端共用函数 common **37 → 40** / identical **28 → 31**（新增四个 helper 并改写 `authority_history_problems`，**两端逐字节相同**）✓；
+九个本就不同的函数名单**未变** ✓；`commit_event` 签名**未变** ⇒ 37 个 wrapper 仍透传 ✓；
+发布路径五道专用首拒 → 同 prefix 预约门 → 产物 → actualappend 独立重读的顺序**未动** ✓。
+
+## 83.3 剩下什么与限制
+
+本节新增字节**动态全 NOT_RUN** ⇒ **不是 PASS** ✓；**不自行运行 079、不生成 capture**，
+待 MAIN 静态核完再发具名 grant ✓；**L2 仍 REQUEST_CHANGES** ✓。
+**如实标注**：全部“真实首拒预期”与每一条新断言都是**静态**结论：新用例**从未被观测过**，
+既有 283/158 是否仍绿**未由本轮观测** ⇒ 079 之前一律按 `NOT_RUN` 对待 ✓。
+**不把假设说成证明**：R1 **遍历 prefix 全部 run** ⇒ “后来的已清终态遮蔽先前未清责任”**已关闭**；
+但关系**只覆盖冻结事件字段能证明的事实**（预约/在途/终态/发布/换绑/关租约）——
+某事实若无法由这些字段证明，本轮**报告该不足**并**保守拒绝**，**不伪造历史、不自动修状态、不忽略错误** ✓；
+**如实标注**：R2c 依赖 rebind 事件的 `new_release_sha256`，而**第一张票的绑定没有 rebind 事件**
+⇒ 该检查在无 rebind 时**不成立**（不据此判错）✓。
+
+## 83.4 摘要
+
+见交还正文（**六路径最终摘要**）✓。

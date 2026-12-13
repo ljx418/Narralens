@@ -1,4 +1,6 @@
-import { canonicalDraftJson, digestBytes, draftCheck, planNativeDraft } from '../render/native-draft-plan.js';
+import { canonicalDraftJson, digestBytes, draftCheck, checkShotMediaFact, NativeDraftError, planNativeDraft } from '../render/native-draft-plan.js';
+import { validateAgentDefinition } from '../../contracts/agent-driven-validator.js';
+import type { SubtitleCue } from '../../contracts/agent-driven-types.js';
 import type { NativeDraftAsset, NativeDraftRequest } from '../render/assembly-ports.js';
 
 /** Personal V1 preparation. These facts are inputs to the existing native draft,
@@ -29,6 +31,9 @@ export interface PersonalVisual {
   /** A registered video or an image already converted to a registered video. */
   readonly asset_id: string | null;
   readonly concept_text: string;
+  /** The explicit shot duration at 30fps. Leaving it out for every shot of a section
+   * keeps the legacy even split; one explicit shot makes the whole section explicit. */
+  readonly duration_frames?: number;
 }
 
 export interface PersonalDraftInput {
@@ -37,6 +42,9 @@ export interface PersonalDraftInput {
   readonly approved_outline_sha256: string;
   readonly narration_segments: readonly NarrationSegmentFact[];
   readonly visuals: readonly PersonalVisual[];
+  /** The independent subtitle cues of the whole film, in the public contract shape.
+   * They are planned intervals, never a speech alignment claim. */
+  readonly subtitle_cues?: readonly SubtitleCue[];
   readonly narration_asset_id: string;
   readonly assets: readonly NativeDraftAsset[];
   readonly project_id: string;
@@ -63,6 +71,13 @@ export function personalOutlineDigest(outline: PersonalOutline): string {
 /** Pure preparation: the assembler still verifies asset bytes/rights; only the
  * existing Coordinator may adopt its result, and export uses a committed snapshot. */
 export function compilePersonalDraft(input: PersonalDraftInput): NativeDraftRequest {
+  return compileMeasuredDraft(input,60*30,180*30);
+}
+/** Same native format and measured audio binding, with the registered research limit. */
+export function compileResearchDraft(input: PersonalDraftInput): NativeDraftRequest {
+  return compileMeasuredDraft(input,1,108000);
+}
+function compileMeasuredDraft(input: PersonalDraftInput,minFrames:number,maxFrames:number): NativeDraftRequest {
   const value = structuredClone(input);
   draftCheck(personalOutlineDigest(value.outline) === value.approved_outline_sha256, 'The outline changed after confirmation');
   draftCheck(Array.isArray(value.narration_segments) && Array.isArray(value.visuals), 'Missing narration or visual facts');
@@ -86,23 +101,57 @@ export function compilePersonalDraft(input: PersonalDraftInput): NativeDraftRequ
     width: 1920, height: 1080, assets: value.assets, narration_asset_id: value.narration_asset_id,
     script: { kind: 'script', paragraphs: [] }, storyboard: { kind: 'storyboard', fps: 30, shots: [] },
   };
+  // The cues are a public contract fact: their shape is settled before any local
+  // rule of this layer, and a malformed one is the contract's own refusal.
+  if (value.subtitle_cues !== undefined) {
+    if (!Array.isArray(value.subtitle_cues)) throw new NativeDraftError('INVALID_DRAFT', 'Invalid Script, Storyboard or registry facts');
+    for (const cue of value.subtitle_cues) {
+      try { validateAgentDefinition('SubtitleCue', cue); }
+      catch { throw new NativeDraftError('INVALID_DRAFT', 'Invalid Script, Storyboard or registry facts'); }
+    }
+    request.storyboard.subtitle_cues = value.subtitle_cues.map(cue => ({ ...cue }));
+  }
+  // The registry facts are read here for the media fact of an explicit shot. A
+  // malformed registry is the plan layer's own refusal and is not softened here.
+  if (!Array.isArray(value.assets)) throw new NativeDraftError('INVALID_DRAFT', 'Invalid Script, Storyboard or registry facts');
+  const registryWellFormed = value.assets.every(asset => asset !== null && typeof asset === 'object');
+  const assetsById = new Map(registryWellFormed ? value.assets.map(asset => [asset.asset_id, asset]) : []);
   for (const section of value.outline.sections) {
     const segment = narration.get(section.section_id)!;
     draftCheck(segment.text_sha256 === digestBytes(section.narration), 'Narration was synthesized from a different script');
     const shots = value.visuals.filter(v => v.section_id === section.section_id);
-    draftCheck(shots.length > 0 && segment.duration_frames >= shots.length, 'Each section needs visuals with nonzero durations');
+    draftCheck(shots.length > 0, 'Each section needs visuals with nonzero durations');
+    const explicit = shots.filter(shot => shot.duration_frames !== undefined);
+    if (explicit.length > 0) {
+      // One explicit shot makes the whole section explicit: no mixed timing, no
+      // automatic remainder, no trimmed or stretched audio.
+      draftCheck(explicit.length === shots.length, 'Explicit shot durations must cover the measured section exactly');
+      for (const shot of shots) {
+        const frames = shot.duration_frames!;
+        draftCheck(Number.isSafeInteger(frames) && frames > 0, 'Explicit shot durations must cover the measured section exactly');
+      }
+      // The media fact of every explicit shot is settled before the sum, so the
+      // plan layer does not report it after this layer's own rule. A malformed
+      // registry is left to the plan layer, which owns that refusal.
+      if (registryWellFormed) for (const shot of shots) checkShotMediaFact({ asset_id: shot.asset_id, duration_frames: shot.duration_frames! }, assetsById);
+      const measured = shots.reduce((sum, shot) => sum + shot.duration_frames!, 0);
+      draftCheck(measured === segment.duration_frames, 'Explicit shot durations must cover the measured section exactly');
+    } else {
+      draftCheck(segment.duration_frames >= shots.length, 'Each section needs visuals with nonzero durations');
+    }
     request.script.paragraphs.push({ paragraph_id: section.section_id, text: section.narration });
-    const base = Math.floor(segment.duration_frames / shots.length);
-    const remainder = segment.duration_frames % shots.length;
+    const base = explicit.length > 0 ? 0 : Math.floor(segment.duration_frames / shots.length);
+    const remainder = explicit.length > 0 ? 0 : segment.duration_frames % shots.length;
     shots.forEach((shot, index) => request.storyboard.shots.push({
       shot_id: shot.shot_id, paragraph_id: section.section_id, asset_id: shot.asset_id,
-      duration_frames: base + (index < remainder ? 1 : 0),
-      // Keep the section caption visible across visual cuts. This is section
-      // timing from measured speech, not a claim of word-level alignment.
-      caption: section.narration, concept_text: shot.concept_text,
+      duration_frames: explicit.length > 0 ? shot.duration_frames! : base + (index < remainder ? 1 : 0),
+      // With independent cues the film has exactly one subtitle source: the cues.
+      // Without them the section caption stays visible across the visual cuts.
+      // This is section timing from measured speech, not a claim of word-level alignment.
+      caption: value.subtitle_cues !== undefined ? '' : section.narration, concept_text: shot.concept_text,
     }));
   }
   const plan = planNativeDraft(request);
-  draftCheck(plan.totalFrames >= 60 * 30 && plan.totalFrames <= 180 * 30, 'Personal V1 requires a measured 60–180 second film');
+  draftCheck(plan.totalFrames >= minFrames && plan.totalFrames <= maxFrames, maxFrames===5400?'Personal V1 requires a measured 60–180 second film':'Research V1 requires measured positive duration up to one hour');
   return request;
 }

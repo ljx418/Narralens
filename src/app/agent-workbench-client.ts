@@ -1,6 +1,11 @@
 import type {
+  ChapterIndexRead,
   Context,
   Delivery,
+  FeedbackAnchorTarget,
+  FeedbackCreateOutput,
+  FeedbackRead,
+  FeedbackResolveOutput,
   HealthRead,
   Meta,
   ReviewDecision,
@@ -10,10 +15,25 @@ import type {
   ReviewPart,
   Workflow,
 } from "../contracts/agent-driven-types.js";
+// NL-013 D-06: the chapter feedback DTOs are not part of the nine static browser
+// validators, so their shape is checked here, in the browser, before anything is shown.
+import {
+  readChapterIndexRead,
+  readFeedbackCreateOutput,
+  readFeedbackRead,
+  readFeedbackResolveOutput,
+} from "./feedback-contract.js";
 // The frozen agent contract's own validator. The app does not keep a second copy of the
 // DTO rules: it asks the contract, and an answer that does not satisfy the contract is
 // refused instead of being cast into the shape the panel would like.
 import { validateAgentDefinition } from "../contracts/agent-workbench-validator.js";
+import {
+  validateCoverCandidateDescriptor,
+  validateCoverSupplementReceipt,
+  type CoverCandidateDescriptorV1,
+  type CoverSupplementReceiptV1,
+} from "../contracts/cover-candidate.js";
+import type {WorkflowRoutePorts, WorkflowRouteVersion} from "../contracts/workflow-route-contract.js";
 // The public prepared-preview DTOs: one definition, owned by the contract.
 import type {
   PreparedPreviewMediaFactsV1,
@@ -55,6 +75,119 @@ export type AgentWorkbenchSurface = "agent.v1" | "local-assets.v1" | "workbench.
 /** The transport this client speaks over: one closed call. */
 export interface WorkbenchUiTransport {
   call(surface: string, operation: string, input: unknown, signal?: AbortSignal): Promise<unknown>;
+}
+
+/**
+ * The creator handoff note of one delivery, exactly as the Host rendered it.
+ *
+ * `markdown` is the public note: it carries no path, no credential and no download
+ * reference, and it is what a creator receives.
+ */
+export interface DeliveryHandoffNote {
+  readonly format: "narralens.delivery-handoff-note@1";
+  readonly project_id: string;
+  readonly job_id: string;
+  readonly snapshot_id: string;
+  readonly delivery_id: string | null;
+  readonly filename: string;
+  readonly markdown: string;
+  readonly handoff_digest: string;
+}
+
+/**
+ * The descriptor of one attachment of a published delivery.
+ *
+ * It carries the file's own name, type, length and digest — the package's facts, never
+ * a path — and the reference the bytes are fetched under. The reference is an
+ * identifier and not a credential: the Host proves the delivery, the owner and the
+ * package again when the bytes are opened.
+ */
+export interface DeliveryAttachmentDescriptor {
+  readonly format: "narralens.delivery-attachment-descriptor@1";
+  readonly project_id: string;
+  readonly job_id: string;
+  readonly attachment_id: string;
+  readonly ref: string;
+  readonly name: string;
+  readonly content_type: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  /** The role the package records, or null when it records none. */
+  readonly role: string | null;
+  readonly delivery_id: string;
+  readonly snapshot_id: string;
+}
+
+/**
+ * What one personal cover package request answers.
+ *
+ * It is the receipt of the request, not a commit: the Host published the package and
+ * named the candidate set the package holds. The generation is the HOST's own fact —
+ * it comes from the run's own review history, and the client never asks for a
+ * generation and never names one — so a receipt that carries a generation is a fact
+ * about the run, not about the request.
+ */
+export interface PersonalCoverPackageReceipt {
+  readonly format: "narralens.personal-cover-package@1";
+  readonly project_id: string;
+  readonly run_id: string;
+  readonly package_id: string;
+  readonly package_version: number;
+  readonly package_digest: string;
+  readonly candidate_set_id: string;
+  readonly candidate_set_digest: string;
+  readonly candidate_set_version: number;
+  readonly generation: number;
+  readonly candidate_generation: number;
+  readonly previous_package_id: string | null;
+}
+
+/**
+ * One narration candidate of this project.
+ *
+ * A candidate is only a candidate: the bytes sit in the Host's reserved directory of
+ * the configured local-material root, where the existing local-asset entry can
+ * enumerate them and the operator confirms the import. The answer carries a relative
+ * path, a duration, digests and the synthetic marker — never an absolute path, a
+ * reference sample, a credential or an upstream message.
+ */
+export interface NarrationCandidate {
+  readonly format: "narralens.narration-candidate@1";
+  readonly project_id: string;
+  readonly work_unit_id: string;
+  readonly state: "ready" | "pending";
+  readonly request_sha256: string;
+  readonly replayed_submission: boolean | null;
+  readonly human_voice_quality_accepted: false;
+  readonly candidate: {
+    readonly relative_path: string;
+    readonly sha256: string;
+    readonly bytes: number;
+    readonly duration_seconds: number;
+    readonly kind: "audio";
+    readonly recording_origin: "synthetic";
+  } | null;
+  readonly next_action: "confirm_import" | "resume_same_work_unit";
+}
+
+/**
+ * The read-only reconciliation of one narration work unit.
+ *
+ * `unrecorded` proves nothing was submitted for the key, `awaiting_receipt` is the window
+ * in which a submission may or may not have been accepted upstream, and `accepted` means
+ * an attributable task is recorded. The answer carries no narration content, no binding
+ * and no upstream identifier.
+ */
+export interface NarrationCandidateStatus {
+  readonly format: "narralens.narration-candidate-status@1";
+  readonly project_id: string;
+  readonly work_unit_id: string;
+  readonly state: "unrecorded" | "awaiting_receipt" | "accepted";
+  readonly next_action: "restart_same_work_unit" | "read_again" | "resume_same_work_unit";
+  /** The short public digest of the Host's current narration binding, or `null` when the
+   * Host has no narration configuration at all. A record that already exists stays
+   * readable then, so reconciliation is never lost because the provider was switched off. */
+  readonly configuration_generation: string | null;
 }
 
 /** The frozen source kinds that carry a URI. */
@@ -622,6 +755,132 @@ export class AgentWorkbenchClient {
     const delivery=validateDefinition<Delivery>('Delivery',body,'INVALID_DELIVERY');
     if(delivery.project_id!==this.projectId||delivery.job_id!==jobId)throw new Error('INVALID_DELIVERY');return delivery;
   }
+  /**
+   * The creator handoff note of one ready delivery.
+   *
+   * The browser sends the Job id and nothing else: no path, no manifest, no digest. The
+   * Host reads the delivery through the reader `delivery.read` already uses, so a
+   * delivery that is not ready — or not this job's — answers NOT_FOUND and the note is
+   * never produced. The answer is checked here as well: a note for another project or
+   * another job, or one that is not the reviewed shape, is refused rather than downloaded.
+   */
+  async readDeliveryHandoff(jobId:string,signal?:AbortSignal):Promise<DeliveryHandoffNote>{
+    if(!ID_PATTERN.test(jobId))throw new Error('INVALID_JOB_ID');
+    const body=await this.#call<unknown>('workbench.v1','delivery.handoff.read',{job_id:jobId},signal);
+    if(body===null||typeof body!=='object'||Array.isArray(body))throw new Error('INVALID_DELIVERY_HANDOFF');
+    const note=body as Record<string,unknown>;
+    if(Object.keys(note).sort().join(',')!=='delivery_id,filename,format,handoff_digest,job_id,markdown,project_id,snapshot_id')throw new Error('INVALID_DELIVERY_HANDOFF');
+    if(note['format']!=='narralens.delivery-handoff-note@1'||typeof note['markdown']!=='string'||note['markdown'].length===0
+      ||typeof note['filename']!=='string'||typeof note['snapshot_id']!=='string'
+      ||(note['delivery_id']!==null&&typeof note['delivery_id']!=='string')
+      ||typeof note['handoff_digest']!=='string'||!/^[a-f0-9]{64}$/.test(note['handoff_digest']))throw new Error('INVALID_DELIVERY_HANDOFF');
+    if(note['project_id']!==this.projectId||note['job_id']!==jobId)throw new Error('INVALID_DELIVERY_HANDOFF');
+    return note as unknown as DeliveryHandoffNote;
+  }
+  /**
+   * Describe one attachment of a ready delivery.
+   *
+   * The browser sends the Job id and the attachment id and nothing else: no file name,
+   * no path, no type. The answer is checked field by field — an answer that is not the
+   * reviewed shape, that names another project or another Job, or that carries a name
+   * that could be a path, is refused rather than shown.
+   */
+  async readDeliveryAttachment(jobId:string,attachmentId:string,signal?:AbortSignal):Promise<DeliveryAttachmentDescriptor>{
+   if(!ID_PATTERN.test(jobId))throw new Error('INVALID_JOB_ID');
+   if(!ID_PATTERN.test(attachmentId))throw new Error('INVALID_ATTACHMENT_ID');
+   const body=await this.#call<unknown>('workbench.v1','delivery.attachment.describe',{job_id:jobId,attachment_id:attachmentId},signal);
+   if(body===null||typeof body!=='object'||Array.isArray(body))throw new Error('INVALID_DELIVERY_ATTACHMENT');
+   const value=body as Record<string,unknown>;
+   if(Object.keys(value).sort().join(',')!=='attachment_id,bytes,content_type,delivery_id,format,job_id,name,project_id,ref,role,sha256,snapshot_id')throw new Error('INVALID_DELIVERY_ATTACHMENT');
+   const name=value['name'];
+   if(value['format']!=='narralens.delivery-attachment-descriptor@1'||value['project_id']!==this.projectId||value['job_id']!==jobId
+     ||value['attachment_id']!==attachmentId||typeof name!=='string'||name.length===0||name.length>128
+     ||name.includes('/')||name.includes('\\')||name==='.'||name==='..'
+     ||typeof value['content_type']!=='string'||value['content_type'].length===0
+     ||!Number.isSafeInteger(value['bytes'])||(value['bytes'] as number)<0
+     ||typeof value['sha256']!=='string'||!/^[a-f0-9]{64}$/.test(value['sha256'] as string)
+     ||typeof value['ref']!=='string'||!/^att_[A-Za-z0-9_-]{1,200}$/.test(value['ref'] as string)
+     ||(value['role']!==null&&typeof value['role']!=='string')
+     ||typeof value['delivery_id']!=='string'||typeof value['snapshot_id']!=='string')throw new Error('INVALID_DELIVERY_ATTACHMENT');
+   return value as unknown as DeliveryAttachmentDescriptor;
+  }
+  /**
+   * Prepare one narration candidate for this project.
+   *
+   * The browser sends the work unit and the narration text and nothing else: no project,
+   * no service address, no voice, no path. The Host checks ownership and its own
+   * configuration, and answers either a candidate the operator may confirm through the
+   * existing local-material entry, or `pending` for a task that is still running — in
+   * which case the SAME work unit is resumed and nothing is submitted twice.
+   */
+  async prepareNarrationCandidate(workUnitId: string, text: string, signal?: AbortSignal): Promise<NarrationCandidate> {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(workUnitId) || typeof text !== "string" || text.length < 1 || text.length > 6000) {
+      throw new Error("INVALID_NARRATION_CANDIDATE_REQUEST");
+    }
+    const body = await this.#call<unknown>("workbench.v1", "narration.candidate.prepare", { work_unit_id: workUnitId, text }, signal);
+    if (body === null || typeof body !== "object" || Array.isArray(body)) throw new Error("INVALID_NARRATION_CANDIDATE");
+    const value = body as Record<string, unknown>;
+    if (Object.keys(value).sort().join(",") !== "candidate,format,human_voice_quality_accepted,next_action,project_id,replayed_submission,request_sha256,state,work_unit_id") {
+      throw new Error("INVALID_NARRATION_CANDIDATE");
+    }
+    const state = value["state"];
+    if (value["format"] !== "narralens.narration-candidate@1" || (state !== "ready" && state !== "pending")
+      || value["project_id"] !== this.projectId || value["work_unit_id"] !== workUnitId
+      || typeof value["request_sha256"] !== "string" || !/^[a-f0-9]{64}$/.test(value["request_sha256"])
+      || value["human_voice_quality_accepted"] !== false
+      || (value["replayed_submission"] !== null && typeof value["replayed_submission"] !== "boolean")
+      || value["next_action"] !== (state === "ready" ? "confirm_import" : "resume_same_work_unit")) {
+      throw new Error("INVALID_NARRATION_CANDIDATE");
+    }
+    const candidate = value["candidate"];
+    if (state === "pending") {
+      if (candidate !== null) throw new Error("INVALID_NARRATION_CANDIDATE");
+    } else {
+      if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) throw new Error("INVALID_NARRATION_CANDIDATE");
+      const item = candidate as Record<string, unknown>;
+      const path = item["relative_path"];
+      if (Object.keys(item).sort().join(",") !== "bytes,duration_seconds,kind,recording_origin,relative_path,sha256"
+        || typeof path !== "string" || path.length === 0 || path.startsWith("/") || path.includes("\\") || path.split("/").some((part) => part === "" || part === "." || part === "..")
+        || typeof item["sha256"] !== "string" || !/^[a-f0-9]{64}$/.test(item["sha256"])
+        || !Number.isSafeInteger(item["bytes"]) || (item["bytes"] as number) < 1
+        || typeof item["duration_seconds"] !== "number" || !Number.isFinite(item["duration_seconds"]) || (item["duration_seconds"] as number) <= 0
+        || item["kind"] !== "audio" || item["recording_origin"] !== "synthetic") {
+        throw new Error("INVALID_NARRATION_CANDIDATE");
+      }
+    }
+    return value as unknown as NarrationCandidate;
+  }
+
+  /**
+   * Read the Host's own record of one narration work unit.
+   *
+   * The browser sends the work unit and nothing else. The Host reads its durable ledger
+   * and answers `unrecorded`, `awaiting_receipt` or `accepted`: no voice-service request,
+   * no write and no repair happen on this path, so it is safe to call as often as needed
+   * after a lost answer.
+   */
+  async readNarrationCandidateStatus(workUnitId: string, signal?: AbortSignal): Promise<NarrationCandidateStatus> {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(workUnitId)) {
+      throw new Error("INVALID_NARRATION_CANDIDATE_REQUEST");
+    }
+    const body = await this.#call<unknown>("workbench.v1", "narration.candidate.read", { work_unit_id: workUnitId }, signal);
+    if (body === null || typeof body !== "object" || Array.isArray(body)) throw new Error("INVALID_NARRATION_CANDIDATE_STATUS");
+    const value = body as Record<string, unknown>;
+    if (Object.keys(value).sort().join(",") !== "configuration_generation,format,next_action,project_id,state,work_unit_id") {
+      throw new Error("INVALID_NARRATION_CANDIDATE_STATUS");
+    }
+    const state = value["state"];
+    if (value["format"] !== "narralens.narration-candidate-status@1" || value["project_id"] !== this.projectId
+      || value["work_unit_id"] !== workUnitId
+      || (state !== "unrecorded" && state !== "awaiting_receipt" && state !== "accepted")
+      || value["next_action"] !== (state === "unrecorded" ? "restart_same_work_unit" : state === "awaiting_receipt" ? "read_again" : "resume_same_work_unit")
+      || (value["configuration_generation"] !== null
+        && (typeof value["configuration_generation"] !== "string" || !/^[a-f0-9]{16}$/.test(value["configuration_generation"])))) {
+      throw new Error("INVALID_NARRATION_CANDIDATE_STATUS");
+    }
+    return value as unknown as NarrationCandidateStatus;
+  }
+
   /** The project's workflow. */
   async readWorkflow(signal?: AbortSignal): Promise<Workflow> {
     const value = await this.#call<unknown>("agent.v1", "workflow.read", { project_id: this.projectId }, signal);
@@ -645,6 +904,110 @@ export class AgentWorkbenchClient {
     if (document_.run_id !== runId) throw new Error("INVALID_REVIEW_PACKAGE");
     if (document_.package_id !== packageId) throw new Error("INVALID_REVIEW_PACKAGE");
     return document_;
+  }
+
+  /**
+   * The cover candidates of the cover package under review.
+   *
+   * The caller names the package and its version and nothing else: the project, the
+   * principal and the owner session come from the trusted UI delegate on the Host side,
+   * and the candidate set is the one the PACKAGE named. The answer is checked against
+   * the frozen public shape, so an answer this app does not know is refused rather
+   * than shown.
+   */
+  async readCoverCandidates(input: {
+    readonly run_id: string;
+    readonly package_id: string;
+    readonly package_version: number;
+  }, signal?: AbortSignal): Promise<CoverCandidateDescriptorV1> {
+    const value = await this.#call<unknown>("workbench.v1", "cover.candidate.read", {
+      run_id: input.run_id,
+      package_id: input.package_id,
+      package_version: input.package_version,
+    }, signal);
+    return validateCoverCandidateDescriptor(value);
+  }
+
+  /**
+   * Ask the Host for the cover package of one run.
+   *
+   * The caller names the RUN and nothing else: no path, no candidate, no digest, no
+   * binding, no generation and no idempotency key. The project, the principal and the
+   * owner session come from the Host's own delegate, and every fact of the request —
+   * the run, the trusted sample, the accepted adoption, the committed source — is read
+   * by the Host itself. The Host refuses when the run is not the personal profile, when
+   * the sample was not accepted on the trusted surface, or when the run is over.
+   *
+   * The answer is checked field by field: an answer that is not the published shape, or
+   * that names another project or another run, is refused rather than shown.
+   *
+   * The transport is the panel's own: the closed UI RPC over the Gateway, same-origin,
+   * with the independent UI proof. No second credential and no second route.
+   */
+  async requestCoverPackage(runId: string, signal?: AbortSignal): Promise<PersonalCoverPackageReceipt> {
+    if (!ID_PATTERN.test(runId)) throw new Error("INVALID_RUN_ID");
+    const value = await this.#call<unknown>("workbench.v1", "cover.packaging.request", {
+      run_id: runId,
+    }, signal);
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    const receipt = value as Record<string, unknown>;
+    if (Object.keys(receipt).sort().join(",") !== [
+      "candidate_generation", "candidate_set_digest", "candidate_set_id", "candidate_set_version",
+      "format", "generation", "package_digest", "package_id", "package_version",
+      "previous_package_id", "project_id", "run_id",
+    ].join(",")) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (receipt["format"] !== "narralens.personal-cover-package@1") throw new Error("INVALID_COVER_PACKAGE");
+    // The receipt is about THIS project and THIS run: an answer that names another one
+    // is not the answer to this question.
+    if (receipt["project_id"] !== this.projectId) throw new Error("INVALID_COVER_PACKAGE");
+    if (receipt["run_id"] !== runId) throw new Error("INVALID_COVER_PACKAGE");
+    if (typeof receipt["package_id"] !== "string" || !ID_PATTERN.test(receipt["package_id"])) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (!Number.isSafeInteger(receipt["package_version"]) || (receipt["package_version"] as number) < 1) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (typeof receipt["package_digest"] !== "string" || !/^[a-f0-9]{64}$/.test(receipt["package_digest"])) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (typeof receipt["candidate_set_id"] !== "string" || !/^[a-f0-9]{32}$/.test(receipt["candidate_set_id"])) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (typeof receipt["candidate_set_digest"] !== "string" || !/^[a-f0-9]{64}$/.test(receipt["candidate_set_digest"])) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (!Number.isSafeInteger(receipt["candidate_set_version"]) || (receipt["candidate_set_version"] as number) < 1) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (!Number.isSafeInteger(receipt["generation"]) || (receipt["generation"] as number) < 0) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    if (!Number.isSafeInteger(receipt["candidate_generation"]) || (receipt["candidate_generation"] as number) < 0) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    const previous = receipt["previous_package_id"];
+    if (previous !== null && (typeof previous !== "string" || !ID_PATTERN.test(previous))) {
+      throw new Error("INVALID_COVER_PACKAGE");
+    }
+    return receipt as unknown as PersonalCoverPackageReceipt;
+  }
+
+  /** Explicitly publish the already accepted personal cover as an immutable project
+   * snapshot supplement. This is intentionally separate from decideReview(): a review
+   * decision never advances the active snapshot or delivery. */
+  async publishCoverSupplement(runId: string, signal?: AbortSignal): Promise<CoverSupplementReceiptV1> {
+    if (!ID_PATTERN.test(runId)) throw new Error("INVALID_RUN_ID");
+    const receipt = validateCoverSupplementReceipt(await this.#call<unknown>(
+      "workbench.v1", "cover.supplement.publish", { run_id: runId }, signal,
+    ));
+    if (receipt.project_id !== this.projectId || receipt.run_id !== runId) {
+      throw new Error("COVER_SUPPLEMENT_SCOPE_MISMATCH");
+    }
+    return receipt;
   }
 
   /**
@@ -697,12 +1060,161 @@ export class AgentWorkbenchClient {
     return decision;
   }
 
+  /* ------------------------------------------------------------------------------------ */
+  /* NL-013 D-06 · the chapter feedback loop                                                 */
+  /* ------------------------------------------------------------------------------------ */
+
+  /**
+   * The chapter index of the CURRENT committed snapshot.
+   *
+   * The index is the Host's own reading of the committed bytes: the caller names the
+   * run and nothing else. A refusal is a refusal with a named reason, not an empty
+   * directory, and the answer is checked against the run it was asked for.
+   */
+  async readChapterIndex(runId: string, signal?: AbortSignal): Promise<ChapterIndexRead> {
+    const value = await this.#call<unknown>("agent.v1", "chapter.index.read", {
+      project_id: this.projectId,
+      run_id: runId,
+    }, signal);
+    const read = readChapterIndexRead(value);
+    if (read.project_id !== this.projectId || read.run_id !== runId) {
+      throw new Error("CHAPTER_INDEX_MISMATCH");
+    }
+    return read;
+  }
+
+  /**
+   * The stored feedback facts of this project, with the current projection of each one.
+   *
+   * The facts are the persistent ones — the original text, the original version and the
+   * original target — and the projection is what the CURRENT committed snapshot says
+   * about them now. A fact whose target no longer resolves is still returned, with the
+   * reason it is stale; it is never replaced by a nearby one.
+   */
+  async readFeedback(
+    input: {
+      readonly run_id?: string | null;
+      readonly after_feedback_id?: string | null;
+      readonly limit?: number | null;
+    } = {},
+    signal?: AbortSignal,
+  ): Promise<FeedbackRead> {
+    const value = await this.#call<unknown>("agent.v1", "feedback.read", {
+      project_id: this.projectId,
+      ...(input.run_id === undefined ? {} : { run_id: input.run_id }),
+      ...(input.after_feedback_id === undefined ? {} : { after_feedback_id: input.after_feedback_id }),
+      ...(input.limit === undefined ? {} : { limit: input.limit }),
+    }, signal);
+    const read = readFeedbackRead(value);
+    const wanted = input.run_id ?? null;
+    for (const item of read.items) {
+      if (item.item.feedback.project_id !== this.projectId) throw new Error("FEEDBACK_PROJECT_MISMATCH");
+      /* A read that was asked for one run never answers with another run's feedback:
+         the answer of a previous run must not land on this one. */
+      if (wanted !== null && item.item.feedback.run_id !== wanted) throw new Error("FEEDBACK_RUN_MISMATCH");
+    }
+    return read;
+  }
+
+  /**
+   * Leave one anchored opinion on the current revision.
+   *
+   * The request carries the version it was written against — the snapshot id, the source
+   * digest and the revision — so the Host can refuse it when the project has moved on.
+   * Nothing here decides the outcome of the opinion: it is written, and it stays written.
+   */
+  async createFeedback(input: {
+    readonly meta: Meta;
+    readonly run_id: string;
+    readonly snapshot_id: string;
+    readonly source_digest: string;
+    readonly revision: number;
+    readonly target: FeedbackAnchorTarget;
+    readonly body: string;
+  }): Promise<FeedbackCreateOutput> {
+    if (!isMeta(input.meta)) throw new Error("INVALID_META");
+    const value = await this.#call<unknown>("agent.v1", "feedback.create", {
+      meta: input.meta,
+      project_id: this.projectId,
+      run_id: input.run_id,
+      snapshot_id: input.snapshot_id,
+      source_digest: input.source_digest,
+      revision: input.revision,
+      target: input.target,
+      body: input.body,
+    });
+    const created = readFeedbackCreateOutput(value);
+    const fact = created.item.feedback;
+    /* The answer must be the fact that was asked for: the same project, the same run
+       and the same version. An answer of another version is not a version of this
+       answer, and showing it would hide the fact that the project has moved on. */
+    if (fact.project_id !== this.projectId) throw new Error("FEEDBACK_PROJECT_MISMATCH");
+    if (fact.run_id !== input.run_id) throw new Error("FEEDBACK_RUN_MISMATCH");
+    if (fact.snapshot_id !== input.snapshot_id) throw new Error("FEEDBACK_SNAPSHOT_MISMATCH");
+    if (fact.source_digest !== input.source_digest) throw new Error("FEEDBACK_SOURCE_MISMATCH");
+    if (fact.revision !== input.revision) throw new Error("FEEDBACK_REVISION_MISMATCH");
+    return created;
+  }
+
+  /**
+   * Confirm that one opinion has been handled.
+   *
+   * This is an append-only fact, not a status change: the original opinion is untouched,
+   * and a second resolution of the same opinion is refused by the Host.
+   */
+  async resolveFeedback(input: {
+    readonly meta: Meta;
+    readonly feedback_id: string;
+    readonly resolution_note?: string | null;
+  }): Promise<FeedbackResolveOutput> {
+    if (!isMeta(input.meta)) throw new Error("INVALID_META");
+    const value = await this.#call<unknown>("agent.v1", "feedback.resolve", {
+      meta: input.meta,
+      project_id: this.projectId,
+      feedback_id: input.feedback_id,
+      ...(input.resolution_note === undefined ? {} : { resolution_note: input.resolution_note }),
+    });
+    const resolved = readFeedbackResolveOutput(value);
+    if (resolved.item.feedback.project_id !== this.projectId) throw new Error("FEEDBACK_PROJECT_MISMATCH");
+    if (resolved.item.feedback.feedback_id !== input.feedback_id) throw new Error("FEEDBACK_ID_MISMATCH");
+    return resolved;
+  }
+
   async authorizeRun(run:WorkflowRun,meta:Meta):Promise<RunAuthorization>{
-    if(run.project_id!==this.projectId||run.workflow.template_id!=='personal-short-film'||!isMeta(meta))throw Error('INVALID_RUN_AUTHORIZATION');
+    if(run.project_id!==this.projectId||!['personal-short-film','personal-research-film'].includes(run.workflow.template_id)||!isMeta(meta))throw Error('INVALID_RUN_AUTHORIZATION');
     const value=await this.#call<unknown>('agent.v1','workflow.run.authorize',{meta,project_id:this.projectId,run_id:run.run_id,scope_digest:run.scope_digest,choice:'authorize'});
     const grant=validateDefinition<RunAuthorization>('RunAuthorization',value,'INVALID_RUN_AUTHORIZATION');
     if(grant.scope.project_id!==this.projectId||grant.scope.run_id!==run.run_id||grant.scope_digest!==run.scope_digest||grant.state!=='active'||Date.parse(grant.expires_at)<=Date.now())throw Error('RUN_AUTHORIZATION_MISMATCH');
     return grant;
+  }
+
+  async listWorkflowRoutes(signal?: AbortSignal): Promise<WorkflowRouteVersion[]> {
+    const value = await this.#call<unknown>('workbench.v1', 'workflow.route.list', {}, signal);
+    return validateDefinition<{routes:WorkflowRouteVersion[]}>('WorkflowRouteList', value, 'INVALID_WORKFLOW_ROUTE_LIST').routes;
+  }
+
+  async readWorkflowRoute(templateId: string, version: number): Promise<WorkflowRouteVersion> {
+    const value = await this.#call<unknown>('workbench.v1', 'workflow.route.read', {template_id:templateId,version});
+    const route = validateDefinition<WorkflowRouteVersion>('WorkflowRouteVersion', value, 'INVALID_WORKFLOW_ROUTE');
+    if (route.template_id !== templateId || route.version !== version) throw new Error('WORKFLOW_ROUTE_VERSION_MISMATCH');
+    return route;
+  }
+
+  async saveWorkflowRoute(input: Parameters<WorkflowRoutePorts['workflow.route.save']>[0]): Promise<WorkflowRouteVersion> {
+    const value = await this.#call<unknown>('workbench.v1', 'workflow.route.save', input);
+    const route = validateDefinition<WorkflowRouteVersion>('WorkflowRouteVersion', value, 'INVALID_WORKFLOW_ROUTE');
+    if ((input.template_id !== null && route.template_id !== input.template_id) || route.version !== input.expected_version + 1 || route.published) {
+      throw new Error('WORKFLOW_ROUTE_VERSION_MISMATCH');
+    }
+    return route;
+  }
+
+  async publishWorkflowRoute(input: Parameters<WorkflowRoutePorts['workflow.route.publish']>[0]): Promise<WorkflowRouteVersion> {
+    const value = await this.#call<unknown>('workbench.v1', 'workflow.route.publish', input);
+    const route = validateDefinition<WorkflowRouteVersion>('WorkflowRouteVersion', value, 'INVALID_WORKFLOW_ROUTE');
+    if (route.template_id !== input.template_id || route.version !== input.expected_version ||
+        route.definition_sha256 !== input.definition_sha256 || !route.published) throw new Error('WORKFLOW_ROUTE_VERSION_MISMATCH');
+    return route;
   }
 
   /** The service health. A stale or missing sample is unknown, not ready. */

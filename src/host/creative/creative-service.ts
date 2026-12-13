@@ -17,7 +17,7 @@
  *    returns, so a replayed answer keeps its original timestamp.
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type {
   Artifact,
   ArtifactPut,
@@ -32,10 +32,27 @@ import type {
   Question,
   QuestionAnswer,
   QuestionAnswerPut,
+  QuestionChoice,
   QuestionPut,
 } from "../../contracts/agent-driven-types.js";
-import { validateAgentRouteInput, validateAgentRouteOutput } from "../../contracts/agent-driven-validator.js";
+import { validateAgentDefinition, validateAgentRouteInput, validateAgentRouteOutput } from "../../contracts/agent-driven-validator.js";
+import { authorChainNodeLabels, type ChainAuthoringSkip } from "../render/explainer-chain-authoring.js";
+import type { HostDiagnostics } from "../host-diagnostics.js";
 import { assertIntakeOwner, creativeInputClosure } from "./creative-closure.js";
+import {
+  assertTitleAnswerShape,
+  assertTitleQuestionConforms,
+  assertTitleQuestionContent,
+  assertTitleSettledForConfirmation,
+  assertTitleWritable,
+  deriveTitleQuestionContent,
+  isTitleQuestionId,
+  readTitleFactFromTx,
+  titleQuestionBound,
+  titleQuestionConforms,
+  TITLE_CANDIDATE_QUESTION_ID,
+  type TitleFact,
+} from "./title-authority.js";
 import {
   briefDigest,
   canonicalDigest,
@@ -68,25 +85,35 @@ export const CREATIVE_OPERATIONS = {
 } as const;
 
 export interface CreativeServiceOptions {
+  readonly researchEnabled?:boolean;
   readonly repository: ProductRepository;
   /** The clock, in epoch seconds. Overridable so tests are deterministic. */
   readonly now?: () => number;
   /** MAIN supplies same-transaction ownership/lineage authority before production registration. */
   readonly contentAuthority?: (tx: ProductTransaction, input: ContentDecisionRelay, caller: TrustedCallerContext) => void;
   readonly artifactAuthority?: (tx: ProductTransaction, input: ArtifactPut, caller: TrustedCallerContext, phase: "access" | "write") => void;
+  /**
+   * The Host's own diagnostics. A completion that did not run is recorded here and nowhere
+   * else: the reason never reaches the receipt and never reaches the contract.
+   */
+  readonly diagnostics?: HostDiagnostics;
 }
 
 export class CreativeService {
+  readonly #researchEnabled:boolean;
   readonly #repository: ProductRepository;
   readonly #now: () => number;
   readonly #contentAuthority: CreativeServiceOptions["contentAuthority"];
   readonly #artifactAuthority: CreativeServiceOptions["artifactAuthority"];
+  readonly #diagnostics: CreativeServiceOptions["diagnostics"];
 
   constructor(options: CreativeServiceOptions) {
+    this.#researchEnabled=options.researchEnabled===true;
     this.#repository = options.repository;
     this.#now = options.now ?? nowEpochSeconds;
     this.#artifactAuthority = options.artifactAuthority;
     this.#contentAuthority = options.contentAuthority;
+    this.#diagnostics = options.diagnostics;
   }
 
   /* ------------------------------------------------------------------------------------ */
@@ -238,6 +265,9 @@ export class CreativeService {
    * The row is written here rather than by MAIN's adoption authority because the
    * authority that matters is the caller context itself: only a trusted UI session, which
    * only MAIN's dispatcher can mint, reaches this method.
+   *
+   * The protected title is adjudicated in the same transaction: a brief version whose
+   * title question was prepared waits for the creator to state a title or to skip it.
    */
   async confirmIntake(input: DecisionInput, caller: TrustedCallerContext): Promise<Decision> {
     const request = validateAgentRouteInput("intake.confirm", input);
@@ -273,6 +303,12 @@ export class CreativeService {
       if (request.choice !== "confirm_brief") {
         throw new ProductError("INVALID_REQUEST", "Only a brief confirmation is accepted here");
       }
+      // The title is optional, but a title question that was prepared is not: the
+      // creator has it in front of them and has not settled it yet, and a confirmation
+      // would freeze the version with the title still open - a state the creator could
+      // never answer afterwards. The check reads the same rows the title writes, inside
+      // this transaction, so the two can never interleave.
+      assertTitleSettledForConfirmation(tx, request.intake_id, request.intake_version);
 
       const issuedAt = this.#now();
       const expiresAt = issuedAt + 900;
@@ -325,6 +361,12 @@ export class CreativeService {
   async putQuestion(input: QuestionPut, caller: TrustedCallerContext): Promise<Question> {
     const request = validateAgentRouteInput("question.put", input);
     this.#requireAuthenticated(caller);
+    // The protected identity is checked **before** the idempotency replay: a replay may
+    // never hand the workbench's write to an ordinary session. An ordinary question is
+    // not touched by this check.
+    if (isTitleQuestionId(request.question_id) && !isTrustedUi(caller)) {
+      throw new ProductError("ORIGIN_REJECTED", "The title question is written by the workbench");
+    }
     const digest = contentDigest(request);
 
     return this.#repository.transaction((tx) => {
@@ -362,6 +404,17 @@ export class CreativeService {
       let questionId: string;
       let questionVersion: number;
       let expectedQuestionVersion: number;
+      let content: {
+        prompt: string;
+        kind: "text" | "choice";
+        choices: QuestionChoice[];
+        skip_allowed: boolean;
+      } = {
+        prompt: request.prompt,
+        kind: request.kind,
+        choices: request.choices,
+        skip_allowed: request.skip_allowed,
+      };
       if (request.question_id === null) {
         if (request.expected_question_version !== 0) {
           throw new ProductError("REVISION_CONFLICT", "A new question has to start at version 0");
@@ -369,6 +422,100 @@ export class CreativeService {
         questionId = `q-${randomUUID()}`;
         questionVersion = 1;
         expectedQuestionVersion = 0;
+      } else if (isTitleQuestionId(request.question_id)) {
+        // The protected title question. The workbench writes it, the persisted brief
+        // decides its content, and one brief version carries exactly one of them. The
+        // source was checked before this transaction opened, so a replay can never hand
+        // this write to an ordinary session.
+        // A confirmed brief **version** fixes that version's title. This reads the same
+        // confirmation rows the confirmation writes, inside the writing transaction.
+        assertTitleWritable(tx, request.intake_id, request.expected_intake_version);
+        const brief = validateAgentDefinition<Brief>("Brief", version.content_json);
+        const derived = deriveTitleQuestionContent(brief);
+        assertTitleQuestionContent(request, derived);
+        const titleHead = tx.get("question_head", {
+          intake_id: request.intake_id,
+          intake_version: request.expected_intake_version,
+          question_id: TITLE_CANDIDATE_QUESTION_ID,
+        });
+        if (titleHead !== null) {
+          const row = tx.get("question_version", {
+            intake_id: request.intake_id,
+            intake_version: request.expected_intake_version,
+            question_id: TITLE_CANDIDATE_QUESTION_ID,
+            question_version: titleHead.current_question_version,
+          });
+          if (row === null) {
+            throw new ProductError("REVIEW_STALE", "The title question head has no immutable question");
+          }
+          const stored = row.question_json as Question;
+          const bound = titleQuestionBound(stored, {
+            intakeId: request.intake_id,
+            intakeVersion: request.expected_intake_version,
+            questionVersion: titleHead.current_question_version,
+            inputDigest: request.input_digest,
+          });
+          if (bound && titleQuestionConforms(stored, brief)) {
+            // The same brief version, the same question: preparing again is not a second one.
+            const answerHead = tx.get("answer_head", {
+              intake_id: request.intake_id,
+              intake_version: request.expected_intake_version,
+              question_id: TITLE_CANDIDATE_QUESTION_ID,
+              question_version: titleHead.current_question_version,
+            });
+            let state: Question["state"] = "open";
+            if (answerHead !== null) {
+              const answerRow = tx.get("answer_version", {
+                intake_id: request.intake_id,
+                intake_version: request.expected_intake_version,
+                question_id: TITLE_CANDIDATE_QUESTION_ID,
+                question_version: titleHead.current_question_version,
+                answer_version: answerHead.current_answer_version,
+              });
+              if (answerRow !== null) state = answerRow.skipped === 1 ? "skipped" : "answered";
+            }
+            const question = validateAgentRouteOutput("question.put", {
+              ...row.question_json,
+              state,
+            }) as Question;
+            const receipt = this.#receipt(CREATIVE_OPERATIONS.questionPut, caller, request.meta, digest);
+            tx.recordIdempotency(
+              { kind: "principal", principal_id: caller.principal_id },
+              CREATIVE_OPERATIONS.questionPut,
+              request.meta.idempotency_key,
+              receipt,
+              question,
+            );
+            return question;
+          }
+          // The stored question is not this brief's own: a legacy question that carries
+          // somebody else's labels, or one that is bound to another brief version. It
+          // may not serve as the title. This brief version is still writable - the
+          // freeze above would have refused it - so the canonical candidates are
+          // appended through the ordinary question version path. The old answers are
+          // not inherited: they belong to the old question version, and the head now
+          // points at the new one.
+          if (
+            request.expected_question_version !== 0 &&
+            request.expected_question_version !== titleHead.current_question_version
+          ) {
+            throw new ProductError("REVISION_CONFLICT", "The title question was changed by someone else", {
+              details: {
+                expected: request.expected_question_version,
+                actual: titleHead.current_question_version,
+              },
+            });
+          }
+          questionId = TITLE_CANDIDATE_QUESTION_ID;
+          questionVersion = titleHead.current_question_version + 1;
+          expectedQuestionVersion = titleHead.current_question_version;
+          content = derived;
+        } else {
+          questionId = TITLE_CANDIDATE_QUESTION_ID;
+          questionVersion = 1;
+          expectedQuestionVersion = 0;
+          content = derived;
+        }
       } else {
         questionId = request.question_id;
         const questionHead = tx.get("question_head", {
@@ -394,18 +541,18 @@ export class CreativeService {
         input_digest: request.input_digest,
         question_id: questionId,
         question_version: questionVersion,
-        kind: request.kind,
-        skip_allowed: request.skip_allowed ? 1 : 0,
+        kind: content.kind,
+        skip_allowed: content.skip_allowed ? 1 : 0,
         question_json: {
           question_id: questionId,
           version: questionVersion,
           intake_id: request.intake_id,
           intake_version: request.expected_intake_version,
           input_digest: request.input_digest,
-          prompt: request.prompt,
-          kind: request.kind,
-          choices: request.choices,
-          skip_allowed: request.skip_allowed,
+          prompt: content.prompt,
+          kind: content.kind,
+          choices: content.choices,
+          skip_allowed: content.skip_allowed,
           state: "open",
         },
         created_at: createdAt,
@@ -497,6 +644,34 @@ export class CreativeService {
     return this.#answer(input, caller, "question.answer.ui");
   }
 
+  /**
+   * The controlled title fact of an intake.
+   *
+   * This is the read interface the delivery handoff needs: a title the creator stated
+   * in the workbench, bound to the current brief version and the current question
+   * version - or an honest "not confirmed". It is read from a trusted UI session only,
+   * it never invents a title, and an answer from any other session is not a title.
+   *
+   * The lane's own read of the same fact is `readTitleFactFromTx` in `title-authority.ts`:
+   * a caller that already holds a transaction (the handoff does) reads it there and
+   * keeps its own context validation.
+   */
+  async readTitleFact(
+    input: { intake_id: string },
+    caller: TrustedCallerContext,
+  ): Promise<TitleFact> {
+    this.#requireTrustedUi(caller);
+    return this.#repository.transaction((tx) => {
+      assertIntakeOwner(tx, input.intake_id, caller.principal_id);
+      const head = tx.get("intake_head", { intake_id: input.intake_id });
+      const intakeVersion = head?.current_version ?? 0;
+      if (intakeVersion === 0) {
+        throw new ProductError("NOT_FOUND", "No such brief");
+      }
+      return readTitleFactFromTx(tx, input.intake_id, intakeVersion);
+    });
+  }
+
   async #answer(
     input: QuestionAnswerPut,
     caller: TrustedCallerContext,
@@ -504,6 +679,15 @@ export class CreativeService {
   ): Promise<QuestionAnswer> {
     const request = validateAgentRouteInput(route, input);
     this.#requireAuthenticated(caller);
+    // The protected identity is checked **before** the idempotency replay: a replay may
+    // never hand the workbench's answer to an ordinary session. An ordinary question is
+    // not touched by this check.
+    if (isTitleQuestionId(request.question_id) && route === "question.answer") {
+      throw new ProductError(
+        "ORIGIN_REJECTED",
+        "The title is answered by the workbench, not by the agent",
+      );
+    }
     const digest = contentDigest(request);
 
     return this.#repository.transaction((tx) => {
@@ -524,6 +708,15 @@ export class CreativeService {
         throw new ProductError("REVISION_CONFLICT", "The brief changed after this question was asked", {
           details: { expected: request.expected_intake_version, actual: intakeVersion },
         });
+      }
+
+      if (isTitleQuestionId(request.question_id)) {
+        // The title is the creator's own statement: an ordinary session may not answer
+        // it - that was checked before the replay - and a confirmed brief version has
+        // fixed it for good. The freeze reads the same confirmation rows the
+        // confirmation writes, inside this transaction, and it is scoped to the brief
+        // version: an earlier confirmation does not freeze a later one.
+        assertTitleWritable(tx, request.intake_id, request.expected_intake_version);
       }
 
       const questionHead = tx.get("question_head", {
@@ -549,6 +742,27 @@ export class CreativeService {
       if (question.input_digest !== request.input_digest) {
         throw new ProductError("REVISION_CONFLICT", "The answer is bound to a different brief", {
           details: { expected: question.input_digest, received: request.input_digest },
+        });
+      }
+
+      if (isTitleQuestionId(request.question_id)) {
+        // The question being answered has to be this brief's own title question. A
+        // legacy question - one that carries the title identity but not the candidates
+        // this brief derives - may not answer for the title, and neither may a question
+        // that is bound to another brief version or another brief digest.
+        const version = tx.get("intake_version", {
+          intake_id: request.intake_id,
+          version: request.expected_intake_version,
+        });
+        if (version === null) {
+          throw new ProductError("NOT_FOUND", "No such brief version");
+        }
+        const brief = validateAgentDefinition<Brief>("Brief", version.content_json);
+        assertTitleQuestionConforms(question.question_json as Question, brief, {
+          intakeId: request.intake_id,
+          intakeVersion: request.expected_intake_version,
+          questionVersion: request.question_version,
+          inputDigest: version.input_digest,
         });
       }
 
@@ -849,6 +1063,25 @@ export class CreativeService {
     const request = validateAgentRouteInput("artifact.put", input);
     this.#requireAuthenticated(caller);
     const digest = contentDigest(request);
+    // A storyboard is published as its author wrote it, with one exception: the author names
+    // the node of a chain diagram in the scene's own plan, and the geometry of that node's own
+    // label is the source's own — no author writes it by hand and none may invent it. The
+    // completion below reads that label out of the source and authors it into the explicit
+    // semantic role the chart accent may target. The produced storyboard is what is stored and
+    // what is returned, and a storyboard that selects nothing is stored exactly as it came.
+    //
+    // The completion decides alone, and it may refuse: a board it may not complete is published
+    // byte for byte as it came in. Why it refused is a Host-internal diagnostic and reaches
+    // neither the receipt nor the contract.
+    const completion = request.content.kind === "storyboard"
+      ? authorChainNodeLabels(request.content)
+      : null;
+    if (completion !== null) {
+      for (const skip of completion.skipped) {
+        this.#recordAuthoringSkip(request.meta.correlation_id, skip);
+      }
+    }
+    const content = completion?.board ?? request.content;
 
     return this.#repository.transaction((tx) => {
       this.#artifactAuthority?.(tx, request, caller, "access");
@@ -890,17 +1123,17 @@ export class CreativeService {
       const version = expectedVersion + 1;
       const now = this.#now();
       const createdAt = new Date(now * 1000).toISOString();
-      const contentDigestValue = canonicalDigest(request.content);
+      const contentDigestValue = canonicalDigest(content);
 
       const record: ArtifactVersionRecord = {
         project_id: request.project_id,
         artifact_id: artifactId,
         version,
-        kind: request.content.kind,
+        kind: content.kind,
         schema_version: 1,
         input_digest: request.input_digest,
         content_digest: contentDigestValue,
-        content_json: request.content,
+        content_json: content,
         input_refs_json: request.input_refs,
         created_at: createdAt,
       };
@@ -936,7 +1169,7 @@ export class CreativeService {
         project_id: request.project_id,
         ref: { id: artifactId, version, sha256: contentDigestValue },
         input_digest: request.input_digest,
-        content: request.content,
+        content: content,
         created_at: createdAt,
         input_refs: request.input_refs,
       }) as Artifact;
@@ -956,6 +1189,27 @@ export class CreativeService {
   /* ------------------------------------------------------------------------------------ */
   /* Internals                                                                            */
   /* ------------------------------------------------------------------------------------ */
+
+  /**
+   * Records why a chain scene was not completed, in the Host's own diagnostics.
+   *
+   * The reason is a stable code, and it goes nowhere but the Host's bounded, in-memory ring:
+   * a board that selects nothing, or that cannot be completed, is published as its author
+   * wrote it, and that is the only thing a client may observe. A diagnostic that fails may
+   * never become the failure it describes.
+   */
+  #recordAuthoringSkip(correlationId: string, skip: ChainAuthoringSkip): void {
+    try {
+      this.#diagnostics?.record({
+        correlation_id: correlationId,
+        stage: "creative.artifact.authoring",
+        kind: "ChainAuthoringSkip",
+        message_sha256: createHash("sha256").update(skip.reason, "utf8").digest("hex"),
+        message_redacted: skip.reason,
+        context: { scene_id: skip.scene_id, reason: skip.reason },
+      });
+    } catch { /* a diagnostic may never mask the publication it describes */ }
+  }
 
   /** The `Intake` projection of an intake version. */
   #projectIntake(tx: ProductTransaction, intakeId: string, intakeVersion: number): Intake {
@@ -1015,9 +1269,10 @@ export class CreativeService {
     if (!currentConfirmation) nextActions.push("confirm_brief");
     if (questions.some((question) => question.state === "open")) nextActions.push("answer_questions");
     if (currentConfirmation && !questions.some((question) => question.state === "open")) {
-      nextActions.push("create_project");
+      nextActions.push('intake_profile' in version.content_json && !this.#researchEnabled ? 'wait_research_profile' : 'create_project');
     }
 
+    if('intake_profile' in version.content_json)nextActions.push(this.#researchEnabled?'research_profile_available':'wait_research_profile');
     const intake: Intake = {
       intake_id: intakeId,
       version: intakeVersion,
@@ -1038,6 +1293,12 @@ export class CreativeService {
   }
 
   #assertAnswerShape(request: QuestionAnswerPut, question: QuestionVersionRecord): void {
+    if (isTitleQuestionId(request.question_id)) {
+      // The title has its own bound: a title the creator wrote is a title, not a
+      // paragraph, and it names one of the question's own candidates.
+      assertTitleAnswerShape(request, question.question_json as Question);
+      return;
+    }
     if (request.action === "answer_text") {
       if (request.text === null || request.choice_id !== null) {
         throw new ProductError("INVALID_REQUEST", "A text answer needs text and no choice");
@@ -1131,6 +1392,15 @@ export class CreativeService {
  * project fact, and the run preparation asks for it through the fact port.
  */
 export function assertBriefConsistency(brief: Brief): void {
+  if ('intake_profile' in brief && (canonicalDigest(brief.conversation_content) !== brief.conversation_digest
+      || brief.duration_seconds !== brief.conversation_content.intent.target_duration_seconds)) {
+    throw new ProductError('INVALID_REQUEST', 'Research source content or duration differs from the preserved package');
+  }
+  if ('intake_profile' in brief) {
+    const ids = brief.conversation_content.materials.map(m => m.id);
+    if (new Set(ids).size !== ids.length || brief.conversation_content.draft.outline.some(p => p.material_ids.some(id => !ids.includes(id))))
+      throw new ProductError('INVALID_REQUEST', 'Research source references are not unique or do not resolve');
+  }
   const strategy = brief.content_brief.material_strategy;
   const assets = [...strategy.asset_ids].sort();
   const local = [...brief.local_asset_ids].sort();

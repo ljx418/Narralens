@@ -1,3 +1,4 @@
+import {researchStageInput} from '../creative/research-inputs.js';
 import {personalLocalUse} from './personal-use-policy.js';
 import {asHostResourceError} from '../api-error.js';
 import {createHash} from 'node:crypto';
@@ -19,7 +20,7 @@ import {canonicalJson,canonicalDigest} from '../creative/digest.js';
 import {computeSourceDigest} from '../engine/source-digest-v1.js';
 import {OPENFILM_UPSTREAM_SHA} from '../engine/engine-binding-store.js';
 import {PinnedNativeDraftAssembler} from '../render/native-draft-assembler.js';
-import type {StagedNativeDraft,NativeDraftAsset,PreparedSourceProofPort} from '../render/assembly-ports.js';
+import type {StagedNativeDraft,NativeDraftAsset,NativeDraftCover,PreparedSourceProofPort} from '../render/assembly-ports.js';
 import {runtimeRoot} from './owned-runtime.js';
 import {CreatedPreparedSourceStore} from './created-prepared-source-store.js';
 
@@ -35,7 +36,16 @@ export interface PreparedDraftProofPort extends PreparedSourceProofPort {
 }
 interface AuthorProof {root:string;identity:string;files:readonly {path:string;size:number;sha256:string}[];}
 interface Evidence {task:TaskReservation;lease:TaskLease;author:AuthorProof;assets:readonly LocalAsset[];draft:StagedNativeDraft;}
-interface ProcessorOptions {root:string;vendorRoot:string;protectedRoots:readonly string[];width:number;height:number;boundary?:(point:'before_prepare'|'after_prepare'|'before_record'|'before_finish',task:TaskReservation)=>Promise<void>;}
+interface ProcessorOptions {root:string;vendorRoot:string;protectedRoots:readonly string[];width:number;height:number;boundary?:(point:'before_prepare'|'after_prepare'|'before_record'|'before_finish',task:TaskReservation)=>Promise<void>;
+ /** The ONE confirmed cover of this draft, or null when there is none.
+  *
+  * A cover is a supplement: it never becomes a scene source and its absence is never
+  * a gate. The port is MAIN's to wire: it reads the real confirmation and the frozen
+  * selection of the intake/answer closure. This processor never invents a
+  * confirmation, never takes a path from a request and never reads a cover twice:
+  * the fact it hands to the assembler is the one the staged plan then freezes, and
+  * the staged plan is what the verifier re-proves. */
+ readonly cover?:(task:TaskReservation)=>Promise<NativeDraftCover|null>;}
 const changed=()=>new ProductError('REVISION_CONFLICT','Native preparation facts or bytes changed');
 const unavailable=()=>new ProductError('CAPABILITY_UNAVAILABLE','Native preparation is unavailable');
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
@@ -91,8 +101,8 @@ export class CreatedDraftTaskProcessor implements CreatedTaskProcessor {
   const rows=this.assets.list(task.request.project_id,this.#caller(task));
   for(const asset of expected){if(!rows.some(row=>row.asset_id===asset.asset_id&&canonicalDigest(row)===canonicalDigest(asset)))throw changed();fileHash(this.assets.blobPathForFact(asset),asset.bytes,asset.sha256);}
  }
- async #resolveAssets(task:TaskReservation,brief:Brief,storyboard:Storyboard){
-  const ids=[...new Set([...storyboard.shots.flatMap(s=>s.asset_id?[s.asset_id]:[]),...(brief.narration_asset_id?[brief.narration_asset_id]:[])])];
+ async #resolveAssets(task:TaskReservation,brief:Brief,storyboard:Storyboard,narrationId=brief.narration_asset_id){
+  const ids=[...new Set([...storyboard.shots.flatMap(s=>s.asset_id?[s.asset_id]:[]),...(narrationId?[narrationId]:[])])];
   if(ids.some(id=>!brief.local_asset_ids.includes(id)))throw changed();
   const result=await Promise.all(ids.map(id=>this.assets.resolve(task.request.project_id,id,this.#caller(task))));
   return {facts:result.map(r=>r.asset),native:result.map(({asset,absolute_path}):NativeDraftAsset=>({project_id:asset.project_id,asset_id:asset.asset_id,absolute_path,sha256:asset.sha256,bytes:asset.bytes,duration_frames:asset.media.duration_frames,kind:asset.media.kind,mime_type:asset.media.media_type,source:asset.source,license:asset.license,rights_ref:asset.rights_ref,recording_origin:asset.attestation.recording_origin}))};
@@ -123,13 +133,17 @@ export class CreatedDraftTaskProcessor implements CreatedTaskProcessor {
    this.gate.assertWorker(rows,current,now);this.#progress(rows,current,'running',now);
    return this.repo.joinTaskTransaction(rows,tx=>{
     const docs=current.request.input_refs.map(ref=>this.authority.ref(tx,current.request.project_id,ref));
+    // NL-004 scenes stay inside this same immutable Storyboard artifact/input_ref.
+    // Never accept page paths or an out-of-band scene payload from the worker.
     const script=docs.find(d=>d.namespace==='artifact'&&d.record.kind==='script'),storyboard=docs.find(d=>d.namespace==='artifact'&&d.record.kind==='storyboard');
     const created=this.authority.creation.forProject(current.request.project_id)!,head=tx.get('intake_head',{intake_id:created.request.intake_id}),brief=head?tx.get('intake_version',{intake_id:created.request.intake_id,version:head.current_version}):null;
     if(!script||script.namespace!=='artifact'||!storyboard||storyboard.namespace!=='artifact'||!brief)throw changed();
-    return {script:structuredClone(script.record.content_json) as Script,storyboard:structuredClone(storyboard.record.content_json) as Storyboard,brief:structuredClone(brief.content_json)};
+    const run=tx.get('run',{project_id:current.request.project_id,run_id:current.request.execution.run_id});
+    const narration=run?.scope_json.template_id==='personal-research-film'?researchStageInput(run.scope_json,current.request.execution.step_id).narration_asset_id:brief.content_json.narration_asset_id;
+    return {script:structuredClone(script.record.content_json) as Script,storyboard:structuredClone(storyboard.record.content_json) as Storyboard,brief:structuredClone(brief.content_json),narration_asset_id:narration};
    });
   });
-  const author=await this.#author(task),assets=await this.#resolveAssets(task,input.brief,input.storyboard);this.#checkAbort(signal);
+  const author=await this.#author(task),assets=await this.#resolveAssets(task,input.brief,input.storyboard,input.narration_asset_id);this.#checkAbort(signal);
   const existing=this.tasks.readPrepared(task.job_id,task.principal_id);let fact:PreparedTaskFact,proof:object|undefined,draft:StagedNativeDraft;
   try{
   if(existing){
@@ -139,8 +153,12 @@ export class CreatedDraftTaskProcessor implements CreatedTaskProcessor {
   }else{
    await this.options.boundary?.('before_prepare',task);this.#checkAbort(signal);
    this.tasks.withRunningTask(task.job_id,lease,(rows,current,now)=>this.gate.assertWorker(rows,current,now));
+   // The cover is resolved ONCE, before any byte is staged: the frozen fact it hands
+   // to the assembler is the fact the staged plan carries, and the staged plan is
+   // what the verifier re-proves. A refused cover leaves no stage behind.
+   const cover=await this.options.cover?.(task)??null;this.#checkAbort(signal);
    const root=await this.#stage(task,lease.attempt);
-   draft=await this.#metadata(await this.#assembler.prepare({...(personalLocalUse(this.host.revisions,task.request.project_id,task.request.execution.run_id)?{intended_use:'personal_noncommercial' as const}:{}),project_id:task.request.project_id,script:input.script,storyboard:input.storyboard,assets:assets.native,narration_asset_id:input.brief.narration_asset_id,target_root:root,protected_roots:[...this.options.protectedRoots,...this.assets.protectedRoots(),this.options.vendorRoot],width:this.options.width,height:this.options.height,signal}));
+   draft=await this.#metadata(await this.#assembler.prepare({...(personalLocalUse(this.host.revisions,task.request.project_id,task.request.execution.run_id)?{intended_use:'personal_noncommercial' as const}:{}),project_id:task.request.project_id,script:input.script,storyboard:input.storyboard,assets:assets.native,narration_asset_id:input.narration_asset_id,...(cover?{cover}:{}),target_root:root,protected_roots:[...this.options.protectedRoots,...this.assets.protectedRoots(),this.options.vendorRoot],width:this.options.width,height:this.options.height,signal}));
    await this.options.boundary?.('after_prepare',task);this.#checkAbort(signal);
    ({fact,proof}=await this.verifier.prove(task,lease,draft,assets.facts));
   }

@@ -31,6 +31,12 @@ export class GatewayApiError extends Error {
  */
 export const UI_SESSION_STORAGE_KEY = "narralens.ui.session";
 
+// Inline preview holds the response, digest input and playback Blob in the tab. The
+// bound itself is the shared one: the delivery note is written against it too, and a
+// note that promised a file this bound refuses would promise something that cannot be
+// kept.
+export { MAX_INLINE_REVIEW_BYTES } from '../../contracts/delivery-attachment-limit.js';
+
 export interface GatewayUiSession {
   readonly csrf: string;
   readonly expires_at: number;
@@ -130,7 +136,7 @@ export class GatewayApiClient {
    *
    * The read is abortable, so a preview that is abandoned does not keep pulling bytes.
    */
-  async reviewMedia(ref: string, signal?: AbortSignal): Promise<{
+  async reviewMedia(ref: string, signal?: AbortSignal, maxBytes?: number): Promise<{
     readonly bytes: Uint8Array;
     readonly etag: string;
     readonly contentType: string;
@@ -148,6 +154,13 @@ export class GatewayApiClient {
       try { body = JSON.parse(text) as Record<string, unknown>; } catch { /* the body is not JSON */ }
       throw new GatewayApiError(response.status, String(body.code ?? "UNKNOWN"),
         String(body.message ?? "预览读取失败"), body.details as Record<string, unknown> | undefined);
+    }
+    if (maxBytes !== undefined) {
+      const length = response.headers.get("content-length");
+      if (!length || !/^\d+$/.test(length) || Number(length) > maxBytes) {
+        await response.body?.cancel();
+        throw new GatewayApiError(413, "INLINE_MEDIA_LIMIT", "视频较长，请从验收指引打开本地交付文件或对照片段。");
+      }
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
     return {

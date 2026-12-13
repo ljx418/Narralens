@@ -1,0 +1,9 @@
+{"state":"FAILED","failure":"Error: REAL_REPEAT_CAPTIONS_REFUSED","phase":"已有保存的制作内容；原生加载请查看同步状态"}
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-018.mts:66
+  result.caption_read_rounds.push({round,outcomes});if(outcomes.some((o:any)=>o.status!==200))throw Error('REAL_REPEAT_CAPTIONS_REFUSED');
+                                                                                                    ^
+
+Error: REAL_REPEAT_CAPTIONS_REFUSED
+    at <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-018.mts:66:101)
+
+Node.js v22.22.1

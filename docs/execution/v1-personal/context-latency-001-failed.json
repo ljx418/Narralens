@@ -1,0 +1,10 @@
+{
+  "state": "FAILED_BEFORE_FIRST_RESPONSE",
+  "reason": "ECONNREFUSED 127.0.0.1:54526",
+  "observed_host_generation": 8,
+  "host_state": "stopped",
+  "launcher_exit": 143,
+  "signal": "SIGTERM",
+  "sender": "UNKNOWN",
+  "attribution": "No OOM/ENOMEM claim; original launcher terminal output preserved in tool history"
+}

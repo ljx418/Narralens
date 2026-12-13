@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/integration/created-preview-publication.test.ts",
+      "-t",
+      "persists a real renderer timeout"
+    ],
+    "exit": 0,
+    "sha256": "b454b9f5631533fc80071144ee6c75a1de6a4cfee01fc619ac009774b06b4f98"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/product/personal-preview-profile.test.ts",
+      "tests/agent-driven/product/fixed-workflow-service.test.ts"
+    ],
+    "exit": 0,
+    "sha256": "ce4c6757f88af597314c252b5114a0bc6b87ec6ce7a91c0c5a3dee67f12451aa"
+  }
+]

@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/media/personal-media-cli.test.ts (3 tests) 13ms
+ ✓ tests/agent-driven/media/personal-outline-plan.test.ts (6 tests) 13ms
+ ✓ tests/agent-driven/integration/personal-delivery-root.test.ts (2 tests) 38ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  00:20:44
+   Duration  8.70s (transform 248ms, setup 0ms, collect 3.65s, tests 64ms, environment 0ms, prepare 3.27s)
+

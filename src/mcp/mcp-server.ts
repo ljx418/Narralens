@@ -61,7 +61,7 @@ import {
   validateAgentRouteInput,
   validateAgentRouteOutput,
 } from "../contracts/agent-driven-validator.js";
-import { HostCallError } from "./host-application-ports.js";
+import { HostCallError, RAW_INSTANCE_ACCESSOR } from "./host-application-ports.js";
 import {
   buildAgentError,
   errorFromConfiguration,
@@ -76,7 +76,8 @@ import {
   routeByToolName,
   type AgentRouteView,
 } from "./registry-view.js";
-import { toolDescription, toolInputSchema } from "./tool-schemas.js";
+import { inlineAgentSchema, toolDescription, toolInputSchema } from "./tool-schemas.js";
+import { isWorkflowRouteOperation, validateWorkflowRouteInput, validateWorkflowRouteOutput, WORKFLOW_ROUTE_OPERATIONS } from "../contracts/workflow-route-contract.js";
 import { matchAdjunctResourceUri, type AdjunctResourceView } from "./asset-inventory-resource.js";
 
 /** The name the façade reports to a client. */
@@ -86,8 +87,31 @@ export const MCP_SERVER_VERSION = "1.0.0";
 
 /** The contract version this façade speaks. */
 export const FACADE_CONTRACT_VERSION = "cp-a0-r4";
-/** Explicitly reviewed additive personal profile; no prefix/range matching. */
-export const FACADE_SUPPORTED_CONTRACTS:readonly string[]=[FACADE_CONTRACT_VERSION,"cp-a0-r4+personal-v1"];
+/**
+ * Every contract version this façade can talk to, spelled out in full.
+ *
+ * The list is EXACT. A Host is accepted only when its `contract_version` is one of
+ * these strings, character for character: there is no prefix match and no range
+ * match, so `cp-a0-r4+chapter-feedback`, `cp-a0-r4+chapter-feedback-v2`,
+ * `cp-a0-r4+chapter-feedback-v10` and `cp-a0-r5` are refused exactly like any
+ * other unknown version.
+ *
+ * The entries after the base are the reviewed additive profiles of the frozen
+ * CP-A0 base: the personal profile, the research intake profile, the research
+ * execution profile and the NL-013 chapter-feedback profile. The base `cp-a0-r4`
+ * is still the first of them and a Host that speaks it is still accepted, so the
+ * prior behaviour of every earlier version is unchanged.
+ */
+export const FACADE_SUPPORTED_CONTRACTS:readonly string[]=[FACADE_CONTRACT_VERSION,"cp-a0-r4+personal-v1","cp-a0-r4+research-intake-v1","cp-a0-r4+research-v1","cp-a0-r4+chapter-feedback-v1"];
+/**
+ * True when the Host's exact `contract_version` is one this façade speaks.
+ *
+ * The comparison is equality against the frozen list. It is never a prefix test,
+ * a range test or a regular expression.
+ */
+export function isSupportedContractVersion(contractVersion:string):boolean{
+  return FACADE_SUPPORTED_CONTRACTS.includes(contractVersion);
+}
 /** The API version this façade speaks. */
 export const FACADE_API_VERSION = "agent.v1";
 
@@ -101,6 +125,30 @@ export class HandshakeMismatchError extends Error {
   constructor(readonly apiVersion: string, readonly contractVersion: string) {
     super("The host speaks a different contract version.");
     this.name = "HandshakeMismatchError";
+  }
+}
+
+/**
+ * The Host answered, but not with an instance the contract describes.
+ *
+ * This is **not** a version mismatch. A Host that says in so many words that it
+ * speaks another contract is refused as `CAPABILITY_UNAVAILABLE`; a Host that answers
+ * with an empty body, with something that is not JSON, with a payload that is not an
+ * object, or with a payload whose version fields are missing or are not strings, has
+ * not said anything about its contract at all. Its answer is malformed, and a
+ * malformed answer is an internal fault: it is not retryable, and the operator has to
+ * look at the Host's logs.
+ *
+ * The same envelope is used for an instance whose version strings are accepted but
+ * whose remaining fields do not satisfy the frozen `Instance` schema. That is the
+ * envelope the adapter's own validated path has always answered with, and the two
+ * paths have to agree: a client must not see one failure as retryable and the same
+ * failure as not.
+ */
+export class MalformedHostInstanceError extends Error {
+  constructor(readonly reason: string) {
+    super("The host did not return an instance the contract describes.");
+    this.name = "MalformedHostInstanceError";
   }
 }
 
@@ -143,6 +191,7 @@ export interface McpFacadeOptions {
    * credential and the same bounded read; they simply have their own validator.
    */
   readonly adjunctResources?: readonly AdjunctResourceView[];
+  readonly workflowRoutePorts?: Readonly<Record<string, (input: unknown) => Promise<unknown>>>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -243,6 +292,24 @@ export function createMcpServer(options: McpFacadeOptions): Server {
   let inFlight: Promise<Instance> | undefined;
 
   /**
+   * The Host's instance, as the Host reported it.
+   *
+   * The HTTP adapter publishes the instance it read under `RAW_INSTANCE_ACCESSOR`,
+   * so the version fields are read **before** the local `Instance` validation runs: a
+   * Host that speaks another contract is a version mismatch, not a malformed
+   * instance, and the two are answered differently. A port object that does not
+   * publish it — an in-process Host, or a proxy over one — is read through the
+   * `instance` route as before.
+   */
+  async function readInstance(): Promise<unknown> {
+    if (Object.prototype.hasOwnProperty.call(ports, RAW_INSTANCE_ACCESSOR)) {
+      const reader = (ports as unknown as Record<symbol, unknown>)[RAW_INSTANCE_ACCESSOR];
+      if (typeof reader === "function") return await (reader as () => Promise<unknown>)();
+    }
+    return await ports["instance"]!(undefined);
+  }
+
+  /**
    * Verify the Host's contract version before a dispatch.
    *
    * The handshake is **not** memoised. A Host can be replaced under a façade that
@@ -256,30 +323,47 @@ export function createMcpServer(options: McpFacadeOptions): Server {
    * calls does not turn into a burst of instance reads, but the result is never
    * kept for later.
    */
-  async function ensureHandshake(): Promise<void> {
+  async function ensureHandshake(): Promise<Instance> {
     if (inFlight !== undefined) {
-      await inFlight;
-      return;
+      return await inFlight;
     }
     const attempt = (async () => {
       const raw = options.handshake !== undefined
         ? await options.handshake()
-        : await ports["instance"]!(undefined);
+        : await readInstance();
       // The versions are read before the schema is applied, so a Host that speaks
       // another contract is refused as a version mismatch rather than as a malformed
       // instance: the two need different answers.
-      const apiVersion = isRecord(raw) && typeof raw["api_version"] === "string" ? raw["api_version"] : "unknown";
-      const contractVersion = isRecord(raw) && typeof raw["contract_version"] === "string"
-        ? raw["contract_version"]
-        : "unknown";
-      if (apiVersion !== FACADE_API_VERSION || !FACADE_SUPPORTED_CONTRACTS.includes(contractVersion)) {
+      //
+      // An answer that carries no usable version at all is not a version mismatch
+      // either: an empty body, a body that is not JSON, a payload that is not an
+      // object, and a payload whose version fields are missing or are not strings
+      // are all a malformed instance, and they are reported as one.
+      if (!isRecord(raw)) {
+        throw new MalformedHostInstanceError("The host did not return an instance.");
+      }
+      const apiVersion = raw["api_version"];
+      const contractVersion = raw["contract_version"];
+      if (typeof apiVersion !== "string" || typeof contractVersion !== "string") {
+        throw new MalformedHostInstanceError("The host returned an instance without a usable contract version.");
+      }
+      if (apiVersion !== FACADE_API_VERSION || !isSupportedContractVersion(contractVersion)) {
         throw new HandshakeMismatchError(apiVersion, contractVersion);
       }
-      return validateAgentRouteOutput("instance", raw);
+      // The version is accepted. The rest of the instance is still validated in full,
+      // and a failure here is the malformed-output failure the adapter's validated
+      // path reports: not retryable, and the operator has to look at the Host's logs.
+      try {
+        return validateAgentRouteOutput("instance", raw);
+      } catch {
+        throw new MalformedHostInstanceError(
+          "The host response for instance did not match the Instance contract.",
+        );
+      }
     })();
     inFlight = attempt;
     try {
-      await attempt;
+      return await attempt;
     } finally {
       if (inFlight === attempt) inFlight = undefined;
     }
@@ -294,6 +378,17 @@ export function createMcpServer(options: McpFacadeOptions): Server {
         correlation_id: correlationId,
         retryable: false,
         next_actions: ["check_host_contract_version"],
+      });
+    }
+    if (error instanceof MalformedHostInstanceError) {
+      // The same envelope the adapter's validated path answers with: an internal
+      // fault, not retryable, and the operator has to look at the Host's logs.
+      return buildAgentError({
+        code: "INTERNAL_ERROR",
+        message: error.reason,
+        correlation_id: correlationId,
+        retryable: false,
+        next_actions: ["check_host_logs"],
       });
     }
     if (error instanceof FacadeConfigurationError) {
@@ -329,14 +424,44 @@ export function createMcpServer(options: McpFacadeOptions): Server {
     },
   );
 
-  server.setRequestHandler(ListToolsRequestSchema, async (): Promise<ListToolsResult> => ({
-    tools: buildToolDefinitions(),
-  }));
+  const routeOperationIds = Object.keys(WORKFLOW_ROUTE_OPERATIONS).filter(isWorkflowRouteOperation);
+  const canReuseRoutes = (instance: Instance) => instance.capabilities.some(
+    c => c.id === 'workflow_route_reuse' && c.version === 1 && c.state === 'available',
+  );
+  server.setRequestHandler(ListToolsRequestSchema, async (): Promise<ListToolsResult> => {
+    const tools = buildToolDefinitions();
+    if (!options.workflowRoutePorts || !await ensureHandshake().then(canReuseRoutes, () => false)) return { tools };
+    for (const id of routeOperationIds) {
+      const { tool, input } = WORKFLOW_ROUTE_OPERATIONS[id];
+      if (tool && Object.hasOwn(options.workflowRoutePorts, id)) {
+        tools.push({ name:tool, description:`${id} for a reusable personal workflow. Execution requires its own authorization.`,
+          inputSchema:inlineAgentSchema(input) as Tool['inputSchema'] });
+      }
+    }
+    return { tools };
+  });
 
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
     const correlationId = randomUUID();
     const name = request.params.name;
     const route = routeByToolName(name);
+    const adjunct = options.workflowRoutePorts && routeOperationIds.find(id => WORKFLOW_ROUTE_OPERATIONS[id].tool === name);
+    if (adjunct && options.workflowRoutePorts && Object.hasOwn(options.workflowRoutePorts, adjunct)) {
+      try {
+        const input = validateWorkflowRouteInput(adjunct, request.params.arguments ?? {});
+        if (!canReuseRoutes(await ensureHandshake())) {
+          return errorResult(buildAgentError({ code:'CAPABILITY_UNAVAILABLE', message:'The Host does not expose reusable workflow routes.', correlation_id:correlationId }), correlationId);
+        }
+        const output = validateWorkflowRouteOutput(adjunct, await options.workflowRoutePorts[adjunct]!(input));
+        const structured = output as unknown as Record<string, unknown>;
+        return { content:[{type:'text',text:JSON.stringify(structured)}], structuredContent:structured };
+      } catch (error) {
+        const envelope = error instanceof AgentContractError
+          ? buildAgentError({ code:'INVALID_REQUEST', message:'Invalid workflow route request.', correlation_id:correlationId })
+          : envelopeForUnexpected(error, correlationId, `The tool ${name} failed unexpectedly.`);
+        return errorResult(envelope, correlationId);
+      }
+    }
     if (route === null) {
       return errorResult(buildAgentError({
         code: "INVALID_REQUEST",
@@ -370,7 +495,16 @@ export function createMcpServer(options: McpFacadeOptions): Server {
     // The handshake covers every dispatch except the instance route itself.
     if (route.id !== "instance") {
       try {
-        await ensureHandshake();
+        const instance = await ensureHandshake();
+        if (route.id === 'intake.put' && isRecord(input) && isRecord(input['brief'])
+            && input['brief']['intake_profile'] === 'chaptered_research'
+            && (!['cp-a0-r4+research-intake-v1','cp-a0-r4+research-v1'].includes(instance.contract_version)
+                || !instance.capabilities.some(c => c.id === 'research_intake' && c.version === 1 && c.state === 'available'))) {
+          return errorResult(buildAgentError({code:'CAPABILITY_UNAVAILABLE',message:'The Host does not support research content intake.',correlation_id:correlationId}),correlationId);
+        }
+        if(route.id==='workflow.run.prepare'&&isRecord(input)&&input['template_id']==='personal-research-film'
+          &&(instance.contract_version!=='cp-a0-r4+research-v1'||!instance.capabilities.some(c=>c.id==='research_workflow'&&c.version===1&&c.state==='available')))
+          return errorResult(buildAgentError({code:'CAPABILITY_UNAVAILABLE',message:'The Host does not expose the research execution profile.',correlation_id:correlationId}),correlationId);
       } catch (error) {
         return errorResult(envelopeForUnexpected(
           error,

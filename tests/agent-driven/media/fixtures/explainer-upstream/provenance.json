@@ -1,0 +1,8 @@
+{
+  "backend": "Observable Plot",
+  "version": "0.6.19",
+  "license": "ISC",
+  "actual_generated_file": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/nl-004-skill-lib/plot-attempt-03/plot-comparison.svg",
+  "sha256": "6c990ccdcca82e9e8bff90fb9c8aefb35207c81cfb77370635c8aac7bad363a5",
+  "method": "Actual Plot.plot/cell/barX/text via existing HappyDOM; not a hand-authored replacement"
+}

@@ -1,1 +1,17 @@
-以已批准的 docs/agent-driven-v1/final-review/index.html、cp-a0 和 execution-planning 为基线，实际开发并验收 IT-A01～IT-A06。先保留现有工作、复核基线，锁定合同并汇报实际Agent分工，再按白名单并行实现、持续接线。自动修复并完成真实短片、原生可编辑、重开改单镜双导出、全量回归、故障恢复和独立审查；Headless静音验收，不擅自付费/外传。推进到A轮人工验收报告及服务就绪处停下，给出最小体验步骤；不得代签人工通过或进入B。仅人工事实/高风险决策/真实外部阻塞提前升级。
+# 下一阶段 goal：完成 NL-011 / NL-013 技术门，再准备 NL-014 集中验收
+
+## 当前续跑点（2026-12-13，优先于下方较早的通用说明）
+
+NL-011 R2 候选独审为 **NOT PASS（B0/M3/m1）**，R2 原件与冻结摘要保留。R3 定点修复候选曾经通过 MAIN 冻结，但未参与者独立复核为 **NOT PASS（B0/M1/m0）**：S7 可能漏过未登记目录符号链接。完整复核记录为 `docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R3_INDEPENDENT_REVIEW_R1.md`，R3 原件和收据保持不变。同一 ClaudeCode 窗口正在产出隔离 R4 修复候选，补目录链接 fail-closed 和真实负例；尚未交付。不得运行 PLAN、runtime freeze、EXECUTE、H5、Host 写入、网络/GPU/渲染。NL-011/H5 仍 NOT PASS / NO-GO / NOT_RUN / 未授权。
+
+早前 Codex 曾因复用错误而收到一次 R3 票；该 Dispatch `ctx_acdb75a2826a` 已被 Orca 确认 stopped/released，没有生成 R3 文件。ClaudeCode 的实施票已通过原已验证的 Claude Dispatch 续派，不重试失败的终端启动命令。
+
+R4 修复候选完成 MAIN 核验、独立复审和必要的根因修复后，再依既定顺序完成 NL-013 根因/来源冲突处置及完整 S-01…S-09 矩阵独审，严禁启动 T-A2/Host；之后刷新并独审 NL-014 全集中验收包，始终保留 `human_acceptance=false` 直至用户本人验收。
+
+以 `docs/process/project-plan.json`、`docs/process/00_CURRENT_STATE.json` 和 `docs/process/02_REMAINING_PLAN.md` 为唯一阶段状态源。NL-010 已技术关闭、人验留 NL-014；NL-012 通用 100+ 镜头/性能范围按路线 B 属 V2，保留历史与未执行事实；六章 V1 内容和画面质量义务不迁移。
+
+1. **NL-011：** 将 R13 窄项、R11 未关闭发现、R7/R8/R9 来源分叉、当前真实 producer/consumer、测试断言、唯一命令账本及 `tool.version` 判据整合进一个新的冻结 readiness 候选。逐条形成 `assertion → symbol/path → consumer → test assertion → command/evidence` 双向闭包；由单一 registry 派生 source lock、F-2-02、CAND/PREP 检查和执行模板。明确 `tool.version` 的持久化重开读回要求、A6-05 口径和普通 H5 PASS 规则。保留历史候选，不以静态结构通过替代语义闭包。候选冻结后交未参与者独立复核；复核不通过先做根因修复。H5 保持 NO-GO/NOT_RUN；除非有独立明确授权，不运行 PLAN、runtime freeze、EXECUTE、Host 或 H5。
+2. **NL-013：** 复用已落盘的 R1/R2 根因复盘与 MAIN 处置，不再逐 finding 打补丁。完整落实 SRC-ALL、SET-BI、DAG-NORM、COUNTEREX 的全矩阵门，形成绑定精确来源 SHA 的单一候选及独立复核。R6R1 只代表 A/B/C 绑定和 edge-id 重算窄票通过；R8 计划仍 NOT PASS。完整矩阵独审 PASS 且 MAIN 接受前，不编制/接受后继实施计划，不启动 T-A2 或 Host 写入。
+3. **NL-014：** 仅当 NL-011 与 NL-013 当前门状态稳定后，按实际代码刷新架构、代码地图、Draw.io 和 `docs/execution/nl-014-consolidated-acceptance/review.html`。逐场景列出操作、预期、实际证据、媒体/VTT/rights/工程重开与再导出依据、Windows 路径和未验证限制；完成未参与者技术复核后，才将同一集中验收包交给用户。保持 `human_acceptance=false`，不得代签或提前宣布 V1/产品范围全通过。
+
+保护规则：不 reset/clean/stash，不覆盖失败候选，不批量暂存/提交未知改动，不 push；在当前两工作树上先确认文件归属。现有 NL-011 readiness 文档曾出现 R5、R7、R14 等不同历史轮次；新候选按当前证据序列单调续号，不回写或复用历史编号。最多两条路径不重叠的并行文档线；只有候选冻结后才启动未参与者独审。ClaudeCode 新遇 429 时停止对应票并报告，不自动接管；Orca 派发失败不自行重试。

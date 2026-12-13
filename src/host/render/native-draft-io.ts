@@ -4,6 +4,7 @@ import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import type { NativeDraftAsset, NativeDraftFile } from './assembly-ports.js';
 import { NativeDraftError, checkDraftAbort } from './native-draft-plan.js';
+import { DraftCopyPacer } from './draft-copy-pacer.js';
 
 function rejected(): never { throw new NativeDraftError('DRAFT_PATH_REJECTED', 'Draft paths must be private, distinct and outside every protected source domain'); }
 function changed(): never { throw new NativeDraftError('DRAFT_SOURCE_CHANGED', 'Draft input or output identity changed'); }
@@ -16,23 +17,31 @@ function absolute(path: string): string {
 }
 /** Constructor-only fault boundary; never copied from NativeDraftRequest or a tool body. */
 export interface DraftIoBoundaries {afterCreatedDirectoryStat?:(relative:string)=>Promise<void>;}
+/** The ONE confirmed cover a workspace may copy. It is an input like an asset. */
+export interface DraftWorkspaceCover {
+  readonly asset_id: string;
+  readonly absolute_path: string;
+  readonly sha256: string;
+  readonly bytes: number;
+}
 interface Directory { path: string; handle: FileHandle; stat: BigIntStats }
-interface Input { asset: NativeDraftAsset; handle: FileHandle; stat: BigIntStats }
+interface Input { asset: { readonly asset_id: string; readonly absolute_path: string; readonly sha256: string; readonly bytes: number }; handle: FileHandle; stat: BigIntStats }
 /** Linux/WSL fd-relative anchoring; it never follows a caller-provided link for a write. */
 export class DraftWorkspace {
   readonly #dirs = new Map<string, Directory>();
   readonly #inputs = new Map<string, Input>();
   readonly #outputs = new Map<string, BigIntStats>();
   readonly #outputDirs = new Map<string, Directory>();
+  readonly #copyPacer = new DraftCopyPacer();
   #target: Directory | null = null;
   #parent: Directory | null = null;
   #createdStat: BigIntStats | null = null;
   #leaf = '';
   #finished = false;
   private constructor(readonly root: string, readonly signal?: AbortSignal,private readonly boundaries?:DraftIoBoundaries) {}
-  static async create(root: string, protectedRoots: readonly string[], assets: readonly NativeDraftAsset[], signal?: AbortSignal,boundaries?:DraftIoBoundaries): Promise<DraftWorkspace> {
+  static async create(root: string, protectedRoots: readonly string[], assets: readonly NativeDraftAsset[], signal?: AbortSignal,boundaries?:DraftIoBoundaries,cover?:DraftWorkspaceCover): Promise<DraftWorkspace> {
     const workspace = new DraftWorkspace(absolute(root), signal,boundaries);
-    try { await workspace.#initialize(protectedRoots, assets); return workspace; }
+    try { await workspace.#initialize(protectedRoots, assets, cover); return workspace; }
     catch (error) { await workspace.dispose(); throw error; }
   }
   #at(directory: Directory, name = ''): string { return `/proc/self/fd/${directory.handle.fd}${name ? '/' + name : ''}`; }
@@ -47,12 +56,13 @@ export class DraftWorkspace {
       const directory = { path, handle, stat }; this.#dirs.set(path, directory); return directory;
     } catch (error) { await handle.close(); throw error; }
   }
-  async #initialize(protectedRoots: readonly string[], assets: readonly NativeDraftAsset[]): Promise<void> {
+  async #initialize(protectedRoots: readonly string[], assets: readonly NativeDraftAsset[], cover?: DraftWorkspaceCover): Promise<void> {
     checkDraftAbort(this.signal);
     const getuid = process.getuid;
     if (process.platform !== 'linux' || !getuid || this.root === '/' || protectedRoots.length === 0) rejected();
     const uid = BigInt(getuid());
-    const paths = [...protectedRoots.map(absolute), ...assets.map(asset => dirname(absolute(asset.absolute_path)))];
+    const paths = [...protectedRoots.map(absolute), ...assets.map(asset => dirname(absolute(asset.absolute_path))),
+      ...(cover ? [dirname(absolute(cover.absolute_path))] : [])];
     if (paths.some(path => inside(path, this.root) || inside(this.root, path))) rejected();
     const domains = [];
     for (const path of new Set(paths)) { checkDraftAbort(this.signal); domains.push(await this.#directory(path)); }
@@ -63,7 +73,9 @@ export class DraftWorkspace {
       if (inside(directory.path, dirname(this.root)) && domains.some(domain => identity(domain.stat) === identity(directory.stat))) rejected();
     }
     const seen = new Set<string>();
-    for (const asset of assets) {
+    const inputs: DraftWorkspaceCover[] = [...assets.map(asset => ({ asset_id: asset.asset_id, absolute_path: asset.absolute_path, sha256: asset.sha256, bytes: asset.bytes })),
+      ...(cover ? [cover] : [])];
+    for (const asset of inputs) {
       checkDraftAbort(this.signal);
       const parent = await this.#directory(dirname(asset.absolute_path));
       const handle = await open(this.#at(parent, basename(asset.absolute_path)), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -152,6 +164,7 @@ export class DraftWorkspace {
   async copyAsset(id: string, path: string): Promise<NativeDraftFile> {
     const input = this.#inputs.get(id); if (!input) rejected();
     const signal = this.signal;
+    const pacer = this.#copyPacer;
     async function* chunks(): AsyncGenerator<Uint8Array> {
       let position = 0;
       const buffer = Buffer.allocUnsafe(1024 * 1024);
@@ -161,6 +174,7 @@ export class DraftWorkspace {
         if (!bytesRead) break;
         position += bytesRead;
         if (position > input!.asset.bytes) changed();
+        await pacer.beforeWrite(bytesRead, signal);
         yield buffer.subarray(0, bytesRead);
       }
     }

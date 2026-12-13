@@ -1,0 +1,94 @@
+{
+  "scope": "actual final necessary command captures; source binding varies as disclosed in final-source-binding.json",
+  "commands": [
+    {
+      "name": "warm-guard-regression",
+      "command": "corepack pnpm exec vitest run --maxWorkers=1 tests/agent-driven/integration/native-hot-read-diagnostic.test.ts tests/agent-driven/integration/native-read-diagnostic.test.ts tests/agent-driven/integration/isolated-studio.test.ts tests/agent-driven/media/offline-guard.test.ts tests/m5/studio-gateway.test.ts tests/agent-driven/integration/created-native-ack.test.ts tests/agent-driven/integration/controlled-native-session-capacity.test.ts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "native-readonly-warm-003/tests.txt",
+      "exit_file": "native-readonly-warm-003/tests.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "fresh-type",
+      "command": "corepack pnpm exec tsc --noEmit",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "native-fresh-open-002/typecheck.txt",
+      "exit_file": "native-fresh-open-002/typecheck.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "fresh-bridge-regression",
+      "command": "corepack pnpm exec vitest run --maxWorkers=1 tests/agent-driven/integration/controlled-native-session-capacity.test.ts tests/agent-driven/integration/created-native-ack.test.ts tests/agent-driven/integration/created-native-entry.test.ts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "native-fresh-open-002/tests.txt",
+      "exit_file": "native-fresh-open-002/tests.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "build",
+      "command": "corepack pnpm build",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "native-fresh-open-002/build.txt",
+      "exit_file": "native-fresh-open-002/build.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "windows-cold-entry",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\workSpace\\videoWorkLine\\Narralens-agents\\main-integration\\tools\\windows\\Start-Personal-V1.ps1 -CheckOnly",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "windows-personal-cold-start-007.txt",
+      "exit_file": "windows-personal-cold-start-007.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "real-workbench-023",
+      "command": "corepack pnpm exec tsx /mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-023.mts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "real-workbench-open-023.txt",
+      "exit_file": "real-workbench-open-023.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "real-workbench-024",
+      "command": "corepack pnpm exec tsx /mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-024.mts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "real-workbench-open-024.txt",
+      "exit_file": "real-workbench-open-024.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "real-workbench-025",
+      "command": "corepack pnpm exec tsx /mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-025.mts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "real-workbench-open-025.txt",
+      "exit_file": "real-workbench-open-025.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "read-only-mcp",
+      "command": "corepack pnpm exec tsx /mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/final-runtime-readback.mts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "final-runtime-readback.txt",
+      "exit_file": "final-runtime-readback.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "host-stop",
+      "command": "bash tools/launch-personal-v1.sh stop",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "personal-host-026-stop.txt",
+      "exit_file": "personal-host-026-stop.exit",
+      "actual_exit": 0
+    },
+    {
+      "name": "html-headless",
+      "command": "corepack pnpm exec tsx /mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/verify-human-report-003.mts",
+      "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+      "log": "verify-human-report-003.txt",
+      "exit_file": "verify-human-report-003.exit",
+      "actual_exit": 0
+    }
+  ],
+  "intentional_negative": "native-readonly-warm-old-001/tests.exit=1, old implicit warm restored after finished; not a passing business case"
+}

@@ -1,0 +1,246 @@
+{
+  "updated_at": "2026-11-30T12:06:26.847032+00:00",
+  "phase": "FIRST_REAL_1080_FILM_READY_WORKBENCH_ENTRY_IMPLEMENTING",
+  "writer": "MAIN_CODEX",
+  "base_head": "f0617ad13dbe0077bdc495951f9a342e44c15b98",
+  "source_changes": [
+    {
+      "path": "src/host/creative/personal-outline-plan.ts",
+      "sha256": "0ff374e2da6a3301454cda276f0843c318d6979e4f885881c1536bd653d69df8"
+    },
+    {
+      "path": "src/host/media/local-narration.ts",
+      "sha256": "8f1460621287dfea34660462d8fe895d0edcace5b8ac12ebd2cb4084f1f7773c"
+    },
+    {
+      "path": "src/host/media/personal-narration.ts",
+      "sha256": "610e12812ef524cf05c0fcaba893cdeab7eab2219d71827095edcb0ec25ec200"
+    },
+    {
+      "path": "src/host/media/sapi-narration.ps1",
+      "sha256": "603edb4285f8add2516bf0895bd4e99823244a2edb5b216d0449e7bfe315c5f1"
+    },
+    {
+      "path": "src/host/media/personal-visual.ts",
+      "sha256": "709d201dcbc9f87ee8b5b9e88f740191fbb20f50678596bf7eedc98157715a79"
+    },
+    {
+      "path": "src/host/media/personal-download.ts",
+      "sha256": "d00a2a5c31073ab819694557864e01e3117b0ef580824c9cb74f38dfc9830a49"
+    },
+    {
+      "path": "tools/personal-comfy.py",
+      "sha256": "2fbbad49e1f25ffd531edfa43d40b03a0686999c793e9059f2432c9a3c4e2e3e"
+    },
+    {
+      "path": "src/host/agent-driven/created-draft-processor.ts",
+      "sha256": "c40c4007912d376dc667fdbca1532fa994007f730a4f40a7f9f5fcb4bf1ac81a"
+    },
+    {
+      "path": "src/host/agent-driven/created-native-observation.ts",
+      "sha256": "a97d915dddae67a42d03fe6ea77226f508e907863fc8e87a688a9480d99a5137"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-application.ts",
+      "sha256": "7b0a400415b00355aa09360f68f35ae1ba6e18a852e9b0600875d216cba45470"
+    },
+    {
+      "path": "src/host/agent-driven/creation-application.ts",
+      "sha256": "d6f2ee70b019dcfffe2efa822c8bcba4aa61d19fb294f1e8a547285e596f661f"
+    },
+    {
+      "path": "src/host/agent-driven/created-workbench-service.ts",
+      "sha256": "0af59f9973cfb3f6026316081abdf1f303861e757301cdd91db9480f4e3727e0"
+    },
+    {
+      "path": "src/host/agent-driven/start-runtime.ts",
+      "sha256": "dd5f7b7563f331b10b6a440f758b6ff77bf744ffc6db3da67d2005b0ba143d42"
+    },
+    {
+      "path": "contracts/created-workbench.schema.json",
+      "sha256": "ca1be0d6889b629b1d7f4c021ff0ef55924c4cd3773fb869be5037af5887c77e"
+    },
+    {
+      "path": "src/contracts/created-workbench.ts",
+      "sha256": "e36ef22b3e2b6b4731d8fde9a0e10c4e4cb653650d7445180608886f6ea6dd54"
+    }
+  ],
+  "PROC0_wip_preserved": true,
+  "tests": {
+    "planning_and_existing_draft": 21,
+    "comfy_transport_unit": 7,
+    "latest_typecheck": "exit 0",
+    "business_acceptance": false,
+    "visual_and_outline_and_download": 11,
+    "draft_processor_and_mapping": 9,
+    "existing_publication_recovery_selected": {
+      "passed": 2,
+      "skipped": 32
+    },
+    "native_HTTP_and_workbench": {
+      "files": 3,
+      "passed": 12,
+      "browser": false
+    },
+    "source_application_and_download": 4,
+    "production_build": "exit 0",
+    "full_suite": "NOT_RUN_FOR_CURRENT_INCREMENT"
+  },
+  "real_media": {
+    "narration": {
+      "path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-001/narration.wav",
+      "frames": 2875,
+      "seconds": 95.83333333333333,
+      "segments": 10,
+      "sha256": "52f62e67022ba9cfe4144cc180d09d09ce65bd0438fb92bd6baf7b925385a553",
+      "audible": false,
+      "human_listen": "NOT_RUN"
+    },
+    "comfy_image": {
+      "prompt_id": "069bf773-4181-4f5b-9390-e9c356422766",
+      "path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/comfy-image-001/image.png",
+      "sha256": "003731bd33d426e33f2bec58ecaa8e9a01d32c8dc9e56110f40d736ba2e79948",
+      "agent_visual": "CHECKED",
+      "in_film": true
+    },
+    "download": {
+      "path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/download-nasa-001/earth-source.webm",
+      "bytes": 6150220,
+      "source": "https://svs.gsfc.nasa.gov/2649",
+      "in_film": false,
+      "note": "dataset visualization, not astronaut camera footage"
+    },
+    "comfy_video": {
+      "prompt_id": "20c0fd74-d654-4589-a6bb-734931e5f262",
+      "path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/comfy-video-001/output-14-0.mp4",
+      "sha256": "44bac19e1031e5e54cb2f0b65eab0f93253aa8987c67b7a7ff152b0688a65b0a",
+      "frame_count": 124,
+      "fps": 24,
+      "seconds": 5.166666666666667,
+      "agent_frame_review": "CHECKED_2S",
+      "human": "NOT_RUN",
+      "in_film": false
+    },
+    "download_4k": {
+      "path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/download-nasa-002/iss-source.mp4",
+      "sha256": "7b32ed0d0f6402f2e4cb66343857b86b0863634f95d558ff3e3d0dbfc170299f",
+      "bytes": 83962833,
+      "seconds": 66.441367,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://svs.gsfc.nasa.gov/30771/",
+      "credit": "NASA Johnson",
+      "type": "ISS camera observations; not AI generated",
+      "in_film": false
+    },
+    "proxies": [
+      {
+        "kind": "real_camera",
+        "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/nasa-proxy-001/visual.mp4",
+        "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "frame_count": 900,
+        "fps": 30,
+        "transformation": "video_trim_and_conform"
+      },
+      {
+        "kind": "concept_image",
+        "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/concept-image-proxy-001/visual.mp4",
+        "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "frame_count": 450,
+        "fps": 30,
+        "transformation": "static_image_hold"
+      },
+      {
+        "kind": "concept_video",
+        "output_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/concept-video-proxy-001/visual.mp4",
+        "sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211",
+        "frame_count": 155,
+        "fps": 30,
+        "transformation": "video_trim_and_conform"
+      }
+    ],
+    "first_final": {
+      "path": "var/v1-personal/film-001-evidence/final-1080-001.mp4",
+      "width": 1920,
+      "height": 1080,
+      "frames": 2875,
+      "seconds": 95.833333,
+      "bytes": 90562374,
+      "sha256": "ff34750aaa9314a3116b0fb50e1ff538494b548fc90c44ea2f378eedbdea51e4",
+      "evidence": "real-delivery-success-003.json",
+      "human": "NOT_RUN"
+    }
+  },
+  "runtime": {
+    "owned_comfy_10656": "STOPPED after unintended ReActor auto-download; incident preserved; old startup script retired",
+    "owned_core_comfy_40400": "STOPPED after generated video and empty queue",
+    "owned_Host_1481051": "STOPPED by verified launcher after bootstrap; data retained",
+    "owned_live_jobs": [],
+    "Claude": "NOT_RESUMED",
+    "latest_film_start": "First launcher returned unavailable; child later observed non-live and endpoint refused. No film job dispatched; retry under same owned root only after liveness check.",
+    "owned_Host_1632600": "STOPPED: launcher stop exit0 generation3; session93744 exit0; source/media preserved",
+    "owned_Host_1650552": "LIVE generation4 health ready, launcher83214; root same film runtime"
+  },
+  "remaining": [
+    "real 95.833s Chinese/narration/downloaded camera footage/Comfy still+video film through normal workflow",
+    "existing workbench browser review, shot modification and repeat snapshot export",
+    "clean save/reopen and second topic repeat",
+    "normal driver fixed preparation Skill/entry for actual download/narration/Comfy; no self-approval",
+    "full regression, uninvolved review, Chinese HTML and V1 human review entry"
+  ],
+  "independent_review": "NOT_RUN_THIS_INCREMENT",
+  "user_acceptance": "NOT_RUN",
+  "production_bootstrap": {
+    "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+    "runtime": "/home/administrator/.local/state/narralens-v1-personal-001",
+    "scope": "isolated automated development bootstrap only, zero-frame project",
+    "human": "NOT_RUN",
+    "full_film": false
+  },
+  "declaration": "IMPLEMENTING_NOT_V1_READY",
+  "product_checkpoint": "21ea072",
+  "product_checkpoint_scope": "29 explicit product/process paths only; six PROC0 WIP paths excluded; not stage PASS; not pushed",
+  "latest_increment": {
+    "base_commit": "a9798b86fea5af2982fef33bddaa3e9b7147f979",
+    "personal_plan_digest": "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+    "profile_checks": "profile-checks-001/commands.json",
+    "current_checks": "preview-worker-checks-001/commands.json",
+    "current_checks_status": "PASS_TYPECHECK_8_FILES_161_TESTS_BUILD",
+    "production_run_capabilities": "NOT_YET_REGISTERED",
+    "human": "NOT_RUN",
+    "scope": "Real 90-frame diagnostic pipeline; no 60–180s production or browser claim",
+    "commit": "a58c3f6a428baba106eccf79fc69c01aecfd379f",
+    "next_in_progress": "Connect real SnapshotRenderService to persistent render_snapshot and delivery read/download, then register actual capabilities",
+    "latest_commit": "5f07311239750b554a4a866fa9c131be0bf3415d",
+    "supplement_checks": "export-supplement-checks-001/commands.json",
+    "supplement_result": "PASS_TYPECHECK_AND_2_FILES_14_TESTS"
+  },
+  "latest_delivery_work": {
+    "status": "IMPLEMENTING_NOT_V1_ACCEPTED",
+    "base_commit": "5f07311239750b554a4a866fa9c131be0bf3415d",
+    "failed_captures": [
+      "production-delivery-checks-001/commands.json",
+      "production-delivery-checks-002/commands.json"
+    ],
+    "capture_001": "Real SQLite CHECK refused new profile; fixed by explicit forward migration preserving frozen DDL/legacy rows/receipt and backup",
+    "capture_002": "Actual 60s full preview/adoption/final render/full decode/HTTP range succeeded before last assertion; Run remained running because adoption gate not projected",
+    "capture_003": "FAIL: explicit null render spec without default-intent marker; fixed by strict use_host_render_defaults=true contract",
+    "quick_checks": "11 schema tests + 81 workflow/store tests passed; typecheck exit 0",
+    "no_human_or_full_v1_claim": true,
+    "commit": "fffd8b4",
+    "capture_004": "PASS: typecheck + real production 60s/1800-frame local diagnostic assembly/preview/review/adoption/snapshot render/full decode/scoped download/workflow completion",
+    "bridge_build": "PASS: production-bridge-build-checks-001; typecheck/MCP registry+stdio/static schemas/build",
+    "current_uncommitted_work": "Ordinary pending Intakes UI + original trusted Run authorize + current owner Intakes read creation_decision extension + local curl transport; tsc54927 running, no owned Host active.",
+    "workbench_checkpoint": "a9d55616c4018bb30fc89ba66c6ff092d78a3072",
+    "workbench_validation": "workbench-delivery-checks-002: 4 files/134 tests, tsc, build all exit0; subsequent registry descriptive metadata corrected in checkpoint",
+    "workbench_001_failure": "133 pass/1 failed: corrupted published package raised internal error; fixed bounded reader refusing corrupt package",
+    "real_runtime_discovery": "Actual owned launcher startup failed because internal dotted capability ids violated public ID schema; fixed public slug mapping, real launcher+HTTP+stdio targeted regression PASS, typecheck PASS (personal-runtime-checks-001). No film job had been dispatched.",
+    "personal_use": "personal-use-checks-001: tsc0, 3 files/18 tests0, includes real full 60s pipeline retaining commercial_use=false; default/restricted counterexamples and separate package identity verified",
+    "real_film": "First production real 2875-frame / 1920x1080 preview failed after ~608s. Job PREVIEW_FAILED/CAPABILITY_UNAVAILABLE; old worker discarded underlying renderer reason, so timeout attribution is NOT proven. No adoption/final film. Source-only project_4e27e06461904a3e852a910a4bf0c1d2 retained. Poller1635034 stopped only after actual preview terminal, session69407 exit143. Failure evidence real-film-development-001-failed-002.json and real-film-preview-failure-002.json.",
+    "current_repair": "native presentation238f586 closed; UI/network batch under validation, not yet claimed",
+    "preview_repair": "preview-retry-checks-003: tsc0; actual renderer timeout/recovery/consecutive retry test1 PASS/3 SKIPPED, profile/workflow36 PASS. Capture001 failed nested BEGIN (fixed joining original CAS); capture002 failed unlawful test rewind of terminal step (kept production constraint, replaced fixture with lawful old-version crash gap).",
+    "real_film_current": "003 actual retained revision2/snapshot render READY/QC passed, 1920x1080/30fps/2875frames/95.833s. Owner binary download90562374bytes SHAff34750aaa9314a3116b0fb50e1ff538494b548fc90c44ea2f378eedbdea51e4. Actualfull decode; no human listen/browser edit/reopen/secondtopic yet.",
+    "font_correction": "ExistingWenQuanYi charset and actual4frames confirm Chinese legibility. Unneeded owned symlink verified and removed after Host/render terminal; no font download. Human audio listen NOT_RUN.",
+    "download_transport": "Actual Node download003 failed ETIMEDOUT; curl HEAD004 actual200/83962833bytes, transport correction pending, no rights/port acceptance claim."
+  }
+}

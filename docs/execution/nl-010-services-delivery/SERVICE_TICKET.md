@@ -1,0 +1,2 @@
+# NL‑010 · 服务增量选择与真实最小可行性
+工作树 Narralens-agents/main-integration。输出至相邻主目录 Narralens/docs/execution/nl-010-services-delivery/SERVICE_FEASIBILITY.md。允许查现有 provider、路由、Skill、登记的工作流和历史实测，按优先级挑一个已经登记且确有新价值的首个服务增量。可以做本机只读服务探测及使用公开 fixture 的轻量验证。不得发送私有素材、调用付费接口、安装模型、触发 GPU/全片、触碰生产 Host 数据或修改生产源码。先排除已验功能改名。说明真实/替身差别、项目权限、候选到正式采用路径、可用与缺失两种验收、建议独占文件范围；发现本机服务不可用时给本地替代与成本，不把 mock 认作开发成功。429 停票并保全。重型任务由 MAIN 排程。以 Orca worker_done 回确切文件和验证退出码。

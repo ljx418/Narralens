@@ -75,7 +75,8 @@ import {
  *   changed file ends the inspection.
  * - **A technical pass is not an acceptance.** The inspection says what the tools
  *   found; the publication still refuses a blocked inspection and still refuses a
- *   warning without a recorded disposition.
+ *   human-action warning without a recorded disposition. The low-space `output_space`
+ *   advisory is retained in QC and handoff, but does not impose a soft disk-reserve gate.
  */
 
 const HASH = /^[a-f0-9]{64}$/u;

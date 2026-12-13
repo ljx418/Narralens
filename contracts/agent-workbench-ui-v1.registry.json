@@ -10,7 +10,7 @@
     "frozen_host_http": 31,
     "reviewed_adjunct_host_http": 7,
     "additional_gateway_http": 2,
-    "note": "31 base Agent routes remain unchanged. This adjunct count covers 4 local-asset HTTP operations + review-media GET + final-delivery GET + pending-intakes GET. It does not count the separate owned-project navigation or workbench-session authentication routes; it is not the total Host HTTP count. Gateway aliases remain exactly 2."
+    "note": "31 base Agent routes remain unchanged. This adjunct count covers 4 local-asset HTTP operations + review-media GET + final-delivery GET + pending-intakes GET. It does not count the separate owned-project navigation or workbench-session authentication routes; it is not the total Host HTTP count. Gateway aliases remain exactly 2. The cover candidates are a FOURTH reference namespace on the SAME review-media alias (dl_, att_, review_obj_, cover_ref_), so no third route is added and the alias count stays 2."
   },
   "operation_allowlist": {
     "agent.v1": [
@@ -31,7 +31,11 @@
       "delivery.read",
       "change.prepare",
       "change.approve",
-      "change.apply"
+      "change.apply",
+      "chapter.index.read",
+      "feedback.read",
+      "feedback.create",
+      "feedback.resolve"
     ],
     "local-assets.v1": [
       "local-source-files.read",
@@ -41,7 +45,18 @@
     ],
     "workbench.v1": [
       "native.reopen",
-      "review.part.describe"
+      "review.part.describe",
+      "workflow.route.list",
+      "workflow.route.read",
+      "workflow.route.save",
+      "workflow.route.publish",
+      "delivery.handoff.read",
+      "delivery.attachment.describe",
+      "narration.candidate.prepare",
+      "narration.candidate.read",
+      "cover.candidate.read",
+      "cover.packaging.request",
+      "cover.supplement.publish"
     ]
   },
   "availability": {
@@ -63,7 +78,11 @@
       "delivery.read": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY",
       "change.prepare": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY",
       "change.approve": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY",
-      "change.apply": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY"
+      "change.apply": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY",
+      "chapter.index.read": "R1",
+      "feedback.read": "R1",
+      "feedback.create": "PERSONAL_V1_CONDITIONAL_TRUSTED_UI_SESSION_OWNED_PROJECT_AND_CURRENT_COMMITTED_SNAPSHOT",
+      "feedback.resolve": "PERSONAL_V1_CONDITIONAL_TRUSTED_UI_SESSION_AND_OWNED_FEEDBACK"
     },
     "local-assets.v1": {
       "local-source-files.read": "R1",
@@ -73,7 +92,14 @@
     },
     "workbench.v1": {
       "native.reopen": "R1",
-      "review.part.describe": "BLOCKED_NO_PRODUCER"
+      "review.part.describe": "BLOCKED_NO_PRODUCER",
+      "delivery.handoff.read": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY",
+      "delivery.attachment.describe": "PERSONAL_V1_CONDITIONAL_REAL_READY_DELIVERY_AND_PUBLISHED_PACKAGE",
+      "narration.candidate.prepare": "PERSONAL_V1_CONDITIONAL_HOST_CONFIGURED_NARRATION_PROVIDER_AND_LOCAL_ASSET_SOURCE_ROOT",
+      "narration.candidate.read": "PERSONAL_V1_ALWAYS_AVAILABLE_FOR_AN_OWNED_PROJECT",
+      "cover.candidate.read": "PERSONAL_V1_CONDITIONAL_REAL_COVER_PACKAGE_AND_CANDIDATE_SET",
+      "cover.packaging.request": "PERSONAL_V1_CONDITIONAL_REAL_COVER_PACKAGE_AND_CANDIDATE_SET",
+      "cover.supplement.publish": "PERSONAL_V1_CONDITIONAL_TRUSTED_ACCEPTED_COVER_AND_COORDINATOR_SNAPSHOT"
     }
   },
   "envelope": {
@@ -94,7 +120,7 @@
     {
       "method": "GET",
       "path": "/narralens/api/ui/review-media/:ref",
-      "input": "opaque preview or ready-delivery ref; project and owner from independent UI grant; actual package/Job proof, no secret query"
+      "input": "opaque preview, ready-delivery, published-attachment or cover-candidate ref; project and owner from independent UI grant; actual package/Job/candidate-set proof, no secret query"
     }
   ],
   "native_reopen": {
@@ -111,6 +137,91 @@
     "response": "PreviewMediaDescriptorV1 per CR section 8, exact fields; the verified rational fps/frame_count and the sample facts are bound to receipt_digest; no private path, credential or descriptor",
     "count": "one read-only operation on the existing added RPC alias, no third HTTP route",
     "availability": "PERSONAL_V1_CONDITIONAL_REAL_PREVIEW_JOB_PACKAGE_AND_IMMUTABLE_RECEIPT"
+  },
+  "delivery_handoff_read": {
+    "surface": "workbench.v1",
+    "operation": "delivery.handoff.read",
+    "input": "exact {job_id}; the project, the principal and the owner session come from the UI delegate, never from the input",
+    "response": "narralens.delivery-handoff-note@1: a bounded Markdown string plus the delivery identity and the handoff digest; no path, no credential, no download reference",
+    "count": "one read-only operation on the existing added RPC alias, no third HTTP route; the Gateway alias count stays 2",
+    "availability": "PERSONAL_V1_CONDITIONAL_REAL_PRODUCER_AND_CURRENT_AUTHORITY",
+    "note": "It reuses the very reader `agent.v1/delivery.read` uses, so ownership is decided there. A delivery that is not ready, or that is not this job's, answers NOT_FOUND and carries no attachment. It is not an agent.v1 operation and does not enter the Agent/MCP tool list."
+  },
+  "delivery_attachment_describe": {
+    "surface": "workbench.v1",
+    "operation": "delivery.attachment.describe",
+    "input": "exact {job_id,attachment_id}; the project, the principal and the owner session come from the UI delegate, never from the input",
+    "response": "narralens.delivery-attachment-descriptor@1: the attachment id, the reference the bytes are fetched under, the file's own name, type, length and digest, and the delivery identity; no path, no address, no credential",
+    "count": "one read-only operation on the existing added RPC alias, no third HTTP route; the Gateway alias count stays 2",
+    "availability": "PERSONAL_V1_CONDITIONAL_REAL_READY_DELIVERY_AND_PUBLISHED_PACKAGE",
+    "note": "The attachment id has to be one the verified manifest of the ready delivery names in its supplement_refs; the registered QC evidence of the package (the probe and the decode log) is not an ordinary attachment and is not offered. The reference is an identifier in its own namespace, not a credential: it binds the Job and the attachment in a bounded, reversible, non-secret encoding, and every open proves the project, the owner, the ready Job, the manifest and the immutable package again. The file's name and type come from the verified package and from nothing else, and only a closed set of types is served."
+  },
+  "narration_candidate_prepare": {
+    "surface": "workbench.v1",
+    "operation": "narration.candidate.prepare",
+    "input": "exact {work_unit_id,text}; the project, the principal and the owner session come from the UI delegate, never from the input",
+    "response": "narralens.narration-candidate@1: state ready|pending, the request digest, the candidate's relative path, content digest, bytes and duration, the synthetic marker and the next action; no absolute path, no reference sample, no credential, no upstream message",
+    "count": "one operation on the existing added RPC alias, no third HTTP route; the Gateway alias count stays 2",
+    "availability": "PERSONAL_V1_CONDITIONAL_HOST_CONFIGURED_NARRATION_PROVIDER_AND_LOCAL_ASSET_SOURCE_ROOT",
+    "note": "The provider address, the voice, the exact authorization purpose and the model revision come only from the Host's start-up configuration; without it the operation answers 503 CAPABILITY_UNAVAILABLE and no candidate is produced. A candidate is published into the Host's reserved directory of the configured local-asset source root and is only a candidate: it registers no asset, edits no brief and adopts nothing. An unknown submission outcome answers PROVIDER_RESULT_UNKNOWN and is never resubmitted; an unsettled task answers pending and the same work unit is resumed."
+  },
+  "narration_candidate_read": {
+    "surface": "workbench.v1",
+    "operation": "narration.candidate.read",
+    "input": "exact {work_unit_id}; the project, the principal and the owner session come from the UI delegate, never from the input",
+    "response": "narralens.narration-candidate-status@1: state unrecorded|awaiting_receipt|accepted, the next action for that state and a short public digest of the Host's current narration binding, or null when the Host has no narration configuration at all; no narration content, no private binding, no upstream identifier, no path",
+    "count": "one read-only operation on the existing added RPC alias, no third HTTP route; the Gateway alias count stays 2",
+    "availability": "PERSONAL_V1_ALWAYS_AVAILABLE_FOR_AN_OWNED_PROJECT",
+    "note": "It reads the Host's own durable submission record and nothing else: no voice-service request of any kind, no write and no repair. It needs no narration configuration, so a record that already exists stays reconcilable after the provider is switched off. The intent and the receipt are read in one view, so a receipt written between two reads can never be missed. unrecorded proves nothing was submitted for the work unit and the same key may be started again; awaiting_receipt is the window in which a submission may or may not have been accepted and may be read again as often as needed; accepted means an attributable task is recorded and the same key and text resume it. It never mints a key and never writes a task id by hand."
+  },
+  "cover_candidate_read": {
+    "surface": "workbench.v1",
+    "operation": "cover.candidate.read",
+    "input": "exact {run_id,package_id,package_version}; the project, the principal and the owner session come from the UI delegate, never from the input",
+    "response": "narralens.cover-candidate-descriptor@1: the run, the cover package (id, version, digest), the candidate set (id, digest) and the candidates (cover id, frame, type, bytes, width, height, the digest of the bytes and the reference the bytes are fetched under); no path, no licence, no source, no credential",
+    "count": "one read-only operation on the existing added RPC alias, no third HTTP route; the Gateway alias count stays 2",
+    "availability": "PERSONAL_V1_CONDITIONAL_REAL_COVER_PACKAGE_AND_CANDIDATE_SET",
+    "note": "It answers only about the cover package the run's own cover gate points at: the caller names the package and its version, never a candidate set, never a candidate and never a path. Both this operation and the byte face re-read that package through the project's own authority - the exact candidate artifact version, its kind, its recomputed body digest, the digest the package names and the disk inventory - so a covers.json alone proves nothing. The reference of each candidate is stamped from the trusted session, the project, the run, the package, the candidate set and the named PNG, so a package swap, a session change or changed bytes all yield a different reference; it is an identifier, not a credential. The operation reads the Host's own durable records and the private read root and writes nothing. A run without a cover package answers NOT_FOUND, never an empty list and never 503. A personal-short-film run has no cover gate, so its cover package is anchored on the run's own checkpoint entry of that package instead; the anchor is read from the run's OWN records and never from the caller, and a package the run does not own answers NOT_FOUND."
+  },
+  "cover_packaging_request": {
+    "surface": "workbench.v1",
+    "operation": "cover.packaging.request",
+    "input": "exact {run_id}; the project, the principal and the owner session come from the UI delegate, never from the input",
+    "response": "narralens.personal-cover-package@1: the package identity (id, version, digest), the candidate set (id, digest), the run and the project; no path, no candidate id, no licence, no source, no credential",
+    "count": "one operation on the existing added RPC alias, no third HTTP route; the Gateway alias count stays 2",
+    "availability": "PERSONAL_V1_CONDITIONAL_REAL_COVER_PACKAGE_AND_CANDIDATE_SET",
+    "note": "It is the narrow, dedicated request for the personal-short-film cover package and it is not a general task.prepare: the input names the run and nothing else - no path, no candidate id, no client binding, no digest. Every fact is derived by the Host from its own records: the run must still be the current executable run, the sample must have been accepted by a trusted UI accept_and_adopt, the same run's adoption gate must be accepted, the current committed snapshot and source must still agree with that adoption fact, the project and the owner must match, and the candidate PNG bytes must have one unique digest with verifiable rights facts. The package it publishes is gate-neutral: it creates no RunGate, it accepts no gate, it does not move the run past any chapter or delivery step and it leaves the run state, the gates, the step attempts and the delivery state exactly as they were. The run must not be terminal or stale and a run that is closed is never implicitly reopened. An exact historical key replay returns the original receipt and nothing else. The key and the request digest are derived by the Host from the project, the run and the adoption, so a client cannot freeze one package across a new adoption. Every failure writes nothing at all."
+  },
+  "cover_supplement_publish": {
+    "surface": "workbench.v1",
+    "operation": "cover.supplement.publish",
+    "input": "exact {run_id}; project, principal, accepted decision, confirmation, candidate bytes, rights and cover_binding are Host-derived",
+    "response": "narralens.cover-supplement-receipt@1: committed immutable snapshot and revision",
+    "count": "one explicit write on the existing workbench RPC alias; no route, table, Job store or state machine is added",
+    "availability": "PERSONAL_V1_CONDITIONAL_TRUSTED_ACCEPTED_COVER_AND_COORDINATOR_SNAPSHOT",
+    "note": "This action is separate from accepting the review. The Host rechecks owner, trusted session, current personal run, accepted cover decision and confirmation; derives the frozen cover_binding; constructs a new immutable source closure; and commits it through the existing Coordinator snapshot_publish transaction. The action may advance only the project's active snapshot and revision. It does not create or advance a RunGate, Run, chapter, step attempt, Job or delivery. Research-profile cover publication is refused. The same run's exact replay returns its original committed receipt."
+  },
+  "nl013_chapter_feedback": {
+    "surface": "agent.v1",
+    "operations": [
+      "chapter.index.read",
+      "feedback.read",
+      "feedback.create",
+      "feedback.resolve"
+    ],
+    "mcp_read_only_tools": [
+      "narralens_chapter_index_read",
+      "narralens_feedback_read"
+    ],
+    "mcp_write_tools": null,
+    "count": "4 additive Agent HTTP routes on the frozen base of 31; the frozen base stays 31 and no route was removed",
+    "availability": {
+      "chapter.index.read": "R1",
+      "feedback.read": "R1",
+      "feedback.create": "PERSONAL_V1_CONDITIONAL_TRUSTED_UI_SESSION_OWNED_PROJECT_AND_CURRENT_COMMITTED_SNAPSHOT",
+      "feedback.resolve": "PERSONAL_V1_CONDITIONAL_TRUSTED_UI_SESSION_AND_OWNED_FEEDBACK"
+    },
+    "note": "The two read operations are the only NL-013 operations the MCP facade exposes, and they are read-only: the MCP tool list carries no create and no resolve tool, so no agent can leave or close an opinion over MCP. The two write operations are trusted-ui only: they need the independent UI session, the owner check and the Meta idempotency key, and they are refused for every other channel. The read operations answer from the Host's own committed snapshot: the chapter index names the chapters, the paragraphs, the shots, the scenes and the frame ranges the Host read from the committed bytes, and the feedback read names the original opinion, the persistent resolution fact and the current projection of the anchor. A refusal carries one of the closed reasons and never a free text reason, a path, SQL or an exception. This entry does not change the frozen CP-A0 fingerprint and does not claim the candidate registry is released."
   },
   "unknown_combination": "reject; an allowlist entry for a future operation is not an implemented handler and answers 503 CAPABILITY_UNAVAILABLE",
   "authorization": "The native cookie, the native read proof, the Host/MCP bearer credential and the driver request JSON never grant UI authority. Only the independent UI cookie plus the UI CSRF proof on the correct origin do."

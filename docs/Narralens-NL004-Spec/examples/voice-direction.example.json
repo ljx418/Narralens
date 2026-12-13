@@ -1,0 +1,27 @@
+{
+  "voice_direction_id": "VD-P012-v1",
+  "paragraph_id": "P-012",
+  "narration_revision": "NARR-CH02-r3",
+  "voice_profile_ref": "authorized-voice-profile-local",
+  "delivery_mode": "emphasis",
+  "pace_target": null,
+  "energy_target": "medium",
+  "pause_before_ms": 0,
+  "pause_after_ms": 450,
+  "emphasis_spans": [
+    {
+      "text": "持续补充",
+      "strength": "strong"
+    }
+  ],
+  "pronunciation_overrides": [],
+  "provider_capabilities_snapshot": {
+    "provider": "Draqiva/CosyVoice3",
+    "capability_audit": "pending"
+  },
+  "rendered_audio_ref": null,
+  "audio_hash": null,
+  "actual_duration_ms": null,
+  "alignment_ref": null,
+  "status": "draft"
+}

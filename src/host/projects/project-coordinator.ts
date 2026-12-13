@@ -1,4 +1,4 @@
-import { controlledRecoveryFamily } from "./controlled-recovery-scheduler.js";
+import { claimsProjectCreation, controlledRecoveryFamily } from "./controlled-recovery-scheduler.js";
 import { createHash, randomUUID } from "node:crypto";
 import { HttpError } from "../api-error.js";
 import type { EditRequest, EditResponse } from "../../contracts/types.js";
@@ -120,6 +120,15 @@ export class ProjectCoordinator {
         { attention_reason: this.deps.store.attentionReason(projectId) }, correlationId);
     }
     return await this.deps.queue.run(projectId, operation);
+  }
+
+  /**
+   * The NL-010 Host-only cover supplement publication seam. It shares the same
+   * per-project queue and recovery gate as every other controlled write while
+   * ignoring only the prepared transaction this call is committing.
+   */
+  publishCoverSupplement<T>(projectId: string, correlationId: string, operation: () => Promise<T>): Promise<T> {
+    return this.controlledWrite(projectId, correlationId, operation);
   }
 
   // ── the transaction machine (plan §3) ────────────────────────────────────────────────
@@ -348,6 +357,11 @@ export class ProjectCoordinator {
       // capability is unavailable. Pending still blocks the original write gate.
       // Classification is local to actual DB rows, never a caller's ignore list.
       if (controlledRecoveryFamily(transaction) !== undefined) continue;
+      // NL-011-A5: the project-creation producer decides its own journal rows in its own
+      // recovery, which runs before this one. A creation row that is still waiting for
+      // the shared media budget is queued work, not a crash: marking it as attention
+      // here would take the project out of the write gate and strand the creation.
+      if (claimsProjectCreation(transaction)) continue;
       if (["received", "preconditions_checked", "staged"].includes(transaction.state)) {
         this.deps.store.markRecovering(transaction.transaction_id, "CRASH_RECOVERY_REQUIRED", now);
         this.deps.store.markAttention(transaction.project_id, transaction.transaction_id,

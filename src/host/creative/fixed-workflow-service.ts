@@ -1,4 +1,9 @@
+import {assertResearchInputBinding} from './research-inputs.js';
+import {chapterIdOfScope, deriveReviewScope, gateChapterId, validateChapterDeclaration} from './review-scope.js';
+import {authorizationTtlForTemplate} from './research-execution-budget.js';
 import {executionProfile, executionIdentity} from './execution-profile.js';
+import { verifyWorkflowRouteBinding, type WorkflowRouteBindingInput } from './workflow-route-binding.js';
+import type { WorkflowTemplateStore } from './workflow-template-store.js';
 /**
  * The PRODUCT lane's fixed-workflow service: the `local-short-film@1` run, its gates and
  * its review packages.
@@ -200,6 +205,13 @@ export interface PublishReviewPackageInput {
   readonly run_id: string;
   readonly package_id: string;
   readonly kind: ReviewPackage["kind"];
+  /**
+   * IGNORED · NL-013 D-05.
+   *
+   * The chapter identity of a package is a Host fact, derived from the persisted run
+   * scope and the producing step. Whatever this field carries never reaches the
+   * package document, the checkpoint entry or the gate.
+   */
   readonly chapter_id: string | null;
   readonly input_digest: string;
   readonly output_digest: string;
@@ -221,8 +233,135 @@ export interface PublishReviewPackageInput {
   readonly attempt: number;
 }
 
+/**
+ * The narrow decision seam: a guard that verifies a decision before it is written.
+ *
+ * The service knows **nothing** about what a guard checks. It hands the guard the
+ * decision and the caller, and the guard answers in two steps:
+ *
+ * - `prepare` runs **outside** the write lock. It is where a disk read belongs, so the
+ *   write lock is never held across a file read. It returns `null` when the guard does
+ *   not apply to this decision.
+ * - `verify` runs **inside** the write transaction, before a single row is written.
+ *   It is synchronous on purpose: a guard that awaits inside the lock would hold it
+ *   open.
+ *
+ * The evidence is opaque here on purpose: the service passes it back untouched, so a
+ * guard owns its own shape and the lane owns none of it.
+ */
+export interface ReviewDecisionGuard<Evidence = unknown> {
+  /** Prepares the read-only evidence, outside the write lock. */
+  prepare(input: ReviewDecisionGuardPrepareInput): Promise<Evidence | null>;
+  /** Verifies the decision inside the write transaction, before any write. */
+  verify(input: ReviewDecisionGuardVerifyInput<Evidence>): void;
+}
+
+/** What a guard is given before the write lock is taken. */
+export interface ReviewDecisionGuardPrepareInput {
+  readonly request: ReviewDecisionInput;
+  readonly caller: TrustedCallerContext;
+}
+
+/** What a guard is given inside the write transaction. */
+export interface ReviewDecisionGuardVerifyInput<Evidence = unknown> {
+  readonly tx: ProductTransaction;
+  readonly request: ReviewDecisionInput;
+  readonly caller: TrustedCallerContext;
+  /** The run this decision names, read in this transaction. */
+  readonly run: RunRecord;
+  /** The evidence `prepare` produced. */
+  readonly evidence: Evidence;
+}
+
+/**
+ * THE GATE-NEUTRAL COVER PACKAGE AUTHORITY (NL-010 · personal-short-film).
+ *
+ * A `cover` review package of the personal short film profile is **project-scoped and
+ * gate-neutral**: it creates no `RunGate`, it satisfies none, and it does not move the
+ * run. The ORDINARY publication path cannot express that, because it exists to advance
+ * a gate: it demands a producing step attempt of a cover stage, it requires the chapter
+ * package before a cover, and it puts the run into `waiting_user`.
+ *
+ * So the personal cover has its own, dedicated publication seam, and this authority is
+ * the proof that the seam asks for before it writes anything.
+ *
+ * The proof is the HOST's own: the profile, the live run, the owner, the trusted
+ * `accept_and_adopt` of the sample, the accepted adoption, the committed source that is
+ * still that adoption, and the cover promise recomputed over the adoption that is
+ * current NOW. The service knows nothing about any of it and never takes a caller's word
+ * for it: the authority either proves the facts or throws, and a missing authority is a
+ * refusal.
+ */
+export interface CoverPackagingAuthority {
+  /**
+   * Proves the personal facts of ONE gate-neutral cover package, inside the caller's own
+   * transaction, BEFORE the first write.
+   *
+   * It also proves the COVER PROMISE: the `claimed_output_digest` has to be the digest
+   * of the promise that the current adoption and the named candidate set produce now.
+   */
+  assertGateNeutralCoverPackage(input: {
+    readonly tx: ProductTransaction;
+    readonly run: RunRecord;
+    readonly package_id: string;
+    readonly package_version: number;
+    readonly candidate_set: {
+      readonly artifact_id: string;
+      readonly version: number;
+      readonly digest: string;
+    };
+    readonly claimed_output_digest: string;
+    readonly caller: TrustedCallerContext;
+  }): void;
+}
+
+/**
+ * The input of the dedicated gate-neutral cover publication.
+ *
+ * Everything a caller could use to bend the package is absent: there is no kind, no
+ * chapter, no gate, no allowed choice, no impact, no reuse and no step. The package's
+ * identity, its scope and its review shape are the seam's own facts.
+ */
+export interface GateNeutralCoverPackageInput {
+  readonly project_id: string;
+  readonly run_id: string;
+  readonly package_id: string;
+  readonly package_version: number;
+  /** The candidate set the package names BY REFERENCE. */
+  readonly candidate_set: {
+    readonly artifact_id: string;
+    readonly version: number;
+    readonly digest: string;
+  };
+  /** The promise's digest, recomputed and proved by the authority. */
+  readonly output_digest: string;
+  readonly quality_digest: string;
+  readonly source_shot_ids: readonly string[];
+  readonly selection_reason: string;
+  /**
+   * The durable attempt of THIS run whose committed output the cover was taken from.
+   *
+   * It is the run's own attempt, named by the adoption's own facts. It is NOT a new
+   * attempt and the publication does not create one: a gate-neutral package advances no
+   * step.
+   */
+  readonly producer_step_id: string;
+  readonly producer_attempt: number;
+  readonly created_at: string;
+}
+
 export interface FixedWorkflowServiceOptions {
+  readonly routeTemplates?: WorkflowTemplateStore;
+  readonly researchEnabled?: boolean;
   readonly observePreparation?: (projectId:string,runId:string,stepId:string,attempt:number,state:WorkflowNode['state'])=>Pick<WorkflowNode,'state'|'reason'|'job_id'>|null;
+  readonly readTaskFailureReason?: (projectId: string, jobId: string) => string | undefined;
+  /**
+   * The step of this run whose interrupted render was never proven settled, or null.
+   *
+   * A retry of such a step would start a second renderer next to one that may still be
+   * writing, so the projection must not offer `retry_failed_step` for it.
+   */
+  readonly readUnsettledRenderStep?: (projectId: string, runId: string) => string | null;
   readonly repository: ProductRepository;
   /**
    * MAIN's trusted adoption authority.
@@ -239,6 +378,27 @@ export interface FixedWorkflowServiceOptions {
    * on its own, and it does not guess: without the port a run cannot be prepared.
    */
   readonly facts?: ProductFactPort;
+  /**
+   * The guard that verifies a decision before it is written.
+   *
+   * A **cover** decision is not a decision about a package alone: it is a decision about
+   * one cover candidate inside that package, and the digest of the chosen PNG is what
+   * the trusted confirmation binds. So a cover decision **fails closed** when no guard
+   * is registered: without the guard the decision would land without ever proving
+   * which cover it accepted.
+   *
+   * Ordinary reviews are untouched by this option: with no guard registered the
+   * ordinary decision path is byte-for-byte the one it was.
+   */
+  readonly reviewDecisionGuard?: ReviewDecisionGuard<unknown>;
+  /**
+   * THE COVER PACKAGING AUTHORITY of the gate-neutral personal cover package.
+   *
+   * Without it the dedicated publication seam refuses itself: a personal cover package
+   * may only be published when the Host's own authority proved the personal facts.
+   * The ordinary publication path is not affected by this option in any way.
+   */
+  readonly coverPackaging?: CoverPackagingAuthority;
   /** The clock, in epoch seconds. */
   readonly now?: () => number;
   /** How long a run authorization stays valid, in seconds. */
@@ -246,20 +406,32 @@ export interface FixedWorkflowServiceOptions {
 }
 
 export class FixedWorkflowService {
+  readonly #routeTemplates: WorkflowTemplateStore | undefined;
+  readonly #researchEnabled:boolean;
   readonly #observePreparation: FixedWorkflowServiceOptions['observePreparation'];
+  readonly #readTaskFailureReason: FixedWorkflowServiceOptions['readTaskFailureReason'];
+  readonly #readUnsettledRenderStep: FixedWorkflowServiceOptions['readUnsettledRenderStep'];
   readonly #repository: ProductRepository;
   readonly #adoption: TrustedAdoptionAuthority | undefined;
   readonly #facts: ProductFactPort | undefined;
+  readonly #reviewDecisionGuard: ReviewDecisionGuard<unknown> | undefined;
+  readonly #coverPackaging: CoverPackagingAuthority | undefined;
   readonly #now: () => number;
-  readonly #authorizationTtl: number;
+  readonly #authorizationTtl: number | undefined;
 
   constructor(options: FixedWorkflowServiceOptions) {
+    this.#routeTemplates = options.routeTemplates;
+    this.#researchEnabled=options.researchEnabled===true;
     this.#observePreparation=options.observePreparation;
+    this.#readTaskFailureReason = options.readTaskFailureReason;
+    this.#readUnsettledRenderStep = options.readUnsettledRenderStep;
     this.#repository = options.repository;
     this.#adoption = options.adoption;
     this.#facts = options.facts;
+    this.#reviewDecisionGuard = options.reviewDecisionGuard;
+    this.#coverPackaging = options.coverPackaging;
     this.#now = options.now ?? nowEpochSeconds;
-    this.#authorizationTtl = options.authorizationTtlSeconds ?? 3600;
+    this.#authorizationTtl = options.authorizationTtlSeconds;
   }
 
   /* ------------------------------------------------------------------------------------ */
@@ -276,11 +448,11 @@ export class FixedWorkflowService {
    * The gates start with the definition already accepted — the content decision is the
    * definition's evidence — so no gate is left pending with no way to complete it.
    */
-  async prepareRun(input: RunPrepare, caller: TrustedCallerContext): Promise<WorkflowRun> {
+  async prepareRun(input: RunPrepare, caller: TrustedCallerContext, routeBinding?: WorkflowRouteBindingInput): Promise<WorkflowRun> {
     const request = validateAgentRouteInput("workflow.run.prepare", input);
     this.#requireContext(caller);
     const facts = requireFactPort(this.#facts);
-    const digest = contentDigest(request);
+    const digest = contentDigest(routeBinding === undefined ? request : { ...request, route_binding: routeBinding });
 
     const projectFacts = await facts.readProjectFacts(request.project_id);
     assertProjectFacts(projectFacts, request.project_id);
@@ -343,10 +515,20 @@ export class FixedWorkflowService {
         throw new ProductError("NOT_FOUND", "The brief version of the decision is gone");
       }
       assertBriefConsistency(brief.content_json);
+      // A short-film authorization must never consume an additive research intake.
+      const research='intake_profile' in brief.content_json;
+      if(research ? !this.#researchEnabled || request.template_id!=='personal-research-film' : request.template_id==='personal-research-film')
+        throw new ProductError('CAPABILITY_UNAVAILABLE',research?'No execution profile is registered for this research intake':'The content and registered research execution profile do not match');
 
       this.#assertRefResolves(tx, request.project_id, request.style_ref, "style", brief.content_json);
       for (const ref of request.input_refs) {
         this.#assertRefResolves(tx, request.project_id, ref, "input");
+      }
+      if(request.template_id==='personal-research-film')assertResearchInputBinding(tx,request.project_id,brief.content_json,request.research_inputs,request.input_refs);
+      let confirmedRoute;
+      if (routeBinding !== undefined) {
+        if (!this.#routeTemplates) throw new ProductError('CAPABILITY_UNAVAILABLE', 'Reusable workflow routes are unavailable');
+        confirmedRoute = verifyWorkflowRouteBinding(tx, this.#routeTemplates, caller, request, routeBinding);
       }
       const scriptRef = brief.content_json.content_brief.script_ref;
       if (scriptRef !== null) {
@@ -357,13 +539,14 @@ export class FixedWorkflowService {
       }
 
       const runId = `run-${randomUUID()}`;
-      const scope: RunScope = {
+      const scope = validateAgentDefinition<RunScope>("RunScope", {
         project_id: request.project_id,
         run_id: runId,
         plan_version: 1,
         ...executionIdentity(request.template_id),
         input_digest: closureDigest,
         content_type: request.content_type,
+        ...(request.template_id==='personal-research-film'?{research_inputs:request.research_inputs}:{}),
         style_ref: request.style_ref,
         capability_fingerprint: projectFacts.capability_fingerprint,
         allowed_actions: [
@@ -377,8 +560,16 @@ export class FixedWorkflowService {
         allow_paid: false,
         allow_external_write: false,
         allow_runtime_mutation: false,
-      };
+      });
       assertAbleScope(scope);
+      // NL-013 D-05 · a run whose chapter declaration cannot be bound to exactly one
+      // chapter never gets a gate: the gate would name a chapter it cannot prove.
+      const declaration = validateChapterDeclaration(scope);
+      if (declaration.refusal !== null) {
+        throw new ProductError("INVALID_REQUEST", "The run scope declares no usable chapter", {
+          details: { reason: declaration.refusal.reason },
+        });
+      }
       const scopeDigest = canonicalDigest(scope);
 
       const now = this.#now();
@@ -395,7 +586,9 @@ export class FixedWorkflowService {
           // The definition is the content decision itself, so it starts accepted. Every
           // other gate is waiting for a review that has not happened yet.
           state: kind === "definition" ? ("accepted" as const) : ("pending" as const),
-          chapter_id: null,
+          // The chapter identity of the gate is derived from the run scope, so a
+          // reopened run recomputes the same key from the committed bytes.
+          chapter_id: gateChapterId(scope, kind),
           review_package_id: null,
           decision_id: kind === "definition" ? decision.decision_id : null,
           input_digest: closureDigest,
@@ -453,6 +646,7 @@ export class FixedWorkflowService {
           scope_digest: scopeDigest,
           intake_decision_id: request.intake_decision_id,
           input_refs: request.input_refs,
+          ...(confirmedRoute === undefined ? {} : { workflow_route: confirmedRoute }),
         },
       });
 
@@ -497,6 +691,7 @@ export class FixedWorkflowService {
       }
 
       const run = this.#requireRun(tx, request.project_id, request.run_id);
+      if(run.template_id==='personal-research-film'&&!this.#researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research production is disabled');
       if (run.run_scope_digest !== request.scope_digest) {
         throw new ProductError("RUN_PLAN_STALE", "The authorization is bound to a different scope", {
           details: { expected: run.run_scope_digest, received: request.scope_digest },
@@ -507,7 +702,7 @@ export class FixedWorkflowService {
       }
 
       const issuedAt = this.#now();
-      const expiresAt = issuedAt + this.#authorizationTtl;
+      const expiresAt = issuedAt + authorizationTtlForTemplate(run.template_id,this.#authorizationTtl);
       const confirmation = adoption.registerConfirmation(tx, {
         project_id: request.project_id,
         run_id: request.run_id,
@@ -694,7 +889,7 @@ export class FixedWorkflowService {
    * legacy fixed template's historical gate behaviour stays unchanged. */
   recordSourceAdoptionInScope(tx:ProductTransaction,input:{project_id:string;execution:ExecutionBinding;approval_id:string;transaction_id:string;snapshot_id:string},caller:TrustedCallerContext):void {
     this.#requireContext(caller);const e=input.execution;
-    const run=this.#requireRun(tx,input.project_id,e.run_id);if(run.template_id!=='personal-short-film')return;
+    const run=this.#requireRun(tx,input.project_id,e.run_id);if(!['personal-short-film','personal-research-film'].includes(run.template_id))return;
     const approval=tx.get('approval',{project_id:input.project_id,run_id:e.run_id,approval_id:input.approval_id});
     const confirmation=approval&&tx.get('trusted_confirmation',{project_id:input.project_id,run_id:e.run_id,confirmation_id:approval.confirmation_id});
     const review=confirmation?.review_id?tx.get('review_request',{project_id:input.project_id,run_id:e.run_id,review_id:confirmation.review_id}):null;
@@ -952,6 +1147,228 @@ export class FixedWorkflowService {
     return this.#publishReviewPackage(tx, input, caller);
   }
 
+  /**
+   * THE DEDICATED GATE-NEUTRAL COVER PUBLICATION (NL-010 · personal-short-film).
+   *
+   * This is the publication of a cover review package that is **project-scoped and
+   * gate-neutral**: it records a review, it creates no gate, it satisfies no gate, it
+   * advances no step attempt and it does not move the run.
+   *
+   * **IT IS NOT A RELAXATION OF THE ORDINARY PUBLICATION.** The ordinary path
+   * (`#publishReviewPackage`) is untouched: it still demands a real producing attempt of
+   * a registered stage, it still refuses a personal cover, it still applies the chapter
+   * prerequisites of a legacy cover and it still puts the run into `waiting_user`. This
+   * seam is a DIFFERENT write, with its own proof, and the two never meet: a personal
+   * run can only have a cover package through this seam, and a legacy run can only have
+   * one through the ordinary path.
+   *
+   * **WHAT IT WRITES, AND WHAT IT DOES NOT.**
+   *
+   * - it writes the immutable package body (`artifact_version` + `artifact_head`), the
+   *   `review_request` row, the run's checkpoint entry and the outbox event — the very
+   *   same durable surface the ordinary publication writes;
+   * - it leaves `run.state`, the run's gates, the run's step attempts and the delivery
+   *   state EXACTLY as they were. A cover review is not a chapter and not a delivery.
+   *
+   * **THE ORDER IS THE POINT.** The authority proves the personal facts FIRST, inside
+   * the caller's own transaction, so a refusal leaves no artifact, no review request, no
+   * checkpoint entry and no event behind.
+   */
+  publishGateNeutralCoverPackageInScope(
+    tx: ProductTransaction,
+    input: GateNeutralCoverPackageInput,
+    caller: TrustedCallerContext,
+  ): ReviewPackage {
+    this.#requireContext(caller);
+    const authority = this.#coverPackaging;
+    if (authority === undefined) {
+      throw new ProductError("CAPABILITY_UNAVAILABLE", "The cover packaging authority is not registered");
+    }
+    const run = this.#requireRun(tx, input.project_id, input.run_id);
+    // THE PROFILE. The research profile refuses covers and the legacy profile keeps its
+    // own gate-based chain; this seam is the personal short film, and nothing else.
+    if (run.template_id !== "personal-short-film") {
+      throw new ProductError("CAPABILITY_UNAVAILABLE", "The gate-neutral cover package is outside this profile");
+    }
+    if (run.state === "cancelled") {
+      throw new ProductError("RUN_PLAN_STALE", "The run was cancelled", { details: { state: run.state } });
+    }
+    if (run.state === "completed" || run.state === "failed") {
+      throw new ProductError("RUN_PLAN_STALE", "The run is no longer executable", { details: { state: run.state } });
+    }
+    // THE PACKAGE VERSION. One version, the one the cover binding format carries.
+    if (input.package_version !== 1) {
+      throw new ProductError("INVALID_REQUEST", "The cover package names another package version.");
+    }
+    // THE FACTS, PROVED BY THE HOST'S OWN AUTHORITY, BEFORE THE FIRST WRITE.
+    authority.assertGateNeutralCoverPackage({
+      tx,
+      run,
+      package_id: input.package_id,
+      package_version: input.package_version,
+      candidate_set: input.candidate_set,
+      claimed_output_digest: input.output_digest,
+      caller,
+    });
+    const packageDocument: ReviewPackage = {
+      project_id: input.project_id,
+      run_id: input.run_id,
+      plan_version: 1,
+      package_id: input.package_id,
+      version: input.package_version,
+      kind: "cover",
+      // THE SCOPE IS THE PROJECT'S, and the chapter is null because there is none.
+      chapter_id: null,
+      // THE RUN'S OWN INPUT DIGEST, never the caller's.
+      input_digest: run.scope_json.input_digest,
+      output_digest: input.output_digest,
+      quality_digest: input.quality_digest,
+      parts: [{
+        kind: "preview",
+        artifact_ref: {
+          id: input.candidate_set.artifact_id,
+          version: input.candidate_set.version,
+          sha256: input.candidate_set.digest,
+        },
+        download_ref: null,
+      }],
+      source_shot_ids: [...input.source_shot_ids],
+      selection_reason: input.selection_reason,
+      // A COVER IS A REVIEW AND NOTHING ELSE: it grants no adoption, so it offers no
+      // `accept_and_adopt` choice.
+      //
+      // IT DOES OFFER THE MODIFY PATH, AND THE HOST KEEPS IT HONEST. A
+      // `changes_requested` on this package opens the NEXT GENERATION of the cover
+      // candidates: the Host derives the generation from the run's own decision and
+      // compiles the next fixed alternative of the visible window, so the new package
+      // really shows different pictures. The old package stays immutable beside it.
+      allowed_choices: ["accept", "changes_requested", "reject"],
+      impact: null,
+      reuse_of_package_id: null,
+      review_url: `/workbench/projects/${input.project_id}/reviews/${input.package_id}`,
+      state: "pending",
+    };
+    const packageDigest = canonicalDigest(packageDocument);
+    const existing = tx.get("review_request", {
+      project_id: input.project_id,
+      run_id: input.run_id,
+      review_id: input.package_id,
+    });
+    if (existing !== null) {
+      // THE EXACT REPLAY: the same package, published again, returns the stored
+      // document field for field and changes nothing. A DIFFERENT body under the same
+      // identity is a real conflict and is refused.
+      if (existing.package_digest === packageDigest) {
+        return this.#readPackageDocument(tx, existing) as ReviewPackage;
+      }
+      throw new ProductError(
+        "REVIEW_STALE",
+        "The package was already published with different content",
+        { details: { package_id: input.package_id } },
+      );
+    }
+    const artifactId = input.package_id;
+    const artifact: ArtifactVersionRecord = {
+      project_id: input.project_id,
+      artifact_id: artifactId,
+      version: 1,
+      kind: PACKAGE_ARTIFACT_KIND.cover,
+      schema_version: 1,
+      input_digest: run.scope_json.input_digest,
+      content_digest: packageDigest,
+      content_json: packageDocument,
+      input_refs_json: packageDocument.parts.map((part) => part.artifact_ref),
+      created_at: input.created_at,
+    };
+    tx.put("artifact_version", {
+      project_id: input.project_id,
+      artifact_id: artifactId,
+      version: 1,
+    }, artifact);
+    tx.compareAndSet(
+      "artifact_head",
+      { project_id: input.project_id, artifact_id: artifactId },
+      0,
+      { project_id: input.project_id, artifact_id: artifactId, draft_version: 1 },
+    );
+    const review: ReviewRequestRecord = {
+      project_id: input.project_id,
+      run_id: input.run_id,
+      review_id: input.package_id,
+      plan_version: 1,
+      run_scope_digest: run.run_scope_digest,
+      gate: PACKAGE_REVIEW_GATE.cover,
+      artifact_id: artifactId,
+      artifact_version: 1,
+      input_digest: run.scope_json.input_digest,
+      package_digest: packageDigest,
+      state: "pending",
+      reuse_review_id: null,
+      created_at: input.created_at,
+    };
+    tx.put("review_request", {
+      project_id: input.project_id,
+      run_id: input.run_id,
+      review_id: input.package_id,
+    }, review);
+    // THE CHECKPOINT. The package joins the run's review packages; the gates, the
+    // attempts and the run's state are carried over UNCHANGED.
+    const checkpoint: RunCheckpoint = {
+      ...run.checkpoint_json,
+      workflow_revision: run.checkpoint_json.workflow_revision + 1,
+      observed_at: input.created_at,
+      review_packages: [
+        ...run.checkpoint_json.review_packages.filter((entry) => entry.package_id !== input.package_id),
+        {
+          package_id: input.package_id,
+          version: 1,
+          kind: "cover",
+          chapter_id: null,
+          input_digest: run.scope_json.input_digest,
+          output_digest: input.output_digest,
+          quality_digest: input.quality_digest,
+          state: "pending",
+          reuse_of_package_id: null,
+          reuse_of_gate_id: null,
+          step_id: input.producer_step_id,
+          attempt: input.producer_attempt,
+        },
+      ],
+    };
+    tx.put("run", { project_id: run.project_id, run_id: run.run_id }, {
+      ...run,
+      // THE RUN'S STATE IS NOT MOVED. The run stays exactly where it was.
+      state: run.state,
+      checkpoint_json: checkpoint,
+    });
+    tx.emit({
+      topic: "review.package.published",
+      source: "host",
+      scope: {
+        kind: "run",
+        project_id: input.project_id,
+        run_id: input.run_id,
+        run_scope_digest: run.run_scope_digest,
+        plan_version: 1,
+      },
+      entity: { type: "artifact", id: input.package_id, version: 1, state: "pending" },
+      attempt: input.producer_attempt,
+      input_digest: run.scope_json.input_digest,
+      observed_at: input.created_at,
+      payload: {
+        package_id: input.package_id,
+        kind: "cover",
+        // NO GATE: this package satisfies none and creates none.
+        gate: null,
+        package_digest: packageDigest,
+        step_id: input.producer_step_id,
+        attempt: input.producer_attempt,
+        gate_neutral: true,
+      },
+    });
+    return validateAgentRouteOutput("review.read", packageDocument) as ReviewPackage;
+  }
+
   #publishReviewPackage(
     tx: ProductTransaction,
     input: PublishReviewPackageInput,
@@ -967,6 +1384,21 @@ export class FixedWorkflowService {
           details: { expected: run.scope_json.input_digest, received: input.input_digest },
         });
       }
+      // NL-013 D-05 · the review scope is a HOST fact, derived from the persisted run
+      // scope and the producing step. The caller's `chapter_id` is ignored: it never
+      // reaches the package document, the checkpoint or the gate. A scope that cannot be
+      // bound to exactly one chapter is refused HERE, before a single row is written.
+      const reviewScope = deriveReviewScope({
+        scope: run.scope_json,
+        package_kind: input.kind,
+        producing_step: input.step_id,
+      });
+      if (reviewScope.refusal !== null || reviewScope.scope === null) {
+        throw new ProductError("RUN_PLAN_STALE", "The review scope of this package cannot be bound", {
+          details: { reason: reviewScope.refusal?.reason ?? "missing_chapter_declaration" },
+        });
+      }
+      const chapterId = chapterIdOfScope(reviewScope.scope);
       this.#assertPackageParts(input);
       this.#assertProducingAttempt(tx, run, input);
       this.#assertGatePrerequisites(run, input);
@@ -981,7 +1413,7 @@ export class FixedWorkflowService {
         package_id: input.package_id,
         version: 1,
         kind: input.kind,
-        chapter_id: input.chapter_id,
+        chapter_id: chapterId,
         input_digest: input.input_digest,
         output_digest: input.output_digest,
         quality_digest: input.quality_digest,
@@ -1059,7 +1491,12 @@ export class FixedWorkflowService {
         review_id: input.package_id,
       }, review);
 
-      const gateKind = PACKAGE_GATE[input.kind];
+      if(run.template_id==='personal-research-film'){
+      if(!this.#researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research production is disabled');
+      const kinds:Readonly<Record<string,string>>={sample:'sample',first_chapter:'first_chapter',chapters:'chapter_pack'};
+      if(input.kind!=='audio'&&kinds[input.step_id]!==input.kind)throw new ProductError('INVALID_REQUEST','Research review kind does not match its producing stage');
+    }
+    const gateKind = PACKAGE_GATE[input.kind];
       const checkpoint: RunCheckpoint = {
         ...run.checkpoint_json,
         workflow_revision: run.checkpoint_json.workflow_revision + 1,
@@ -1070,7 +1507,7 @@ export class FixedWorkflowService {
             package_id: input.package_id,
             version: 1,
             kind: input.kind,
-            chapter_id: input.chapter_id,
+            chapter_id: chapterId,
             input_digest: input.input_digest,
             output_digest: input.output_digest,
             quality_digest: input.quality_digest,
@@ -1087,6 +1524,9 @@ export class FixedWorkflowService {
               gate.kind === gateKind && gate.state === "pending"
                 ? {
                     ...gate,
+                    // The gate carries the SAME chapter key as the package that
+                    // satisfies it. Both are derived from one Host fact.
+                    chapter_id: chapterId,
                     review_package_id: input.package_id,
                     output_digest: input.output_digest,
                     reuse_of_gate_id: reuse?.gate_id ?? null,
@@ -1149,13 +1589,14 @@ export class FixedWorkflowService {
         const scope={project_id:review.project_id,run_id:review.run_id};
         const confirmations=new Map(tx.list('trusted_confirmation',scope).filter(c=>
           c.review_id===document.package_id&&c.purpose==='change.approve'&&c.channel==='trusted_ui'
-          &&c.authenticated_actor===caller.principal_id&&c.input_digest===document.input_digest
-          &&c.action_digest===document.impact!.plan_sha256).map(c=>[c.confirmation_id,c] as const));
+          &&c.authenticated_actor===caller.principal_id&&c.input_digest===document.input_digest).map(c=>[c.confirmation_id,c] as const));
         const approvals=tx.list('approval',scope).filter(a=>confirmations.has(a.confirmation_id)
           &&a.expires_at<=confirmations.get(a.confirmation_id)!.expires_at
           &&a.run_scope_digest===review.run_scope_digest&&a.plan_version===document.plan_version
-          &&a.input_digest===document.input_digest&&a.impact_id===document.impact!.impact_id
-          &&a.action_digest===document.impact!.plan_sha256);
+          &&a.input_digest===document.input_digest
+          &&a.action_digest===confirmations.get(a.confirmation_id)!.action_digest
+          &&((a.impact_id===document.impact!.impact_id&&a.action_digest===document.impact!.plan_sha256)
+            ||this.#adoption?.reviewImpactMatches?.(document.impact!,a,confirmations.get(a.confirmation_id)!.issued_at)===true));
         if(approvals.length===1){
           const a=approvals[0]!;
           if(a.state!=='active'||a.expires_at>this.#now())document.adoption_approval={
@@ -1184,12 +1625,19 @@ export class FixedWorkflowService {
       throw new ProductError("APPROVAL_REQUIRED", "No trusted adoption authority is registered");
     }
     const digest = contentDigest(request);
+    // The decision seam. The guard prepares its evidence OUTSIDE the write lock — that
+    // is where a disk read belongs — and verifies it INSIDE the transaction, before a
+    // single row is written. A cover decision without a guard fails closed below.
+    const guard = this.#reviewDecisionGuard;
+    const guardEvidence = guard === undefined
+      ? undefined
+      : await guard.prepare({ request, caller });
 
-    const transact = <T>(work: (tx: ProductTransaction, preparedPlanDigest: string | null) => T) =>
+    const transact = <T>(work: (tx: ProductTransaction, preparedPlanDigest: string | null, currentImpact?: Change) => T) =>
       adoption.reviewTransaction
         ? adoption.reviewTransaction(request, caller, work)
         : this.#repository.transaction((tx) => work(tx, null));
-    return transact((tx, preparedPlanDigest) => {
+    return transact((tx, preparedPlanDigest, currentImpact) => {
       const stored = tx.recallIdempotency(
         { kind: "project", project_id: request.project_id },
         WORKFLOW_OPERATIONS.reviewDecide,
@@ -1209,6 +1657,7 @@ export class FixedWorkflowService {
         throw new ProductError("NOT_FOUND", "No such review package");
       }
       const run = this.#requireRun(tx, request.project_id, request.run_id);
+      if(run.template_id==='personal-research-film'&&!this.#researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research production is disabled');
       if (run.state === "cancelled") {
         throw new ProductError("RUN_PLAN_STALE", "The run was cancelled", { details: { state: run.state } });
       }
@@ -1265,18 +1714,36 @@ export class FixedWorkflowService {
         throw new ProductError("REVIEW_STALE", "The package has no recorded lineage");
       }
 
+      // THE COVER DECISION SEAM. A cover decision is a decision about ONE cover
+      // candidate inside the package, and the digest of that PNG is what the trusted
+      // confirmation binds. So it is verified here, inside the transaction that writes
+      // it, and it is verified BEFORE anything is written.
+      //
+      // It fails closed: a cover decision with no registered guard is refused and
+      // nothing is written. An optional guard may not become a missing guard.
+      if (packageDocument.kind === "cover") {
+        if (guard === undefined) {
+          throw new ProductError("APPROVAL_REQUIRED", "No cover decision authority is registered");
+        }
+        guard.verify({ tx, request, caller, run, evidence: guardEvidence });
+      }
+
       const adopting = request.choice === "accept_and_adopt";
       let impact: Change | null = null;
       if (adopting) {
-        impact = this.#assertAdoptionImpact(packageDocument, request, run, this.#now());
+        impact = this.#assertAdoptionImpact(currentImpact ? {...packageDocument,impact:currentImpact} : packageDocument,
+          currentImpact ? {...request,impact_id:currentImpact.impact_id,plan_sha256:currentImpact.plan_sha256} : request,
+          run, this.#now());
       }
 
       const now = this.#now();
       const recordedAt = new Date(now * 1000).toISOString();
+      // Review/adoption confirmations retain their ordinary short lifetime.
+      const authorizationTtl=this.#authorizationTtl??3600;
       const expiresAt = preparedPlanDigest !== null && impact !== null
-        ? Math.min(now + this.#authorizationTtl, Math.floor(Date.parse(impact.expires_at) / 1000))
-        : now + this.#authorizationTtl;
-      const actionDigest = request.plan_sha256 ?? packageDocument.output_digest;
+        ? Math.min(now + authorizationTtl, Math.floor(Date.parse(impact.expires_at) / 1000))
+        : now + authorizationTtl;
+      const actionDigest = impact?.plan_sha256 ?? request.plan_sha256 ?? packageDocument.output_digest;
 
       const confirmation = adoption.registerConfirmation(tx, {
         project_id: request.project_id,
@@ -1392,7 +1859,12 @@ export class FixedWorkflowService {
                 : gate,
             ),
       };
-      const updated = this.#withCheckpoint(run, checkpoint, this.#nextRunState(checkpoint), recordedAt);
+      // THE GATE-NEUTRAL COVER DECISION DOES NOT MOVE THE RUN. A personal cover package
+      // creates no gate and satisfies none, so the run's state after the decision is the
+      // run's state before it: the decision never crosses a chapter or a delivery step.
+      // The legacy cover chain is untouched — it still derives the state from the gates.
+      const gateNeutralCover = packageDocument.kind === "cover" && run.template_id === "personal-short-film";
+      const updated = this.#withCheckpoint(run, checkpoint, gateNeutralCover ? run.state : this.#nextRunState(checkpoint), recordedAt);
       tx.put("run", { project_id: run.project_id, run_id: run.run_id }, updated);
 
       tx.emit({
@@ -1503,10 +1975,13 @@ export class FixedWorkflowService {
         const latest = attempts.length === 0 ? undefined : attempts[attempts.length - 1];
         const gate = run.checkpoint_json.gates.find((candidate) => candidate.kind === STAGE_GATE[stage.id]);
         const state = latest?.state ?? (gate?.state === "accepted" ? "succeeded" : "pending");
+        const taskFailure = latest?.state === 'failed' && latest.job_id
+          ? this.#readTaskFailureReason?.(projectId, latest.job_id)
+          : undefined;
         return {
           node_id: stage.id,
           state,
-          reason: latest === undefined ? (gate?.reason ?? "not_started") : `attempt_${latest.attempt}_${latest.state}`,
+          reason: taskFailure ?? (latest === undefined ? (gate?.reason ?? "not_started") : `attempt_${latest.attempt}_${latest.state}`),
           input_refs: latest?.input_refs ?? [],
           output_refs: latest?.output_refs ?? [],
           job_id: latest?.job_id ?? null,
@@ -1576,6 +2051,7 @@ export class FixedWorkflowService {
     authorizationId: string,
     principalId: string,
   ): ExecutionGrantRecord {
+    if(run.template_id==='personal-research-film'&&!this.#researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research production is disabled');
     const grant = tx.get("execution_grant", {
       project_id: run.project_id,
       run_id: run.run_id,
@@ -1667,9 +2143,15 @@ export class FixedWorkflowService {
 
   /** The gates a package of this kind depends on. */
   #assertGatePrerequisites(run: RunRecord, input: PublishReviewPackageInput): void {
+    if(run.template_id==='personal-research-film'){
+      if(!this.#researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research production is disabled');
+      const kinds:Readonly<Record<string,string>>={sample:'sample',first_chapter:'first_chapter',chapters:'chapter_pack'};
+      if(input.kind!=='audio'&&kinds[input.step_id]!==input.kind)throw new ProductError('INVALID_REQUEST','Research review kind does not match its producing stage');
+    }
     const gateKind = PACKAGE_GATE[input.kind];
     if (run.template_id === 'personal-short-film' && !['sample','audio'].includes(input.kind))
       throw new ProductError('CAPABILITY_UNAVAILABLE', 'This package is outside the personal short film profile');
+    if(run.template_id==='personal-research-film' && input.kind==='cover')throw new ProductError('CAPABILITY_UNAVAILABLE','Cover review is outside the research profile');
     if (gateKind === null) return;
     const needed: RunGate["kind"][] = gateKind === "chapter_pack"
       ? ["sample", "first_chapter"]
@@ -1910,7 +2392,10 @@ export class FixedWorkflowService {
     if (run.state === "waiting_user") actions.push("review_package");
     if (run.state === "running") {
       const failed=executionProfile(run.template_id).plan.stages.some(stage=>run.checkpoint_json.attempts.filter(a=>a.step_id===stage.id).at(-1)?.state==='failed');
-      actions.push(failed?"retry_failed_step":"await_step");
+      // A failed step is not automatically retryable: when its renderer was never proven
+      // to have stopped, the projection says what actually has to happen first.
+      const unsettled = failed ? this.#readUnsettledRenderStep?.(run.project_id, run.run_id) ?? null : null;
+      actions.push(unsettled !== null ? "reconcile_render_process" : failed ? "retry_failed_step" : "await_step");
     }
     if (run.state === "paused") actions.push("resume_run");
     return actions.slice(0, 8);

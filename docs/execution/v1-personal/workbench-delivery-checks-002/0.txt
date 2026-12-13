@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/media/download.test.ts (15 tests) 428ms
+(node:1618210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-preview-publication.test.ts (3 tests) 48244ms
+   ✓ renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision  21327ms
+   ✓ automatically renders a completed source from the original persistent queue without a manual render call  18598ms
+   ✓ cancels an owned preview Job without publishing a review or changing the author  8318ms
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (35 tests) 174ms
+ ✓ tests/agent-driven/product/observation-ui.test.tsx (81 tests) 746ms
+
+ Test Files  4 passed (4)
+      Tests  134 passed (134)
+   Start at  18:22:25
+   Duration  85.31s (transform 5.29s, setup 0ms, collect 18.01s, tests 49.59s, environment 8.94s, prepare 5.88s)
+

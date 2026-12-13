@@ -3,6 +3,7 @@ import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {createHostApplicationPorts,createHostAdjunctPorts,HostCallError} from '../src/mcp/host-application-ports.js';
 import {createMcpServer} from '../src/mcp/mcp-server.js';
 import {LOCAL_ASSET_INVENTORY_HOST_ROUTE,localAssetInventoryResource} from '../src/mcp/asset-inventory-resource.js';
+import {isWorkflowRouteOperation,validateWorkflowRouteInput,validateWorkflowRouteOutput,WORKFLOW_ROUTE_OPERATIONS,WORKFLOW_ROUTE_PATH} from '../src/contracts/workflow-route-contract.js';
 import {runtimeRoot,readRuntimeConnection} from '../src/host/agent-driven/owned-runtime.js';
 async function main(){
  const args=process.argv.slice(2);if(args.length!==2||args[0]!=='--root')throw new Error('INVALID_RUNTIME_ROOT');
@@ -15,7 +16,15 @@ async function main(){
  }};
  const ports=createHostApplicationPorts(options);
  const adjunct=createHostAdjunctPorts(options,[LOCAL_ASSET_INVENTORY_HOST_ROUTE]);
- const server=createMcpServer({ports,adjunctResources:[localAssetInventoryResource({read:input=>adjunct[LOCAL_ASSET_INVENTORY_HOST_ROUTE.id]!(input)})]});
+ // The same reviewed workflow-route contract the legacy stdio entry uses: the operation
+ // table, the path and both validators come from the contract, nothing is copied here.
+ // `workflow.route.publish` carries no tool name, so it stays a workbench trusted action.
+ const workflowRoutePorts=createHostAdjunctPorts(options,Object.keys(WORKFLOW_ROUTE_OPERATIONS).filter(isWorkflowRouteOperation)
+  .filter(id=>WORKFLOW_ROUTE_OPERATIONS[id].tool!==null).map(id=>({id,method:'POST' as const,path:WORKFLOW_ROUTE_PATH+WORKFLOW_ROUTE_OPERATIONS[id].name,
+   output:id==='workflow.route.prepare'?'WorkflowRun':'WorkflowRouteVersion',
+   validateInput:(input:unknown)=>{validateWorkflowRouteInput(id,input);},
+   validateOutput:(output:unknown)=>validateWorkflowRouteOutput(id,output)})));
+ const server=createMcpServer({ports,workflowRoutePorts,adjunctResources:[localAssetInventoryResource({read:input=>adjunct[LOCAL_ASSET_INVENTORY_HOST_ROUTE.id]!(input)})]});
  for(const signal of ['SIGINT','SIGTERM'] as const)process.on(signal,()=>{void server.close().finally(()=>process.exit(0));});
  await server.connect(new StdioServerTransport());
 }

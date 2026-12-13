@@ -1,0 +1,832 @@
+{
+  "provenance": {
+    "fixture": "nl004-causal-storyboard-fragment@1",
+    "description": "The real NL-004 storyboard a real Host run wrote for one script: two comparison scenes, one conditional chain scene and one hand-drawn logistics scene, with their shots and cues. The conditional chain scene is the only conditional_chain_v1 scene that exists in this workspace, so it is the real evidence for the second diagram kind.",
+    "source_artifact": "var/v1-personal/host-deliveries/quarantine/cancelled-1/project/draft-plan.json",
+    "source_artifact_sha256": "ab6069fc4f1118e5043634923a95d1fa4f7e557cf13d9fc60e742f451b965fed",
+    "source_storyboard_sha256": "88269545c00739547f519d04ec2cac4139fa1857bc36d1a707ec2079c0872d8c",
+    "extracted": [
+      "storyboard.kind",
+      "storyboard.fps",
+      "storyboard.shots",
+      "storyboard.subtitle_cues",
+      "storyboard.explainer_scenes"
+    ],
+    "scene_sha256": {
+      "scene-nl004-p02": "80c0ab0a7630323bff61d09136ee580e65c1227b915bed5991151df425e3b0b9",
+      "scene-nl004-p03": "50892ac5149b6058536eea197c226850e7690997ac719eb2b3fe8ecb99694f1e",
+      "scene-nl004-p04-causal": "431de68817ff32772d1071ff17505cb52b9412c912952395e2cdd92d29add4d7",
+      "scene-nl004-p04-concept": "25b51c6e17c7e98dcc356812af035a78af05da620e200d2ebb2ec25db31c12ba"
+    },
+    "fragment_sha256": "88269545c00739547f519d04ec2cac4139fa1857bc36d1a707ec2079c0872d8c",
+    "verification": {
+      "note": "The fragment is the whole storyboard of the source artifact, so its canonical digest equals the source storyboard digest. A reader holding the artifact can recompute it."
+    }
+  },
+  "board": {
+    "kind": "storyboard",
+    "fps": 30,
+    "shots": [
+      {
+        "asset_id": "asset_36bbf2225e7291656b3c88db36d5fbc601d07dd82b260cda6645ccd9",
+        "caption": "",
+        "concept_text": "",
+        "duration_frames": 631,
+        "paragraph_id": "c01-p02",
+        "shot_id": "nl004-p02"
+      },
+      {
+        "asset_id": "asset_3447b4e9234465ce9ae3a8f2422631181131830bd72aa2cc66a17e16",
+        "caption": "",
+        "concept_text": "",
+        "duration_frames": 1026,
+        "paragraph_id": "c01-p03",
+        "shot_id": "nl004-p03"
+      },
+      {
+        "asset_id": "asset_a4aa29e219d6f943d957c079db773fbdd35eccaa4fae3aed580dcef1",
+        "caption": "",
+        "concept_text": "",
+        "duration_frames": 353,
+        "paragraph_id": "c01-p04",
+        "shot_id": "nl004-p04-causal"
+      },
+      {
+        "asset_id": "asset_31884fb356ebd3e6c6cf66de1230390d9838606a98c743213314160d",
+        "caption": "",
+        "concept_text": "",
+        "duration_frames": 479,
+        "paragraph_id": "c01-p04",
+        "shot_id": "nl004-p04-concept"
+      }
+    ],
+    "subtitle_cues": [
+      {
+        "cue_id": "cue1",
+        "end_frame": 86,
+        "paragraph_id": "c01-p02",
+        "start_frame": 0,
+        "text": "先别急着给中美排座次，"
+      },
+      {
+        "cue_id": "cue2",
+        "end_frame": 145,
+        "paragraph_id": "c01-p02",
+        "start_frame": 86,
+        "text": "看看中国工业的分量。"
+      },
+      {
+        "cue_id": "cue3",
+        "end_frame": 261,
+        "paragraph_id": "c01-p02",
+        "start_frame": 145,
+        "text": "联合国工发组织对2024年的估计里，"
+      },
+      {
+        "cue_id": "cue4",
+        "end_frame": 331,
+        "paragraph_id": "c01-p02",
+        "start_frame": 261,
+        "text": "中国占全球制造业增加值的"
+      },
+      {
+        "cue_id": "cue5",
+        "end_frame": 372,
+        "paragraph_id": "c01-p02",
+        "start_frame": 331,
+        "text": "百分之三十二，"
+      },
+      {
+        "cue_id": "cue6",
+        "end_frame": 421,
+        "paragraph_id": "c01-p02",
+        "start_frame": 372,
+        "text": "美国约百分之十五。"
+      },
+      {
+        "cue_id": "cue7",
+        "end_frame": 463,
+        "paragraph_id": "c01-p02",
+        "start_frame": 421,
+        "text": "全球每三份里，"
+      },
+      {
+        "cue_id": "cue8",
+        "end_frame": 549,
+        "paragraph_id": "c01-p02",
+        "start_frame": 463,
+        "text": "差不多就有一份来自中国。"
+      },
+      {
+        "cue_id": "cue9",
+        "end_frame": 579,
+        "paragraph_id": "c01-p02",
+        "start_frame": 549,
+        "text": "这份分量，"
+      },
+      {
+        "cue_id": "cue10",
+        "end_frame": 631,
+        "paragraph_id": "c01-p02",
+        "start_frame": 579,
+        "text": "得认真算进去。"
+      },
+      {
+        "cue_id": "cue11",
+        "end_frame": 682,
+        "paragraph_id": "c01-p03",
+        "start_frame": 631,
+        "text": "可话说回来，"
+      },
+      {
+        "cue_id": "cue12",
+        "end_frame": 712,
+        "paragraph_id": "c01-p03",
+        "start_frame": 682,
+        "text": "盘子大，"
+      },
+      {
+        "cue_id": "cue13",
+        "end_frame": 784,
+        "paragraph_id": "c01-p03",
+        "start_frame": 712,
+        "text": "和每个小时能产出多少，"
+      },
+      {
+        "cue_id": "cue14",
+        "end_frame": 812,
+        "paragraph_id": "c01-p03",
+        "start_frame": 784,
+        "text": "得分开算。"
+      },
+      {
+        "cue_id": "cue15",
+        "end_frame": 916,
+        "paragraph_id": "c01-p03",
+        "start_frame": 812,
+        "text": "按PWT同一套口径重算，"
+      },
+      {
+        "cue_id": "cue16",
+        "end_frame": 951,
+        "paragraph_id": "c01-p03",
+        "start_frame": 916,
+        "text": "2023年，"
+      },
+      {
+        "cue_id": "cue17",
+        "end_frame": 1004,
+        "paragraph_id": "c01-p03",
+        "start_frame": 951,
+        "text": "美国每小时产出"
+      },
+      {
+        "cue_id": "cue18",
+        "end_frame": 1088,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1004,
+        "text": "大约是中国的四点七倍。"
+      },
+      {
+        "cue_id": "cue19",
+        "end_frame": 1203,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1088,
+        "text": "先别把这个数听成谁更勤快，"
+      },
+      {
+        "cue_id": "cue20",
+        "end_frame": 1275,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1203,
+        "text": "这套数据不测努力。"
+      },
+      {
+        "cue_id": "cue21",
+        "end_frame": 1320,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1275,
+        "text": "一个人用什么设备、"
+      },
+      {
+        "cue_id": "cue22",
+        "end_frame": 1356,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1320,
+        "text": "能用什么技术、"
+      },
+      {
+        "cue_id": "cue23",
+        "end_frame": 1386,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1356,
+        "text": "在哪个行业，"
+      },
+      {
+        "cue_id": "cue24",
+        "end_frame": 1435,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1386,
+        "text": "都要放进解释里。"
+      },
+      {
+        "cue_id": "cue25",
+        "end_frame": 1507,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1435,
+        "text": "我想把这两件事并排看："
+      },
+      {
+        "cue_id": "cue26",
+        "end_frame": 1553,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1507,
+        "text": "工业体系有多大，"
+      },
+      {
+        "cue_id": "cue27",
+        "end_frame": 1657,
+        "paragraph_id": "c01-p03",
+        "start_frame": 1553,
+        "text": "投入的时间又换来多少产出。"
+      },
+      {
+        "cue_id": "cue28",
+        "end_frame": 1712,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1657,
+        "text": "再往军事上看，"
+      },
+      {
+        "cue_id": "cue29",
+        "end_frame": 1764,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1712,
+        "text": "问题就更具体了。"
+      },
+      {
+        "cue_id": "cue30",
+        "end_frame": 1809,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1764,
+        "text": "多造出一件装备，"
+      },
+      {
+        "cue_id": "cue31",
+        "end_frame": 1864,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1809,
+        "text": "就能多一分胜算吗？"
+      },
+      {
+        "cue_id": "cue32",
+        "end_frame": 1888,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1864,
+        "text": "还得问，"
+      },
+      {
+        "cue_id": "cue33",
+        "end_frame": 1954,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1888,
+        "text": "它要去哪儿、用多久、"
+      },
+      {
+        "cue_id": "cue34",
+        "end_frame": 2010,
+        "paragraph_id": "c01-p04",
+        "start_frame": 1954,
+        "text": "怎么补给和维修。"
+      },
+      {
+        "cue_id": "cue35",
+        "end_frame": 2059,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2010,
+        "text": "在家门口完成任务，"
+      },
+      {
+        "cue_id": "cue36",
+        "end_frame": 2134,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2059,
+        "text": "和送到很远的地方长期维持，"
+      },
+      {
+        "cue_id": "cue37",
+        "end_frame": 2200,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2134,
+        "text": "保障要求就不一样。"
+      },
+      {
+        "cue_id": "cue38",
+        "end_frame": 2264,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2200,
+        "text": "要看追赶到了哪一步，"
+      },
+      {
+        "cue_id": "cue39",
+        "end_frame": 2357,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2264,
+        "text": "得把任务、地点和时间说清楚。"
+      },
+      {
+        "cue_id": "cue40",
+        "end_frame": 2423,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2357,
+        "text": "只拿产量和开支来比，"
+      },
+      {
+        "cue_id": "cue41",
+        "end_frame": 2489,
+        "paragraph_id": "c01-p04",
+        "start_frame": 2423,
+        "text": "这个问题还没问完。"
+      }
+    ],
+    "explainer_scenes": [
+      {
+        "claims": [
+          {
+            "claim_id": "claim",
+            "kind": "fact",
+            "source_ids": [
+              "source"
+            ]
+          }
+        ],
+        "coordinate_unit": "centipixel",
+        "design_height": 1080,
+        "design_width": 1920,
+        "duration_frames": 631,
+        "fps": 30,
+        "layers": [
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "art",
+            "primitives": [
+              {
+                "kind": "datamagic_ranked",
+                "maximum": 40,
+                "metric_label": "全球制造业增加值份额 · 2024 · %",
+                "question": "全球制造业增加值中，这两个经济体各占多少？",
+                "rows": [
+                  {
+                    "caption": "同一口径，先看中国。",
+                    "label": "中国",
+                    "row_id": "china",
+                    "value": 32
+                  },
+                  {
+                    "caption": "再用同一尺度看美国。",
+                    "label": "美国",
+                    "row_id": "usa",
+                    "value": 15
+                  }
+                ],
+                "source_ref": "source",
+                "takeaway": "规模是一把尺子，效率还需要另一把。",
+                "title": "先看工业的分量",
+                "unit": "%",
+                "value_scale": 1
+              }
+            ]
+          }
+        ],
+        "paragraph_id": "c01-p02",
+        "recipe": "comparison_v1",
+        "reveal_steps": [
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "art",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 285,
+            "group_id": "china",
+            "layer_id": "art",
+            "start_frame": 261
+          },
+          {
+            "action": "show",
+            "end_frame": 396,
+            "group_id": "usa",
+            "layer_id": "art",
+            "start_frame": 372
+          }
+        ],
+        "scene_id": "scene-nl004-p02",
+        "shot_id": "nl004-p02",
+        "sources": [
+          {
+            "kind": "verified_data",
+            "label": "Frozen DS-MVA-2024: UNIDO estimate; manufacturing value added share, not productivity",
+            "sha256": "58b2fa272d16db306702023c57540a3b31fd21a1a428ae621cf666824e619574",
+            "source_id": "source"
+          }
+        ],
+        "timing_binding": {
+          "narration_sha256": "88bbf13d8bbaf8005b70ed2702e17bb99c9aa3e4c1cf1816f9f238550f4d8f9c",
+          "shot_start_frame": 0,
+          "subtitle_cues_sha256": "d722691192c54b5b976e46823ea27d212da939bffc7a3fbca85683f22c2b3ef3"
+        }
+      },
+      {
+        "claims": [
+          {
+            "claim_id": "claim",
+            "kind": "fact",
+            "source_ids": [
+              "source"
+            ]
+          }
+        ],
+        "coordinate_unit": "centipixel",
+        "design_height": 1080,
+        "design_width": 1920,
+        "duration_frames": 1026,
+        "fps": 30,
+        "layers": [
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "art",
+            "primitives": [
+              {
+                "backend": "ztd_charts",
+                "backend_version": "0.13.1",
+                "kind": "svg_group",
+                "license": "MIT",
+                "output_sha256": "d523472a841ca3eaa277cbd77ca13ea3dd865dd84471dae1f2c39ba4843530d2",
+                "reveal_group_ids": [
+                  "hourly-values",
+                  "hourly-ratio",
+                  "not-effort",
+                  "factor-equipment",
+                  "factor-technology",
+                  "factor-industry"
+                ],
+                "source_ref": "source",
+                "source_sha256": "58b2fa272d16db306702023c57540a3b31fd21a1a428ae621cf666824e619574",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1920\" height=\"1080\" viewBox=\"0 0 1920 1080\"><rect x=\"70\" y=\"155\" width=\"1780\" height=\"720\" rx=\"24\" fill=\"#132e36\" fill-opacity=\"0.94\" /><text x=\"100\" y=\"100\" font-size=\"66\" fill=\"#f4e8d3\" font-family=\"Microsoft YaHei,sans-serif\">换一把尺子：每小时产出</text><text x=\"115\" y=\"220\" font-size=\"38\" fill=\"#b9cece\" font-family=\"Microsoft YaHei,sans-serif\">全经济 · 2023 · 2021国际元 / 工时</text><g id=\"hourly-values\"><svg width=\"1650\" height=\"410.6666666666667\" viewBox=\"0 0 900 224\" font-family=\"Microsoft YaHei,sans-serif\" color=\"#f4e8d3\" x=\"100\" y=\"265\"><svg x=\"32\" y=\"32\" width=\"836\" height=\"160\" viewBox=\"0 0 836 160\" overflow=\"visible\"><title id=\"«R0»t\">Bar chart</title><desc id=\"«R0»d\">Bar chart. 2 categories. 中国 17.7, 美国 83.5</desc><g aria-hidden=\"true\"><g><line x1=\"40.5\" x2=\"40.5\" y1=\"4\" y2=\"142\" stroke=\"#5B636D\" /><text x=\"40\" y=\"153\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"middle\" font-weight=\"400\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">0</text></g><g><line x1=\"211.5\" x2=\"211.5\" y1=\"4\" y2=\"142\" stroke=\"#2A2F36\" /><text x=\"210.6\" y=\"153\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"middle\" font-weight=\"400\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">20</text></g><g><line x1=\"381.5\" x2=\"381.5\" y1=\"4\" y2=\"142\" stroke=\"#2A2F36\" /><text x=\"381.2\" y=\"153\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"middle\" font-weight=\"400\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">40</text></g><g><line x1=\"552.5\" x2=\"552.5\" y1=\"4\" y2=\"142\" stroke=\"#2A2F36\" /><text x=\"551.7\" y=\"153\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"middle\" font-weight=\"400\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">60</text></g><g><line x1=\"722.5\" x2=\"722.5\" y1=\"4\" y2=\"142\" stroke=\"#2A2F36\" /><text x=\"722.3\" y=\"153\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"middle\" font-weight=\"400\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">80</text></g></g><g class=\"ztd-mark\" opacity=\"1\"><rect x=\"40\" y=\"12.536082474226804\" width=\"762.28345\" height=\"49.79381443298969\" fill=\"transparent\" /><path d=\"M40,12.54H186.88A4,4 0 0 1 190.88,16.54V58.33A4,4 0 0 1 186.88,62.33H40V12.54Z\" fill=\"#3A414A\" stroke=\"none\" stroke-width=\"1\" /><text x=\"196.9\" y=\"37.4\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"start\" font-weight=\"500\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">17.7</text></g><g class=\"ztd-mark\" opacity=\"1\"><rect x=\"40\" y=\"83.6701030927835\" width=\"762.28345\" height=\"49.79381443298969\" fill=\"transparent\" /><path d=\"M40,83.67H748.41A4,4 0 0 1 752.41,87.67V129.46A4,4 0 0 1 748.41,133.46H40V83.67Z\" fill=\"#D6FD70\" stroke=\"none\" stroke-width=\"1\" /><text x=\"758.4\" y=\"108.6\" dy=\"0.35em\" font-size=\"20\" fill=\"#F1F3F5\" text-anchor=\"start\" font-weight=\"800\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">83.5</text></g><g aria-hidden=\"true\"><text x=\"34\" y=\"37.4\" dy=\"0.35em\" font-size=\"20\" fill=\"#A3ABB5\" text-anchor=\"end\" font-weight=\"500\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">中国</text><text x=\"34\" y=\"108.6\" dy=\"0.35em\" font-size=\"20\" fill=\"#F1F3F5\" text-anchor=\"end\" font-weight=\"800\" style=\"pointer-events:none;font-variant-numeric:tabular-nums\">美国</text></g></svg></svg></g><g id=\"hourly-ratio\"><text x=\"250\" y=\"730\" font-size=\"54\" fill=\"#efbb7c\" font-family=\"Microsoft YaHei,sans-serif\">美国约为中国的4.7倍</text></g><g id=\"not-effort\"><text x=\"1100\" y=\"730\" font-size=\"40\" fill=\"#b9cece\" font-family=\"Microsoft YaHei,sans-serif\">这不是勤奋程度评分</text></g><g id=\"factor-equipment\"><rect x=\"250\" y=\"775\" width=\"380\" height=\"75\" rx=\"12\" fill=\"#24434c\" /><text x=\"440\" y=\"826\" font-size=\"40\" fill=\"#f4e8d3\" font-family=\"Microsoft YaHei,sans-serif\" text-anchor=\"middle\">设备</text></g><g id=\"factor-technology\"><rect x=\"770\" y=\"775\" width=\"380\" height=\"75\" rx=\"12\" fill=\"#24434c\" /><text x=\"960\" y=\"826\" font-size=\"40\" fill=\"#f4e8d3\" font-family=\"Microsoft YaHei,sans-serif\" text-anchor=\"middle\">技术</text></g><g id=\"factor-industry\"><rect x=\"1290\" y=\"775\" width=\"380\" height=\"75\" rx=\"12\" fill=\"#24434c\" /><text x=\"1480\" y=\"826\" font-size=\"40\" fill=\"#f4e8d3\" font-family=\"Microsoft YaHei,sans-serif\" text-anchor=\"middle\">行业</text></g></svg>",
+                "view_box": "0 0 1920 1080"
+              }
+            ]
+          }
+        ],
+        "paragraph_id": "c01-p03",
+        "recipe": "comparison_v1",
+        "reveal_steps": [
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "art",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 206,
+            "group_id": "hourly-values",
+            "layer_id": "art",
+            "start_frame": 181
+          },
+          {
+            "action": "show",
+            "end_frame": 345,
+            "group_id": "hourly-ratio",
+            "layer_id": "art",
+            "start_frame": 320
+          },
+          {
+            "action": "show",
+            "end_frame": 482,
+            "group_id": "not-effort",
+            "layer_id": "art",
+            "start_frame": 457
+          },
+          {
+            "action": "show",
+            "end_frame": 669,
+            "group_id": "factor-equipment",
+            "layer_id": "art",
+            "start_frame": 644
+          },
+          {
+            "action": "show",
+            "end_frame": 714,
+            "group_id": "factor-technology",
+            "layer_id": "art",
+            "start_frame": 689
+          },
+          {
+            "action": "show",
+            "end_frame": 750,
+            "group_id": "factor-industry",
+            "layer_id": "art",
+            "start_frame": 725
+          }
+        ],
+        "scene_id": "scene-nl004-p03",
+        "shot_id": "nl004-p03",
+        "sources": [
+          {
+            "kind": "verified_data",
+            "label": "Frozen DS-PWT-2023: 2021 international dollars per hour; not personal effort",
+            "sha256": "58b2fa272d16db306702023c57540a3b31fd21a1a428ae621cf666824e619574",
+            "source_id": "source"
+          }
+        ],
+        "timing_binding": {
+          "narration_sha256": "88bbf13d8bbaf8005b70ed2702e17bb99c9aa3e4c1cf1816f9f238550f4d8f9c",
+          "shot_start_frame": 631,
+          "subtitle_cues_sha256": "d722691192c54b5b976e46823ea27d212da939bffc7a3fbca85683f22c2b3ef3"
+        }
+      },
+      {
+        "claims": [
+          {
+            "claim_id": "claim",
+            "kind": "analysis",
+            "source_ids": [
+              "source"
+            ]
+          }
+        ],
+        "coordinate_unit": "centipixel",
+        "design_height": 1080,
+        "design_width": 1920,
+        "duration_frames": 353,
+        "fps": 30,
+        "layers": [
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "readability-panel",
+            "primitives": [
+              {
+                "fill": "#102e36",
+                "height": 72000,
+                "kind": "rect",
+                "width": 178000,
+                "x": 7000,
+                "y": 18000
+              }
+            ]
+          },
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "art",
+            "primitives": [
+              {
+                "backend": "archify",
+                "backend_version": "2.17.0-dev.1",
+                "kind": "svg_group",
+                "license": "MIT",
+                "output_sha256": "328ae25accb3bc8fbf5bfda38675e843f69b708b66c5b99fd25eb87735cccf0b",
+                "reveal_group_ids": [
+                  "node-production",
+                  "node-mission",
+                  "node-support",
+                  "edge-ask-task",
+                  "edge-ask-support"
+                ],
+                "source_ref": "source",
+                "source_sha256": "549e4234334be24ca87494f0f4b8d428c12382cbf892edb6f7d2bf605e71f82a",
+                "svg": "<svg viewBox=\"30 50 620 150\" role=\"img\" lang=\"zh-CN\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-preset=\"classic\" data-quality-profile=\"showcase\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1840\" height=\"500\" x=\"40\" y=\"220\">\n        <title id=\"archify-diagram-title\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">多造一件装备，就多一分胜算吗？</title>\n        <desc id=\"archify-diagram-description\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">由 Archify 生成的工作流图。</desc>\n        <!-- Definitions -->\n        <defs color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n          <marker id=\"arrowhead\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <polygon points=\"0 0, 10 3.5, 0 7\" class=\"m-default\" fill=\"#64748b\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></polygon>\n          </marker>\n          <marker id=\"arrowhead-emphasis\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <polygon points=\"0 0, 10 3.5, 0 7\" class=\"m-emphasis\" fill=\"#34d399\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></polygon>\n          </marker>\n          <marker id=\"arrowhead-security\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <polygon points=\"0 0, 10 3.5, 0 7\" class=\"m-security\" fill=\"#fb7185\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></polygon>\n          </marker>\n          <marker id=\"arrowhead-dashed\" markerWidth=\"10\" markerHeight=\"7\" refX=\"9\" refY=\"3.5\" orient=\"auto\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <polygon points=\"0 0, 10 3.5, 0 7\" class=\"m-dashed\" fill=\"#a78bfa\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></polygon>\n          </marker>\n          <pattern id=\"grid\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <path d=\"M 40 0 L 0 0 0 40\" class=\"c-grid\" stroke-width=\"0.5\" fill=\"none\" stroke=\"#1e293b\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></path>\n          </pattern>\n        </defs>\n\n        <!-- Background Grid -->\n        \n\n        <!-- Swimlanes -->\n        \n        \n\n        <!-- Phase headers -->\n\n\n        <!-- Workflow groups -->\n\n\n        <!-- Edge paths -->\n        \n        \n\n        <!-- Nodes -->\n        <g id=\"node-production\" data-node-id=\"production\" data-node-label=\"装备数量\" role=\"button\" aria-label=\"聚焦装备数量，先看造出多少, 依次把问题问完整\" aria-pressed=\"false\" data-node-kind=\"backend\" data-node-sublabel=\"先看造出多少\" data-node-context=\"依次把问题问完整\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n          <title color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">装备数量 · 先看造出多少 · 依次把问题问完整</title>\n          <rect x=\"48\" y=\"86\" width=\"160\" height=\"80\" rx=\"6\" class=\"c-mask\" fill=\"#0f172a\" stroke=\"none\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <rect x=\"48\" y=\"86\" width=\"160\" height=\"80\" rx=\"6\" class=\"c-backend\" stroke-width=\"1.5\" fill=\"rgba(6, 78, 59, 0.4)\" stroke=\"#34d399\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <g aria-hidden=\"true\" data-semantic-sigil=\"backend\" class=\"semantic-sigil s-backend\" transform=\"translate(54 92) scale(0.6875)\" fill=\"none\" stroke=\"currentColor\" color=\"#34d399\" stroke-width=\"1.35\" opacity=\"0.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <path d=\"M6 3 3 8l3 5M10 3l3 5-3 5\" color=\"#34d399\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></path>\n          </g>\n          <text data-node-label=\"\" data-detail-anchor=\"\" x=\"128\" y=\"111\" class=\"t-primary\" font-size=\"16\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#ffffff\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\">装备数量</text>\n          <text data-detail=\"context\" x=\"128\" y=\"142\" class=\"t-muted\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-weight=\"normal\">先看造出多少</text>\n        </g>\n\n        <g id=\"node-mission\" data-node-id=\"mission\" data-node-label=\"任务条件\" role=\"button\" aria-label=\"聚焦任务条件，去哪儿 · 用多久, 依次把问题问完整\" aria-pressed=\"false\" data-node-kind=\"backend\" data-node-sublabel=\"去哪儿 · 用多久\" data-node-context=\"依次把问题问完整\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n          <title color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">任务条件 · 去哪儿 · 用多久 · 依次把问题问完整</title>\n          <rect x=\"254.8\" y=\"86\" width=\"160\" height=\"80\" rx=\"6\" class=\"c-mask\" fill=\"#0f172a\" stroke=\"none\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <rect x=\"254.8\" y=\"86\" width=\"160\" height=\"80\" rx=\"6\" class=\"c-backend\" stroke-width=\"1.5\" fill=\"rgba(6, 78, 59, 0.4)\" stroke=\"#34d399\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <g aria-hidden=\"true\" data-semantic-sigil=\"backend\" class=\"semantic-sigil s-backend\" transform=\"translate(260.8 92) scale(0.6875)\" fill=\"none\" stroke=\"currentColor\" color=\"#34d399\" stroke-width=\"1.35\" opacity=\"0.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <path d=\"M6 3 3 8l3 5M10 3l3 5-3 5\" color=\"#34d399\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></path>\n          </g>\n          <text data-node-label=\"\" data-detail-anchor=\"\" x=\"334.8\" y=\"111\" class=\"t-primary\" font-size=\"16\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#ffffff\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\">任务条件</text>\n          <text data-detail=\"context\" x=\"334.8\" y=\"142\" class=\"t-muted\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-weight=\"normal\">去哪儿 · 用多久</text>\n        </g>\n\n        <g id=\"node-support\" data-node-id=\"support\" data-node-label=\"保障能力\" role=\"button\" aria-label=\"聚焦保障能力，补给 · 维修, 依次把问题问完整\" aria-pressed=\"false\" data-node-kind=\"backend\" data-node-sublabel=\"补给 · 维修\" data-node-context=\"依次把问题问完整\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n          <title color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">保障能力 · 补给 · 维修 · 依次把问题问完整</title>\n          <rect x=\"461.6\" y=\"86\" width=\"160\" height=\"80\" rx=\"6\" class=\"c-mask\" fill=\"#0f172a\" stroke=\"none\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <rect x=\"461.6\" y=\"86\" width=\"160\" height=\"80\" rx=\"6\" class=\"c-backend\" stroke-width=\"1.5\" fill=\"rgba(6, 78, 59, 0.4)\" stroke=\"#34d399\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <g aria-hidden=\"true\" data-semantic-sigil=\"backend\" class=\"semantic-sigil s-backend\" transform=\"translate(467.6 92) scale(0.6875)\" fill=\"none\" stroke=\"currentColor\" color=\"#34d399\" stroke-width=\"1.35\" opacity=\"0.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n            <path d=\"M6 3 3 8l3 5M10 3l3 5-3 5\" color=\"#34d399\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></path>\n          </g>\n          <text data-node-label=\"\" data-detail-anchor=\"\" x=\"541.6\" y=\"111\" class=\"t-primary\" font-size=\"16\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#ffffff\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\">保障能力</text>\n          <text data-detail=\"context\" x=\"541.6\" y=\"142\" class=\"t-muted\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-weight=\"normal\">补给 · 维修</text>\n        </g>\n\n        <!-- Edge labels -->\n        \n        \n\n        <!-- Legend -->\n\n      <g id=\"edge-ask-task\"><path data-edge-from=\"production\" data-edge-to=\"mission\" data-edge-label=\"还要问\" data-edge-key=\"1\" data-edge-id=\"ask-task\" data-composition-points=\"208,126;254.8,126\" d=\"M 208 126 L 254.8 126\" class=\"a-default\" stroke-width=\"1.4\" marker-end=\"url(#arrowhead)\" fill=\"none\" stroke=\"#64748b\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></path><g data-detail=\"context\" data-edge-from=\"production\" data-edge-to=\"mission\" data-edge-label=\"还要问\" data-edge-key=\"1\" data-edge-id=\"ask-task\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n          <rect x=\"212\" y=\"106\" width=\"38.8\" height=\"14\" rx=\"3\" class=\"c-mask\" fill=\"#0f172a\" stroke=\"none\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <text x=\"231.4\" y=\"116\" class=\"t-muted\" font-size=\"8\" text-anchor=\"middle\" fill=\"#94a3b8\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-weight=\"normal\">还要问</text>\n        </g></g><g id=\"edge-ask-support\"><path data-edge-from=\"mission\" data-edge-to=\"support\" data-edge-label=\"接着问\" data-edge-key=\"0\" data-edge-id=\"ask-support\" data-composition-points=\"414.8,126;461.6,126\" d=\"M 414.8 126 L 461.6 126\" class=\"a-default\" stroke-width=\"1.4\" marker-end=\"url(#arrowhead)\" fill=\"none\" stroke=\"#64748b\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></path><g data-detail=\"context\" data-edge-from=\"mission\" data-edge-to=\"support\" data-edge-label=\"接着问\" data-edge-key=\"0\" data-edge-id=\"ask-support\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\">\n          <rect x=\"418.80000000000007\" y=\"106\" width=\"38.8\" height=\"14\" rx=\"3\" class=\"c-mask\" fill=\"#0f172a\" stroke=\"none\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-size=\"16px\" font-weight=\"normal\"></rect>\n          <text x=\"438.20000000000005\" y=\"116\" class=\"t-muted\" font-size=\"8\" text-anchor=\"middle\" fill=\"#94a3b8\" color=\"#ffffff\" font-family=\"&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, &quot;Liberation Mono&quot;, &quot;Noto Sans Mono CJK SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace\" font-weight=\"normal\">接着问</text>\n        </g></g></svg>\n",
+                "view_box": "30 50 620 150"
+              }
+            ]
+          },
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "question",
+            "primitives": [
+              {
+                "anchor": "start",
+                "fill": "#f4e8d3",
+                "font_size": 6000,
+                "kind": "text",
+                "text": "多一件装备，就多一分胜算？",
+                "x": 10000,
+                "y": 14000
+              }
+            ]
+          }
+        ],
+        "paragraph_id": "c01-p04",
+        "recipe": "conditional_chain_v1",
+        "reveal_steps": [
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "question",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "readability-panel",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "art",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 132,
+            "group_id": "node-production",
+            "layer_id": "art",
+            "start_frame": 107
+          },
+          {
+            "action": "show",
+            "end_frame": 232,
+            "group_id": "node-mission",
+            "layer_id": "art",
+            "start_frame": 207
+          },
+          {
+            "action": "draw",
+            "end_frame": 232,
+            "group_id": "edge-ask-task",
+            "layer_id": "art",
+            "start_frame": 207
+          },
+          {
+            "action": "show",
+            "end_frame": 322,
+            "group_id": "node-support",
+            "layer_id": "art",
+            "start_frame": 297
+          },
+          {
+            "action": "draw",
+            "end_frame": 322,
+            "group_id": "edge-ask-support",
+            "layer_id": "art",
+            "start_frame": 297
+          }
+        ],
+        "scene_id": "scene-nl004-p04-causal",
+        "shot_id": "nl004-p04-causal",
+        "sources": [
+          {
+            "kind": "analysis_framework",
+            "label": "Concept Skill analysis questions; arrows mean reading order, not empirical causal proof",
+            "sha256": "549e4234334be24ca87494f0f4b8d428c12382cbf892edb6f7d2bf605e71f82a",
+            "source_id": "source"
+          }
+        ],
+        "timing_binding": {
+          "narration_sha256": "88bbf13d8bbaf8005b70ed2702e17bb99c9aa3e4c1cf1816f9f238550f4d8f9c",
+          "shot_start_frame": 1657,
+          "subtitle_cues_sha256": "d722691192c54b5b976e46823ea27d212da939bffc7a3fbca85683f22c2b3ef3"
+        }
+      },
+      {
+        "claims": [
+          {
+            "claim_id": "claim",
+            "kind": "analysis",
+            "source_ids": [
+              "source"
+            ]
+          }
+        ],
+        "coordinate_unit": "centipixel",
+        "design_height": 1080,
+        "design_width": 1920,
+        "duration_frames": 479,
+        "fps": 30,
+        "layers": [
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "readability-panel",
+            "primitives": [
+              {
+                "fill": "#102e36",
+                "height": 72000,
+                "kind": "rect",
+                "width": 178000,
+                "x": 7000,
+                "y": 18000
+              }
+            ]
+          },
+          {
+            "claim_ids": [
+              "claim"
+            ],
+            "layer_id": "art",
+            "primitives": [
+              {
+                "backend": "excalidraw",
+                "backend_version": "0.18.1",
+                "kind": "svg_group",
+                "license": "MIT",
+                "output_sha256": "8ee4012ad5e966a2e657f3a2d496567fab87a365ce15e6b040d702031ba2e4c9",
+                "reveal_group_ids": [
+                  "base",
+                  "near",
+                  "far",
+                  "support",
+                  "takeaway"
+                ],
+                "source_ref": "source",
+                "source_sha256": "dfdae6fac740b99d2eab6aa39fc52eb5872bf8dd925facaa39a321291f8ada3c",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" viewBox=\"0 0 1920 900\" width=\"1920\" height=\"900\"><metadata /><defs><style class=\"style-fonts\">\n      </style></defs><g stroke-opacity=\"0\" fill-opacity=\"0\" stroke-linecap=\"round\" transform=\"translate(0 0) rotate(0 960 450)\"><path d=\"M0 0 C539.22 -0.59, 1078.8 -0.84, 1920 0 M0 0 C692.2 5.97, 1385.27 5.48, 1920 0 M1920 0 C1916.07 212.73, 1917.12 427.36, 1920 900 M1920 0 C1918.56 219.11, 1918.61 439.21, 1920 900 M1920 900 C1163.54 899.98, 408.41 900.97, 0 900 M1920 900 C1522.56 901.67, 1124.23 901.92, 0 900 M0 900 C-2.19 612.61, -2.87 326.53, 0 0 M0 900 C-2.07 596.28, -2.29 292.94, 0 0\" stroke=\"transparent\" stroke-width=\"4\" fill=\"none\" /></g><mask /><mask /><mask /><mask /><mask /><mask /><g id=\"base\"><g stroke-linecap=\"round\" transform=\"translate(90 250) rotate(0 95 235)\"><path d=\"M32 0 C65.85 2.83, 104.59 2.39, 158 0 M32 0 C61.73 0.95, 90.04 0.93, 158 0 M158 0 C178.78 0.61, 190.05 9.1, 190 32 M158 0 C179.87 -0.07, 187.93 8.81, 190 32 M190 32 C188.91 144.66, 188.2 257.15, 190 438 M190 32 C190.51 184.27, 190.5 336.7, 190 438 M190 438 C189.59 460.27, 179.46 468.33, 158 470 M190 438 C189.26 460.9, 178.41 470.21, 158 470 M158 470 C114.21 469.2, 73.12 468.65, 32 470 M158 470 C108.79 471.97, 56.97 470.68, 32 470 M32 470 C9.54 469.07, -1.79 459.86, 0 438 M32 470 C8.83 468.54, -0.06 459.98, 0 438 M0 438 C1.67 298.87, -0.2 160.88, 0 32 M0 438 C1.41 335.45, 2.05 233.14, 0 32 M0 32 C1.32 8.69, 10.25 1.59, 32 0 M0 32 C-0.5 11.53, 8.85 -1.11, 32 0\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g><text x=\"185\" y=\"455\" font-size=\"44\" font-family=\"Microsoft YaHei\" fill=\"#72cbd0\" text-anchor=\"middle\">同一批</text><text x=\"185\" y=\"515\" font-size=\"44\" font-family=\"Microsoft YaHei\" fill=\"#72cbd0\" text-anchor=\"middle\">装备</text></g><g id=\"near\"><g stroke-linecap=\"round\" transform=\"translate(720 270) rotate(0 50 50)\"><path d=\"M60.19 0.96 C68.21 1.75, 77.34 6.69, 83.72 12.28 C90.1 17.86, 95.88 26.49, 98.45 34.48 C101.02 42.47, 101.07 52.17, 99.14 60.22 C97.21 68.26, 92.63 76.63, 86.9 82.73 C81.16 88.82, 72.7 94.17, 64.73 96.79 C56.76 99.42, 46.92 100.07, 39.07 98.48 C31.23 96.9, 23.84 92.64, 17.68 87.27 C11.53 81.9, 4.82 74.06, 2.15 66.24 C-0.52 58.42, -0.04 48.56, 1.68 40.33 C3.4 32.11, 6.92 23.14, 12.46 16.91 C18.01 10.68, 25.71 5.06, 34.95 2.95 C44.2 0.84, 60.96 3.37, 67.94 4.22 C74.91 5.07, 76.98 7.5, 76.81 8.03 M66.33 2.34 C73.97 4.29, 80.75 10.32, 86.34 16.47 C91.93 22.63, 98.16 30.76, 99.88 39.28 C101.61 47.8, 99.36 59.67, 96.67 67.61 C93.99 75.55, 89.87 81.9, 83.77 86.93 C77.67 91.97, 68.46 95.88, 60.07 97.81 C51.69 99.74, 41.52 100.91, 33.45 98.52 C25.39 96.14, 17.14 89.87, 11.69 83.5 C6.25 77.13, 2.39 68.53, 0.78 60.31 C-0.84 52.08, -0.75 42.31, 2.01 34.17 C4.77 26.03, 10.65 16.92, 17.33 11.46 C24.01 6, 33.95 3.04, 42.1 1.42 C50.26 -0.19, 62.47 1.53, 66.29 1.76 C70.1 1.99, 65.07 1.99, 65.01 2.82\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g><g stroke-linecap=\"round\"><g transform=\"translate(310 320) rotate(0 195 0)\"><path d=\"M0 0 C109.67 0.72, 219.8 0.7, 390 0 M0 0 C147.37 1.67, 294.35 1.91, 390 0\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g><g transform=\"translate(310 320) rotate(0 195 0)\"><path d=\"M366.61 8.83 C373.28 6.21, 380.83 3.69, 390 0 M366.61 8.83 C376.22 4.92, 385.17 2.01, 390 0\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g><g transform=\"translate(310 320) rotate(0 195 0)\"><path d=\"M366.41 -8.27 C373.28 -6.08, 380.89 -3.8, 390 0 M366.41 -8.27 C376.1 -5.74, 385.13 -2.21, 390 0\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g></g><g stroke-linecap=\"round\"><g transform=\"translate(425 265) rotate(0 87.5 19)\"><path d=\"M0 0 C5.68 9.21, 12.51 20.04, 25 38 M0 0 C6.29 8.94, 12.22 18.02, 25 38 M25 38 C71.64 36.58, 115.04 38.31, 145 38 M25 38 C67.4 37.34, 108.52 38.05, 145 38 M145 38 C152.84 27.91, 158.54 19.26, 175 0 M145 38 C156.03 23.77, 167.84 9.86, 175 0 M175 0 C124.97 0.67, 76.08 2.46, 0 0 M175 0 C114.13 -0.26, 54.19 -0.9, 0 0\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g></g><g stroke-linecap=\"round\"><g transform=\"translate(465 230) rotate(0 35 17.5)\"><path d=\"M0 0 C21.55 1.69, 39.85 -1.96, 70 0 M0 0 C21.64 -0.57, 45.38 0.29, 70 0 M70 0 C70.72 8.61, 71.67 16.46, 70 35 M70 0 C70.39 11.16, 71.01 22.86, 70 35 M70 35 C56.1 36.07, 42.48 34.03, 0 35 M70 35 C54.21 34.21, 41.1 35.28, 0 35 M0 35 C1.98 26.41, -1.08 18.23, 0 0 M0 35 C0.1 25.31, 0.37 14.19, 0 0\" stroke=\"#72cbd0\" stroke-width=\"4\" fill=\"none\" /></g></g><text x=\"425\" y=\"220\" font-size=\"46\" font-family=\"Microsoft YaHei\" fill=\"#72cbd0\" text-anchor=\"start\">近海任务</text><text x=\"855\" y=\"340\" font-size=\"42\" font-family=\"Microsoft YaHei\" fill=\"#72cbd0\" text-anchor=\"start\">较短保障链</text></g><g id=\"far\"><g stroke-linecap=\"round\" transform=\"translate(1580 570) rotate(0 50 50)\"><path d=\"M59.29 1.16 C67.51 1.74, 76.53 6.77, 82.76 11.89 C89 17, 93.97 24.2, 96.71 31.86 C99.45 39.52, 100.46 49.64, 99.2 57.85 C97.94 66.05, 94.39 74.67, 89.13 81.12 C83.88 87.56, 75.57 93.64, 67.69 96.54 C59.8 99.44, 50.1 99.73, 41.82 98.5 C33.55 97.26, 24.55 94.42, 18.06 89.15 C11.58 83.87, 5.84 74.61, 2.9 66.86 C-0.04 59.1, -1.01 50.63, 0.42 42.61 C1.85 34.59, 6.08 25.46, 11.48 18.74 C16.88 12.01, 24.3 4.98, 32.83 2.27 C41.36 -0.45, 57.16 2.08, 62.69 2.45 C68.21 2.83, 66.24 3.79, 65.98 4.52 M35.46 1.46 C43.01 -1.06, 55.7 0.73, 63.78 2.95 C71.87 5.18, 78.35 8.92, 83.99 14.81 C89.64 20.7, 95.19 30.43, 97.65 38.3 C100.11 46.17, 100.78 54.26, 98.76 62.03 C96.74 69.8, 91.37 78.75, 85.53 84.93 C79.69 91.1, 71.55 96.95, 63.71 99.07 C55.87 101.2, 46.4 100.2, 38.48 97.69 C30.56 95.19, 22.38 89.85, 16.19 84.03 C9.99 78.21, 3.81 70.44, 1.31 62.77 C-1.19 55.11, -1.08 45.97, 1.17 38.04 C3.43 30.11, 8.96 21.39, 14.84 15.21 C20.72 9.03, 32.54 2.98, 36.46 0.97 C40.37 -1.04, 37.91 2.21, 38.35 3.15\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g><g stroke-linecap=\"round\"><g transform=\"translate(310 620) rotate(0 620 0)\"><path d=\"M0 0 C126.24 -1.13, 252.8 -0.76, 450 0 M450 0 C555.39 1.25, 661.75 0.44, 850 0 M850 0 C960.51 -0.63, 1070.12 -1.95, 1240 0\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" stroke-dasharray=\"8 10\" /></g><g transform=\"translate(310 620) rotate(0 620 0)\"><path d=\"M1216.45 8.38 C1222.7 5.56, 1229.59 3.96, 1240 0\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g><g transform=\"translate(310 620) rotate(0 620 0)\"><path d=\"M1216.57 -8.72 C1222.71 -6.73, 1229.57 -3.53, 1240 0\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g></g><g stroke-linecap=\"round\"><g transform=\"translate(1330 560) rotate(0 87.5 19)\"><path d=\"M0 0 C7.21 11.19, 14.98 23.22, 25 38 M0 0 C6.57 11.53, 14.76 21.14, 25 38 M25 38 C70.7 36.85, 116.56 38.58, 145 38 M25 38 C72.97 38.88, 119.68 38.27, 145 38 M145 38 C152.5 28.15, 157.13 21.66, 175 0 M145 38 C150.93 30.12, 158.24 21.41, 175 0 M175 0 C116.38 -1.31, 58.95 -0.67, 0 0 M175 0 C131.83 0.91, 86.78 1.31, 0 0\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g></g><g stroke-linecap=\"round\"><g transform=\"translate(1370 525) rotate(0 35 17.5)\"><path d=\"M0 0 C18.7 0.02, 37.93 1.57, 70 0 M0 0 C25.06 0.98, 48.49 -0.86, 70 0 M70 0 C69.04 6.02, 71.16 14.25, 70 35 M70 0 C69.42 13.58, 69.43 25.77, 70 35 M70 35 C44.61 34.21, 19.02 33.16, 0 35 M70 35 C52.48 35.9, 34.33 36.29, 0 35 M0 35 C1.07 24.74, 1.2 17.86, 0 0 M0 35 C-0.6 28, 0.66 21.11, 0 0\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g></g><text x=\"1050\" y=\"480\" font-size=\"46\" font-family=\"Microsoft YaHei\" fill=\"#ef9572\" text-anchor=\"start\">远距离长期维持</text></g><g id=\"support\"><g stroke-linecap=\"round\" transform=\"translate(790 590) rotate(0 30 30)\"><path d=\"M20.08 2.55 C25.57 0.26, 34.29 0.38, 40.31 2.59 C46.34 4.79, 52.9 10.32, 56.23 15.78 C59.56 21.25, 61.61 29.15, 60.32 35.37 C59.02 41.58, 53.52 48.99, 48.46 53.07 C43.4 57.14, 36.11 59.84, 29.94 59.84 C23.77 59.83, 16.42 56.97, 11.42 53.04 C6.41 49.1, 1.01 42.58, -0.08 36.23 C-1.17 29.87, 1.43 20.88, 4.86 14.93 C8.29 8.98, 17.65 2.8, 20.52 0.53 C23.39 -1.74, 21.8 0.78, 22.07 1.31 M16.82 2.96 C22.53 0.06, 33.38 -0.72, 39.95 1.08 C46.51 2.88, 53.03 8.38, 56.22 13.75 C59.41 19.12, 60.18 27.08, 59.1 33.32 C58.02 39.56, 54.44 46.57, 49.74 51.17 C45.04 55.78, 37.29 60.51, 30.9 60.98 C24.52 61.44, 16.41 57.87, 11.42 53.98 C6.42 50.09, 2.32 43.85, 0.92 37.63 C-0.48 31.41, 0.22 22.41, 3.01 16.64 C5.81 10.87, 15.02 5.5, 17.7 3 C20.38 0.5, 18.69 1.45, 19.09 1.64\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g><g stroke-linecap=\"round\" transform=\"translate(1170 590) rotate(0 30 30)\"><path d=\"M40.52 3.13 C46.49 5.21, 54.06 10.6, 57.27 16.08 C60.48 21.57, 61.24 29.65, 59.78 36.02 C58.31 42.39, 53.61 50.39, 48.5 54.3 C43.4 58.22, 35.66 59.72, 29.16 59.51 C22.66 59.31, 14.33 57.26, 9.5 53.08 C4.67 48.9, 1.12 41.09, 0.19 34.42 C-0.75 27.76, 0.53 18.74, 3.89 13.09 C7.24 7.44, 13.02 1.74, 20.32 0.54 C27.63 -0.66, 42 3.9, 47.71 5.89 C53.43 7.87, 54.78 12.03, 54.62 12.47 M43.47 4 C49.08 6.52, 54.94 11.85, 57.51 17.57 C60.09 23.29, 60.73 31.92, 58.94 38.33 C57.15 44.74, 51.86 52.19, 46.79 56.01 C41.72 59.83, 34.96 62.07, 28.52 61.24 C22.07 60.41, 12.95 55.95, 8.1 51.03 C3.26 46.1, -0.37 38.08, -0.56 31.69 C-0.75 25.29, 2.95 17.74, 6.97 12.68 C10.99 7.63, 17.49 2.91, 23.54 1.35 C29.6 -0.22, 40.33 2.75, 43.32 3.31 C46.31 3.87, 41.94 4.22, 41.46 4.7\" stroke=\"#ef9572\" stroke-width=\"4\" fill=\"none\" /></g><text x=\"820\" y=\"730\" font-size=\"40\" font-family=\"Microsoft YaHei\" fill=\"#ef9572\" text-anchor=\"middle\">补给</text><text x=\"1200\" y=\"730\" font-size=\"40\" font-family=\"Microsoft YaHei\" fill=\"#ef9572\" text-anchor=\"middle\">维修</text></g><text x=\"90\" y=\"105\" font-size=\"64\" font-family=\"Microsoft YaHei\" fill=\"#f4e8d3\" text-anchor=\"start\">同样的装备，任务条件不同</text><text x=\"90\" y=\"165\" font-size=\"30\" font-family=\"Microsoft YaHei\" fill=\"#b9cece\" text-anchor=\"start\">距离仅作示意，不是地图或战力刻度</text><g id=\"takeaway\"><text x=\"90\" y=\"850\" font-size=\"48\" font-family=\"Microsoft YaHei\" fill=\"#f4e8d3\" text-anchor=\"start\">只数产量，问题还没问完</text></g></svg>",
+                "view_box": "0 0 1920 900"
+              }
+            ]
+          }
+        ],
+        "paragraph_id": "c01-p04",
+        "recipe": "logistics_handdrawn_v1",
+        "reveal_steps": [
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "readability-panel",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 1,
+            "layer_id": "art",
+            "start_frame": 0
+          },
+          {
+            "action": "show",
+            "end_frame": 25,
+            "group_id": "base",
+            "layer_id": "art",
+            "start_frame": 0
+          },
+          {
+            "action": "draw",
+            "end_frame": 25,
+            "group_id": "near",
+            "layer_id": "art",
+            "start_frame": 0
+          },
+          {
+            "action": "draw",
+            "end_frame": 74,
+            "group_id": "far",
+            "layer_id": "art",
+            "start_frame": 49
+          },
+          {
+            "action": "show",
+            "end_frame": 149,
+            "group_id": "support",
+            "layer_id": "art",
+            "start_frame": 124
+          },
+          {
+            "action": "show",
+            "end_frame": 372,
+            "group_id": "takeaway",
+            "layer_id": "art",
+            "start_frame": 347
+          }
+        ],
+        "scene_id": "scene-nl004-p04-concept",
+        "shot_id": "nl004-p04-concept",
+        "sources": [
+          {
+            "kind": "analysis_framework",
+            "label": "Illustrative task distance and sustained support, not geographic or combat evidence",
+            "sha256": "dfdae6fac740b99d2eab6aa39fc52eb5872bf8dd925facaa39a321291f8ada3c",
+            "source_id": "source"
+          }
+        ],
+        "timing_binding": {
+          "narration_sha256": "88bbf13d8bbaf8005b70ed2702e17bb99c9aa3e4c1cf1816f9f238550f4d8f9c",
+          "shot_start_frame": 2010,
+          "subtitle_cues_sha256": "d722691192c54b5b976e46823ea27d212da939bffc7a3fbca85683f22c2b3ef3"
+        }
+      }
+    ]
+  }
+}

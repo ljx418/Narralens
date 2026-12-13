@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NL-008 工作流复用 · 审阅草稿（静态页，非验收签字页）</title>
+<style>
+  :root { --ink:#1c1a17; --muted:#5f584e; --line:#cfc6b8; --soft:#f6f2ea; --warn:#8a3b12; --warnbg:#fdf1e7; --ok:#0f6b67; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px 20px 72px; background:#fff; color:var(--ink);
+         font:16px/1.75 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif; }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size:26px; margin:0 0 8px; }
+  h2 { font-size:20px; margin:36px 0 10px; padding-top:12px; border-top:2px solid var(--line); }
+  h3 { font-size:17px; margin:22px 0 6px; }
+  p { margin:8px 0; }
+  .lede { color:var(--muted); margin-top:0; }
+  .banner { border:2px solid var(--warn); background:var(--warnbg); color:var(--warn);
+            padding:14px 16px; border-radius:6px; margin:18px 0 8px; font-weight:600; }
+  .banner small { display:block; font-weight:400; color:var(--ink); margin-top:6px; }
+  .badge { display:inline-block; border:1px solid var(--line); background:var(--soft);
+           border-radius:999px; padding:2px 12px; font-size:13px; margin:2px 6px 2px 0; }
+  .badge.todo { border-color:var(--warn); color:var(--warn); background:var(--warnbg); }
+  .badge.done { border-color:var(--ok); color:var(--ok); }
+  figure { margin:14px 0; border:1px solid var(--line); border-radius:6px; padding:10px; background:var(--soft); }
+  figure img { display:block; max-width:100%; height:auto; border:1px solid var(--line); background:#fff; }
+  figcaption { color:var(--muted); font-size:13px; margin-top:8px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size:13px; }
+  pre { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:12px; overflow-x:auto; }
+  .copybox { display:flex; gap:8px; align-items:flex-start; margin:8px 0; }
+  .copybox pre { flex:1; margin:0; }
+  button.copy { border:1px solid var(--line); background:#fff; border-radius:5px; padding:8px 12px; cursor:pointer; font:inherit; font-size:13px; }
+  button.copy:hover { background:var(--soft); }
+  .slot { border:2px dashed var(--warn); border-radius:6px; padding:12px 14px; margin:14px 0; background:var(--warnbg); }
+  .slot h3 { margin-top:0; color:var(--warn); }
+  .step { border-left:4px solid var(--line); padding:2px 0 2px 14px; margin:14px 0; }
+  .cond li { margin:4px 0; }
+  .muted { color:var(--muted); font-size:13px; }
+  #selfcheck-output { white-space:pre-wrap; }
+  .selfcheck { border:1px solid var(--line); border-radius:6px; padding:12px 14px; background:var(--soft); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>NL-008 工作流复用 · 审阅草稿</h1>
+<p class="lede">静态中文页，离线双击即可打开；不启动任何服务、浏览器或渲染。本页只做「已经有什么证据」和「用户每一步要做什么」的整理。</p>
+<p class="muted">整理依据：本目录在 2026-12-07 17:43（本地时间）之前的实际文件内容。其它任务此后新增的脚本或结果没有纳入本页；判断是否完成时，请以目录里的实际文件为准。</p>
+
+<div class="banner">
+  本页是草稿，不是验收签字页。
+  <small>人工验收尚未开始（<code>PROGRESS.json</code> 的 <code>human_acceptance = false</code>；工作台与复用回执同样记为 <code>human_acceptance: false</code>）。本页不提供任何签字入口、勾选框或「通过」按钮，也不能用来证明验收通过。</small>
+</div>
+
+<p>
+  <span class="badge done">已实跑：真实 MCP → Host → 工作台</span>
+  <span class="badge todo">完整视频：待完成</span>
+  <span class="badge todo">复验（冷重开）：待完成</span>
+  <span class="badge todo">独审：待完成</span>
+  <span class="badge todo">人工验收：未开始</span>
+</p>
+
+<h2 id="scope">1. 这一轮验证的是什么</h2>
+<p>目标是让创作者比较两个创作方案，把选择保存成可复用版本，修改一个会影响实际产物的受控参数（图解重点色），再用另一份真实聊天通过既有生产链复用它。本轮验证的变量是<strong>路线版本</strong>和<strong>图解着色</strong>，两份聊天的内容本身不变。</p>
+
+<table>
+  <thead><tr><th>聊天</th><th>它是什么</th><th>本轮用它做什么</th><th>源包 SHA-256</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>第一份：中美研究</strong></td>
+      <td>《中美长期国力竞争：人口、工业、军事与制度的2040年分水岭》</td>
+      <td>提出两条候选路线、选案、发布 v1、把重点色从 amber 改为 teal 并发布 v2、读回旧版</td>
+      <td><code>8c224d8d9c51a6556e926ab642ed05bd8a2a65a6be917521e3afccb139ad3f7b</code></td>
+    </tr>
+    <tr>
+      <td><strong>第二份：经济周期</strong></td>
+      <td>四大经济周期与美林投资时钟（中美周期错位、中国结构性弱修复）</td>
+      <td>另建独立工程，复用已发布的 v2，绑定实际输入并经可信工作台授权后跑样片</td>
+      <td><code>398d3d108e56e5deb673ef117db425bc41778ba7cad87b61db59443423aae205</code></td>
+    </tr>
+  </tbody>
+</table>
+<p class="muted">第一份是中美研究，第二份是经济周期；两者题材不同，用途也不同：前者产出路线版本，后者验证独立重开与复用。事实来源：<a href="LIVE_EVIDENCE.md">LIVE_EVIDENCE.md</a>、<a href="CONTRACT.md">CONTRACT.md</a>、<a href="PROGRESS.json">PROGRESS.json</a>、<a href="actual-route-drafts.json">actual-route-drafts.json</a>、<a href="real-reuse-import.json">real-reuse-import.json</a>。</p>
+
+<h2 id="operations">2. 四个操作（使用真实截图）</h2>
+<p class="muted">以下截图都是本目录下已经存在的真实文件，由无头浏览器在 1400×1060 视口下截取；除注明整页截图外，其余是面板或区块截图。本轮的点击由自动化执行（<code>mode: headless_workbench</code>），不是人工操作。</p>
+
+<h3 id="op-1" data-op="1">操作一 · 选案（第一份中美研究聊天）</h3>
+<div class="step">
+  <p><strong>真实截图：</strong></p>
+  <figure>
+    <img src="route-workbench-evidence/01-compare.png" alt="路线卡展开后并排列出两条候选路线" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>verify-route-workbench.py</code>：展开「路线卡与版本影响」并读回 <code>workflow.route.list</code> 之后的路线卡面板截图。画面上是同一来源、同一题材的两条候选路线：<strong>先看证据｜工业规模与生产率同框</strong>（evidence_first）与<strong>先讲机制｜能生产与能持续增长</strong>（concept_first）。</figcaption>
+  </figure>
+  <p><strong>用户在这一步要做什么：</strong>在 Agent 里看这两份结构化方案，比较各自的首个解释段落先后、引用、预期画面差异和取舍，然后选定一条。决定只覆盖创作方向，不等于授权执行，也不等于已发布。</p>
+  <p><strong>这一步成立的条件：</strong></p>
+  <ul class="cond">
+    <li>两案来自同一份中美研究源包（同 SHA-256）、同一题材、同一受控能力。</li>
+    <li>工作台读回的是 Host 真实列表，页面上不出现任何推测出来的候选。</li>
+    <li>两案的差异足以让创作者判断路线，而不是只看标题。</li>
+    <li>选择动作本身不产生 Job、授权或工程写入。</li>
+  </ul>
+  <p class="muted">证据：<a href="actual-route-drafts.json">actual-route-drafts.json</a>（两案与 Host 身份）、<a href="route-workbench-evidence/receipt.json">route-workbench-evidence/receipt.json</a>。</p>
+</div>
+
+<h3 id="op-2" data-op="2">操作二 · 修改图解重点色（第一份中美研究聊天）</h3>
+<div class="step">
+  <p><strong>真实截图：</strong></p>
+  <figure>
+    <img src="route-workbench-evidence/02-impact.png" alt="修订影响区块：重点色由 amber 改为 teal" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>verify-route-workbench.py</code>：「修订影响」区块截图。选中路线后把重点色从 <strong>amber</strong> 改为 <strong>teal</strong>，页面显示选择前值与选择后值。</figcaption>
+  </figure>
+  <p><strong>用户在这一步要做什么：</strong>在已选路线上只改「重点色」这一项，先看页面给出的影响说明和选择前后值，确认无误后点「保存修订」，得到一个新的草稿版本。</p>
+  <p><strong>这一步成立的条件：</strong></p>
+  <ul class="cond">
+    <li>只改一个受控参数：标题、叙事顺序、阶段与能力、固定执行器都不变（v2 定义与 v1 定义仅 <code>chart_accent</code> 不同）。</li>
+    <li>颜色来自服务端封闭枚举（amber / teal），不是自由色值，界面不出现自造颜色。</li>
+    <li>数据与来源、中文标签、字幕、计划时序和审阅门不从颜色参数派生。</li>
+    <li>保存只新增草稿版本，不在界面上预先发布，也不发起渲染。</li>
+  </ul>
+  <p class="muted">证据：<a href="route-workbench-evidence/published-v1.json">published-v1.json</a>（amber）、<a href="route-workbench-evidence/published-v2.json">published-v2.json</a>（teal）。运行绑定到改色后的分镜：场景 <code>scene-nl007-pmi</code> / 图层 <code>production</code> / 图元 <code>[1,2]</code>。</p>
+</div>
+
+<h3 id="op-3" data-op="3">操作三 · 发布与旧版读回（第一份中美研究聊天）</h3>
+<div class="step">
+  <p><strong>真实截图（两张）：</strong></p>
+  <figure>
+    <img src="route-workbench-evidence/03-published.png" alt="v2 保存并发布后的路线卡面板" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>verify-route-workbench.py</code>：v2（teal）保存为草稿后再发布，路线卡面板截图。发布绑定的是页面所示快照的模板、版本与内容摘要。</figcaption>
+  </figure>
+  <figure>
+    <img src="route-workbench-evidence/04-history.png" alt="读回 v1 后路线卡显示历史版本状态" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>verify-route-workbench.py</code>：点「读回上一版本 v1」之后的路线卡面板截图，页面标注当前查看的是历史版本。读回结果与已发布的 v1 回执逐字段相同（<code>old_version_read_back: true</code>）。</figcaption>
+  </figure>
+  <p><strong>用户在这一步要做什么：</strong>确认页面所示版本与摘要后点「发布所示快照」；再点「读回上一版本」，确认旧版仍能原样读回、并且页面明确标注「正在查看历史版本」。</p>
+  <p><strong>这一步成立的条件：</strong></p>
+  <ul class="cond">
+    <li>发布只记录「哪一版被发布」，不发起媒体或资源任务（回执 <code>starts_jobs: false</code>）。</li>
+    <li>v1 与 v2 都能按精确版本读回，读回的 v1 与发布时保存的回执一致。</li>
+    <li>发布前后没有新增授权、执行 attempt、Job 或工程提交。</li>
+    <li>失败时保留原有显示与可重试信息，不静默改写已发布版本。</li>
+  </ul>
+  <p class="muted">证据：<a href="route-workbench-evidence/receipt.json">receipt.json</a>、<a href="route-workbench-evidence/published-v1.json">published-v1.json</a>、<a href="route-workbench-evidence/published-v2.json">published-v2.json</a>。</p>
+</div>
+
+<h3 id="op-4" data-op="4">操作四 · 第二份真实聊天（经济周期）复用已发布版本</h3>
+<div class="step">
+  <p><strong>真实截图（三张）：</strong></p>
+  <figure>
+    <img src="reuse-intake-before-confirm.png" alt="第二份聊天导入后、确认前的收件箱整页截图" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>confirm-reuse-intake.py</code>：经济周期聊天导入为独立 intake 后、确认之前的整页截图（<code>page.screenshot</code>）。</figcaption>
+  </figure>
+  <figure>
+    <img src="reuse-registered-assets.png" alt="新工程里重新登记的素材清单区块" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>register-reuse-assets.py</code>：新工程的「已登记素材」区块截图，对应九项重新登记的素材。</figcaption>
+  </figure>
+  <figure>
+    <img src="reuse-sample-ui-authorization-before.png" alt="点击授权之前的本轮制作确认区块" data-required="true"
+         onload="this.setAttribute('data-loaded','true')" onerror="this.setAttribute('data-loaded','false')">
+    <figcaption>来源 <code>authorize-reuse-run.py</code>：点击「允许 Agent 继续当前制作计划」<strong>之前</strong>的「本轮制作」区块截图（待授权状态）。授权之后的画面没有单独截图，授权事实以回执为准。</figcaption>
+  </figure>
+  <p><strong>用户在这一步要做什么：</strong>在收件箱确认这份经济周期简报；查看新工程里重新登记的素材；打开同一 Run，在「本轮制作」里点「允许 Agent 继续当前制作计划」完成执行授权；之后等待样片，通过工作台查看候选并决定是否采用。</p>
+  <p><strong>这一步成立的条件：</strong></p>
+  <ul class="cond">
+    <li>使用全新 project ID 的独立工程，不改写已验过的两条旧工程。</li>
+    <li>复用的是<strong>已发布</strong>的 v2：模板 <code>route-e15f7c77-f1c1-4897-94c7-b3e38670e2a6</code>、版本 2、摘要 <code>8e255c67…</code>，并记录原分镜与改色后分镜的引用与摘要。</li>
+    <li>授权经可信工作台取得，且 <code>allow_paid</code>、<code>allow_external_write</code>、<code>allow_runtime_mutation</code> 全为 false。</li>
+    <li>只复用已获授权的本地媒资，引用链接不算已授权画面。</li>
+  </ul>
+  <p><strong>当前进度（据 <a href="reuse-sample-observer.txt">reuse-sample-observer.txt</a>）：</strong>样片 Job 已成功，Run 仍在运行，审阅门为 pending，尚无内容包。因此<strong>原生采用、正式渲染导出、完整解码和交付都还没有发生</strong>。</p>
+  <p class="muted">证据：<a href="real-reuse-import.json">real-reuse-import.json</a>、<a href="real-reuse-intake-decision.json">real-reuse-intake-decision.json</a>、<a href="reuse-intake-ui-http.json">reuse-intake-ui-http.json</a>、<a href="reuse-project-bootstrapped.json">reuse-project-bootstrapped.json</a>、<a href="reuse-registered-assets.json">reuse-registered-assets.json</a>、<a href="actual-reuse-prepared-run.json">actual-reuse-prepared-run.json</a>、<a href="reuse-sample-ui-authorization.json">reuse-sample-ui-authorization.json</a>、<a href="sample-assemble-job.json">sample-assemble-job.json</a>。</p>
+</div>
+
+<h2 id="already-verified">3. 已经实跑过的部分</h2>
+<p>真实 stdio MCP 到真实 Host（带 SQLite 状态）的验证已经跑通，记录在 <a href="mcp-host-validation-retry.txt">mcp-host-validation-retry.txt</a> 与 <a href="mcp-host-prepare-retry.txt">mcp-host-prepare-retry.txt</a>。已核对的事实包括：</p>
+<ul>
+  <li>两份不同草稿与列表；发布只允许可信通道；旧已发布版本可读回；陈旧写入被拒绝。</li>
+  <li>三类图结构拒绝（未知能力、缺失依赖、成环）；路线管理不产生 Job。</li>
+  <li>错误分镜被拒绝；已发布引用与改色后分镜摘要写入 prepared 记录；重放准备返回同一 Run。</li>
+  <li>无授权的 Run 被拒绝；未授权启动不产生 Job。</li>
+</ul>
+<p class="muted">这一组是自动化与 Host 侧事实，不等于人工验收，也不等于独立复核。</p>
+
+<h2 id="pending">4. 待完成（缺失即写待完成，不补造）</h2>
+<p>下列三项在本目录中<strong>当前不存在</strong>。本页不为它们提供占位链接，也不生成任何替代文件。</p>
+
+<!-- UPGRADE-SLOT:full-film START -->
+<section class="slot" id="slot-full-film" data-slot="full-film" data-status="待完成">
+  <h3>完整视频：待完成</h3>
+  <p>正式 1080p 中文短片、完整解码、字幕与音轨核对都还没有产生。本目录下没有任何 MP4 文件，<code>PROGRESS.json</code> 记为 <code>full_film: PENDING</code>。</p>
+  <p class="muted">升级位：正式导出完成后，把实际文件路径、SHA-256、<code>ffprobe</code> 与全解码结果填在这里，并附上 owner 下载回执。</p>
+</section>
+<!-- UPGRADE-SLOT:full-film END -->
+
+<!-- UPGRADE-SLOT:reverify START -->
+<section class="slot" id="slot-reverify" data-slot="reverify" data-status="待完成">
+  <h3>复验（冷重开）：待完成</h3>
+  <p>Windows 冷重开后再逐字段对照 v1/v2、原 Run、第二份聊天的 Run 与计数，这一轮还没有做，也没有对应的冷重开证据文件。</p>
+  <p class="muted">升级位：冷重开复验完成后，填入冷前冷后的逐字段对照、同一持久根与实例身份、增加的 generation。</p>
+</section>
+<!-- UPGRADE-SLOT:reverify END -->
+
+<!-- UPGRADE-SLOT:independent-review START -->
+<section class="slot" id="slot-independent-review" data-slot="independent-review" data-status="待完成">
+  <h3>独审：待完成</h3>
+  <p>由未参与实现者的只读复核尚未进行，本目录没有独立复核文件。自动化与实现方不能自签独立外审。</p>
+  <p class="muted">升级位：独审完成后，填入复核人（未参与者）、复核范围、结论与未核验项。</p>
+</section>
+<!-- UPGRADE-SLOT:independent-review END -->
+
+<!-- UPGRADE-SLOT:human-receipt START -->
+<section class="slot" id="slot-human-receipt" data-slot="human-receipt" data-status="待完成">
+  <h3>人工验收：未开始</h3>
+  <p>集中人验在正式导出、冷重开与独审之后才开始。现在没有任何人工裁决，也没有逐项签署。本页不提供签字入口。</p>
+  <p class="muted">升级位：只有在上面三项都完成后，才由用户在正式页签署；签署前本页保持草稿状态。</p>
+</section>
+<!-- UPGRADE-SLOT:human-receipt END -->
+
+<h2 id="windows">5. Windows 可复制目录</h2>
+<p>下列路径可直接复制粘贴到资源管理器或命令行。本页与全部截图都在同一个目录内，双击即可离线打开，不需要服务、外链或网络。</p>
+<div class="copybox">
+  <pre id="dir-main">C:\workspace\videoworkline\Narralens\docs\execution\nl-008-workflow-reuse</pre>
+  <button class="copy" type="button" data-copy-target="dir-main">复制</button>
+</div>
+<div class="copybox">
+  <pre id="dir-page">C:\workspace\videoworkline\Narralens\docs\execution\nl-008-workflow-reuse\review-draft.html</pre>
+  <button class="copy" type="button" data-copy-target="dir-page">复制</button>
+</div>
+<div class="copybox">
+  <pre id="dir-shots">C:\workspace\videoworkline\Narralens\docs\execution\nl-008-workflow-reuse\route-workbench-evidence</pre>
+  <button class="copy" type="button" data-copy-target="dir-shots">复制</button>
+</div>
+
+<h2 id="upgrade">6. 升级为正式页的固定位置</h2>
+<p>正式页不需要重排结构，只需要填下面四个已经留好的位置，并把页首的状态改成正式：</p>
+<ol>
+  <li><code>#slot-full-film</code> —— 完整视频的文件、SHA-256、解码与下载回执。</li>
+  <li><code>#slot-reverify</code> —— 冷重开复验的逐字段对照。</li>
+  <li><code>#slot-independent-review</code> —— 未参与者的独审结论。</li>
+  <li><code>#slot-human-receipt</code> —— 用户原始裁决、范围、时间与验收用版本。</li>
+</ol>
+<p>每个位置在源码里都有 <code>&lt;!-- UPGRADE-SLOT:名称 START --&gt;</code> 与 <code>END</code> 注释，以及 <code>data-slot</code> / <code>data-status</code> 属性，便于脚本定位。填好后把对应 <code>data-status</code> 从 <code>待完成</code> 改为实际状态，并同步 <code>PROGRESS.json</code> 的 <code>human_acceptance</code>。在此之前，本页顶部横幅必须保留。</p>
+
+<h2 id="selfcheck">7. 静态结构自检</h2>
+<p class="muted">打开本页时在本地运行，只检查页面结构与截图是否可加载；不联网、不启动服务、不读取除本目录以外的任何路径。</p>
+<div class="selfcheck"><pre id="selfcheck-output">自检尚未运行。</pre></div>
+
+</main>
+
+<script id="structure-selfcheck">
+(function () {
+  "use strict";
+  var out = document.getElementById("selfcheck-output");
+
+  function copyText(text, button) {
+    var done = function () { button.textContent = "已复制"; };
+    var fail = function () { button.textContent = "请手动复制"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+      return;
+    }
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      document.body.removeChild(area);
+      done();
+    } catch (reason) {
+      fail();
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (button) {
+    button.addEventListener("click", function () {
+      var target = document.getElementById(button.getAttribute("data-copy-target"));
+      if (target) copyText(target.textContent.trim(), button);
+    });
+  });
+
+  function run() {
+    var checks = [];
+    function check(name, ok, detail) { checks.push({ name: name, ok: !!ok, detail: detail || "" }); }
+
+    var ops = document.querySelectorAll("[data-op]");
+    check("四个操作区块齐全", ops.length === 4, "实际 " + ops.length + " 个");
+
+    var shots = document.querySelectorAll("img[data-required='true']");
+    check("真实截图引用不少于 4 张", shots.length >= 4, "共 " + shots.length + " 张");
+    var missing = [];
+    Array.prototype.forEach.call(shots, function (img) {
+      if (img.getAttribute("data-loaded") !== "true") missing.push(img.getAttribute("src"));
+    });
+    check("截图文件可加载", missing.length === 0, missing.length ? "缺失：" + missing.join("、") : "全部加载");
+
+    ["slot-full-film", "slot-reverify", "slot-independent-review", "slot-human-receipt"].forEach(function (id) {
+      var slot = document.getElementById(id);
+      check("升级位 " + id, !!slot && slot.getAttribute("data-status") === "待完成",
+        slot ? "状态 " + slot.getAttribute("data-status") : "缺失");
+    });
+
+    check("无签字入口", document.querySelectorAll("[data-signoff]").length === 0,
+      "data-signoff 元素数 " + document.querySelectorAll("[data-signoff]").length);
+
+    var text = document.body.textContent || "";
+    check("标明第一份为中美研究", text.indexOf("中美研究") >= 0);
+    check("标明第二份为经济周期", text.indexOf("经济周期") >= 0);
+    check("完整视频/复验/独审均写明待完成",
+      text.indexOf("完整视频：待完成") >= 0 && text.indexOf("复验（冷重开）：待完成") >= 0
+      && text.indexOf("独审：待完成") >= 0);
+
+    var failed = checks.filter(function (item) { return !item.ok; });
+    var lines = checks.map(function (item) {
+      return (item.ok ? "PASS  " : "FAIL  ") + item.name + (item.detail ? "（" + item.detail + "）" : "");
+    });
+    lines.push("");
+    lines.push(failed.length === 0
+      ? "结构自检：全部通过。本页仍是草稿，不能用于验收签字。"
+      : "结构自检：" + failed.length + " 项未通过，请先修复再使用本页。");
+    out.textContent = lines.join("\n");
+  }
+
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run);
+})();
+</script>
+</body>
+</html>

@@ -25,17 +25,18 @@ export class CreatedSourceApplication {
   readonly recovery: CreatedSourceRecovery;
   readonly reviewAuthority: CreatedRunAuthority;
   #closing: Promise<void> | undefined;
-  constructor(options: { host: NarralensHost; creation: ProjectCreationStore; tasks: CreatedTaskStore;
+  constructor(options: { researchEnabled?:boolean;host: NarralensHost; creation: ProjectCreationStore; tasks: CreatedTaskStore;
     assets: LocalAssetRegistry; verifier: PreparedDraftVerifier; selection: CreatedSourceSelectionPort;
     stageDomainRoot: string; privateRoot: string; createdRoot: string;
     sessionGuard: NonNullable<CreatedRunAuthorityOptions['sessionGuard']> }) {
     const authority = new CreativeProjectAuthority(options.creation);
     this.prepared = new CreatedPreparedSourceStore(options.host.revisions);
     this.impacts = new CreatedSourceImpactStore(options.host.revisions, options.host.impacts);
-    const facts = { host: options.host, authority, tasks: options.tasks, assets: options.assets,
+    const facts = { researchEnabled:options.researchEnabled===true,host: options.host, authority, tasks: options.tasks, assets: options.assets,
       verifier: options.verifier, selection: options.selection, stageDomainRoot: options.stageDomainRoot };
     this.facts = new CreatedSourceFactsReader({ ...facts, prepared: this.prepared });
-    this.reviewAuthority = new CreatedRunAuthority({ prepared: facts, sessionGuard: options.sessionGuard });
+    this.reviewAuthority = new CreatedRunAuthority({ prepared: facts, sessionGuard: options.sessionGuard,
+      prepareExpiredReview: (input, principal) => this.changes.prepare(input, principal) });
     this.changes = new CreatedSourceChangeService({ host: options.host, authority, prepared: this.prepared,
       impacts: this.impacts, facts: this.facts });
     this.adoptions = new CreatedSourceAdoptionService({ ...options, authority, prepared: this.prepared,

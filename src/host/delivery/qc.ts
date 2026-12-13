@@ -1,8 +1,26 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { awaitChildExit } from "../render/native-renderer.js";
+import { fileURLToPath } from "node:url";
+import type { Writable } from "node:stream";
+import {
+  awaitChildExit,
+  pinProcessIdentity,
+  renderStartPermitPath,
+  signalPinnedGroup,
+} from "../render/native-renderer.js";
 import type { QCItem, Ref, RenderSpec } from "../../contracts/agent-driven-types.js";
 import { PACKAGE_ROLES, packageRefId } from "./package-layout.js";
+
+/** The wrapper that starts the real tool once the permit gate has let this process run. */
+const MEDIA_TOOL_EXEC_URL = new URL("./media-tool-exec.cjs", import.meta.url);
+
+/** The absolute path of the media tool execution wrapper. */
+export function mediaToolExecPath(): string {
+  return fileURLToPath(MEDIA_TOOL_EXEC_URL);
+}
+
+/** How long a media tool may wait for its durable binding before it is refused. */
+export const MEDIA_TOOL_START_PERMIT_TIMEOUT_MS = 30_000;
 
 /**
  * The quality control of a rendered film.
@@ -54,11 +72,32 @@ export interface MediaToolRunner {
   run(
     tool: "ffprobe" | "ffmpeg",
     args: readonly string[],
-    options: { readonly timeout_ms: number; readonly signal: AbortSignal | undefined },
+    options: {
+      readonly timeout_ms: number;
+      readonly signal: AbortSignal | undefined;
+      /** The durable handshake for the process that is about to be spawned. */
+      readonly on_process?: (pid: number) => void | Promise<void>;
+      /** How long the tool may wait for its binding before it is refused and stopped. */
+      readonly start_permit_timeout_ms?: number;
+    },
   ): Promise<ToolResult>;
 }
 
-/** The real tools, run without a shell. */
+/**
+ * The real tools, run without a shell and only after they are bound to their job.
+ *
+ * The tool is NOT started directly. A node wrapper is started with the same preloaded
+ * start permit the native renderer uses, and that gate blocks the whole process on a
+ * private permit pipe until the durable binding of THIS exact process really succeeded.
+ * The tool name and every argument still travel as one argv item each, so nothing can
+ * become shell syntax, and the tool is started inside the wrapper's own process group -
+ * the group whose identity this Host pinned - so a group signal reaches it and nothing
+ * runs outside the verified group.
+ *
+ * When the binding fails, times out, or the Host dies, the permit pipe closes, the tool
+ * never starts, and the answer says whether the end of the group could be confirmed: an
+ * unconfirmed end stays a reconciliation and is never an ordinary failure.
+ */
 export const realMediaToolRunner: MediaToolRunner = {
   async run(tool, args, options) {
     if (options.signal?.aborted) {
@@ -66,10 +105,32 @@ export const realMediaToolRunner: MediaToolRunner = {
     }
     const controller = new AbortController();
     const signal = options.signal === undefined ? controller.signal : AbortSignal.any([options.signal, controller.signal]);
-    const child = spawn(tool, [...args], {
-      windowsHide: true, detached: true, stdio: ["ignore", "pipe", "pipe"],
+    const child = spawn(process.execPath, [
+      "--require", renderStartPermitPath(),
+      mediaToolExecPath(),
+      tool, ...args,
+    ], {
+      windowsHide: true, detached: true,
+      // The fourth descriptor is the private start permit: the preloaded gate blocks
+      // this process on it, so no media tool exists before the process is bound.
+      stdio: ["ignore", "pipe", "pipe", "pipe"],
       env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C", TMPDIR: process.env.TMPDIR ?? "/tmp" },
     });
+    const permit = child.stdio[3] as Writable | null;
+    permit?.on("error", () => { /* the permit was not delivered: the gate refuses */ });
+    let permitted = false;
+    const grantStart = (): void => {
+      if (permitted) return;
+      permitted = true;
+      permit?.end("go\n");
+    };
+    const refuseStart = (): void => {
+      if (permitted) return;
+      permitted = true;
+      // End of file is a refusal: the gate exits before the wrapper's own body runs.
+      permit?.end();
+    };
+
     const streams: { stdout: Buffer[]; stderr: Buffer[] } = { stdout: [], stderr: [] };
     let bytes = 0;
     let overflow = false;
@@ -79,9 +140,46 @@ export const realMediaToolRunner: MediaToolRunner = {
       if (bytes > 16 * 1024 * 1024) { overflow = true; controller.abort(); return; }
       streams[name].push(chunk);
     };
-    child.stdout.on("data", collect("stdout"));
-    child.stderr.on("data", collect("stderr"));
-    const exited = await awaitChildExit(child, { signal, timeout_ms: options.timeout_ms });
+    child.stdout?.on("data", collect("stdout"));
+    child.stderr?.on("data", collect("stderr"));
+
+    // The identity of the process that was just spawned is pinned while it is certainly
+    // the process this Host started; every later signal is decided against that epoch.
+    const spawnedPid = child.pid;
+    const pinned = spawnedPid === undefined ? null : pinProcessIdentity(spawnedPid);
+
+    if (options.on_process !== undefined && spawnedPid !== undefined) {
+      let timer: NodeJS.Timeout | undefined;
+      const outcome = await Promise.race([
+        Promise.resolve().then(() => options.on_process?.(spawnedPid)).then(() => "bound" as const, () => "unbound" as const),
+        new Promise<"timeout">((settle) => {
+          timer = setTimeout(() => settle("timeout"), options.start_permit_timeout_ms ?? MEDIA_TOOL_START_PERMIT_TIMEOUT_MS);
+        }),
+      ]);
+      if (timer !== undefined) clearTimeout(timer);
+      if (outcome !== "bound") {
+        // An unbound tool may not keep running, and it never started: the permit is
+        // refused first, the group is stopped only while it is still provably this
+        // process's group, and the answer says whether that end could be confirmed.
+        refuseStart();
+        signalPinnedGroup(pinned, "SIGKILL");
+        const stopped = await awaitChildExit(child, {
+          signal: undefined, timeout_ms: options.timeout_ms, pinned,
+        });
+        return {
+          code: null,
+          signal: "SIGKILL",
+          stdout: "",
+          stderr: outcome === "timeout"
+            ? "the media tool process could not be bound to its job in time"
+            : "the media tool process could not be bound to its job",
+          group_settled: stopped.group_settled,
+        };
+      }
+    }
+    grantStart();
+
+    const exited = await awaitChildExit(child, { signal, timeout_ms: options.timeout_ms, pinned });
     return {
       code: exited.timedOut || overflow || !exited.group_settled ? null : exited.code,
       signal: exited.signal,
@@ -391,6 +489,29 @@ export async function runQualityControl(input: QcInput): Promise<QcResult> {
     reason: supplementReasons.length === 0
       ? `${input.supplements.length} supplement(s) match their digests and every promised one is there`
       : supplementReasons.join("; "),
+    evidence_ref: null,
+  });
+
+  // 5. The cover. It is OPTIONAL: a delivery without a cover is an ordinary delivery
+  //    and must not be blocked, and it must not be reported as a cover that passed
+  //    either. So its absence is a `not_applicable` WITH a reason, and its presence is
+  //    a fact about the bytes that really travel with the package.
+  //
+  //    The cover is recognised by the ROLE the snapshot gave it, not by a name of a
+  //    file: a cover that is not in the package is not a cover, whatever it is called.
+  const coverSupplement = input.supplements.find((supplement) => supplement.role === "cover");
+  const coverMatches = coverSupplement !== undefined
+    && coverSupplement.actual_sha256 !== null
+    && coverSupplement.actual_sha256 === coverSupplement.sha256
+    && coverSupplement.actual_bytes === coverSupplement.bytes;
+  items.push({
+    id: "cover",
+    status: coverSupplement === undefined ? "not_applicable" : coverMatches ? "pass" : "block",
+    reason: coverSupplement === undefined
+      ? "this delivery carries no cover: the cover is optional, so its absence is not a defect"
+      : coverMatches
+        ? `the cover travels with the package as ${coverSupplement.id} (${coverSupplement.sha256})`
+        : `the cover does not match the bytes it was cleared as: ${coverSupplement.id}`,
     evidence_ref: null,
   });
 

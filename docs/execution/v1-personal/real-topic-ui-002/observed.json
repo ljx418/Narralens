@@ -1,0 +1,9 @@
+{
+  "scope": "second topic normal workbench automated development exercise; NOT human approval",
+  "headless": true,
+  "muted": true,
+  "state": "FAILED",
+  "failure": "Error: SECOND_DRIVER_FAILED",
+  "blocked_background_hosts": [],
+  "native_events": []
+}

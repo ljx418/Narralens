@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "tsc --noEmit && vitest run --config vitest.config.ts && python3 -I tests/wave2/m4a/impact-hash.golden.py tests/wave2/m4a/impact-hash.vectors.json && vite build && vite build --config vite.m5.config.ts",
-    "build": "tsx tools/build-native-workbench-validators.ts --check && vite build && vite build --config vite.m5.config.ts",
+    "build": "tsx tools/build-native-workbench-validators.ts --check && tsx tools/build-research-v2-source-identity.ts --check && vite build && vite build --config vite.m5.config.ts",
     "build:m5": "vite build --config vite.m5.config.ts",
     "start": "tsx src/host/start.ts",
     "recover": "tsx src/host/recover.ts",
@@ -62,15 +62,18 @@
     "evidence:wave1:manifest": "tsx tools/wave1-evidence-manifest.ts",
     "evidence:wave1:integrity": "node tools/wave1-evidence-integrity.mjs",
     "evidence:wave1:historical": "node tools/wave1-evidence-historical.mjs",
-    "check:workbench-contracts": "tsx tools/build-native-workbench-validators.ts --check"
+    "check:workbench-contracts": "tsx tools/build-native-workbench-validators.ts --check",
+    "check:research-v2-source-identity": "tsx tools/build-research-v2-source-identity.ts --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.26.0",
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",
     "busboy": "1.6.0",
+    "css-tree": "3.2.1",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "saxes": "6.0.0"
   },
   "devDependencies": {
     "@testing-library/react": "16.3.0",

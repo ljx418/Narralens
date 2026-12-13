@@ -90,7 +90,7 @@ export class ProjectCreationStore {
     readonly #db: DatabaseSync;
     readonly #repository: ProductSqliteRepository;
     #schemaVersion = 0;
-    constructor(readonly revisions: RevisionStore, private readonly now: () => Date = () => new Date(), private readonly verifier?: CreationSourceVerifier) {
+    constructor(readonly revisions: RevisionStore, private readonly now: () => Date = () => new Date(), private readonly verifier?: CreationSourceVerifier, private readonly researchEnabled=false) {
         this.#repository = new ProductSqliteRepository(revisions);
         this.#db = revisions.compose(db => db);
         if (this.#db.prepare("SELECT 1 FROM sqlite_schema WHERE name GLOB 'created_source_fact*' LIMIT 1").get()) {
@@ -342,6 +342,8 @@ export class ProjectCreationStore {
             throw guard();
         const brief = validateAgentDefinition<Brief>('Brief', version.content_json);
         assertBriefConsistency(brief);
+        // Content intake is not an execution profile. Refuse before reserving any job/project.
+        if ('intake_profile' in brief && !this.researchEnabled) throw new ProductError('CAPABILITY_UNAVAILABLE', 'Research content is saved; its production profile is not available yet');
         if (canonicalDigest(brief) !== version.input_digest)
             throw conflict();
         const closure = creativeInputClosure(tx, request.intake_id, request.intake_version);

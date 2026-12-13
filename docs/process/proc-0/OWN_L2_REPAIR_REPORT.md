@@ -13652,3 +13652,134 @@ R1 取 prefix 的**最后一条**终态，并要求当前槽就是那条未清 r
 
 （**生产两源未动** ⇒ 它们的摘要即上轮交还时的值 ✓；
 两个**测试**路径的摘要因本轮修正而改变，上表为修正后的值 ✓。）
+
+# §83 · P078 集中修复：用已证事件顺序证明责任、READY 与发布
+
+Task `task_97fd39b2e837` / Dispatch `ctx_9a54ddf268cb`（继续 P073/P077 原票）。
+基线完整 HEAD `f0617ad13dbe0077bdc495951f9a342e44c15b98` ✓（= 上次交还的冻结点，上批六路径 dirty 已被 MAIN 冻结进 HEAD）；
+branch `agent-driven/main-a-integration` ✓；开工前工作树**干净** ✓。
+六路径白名单内改动 ✓；helper / 合同 / pins / observer / recorder / 全部 B 与旧证据**只读** ✓；
+**未 Git 变更 / 未执行 / 未动态导入 / 未 capture** ✓ ⇒ **动态全 NOT_RUN** ⇒ **不是 PASS** ✓；
+**不签 L2 / 业务 / 阶段 PASS** ✓；**未做独立外审** ✓；
+**140 条历史映射 / 原 109 编号 / 旧 Gate 全部保留** ✓；**P074-01 与此前 CLOSED 未回退** ✓。
+
+## 83.1 MAIN 的根因与本轮的改法
+
+MAIN 的根因：共同关系 `authority_history_problems` **只看最后一条终态**、依赖**可篡改**的
+`slot.release` / `publication` / `admission`，**没有核实际事件先后** ⇒ 后来的已清终态会遮蔽先前未清责任。
+
+本轮把它改成**从已证 prefix 的事件推导**（不新增持久状态机、第二 authority、journal 格式或泛化事件溯源平台）：
+
+| 推导 | 内容 |
+|---|---|
+| **epoch** | `rebind` 事件把历史切成若干 **epoch**：两个 rebind 之间的事件属于后一个 rebind 装上的那张票；**当前 epoch** = 最后一个 rebind 之后 |
+| **run** | 一次 **reservation**（`run-starting`）= 一个 run；它的身份是**这次预约**（run id + command + capture）**加上它的区间**，**不是**只有 run id ⇒ 跨代同名时，旧预约的终态**不是**新预约的终态 |
+| **run 的事实** | 该区间内的 `run-running`（在途）、终态（`run-terminal` / `run-no-child`）与其 `resource_status`、`run-admitted`（真的发布了，且其 `terminal_event_id` 指名那条终态） |
+| **write** | `end-write`（真正关掉的那次写租约）及其 epoch |
+
+## 83.2 关系表（全部由**事件**推导，不用状态的**声称**）
+
+| # | 关系 | 由什么证明 | 违反时的诊断 |
+|---|---|---|---|
+| **R1a** | **没结束**的 run（区间内无终态 ⇒ 仍在途）的责任由**它自己的槽**保持 | 该 run 的预约区间 | `the run that never closed must keep its slot` |
+| **R1b** | **资源未清**（终态 resource ∈ {DIRTY, UNKNOWN}）的 run 的责任由**它自己的槽**保持 | 该 run 的预约区间 + 终态的 resource | `the run whose resource never settled must keep its slot` |
+| **R1c** | 更后的终态**不遮蔽**更早未清的责任（R1a/R1b 遍历 prefix **全部** run，**不是**只看最后一条） | 全部预约区间 | 同上 |
+| **R2a** | `admission == READY` 必须有**当前票**的事件支持：该 epoch 内**关了但从未发布**的 run 仍然持有那张票 | epoch + `run-admitted` | `a ready authority must not stand on an unfinished run of its binding` |
+| **R2b** | 同上：**真正关掉过写租约**的票仍然被持有，直到一次显式 rebind 装上另一张票 | epoch + `end-write` 事件 | `a ready authority must not stand on a closed write of its binding` |
+| **R2c** | 状态声称的绑定必须是**历史装上的**那一个（最后一个 rebind） | rebind 事件的 `new_release_sha256` | `the binding of the authority is not the one that the history installed` |
+| **R3** | UNKNOWN 槽**从未发布** ⇒ publication 必须是 NONE | 槽的 phase | `an unknown slot cannot carry an open publication` |
+| **R4** | **真合格却从未被发布**的 run ⇒ 它的发布**真开始过**，槽不得声称 NONE | 终态的 `metadata_ok` + `run-admitted` | `the publication of that run really started and it never completed` |
+| **R5** | UNKNOWN 必须有**非空白**的未决原因（`strip()` 后仍有内容） | 状态关系（**不限于有锚分支**） | `an unknown resource must keep the reason of that responsibility` |
+
+⇒ **没有**“生产入口不可能产生”式的跳过：R1a/R1b **遍历 prefix 的全部 run**，
+R2a/R2b **按 epoch** 定位（后来的已清终态**遮蔽不了**先前未清责任），
+R4 用**真合格**（`metadata_ok` true）而不是“所有 CLEAN”⇒ 真未合格的 CLEAN/NONE **不被误判**为 PENDING ✓。
+
+## 83.3 四个 finding 的逐项实现与真实前提
+
+| finding | 真实前提 | 本轮落点 | 真实首拒（静态） |
+|---|---|---|---|
+| **P078-01**（BLOCKER）A | A 真实 CLEAN/NONE 未合格详细终态（metadata_ok=false、inner/outer 已观察、无 late-cancel/admitted）→ **真实更高代 B rebind** → B 真实 NO_CHILD；保 B 的 state/head/绑定与原件 ⇒ **仅**把 A 终态 `detail.resource_status` 改 DIRTY | **R1b**（A 的未清责任仍在，而当前槽是 B 的） | 两端**全局拒**；`begin-write` 与**合法下一代 rebind** 皆 `SLOT_ANCHOR_UNRESOLVED` 且**无租约/事件/绑定/head/pending 变化**；checker 有旧完整两槽包时**业务 0 读** ✓ |
+| **P078-01** B | **真实 RUNNING wait gate**：`run-running` 已持久、锁已释放、owner 已进 wait、尚无终态 ⇒ **仅**改 `phase`→TERMINAL、`slot`→null | **R1a**（在途责任不能因无终态而消失） | 真实 `begin-write`/`rebind` 拒；线程与 gate **受测前提同步**，`finally` 释放并 join，**不留后台线程**；注入后、恢复前采 actual ✓ |
+| **P078-02** A | 同票真实 NO_CHILD 或 CLEAN/NONE 失败 ⇒ 改 `admission`→READY **且** `slot`→null；另保 NO_CHILD **原槽锚**，仅改 admission→READY **且** `slot.release_sha256`→**另一合法摘要**（**无真实 rebind**） | **R2a**（同票失败仍持有该票；**空槽或未证摘要都不能跳过当前绑定的失败**） | status **不报 READY**；票内合法未用 run **不 reservation / 不 Popen**；checker 旧包 **0 读** ✓ |
+| **P078-02** B | 真实已发布 run → **正常** begin/end-write（输入未改）⇒ BLOCKED/STALE，**保 COMMITTED 历史槽** ⇒ 仅改 admission→READY | **R2b**（**较早** admitted **不**越过**较晚** end-write） | 真实新 allocation 拒且**无写 / 无 Popen**；须真实合法更高代 rebind 后才可 READY ✓ |
+| **P078-03** | **真实 receipt fdopen 失败**路径：原真实 CLEAN/`metadata_ok=true` 终态、原锚、RECEIPT_PENDING 原因与未完成发布证据保持 ⇒ **仅**改 `slot.publication` PENDING→NONE | **R4**（真合格却从未发布 ⇒ 发布真开始过） | 两端**共同 state/history 关系拒**伪 NONE；`begin-write` 与合法更高代 rebind **无副作用**；checker 旧包全局拒 **0 读** ✓ |
+| **P078-04** | 真实 DIRTY/UNKNOWN ⇒ **仅**把 `blocked_reason` 改成一个 **ASCII 空格** | **R5**（`strip()` 后无内容 ⇒ 拒纯空白） | status 结构化拒绝；checker **业务 0 读**；**保真实原因码**，**不新增理由枚举** ✓ |
+
+## 83.4 场景 × 用例逐项映射
+
+| 场景 | 直接用例 | 形态 |
+|---|---|---|
+| 未清责任被更晚终态遮蔽 | `test_an_older_unsettled_run_is_not_covered_by_a_later_terminal`（admission）、`test_the_checker_refuses_an_older_unsettled_run`（handoff） | **新增** ✓ |
+| 在途 run 丢槽 | `test_a_running_run_that_loses_its_slot_takes_no_lease`（admission） | **新增** ✓ |
+| READY 借**未证摘要** | `test_a_ready_admission_with_an_unproved_release_starts_no_run`（admission）、`test_the_checker_refuses_a_ready_admission_with_an_unproved_release`（handoff） | **新增** ✓ |
+| READY 借**较晚 end-write** | `test_a_ready_admission_after_a_closed_write_starts_no_run`（admission） | **新增** ✓ |
+| 伪 NONE 的未完成发布 | `test_a_publication_that_really_started_may_not_claim_none`（admission）、`test_the_checker_refuses_a_publication_that_really_started`（handoff） | **新增** ✓ |
+| 纯空白原因 | `test_an_unknown_reason_may_not_be_blank`（admission）、`test_the_checker_refuses_a_blank_reason`（handoff） | **新增** ✓ |
+| READY 借**空槽**（P077 A） | `test_a_ready_admission_after_a_no_child_run_starts_no_run`、`…_after_a_failed_qualification_starts_no_run`（admission）、`test_the_checker_refuses_a_ready_admission_after_a_failed_run`（handoff） | P077 已有的**直接**用例 ✓ |
+| 更早未清责任（旧 R1） | `test_a_dropped_unsettled_slot_takes_no_lease_and_no_rebind`、`test_the_checker_refuses_a_dropped_unsettled_slot` | P077 已有 ✓ |
+| 合法初始空槽 / 合法写闭合空槽 | `test_proc0_05_the_write_lease_identity_is_enforced` 与全新 authority 的既有用例 | **既有冻结**用例 ✓ |
+| 更高代显式健康 rebind 携旧失败槽 | `test_a_run_id_that_an_older_no_child_used_may_run_again_in_a_later_generation` | **既有冻结**用例 ✓ |
+| 真未清槽旧包可读 | P077 的 `test_the_checker_refuses_a_dropped_unsettled_slot` 健康段 + 冻结的 DIRTY 用例 | 互证 ✓ |
+| 真未合格 CLEAN/NONE（**不得**当成 PENDING） | R4 只在 `metadata_ok` true 时成立 ⇒ 真未合格者**不触发** ✓ | 静态 ✓ |
+| 真 PENDING / BLOCKED 发布原语义 | `test_a_receipt_failure_keeps_the_publication_open_and_blocks`（冻结） | **既有冻结**用例 ✓ |
+| 同锚合法晚取消 | `test_a_late_cancel_keeps_the_terminal_anchor_and_the_publication`（冻结） | **既有冻结**用例 ✓ |
+| 跨代同名 run | P072 的真实 bridge 用例 + P078-01A（更高代 B） | 两者 ✓ |
+
+## 83.5 测试与自审质量（逐条对照 MAIN 的要求）
+
+| 要求 | 本轮的做法 |
+|---|---|
+| 新 helper 必须选择**实际 run + 预约区间 + anchor 对应**记录，**不取第一条** | `the_terminal_of_that_run_claims(run_id, …)` 按 run id 找**第一次预约**，再在其区间内取**恰好一条**终态，并按 `event_id` 定位改写 ✓ |
+| 旧两槽包有合法 admitted/run-starting，**禁止** assert 整条历史无既有合法记录 | 所有“不得新增”断言都**按受测 run** 限定（`run-b` 的记录列表）或用**拒前后字节比较** ✓；**没有**任何整条历史的“无 run-starting”断言 ✓ |
+| 实际 code 为 `UNKNOWN_RESOURCE_HOLDS_RESPONSIBILITY`，**严禁 HOLLS** | 静态全文核：两测试与两生产源**无** `HOLLS` ✓（旧捕获与 OWN 的历史引用除外）✓ |
+| 逐条对照 fixture/签名/最早拒绝门/原有事件 | 新 helper 复用既有夹具参数（`exit_text="not-a-number"` + `scan_group_members` 的返回形状、Popen 的 `OSError(13, …)`、`inner_exit=7`）✓；最早门逐条写进 OWN §83.3 ✓ |
+| 记真实 prefixture 产生路径、单点或明确双点变更、**直接验证变更确实命中本次记录** | 每个用例在注入后**直接断言**被改的那个事实（phase / slot / admission / publication / reason / 终态的 resource）✓ |
+| 旧行原字节 / 原 receipt 追加前与注入前存在同字节 | handoff 侧统一用 `published_before` / `published_after`（**追加前后同字节**）+ `original_receipts` 逐条相等 ✓；admission 侧用**注入后 journal 字节**与**原件**比较 ✓ |
+| 健康 probe 四类 > 0 / 拒后 0 | `evidence_categories` 恒返回四类 ⇒ 逐类 `> 0` ✓；拒后 `run_evidence_reads == []` ✓ |
+| actual 在 finally 前、坏 state/journal 基线对比 | `actual = self.the_facts_of_the_authority()` 在 `try` 内、`finally` 恢复**之前** ✓；比较基准是**注入后**的字节 ✓ |
+| Popen 计数 / 线程生命周期真实匹配 | `self.fake.calls` 计数不变 ✓；在途用例**先恢复 authority 再释放 gate**，使 run 在它期待的字节上真实结束，`finally` 释放并 join，**不留后台线程** ✓ |
+| 保原五专用首拒 → 同 prefix 预约门 → 产物 → actualappend 独立重读顺序、wrapper 签名与透传、旧名/旧 reason | 发布路径**一字未动** ✓；`commit_event` 签名**未变** ⇒ 37 个 wrapper 仍透传 ✓；旧名未删 ✓ |
+| 新增共同关系**不**误杀合法 publish 中间态或 rebind | 真 PENDING 发布（R4 不触发，因为槽的 publication 是 PENDING 不是 NONE）✓；合法 rebind（epoch 变了 ⇒ 旧 epoch 的阻塞不成立）✓ |
+| 给一张全部场景的关系表与已有/新增用例逐项映射 | §83.2 与 §83.4 ✓ |
+
+## 83.6 静态核查
+
+| 项 | 结果 |
+|---|---|
+| AST + `compile()`（`-I -S -B`，不落 pycache） | 四文件通过 ✓ |
+| 磁盘 bytecode | **零** ✓ |
+| **有效的**未定义全局审计（`symtable`，**先自证能失败**：对真有未定义名的探针恰报 1 处） | 四文件 **[]** ✓ |
+| 类内重名 | 两文件 **[]** ✓（本轮曾出现一个重复 helper，已删除并复查 ✓） |
+| 测试名 | 对 HEAD **removed = []** ✓（admission 283→289、handoff 158→162） |
+| 两端共用函数 | common **37 → 40** / identical **28 → 31**（新增 `the_history_facts_of_the_prefix`、`the_run_of_the_event`、`the_run_of_the_slot`、`the_slot_is_the_run_of`，并改写 `authority_history_problems`，**两端逐字节相同**）✓；九个本就不同的函数名单**未变** ✓ |
+| `commit_event` 签名 | **未变** ⇒ 37 个 wrapper 仍透传 ✓ |
+| 发布路径五道专用门顺序 | **未动** ✓ |
+
+## 83.7 限制（**动态全 NOT_RUN**）
+
+- 本节新增字节**动态全 NOT_RUN**：未跑测试、未跑 selftest、未 import runner/checker/helper/observer/recorder、
+  未 capture、未动真实 FS / kernel / Host / media / R6、未联网、未付费、未碰 J 盘、未做 Git 变更 ⇒ **不是 PASS** ✓；
+- **不签 L2 / 业务 / 阶段 PASS** ✓；**未做独立外审** ✓；
+- 旧 078 绿**不代**本轮新字节 ⇒ **L2 仍 REQUEST_CHANGES** ✓；
+- **079 尚未授权** ⇒ 本票**不是**运行授权 ✓；
+- **如实标注**：本节全部“真实首拒预期”与每一条新断言都是**静态**结论：新用例**从未被观测过**，
+  既有 283/158 是否仍绿**未由本轮观测** ⇒ 079 之前一律按 `NOT_RUN` 对待 ✓；
+- **不把假设说成证明**：R1a/R1b 遍历 prefix **全部** run，故“后来的已清终态遮蔽先前未清责任”**已被关闭**；
+  但**关系只覆盖冻结事件字段能证明的事实**（预约/在途/终态/发布/换绑/关租约）——
+  若某事实无法由这些字段证明，本轮**报告该不足**并**保守拒绝**，**不伪造历史、不自动修状态、不忽略错误** ✓；
+- **如实标注**：R2c（绑定必须是历史装上的那一个）依赖 rebind 事件的 `new_release_sha256`；
+  **第一张票的绑定没有 rebind 事件** ⇒ 该检查在无 rebind 时**不成立**（不据此判错）✓。
+
+## 83.8 六路径 SHA256（本轮交还时）
+
+| 路径 | SHA256 | 字节 |
+|---|---|---|
+| `tools/run-delivery.py` | `2e3f111727e1c210e631b7b1dc78fcd90e0e51d981de3cfe7d2aea811762cff0` | 353460 |
+| `tools/check-delivery-spec.py` | `f293aff258b9200cf374fcffbc7ea08963d0328cc608b71217ed3b76ff02a405` | 262311 |
+| `tests/process/test_delivery_admission.py` | `7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978` | 863841 |
+| `tests/process/test_delivery_handoff.py` | `a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326` | 634638 |
+| `docs/process/proc-0/OWN_L2_REPAIR_REPORT.md` | **自引用**：本行写入后本文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+| `docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md` | **自引用**：本行写入后本文件的摘要即改变 ⇒ 交还正文给出最终值 | — |
+
+（四个**代码/测试**路径的摘要在本表写入后**不再变化**（本表只改 OWN 文档）⇒ 上表即为它们的最终值 ✓。）

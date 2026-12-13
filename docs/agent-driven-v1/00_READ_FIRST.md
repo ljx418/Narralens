@@ -1,3 +1,18 @@
+<!-- UNIFIED-NL-20261202 -->
+> **唯一开发编号已整改**：以[NL顺序编号规范](../process/14_PROJECT_NUMBERING_SPEC.md)和`docs/process/project-plan.json`为准。V1剩余为NL-001..007，当前NL-001；旧IT/M/Wave/PROC仅历史别名，禁止据其新派工。此前“沿用17个IT作为当前编号”已由用户本次要求覆盖；需求/合同/case及封存证据编号不改。
+
+<!-- CHAT-TO-VIDEO-20261202 -->
+> **2026-12-02 当前执行口径**：以[聊天交接到视频三节点主计划](../execution/chat-to-video-v1/PLAN.md)及 `docs/process/project-plan.json` 的 `chat_to_video_delivery` 为准。
+> V1主线：网页聊天AI使用自包含Skill总结对话 → 用户交回结构化内容 → MAIN自动制作 → 工作台审片修改再导出。沿用17个IT编号、A-EXIT和已有工程；旧底座不重做。
+> 下文为原范围/原排程参考，不再据其中旧“仅文档/429未恢复/人工录音必需/固定旧工期/全部框架前置”启动任务。历史PASS/FAIL及未完范围保留，后置不等于通过。当前返修独审、新声音与真实新入口验收仍未完成。
+> 本轮只修订文档；不启动窗口、服务、模型、产品编码或付费任务。
+
+> 2026-11-23 最新范围：PRD v1.4 / docs/process/09_VERSION_SCOPE.md优先。V1为个人60–180秒创作、审片修改、再导出与重复制作；V2效率/服务完善；V3长片/风格/通用产品。旧完整V1/全部矩阵文字为历史范围，不作新V1全量前置；旧Gate不改签。仅文档，429未恢复。
+
+> 2026-11-23统一编号：仅原17个IT-*工作包；AD-S为阶段、AD-T为验收；PROC-0/R6等为包内技术标识。OF讨论别名退为历史；唯一主计划docs/process/project-plan.json，完整旧Gate不删除。
+
+> 2026-11-23当前目标入口：[大纲驱动的混合素材首片](../outline-first-v1/00_READ_FIRST.md)。PRD v1.3与统一IT计划优先解释近期排序；旧编号/完整V1/Gate历史保持。OF-Q/OF-AT是新增短片要求，当前全部NOT_RUN，不能提前关闭旧case；仅文档，不恢复429实现。
+
 > 2026-11-20当前流程：以`../process/README.md`及`../process/01_DELIVERY_SPEC.md`为执行权威，剩余计划见`../process/02_REMAINING_PLAN.md`。下文原规格/编号/历史保留；旧“当前”快照不授予新运行。
 
 # Agent 驱动路线审查入口

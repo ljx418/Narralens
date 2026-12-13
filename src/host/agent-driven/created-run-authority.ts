@@ -1,8 +1,9 @@
 import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
+import {RESEARCH_AUTHORIZATION_TTL_SECONDS} from '../creative/research-execution-budget.js';
 import { randomUUID } from 'node:crypto';
 import { PublicationCleanupError } from './publication-cleanup.js';
 import { isTrustedCallerContext } from '../creative/product-repository.js';
-import type { ReviewDecisionInput, ReviewPackage } from '../../contracts/agent-driven-types.js';
+import type { Change, PrepareChange, ReviewDecisionInput, ReviewPackage } from '../../contracts/agent-driven-types.js';
 import { canonicalDigest, contentDigest } from '../creative/digest.js';
 import { guardExecution, readGuardFacts } from '../creative/execution-guard.js';
 import { creativeInputClosure } from '../creative/creative-closure.js';
@@ -12,7 +13,7 @@ import { CreatedPreparedSourceStore } from './created-prepared-source-store.js';
 import { CreatedSourceImpactStore } from './created-source-impact-store.js';
 import { ImpactStore } from '../impact/impact-store.js';
 import { OperationIdempotencyStore } from '../projects/operation-idempotency-store.js';
-import { assertPreparedAdoptionPlan, preparedAdoptionPlanDigest, preparedAdoptionPlanFacts, type PreparedAdoptionPlanV1 } from './created-source-ports.js';
+import { assertPreparedAdoptionPlan, preparedAdoptionPlanDigest, preparedAdoptionPlanFacts, samePreparedReviewEffect, preparedReviewPlanCanRebase, type PreparedAdoptionPlanV1 } from './created-source-ports.js';
 import { ProductError } from '../creative/trusted-context.js';
 import type {
   ApprovalRecord,
@@ -25,6 +26,8 @@ import type {
 } from '../creative/product-repository.js';
 
 export interface CreatedRunAuthorityOptions {
+  /** Uses the existing normal change service; only an explicit trusted UI decision calls this. */
+  readonly prepareExpiredReview?: (input: PrepareChange, principal: string) => Promise<Change>;
   /** Actual Host dependencies; there is no caller-supplied plan verifier. */
   readonly prepared?: Omit<ConstructorParameters<typeof CreatedSourceFactsReader>[0], 'prepared'>;
 
@@ -96,7 +99,7 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
   }
 
   async #reviewTransaction<T>(raw: ReviewDecisionInput, caller: TrustedCallerContext,
-    work: (tx: ProductTransaction, digest: string | null) => T): Promise<T> {
+    work: (tx: ProductTransaction, digest: string | null, currentImpact?: Change) => T): Promise<T> {
     this.#usable();
     if (!isTrustedCallerContext(caller) || caller.channel !== 'trusted_ui')
       throw new ProductError('UNAUTHORIZED', 'A trusted UI session is required');
@@ -117,12 +120,33 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
       if (!mapping && !plan && !impact.materialization_id.startsWith('ps_')) return null;
       if (!mapping || !plan || mapping.project_id !== request.project_id)
         throw new ProductError('IMPACT_STALE', 'Prepared review mapping is missing');
+      if (!document || review?.state !== 'pending' || document.package_id !== request.package_id
+        || document.version !== request.package_version || document.input_digest !== request.input_digest
+        || document.output_digest !== request.output_digest || document.quality_digest !== request.quality_digest
+        || impact.impact_id !== request.impact_id || impact.plan_sha256 !== request.plan_sha256)
+        throw new ProductError('REVIEW_STALE', 'The decision differs from the immutable review');
       return {project_id:request.project_id,prepared_source_id:mapping.prepared_source_id,execution:mapping.execution};
     });
     this.#usable();
     if (!read) {
       const result=await this.#repository!.transaction(tx => {this.#usable();return work(tx,null);});
       this.#usable();return result;
+    }
+    let currentImpact: Change | undefined;
+    const original = this.#impacts!.read(request.impact_id!);
+    const originalFact=original&&this.#impacts!.planFact(original.impact_id);
+    const originalPlan=originalFact&&assertPreparedAdoptionPlan(originalFact.plan as PreparedAdoptionPlanV1);
+    const navigationMoved=originalPlan&&originalPlan.selection_version!==this.#options.prepared!.selection.currentSelectionVersion(read.project_id);
+    if (original && (Date.parse(original.expires_at) <= this.#now()*1000 || navigationMoved) && this.#options.prepareExpiredReview) {
+      if (!['active','expired'].includes(this.#impacts!.state(original.impact_id) ?? '')
+        || this.#sessionGuard && !this.#sessionGuard({principal_id:caller.principal_id,session_ref:caller.session_ref}))
+        throw new ProductError('APPROVAL_REQUIRED','The original impact or trusted UI session is no longer eligible');
+      currentImpact = await this.#options.prepareExpiredReview({
+        meta:{idempotency_key:'review_refresh_'+canonicalDigest({request:contentDigest(raw),idempotency_key:raw.meta.idempotency_key}).slice(0,40),correlation_id:raw.meta.correlation_id},
+        project_id:read.project_id,materialization_id:read.prepared_source_id,
+        base_revision:original.base_revision,source_digest:original.source_digest,
+        selection_version:this.#options.prepared!.selection.currentSelectionVersion(read.project_id),execution:read.execution},caller.principal_id);
+      request.impact_id=currentImpact.impact_id; request.plan_sha256=currentImpact.plan_sha256;
     }
     let proof:CreatedPreparedFactsProof;
     try{proof=await this.#reader!.acquire(read, caller.principal_id);}catch(error){
@@ -140,7 +164,7 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
         const scope: PreparedReviewScope = {request, caller, read, proof, digest:fact.plan_sha256};
         this.#assertPrepared(tx, scope);
         this.#reviews.set(tx, scope);
-        try { return work(tx, scope.digest); } finally { this.#reviews.delete(tx); }
+        try { return work(tx, scope.digest, currentImpact); } finally { this.#reviews.delete(tx); }
       });
       this.#usable();return result;
     }catch(error){failed=true;primary=error;throw error;}
@@ -201,11 +225,7 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
       || lineage.output_digest !== request.output_digest || lineage.quality_digest !== request.quality_digest
       || lineage.step_id !== read.execution.step_id || lineage.attempt !== read.execution.attempt
       || request.input_digest !== read.execution.input_digest || read.execution.run_id !== request.run_id
-      || document.impact?.impact_id !== impact.impact_id || document.impact.plan_sha256 !== digest
-      || document.impact.materialization_id !== read.prepared_source_id
-      || document.impact.base_revision !== plan.base_revision || document.impact.control_revision !== plan.control_revision
-      || document.impact.source_digest !== plan.base_source_digest || document.impact.selection_version !== plan.selection_version
-      || document.impact.target_snapshot_id !== plan.target_snapshot_id || document.impact.expires_at !== plan.expires_at)
+      || !document.impact || !this.#sameReviewedPlan(document.impact, impact.impact_id, digest, this.#now()))
       stale('Current review, execution or immutable package differs');
     const preparedImpact = this.#reader!.preparedImpactFacts(read, caller.principal_id, proof);
     const now = this.#now();
@@ -213,6 +233,34 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
     guardExecution(read.execution, {kind:'review_impact_prepare',prepared_source_id:read.prepared_source_id,
       prepared_job_id:preparedImpact.completed_job.job_id,fact_digest:preparedImpact.fact_digest},
       {...readGuardFacts(tx,request.project_id,read.execution,caller.principal_id,now),preparedImpact});
+  }
+
+  #sameReviewedPlan(original: Change, impactId: string, digest: string, issuedAt: number): boolean {
+    const oldFact=this.#impacts!.planFact(original.impact_id),freshFact=this.#impacts!.planFact(impactId);
+    if(!oldFact||!freshFact||oldFact.plan_sha256!==original.plan_sha256||freshFact.plan_sha256!==digest)return false;
+    const old=assertPreparedAdoptionPlan(oldFact.plan as PreparedAdoptionPlanV1);
+    const fresh=assertPreparedAdoptionPlan(freshFact.plan as PreparedAdoptionPlanV1);
+    if(preparedAdoptionPlanDigest(old)!==original.plan_sha256||preparedAdoptionPlanDigest(fresh)!==digest
+      ||old.materialization_id!==original.materialization_id||old.project_id!==original.project_id
+      ||old.base_revision!==original.base_revision||old.base_source_digest!==original.source_digest
+      ||old.control_revision!==original.control_revision||old.selection_version!==original.selection_version
+      ||old.target_snapshot_id!==original.target_snapshot_id||old.expires_at!==original.expires_at)return false;
+    if(original.impact_id===impactId)return digest===original.plan_sha256;
+    // This operation replaces the entire native consumer, never a selected clip.
+    // Navigation may move while the immutable media/effect stays identical. The NEW
+    // plan still freezes current selection and #assertPrepared rechecks it in-transaction.
+    // Never omit engine, files, rights, ranges, locks, consumer or execution.
+    const {expires_at:oldExpiry,selection_version:_oldSelection,...oldFacts}=preparedAdoptionPlanFacts(old);
+    const {expires_at:freshExpiry,selection_version:_freshSelection,...freshFacts}=preparedAdoptionPlanFacts(fresh);
+    return preparedReviewPlanCanRebase(old,fresh,issuedAt);
+  }
+
+  reviewImpactMatches(original: Change, approval: ApprovalRecord, issuedAt: number): boolean {
+    this.#usable();
+    return !!this.#impacts && approval.change_id===original.materialization_id
+      && approval.base_revision===original.base_revision&&approval.control_revision===original.control_revision
+      &&approval.facts_digest===approval.action_digest
+      &&this.#sameReviewedPlan(original,approval.impact_id,approval.action_digest,issuedAt);
   }
 
   registerConfirmation(tx: ProductTransaction, input: TrustedConfirmationInput): TrustedConfirmationRecord {
@@ -226,8 +274,13 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
       throw new ProductError('INVALID_REQUEST', 'The confirmation purpose is not allowed');
     if (typeof input.session_ref !== 'string' || input.session_ref.length === 0)
       throw new ProductError('UNAUTHORIZED', 'The confirmation has no session');
+    const run=input.purpose==='run.authorize'?tx.get('run',{project_id:input.project_id,run_id:input.run_id}):null;
+    const lifetime=this.#options.confirmationTtlSeconds===undefined&&run?.template_id==='personal-research-film'
+      &&run.scope_json.template_id===run.template_id&&run.scope_json.input_digest===input.input_digest
+      &&run.run_scope_digest===input.action_digest
+      ?RESEARCH_AUTHORIZATION_TTL_SECONDS:this.#ttl;
     if (!Number.isSafeInteger(input.issued_at) || !Number.isSafeInteger(input.expires_at)
-      || input.expires_at <= input.issued_at || input.expires_at - input.issued_at > this.#ttl)
+      || input.expires_at <= input.issued_at || input.expires_at - input.issued_at > lifetime)
       throw new ProductError('INVALID_REQUEST', 'The confirmation lifetime is invalid');
     if (input.issued_at > this.#now())
       throw new ProductError('INVALID_REQUEST', 'The confirmation was issued in the future');
@@ -358,7 +411,13 @@ export class CreatedRunAuthority implements TrustedAdoptionAuthority {
     return Number.isSafeInteger(now)&&sessionActive&&input.expires_at>now&&confirmation.expires_at>now
       &&(!scope||!!(impact&&active==='active'&&fact&&plan&&fact.plan_sha256===scope.digest
         &&Date.parse(impact.expires_at)>now*1000&&Date.parse(plan.expires_at)>now*1000
-        &&grant&&grant.state==='active'&&grant.expires_at>now&&grantConfirmation&&grantConfirmation.expires_at>now));
+        &&grant&&grant.state==='active'&&grantConfirmation
+        &&grantConfirmation.purpose==='run.authorize'&&grantConfirmation.channel==='trusted_ui'
+        &&grantConfirmation.action_digest===scope.read.execution.run_scope_digest
+        &&grantConfirmation.input_digest===scope.read.execution.input_digest
+        &&grantConfirmation.authenticated_actor===confirmation.authenticated_actor
+        &&grantConfirmation.expires_at===grant.expires_at
+        &&grantConfirmation.issued_at<=now&&grantConfirmation.issued_at<grantConfirmation.expires_at));
   }
 
 }

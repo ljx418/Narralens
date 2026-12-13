@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-11-30T08:14:47.229852+00:00",
+  "intent": "local existing models only, no model download",
+  "unexpected_behavior": "third-party ReActor object_info/startup initiated GFPGANv1.3 and v1.4 weight downloads despite --offline",
+  "owned_pid_stopped": 10656,
+  "logs": "runtime/comfy-stderr.txt",
+  "full_extent_not_assumed": "existing shared model files were not deleted or claimed preexisting; exact downloaded byte extent unknown",
+  "correction": "owned core instance 40400 with --disable-all-custom-nodes plus --offline; no third-party modules; H3 job completed; owned core instance stopped after empty queue",
+  "actual_video_prompt_id": "20c0fd74-d654-4589-a6bb-734931e5f262",
+  "automatic_retry_of_unknown_submission": false
+}

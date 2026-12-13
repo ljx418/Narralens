@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1646939) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/agent-driven/integration/created-preview-publication.test.ts (4 tests | 1 failed | 3 skipped) 8398ms
+   ↓ renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision
+   ↓ automatically renders a completed source from the original persistent queue without a manual render call
+   ↓ cancels an owned preview Job without publishing a review or changing the author
+   × persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt 8397ms
+     → ATTEMPT_BINDING_IMMUTABLE
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/created-preview-publication.test.ts > persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt
+Error: ATTEMPT_BINDING_IMMUTABLE
+ ❯ ProductSqliteRepository.write src/host/agent-driven/product-sqlite-repository.ts:226:121
+    224|     const changes=allowed.filter(k=>Object.hasOwn(after,k)),where=this…
+    225|     if(!changes.length)throw invalid();
+    226|     this.#db.prepare(`UPDATE ${quote(spec.table)} SET ${changes.map(k=…
+       |                                                                                                                         ^
+    227|     return {record:this.read(c,key)!,replayed:false};
+    228|   }
+ ❯ src/host/agent-driven/product-sqlite-repository.ts:167:41
+ ❯ guarded src/host/agent-driven/product-sqlite-repository.ts:157:18
+ ❯ Object.put src/host/agent-driven/product-sqlite-repository.ts:167:24
+ ❯ FixedWorkflowService.recordStepAttemptInTransaction src/host/creative/fixed-workflow-service.ts:793:12
+ ❯ src/host/creative/fixed-workflow-service.ts:757:52
+ ❯ src/host/agent-driven/product-sqlite-repository.ts:173:21
+ ❯ ProductSqliteRepository.scope src/host/agent-driven/product-sqlite-repository.ts:180:7
+ ❯ src/host/agent-driven/product-sqlite-repository.ts:65:63
+ ❯ RevisionStore.atomic src/host/projects/revision-store.ts:438:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  19:01:29
+   Duration  18.47s (transform 4.59s, setup 0ms, collect 7.97s, tests 8.40s, environment 0ms, prepare 1.39s)
+

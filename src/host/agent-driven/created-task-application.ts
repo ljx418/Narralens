@@ -5,6 +5,7 @@ import type { FixedWorkflowService } from '../creative/fixed-workflow-service.js
 import type { CreativeProjectAuthority } from './creative-project-authority.js';
 import { createTrustedCallerContext } from '../creative/trusted-context.js';
 import { CreatedTaskGate } from './created-task-gate.js';
+import type { CreatedRenderSettlement } from './created-render-settlement.js';
 import {
   CreatedTaskStore,
   type CreatedTaskPorts,
@@ -38,6 +39,10 @@ export interface CreatedTaskProcessorFactory {
 }
 
 export interface CreatedTaskApplicationOptions {
+  readonly researchEnabled?: boolean;
+  /** The render settlement authority of the original job database. Without it a new
+   * render of a step whose previous renderer was never proven settled cannot be gated. */
+  readonly settlement?: CreatedRenderSettlement;
   readonly revisions: RevisionStore;
   readonly repository: ProductSqliteRepository;
   readonly workflow: FixedWorkflowService;
@@ -78,7 +83,7 @@ export class CreatedTaskApplication {
     const { revisions, repository, workflow, authority, jobs } = options;
     this.#repository = repository;
     this.#workflow = workflow;
-    const gate = new CreatedTaskGate(revisions, repository, authority);
+    const gate = new CreatedTaskGate(revisions, repository, authority, options.researchEnabled === true, options.settlement);
     // The processor needs the store and the store's assertPrepared hook needs the
     // processor. The cycle is closed by construction order, never by a default allow.
     let processor!: CreatedTaskApplicationProcessor;
@@ -156,12 +161,26 @@ export class CreatedTaskApplication {
     return this.tasks.leaseReaperExclusions();
   }
 
-  /** Recovery runs before the generic reaper and before any new lease can be claimed. */
+  /**
+   * Recovery runs before the generic reaper and before any new lease can be claimed.
+   *
+   * NL-011-B: the SAME recovery is the run-time cycle. `CreatedTaskWorker.drain()` calls
+   * `processor.recover()` before it looks at capacity, so every poll of the scheduler this
+   * application owns settles an expired created-task lease and an ownerless cancellation
+   * through the very `CreatedTaskStore`/`CreatedRenderSettlement` the start-up pass uses —
+   * with no Host restart and without ever touching a job whose lease is still live. No
+   * second timer is added here: two drivers would race the same `reapExpired` transactions
+   * and the scheduler is the single owner of that cadence.
+   *
+   * After `close()` nothing may settle: the database this recovery writes is closing.
+   */
   recoverBeforeGeneric(): void {
+    if (this.#closed) throw new Error('Created task application is closed');
     this.#processor.recover();
   }
 
   start(): void {
+    if (this.#closed) throw new Error('Created task application is closed');
     this.worker.start();
   }
 

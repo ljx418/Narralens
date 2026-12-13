@@ -1,0 +1,254 @@
+{
+  "format": "narralens.personal-development-e2e@1",
+  "scope": "automated isolated development bootstrap; NOT human approval, NOT full-film adoption",
+  "runtime": "/home/administrator/.local/state/narralens-v1-personal-001",
+  "origin": "http://127.0.0.1:54232",
+  "intake_id": "intake-67248a7f-23f7-43ae-9b88-169199b471c1",
+  "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+  "bootstrap": {
+    "control_revision": 0,
+    "initial_snapshot_id": "b5dd68274737e58a631493eb92c9e219c9a6c25ac823c9a89623875cefb6d2e7",
+    "initial_transaction_id": "txn_4dbd8dfdc69a4bfbb02c193f6758968a",
+    "intake_ref": {
+      "id": "intake-67248a7f-23f7-43ae-9b88-169199b471c1",
+      "sha256": "e89c3d0250d5cc30dd1b20135b49c827df79e2b5497ca0cb3d0da18cd04e3a4d",
+      "version": 1
+    },
+    "native_ack": null,
+    "native_state": "unconfirmed",
+    "origin": "created",
+    "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+    "project_revision": 1,
+    "source_digest": "deb8d69a668e8b5b252a0213742bb427c440d307946783e97ec41f788342eb78"
+  },
+  "job": {
+    "attempt": 1,
+    "bootstrap": {
+      "control_revision": 0,
+      "initial_snapshot_id": "b5dd68274737e58a631493eb92c9e219c9a6c25ac823c9a89623875cefb6d2e7",
+      "initial_transaction_id": "txn_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "intake_ref": {
+        "id": "intake-67248a7f-23f7-43ae-9b88-169199b471c1",
+        "sha256": "e89c3d0250d5cc30dd1b20135b49c827df79e2b5497ca0cb3d0da18cd04e3a4d",
+        "version": 1
+      },
+      "native_ack": null,
+      "native_state": "unconfirmed",
+      "origin": "created",
+      "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "project_revision": 1,
+      "source_digest": "deb8d69a668e8b5b252a0213742bb427c440d307946783e97ec41f788342eb78"
+    },
+    "execution": null,
+    "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+    "next_actions": [
+      "read_context"
+    ],
+    "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+    "result_ref": null,
+    "snapshot_id": "b5dd68274737e58a631493eb92c9e219c9a6c25ac823c9a89623875cefb6d2e7",
+    "state": "succeeded"
+  },
+  "events": [
+    {
+      "path": "/api/agent/v1/intakes",
+      "status": 200,
+      "response": {
+        "intake_id": "intake-67248a7f-23f7-43ae-9b88-169199b471c1",
+        "version": 1,
+        "brief": {
+          "audience": "个人视频创作者",
+          "concept_summary": "自动化开发测试素材，非用户选题批准；用于验证大纲、旁白、混合素材、可编辑工程闭环。",
+          "content_brief": {
+            "material_strategy": {
+              "asset_ids": [],
+              "mode": "authorized_local_only",
+              "narration_asset_id": null,
+              "rights_refs": [],
+              "selection_notes": "只使用已有来源和许可记录的本轮候选；本次不读J盘"
+            },
+            "script_ref": null,
+            "style": {
+              "style_digest": "091969fc9460d7c83177f1ca1930a841d49db6d3269c7d240d041073c7563d83",
+              "style_id": "personal-rough-cut",
+              "subtitle_direction": "清晰中文字幕；不声称逐字对齐",
+              "version": 1,
+              "visual_direction": "真实素材与可编辑概念卡；AI示意图明确标注",
+              "voice_direction": "中文旁白主导，按实际配音长度剪辑"
+            }
+          },
+          "duration_seconds": 96,
+          "local_asset_ids": [],
+          "narration_asset_id": null,
+          "tone": "explanatory",
+          "topic": "开发验收样片：为什么制作视频要先列大纲"
+        },
+        "brief_sha256": "e89c3d0250d5cc30dd1b20135b49c827df79e2b5497ca0cb3d0da18cd04e3a4d",
+        "confirmed": false,
+        "next_actions": [
+          "confirm_brief"
+        ],
+        "questions": [],
+        "current_answers": []
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/intakes/intake-67248a7f-23f7-43ae-9b88-169199b471c1/decision",
+      "status": 200,
+      "response": {
+        "decision_id": "intake-confirmation-a4f0c5db-e0c7-4060-b30d-be00430b3413",
+        "intake_id": "intake-67248a7f-23f7-43ae-9b88-169199b471c1",
+        "intake_version": 1,
+        "brief_sha256": "e89c3d0250d5cc30dd1b20135b49c827df79e2b5497ca0cb3d0da18cd04e3a4d",
+        "choice": "confirm_brief",
+        "issued_at": "2026-11-30T08:17:33.000Z",
+        "expires_at": "2026-11-30T08:32:33.000Z"
+      },
+      "actor": "automated_ui_exercise_not_human"
+    },
+    {
+      "path": "/api/agent/v1/projects",
+      "status": 202,
+      "response": {
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "state": "queued",
+        "attempt": 0,
+        "snapshot_id": null,
+        "result_ref": null,
+        "next_actions": [
+          "poll_job"
+        ],
+        "execution": null,
+        "bootstrap": null
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/projects/project_4dbd8dfdc69a4bfbb02c193f6758968a/jobs/job_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "status": 200,
+      "response": {
+        "attempt": 1,
+        "bootstrap": null,
+        "execution": null,
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "next_actions": [
+          "poll_job"
+        ],
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "result_ref": null,
+        "snapshot_id": null,
+        "state": "running"
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/projects/project_4dbd8dfdc69a4bfbb02c193f6758968a/jobs/job_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "status": 200,
+      "response": {
+        "attempt": 1,
+        "bootstrap": null,
+        "execution": null,
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "next_actions": [
+          "poll_job"
+        ],
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "result_ref": null,
+        "snapshot_id": null,
+        "state": "running"
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/projects/project_4dbd8dfdc69a4bfbb02c193f6758968a/jobs/job_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "status": 200,
+      "response": {
+        "attempt": 1,
+        "bootstrap": null,
+        "execution": null,
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "next_actions": [
+          "poll_job"
+        ],
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "result_ref": null,
+        "snapshot_id": null,
+        "state": "running"
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/projects/project_4dbd8dfdc69a4bfbb02c193f6758968a/jobs/job_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "status": 200,
+      "response": {
+        "attempt": 1,
+        "bootstrap": null,
+        "execution": null,
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "next_actions": [
+          "poll_job"
+        ],
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "result_ref": null,
+        "snapshot_id": null,
+        "state": "running"
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/projects/project_4dbd8dfdc69a4bfbb02c193f6758968a/jobs/job_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "status": 200,
+      "response": {
+        "attempt": 1,
+        "bootstrap": null,
+        "execution": null,
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "next_actions": [
+          "poll_job"
+        ],
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "result_ref": null,
+        "snapshot_id": null,
+        "state": "running"
+      },
+      "actor": "driver"
+    },
+    {
+      "path": "/api/agent/v1/projects/project_4dbd8dfdc69a4bfbb02c193f6758968a/jobs/job_4dbd8dfdc69a4bfbb02c193f6758968a",
+      "status": 200,
+      "response": {
+        "attempt": 1,
+        "bootstrap": {
+          "control_revision": 0,
+          "initial_snapshot_id": "b5dd68274737e58a631493eb92c9e219c9a6c25ac823c9a89623875cefb6d2e7",
+          "initial_transaction_id": "txn_4dbd8dfdc69a4bfbb02c193f6758968a",
+          "intake_ref": {
+            "id": "intake-67248a7f-23f7-43ae-9b88-169199b471c1",
+            "sha256": "e89c3d0250d5cc30dd1b20135b49c827df79e2b5497ca0cb3d0da18cd04e3a4d",
+            "version": 1
+          },
+          "native_ack": null,
+          "native_state": "unconfirmed",
+          "origin": "created",
+          "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+          "project_revision": 1,
+          "source_digest": "deb8d69a668e8b5b252a0213742bb427c440d307946783e97ec41f788342eb78"
+        },
+        "execution": null,
+        "job_id": "job_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "next_actions": [
+          "read_context"
+        ],
+        "project_id": "project_4dbd8dfdc69a4bfbb02c193f6758968a",
+        "result_ref": null,
+        "snapshot_id": "b5dd68274737e58a631493eb92c9e219c9a6c25ac823c9a89623875cefb6d2e7",
+        "state": "succeeded"
+      },
+      "actor": "driver"
+    }
+  ],
+  "headed": "NOT_RUN",
+  "human": "NOT_RUN"
+}

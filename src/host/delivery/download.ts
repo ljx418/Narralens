@@ -2,7 +2,8 @@ import { constants } from "node:fs";
 import { createReadStream, type ReadStream } from "node:fs";
 import { open, type FileHandle } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import type { PublishedPackageStore } from "./published-package-store.js";
+import { canonicalDigest } from "../creative/digest.js";
+import type { PackageReceipt, PublishedPackageStore } from "./published-package-store.js";
 
 /**
  * The download of a published delivery.
@@ -245,27 +246,161 @@ export async function openDeliveryDownload(
   }
 }
 
-/** Same verified package bytes through the existing scoped Gateway media reader.
- * Positional reads retain the hashed descriptor; no path crosses the delegate. */
-export async function openDeliveryMedia(store:PublishedPackageStore,projectId:string,ref:string){
- const resolved=await store.resolveDownloadRef(ref,projectId);if(!resolved)return null;
- let verified;try{verified=await store.verifyPackage(resolved.package_id);}catch{return null;}if(!verified)return null;
- const entry=verified.files.find(f=>f.id===verified.manifest.media_ref.id);if(!entry)return null;
- const file=await store.resolvePackageFile(resolved.package_id,entry.id);if(!file)return null;
- let handle:FileHandle;try{handle=await open(file.path,constants.O_RDONLY|constants.O_NOFOLLOW);}catch{return null;}
+/** The verified handle of ONE file of a published package.
+ *
+ * It is a handle, not a path and not a URL: the bytes come from the descriptor that
+ * was opened and hashed here, and `close` releases it. */
+export interface VerifiedPackageFile {
+ readonly content_type:string;
+ readonly bytes:number;
+ readonly sha256:string;
+ /** The quoted sha256, as the media alias answers it. */
+ readonly etag:string;
+ readonly close:()=>Promise<void>;
+ readonly read:(range:{readonly offset:number;readonly length:number})=>Promise<Uint8Array>;
+}
+
+/** The largest single read a verified handle serves. */
+const MAX_MEDIA_READ_BYTES=1024*1024;
+
+/** Every file id the manifest of a package references. A file that the manifest does
+ * not name is not part of this delivery, whatever the receipt's file list says. */
+function manifestReferenceIds(manifest:PackageReceipt['manifest']):Set<string>{
+ return new Set<string>([manifest.media_ref.id,manifest.ffprobe_ref.id,manifest.full_decode_ref.id,...manifest.supplement_refs.map(ref=>ref.id)]);
+}
+
+/**
+ * The identity of one file, as the first authorisation proved it.
+ *
+ * A package is read more than once before a byte is served: the reader that
+ * authorised it verifies the whole package, and then the file's own path is resolved
+ * for the open. A receipt that changed between those reads is a receipt this read
+ * never saw, and a file that is self-consistent under it is not the file the caller
+ * was authorised for.
+ *
+ * The anchor is what the first authorisation proved: which package, which manifest,
+ * which object, which file, which digest and which length. A later read that does not
+ * agree with it closes the handle instead of serving the bytes.
+ *
+ * The object is part of it because the object is where the bytes live. A receipt that
+ * names another object names another set of files, and a file that is self-consistent
+ * under another object is not the file that was authorised — even when the bytes
+ * happen to be the same ones.
+ */
+export interface PackageFileAnchor {
+  /** The immutable package the first authorisation resolved. */
+  readonly package_id: string;
+  /** The digest of the manifest that was authorised. */
+  readonly manifest_digest: string;
+  /** The id of the file inside the manifest. */
+  readonly ref_id: string;
+  /** The digest the receipt named for that file. */
+  readonly sha256: string;
+  /** The length the receipt named for that file. */
+  readonly bytes: number;
+  /** The object the receipt named. The file is opened inside this object and nowhere else. */
+  readonly object_id: string;
+  /** The name the file has inside that object. */
+  readonly file: string;
+}
+
+/**
+ * Open ONE verified file of a published package.
+ *
+ * This is the shared part of the delivery reader: the film and the files that travel
+ * with it are opened the same way, and neither of them gets a second store.
+ *
+ * The order is the order of the trust:
+ *
+ * - When an anchor is given, the authorisation is the authority: the file is the file
+ *   of the object the authorisation named, and the receipt that is read again has to
+ *   agree with the anchor in every particular that names the bytes — the same package,
+ *   the same object, the same manifest, the same file, the same digest and the same
+ *   length. The path is *not* resolved from that read: it is resolved inside the
+ *   authorised object, so the descriptor can only come from there. The package is not
+ *   hashed a second time either — the reader that authorised it has already verified
+ *   it, and the file that is about to be served is hashed through the descriptor it is
+ *   served from.
+ * - Without an anchor the package is verified as a whole first. Every file is hashed
+ *   against its receipt and every reference of the manifest has to name a file that is
+ *   there.
+ * - The requested file has to be one the manifest references. A file id that the
+ *   manifest does not name is refused, whatever the receipt's file list contains.
+ * - The file is then opened through its own descriptor, which is hashed through that
+ *   same descriptor: the bytes that are served are the bytes that were hashed.
+ * - The descriptor's identity is re-read around every read. A file that was changed in
+ *   place after it was opened fails instead of being served under a digest that no
+ *   longer describes it.
+ *
+ * `null` means there is nothing to serve. The caller turns that into a refusal; the
+ * reason is not published.
+ */
+export async function openVerifiedPackageFile(store:PublishedPackageStore,packageId:string,refId:string,contentType:string,anchor?:PackageFileAnchor):Promise<VerifiedPackageFile|null>{
+ if(anchor!==undefined)return await openAnchoredPackageFile(store,packageId,refId,contentType,anchor);
+ let verified;try{verified=await store.verifyPackage(packageId);}catch{return null;}if(!verified)return null;
+ if(!manifestReferenceIds(verified.manifest).has(refId))return null;
+ const entry=verified.files.find(f=>f.id===refId);if(!entry)return null;
+ const file=await store.resolvePackageFile(packageId,refId);if(!file)return null;
+ // The path comes from a receipt that was read again. It has to name the very file
+ // the verification above proved, or it is not the file this caller was authorised for.
+ if(file.entry.file!==entry.file||file.entry.sha256!==entry.sha256||file.entry.bytes!==entry.bytes)return null;
+ return await openVerifiedFile(file.path,contentType,entry.bytes,entry.sha256);
+}
+
+/**
+ * Open one file of a package under the identity an authorisation proved.
+ *
+ * The receipt is read once more and it has to agree with the anchor in every
+ * particular that names the bytes. The path is not resolved from that read: it is
+ * resolved inside the object the authorisation named, so the descriptor can only come
+ * from the object that was authorised. The whole package is not hashed again — the
+ * reader that authorised it has already verified it — and the file that is served is
+ * hashed through the descriptor it is served from.
+ */
+async function openAnchoredPackageFile(store:PublishedPackageStore,packageId:string,refId:string,contentType:string,anchor:PackageFileAnchor):Promise<VerifiedPackageFile|null>{
+ if(anchor.package_id!==packageId||anchor.ref_id!==refId)return null;
+ const receipt=await store.readReceipt(packageId);if(receipt===null)return null;
+ // The object is what tells two receipts of the same package apart. A receipt that
+ // names another object names another set of files, and those files are not the ones
+ // this authorisation saw.
+ if(receipt.object_id!==anchor.object_id)return null;
+ if(canonicalDigest(receipt.manifest)!==anchor.manifest_digest)return null;
+ if(!manifestReferenceIds(receipt.manifest).has(refId))return null;
+ const entry=receipt.files.find(f=>f.id===refId);if(!entry)return null;
+ if(entry.file!==anchor.file||entry.sha256!==anchor.sha256||entry.bytes!==anchor.bytes)return null;
+ const located=store.resolveObjectFile(anchor.object_id,anchor.file);if(located===null)return null;
+ return await openVerifiedFile(located.path,contentType,anchor.bytes,anchor.sha256);
+}
+
+/**
+ * Open a file through its own descriptor, and hash it through that descriptor.
+ *
+ * The bytes that are served are the bytes that were hashed, and the descriptor's
+ * identity is re-read around every read: a file that was changed in place after it
+ * was opened fails instead of being served under a digest that no longer describes it.
+ */
+async function openVerifiedFile(path:string,contentType:string,bytes:number,sha256:string):Promise<VerifiedPackageFile|null>{
+ let handle:FileHandle;try{handle=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);}catch{return null;}
  let closed=false;const close=async()=>{if(!closed){closed=true;await handle.close().catch(()=>undefined);}};
  try{
   const before=await handle.stat({bigint:true});
   const fingerprint=(s:typeof before)=>[s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].join(':');
   const identity=fingerprint(before);
-  if(!before.isFile()||before.size!==BigInt(entry.bytes)||await digestOf(handle)!==entry.sha256||fingerprint(await handle.stat({bigint:true}))!==identity){await close();return null;}
-  return {content_type:'video/mp4',bytes:entry.bytes,sha256:entry.sha256,etag:`"${entry.sha256}"`,close,
+  if(!before.isFile()||before.size!==BigInt(bytes)||await digestOf(handle)!==sha256||fingerprint(await handle.stat({bigint:true}))!==identity){await close();return null;}
+  return {content_type:contentType,bytes,sha256,etag:`"${sha256}"`,close,
    read:async(range:{offset:number;length:number})=>{
-    if(closed||!Number.isSafeInteger(range.offset)||!Number.isSafeInteger(range.length)||range.offset<0||range.length<1||range.length>1024*1024||range.offset+range.length>entry.bytes)throw Error('INVALID_MEDIA_RANGE');
+    if(closed||!Number.isSafeInteger(range.offset)||!Number.isSafeInteger(range.length)||range.offset<0||range.length<1||range.length>MAX_MEDIA_READ_BYTES||range.offset+range.length>bytes)throw Error('INVALID_MEDIA_RANGE');
     if(fingerprint(await handle.stat({bigint:true}))!==identity)throw Error('DELIVERY_BYTES_CHANGED');
-    const bytes=Buffer.alloc(range.length);let done=0;
-    while(done<bytes.length){const r=await handle.read(bytes,done,bytes.length-done,range.offset+done);if(!r.bytesRead)throw Error('DELIVERY_BYTES_CHANGED');done+=r.bytesRead;}
-    if(fingerprint(await handle.stat({bigint:true}))!==identity)throw Error('DELIVERY_BYTES_CHANGED');return new Uint8Array(bytes);
+    const chunk=Buffer.alloc(range.length);let done=0;
+    while(done<chunk.length){const r=await handle.read(chunk,done,chunk.length-done,range.offset+done);if(!r.bytesRead)throw Error('DELIVERY_BYTES_CHANGED');done+=r.bytesRead;}
+    if(fingerprint(await handle.stat({bigint:true}))!==identity)throw Error('DELIVERY_BYTES_CHANGED');return new Uint8Array(chunk);
    }};
  }catch(error){await close();throw error;}
+}
+
+/** Same verified package bytes through the existing scoped Gateway media reader.
+ * Positional reads retain the hashed descriptor; no path crosses the delegate. */
+export async function openDeliveryMedia(store:PublishedPackageStore,projectId:string,ref:string){
+ const resolved=await store.resolveDownloadRef(ref,projectId);if(!resolved)return null;
+ return await openVerifiedPackageFile(store,resolved.package_id,resolved.receipt.manifest.media_ref.id,'video/mp4');
 }

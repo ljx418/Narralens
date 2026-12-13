@@ -11,13 +11,16 @@ async function until(check:()=>boolean){const end=Date.now()+5000;while(!check()
 function deferred(){let resolve!:()=>void;const promise=new Promise<void>(r=>{resolve=r;});return{promise,resolve};}
 /** Scheduler tests on actual original SQLite/lease CAS, with explicitly fixture-only
  * reservation authority/processors; no production media, Run grant or film claim. */
-function fixture(){
- const revisions=new RevisionStore(),jobs=new PersistentJobStore(revisions),tasks=new CreatedTaskStore(revisions,{assertAllowed:()=>{},bindStep:()=>{},assertPrepared:()=>{throw Error('no prepared producer');}});
+function fixture(mediaCapacity=1){
+ // NL-011-A4: the shared local-media budget is the Host's own configuration, so a test
+ // that wants more than one heavy job at a time says so here. The assertions below are
+ // unchanged; only the budget the fixture Host runs under is.
+ const revisions=new RevisionStore(':memory:',{mediaCapacity}),jobs=new PersistentJobStore(revisions),tasks=new CreatedTaskStore(revisions,{assertAllowed:()=>{},bindStep:()=>{},assertPrepared:()=>{throw Error('no prepared producer');}});
  const reserve=(name:string)=>{const input=structuredClone(vector);input.meta.idempotency_key=name;input.execution.run_id=name;return tasks.reserve(input,'owner',{job_kind:'snapshot_publish',max_attempts:3}).task;};
  return {revisions,jobs,tasks,reserve};
 }
 it('starts another queued job when one slot frees while a different processor remains busy',async()=>{
- const f=fixture(),one=f.reserve('one'),two=f.reserve('two'),three=f.reserve('three'),gates=new Map([one,two,three].map(t=>[t.job_id,deferred()])),started:string[]=[];
+ const f=fixture(2),one=f.reserve('one'),two=f.reserve('two'),three=f.reserve('three'),gates=new Map([one,two,three].map(t=>[t.job_id,deferred()])),started:string[]=[];
  const processor:CreatedTaskProcessor={recover:()=>{},execute:async(task,lease)=>{started.push(task.job_id);await gates.get(task.job_id)!.promise;f.jobs.recordCallback(task.job_id,lease,{state:'succeeded'});},failed:async()=>{throw Error('unexpected');}};
  const worker=new CreatedTaskWorker(f.revisions,f.tasks,f.jobs,processor,{pollMs:10});
  try{
@@ -70,6 +73,25 @@ it('aborts a reclaimed lease and quarantines its late result before the queued t
  try{
   worker.start();await until(()=>calls===1);expect(f.jobs.reapExpiredLeases(new Date(Date.now()+1000)).find(row=>row.job_id===task.job_id)?.requeued).toBe(true);
   await until(()=>calls===2&&worker.activeCount===0);expect(aborted).toBe(true);expect(oldQuarantined).toBe(true);expect(f.revisions.readJob(task.job_id)).toMatchObject({state:'succeeded',attempt:2});
+ }finally{await worker.close();f.revisions.close();}
+});
+it('does not take a second lease on the job it is already running',async()=>{
+ const f=fixture(),task=f.reserve('reclaim-guard'),unwinding=deferred();let calls=0;
+ const worker=new CreatedTaskWorker(f.revisions,f.tasks,f.jobs,{recover:()=>{},execute:async(t,l,signal)=>{
+  calls++;
+  if(calls===1){await new Promise<void>(r=>signal.addEventListener('abort',()=>{r();},{once:true}));unwinding.resolve();await sleep(300);return;}
+  f.jobs.recordCallback(t.job_id,l,{state:'succeeded'});
+ },failed:async()=>{throw Error('unexpected failure');}},{pollMs:10,leaseMs:600});
+ try{
+  worker.start();await until(()=>calls===1);
+  expect(f.jobs.reapExpiredLeases(new Date(Date.now()+1000)).find(row=>row.job_id===task.job_id)?.requeued).toBe(true);
+  await unwinding.promise;
+  // The old processor is still unwinding. The worker must not have taken the job again:
+  // one job, one lease, one attempt counter.
+  expect(f.revisions.readJob(task.job_id)).toMatchObject({state:'queued',lease_owner:null});
+  expect(calls).toBe(1);
+  await until(()=>calls===2&&worker.activeCount===0);
+  expect(f.revisions.readJob(task.job_id)).toMatchObject({state:'succeeded',attempt:2});
  }finally{await worker.close();f.revisions.close();}
 });
 it('signals actual job cancellation and never adopts the processor result that arrives afterwards',async()=>{

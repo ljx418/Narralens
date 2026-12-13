@@ -1,0 +1,29 @@
+{
+  "scope": "actual retained Chinese film browser exercise, NOT human approval or complete V1 acceptance",
+  "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+  "headless": true,
+  "muted": true,
+  "root_text": "开发验收样片：为什么制作视频要先列大纲\n已保存\n保存版本\n2\n保存时间\n2026/11/30 19:25:57\n内容\n2875 帧\n保存信息\n进入原生剪辑",
+  "state": "FAILED",
+  "failure": "Error: CDP_EVALUATION_FAILED:Error: ORIGINAL_PROJECT_NOT_LISTED\n    at <anonymous>:1:170\n    at <anonymous>:1:259",
+  "failure_dom": {
+    "title": "Narralens · AI 导演工作台",
+    "text": "待确认创作\n\n先与 Agent 确定大纲、旁白和素材方向，再在这里确认创建。\n\n刷新创作\n\n暂无待创建的简报。把想法告诉 Agent，它准备好后会引导你回到这里。\n\n创作工程\n\n打开已保存的工程，进入当前原生剪辑区继续创作。\n\n刷新工程\n\n已保存表示工程已有保存记录；原生剪辑区是否已加载，需要进入后确认。\n\n当前显示 1 个工程\n\n开发验收样片：为什么制作视频要先列大纲\n已保存\n保存版本\n2\n保存时间\n2026/11/30 19:25:57\n内容\n2875 帧\n保存信息\n进入原生剪辑"
+  },
+  "blocked_browser_hosts": [
+    "clients2.google.com",
+    "www.gstatic.com",
+    "www.google.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "accounts.google.com"
+  ]
+}

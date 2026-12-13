@@ -33,8 +33,10 @@ function inlineRefs(node: unknown, stack: readonly string[]): unknown {
   if (Array.isArray(node)) return node.map((entry) => inlineRefs(entry, stack));
   if (node === null || typeof node !== "object") return node;
   const ref = (node as { $ref?: unknown }).$ref;
-  if (typeof ref === "string" && ref.startsWith(REF_PREFIX)) {
-    const name = ref.slice(REF_PREFIX.length);
+  const prefix = typeof ref === "string" && ref.startsWith(contractSchema.$id + REF_PREFIX)
+    ? contractSchema.$id + REF_PREFIX : REF_PREFIX;
+  if (typeof ref === "string" && ref.startsWith(prefix)) {
+    const name = ref.slice(prefix.length);
     if (stack.includes(name)) {
       throw new Error(`agent_contract_schema_cycle:${name}`);
     }
@@ -49,6 +51,10 @@ function inlineRefs(node: unknown, stack: readonly string[]): unknown {
     out[key] = inlineRefs(value, stack);
   }
   return out;
+}
+
+export function inlineAgentSchema(fragment: unknown): unknown {
+  return inlineRefs(fragment, []);
 }
 
 /** The self-contained JSON Schema of a contract definition. */

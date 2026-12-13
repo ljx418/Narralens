@@ -1,0 +1,17 @@
+/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/node_modules/.pnpm/@modelcontextprotocol+sdk@1.26.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/cjs/types.js:2073
+        return new McpError(code, message, data);
+               ^
+
+McpError: MCP error -32000: Connection closed
+    at Function.fromError (/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/node_modules/.pnpm/@modelcontextprotocol+sdk@1.26.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/types.ts:2316:16)
+    at Client._onclose (/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/node_modules/.pnpm/@modelcontextprotocol+sdk@1.26.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:657:32)
+    at StdioClientTransport._transport.onclose (/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/node_modules/.pnpm/@modelcontextprotocol+sdk@1.26.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:618:18)
+    at ChildProcess.<anonymous> (/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/node_modules/.pnpm/@modelcontextprotocol+sdk@1.26.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/client/stdio.ts:143:31)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5) {
+  code: -32000,
+  data: undefined
+}
+
+Node.js v22.22.1

@@ -1,0 +1,240 @@
+{
+  "scope": "3-second real-media component diagnosis; NOT personal V1/human acceptance",
+  "records": [
+    {
+      "round": 0,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "after_upstream_implicit_poster_delay",
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "no_implicit_poster_cache",
+      "forbidden_cache_files": []
+    },
+    {
+      "phase": "fresh_profile_real_ack",
+      "round": 0,
+      "ack": {
+        "project_id": "project_4050538f9cfd4c56bf35bea17dd989d1",
+        "bridge_session_id": "33fb230780f8abc87dde80c3bbb2d66a",
+        "instance_generation": 1,
+        "loaded_project_revision": 2,
+        "loaded_snapshot_id": "b849d30364ddfafb042f3d7ad5ed0978e00dd674e34f2aaf963a1d788193e84b",
+        "source_digest": "daaa0ffd37f3a7ef4bbdc0c867e3735963369c606408f9d35734c1da6e2f38fc",
+        "selection_version": 2,
+        "observed_at": "2026-11-30T18:51:04.458Z"
+      }
+    },
+    {
+      "round": 1,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "fresh_profile_real_ack",
+      "round": 1,
+      "ack": {
+        "project_id": "project_4050538f9cfd4c56bf35bea17dd989d1",
+        "bridge_session_id": "266f5a9d3ffd95f2f211a82ff4e05de4",
+        "instance_generation": 1,
+        "loaded_project_revision": 2,
+        "loaded_snapshot_id": "b849d30364ddfafb042f3d7ad5ed0978e00dd674e34f2aaf963a1d788193e84b",
+        "source_digest": "daaa0ffd37f3a7ef4bbdc0c867e3735963369c606408f9d35734c1da6e2f38fc",
+        "selection_version": 2,
+        "observed_at": "2026-11-30T18:51:11.842Z"
+      }
+    },
+    {
+      "round": 2,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "fresh_profile_real_ack",
+      "round": 2,
+      "ack": {
+        "project_id": "project_4050538f9cfd4c56bf35bea17dd989d1",
+        "bridge_session_id": "a09739f6c39a0323a182cf3a5230b1dd",
+        "instance_generation": 1,
+        "loaded_project_revision": 2,
+        "loaded_snapshot_id": "b849d30364ddfafb042f3d7ad5ed0978e00dd674e34f2aaf963a1d788193e84b",
+        "source_digest": "daaa0ffd37f3a7ef4bbdc0c867e3735963369c606408f9d35734c1da6e2f38fc",
+        "selection_version": 2,
+        "observed_at": "2026-11-30T18:51:19.277Z"
+      }
+    },
+    {
+      "round": 3,
+      "status": 200,
+      "body": {
+        "cues": [
+          {
+            "startMs": 0,
+            "durMs": 1033,
+            "text": "第一条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 0
+          },
+          {
+            "startMs": 1033,
+            "durMs": 967,
+            "text": "第二条诊断字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 1033
+          },
+          {
+            "startMs": 2000,
+            "durMs": 1000,
+            "text": "概念说明字幕",
+            "clip": "narration",
+            "src": "assets/vo/002-42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav",
+            "line": 2000
+          }
+        ],
+        "sourceLanguage": "zh",
+        "languages": [],
+        "untranscribed": []
+      }
+    },
+    {
+      "phase": "fresh_profile_real_ack",
+      "round": 3,
+      "ack": {
+        "project_id": "project_4050538f9cfd4c56bf35bea17dd989d1",
+        "bridge_session_id": "70ff0563eaff4abae58cb6cd43d9aff2",
+        "instance_generation": 1,
+        "loaded_project_revision": 2,
+        "loaded_snapshot_id": "b849d30364ddfafb042f3d7ad5ed0978e00dd674e34f2aaf963a1d788193e84b",
+        "source_digest": "daaa0ffd37f3a7ef4bbdc0c867e3735963369c606408f9d35734c1da6e2f38fc",
+        "selection_version": 2,
+        "observed_at": "2026-11-30T18:51:27.805Z"
+      }
+    }
+  ]
+}

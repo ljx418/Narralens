@@ -1,0 +1,6 @@
+{
+  "status": "FAILED",
+  "message": "TypeError: fetch failed",
+  "cause_code": "ETIMEDOUT",
+  "scope": "failed candidate preserved, no blind retry"
+}

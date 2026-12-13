@@ -85,26 +85,72 @@ export const STUDIO_HOST_BRIDGE_SCRIPT = `/* The Narralens panel's bridge into t
   var nativeSessionPresent = function () {
     try { return !!sessionStorage.getItem("narralens.native.session"); } catch (error) { return false; }
   };
+  /* One bounded transport flight preserves producer order. Concurrent POSTs can arrive
+     out of sequence or supersede an asynchronous selection mapping. This is not a Job
+     queue: nothing is durable or retried, and only Host facts can acknowledge a view. */
+  var observationSessionStamp = (function () { try { return sessionStorage.getItem("narralens.native.session"); } catch (error) { return null; } })();
+  var observationDocumentDelivered = false;
+  var observationDocumentSequence = 0;
+  var observationQueue = [];
+  var observationSending = false;
+  var observationFailed = false;
+  var observationController = null;
+  var publishObservationStatus = function () {
+    var status = { state: observationFailed ? "failed" : (observationSending || observationQueue.length || !observationDocumentDelivered ? "pending" : "settled"), pending: observationQueue.length + (observationSending ? 1 : 0) };
+    window.narralensObservationStatus = status;
+    window.dispatchEvent(new CustomEvent("narralens:observation-transport", { detail: status }));
+  };
+  var failObservations = function () {
+    observationFailed = true;
+    observationQueue.length = 0;
+    if (observationController) observationController.abort();
+    publishObservationStatus();
+  };
+  var drainObservations = async function () {
+    if (observationSending || observationFailed) return;
+    observationSending = true;
+    try {
+      while (observationQueue.length && !observationFailed) {
+        var body = observationQueue.shift();
+        if (!observationSessionStamp || sessionStorage.getItem("narralens.native.session") !== observationSessionStamp) throw new Error("NATIVE_OBSERVATION_SESSION_CHANGED");
+        publishObservationStatus();
+        observationController = new AbortController();
+        var timer = setTimeout(function () { if (observationController) observationController.abort(); }, 30000);
+        try {
+          var response = await fetch("/narralens/native/observation", {
+            method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
+            signal: observationController.signal,
+            headers: { "Content-Type": "application/json" }, body: body
+          });
+          if (!response.ok) throw new Error("NATIVE_OBSERVATION_TRANSPORT_FAILED");
+          // Consume the response before issuing the next envelope. A negative Host
+          // outcome never becomes an acknowledgement here; context.read remains final.
+          var envelope = JSON.parse(body);
+          var outcome = JSON.parse(await response.text());
+          if (!outcome || outcome.format !== "narralens.native-observation-outcome@1" || typeof outcome.accepted !== "boolean"
+              || outcome.sequence !== envelope.sequence || typeof outcome.reason !== "string") throw new Error("NATIVE_OBSERVATION_RESPONSE_INVALID");
+          var bootstrapHydration = !observationDocumentDelivered && envelope.event_kind === "hydration" && outcome.reason === "HYDRATION_VIEW_MISMATCH";
+          if (!outcome.accepted && outcome.reason !== "DOCUMENT_INVALIDATED" && outcome.reason !== "SELECTION_NOT_MAPPABLE" && !bootstrapHydration) throw new Error("NATIVE_OBSERVATION_REJECTED");
+          if (envelope.event_kind === "document" && envelope.sequence === observationDocumentSequence) observationDocumentDelivered = outcome.accepted && outcome.reason === "DOCUMENT_ACCEPTED";
+        } finally { clearTimeout(timer); observationController = null; }
+      }
+    } catch (error) { failObservations(); }
+    finally { observationSending = false; publishObservationStatus(); }
+  };
   var sendObservation = function (event_kind, event) {
-    if (!nativeSessionPresent()) { return; }
+    if (observationFailed) return;
+    if (!nativeSessionPresent() || observationQueue.length + (observationSending ? 1 : 0) >= 64) { failObservations(); return; }
     observationSequence += 1;
+    if (event_kind === "document") { observationDocumentDelivered = false; observationDocumentSequence = observationSequence; }
     rememberSequence(observationSequence);
     try {
-      fetch("/narralens/native/observation", {  /* the one additional Gateway route */
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        redirect: "error",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          format: "narralens.native-observation@1",
-          sequence: observationSequence,
-          event_kind: event_kind,
-          event: event
-        })
-      }).catch(function () { /* a failed observation is never retried with another number */ });
-    } catch (error) { /* the editor must not break because the Host did not answer */ }
+      observationQueue.push(JSON.stringify({ format: "narralens.native-observation@1", sequence: observationSequence, event_kind: event_kind, event: event }));
+      publishObservationStatus();
+      void drainObservations();
+    } catch (error) { failObservations(); }
   };
+  publishObservationStatus();
+  window.addEventListener("pagehide", failObservations, { once: true });
 
   /* The selection is reported when it *changes*, not on every playhead tick: the Host
      owns the selection version, and the selection it records is a range of shots, not

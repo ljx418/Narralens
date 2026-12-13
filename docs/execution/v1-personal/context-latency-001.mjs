@@ -1,0 +1,4 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const B='/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal';const c=JSON.parse(await readFile('/home/administrator/.local/state/narralens-v1-personal-film-001/connection.json','utf8'));
+const call=async(label)=>{const begin=performance.now();const r=await fetch(c.origin+'/api/agent/v1/projects/project_4e27e06461904a3e852a910a4bf0c1d2/context',{headers:{Origin:c.origin,Authorization:'Bearer '+c.token},signal:AbortSignal.timeout(60000)});const d=await r.json();return{label,ms:performance.now()-begin,status:r.status,code:d.code,native_sync:d.native_sync};};
+const rows=[];for(let i=0;i<3;i++)rows.push(await call('sequential-'+i));rows.push(...await Promise.all([0,1,2,3].map(i=>call('parallel-'+i))));await writeFile(B+'/context-latency-001.json',JSON.stringify(rows,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(rows));

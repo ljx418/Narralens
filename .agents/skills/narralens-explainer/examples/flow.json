@@ -1,0 +1,9 @@
+{
+  "format":"narralens.explainer-pilot@1",
+  "kind":"flow",
+  "title":"技术进步，怎样才能走到个人收入？",
+  "evidence":{"status":"concept","source":"用户研究包 m-013 / m-014；仅机制示意，不证明因果效应大小"},
+  "nodes":[{"id":"tech","label":"技术进步","detail":"出现新方法"},{"id":"adopt","label":"工程化与扩散","detail":"企业真正用起来"},{"id":"output","label":"效率与需求","detail":"做得好，也有人买"},{"id":"income","label":"个人收入","detail":"还要看竞争与分配"}],
+  "edges":[{"from":"tech","to":"adopt","label":"需要落地"},{"from":"adopt","to":"output","label":"需要条件"},{"from":"output","to":"income","label":"并非自动"}],
+  "voice_intent":{"question":"追问，句尾短停","explanation":"每次解释一个环节","conclusion":"谨慎收束，不下必然结论"}
+}

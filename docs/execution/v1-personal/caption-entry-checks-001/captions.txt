@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/media/native-draft.test.ts (17 tests) 1167ms
+   ✓ source-only integration with the real fixed pure parser, no browser/render/decode > creates editable primary clips and exact native source/settings/VTT closure from registry unit facts  1061ms
+ ✓ tests/agent-driven/media/personal-outline-plan.test.ts (6 tests) 13ms
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  21:41:11
+   Duration  9.70s (transform 360ms, setup 0ms, collect 4.55s, tests 1.18s, environment 0ms, prepare 2.58s)
+

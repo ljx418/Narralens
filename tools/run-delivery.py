@@ -2471,51 +2471,204 @@ def slot_phase_anchor_problems(slot, record):
     return []
 
 
-def the_terminal_was_published(terminal, records):
-    """Did the authority really publish that terminal?
+def the_run_of_the_event(runs, run_id, sequence):
+    """The run that an event of that run belongs to.
 
-    A run that really published has an admission event that names its
-    terminal: that event is the proof that the run closed and that the
-    authority took it.  A run that never published is a run of the ticket
-    that still holds that ticket.
+    The run of an event is the **last reservation** of that run id before
+    it: a later reservation opens a new run, and the events of the older
+    reservation are not the events of the newer one.  The run id alone
+    never decides it.
     """
-    event_id = terminal.get("event_id")
+    owner = None
+    for run in runs or []:
+        if run.get("run_id") != run_id:
+            continue
+        if not _is_strict_int(run.get("sequence")) or not _is_strict_int(sequence):
+            continue
+        if run["sequence"] < sequence:
+            owner = run
+    return owner
+
+
+def the_history_facts_of_the_prefix(records):
+    """What the proved prefix really committed, in the order of the history.
+
+    The facts are the **events** and never the claims of the state:
+
+    - the ``rebinds`` cut the history into **epochs**: the epoch of an
+      event is the number of the rebinds that precede it, so the events
+      before the first rebind are the epoch zero, the events between two
+      rebinds belong to the ticket that the later rebind installed, and
+      the events after the last rebind belong to the epoch of the number
+      of the rebinds: the ticket that is in force now;
+    - the ``runs`` are one fact per **reservation**: the run, the command
+      and the capture that were booked, the terminal that closed it,
+      whether the authority really published it and the epoch it belongs
+      to.  The identity of a run is its reservation and not only its run
+      id: the same run id may be reserved again by a later generation,
+      and the terminal of the older reservation is not the terminal of
+      the newer one;
+    - the ``writes`` are the leases that really closed, with the epoch
+      they closed in.
+
+    Nothing here is derived from the state: a state that claims another
+    history is refused by the relations, not accepted by them.
+    """
+    facts = {"rebinds": [], "runs": [], "writes": []}
+    epoch = 0
     for record in records or []:
-        if record.get("action") != "run-admitted":
-            continue
+        action = record.get("action")
         detail = record.get("detail")
-        if not isinstance(detail, dict):
+        detail = detail if isinstance(detail, dict) else {}
+        sequence = record.get("sequence")
+        if action == "rebind":
+            facts["rebinds"].append({"sequence": sequence,
+                                     "release_sha256": detail.get("new_release_sha256")})
+            epoch += 1
             continue
-        if same_fact(detail.get("terminal_event_id"), event_id):
-            return True
-    return False
+        if action == "end-write":
+            facts["writes"].append({"sequence": sequence, "epoch": epoch})
+            continue
+        if action == "run-starting":
+            facts["runs"].append({
+                "run_id": detail.get("run_id"),
+                "command_id": detail.get("command_id"),
+                "capture_basename": detail.get("basename"),
+                "sequence": sequence,
+                "epoch": epoch,
+                "terminal": None,
+                "terminal_detail": None,
+                "admitted": False,
+            })
+            continue
+        if action == "run-running":
+            owner = the_run_of_the_event(facts["runs"], detail.get("run_id"), sequence)
+            if owner is not None:
+                owner["running"] = True
+            continue
+        if action in ("run-terminal", "run-no-child"):
+            owner = the_run_of_the_event(facts["runs"], detail.get("run_id"), sequence)
+            if owner is not None and owner["terminal"] is None:
+                owner["terminal"] = record
+                owner["terminal_detail"] = detail
+            continue
+        if action == "run-admitted":
+            owner = the_run_of_the_event(facts["runs"], detail.get("run_id"), sequence)
+            if owner is not None and owner["terminal"] is not None \
+                    and same_fact(detail.get("terminal_event_id"),
+                                  (owner["terminal"] or {}).get("event_id")):
+                owner["admitted"] = True
+            continue
+    return facts
+
+
+def the_current_epoch_of(rebinds):
+    """The epoch that the events after the last rebind belong to.
+
+    The epochs are the generations of the history and the epoch of an
+    event is the number of the rebinds that precede it.  The epoch that
+    is in force now is therefore the **number** of the rebinds and never
+    the number of the rebinds minus one: the events of the ticket in
+    force are the events that follow the last rebind, and the events of
+    the ticket before it belong to the epoch before it.
+
+    A history without any rebind has exactly one epoch, the epoch zero,
+    and that epoch is the one in force now.
+    """
+    return len(rebinds or [])
+
+
+def the_run_of_the_slot(slot, runs):
+    """The run of the prefix that the current slot of the authority is.
+
+    The slot names a run and the anchor of a terminal; the run of the
+    prefix that the slot is, is the last reservation of that run id that
+    the anchor follows.  A slot that anchors a terminal of an older
+    reservation is not the slot of the newer one.
+
+    A slot without an anchor is the slot of a run that never closed: it
+    is the last reservation of that run id that has no terminal.  The
+    identity of a run is its reservation and its interval and never only
+    the tuple of its names, so the slot of the newest of three
+    generations that share the same names is not the slot of the oldest
+    one.
+    """
+    if not isinstance(slot, dict):
+        return None
+    anchor = slot.get("terminal")
+    if isinstance(anchor, dict):
+        sequence = anchor.get("sequence")
+        if not _is_strict_int(sequence):
+            return None
+        owner = None
+        for run in runs or []:
+            if not same_fact(run.get("run_id"), slot.get("run_id")):
+                continue
+            if not _is_strict_int(run.get("sequence")):
+                continue
+            if run["sequence"] < sequence:
+                owner = run
+        return owner
+    owner = None
+    for run in runs or []:
+        if not same_fact(run.get("run_id"), slot.get("run_id")):
+            continue
+        if run.get("terminal") is None:
+            owner = run
+    return owner
+
+def the_slot_is_the_run_of(slot, run):
+    """Is the current slot the slot of that run of the prefix?
+
+    The slot names the run, the command and the capture that the
+    reservation booked.  A slot of another run is not the slot of that
+    run, and a slot with no identity is not a slot at all.
+    """
+    if not isinstance(slot, dict):
+        return False
+    if not same_fact(slot.get("run_id"), run.get("run_id")):
+        return False
+    if not same_fact(slot.get("command_id"), run.get("command_id")):
+        return False
+    return same_fact(slot.get("capture_basename"), run.get("capture_basename"))
 
 
 def authority_history_problems(state, records):
     """The current authority and the history that it claims must agree.
 
-    Four relations bind the state of the authority to the history that it
+    Five relations bind the state of the authority to the history that it
     really committed, and all of them are proved on the very prefix that
-    the caller already proved:
+    the caller already proved and **from the events of that prefix**:
 
-    - the responsibility of a run whose resource never settled is kept by
-      **its own slot**: an authority that holds no slot cannot have
-      closed a run whose resource never settled, because that
-      responsibility is never cleared by a rebind and never by a new
-      ticket;
-    - an authority that is READY must not stand on an unfinished run of
-      its **current** binding: a run of that ticket that failed and was
-      never published still holds that ticket, and only an explicit
-      rebind of a higher generation may carry the old failure forward;
-    - an unknown resource never published: an open publication belongs to
-      a publication that really started, and the slot of a run whose
-      resource never settled cannot carry one;
+    - a run that never closed, and a run whose resource never settled,
+      keep their responsibility, and that responsibility is kept by the
+      slot of that very run: a later terminal of another run never covers
+      it and a later reservation of the same run id never replaces it;
+    - an authority that is READY must have a source in the events of the
+      ticket that is in force now: a run of that ticket that closed
+      without being published, and a write of that ticket that closed,
+      both hold their ticket until an explicit rebind installs another
+      one;
+    - an unknown resource never published: an open publication belongs
+      to a publication that really started, and a slot that never
+      published cannot carry one;
+    - the publication of a run that really qualified and that was never
+      published really started: the slot may not claim that it never
+      published.  The qualification of a run is not a fact of the journal
+      and the certified metadata of a terminal is not a qualification: a
+      terminal may certify its metadata and still never qualify, because
+      the evidence was not persisted, the qualification was not proven,
+      the observation failed or the barrier was not closed.  The one
+      reason that says that a run qualified and that its publication
+      waits for its receipt is the reason of the pending receipt, and it
+      is the reason of the authority that is compared with the slot.
     - the reason of an unknown resource is the fact that names the
-      responsibility that is kept, and it is never cleared.
+      responsibility that is kept, and it is never cleared and it is
+      never blank.
 
-    The last two relations are relations of the **state** and they are
+    The last four relations are relations of the **state** and they are
     proved here and not only beside the anchor of a slot: a slot without
-    an anchor keeps the same relation.
+    an anchor keeps the same relations.
 
     A legal empty slot stays legal: an authority that never ran has no
     history at all, and the run before a legal write closure settled.
@@ -2523,49 +2676,99 @@ def authority_history_problems(state, records):
     problems = []
     if not isinstance(state, dict):
         return problems
-    bound = state.get("bound_release_sha256")
+    facts = the_history_facts_of_the_prefix(records)
     slot = state.get("slot")
-    last_terminal = None
-    slot_terminal = None
-    for record in records or []:
-        if record.get("action") not in TERMINAL_EVENT_ACTIONS:
+    bound = state.get("bound_release_sha256")
+    rebinds = facts["rebinds"]
+    current_epoch = the_current_epoch_of(rebinds)
+    if rebinds and not same_fact(bound, rebinds[-1].get("release_sha256")):
+        # The binding of the authority is the one that the last rebind
+        # installed: a state that claims another one contradicts the
+        # history that it committed.
+        problems.append("the binding of the authority is not the one that the "
+                        "history installed")
+    # The responsibility that is still open: a run that never closed is in
+    # flight and a run whose resource never settled keeps the
+    # responsibility of that resource.  Neither of them may be covered by
+    # a later terminal of another run.
+    #
+    # The slot keeps the responsibility of exactly the run whose
+    # reservation it anchors: the identity of a run is its reservation and
+    # the interval of that reservation, and not only the tuple of its
+    # names.  Three generations that use the same run id, the same
+    # command and the same capture are three different reservations, and
+    # the slot of the newest one never keeps the responsibility of the
+    # oldest one: the same tuple is not the same reservation.
+    owner = the_run_of_the_slot(slot, facts["runs"])
+    for run in facts["runs"]:
+        terminal = run.get("terminal")
+        if terminal is None:
+            if owner is not run or not the_slot_is_the_run_of(slot, run):
+                problems.append("the run that never closed must keep its slot")
+                break
             continue
-        detail = record.get("detail")
-        if not isinstance(detail, dict):
-            continue
-        last_terminal = record
-        if isinstance(slot, dict) and same_fact(detail.get("run_id"), slot.get("run_id")):
-            slot_terminal = record
-    if last_terminal is not None:
-        detail = last_terminal.get("detail") or {}
+        detail = run.get("terminal_detail") or {}
         if detail.get("resource_status") in UNSETTLED_RESOURCES:
-            # The run really closed and its resource never settled: the
-            # responsibility of that resource is still with its owner and
-            # it is kept by the slot of that very run.
-            if not isinstance(slot, dict) \
-                    or not same_fact(slot.get("run_id"), detail.get("run_id")):
+            if owner is not run or not the_slot_is_the_run_of(slot, run):
                 problems.append("the run whose resource never settled must keep its slot")
-    if state.get("admission") == "READY" and isinstance(slot, dict) \
-            and bound is not None and same_fact(slot.get("release_sha256"), bound):
-        # The slot of the authority is the run that the current binding
-        # holds.  When that run really closed and was never published, the
-        # ticket of that run still holds it and the authority may not
-        # claim that it is ready.
-        if slot_terminal is not None \
-                and not the_terminal_was_published(slot_terminal, records):
+                break
+    # The source of a ready admission: it must be supported by the events
+    # of the ticket that is in force now.
+    if state.get("admission") == "READY":
+        for run in facts["runs"]:
+            if run.get("epoch") != current_epoch:
+                continue
+            if run.get("terminal") is None or run.get("admitted"):
+                continue
             problems.append("a ready authority must not stand on an unfinished run "
                             "of its binding")
+            break
+        for write in facts["writes"]:
+            if write.get("epoch") != current_epoch:
+                continue
+            problems.append("a ready authority must not stand on a closed write of "
+                            "its binding")
+            break
+    # The publication of an unknown resource: it never published.
     if isinstance(slot, dict) and slot.get("phase") == "UNKNOWN":
         if slot.get("publication") != "NONE":
             problems.append("an unknown slot cannot carry an open publication")
+    # The publication that the history shows: a run that really qualified
+    # and that was never published really started a publication.
+    #
+    # The qualification of a run is **not** a fact of the journal: the
+    # producer decides it before the publication and it is written in the
+    # reason of the authority.  The certified metadata of a terminal is
+    # not a qualification: a terminal may certify its metadata and still
+    # never qualify, because the sidecar or the credential was not
+    # persisted, because the qualification of the case was not proven,
+    # because the observation of the run failed or because the barrier of
+    # the terminal was not closed.  Such a run never started a
+    # publication, its slot may say NONE and that NONE is the truth of
+    # that run.
+    #
+    # The one reason that says that a run qualified and that its
+    # publication waits for its receipt is the reason of the pending
+    # receipt: the producer writes it exactly when the run qualified and
+    # the publication is PENDING.  A slot that claims NONE beside that
+    # reason contradicts the authority that carries it, and the run of
+    # that slot is the run whose terminal was never admitted.
+    if isinstance(slot, dict) and slot.get("publication") == "NONE" \
+            and state.get("blocked_reason") == "RECEIPT_PENDING":
+        run = the_run_of_the_slot(slot, facts["runs"])
+        if run is not None and run.get("terminal") is not None \
+                and not run.get("admitted"):
+            problems.append("the publication of that run really started and it "
+                            "never completed")
+    # The reason of an unknown resource: it names the responsibility that
+    # is kept, and a blank reason names nothing.
     if state.get("phase") == "UNKNOWN" \
             or (isinstance(slot, dict) and slot.get("phase") == "UNKNOWN"):
         reason = state.get("blocked_reason")
-        if not isinstance(reason, str) or not reason:
+        if not isinstance(reason, str) or not reason.strip():
             problems.append("an unknown resource must keep the reason of that "
                             "responsibility")
     return problems
-
 
 def late_cancel_request_problems(record, requests):
     """The request of a late cancellation must be the one that was kept.

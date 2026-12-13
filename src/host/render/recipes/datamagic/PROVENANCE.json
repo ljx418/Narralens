@@ -1,0 +1,29 @@
+{
+  "upstream": "https://github.com/HKUSTDial/DataMagic",
+  "commit": "3a66365b6dcab798efc76baf54a3039d0b273f2c",
+  "license": "MIT",
+  "recipe": "RankedReveal",
+  "source_files": {
+    "RankedReveal.upstream.txt": "21e674a09a1443aa3ed3dcb35e1d43a56fb6458d72412c02395b01d59a7a93c2",
+    "sceneTiming.upstream.txt": "75ed728717c10eac277167dc778521d3dc4d231e2fc18daec6948e45fc4e3008"
+  },
+  "port": "explicit frame/fps/duration props; existing reveal_steps supply row times; no Remotion dependency; local own video styling; upstream validation/ranking/layout retained",
+  "icons": "not supported by this first production recipe; not in closed schema",
+  "source_and_runtime": "build tool regenerates from pinned original source; no arbitrary author HTML/JS input",
+  "runtime_dependencies": [
+    {
+      "name": "react",
+      "version": "19.1.1",
+      "license": "MIT",
+      "license_sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.1.1",
+      "license": "MIT",
+      "license_sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    }
+  ],
+  "timing_port": "integer 30fps spacing comparison matching the sole production reveal_steps contract; fixes upstream floating boundary for 60/84 frames",
+  "license_sha256": "acfbd64c319f71042e0559a36bda928901aaf6b30d3c6fe0459ae880b1bbeb20"
+}

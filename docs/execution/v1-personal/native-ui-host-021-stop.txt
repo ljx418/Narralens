@@ -1,0 +1,1 @@
+{"event":"host.stopped","instance_id":"instance_cb9391099c2dfe4184c1f2d32044ea9a","generation":21}

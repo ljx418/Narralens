@@ -146,7 +146,7 @@ describe("A-MCP tool allowlist", () => {
       .map((route) => route.tool as string)
       .sort();
     expect(exposedToolNames().slice().sort()).toEqual(registryTools);
-    expect(exposedToolNames()).toHaveLength(24);
+    expect(exposedToolNames()).toHaveLength(26);
   });
 
   it("exposes no trusted-UI or native-bridge route", () => {
@@ -162,8 +162,8 @@ describe("A-MCP tool allowlist", () => {
     expect(routeByToolName("narralens_change_approve")).toBeNull();
   });
 
-  it("covers all 31 routes and keeps every path placeholder bound", () => {
-    expect(AGENT_ROUTES).toHaveLength(31);
+  it("covers all 35 routes and keeps every path placeholder bound", () => {
+    expect(AGENT_ROUTES).toHaveLength(35);
     for (const route of AGENT_ROUTES) {
       const placeholders = [...route.path.matchAll(/:([A-Za-z0-9_]+)/g)].map((match) => match[1]);
       expect(placeholders.length, route.id).toBeGreaterThanOrEqual(0);
@@ -184,7 +184,15 @@ describe("A-MCP tool allowlist", () => {
       expect(Object.keys((schema["properties"] ?? {}) as Record<string, unknown>), route.id)
         .toEqual(Object.keys(definition?.properties ?? {}));
       expect(schema["required"], route.id).toEqual(definition?.required);
-      expect(schema["additionalProperties"], route.id).toBe(false);
+      if (Array.isArray(schema["oneOf"])) {
+        // Closed alternatives retain their own exact fields; a root additionalProperties:false
+        // would reject both branches because their properties live in the alternatives.
+        expect(schema, route.id).toEqual(contractDefinitionSchema(route.input));
+        for (const branch of schema["oneOf"] as Record<string, unknown>[]) {
+          expect(branch.type, route.id).toBe("object");
+          expect(branch.additionalProperties, route.id).toBe(false);
+        }
+      } else expect(schema["additionalProperties"], route.id).toBe(false);
     }
   });
 
@@ -632,7 +640,19 @@ describe("A-MCP workbench UI registry", () => {
     const runtime = await loadGatewayUiRegistry();
     expect(runtime).not.toBeNull();
     expect(Object.keys(runtime!.operations).sort()).toEqual(["agent.v1", "local-assets.v1", "workbench.v1"]);
-    expect(runtime!.operations["workbench.v1"]).toEqual(["native.reopen", "review.part.describe"]);
+    expect(runtime!.operations["workbench.v1"]).toEqual([
+      "native.reopen",
+      "review.part.describe",
+      "workflow.route.list",
+      "workflow.route.read",
+      "workflow.route.save",
+      "workflow.route.publish",
+      "delivery.handoff.read",
+      "delivery.attachment.describe",
+      "narration.candidate.prepare",
+      "narration.candidate.read",
+      "cover.candidate.read",
+    ]);
     expect(runtime!.operations["local-assets.v1"]).toEqual([
       "local-source-files.read",
       "local-assets.import",
@@ -642,7 +662,7 @@ describe("A-MCP workbench UI registry", () => {
     // The frozen route set is untouched by the adjunct surface.
     expect(runtime!.operations["agent.v1"]).toContain("context.read");
     expect(runtime!.operations["agent.v1"]).toContain("job.read");
-    expect(AGENT_ROUTES.length).toBe(31);
+    expect(AGENT_ROUTES.length).toBe(35);
   });
 
   it("counts the adjunct transport separately from the frozen registry", () => {

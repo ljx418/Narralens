@@ -332,5 +332,13 @@
     "visualWorkflowEditorV1": false,
     "experienceSpecification": "docs/agent-driven-v1/implementation-design/07_EXPERIENCE_SPEC.md"
   },
-  "detailedDesign": "docs/agent-driven-v1/implementation-design/00_READ_FIRST.md"
+  "detailedDesign": "docs/agent-driven-v1/implementation-design/00_READ_FIRST.md",
+  "currentPlan": "docs/process/project-plan.json",
+  "current_delivery_key": "chat_to_video_delivery",
+  "current_execution_authority": "docs/execution/chat-to-video-v1/PLAN.md",
+  "historical_full_scope_not_V1_gate": true,
+  "status": "HISTORICAL_CATALOG_NOT_CURRENT_SCHEDULE",
+  "canonical_task_namespace": "NL-###",
+  "current_task": "NL-001",
+  "historical_numbering_only": true
 }

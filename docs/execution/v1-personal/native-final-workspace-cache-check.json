@@ -1,0 +1,39 @@
+{
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "host_generation": 26,
+  "scope": "after real first/second/repeated-second workbench reads, before owned stop",
+  "workspaces": [
+    {
+      "workspace": "workspace-2ab1e746-d452-4a1d-b807-fa992fb1da84",
+      "metadata_files": [
+        ".film/id",
+        ".film/.gitignore",
+        ".film/subtitles.json",
+        ".film/settings.json",
+        ".film/cache/probe/114d70b8d9d3492df215.3.json",
+        ".film/cache/probe/abd97195b90e3973600c.3.json",
+        ".film/cache/probe/be63482f07ae4d0bf7d7.3.json",
+        ".film/cache/probe/7be9c4a81e4529f206d0.3.json"
+      ],
+      "forbidden_implicit_cache": [],
+      "film_sha256": "8c1f8bf7bf68930ade8564ff82588e9f25d96c16e208ad9e8a11d098c7d5db48"
+    },
+    {
+      "workspace": "workspace-19339796-0815-489c-b314-76b217175cc9",
+      "metadata_files": [
+        ".film/id",
+        ".film/.gitignore",
+        ".film/subtitles.json",
+        ".film/settings.json",
+        ".film/cache/probe/ec296d2a702bb3a106f9.3.json",
+        ".film/cache/probe/c23a108be3cac4810c2f.3.json",
+        ".film/cache/probe/eafb2fe0c10236d2297f.3.json",
+        ".film/cache/probe/1588498bdca9a6457477.3.json",
+        ".film/cache/probe/1fc6ce51fb6e3c5f4fc3.3.json",
+        ".film/cache/probe/2019bbadf1e9ef4e788a.3.json"
+      ],
+      "forbidden_implicit_cache": [],
+      "film_sha256": "1ce0c3719f0e316b1517c9c704a3782895a65a6bc7c1f4eaff1d4f9435659132"
+    }
+  ]
+}

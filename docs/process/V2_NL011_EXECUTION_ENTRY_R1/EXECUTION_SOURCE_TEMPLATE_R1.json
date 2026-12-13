@@ -1,0 +1,70 @@
+{
+  "format": "narralens.nl011-execution-source-template-candidate@1",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION_NOT_A_WINDOW",
+  "purpose": "NL-011 执行来源模板候选：它**不含任何行**、不含行数、不含摘要。它只绑定一份**清单**（路径 + 内容摘要 + 文件 SHA），由清单决定要比对什么；于是「清单变了」与「执行程序比对的东西变了」是同一件事，不再出现 R9 独审 BLOCKER-01 那种「锁了 33 行、执行仍按 28 行断言」的漂移。",
+  "produced_by": {
+    "role": "ClaudeCode worker (candidate + offline verification)",
+    "task_id": "task_a68af19f45d2",
+    "dispatch_id": "ctx_63b7bda526db",
+    "produced_at_local": "2026-12-13T16:32:24.222Z"
+  },
+  "manifest": {
+    "path": "CLOSURE_MANIFEST_CANDIDATE_R1.json",
+    "sha256": "26ae65b5d3d1f94fb0b6d297d058e0460cfb0d7d09a17c31669a08ec4ac2cd4f",
+    "content_sha256": "043c6b6052b4a3bde3e5d7709725599c6ec8b738efbdb842a1d6551cea065986",
+    "note": "sha256 是清单**文件**的摘要；content_sha256 是清单里**行集与边集**的规范摘要（改任何字段即断）。"
+  },
+  "row_set": {
+    "source": "the manifest's rows — 本模板不写行数、不写路径、不写摘要",
+    "why": "行集与行数若写进模板，清单一改就要改模板，改了又要重冻；这正是旧做法的漂移来源。"
+  },
+  "procedure": [
+    {
+      "id": "N-00",
+      "name": "复制模板与清单进证据目录",
+      "command": "cp EXECUTION_SOURCE_TEMPLATE_CANDIDATE_R1.json CLOSURE_MANIFEST_CANDIDATE_R1.json <EVID>/",
+      "binds": "清单文件自身的 SHA",
+      "executes": false
+    },
+    {
+      "id": "N-10",
+      "name": "source / CAND / PREP 三方摘要对账",
+      "command": "node verify_source_lock.mjs --manifest <EVID>/CLOSURE_MANIFEST_CANDIDATE_R1.json --template <EVID>/EXECUTION_SOURCE_TEMPLATE_CANDIDATE_R1.json --root <SOURCE_ROOT|CAND_ROOT|PREP_ROOT>",
+      "binds": "同一份清单在三个根上各算一遍；行集相同、摘要各自独立；任一不符即非零退出",
+      "executes": false,
+      "note": "三次调用之间**不共享**任何硬编码行集；清单是唯一的行集来源。"
+    },
+    {
+      "id": "N-11",
+      "name": "工具身份的实际解析与 capture",
+      "command": null,
+      "binds": "外部工具的绝对路径、版本与二进制 SHA（工具锁 T-01…T-22 仍是模板，路径/版本/SHA 全为 null）",
+      "executes": false,
+      "status": "OPEN —— 仍待 A-1 在 RES-01 范围内只读观测"
+    }
+  ],
+  "integration": {
+    "what_changes": "R7 §4.6 的模板路径/SHA 与 N-00c/N-10 中对**旧 28 行**的固定断言，由本候选的「清单绑定 + 三根对账」取代；R7 历史原件保持不动。",
+    "who": "MAIN（授权与执行窗口）；本候选的作者**不执行**任何真实命令",
+    "when": "在 OPEN-01/OPEN-02/OPEN-03（闭包缺口）闭合、且本候选取得独立复核之后，才可进入 A-1",
+    "how": [
+      "把清单与模板复制进 EVID 根（N-00）",
+      "对 source 根跑一次验证器（N-10 的第一遍），把退出码与输出留证",
+      "A-2 生成 CAND/PREP 后，对两个根各跑一次（N-10 的第二、三遍）",
+      "三次的行集由**同一份清单**决定；任何一次不符即该轮作废",
+      "验证器**不执行**清单里的任何命令：它只读、算摘要、比对字符串"
+    ]
+  },
+  "what_this_does_not_prove": [
+    "不证明这棵树就是正确的那棵树（HEAD 不代表 dirty 字节）",
+    "不证明接受断言本身正确（那是判据独审的范围）",
+    "不构成冻结、不构成授权、不替代 R7/R8/R9 的任何历史件",
+    "不产生任何执行期证据：它读文件，不跑 Host、不渲染、不改库"
+  ],
+  "prohibitions": [
+    "不得把本候选当作运行授权",
+    "不得在 CAND/PREP 未生成时声称三方闭包成立",
+    "不得修改 R7/R8/R9 历史与既有阶段状态",
+    "不得跳过验证器直接按行数比对"
+  ]
+}

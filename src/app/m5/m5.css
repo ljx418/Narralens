@@ -175,3 +175,63 @@ html[data-theme="light"] [data-lane-type="visual"] .justify-center { background-
   background: #edf4ef;
   border-color: #94b3a7;
 }
+
+/* NL006: the new request is readable within the existing creator column. */
+#narralens-m5-panel .m5-clip-edit label { display: block; margin: 12px 0; font-weight: 600; }
+#narralens-m5-panel .m5-clip-edit textarea { display: block; width: 100%; min-width: 0; min-height: 92px; box-sizing: border-box; margin-top: 6px; padding: 10px; font: inherit; font-weight: 400; line-height: 1.6; color: var(--text, #f3ece2); background: var(--surface-2, #221d16); border: 1px solid var(--border, #3a332a); border-radius: 6px; resize: vertical; }
+#narralens-m5-panel .m5-clip-edit button { display: block; width: 100%; margin: 10px 0; padding: 10px; }
+
+#narralens-m5-panel .nl-route-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#narralens-m5-panel .nl-route-panel h3,
+#narralens-m5-panel .nl-route-panel h4 { margin: 0; }
+#narralens-m5-panel .nl-route-panel fieldset {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  min-inline-size: 0;
+}
+#narralens-m5-panel .nl-route-panel legend { margin-block: 4px 8px; }
+#narralens-m5-panel .nl-route-panel label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--nl-border, #b6a894);
+  border-radius: 6px;
+  cursor: pointer;
+}
+#narralens-m5-panel .nl-route-panel label:has(input:checked) {
+  border-color: var(--nl-accent, #0f6b67);
+  background: color-mix(in srgb, var(--nl-accent, #0f6b67) 10%, transparent);
+}
+#narralens-m5-panel .nl-route-panel label input {
+  width: auto;
+  margin: 3px 0 0;
+  accent-color: var(--nl-accent, #0f6b67);
+}
+#narralens-m5-panel .nl-route-panel label small { grid-column: 2; }
+#narralens-m5-panel .nl-route-panel dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 12px;
+}
+#narralens-m5-panel .nl-route-panel dd { margin: 0; overflow-wrap: anywhere; }
+#narralens-m5-panel .nl-route-swatch {
+  display: inline-block;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  margin-inline-end: 0.4em;
+  border: 1px solid #39433a;
+  border-radius: 3px;
+  vertical-align: text-bottom;
+}
+#narralens-m5-panel .nl-route-swatch[data-accent="amber"] { background: #f4c778; }
+#narralens-m5-panel .nl-route-swatch[data-accent="teal"] { background: #6cd9ad; }

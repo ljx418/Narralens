@@ -245,13 +245,18 @@ export function TaskDetailDialog(props: {
 /** The collapsed summary: the stage that is running, or the first one that is not done. */
 function summarize(workflow: Workflow, connection: ObservationConnection | undefined,labels?:Readonly<Record<string,string>>): string {
   if (connection === "disconnected") return "连接中断 · 保留最后已知状态";
-  const running = workflow.nodes.find((node) => node.state === "running");
-  if (running !== undefined) return `进行中：${labels?.[running.node_id] ?? STAGE_LABELS[running.node_id] ?? running.node_id}`;
+  if (connection === "unknown") return "连接状态未知 · 保留最后已知状态";
+  const label = (node: WorkflowNode) => labels?.[node.node_id] ?? STAGE_LABELS[node.node_id] ?? node.node_id;
+  const failed = workflow.nodes.find((node) => node.state === "failed" || node.state === "stale");
+  if (failed !== undefined) return `${STATE_LABEL[failed.state]}：${label(failed)}`;
   const waiting = workflow.nodes.find((node) => node.state === "waiting_user");
-  if (waiting !== undefined) return `等你决定：${labels?.[waiting.node_id] ?? STAGE_LABELS[waiting.node_id] ?? waiting.node_id}`;
+  if (waiting !== undefined) return `等你决定：${label(waiting)}`;
+  const running = workflow.nodes.find((node) => node.state === "running");
+  if (running !== undefined) return `进行中：${label(running)}`;
   const next = workflow.nodes.find((node) => node.state === "pending");
-  if (next !== undefined) return `下一步：${labels?.[next.node_id] ?? STAGE_LABELS[next.node_id] ?? next.node_id}`;
-  return `共 ${workflow.nodes.length} 个阶段`;
+  if (next !== undefined) return `下一步：${label(next)}`;
+  if (workflow.nodes.length && workflow.nodes.every((node) => node.state === "succeeded")) return "工作流已完成";
+  return `共 ${workflow.nodes.length} 个阶段 · 展开查看状态`;
 }
 
 /** The status line: when the facts were observed, and whether the connection holds. */

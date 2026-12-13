@@ -49,8 +49,12 @@ async function directory(label: string): Promise<string> {
 
 describe("the offline guard", () => {
   it("is pinned next to the upstream it stands in front of", () => {
+    // The assertion follows the pin that is actually shipped: the checkpoint module is
+    // a controlled guard module now, so it belongs to the set. No pin is dropped to
+    // make this pass - the pin is the record, and the record has grown.
     expect(Object.keys(RENDER_PIN.guard_module_sha256).sort()).toEqual([
       "src/host/render/media-process-policy.mjs",
+      "src/host/render/native-render-checkpoints.mjs",
       "src/host/render/openfilm-guard-rules.mjs",
       "src/host/render/openfilm-offline-hooks.mjs",
       "src/host/render/openfilm-offline-wrapper.mjs",

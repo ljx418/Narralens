@@ -34,6 +34,7 @@ import { validateAgentRouteInput, validateAgentRouteOutput } from "../contracts/
 import {
   AGENT_ROUTES,
   ROUTE_PATH_BINDINGS,
+  routeById,
   type AgentRouteView,
 } from "./registry-view.js";
 import {
@@ -498,6 +499,25 @@ function createEndpointCaller(options: HostClientOptions): {
   return { callEndpoint };
 }
 
+/**
+ * The key under which this adapter publishes the Host's instance *as the Host sent
+ * it*.
+ *
+ * The façade's handshake has to read `api_version` and `contract_version` before the
+ * local `Instance` validation runs. A Host that speaks another contract is a version
+ * mismatch (`CAPABILITY_UNAVAILABLE`), while the local enum would answer the same
+ * payload as a malformed instance (`INTERNAL_ERROR`); the two need different answers.
+ * So the adapter publishes the raw payload under this key and the façade classifies it
+ * first, applying the frozen `Instance` schema only after the version is accepted.
+ *
+ * The key is a symbol on purpose. The ports object is the frozen `ApplicationPorts`
+ * surface — one method per registry route — and a symbol keeps this key out of
+ * `Object.keys`, so that surface stays exactly the routes. The façade looks it up with
+ * `hasOwnProperty`, so a port object that is not this adapter (an in-process Host, or
+ * a proxy over one) is left exactly as it was.
+ */
+export const RAW_INSTANCE_ACCESSOR: unique symbol = Symbol("narralens.rawInstance");
+
 /** The frozen contract's routes, addressed over the same client. */
 export function createHostApplicationPorts(options: HostClientOptions): ApplicationPorts {
   const { callEndpoint } = createEndpointCaller(options);
@@ -513,6 +533,20 @@ export function createHostApplicationPorts(options: HostClientOptions): Applicat
       validateOutput: (value: unknown) => validateAgentRouteOutput(route.id, value),
     }, input);
   }
+  // The raw instance read, for the handshake: the same request, the same credential,
+  // the same bounded read and the same redirect refusal — but the local `Instance`
+  // validation is left to the façade, which has to look at the version fields first.
+  const instance = routeById("instance");
+  Object.defineProperty(ports, RAW_INSTANCE_ACCESSOR, {
+    enumerable: false,
+    value: async (): Promise<unknown> => await callEndpoint({
+      id: instance.id,
+      method: instance.method,
+      path: instance.path,
+      bindings: ROUTE_PATH_BINDINGS[instance.id] ?? {},
+      output: instance.output,
+    }, undefined),
+  });
   return ports as unknown as ApplicationPorts;
 }
 

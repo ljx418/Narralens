@@ -6,14 +6,15 @@
   "render_module": "packages/openfilm/src/render.mjs",
   "film_doc_module": "packages/openfilm/src/film-doc.mjs",
   "worker_path": "src/host/render/openfilm-render-worker.mjs",
-  "worker_sha256": "a074a3e7aefeef1ea85a9a058447151cf42aef6351a1c0528323ae76bcd94f39",
+  "worker_sha256": "69ac9350d390ee0714250b850fb2ce7ab4263b65cb9e6862f823a2bd130db721",
   "guard_wrapper_file": "openfilm-offline-wrapper.mjs",
   "guard_hooks_file": "openfilm-offline-hooks.mjs",
   "guard_module_sha256": {
     "src/host/render/openfilm-offline-wrapper.mjs": "3da8a0b3a817d80bc9fad8be3d92f022b638c6919e4c959b9a5d895b62a08d30",
     "src/host/render/openfilm-offline-hooks.mjs": "1f73d6b61741062d8b2419323174743ea42ffc93ae282a08cab6f97fe1a7f1ee",
     "src/host/render/openfilm-guard-rules.mjs": "8ff1f73170dc0fd8414fb8fc8015416ac9e8522d0d7d092b903782f657c90c0a",
-    "src/host/render/media-process-policy.mjs": "3d448ff79c497ee5e123f6931c554a716bc033088e05e701e1de42e48ae995bc"
+    "src/host/render/media-process-policy.mjs": "0f66d81d71ffd91a22c894fabd61945f942f90f046aac08b1aae971ac2524c63",
+    "src/host/render/native-render-checkpoints.mjs": "7bc464aebb198c79a00f8a984b786d4687aadcca2564d0864c34b557d2308c5b"
   },
   "loaded_module_sha256": {
     "packages/openfilm/src/render.mjs": "d308b672e7e2d60b6e06ea432bbf009ae96b5e197b3f4d1d50bab7c40fcae84f",

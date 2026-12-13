@@ -1,0 +1,27 @@
+{
+  "commands": [
+    {
+      "name": "typecheck",
+      "command": [
+        "corepack",
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "build",
+      "command": [
+        "corepack",
+        "pnpm",
+        "build"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "at": "2026-11-30T08:33:28.781964+00:00",
+  "scope": "current product sources, not PROC0/human/V1 certification"
+}

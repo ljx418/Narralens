@@ -1,0 +1,1080 @@
+{
+  "scope": "second topic normal workbench automated development exercise; NOT human approval",
+  "headless": true,
+  "muted": true,
+  "intake_confirmation_prior_evidence": "real-topic-ui-003/observed.json",
+  "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+  "registered_prior_evidence": {
+    "path": "real-topic-ui-004/observed.json",
+    "registration_succeeded": true,
+    "entire_attempt": "FAILED_FULLSCREEN_BACKGROUND_PAGE"
+  },
+  "native_before": {
+    "visuals": [
+      {
+        "id": "shot-shot_opening_0",
+        "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "at": "0"
+      },
+      {
+        "id": "shot-shot_opening_1",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "4.566666666667"
+      },
+      {
+        "id": "shot-shot_opening_2",
+        "sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211",
+        "at": "9.133333333333"
+      },
+      {
+        "id": "shot-shot_opening_3",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "13.7"
+      },
+      {
+        "id": "shot-shot_observation_0",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "18.266666666667"
+      },
+      {
+        "id": "shot-shot_observation_1",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "27.133333333333"
+      },
+      {
+        "id": "shot-shot_context_0",
+        "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "at": "36"
+      },
+      {
+        "id": "shot-shot_context_1",
+        "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "at": "41.966666666667"
+      },
+      {
+        "id": "shot-shot_context_2",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "47.9"
+      },
+      {
+        "id": "shot-shot_limits_1",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "62.8"
+      },
+      {
+        "id": "shot-shot_edit_0",
+        "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "at": "71.766666666667"
+      },
+      {
+        "id": "shot-shot_edit_1",
+        "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "at": "78"
+      },
+      {
+        "id": "shot-shot_edit_2",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "84.233333333333"
+      },
+      {
+        "id": "shot-shot_review_0",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "90.466666666667"
+      },
+      {
+        "id": "shot-shot_review_1",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "100.1"
+      }
+    ],
+    "voice": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202"
+  },
+  "run_id": "run-27565076-c6fe-428d-88f9-6c7021e4e88e",
+  "run_authorized_in_normal_ui": true,
+  "preview": {
+    "duration": 109.7,
+    "width": 960,
+    "height": 540,
+    "muted": true
+  },
+  "preview_played": true,
+  "fullscreen_before": {
+    "enabled": true,
+    "focus": true,
+    "top": true
+  },
+  "fullscreen": {
+    "width": 760,
+    "height": 420,
+    "muted": true,
+    "same_player": true
+  },
+  "fullscreen_controls": [
+    {
+      "label": "播放",
+      "color": "rgb(24, 58, 59)",
+      "background": "rgb(237, 244, 239)"
+    },
+    {
+      "label": "全屏审片",
+      "color": "rgb(24, 58, 59)",
+      "background": "rgb(237, 244, 239)"
+    },
+    {
+      "label": "退出预览",
+      "color": "rgb(24, 58, 59)",
+      "background": "rgb(237, 244, 239)"
+    }
+  ],
+  "adopted": {
+    "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+    "snapshot_id": "6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9",
+    "project_revision": 3
+  },
+  "native_after": {
+    "visuals": [
+      {
+        "id": "shot-shot_opening_0",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "0"
+      },
+      {
+        "id": "shot-shot_opening_1",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "4.566666666667"
+      },
+      {
+        "id": "shot-shot_opening_2",
+        "sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211",
+        "at": "9.133333333333"
+      },
+      {
+        "id": "shot-shot_opening_3",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "13.7"
+      },
+      {
+        "id": "shot-shot_observation_0",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "18.266666666667"
+      },
+      {
+        "id": "shot-shot_observation_1",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "27.133333333333"
+      },
+      {
+        "id": "shot-shot_context_0",
+        "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "at": "36"
+      },
+      {
+        "id": "shot-shot_context_1",
+        "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "at": "41.966666666667"
+      },
+      {
+        "id": "shot-shot_context_2",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "47.9"
+      },
+      {
+        "id": "shot-shot_limits_1",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "62.8"
+      },
+      {
+        "id": "shot-shot_edit_0",
+        "sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "at": "71.766666666667"
+      },
+      {
+        "id": "shot-shot_edit_1",
+        "sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "at": "78"
+      },
+      {
+        "id": "shot-shot_edit_2",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "84.233333333333"
+      },
+      {
+        "id": "shot-shot_review_0",
+        "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "at": "90.466666666667"
+      },
+      {
+        "id": "shot-shot_review_1",
+        "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "at": "100.1"
+      }
+    ],
+    "voice": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202"
+  },
+  "actual_native_single_visual_swap": true,
+  "state": "FAILED",
+  "failure": "Error: SECOND_DRIVER_FAILED",
+  "failure_dom": "workspace-d8ba6a96-0f38-4aae-9513-e0a5f70eb543\n全部\n5\nvideo\nVTT\n2\nvo\n0:09\n010\n1920 × 1080\n从太空望向地球，画面很容易让人震撼。但做一 条知识短片，不能只把漂亮镜头排在一起。我们 先问一个简单的问题：这一段画面，究竟能告诉 观众什么？\n00:00:00 / 01:49:21\n16:9\n检查器\n001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\nV1\n视频 · 00:00:00:00 – 00:00:04:17 · assets/video/001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\n替换\n位置与大小\nX\nY\nW\nH\n°\n淡入淡出\n淡入\ns\n淡出\ns\n裁剪与填充\n裁剪\n适应\n填充\n拉伸\n%\n%\n%\n%\n自由\n原比例\n16:9\n9:16\n1:1\n4:3\n画面在框中的位置\nX\n%\nY\n%\n蒙版\n外观\n不透明度\n%\npx\n混合\n正常\n描边\n效果\n\n还没有：用 + 添加投影、模糊或渐隐边缘。\n\n调色\n亮度\n对比度\n饱和度\n色相\n°\n黑白\n%\n时间\nTC\ns\n×\n00:00:00:00 – 00:00:04:17\n00:00:30:00\n高级\n字幕\nV1\nS\nA1\nS\n00:00\n00:30\n01:00\n01:30\n02:00\n从太空望向地球，画面很容易让人震撼。但做一 条知识短片，不能只把漂亮镜头排在一起。我们 先问一个简单的问题：这一段画面，究竟能告诉 观众什么？\n从太空望向地球，画面很容易让人震撼。但做一 条知识短片，不能只把漂亮镜头排在一起。我们 先问一个简单的问题：这一段画面，究竟能告诉 观众什么？\n从太空望向地球，画面很容易让人震撼。但做一 条知识短片，不能只把漂亮镜头排在一起。我们 先问一个简单的问题：这一段画面，究竟能告诉 观众什么？ AI 概念示意（复用已生成素材）\n从太空望向地球，画面很容易让人震撼。但做一 条知识短片，不能只把漂亮镜头排在一起。我们 先问一个简单的问题：这一段画面，究竟能告诉 观众什么？\n第一层，是描述。云层的纹理、海洋的颜色、地 球边缘的弧线，都是观众可以直接观察的内容。 旁白先把视线引向一个明确的位置，不急着给出 很大的结论\n第一层，是描述。云层的纹理、海洋的颜色、地 球边缘的弧线，都是观众可以直接观察的内容。 旁白先把视线引向一个明确的位置，不急着给出 很大的结论\n第二层，是语境。一个镜头有它的来源、拍摄方 式和观看角度。剪辑时留下这些信息，能够帮助 观众区分真实拍摄与概念示意，也能让后续的修 改更有依据\n第二层，是语境。一个镜头有它的来源、拍摄方 式和观看角度。剪辑时留下这些信息，能够帮助 观众区分真实拍摄与概念示意，也能让后续的修 改更有依据。 AI 概念示意（复用已生成素材）\n第二层，是语境。一个镜头有它的来源、拍摄方 式和观看角度。剪辑时留下这些信息，能够帮助 观众区分真实拍摄与概念示意，也能让后续的修 改更有依据\n第三层，是边界。单独一段影像，可以呈现景象 ，却不足以证明长期变化，更不能替代完整的数 据。遇到画面没有支持的判断，宁可把旁白说得 具体一点\n第三层，是边界。单独一段影像，可以呈现景象 ，却不足以证明长期变化，更不能替代完整的数 据。遇到画面没有支持的判断，宁可把旁白说得 具体一点\n回到制作流程，每一段旁白只承担一个任务，再 选择能帮助理解的镜头。实拍负责呈现，概念图 负责解释结构。两者可以混合，但不要把示意画 面说成现场记录\n回到制作流程，每一段旁白只承担一个任务，再 选择能帮助理解的镜头。实拍负责呈现，概念图 负责解释结构。两者可以混合，但不要把示意画 面说成现场记录。 AI 概念示意（复用已生成素材）\n回到制作流程，每一段旁白只承担一个任务，再 选择能帮助理解的镜头。实拍负责呈现，概念图 负责解释结构。两者可以混合，但不要把示意画 面说成现场记录\n最后完整看一遍：观众知道自己在看什么吗？旁 白是否超过了画面能说明的范围？字幕读得完吗 ？把这些问题改清楚，比再加几种转场，更接近 一条可以交流的短片。 实拍来源：NASA Johnson\n最后完整看一遍：观众知道自己在看什么吗？旁 白是否超过了画面能说明的范围？字幕读得完吗 ？把这些问题改清楚，比再加几种转场，更接近 一条可以交流的短片。 实拍来源：NASA Johnson\n001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\n002-b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4\n003-c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4\n001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\n002-b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4\n001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\n004-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4\n005-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4\n002-b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4\n010\n001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\n004-47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4\n005-de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4\n002-b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4\n002-b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4\n001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4\n006-e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202.wav\n109.7s\n-∞\n进行中：质检与导出\n最近观察：2026-11-30T17:47:02.869Z\n工作流\n本轮制作\n\n按已确认的大纲准备完整粗剪，审片并采用后导出成片。\n\n范围：当前工程、本机固定流程、当前素材与风格版本。\n\n当前计划已获授权。执行进度见顶部工作流。\n\n成片与导出\n\n成片已生成，自动格式与解码检查通过，请审片。\n\n快照 6f09ec7e0ad505f9f0adf8a2e5e53c63f38438c30a3fb65a206a26983e0b20d9 · 1920×1080 · 个人模板仅用于本地非商用审片；不代表素材已获商用许可。自动检查不代替人工审片。\n\n打开成片 / 下载\n系统\n打开系统面板（可继续剪辑）\n\n编辑区状态未知，未收到原生确认。\n\n准备预览\n\n候选内容用于审片，当前已保存内容以原生剪辑区为准；采用和加载状态见工作流与同步提示。\n\n素材登记\n刷新候选与清单\n选择一个受控候选\ncamera-nasa-001.mp4\nvideo · 11756727 字节 · 有效期至 2026-11-30T17:50:18.171Z\ncamera-nasa-002.mp4\nvideo · 10630886 字节 · 有效期至 2026-11-30T17:50:18.171Z\ncamera-nasa-003.mp4\nvideo · 8174022 字节 · 有效期至 2026-11-30T17:50:18.171Z\nconcept-image-001.mp4\nvideo · 612840 字节 · 有效期至 2026-11-30T17:50:18.171Z\nconcept-video-001.mp4\nvideo · 2054045 字节 · 有效期至 2026-11-30T17:50:18.171Z\nnarration-001.wav\naudio · 9200078 字节 · 有效期至 2026-11-30T17:50:18.171Z\nnarration-002.wav\naudio · 10531278 字节 · 有效期至 2026-11-30T17:50:18.171Z\n来源类型\n自有\n生成\n已授权\n由已有素材派生\n来源说明\n来源地址（可留空）\n许可状态\n已澄清\n有限制\n未知\n许可说明\n可用于商业用途（由你声明，Host 会复核）\n录制来源\n真人录制\n合成生成\n来源不明\n不声明\n登记并声明此素材\n\n登记只提交声明：不会上传文件、不会读取任意路径，也不会替你授予任何权利。\n\n已登记素材\nasset_07fa05f40f29d2530ca3924b52f3a941a86a0f7c693b87b154496dea video · mp4 来源 NASA Johnson / SVS30771 / start35 许可 Same downloaded NASA original; trim start35s; personal development; credit NASA Johnson 录制 未声明\nasset_28cb9268ba814940c6bd1b481c8204c6a1fbf5b72f07e303ab9471b2 audio · wav 来源 Windows SAPI Huihui / second topic measured narration 许可 Second topic original development text; local SAPI speech; noncommercial development, no voice-license certification 录制 合成生成\nasset_6975a16d70b6a3160013c8a1e4408e5bff07ed83e96263b0442e6fc7 video · mp4 来源 Existing local Comfy H3 video / original generation receipt 许可 Reuse actual existing Comfy H3 generation receipt; personal noncommercial development only; not third party publication clearance 录制 未声明\nasset_7111d6bde65f41b97d894530099ff3516b1e0a86c0ff779bcbf1e886 video · mp4 来源 Existing local Comfy image / original generation receipt 许可 Reuse actual existing Comfy generation receipt; personal noncommercial development only; not third party publication clearance 录制 未声明\nasset_865303d4471370f09d1c82b03bfda24541dd7cac409e624014b9ce34 video · mp4 来源 NASA Johnson / SVS30771 / start0 许可 NASA media usage guidelines; credit NASA Johnson; no endorsement; existing download receipt 录制 未声明\nasset_ac5cd27a3e3332703834d1e71a6ac7937d1b2666b9ade2c9cea3dbd0 video · mp4 来源 NASA Johnson / SVS30771 / start20 许可 Same downloaded NASA original; trim start20s; personal development; credit NASA Johnson 录制 未声明\n\nAgent 读取的是同一份清单：你不需要复制任何编号。\n\nNarralens 导演面板\n主题\n跟随系统\n深色\n浅色\n\ntarget project_a35905e7586f4fe395902eebe9805ad1新建工程r3 · c03291 帧 · 旁白 未知\n\n个人 V1：点选一个时间轴镜头以核对原生版本。原生缩略图与波形暂不可用。请使用完整粗剪或成片预览审片；修改镜头、字幕或旁白时告诉 Agent，再在这里确认新版本。\n\n已有保存的制作内容；原生加载请查看同步状态\n\n镜头与章节\nshot-shot_limits_0无源镜头1614—1884 帧\n\n当前选区：shot-shot_opening_0 [0, 0) · 播放头 0 帧 · video\n\n锁\n加项目级画面锁\n历史\nr1 · snapshot_publish6cf4d0818f76…\nr2 · edit2dbc024f63c4…\nr3 ·",
+  "blocked_background_hosts": [
+    "clients2.google.com",
+    "www.gstatic.com",
+    "www.google.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "accounts.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "optimizationguide-pa.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.gstatic.com",
+    "clientservices.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "accounts.google.com",
+    "optimizationguide-pa.googleapis.com",
+    "clientservices.googleapis.com",
+    "www.gstatic.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "content-autofill.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "optimizationguide-pa.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "clientservices.googleapis.com",
+    "optimizationguide-pa.googleapis.com",
+    "update.googleapis.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "www.gstatic.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com"
+  ],
+  "native_events": [
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 1,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "janf_Hn-Mc8S",
+        "time": 0,
+        "refs": [],
+        "range": null,
+        "stage": {
+          "w": 1920,
+          "h": 1080
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 2,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 1,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 3,
+      "event_kind": "document",
+      "event": {
+        "protocol_version": 1,
+        "kind": "document_dom_committed",
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "native_rev": "a3815a923a755913",
+        "film_sha256": "a3815a923a7559130640a8177ba4a5e0bb9aa5a98779465faceb3a313b118a0b",
+        "utf8_byte_length": 3440
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 4,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 2,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 5,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 3,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 6,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 4,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 7,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 5,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 8,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 6,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 9,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 7,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "0e635b6b4e2cd2377c59d07ed59894055871b9bc4cfee1f99fbde27fff1d294a"
+          },
+          "subtitle_style": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 10,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 8,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 11,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 9,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 12,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "janf_Hn-Mc8S",
+        "editor_view_id": "82affe5c-dee6-4935-ac64-94406acf74c4",
+        "document_epoch": 1,
+        "hydration_epoch": 10,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "0e635b6b4e2cd2377c59d07ed59894055871b9bc4cfee1f99fbde27fff1d294a"
+          },
+          "subtitle_style": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f753ff935e13f07c1e5a367da849db33c1bdb7321540e6022cc0782529368dab"
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 13,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 1,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 14,
+      "event_kind": "document",
+      "event": {
+        "protocol_version": 1,
+        "kind": "document_dom_committed",
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "native_rev": "1ce0c3719f0e316b",
+        "film_sha256": "1ce0c3719f0e316b1517c9c704a3782895a65a6bc7c1f4eaff1d4f9435659132",
+        "utf8_byte_length": 3440
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 15,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 2,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 16,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 3,
+        "parts": {
+          "settings": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 17,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 4,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 18,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 5,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 19,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 6,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 20,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 7,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "0e635b6b4e2cd2377c59d07ed59894055871b9bc4cfee1f99fbde27fff1d294a"
+          },
+          "subtitle_style": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 21,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "67Sq_EaeNLj0",
+        "time": 0,
+        "refs": [],
+        "range": null,
+        "stage": {
+          "w": 1920,
+          "h": 1080
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 22,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 8,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 23,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 9,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 24,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "67Sq_EaeNLj0",
+        "editor_view_id": "202d8ccb-fc62-4116-bf15-bf1e1b080471",
+        "document_epoch": 1,
+        "hydration_epoch": 10,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "0e635b6b4e2cd2377c59d07ed59894055871b9bc4cfee1f99fbde27fff1d294a"
+          },
+          "subtitle_style": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "f753ff935e13f07c1e5a367da849db33c1bdb7321540e6022cc0782529368dab"
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 25,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "67Sq_EaeNLj0",
+        "time": 0,
+        "refs": [
+          {
+            "kind": "clip",
+            "id": "shot-shot_opening_0",
+            "loc": "film.html#0.0",
+            "label": "001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4",
+            "clipKind": "video",
+            "src": "assets/video/001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4",
+            "start": 0,
+            "end": 4.567,
+            "track": 0,
+            "in": 0,
+            "speed": 1,
+            "image": {
+              "src": "/api/projects/67Sq_EaeNLj0/media?what=frame&path=assets%2Fvideo%2F001-fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4&ms=500&w=320&v=1796060117702"
+            }
+          }
+        ],
+        "range": null,
+        "stage": {
+          "w": 1920,
+          "h": 1080
+        }
+      }
+    }
+  ]
+}

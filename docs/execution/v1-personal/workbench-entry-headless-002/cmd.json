@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "tests/agent-driven/headless/personal-intake-entry.test.ts"]

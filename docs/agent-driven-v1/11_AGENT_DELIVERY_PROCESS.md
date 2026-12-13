@@ -1,8 +1,21 @@
+<!-- UNIFIED-NL-20261202 -->
+> **唯一开发编号已整改**：以[NL顺序编号规范](../process/14_PROJECT_NUMBERING_SPEC.md)和`docs/process/project-plan.json`为准。V1剩余为NL-001..007，当前NL-001；旧IT/M/Wave/PROC仅历史别名，禁止据其新派工。此前“沿用17个IT作为当前编号”已由用户本次要求覆盖；需求/合同/case及封存证据编号不改。
+
+<!-- CHAT-TO-VIDEO-20261202 -->
+> **2026-12-02 当前执行口径**：以[聊天交接到视频三节点主计划](../execution/chat-to-video-v1/PLAN.md)及 `docs/process/project-plan.json` 的 `chat_to_video_delivery` 为准。
+> V1主线：网页聊天AI使用自包含Skill总结对话 → 用户交回结构化内容 → MAIN自动制作 → 工作台审片修改再导出。沿用17个IT编号、A-EXIT和已有工程；旧底座不重做。
+> 下文为原范围/原排程参考，不再据其中旧“仅文档/429未恢复/人工录音必需/固定旧工期/全部框架前置”启动任务。历史PASS/FAIL及未完范围保留，后置不等于通过。当前返修独审、新声音与真实新入口验收仍未完成。
+> 本轮只修订文档；不启动窗口、服务、模型、产品编码或付费任务。
+
 ## 2026-11-30 最新授权：方案A，Codex直接实施个人V1
 用户明确批准方案A，并准许直接使用Codex终端开发直到完成V1。这是本次429后的明确Codex接手许可，覆盖下方历史“Claude默认实施/仅文档/等待恢复”文字。
 MAIN Codex可负责计划、代码、接线与自验证；领域Codex按需，未参与实现的Codex作阶段独立审查。原Claude ctx_6e769a6b50ab已经stopped/ptyKilled，保持停止，不恢复或重试429。保全六路径WIP和全部原始证据。
 以PRD v1.4个人60–180秒大纲驱动旁白混合素材片、工作台审片修改、再导出与第二主题为主线。PROC0通用完善后置V2、DEFERRED_NOT_PASSED，不启动079，不使用未接受runner/checker出片；首批核实际调用、必要缺陷及下载/配音/Comfy两模板可用性，不绕过实际工程/进程风险。
 同源一次一个writer；测试占用输入时不改源；headless静音。新费用/外传/模型下载、关键内容或高风险路线仍需适用授权；只在真实阻塞/必要人工决定/最终V1人验入口停。不代签人验，不进V2/V3。当前权威文件：Narralens/docs/process/03_TEAM_AND_OWNERSHIP.md、11_V1_EXECUTION_SPEC.md、06_NEXT_GOAL.md与docs/execution/v1-personal/NEXT.md。
+
+> 2026-11-23 已批准个人V1目标。执行划分见docs/process/10_V1_EXECUTION_PLAN.md，具体多Agent职责见03_TEAM_AND_OWNERSHIP.md，长程流程以11_V1_EXECUTION_SPEC.md优先；旧多层/全矩阵前置不再默认适用。当前只交计划/spec/goal，未恢复429实现；仅在用户提交明确恢复goal后启动。
+
+> 当前版本：PRD v1.4及docs/process/09_VERSION_SCOPE.md优先；个人制作工作流为V1，完整服务/协作为V2，长片/风格/通用产品为V3。以下历史完整范围不作为当前V1全量前置，既有Gate不改签。
 
 > 2026-11-20当前流程：以`../process/README.md`及`../process/01_DELIVERY_SPEC.md`为执行权威，剩余计划见`../process/02_REMAINING_PLAN.md`。下文原规格/编号/历史保留；旧“当前”快照不授予新运行。
 

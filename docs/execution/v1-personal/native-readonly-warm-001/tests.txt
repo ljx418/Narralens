@@ -1,0 +1,51 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:2032960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/agent-driven/integration/native-hot-read-diagnostic.test.ts (2 tests | 2 failed) 75168ms
+   × keeps captions readable across repeated controlled opens with overlapping old reads 38572ms
+     → {"error":{"schema_version":"agent.v1","correlation_id":"1eec8050-b556-4f6a-979a-78e40a6e9908","code":"CAPABILITY_UNAVAILABLE","http_status":503,"message":"无法读取当前工程，请确认会话与项目状态。","retryable":false,"next_actions":["open_trusted_workbench"]}}: expected 503 to be 200 // Object.is equality
+   × opens the new committed source in the same Host after old native reads overlap adoption 36595ms
+     → {"error":{"schema_version":"agent.v1","correlation_id":"ee113eaf-4328-41f2-9704-38d153020e2f","code":"CAPABILITY_UNAVAILABLE","http_status":503,"message":"无法读取当前工程，请确认会话与项目状态。","retryable":false,"next_actions":["open_trusted_workbench"]}}: expected 503 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/native-hot-read-diagnostic.test.ts > keeps captions readable across repeated controlled opens with overlapping old reads
+AssertionError: {"error":{"schema_version":"agent.v1","correlation_id":"1eec8050-b556-4f6a-979a-78e40a6e9908","code":"CAPABILITY_UNAVAILABLE","http_status":503,"message":"无法读取当前工程，请确认会话与项目状态。","retryable":false,"next_actions":["open_trusted_workbench"]}}: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ open tests/agent-driven/integration/native-hot-read-diagnostic.test.ts:19:335
+
+ ❯ tests/agent-driven/integration/native-hot-read-diagnostic.test.ts:23:58
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/agent-driven/integration/native-hot-read-diagnostic.test.ts > opens the new committed source in the same Host after old native reads overlap adoption
+AssertionError: {"error":{"schema_version":"agent.v1","correlation_id":"ee113eaf-4328-41f2-9704-38d153020e2f","code":"CAPABILITY_UNAVAILABLE","http_status":503,"message":"无法读取当前工程，请确认会话与项目状态。","retryable":false,"next_actions":["open_trusted_workbench"]}}: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ open tests/agent-driven/integration/native-hot-read-diagnostic.test.ts:50:83
+
+ ❯ Object.beforeAdoption tests/agent-driven/integration/native-hot-read-diagnostic.test.ts:58:4
+ ❯ nativeSourceFixture tests/agent-driven/integration/helpers/native-source-fixture.ts:198:3
+ ❯ tests/agent-driven/integration/native-hot-read-diagnostic.test.ts:56:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  02:31:23
+   Duration  83.53s (transform 3.96s, setup 0ms, collect 6.69s, tests 75.17s, environment 0ms, prepare 1.10s)
+

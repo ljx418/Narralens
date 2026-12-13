@@ -1,0 +1,17 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const PREP='/tmp/nl011-v2run.iwXHIy';
+const token=readFileSync(`${PREP}/evidence/.session-token`,'utf8').trim();
+const origin='http://127.0.0.1:39417';
+const headers={Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'};
+const project=await (await fetch(`${origin}/api/projects/d1-30s`,{headers})).json();
+console.log('project.revision =',project.revision);
+const body={base_revision:project.revision,selection:{shot_id:'shot-001',start_frame:0,end_frame_exclusive:300},intent:'NL-011 真实 v2 隔离联验：为一个已迁移目标的源工程生成三套结构化提案比较方案',preserve:['narration','duration'],proposal_count:3};
+const started=new Date().toISOString();
+const t0=Date.now();
+const res=await fetch(`${origin}/api/projects/d1-30s/proposals`,{method:'POST',headers,body:JSON.stringify(body)});
+const text=await res.text();
+const elapsed=Date.now()-t0;
+const record={started_at:started,finished_at:new Date().toISOString(),elapsed_ms:elapsed,request:body,http_status:res.status,response:JSON.parse(text)};
+writeFileSync(`${PREP}/evidence/proposal-comparison.post.json`,JSON.stringify(record,null,1));
+console.log('HTTP',res.status,'elapsed_ms',elapsed);
+console.log(text.slice(0,2500));

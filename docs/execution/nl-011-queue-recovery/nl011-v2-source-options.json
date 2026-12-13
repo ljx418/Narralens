@@ -1,0 +1,47 @@
+{
+ "lost": {
+  "base_root": "/tmp/nl011-v2run.iwXHIy",
+  "observed_at": "2026-12-10",
+  "how_it_was_lost": "the directory was under /tmp and the machine was restarted",
+  "evidence": "ls -d /tmp/nl011-v2run.iwXHIy -> No such file or directory; ls -d /tmp/nl011-* -> No such file or directory"
+ },
+ "options": [
+  {
+   "id": "rebuild-the-classic-base-root",
+   "what": "rebuild the same base root from this checkout, so the round reads a ledger that really holds the migration facts",
+   "steps": [
+    "mkdir -p <base>/repo <base>/runtime <base>/bin <base>/scripts",
+    "copy this checkout into <base>/repo (src, contracts, tests/fixtures, package.json, tsconfig.json)",
+    "write <base>/bin/claude as a shim that execs <base>/repo/tests/fixtures/fake-runner.mjs — a local fixture, never a credential and never a network",
+    "start the classic Host on it: NARRALENS_DB_PATH=<base>/runtime/host.sqlite NARRALENS_PORT=39417 PATH=<base>/bin:$PATH node --import tsx src/host/start.ts (nl011-re-e03-start-classic.sh)",
+    "migrate the d1-30s fixture into an activated project — the `migration` row in state 'reported' is what the preparation reads",
+    "settle ONE comparison at the migration baseline: a proposal job that really ran, so its comparison is in the ledger (nl011-re-e04-facts.mjs, nl011-re-e05-materialize.mjs)",
+    "stop the Host (nl011-re-e07-stop.sh) and keep <base>/runtime/host.sqlite"
+   ],
+   "then": "point the preparation at it: NL011_BASE_ROOT=<base> node --import tsx nl011-v2-materialize-host-prepare.ts prepare",
+   "facts_the_round_needs": [
+    "a `migration` row in state 'reported' (migration_id, project_id, target_project_id, plan_json.source_revision)",
+    "a settled `job` row of the source project whose provider_receipt_json carries the comparison at that source_revision",
+    "the one `host_media_budget` row (capacity 1)"
+   ]
+  },
+  {
+   "id": "use-another-ledger-that-really-holds-those-facts",
+   "what": "any other ledger that holds the same three facts may be the base — it does not have to be the same file",
+   "how_to_check": "the preparation reads them and refuses the ledger when they are not there: readMigrationFacts throws NO_TERMINAL_MIGRATION_IN_THE_LEDGER, findSourceComparison throws NO_SOURCE_COMPARISON_AT_THE_MIGRATION_BASELINE, readBudget finds no row",
+   "checked_and_refused": {
+    "ledger": "var/live-title-binding-check/host.sqlite",
+    "migration_rows": 0,
+    "host_media_budget": "the table does not exist",
+    "materialization_rows": 0,
+    "job_rows": 113,
+    "verdict": "NOT a substitute: it holds no migration facts and no budget row, so the round would have no migration to replay against"
+   }
+  }
+ ],
+ "forbidden": [
+  "reusing another lane's isolated root as a mutable source",
+  "writing `independently_frozen: true` from the implementation lane — only an independent acceptance may sign it",
+  "running the round against a ledger prepared with placeholder data and calling that a pass"
+ ]
+}

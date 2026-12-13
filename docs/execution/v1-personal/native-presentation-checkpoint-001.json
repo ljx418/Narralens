@@ -1,0 +1,29 @@
+{
+  "commit": "238f586818b3db02f5da40c77ac2eeec338ccbe9",
+  "source_files": {
+    "contracts/engine-response.schema.json": "ae24417de125cb8b68dc87c844c5122a7a9186d8793779b410dc8f1b8c6cf1c9",
+    "src/adapters/openfilm/openfilm-engine-adapter.ts": "1a7758b81284b16fab68cf103cd0620218bca2518880b25f16b3d4816fa76443",
+    "src/contracts/engine-types.ts": "f77a151abffff311c264e1577bf4f6480898b8912d301e1709aeb683fc9dd3cf",
+    "src/host/history/history-restore-plan.ts": "cf6b0f0d3dba37ef7c3f64f8b28aeea7b3cfa04e9561daf1ac857f384d12b8b4",
+    "src/host/projects/consumer-graph.ts": "e7571c147df30076bd8ea92753785166b6f8c0c4f686cc35530c9b4091225200",
+    "tests/agent-driven/integration/created-preview-publication.test.ts": "a52c41a8a65eddeff3cf5dc43588160cc14cd61704366e517c0792e444ffb369",
+    "tests/wave2/m4a/consumer-graph.test.ts": "6c74333a8cd3c28e4574d0e51d095548cf182cc39b998dd981ab28cb4db5f559",
+    "tests/wave2/m4a/openfilm-projection-completeness.test.ts": "40f34b0d93590bbafab376ef9d2be38d1b01980738565868ee81ffbc126fa47c"
+  },
+  "validation": {
+    "capture": "projection-read-checks-004",
+    "typecheck": 0,
+    "unit_passed": 33,
+    "real_preview_adoption_context_passed": 1,
+    "real_preview_adoption_context_skipped": 3,
+    "retained_project_diagnostic": "context-diagnostic-005.json; before==after, context revision2, no projection problems"
+  },
+  "failed_captures": [
+    "projection-read-checks-001",
+    "projection-read-checks-002",
+    "projection-read-checks-003"
+  ],
+  "declaration": "IMPLEMENTING_NOT_V1_READY",
+  "independent_review": "NOT_RUN",
+  "human": "NOT_RUN"
+}

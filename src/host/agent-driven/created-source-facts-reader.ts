@@ -17,6 +17,7 @@ import {CreatedTaskStore} from './created-task-store.js';
 import {LocalAssetRegistry,type LocalAsset} from './local-asset-registry.js';
 import {PreparedDraftVerifier} from './prepared-draft-verifier.js';
 import {preparedSourceConsumerGraph,type CreatedSourceSelectionPort} from './created-source-publisher.js';
+import {ProjectCoverError,readPreparedSourceCover,registeredAssetIds,type PreparedSourceCover} from '../media/project-cover-candidate.js';
 import type {PreparedAdoptionPlanV1,PreparedSourceFileFact} from './created-source-ports.js';
 import {RetainedSourceTree} from './retained-source-tree.js';
 import {PublicationCleanup,PublicationCleanupError} from './publication-cleanup.js';
@@ -45,7 +46,7 @@ const ordered=(files:readonly PreparedSourceFileFact[])=>[...files].sort((a,b)=>
 export class CreatedSourceFactsReader {
  readonly #proofs=new WeakMap<object,RecordOfRead>();readonly #issued=new Set<object>();
  readonly #pending=new Set<Promise<CreatedPreparedFactsProof>>();readonly #cleanup=new PublicationCleanup();#failed=false;#closed=false;#closing:Promise<void>|undefined;
- constructor(private readonly options:{readonly host:NarralensHost;readonly authority:CreativeProjectAuthority;
+ constructor(private readonly options:{readonly researchEnabled?:boolean;readonly host:NarralensHost;readonly authority:CreativeProjectAuthority;
   readonly prepared:CreatedPreparedSourceStore;readonly tasks:CreatedTaskStore;readonly assets:LocalAssetRegistry;
   readonly verifier:PreparedDraftVerifier;readonly selection:CreatedSourceSelectionPort;readonly stageDomainRoot:string}){}
  #open():void{if(this.#failed)this.#cleanup.drain();if(this.#closed)throw new ProductError('CAPABILITY_UNAVAILABLE','Prepared source reader is closed');}
@@ -56,6 +57,8 @@ export class CreatedSourceFactsReader {
   const mapping=this.options.prepared.read(input.prepared_source_id);
   if(!mapping||mapping.project_id!==input.project_id)throw new ProductError('NOT_FOUND','No such prepared source');
   const task=this.options.tasks.read(mapping.job_id,principal),fact=this.options.tasks.readPrepared(task.job_id,principal);
+  const run=this.#row('SELECT template_id FROM cp_a0_run WHERE project_id=? AND run_id=?',input.project_id,input.execution.run_id);
+  if(run.template_id==='personal-research-film'&&!this.options.researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research source operations are disabled on this Host');
   const attempt=this.options.tasks.preparedLeaseAttempt(task.job_id,principal);
   const job=this.#row('SELECT state,terminal_reason,provider_receipt_json FROM job WHERE job_id=?',task.job_id);
   if(!fact||attempt===null||task.request.kind!=='assemble_draft'||task.request.project_id!==input.project_id
@@ -82,6 +85,17 @@ export class CreatedSourceFactsReader {
     ||row.license.status!=='cleared'||(row.license.commercial_use!==true&&!personalLocalUse(this.options.host.revisions,project,run)))changed('Prepared rights are unavailable');return row;});
   if(new Set(ids).size!==ids.length)changed('Duplicate prepared rights');
   return rows.sort((a,b)=>a.asset_id<b.asset_id?-1:a.asset_id>b.asset_id?1:0);
+ }
+ /** The ONE cover of this prepared source, read back from the staged plan, or null.
+  *
+  * The staged plan IS the frozen fact: the assembler wrote it and the verifier
+  * re-proved it. The cover is not registered media - an image cannot be registered,
+  * so it has no registration row of its own - and it rides on the registration of
+  * the asset it was derived from. A plan without a cover block is an ordinary plan:
+  * its absence is never a gate. */
+ #cover(draft:Draft):PreparedSourceCover|null{
+  try{return readPreparedSourceCover(draft);}
+  catch(error){if(error instanceof ProjectCoverError)changed('The cover of the prepared source is not usable');throw error;}
  }
  #current(record:RecordOfRead,selectionBound=true):void{
   this.#open();const {input,principal,facts}=record;this.options.authority.assertOwner(input.project_id,principal);
@@ -119,7 +133,9 @@ export class CreatedSourceFactsReader {
    stage=new RetainedSourceTree(completed.root,completed.fact.files);
    const metadata=JSON.parse(stage.readBytes('prepared-native.json').toString('utf8')) as Metadata;
    const draft=JSON.parse(stage.readBytes('draft-plan.json').toString('utf8')) as Draft;this.#open();
-   const registry=this.#registry(input.project_id,principal,metadata.assets.map(a=>a.asset_id),input.execution.run_id);
+   // Only the assets that really are registered may be looked up in the registry: the
+   // cover of this source has no registration row of its own.
+   const registry=this.#registry(input.project_id,principal,registeredAssetIds(metadata.assets,this.#cover(draft)),input.execution.run_id);
    const selection=this.options.selection.currentSelectionVersion(input.project_id);
    const binding:PreparedReadBindingV1&{purpose:'impact'}={purpose:'impact',project_id:input.project_id,run_id:input.execution.run_id,execution:input.execution,
     prepared_source_id:input.prepared_source_id,prepared_job_id:completed.task.job_id,fact_digest:canonicalDigest(completed.fact),base_revision:view.revision,

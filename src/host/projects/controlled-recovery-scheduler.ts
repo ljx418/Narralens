@@ -23,6 +23,25 @@ export function controlledRecoveryFamily(row: Pick<OrderingRow, 'kind' | 'reques
   return undefined;
 }
 
+/**
+ * Whether a journal row belongs to the project-creation producer.
+ *
+ * A project creation reserves its own journal transaction, and that producer decides it
+ * in its own recovery, which runs before the generic one. The generic recovery therefore
+ * leaves these rows alone: a creation row that is still waiting for the shared media
+ * budget is queued work rather than a crash, and marking it as attention would strand
+ * the creation for ever.
+ */
+export function claimsProjectCreation(row: Pick<OrderingRow, 'kind' | 'request_json'>): boolean {
+  if (row.kind !== 'snapshot_publish') return false;
+  try {
+    const value: unknown = JSON.parse(row.request_json);
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+      && 'operation' in value && value.operation === 'agent.project.create@1';
+  } catch { /* A row that cannot be read is not owned by the creation producer. */ }
+  return false;
+}
+
 /** ASCII total order; equal timestamps must not make sibling rows mutually defer. */
 export function compareControlledRecoveryRows(a: Pick<OrderingRow, 'created_at' | 'transaction_id'>,
   b: Pick<OrderingRow, 'created_at' | 'transaction_id'>): number {

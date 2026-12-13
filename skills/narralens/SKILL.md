@@ -1,6 +1,6 @@
 ---
 name: narralens
-description: Drive the local Narralens Host through its MCP server — read project context, workflow, jobs, health and delivery facts, and run the fixed short-film workflow. Use when a task involves a Narralens project, a film run, a job, a review package or a delivery, and whenever a narralens_* tool is available.
+description: Prepare Narralens video outlines, narration and shot briefs, and drive its local Host through its MCP server — read project context, workflow, jobs, health and delivery facts, and run the fixed short-film workflow. Use when a task involves a Narralens project, a film run, a job, a review package or a delivery, and whenever a narralens_* tool is available.
 ---
 
 # Narralens
@@ -11,6 +11,11 @@ frozen `agent.v1` contract. Do not access its database, author source, UI operat
 credentials or approval endpoints. Personal V1 additionally permits the fixed
 source-only preparation commands in `skills/narralens-lib/lib/personal-v1.md`;
 these do not authorize a project commit or a human decision.
+
+## 先选工作模式
+
+纯语料研究、大纲/旁白/镜头和声音文本意图属于离线内容准备，直接使用末尾创作模块，不需要启动Host或音频服务。只有实际读取/采用工程或运行工作流时才进入下方MCP流程。
+当前研究文档根为 `C:\workSpace\videoWorkLine\Narralens\docs\execution\v1-creative-quality`（WSL `/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-creative-quality`）；换机先核实际路径。缺少研究根时，方法卡MD仍可用于写稿，但不能声称读取过缺失的原始证据。创作输出可用可读Markdown和可选意图JSON，不强制一个尚未存在的运行API schema。
 
 ## Starting the server
 
@@ -53,8 +58,13 @@ the server process.
 
 ## What you can call
 
-The tool list is exactly the registry's routes that carry a tool name — 24 tools, no
-more. `tools/list` is the authority; read it rather than remembering names.
+The base registry exposes 24 tools. `tools/list` is the authority for this connection.
+When the Host advertises `workflow_route_reuse`, the owned MCP entry also exposes
+`narralens_workflow_route_list`, `narralens_workflow_route_read`,
+`narralens_workflow_route_save` and `narralens_workflow_route_prepare`.
+Read the published version and its digest before preparing a bound run. Pass the
+original binding and idempotency key when handing a prepared request to another
+driver for an exact replay. Use the trusted workbench for route publication.
 
 | family | tools |
 |---|---|
@@ -150,3 +160,9 @@ is the review surface. Native thumbnail/wave cache generation is currently
 unavailable; it is not required to play the original video or WAV narration.
 A pending native version requires selecting an actual timeline clip after loading.
 Do not invoke deferred PROC0 tools or call a failed historical cache gate passed.
+
+## 个性化内容准备
+
+研究参考UP/文稿方法时按需读 `../narralens-lib/lib/creator-reference.md`；写大纲/旁白时读 `../narralens-lib/lib/personal-outline.md`；设计贴题镜头/配音短句时读 `../narralens-lib/lib/visual-and-voice-intent.md`。当前只准备声音意图，后续服务手册未到，不自动调用旧narrate命令替代新声音，也不把它设为写稿前置。这些模块为原创草案，尚未经过指定UP语料和用户新题校准；Host操作仍遵守上述MCP边界。
+
+写个性化大纲时先按需读取 `../narralens-lib/lib/outline-composer.md`，再选 `../narralens-lib/lib/narrative-method-cards.md` 中适用方法。它们是有小样依据的原创方法卡，不是人格/声音克隆，也不表示用户已认可新稿。

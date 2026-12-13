@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Narralens NL-004.0｜只读盘点与黄金样本冻结</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#203338;font:16px/1.8 "Microsoft YaHei",sans-serif}a{color:#0b7467}header{padding:50px 5vw;background:#17362f;color:#f6f3e9;border-bottom:7px solid #87c4a2}h1{font-size:clamp(30px,4vw,49px);line-height:1.25;max-width:1000px;margin:14px 0}header p{color:#cfdfd5;max-width:1000px}.tag{display:inline-block;padding:4px 12px;border-radius:18px;background:#cee9d6;color:#164c35;font-size:13px}.amber{background:#f1dfaf;color:#705016}.red{background:#f0d9d2;color:#8c4033}nav{position:sticky;top:0;z-index:3;padding:11px 4vw;background:#fffffff2;border-bottom:1px solid #d0d9cf;display:flex;gap:18px;flex-wrap:wrap;font-size:14px}nav a{text-decoration:none}main{max-width:1370px;margin:auto;padding:18px 30px 70px}section{padding:28px 0;border-bottom:1px solid #d4d9cf;scroll-margin-top:90px}h2{font-size:28px}h3{font-size:22px}h4{font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{padding:22px;border:1px solid #d1dcd0;border-radius:13px;background:white}.card b{display:block;font-size:22px}.notice{padding:18px 24px;background:#e3eee2;border-left:5px solid #4f8465}.warn{background:#faf0d5;border-color:#a77f32}.table{overflow:auto}table{width:100%;border-collapse:collapse;background:white;font-size:14px}td,th{padding:13px;text-align:left;vertical-align:top;border-bottom:1px solid #dce2d8}th{background:#e3ece0}video{display:block;width:100%;max-height:650px;background:#101713;border-radius:12px}figure{margin:0}img{width:100%;height:auto;border-radius:9px}figcaption,.muted{font-size:13px;color:#5d7167}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#183329;color:#d6e4db;padding:20px;border-radius:10px;font-size:13px}code{overflow-wrap:anywhere;background:#e4e9df;padding:2px 5px}pre code{background:none}details{padding:16px;background:white;border:1px solid #d1dbce;border-radius:10px;margin:15px 0}summary{cursor:pointer;font-weight:bold}audio{width:100%}.btn{display:inline-block;padding:8px 14px;background:#225f49;color:white;border-radius:6px;text-decoration:none;margin:4px}svg{display:block;width:100%;height:auto}.status{font-size:13px}footer{font-size:13px;color:#65776c;padding:20px 0}@media(max-width:850px){main{padding:12px 16px}.grid{grid-template-columns:1fr}nav{position:static}td,th{min-width:140px}}@media print{nav{display:none}section{break-inside:avoid}body{background:white}}</style></head><body><header><small>NARRALENS · NL-004.0 · 2026.12.02</small><h1>先冻结真实基线，<br>再改文案、图解与声音。</h1><p>完整读取NL-004-Spec及审批结果。本轮只盘点真实能力、封存旧片对照和制定Ticket，不生成新创作候选，不写正式OpenFilm工程，不自动采用。</p><span class="tag">阶段0证据：GO交付</span> <span class="tag amber">人评与样本选段：待确认</span> <span class="tag red">正式采用 / 整片推广：NO-GO</span></header><nav aria-label="报告导航"><a href="#overview">结论</a><a href="#golden">90秒基线</a><a href="#map">真实代码地图</a><a href="#tts">TTS真实能力</a><a href="#comfy">Comfy工作流</a><a href="#dependency">三线依赖与架构</a><a href="#tickets">具体Ticket</a><a href="#resource">资源基线</a><a href="#decision">GO与NO-GO</a></nav><main><section id="overview"><h2>已完成哪些事</h2><div class="grid"><div class="card"><b>14 / 14</b><p>原规格包摘要匹配，Markdown、HTML、Schema、示例均已读；审批六项全部同意，原包未改。</p></div><div class="card"><b>27次只读GET</b><p>服务、公开OpenAPI与23类实际节点；三套工作流模型名可选。没有POST生成、模型加载或队列清理。</p></div><div class="card"><b>90秒 / 2700帧</b><p>旧片语义完整段截取与明示尾停，完整解码通过；原声截取部分逐字节一致。</p></div></div><p class="notice">可以准备A/B/C的候选合同与确定性素材；还不能据此执行新模型任务、正式采用或全片推广。本轮没有运行原生Renderer、浏览器、人评或完整pnpm check。</p><h3>影响实施的四个主要发现</h3><ol><li>ExplainerSceneCompiler尚无生产实现；现有conceptPage是静态frame()，NativeDraftAsset仅video/audio。</li><li>CosyVoice3 speed是声学时轴插值；style/emotion是软提示。公共API没有seed、SSML、精确逐词重音、取消或幂等key。</li><li>当前Schema会放过重复layer ID、不存在的reveal目标、越界帧、无音频的generated等反例；需先做兼容与语义校验。</li><li>对照原声整体约−19.5LUFS、真峰值+0.2dBTP；已记录风险，没有修音或包装为声音验收通过。</li></ol></section><section id="golden"><h2>黄金样本：旧片对照，不是新创作样片</h2><p>选择第一章制造业份额→小时产出→军事任务边界的三个完整段落。原片33.5–122.5秒，共89秒；末尾明确增加1秒末帧停留与PCM静音，成为90秒技术对照。段落选择和质量阈值仍待人评。</p><video controls preload="none" poster="golden-sample/baseline-1.jpg"><source src="golden-sample/baseline-90s.mp4" type="video/mp4">浏览器不能播放时请打开本地MP4。</video><p><a class="btn" href="golden-sample/baseline-90s.mp4">打开90秒对照</a> <a class="btn" href="golden-sample/baseline-subtitles.srt">独立字幕SRT</a> <a class="btn" href="golden-sample/selection.json">段落与范围</a> <a class="btn" href="golden-sample/source-media-manifest.json">素材/配音来源</a></p><details><summary>仅听原声基线</summary><audio controls preload="none" src="golden-sample/baseline-narration.wav"></audio><p>保留原有音色与演绎，未生成新声音；尾部1秒为封存静音。</p></details><div class="grid"><figure><img loading="lazy" src="golden-sample/baseline-1.jpg" alt="旧片90秒基线实际第5秒截帧"><figcaption>基线第5秒真实截图；不是新图解方案。</figcaption></figure><figure><img loading="lazy" src="golden-sample/baseline-2.jpg" alt="旧片90秒基线实际第42秒截帧"><figcaption>基线第42秒真实截图；不是新图解方案。</figcaption></figure><figure><img loading="lazy" src="golden-sample/baseline-3.jpg" alt="旧片90秒基线实际第80秒截帧"><figcaption>基线第80秒真实截图；不是新图解方案。</figcaption></figure></div><p class="notice warn">当前仍是SOURCE_ONLY离线片，未绑定正式project/snapshot/native clip。外部原素材约324MiB只锁Hash、不重复拷贝；PWT原工作簿已另存小型快照。UNIDO原PDF在所查输入目录未找到，保留URL与旧定位，A1需补齐精确来源存档。基线可独立播放，不是全资产可移植工程包。</p></section><section id="map"><h2>真实代码地图</h2><h2>NL-004.0 真实代码地图</h2>
+<p>B=<code>C:\workSpace\videoWorkLine\Narralens</code>；W=<code>C:\workSpace\videoWorkLine\Narralens-agents\main-integration</code>。<code>B/...</code>专指<code>B/docs/execution/chat-to-video-v1/inputs/china-us-2040</code>。源码已继承WIP，HEAD不是全部当前文件；以evidence文件摘要为本次读盘版本。</p>
+<div class="table"><table>
+<tr><th>实体/路径</th><th>实际状态</th><th>职责/限制</th></tr>
+<tr><td>B/.agents/skills/narralens-explainer/SKILL.md</td><td>既有试用</td><td>流程/数值比较静态SVG及点击揭示，非生产Compiler</td></tr>
+<tr><td>B/.agents/skills/narralens-explainer/scripts/render.py</td><td>既有试用</td><td>两类pilot格式，不接受NL004 SceneSpec，也不生成OpenFilm场景</td></tr>
+<tr><td>W/skills/narralens/SKILL.md</td><td>既有</td><td>入口、MCP与离线准备权限；不能代签用户决定</td></tr>
+<tr><td>W/skills/narralens-lib/lib/outline-composer.md</td><td>既有、需扩展</td><td>观点/方法/证据分层；尚无NL004三版本claim_diff实现</td></tr>
+<tr><td>W/skills/narralens-lib/lib/personal-outline.md</td><td>既有</td><td>个人观点和旁白准备</td></tr>
+<tr><td>W/skills/narralens-lib/lib/narrative-method-cards.md</td><td>既有</td><td>六位UP抽样方法，不是完整风格模型</td></tr>
+<tr><td>W/skills/narralens-lib/lib/visual-and-voice-intent.md</td><td>过时描述</td><td>仍写声音服务未来提供，应在C1改文档，不能当当前阻塞</td></tr>
+<tr><td>W/contracts/agent-driven-a.schema.json / W/src/contracts/agent-driven-types.ts</td><td>既有、闭合合同</td><td>ScriptParagraph只有paragraph_id/text；StoryboardShot含paragraph_id、asset_id、duration_frames、caption、concept_text；ArtifactContent仅Script/Storyboard</td></tr>
+<tr><td>W/src/host/creative/creative-service.ts</td><td>既有</td><td>创作内容/版本；新文案与Scene/Voice字段不可直接塞进闭合合同</td></tr>
+<tr><td>W/src/host/creative/fixed-workflow-service.ts</td><td>既有</td><td>复用Run阶段与审批，不创建第二工作流数据库</td></tr>
+<tr><td>W/src/host/agent-driven/local-asset-registry.ts</td><td>既有、需映射</td><td>本地注册kind仅video/audio；PNG/SVG不能假装已经可通过同一资产合同导入</td></tr>
+<tr><td>W/tools/personal-comfy.py</td><td>既有可复用</td><td>本地候选submit/collect/download、逐class查询、拒绝API节点；不采用、不承诺自动取消或统一GPU调度</td></tr>
+<tr><td>W/tools/inspect-local-comfy-design.mjs</td><td>只读设计脚本、路径假设有风险</td><td>从实施树dirname推导comfy工作流兄弟目录与本机实际根不同；不要直接执行其写报告流程</td></tr>
+<tr><td>Draqiva/app/api.py / contracts/openapi.json</td><td>既有且live核对</td><td>8090 HTTP；generate任务/读取结果与WAV；无公开seed/cancel/idempotency/capability专用路由</td></tr>
+<tr><td>Draqiva/app/domain.py / app/text.py</td><td>既有</td><td>真实输入枚举、软提示编译、显式pause与速度映射</td></tr>
+<tr><td>Draqiva/app/tasks.py / app/comfyui.py</td><td>既有</td><td>任务UUID随机seed、固定节点绑定、HTTP轮询、结果归档；这是已有外部服务台账，不新增Narralens Job DB</td></tr>
+<tr><td>Draqiva/contracts/cosyvoice3-binding.json / workflows/cosyvoice_voiceover_api.json</td><td>既有</td><td>五节点图、参数与output_node7；版本cosyvoice3-narration-1</td></tr>
+<tr><td>Draqiva/.p0-comfy/custom_nodes/draqiva_p0_audio/__init__.py</td><td>既有实际节点</td><td>引用音色+instruction零样本合成、分段静音、统一响度；不是SSML引擎</td></tr>
+<tr><td>/mnt/c/ComfyUI-aki-v2/ComfyUI/custom_nodes/comfyui_fl-cosyvoice3/cosyvoice/cli/model.py</td><td>既有模型实现</td><td>CosyVoice3Model.token2wav约424行：speed通过mel线性插值，不等于语义节奏控制</td></tr>
+<tr><td>B/.../full-film-preparation/produce-full-voice.py</td><td>既有离线脚本</td><td>&lt;=100字语义分组；AI/PWT等spoken_text替换；调用现有pilot及真实服务</td></tr>
+<tr><td>B/.../full-film-preparation/align-full-voice.py</td><td>既有离线脚本</td><td>SenseVoice CPU、VAD3000ms；ASR片段锚点+字符插值，不是forced alignment</td></tr>
+<tr><td>/mnt/c/workspace/navia/.navia/asr/models/funasr-sensevoice-small-q8</td><td>既有文件</td><td>现有可执行程序、q8 GGUF及VAD；本轮未加载或推理</td></tr>
+<tr><td>W/src/host/render/native-draft-plan.ts</td><td>既有</td><td>校验Script/Storyboard、30fps、旁白必须覆盖总帧及字幕范围</td></tr>
+<tr><td>W/src/host/render/native-draft-assembler.ts</td><td>既有</td><td>类PinnedNativeDraftAssembler；只写保护根之外的stage，输出film.html/场景/VTT/rights。conceptPage当前静态frame()，不是动态图解</td></tr>
+<tr><td>W/src/host/render/assembly-ports.ts</td><td>既有</td><td>NativeDraftAsset.kind为video/audio，NativeDraftRequest接既有Script/Storyboard；新图解必须做明确合同适配</td></tr>
+<tr><td>W/src/host/render/native-renderer.ts / openfilm-render-worker.mjs</td><td>既有</td><td>固定OpenFilm、独立子进程、资源/取消控制；本轮不运行</td></tr>
+<tr><td>W/src/host/projects/project-coordinator.ts</td><td>既有</td><td>ProjectQueue、recovery gate、锁、journal/commit、revision/snapshot/outbox；唯一正式采用边界</td></tr>
+<tr><td>W/src/host/agent-driven/created-source-adoption-service.ts / created-source-change-service.ts</td><td>既有</td><td>受控原生SOURCE_ONLY→采用/修改；D阶段复用，不另起提交系统</td></tr>
+<tr><td>W/src/host/projects/revision-store.ts</td><td>既有</td><td>node:sqlite、事务、事实、outbox；本轮不打开数据库或写表</td></tr>
+<tr><td>ExplainerSceneCompiler / VoiceTimingAdapter / ComfyImagePort</td><td>未实现</td><td>在实施src/contracts中搜索无实现；不能把架构图、Skill和API transport当已接线</td></tr>
+<tr><td>B/.../full-film-preparation/render-full-film.py</td><td>既有离线交付脚本</td><td>FFmpeg分片、全屏48%暗蒙板、ASS、拼章及连续解码；非第二个新增生产Renderer，不把它升级成旁路正式采用</td></tr>
+</table></div>
+<p>源码定位不等于运行验收；本轮只有只读HTTP、Schema探针与旧片截取/解码。未执行pnpm check、原生render、工作台采用或模型生成。</p><p class="muted"><a href="01_CODE_MAP.md">阅读原始Markdown</a></p></section><section id="reuse"><h2>复用与差距</h2><h2>复用清单与差距</h2>
+<div class="table"><table>
+<tr><th>能力</th><th>可直接复用</th><th>必须补齐，不能假设</th></tr>
+<tr><td>文案</td><td>现有outline-composer、观点/来源、paragraph/utterance ID</td><td>三版本同claim集合、意义diff、自然语言人工评审；旧声音描述更新</td></tr>
+<tr><td>图解</td><td>现有SVG试用、原生page clip、固定frame(t)渲染能力</td><td>NL004 Schema语义检查、三个recipe、Compiler、源码/元素可编辑性实证</td></tr>
+<tr><td>配音</td><td>已授权本人音色、真实Draqiva API、短语义段任务</td><td>能力快照与unsupported映射；随机seed混杂；三候选听审；音量/真峰值QA</td></tr>
+<tr><td>Comfy</td><td>既有personal-comfy transport、Qwen/H3图像模板、任务结果追踪</td><td>真实参考输入、逐模板版本/模型/节点绑定、资源峰值、取消与超时责任；本轮仅元数据验证</td></tr>
+<tr><td>对齐</td><td>SenseVoice CPU及现有锚点算法、同源字幕</td><td>库化只封装既有算法；真实音频hash驱动更新；字符插值不称逐字准确</td></tr>
+<tr><td>原生组装</td><td>PinnedNativeDraftAssembler、DraftWorkspace、VTT、rights</td><td>既有资产仅video/audio；新PNG/SVG/图层怎样进同一stage必须先定兼容映射</td></tr>
+<tr><td>正式采用</td><td>现有Coordinator、impact、locks、prepared-source、revision/snapshot</td><td>当前长片没有正式项目/clip绑定；D阶段取得真实ID，不能凭章节名造ID</td></tr>
+<tr><td>渲染</td><td>现有NativeRenderer与固定上游</td><td>不引入Remotion，不把离线FFmpeg当新最终渲染系统；frame(t)确定性动画与原生编辑需实证</td></tr>
+</table></div>
+<h3>架构修订结论</h3>
+<p>保留唯一正式工程/时间线/Job数据库。A/B/C先生成候选文件和manifest，不成为新的生产事实权威。新字段必须经过既有闭合合同的版本化兼容设计，不能把NL004示例直接POST到现有ArtifactContent。</p>
+<p>“SVG源可编辑”与“工作台可逐元素编辑”分别验。现有conceptPage静态，frame()为空；能装载HTML不代表已有reveal动画。Compiler仅生成OpenFilm场景，不另建播放器/渲染器/时间线。图片资源也未被当前NativeDraftAsset自动支持，应先选原生页面自含图形或明确媒体绑定路径并做测试。</p>
+<p>Draqiva已有外部台账继续作为provider回执；Narralens只在现有Job/产物事实中引用task_id/prompt_id，不复制一套新调度表。capability snapshot由桥接层审计形成，不假造Draqiva的capability API。</p>
+<p>当前Spec是输入设计，不覆盖旧权威合同。文档与Schema状态集合、pace单位等勘误列于Ticket，原包14项字节保持不变。</p><p class="muted"><a href="02_REUSE_AND_GAPS.md">阅读原始Markdown</a></p></section><section id="sample-doc"><h2>冻结范围与Hash</h2><h2>90秒黄金样本冻结</h2>
+<p>冻结的是<strong>旧片技术对照基线</strong>，不是新的创作样片，也不等于用户认可黄金段落或质量分数。</p>
+<ul>
+<li>内容：c01-p02/p03/p04，c01-u06..u19；制造业份额→小时产出→工业规模与军事任务不能混为一谈。</li>
+<li>原片范围：第一章帧[1005,3675)，33.5–122.5秒，完整89秒。</li>
+<li>对照基线：原范围 + 30帧末帧停留/1秒PCM静音，形成2700帧、90秒。衔接处理明示，不称原片本来有完整90秒语义范围。</li>
+<li><code>baseline-90s.mp4</code>：1920×1080/30fps，完整实际解码2700帧。</li>
+<li><code>baseline-narration.wav</code>：24kHz/mono/PCM16，2160000样本；前89秒与原章节相同范围逐字节一致。</li>
+<li>原文3段、14句、30条单行字幕及来源、镜头、原声音task与ASR回执保留。末帧停留延续最后字幕1秒，不代表多说了1秒话。</li>
+<li>原章节SHA256：<code>c20a292a871f1a46abb8941503203f7a3eaf53d1edd83bce894ffee58a0d972a</code>。</li>
+<li>样本影片SHA256：<code>8fed76056e5375521cf4c1ffa505bdd2d25450aa70536a514d9c35c94609f4f5</code>。</li>
+<li>样本原声SHA256：<code>7bb194ea9dc7e4c1f502650acece6c5772216c95eb99b23536f6eca401b7fbc6</code>。</li>
+</ul>
+<p>原数据：2024 UNIDO估计MVA份额，与2023 PWT派生小时产出，年份/分母不能混用。PWT已有复算结果及工作簿摘要保留；本轮未重新核查统计事实。机制性无source的框架断言在claim-source-audit标待分类/补证，不偷偷标verified。</p>
+<p>完整原章、原全片、渲染plan/脚本与媒体引用已锁hash。9个原素材文件等共约324.4MiB外部输入不重复拷贝，当前均存在且摘要匹配；完整源复现仍依赖这些本地原件，非可携带全资产包。此90秒审看文件独立可播。</p>
+<p>无正式project_id/snapshot_id/native_clip绑定，selection.json明确UNBOUND_SOURCE_ONLY；D阶段需用真实Host读取范围，不制造ID。</p>
+<p>声音测量：89秒语音+1秒尾静音的整体I约−19.5LUFS，LRA4.6LU、真峰值+0.2dBTP。真峰值超0是已记录的风险，不等于已证明听到了爆音或样本值削波。本轮不归一化或修音；后续C5单列目标与真峰值控制。</p>
+<p>样本段落、拟议评分阈值与主要演绎仍待人工评审；字节冻结不能代替质量批准。</p><p class="muted"><a href="03_GOLDEN_SAMPLE.md">阅读原始Markdown</a></p></section><section id="tts"><h2>TTS真实能力</h2><h2>TTS Provider Capability Matrix</h2>
+<p>证据：evidence/live-readonly-api.json、node-module-fingerprints.json、protected-code-before.json；底层实现文件见代码地图。结构支持、代码路径、实际听感为三种不同证据。</p>
+<div class="table"><table>
+<tr><th>能力</th><th>公共映射</th><th>证据与真实支持</th><th>下阶段规则</th></tr>
+<tr><td>本人音色</td><td>voice_id + 已授权reference</td><td>API与完整片历史产物证明可用；本轮未合成；supported_existing</td><td>不重注册/不覆盖声档；继续仅本地授权用途</td></tr>
+<tr><td>语速档</td><td>delivery.speed=slow/normal/fast → 0.9/1/1.1</td><td>真实API/编译/节点字段均可见；底层mel时轴插值；supported_acoustic_timescale_not_prosody</td><td>不把任意pace_target直接下发；默认1.0，速度效果需听审</td></tr>
+<tr><td>风格/情绪</td><td>style/emotion/extra_instruction → instruction文本</td><td>真实软提示管线；无本轮参数效果试听；soft_hint_unverified_effect</td><td>保留意图和实际请求，不签精确情绪控制</td></tr>
+<tr><td>行间隔</td><td>pause_policy natural/strict/minimal → .15/0/.05s</td><td>源码构造Silence；strict=0不消除模型内部所有停顿；supported_inserted_gap</td><td>按语义块，不按每条字幕断开</td></tr>
+<tr><td>显式停顿</td><td>script.format=light_markup + [pause=1..10000ms]</td><td>API解析并下发[pause秒]，实际节点插入Silence；supported_nonverbal_gap</td><td>VoiceDirection前后停顿可映射拼接层，须记录，不篡改narration_text</td></tr>
+<tr><td>逐词重音</td><td>无强类型字段</td><td>只能尝试软提示；没有强度/位置保证；unsupported_precise; optional_soft_hint</td><td>文本范围先校验；保留unsupported而非伪造成功</td></tr>
+<tr><td>能量/响度</td><td>无energy参数；节点统一响度归一化</td><td>目标-16LUFS或RMS近似，峰值限制会降低实际响度；unsupported_semantic_energy</td><td>energy仅导演意图；本次基线-19.5LUFS/+0.2dBTP，不能当合格证明</td></tr>
+<tr><td>发音覆盖/音素/音高</td><td>无公开phoneme/pitch/lexicon接口</td><td>当前生产脚本有AI/PWT等spoken_text规范化；unsupported_native</td><td>显式alias适配须保持文案/字幕原文与语义，不伪造SSML支持</td></tr>
+<tr><td>SSML</td><td>无SSML格式，只有plain_text/light_markup</td><td>OpenAPI与parser无SSML分支；unsupported</td><td>拒绝或列替代，不将XML直接送去朗读</td></tr>
+<tr><td>随机种子</td><td>API无seed；task UUID派生节点seed</td><td>内部确有seed，但每次请求变化；not_publicly_controllable</td><td>三候选记录seed；不把差异全部归因语气。若要因果实验另作受控provider合同</td></tr>
+<tr><td>取消</td><td>无公共cancel路由</td><td>Narralens既有pilot有外部prompt级取消措施，不等于Draqiva自身保证；not_public_api</td><td>复用已核prompt协作取消，拒绝全局interrupt；晚到结果留候选，不自动采用</td></tr>
+<tr><td>幂等/重试</td><td>无公共idempotency_key</td><td>Draqiva可跟踪同prompt未知响应；客户端重POST仍可能重复；not_public_api</td><td>复用现有submission-intent与回执；超时未知先查同task/prompt，不盲重提</td></tr>
+<tr><td>能力发现</td><td>无专门capability路由</td><td>可GET openapi/health和节点schema；bridge_audit_only</td><td>本轮matrix快照必须绑定代码/模板/节点摘要</td></tr>
+<tr><td>音频/对齐结果</td><td>WAV/result/hash/duration；无word timestamps</td><td>API返回有效WAV与sample信息；audio_supported_alignment_external</td><td>SenseVoice独立测时，不能伪造provider词时间戳</td></tr>
+</table></div>
+<p>API关键路由：GET /health、/health/comfyui、/openapi.json；POST /api/v1/voiceover/generate；GET /api/v1/tasks/{task_id}、/result、/audio。POST本轮全部未调用。</p><p class="muted"><a href="04_TTS_PROVIDER_CAPABILITY_MATRIX.md">阅读原始Markdown</a></p></section><section id="comfy"><h2>Comfy工作流</h2><h2>ComfyUI Workflow Inventory</h2>
+<p>本轮27个只读GET，均返回成功；3套主workflow的逐class节点均存在，配置模型名在运行时loader可选项中。没有提交prompt、加载模型、出图或卸载模型。之前全量/object_info超时不等于节点缺失；本轮复用已有逐class查询方法。</p>
+<div class="table"><table>
+<tr><th>Workflow</th><th>实际输入</th><th>实际输出</th><th>当前结论</th></tr>
+<tr><td>Draqiva cosyvoice_voiceover_api</td><td>node4 reference WAV；node5 reference_text/script/speed/line_gap/seed；node3 Fun-CosyVoice3-0.5B</td><td>node7单WAV/audio/draqiva；node6试听引用</td><td>已有历史配音成功，当前节点存在；本轮无生成</td></tr>
+<tr><td>comfy-reference-assets Qwen Image2.1</td><td>LoadImage101真实参考；TextEncodeQwenImage21 node5提示词/负向；Unet2、CLIP3、VAE4；KSampler8 seed</td><td>SaveImage10的PNG引用</td><td>权重名/节点存在；模板为参考图流程，select_reference_image.png是假输入占位，不能直接宣称可运行</td></tr>
+<tr><td>comfy-reference-assets MiniMax H3 Image</td><td>LoadImage101等参考；UNET2、CLIP3、VAE4；Conditioning/Noise/LCM/Scheduler等</td><td>SaveImage10的PNG引用（以保存图节点原图为准）</td><td>权重名/节点存在；重模型与共享GPU，尚未做兼容/资源/真实结果测试</td></tr>
+</table></div>
+<p>精确node ID、I/O字段、参数、workflow SHA在evidence/comfy-workflows.json；23个实际模块文件hash在node-module-fingerprints.json，ComfyUI为0.46.0、Python3.12.10、PyTorch2.9.0+cu130。节点没有统一版本字段，以模块字节和core版本作为此次快照，不能据此保证部署完全可复现。</p>
+<p>Qwen配置：qwen-image-2.1-Q6_K.gguf、qwen3vl_8b_bf16.safetensors、qwen_image_2.1_vae_bf16.safetensors。</p>
+<p>H3配置：minimax_h3_image_pruned_int8_convrot.safetensors、qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors、minimax_h3_image_vae_fp16.safetensors。H3 UNET文件约20.98GB，不代表它的实际显存峰值。大权重本轮只stat元数据，没有重新全量hash或加载。</p>
+<p>UnetLoaderGGUF本机实际python_module为custom_nodes.ComfyUI-Workflow-Encrypt-master，不应按惯例假定是另一个GGUF插件；已记录实际模块hash，B4使用前固定真实实现。</p>
+<p>另外6套已有H3视频、Wan I2V、RIFE/超分/SeedVR2工作流只登记路径/摘要/节点类，未做runtime验证，见additional-video-workflows-deferred.json。不扩展成当前golden的前置任务。</p>
+<p>优先一个模板：先做SVG/HTML + 可编辑手绘；如确有插画理解任务，再选Qwen参考流程做短/低分辨率候选实测。没有合适参考输入或资源预算时，不伪造空参考、不换远程收费节点。H3仅后备，当前不批准重型运行。</p>
+<p>Comfy只生成无事实文字的概念插画，数字、中文图表标签、箭头与来源叠在确定性层；记录AI生成标识。队列为空不等于GPU空闲，本次GPU利用率61%。取消/超时只针对自有prompt，禁止全局interrupt或清理其他项目。</p><p class="muted"><a href="05_COMFYUI_WORKFLOW_INVENTORY.md">阅读原始Markdown</a></p></section><section id="dependency"><h2>三线依赖与架构</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 500" role="img" aria-label="三线候选共用文案ID、实际声音时序与现有原生采用链"><defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7" fill="#53856b"/></marker></defs><rect width="1230" height="500" rx="14" fill="#eef2e8"/><g fill="none" stroke="#53856b" stroke-width="3" marker-end="url(#a)"><path d="M270 90H335"/><path d="M570 90H635"/><path d="M870 90H935"/><path d="M270 270H335"/><path d="M570 270H635"/><path d="M870 270H935"/><path d="M1050 135V225"/><path d="M1050 135V180H750V225"/></g><g font-family="Microsoft YaHei,sans-serif"><rect x="35" y="45" width="235" height="90" rx="10" fill="#fae8b8" stroke="#799584"/><text x="49" y="81" font-size="19" fill="#183e30">文案 revision</text><text x="49" y="111" font-size="13" fill="#4b6353">既有ID；新diff/绑定待加</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="335" y="45" width="235" height="90" rx="10" fill="#fae8b8" stroke="#799584"/><text x="349" y="81" font-size="19" fill="#183e30">VoiceDirection</text><text x="349" y="111" font-size="13" fill="#4b6353">候选能力映射，待实现</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="635" y="45" width="235" height="90" rx="10" fill="#d7e7d6" stroke="#799584"/><text x="649" y="81" font-size="19" fill="#183e30">真实音频</text><text x="649" y="111" font-size="13" fill="#4b6353">Draqiva，实际hash/时长</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="935" y="45" width="235" height="90" rx="10" fill="#d7e7d6" stroke="#799584"/><text x="949" y="81" font-size="19" fill="#183e30">ASR / 字幕</text><text x="949" y="111" font-size="13" fill="#4b6353">既有锚点，非逐字强制对齐</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="35" y="225" width="235" height="90" rx="10" fill="#d7e7d6" stroke="#799584"/><text x="49" y="261" font-size="19" fill="#183e30">数据 / 来源</text><text x="49" y="291" font-size="13" fill="#4b6353">原事实与推断明确区分</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="335" y="225" width="235" height="90" rx="10" fill="#fae8b8" stroke="#799584"/><text x="349" y="261" font-size="17" fill="#183e30">VisualPlan / SceneSpec</text><text x="349" y="291" font-size="13" fill="#4b6353">候选规格与语义校验待加</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="635" y="225" width="235" height="90" rx="10" fill="#fae8b8" stroke="#799584"/><text x="649" y="261" font-size="16" fill="#183e30">ExplainerSceneCompiler</text><text x="649" y="291" font-size="13" fill="#4b6353">待新增薄适配，不造Renderer</text></g><g font-family="Microsoft YaHei,sans-serif"><rect x="935" y="225" width="235" height="90" rx="10" fill="#d7e7d6" stroke="#799584"/><text x="949" y="261" font-size="19" fill="#183e30">现有原生stage</text><text x="949" y="291" font-size="13" fill="#4b6353">Assembler / frame(t)接线待验</text></g><g font-family="Microsoft YaHei,sans-serif" fill="#244c3b"><text x="30" y="403" font-size="20">候选预览 → 人工质量评审 → 唯一ProjectCoordinator受控采用 → 重开/修改/再导出</text><text x="30" y="449" font-size="15">绿色为已有能力/事实，黄色为待实现候选职责；没有新时间线、Job数据库或Remotion最终渲染链。</text></g></svg><h2>三线依赖与目标架构修订</h2>
+<h3>当前真实边界</h3>
+<p>旧长片：Codex/准备脚本→Draqiva真实声音→SenseVoice锚点→PIL/SVG图层→既有FFmpeg审片脚本→离线影片。</p>
+<p>产品底座：MCP→CreativeService/固定Run→既有Job/素材/原生stage→NativeRenderer/OpenFilm；正式采用经ProjectCoordinator。此旧片尚无正式原生项目绑定。</p>
+<h3>共同契约</h3>
+<p>旧Script/Storyboard/Asset合同闭合；新NL004段落字段/SceneSpec/VoiceDirection作为候选格式先设计兼容映射。保留现有c01-p02等ID；新的audit:claim只是审计别名，不作为生产claim_id。paragraph/shot/native clip不是一一对应。所有reveal用相对整数帧；fps_ref须能解析到当前30fps，不以浮点秒累积。</p>
+<pre>flowchart LR
+ N[文案revision与claim/source] --&gt; V[VoiceDirection候选与能力快照]
+ V --&gt; A[真实音频hash与实测时长]
+ A --&gt; T[SenseVoice锚点/字幕映射]
+ N --&gt; S[解释意图/VisualPlan]
+ D[数据source revision] --&gt; S
+ S --&gt; L[SceneSpec/图层源]
+ T --&gt; L
+ L --&gt; P[现有原生stage/Assembler]
+ A --&gt; P
+ P --&gt; R[现有NativeRenderer/OpenFilm预览]
+ R --&gt; H[人工质量评审]
+ H --&gt; C[现有Coordinator受控采用]
+ C --&gt; E[重开编辑与再次导出]</pre>
+<p>图为依赖与验收路径；不代表相关新接口已实现。预览不自动采用，采用成功才写revision/snapshot。D阶段还须验证真正的再导出，不能用离线审片替代。</p>
+<h3>最小新增职责</h3>
+<ul>
+<li>A：扩展现有文案Skill；候选Narration/Claim/Source侧录与意义diff，不建新内容数据库。</li>
+<li>B：新增薄ExplainerSceneCompiler适配器，把经校验SceneSpec变成OpenFilm page/frame(t)及可编辑源。复用DraftWorkspace/Assembler，不新增render API或Remotion。</li>
+<li>C：优先从既有Voice脚本提取可复用测时/对齐与能力映射，而非先造通用VoiceTiming服务。ComfyImagePort名称也只是对既有transport的拟议封装，不预先搭服务壳。</li>
+<li>D：沿现有prepared-source/approval/impact/locks/Coordinator采用；不增加project_transaction第二状态机。</li>
+</ul>
+<h3>失效传播</h3>
+<div class="table"><table>
+<tr><th>改动</th><th>必须失效</th><th>应复用</th></tr>
+<tr><td>只改文案表达且含义不变</td><td>对应声音、对齐、字幕与语义相关图解需重验</td><td>仍适用素材与已核数据</td></tr>
+<tr><td>meaning_change=true</td><td>上述依赖 + 内容批准</td><td>不静默继承旧批准</td></tr>
+<tr><td>只改VoiceDirection</td><td>对应音频；波形改变仍重新ASR核对</td><td>narration revision、无关图片/数据</td></tr>
+<tr><td>音频时长改变</td><td>字幕/reveal/镜头边界与消费者；遇锁提示冲突</td><td>无关章节及不依赖时长的矢量源</td></tr>
+<tr><td>只改图解样式</td><td>对应scene/预览/输出</td><td>旁白、ASR、字幕与未改Comfy图片</td></tr>
+<tr><td>数据/source变更</td><td>对应图表/SceneSpec/相关批准</td><td>无关场景</td></tr>
+</table></div>
+<p>hash包含文案/VoiceDirection/音频/对齐/数据/SceneSpec以及workflow/model版本。相同duration不意味着能复用旧语音锚点；单纯style变化不应触发整片图像再生成。候选状态不允许自行声称approved/adopted；真实回执决定采用。</p><p class="muted"><a href="06_DEPENDENCIES_AND_ARCHITECTURE.md">阅读原始Markdown</a></p></section><section id="tickets"><h2>具体Ticket</h2><h2>NL-004A/B/C 具体实施Ticket（本轮未实施）</h2>
+<p>唯一主阶段仍NL-004；A/B/C是已批准子线，不新增平行项目编号。原NL-005声音工作归入本次C；本Spec的NL-005为六章推广，NL-006/007审改/最终交付仍保留。正式机器计划旧字段不得被当作本轮已实施；开发前用此映射同步，不静默删掉历史证据。</p>
+<p>MAIN Codex先冻结共享兼容方案；之后可按文件边界并行候选，但生产闭包单writer、GPU重任务串行。独立只读审查集中在共享合同与D集成出口，不把每个小Ticket做多轮模块外审。</p>
+<div class="table"><table>
+<tr><th>Ticket</th><th>具体范围/路径（W为实施树）</th><th>可验证出口</th><th>依赖与限制</th></tr>
+<tr><td>NL-004A1 合同/ID映射</td><td>现有agent-driven-a.schema.json的Script/Storyboard边界评估，先在候选区写Narration/Claim/Source格式及映射；草稿仅为输入，不覆盖原合同</td><td>旧样本仍通过；新增字段不能偷偷进入闭合payload；标明原ID、审计别名、来源hash与状态权威</td><td>所有生产合同修改先做兼容设计；不建第二内容库</td></tr>
+<tr><td>NL-004A2 文案候选</td><td>复用skills/narralens-lib/lib/outline-composer.md；给冻结3段产clear/conversational/tension</td><td>最多三版，同claim集合/结论边界；保留自然朗读稿和审计层</td><td>A1；只候选，不生成整片</td></tr>
+<tr><td>NL-004A3 差异与QA</td><td>新增小型候选检查器，输出claim_diff/meaning_change、无来源数字/引语/因果、重复/长句诊断</td><td>删改事实、把推测改确定、虚构亲历均能被标出；机器不签人味</td><td>A2；问题/分析不强迫伪造source，明确分类</td></tr>
+<tr><td>NL-004A4 人评</td><td>用本轮90秒段落对照原稿与候选，记录用户选版/修改</td><td>六维评分和语义变化确认，锁定新文案hash</td><td>无用户选择不伪造approved；拟议平均≥4/可信度≥4仍待冻结</td></tr>
+<tr><td>NL-004B1 解释计划</td><td>扩展B/.agents/skills/narralens-explainer，不重做整套Skill；选compare/causal/concept三场景</td><td>每镜有理解任务、证据/边界、1–3方案、揭示顺序</td><td>A1；现有pilot仅flow/comparison</td></tr>
+<tr><td>NL-004B2 Schema+语义校验</td><td>候选区修订SceneSpec草案与validator，再确定合同接入；原Spec包不改写</td><td>唯一层ID/目标存在、0&lt;=frame&lt;duration、排序、30fps、相对范围、事实/数据绑定、状态回执均校验</td><td>A1；针对本轮schema-probes反例打红；不新建Job</td></tr>
+<tr><td>NL-004B3 确定性recipe</td><td>复用SVG/HTML试用，因果链、真实比较与手绘概念源；可按需Plot/Excalidraw</td><td>来源/单位/年份正确；每步一理解动作，源码可改；至少三类</td><td>B1/B2；无数据不画预测曲线</td></tr>
+<tr><td>NL-004B4 本机图像候选</td><td>仅当有理解收益时复用tools/personal-comfy.py + 一套已核模板；先Qwen，H3后备</td><td>真参考图/提示/seed/模型/节点/version/hash、成功输出与实测资源；AI标识；按prompt取消</td><td>GPU预算未实测→NO-GO执行；可用手绘满足概念资产出口，不等待重模型</td></tr>
+<tr><td>NL-004B5 原生Compiler</td><td>W/src/host/render/explainer-scene-compiler.ts（拟新增薄适配）+ native-draft-assembler/plan/ports的最小兼容扩展</td><td>既有frame(t)渲染同一scene；层名和源映射稳定；实际验证工作台编辑，不能仅凭SVG源声称逐元素编辑</td><td>B2/B3；现有资产kind仅video/audio，先证明图像/源绑定方案；不新增Renderer</td></tr>
+<tr><td>NL-004B6 视觉QA</td><td>安全区/单行字幕/前景层级/实际揭示时序/本机字体；只渲染所选范围</td><td>无溢出遮挡；观众能说出关系；源/preview/manifest同版</td><td>B5及C4实际时间；浏览器8GiB门槛不可绕过</td></tr>
+<tr><td>NL-004C1 能力映射</td><td>复用Draqiva真实API、本轮matrix；更新visual-and-voice-intent过时描述；定义VoiceDirection映射</td><td>soft_hint/unsupported/真实支持区分；不发送SSML/任意浮点pace/虚构cancel字段</td><td>A1；不修改邻项目provider合同来假装已有能力</td></tr>
+<tr><td>NL-004C2 VoiceDirection候选合同</td><td>定pace单位/基准、字符范围与同字重复歧义、能力快照hash、产物必需条件与状态</td><td>无真实音频不能generated；模型结果不等于approved/adopted；文案与声音revision分离</td><td>C1；共享状态rendered/cancelled归属先决议</td></tr>
+<tr><td>NL-004C3 三演绎候选</td><td>同一选定语义段，neutral/explanatory/reflective等三版，复用本人音色和现有短任务</td><td>至少两版有实际可听差异，盲听记录；保留seed并披露混杂，不能据三次随机结果证明参数因果</td><td>A4/C2；不改正文来假装重音，暂不重整90秒声音</td></tr>
+<tr><td>NL-004C4 对齐回流</td><td>从现有align-full-voice.py封装测时/锚点输入输出；复用SenseVoice CPU</td><td>音频hash变更重测；cue/reveal全在整数帧内，不把字符插值称强制对齐</td><td>C3；不新建第二时间线</td></tr>
+<tr><td>NL-004C5 音频与依赖QA</td><td>按既有WAV/ffmpeg工具核响度/真峰值/拼接/ASR/取消晚到结果；做小型依赖规则</td><td>本轮+0.2dBTP问题明确处理；拟议−16LUFS附近与≤−1dBTP须先核现有规范并人审；单段替换只影响消费者</td><td>C4；不要因样本平均响度差异全片归一化；模型内归一化不替代最终测量</td></tr>
+<tr><td>NL-004D1 集成前绑定</td><td>读取真实Host项目、clip、revision/snapshot；绑定所选段，确认meaning_change与候选批准</td><td>不把c01-sXX当真实clipID，不造impact/approval</td><td>A4/B6/C5；正式采用前NO-GO</td></tr>
+<tr><td>NL-004D2 90秒闭环</td><td>复用现有prepared-source/Coordinator/locks/impact/NativeRenderer</td><td>一次真实采用revision+1；render、close/reopen、改一层/一句、rerender；无关素材不重生成</td><td>禁止绕过Coordinator；原片保留；集成人验后才NL-005推广</td></tr>
+</table></div>
+<h3>顺序与停点</h3>
+<p>1. A1 + B2/C2合同映射先完成；A2/B1/C1可共享只读输入并行准备。</p>
+<p>2. A候选先选定，B确定性图解同步推进；C只用选定文字试听，避免重做。</p>
+<p>3. 本机生成和原生预览按资源门运行；未满足时做确定性源/手绘，不盲试模型。</p>
+<p>4. A/B/C候选人验后才进入D；D通过再逐章推广，不一次性重制21分钟。</p>
+<p>GO只意味着可准备这些Ticket，不代表本轮已开始实施、用户已选段、模型已就绪或正式采用获准。</p><p class="muted"><a href="07_IMPLEMENTATION_TICKETS.md">阅读原始Markdown</a></p></section><section id="tests"><h2>测试与人工评审</h2><h2>测试与人工质量评审方案</h2>
+<h3>本轮实际执行</h3>
+<ul>
+<li>Spec14项SHA检查通过；审批原JSON保留。</li>
+<li>27个只读API GET成功；23类节点元数据与3图模板检查，配置权重名可选；无模型推理。</li>
+<li>草稿Schema10个探针：两个示例通过，未知顶层字段拒绝；重复层ID/不存在目标/越界帧/缺source/无输出generated等被草稿放过，明确是待修缺口，不冒充门禁通过。</li>
+<li>90秒样本完整解码2700帧、WAV2160000样本、原声范围字节一致、3张真实截帧、字幕范围与文本保存；原全片SHA复核。</li>
+<li>EBU R128测量保留实际−19.5LUFS/+0.2dBTP；不是音频质量PASS。</li>
+<li>受保护核心/Skill/服务源与Spec保持字节不变；未运行全量pnpm check、工作台/原生渲染、浏览器、TTS、生图、人评。</li>
+</ul>
+<h3>下阶段自动化</h3>
+<div class="table"><table>
+<tr><th>线</th><th>有价值的反例/行为测试</th><th>既有回归复用</th></tr>
+<tr><td>A</td><td>数据年份/引用/因果边界变化必须产生diff；用户锁定原话不可静默改；不得自造经历；未知字段不被剥掉放行</td><td>agent-driven合同/CreativeService相关测试；旧Script/Storyboard仍有效</td></tr>
+<tr><td>B</td><td>重复layer_id、dangling target、frame==duration、无效fps、无数据事实图、无来源数字、motion非确定性、字体溢出</td><td>native-draft.test.ts / native-draft-real-render.test.ts / native-renderer.test.ts；真实frame(t)与原生编辑单样段</td></tr>
+<tr><td>C</td><td>unsupported参数不下发、不被念出；不同音频hash即失效；同duration不同词时序也重算；重复词重音定位；晚到结果不能采用</td><td>process/test_personal_comfy.py；既有WAV检测和SenseVoice receipts；当前provider不扩充假接口</td></tr>
+<tr><td>依赖</td><td>只改色彩不重TTS/Comfy；voice-only不改正文revision；meaning变更撤销旧内容批准；锁定镜头不被时长更新覆盖</td><td>现有impact/locks/controlled-recovery/created-source测试</td></tr>
+<tr><td>D</td><td>真ID、真adoption、revision只+1、冲突拒绝、关服重开一致、改一处再导出</td><td>project-coordinator.test.ts、host-coordinator-integration.test.ts及现有production-delivery集成范围</td></tr>
+</table></div>
+<p>生产代码没有变更的阶段不反复跑完整1000项；共享合同或采用链改变时再跑相应依赖闭包及最终完整check/build。模型推理与重型渲染串行，预算不足就保留NOT_RUN。</p>
+<h3>人工评审</h3>
+<p>先核对本轮选段是否适合作为质量对照，不要求把旧样本评为合格。后续A：自然度、逻辑推进、具体程度、观点辨识、可信度、朗读顺畅，1–5分；平均≥4且可信度≥4仅拟议。</p>
+<p>B：分别看因果机制、真实数据比较、手绘/Comfy概念资产；问“画面解释了什么关系”，而不是“颜色好不好看”。核数字/分母/年份、是否误把隐喻当纪实；区分源码可改与工作台实际元素可改。</p>
+<p>C：同文三候选匿名顺序试听，一次一个音源；分别评自然/停顿/重音/克制/读稿感/过度表演。记录不同seed，盲听是偏好评估，不是单参数因果实验证明。音色身份沿用已认可声档，不要求重新录音。</p>
+<p>D：在工作台播放选定范围，提出一项修改；确认声音/字幕/图层同步、旧片保留、无关段不重做；关服重开后再次导出。只有用户明确反馈可签人验，Agent评分不代签。</p>
+<p>拟议评分、段落选择、声音方向由未来真实评审冻结，本轮仅样本字节冻结。所有待审入口给Windows路径。</p><p class="muted"><a href="08_TEST_AND_HUMAN_REVIEW.md">阅读原始Markdown</a></p></section><section id="resource"><h2>资源基线</h2><h2>本地资源基线与边界</h2>
+<p>时间：2026-12-02T14:14:22.577013+00:00。这些是共享整机瞬时值，不是某个模型的独占峰值或未来准入保证。</p>
+<div class="table"><table>
+<tr><th>项</th><th>实测</th></tr>
+<tr><td>Windows内存</td><td>可见总量31.76GiB，空闲5.61GiB</td></tr>
+<tr><td>WSL内存</td><td>总量15.50GiB，可用9.80GiB</td></tr>
+<tr><td>GPU</td><td>0, NVIDIA GeForce RTX 4090, 616.92, 24564, 12478, 11661, 61（显存单位MiB，最后为利用率%）</td></tr>
+<tr><td>C盘</td><td>可用291.83GiB</td></tr>
+<tr><td>WSL盘</td><td>可用18.81GiB</td></tr>
+</table></div>
+<p>Comfy队列running=0/pending=0，但GPU利用率61%，不能认为独占空闲。当前H3约20.98GB UNET、Qwen约5.88GB UNET均不是实际显存峰值，CLIP/VAE与offload还会增加内存需求。</p>
+<p>黄金基线截取使用既有review-encode，单核/512MiB；实际进程树峰值101.3MiB，宿主采样最低3.15GiB，exit0。检查使用media-inspect，峰值78.8MiB，exit0。两阶段已退出，不启动Chromium或GPU推理。</p>
+<p>预算不变：heavy浏览器/原生渲染需Windows8GiB/WSL6GiB起步；review-encode需Windows3GiB/WSL3GiB，保留Windows2.5GiB停线；CPU检查用media-inspect。新图像模型不得借轻量编码档运行。语音仍沿既有短任务预算，一次一个prompt；本轮没有新语音。</p>
+<p>后续fresh预检与模型实际测量是准入依据；GPU共享时串行，不全局卸载/interrupt、不清其他项目。外部样本素材约324MiB只锁hash不复制；黄金样本封存主要是约39MiB视频、4MiB音轨与小型元数据/工作簿，未重复保存整片608MiB或大权重。</p><p class="muted"><a href="11_RESOURCE_BASELINE.md">阅读原始Markdown</a></p></section><section id="reproduce"><h2>实际复现路径</h2><h2>21:43研究片与90秒样本复现地图</h2>
+<p>本轮只执行90秒基线截取、解码和检查；没有执行全片生产命令。下列旧脚本会写旧准备目录/调用模型，<strong>是历史复现路径而非本轮可直接重跑授权</strong>。</p>
+<p>输入根R=<code>C:\workSpace\videoWorkLine\Narralens\docs\execution\chat-to-video-v1\inputs\china-us-2040</code>。</p>
+<div class="table"><table>
+<tr><th>阶段</th><th>真实文件</th><th>输出/约束</th></tr>
+<tr><td>文案/旁白/镜头</td><td>R/chapter-01..06-script.json；full-script-draft.json；原始conversation brief</td><td>原文与spoken_text区分；当前旧字段audio_asset_id/null不抹去另表真实声音事实</td></tr>
+<tr><td>生产准备</td><td>full-film-preparation/prepare.py、production-preparation.json</td><td>六章语义分组、字幕文本；不是正式Run</td></tr>
+<tr><td>声音</td><td>produce-full-voice.py、voice-unit-plan.json、voice-progress.json、voice/*/voice-pilot*.json</td><td>86unit，历史任务回执；已授权本地声音，不能重POST当复现</td></tr>
+<tr><td>ASR/时序</td><td>align-full-voice.py、chapters/cXX/alignment.json、narration.wav、subtitles.ass</td><td>24kHz音频→16k临时输入→SenseVoice CPU/VAD3000/SRT→字符插值→30fps</td></tr>
+<tr><td>图层</td><td>build-charts.py、build-concept-graphics.py、rasterize-chart-layers.py、graphics、chart-manifest.json</td><td>旧r4首章图层与后续概念图；人口官方预测/生产率假设区别保留</td></tr>
+<tr><td>素材与裁剪</td><td>render-plan.json.assets/.clips、旧r3 assets/manifest.json、extra-footage-probes.json、maintenance-source.json</td><td>路径、来源/许可、offset、crop、duration、hash；缓存原件不重复下载</td></tr>
+<tr><td>分章渲染</td><td>render-full-film.py --chapter c01（其他章同理）</td><td>当前离线FFmpeg脚本，单worker，原章摘要存在就核验复用；不绕过Host作正式采用</td></tr>
+<tr><td>全片拼接/解码</td><td>render-full-film.py 无--chapter；assemble-and-decode.launch.json</td><td>6章串接、连续PCM master、AAC、39095帧全解码；不是原生工程Run</td></tr>
+</table></div>
+<p>历史真实参数数组在snapshots/render-c01.launch.json和assemble-and-decode.launch.json；对应脚本快照仅供审计，因__file__相对根及硬编码cache路径，<strong>不能直接在snapshots目录执行并假称完整可移植复现</strong>。要源重建，需先复制准备树到候选新目录、重定向输出/cache并核原始输入，不覆盖旧片；这属于后续Ticket，不是NL004.0。</p>
+<p>本轮90秒命令完整数组：evidence/golden-extract-command.json。它复用既有FFmpeg，通过run-resource-bounded.py的review-encode单核/512MiB档执行；来源帧[1005,3675)加30帧尾停。输出独立golden-sample，不读写正式工程。原声WAV用PCM帧精确截取，尾加24000静音样本；检查见golden-validation.json。</p>
+<p>重做同一个90秒基线时只改命令里的候选输出路径，保留-n拒绝覆盖；先核原chapter与冻结WAV hash，fresh预算预检。FFmpeg版本、所有输入hash与实际退出日志齐备；编码器/平台变化不保证MP4字节完全一致，不把视觉等价当bit-identical。</p>
+<p>原片完整复现的限制：大素材与模型仍是本机外部引用，权重未重新全量hash；TTS的task随机seed/服务版本影响重新生成。已生成音频的字节复用可重建对照，重新TTS不承诺同hash。SOURCE_ONLY范围不代表存在正式OpenFilm项目。</p><p class="muted"><a href="10_REPRODUCTION.md">阅读原始Markdown</a></p></section><section id="decision"><h2>GO与NO-GO</h2><h2>NL-004.0 GO / NO-GO</h2>
+<h3>阶段结论</h3>
+<p><strong>NL-004.0盘点与技术基线封存：GO（可以交付证据）。</strong> 原规格与正式生产源码未改，真实90秒旧片对照、来源/声音/字幕/命令及hash齐备，未知项已分类。</p>
+<p><strong>下一步候选准备：GO，范围仅A1/A2、B1/B2/B3和C1/C2。</strong> 本轮没有执行这些实施Ticket，也没有生成新稿/图/声音。</p>
+<p><strong>正式采用/新原生渲染/整片推广：NO-GO。</strong> 需解决兼容合同、真实工程范围绑定、可编辑性与A/B/C人评，随后经现有Coordinator进入D。</p>
+<p><strong>本机新模型生成：尚未准入（NO-GO自动执行）。</strong> 所查节点/模型名存在，但资源峰值和结果未测；4090共享负载不为0，内存波动，不因队列空就认为GPU可独占。C3短语音或B4图像执行前另做现有预算fresh预检，不降门槛。</p>
+<h3>阻塞与低成本路线</h3>
+<div class="table"><table>
+<tr><th>项</th><th>影响</th><th>推荐处理</th><th>备选与成本</th></tr>
+<tr><td>Schema与旧合同不兼容</td><td>新段落/scene/voice直接写Host会被拒，或诱发绕过</td><td>A1候选sidecar + 明确版本适配，B2/C2语义校验</td><td>直接扩展生产合同影响大且需回归；不推荐把元数据塞现有字段</td></tr>
+<tr><td>缺正式原生绑定</td><td>离线片无法直接做真实采用/revision验收</td><td>D1读取真实项目与源范围</td><td>继续仅离线审片省集成时间，但不能关闭D/V1</td></tr>
+<tr><td>图层/图片接入与编辑性未证实</td><td>源码编辑不等于工作台元素编辑；当前asset.kind仅video/audio</td><td>B5做最薄场景编译与现有合同映射证明</td><td>把图解压成视频会省适配但丢可编辑性，不能签B出口</td></tr>
+<tr><td>TTS软提示与seed混杂</td><td>不保证精确情绪/重音；不能单凭三次不同声音证明控制有效</td><td>三候选记录实际参数/seed，听审选效果，unsupported明示</td><td>若要严格可重复控制，需邻项目受控seed合同或重复实验，增加服务协调/推理成本，不前置个人V1</td></tr>
+<tr><td>GPU/内存共享</td><td>大图模型加载可能影响其他项目</td><td>SVG/HTML+可编辑手绘优先；一次只测一个workflow</td><td>H3较重，offload/峰值实测需额外时间与内存，不抢占共享资源</td></tr>
+<tr><td>原音真峰值+0.2dBTP</td><td>可能有播放链过载风险；未证明已听见爆音</td><td>C5最终测量与局部头间量处理，不改冻结基线</td><td>保持旧音频可供对照，不能将其包装为QA通过</td></tr>
+</table></div>
+<p>不需要用户重新选择底座或重新录音。接下来需要人评的是样本段落与后续实际候选的质量；本轮不会请求生产采用。若对照段落不适合，可冻结另一60–120秒段但保留本版，不覆盖证据。</p><p class="muted"><a href="09_GO_NO_GO.md">阅读原始Markdown</a></p></section><section id="evidence"><h2>完整证据入口与下一步</h2><p>所有记录都在本阶段候选目录内。原文档包、正式工程与服务未被本轮修改。下列文件提供实际命令、版本、hash、资源和能力边界，避免把设计说明当成功证明。</p><div class="table"><table><tr><th>证据</th><th>入口</th></tr><tr><td>文件清单与完整性</td><td><a href="evidence-manifest.json">Evidence Manifest</a> / <a href="SHA256SUMS.txt">SHA256SUMS</a> / <a href="seal-check.json">封存检查</a></td></tr><tr><td>原规格与审批</td><td><a href="snapshots/user-approval.original.json">审批原JSON</a> / <a href="evidence/spec-digests.json">14项原包摘要核对</a></td></tr><tr><td>能力快照</td><td><a href="04_TTS_PROVIDER_CAPABILITY_MATRIX.json">TTS Matrix JSON</a> / <a href="evidence/live-readonly-api.json">只读API</a> / <a href="evidence/comfy-workflows.json">工作流I/O及Hash</a></td></tr><tr><td>语义合同缺口</td><td><a href="evidence/schema-probes.json">10个实际Schema探针</a> / <a href="evidence/contract-gap-register.json">差距登记</a></td></tr><tr><td>真实媒体与资源</td><td><a href="evidence/golden-validation.json">解码/原声检查</a> / <a href="evidence/golden-audio-ebur128.log">响度测量</a> / <a href="evidence/resource-baseline.json">共享整机基线</a> / <a href="evidence/resource-stage-summary.json">本轮任务峰值</a></td></tr><tr><td>可复现输入</td><td><a href="evidence/golden-extract-command.json">本轮截取命令</a> / <a href="evidence/source-reconstruction-check.json">第一章输入摘要重建</a> / <a href="evidence/original-film-fingerprints.json">原全片Hash</a></td></tr><tr><td>独立复核与只读边界</td><td><a href="INDEPENDENT_REVIEW.md">独立只读复核</a> / <a href="evidence/protected-code-after.json">受保护文件前后比对</a></td></tr><tr><td>下一阶段计划</td><td><a href="12_PLAN_AMENDMENT_CANDIDATE.json">阶段映射候选</a> / <a href="NEXT_GOAL.md">下一步Goal建议</a></td></tr></table></div><p class="notice">本轮停在NL-004.0交付点。下一步先处理共享合同兼容和A/B/C候选，不因这份报告自动开始声音、生图、原生采用或整片重制。</p></section><footer>状态：技术盘点与基线封存完成；不是创作质量或V1验收通过。HTML仅静态检查，浏览器QA未运行；页面无远程字体/CDN、无自动播放，不启动任何服务。</footer></main></body></html>

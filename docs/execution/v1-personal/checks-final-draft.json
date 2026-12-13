@@ -1,0 +1,21 @@
+{
+  "state": "IN_PROGRESS_NOT_V1_READY",
+  "source_sha": "a465bbe7c5a3021eaa0a5953d3d03eba6d523b93",
+  "related_typecheck": {
+    "exit": 0,
+    "command": "corepack pnpm exec tsc --noEmit"
+  },
+  "related_pure_tests": {
+    "exit": 0,
+    "log": "final-combined-001/pure-related.txt",
+    "resource": "single worker; no ffmpeg/GPU/new Host"
+  },
+  "human": "NOT_RUN",
+  "pending": [
+    "second theme formal ready and actualdownload",
+    "fullscreen control contrast CSS and real UI check",
+    "actual stop and transientunit end then cold reopen both projects/deliveries",
+    "build and concentrated independent finalreview",
+    "final HTML and human entry"
+  ]
+}

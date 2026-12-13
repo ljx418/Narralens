@@ -22,15 +22,28 @@ import registry from "../../contracts/agent-driven-a.registry.json" with { type:
 import contractSchema from "../../contracts/agent-driven-a.schema.json" with { type: "json" };
 import type { ApplicationPorts } from "../contracts/agent-driven-types.js";
 
-const CONTRACT_DEFINITIONS = (contractSchema as unknown as {
-  $defs: Record<string, { properties?: Record<string, unknown> }>;
-}).$defs;
+type DefinitionShape={properties?:Record<string,unknown>;$ref?:string;oneOf?:DefinitionShape[];anyOf?:DefinitionShape[];allOf?:DefinitionShape[]};
+const CONTRACT_DEFINITIONS=(contractSchema as unknown as {$defs:Record<string,DefinitionShape>}).$defs;
+/** Path bindings must exist in every alternative of a discriminated input. */
+function hasBoundField(definition:DefinitionShape|undefined,field:string,seen:readonly string[]=[]):boolean{
+ if(!definition)return false;
+ if(definition.properties?.[field]!==undefined)return true;
+ if(definition.$ref?.startsWith('#/$defs/')){
+  const name=definition.$ref.slice('#/$defs/'.length);return !seen.includes(name)&&hasBoundField(CONTRACT_DEFINITIONS[name],field,[...seen,name]);
+ }
+ const alternatives=definition.oneOf??definition.anyOf;
+ if(alternatives)return alternatives.length>0&&alternatives.every(branch=>hasBoundField(branch,field,seen));
+ return definition.allOf?.some(branch=>hasBoundField(branch,field,seen))??false;
+}
 
 /** The route ids of the frozen registry. */
 export type AgentRouteId = keyof ApplicationPorts;
 
-/** The number of routes the contract freezes. */
-export const AGENT_ROUTE_COUNT = 31;
+/** The number of routes the contract freezes.
+ *
+ * 31 frozen CP-A0 routes plus the four reviewed NL-013 D-05/D-06 chapter feedback
+ * routes. The four are APPENDIX: the 31 keep their bytes and their order. */
+export const AGENT_ROUTE_COUNT = 35;
 
 export interface AgentRouteView {
   readonly id: AgentRouteId;
@@ -80,6 +93,10 @@ const ROUTE_ID_SET: ReadonlySet<string> = new Set([
   "review.read",
   "review.decide",
   "editor.native.ack",
+  "chapter.index.read",
+  "feedback.read",
+  "feedback.create",
+  "feedback.resolve",
 ]);
 
 /**
@@ -118,6 +135,10 @@ export const ROUTE_PATH_BINDINGS: Readonly<Record<string, Readonly<Record<string
   "review.read": { id: "project_id", run: "run_id", package: "package_id" },
   "review.decide": { id: "project_id", run: "run_id", package: "package_id" },
   "editor.native.ack": { id: "ack.project_id" },
+  "chapter.index.read": { id: "project_id", run: "run_id" },
+  "feedback.read": { id: "project_id" },
+  "feedback.create": { id: "project_id" },
+  "feedback.resolve": { id: "project_id", feedback: "feedback_id" },
 });
 
 /** The placeholders in a registry path. */
@@ -170,7 +191,7 @@ function assertRegistryShape(): void {
         // path could never be filled from a validated payload.
         const definition = CONTRACT_DEFINITIONS[route.input];
         const root = field.includes(".") ? field.slice(0, field.indexOf(".")) : field;
-        if (definition?.properties === undefined || definition.properties[root] === undefined) {
+        if (!hasBoundField(definition,root)) {
           throw new Error(`agent_registry_unknown_bound_field:${route.id}:${field}`);
         }
       }

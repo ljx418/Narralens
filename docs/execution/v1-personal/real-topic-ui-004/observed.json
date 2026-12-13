@@ -1,0 +1,353 @@
+{
+  "scope": "second topic normal workbench automated development exercise; NOT human approval",
+  "headless": true,
+  "muted": true,
+  "intake_confirmation_prior_evidence": "real-topic-ui-003/observed.json",
+  "project_id": "project_a35905e7586f4fe395902eebe9805ad1",
+  "registered": [
+    {
+      "file": "camera-nasa-001.mp4",
+      "label": "NASA Johnson / SVS30771 / start0"
+    },
+    {
+      "file": "camera-nasa-002.mp4",
+      "label": "NASA Johnson / SVS30771 / start20"
+    },
+    {
+      "file": "camera-nasa-003.mp4",
+      "label": "NASA Johnson / SVS30771 / start35"
+    },
+    {
+      "file": "concept-image-001.mp4",
+      "label": "Existing local Comfy image / original generation receipt"
+    },
+    {
+      "file": "concept-video-001.mp4",
+      "label": "Existing local Comfy H3 video / original generation receipt"
+    },
+    {
+      "file": "narration-002.wav",
+      "label": "Windows SAPI Huihui / second topic measured narration"
+    }
+  ],
+  "run_id": "run-a9036a10-e855-4e18-9861-dfb53fb83e49",
+  "run_authorized_in_normal_ui": true,
+  "preview": {
+    "duration": 109.7,
+    "width": 960,
+    "height": 540,
+    "muted": true
+  },
+  "preview_played": true,
+  "state": "FAILED",
+  "failure": "Error: UI_NOT_READY_fullscreen-readable",
+  "failure_dom": "workspace-2be92317-9d77-434c-84f7-b0fb1a2a61af\n全部\n还没有媒体\n\n导入视频、图片、声音或任何其他文件，或直接拖到这里。智能体在此项目中保存的任何内容也会显示在这里。\n\n导入媒体\n00:00:00 / 00:00:00\n16:9\n检查器\nworkspace-2be92317-9d77-434c-84f7-b0fb1a2a61af\n1280 × 720 · 00:00:00:00\n画布\n16:9\nW\npx\nH\npx\n帧率\n30 fps\n\n取自素材。时间码、逐帧移动和导出的默认帧率都用它。\n\n内容\n时长\n00:00:00:00\n轨道\n2\n片段\n0\n\n点击画面中的任意内容——一行文字、一张图片、一个形状——或时间轴上的一个片段。\n\n把素材拖到这里开始制作影片，或让智能体帮你做一部。\n\n-∞\n等你决定：完整粗剪\n最近观察：2026-11-30T17:06:55.245Z\n工作流\n本轮制作\n\n按已确认的大纲准备完整粗剪，审片并采用后导出成片。\n\n范围：当前工程、本机固定流程、当前素材与风格版本。\n\n当前计划已获授权。执行进度见顶部工作流。\n\n授权已记录。Agent 可以继续当前计划；完整粗剪生成后会回到这里等你审片。\n\n系统\n打开系统面板（可继续剪辑）\n\n工程已提交（版本 1），等待编辑区确认。\n\n准备预览\n\n候选内容用于审片，当前已保存内容以原生剪辑区为准；采用和加载状态见工作流与同步提示。\n\n画面 · 30/1 · video\n播放\n预览位置（帧）\n第 49 帧\n全屏审片\n退出预览\n\n未能进入全屏，请再次点击全屏审片，或继续在此播放。\n\n样片\n整章审阅\n\n完整粗剪：请检视旁白、字幕、镜头及概念说明；确认后才采用到工程。\n\n音画字幕同包\n画面\nobj_fb21297ba3064464a984f16d64a056ff@1\n在工作台中查看\n下载不可用：不是本实例的受控引用\n旁白\nobj_e89bf45ad5a34acb9544164276697190@1\n在工作台中查看\n下载不可用：不是本实例的受控引用\n字幕\nobj_f9f5810366794b7ebafbf89414c4b600@1\n在工作台中查看\n下载不可用：不是本实例的受控引用\n镜头摘要\nobj_34cdec8ebc6d43269609fd902a95a174@1\n在工作台中查看\n下载不可用：不是本实例的受控引用\n来源与质量\nobj_648b08c08e1347da9907fab67c61bb46@1\n在工作台中查看\n下载不可用：不是本实例的受控引用\n\n来源镜头 shot_opening_0、shot_opening_1、shot_opening_2、shot_opening_3、shot_observation_0、shot_observation_1、shot_context_0、shot_context_1、shot_context_2、shot_limits_0、shot_limits_1、shot_edit_0、shot_edit_1、shot_edit_2、shot_review_0、shot_review_1\n\n预览是准备内容，尚未采用，也不是正式交付。\n\n还没有简报。\n\n还没有脚本。\n\n还没有分镜。\n\n工程当前版本：1\n\n接受\n提出修改\n拒绝\n确认并采用\n\n关闭面板不会产生任何决定。\n\n素材登记\n刷新候选与清单\n\n声明已登记：清单里有了 asset_28cb9268ba814940c6bd1b481c8204c6a1fbf5b72f07e303ab9471b2。登记只是清单里的一条，不等于已采用或已交付。\n\n本次请求键 nl-ae5deb8e-413e-4643-bc7c-93573f6068f2：结果未知时用同一个键对账，不要换键重发。\n\n选择一个受控候选\ncamera-nasa-001.mp4\nvideo · 11756727 字节 · 有效期至 2026-11-30T17:08:39.772Z\ncamera-nasa-002.mp4\nvideo · 10630886 字节 · 有效期至 2026-11-30T17:08:39.772Z\ncamera-nasa-003.mp4\nvideo · 8174022 字节 · 有效期至 2026-11-30T17:08:39.772Z\nconcept-image-001.mp4\nvideo · 612840 字节 · 有效期至 2026-11-30T17:08:39.772Z\nconcept-video-001.mp4\nvideo · 2054045 字节 · 有效期至 2026-11-30T17:08:39.772Z\nnarration-001.wav\naudio · 9200078 字节 · 有效期至 2026-11-30T17:08:39.772Z\nnarration-002.wav\naudio · 10531278 字节 · 有效期至 2026-11-30T17:08:39.772Z\n来源类型\n自有\n生成\n已授权\n由已有素材派生\n来源说明\n来源地址（可留空）\n许可状态\n已澄清\n有限制\n未知\n许可说明\n可用于商业用途（由你声明，Host 会复核）\n录制来源\n真人录制\n合成生成\n来源不明\n不声明\n登记并声明此素材\n\n登记只提交声明：不会上传文件、不会读取任意路径，也不会替你授予任何权利。\n\n已选择候选：narration-002.wav\n\n已登记素材\nasset_07fa05f40f29d2530ca3924b52f3a941a86a0f7c693b87b154496dea video · mp4 来源 NASA Johnson / SVS30771 / start35 许可 Same downloaded NASA original; trim start35s; personal development; credit NASA Johnson 录制 未声明\nasset_28cb9268ba814940c6bd1b481c8204c6a1fbf5b72f07e303ab9471b2 audio · wav 来源 Windows SAPI Huihui / second topic measured narration 许可 Second topic original development text; local SAPI speech; noncommercial development, no voice-license certification 录制 合成生成\nasset_6975a16d70b6a3160013c8a1e4408e5bff07ed83e96263b0442e6fc7 video · mp4 来源 Existing local Comfy H3 video / original generation receipt 许可 Reuse actual existing Comfy H3 generation receipt; personal noncommercial development only; not third party publication clearance 录制 未声明\nasset_7111d6bde65f41b97d894530099ff3516b1e0a86c0ff779bcbf1e886 video · mp4 来源 Existing local Comfy image / original generation receipt 许可 Reuse actual existing Comfy generation receipt; personal noncommercial development only; not third party publication clearance 录制 未声明\nasset_865303d4471370f09d1c82b03bfda24541dd7cac409e624014b9ce34 video · mp4 来源 NASA Johnson / SVS30771 / start0 许可 NASA media usage guidelines; credit NASA Johnson; no endorsement; existing download receipt 录制 未声明\nasset_ac5cd27a3e3332703834d1e71a6ac7937d1b2666b9ade2c9cea3dbd0 video · mp4 来源 NASA Johnson / SVS30771 / start20 许可 Same downloaded NASA original; trim start20s; personal development; credit NASA Johnson 录制 未声明\n\nAgent 读取的是同一份清单：你不需要复制任何编号。\n\nNarralens 导演面板\n主题\n跟随系统\n深色\n浅色\n\ntarget project_a35905e7586f4fe395902eebe9805ad1新建工程r1 · c00 帧 · 旁白 无\n\n个人 V1：点选一个时间轴镜头以核对原生版本。原生缩略图与波形暂不可用。请使用完整粗剪或成片预览审片；修改镜头、字幕或旁白时告诉 Agent，再在这里确认新版本。\n\n尚未开始制作；原生版本待确认\n\n镜头与章节\n\n没有匹配的镜头：这里不显示任何推测的结果。\n\n当前选区：— · 播放头 49 帧\n\n锁\n加项目级画面锁\n历史\nr1 · snapshot_publish6cf4d0818f76…\n准备撤回\n准备重做\n\n撤回与重做只生成恢复意图，仍需计算影响并再次确认。",
+  "blocked_background_hosts": [
+    "clients2.google.com",
+    "www.gstatic.com",
+    "www.google.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "www.google.com",
+    "www.google.com",
+    "accounts.google.com",
+    "accounts.google.com",
+    "www.google.com",
+    "www.google.com",
+    "www.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "optimizationguide-pa.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "content-autofill.googleapis.com",
+    "content-autofill.googleapis.com",
+    "accounts.google.com",
+    "update.googleapis.com",
+    "update.googleapis.com",
+    "www.gstatic.com",
+    "clientservices.googleapis.com",
+    "accounts.google.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "accounts.google.com",
+    "optimizationguide-pa.googleapis.com",
+    "chromewebstore.googleapis.com",
+    "clientservices.googleapis.com",
+    "www.gstatic.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "www.gstatic.com",
+    "optimizationguide-pa.googleapis.com",
+    "optimizationguide-pa.googleapis.com"
+  ],
+  "native_events": [
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 1,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 1,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 2,
+      "event_kind": "document",
+      "event": {
+        "protocol_version": 1,
+        "kind": "document_dom_committed",
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "native_rev": "6fa7da5e347efad2",
+        "film_sha256": "6fa7da5e347efad23a6a0cad2892445e6c643806dca0acc0b35f5e6c85d5a6bd",
+        "utf8_byte_length": 305
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 3,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 2,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 4,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 3,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 5,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 4,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "pending",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 6,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 5,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "failed",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 7,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 6,
+        "parts": {
+          "settings": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "subtitle_style": {
+            "state": "unsupported",
+            "origin": "explicit_default",
+            "effective_sha256": null
+          },
+          "captions": {
+            "state": "failed",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "unsupported",
+            "origin": "project",
+            "effective_sha256": null
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 8,
+      "event_kind": "hydration",
+      "event": {
+        "project_id": "db1Jd2KD940D",
+        "editor_view_id": "1b6d6315-9566-4c76-a62e-0e4fd5147fd1",
+        "document_epoch": 1,
+        "hydration_epoch": 7,
+        "parts": {
+          "settings": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "cd74363b2b4cce037495c2647c4633c58d6f7bbfc84837e81a5658d7e16069b6"
+          },
+          "subtitle_style": {
+            "state": "absent_default",
+            "origin": "explicit_default",
+            "effective_sha256": "f51e3a627adeba7021b7bf386c7911dac7de66f005f70e87d17490fe1cfb82e6"
+          },
+          "captions": {
+            "state": "failed",
+            "origin": "project",
+            "effective_sha256": null
+          },
+          "markers": {
+            "state": "hydrated",
+            "origin": "project",
+            "effective_sha256": "687e265a06dc6083bace320cc335273a2ab6a2978023ee89f046c47e6b9f37e4"
+          }
+        }
+      }
+    },
+    {
+      "format": "narralens.native-observation@1",
+      "sequence": 9,
+      "event_kind": "selection",
+      "event": {
+        "projectId": "db1Jd2KD940D",
+        "time": 0,
+        "refs": [],
+        "range": null,
+        "stage": {
+          "w": 1280,
+          "h": 720
+        }
+      }
+    }
+  ]
+}

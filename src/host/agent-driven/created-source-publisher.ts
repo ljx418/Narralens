@@ -16,6 +16,7 @@ import {validateCreatedSourceFact,type CreatedSourceFact} from '../projects/proj
 import {computeSourceDigest,type SourceDigestResult} from '../engine/source-digest-v1.js';
 import {OPENFILM_UPSTREAM_SHA} from '../engine/engine-binding-store.js';
 import type {LocalAssetRegistry,LocalAsset} from './local-asset-registry.js';
+import {readPreparedSourceCover,type PreparedSourceCover} from '../media/project-cover-candidate.js';
 import type {CreatedTaskStore} from './created-task-store.js';
 import type {PreparedDraftVerifier} from './prepared-draft-verifier.js';
 import type {CompletedPreparedSourceV1,PreparedAdoptionBindingV1,PreparedAdoptionProofV1} from '../render/assembly-ports.js';
@@ -118,12 +119,15 @@ interface PublicationRecord {
   readonly originalTree:RetainedTree;readonly targetTree:RetainedTree;readonly snapshotTree:RetainedTree;readonly snapshotContainer:string;
 }
 type PreparedNativeMetadata=Pick<StagedNativeDraft,'project_id'|'clip_ids'|'fps'|'frame_count'|'subtitles'|'assets'|'plan_digest'>&{readonly format:string};
-type PreparedNativeConsumerPlan={readonly storyboard:Storyboard;readonly narration_asset_id:string|null};
+type PreparedNativeConsumerPlan={readonly storyboard:Storyboard;readonly narration_asset_id:string|null;
+ /** The ONE cover of this source, when its plan froze one. It is a supplement: it is
+  * in the closure and in the consumer graph, and it is not registered media. */
+ readonly cover?:PreparedSourceCover|null};
 /** Derived consumer edges of the already-verified immutable native plan. This is a
  * hash preimage, not another writable timeline or a source of approval authority. */
 export function preparedSourceConsumerGraph(metadata:PreparedNativeMetadata,draft:PreparedNativeConsumerPlan){
   const expected=[...draft.storyboard.shots.flatMap(s=>['shot-'+s.shot_id,
-    ...(s.asset_id!==null&&s.concept_text?['concept-'+s.shot_id]:[])]),...(draft.narration_asset_id===null?[]:['narration'])];
+    ...(s.asset_id!==null&&(s.concept_text||draft.storyboard.explainer_scenes?.some(scene=>scene.shot_id===s.shot_id))?['concept-'+s.shot_id]:[])]),...(draft.narration_asset_id===null?[]:['narration'])];
   if(new Set(metadata.clip_ids).size!==metadata.clip_ids.length||metadata.clip_ids.length!==expected.length
     ||expected.some(id=>!metadata.clip_ids.includes(id)))fail('REVISION_CONFLICT','Native consumer membership differs');
   type Consumer={clip_id:string;kind:'visual'|'concept'|'narration';shot_id:string|null;paragraph_id:string|null;
@@ -135,7 +139,7 @@ export function preparedSourceConsumerGraph(metadata:PreparedNativeMetadata,draf
     nativeClips.push({...range,clip_id:'shot-'+shot.shot_id,kind:'visual',asset_id:shot.asset_id});
     // Match the actual assembler's separate editable page above an asset-backed shot.
     // A concept-only shot already uses shot-<id> and must not acquire a second clip.
-    if(shot.asset_id!==null&&shot.concept_text)nativeClips.push({...range,clip_id:'concept-'+shot.shot_id,kind:'concept',asset_id:null});
+    if(shot.asset_id!==null&&(shot.concept_text||draft.storyboard.explainer_scenes?.some(scene=>scene.shot_id===shot.shot_id)))nativeClips.push({...range,clip_id:'concept-'+shot.shot_id,kind:'concept',asset_id:null});
   }
   if(start!==metadata.frame_count)fail('REVISION_CONFLICT','Native consumer frames differ');
   if(draft.narration_asset_id!==null)nativeClips.push({clip_id:'narration',kind:'narration',shot_id:null,paragraph_id:null,
@@ -251,14 +255,27 @@ export class CreatedSourcePublisher {
       ||approval.impact_id!==fact.impact_id||impact.state!=='active'||Date.parse(String(impact.expires_at))<=this.#now().getTime())fail('REVISION_CONFLICT','Publication approval expired');
     return plan;
   }
-  #registry(project:string,metadata:readonly {asset_id:string}[],run:string):LocalAsset[]{
-    return metadata.map(asset=>{
+  #registry(project:string,metadata:readonly {asset_id:string}[],run:string,cover:PreparedSourceCover|null):LocalAsset[]{
+    const facts:LocalAsset[]=[];
+    for(const asset of metadata){
+      // The cover is NOT registered media: an image cannot be registered, so it has no
+      // registration row of its own. Its rights are the rights of the registered
+      // asset it was derived from, and that registration is what proves them.
+      if(cover!==null&&asset.asset_id===cover.asset_id)continue;
       const row=this.#row('SELECT fact_json,fact_sha256 FROM created_local_asset WHERE project_id=? AND asset_id=?',project,asset.asset_id);
       const fact=JSON.parse(String(row.fact_json)) as LocalAsset;
       if(canonicalDigest(fact)!==row.fact_sha256||fact.project_id!==project||fact.asset_id!==asset.asset_id
         ||fact.license.status!=='cleared'||(fact.license.commercial_use!==true&&!personalLocalUse(this.#owner,project,run)))fail('REVISION_CONFLICT','Source rights are unavailable');
-      this.#assets.blobPathForFact(fact);return fact;
-    }).sort((a,b)=>a.asset_id<b.asset_id?-1:a.asset_id>b.asset_id?1:0);
+      this.#assets.blobPathForFact(fact);facts.push(fact);
+    }
+    if(cover!==null){
+      // The cover rides on the registration of its source asset: the same licence,
+      // the same rights reference, the same cleared rights.
+      const source=facts.find(fact=>fact.asset_id===cover.source_asset_id);
+      if(!source||canonicalDigest(source.license)!==canonicalDigest(cover.license)||source.rights_ref!==cover.rights_ref)
+        fail('REVISION_CONFLICT','The cover rights differ from its source asset');
+    }
+    return facts.sort((a,b)=>a.asset_id<b.asset_id?-1:a.asset_id>b.asset_id?1:0);
   }
   #semanticPlan(plan:PreparedAdoptionPlanV1,metadata:PreparedNativeMetadata,draft:PreparedNativeConsumerPlan,registry:readonly LocalAsset[],completed:CompletedPreparedSourceV1):void {
     const file=(path:string)=>{const result=plan.files.find(f=>f.relative_path===path);if(!result)fail('REVISION_CONFLICT','A native plan file is missing');return result;};
@@ -313,14 +330,27 @@ export class CreatedSourcePublisher {
       ||canonicalDigest(targetFiles)!==canonicalDigest(ordered(plan.files)))fail('REVISION_CONFLICT','Prepared source differs');
     const metadata=JSON.parse(held.readBytes('prepared-native.json').toString('utf8')) as PreparedNativeMetadata;
     const draft=JSON.parse(held.readBytes('draft-plan.json').toString('utf8')) as PreparedNativeConsumerPlan;
+    // The ONE cover of this source, read back from the plan that froze it. A source
+    // without a cover is an ordinary source: the absence is never a gate.
+    const cover=readPreparedSourceCover(draft);
     if(metadata.format!=='narralens.prepared-native-output@1'||metadata.project_id!==input.project_id||metadata.frame_count!==plan.frame_count
       ||metadata.fps.num!==plan.fps_numerator||metadata.fps.den!==plan.fps_denominator)fail('REVISION_CONFLICT','Prepared native geometry differs');
     const geometry=freeze(validateCreatedSourceFact({schema_version:1,roots:['film.html',...plan.roots.filter(root=>root!=='film.html')],subtitles:metadata.subtitles,
       frame_count:metadata.frame_count,fps:metadata.fps,assets:metadata.assets.map(a=>({asset_id:a.asset_id,path:a.path,sha256:a.sha256,bytes:a.bytes,duration_frames:a.duration_frames,media_type:a.media_type,source:a.source,license:a.license}))}));
-    const registry=this.#registry(input.project_id,geometry.assets,plan.producer_execution.run_id);
+    const registry=this.#registry(input.project_id,geometry.assets,plan.producer_execution.run_id,cover);
     const prepared=this.#row('SELECT rights_digest FROM created_prepared_source WHERE prepared_source_id=?',input.prepared_source_id);
     if(canonicalDigest(registry)!==prepared.rights_digest)fail('REVISION_CONFLICT','Prepared rights drifted');
-    for(const asset of geometry.assets){const registered=registry.find(a=>a.asset_id===asset.asset_id);if(!registered||registered.sha256!==asset.sha256||registered.bytes!==asset.bytes
+    for(const asset of geometry.assets){
+      if(cover!==null&&asset.asset_id===cover.asset_id){
+        // The cover has no registration row. Its bytes are the bytes the plan froze
+        // and its rights are the rights of the registered asset it was derived from.
+        const source=registry.find(a=>a.asset_id===cover.source_asset_id);
+        if(asset.sha256!==cover.sha256||asset.bytes!==cover.bytes||asset.media_type!=='image/png'
+          ||canonicalDigest(asset.source)!==canonicalDigest(cover.source)||!source
+          ||canonicalDigest(asset.license)!==canonicalDigest(source.license))fail('REVISION_CONFLICT','The cover differs from the rights of its source asset');
+        continue;
+      }
+      const registered=registry.find(a=>a.asset_id===asset.asset_id);if(!registered||registered.sha256!==asset.sha256||registered.bytes!==asset.bytes
       ||canonicalDigest(registered.source)!==canonicalDigest(asset.source)||canonicalDigest(registered.license)!==canonicalDigest(asset.license))fail('REVISION_CONFLICT','Native asset differs from rights');}
     const mapping=this.#row('SELECT * FROM created_prepared_source WHERE prepared_source_id=?',input.prepared_source_id);
     const taskInput=this.#row('SELECT principal_id FROM created_task_input WHERE job_id=?',String(mapping.job_id));
@@ -479,11 +509,12 @@ export class CreatedSourcePublisher {
       ||journal.project_id!==expected.project_id||journal.transaction_id!==expected.transaction_id||journal.prepared_source_id!==expected.prepared_source_id
       ||journal.original_source_digest!==expected.original_source_digest||journal.published_source_digest!==expected.published_source_digest
       ||journal.target_snapshot_id!==expected.target_snapshot_id||canonicalDigest(journal.files)!==canonicalDigest(proof.facts.published_files))fail('REVISION_CONFLICT','Publication journal differs');
-    const registry=this.#registry(expected.project_id,proof.geometry.assets,proof.plan.producer_execution.run_id);
+    const cover=readPreparedSourceCover(proof.draft);
+    const registry=this.#registry(expected.project_id,proof.geometry.assets,proof.plan.producer_execution.run_id,cover);
     if(canonicalDigest(registry)!==canonicalDigest(proof.registry))fail('REVISION_CONFLICT','Publication rights changed');
     this.#semanticPlan(proof.plan,proof.metadata,proof.draft,registry,proof.completed);
     this.#verifier.assertCurrentForAdoption(proof.completed,proof.adoptionBinding,proof.preparedProof,()=>{
-      const actual=this.#registry(expected.project_id,proof.geometry.assets,proof.plan.producer_execution.run_id);
+      const actual=this.#registry(expected.project_id,proof.geometry.assets,proof.plan.producer_execution.run_id,cover);
       if(canonicalDigest(actual)!==canonicalDigest(proof.registry))fail('REVISION_CONFLICT','Source rights changed');
     });
     for(const guard of proof.guards)guard.verify();

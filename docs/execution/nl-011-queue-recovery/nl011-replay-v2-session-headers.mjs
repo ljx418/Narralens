@@ -1,0 +1,17 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const PREP='/tmp/nl011-v2run.iwXHIy';
+const origin='http://127.0.0.1:39418';
+const operator=JSON.parse(readFileSync(`${PREP}/runtime-v2/workbench-operator.json`,'utf8'));
+const open=await fetch(origin+'/api/workbench/session/open',{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+operator.token,'Content-Type':'application/json'},body:'{}'});
+const openBody=await open.json();
+const ticket=new URL(openBody.url).hash.replace('#workbench_ticket=','');
+const ex=await fetch(origin+'/api/workbench/session/exchange',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({ticket})});
+const raw=[...ex.headers.entries()].map(([k,v])=>k+': '+(/cookie|token|secret|key/i.test(k)?'<redacted>':v));
+console.log('exchange status',ex.status);
+console.log('exchange headers:'); for(const h of raw) console.log('  ',h);
+const body=await ex.json();
+console.log('exchange body keys:',Object.keys(body));
+console.log('session_ref',body.session_ref,'csrf len',(body.csrf??'').length);
+const cookies=ex.headers.getSetCookie?ex.headers.getSetCookie():[];
+console.log('set-cookie count:',cookies.length, cookies.map(c=>c.split('=')[0]));
+writeFileSync(`${PREP}/evidence/round-c/v2-session-exchange-headers.txt`,raw.join('\n')+'\n');

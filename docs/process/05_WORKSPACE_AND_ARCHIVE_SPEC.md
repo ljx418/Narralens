@@ -1,4 +1,20 @@
+<!-- UNIFIED-NL-20261202 -->
+> **唯一开发编号已整改**：以[NL顺序编号规范](14_PROJECT_NUMBERING_SPEC.md)和`docs/process/project-plan.json`为准。V1剩余为NL-001..007，当前NL-001；旧IT/M/Wave/PROC仅历史别名，禁止据其新派工。此前“沿用17个IT作为当前编号”已由用户本次要求覆盖；需求/合同/case及封存证据编号不改。
+
+<!-- CHAT-TO-VIDEO-20261202 -->
+> **2026-12-02 当前执行口径**：以[聊天交接到视频三节点主计划](../execution/chat-to-video-v1/PLAN.md)及 `docs/process/project-plan.json` 的 `chat_to_video_delivery` 为准。
+> V1主线：网页聊天AI使用自包含Skill总结对话 → 用户交回结构化内容 → MAIN自动制作 → 工作台审片修改再导出。沿用17个IT编号、A-EXIT和已有工程；旧底座不重做。
+> 下文为原范围/原排程参考，不再据其中旧“仅文档/429未恢复/人工录音必需/固定旧工期/全部框架前置”启动任务。历史PASS/FAIL及未完范围保留，后置不等于通过。当前返修独审、新声音与真实新入口验收仍未完成。
+> 本轮只修订文档；不启动窗口、服务、模型、产品编码或付费任务。
+
 # 目录治理与归档规范
+
+## 2026-11-30 ClaudeCode窗口管理常设授权
+
+用户明确授权MAIN自行管理本工作目录（/mnt/c/workspace/videoworkline）及所属工作区内的ClaudeCode窗口，包括派生、启动、停止、删除/释放窗口和所属资源清理，后续不重复请求窗口管理授权。使用Orca精确Task/Dispatch/terminal身份及受保护停止；存活无法核验时可直接请求停止，只有回执确认停止后才恢复同一任务或派生替代writer，不能把超时当退出；stop_unknown按工具指示核查，不盲目重复停止或双写。保留实际回执和唯一writer关系，窗口删除不等于删除源码、用户数据、未提交改动、原始证据或冻结合同。
+
+此授权仅消除窗口管理的重复询问，不自动扩大开发范围、测试许可、付费/外传或工作区数据删除权限。ClaudeCode新429仍立即停止实现并保全；没有针对该次的明确恢复/接手指令，不自动重试、重启绕过、换供应商或由Codex接写。普通非429服务端错误可在确认旧writer停下、保留现场后由MAIN自主恢复同一任务。
+
 
 只整理Narralens及其登记worktree，不碰同videoWorkLine下其他项目。先盘点Git分支/dirty/untracked/ignored、Orca会话和引用；活跃或不可证静止的工作区不删除。
 

@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { RevisionStore } from '../projects/revision-store.js';
 import type { PreparedPreviewReceiptV1, PreparedPreviewPartKind } from '../render/assembly-ports.js';
 import type { ReviewPart } from '../../contracts/agent-driven-types.js';
+import { preparedPreviewRendererIdentityState } from '../../contracts/prepared-preview.js';
 import { canonicalDigest, canonicalJson } from '../creative/digest.js';
 import { ProductError } from '../creative/trusted-context.js';
 import { CreatedPreparedSourceStore } from './created-prepared-source-store.js';
@@ -36,6 +37,12 @@ export class CreatedPreviewReceipts {
   if(!receipt||receipt.format!=='narralens.prepared-preview-receipt@1')changed();
   const {receipt_digest,...content}=receipt;
   if(!HASH.test(receipt_digest)||canonicalDigest(content)!==receipt_digest)changed();
+  // The renderer identity is OPTIONAL, and its absence is the compatible case: an old
+  // receipt and a test double stay readable. Its presence is not: a receipt that
+  // carries an identity which is malformed, or which names a digest that is not the
+  // digest of its own preview part, is refused — on the write path and on the read
+  // path alike.
+  if(preparedPreviewRendererIdentityState(receipt)==='INVALID')changed();
   const mapping=this.#prepared.read(receipt.prepared_source_id);
   const prepared=mapping&&this.#db.prepare('SELECT fact_json,fact_digest FROM created_task_prepared WHERE job_id=?').get(mapping.job_id);
   const job=mapping&&this.#db.prepare('SELECT state,terminal_reason FROM job WHERE job_id=?').get(mapping.job_id);

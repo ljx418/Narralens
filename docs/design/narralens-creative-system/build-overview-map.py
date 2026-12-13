@@ -1,0 +1,86 @@
+"""Refresh the embedded architecture view from checked-in sources."""
+import argparse
+import json
+import re
+from pathlib import Path
+from xml.etree import ElementTree
+
+BASE = Path(__file__).resolve().parent
+REPO = BASE.parents[2]
+PROCESS = REPO / "docs/process"
+PAGE = BASE / "development-overview.html"
+
+# Each row records the intended change surface, including historical deliveries.
+CHANGES = [
+    ("C01 C02", "聊天包的生成与交接"),
+    ("C02 C03", "Brief 导入、校验及幂等读回"),
+    ("C03 C06 C07 C08 C09 C10 C11", "制作任务、正式采用及双题出片"),
+    ("C02 C04 C05 C06", "文案、解说图、声音与配方"),
+    ("C04 C05 C06 C10 C11", "六章验证片与混合素材"),
+    ("C08 C10 C11 C12", "工作台观察、局改、重开与导出"),
+    ("C02 C03 C10 C12", "第二真实主题的个人工作流"),
+    ("C03 C09 C12", "工作流版本、方案比较及复用"),
+    ("C01 C03 C09 C12", "多驱动接力、状态读回与恢复"),
+    ("C01 C04 C07 C08 C11 C12", "服务能力、素材与交付包装"),
+    ("C01 C03 C07", "工具身份、执行资格及 Route B 证据"),
+    ("C03 C04 C11", "V2 通用长片、100+ 镜及性能证据"),
+    ("C03 C04 C05 C06 C07 C08 C09 C10 C11 C12", "矩阵门及后续风格、局改和反馈"),
+    ("C11 C12", "整片证据汇总及集中验收"),
+]
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def generate(page):
+    topology = read(BASE / "architecture-overview.json")
+    parts = read(BASE / "architecture-components.json")
+    plan = read(PROCESS / "project-plan.json")
+    checkpoint = read(PROCESS / "00_CURRENT_STATE.json")
+    raw_svg = re.search(r"<svg\b.*?</svg>", (BASE / "architecture-overview.html").read_text(encoding="utf-8"), re.S).group()
+    original_topology = read(BASE / "architecture.json")
+    def relationships(spec):
+        return {(edge["id"], edge["from"], edge["to"], edge.get("variant")) for edge in spec["connections"]}
+    if relationships(topology) != relationships(original_topology):
+        raise ValueError("总览与 Archify 系统底图的依赖不一致")
+    context = {node["id"]: node for node in topology["components"]}
+    modules = {node["id"]: node for node in parts["components"]}
+    expected = {element.attrib["data-node-id"] for element in ElementTree.fromstring(raw_svg).iter()
+                if "data-node-id" in element.attrib}
+    if expected != context.keys() or set(modules) != {f"C{i:02}" for i in range(1, 13)}:
+        raise ValueError("架构图节点与数据源不一致")
+    for cells in (line.strip("| ").split("|") for line in (BASE / "09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md").read_text(encoding="utf-8").splitlines()):
+        key = cells[0].strip().split(" ", 1)[0]
+        if key in modules and len(cells) >= 5:
+            modules[key]["io"] = cells[2].strip()
+    if any("io" not in part for part in modules.values()):
+        raise ValueError("部件缺少输入输出映射")
+    tasks = {t["id"]: t for t in plan["tasks"]}
+    stages = [{"id": key, "status": tasks[key]["status"], "anchors": ids.split(), "change": change}
+              for number, (ids, change) in enumerate(CHANGES, 1) for key in [f"NL-{number:03}"]]
+    # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.
+    gate_status = {11:"READINESS_NOT_PASS_H5_NO_GO",13:"R2_CANDIDATE_NOT_PASS_MAIN_AUDITED",14:"PACKET_STALE_NOT_READY"}
+    for number, status in gate_status.items():
+        if status not in stages[number-1]["status"]:
+            raise ValueError(f"NL-{number:03} 已变化，请核对图上的阻塞和 Agent 回执")
+    data = json.dumps({"context":context,"modules":modules,"stages":stages,"stamp":checkpoint["updated_at"] + " · 计划 " + plan["updated_at"]}, ensure_ascii=False).replace("<", "\\u003c")
+    payload = "\n" + '<div id="map-base">' + raw_svg + '</div>\n'
+    payload += '<script type="application/json">' + data + '</script>\n'
+    payload += "<script>document.addEventListener('DOMContentLoaded', () => {\n" + (BASE / "overview-map.js").read_text(encoding="utf-8") + "});</script>\n"
+
+    return re.sub(r"(?<=<!-- MAP:START -->).*?(?=<!-- MAP:END -->)", lambda _: payload, page, count=1, flags=re.S)
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    original = PAGE.read_text(encoding="utf-8")
+    if "<!-- MAP:START -->" not in original or "<!-- MAP:END -->" not in original:
+        raise SystemExit("总览缺少生成区域")
+    result = generate(original)
+    if args.check:
+        if original != result:
+            raise SystemExit("总览快照需要更新")
+    else:
+        temporary = PAGE.with_suffix(".html.tmp")
+        temporary.write_text(result, encoding="utf-8")
+        temporary.replace(PAGE)

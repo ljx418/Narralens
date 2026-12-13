@@ -8,6 +8,7 @@ import type { RevisionStore } from '../projects/revision-store.js';
 import type { LeaseIdentity, PersistentJobStore } from '../persistent-job-store.js';
 import type { FixedWorkflowService } from '../creative/fixed-workflow-service.js';
 import { canonicalDigest } from '../creative/digest.js';
+import {renderTimeoutForTemplate} from '../creative/research-execution-budget.js';
 import { createTrustedCallerContext, ProductError } from '../creative/trusted-context.js';
 import { PreparedPreviewService } from '../render/preview-prepared-source.js';
 import type { PreparedPreviewRequestV1 } from '../render/assembly-ports.js';
@@ -30,7 +31,7 @@ interface Options {
  revisions:RevisionStore;jobs:PersistentJobStore;creation:ProjectCreationStore;source:CreatedSourceApplication;
  tasks:CreatedTaskStore;verifier:PreparedDraftVerifier;workflow:FixedWorkflowService;
  upstreamRoot:string;workspaceRoot:string;objectRoot:string;protectedRoots:readonly string[];
- width:number;height:number;pollMs?:number;timeoutMs?:number;
+ researchEnabled?:boolean;width:number;height:number;pollMs?:number;timeoutMs?:number;
 }
 /** One render slot; the original Job is the ONLY state/lease authority. The adjunct
  * table records immutable input, not a parallel task state. Preview never adopts. */
@@ -97,10 +98,10 @@ export class CreatedPreviewWorker {
    for(const row of candidates){
     const owner=this.o.creation.ownerOf(String(row.project_id));if(!owner)continue;
     const mapping=this.o.source.prepared.read(String(row.prepared_source_id));if(!mapping)continue;
-    const run=this.#db.prepare('SELECT state FROM cp_a0_run WHERE project_id=? AND run_id=?').get(mapping.project_id,mapping.execution.run_id);
-    if(!run||!['ready','running','waiting_user'].includes(String(run.state)))continue;
+    const run=this.#db.prepare('SELECT state,template_id FROM cp_a0_run WHERE project_id=? AND run_id=?').get(mapping.project_id,mapping.execution.run_id);
+    if(!run||!['ready','running','waiting_user'].includes(String(run.state))||(run.template_id==='personal-research-film'&&!this.o.researchEnabled))continue;
     // Only review-producing steps; old multi-chapter plans are not silently collapsed.
-    if(!['sample','first_chapter'].includes(mapping.execution.step_id))continue;
+    if(!['sample','first_chapter'].includes(mapping.execution.step_id)&&!(mapping.execution.step_id==='chapters'&&run.template_id==='personal-research-film'))continue;
     this.o.tasks.read(mapping.job_id,owner);
     const id='job_'+randomUUID().replaceAll('-',''),now=new Date().toISOString();
     this.o.revisions.createJobRow({job_id:id,project_id:mapping.project_id,kind:'render',payload_digest:canonicalDigest({prepared_source_id:mapping.prepared_source_id}),
@@ -109,6 +110,35 @@ export class CreatedPreviewWorker {
     this.o.revisions.appendJobEvent(id,'queued',now,{message:'Full prepared rough cut queued for review'},true);
    }
   });
+ }
+ /** NL-011-B2 · a cancelled preview converges in the producer that already owns it.
+  *
+  * A preview that was cancelled while it was still queued was never claimed: no
+  * renderer ever ran, so there is nothing to reconcile and the Job may end
+  * `cancelled`. A preview that was already started may have left a renderer behind,
+  * so it keeps the `attention` an interrupted preview always needed. No second timer
+  * is added: this runs inside the drain that already pumps this producer. */
+ #settleCancelledPreviews():void{
+  const rows=this.#db.prepare(`SELECT p.job_id,j.attempt,j.lease_expires_at FROM created_preview_input p JOIN job j ON j.job_id=p.job_id
+   WHERE j.state='cancel_requested' AND j.lease_owner IS NULL`).all();
+  for(const row of rows){
+   const job_id=String(row.job_id),attempt=Number(row.attempt),at=new Date().toISOString();
+   const expiry=row.lease_expires_at===null?null:Number(row.lease_expires_at);
+   this.o.revisions.atomic(()=>{
+    if(attempt===0){
+     // Never claimed: the existing unowned-cancellation CAS settles it as cancelled.
+     if(this.o.revisions.completeUnownedCancellation(job_id,attempt,expiry,new Date(at)))
+      this.o.revisions.appendJobEvent(job_id,'cancelled',at,{message:'Queued preview cancelled before it was claimed'},true);
+     return;
+    }
+    // It ran before: the renderer may have left something behind, so it keeps the
+    // reconciliation an interrupted preview always needed.
+    const changed=this.#db.prepare(`UPDATE job SET state='attention',terminal_reason='PREVIEW_INTERRUPTED_RECONCILIATION_REQUIRED',
+     lease_owner=NULL,lease_expires_at=NULL,updated_at=? WHERE job_id=? AND state='cancel_requested' AND lease_owner IS NULL AND attempt=?`)
+     .run(at,job_id,attempt);
+    if(changed.changes)this.o.revisions.appendJobEvent(job_id,'attention',at,{message:'Cancelled preview was already started; renderer reconciliation required'},true);
+   });
+  }
  }
  #input(jobId:string):Input|undefined{
   const row=this.#db.prepare('SELECT * FROM created_preview_input WHERE job_id=?').get(jobId);
@@ -150,15 +180,22 @@ export class CreatedPreviewWorker {
     JOIN created_prepared_source s ON s.prepared_source_id=p.prepared_source_id
     JOIN cp_a0_run r ON r.project_id=s.project_id AND r.run_id=json_extract(s.execution_json,'$.run_id')
     WHERE j.state IN ('queued','running') AND r.state IN ('cancelled','failed')`).all())this.o.jobs.requestCancel(String(row.job_id));
+   // A cancelled preview that holds no lease has to reach a terminal state in this
+   // same producer cycle: one that was never claimed has nothing to reconcile, and
+   // one that was started keeps the renderer reconciliation it always needed.
+   this.#settleCancelledPreviews();
    if(this.#active){if(!this.o.jobs.holdsLease(this.#active.input.job_id,this.#active.lease)
     ||!['ready','running','waiting_user'].includes(this.#runState(this.#active.input)))this.#active.controller.abort();return;}
    this.#enqueue();void this.recoverBeforeGeneric().catch(error=>{this.#fatal=error;console.error(JSON.stringify({source:'created-preview-worker',code:'PREVIEW_RECOVERY_FAILED'}));});
-   const row=this.#db.prepare(`SELECT p.* FROM created_preview_input p JOIN job j ON j.job_id=p.job_id
-    JOIN created_prepared_source s ON s.prepared_source_id=p.prepared_source_id
-    JOIN cp_a0_run r ON r.project_id=s.project_id AND r.run_id=json_extract(s.execution_json,'$.run_id')
-    WHERE j.state='queued' AND r.state IN ('ready','running','waiting_user') ORDER BY j.created_at,j.job_id LIMIT 1`).get();
-   if(!row)return;const input=this.#input(String(row.job_id))!;
-   if(!this.o.jobs.acquireLease(input.job_id,{owner:this.#owner,leaseMs:this.#leaseMs}))return;
+   // NL-011-A4: the shared media admission decides which job may start. The preview
+   // producer does not run a queue of its own: it asks the one authority that owns the
+   // budget, and the global head decides. The admission applies the producer's own
+   // eligibility — the prepared source, the live run, the step and the research profile
+   // — so a preview nobody can render never takes the head of the queue.
+   const claim=this.o.jobs.claimMedia({owner:this.#owner,leaseMs:this.#leaseMs,producer:'created_preview'});
+   if(!claim.claimed)return;
+   const input=this.#input(claim.job_id!);
+   if(!input){try{this.o.jobs.releaseLease(claim.job_id!,this.#owner);}catch{/* the lease expires on its own */}return;}
    const lease={owner:this.#owner,attempt:this.o.revisions.readJob(input.job_id)!.attempt},controller=new AbortController();
    const done=Promise.resolve().then(()=>this.#execute(input,lease,controller)).catch(error=>{this.#fatal=error;console.error(JSON.stringify({source:'created-preview-worker',code:'PREVIEW_CLEANUP_REQUIRED'}));}).finally(()=>{this.#active=undefined;if(!this.#closed)queueMicrotask(()=>this.drain());});
    this.#active={input,lease,controller,done};
@@ -167,7 +204,9 @@ export class CreatedPreviewWorker {
  }
  #runState(input:Input):string{
   const source=this.o.source.prepared.read(input.prepared_source_id);
-  return source?String(this.#db.prepare('SELECT state FROM cp_a0_run WHERE project_id=? AND run_id=?').get(source.project_id,source.execution.run_id)?.state??'missing'):'missing';
+  const run=source?this.#db.prepare('SELECT state,template_id FROM cp_a0_run WHERE project_id=? AND run_id=?').get(source.project_id,source.execution.run_id):undefined;
+  if(run?.template_id==='personal-research-film'&&!this.o.researchEnabled)return 'paused';
+  return String(run?.state??'missing');
  }
  #assertLease(input:Input,lease:LeaseIdentity,signal:AbortSignal){
   if(this.#closed||signal.aborted||!this.o.jobs.holdsLease(input.job_id,lease)||!['ready','running','waiting_user'].includes(this.#runState(input)))throw new ProductError('RUN_PLAN_STALE','Preview lease is no longer current');
@@ -183,8 +222,9 @@ export class CreatedPreviewWorker {
    const request={project_id:mapping.project_id,prepared_source_id:mapping.prepared_source_id,execution:mapping.execution};
    facts=await source.facts.acquire(request,input.principal_id);read=await source.facts.acquirePreview(request,input.principal_id,facts);
    const draft=JSON.parse(await readFile(join(read.completed.root,'draft-plan.json'),'utf8'));
+   const run=this.#db.prepare('SELECT template_id FROM cp_a0_run WHERE project_id=? AND run_id=?').get(mapping.project_id,mapping.execution.run_id);
    preview=new PreparedPreviewService(verifier,{upstreamRoot:this.o.upstreamRoot,workspaceRoot:this.o.workspaceRoot,objectRoot:this.o.objectRoot,
-    protectedRoots:this.o.protectedRoots,width:this.o.width,height:this.o.height,timeoutMs:this.o.timeoutMs??1800000,
+    protectedRoots:this.o.protectedRoots,width:this.o.width,height:this.o.height,timeoutMs:renderTimeoutForTemplate(typeof run?.template_id==='string'?run.template_id:undefined,this.o.timeoutMs),
     assertCurrentAuthorAndRights:()=>{this.#assertLease(input,lease,controller.signal);source.facts.assertCurrentPreviewSource(request,input.principal_id,facts!);}});
    const receipt=await preview.preview({format:'narralens.prepared-preview-request@1',...read,signal:controller.signal});
    // Do not publish until the renderer and its isolated read handles have settled.
@@ -202,7 +242,9 @@ export class CreatedPreviewWorker {
     this.#assertLease(input,lease,controller.signal);source.facts.assertCurrent(request,input.principal_id,facts!);
     this.receipts.record(receipt);
     const pkg=this.o.workflow.publishReviewPackageInScope(tx,{project_id:mapping.project_id,run_id:mapping.execution.run_id,
-     package_id:'review_'+canonicalDigest({prepared:mapping.prepared_source_id}).slice(0,48),kind:mapping.execution.step_id==='first_chapter'?'first_chapter':'sample',
+     package_id:'review_'+canonicalDigest({prepared:mapping.prepared_source_id}).slice(0,48),kind:mapping.execution.step_id==='chapters'?'chapter_pack':mapping.execution.step_id==='first_chapter'?'first_chapter':'sample',
+     // NL-013 D-05: the chapter identity is derived by the Host from the persisted run
+     // scope. The producer does not state it.
      chapter_id:null,input_digest:mapping.execution.input_digest,output_digest:receipt.source_digest,
      quality_digest:receipt.parts.find(p=>p.slot==='rights_quality')!.sha256,parts:CreatedPreviewReceipts.parts(receipt),
      source_shot_ids:draft.storyboard.shots.map((shot:{shot_id:string})=>shot.shot_id),

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { access, link, lstat, mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
-import { resolve, sep } from "node:path";
+import { basename, resolve, sep } from "node:path";
 import type { DeliveryManifest } from "../../contracts/agent-driven-types.js";
 import { validateDeliveryManifest } from "./manifest.js";
 
@@ -539,6 +539,31 @@ export class PublishedPackageStore {
     return { path, entry, directory };
   }
 
+  /**
+   * The file of a known object, by its name.
+   *
+   * The object is named by the caller and not by a receipt that is read here: this is
+   * the path of a file whose object an authorisation has already proved, and it is the
+   * one place that turns an object id and a file name into a path. The name has to be
+   * a plain name and the path has to stay inside the object.
+   */
+  resolveObjectFile(objectId: string, fileName: string): { path: string; directory: string } | null {
+    let directory: string;
+    try {
+      directory = this.objectPath(objectId);
+    } catch {
+      return null;
+    }
+    try {
+      assertPlainFileName(fileName);
+    } catch {
+      return null;
+    }
+    const path = resolve(directory, fileName);
+    if (!contained(directory, path)) return null;
+    return { path, directory };
+  }
+
   /** The package a download token names, if it is published and belongs to the project. */
   async resolveDownloadRef(downloadRef: string, projectId: string): Promise<{ package_id: string; receipt: PackageReceipt } | null> {
     if (typeof downloadRef !== "string" || !/^dl_[A-Za-z0-9_-]{1,60}$/u.test(downloadRef)) return null;
@@ -574,13 +599,33 @@ export class PublishedPackageStore {
    * A cancelled render's output is isolated, not destroyed: the bytes may be the only
    * record of what the renderer produced, and the rule for a late artefact is that it
    * must not be adopted, not that it must be destroyed.
+   *
+   * The address is unique per JOB and per LEASE ATTEMPT, and it also carries the staging
+   * directory's own unique name: two jobs at the same attempt number never land in the
+   * same directory, so a later artefact can never be moved into - or over - another
+   * job's isolation directory. Every path is still derived and checked by this store.
+   *
+   * It NEVER throws. Isolation is a courtesy to the bytes; it is not an authority over
+   * the outcome, and a caller that has an unsettled fact to report must be able to
+   * report it whether or not the filesystem cooperated. A failure answers `null`.
    */
-  async quarantineStaging(stagingDir: string, label: string): Promise<string | null> {
-    const target = resolve(stagingDir);
-    if (target === this.stagingDir || !contained(this.stagingDir, target)) return null;
-    await mkdir(this.quarantineDir, { recursive: true, mode: 0o700 });
-    const destination = resolve(this.quarantineDir, `${label.replace(/[^A-Za-z0-9_-]/gu, "-").slice(0, 48)}`);
+  async quarantineStaging(
+    stagingDir: string,
+    label: string,
+    scope?: { readonly job_id?: string; readonly attempt?: number },
+  ): Promise<string | null> {
     try {
+      const target = resolve(stagingDir);
+      if (target === this.stagingDir || !contained(this.stagingDir, target)) return null;
+      await mkdir(this.quarantineDir, { recursive: true, mode: 0o700 });
+      const parts = [
+        typeof scope?.job_id === "string" ? scope.job_id : "",
+        Number.isSafeInteger(scope?.attempt) ? String(scope?.attempt) : "",
+        label,
+        basename(target),
+      ].map((part) => part.replace(/[^A-Za-z0-9_-]/gu, "-").slice(0, 48)).filter((part) => part.length > 0);
+      const destination = resolve(this.quarantineDir, parts.join("-").slice(0, 200));
+      if (destination === this.quarantineDir || !contained(this.quarantineDir, destination)) return null;
       await rename(target, destination);
       return destination;
     } catch {

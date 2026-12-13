@@ -46,23 +46,51 @@ export class CreatedTaskWorker {
    // waiting up to a third of a long lease for the renewal heartbeat.
    for(const [jobId,entry] of this.#active){if(!this.jobs.holdsLease(jobId,entry.lease))entry.controller.abort(Error('Task cancelled or lease lost'));}
    const free=this.#capacity-this.#active.size;if(free<=0)return;
-   const queued=this.revisions.compose(db=>db.prepare(`SELECT t.job_id,t.principal_id FROM created_task_input t JOIN job j ON j.job_id=t.job_id WHERE j.state='queued' ORDER BY j.created_at,j.job_id LIMIT ?`).all(this.#capacity));
-   for(const row of queued){
-    if(this.#active.size>=this.#capacity)break;
-    const id=String(row.job_id);if(this.#active.has(id))continue;
+   // NL-011-A4: the shared media admission decides which job may start. This worker does
+   // not pick its own queue: it asks the one authority that owns the budget, and the
+   // global head decides. A refusal is a wait, not a failure — the budget is spent, the
+   // head belongs to another producer, or the write lock was busy. The next poll asks
+   // again, and the producer keeps its own poll, throttle, settlement and recovery.
+   for(let slot=0;slot<free;slot++){
+    // The head is read first and then asked for by name. A worker that is already
+    // running the head must not take it a second time, and a head that moved in between
+    // is refused rather than replaced. Neither narrows the global queue: the head is
+    // still the one the admission computes.
+    let head:ReturnType<PersistentJobStore['mediaHead']>;
+    try{head=this.jobs.mediaHead();}
+    catch{this.#diagnostic('TASK_ADMISSION_FAILED',null);break;}
+    if(head===undefined)break;
+    if(head.producer!=='created_task')break;// another producer's head; its owner takes it
+    if(this.#active.has(head.job_id))break;// already running it; do not churn the attempt
+    let claim:ReturnType<PersistentJobStore['claimMedia']>;
+    try{claim=this.jobs.claimMedia({owner:this.#owner,leaseMs:this.#leaseMs,producer:'created_task',expectJobId:head.job_id});}
+    catch{this.#diagnostic('TASK_ADMISSION_FAILED',null);break;}
+    if(!claim.claimed)break;
+    const id=claim.job_id!;
     try{
-     const task=this.tasks.read(id,String(row.principal_id));
-     if(!this.jobs.acquireLease(id,{owner:this.#owner,leaseMs:this.#leaseMs}))continue;
+     const principal=this.#principalOf(id);
+     const task=this.tasks.read(id,principal);
      const job=this.revisions.readJob(id);if(!job||job.lease_owner!==this.#owner||job.state!=='running')throw Error('Acquired task lease disappeared');
      const lease={owner:this.#owner,attempt:job.attempt},controller=new AbortController();
      // Register before entering any processor or observer. Synchronous throws and
      // immediate resolve must still release exactly this registered slot.
      const done=Promise.resolve().then(()=>this.#execute(task,lease,controller)).finally(()=>{this.#active.delete(id);if(!this.#closed)queueMicrotask(()=>this.drain());});
      this.#active.set(id,{controller,done,lease});
-    }catch{this.#diagnostic('TASK_CLAIM_FAILED',id);}
+    }catch{
+     // The lease is already committed. Hand it back, or the slot would stay busy for a
+     // task that never starts.
+     try{if(this.jobs.holdsLease(id,{owner:this.#owner,attempt:this.revisions.readJob(id)?.attempt??0}))this.jobs.releaseLease(id,this.#owner);}catch{/* the lease expires on its own */}
+     this.#diagnostic('TASK_CLAIM_FAILED',id);
+    }
    }
   }catch{this.#diagnostic('TASK_QUEUE_READ_FAILED',null);}
   finally{this.#pumping=false;}
+ }
+ /** The principal that owns a task, read from the producer's own immutable input row. */
+ #principalOf(jobId:string):string{
+  const row=this.revisions.compose(db=>db.prepare('SELECT principal_id FROM created_task_input WHERE job_id=?').get(jobId));
+  if(!row)throw Error('The admitted task has no producer input');
+  return String(row.principal_id);
  }
  async #execute(task:TaskReservation,lease:LeaseIdentity,controller:AbortController):Promise<void>{
   const heartbeat=setInterval(()=>{

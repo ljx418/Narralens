@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Narralens｜创作系统总控总览</title>
+<style>
+:root{--bg:#101820;--panel:#17232d;--paper:#f6f3ec;--ink:#202933;--muted:#677480;--line:#d9d6cd;--accent:#e47737;--teal:#58b8a3;--blue:#668eaf;--red:#c4665d;--gold:#d2aa58;--green:#35866b;--shadow:0 15px 45px #12202b16}*{box-sizing:border-box}body{margin:0;background:#f1efe9;color:var(--ink);font:15px/1.62 "Segoe UI","Microsoft YaHei",sans-serif}button,a{font:inherit}a{color:#246284;text-decoration:none}a:hover{text-decoration:underline}.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.side{background:var(--bg);color:#e9edf0;padding:26px 16px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-weight:800;font-size:22px;letter-spacing:.02em}.brand small{display:block;color:#94a2ac;font-size:11px;font-weight:500;letter-spacing:.14em;margin-top:2px}.side nav{margin:30px 0}.side nav a{display:block;padding:10px 13px;border-radius:8px;color:#bac6ce;font-size:14px}.side nav a:hover,.side nav a.active{background:#243440;color:#fff;text-decoration:none}.side .scope{border-top:1px solid #35434d;margin-top:22px;padding:20px 9px;color:#99a7b0;font-size:12px}.side .scope b{color:#dce4e9}.main{min-width:0}.hero{background:linear-gradient(115deg,#16252e 0%,#233a47 65%,#314c53 100%);color:#f7f5f0;padding:42px clamp(22px,5vw,74px) 32px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff1b;border-radius:50%;right:4%;top:-190px;box-shadow:0 0 0 45px #ffffff08,0 0 0 100px #ffffff05}.eyebrow{color:#f3a06e;font-size:12px;letter-spacing:.16em;font-weight:800}.hero h1{font-size:clamp(30px,4vw,46px);line-height:1.15;margin:10px 0 9px;max-width:800px}.hero p{margin:0;max-width:900px;color:#cad4d7;font-size:17px}.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.badge{font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid #647680;color:#eef0ec}.badge.hot{border-color:#d77a44;color:#ffc08f}.content{max-width:1500px;margin:auto;padding:26px clamp(18px,4vw,58px) 70px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 18px}.toolbar button{border:1px solid #c9c7bf;background:#fffdf7;color:#44515c;border-radius:20px;padding:7px 14px;cursor:pointer;font-size:13px}.toolbar button[aria-pressed=true]{background:#253b49;color:white;border-color:#253b49}.stamp{margin-left:auto;color:#74808a;font-size:12px}.section{margin:26px 0 42px;scroll-margin-top:20px}.section h2{font-size:25px;line-height:1.25;margin:0 0 8px}.lede{color:#66727c;max-width:940px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fffdf7;border:1px solid var(--line);border-radius:11px;padding:15px 17px;box-shadow:var(--shadow)}.metric .label{color:#77828a;font-size:12px}.metric b{display:block;font-size:21px;margin:5px 0}.metric small{color:#77828a}.metric .orange{color:var(--accent)}.metric .red{color:var(--red)}.metric .green{color:var(--green)}.panel{background:#fffdf8;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin:12px 0}.cols{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.flag{display:inline-flex;align-items:center;gap:6px;border-radius:16px;padding:3px 9px;font-size:12px;font-weight:700;background:#f8e7e3;color:#963f38}.flag.green{background:#e1f1e9;color:#266f59}.flag.gold{background:#f7f0dc;color:#886a20}.flag.blue{background:#e4eef5;color:#37617e}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}.list{padding:0;list-style:none;margin:10px 0}.list li{padding:9px 0;border-bottom:1px solid #e9e6de}.list li:last-child{border:0}.list strong{display:block}.list span{color:var(--muted);font-size:13px}.arch{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.arch iframe{width:100%;height:720px;border:0;display:block}.caption{padding:11px 15px;background:#f4f2eb;color:#68737c;font-size:12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:#fffdf8}table{border-collapse:collapse;width:100%;min-width:910px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #e7e4dc}th{background:#e9e7df;color:#52606a;font-size:12px;position:sticky;top:0}td{font-size:13px}tr:last-child td{border:0}.state{font-weight:700;white-space:nowrap}.state.done{color:#287357}.state.work{color:#a2781c}.state.block{color:#a4423d}.state.later{color:#617c91}.phase{display:inline-block;border-radius:5px;padding:1px 6px;background:#ece9df;font-size:11px;color:#515c64}.flow{display:grid;grid-template-columns:repeat(7,minmax(115px,1fr));gap:8px;overflow:auto;padding-bottom:5px}.step{background:#fffdf7;border:1px solid var(--line);border-radius:9px;padding:13px;min-height:138px;position:relative}.step:before{content:attr(data-n);color:var(--accent);font-weight:800;font-size:12px}.step b{display:block;margin:5px 0}.step small{color:var(--muted)}.role{height:100%;border-top:3px solid var(--blue)}.role h3{margin:1px 0 6px}.role p{color:var(--muted);font-size:13px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.note{background:#fff4e9;border-left:4px solid var(--accent);padding:15px 17px;border-radius:8px}.note b{color:#8d451e}.small{font-size:12px;color:#75808a}.files a{display:inline-block;margin:4px 12px 4px 0}.footer{border-top:1px solid var(--line);padding:20px 0 0;margin-top:44px;color:#75808a;font-size:12px}.hide{display:none!important}details{border:1px solid var(--line);background:#fffdf8;border-radius:10px;padding:12px 16px}summary{cursor:pointer;font-weight:700}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.flow{grid-template-columns:repeat(7,150px)}}@media(max-width:760px){.shell{grid-template-columns:1fr}.side{position:relative;height:auto;padding:15px 18px}.side nav{display:flex;gap:4px;overflow:auto;margin:10px 0}.side nav a{white-space:nowrap;padding:7px 10px}.side .scope{display:none}.hero{padding:30px 22px}.content{padding:20px 15px 50px}.grid,.two,.three{grid-template-columns:1fr}.stamp{margin-left:0}.arch iframe{height:540px}}
+ .arch-explorer{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:stretch}.arch-view{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.arch-view iframe{width:100%;height:690px;border:0;display:block}.arch-inspector{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:14px;min-width:0}.arch-summary{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.arch-summary span{background:#eef1ef;border-radius:20px;padding:4px 9px;font-size:12px;color:#42515b}.arch-tabs{display:flex;gap:3px;border-bottom:1px solid var(--line);margin:0 0 12px;overflow:auto}.arch-tabs button{white-space:nowrap;border:0;background:transparent;padding:8px 10px;border-bottom:2px solid transparent;cursor:pointer;color:#52616b}.arch-tabs button[aria-selected=true]{border-bottom-color:var(--accent);font-weight:700;color:#223846}.arch-pane[hidden]{display:none}.arch-pane h3{font-size:16px;margin:0 0 8px}.arch-pane ul{padding-left:19px;margin:0}.arch-pane li{margin:0 0 12px}.anchor{display:inline-block;border-radius:5px;background:#f3e7e4;color:#853f38;padding:1px 6px;font-size:11px;font-weight:700}.role-anchor{background:#ece8f2;color:#594a70}.target-anchor{background:#eee;color:#58616a}.arch-old{margin-top:14px}.arch-old summary{cursor:pointer;padding:12px 14px;background:#f4f2eb;color:#34444d;font-weight:700}.arch-old .arch iframe{height:680px}.arch-caption{padding:10px 14px;background:#f4f2eb;color:#68737c;font-size:12px}.arch-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.arch-actions a{border:1px solid #c9c7bf;border-radius:20px;padding:5px 11px;background:#fffdf8;font-size:12px}@media(max-width:1100px){.arch-explorer{grid-template-columns:minmax(0,1fr)}.arch-view iframe{height:68vh;min-height:520px}.arch-inspector{display:block}}/* Architecture map */
+
+.content{padding:16px clamp(12px,2vw,34px) 60px}.shell{grid-template-columns:170px minmax(0,1fr)}.side{padding:18px 10px}
+#architecture{margin-top:0}.map-title,.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.map-title h1{font-size:clamp(24px,3vw,36px);line-height:1.2;margin:0 0 14px}.map-kicker,#map-stamp,.map-help,.map-source{font-size:13px;color:#556773}
+.map-toolbar{background:#fff;border:1px solid #d2d9db;padding:9px;border-radius:10px}.map-toolbar button,.map-toolbar select,#map-detail button{background:#fff;border:1px solid #aebdc3;padding:5px 9px;border-radius:6px;color:#174957;font:inherit;cursor:pointer}
+#map-trail{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:12px;align-items:start}
+.map-canvas,#map-detail{background:#fff;border:1px solid #d2d9db;border-radius:12px;min-width:0}.map-canvas{overflow:auto;padding:7px}
+#map-base svg,#map-local svg{display:block;width:100%;min-width:650px}#map-detail{padding:14px;max-height:620px;overflow:auto;overflow-wrap:anywhere}
+#map-detail h3,#map-detail h4{margin:10px 0 5px}#map-detail p{margin:5px 0;font-size:13px}
+#architecture [hidden]{display:none}.map-reference>summary{cursor:pointer;font-weight:700}
+#map-base svg{font-family:"Segoe UI","Microsoft YaHei",sans-serif}.map-canvas .t-primary{fill:#172e3a}.map-canvas .t-muted{fill:#425963}
+.map-canvas .c-mask{fill:#fff}.map-canvas .c-external,.map-canvas .c-cloud{fill:#f9f0e0;stroke:#8d6533}.map-canvas .c-backend{fill:#e6f2f3;stroke:#378b9b}
+.map-canvas .c-security{fill:#faece9;stroke:#9c4d48}.map-canvas .c-database{fill:#eaeffa;stroke:#577bb2}.map-canvas .c-frontend{fill:#e8f3e9;stroke:#4c8665}
+.map-canvas [class^="t-"]{fill:#254c57}.map-canvas [data-edge-from],.map-edge{stroke:#5b707b;fill:none}
+.map-canvas [data-edge-from].a-dashed,.map-edge.planned{stroke-dasharray:4 4}.map-canvas marker path{fill:#5b707b}.map-canvas [data-semantic-sigil]{fill:none;stroke:#526d78}
+.map-canvas [role="button"]{cursor:pointer}.map-canvas [role="button"]:focus-visible{outline:2px solid #155887}.map-badges text{fill:#27394b;font-size:9px;font-weight:600;pointer-events:none}
+.map-badges .badge-block{fill:#fbe7e4}.map-badges .badge-role{fill:#eee6fc}.map-badges .badge-stage{fill:#e3effb}.map-muted{opacity:.4}
+.local-node>rect{fill:#eaf3f5;stroke:#638896}.local-node>text,.map-column{font-size:13px;fill:#1f3440}
+.local-node>rect,.map-edge{stroke-width:1.5}.map-status{color:#4e6170;font-size:11px!important}.map-selected>rect{stroke:#0a596d!important;stroke-width:3!important}
+@media(max-width:1050px){.map-layout{grid-template-columns:1fr}#map-detail{max-height:none}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.side nav{margin:7px 0}.side .scope{display:none}}
+
+
+.map-canvas{padding:0}
+#map-base{background:#f8fafc}
+#map-base svg{min-width:840px}
+#map-base .c-grid{fill:none;stroke:#e2e8f0}
+#map-base .c-mask{fill:#fff;stroke:none}
+#map-base .c-backend{fill:#d8f5e9;stroke:#059669}
+#map-base .c-frontend{fill:#def8fc;stroke:#0891b2}
+#map-base .c-external{fill:#e9edf2;stroke:#64748b}
+#map-base .c-database{fill:#ede5ff;stroke:#7c3aed}
+#map-base .c-security{fill:#ffe7ed;stroke:#e11d48}
+#map-base .t-primary{fill:#0f172a;font-size:15px}
+#map-base .t-muted{fill:#475569;font-size:11px}
+#map-base [data-detail="fine"]{font-size:9px}
+#map-base .a-default,#map-base .a-dashed{stroke:#94a3b8}
+#map-base .a-emphasis{stroke:#059669}
+#map-base .m-default,#map-base .m-dashed{fill:#94a3b8}
+#map-base .m-emphasis{fill:#059669}
+#map-base .map-badges text{font-size:10.5px}
+#map-base [data-node-id]:hover > rect:not(.c-mask){stroke-width:2.5}
+#map-base .map-selected > rect:not(.c-mask){stroke:#0f6176!important;stroke-width:2.5!important}
+@media(max-width:1320px){.map-layout{grid-template-columns:minmax(0,1fr)}#map-detail{max-height:none}}
+</style></head><body><div class="shell">
+<aside class="side"><div class="brand">Narralens<small>CREATIVE SYSTEM · MASTER VIEW</small></div><nav><a class="active" href="#home">总览</a><a href="#architecture">架构地图</a><a href="#components">组件/阻塞/Agent映射</a><a href="#experience">目标体验</a><a href="#implementation">详细实施计划</a><a href="#roadmap">NL 开发路线</a><a href="#blockers">当前门与阻塞</a><a href="#agents">Agent 分工</a><a href="#acceptance">集中验收</a><a href="#assets">设计资产</a></nav><div class="scope"><b>本页性质</b><br>顶层设计只读快照<br><br><b>状态来源</b><br>docs/process/project-plan.json<br>docs/process/00_CURRENT_STATE.json<br><br><b>更新观察</b><br>2026-12-13<br><br>HTML 不授予实施、渲染或验收权限。</div></aside>
+<div class="main"><div id="home"></div>
+<main class="content"><section class="section" id="architecture">
+<div class="map-title"><div><h1>研发架构总览</h1></div><p id="map-stamp"></p></div>
+<div class="map-toolbar"><nav id="map-trail" aria-label="架构层级"></nav><label>阶段 <select id="map-stage"><option value="">全部阶段</option></select></label></div>
+<p class="map-help">单击看详情，双击进入下一层。红色显示阻塞编号，紫色显示职责范围（会话状态以详情中的派发回执为准），蓝色显示阶段涉及。实线与虚线在部件图中分别表示现有边界与目标关系。</p>
+<div class="map-layout"><div class="map-canvas">
+<!-- MAP:START -->
+<div id="map-base"><svg viewBox="0 0 1150 630" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
+        <title id="archify-diagram-title">Narralens 创作系统目标架构</title>
+        <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Boundaries (behind everything) -->
+
+
+        <!-- Connection paths (before components for correct z-order) -->
+        <path data-edge-from="creator" data-edge-to="entry" data-edge-key="0" data-edge-id="brief-handoff" data-composition-points="270,94;313,94" d="M 270 94 L 313 94" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="entry" data-edge-to="host" data-edge-key="1" data-edge-id="mcp-tools" data-composition-points="545,94;588,94" d="M 545 94 L 588 94" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="host" data-edge-to="creative" data-edge-key="2" data-edge-id="create-tasks" data-composition-points="820,94;863,94" d="M 820 94 L 863 94" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="providers" data-edge-to="host" data-edge-key="3" data-edge-id="prepare-assets" data-composition-points="154,234;154,183;704,183;704,134" d="M 154 234 L 154 191 Q 154 183 162 183 L 696 183 Q 704 183 704 175 L 704 134" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="skilllib" data-edge-to="compiler" data-edge-key="4" data-edge-id="recipe-choice" data-composition-points="545,274;588,274" d="M 545 274 L 588 274" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="creative" data-edge-to="compiler" data-edge-key="5" data-edge-id="scene-plan" data-composition-points="979,134;979,207;704,207;704,234" d="M 979 134 L 979 199 Q 979 207 971 207 L 712 207 Q 704 207 704 215 L 704 234" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="compiler" data-edge-to="coordinator" data-edge-key="6" data-edge-id="prepared-draft" data-composition-points="820,274;863,274" d="M 820 274 L 863 274" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="coordinator" data-edge-to="stores" data-edge-key="7" data-edge-id="commit-record" data-composition-points="979,314;979,414" d="M 979 314 L 979 414" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="coordinator" data-edge-to="openfilm" data-edge-key="8" data-edge-id="publish-source" data-composition-points="979,314;979,368;704,368;704,414" d="M 979 314 L 979 360 Q 979 368 971 368 L 712 368 Q 704 368 704 376 L 704 414" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="openfilm" data-edge-to="renderer" data-edge-key="9" data-edge-id="render-snapshot" data-composition-points="588,454;545,454" d="M 588 454 L 545 454" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="renderer" data-edge-to="stores" data-edge-key="10" data-edge-id="delivery-record" data-composition-points="429,494;429,556;979,556;979,494" d="M 429 494 L 429 548 Q 429 556 437 556 L 971 556 Q 979 556 979 548 L 979 494" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="creative" data-edge-to="workbench" data-edge-key="11" data-edge-id="workbench-read" data-composition-points="1095,94;1120,94;1120,579;154,579;154,494" d="M 1095 94 L 1112 94 Q 1120 94 1120 102 L 1120 571 Q 1120 579 1112 579 L 162 579 Q 154 579 154 571 L 154 494" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+
+        <!-- Components -->
+        <g id="node-creator" data-node-id="creator" data-node-label="创作者 / 聊天 AI" tabindex="0" role="button" aria-label="聚焦创作者 / 聊天 AI，Brief 与集中审片, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="Brief 与集中审片" data-node-tag="使用者" data-node-context="架构组件">
+          <title>创作者 / 聊天 AI · Brief 与集中审片 · 架构组件 · 使用者</title>
+          <rect x="38" y="54" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="38" y="54" width="232" height="80" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(44 60) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="154" y="92" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">创作者 / 聊天 AI</text>
+        <text data-detail="context" x="154" y="108" class="t-muted" font-size="9" text-anchor="middle">Brief 与集中审片</text>
+        <text data-detail="fine" x="154" y="126" class="t-external" font-size="7" text-anchor="middle">使用者</text>
+        </g>
+
+        <g id="node-entry" data-node-id="entry" data-node-label="入口 Skill / MCP" tabindex="0" role="button" aria-label="聚焦入口 Skill / MCP，工具发现与调用, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="工具发现与调用" data-node-tag="部分接入" data-node-context="架构组件">
+          <title>入口 Skill / MCP · 工具发现与调用 · 架构组件 · 部分接入</title>
+          <rect x="313" y="54" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="313" y="54" width="232" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(319 60) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="429" y="92" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">入口 Skill / MCP</text>
+        <text data-detail="context" x="429" y="108" class="t-muted" font-size="9" text-anchor="middle">工具发现与调用</text>
+        <text data-detail="fine" x="429" y="126" class="t-backend" font-size="7" text-anchor="middle">部分接入</text>
+        </g>
+
+        <g id="node-host" data-node-id="host" data-node-label="Host 应用服务" tabindex="0" role="button" aria-label="聚焦Host 应用服务，Creative · Project · Render, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Creative · Project · Render" data-node-tag="生产服务边界" data-node-context="架构组件">
+          <title>Host 应用服务 · Creative · Project · Render · 架构组件 · 生产服务边界</title>
+          <rect x="588" y="54" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="588" y="54" width="232" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(594 60) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="704" y="92" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Host 应用服务</text>
+        <text data-detail="context" x="704" y="108" class="t-muted" font-size="9" text-anchor="middle">Creative · Project · Render</text>
+        <text data-detail="fine" x="704" y="126" class="t-backend" font-size="7" text-anchor="middle">生产服务边界</text>
+        </g>
+
+        <g id="node-creative" data-node-id="creative" data-node-label="创作任务 / 产物" tabindex="0" role="button" aria-label="聚焦创作任务 / 产物，Task · Workflow · Artifact, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Task · Workflow · Artifact" data-node-tag="条件启用" data-node-context="架构组件">
+          <title>创作任务 / 产物 · Task · Workflow · Artifact · 架构组件 · 条件启用</title>
+          <rect x="863" y="54" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="863" y="54" width="232" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(869 60) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="979" y="92" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">创作任务 / 产物</text>
+        <text data-detail="context" x="979" y="108" class="t-muted" font-size="9" text-anchor="middle">Task · Workflow · Artifact</text>
+        <text data-detail="fine" x="979" y="126" class="t-backend" font-size="7" text-anchor="middle">条件启用</text>
+        </g>
+
+        <g id="node-providers" data-node-id="providers" data-node-label="素材 / 声音 / Comfy" tabindex="0" role="button" aria-label="聚焦素材 / 声音 / Comfy，Adapter · Rights · Provenance, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="Adapter · Rights · Provenance" data-node-tag="能力逐项验证" data-node-context="架构组件">
+          <title>素材 / 声音 / Comfy · Adapter · Rights · Provenance · 架构组件 · 能力逐项验证</title>
+          <rect x="38" y="234" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="38" y="234" width="232" height="80" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(44 240) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="154" y="272" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">素材 / 声音 / Comfy</text>
+        <text data-detail="context" x="154" y="288" class="t-muted" font-size="9" text-anchor="middle">Adapter · Rights · Provenance</text>
+        <text data-detail="fine" x="154" y="306" class="t-external" font-size="7" text-anchor="middle">能力逐项验证</text>
+        </g>
+
+        <g id="node-skilllib" data-node-id="skilllib" data-node-label="Visual Skill-Lib" tabindex="0" role="button" aria-label="聚焦Visual Skill-Lib，Style · Scene Recipes, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Style · Scene Recipes" data-node-tag="目标补齐" data-node-context="架构组件">
+          <title>Visual Skill-Lib · Style · Scene Recipes · 架构组件 · 目标补齐</title>
+          <rect x="313" y="234" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="313" y="234" width="232" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(319 240) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="429" y="272" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Visual Skill-Lib</text>
+        <text data-detail="context" x="429" y="288" class="t-muted" font-size="9" text-anchor="middle">Style · Scene Recipes</text>
+        <text data-detail="fine" x="429" y="306" class="t-backend" font-size="7" text-anchor="middle">目标补齐</text>
+        </g>
+
+        <g id="node-compiler" data-node-id="compiler" data-node-label="Scene Compiler" tabindex="0" role="button" aria-label="聚焦Scene Compiler，Explainer → OpenFilm draft, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Explainer → OpenFilm draft" data-node-tag="受限能力已存在" data-node-context="架构组件">
+          <title>Scene Compiler · Explainer → OpenFilm draft · 架构组件 · 受限能力已存在</title>
+          <rect x="588" y="234" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="588" y="234" width="232" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(594 240) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="704" y="272" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Scene Compiler</text>
+        <text data-detail="context" x="704" y="288" class="t-muted" font-size="9" text-anchor="middle">Explainer → OpenFilm draft</text>
+        <text data-detail="fine" x="704" y="306" class="t-backend" font-size="7" text-anchor="middle">受限能力已存在</text>
+        </g>
+
+        <g id="node-coordinator" data-node-id="coordinator" data-node-label="ProjectCoordinator" tabindex="0" role="button" aria-label="聚焦ProjectCoordinator，唯一正式写入口, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="唯一正式写入口" data-node-tag="保留权威" data-node-context="架构组件">
+          <title>ProjectCoordinator · 唯一正式写入口 · 架构组件 · 保留权威</title>
+          <rect x="863" y="234" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="863" y="234" width="232" height="80" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(869 240) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="979" y="272" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ProjectCoordinator</text>
+        <text data-detail="context" x="979" y="288" class="t-muted" font-size="9" text-anchor="middle">唯一正式写入口</text>
+        <text data-detail="fine" x="979" y="306" class="t-security" font-size="7" text-anchor="middle">保留权威</text>
+        </g>
+
+        <g id="node-stores" data-node-id="stores" data-node-label="Job / Revision" tabindex="0" role="button" aria-label="聚焦Job / Revision，Snapshot · 持久证据, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="Snapshot · 持久证据" data-node-tag="复用现存存储" data-node-context="架构组件">
+          <title>Job / Revision · Snapshot · 持久证据 · 架构组件 · 复用现存存储</title>
+          <rect x="863" y="414" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="863" y="414" width="232" height="80" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(869 420) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="979" y="452" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Job / Revision</text>
+        <text data-detail="context" x="979" y="468" class="t-muted" font-size="9" text-anchor="middle">Snapshot · 持久证据</text>
+        <text data-detail="fine" x="979" y="486" class="t-database" font-size="7" text-anchor="middle">复用现存存储</text>
+        </g>
+
+        <g id="node-openfilm" data-node-id="openfilm" data-node-label="OpenFilm 工程" tabindex="0" role="button" aria-label="聚焦OpenFilm 工程，唯一时间线 / 可编辑源, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="唯一时间线 / 可编辑源" data-node-tag="生产底座" data-node-context="架构组件">
+          <title>OpenFilm 工程 · 唯一时间线 / 可编辑源 · 架构组件 · 生产底座</title>
+          <rect x="588" y="414" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="588" y="414" width="232" height="80" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(594 420) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="704" y="452" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">OpenFilm 工程</text>
+        <text data-detail="context" x="704" y="468" class="t-muted" font-size="9" text-anchor="middle">唯一时间线 / 可编辑源</text>
+        <text data-detail="fine" x="704" y="486" class="t-database" font-size="7" text-anchor="middle">生产底座</text>
+        </g>
+
+        <g id="node-renderer" data-node-id="renderer" data-node-label="NativeRenderer" tabindex="0" role="button" aria-label="聚焦NativeRenderer，快照渲染 · QC · Delivery, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="快照渲染 · QC · Delivery" data-node-tag="唯一最终渲染器" data-node-context="架构组件">
+          <title>NativeRenderer · 快照渲染 · QC · Delivery · 架构组件 · 唯一最终渲染器</title>
+          <rect x="313" y="414" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="313" y="414" width="232" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(319 420) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="429" y="452" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">NativeRenderer</text>
+        <text data-detail="context" x="429" y="468" class="t-muted" font-size="9" text-anchor="middle">快照渲染 · QC · Delivery</text>
+        <text data-detail="fine" x="429" y="486" class="t-backend" font-size="7" text-anchor="middle">唯一最终渲染器</text>
+        </g>
+
+        <g id="node-workbench" data-node-id="workbench" data-node-label="创作者工作台" tabindex="0" role="button" aria-label="聚焦创作者工作台，流程 Bar · 系统面板 · 审片, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="流程 Bar · 系统面板 · 审片" data-node-tag="需复核/完善" data-node-context="架构组件">
+          <title>创作者工作台 · 流程 Bar · 系统面板 · 审片 · 架构组件 · 需复核/完善</title>
+          <rect x="38" y="414" width="232" height="80" rx="6" class="c-mask"/>
+          <rect x="38" y="414" width="232" height="80" rx="6" class="c-frontend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(44 420) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="154" y="452" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">创作者工作台</text>
+        <text data-detail="context" x="154" y="468" class="t-muted" font-size="9" text-anchor="middle">流程 Bar · 系统面板 · 审片</text>
+        <text data-detail="fine" x="154" y="486" class="t-frontend" font-size="7" text-anchor="middle">需复核/完善</text>
+        </g>
+
+        <!-- Connection labels -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="594" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="614" data-legend-width="63">
+            <rect x="40" y="605" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="614" class="t-muted" font-size="10" font-weight="500">前端</text>
+          </g>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="125" data-legend-baseline="614" data-legend-width="63">
+            <rect x="125" y="605" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="147" y="614" class="t-muted" font-size="10" font-weight="500">后端</text>
+          </g>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="210" data-legend-baseline="614" data-legend-width="73">
+            <rect x="210" y="605" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="232" y="614" class="t-muted" font-size="10" font-weight="500">数据库</text>
+          </g>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="安全" data-legend-x="305" data-legend-baseline="614" data-legend-width="63">
+            <rect x="305" y="605" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="327" y="614" class="t-muted" font-size="10" font-weight="500">安全</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="390" data-legend-baseline="614" data-legend-width="83">
+            <rect x="390" y="605" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="412" y="614" class="t-muted" font-size="10" font-weight="500">外部系统</text>
+          </g>
+        </g>
+      </svg></div>
+<script type="application/json">{"context": {"creator": {"id": "creator", "type": "external", "label": "创作者 / 聊天 AI", "sublabel": "Brief 与集中审片", "tag": "使用者", "pos": [38, 54], "size": [232, 80]}, "entry": {"id": "entry", "type": "backend", "label": "入口 Skill / MCP", "sublabel": "工具发现与调用", "tag": "部分接入", "pos": [313, 54], "size": [232, 80]}, "host": {"id": "host", "type": "backend", "label": "Host 应用服务", "sublabel": "Creative · Project · Render", "tag": "生产服务边界", "pos": [588, 54], "size": [232, 80]}, "creative": {"id": "creative", "type": "backend", "label": "创作任务 / 产物", "sublabel": "Task · Workflow · Artifact", "tag": "条件启用", "pos": [863, 54], "size": [232, 80]}, "providers": {"id": "providers", "type": "external", "label": "素材 / 声音 / Comfy", "sublabel": "Adapter · Rights · Provenance", "tag": "能力逐项验证", "pos": [38, 234], "size": [232, 80]}, "skilllib": {"id": "skilllib", "type": "backend", "label": "Visual Skill-Lib", "sublabel": "Style · Scene Recipes", "tag": "目标补齐", "pos": [313, 234], "size": [232, 80]}, "compiler": {"id": "compiler", "type": "backend", "label": "Scene Compiler", "sublabel": "Explainer → OpenFilm draft", "tag": "受限能力已存在", "pos": [588, 234], "size": [232, 80]}, "coordinator": {"id": "coordinator", "type": "security", "label": "ProjectCoordinator", "sublabel": "唯一正式写入口", "tag": "保留权威", "pos": [863, 234], "size": [232, 80]}, "stores": {"id": "stores", "type": "database", "label": "Job / Revision", "sublabel": "Snapshot · 持久证据", "tag": "复用现存存储", "pos": [863, 414], "size": [232, 80]}, "openfilm": {"id": "openfilm", "type": "database", "label": "OpenFilm 工程", "sublabel": "唯一时间线 / 可编辑源", "tag": "生产底座", "pos": [588, 414], "size": [232, 80]}, "renderer": {"id": "renderer", "type": "backend", "label": "NativeRenderer", "sublabel": "快照渲染 · QC · Delivery", "tag": "唯一最终渲染器", "pos": [313, 414], "size": [232, 80]}, "workbench": {"id": "workbench", "type": "frontend", "label": "创作者工作台", "sublabel": "流程 Bar · 系统面板 · 审片", "tag": "需复核/完善", "pos": [38, 414], "size": [232, 80]}}, "modules": {"C01": {"id": "C01", "type": "external", "label": "C01 Agent / MCP", "sublabel": "MCP入口尚未落入当前checkout", "tag": "规划模块 · MAIN", "row": 0, "col": 0, "size": [245, 104], "io": "Agent tool/resource 请求 → Host application port 调用与结构化响应"}, "C02": {"id": "C02", "type": "backend", "label": "C02 Brief 合同", "sublabel": "结构化输入 / claim / source", "tag": "已有 · MAIN / 用户", "row": 0, "col": 1, "sources": [{"path": "src/contracts/agent-driven-types.ts", "label": "brief types"}, {"path": "src/contracts/agent-driven-validator.ts", "label": "validator"}], "size": [245, 104], "io": "原始 brief + 来源/用户决策 → 校验、归一化、创作 artifact/context"}, "C03": {"id": "C03", "type": "backend", "label": "C03 Job / Workflow", "sublabel": "既有Job；非任意DAG", "tag": "条件实现 · B011 / B013", "row": 0, "col": 2, "sources": [{"path": "src/host/persistent-job-store.ts", "label": "persistent job"}, {"path": "src/host/job-store.ts", "label": "job store"}], "size": [245, 104], "io": "固定 profile / artifact → 持久任务、lease、阶段结果"}, "C04": {"id": "C04", "type": "backend", "label": "C04 Asset / Service", "sublabel": "素材导入有；Voice/Comfy待证", "tag": "部分 · Writer按票", "row": 1, "col": 2, "sources": [{"path": "src/host/assets/asset-import-service.ts", "label": "asset import"}, {"path": "src/host/projects/asset-registry.ts", "label": "asset registry"}], "size": [245, 104], "io": "用户授权的素材/声音/workflow 请求 → candidate media、metadata、provenance"}, "C05": {"id": "C05", "type": "backend", "label": "C05 Visual Skill-Lib", "sublabel": "Recipe / VisualPlan目标模块", "tag": "规划 · MAIN定合同", "row": 1, "col": 1, "size": [245, 104], "io": "旁白目的 + claim/source/data → versioned recipe、图层和 reveal 计划"}, "C06": {"id": "C06", "type": "backend", "label": "C06 Native Plan", "sublabel": "原生计划与物化；解释器待补", "tag": "部分 · Writer按票", "row": 1, "col": 0, "sources": [{"path": "src/host/materialize/native-plan-builder.ts", "label": "native plan"}, {"path": "src/host/materialize/materialize-service.ts", "label": "materialize"}, {"path": "src/adapters/openfilm/openfilm-engine-adapter.ts", "label": "OpenFilm adapter"}], "size": [245, 104], "io": "SceneSpec + 可验证素材/data → 受限 SVG/HTML + OpenFilm candidate draft"}, "C07": {"id": "C07", "type": "security", "label": "C07 Adoption Gate", "sublabel": "候选/证据验证边界", "tag": "已有 · B011 / B013", "row": 2, "col": 0, "sources": [{"path": "src/host/adoption/adoption-coordinator.ts", "label": "adoption"}, {"path": "src/host/adoption/author-source-publisher.ts", "label": "source publisher"}], "size": [245, 104], "io": "candidate + base/revision/rights/source facts → 可验证 prepared proof 或 fail-closed 拒绝"}, "C08": {"id": "C08", "type": "backend", "label": "C08 Coordinator", "sublabel": "唯一正式写入口", "tag": "已有 · B013", "row": 2, "col": 1, "sources": [{"path": "src/host/projects/project-coordinator.ts", "label": "coordinator"}], "size": [245, 104], "io": "已验证 proof + 当前批准/锁/base → 原子受控工程写入与 revision"}, "C09": {"id": "C09", "type": "database", "label": "C09 Project State", "sublabel": "Job / revision / snapshot", "tag": "已有 · MAIN状态源", "row": 2, "col": 2, "sources": [{"path": "src/host/persistent-job-store.ts", "label": "jobs"}, {"path": "src/host/projects/revision-store.ts", "label": "revision"}, {"path": "src/host/projects/snapshot-store.ts", "label": "snapshot"}], "size": [245, 104], "io": "job/revision/snapshot/history 命令 → 持久记录、恢复与事件"}, "C10": {"id": "C10", "type": "backend", "label": "C10 OpenFilm", "sublabel": "唯一正式工程 / timeline", "tag": "已有 · 唯一项目源", "row": 3, "col": 2, "sources": [{"path": "src/adapters/openfilm/openfilm-engine-adapter.ts", "label": "engine adapter"}, {"path": "src/adapters/openfilm/openfilm-upstream.ts", "label": "upstream binding"}], "size": [245, 104], "io": "prepared revision → 唯一原生项目/时间线与可编辑素材关系"}, "C11": {"id": "C11", "type": "backend", "label": "C11 Render / Delivery", "sublabel": "ProxyRenderer；正式链待复核", "tag": "部分 · B014", "row": 3, "col": 1, "sources": [{"path": "src/host/materialize/proxy-renderer.ts", "label": "proxy renderer"}, {"path": "src/host/m5/openfilm-studio-supervisor.ts", "label": "studio supervisor"}], "size": [245, 104], "io": "committed snapshot → NativeRenderer → QC、media/VTT/manifest/交付引用"}, "C12": {"id": "C12", "type": "frontend", "label": "C12 Workbench", "sublabel": "M5 panel / review入口", "tag": "部分 · B014 / 用户", "row": 3, "col": 0, "sources": [{"path": "src/app/m5/M5Panel.tsx", "label": "workbench panel"}, {"path": "src/host/m5/workbench-service.ts", "label": "workbench service"}], "size": [245, 104], "io": "Host task/health/revision read models → workflow bar、服务状态、审片/修改界面"}}, "stages": [{"id": "NL-001", "status": "USER_REPORTED_WEB_CHAT_RESULT_RECEIVED_SCHEMA_VALID", "anchors": ["C01", "C02"], "change": "聊天包的生成与交接"}, {"id": "NL-002", "status": "V1_DUAL_TOPIC_INTAKE_EVIDENCED", "anchors": ["C02", "C03"], "change": "Brief 导入、校验及幂等读回"}, {"id": "NL-003", "status": "V1_DUAL_TOPIC_PRODUCTION_EVIDENCED", "anchors": ["C03", "C06", "C07", "C08", "C09", "C10", "C11"], "change": "制作任务、正式采用及双题出片"}, {"id": "NL-004", "status": "NL004_ACCEPTED_WITH_NOTES_VISUAL_ART_DIRECTION_UPLIFT_PLANNED", "anchors": ["C02", "C04", "C05", "C06"], "change": "文案、解说图、声音与配方"}, {"id": "NL-005", "status": "NL005_R8_HUMAN_ACCEPTED_WITH_NOTES", "anchors": ["C04", "C05", "C06", "C10", "C11"], "change": "六章验证片与混合素材"}, {"id": "NL-006", "status": "NL006_HUMAN_ACCEPTED_WITH_NOTES", "anchors": ["C08", "C10", "C11", "C12"], "change": "工作台观察、局改、重开与导出"}, {"id": "NL-007", "status": "NL007_HUMAN_ACCEPTED_WITH_NOTES", "anchors": ["C02", "C03", "C10", "C12"], "change": "第二真实主题的个人工作流"}, {"id": "NL-008", "status": "NL008_HUMAN_ACCEPTED_WITH_NOTES", "anchors": ["C03", "C09", "C12"], "change": "工作流版本、方案比较及复用"}, {"id": "NL-009", "status": "NL009_TECHNICALLY_ACCEPTED_HUMAN_REVIEW_DEFERRED", "anchors": ["C01", "C03", "C09", "C12"], "change": "多驱动接力、状态读回与恢复"}, {"id": "NL-010", "status": "NL010_TECHNICALLY_CLOSED_HUMAN_ACCEPTANCE_DEFERRED_NL014", "anchors": ["C01", "C04", "C07", "C08", "C11", "C12"], "change": "服务能力、素材与交付包装"}, {"id": "NL-011", "status": "NL011_R5_R2_CANDIDATE_FROZEN_AND_INDEPENDENTLY_REVIEWED_READINESS_NOT_PASS_H5_NO_GO", "anchors": ["C01", "C03", "C07"], "change": "工具身份、执行资格及 Route B 证据"}, {"id": "NL-012", "status": "NL012_V2_SCOPE_MIGRATED_COVERAGE_GAPS_PERFORMANCE_NOT_RUN", "anchors": ["C03", "C04", "C11"], "change": "V2 通用长片、100+ 镜及性能证据"}, {"id": "NL-013", "status": "NL013_R2_CANDIDATE_NOT_PASS_MAIN_AUDITED_SOURCE_DECISIONS_REQUIRED", "anchors": ["C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C11", "C12"], "change": "矩阵门及后续风格、局改和反馈"}, {"id": "NL-014", "status": "NL014_PACKET_STALE_NOT_READY_NL011_AND_NL013_OPEN", "anchors": ["C11", "C12"], "change": "整片证据汇总及集中验收"}], "stamp": "2026-12-14T01:29:37+08:00 · 计划 2026-12-14T01:29:37+08:00"}</script>
+<script>document.addEventListener('DOMContentLoaded', () => {
+const root = document.querySelector('#architecture');
+const {context, modules, stages, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+const svg = root.querySelector('#map-base svg');
+const view = root.querySelector('#map-local');
+const detail = root.querySelector('#map-detail');
+const select = root.querySelector('#map-stage');
+const trail = root.querySelector('#map-trail');
+const ns = 'http://www.w3.org/2000/svg';
+
+const scope = {creator:['C02','C12'],entry:['C01','C02'],host:['C03','C07','C08'],creative:['C02','C03','C06'],providers:['C04'],skilllib:['C05','C06'],compiler:['C05','C06','C07'],coordinator:['C07','C08','C09','C10'],stores:['C03','C09'],openfilm:['C08','C10'],renderer:['C09','C10','C11'],workbench:['C03','C11','C12']};
+const dependencies = [
+  ['C01','C02','工具请求 / Brief',true],['C02','C03','校验后的 Brief',true],
+  ['C03','C04','素材任务',true],['C03','C05','解释意图',true],['C04','C06','候选素材',true],
+  ['C05','C06','视觉配方',true],['C06','C07','候选工程',true],['C07','C08','采用检查'],
+  ['C08','C09','修订 / 快照'],['C08','C10','受控工程写入',true],['C10','C11','已提交快照',true],
+  ['C11','C12','媒体 / 交付证据',true],['C09','C12','工作台读回',true]
+];
+const blockers = [
+  {id:'NL-011',title:'旧库兼容与执行资格',anchors:['C01','C03','C07','C09','C11'],owner:'ClaudeCode · 修复旧库兼容；MAIN · 复核集成及资格',impact:'真实复制与共享源码摘要修复已交付。三根预期 83/56/66，离线独审通过。新版 N-GATE 用例 9/9，正式账本集成 2/4；ClaudeCode 额度 429，实际入口未切换。旧库真实读回、H5 与 Route B 未运行。',file:'V2_NL011_RUNTIME_WIRING_INDEPENDENT_REVIEW_R1.md'},
+  {id:'NL-013',title:'矩阵 R2 未通过',anchors:['C03','C07','C08'],owner:'MAIN · 来源修订或裁决。有冻结票后才由 Writer 重建候选',impact:'等待 S-02…S-05 权威来源修订或裁决。新候选须通过 S-01…S-09 及冻结复核；后继功能票、T-A2 和 Host 写入暂停。',file:'NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md'},
+  {id:'NL-014',title:'集中验收包过期',anchors:['C11','C12'],owner:'MAIN · 刷新验收包，独审通过后交创作者',impact:'等待 NL-011 与 NL-013 稳定，核对媒体、VTT、权利、工程和 Windows 路径。人工验收尚未完成。',file:'00_CURRENT_STATE.json'}
+];
+const roles = [
+  {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构、公共合同、阶段计划及状态。集中集成与放行。'},
+  {name:'Writer',anchors:['C01','C03','C07'],state:'判据 R2 已交付',text:'ctx_900f725300d0 已交付判据。ctx_118e66dbee7c 已交付代理身份，M3 243 项通过。ctx_dfc05c591557 已签代理独审通过。ctx_3ca65607ae24 签多任务预览选择通过。'},
+  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'R2 判据独审通过',text:'ctx_22061f283dd7 核定判据与 driver 类型。真运行身份仍待验证。'},
+  {name:'执行入口改接',anchors:['C03','C07','C09','C11'],state:'独审已派发',text:'ClaudeCode ctx_1c8735670813 因额度 429 停在正式账本集成复测。'},
+  {name:'素材选窗',anchors:['C03','C04'],state:'NL-012 选窗已交付',text:'四个缺段的 25 条候选可改善画面。B1/B5 已补来源，待逐帧核验。独立镜头 47/103，性能矩阵未运行。'},
+  {name:'创作者',anchors:['C02','C12'],state:'集中验收待就绪',text:'决定关键内容与授权，验收完整产物及局部改动。'}
+];
+let domain = '';
+let component = '';
+let selected = '';
+let lastComponent = '';
+let lastDomain = '';
+
+function html(tag, value, parent) {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  parent.append(element);
+  return element;
+}
+
+function button(label, parent, action) {
+  const element = html('button', label, parent);
+  element.type = 'button';
+  element.addEventListener('click', action);
+  return element;
+}
+
+function svgElement(tag, attrs, parent, value) {
+  const element = document.createElementNS(ns, tag);
+  for (const [key, item] of Object.entries(attrs)) element.setAttribute(key, item);
+  if (value) element.textContent = value;
+  parent.append(element);
+  return element;
+}
+
+function matching(items, ids) {
+  return items.filter(item => item.anchors.some(id => ids.includes(id)));
+}
+
+function badges(group, x, y, ids, overview = false) {
+  const blocked = matching(blockers, ids);
+  const owners = matching(roles, ids).filter(role => role.name !== 'MAIN');
+  const activeStage = stages.find(stage => stage.id === select.value);
+  const changes = activeStage ? matching([activeStage], ids) : matching(stages, ids);
+  const entries = [
+    [blocked.length ? [...new Set(blocked.map(item => item.id.slice(3)))].join('/') + ' 阻塞' : '无登记阻塞', 'block'],
+    [activeStage ? (changes.length ? activeStage.id + ' 涉及' : '阶段无变更') : changes.length + ' 阶段涉及', 'stage'],
+    [['MAIN', ...owners.map(role => role.name === 'Writer' ? 'Writer 已交付' : role.name)].join(' / '), 'role']
+  ];
+  if (overview && !blocked.length) entries.shift();
+  const overlay = svgElement('g', {'class':'map-badges','aria-hidden':'true'}, group);
+  entries.forEach(([label, kind], index) => {
+    const bx = x + (overview ? (kind === 'stage' && blocked.length ? 100 : 0) : index % 2 * 76);
+    const by = y + (overview ? (kind === 'role' ? 20 : 0) : Math.floor(index / 2) * 17);
+    const width = overview ? (kind === 'role' ? 196 : kind === 'stage' ? 99 : 94) : index === 2 ? 149 : 74;
+    svgElement('rect', {x:bx,y:by,width,height:15,rx:4,class:'badge-' + kind}, overlay);
+    svgElement('text', {x:bx+5,y:by+11}, overlay, label);
+  });
+}
+
+function inspect(label, ids, current) {
+  detail.replaceChildren();
+  html('p', '节点详情', detail).className = 'map-kicker';
+  html('h3', label, detail);
+  if (!current) html('p', '单击查看详情，双击节点进入下一层。键盘使用 Enter，触屏可使用下方按钮。', detail);
+  if (!domain && current) button('打开模块 →', detail, () => navigate(current));
+  if (domain && !component && current) button('展开部件 →', detail, () => {
+    const parent = scope[domain].includes(current) ? domain : Object.keys(scope).find(key => scope[key].includes(current));
+    navigate(parent,current);
+  });
+  if (component) {
+    const item = modules[component];
+    html('p', item.sublabel + ' ｜ ' + item.tag, detail);
+    html('p', item.io, detail);
+    for (const source of item.sources || []) {
+      const row = html('div','',detail);
+      const link = html('a',source.path,row);
+      link.href = '../../../' + source.path;
+    }
+    const neighbours = dependencies.filter(([from,to]) => from === component || to === component);
+    for (const [from,to,contract,target] of neighbours) {
+      html('p', from + ' → ' + to + ' · ' + contract + (target ? '（目标关系）' : '（现有边界）'), detail);
+    }
+  }
+  html('h4','阻塞位置',detail);
+  const affected = matching(blockers,ids);
+  if (!affected.length) html('p','本节点没有登记中的阻塞。',detail);
+  for (const item of affected) {
+    const line = html('p','',detail);
+    const link = html('a',item.id + ' · ' + item.title,line);
+    link.href = '../../process/' + item.file;
+    html('p',item.anchors.join(' / ') + ' ｜ ' + item.impact,detail);
+    html('p',item.owner,detail);
+  }
+  html('h4','Agent 责任与会话',detail);
+  for (const role of matching(roles,ids)) {
+    const anchors = role.name === 'MAIN' ? '本节点计划与公共合同' : role.anchors.filter(id => ids.includes(id)).join(' / ');
+    html('p',role.name + ' · ' + role.state + ' ｜ ' + anchors + ' ｜ ' + role.text,detail);
+  }
+  if (matching(roles,ids).some(role => role.name === 'Writer')) {
+    const receipt = html('a','查看本轮派发证据',detail);
+    receipt.href = '../../process/V2_EXECUTION_CHECKPOINT_R1.md';
+  }
+  html('h4','涉及的阶段',detail);
+  const filtered = matching(stages,ids).filter(stage => !select.value || select.value === stage.id);
+  if (!filtered.length) html('p','当前筛选没有涉及此节点。',detail);
+  for (const stage of filtered) {
+    html('p',stage.id + ' · ' + stage.change + ' ｜ ' + stage.anchors.filter(id => ids.includes(id)).join(' / '),detail);
+    html('p',stage.status,detail).className = 'map-status';
+
+  }
+}
+
+function wire(node, id, label, ids, enter) {
+  node.setAttribute('aria-label',label + '，Enter 进入下一层');
+  node.onclick = () => {
+    selected = id;
+    for (const entry of root.querySelectorAll('.map-selected')) entry.classList.remove('map-selected');
+    node.classList.add('map-selected');
+    inspect(label,ids,id);
+  };
+  node.ondblclick = enter;
+  node.onkeydown = event => {
+    if (event.target === node && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      enter();
+    }
+  };
+}
+
+function localGraph() {
+  view.replaceChildren();
+  const ids = scope[domain];
+  const graph = svgElement('svg',{viewBox:'0 0 760 350',role:'group','aria-label':'部件与依赖'},view);
+  const defs = svgElement('defs',{},graph);
+  const marker = svgElement('marker',{id:'local-arrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs);
+  svgElement('path',{d:'M0 0 L10 5 L0 10 Z',fill:'#576e7e'},marker);
+  const upstream = [], downstream = [];
+  const focused = component ? [component] : ids;
+  const stage = stages.find(item => item.id === select.value);
+  const links = dependencies.filter(([from,to]) => focused.includes(from) || focused.includes(to));
+  for (const [from,to] of links) {
+    if (!focused.includes(from) && !upstream.includes(from)) upstream.push(from);
+    if (!focused.includes(to) && !downstream.includes(to)) downstream.push(to);
+  }
+  const points = new Map();
+  const columns = [upstream,focused,downstream.filter(id => !upstream.includes(id))];
+  columns.forEach((group,col) => {
+    const x = 20 + col*248;
+    svgElement('text',{x,y:24,class:'map-column'},graph,['上游依赖','本层部件','下游消费者'][col]);
+    group.forEach((id,row) => points.set(id,[x,46+row*67]));
+  });
+  graph.setAttribute('viewBox','0 0 760 ' + Math.max(310,76 + Math.max(...columns.map(col => col.length))*67));
+  for (const [from,to,label,target] of links) {
+    const [x,y] = points.get(from), [tx,ty] = points.get(to);
+    const same = x === tx;
+    const d = same ? `M ${x+219} ${y+16} H ${x+232} V ${ty+16} H ${tx+219}` :
+      `M ${x+(x<tx?219:0)} ${y+16} L ${tx+(x<tx?0:219)} ${ty+16}`;
+    const path = svgElement('path',{d,class:target?'map-edge planned':'map-edge','marker-end':'url(#local-arrow)'},graph);
+    if (stage && !stage.anchors.includes(from) && !stage.anchors.includes(to)) path.classList.add('map-muted');
+    svgElement('title',{},path,label);
+  }
+  for (const [id,[x,y]] of points) {
+    const item = modules[id];
+    const group = svgElement('g',{class:'local-node',role:'button',tabindex:0,'data-component':id},graph);
+    svgElement('rect',{x,y,width:219,height:31,rx:6},group);
+    svgElement('text',{x:x+9,y:y+20},group,item.label);
+    badges(group,x,y+34,[id]);
+    group.classList.toggle('map-muted',Boolean(stage && !stage.anchors.includes(id)));
+    wire(group,id,item.label,[id],() => {
+      const parent = ids.includes(id) ? domain : Object.keys(scope).find(key => scope[key].includes(id));
+      navigate(parent,id);
+    });
+    group.onclick = () => {
+      if (!component || id === component) { selected=id; inspect(item.label,[id],id); }
+      else if (id !== component) navigate(Object.keys(scope).find(key => scope[key].includes(id)),id);
+    };
+  }
+}
+
+function render() {
+  const onMain = !domain;
+  root.querySelector('#map-base').hidden = !onMain;
+  view.hidden = onMain;
+  trail.replaceChildren();
+  button('L0 项目全景',trail,() => navigate(''));
+  if (domain) button('L1 ' + context[domain].label,trail,() => navigate(domain));
+  if (component) html('span','L2 ' + modules[component].label,trail);
+  for (const node of svg.querySelectorAll('[data-node-id]')) {
+    const id = node.dataset.nodeId;
+    const ids = scope[id];
+    node.querySelector('.map-badges')?.remove();
+    const {pos:[x,y], size:[,height]} = context[id];
+    badges(node,x+12,y+height+8,ids,true);
+    const stage = stages.find(item => item.id === select.value);
+    node.classList.toggle('map-muted',Boolean(stage && !matching([stage],ids).length));
+    node.classList.toggle('map-selected',id === selected);
+
+    wire(node,id,context[id].label,ids,() => navigate(id));
+  }
+  const activeStage = stages.find(item => item.id === select.value);
+  for (const edge of svg.querySelectorAll('[data-edge-from]')) {
+    const ids = [...(scope[edge.dataset.edgeFrom] || []), ...(scope[edge.dataset.edgeTo] || [])];
+    edge.classList.toggle('map-muted',Boolean(activeStage && !matching([activeStage],ids).length));
+  }
+  if (domain) localGraph();
+  const current = component || selected || domain;
+  const stage = stages.find(item => item.id === select.value);
+  const ids = current ? (scope[current] || [current]) : (stage?.anchors || Object.keys(modules));
+  const label = current ? (context[current] || modules[current]).label : stage ? stage.id + ' · ' + stage.change : '项目全景';
+  inspect(label,ids,current);
+}
+
+function navigate(key,id='') {
+  lastComponent = component;
+  lastDomain = domain;
+  domain = key;
+  component = id;
+  selected = '';
+  const params = new URLSearchParams();
+  if (domain) params.set('module',domain);
+  if (component) params.set('part',component);
+  if (select.value) params.set('stage',select.value);
+  const hash = '#' + (params.toString() ? 'map?' + params : 'architecture');
+  if (location.hash !== hash) history.pushState(null,'',hash);
+  render();
+  if (domain && !component && lastComponent) view.querySelector('[data-component="' + lastComponent + '"]')?.focus();
+  else if (!domain && lastDomain) svg.querySelector('[data-node-id="' + lastDomain + '"]').focus({preventScroll:true});
+  else if (component) view.querySelector('[data-component="' + component + '"]').focus({preventScroll:true});
+  else trail.querySelector('button:last-of-type')?.focus({preventScroll:true});
+}
+
+function restore() {
+  const params = new URLSearchParams(location.hash.startsWith('#map?') ? location.hash.slice(5) : '');
+  domain = Object.hasOwn(scope,params.get('module')) ? params.get('module') : '';
+  component = domain && scope[domain].includes(params.get('part')) ? params.get('part') : '';
+  select.value = stages.some(stage => stage.id === params.get('stage')) ? params.get('stage') : '';
+  selected = '';
+  render();
+}
+
+for (const stage of stages) html('option',stage.id + ' · ' + stage.change,select).value = stage.id;
+select.addEventListener('change',() => navigate(domain,component));
+window.addEventListener('popstate',restore);
+window.addEventListener('hashchange',restore);
+root.querySelector('#map-stamp').textContent = stamp;
+
+svg.setAttribute('role','group');
+restore();
+});</script>
+<!-- MAP:END -->
+<div id="map-local" hidden></div></div>
+<aside id="map-detail" aria-label="所选节点详情"></aside></div>
+<p class="map-source"><a href="architecture-overview.html">单独打开 Archify 全景</a> · <a href="architecture-components.html">部件源码基线</a> · <a href="09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md">合同与历史回执</a> · <a href="#implementation">详细开发与验收计划 ↓</a></p>
+<noscript>交互需要 JavaScript。可直接查看下方开发计划与架构源链接。</noscript>
+</section>
+
+<section class="section" id="status"><h2>开发状态快照</h2><p class="note"><b>V2 续点</b> · NL-011 原生收据锚定修复已通过判据独审。<a href="../../process/V2_NL011_VERDICT_REPAIR_INDEPENDENT_REVIEW_R2.md">通过回执</a>。<a href="../../process/V2_NL011_VERDICT_REPAIR_RECEIPT_R2.md">R2 回执</a> · <a href="../../process/V2_NL011_VERDICT_REPAIR_REVIEW_TICKET_R2.md">冻结独审票</a>。代理与原生真实身份仍待绑定。原生身份方案已补实际调用与缓存边界。<a href="../../process/V2_NL011_NATIVE_PROVENANCE_RELEASE_R1.md">原生身份实施票</a> · <a href="../../process/V2_NL011_NATIVE_PROVENANCE_WORKER_RECEIPT_R1.md">原生交付回执</a> · <a href="../../process/V2_NL011_NATIVE_PROVENANCE_REVIEW_TICKET_R1.md">原生独审及旧库兼容</a> · <a href="../../process/V2_NL011_MIGRATION_IDENTITY_COMPAT_DRAFT.md">迁移兼容草案</a> · <a href="../../process/V2_NL011_NATIVE_PROVENANCE_INDEPENDENT_REVIEW_R1.md">原生独审回执</a> · <a href="../../process/V2_NL011_MIGRATION_IDENTITY_COMPAT_RELEASE_R1.md">旧库兼容实施票</a> · <a href="../../process/V2_NL011_MIGRATION_IDENTITY_COMPAT_REVIEW_TICKET_R1.md">旧库兼容独审票</a> · <a href="../../process/V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md">旧库兼容独审通过</a> · <a href="../../process/V2_NL011_READINESS_REFRESH_TICKET_R1.md">资格来源刷新票</a> · <a href="../../process/V2_NL011_READINESS_CLOSURE_RELEASE_R1.md">来源闭包与模板已派</a> · <a href="../../process/V2_NL011_READINESS_SOURCE_LOCK_CANDIDATE_R1.json">57 路径来源候选</a> · <a href="../../process/V2_NL011_MIGRATION_IDENTITY_COMPAT_WORKER_RECEIPT_R1.md">旧库兼容回执</a>。<a href="../../process/V2_NL011_PREVIEW_SELECTION_RELEASE_R1.md">多任务预览选择实施票</a> · <a href="../../process/V2_NL011_PREVIEW_SELECTION_WORKER_RECEIPT_R1.md">多任务预览选择已交付</a> · <a href="../../process/V2_NL011_PREVIEW_SELECTION_INDEPENDENT_REVIEW_R1.md">预览选择独审通过</a>。待本轮收口后同步 GitHub。<a href="../../process/V2_NL011_VERDICT_INDEPENDENT_REVIEW_R1.md">独审回执</a> · <a href="../../process/V2_NL011_VERDICT_REPAIR_RELEASE_R2.md">修复票</a>。<a href="../../process/V2_NL011_VERDICT_WORKER_RECEIPT_R1.md">交付回执</a>。<a href="../../process/V2_NL011_VERDICT_RELEASE_R1.md">实施票</a> · <a href="../../process/V2_NL011_RENDER_BINDING_DESIGN_R1.md">下一阶段产物绑定设计</a> · <a href="../../process/V2_NL011_PROXY_PROVENANCE_TICKET_DRAFT.md">代理身份下一票草案</a>。实施者报告 25 项新用例和 41 项旧用例通过，MAIN 已核交付 SHA 与失败退出路径。MAIN 已确定下一候选使用 R4 代理溯源输入。<a href="../../process/V2_NL011_R4_INPUT_DISPOSITION_R1.md">输入裁决</a> · <a href="../../process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md">H5 窗口前置与回执</a>。<a href="../../process/V2_NL011_PROXY_PROVENANCE_RELEASE_R1.md">代理身份已交付</a> · <a href="../../process/V2_NL011_PROXY_INDEPENDENT_REVIEW_R1.md">代理独审通过</a> · <a href="../../process/V2_NL011_PROXY_WORKER_RECEIPT_R1.md">实施回执</a> · <a href="../../process/V2_NL011_PROXY_INDEPENDENT_REVIEW_TICKET_R1.md">代理独审票</a> · <a href="../../process/V2_NL012_ZERO_DOWNLOAD_WINDOW_RECEIPT_R1.md">NL-012 选窗已交付</a>。四段 25 条候选窗，净新增上游帧 0。NL-012 台账三项 SHA 核对通过，47 镜已证，49/64 为待裁口径，性能仍未运行。C4 切窗旧估约 100 MB，所列完整文件约 966 MB，且缺 c01/c04 覆盖。<a href="../../process/V2_NL012_INTAKE_SCOPE_REVIEW_R1.md">素材复核</a> · <a href="../../process/V2_EXECUTION_CHECKPOINT_R1.md">执行回执与下一步</a> · <a href="../../process/V2_ACCEPTANCE_PREVIEW.html">V2 功能预验入口</a></p><p class="lede">当前个人 V1 已记录有意见通过；后续 NL-011/NL-013 技术门及 NL-014 集中验收仍未关闭。下方状态取自主计划，不代表本页执行了测试。</p><div class="grid"><div class="metric"><span class="label">个人 V1</span><b class="green">有意见通过</b><small>NL-001…007 已登记</small></div><div class="metric"><span class="label">NL-010</span><b class="green">技术关闭</b><small>人验合并到 NL-014</small></div><div class="metric"><span class="label">NL-011</span><b class="red">NOT PASS</b><small>readiness 未关闭 · H5 NO-GO</small></div><div class="metric"><span class="label">NL-013 / NL-014</span><b class="red">未就绪</b><small>矩阵 R2 NOT PASS · 验收包过期</small></div></div></section>
+
+
+
+<details class="section map-reference" id="components"><summary>组件、阻塞与 Agent 落点 · 参考明细</summary><p class="lede">本层是 L2 组件架构：每个路线节点指向代码模块或明确的跨切门，阻塞覆盖其影响的组件，Agent 分工落到负责修改/复核的代码与计划界面。颜色之外同时用文字说明状态。</p><div class="panel"><p><b>可视图页：</b><a href="architecture-components.html">在新页面打开 Archify 部件图</a> · <a href="development-overview.drawio">Draw.io 第 7 页：组件细节 · 第 8 页：阻塞/Agent/计划综合</a> · <a href="09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md">打开组件合同、状态和执行映射细节</a></p><p class="small">draw.io 原文件最多 8 页。L0/L1 目标图可在上方展开；部件图按当前 checkout HEAD 5bfd7ac6 生成。Draw.io 第 7–8 页提供补充关系视图。</p></div><div class="tablewrap"><table><thead><tr><th>组件域</th><th>实现锚点 / 责任</th><th>状态</th><th>相关 NL / 约束</th></tr></thead><tbody><tr><td>C01–C03 入口与任务</td><td>当前 checkout 未见 production MCP bridge；Brief types/validator 与 PersistentJobStore 可定位，固定工作流/DAG能力需单独核实</td><td class="state work">入口目标未实现；合同与Job底座已存在</td><td>NL-001…011；不把导入或 Job 完成当正式采用</td></tr><tr><td>C04–C05 素材与视觉 Skill-Lib</td><td>asset import/registry 存在；统一 VisualPlan/Recipe Registry 与完整 Voice/Comfy 生产接入未在此 checkout 证明</td><td class="state work">素材部分存在；Skill-Lib 规划增量</td><td>NL-004/005/010/013；外部下载、付费、GPU 单独授权</td></tr><tr><td>C06–C08 编译、验证、正式写</td><td>Native Plan/Materialize → adoption boundary → ProjectCoordinator；解释场景编译器未在此 checkout 证明</td><td class="state work">原生计划与写入协调存在；NL-013 阶段门未过</td><td>NL-003…013；不得绕过候选 proof、lock、impact、approval</td></tr><tr><td>C09–C11 持久化、工程、渲染</td><td>Job/Revision/Snapshot + OpenFilm adapter + ProxyRenderer；完整 NativeRenderer/QC 交付链需绑定实际消费者证据</td><td class="state work">持久化/适配已定位；正式渲染范围待复核</td><td>NL-003/005/009/010/012/014；共享资源下长片渲染串行</td></tr><tr><td>C12 工作台</td><td>WorkflowTopBar / SystemControlPanel / Review UI；状态读模型与受控操作</td><td class="state work">观测已有，完整控制/集中审片闭环待证</td><td>NL-006/009/010/013/014</td></tr></tbody></table></div><div class="two"><div class="panel"><h3>当前阻塞覆盖</h3><ul class="list"><li><strong>B-NL011 → C01/C03/C07</strong><span>Readiness NOT PASS，H5 NO-GO/NOT RUN；候选级复核不代表资格门通过。</span></li><li><strong>B-NL013 → C03/C07/C08</strong><span>Host DAG/矩阵 R2 NOT PASS；阻断后继实施计划、T-A2 和 Host 写入。</span></li><li><strong>B-NL014 → C11/C12</strong><span>集中验收包 stale，human_acceptance=false；等待技术状态稳定后刷新与独审。</span></li></ul></div><div class="panel"><h3>Agent 对架构和计划的责任</h3><ul class="list"><li><strong>MAIN / Codex</strong><span>跨域维护 PRD、组件合同、NL 路线、状态、集成与门禁；当前 /root 运行。</span></li><li><strong>ClaudeCode writer</strong><span>只实施冻结票映射的模块；06_NEXT_GOAL 较早记录 dispatch ctx_2e6b3c3a1b61 / term_fb4df286-a793-4cd2-a63a-3040851e8fa0；18:43 主状态随后记录 R2 NOT PASS/等待来源处置。最新 Orca 回执未核，当前 session=UNKNOWN，不能称活跃或已交付。</span></li><li><strong>独立复核席</strong><span>只复核冻结字节；NL011 R7 receipt 盘点已完成，NL013 只读盘点已完成，另一个复核未能读取候选、无结论。</span></li><li><strong>用户</strong><span>重大内容/权限决定和 NL-014 集中人验；当前 human acceptance 尚未开始。</span></li></ul></div></div><p class="small">源码观察绑定 `Narralens-agents/main-integration` 的历史快照 HEAD `fe665c32…`，该 worktree 有未提交改动；正式派发必须重新锁定 source-before。Agent 窗口以实时 Orca receipt 为准，本表不是持久任务数据库。</p></details><section class="section" id="experience"><h2>目标创作体验</h2><div class="flow"><div class="step" data-n="01"><b>导入聊天包</b><small>保留观点/事实/假设/来源/未决项，拒绝信息混淆。</small></div><div class="step" data-n="02"><b>形成内容方案</b><small>章节目标、旁白、素材需求、解释意图和核验计划。</small></div><div class="step" data-n="03"><b>确定整体视觉</b><small>同一段内容比较少量 treatment，保持一套视觉圣经。</small></div><div class="step" data-n="04"><b>自动准备与制作</b><small>素材、声音、字幕、图表、概念画面按真实服务状态推进。</small></div><div class="step" data-n="05"><b>工作台看状态</b><small>顶部流程 Bar 可折叠；节点弹出任务详情；控制面板独立。</small></div><div class="step" data-n="06"><b>定点修改</b><small>查看 impact，只重算受影响的音画与字幕，保留其他部分。</small></div><div class="step" data-n="07"><b>输出与重开</b><small>正式视频、VTT、封面、可编辑工程与权利/证据清单。</small></div></div><div class="three"><article class="panel"><span class="flag blue"><span class="dot"></span>创作对话</span><h3>用户聚焦内容</h3><p>重要立场、受众、事实冲突与高成本决策由用户确认；低价值执行不中途频繁打断。</p></article><article class="panel"><span class="flag gold"><span class="dot"></span>过程可见</span><h3>用户看见实际制作</h3><p>工作流状态来自 Host 同一事实源；详情能看输入、输出、阻塞、重试和产物。</p></article><article class="panel"><span class="flag green"><span class="dot"></span>集中验收</span><h3>NL-014 看完整体验</h3><p>用户不逐阶段微验；完成技术闭环后看完整六章视频、封面、代表镜头和可编辑交付。</p></article></div></section>
+
+<section class="section" id="implementation"><h2>详细开发与验收计划｜任务落到架构节点</h2><p class="lede">本节是与上方架构图同一份 HTML 内的实施计划视图。任务编号沿用 NL-001…NL-014；project-plan.json 仍是唯一实际状态源。本表按 2026-12-13 18:43 主状态快照整理；黄色/红色任务不能因本页面而开工或越权。</p><p class="small"><a href="development-overview.drawio">打开 Draw.io 第 8 页：同一张图同时查看 C01–C12、B-NL011/013/014、Agent 责任与 P1–P5 计划卡</a> · <a href="05_IMPLEMENTATION_ROADMAP.md">完整路线/依赖</a> · <a href="06_ACCEPTANCE_PLAN.md">逐阶段验收规格</a> · <a href="09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md">组件合同与状态细节</a></p><div class="tablewrap"><table><thead><tr><th>计划/阶段</th><th>架构落点与当前门</th><th>实施步骤与写入职责</th><th>依赖与允许范围</th><th>出门验收证据</th></tr></thead><tbody>
+<tr><td><b>P1 · NL-011 readiness</b><br>当前 NOT PASS</td><td>C01 MCP identity → C03 workflow qualification → C07 evidence gate；B-NL011。H5 NO-GO / NOT RUN / 未授权。</td><td>MAIN 重建 R5 readiness、来源/SHA 闭包、tool.version 身份及 verdict 消费规则、Route B 每项命令与 stdout/stderr/exit 槽；维护 06_NEXT_GOAL/current-state。Writer 仅在收到冻结票后写隔离候选。</td><td>Readiness 候选冻结后才可独审。Route B/H5 运行仍须满足原授权门；本计划不授权执行。</td><td>精确输入 SHA、完整 OPEN 处置、命令原始回执、冻结收据、未参与者独立审查；单独报告 H5 是否被授权并实际运行。</td></tr>
+<tr><td><b>P2 · NL-013 根因与来源处置</b><br>当前 R2 NOT PASS</td><td>C03 Host DAG / C07 矩阵证据 / C08 ProjectCoordinator；B-NL013。MAIN R2 的 S-02/03/05 FAIL、S-04 OPEN，且 SHA 清单与冻结时钟不合格。</td><td>MAIN 先处理权威来源/语义问题并记录书面处置；建立新的冻结票与唯一输入 SHA。原 R1/R2/R7 保持只读。禁止把旧 dispatch 当作当前 writer 活动；核实 Orca receipt 后再派票。</td><td>在来源裁决/修订完成前，独立工作只限静态代码地图、证据盘点；禁止当前失败候选独审、T-A2、Host 写入及后继功能计划。</td><td>当前唯一候选对 S-01…S-09 全部有同一源 SHA 的命令/收据；清单闭包与冻结时间正确；MAIN 冻结后由未参与者 exact-SHA 独审。否则维持 NOT PASS。</td></tr>
+<tr><td><b>P3 · NL-013 全矩阵新候选</b><br>依赖 P2</td><td>C03/C07/C08；所有失败与 OPEN 门按原始来源逐项锚定；不是新服务或第二状态机。</td><td>单一 writer 按冻结 allowlist 创建全新候选；覆盖来源冲突、producer 唯一性、decision table、stop/cancel 和证据闭包；提交自验命令与原始输出。MAIN 负责合同/计划，不和 writer 同写候选。</td><td>需 P2 书面授权和新票；冻结前不申请独立复核、不改主状态为 PASS。发生 429 停该票；派发失败不重试。</td><td>全部 9 门逐项 PASS 且反例覆盖；manifest/index/SHA/receipt/freeze time 相互绑定；MAIN 接受；未参与者复核同一冻结字节。</td></tr>
+<tr><td><b>P4 · NL-013 风格/局部编辑/反馈</b><br>当前禁止开工</td><td>C04/C05 配方 → C06 scene → C07 prepared proof → C08 commit → C10/C11/C12 展示与输出。</td><td>只有 P3 门通过后，MAIN 冻结 StyleProfile 版本/项目引用、typed shot override、scene/time feedback anchor、impact/stale 依赖和局部重算合同；之后 writer 逐票实现，不共享文件写权。</td><td>需明确输入/输出、状态所有者、重试错误、正式写入边界、回滚和 NL 验收 ID。复用现有 Coordinator、OpenFilm、NativeRenderer；不得另建 renderer/timeline/job store。</td><td>端到端创建/发布/引用风格；修改一镜准确提示影响并局部再渲染；评论锚点随镜头变化或标孤立；重开工程并再次导出，未涉及镜头与章节不变。</td></tr>
+<tr><td><b>P5 · NL-014 集中技术复核与用户验收</b><br>当前包 stale</td><td>C11 Delivery → C12 Review UI，覆盖全链路；B-NL014，human_acceptance=false。</td><td>MAIN 重算完整媒体、VTT、工程 revision、rights/provenance、hash、Windows 可达路径和逐场景操作说明；独立复核冻结包。只有技术包通过才邀请用户集中验收。</td><td>依赖 NL-011 与 NL-013 阶段状态稳定；不做阶段性人工打断。当前六章内容/素材贴合/旁白/字幕/图解/封面质量义务仍保留。</td><td>完整六章可播放；代表图解/封面可检查；在原工程定点修改、检查 impact、重开并再导出；未验证/未运行边界列明；用户本人给出集中验收结论。</td></tr>
+<tr><td><b>V2 延后 · NL-012 规模/性能</b><br>NOT RUN</td><td>C03 持久任务与 C11 NativeRenderer；不成为当前六章质量的豁免。</td><td>保留 47 镜下界、候选 take、下载计划及未执行事实。启动前独立列素材来源/权利、字节量、内存/磁盘和授权范围；重型渲染串行。</td><td>本 Goal 不授权下载、网络、GPU、100+ 镜运行或额外素材获取。</td><td>未来在明确授权的范围下执行 100+ 镜性能/恢复矩阵，保存资源峰值和失败收敛证据；未运行前明确标 NOT RUN。</td></tr>
+</tbody></table></div><div class="note"><b>并行安排：</b>默认 MAIN + 1 个 writer；只有文件范围、输入依赖、环境和资源完全隔离时才允许第二写入线。当前 NL-013 门未通过时，独立工作可做静态盘点与文档一致性检查；不能并行启动依赖 Host 写入的后继功能。独立复核只接冻结候选且不得由作者兼任。</div></section>
+<section class="section" id="roadmap"><h2>NL-001…NL-014 全路线</h2><p class="lede">按版本查看下表中的开发阶段。正式状态见项目计划及阶段原始回执。</p><div class="toolbar" role="group" aria-label="开发路线版本筛选"><button class="filter" data-filter="all" aria-pressed="true">全部版本</button><button class="filter" data-filter="V1" aria-pressed="false">V1 · 个人闭环</button><button class="filter" data-filter="V2" aria-pressed="false">V2 · 通用能力</button><button class="filter" data-filter="V3" aria-pressed="false">V3 · 风格与封板</button></div><div class="tablewrap"><table><thead><tr><th>编号/版本</th><th>交付结果</th><th>登记状态</th><th>出门条件摘要</th></tr></thead><tbody>
+<tr data-version="V1"><td><b>NL-001</b><br><span class="phase">V1</span></td><td>聊天总结入口 Skill</td><td class="state done">Schema 有效/真实交接</td><td>结构、来源和未决状态读回</td></tr>
+<tr data-version="V1"><td><b>NL-002</b><br><span class="phase">V1</span></td><td>内容包导入与归一化</td><td class="state done">双主题导入已记证</td><td>校验、幂等、读回无意外副作用</td></tr>
+<tr data-version="V1"><td><b>NL-003</b><br><span class="phase">V1</span></td><td>自动制作链贯通</td><td class="state done">双主题生产证据</td><td>同一底座产出可审改视频</td></tr>
+<tr data-version="V1"><td><b>NL-004</b><br><span class="phase">V1</span></td><td>文案/图解/声音基线</td><td class="state work">接受有意见；视觉提升计划中</td><td>质量基线与上游复用边界</td></tr>
+<tr data-version="V1"><td><b>NL-005</b><br><span class="phase">V1</span></td><td>六章完整验证片</td><td class="state done">R8 人验有意见通过</td><td>内容、画面质量义务保留；不以旧样本替代新版全片</td></tr>
+<tr data-version="V1"><td><b>NL-006</b><br><span class="phase">V1</span></td><td>工作台审片与局部修改</td><td class="state done">人验有意见通过</td><td>真实任务状态、局改、重开和再导出</td></tr>
+<tr data-version="V1"><td><b>NL-007</b><br><span class="phase">V1</span></td><td>第二主题个人 V1</td><td class="state done">人验有意见通过</td><td>只按个人 V1 登记范围解释</td></tr>
+<tr data-version="V2"><td><b>NL-008</b><br><span class="phase">V2</span></td><td>工作流复用/固化</td><td class="state done">人验有意见通过</td><td>路线版本、比较和跨主题复用</td></tr>
+<tr data-version="V2"><td><b>NL-009</b><br><span class="phase">V2</span></td><td>多驱动/运行状态</td><td class="state done">技术通过，人验 deferred</td><td>接管/恢复范围按证据明确</td></tr>
+<tr data-version="V2"><td><b>NL-010</b><br><span class="phase">V2</span></td><td>服务、素材/声音和交付包装</td><td class="state done">技术关闭；人验延期</td><td>不重开封面实施；集中 NL-014 审看</td></tr>
+<tr data-version="V2"><td><b>NL-011</b><br><span class="phase">V2</span></td><td>流程就绪/恢复资格</td><td class="state block">readiness NOT PASS · H5 NO-GO</td><td>R5 完整关系闭包、规则、Route B 证据和独审</td></tr>
+<tr data-version="V2"><td><b>NL-012</b><br><span class="phase">V2</span></td><td>通用长片/100+ 镜头性能</td><td class="state later">已迁 V2 · 未运行</td><td>历史范围/权利/未运行事实完整保留</td></tr>
+<tr data-version="V3"><td><b>NL-013</b><br><span class="phase">V3</span></td><td>风格体系/局部精修/评论</td><td class="state block">矩阵 R2 NOT PASS</td><td>新候选全矩阵、MAIN 接受和未参与者独审后才写功能票</td></tr>
+<tr data-version="V3"><td><b>NL-014</b><br><span class="phase">V3</span></td><td>完整项目范围集中验收</td><td class="state block">验收包过期 · 未验</td><td>NL-011/013 稳定、技术复核过后交用户集中看整片</td></tr>
+</tbody></table></div></section>
+
+<details class="section map-reference" id="blockers"><summary>当前关键门与影响 · 参考明细</summary><div class="cols"><div class="panel"><h3><span class="flag"><span class="dot"></span>NL-011 · readiness</span></h3><ul class="list"><li><strong>现状</strong><span>R5 R2 候选/候选级复核通过，不等于 readiness/H5 通过；仍有 OPEN 项，H5 未授权/未运行。</span></li><li><strong>下一步</strong><span>重建 readiness 全证据；明确 tool.version 的身份、执行期消费者与 OPEN 规则；Route B 各命令绑定原始输出证据，候选冻结后独审。</span></li><li><strong>影响</strong><span>NL-011 阶段未关闭，不能宣称通用恢复/资格就绪。</span></li></ul></div><div class="panel"><h3><span class="flag"><span class="dot"></span>NL-013 · matrix</span></h3><ul class="list"><li><strong>现状</strong><span>R2 NOT PASS；MAIN R2：S-02/03/05 FAIL、S-04 OPEN；SHA清单漏 8 个 pyc、冻结时间晚于复核钟。后续候选的版本/SHA绑定仍需对账。</span></li><li><strong>下一步</strong><span>按根因复盘/MAIN 处置形成新冻结票，完整重建唯一候选；全门通过后再独审。</span></li><li><strong>影响</strong><span>不进入后继功能计划/T-A2/Host 写入；仍需完成 StyleProfile、局改和反馈锚点设计落地。</span></li></ul></div></div><div class="note"><b>NL-014 保持未就绪。</b> 当前页面不邀请提前逐阶段审片。只有技术门稳定、证据与 Windows 可达路径检查完、未参与者技术复核通过后，才交用户集中验收。NL-012 的通用 100+ 性能运行不因本页自动获准。</div></details>
+
+<details class="section map-reference" id="agents"><summary>Agent 总控和职责边界 · 参考明细</summary><div class="three"><article class="panel role"><h3>MAIN / Codex</h3><p>总计划、合同、跨阶段状态、窗口/资源排程、集成、阶段放行。主状态和共享写入单一 owner；不代签用户艺术验收。</p><span class="flag blue">唯一协调总控</span></article><article class="panel role"><h3>ClaudeCode CLI</h3><p>优先承担一条长期实现票：具体开发、研究、自测和证据整理。只写票内独占路径；429 即停，不换供应商/不自接手。</p><span class="flag gold">默认 1 写入窗</span></article><article class="panel role"><h3>未参与者独立复核</h3><p>冻结后对合同、真实消费者、失败/成功路径与证据闭包只读复查。作者不自签；不对每个小提交重复开 review。</p><span class="flag green">冻结后 1 次集中复核</span></article></div><div class="panel"><b>并行门槛</b><p>默认 MAIN + 1 长期 writer。仅文件、依赖、环境和资源完全隔离且都能推进关键路径时开第 2 写线；绝对上限 2 writer + 1 frozen review。GPU、共享 Host、渲染和磁盘增长任务串行。失败重试按证据修根因，不靠新增窗口制造忙碌。</p></div></details>
+
+<section class="section" id="acceptance"><h2>NL-014 用户集中验收路径</h2><div class="two"><div class="panel"><ol><li>打开 Windows 总览与完整交付包。</li><li>看主题/大纲和六章章节组织。</li><li>顺序完整播放，核对旁白、素材、字幕、图解/动效与转场。</li><li>检查一个真实图表、机制图、实拍衬底和概念辅助段落。</li><li>看封面大图与手机尺寸，核主题、可读性和来源。</li><li>在原工程定点修改一镜，确认 impact、提交、重开、再导出。</li><li>查 VTT、rights、工程和媒体 hash、未运行范围、已知限制。</li><li>给出 ACCEPT / ACCEPTED_WITH_NOTES / REQUEST_CHANGES / REJECT。</li></ol></div><div class="panel"><h3>最低用户审看材料</h3><ul><li>真实完整视频和 Windows 下可播放的明确路径</li><li>同 revision 的 OpenFilm 可编辑工程</li><li>封面、字幕、素材与权利清单</li><li>代表片段对照与章节镜头覆盖表</li><li>修改前/后受影响范围及再导出记录</li><li>技术通过、用户未验和未运行三类状态分开列</li></ul></div></div></section>
+
+<section class="section files" id="assets"><h2>顶层设计资产包索引</h2><p class="lede">本包是目标规格和规划主资产；project-plan.json 继续保有唯一的实际任务状态。不要通过复制此状态表维护第二个实时 backlog。</p><div class="panel"><a href="README.md">资产包说明/权威关系</a><a href="01_PRD.md">PRD</a><a href="02_TARGET_ARCHITECTURE.md">目标架构与实现差距</a><a href="architecture.html">Archify 架构图</a><a href="development-overview.drawio">Draw.io 总览源</a><a href="03_EXPERIENCE_SPEC.md">交互体验</a><a href="04_VISUAL_STYLE_AND_COVER_SPEC.md">风格/Skill-Lib/封面</a><a href="05_IMPLEMENTATION_ROADMAP.md">NL 路线与依赖</a><a href="06_ACCEPTANCE_PLAN.md">验收方案</a><a href="07_AGENT_WORKFLOW.md">Agent 协作规则</a><a href="08_TRACEABILITY.md">追踪矩阵</a></div></section>
+
+<footer class="footer">Narralens · 顶层设计只读总览 · 状态观测：2026-12-13 · 不代表生产实现 / 用户人验 / V1-Full / V2/V3 全部通过。变更工作树中有既有用户改动，本包只新增于 docs/design/narralens-creative-system/。</footer></main></div></div>
+<script>
+const buttons=[...document.querySelectorAll('#roadmap .filter')],rows=[...document.querySelectorAll('#roadmap tbody tr[data-version]')];
+for(const button of buttons)button.addEventListener('click',()=>{const f=button.dataset.filter;for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));for(const row of rows)row.classList.toggle('hide',f!=='all'&&row.dataset.version!==f)});
+const nav=[...document.querySelectorAll('.side nav a')];for(const link of nav)link.addEventListener('click',()=>{for(const item of nav)item.classList.toggle('active',item===link)});
+</script></body></html>

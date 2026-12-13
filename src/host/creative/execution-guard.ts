@@ -461,7 +461,7 @@ function assertScope(facts: ExecutionGuardFacts, binding: ExecutionBinding): voi
   }
 }
 
-function assertGrant(facts: ExecutionGuardFacts, binding: ExecutionBinding): void {
+function assertGrant(facts: ExecutionGuardFacts, binding: ExecutionBinding, completedReview = false): void {
   const grant = facts.grant;
   if (grant === null || grant === undefined) {
     throw new ProductError("RUN_SCOPE_REQUIRED", "The run has no authorization for this effect");
@@ -482,7 +482,7 @@ function assertGrant(facts: ExecutionGuardFacts, binding: ExecutionBinding): voi
   if (!Number.isSafeInteger(grant.issued_at) || grant.issued_at > facts.now_epoch_seconds || grant.issued_at >= grant.expires_at) {
     throw new ProductError("RUN_SCOPE_REQUIRED", "The authorization is not yet valid or lacks its issuance facts");
   }
-  if (facts.now_epoch_seconds >= grant.expires_at) {
+  if (!completedReview && facts.now_epoch_seconds >= grant.expires_at) {
     throw new ProductError("RUN_SCOPE_REQUIRED", "The authorization has expired", {
       details: { expires_at: grant.expires_at, now: facts.now_epoch_seconds },
     });
@@ -544,7 +544,11 @@ function assertNarrowEffect(
 ): void {
   assertRunIdentity(binding, facts);
   assertScope(facts, binding);
-  assertGrant(facts, binding);
+  // Completed producer identity may outlive its dispatch grant. This branch never
+  // dispatches a Job: preparation needs the real completed proof below; publication
+  // additionally needs a new live UI confirmation/approval checked by the concrete
+  // adoption authority and again at Coordinator commit. Revocation remains fatal.
+  assertGrant(facts, binding, true);
   assertAttemptIdentity(facts, binding);
   if (!A_NARROW_DISPATCHABLE_RUN_STATES.includes(facts.run.state)) {
     throw new ProductError("RUN_PLAN_STALE", "The run is not in a state that allows this effect", {
@@ -689,7 +693,11 @@ function assertStageAndAction(stage: string, action: GuardedAction, facts: Execu
     sample: ['clip.prepare','change.prepare','change.apply'],
     delivery: ['snapshot.render','qc.inspect','delivery.package'],
   };
-  const allowed = (personal ? actions : A_STAGE_ACTIONS)[stage];
+  const research=facts.run.scope.template_id==='personal-research-film';
+  const researchActions:Readonly<Record<string,readonly GuardedAction[]>>={
+    sample:actions.sample!,first_chapter:actions.sample!,chapters:actions.sample!,delivery:actions.delivery!,
+  };
+  const allowed = (research?researchActions:personal ? actions : A_STAGE_ACTIONS)[stage];
   if (allowed === undefined) {
     throw new ProductError("CAPABILITY_UNAVAILABLE", "Unknown step for this workflow", {
       details: { stage_id: stage },
@@ -717,7 +725,7 @@ function assertGates(
   facts: ExecutionGuardFacts,
 ): void {
   const required = new Set<RunGate["kind"]>([
-    ...((facts.run.scope.template_id === 'personal-short-film' ? ({sample:['definition'],delivery:['sample']} as Readonly<Record<string,readonly RunGate['kind'][]>>) : A_STAGE_GATE_REQUIREMENTS)[stage] ?? []),
+    ...((facts.run.scope.template_id === 'personal-research-film' ? ({sample:['definition'],first_chapter:['definition','sample'],chapters:['definition','sample','first_chapter'],delivery:['definition','sample','first_chapter','chapter_pack']} as Readonly<Record<string,readonly RunGate['kind'][]>>) : facts.run.scope.template_id === 'personal-short-film' ? ({sample:['definition'],delivery:['sample']} as Readonly<Record<string,readonly RunGate['kind'][]>>) : A_STAGE_GATE_REQUIREMENTS)[stage] ?? []),
     ...(A_ACTION_GATE_REQUIREMENTS[action] ?? []),
   ]);
   for (const kind of required) {

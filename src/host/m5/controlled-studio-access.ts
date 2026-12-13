@@ -26,6 +26,15 @@ export interface NativeStudioUiInvokeInput{
  readonly operation:string;
  readonly input:unknown;
  readonly correlation_id:string;
+ /**
+  * Re-proves that this UI session and its project authority are still current.
+  *
+  * It is an in-process callback, never a wire field: a delegate that needs to prove
+  * currency at a boundary of its own — right before an irreversible external request
+  * and right before it publishes a result — calls this instead of holding a second
+  * authorization of its own. It throws the same StudioAccessError the re-check would.
+  */
+ readonly assertSessionCurrent?:()=>void;
 }
 
 /** The Host's own answer: the status and the body it would have answered itself. */
@@ -340,6 +349,7 @@ export class ControlledStudioAccess {
    operation:input.operation,
    input:body,
    correlation_id:input.correlation_id,
+   assertSessionCurrent:()=>{this.recheckUi(session);},
   });
   this.recheckUi(session);
   return {status:result.status,body:result.body};

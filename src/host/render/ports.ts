@@ -246,10 +246,12 @@ export interface RenderRequest {
   /**
    * The quality checks a person has already dispositioned.
    *
-   * A check that warns is not a failure, but it is not a silent pass either: the
-   * contract asks for a recorded decision. The decision is MAIN's to hold — it is a fact
-   * about the review, not about the film — so MAIN passes the ids of the checks it has
-   * recorded, and a warning without one blocks the delivery.
+   * A human-action check that warns is not a failure, but it is not a silent pass
+   * either: the contract asks for a recorded decision. The decision is MAIN's to hold —
+   * it is a fact about the review, not about the film — so MAIN passes the ids of the
+   * checks it has recorded, and a warning without one blocks the delivery. The
+   * `output_space` advisory is the exception: it remains visible in the handoff but does
+   * not act as a soft disk-reserve gate.
    */
   readonly qc_dispositions: readonly string[] | undefined;
   /**
@@ -435,8 +437,9 @@ export interface EncodedFactV1 {
  * The immutable receipt of one inspection.
  *
  * `technical_status` says what the *tools* found. It is not an acceptance: a technical
- * pass still waits for the human review, and a warning still needs a recorded
- * disposition before anything is published.
+ * pass still waits for the human review, and a human-action warning still needs a
+ * recorded disposition before publication. `output_space` is reported as a visible
+ * resource advisory and does not require a soft-threshold disposition.
  */
 export interface QcReceiptV1 {
   readonly format: "narralens.qc-receipt@1";

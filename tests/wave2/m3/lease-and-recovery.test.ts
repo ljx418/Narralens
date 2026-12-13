@@ -191,7 +191,8 @@ describe("B2: recovery is one decision about both rows, not a report", () => {
       proposalSha256: "c".repeat(64), assetInventorySha256: "d".repeat(64), rightsDigest: "e".repeat(64),
     });
     await store.setPlan("mat_c", planOfTwoClips());
-    await store.setProxy("mat_c", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" });
+    await store.setProxyAndTool("mat_c", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" },
+      { profile_id: "p", version: "ffmpeg test", argv_is_fixed: true });
     await store.setLineage("mat_c", [{
       output_sha256: "f".repeat(64), input_asset_id: "asset_0", input_sha256: "a".repeat(64),
       source: { start_frame: 0, end_frame_exclusive: 300 }, output: { start_frame: 0, end_frame_exclusive: 300 },
@@ -201,6 +202,36 @@ describe("B2: recovery is one decision about both rows, not a report", () => {
     expect(store.resumeOrReset("mat_c")).toBe("validating");
     store.transition("mat_c", "validating", "ready_for_adoption");
     expect(store.require("mat_c").state).toBe("ready_for_adoption");
+  });
+
+  it("withdraws a legacy ready row without renderer identity instead of returning ready", async () => {
+    const r = await rig(30_000, 10_000);
+    const store = r.materializations;
+    await store.create({
+      materializationId: "mat_legacy_ready", projectId: "p", comparisonId: "c", proposalId: "r",
+      jobId: "job_legacy_ready", baseRevision: 1, sourceDigest: "a".repeat(64), controlRevision: 0,
+      proposalSha256: "", assetInventorySha256: "", rightsDigest: "",
+      requestDigest: "b".repeat(64), idempotencyKey: "klegacy", requestedBindings: [],
+    });
+    store.transition("mat_legacy_ready", "queued", "running");
+    store.transition("mat_legacy_ready", "running", "validating");
+    store.setProvenFacts("mat_legacy_ready", {
+      proposalSha256: "c".repeat(64), assetInventorySha256: "d".repeat(64), rightsDigest: "e".repeat(64),
+    });
+    await store.setPlan("mat_legacy_ready", planOfTwoClips());
+    await store.setProxyAndTool("mat_legacy_ready", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" },
+      { profile_id: "p", version: "ffmpeg test", argv_is_fixed: true });
+    await store.setLineage("mat_legacy_ready", [{
+      output_sha256: "f".repeat(64), input_asset_id: "asset_0", input_sha256: "a".repeat(64),
+      source: { start_frame: 0, end_frame_exclusive: 300 }, output: { start_frame: 0, end_frame_exclusive: 300 },
+    }]);
+    store.transition("mat_legacy_ready", "validating", "ready_for_adoption");
+    r.revisions.compose((db) => db.prepare(
+      "UPDATE materialization SET tool_json=NULL WHERE materialization_id='mat_legacy_ready'",
+    ).run());
+
+    expect(store.resumeOrReset("mat_legacy_ready")).toBe("attention");
+    expect(store.require("mat_legacy_ready").blocking_reasons).toContain("RENDERER_TOOL_IDENTITY_UNAVAILABLE");
   });
 
   it("refuses to resume a cancelled row", async () => {
@@ -329,7 +360,8 @@ describe("B1: a worker that outlives its lease cannot publish", () => {
       proposalSha256: "c".repeat(64), assetInventorySha256: "d".repeat(64), rightsDigest: "e".repeat(64),
     });
     await materializations.setPlan("mat_1", planOfTwoClips());
-    await materializations.setProxy("mat_1", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" });
+    await materializations.setProxyAndTool("mat_1", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" },
+      { profile_id: "p", version: "ffmpeg test", argv_is_fixed: true });
     await materializations.setLineage("mat_1", [{
       output_sha256: "f".repeat(64), input_asset_id: "asset_0", input_sha256: "a".repeat(64),
       source: { start_frame: 0, end_frame_exclusive: 300 },
@@ -392,6 +424,37 @@ describe("B1: a worker that outlives its lease cannot publish", () => {
   });
 });
 
+describe("B2: legacy renderer provenance recovery", () => {
+  it("re-renders a legacy proxy row with no renderer identity instead of promoting it", async () => {
+    const r = await rig(30_000, 10_000);
+    const store = r.materializations;
+    await store.create({
+      materializationId: "mat_legacy", projectId: "p", comparisonId: "c", proposalId: "r",
+      jobId: "job_legacy", baseRevision: 1, sourceDigest: "a".repeat(64), controlRevision: 0,
+      proposalSha256: "", assetInventorySha256: "", rightsDigest: "",
+      requestDigest: "b".repeat(64), idempotencyKey: "klegacy", requestedBindings: [],
+    });
+    store.transition("mat_legacy", "queued", "running");
+    store.setProvenFacts("mat_legacy", {
+      proposalSha256: "c".repeat(64), assetInventorySha256: "d".repeat(64), rightsDigest: "e".repeat(64),
+    });
+    await store.setPlan("mat_legacy", planOfTwoClips());
+    const legacyProxy = { token: "proxy/legacy", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" };
+    await store.setProxy("mat_legacy", legacyProxy);
+    await store.setLineage("mat_legacy", [{
+      output_sha256: "f".repeat(64), input_asset_id: "asset_0", input_sha256: "a".repeat(64),
+      source: { start_frame: 0, end_frame_exclusive: 300 },
+      output: { start_frame: 0, end_frame_exclusive: 300 },
+    }]);
+    store.transition("mat_legacy", "running", "validating");
+
+    expect(store.isComplete("mat_legacy")).toBe(false);
+    expect(store.resumeOrReset("mat_legacy")).toBe("running");
+    expect(store.require("mat_legacy").proxy).toEqual(legacyProxy);
+    expect(store.require("mat_legacy").state).toBe("running");
+  });
+});
+
 describe("B1/M1: an interrupted promotion leaves the job leasable, not failed", () => {
   it("a complete row's job returns to queued so a new attempt can lease it", async () => {
     const base = await mkdtemp(join(tmpdir(), "narralens-m3-m1-"));
@@ -414,7 +477,8 @@ describe("B1/M1: an interrupted promotion leaves the job leasable, not failed", 
       proposalSha256: "c".repeat(64), assetInventorySha256: "d".repeat(64), rightsDigest: "e".repeat(64),
     });
     await store.setPlan("mat_m1", planOfTwoClips());
-    await store.setProxy("mat_m1", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" });
+    await store.setProxyAndTool("mat_m1", { token: "proxy/x", sha256: "f".repeat(64), frame_count: 600, profile_id: "p" },
+      { profile_id: "p", version: "ffmpeg test", argv_is_fixed: true });
     await store.setLineage("mat_m1", [{
       output_sha256: "f".repeat(64), input_asset_id: "asset_0", input_sha256: "a".repeat(64),
       source: { start_frame: 0, end_frame_exclusive: 300 },

@@ -1,0 +1,1623 @@
+{
+  "format": "narralens.nl011-readiness-relation-registry@1-draft",
+  "status": "INVENTORY_PARTIAL_NO_FREEZE_NO_READINESS_PASS",
+  "authority": "唯一工作关系源候选；冻结前仅用于显式登记已知断言和缺口。缺项不得推断为不适用或通过。",
+  "bindings": {
+    "readiness_source": {
+      "path": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md",
+      "sha256": "ffeebed41899b30979799f997b737ec67b0be653904ab1d4de40a9d1bc2a2594"
+    },
+    "matrix_companion": {
+      "path": "docs/process/NL011_READINESS_DEPENDENCY_CLOSURE_MATRIX_DRAFT_R1.md",
+      "role": "human-readable rationale and gap analysis; not an independently maintained assertion/source registry"
+    },
+    "static_receipt": {
+      "path": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_SEMANTIC_AUDIT_MAIN_R15.stdout",
+      "sha256": "9f518db5919df8247a3697e836ad77fa9bda666e5aa0502fa91d8537e7a78b59"
+    }
+  },
+  "catalog": {
+    "registered_assertion_ids": 40,
+    "static_checker_invariants": 13,
+    "unresolved_catalog_namespaces": [
+      {
+        "id_range": "G-09…G-18",
+        "source": "R7 §9",
+        "status": "AGGREGATE_STATUS_ONLY_NO_ATOMIC_PREDICATES",
+        "reason": "R7 §9 defines only one aggregate NOT_RUN state covering CAND/PREP, PLAN, M, freeze, EXECUTE and cleanup. R5/R6/R7 repeat that same aggregate table row; none defines ten distinct G-09…G-18 predicates or per-ID evidence contracts. Do not invent ten assertions. The real stage obligations remain to be mapped from R7 §§5–7 and §6.3 DAG/ledger to their actual U1/F4/M/A6 and execution IDs.",
+        "evidence": [
+          {
+            "path": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md",
+            "sha256": "ffeebed41899b30979799f997b737ec67b0be653904ab1d4de40a9d1bc2a2594",
+            "anchors": [
+              "§5 DAG",
+              "§5.1 U1",
+              "§5.5 F4",
+              "§6.1–§6.3 Route B and execution ledger",
+              "§7 A-1…A-5",
+              "§9 status table rows G-09…G-18"
+            ]
+          },
+          {
+            "path": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R5.md",
+            "sha256": "b0d65d4495675dc5ea76e3a18cd4b57888ee072f5c0f60cc184be7646a32249a",
+            "anchors": [
+              "§9 aggregate status row only"
+            ]
+          },
+          {
+            "path": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R6.md",
+            "sha256": "5c88205e835406fbea56c59adb4344fd6359f5ec1446f0e63109c30205e41c82",
+            "anchors": [
+              "§9 aggregate status row only"
+            ]
+          }
+        ],
+        "closure_implication": "Remove G-09…G-18 as ten fabricated atomic assertions from the pending assertion count; preserve their historical aggregate NOT_RUN statement. Do not treat this finding as closure of C/N/P/M/F/E/X stage obligations, which still require their own R7-derived assertion/command mappings."
+      },
+      {
+        "id_range": "G-01…G-08",
+        "source": "R7 §1/§5/§7/§9",
+        "status": "PARTIAL_CATALOG",
+        "reason": "Need exact one-to-one relation to producer, consumer, test/receipt and unique ledger ID."
+      },
+      {
+        "id_range": "ENV-01…ENV-21, T-01…T-22, C-0…C-6, N-00…N-13, X-*, ENV-CLOSE-01…21",
+        "source": "R7 §6.3",
+        "status": "EXECUTION_ID_CATALOG_ONLY",
+        "reason": "Execution/collection IDs are not assertions; full DAG/ledger bidirectional closure remains unproven."
+      },
+      {
+        "id_range": "M-A-1…M-E-4",
+        "source": "R7 §6.1–§6.3",
+        "status": "COMMANDS_DEFINED_ASSERTION_ATTRIBUTION_OPEN",
+        "reason": "Need map each command result to mutation semantic predicate and baseline restoration predicate."
+      }
+    ],
+    "known_explicit_rows": 27,
+    "catalog_completeness": "PARTIAL; row count is not coverage count"
+  },
+  "assertions": [
+    {
+      "assertion_id": "U1-1",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "exit code is exactly 0",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "driver main at final PLAN CLI branch, exit status defaults to 0 after the no-execute branch; missing-sheet/static-failure branches are distinct nonzero exits"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "consumer": "R7 §5.2 plan_driver / PLAN-BASE command path",
+          "edge": "clean-shell plan_driver invokes the driver in PREP; command identity and environment are defined in R7 but no execution receipt exists"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No current PLAN-BASE triplet; R7 forbids execution until separate A-3 authorization.",
+        "Current source mapping is static only and observed in dirty integration tree; no PLAN-BASE stdout/stderr/exit was produced or compared, and no test assertion is bound."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "U1-2",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "stdout contains no static FAIL",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "plan() serializes checks with FAIL markers; the !EXECUTE branch reports static failures separately"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "consumer": "R7 §5.2 plan_driver / PLAN-BASE command path",
+          "edge": "clean-shell plan_driver invokes the driver in PREP; command identity and environment are defined in R7 but no execution receipt exists"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No current PLAN-BASE triplet; R7 forbids execution until separate A-3 authorization.",
+        "Current source mapping is static only and observed in dirty integration tree; no PLAN-BASE stdout/stderr/exit was produced or compared, and no test assertion is bound."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "U1-3",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "stdout contains exactly the single prescribed source-pin execute FAIL",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "source-pin execute check in preflight() and plan() output serialization"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "consumer": "R7 §5.2 plan_driver / PLAN-BASE command path",
+          "edge": "clean-shell plan_driver invokes the driver in PREP; command identity and environment are defined in R7 but no execution receipt exists"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No current PLAN-BASE triplet; R7 forbids execution until separate A-3 authorization.",
+        "Current source mapping is static only and observed in dirty integration tree; no PLAN-BASE stdout/stderr/exit was produced or compared, and no test assertion is bound."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "U1-4",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "there are no other FAIL lines",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "plan() serializes all check rows; !EXECUTE branch reports static and execute failures"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "consumer": "R7 §5.2 plan_driver / PLAN-BASE command path",
+          "edge": "clean-shell plan_driver invokes the driver in PREP; command identity and environment are defined in R7 but no execution receipt exists"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No current PLAN-BASE triplet; R7 forbids execution until separate A-3 authorization.",
+        "Current source mapping is static only and observed in dirty integration tree; no PLAN-BASE stdout/stderr/exit was produced or compared, and no test assertion is bound."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "U1-5",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "stderr is exactly the prescribed one-line refusal",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "!EXECUTE branch stderr diagnostic for executeFailures"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "consumer": "R7 §5.2 plan_driver / PLAN-BASE command path",
+          "edge": "clean-shell plan_driver invokes the driver in PREP; command identity and environment are defined in R7 but no execution receipt exists"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No current PLAN-BASE triplet; R7 forbids execution until separate A-3 authorization.",
+        "Current source mapping is static only and observed in dirty integration tree; no PLAN-BASE stdout/stderr/exit was produced or compared, and no test assertion is bound."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "U1-6",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "stdout contains exactly one NOT_RUN line and execution did not start",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "!EXECUTE branch prints the exact no-execution statement and returns without invoking E-1"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "consumer": "R7 §5.2 plan_driver / PLAN-BASE command path",
+          "edge": "clean-shell plan_driver invokes the driver in PREP; command identity and environment are defined in R7 but no execution receipt exists"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No current PLAN-BASE triplet; R7 forbids execution until separate A-3 authorization.",
+        "Current source mapping is static only and observed in dirty integration tree; no PLAN-BASE stdout/stderr/exit was produced or compared, and no test assertion is bound."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "U1-7",
+      "namespace": "baseline_plan",
+      "normative_source": "R7 §5.1",
+      "predicate_summary": "check-row set matches the expected freeze-post PLAN set; only source-pin status may differ",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN renderer and no-execute CLI behavior",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "plan() serializes check rows from preflight; row-set comparison is an external R7 predicate, not a driver self-check"
+        }
+      ],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "R7 §5.1 makes U1-7 cross-phase: PLAN-BASE establishes the baseline, while the freeze-post PLAN supplies the comparison set. PLAN-BASE alone cannot discharge it.",
+        "No source-mapped comparison consumer or test assertion is currently bound. Both PLAN-BASE and PLAN-FREEZE-POST triplets are required; keep OPEN until the comparison is independently evidenced."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-BASE",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "F4-1",
+      "namespace": "freeze_post_plan",
+      "normative_source": "R7 §5.5",
+      "predicate_summary": "driver exit 0; complete stdout/stderr; no static FAIL",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN output/preflight implementation",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "lines 701–750 and 1384–1420"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "consumer": "R7 §5.2 plan_driver and PLAN-FREEZE-POST",
+          "edge": "the controlled CLI invokes the pinned driver in no-execute mode; this is a defined future path, not an execution receipt"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No freeze-post PLAN triplet; F-1/F-2/F-3 and A-4 gates remain OPEN.",
+        "Static source mapping only. PLAN text and no-execute branch render exit/output behavior; this does not provide an actual PLAN-FREEZE-POST triplet. Required external comparison/receipt or test assertion remains unbound; keep OPEN."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "F4-2",
+      "namespace": "freeze_post_plan",
+      "normative_source": "R7 §5.5",
+      "predicate_summary": "source pin is independently_frozen=true and frozen_by equals F-1 review SHA; sheet SHA matches F-3c",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN output/preflight implementation",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "lines 684–696"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "consumer": "driver preflight",
+          "edge": "driver reads source_pin fields and calls judgeSourcePin; it does not compare frozen_by to an independently read F-1 review SHA or compare sheet digest with F-3c."
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No freeze-post PLAN triplet; F-1/F-2/F-3 and A-4 gates remain OPEN.",
+        "Static source mapping only. driver reads source_pin fields and calls judgeSourcePin; it does not compare frozen_by to an independently read F-1 review SHA or compare sheet digest with F-3c. Required external comparison/receipt or test assertion remains unbound; keep OPEN."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "F4-3",
+      "namespace": "freeze_post_plan",
+      "normative_source": "R7 §5.5",
+      "predicate_summary": "manifest/closure/capture/candidate paths and hashes match F-2 and freeze sheet with no unattributed change",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN output/preflight implementation",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "lines 605–655"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "consumer": "driver preflight",
+          "edge": "driver validates manifest and runtime closure against values in the input sheet; no current code relation proves those values equal the separately adjudicated F-2 table/F-3c receipt."
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No freeze-post PLAN triplet; F-1/F-2/F-3 and A-4 gates remain OPEN.",
+        "Static source mapping only. driver validates manifest and runtime closure against values in the input sheet; no current code relation proves those values equal the separately adjudicated F-2 table/F-3c receipt. Required external comparison/receipt or test assertion remains unbound; keep OPEN."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "F4-4",
+      "namespace": "freeze_post_plan",
+      "normative_source": "R7 §5.5",
+      "predicate_summary": "check-row IDs match PLAN-BASE; except for source-pin frozen state, each result and text is identical",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN output/preflight implementation",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "driver plan() lines 701–750 serializes each check row; !EXECUTE branch lines 1404–1415 prints that PLAN and NOT_RUN notice, but neither branch compares the PLAN-FREEZE-POST rows with PLAN-BASE"
+        }
+      ],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No PLAN-FREEZE-POST triplet; F-1/F-2/F-3 and A-4 gates remain OPEN.",
+        "R7 §5.5 requires cross-plan comparison of row IDs plus result/text equality except source-pin frozen state. The observed driver only serializes its own rows; no source-mapped verifier or test assertion performs this comparison. Keep consumer/test unbound and OPEN."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "F4-5",
+      "namespace": "freeze_post_plan",
+      "normative_source": "R7 §5.5",
+      "predicate_summary": "explicit NOT_RUN output and no Host/renderer start evidence",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+          "observed_source_sha256": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+          "role": "PLAN output/preflight implementation",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN",
+          "relevant_location": "lines 1404–1420 and 3171–3203"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-DRIVER-01",
+          "consumer": "R7 §5.2 plan_driver and PLAN-FREEZE-POST",
+          "edge": "the controlled CLI invokes the pinned driver in no-execute mode; this is a defined future path, not an execution receipt"
+        }
+      ],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No freeze-post PLAN triplet; F-1/F-2/F-3 and A-4 gates remain OPEN.",
+        "Static source mapping only. !EXECUTE branch prints NOT_RUN and returns without launching E-1; actual process absence still requires a future run receipt. Required external comparison/receipt or test assertion remains unbound; keep OPEN."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "F4-6",
+      "namespace": "freeze_post_plan",
+      "normative_source": "R7 §5.5",
+      "predicate_summary": "tool.version remains OPEN; F4 does not change H5 NO-GO or NOT_PASS_TOOL_VERSION_OPEN",
+      "verification_level": "PLAN_OUTPUT",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "No freeze-post PLAN triplet; F-1/F-2/F-3 and A-4 gates remain OPEN.",
+        "R7 §8 normatively requires tool.version to remain OPEN and block ordinary H5 PASS. No current source/test/command edge in this partial Registry demonstrates that an executable verdict consumer enforces that rule; this enforcement mapping remains OPEN.",
+        "R15 negative-scope evidence is recorded separately and is explicitly not a consumer edge; it confirms the current checker cannot enforce tool.version verdict behavior. See negative_scope_evidence."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "PLAN-FREEZE-POST",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ],
+      "negative_scope_evidence": {
+        "evidence_kind": "NEGATIVE_SCOPE_AUDIT_NOT_A_PRODUCER_OR_CONSUMER",
+        "checker_path": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_STATIC_AUDIT.py",
+        "checker_sha256": "080a7ce704ea29feb9c32d0e1aa69f0f1b99b5573d7f869c8f30be9f4e464e79",
+        "receipt_path": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_SEMANTIC_AUDIT_MAIN_R15.stdout",
+        "receipt_sha256": "9f518db5919df8247a3697e836ad77fa9bda666e5aa0502fa91d8537e7a78b59",
+        "observed_limitations": [
+          "R15 scope is document structure and command syntax plus 13 explicitly declared semantic invariants only.",
+          "The R15 result explicitly says it does not observe external tool paths, versions, hashes, or execution-time source/CAND/PREP bytes.",
+          "The R15 result explicitly says it does not execute PLAN, freeze, EXECUTE, Host, or H5."
+        ],
+        "classification": "This evidence establishes that R15 cannot serve as an executable consumer for the R7 tool.version policy. It does not prove the policy is implemented elsewhere.",
+        "edge_effect": "Do not create a source_edge, consumer_edge, test_edge, or PASS status from this observation; required executable verdict consumer and command evidence remain OPEN."
+      }
+    },
+    {
+      "assertion_id": "A6-01",
+      "namespace": "post_execute_result_review",
+      "normative_source": "R7 §5, §7 and matrix §5.5",
+      "predicate_summary": "aggregate summary and verdicts; X failure forces NOT PASS",
+      "verification_level": "A6_RESULT",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "A6 is downstream of E-1 and X; no A-5 authorization or H5 execution exists."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "A6-01",
+          "evidence_type": "A6_REVIEW_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "A6-02",
+      "namespace": "post_execute_result_review",
+      "normative_source": "R7 §5, §7 and matrix §5.5",
+      "predicate_summary": "four producer contention: round-owned jobs, unique running event, successful terminal and output; live-holder cross-producer wait and qualifying refusals",
+      "verification_level": "A6_RESULT",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "A6 is downstream of E-1 and X; no A-5 authorization or H5 execution exists."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "A6-02",
+          "evidence_type": "A6_REVIEW_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "A6-03",
+      "namespace": "post_execute_result_review",
+      "normative_source": "R7 §5, §7 and matrix §5.5",
+      "predicate_summary": "resources/processes/ports are closed and cleanup state is evidenced",
+      "verification_level": "A6_RESULT",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "A6 is downstream of E-1 and X; no A-5 authorization or H5 execution exists."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "A6-03",
+          "evidence_type": "A6_REVIEW_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "A6-04",
+      "namespace": "post_execute_result_review",
+      "normative_source": "R7 §5, §7 and matrix §5.5",
+      "predicate_summary": "rights/data, materialization, proxy and source binding are verified",
+      "verification_level": "A6_RESULT",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "A6 is downstream of E-1 and X; no A-5 authorization or H5 execution exists."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "A6-04",
+          "evidence_type": "A6_REVIEW_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "A6-05",
+      "namespace": "post_execute_result_review",
+      "normative_source": "R7 §5, §7 and matrix §5.5",
+      "predicate_summary": "artifact/receipt/subtitle/narration provenance and tool.version readiness are checked",
+      "verification_level": "A6_RESULT",
+      "source_edges": [
+        {
+          "source_id": "SRC-13",
+          "path": "src/host/projects/revision-store.ts",
+          "observed_source_sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae",
+          "role": "recovery row read/write and state authority",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-14",
+          "path": "src/host/materialize/materialization-store.ts",
+          "observed_source_sha256": "6a032f49c8387760eabd69e0c32758c7d1a262211dbe80466252311f118e8a32",
+          "role": "materialization persistence including renderer tool_json",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-13",
+          "consumer": "materialization recovery/readback",
+          "edge": "new RevisionStore instance reads the persisted materialization row after SQLite close/reopen"
+        },
+        {
+          "source_id": "SRC-14",
+          "consumer": "materialization recovery/readback",
+          "edge": "MaterializationStore persists and returns exact renderer tool_json across reopen"
+        }
+      ],
+      "test_edges": [
+        {
+          "path": "tests/wave2/m3/tool-provenance-reopen.test.ts",
+          "sha256": "77cea37f588fb22cc97b5657118de0e0108d89f9564aefee99d6263c9fc86821",
+          "test_title": "reads back the exact renderer identity after closing and reopening SQLite, and keeps the row ready",
+          "assertion_anchor": "receipt-bound exact test; test file hash matches receipt",
+          "entry_kind": "historical_focused_test_receipt",
+          "execution_status": "PASS_1_TEST_IN_DIRTY_UNFROZEN_TREE; NOT_BOUND_TO_FROZEN_CANDIDATE"
+        }
+      ],
+      "status": "OPEN",
+      "notes": [
+        "A6 is downstream of E-1 and X; no A-5 authorization or H5 execution exists.",
+        "A bounded tool_json close/reopen test receipt is now linked as historical evidence. It proves only that one persistence assertion in the captured dirty tree; it is not execution in the frozen R7 candidate and does not close A6-05, tool.version, PLAN/F4, H5 readiness, or H5 authorization.",
+        "R15 static audit does not inspect the A6 tool.version verdict; its limited scope is recorded as negative_scope_evidence, not as a source/consumer/test edge."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "A6-05",
+          "evidence_type": "A6_REVIEW_RECEIPT",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "TOOL-REOPEN-R1",
+          "evidence_type": "HISTORICAL_TEST_COMMAND_TRIPLET",
+          "status": "PASS_BOUNDED_TEST_ONLY_NOT_H5_E1",
+          "command": "pnpm exec vitest run --config vitest.config.ts tests/wave2/m3/tool-provenance-reopen.test.ts",
+          "exit": 0,
+          "evidence_root": "docs/execution/nl-014-consolidated-acceptance/NL011_TOOL_PROVENANCE_REOPEN_R1",
+          "receipt_sha256": "receipt.json binds stdout/stderr/exit and dirty integration tree identity"
+        }
+      ],
+      "negative_scope_evidence": {
+        "evidence_kind": "NEGATIVE_SCOPE_AUDIT_NOT_A_PRODUCER_OR_CONSUMER",
+        "checker_path": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_STATIC_AUDIT.py",
+        "checker_sha256": "080a7ce704ea29feb9c32d0e1aa69f0f1b99b5573d7f869c8f30be9f4e464e79",
+        "receipt_path": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_SEMANTIC_AUDIT_MAIN_R15.stdout",
+        "receipt_sha256": "9f518db5919df8247a3697e836ad77fa9bda666e5aa0502fa91d8537e7a78b59",
+        "observed_limitations": [
+          "R15 scope is document structure and command syntax plus 13 explicitly declared semantic invariants only.",
+          "The R15 result explicitly says it does not observe external tool paths, versions, hashes, or execution-time source/CAND/PREP bytes.",
+          "The R15 result explicitly says it does not execute PLAN, freeze, EXECUTE, Host, or H5."
+        ],
+        "classification": "This evidence establishes that R15 cannot serve as an executable consumer for the R7 tool.version policy. It does not prove the policy is implemented elsewhere.",
+        "edge_effect": "Do not create a source_edge, consumer_edge, test_edge, or PASS status from this observation; required executable verdict consumer and command evidence remain OPEN."
+      }
+    },
+    {
+      "assertion_id": "R15-I01",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "A1_requires_prior_review_authorization_and_external_metadata",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I02",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "A1_produces_observations_instead_of_consuming_them",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I03",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "A1_does_not_produce_G03",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I04",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "A2_closes_candidate_write_set",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I05",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "A6_waits_for_all_X_receipts",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I06",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "G03_budget_receipt_precedes_A1",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I07",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "G03_has_nonfixed_resource_limits",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I08",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "X5_waits_for_environment_close",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I09",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "external_declaration_precedes_capture",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I10",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "DAG_E_X_A6_order",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I11",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "ledger_E_X_A6_order",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I12",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "W0_external_metadata_and_fail_closed_io",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "R15-I13",
+      "namespace": "declared_static_checker_invariant",
+      "normative_source": "R7 static audit R15 stdout",
+      "predicate_summary": "A2_scope_has_no_undefined_B0",
+      "verification_level": "STATIC_DOCUMENT_CHECK",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "STATIC_ONLY",
+      "notes": [
+        "Checker coverage is limited to declared invariant; not a normative behavior assertion or runtime proof."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "R15-STATIC-AUDIT",
+          "evidence_type": "EXISTING_RECEIPT",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "M-A",
+      "namespace": "route_b_mutation_group",
+      "normative_source": "R7 §6.1–§6.3",
+      "predicate_summary": "mutation A is rejected, original bytes are restored, and restored PLAN returns to all U1 baseline predicates",
+      "verification_level": "ISOLATED_PREP_PLAN",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "Four command IDs are defined in R7; commands and triplets have not run."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "M-A-1",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-A-2",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-A-3",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-A-4",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "M-B",
+      "namespace": "route_b_mutation_group",
+      "normative_source": "R7 §6.1–§6.3",
+      "predicate_summary": "mutation B is rejected, original bytes are restored, and restored PLAN returns to all U1 baseline predicates",
+      "verification_level": "ISOLATED_PREP_PLAN",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "Four command IDs are defined in R7; commands and triplets have not run."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "M-B-1",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-B-2",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-B-3",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-B-4",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "M-C",
+      "namespace": "route_b_mutation_group",
+      "normative_source": "R7 §6.1–§6.3",
+      "predicate_summary": "mutation C is rejected, original bytes are restored, and restored PLAN returns to all U1 baseline predicates",
+      "verification_level": "ISOLATED_PREP_PLAN",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "Four command IDs are defined in R7; commands and triplets have not run."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "M-C-1",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-C-2",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-C-3",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-C-4",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "M-D",
+      "namespace": "route_b_mutation_group",
+      "normative_source": "R7 §6.1–§6.3",
+      "predicate_summary": "mutation D is rejected, original bytes are restored, and restored PLAN returns to all U1 baseline predicates",
+      "verification_level": "ISOLATED_PREP_PLAN",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "Four command IDs are defined in R7; commands and triplets have not run."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "M-D-1",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-D-2",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-D-3",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-D-4",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "M-E",
+      "namespace": "route_b_mutation_group",
+      "normative_source": "R7 §6.1–§6.3",
+      "predicate_summary": "mutation E is rejected, original bytes are restored, and restored PLAN returns to all U1 baseline predicates",
+      "verification_level": "ISOLATED_PREP_PLAN",
+      "source_edges": [],
+      "consumer_edges": [],
+      "test_edges": [],
+      "status": "OPEN",
+      "notes": [
+        "Four command IDs are defined in R7; commands and triplets have not run."
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "M-E-1",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-E-2",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-E-3",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        },
+        {
+          "ledger_id": "M-E-4",
+          "evidence_type": "COMMAND_TRIPLET",
+          "status": "UNBOUND"
+        }
+      ]
+    },
+    {
+      "assertion_id": "A6-02-CAP-01",
+      "namespace": "A6-02-producer-decomposition",
+      "normative_source": "R7 §5.4 and §7; decomposition and source/test anchors documented in matrix §3.3.2",
+      "predicate_summary": "created_task participates in the shared-capacity E-1 scenario with its own round-owned job; exact queued/lease/attempt/event/output expectations are bound to its producer-specific verifier assertions.",
+      "verification_level": "HOST_E1_AND_POSTRUN_REVIEW",
+      "source_edges": [
+        {
+          "source_id": "SRC-09",
+          "path": "src/host/server.ts",
+          "observed_source_sha256": "b93d8c25db0611aae6f64fe9ca030b98aa37c7a67e476702063b9a0af686777d",
+          "role": "Host composition",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-12",
+          "path": "src/host/media-admission.ts",
+          "observed_source_sha256": "499e75d1c94aecfacddeb826a1b13f68806793436c1b39347d21658f9856cefc",
+          "role": "capacity authority",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-13",
+          "path": "src/host/projects/revision-store.ts",
+          "observed_source_sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae",
+          "role": "shared claim consumer and transaction/state owner",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-14",
+          "path": "src/host/persistent-job-store.ts",
+          "observed_source_sha256": "16ff80c1aa33148faf3b6e73d2c6ddbe3711345c69b0973a3b51e66e491a86bb",
+          "role": "producer claim API",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-16",
+          "path": "src/host/agent-driven/created-task-worker.ts",
+          "observed_source_sha256": "aee1903812a28d72517e96ae2cf9bad1b5490b1829da435d837988d16e28abdf",
+          "role": "created_task producer",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-09",
+          "consumer": "E-1 Host composition",
+          "edge": "composition instantiates producer/service path"
+        },
+        {
+          "source_id": "SRC-12",
+          "consumer": "shared media claim path",
+          "edge": "SRC-13 reads capacity authority"
+        },
+        {
+          "source_id": "SRC-13",
+          "consumer": "shared media claim path",
+          "edge": "SRC-14 delegates claimMediaJob"
+        },
+        {
+          "source_id": "SRC-14",
+          "consumer": "shared media claim path",
+          "edge": "producer calls claimMedia"
+        },
+        {
+          "source_id": "SRC-16",
+          "consumer": "created_task",
+          "edge": "producer requests shared media claim"
+        }
+      ],
+      "test_edges": [
+        {
+          "path": "tests/agent-driven/integration/nl-011-v2-claim-observer.test.ts",
+          "sha256": "bae3e7bd68efe6de372eedbcebd084460a36005519a54091ebc645d6ef442653",
+          "test_title": "a REAL producer's claim behind a live holder is observed, attributed and refused with CAPACITY_EXHAUSTED",
+          "assertion_anchor": "501–554",
+          "entry_kind": "test_source_only",
+          "execution_status": "NOT_RUN_IN_FROZEN_CANDIDATE"
+        }
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "E-1",
+          "evidence_type": "R7_EXECUTION_TRIPLET",
+          "status": "DEFINED_NOT_RUN"
+        }
+      ],
+      "status": "STATIC_MAPPED",
+      "notes": [
+        "Static source/test mapping only; no test execution or E-1 runtime receipt is claimed.",
+        "The captured current source hashes are not source/CAND/PREP equality evidence."
+      ]
+    },
+    {
+      "assertion_id": "A6-02-CAP-02",
+      "namespace": "A6-02-producer-decomposition",
+      "normative_source": "R7 §5.4 and §7; decomposition and source/test anchors documented in matrix §3.3.2",
+      "predicate_summary": "created_preview participates in the shared-capacity E-1 scenario with its own round-owned job; exact queued/lease/attempt/event/output expectations are bound to its producer-specific verifier assertions.",
+      "verification_level": "HOST_E1_AND_POSTRUN_REVIEW",
+      "source_edges": [
+        {
+          "source_id": "SRC-09",
+          "path": "src/host/server.ts",
+          "observed_source_sha256": "b93d8c25db0611aae6f64fe9ca030b98aa37c7a67e476702063b9a0af686777d",
+          "role": "Host composition",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-12",
+          "path": "src/host/media-admission.ts",
+          "observed_source_sha256": "499e75d1c94aecfacddeb826a1b13f68806793436c1b39347d21658f9856cefc",
+          "role": "capacity authority",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-13",
+          "path": "src/host/projects/revision-store.ts",
+          "observed_source_sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae",
+          "role": "shared claim consumer and transaction/state owner",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-14",
+          "path": "src/host/persistent-job-store.ts",
+          "observed_source_sha256": "16ff80c1aa33148faf3b6e73d2c6ddbe3711345c69b0973a3b51e66e491a86bb",
+          "role": "producer claim API",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-16",
+          "path": "src/host/agent-driven/created-task-worker.ts",
+          "observed_source_sha256": "aee1903812a28d72517e96ae2cf9bad1b5490b1829da435d837988d16e28abdf",
+          "role": "created_task producer",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-17",
+          "path": "src/host/agent-driven/created-preview-worker.ts",
+          "observed_source_sha256": "e65d51c7cbe1e66da33a4d77de9f4a1cbe3ef607be7749ab8aceb925c46d2f72",
+          "role": "created_preview producer",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-09",
+          "consumer": "E-1 Host composition",
+          "edge": "composition instantiates producer/service path"
+        },
+        {
+          "source_id": "SRC-12",
+          "consumer": "shared media claim path",
+          "edge": "SRC-13 reads capacity authority"
+        },
+        {
+          "source_id": "SRC-13",
+          "consumer": "shared media claim path",
+          "edge": "SRC-14 delegates claimMediaJob"
+        },
+        {
+          "source_id": "SRC-14",
+          "consumer": "shared media claim path",
+          "edge": "producer calls claimMedia"
+        },
+        {
+          "source_id": "SRC-16",
+          "consumer": "created_preview",
+          "edge": "producer requests shared media claim"
+        },
+        {
+          "source_id": "SRC-17",
+          "consumer": "created_preview",
+          "edge": "producer requests shared media claim"
+        }
+      ],
+      "test_edges": [
+        {
+          "path": "tests/agent-driven/integration/nl-011-v2-claim-observer.test.ts",
+          "sha256": "bae3e7bd68efe6de372eedbcebd084460a36005519a54091ebc645d6ef442653",
+          "test_title": "TWO DIFFERENT real producer roles really were refused behind the same live holder",
+          "assertion_anchor": "562–631",
+          "entry_kind": "test_source_only",
+          "execution_status": "NOT_RUN_IN_FROZEN_CANDIDATE"
+        }
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "E-1",
+          "evidence_type": "R7_EXECUTION_TRIPLET",
+          "status": "DEFINED_NOT_RUN"
+        }
+      ],
+      "status": "STATIC_MAPPED",
+      "notes": [
+        "Static source/test mapping only; no test execution or E-1 runtime receipt is claimed.",
+        "The captured current source hashes are not source/CAND/PREP equality evidence."
+      ]
+    },
+    {
+      "assertion_id": "A6-02-CAP-03",
+      "namespace": "A6-02-producer-decomposition",
+      "normative_source": "R7 §5.4 and §7; decomposition and source/test anchors documented in matrix §3.3.2",
+      "predicate_summary": "materialize participates in the shared-capacity E-1 scenario with its own round-owned job; exact queued/lease/attempt/event/output expectations are bound to its producer-specific verifier assertions.",
+      "verification_level": "HOST_E1_AND_POSTRUN_REVIEW",
+      "source_edges": [
+        {
+          "source_id": "SRC-02",
+          "path": "src/host/materialize/materialize-service.ts",
+          "observed_source_sha256": "4b31ed0ae5a729a9bba8f6f47db77dff567ab2a5106c2c2b3962b4c04a440248",
+          "role": "materialize producer",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-09",
+          "path": "src/host/server.ts",
+          "observed_source_sha256": "b93d8c25db0611aae6f64fe9ca030b98aa37c7a67e476702063b9a0af686777d",
+          "role": "Host composition",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-12",
+          "path": "src/host/media-admission.ts",
+          "observed_source_sha256": "499e75d1c94aecfacddeb826a1b13f68806793436c1b39347d21658f9856cefc",
+          "role": "capacity authority",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-13",
+          "path": "src/host/projects/revision-store.ts",
+          "observed_source_sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae",
+          "role": "shared claim consumer and transaction/state owner",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-14",
+          "path": "src/host/persistent-job-store.ts",
+          "observed_source_sha256": "16ff80c1aa33148faf3b6e73d2c6ddbe3711345c69b0973a3b51e66e491a86bb",
+          "role": "producer claim API",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-02",
+          "consumer": "materialize",
+          "edge": "producer requests shared media claim"
+        },
+        {
+          "source_id": "SRC-09",
+          "consumer": "E-1 Host composition",
+          "edge": "composition instantiates producer/service path"
+        },
+        {
+          "source_id": "SRC-12",
+          "consumer": "shared media claim path",
+          "edge": "SRC-13 reads capacity authority"
+        },
+        {
+          "source_id": "SRC-13",
+          "consumer": "shared media claim path",
+          "edge": "SRC-14 delegates claimMediaJob"
+        },
+        {
+          "source_id": "SRC-14",
+          "consumer": "shared media claim path",
+          "edge": "producer calls claimMedia"
+        }
+      ],
+      "test_edges": [
+        {
+          "path": "tests/agent-driven/integration/nl-011-a6-materialize-admission.test.ts",
+          "sha256": "2e5eac8e4aae73166680fcdfac015e220942ab5ad7512f8075bb94821f728f95",
+          "test_title": "does not claim a real materialization while the shared media budget is spent, and claims the same job once it is free",
+          "assertion_anchor": "136–167",
+          "entry_kind": "test_source_only",
+          "execution_status": "NOT_RUN_IN_FROZEN_CANDIDATE"
+        },
+        {
+          "path": "tests/agent-driven/integration/nl-011-a6-materialize-admission.test.ts",
+          "sha256": "2e5eac8e4aae73166680fcdfac015e220942ab5ad7512f8075bb94821f728f95",
+          "test_title": "runs one materialization at a time under the shared budget, and runs the next one when the first gives the slot back",
+          "assertion_anchor": "173–203",
+          "entry_kind": "test_source_only",
+          "execution_status": "NOT_RUN_IN_FROZEN_CANDIDATE"
+        }
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "E-1",
+          "evidence_type": "R7_EXECUTION_TRIPLET",
+          "status": "DEFINED_NOT_RUN"
+        }
+      ],
+      "status": "STATIC_MAPPED",
+      "notes": [
+        "Static source/test mapping only; no test execution or E-1 runtime receipt is claimed.",
+        "The captured current source hashes are not source/CAND/PREP equality evidence."
+      ]
+    },
+    {
+      "assertion_id": "A6-02-CAP-04",
+      "namespace": "A6-02-producer-decomposition",
+      "normative_source": "R7 §5.4 and §7; decomposition and source/test anchors documented in matrix §3.3.2",
+      "predicate_summary": "project_creation participates in the shared-capacity E-1 scenario with its own round-owned job; exact queued/lease/attempt/event/output expectations are bound to its producer-specific verifier assertions.",
+      "verification_level": "HOST_E1_AND_POSTRUN_REVIEW",
+      "source_edges": [
+        {
+          "source_id": "SRC-09",
+          "path": "src/host/server.ts",
+          "observed_source_sha256": "b93d8c25db0611aae6f64fe9ca030b98aa37c7a67e476702063b9a0af686777d",
+          "role": "Host composition",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-12",
+          "path": "src/host/media-admission.ts",
+          "observed_source_sha256": "499e75d1c94aecfacddeb826a1b13f68806793436c1b39347d21658f9856cefc",
+          "role": "capacity authority",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-13",
+          "path": "src/host/projects/revision-store.ts",
+          "observed_source_sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae",
+          "role": "shared claim consumer and transaction/state owner",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-14",
+          "path": "src/host/persistent-job-store.ts",
+          "observed_source_sha256": "16ff80c1aa33148faf3b6e73d2c6ddbe3711345c69b0973a3b51e66e491a86bb",
+          "role": "producer claim API",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        },
+        {
+          "source_id": "SRC-18",
+          "path": "src/host/projects/project-creation-service.ts",
+          "observed_source_sha256": "2c2e81942adf16a34bee13f168c34aa68ce99b7ca80c0ec66a17b5fbeb8920a0",
+          "role": "project_creation producer",
+          "candidate_prep_sha256": null,
+          "identity_status": "OBSERVED_ONLY_NOT_FROZEN"
+        }
+      ],
+      "consumer_edges": [
+        {
+          "source_id": "SRC-09",
+          "consumer": "E-1 Host composition",
+          "edge": "composition instantiates producer/service path"
+        },
+        {
+          "source_id": "SRC-12",
+          "consumer": "shared media claim path",
+          "edge": "SRC-13 reads capacity authority"
+        },
+        {
+          "source_id": "SRC-13",
+          "consumer": "shared media claim path",
+          "edge": "SRC-14 delegates claimMediaJob"
+        },
+        {
+          "source_id": "SRC-14",
+          "consumer": "shared media claim path",
+          "edge": "producer calls claimMedia"
+        },
+        {
+          "source_id": "SRC-18",
+          "consumer": "project_creation",
+          "edge": "producer requests shared media claim"
+        }
+      ],
+      "test_edges": [
+        {
+          "path": "tests/agent-driven/integration/shared-media-admission-host.test.ts",
+          "sha256": "a4775732561c9a407f0b6e36bf27a1aceff7a7b5f37897d607a6314a23a5e3ea",
+          "test_title": "a real Host project creation waits for the shared media budget instead of taking a lease of its own",
+          "assertion_anchor": "42–120",
+          "entry_kind": "test_source_only",
+          "execution_status": "NOT_RUN_IN_FROZEN_CANDIDATE"
+        },
+        {
+          "path": "tests/agent-driven/integration/nl-011-a5-shared-admission-startup.test.ts",
+          "sha256": "19bca67560f29ed58f7e2993c6eddeb73ec31c93eb410799debca6196650f3c5",
+          "test_title": "starts a second Host on the same database while a creation waits for the shared media budget, and converges it afterwards",
+          "assertion_anchor": "117–153",
+          "entry_kind": "test_source_only",
+          "execution_status": "NOT_RUN_IN_FROZEN_CANDIDATE"
+        }
+      ],
+      "command_edges": [
+        {
+          "ledger_id": "E-1",
+          "evidence_type": "R7_EXECUTION_TRIPLET",
+          "status": "DEFINED_NOT_RUN"
+        }
+      ],
+      "status": "STATIC_MAPPED",
+      "notes": [
+        "Static source/test mapping only; no test execution or E-1 runtime receipt is claimed.",
+        "The captured current source hashes are not source/CAND/PREP equality evidence."
+      ]
+    }
+  ],
+  "closure_rules": {
+    "source_consumer_test_command_edges_required": true,
+    "all_edges_bidirectional": true,
+    "unknown_or_missing_edge_is": "OPEN",
+    "static_only_or_partial_receipt_can_yield_readiness_pass": false,
+    "source_candidate_prep_path_sha_sets_must_match": true,
+    "tool_version_open_blocks_ordinary_h5_pass": true,
+    "registry_sha256": "computed externally over canonical JSON without this field"
+  },
+  "not_yet_bound": [
+    "consumer edges per assertion",
+    "precise test assertions per assertion",
+    "command input/cwd/tool binding",
+    "source/CAND/PREP three-tree hashes",
+    "complete DAG and ledger equality",
+    "freeze receipt",
+    "unparticipating independent review",
+    "MAIN acceptance",
+    "remaining assertion families beyond the four A6-02 producer decompositions"
+  ]
+}

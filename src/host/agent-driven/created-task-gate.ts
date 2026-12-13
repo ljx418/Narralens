@@ -1,3 +1,4 @@
+import {researchStageInput,assertResearchTaskRefs} from '../creative/research-inputs.js';
 import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import type {TaskPrepare,Ref} from '../../contracts/agent-driven-types.js';
 import {validateAgentDefinition} from '../../contracts/agent-driven-validator.js';
@@ -7,19 +8,52 @@ import {guardExecution,readGuardFacts} from '../creative/execution-guard.js';
 import {ProductError} from '../creative/trusted-context.js';
 import type {ProductTransaction} from '../creative/product-repository.js';
 import type {RevisionStore} from '../projects/revision-store.js';
+import {isCoverCandidateProduction} from '../media/project-cover-production.js';
 import {CreativeProjectAuthority} from './creative-project-authority.js';
 import type {ProductSqliteRepository} from './product-sqlite-repository.js';
 import type {TaskGuardContext,TaskTransactionDb} from './created-task-store.js';
+import type {CreatedRenderSettlement} from './created-render-settlement.js';
+
+/**
+ * THE ACTION A TASK DISPATCHES.
+ *
+ * The ORDINARY derivation is unchanged: an `assemble_draft` is a clip preparation and a
+ * `render_snapshot` is a snapshot render. Nothing about an old Run, an old template or
+ * an ordinary stage moves.
+ *
+ * The ONE new case is the cover CANDIDATE PRODUCTION: the cover stage of the fixed
+ * plan produces a CHANGE of the run's product (the cover candidates of the adopted
+ * source), not another clip preparation, so it dispatches `change.prepare` — the
+ * action the shared guard admits at the cover stage and the action the cover
+ * producer's own verifier demands.
+ *
+ * The discriminator is the FROZEN COVER BINDING: a task that carries one is the
+ * packaging of an already accepted cover and keeps the ordinary derivation (and keeps
+ * today's refusal at the cover stage); a task that carries none is the candidate
+ * production.
+ */
+export function taskDispatchAction(request:TaskPrepare):'clip.prepare'|'snapshot.render'|'change.prepare'{
+ if(isCoverCandidateProduction(request))return 'change.prepare';
+ return request.kind==='assemble_draft'?'clip.prepare':'snapshot.render';
+}
 
 /** MAIN's synchronous reservation gate over real committed/creative/workflow facts.
  * Access/replay are read-only historical receipts; new dispatch is guarded twice.
  * This gate does not prove live filesystem bytes or replace the worker's stage verifier. */
 export class CreatedTaskGate {
- constructor(private readonly revisions:RevisionStore,private readonly repository:ProductSqliteRepository,private readonly authority:CreativeProjectAuthority){}
+ constructor(private readonly revisions:RevisionStore,private readonly repository:ProductSqliteRepository,private readonly authority:CreativeProjectAuthority,private readonly researchEnabled=false,private readonly settlement?:CreatedRenderSettlement){}
  assertAllowed=(rows:TaskTransactionDb,context:TaskGuardContext):void=>{
   const {request,principal_id,phase}=context;
   this.authority.assertOwner(request.project_id,principal_id);
   if(phase==='access'||phase==='replay')return;
+  // A replay of an exact idempotency key is a historical receipt and never reaches here.
+  // A NEW render of a step whose previous renderer was never proven settled is refused on
+  // the caller's own transaction: the whole reservation already holds the database write
+  // lock, so no concurrent attempt can settle or reserve between the read and the insert.
+  if(request.kind==='render_snapshot'){
+   if(!this.settlement)throw new ProductError('CAPABILITY_UNAVAILABLE','The render settlement authority is not assembled');
+   this.settlement.assertClear(rows,{project_id:request.project_id,run_id:request.execution.run_id,step_id:request.execution.step_id});
+  }
   this.repository.joinTaskTransaction(rows,tx=>{
    this.assertCurrent(tx,rows,request,principal_id);
    const facts=readGuardFacts(tx,request.project_id,request.execution,principal_id,Math.floor(context.now.getTime()/1000));
@@ -36,7 +70,7 @@ export class CreatedTaskGate {
     const step=tx.get('step_attempt',{project_id:request.project_id,run_id:request.execution.run_id,plan_version:1,step_id:request.execution.step_id,attempt:request.execution.attempt});
     if(!step||step.job_id!==context.job_id||step.state!=='pending')throw new ProductError('RUN_PLAN_STALE','The reserved job is not the durable pending step');
    }
-   guardExecution(request.execution,{kind:'action',action:request.kind==='assemble_draft'?'clip.prepare':'snapshot.render',stage_id:request.execution.step_id},actual);
+   guardExecution(request.execution,{kind:'action',action:taskDispatchAction(request),stage_id:request.execution.step_id},actual);
   });
  };
  /** Worker checks actual persisted attempt; no prospective dispatch exception here. */
@@ -46,7 +80,7 @@ export class CreatedTaskGate {
    this.assertCurrent(tx,rows,task.request,task.principal_id);
    const e=task.request.execution,step=tx.get('step_attempt',{project_id:task.request.project_id,run_id:e.run_id,plan_version:1,step_id:e.step_id,attempt:e.attempt});
    if(!step||step.job_id!==task.job_id)throw new ProductError('RUN_PLAN_STALE','The worker does not own the durable step job');
-   guardExecution(e,{kind:'action',action:task.request.kind==='assemble_draft'?'clip.prepare':'snapshot.render',stage_id:e.step_id},readGuardFacts(tx,task.request.project_id,e,task.principal_id,Math.floor(now.getTime()/1000)));
+   guardExecution(e,{kind:'action',action:taskDispatchAction(task.request),stage_id:e.step_id},readGuardFacts(tx,task.request.project_id,e,task.principal_id,Math.floor(now.getTime()/1000)));
   });
  }
  private assertCurrent(tx:ProductTransaction,rows:TaskTransactionDb,request:TaskPrepare,principal:string):void {
@@ -60,7 +94,9 @@ export class CreatedTaskGate {
   const run=tx.get('run',{project_id:project,run_id:request.execution.run_id});
   const plan=tx.get('plan_version',{project_id:project,run_id:request.execution.run_id,plan_version:1});
   if(!run||!plan||plan.input_digest!==request.execution.input_digest||plan.run_scope_digest!==run.run_scope_digest||!registeredExecutionPlanMatches(plan.plan_json,run.scope_json))throw new ProductError('RUN_PLAN_STALE','The durable fixed plan differs');
-  if(request.kind==='render_snapshot'&&(run.template_id!=='personal-short-film'||request.execution.step_id!=='delivery'||source.frame_count<=0))throw new ProductError('CAPABILITY_UNAVAILABLE','This final render executor requires a committed personal short film');
+  if(run.template_id==='personal-research-film'&&!this.researchEnabled)throw new ProductError('CAPABILITY_UNAVAILABLE','Research production is disabled');
+  if(run.template_id==='personal-research-film'&&request.kind==='assemble_draft'){const scope=validateAgentDefinition<import('../../contracts/agent-driven-types.js').ResearchRunScope>('RunScope',run.scope_json);assertResearchTaskRefs(researchStageInput(scope,request.execution.step_id),request.input_refs);}
+  if(request.kind==='render_snapshot'&&(!['personal-short-film','personal-research-film'].includes(run.template_id)||request.execution.step_id!=='delivery'||source.frame_count<=0))throw new ProductError('CAPABILITY_UNAVAILABLE','This final render executor requires a committed personal short film');
   const events=rows.prepare(`SELECT o.payload_json FROM outbox o JOIN cp_a0_event e ON e.event_id=o.event_id WHERE e.project_id=? AND e.run_id=? AND o.topic='workflow.run.prepared' ORDER BY e.event_id`).all(project,run.run_id);
   if(events.length!==1)throw new ProductError('RUN_PLAN_STALE','The immutable run inputs are unavailable');
   let allowed:Ref[];
@@ -74,11 +110,11 @@ export class CreatedTaskGate {
    if(seen.has(ref.id)||!allowed.some(value=>canonicalDigest(value)===canonicalDigest(ref)))throw new ProductError('REVIEW_STALE','Task inputs exceed the approved run inputs');
    seen.add(ref.id);const resolved=this.authority.ref(tx,project,ref);
    if(resolved.namespace!=='artifact')throw new ProductError('INVALID_REQUEST','Task inputs must name immutable content artifacts');
-   if(request.kind==='assemble_draft'&&run.template_id==='personal-short-film'&&resolved.record.kind==='storyboard'){
+   if(request.kind==='assemble_draft'&&['personal-short-film','personal-research-film'].includes(run.template_id)&&resolved.record.kind==='storyboard'){
     const board=validateAgentDefinition<import('../../contracts/agent-driven-types.js').Storyboard>('Storyboard',resolved.record.content_json);
     const frames=board.shots.reduce((total,shot)=>total+shot.duration_frames,0);
-    if(board.fps!==30||!Number.isSafeInteger(frames)||frames<1800||frames>5400)
-      throw new ProductError('INVALID_REQUEST','Personal V1 requires a complete 60–180 second rough cut');
+    if(board.fps!==30||!Number.isSafeInteger(frames)||frames<(run.template_id==='personal-research-film'?1:1800)||frames>(run.template_id==='personal-research-film'?108000:5400))
+      throw new ProductError('INVALID_REQUEST','The measured storyboard exceeds its registered execution duration policy');
    }
    kinds.add(resolved.record.kind);
   }

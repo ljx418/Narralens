@@ -1,0 +1,37 @@
+{
+  "commit": "e5bbd92637a8968360c2d934fc209b4f70ab0085",
+  "source_files": {
+    "src/app/observation/DeliveryCard.tsx": "4c07f3d507b07132e093cc8fe78068faf66c5fb6606f51ca9de30a35c683b4d9",
+    "src/host/agent-driven/created-draft-processor.ts": "4a8ca850007d25f2e99d793247637bbb2609213b7be711535264612c26adb326",
+    "src/host/agent-driven/created-render-processor.ts": "4951ebd80de71629c130a45f692ad808ac1f931b2d17ffb9ec3603e2272f419c",
+    "src/host/agent-driven/created-source-facts-reader.ts": "e1e95a435d848f77f0dc38bbe7d3f191f2a9f7c5b911db137dcda2a7684ae251",
+    "src/host/agent-driven/created-source-publisher.ts": "9d5b2b2613ef5094f4149dee14caa79f4e3c5a2dc1540bf47fdda5dd3ba3dcdc",
+    "src/host/agent-driven/created-source-recovery.ts": "38bf6b797c48b503280adeaabfd0a8e8f881e42fa83416b1615c9200cfc2a4c0",
+    "src/host/agent-driven/creation-application.ts": "a028770a328b31b641480be7ed3c645ad19281ec9ad29610b4265a408644c139",
+    "src/host/agent-driven/personal-capabilities.ts": "af97a1cf0239bce528e9c533a858b8375509b1421d48c68091e07fda117f012d",
+    "src/host/agent-driven/prepared-draft-verifier.ts": "54212e8e6208a63e0a82cf84fea5adebec2470172fb8503721ed35a1b6d278da",
+    "src/host/delivery/package-layout.ts": "ea154a6ffbf2912215bb8d8db1962b00435bf064ddb94cc8029c29bd4f94a93f",
+    "src/host/preflight/preflight.ts": "6e0149b56b8004065a86aff8fa163de608a102bceec88ea6a82c77910553cbfc",
+    "src/host/render/assembly-ports.ts": "a4ddb6877ac2b192ab4f2e44ed28b1f0cf2b74d2ec1d0f15be16efc6599930eb",
+    "src/host/render/native-draft-plan.ts": "38d531dd74424a1ab848381dbd6ab0c1e099ca0d80916c30c50df0922c4c1deb",
+    "src/host/render/ports.ts": "56b81556b5f0a5bfaaf743f11e5b3cfbfbbc0b7f3924d3d68147d23129c09bd4",
+    "src/host/render/render-snapshot.ts": "7101725fdadf4cc970bffadba4a1903fe7c65a096587515a52ab5b3dbc506475",
+    "tests/agent-driven/integration/owned-runtime.test.ts": "6b3efd7507f03433b07f491e98d0f426f7168277527f9db91522f17a40e1010f",
+    "tests/agent-driven/integration/personal-production-delivery.test.ts": "9c6722a00c1daacb42669ef8e977707697c5099f8e36110f830124f57589ec62",
+    "tests/agent-driven/media/personal-outline-plan.test.ts": "e99f017ccb7f72894d7ef18cf2709ae530807c674a704bc42d1238f40fdb9617",
+    "tests/agent-driven/media/preflight.test.ts": "ef864513c58b5cb6a5209f881f3e690af2d2b84e1ead9be3e61c2660bc7f315b",
+    "src/host/agent-driven/personal-use-policy.ts": "aaa1a68e2aa78d02352451c737f7bce638e649d94426af94aa405e78a3a63497"
+  },
+  "preserved_proc0_wip": {
+    "docs/process/proc-0/OWN_L2_REPAIR_HANDOVER.md": "f1beb7c7f8fd0d71dca87201b25fc25eb92e67118640fd9693de0015a2774bfb",
+    "docs/process/proc-0/OWN_L2_REPAIR_REPORT.md": "3723577a97a3ac9b5b42853499178bcd2aef21f9d79e8977e23adfcb7280a2a0",
+    "tests/process/test_delivery_admission.py": "7ab1d75811128412aea1b2e7985171923c0c701eecf235a03f25aca623647978",
+    "tests/process/test_delivery_handoff.py": "a235aff229bb67196f76bb069ac6ad5a88517a607fa7407f40aeecf59278b326",
+    "tools/check-delivery-spec.py": "b827cb4b46a9306ad0d958fc7554678e71f5ef5c65393c928f4087323bbe793a",
+    "tools/run-delivery.py": "9b88ea94724e673c014b7cdbea730e1bc99ace2c5a2e73f0ebf4c06236bbfb70"
+  },
+  "validation": "personal-runtime-checks-001 + personal-use-checks-001; capability common-input fingerprint updated afterward, final build/regression pending",
+  "declaration": "IMPLEMENTING_NOT_V1_READY",
+  "human": "NOT_RUN",
+  "independent_review": "NOT_RUN_THIS_INCREMENT"
+}

@@ -16,12 +16,13 @@ import { validateAdoptRequest, validateComparisonReplayRequest, validateComparis
 import type { EngineResponse } from "../contracts/engine-types.js";
 import type { ApiError, JobEvent, ProjectResponse, ProposalComparisonRequest } from "../contracts/types.js";
 import { HttpError, normalizeError } from "./api-error.js";
-import { AgentHttpRouter, type AgentDispatcher } from "./agent-driven/agent-http-router.js";
+import { AgentHttpRouter, type AgentDispatcher, type WorkflowRouteDispatch } from "./agent-driven/agent-http-router.js";
 import { ScopedAgentAuth } from "./agent-driven/scoped-auth.js";
 import { HostDiagnostics } from "./host-diagnostics.js";
 import { AssetImportService } from "./assets/asset-import-service.js";
 import { JobStore } from "./job-store.js";
 import { PersistentJobStore } from "./persistent-job-store.js";
+import { ProposalJobLease } from "./proposal-job-lease.js";
 import { Outbox } from "./outbox.js";
 import { MigrationService } from "./projects/migration-service.js";
 import type { MigrationReportV1, RollbackRecord } from "../contracts/migration-types.js";
@@ -217,6 +218,7 @@ function adoptionStagingRootFor(revisions: RevisionStore, configured: string | u
 export interface AgentHostApplication {
   readonly auth: ScopedAgentAuth;
   readonly dispatcher: AgentDispatcher;
+  readonly workflowRoute?: WorkflowRouteDispatch;
   nativeSourceRootFor?(projectId: string): Promise<string>;
   closeAfterNative?(): Promise<void>;
   /** Separate UI entry, never an Agent tool or a creative approval. */
@@ -248,6 +250,24 @@ interface HostDependencies {
   derivedRoot?: string;
   materializeDrainIntervalMs?: number;
   leaseReapIntervalMs?: number;
+  /**
+   * NL-011-A. How long one proposal job's lease lasts, and therefore how often this Host
+   * renews it. Production keeps the store default of thirty seconds; a fixture shortens it so
+   * "the run outlives its lease" is provable in milliseconds instead of half a minute.
+   */
+  proposalLeaseMs?: number;
+  /**
+   * NL-011-A4/A8. How many local-media jobs this Host's database may run at once.
+   *
+   * The budget is a configuration value; the occupancy behind it is derived from the
+   * lease facts in the `job` table, so two Hosts on one database share the same budget
+   * and a restart does not forget it. One is the default.
+   *
+   * NL-011-A8: naming it here is a DECLARATION, not an override. A database that already
+   * holds a budget keeps it, and a declaration that contradicts it is refused at
+   * start-up. A Host that names nothing uses the budget of the database.
+   */
+  mediaCapacity?: number;
   outboxReplayIntervalMs?: number;
   sessionTtlMs?: number;
   /**
@@ -390,6 +410,9 @@ export class NarralensHost {
    */
   readonly failures = new HostDiagnostics();
   readonly #controllers = new Map<string, AbortController>();
+  /** NL-011-A: one live lease heartbeat per in-flight proposal job of this Host. */
+  readonly #proposalLeases = new Map<string, ProposalJobLease>();
+  readonly #proposalLeaseMs: number;
   readonly #leaseReapIntervalMs: number;
   readonly #materializeDrainIntervalMs: number;
   #materializeDrainTimer: ReturnType<typeof setInterval> | undefined;
@@ -415,7 +438,24 @@ export class NarralensHost {
     this.runner = dependencies.runner ?? new ControlledAgentRunner({ cwd: projectRoot });
     this.proposals = dependencies.proposals ?? new ProposalAdapter(resolve(projectRoot, "var/proposals"));
     this.comparisons = dependencies.comparisons ?? new ProposalComparisonAdapter(resolve(projectRoot, "var/proposal-comparisons"));
-    this.revisions = dependencies.revisionStore ?? new RevisionStore(dependencies.dbPath ?? ":memory:");
+    this.revisions = dependencies.revisionStore ?? new RevisionStore(dependencies.dbPath ?? ":memory:",
+      dependencies.mediaCapacity === undefined ? {} : { mediaCapacity: dependencies.mediaCapacity });
+    // NL-011-A4/A8/A9: the budget belongs to the database, so every producer of this Host —
+    // including the ones that build their own job store over the same connection — is
+    // held to the same one. The value the composition names is a DECLARATION: a database
+    // that already holds a budget keeps it, and a declaration that contradicts it is a
+    // configuration mistake that is refused rather than silently resolved. A Host that
+    // names nothing uses the budget of the database.
+    //
+    // NL-011-A9: when the store is handed in, the criterion is the store's own, and it
+    // reads the CURRENT row of the database. The cached value of the store is the value
+    // it was opened with — or the last one this connection adjusted — and it is stale as
+    // soon as another connection of the same file changes the budget. Judging the
+    // declaration by that cached value refuses a declaration that agrees with the
+    // database and accepts one that contradicts it.
+    if (dependencies.revisionStore !== undefined) {
+      dependencies.revisionStore.assertMediaCapacityDeclaration(dependencies.mediaCapacity);
+    }
     this.operations = dependencies.operationQueue ?? dependencies.writes?.operations ?? new InMemoryProjectOperationQueue();
     if (dependencies.writes !== undefined && dependencies.operationQueue !== undefined
       && dependencies.writes.operations !== dependencies.operationQueue) throw new Error("HOST_OPERATION_QUEUE_MISMATCH");
@@ -423,7 +463,21 @@ export class NarralensHost {
     if (dependencies.imports !== undefined && (dependencies.imports.catalog !== this.catalog
       || dependencies.imports.revisions !== this.revisions || dependencies.imports.operations !== this.operations
       || dependencies.imports.registry !== this.writes.assets)) throw new Error("HOST_IMPORT_DEPENDENCY_MISMATCH");
+    // NL-011-A4: one shared local-media budget for every job authority of this Host.
+    // The budget lives on the database; the occupancy is derived from the durable lease
+    // facts, so the value is a configuration and not a piece of state a second Host could
+    // disagree about.
     this.jobs = dependencies.jobs ?? new PersistentJobStore(this.revisions);
+    // NL-011-A2: one read entry for every comparison. The settled job row is the
+    // authority for a comparison this Host settled; the file answers only for the
+    // comparisons that predate that settlement. The comparison route, the materialization
+    // path and the M5 replay all read through this adapter, so all of them see the same
+    // authority. An in-memory job store has no rows to read, so the file stays the answer.
+    this.comparisons.setAuthority({
+      readRecorded: async (comparisonId: string) => this.jobs instanceof PersistentJobStore
+        ? this.jobs.readRecordedComparison(comparisonId)
+        : undefined,
+    });
     this.outbox = new Outbox(this.revisions);
     this.imports = dependencies.imports ?? new AssetImportService(this.catalog, this.writes.assets, this.revisions, this.operations);
     this.engines = dependencies.engines ?? defaultEngineRegistry(this);
@@ -676,12 +730,16 @@ export class NarralensHost {
       idempotency: this.idempotency, queue: this.operations,
     });
     this.#leaseReapIntervalMs = dependencies.leaseReapIntervalMs ?? 1_000;
+    this.#proposalLeaseMs = dependencies.proposalLeaseMs ?? 30_000;
+    if (!Number.isSafeInteger(this.#proposalLeaseMs) || this.#proposalLeaseMs < 30) {
+      throw new Error("Invalid proposal lease duration");
+    }
     this.#materializeDrainIntervalMs = dependencies.materializeDrainIntervalMs ?? 250;
     this.#outboxReplayIntervalMs = dependencies.outboxReplayIntervalMs ?? 250;
     this.sessionExpiresAt = new Date(Date.now() + (dependencies.sessionTtlMs ?? 3_600_000));
     this.#agentApplication = dependencies.agentApplication?.(this);
     this.#agentRouter = this.#agentApplication === undefined ? undefined
-      : new AgentHttpRouter(this.#agentApplication.auth, () => this.origin, this.#agentApplication.dispatcher);
+      : new AgentHttpRouter(this.#agentApplication.auth, () => this.origin, this.#agentApplication.dispatcher, this.#agentApplication.workflowRoute);
   }
 
   async listen(port = 4173): Promise<number> {
@@ -785,6 +843,10 @@ export class NarralensHost {
     // closed database while it is still running.
     for (const controller of this.#controllers.values()) controller.abort();
     this.#controllers.clear();
+    // NL-011-A: no heartbeat may outlive the Host that owns it. A heartbeat left running
+    // would keep renewing against a database this close is about to shut.
+    for (const lease of this.#proposalLeases.values()) lease.stop();
+    this.#proposalLeases.clear();
     this.#stopOutbox?.();
     this.#stopOutbox = undefined;
     if (this.#materializeDrainTimer !== undefined) {
@@ -970,14 +1032,21 @@ export class NarralensHost {
     const controller = new AbortController();
     this.#controllers.set(job.job_id, controller);
     let lease: { owner: string; attempt: number } | undefined;
+    let heartbeat: ProposalJobLease | undefined;
     if (this.jobs instanceof PersistentJobStore) {
       const owner = `host_${randomBytes(12).toString("hex")}`;
-      if (!this.jobs.acquireLease(job.job_id, { owner })) {
+      if (!this.jobs.acquireLease(job.job_id, { owner, leaseMs: this.#proposalLeaseMs })) {
         throw new HttpError(500, "TRANSACTION_FAILED", "Created job could not acquire its worker lease");
       }
       lease = { owner, attempt: this.jobs.record(job.job_id)!.attempt };
+      // NL-011-A: the run may outlive one lease, so this Host renews its own lease while the
+      // runner works and gives the work up the moment the renewal no longer succeeds.
+      heartbeat = new ProposalJobLease({ jobs: this.jobs, jobId: job.job_id, lease,
+        leaseMs: this.#proposalLeaseMs, controller });
+      this.#proposalLeases.set(job.job_id, heartbeat);
+      heartbeat.start();
     }
-    queueMicrotask(() => { void this.#runJob(job.job_id, project, result.value, controller, lease); });
+    queueMicrotask(() => { void this.#runJob(job.job_id, project, result.value, controller, lease, heartbeat); });
     json(response, 202, job);
   }
 
@@ -1734,7 +1803,8 @@ export class NarralensHost {
   }
 
   async #runJob(jobId: string, project: ProjectResponse, request: ProposalComparisonRequest,
-    controller: AbortController, lease?: { owner: string; attempt: number }): Promise<void> {
+    controller: AbortController, lease?: { owner: string; attempt: number },
+    leaseHeartbeat?: ProposalJobLease): Promise<void> {
     try {
       if (!(this.jobs instanceof PersistentJobStore)) {
         this.jobs.transition(jobId, "running", { message: "Provider request started" });
@@ -1742,32 +1812,55 @@ export class NarralensHost {
       const input: ComparisonRunnerInput = { project: { project_id: project.project_id, revision: project.revision, frame_rate: project.frame_rate, frame_count: project.frame_count }, request,
         fixed_context: { product: "Narralens", output_contract: "narralens.proposal_comparison_draft@1.0", upstream: "OpenMontage", pipeline: "proposal-comparison-only", allowed_source_refs: [] } };
       const output = await this.runner.runComparison(input, controller.signal);
+      // NL-011-A: from here on this job is settled exactly once, so no renewal may race the
+      // settlement or outlive it.
+      leaseHeartbeat?.stop();
       const comparison = this.comparisons.build(output.value, project.project_id, request, output.audit);
       const currentRevision = (await this.writes.projectState(project.project_id)).revision;
       if (currentRevision !== request.base_revision) throw new HttpError(409, "REVISION_CONFLICT", "Project revision has changed");
-      await this.comparisons.save(comparison);
       const current = this.jobs.get(jobId);
-      if (current?.state === "cancel_requested") {
-        // The work finished after cancellation. M2.2 never writes
-        // `completed_after_cancel` again: the job is cancelled and the result is quarantined
-        // so nothing downstream can treat it as adoptable.
-        if (this.jobs instanceof PersistentJobStore) {
-          this.jobs.recordCallback(jobId, lease!, { state: "cancelled",
-            providerReceipt: { comparison_id: comparison.comparison_id },
-            artifact: { comparison_id: comparison.comparison_id },
-            message: "Comparison finished after cancellation" });
+      const cancelled = current?.state === "cancel_requested";
+      // Only a live lease of this exact attempt publishes. A cancelled job, a superseded
+      // attempt, a reclaimed lease and a foreign owner publish nothing.
+      const holds = leaseHeartbeat === undefined ? true : leaseHeartbeat.holds();
+      if (this.jobs instanceof PersistentJobStore) {
+        if (current === undefined) return; // The database closed or the row is gone: settle nothing.
+        if (cancelled) {
+          // The work finished after cancellation. M2.2 never writes `completed_after_cancel`
+          // again: the job is cancelled and the result is quarantined so nothing downstream
+          // can treat it as adoptable.
+          this.jobs.recordCallback(jobId, lease!, { state: "cancelled", artifact: comparison,
+            message: holds ? "Comparison finished after cancellation" : "Comparison discarded after cancellation" });
         } else {
+          // NL-011-A2: the result and the terminal state are one transaction. The
+          // comparison becomes readable exactly when the job is settled, and it is
+          // settled exactly when this attempt still holds its lease at that moment.
+          const receiptJson = this.comparisons.receiptJson(comparison);
+          const settled = this.jobs.settleProposalComparison(jobId, lease!, {
+            comparisonId: comparison.comparison_id, receiptJson,
+            message: `Proposal comparison validated; runner stdout sha256 ${output.raw_sha256}`,
+          });
+          if (!settled.applied) {
+            if (settled.reason === "LEASE_EXPIRED" && current.state === "running") {
+              // The lease expired and nothing has reclaimed it yet. This worker publishes
+              // nothing and settles nothing; the existing reaper stays the only authority.
+              return;
+            }
+            // A late result of an attempt that no longer owns the job: the original
+            // quarantine path decides, and it never promotes this artifact.
+            this.jobs.recordCallback(jobId, lease!, { state: "succeeded", costStatus: "unknown", artifact: comparison,
+              message: "Comparison arrived after this attempt lost its lease" });
+          }
+        }
+      } else {
+        // The legacy in-memory store keeps its original behaviour: it has no lease to
+        // lose, and its comparison stays a file.
+        await this.comparisons.save(comparison);
+        if (cancelled) {
           this.jobs.transition(jobId, "completed_after_cancel", {
             comparison_id: comparison.comparison_id,
             message: "Comparison finished after cancellation",
           });
-        }
-      } else {
-        if (this.jobs instanceof PersistentJobStore) {
-          this.jobs.recordCallback(jobId, lease!, { state: "succeeded", costStatus: "unknown",
-            providerReceipt: { comparison_id: comparison.comparison_id },
-            comparisonId: comparison.comparison_id,
-            message: `Proposal comparison validated; runner stdout sha256 ${output.raw_sha256}` });
         } else {
           this.jobs.transition(jobId, "succeeded", {
             comparison_id: comparison.comparison_id,
@@ -1776,12 +1869,18 @@ export class NarralensHost {
         }
       }
     } catch (error) {
+      leaseHeartbeat?.stop();
       const current = this.jobs.get(jobId);
+      const holds = leaseHeartbeat === undefined ? true : leaseHeartbeat.holds();
       if (current?.state === "cancel_requested" && controller.signal.aborted && error instanceof HttpError && error.code === "RUNNER_TIMEOUT") {
         if (this.jobs instanceof PersistentJobStore) {
           this.jobs.recordCallback(jobId, lease!, { state: "cancelled",
             message: "Runner stopped after cancellation request" });
         } else this.jobs.transition(jobId, "cancelled", { message: "Runner stopped after cancellation request" });
+      } else if (this.jobs instanceof PersistentJobStore && (current === undefined || (!holds && current.state === "running"))) {
+        // Nothing this worker may settle: the row is gone, or the lease expired and the
+        // existing reaper is the authority for it.
+        return;
       } else {
         const normalized = normalizeError(error);
         if (normalized.status >= 500) {
@@ -1794,7 +1893,11 @@ export class NarralensHost {
             message: normalized.message });
         } else this.jobs.transition(jobId, "failed", { error: normalized.body(), message: normalized.message });
       }
-    } finally { this.#controllers.delete(jobId); }
+    } finally {
+      leaseHeartbeat?.stop();
+      this.#proposalLeases.delete(jobId);
+      this.#controllers.delete(jobId);
+    }
   }
 
   #events(jobId: string, url: URL, request: IncomingMessage, response: ServerResponse): void {

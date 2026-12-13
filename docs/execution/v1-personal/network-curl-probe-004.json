@@ -1,0 +1,25 @@
+{
+  "command": [
+    "curl",
+    "-q",
+    "--silent",
+    "--show-error",
+    "--head",
+    "--proto",
+    "=https",
+    "--max-time",
+    "30",
+    "--max-redirs",
+    "0",
+    "https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030771/ISS_Crew_Earth_Observations_2160p.mp4"
+  ],
+  "exit": 0,
+  "selected_public_headers": [
+    "HTTP/1.1 200 Connection established",
+    "HTTP/2 200",
+    "content-length: 83962833",
+    "content-type: video/mp4"
+  ],
+  "stderr_recorded": false,
+  "scope": "HEAD transport probe only, not media or license acceptance"
+}

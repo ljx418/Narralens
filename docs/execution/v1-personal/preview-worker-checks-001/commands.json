@@ -1,0 +1,46 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "log": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/preview-worker-checks-001/0.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/product/personal-execution-profile.test.ts",
+      "tests/agent-driven/product/fixed-workflow-service.test.ts",
+      "tests/agent-driven/product/execution-guard.test.ts",
+      "tests/agent-driven/product/static-agent-validation.test.ts",
+      "tests/agent-driven/integration/created-preview-publication.test.ts",
+      "tests/agent-driven/integration/created-source-application.test.ts",
+      "tests/agent-driven/integration/created-task-gate.test.ts",
+      "tests/agent-driven/integration/review-media-transport.test.ts"
+    ],
+    "exit": 0,
+    "log": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/preview-worker-checks-001/1.txt",
+    "sha256": "cec8dcf78cfa9804e818c4d68fe5c13fd6a77fbcb5f15236fab356685d9ac5f5"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "build"
+    ],
+    "exit": 0,
+    "log": "/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/preview-worker-checks-001/2.txt",
+    "sha256": "84953d585b3a557510a9f727f991c198c8cb1ecd775b50d70f1f195b6b016919"
+  }
+]

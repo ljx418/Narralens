@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/bridge/mcp-registry.test.ts (41 tests) 559ms
+   ✓ A-MCP workbench UI registry > is readable by the gateway's own loader and names the three closed surfaces  423ms
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (35 tests) 211ms
+
+ Test Files  2 passed (2)
+      Tests  76 passed (76)
+   Start at  21:48:08
+   Duration  32.42s (transform 1.88s, setup 0ms, collect 19.76s, tests 770ms, environment 0ms, prepare 8.92s)
+

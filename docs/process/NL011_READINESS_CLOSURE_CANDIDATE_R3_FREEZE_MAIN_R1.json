@@ -1,0 +1,82 @@
+{
+  "record_id": "NL011_READINESS_CLOSURE_CANDIDATE_R3_FREEZE_MAIN_R1",
+  "recorded_at": "2026-12-13",
+  "purpose": "固定 NL-011 R3 定点修复候选供未参与者只读独立复核；不构成 readiness 通过、NL-011 阶段通过或任何运行授权。",
+  "repository": {
+    "root": "/mnt/c/workspace/videoworkline/Narralens",
+    "branch": "migration/m2.2-coordinator-persistence",
+    "head": "5bfd7ac68990ea59b5ecb89daeaab958ed5a17a8",
+    "working_tree": "non-clean; candidate directory is untracked; no reset/clean/stash performed"
+  },
+  "candidate": {
+    "path": "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R3/",
+    "author": "ClaudeCode Orca Task task_9f6c1a8e31e1 with bounded count-correction follow-up task_31d69684f3bf",
+    "conclusion": "NOT_READY",
+    "nl011_status": "NOT_PASS",
+    "h5_status": "NO_GO_NOT_RUN_UNAUTHORIZED",
+    "readiness_assertions_closed": 0,
+    "open_items": 28,
+    "final_capture_ids": [
+      "R3-31_integrity_modes",
+      "R3-32_tool_version_gate",
+      "R3-33_bidirectional_closure",
+      "R3-34_regression_m01",
+      "R3-35_regression_m02",
+      "R3-36_regression_m04",
+      "R3-37_command_binding"
+    ],
+    "file_count_in_index": 51,
+    "filesystem_file_count_including_index_and_checksum_list": 53,
+    "integrity": {
+      "strict_command": "python3 tools/verify_candidate_integrity.py --mode strict",
+      "strict_result": "PASS; 51 listed files; 0 drift; exit 0 (MAIN rerun)",
+      "frozen_command": "python3 tools/verify_candidate_integrity.py --mode frozen",
+      "frozen_result": "PASS; 51 listed files; 0 drift; exit 0 (MAIN rerun)",
+      "command_binding_command": "python3 tools/checks/check_04_command_binding.py",
+      "command_binding_result": "PASS; 7 captures bound; exit 0 (MAIN rerun)",
+      "archive_command": "(cd docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R3_HISTORY_ARCHIVE && sha256sum -c SHA256SUMS.txt)",
+      "archive_result": "PASS; 94 listed files matched the archive contents; exit 0 (MAIN rerun)"
+    },
+    "regressions": {
+      "M01_tool_version_gate": "exit 0 (MAIN rerun)",
+      "M02_bidirectional_closure": "exit 0 (MAIN rerun)",
+      "M03_integrity_modes": "exit 0 (MAIN rerun)",
+      "M04_command_binding": "exit 0 (MAIN rerun)"
+    },
+    "sha256": {
+      "INDEX.json": "350d9f03affcdcc4303f614ab798f045f3ac332ddb2daa908d099ce5e41057dc",
+      "SHA256SUMS.txt": "64adcbcc736e3741f34c806c7bc71f97713aa50d64ee19431b9dbf6b074d7120",
+      "PINNED_INPUTS.json": "d5eee83fb3a95994521cfd7edf392b4bc8e8f0982ae49bba218e71e1d0fdc22c",
+      "FREEZE_STATE.json": "7957ae0164badcf2b451d017ed05465b8010b932ba3a404d8bdf23c761fe9325",
+      "00_EXECUTION_SUMMARY.md": "f67e25e976e8d34cbcde4a3dab7ef91c07721dcdb773289dd25117bc34ccdac9",
+      "05_R3_FIX_REPORT.md": "53bbe580c80d4ad2bc63c18702799c3e2b630c41bb01d16a2a83d5c3717e6f4b",
+      "M01_regression": "df803747dc7649956f25e4b6179002def3e97ae45a5f6a1a368ca944e68a5ee5",
+      "history_archive_SHA256SUMS.txt": "5369cd490f75e8a7579ce6d98604a463afc9da684cca1d5338d7536270b69011"
+    },
+    "candidate_git_state": "untracked directory; frozen by this MAIN record at the exact digests above"
+  },
+  "review_scope": [
+    "核对本候选与 R2 独审三项 MAJOR、一项 MINOR 的逐项修复证据及 OPEN 项计数一致性。",
+    "独立审查 tool.version=OPEN 的 fail-closed 规则、台账 requirement/verification/direct-test 双向闭包及其锚点和语义键。",
+    "独立复核 strict/frozen 完整性校验器的重算、路径集一致、未登记文件拒绝、冻结声明 fail-closed 与实际候选正控。",
+    "独立复核七条 R3-31…R3-37 捕获的 argv/cwd/时间/exit/输出摘要/输入摘要绑定、拒绝覆盖及新旧捕获归档取代关系。",
+    "核对 PINNED_INPUTS、INDEX、SHA256SUMS 与外部历史归档的路径/摘要一致；确认 R3-01…R3-07 缺失事实已披露且未重建。",
+    "逐项确认 43 条 readiness assertion 的状态仍为 OPEN / AGGREGATE_NOT_RUN / STATIC_ONLY，候选没有把包级修复回归扩大解释成 readiness 或 H5 通过。"
+  ],
+  "review_constraints": [
+    "只读；不得修改候选、生产源码、计划、状态、历史证据或其他工作树文件。",
+    "不得运行 PLAN、runtime freeze、EXECUTE、H5、共享 Host 写入、服务启动、网络下载、GPU/ComfyUI、媒体渲染或高资源测试。",
+    "复核范围仅为本记录固定的 R3 字节与上述范围；不得据此声明 NL-011 PASS、NL-014 READY、产品/V1 通过或人工验收通过。",
+    "如发现 BLOCKER/MAJOR/MINOR，报告须给出精确文件/行/哈希与可复核依据；不得自行修复候选。"
+  ],
+  "review_status": "PENDING_UNPARTICIPATED_INDEPENDENT_REVIEW",
+  "authorization": {
+    "plan": false,
+    "runtime_freeze": false,
+    "h5": false,
+    "execute": false,
+    "host_write": false,
+    "network": false,
+    "gpu_or_render": false
+  }
+}

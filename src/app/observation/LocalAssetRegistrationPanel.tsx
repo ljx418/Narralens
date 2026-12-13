@@ -7,6 +7,7 @@ import type {
   LocalAssetRegistrationRequest,
   LocalAssetSourceKind,
 } from "../agent-workbench-client.js";
+import { NarrationCandidateEntry, type NarrationCandidateEntryProps } from "./NarrationCandidateEntry.js";
 
 /**
  * The controlled local-asset registration panel.
@@ -85,6 +86,22 @@ export interface LocalAssetRegistrationPanelProps {
   readonly onLoadMoreCandidates?: () => void;
   /** Asks for the next page of the inventory. */
   readonly onLoadMoreInventory?: () => void;
+  /**
+   * The collapsed narration-candidate entry, when the workbench offers one.
+   *
+   * It lives inside this area because a narration candidate is confirmed *here*: the
+   * entry only prepares a candidate, and the import is confirmed through the controlled
+   * candidate list above.
+   */
+  readonly narration?: NarrationCandidateEntryProps | null;
+  /**
+   * The identity the narration entry is mounted under.
+   *
+   * A different project gets a different key, so the entry is remounted rather than
+   * reconciled: no draft, no derived key and no result of one project can ever be
+   * shown — let alone submitted — for another one.
+   */
+  readonly narrationKey?: string;
 }
 
 const SOURCE_LABEL: Readonly<Record<LocalAssetSourceKind, string>> = {
@@ -315,6 +332,10 @@ export function LocalAssetRegistrationPanel(props: LocalAssetRegistrationPanelPr
         <p className="nl-muted" data-nl-local-asset-selected={selected.candidate_id}>
           已选择候选：{selected.display_name}
         </p>
+      )}
+
+      {props.narration === null || props.narration === undefined ? null : (
+        <NarrationCandidateEntry key={props.narrationKey ?? props.narration.projectId} {...props.narration} />
       )}
 
       <section className="nl-local-assets-inventory" aria-label="已登记素材">

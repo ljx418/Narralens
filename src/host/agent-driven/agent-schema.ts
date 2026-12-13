@@ -1,3 +1,5 @@
+import {hasResearchSchema,verifyResearchSchema,migrateResearchSchema} from './research-template-schema.js';
+import {hasResearchTemplateV2Schema,verifyResearchTemplateV2Schema,migrateResearchTemplateV2Schema} from './research-template-v2-schema.js';
 import {hasPersonalSchema,verifyPersonalSchema,migratePersonalSchema} from './personal-template-schema.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -8,6 +10,10 @@ const migration = readFileSync(new URL('../../../contracts/agent-driven-a.migrat
 const migrationSHA = createHash('sha256').update(migration).digest('hex');
 const expectedMigrationSHA = '5572530b5036728e414a0653fc36fd43958874a3a89cc8223e3984194c4a1fa4';
 const receiptDDL="CREATE TABLE IF NOT EXISTS agent_driven_schema_receipt(id TEXT PRIMARY KEY CHECK(id='cp-a0-r4'), schema_sha256 TEXT NOT NULL, schema_fingerprint TEXT NOT NULL)";
+/** The shipped base migration source, so a caller can verify a schema against it. */
+export const agentSchemaMigrationSource = (): string => migration;
+/** The frozen base receipt DDL, so a caller can verify a schema against it. */
+export const agentSchemaReceiptDdl = (): string => receiptDDL;
 export interface AgentSchemaReceipt { schema_sha256: string; schema_fingerprint: string; }
 export class AgentSchemaError extends Error {
   readonly code = 'AGENT_SCHEMA_DRIFT';
@@ -29,6 +35,17 @@ export function applyAgentSchema(db: DatabaseSync, hooks: { beforeReceipt?: () =
     const receipt = db.prepare("SELECT schema_sha256,schema_fingerprint FROM agent_driven_schema_receipt WHERE id='cp-a0-r4'").get();
     if (receipt) {
       if (Number(db.prepare('SELECT count(*) AS n FROM agent_driven_schema_receipt').get()?.n) !== 1) throw new AgentSchemaError();
+      if(hasResearchTemplateV2Schema(db)){
+        // The v2 chain verifier replaces the single-state research verifier: the
+        // historical receipts describe states this database has left behind, so they
+        // are checked against the states they actually describe.
+        if(receipt.schema_sha256!==migrationSHA||!verifyResearchTemplateV2Schema(db,migration,receiptDDL))throw new AgentSchemaError();
+        return {schema_sha256:migrationSHA,schema_fingerprint:fingerprint(db)};
+      }
+      if(hasResearchSchema(db)){
+        if(receipt.schema_sha256!==migrationSHA||!verifyResearchSchema(db,migration,receiptDDL))throw new AgentSchemaError();
+        return {schema_sha256:migrationSHA,schema_fingerprint:fingerprint(db)};
+      }
       if(hasPersonalSchema(db)){
         if(receipt.schema_sha256!==migrationSHA||!verifyPersonalSchema(db,migration,receiptDDL))throw new AgentSchemaError();
         return {schema_sha256:migrationSHA,schema_fingerprint:fingerprint(db)};
@@ -59,5 +76,28 @@ export function applyAgentSchema(db: DatabaseSync, hooks: { beforeReceipt?: () =
 /** Explicit personal feature activation after the original baseline validates.
  * Not called by a legacy repository open, and never inside a business transaction. */
 export function enablePersonalTemplateSchema(db:DatabaseSync,databasePath:string,hooks:{afterCopy?:()=>void}={}):void{
- applyAgentSchema(db);migratePersonalSchema(db,databasePath,migration,receiptDDL,hooks);applyAgentSchema(db);
+ applyAgentSchema(db);if(hasResearchSchema(db))return;
+ migratePersonalSchema(db,databasePath,migration,receiptDDL,hooks);applyAgentSchema(db);
+}
+
+/** Operator-selected research feature; all three immutable ancestry receipts remain intact. */
+export function enableResearchTemplateSchema(db:DatabaseSync,databasePath:string,hooks:{afterCopy?:()=>void}={}):void{
+ enablePersonalTemplateSchema(db,databasePath);
+ // A database that already carries the v2 namespace is past the v1 research
+ // migration: the v1 research verifier would refuse the descendant schema it is
+ // supposed to have left behind.
+ if(hasResearchTemplateV2Schema(db)){applyAgentSchema(db);return;}
+ migrateResearchSchema(db,databasePath,migration,receiptDDL,hooks);applyAgentSchema(db);
+}
+
+/**
+ * Operator-selected research profile v2; the additive descendant of research v1.
+ *
+ * The v1 receipts, the v1 rows and the v1 namespace are preserved. The migration
+ * materialises the exact v1 historical row when the lazy baseline is missing and then
+ * writes the unique v2 row and its receipt, in one transaction.
+ */
+export function enableResearchTemplateV2Schema(db:DatabaseSync,databasePath:string,hooks:{afterCopy?:()=>void;afterSwap?:()=>void;beforeReceipt?:()=>void}={}):void{
+ enableResearchTemplateSchema(db,databasePath);
+ migrateResearchTemplateV2Schema(db,databasePath,migration,receiptDDL,hooks);applyAgentSchema(db);
 }

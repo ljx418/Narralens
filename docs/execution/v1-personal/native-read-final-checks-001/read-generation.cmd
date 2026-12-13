@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "--config", "vitest.config.ts", "tests/agent-driven/integration/created-native-source-reader.test.ts", "-t", "accepts Host generation 9|G06 refuses a stale generation|K06-e refuses"]

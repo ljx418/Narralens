@@ -1,0 +1,132 @@
+{
+  "format": "narralens.concept-author@1",
+  "id": "capacity-to-outcome",
+  "question": "多造一件装备，就多一分胜算吗？",
+  "misconception": "从产量直接推定任务结果",
+  "takeaway": "产量之外，还要把任务、地点和时间说清楚。",
+  "boundaries": [
+    "条件链解释应问什么，不给战果预测或因果系数。"
+  ],
+  "narration": {
+    "paragraph_id": "c01-p04",
+    "text": "再往军事上看，问题就更具体了。多造出一件装备，就能多一分胜算吗？还得问，它要去哪儿、用多久、怎么补给和维修。在家门口完成任务，和送到很远的地方长期维持，保障要求就不一样。要看追赶到了哪一步，得把任务、地点和时间说清楚。只拿产量和开支来比，这个问题还没问完。",
+    "text_sha256": "c1aa8c6071805d05c4139654227f86d406b3bc28542472460227f7486fd8858f"
+  },
+  "sources": [],
+  "lanes": [
+    {
+      "id": "capacity",
+      "label": "供给能力"
+    },
+    {
+      "id": "sustain",
+      "label": "转化条件"
+    },
+    {
+      "id": "mission",
+      "label": "任务问题"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "production",
+      "lane": "capacity",
+      "col": 0,
+      "label": "生产与交付",
+      "detail": "工业体量提供基础"
+    },
+    {
+      "id": "support",
+      "lane": "sustain",
+      "col": 1,
+      "label": "补给与维修",
+      "detail": "是否跟得上使用需求"
+    },
+    {
+      "id": "conditions",
+      "lane": "sustain",
+      "col": 2,
+      "label": "地点与持续时间",
+      "detail": "近处和远处是不同任务"
+    },
+    {
+      "id": "outcome",
+      "lane": "mission",
+      "col": 3,
+      "label": "持续完成任务？",
+      "detail": "不能从产量直接推定战果"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "from": "production",
+      "to": "support",
+      "label": "能否转化为持续保障",
+      "kind": "condition",
+      "epistemic": "illustrative",
+      "source_ids": []
+    },
+    {
+      "id": "r2",
+      "from": "support",
+      "to": "conditions",
+      "label": "取决于具体任务条件",
+      "kind": "condition",
+      "epistemic": "illustrative",
+      "source_ids": []
+    },
+    {
+      "id": "r3",
+      "from": "conditions",
+      "to": "outcome",
+      "label": "仍需实际能力检验",
+      "kind": "condition",
+      "epistemic": "illustrative",
+      "source_ids": []
+    }
+  ],
+  "main_path": [
+    "production",
+    "support",
+    "conditions",
+    "outcome"
+  ],
+  "steps": [
+    {
+      "id": "ask",
+      "anchor": "多造出一件装备",
+      "show": [
+        "production"
+      ],
+      "purpose": "先呈现观众容易作出的直觉判断"
+    },
+    {
+      "id": "support",
+      "anchor": "怎么补给和维修",
+      "show": [
+        "support",
+        "r1"
+      ],
+      "purpose": "补上产量无法替代的保障问题"
+    },
+    {
+      "id": "conditions",
+      "anchor": "在家门口完成任务",
+      "show": [
+        "conditions",
+        "r2"
+      ],
+      "purpose": "比较近处和远处的具体条件"
+    },
+    {
+      "id": "question",
+      "anchor": "得把任务、地点和时间说清楚",
+      "show": [
+        "outcome",
+        "r3"
+      ],
+      "purpose": "收束到需要回答的任务问题，而非确定结论"
+    }
+  ]
+}

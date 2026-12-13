@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "tests/agent-driven/integration/pending-intakes.test.ts", "tests/agent-driven/product/intake-creation-decision.test.ts", "tests/agent-driven/product/creative-service.test.ts", "tests/agent-driven/integration/owned-projects.test.ts", "tests/agent-driven/bridge/mcp-registry.test.ts"]

@@ -2041,5 +2041,16 @@
       ],
       "edges": []
     }
-  ]
+  ],
+  "currentScopeOverrides": {
+    "source": "docs/process/NL012_VERSION_SCOPE_DECISION_20261212.md",
+    "version": "V2 / NL-012",
+    "movedAcceptanceScope": [
+      "AD-T21 generic 10–15 minute/100+ shot scale sample",
+      "AD-T24 100-sample interaction performance matrix",
+      "IT-C02 generic performance matrix portion"
+    ],
+    "preservedV1Scope": "Selected NL-005 ~21-minute six-chapter film content quality and its authoring/edit/reopen/re-export path remain V1. The generic stress sample moves; these user-visible capabilities do not.",
+    "legacyDefinitionsPreserved": true
+  }
 }

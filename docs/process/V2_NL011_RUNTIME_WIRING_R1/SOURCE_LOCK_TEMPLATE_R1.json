@@ -1,0 +1,79 @@
+{
+  "format": "narralens.nl011-source-lock-root-template@1",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION_NOT_A_WINDOW",
+  "purpose": "NL-011 每根预期子集的执行模板候选：它**不含任何行、不含行数、不含摘要**，只绑定合同（路径 + 文件 SHA + 内容摘要），并把「哪一根按哪个子集判定」写明。三根携带的内容不同，全量清单只绑 checkout 根；CAND/PREP 各按合同写明的子集判定。",
+  "produced_by": {
+    "role": "ClaudeCode worker (candidate + offline verification)",
+    "task_id": "task_c8f8212b3ae0",
+    "dispatch_id": "ctx_d2ce793f8293",
+    "produced_at_local": "2026-12-13T17:03:51.330Z"
+  },
+  "manifest": {
+    "path": "SOURCE_LOCK_ROOT_CONTRACT_R1.json",
+    "sha256": "506b036fa164b456712cb7b60a470a5d753ceb75b59a894664fd988a6246aa91",
+    "content_sha256": "3d3175e0958fec020855af0dad4c762a9ec9a2647485efb30e146fa8f2190589",
+    "note": "sha256 是合同**文件**的摘要；content_sha256 是合同的**roots/rows/edges**的规范摘要（改任何字段即断）。"
+  },
+  "root_sets": {
+    "rule": "每一根的预期集**写在合同里**，由真实复制定义导出，不是「有什么算什么」",
+    "checkout": 83,
+    "cand": 56,
+    "prep": 66,
+    "note": "源码专属的测试/记录**不在**运行根的预期集里；它们保留出处与理由，不复制进运行目录。"
+  },
+  "procedure": [
+    {
+      "id": "SRC-00-pre",
+      "name": "入口自身字节的前置核对",
+      "command": "run_step SRC-00-pre \"$CHECKOUT\" \"$SHA256SUM_BIN\" -- \"$ENTRY_FILE\"",
+      "binds": "入口自身字节",
+      "executes": false
+    },
+    {
+      "id": "SRC-00",
+      "name": "checkout 根",
+      "command": "run_step SRC-00 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
+      "binds": "合同里 checkout 的预期集",
+      "executes": false
+    },
+    {
+      "id": "SRC-01",
+      "name": "CAND 根",
+      "command": "run_step SRC-01 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"",
+      "binds": "合同里 cand 的预期集",
+      "executes": false
+    },
+    {
+      "id": "SRC-02",
+      "name": "PREP 根",
+      "command": "run_step SRC-02 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+      "binds": "合同里 prep 的预期集",
+      "executes": false
+    },
+    {
+      "id": "N-GATE",
+      "name": "N 分支消费三联",
+      "command": "run_step N-GATE \"$CHECKOUT\" \"$NODE_BIN\" \"$GATE_FILE\" --evid \"$EVID\" --checkout \"$SOURCE_ROOT\" --cand \"$CAND/repo\" --prep \"$PREP/repo\" --contract \"$CONTRACT_FILE\"",
+      "binds": "SRC-00/01/02 三联：同一轮、同字节、同 EVID 根、三个阶段与根各自对得上、合同字节是当前的",
+      "executes": false
+    }
+  ],
+  "integration": {
+    "where": "SRC-00 在 A-1 只读窗内（W-0/ENV/T 采集之后、读源码树之前）；SRC-01/SRC-02 在 A-2 产出 CAND/PREP 之后；N-GATE 在三个 SRC-* 之后、PLAN-BASE 之前",
+    "gate_consumption": "N-GATE 只消费三联并给出 PASS/STOP；它不是产品流程的第二套状态或授权机制",
+    "preserves": "受审来源的全量覆盖（checkout 根 83 项）与 50 条关系；每根的子集是写明的名单"
+  },
+  "what_this_does_not_prove": [
+    "不证明这棵树就是正确的那棵树（HEAD 不代表 dirty 字节）",
+    "不证明接受断言本身正确（那是判据独审的范围）",
+    "不构成冻结、不构成授权、不替代 R7/R8/R9 的任何历史件",
+    "不产生任何执行期证据：它读文件，不跑 Host、不渲染、不改库"
+  ],
+  "prohibitions": [
+    "不得把本候选当作运行授权",
+    "不得把源码专属测试/记录复制进 CAND 或 PREP 以让校验变绿",
+    "不得修改 R7/R8/R9 历史与既有阶段状态",
+    "不得跳过校验器直接按行数比对",
+    "不得把全量清单绑到携带内容不同的根上"
+  ]
+}

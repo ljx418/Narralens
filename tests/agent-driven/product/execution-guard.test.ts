@@ -366,6 +366,16 @@ describe("the two narrow Host-only effects", () => {
   const PREPARE = { kind: "review_impact_prepare", prepared_source_id: "ps_" + "d".repeat(60), prepared_job_id: "job-prepared", fact_digest: "e".repeat(64) } as const;
   const ADOPT = { kind: "approved_prepared_adoption", package_id: "package-1", impact_id: "impact-1", approval_id: "approval-1" } as const;
 
+  it("retains expired producer identity only for completed review effects, never ordinary dispatch or revoked grants",()=>{
+    const expired=waiting({grant:{...waiting().grant!,expires_at:waiting().now_epoch_seconds-1}});
+    expect(()=>guardExecution(NARROW_BINDING,PREPARE,expired)).not.toThrow();
+    expect(()=>guardExecution(NARROW_BINDING,ADOPT,{...expired,narrow:narrowFacts({review:'accepted'})})).not.toThrow();
+    expect(()=>guardExecution(NARROW_BINDING,ADOPT,{...expired,narrow:null})).toThrow();
+    expect(()=>guardExecution(NARROW_BINDING,PREPARE,{...expired,preparedImpact:undefined})).toThrow();
+    expect(()=>guardExecution(NARROW_BINDING,PREPARE,{...expired,grant:{...expired.grant!,state:'revoked'}})).toThrow();
+    expect(()=>guardExecution(NARROW_BINDING,EFFECT,{...expired,run:{...expired.run,state:'running'}})).toThrow();
+  });
+
   it("prepares the impact of a product that is still waiting for a decision", () => {
     expect(() => guardExecution(NARROW_BINDING, PREPARE, withNarrow(narrowFacts()))).not.toThrow();
   });
@@ -610,7 +620,7 @@ describe("the narrow effect facts reader", () => {
 
 describe('personal V1 stage fences',()=>{
  function personal(stage='delivery'){
-  const scope={...SCOPE,template_id:'personal-short-film' as const,
+  const scope={...SCOPE,template_id:'personal-short-film' as const,content_type:'short_film' as const,
    execution_digest:'4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f' as const};
   const digest=canonicalDigest(scope),f=facts();
   return {binding:{...BINDING,step_id:stage,run_scope_digest:digest},facts:{...f,

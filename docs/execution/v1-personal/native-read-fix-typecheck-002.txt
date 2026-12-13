@@ -1,0 +1,2 @@
+src/host/agent-driven/created-native-observation.ts(42,54): error TS2741: Property 'selection_version' is missing in type 'NativeObservationSessionBinding' but required in type 'NativeExpectedBinding'.
+src/host/m5/openfilm-studio-gateway.ts(682,71): error TS2345: Argument of type '"REVISION_CONFLICT"' is not assignable to parameter of type '"INVALID_REQUEST" | "ORIGIN_REJECTED" | "NOT_FOUND" | "UNAUTHORIZED" | "CAPABILITY_UNAVAILABLE" | "NATIVE_SESSION_STALE" | "RANGE_NOT_SATISFIABLE"'.

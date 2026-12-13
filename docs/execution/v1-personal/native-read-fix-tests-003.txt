@@ -1,0 +1,63 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ❯ tests/agent-driven/integration/created-native-ui-transport.test.ts (30 tests | 1 failed) 3881ms
+   ✓ the two workbench UI aliases > adds exactly two Gateway aliases and states the exposure count 1ms
+   ✓ the independent UI credential > mints a separate cookie and proof for a grant that carries a UI delegate 45ms
+   ✓ the independent UI credential > gives a native-only grant no UI credential at all 30ms
+   ✓ the independent UI credential > refuses the native cookie with the UI proof, and the UI cookie with the native proof 29ms
+   ✓ the independent UI credential > refuses a duplicated UI proof header 30ms
+   ✓ the independent UI credential > refuses another origin before it reaches the Host 28ms
+   ✓ the independent UI credential > mints nothing when the UI delegate is already revoked 28ms
+   ✓ the independent UI credential > keeps a live UI delegate when the native session has gone stale 28ms
+   ✓ the independent UI credential > stops the UI delegate when its own parent is revoked 27ms
+   ✓ the closed UI call > passes the Host's own status and body through 29ms
+   ✓ the closed UI call > rejects an envelope that is not exactly surface, operation and input 27ms
+   ✓ the closed UI call > refuses an unknown surface or an unknown operation 30ms
+   ✓ the closed UI call > refuses a body that names another project, before the Host sees it 26ms
+   ✓ the closed UI call > answers 503 when the runtime registry is absent, and calls nothing 26ms
+   ✓ the closed UI call > hands native.reopen an exactly empty input 28ms
+   ✓ the closed UI call > hands review.part.describe its exact input, unchanged 26ms
+   ✓ the review media alias > serves the bytes with the object's own ETag and closes the reader once 50ms
+   ✓ the review media alias > serves a range larger than one read, in bounded reads 44ms
+   ✓ the review media alias > refuses a range it cannot satisfy 29ms
+   ✓ the review media alias > refuses the media alias without the independent UI credential 27ms
+   ✓ the review media alias > closes the reader exactly once when the parent is revoked while it is opening 27ms
+   ✓ MAIN transport lifecycle regressions > rechecks UI revocation after a pending read before sending any bytes 26ms
+   ✓ MAIN transport lifecycle regressions > cuts an already-started response on later revocation instead of completing it 33ms
+   ✓ MAIN transport lifecycle regressions > forwards cancellation and closes a reader whose open finishes after disconnect 27ms
+   ✓ MAIN transport lifecycle regressions > closes on disconnect while a read is still pending, without waiting for that read 29ms
+   ✓ MAIN transport lifecycle regressions > shutdown cancels a pending reader and actually closes both Gateway listeners  3028ms
+   ✓ MAIN transport lifecycle regressions > HEAD returns metadata without reading and releases the opened handle 26ms
+   ✓ MAIN transport lifecycle regressions > delivers the first chunk before reading an entire virtual video and stops on disconnect 27ms
+   ✓ serves captions only through the same-scope Host delegate and rejects raw upstream access 30ms
+   × refuses a late captions answer after its native session expires 36ms
+     → expected 200 to be 401 // Object.is equality
+(node:1750637) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-selection-read-cost.test.ts (2 tests) 6220ms
+   ✓ does not acquire a whole snapshot for empty/time/range selection events, while explicit clip selection still requires a registered producer  3410ms
+   ✓ attempts every captions handle release even when the first release fails  2809ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/created-native-ui-transport.test.ts > refuses a late captions answer after its native session expires
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/agent-driven/integration/created-native-ui-transport.test.ts:750:124
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 31 passed (32)
+   Start at  21:10:10
+   Duration  21.86s (transform 4.57s, setup 0ms, collect 7.91s, tests 10.10s, environment 0ms, prepare 2.52s)
+

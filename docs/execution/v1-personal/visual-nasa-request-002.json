@@ -1,0 +1,9 @@
+{
+  "source_path": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/download-port-nasa-004/source.mp4",
+  "expected_sha256": "7b32ed0d0f6402f2e4cb66343857b86b0863634f95d558ff3e3d0dbfc170299f",
+  "kind": "video",
+  "frame_count": 900,
+  "start_seconds": 20,
+  "attempt_root": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/nasa-proxy-002",
+  "provenance_ref": "NASA Johnson / SVS30771; reused original downloaded source; credit; noncommercial development"
+}

@@ -1,0 +1,9 @@
+{"state":"FAILED","failure":"Error: NATIVE_PANEL_BLOCKED"}
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-008.mts:35
+ if(await tab.evaluate(`!!document.querySelector('[data-narralens-panel=blocked]')`))throw Error('NATIVE_PANEL_BLOCKED');
+                                                                                           ^
+
+Error: NATIVE_PANEL_BLOCKED
+    at <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-workbench-open-008.mts:35:92)
+
+Node.js v22.22.1

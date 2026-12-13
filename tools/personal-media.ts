@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {downloadPersonalMedia} from '../src/host/media/personal-download.js';
 import {preparePersonalNarration} from '../src/host/media/personal-narration.js';
 import {preparePersonalVisual} from '../src/host/media/personal-visual.js';
-import {personalOutlineDigest,compilePersonalDraft,type PersonalOutline,type PersonalDraftInput} from '../src/host/creative/personal-outline-plan.js';
+import {personalOutlineDigest,compilePersonalDraft,compileResearchDraft,type PersonalOutline,type PersonalDraftInput} from '../src/host/creative/personal-outline-plan.js';
 import {canonicalDigest} from '../src/host/creative/digest.js';
 import {validateAgentDefinition} from '../src/contracts/agent-driven-validator.js';
 
@@ -18,6 +18,7 @@ export async function preparePersonalMedia(operation:string,value:unknown,signal
  signal?.throwIfAborted();
  if(operation==='outline-digest')return {outline_sha256:personalOutlineDigest(value as PersonalOutline)};
  if(operation==='creative-digest')return {input_digest:canonicalDigest(validateAgentDefinition('CreativeInputClosure',value))};
+ if(operation==='research-plan')return compileResearchDraft(value as PersonalDraftInput);
  if(operation==='plan')return compilePersonalDraft(value as PersonalDraftInput);
  if(operation==='download'){
   exact(value,['url','source_page','credit','rights_evidence_ref','extension','attempt_root']);

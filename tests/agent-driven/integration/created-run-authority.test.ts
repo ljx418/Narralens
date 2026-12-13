@@ -4,6 +4,8 @@ import {ProjectCreationStore} from '../../../src/host/projects/project-creation-
 import {ProductSqliteRepository} from '../../../src/host/agent-driven/product-sqlite-repository.js';
 import {CreatedRunAuthority} from '../../../src/host/agent-driven/created-run-authority.js';
 import {CreatedRunFacts} from '../../../src/host/agent-driven/created-run-facts.js';
+import {enableResearchTemplateSchema} from '../../../src/host/agent-driven/agent-schema.js';
+import {executionProfile} from '../../../src/host/creative/execution-profile.js';
 import {
   A_CAPABILITIES,
   capabilityFingerprint,
@@ -55,6 +57,28 @@ const confirmation = (over: Partial<Parameters<CreatedRunAuthority['registerConf
   issued_at: NOW,
   expires_at: NOW + 600,
   ...over,
+});
+
+it('admits an eight-hour research run confirmation only for the same persisted scope; keeps reviews and explicit caps short',async()=>{
+ const f=fixture();const authority=new CreatedRunAuthority({now:()=>NOW});
+ try{
+  f.revisions.compose(db=>enableResearchTemplateSchema(db,':memory:'));f.seed();
+  f.revisions.compose(db=>{
+   const profile=executionProfile('personal-research-film');
+   db.prepare('INSERT INTO cp_a0_template_version VALUES(?,?,?,?,?,?,?,?)').run('personal-research-film',1,null,profile.workflow.execution_digest,'clip.prepare','1',JSON.stringify(profile.workflow),AT);
+   db.prepare('INSERT INTO cp_a0_run VALUES(?,?,?,?,?,?,?,?,?,?)').run('project-1','research-1',SCOPE,'personal-research-film',1,1,'ready',JSON.stringify({template_id:'personal-research-film',input_digest:INPUT}),'{}',AT);
+  });
+  const input=confirmation({run_id:'research-1',action_digest:SCOPE,expires_at:NOW+28800});
+  const stored=await f.repository.transaction(tx=>authority.registerConfirmation(tx,input));
+  expect(stored.expires_at-stored.issued_at).toBe(28800);
+  for(const over of [
+   {run_id:'run-1'},{project_id:'foreign-project'},{action_digest:'f'.repeat(64)},
+   {input_digest:'e'.repeat(64)},{purpose:'review' as const,review_id:'review-1'},
+   {purpose:'change.approve' as const,review_id:'review-1'},{expires_at:NOW+28801},
+  ])await expect(f.repository.transaction(tx=>authority.registerConfirmation(tx,{...input,...over}))).rejects.toThrow('confirmation lifetime');
+  await expect(f.repository.transaction(tx=>f.authority.registerConfirmation(tx,input))).rejects.toThrow('confirmation lifetime');
+  expect(await f.repository.transaction(tx=>tx.list('trusted_confirmation',{project_id:'project-1',run_id:'research-1'}))).toHaveLength(1);
+ }finally{await authority.close();f.close();}
 });
 
 it('persists the trusted confirmation inside the caller transaction and binds it to the real session', async () => {
@@ -381,7 +405,8 @@ it.each(['plan','package','rights','selection','expiry','closure'] as const)(
       const roots=[f.authorRoot,f.completed.root],before=await d09SourceDescriptors(roots);
       const expected = {
         plan: {code:'IMPACT_STALE',message:'Actual source, selection, native plan or rights changed'},
-        package: {code:'IMPACT_STALE',message:'Prepared plan/package binding differs'},
+        // Immutable package identity is refused before acquiring prepared bytes.
+        package: {code:'REVIEW_STALE',message:'The decision differs from the immutable review'},
         rights: {code:'REVISION_CONFLICT',message:'Local asset facts or bytes changed'},
         selection: {code:'IMPACT_STALE',message:'Actual source, selection, native plan or rights changed'},
         expiry: {code:'IMPACT_STALE',message:'The impact has expired'},

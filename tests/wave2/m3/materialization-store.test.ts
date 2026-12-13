@@ -30,6 +30,7 @@ afterEach(async () => {
 const SHA = "a".repeat(64);
 const OTHER_SHA = "b".repeat(64);
 const PROJECT = "of_d1-30s_abcdef12";
+const RENDERER_TOOL = { profile_id: "wave2-proxy-720p30-v1", version: "ffmpeg version test", argv_is_fixed: true as const };
 
 async function harness(): Promise<{ store: MaterializationStore; revisions: RevisionStore }> {
   const base = await mkdtemp(join(tmpdir(), "narralens-m31-"));
@@ -79,6 +80,36 @@ const NEW = {
 };
 
 describe("M3.1 the materialization row", () => {
+  it("adds renderer provenance to a legacy schema without inventing it for old rows", async () => {
+    const base = await mkdtemp(join(tmpdir(), "narralens-m31-legacy-"));
+    dirs.push(base);
+    const revisions = new RevisionStore(join(base, "narralens.sqlite"));
+    stores.push(revisions);
+    revisions.compose((db) => db.exec(`
+      CREATE TABLE materialization (
+        materialization_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, job_id TEXT NOT NULL,
+        comparison_id TEXT NOT NULL, proposal_id TEXT NOT NULL, state TEXT NOT NULL,
+        base_revision INTEGER NOT NULL, source_digest TEXT NOT NULL, control_revision INTEGER NOT NULL,
+        proposal_sha256 TEXT NOT NULL, asset_inventory_sha256 TEXT NOT NULL, rights_digest TEXT NOT NULL,
+        request_digest TEXT NOT NULL, idempotency_key TEXT NOT NULL, request_json TEXT NOT NULL,
+        comparison_sha256 TEXT NOT NULL DEFAULT '', plan_json TEXT, proxy_json TEXT, lineage_json TEXT,
+        blocking_json TEXT NOT NULL DEFAULT '[]', replay_json TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE (project_id, idempotency_key)
+      );
+      INSERT INTO materialization (
+        materialization_id, project_id, job_id, comparison_id, proposal_id, state,
+        base_revision, source_digest, control_revision, proposal_sha256, asset_inventory_sha256,
+        rights_digest, request_digest, idempotency_key, request_json, created_at, updated_at
+      ) VALUES ('legacy', 'p', 'j', 'c', 'r', 'queued', 1, '${SHA}', 0, '', '', '', '${OTHER_SHA}', 'k', '{}', 't0', 't0');
+    `));
+
+    new MaterializationStore(revisions);
+    const row = revisions.compose((db) => db.prepare(
+      "SELECT tool_json FROM materialization WHERE materialization_id='legacy'",
+    ).get()) as { tool_json: string | null };
+    expect(row.tool_json).toBeNull();
+  });
+
   it("starts queued and keeps every fact it was seeded with", async () => {
     const { store } = await harness();
     const created = await store.create(NEW);
@@ -159,6 +190,12 @@ describe("M3.1 the materialization row", () => {
       .toThrow(/not complete/u);
     await store.setLineage("mat_1", [{ output_sha256: OTHER_SHA, input_asset_id: "asset_a", input_sha256: SHA,
       source: { start_frame: 0, end_frame_exclusive: 300 }, output: { start_frame: 0, end_frame_exclusive: 300 } }]);
+    expect(store.isComplete("mat_1")).toBe(false);
+    expect(() => store.transition("mat_1", "validating", "ready_for_adoption"))
+      .toThrow(/renderer_tool_identity/u);
+    await store.setProxyAndTool("mat_1", {
+      token: `proxies/${SHA}`, sha256: OTHER_SHA, frame_count: 300, profile_id: "p",
+    }, RENDERER_TOOL);
     expect(store.transition("mat_1", "validating", "ready_for_adoption").state).toBe("ready_for_adoption");
   });
 
@@ -180,7 +217,7 @@ describe("M3.1 the materialization row", () => {
     store.transition("mat_1", "queued", "running");
     store.transition("mat_1", "running", "validating");
     await store.setPlan("mat_1", plan1());
-    await store.setProxy("mat_1", { token: `proxies/${SHA}`, sha256: OTHER_SHA, frame_count: 300, profile_id: "p" });
+    await store.setProxyAndTool("mat_1", { token: `proxies/${SHA}`, sha256: OTHER_SHA, frame_count: 300, profile_id: "p" }, RENDERER_TOOL);
     await store.setLineage("mat_1", [{ output_sha256: OTHER_SHA, input_asset_id: "asset_a", input_sha256: SHA,
       source: { start_frame: 0, end_frame_exclusive: 300 }, output: { start_frame: 0, end_frame_exclusive: 300 } }]);
     store.transition("mat_1", "validating", "ready_for_adoption");
@@ -205,7 +242,7 @@ describe("M3.1 the materialization row", () => {
     await store.setPlan("mat_1", plan1());
     // The lineage explains one artefact and the proxy claims another: ready would be a claim
     // about a comparison the evidence does not cover.
-    await store.setProxy("mat_1", { token: `proxies/${OTHER_SHA}`, sha256: SHA, frame_count: 900, profile_id: "p" });
+    await store.setProxyAndTool("mat_1", { token: `proxies/${OTHER_SHA}`, sha256: SHA, frame_count: 900, profile_id: "p" }, RENDERER_TOOL);
     await store.setLineage("mat_1", [{ output_sha256: OTHER_SHA, input_asset_id: "asset_0", input_sha256: SHA,
       source: { start_frame: 0, end_frame_exclusive: 300 }, output: { start_frame: 0, end_frame_exclusive: 300 } }]);
     expect(() => store.transition("mat_1", "validating", "ready_for_adoption"))
@@ -217,7 +254,7 @@ describe("M3.1 the materialization row", () => {
     await store.create(NEW);
     store.transition("mat_1", "queued", "running");
     store.transition("mat_1", "running", "validating");
-    await store.setProxy("mat_1", { token: `proxies/${OTHER_SHA}`, sha256: OTHER_SHA, frame_count: 900, profile_id: "p" });
+    await store.setProxyAndTool("mat_1", { token: `proxies/${OTHER_SHA}`, sha256: OTHER_SHA, frame_count: 900, profile_id: "p" }, RENDERER_TOOL);
     await store.setLineage("mat_1", [{ output_sha256: OTHER_SHA, input_asset_id: "asset_0", input_sha256: SHA,
       source: { start_frame: 0, end_frame_exclusive: 300 }, output: { start_frame: 0, end_frame_exclusive: 300 } }]);
     const error = captureThrow(() => store.transition("mat_1", "validating", "ready_for_adoption"));

@@ -27,6 +27,7 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createHostAdjunctPorts, createHostApplicationPorts } from "./host-application-ports.js";
 import { createMcpServer } from "./mcp-server.js";
+import { isWorkflowRouteOperation, validateWorkflowRouteInput, validateWorkflowRouteOutput, WORKFLOW_ROUTE_OPERATIONS, WORKFLOW_ROUTE_PATH } from "../contracts/workflow-route-contract.js";
 import {
   LOCAL_ASSET_INVENTORY_HOST_ROUTE,
   localAssetInventoryResource,
@@ -39,6 +40,14 @@ const filterDigest = process.env["NARRALENS_FILTER_DIGEST"];
 const credentials = () => (token === undefined || token.length === 0 ? {} : { authorization: `Bearer ${token}` });
 
 const ports = createHostApplicationPorts({ baseUrl, headers: credentials });
+const workflowRoutePorts = createHostAdjunctPorts({ baseUrl, headers: credentials },
+  Object.keys(WORKFLOW_ROUTE_OPERATIONS).filter(isWorkflowRouteOperation)
+    .filter(id => WORKFLOW_ROUTE_OPERATIONS[id].tool !== null).map(id => ({
+      id, method:'POST', path:WORKFLOW_ROUTE_PATH + WORKFLOW_ROUTE_OPERATIONS[id].name,
+      output: id === 'workflow.route.prepare' ? 'WorkflowRun' : 'WorkflowRouteVersion',
+      validateInput: (input: unknown) => validateWorkflowRouteInput(id, input),
+      validateOutput: (output: unknown) => validateWorkflowRouteOutput(id, output),
+    })));
 
 // The adjunct local-material transport. It is not in the frozen registry, it uses the
 // same client and the same credential, and it is counted separately from the frozen
@@ -49,6 +58,7 @@ const adjunctPorts = createHostAdjunctPorts(
 );
 
 const server = createMcpServer({
+  workflowRoutePorts,
   ports,
   adjunctResources: [
     localAssetInventoryResource({

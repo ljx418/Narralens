@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { canonicalJson } from "../engine/source-digest-v1.js";
+import { comparisonIdentityText } from "./comparison-identity.js";
 import { redact, type FailureDiagnostic } from "../host-diagnostics.js";
 import { HttpError } from "../api-error.js";
 import type { ProposalComparison } from "../../contracts/types.js";
 import type { MaterializationV1 } from "../../contracts/wave2-types.js";
 import type { PersistentJobStore } from "../persistent-job-store.js";
 import type { LeaseIdentity } from "../persistent-job-store.js";
+import type { MediaAdmissionOutcome } from "../media-admission.js";
 import type { MaterializationStore, ReplayLineage } from "./materialization-store.js";
 import type { LineageEntryV1 } from "../../contracts/wave2-types.js";
 import type { BindingService, BindingResult } from "./binding-service.js";
@@ -163,7 +164,9 @@ export class MaterializeService {
    * `POST .../materialize`. Records the intent, creates the job, and returns both.
    *
    * Idempotent by request digest: the same key with the same bindings replays the original
-   * row rather than queueing a second render of the same film.
+   * row rather than queueing a second render of the same film. The job id that comes back
+   * is always the job the durable row is bound to, so a caller that retries a request it
+   * is not sure about gets the same answer rather than a job nobody will ever run.
    */
   async request(input: {
     projectId: string;
@@ -206,9 +209,10 @@ export class MaterializeService {
         { expected: controlRevision, supplied: input.controlRevision }, input.projectId);
     }
 
-    // Idempotency is decided before any side effect. Creating the job first meant a
-    // concurrent replay — same key, same digest, so `create` returns the original row
-    // rather than throwing — left a second queued job nobody would ever run.
+    // Idempotency is decided before any side effect, so an ordinary replay costs a read.
+    // The read cannot be the decision, though: two requests that both read an empty key
+    // are both entitled to go on, and only the write below can tell them apart. That is
+    // why the write is a transaction and not a second read followed by an insert.
     const replayed = this.#deps.materializations.byIdempotencyKey(input.projectId, input.idempotencyKey);
     if (replayed !== undefined) {
       if (replayed.request_digest !== input.requestDigest) {
@@ -219,38 +223,52 @@ export class MaterializeService {
       return { job_id: replayed.job_id, materialization_id: replayed.materialization_id, replayed: true };
     }
 
-    const job = this.#deps.jobs.create({
-      projectId: input.projectId, kind: "materialize",
-      payload: { comparison_id: input.comparisonId, proposal_id: input.proposalId },
-    });
-    this.#deps.onJob?.({ job_id: job.job_id });
-    await this.#deps.fault?.("after_job_create");
+    // The identity is computed before anything is written, so a comparison whose cost
+    // cannot be represented is refused without leaving a job row behind that no worker
+    // would ever pick up. The worker recomputes the same identity when it re-reads the
+    // comparison; both sites use the one function, so the two can never disagree.
+    const comparisonIdentity = comparisonIdentityText(input.comparison, input.projectId);
 
-    let row;
-    try {
-      row = await this.#deps.materializations.create({
-        materializationId: `mat_${randomUUID().replaceAll("-", "")}`,
-        projectId: input.projectId, comparisonId: input.comparisonId, proposalId: input.proposalId,
-        jobId: job.job_id, baseRevision: view.revision, sourceDigest: view.source_digest,
-        controlRevision,
+    // The idempotency decision, the job row and the materialization row are one write.
+    //
+    // They used to be three: the service read the key, created a job, and only then
+    // wrote the row. Two requests with the same key and the same digest could both read
+    // an empty key, both create a job, and the store's transaction gave the second one
+    // the *first* one's row — so the second response named a job that was bound to
+    // nothing, while the job it had created sat in the queue for ever, holding a place in
+    // the shared media budget that no worker would ever claim. Deciding and writing in one
+    // transaction means the loser of the race writes nothing at all, and the answer both
+    // requests get names the job the durable row is bound to.
+    const outcome = await this.#deps.materializations.createWithJob({
+      materializationId: `mat_${randomUUID().replaceAll("-", "")}`,
+      projectId: input.projectId, comparisonId: input.comparisonId, proposalId: input.proposalId,
+      baseRevision: view.revision, sourceDigest: view.source_digest,
+      controlRevision,
       // Left empty on purpose: these are facts the worker proves when it re-reads the
       // bindings, not things the request can assert.
       proposalSha256: "", assetInventorySha256: "", rightsDigest: "",
-        requestDigest: input.requestDigest, idempotencyKey: input.idempotencyKey,
-        requestedBindings: input.bindings,
-        comparisonSha256: canonicalJson(input.comparison),
-        ...(input.replay === undefined ? {} : { replay: input.replay }),
-      });
-    } catch (error) {
-      // The job row is already durable. Leaving it queued would orphan it: nothing reaps a
-      // queued job, because reaping is for leases, and the client has just been told the
-      // request failed. `recordCallback` is the wrong tool here — it only applies to a job
-      // holding a lease, and this one never acquired one, so it silently did nothing.
-      this.#deps.jobs.transition(job.job_id, "failed",
-        { terminalReason: "materialization row was not created" });
-      throw error;
-    }
-    return { job_id: job.job_id, materialization_id: row.materialization_id, replayed: false };
+      requestDigest: input.requestDigest, idempotencyKey: input.idempotencyKey,
+      requestedBindings: input.bindings,
+      comparisonSha256: comparisonIdentity,
+      ...(input.replay === undefined ? {} : { replay: input.replay }),
+    }, () => this.#deps.jobs.createWithinTransaction({
+      projectId: input.projectId, kind: "materialize",
+      payload: { comparison_id: input.comparisonId, proposal_id: input.proposalId },
+    }));
+
+    // The job named here is the job the durable row is bound to, whether this request
+    // created it or replayed the row a concurrent request created.
+    this.#deps.onJob?.({ job_id: outcome.job_id });
+    // The fault point stands where it always stood — after the job exists — and it now
+    // fires after the whole write is durable. A crash here leaves a job and a row that
+    // agree with each other, so the retry replays it instead of finding an orphan.
+    await this.#deps.fault?.("after_job_create");
+
+    return {
+      job_id: outcome.job_id,
+      materialization_id: outcome.row.materialization_id,
+      replayed: !outcome.created,
+    };
   }
 
   /**
@@ -261,8 +279,10 @@ export class MaterializeService {
    * reasons, rather than as a 200 that quietly describes a film nobody can produce.
    */
   async read(materializationId: string): Promise<MaterializationV1> {
-    const row = this.#deps.materializations.require(materializationId);
+    let row = this.#deps.materializations.require(materializationId);
     if (row.state === "ready_for_adoption") {
+      row = this.#deps.materializations.withdrawUnattributedReady(materializationId);
+      if (row.state !== "ready_for_adoption") return row;
       const drift = await this.#drift(row);
       if (drift.length > 0) return this.#deps.materializations.markStale(materializationId, drift);
     }
@@ -329,11 +349,11 @@ export class MaterializeService {
    * be succeeded, and whatever it produced is quarantined rather than discarded — the bytes
    * exist and their premises are unknown, which is the definition of an orphan.
    */
-  async run(materializationId: string, owner = `worker-${process.pid}`): Promise<{
+  async run(materializationId: string, owner = `worker-${process.pid}`, claim?: MediaAdmissionOutcome): Promise<{
     state: string; quarantined: boolean;
   }> {
     if (!this.#accepting) return { state: "attention", quarantined: false };
-    const work = this.#runOwned(materializationId, owner);
+    const work = this.#runOwned(materializationId, owner, claim);
     this.#inflight.add(work);
     try { return await work; }
     catch (error) {
@@ -359,15 +379,41 @@ export class MaterializeService {
     finally { this.#inflight.delete(work); }
   }
 
-  async #runOwned(materializationId: string, owner: string): Promise<{
+  /**
+   * The shared local-media admission, asked for this materialization's own job by name.
+   *
+   * NL-011-A6: a materialization spends the same local media a render spends, so it takes a
+   * slot of the same budget instead of a lease of its own. The admission names the job it
+   * is asked for, so a materialization that is not the head of the global queue waits
+   * instead of taking the head of somebody else's job and handing it back: a claim that
+   * is taken and handed back still costs an attempt, a `running` event and a project
+   * rotation, and none of them belong to a producer run that never happened.
+   *
+   * A refusal took nothing at all. The row stays `queued`, with no lease, no attempt and
+   * no event, and the producer's own drain asks again later.
+   */
+  #claim(jobId: string, owner: string, leaseMs: number): MediaAdmissionOutcome {
+    return this.#deps.jobs.claimMedia({
+      owner, leaseMs, producer: "materialize", expectJobId: jobId,
+      // The clock is read inside the claim transaction, after the write lock: a lock wait
+      // must not eat the lease the caller is about to receive.
+      clock: () => (this.#deps.now?.() ?? new Date()).getTime(),
+    });
+  }
+
+  async #runOwned(materializationId: string, owner: string, claim?: MediaAdmissionOutcome): Promise<{
     state: string; quarantined: boolean;
   }> {
     const row = this.#deps.materializations.require(materializationId);
     const jobId = row.job_id;
     const now = this.#deps.now?.() ?? new Date();
     const leaseMs = this.#deps.leaseMs ?? MATERIALIZE_LEASE_MS;
-    if (!this.#deps.jobs.acquireLease(jobId, { owner, leaseMs, now })) {
-      // Another worker holds it. That is a normal outcome, not an error.
+    // The admission owns the budget. The drain claims the row before it starts a run, so
+    // a row that has to wait is never started; a direct run asks the same question here.
+    const admission = claim ?? this.#claim(jobId, owner, leaseMs);
+    if (!admission.claimed) {
+      // The budget is spent, the head belongs to another producer, or the write lock was
+      // busy. That is a wait, not an error, and nothing was taken.
       return { state: this.#deps.jobs.require(jobId).state, quarantined: false };
     }
     const attempt = this.#deps.jobs.require(jobId).attempt;
@@ -432,7 +478,7 @@ export class MaterializeService {
       // attempt must still own the job.
       const first = this.#mayPublish(jobId, identity, materializationId, rendered.lineage);
       if (first !== undefined) return first;
-      await this.#deps.materializations.setProxy(materializationId, rendered.proxy);
+      await this.#deps.materializations.setProxyAndTool(materializationId, rendered.proxy, rendered.tool);
 
       // Boundary two: before lineage is written.
       const second = this.#mayPublish(jobId, identity, materializationId, rendered.lineage);
@@ -655,7 +701,7 @@ export class MaterializeService {
     // else in the request would notice.
     const pinned = this.#deps.materializations.comparisonSha256Of(row.materialization_id);
     const current = await this.#deps.readComparison(row.comparison_id);
-    if (pinned !== "" && canonicalJson(current) !== pinned) {
+    if (pinned !== "" && comparisonIdentityText(current, row.project_id) !== pinned) {
       throw new HttpError(409, "REVISION_CONFLICT",
         "The comparison was rebuilt after this materialization was prepared",
         { comparison_id: row.comparison_id }, row.project_id);
@@ -742,14 +788,25 @@ export class MaterializeService {
 
   async #drainLoop(limit: number): Promise<{ attempted: number; ready: number; failed: number }> {
     let totals = { attempted: 0, ready: 0, failed: 0 };
+    // Every row is attempted at most once in one drain call. A row that failed retryably
+    // is left retryable for a later poll: taking it again in the same call would spend an
+    // attempt and a `running` event on a failure the layer below asked to be retried
+    // later, and it would spin on a row that keeps failing.
+    const attempted = new Set<string>();
     for (;;) {
+      let progressed = false;
       try {
-        const pass = await this.#drainOnce(limit);
+        const pass = await this.#drainOnce(limit, attempted);
         totals = {
           attempted: totals.attempted + pass.attempted,
           ready: totals.ready + pass.ready,
           failed: totals.failed + pass.failed,
         };
+        // The drain keeps going while it is still starting work it has not started yet.
+        // A pass that starts nothing new is the end of the queue as far as this call is
+        // concerned: the rows that are left are waiting for the shared media budget or
+        // for the next poll, and neither is a reason to spin.
+        progressed = pass.attempted > 0;
       } catch (error) {
         // Recorded rather than thrown into a timer that may already be torn down. The Host
         // used to swallow this entirely, which made a stopped scheduler indistinguishable
@@ -764,7 +821,12 @@ export class MaterializeService {
           at: new Date().toISOString(),
         });
       }
-      if (!this.#rerunRequested) return totals;
+      // NL-011-A6/A7: the shared media budget decides how much heavy work runs at once,
+      // so a pass that took the head of the global queue leaves the next row waiting for
+      // a slot. The drain keeps going while it is still starting rows it has not started
+      // yet, and stops as soon as a pass started nothing new: a row waiting for the
+      // budget, or one that failed retryably, is not tried again in a loop.
+      if (!progressed && !this.#rerunRequested) return totals;
       this.#rerunRequested = false;
       // Refuse to spin: a rerun is owed for work that arrived during a pass, not forever.
       if (!this.#accepting) return totals;
@@ -783,16 +845,27 @@ export class MaterializeService {
    * Each row's own lease is what stops two workers taking the same row, so starting them
    * together cannot double-run anything.
    */
-  async #drainOnce(limit: number): Promise<{ attempted: number; ready: number; failed: number }> {
+  async #drainOnce(limit: number, attempted: Set<string>): Promise<{ attempted: number; ready: number; failed: number }> {
     const pending: Array<Promise<{ state: string; quarantined: boolean }>> = [];
+    const owner = `worker-${process.pid}`;
+    const leaseMs = this.#deps.leaseMs ?? MATERIALIZE_LEASE_MS;
     for (const row of this.#deps.materializations.runnable()) {
       if (pending.length >= limit) break;
       if (row.state === "cancel_requested") {
         this.#deps.materializations.quarantine(row.materialization_id, []);
         continue;
       }
+      // Already attempted in this drain call: it failed, and it is not taken again here.
+      if (attempted.has(row.materialization_id)) continue;
       if (this.#deps.jobs.require(row.job_id).state !== "queued") continue;
-      pending.push(this.run(row.materialization_id));
+      // NL-011-A6: the shared media admission decides whether this row may start. The row
+      // is asked for by name, so a refusal — the budget is spent, the global head belongs
+      // to another producer, or the write lock was busy — takes nothing: no lease, no
+      // attempt, no `running` event. The row stays queued and the next drain asks again.
+      const claim = this.#claim(row.job_id, owner, leaseMs);
+      if (!claim.claimed) continue;
+      attempted.add(row.materialization_id);
+      pending.push(this.run(row.materialization_id, owner, claim));
     }
     const outcomes = await Promise.allSettled(pending);
     let ready = 0;

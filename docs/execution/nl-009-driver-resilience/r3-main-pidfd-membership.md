@@ -1,0 +1,1 @@
+补一个具体边界：pinnedTargets() 若先证 leader，再枚举组并按 SID 选成员，leader 可能在两步之间死亡且 SID/PGID 复用，枚举拿到的是新组真实成员，此时 pidfd 也会正确击中新成员。枚举完成后必须重新验证原 leader 的 exact PID/start/PGID/SID 才能接受该批成员（不能重跑就用 leader pidfd，成员保留未结算）。请在 native-renderer 和显式 reconcile 的成员授权复用同一逻辑，并加“leader 在组枚举中消失/复用，send 不收到成员”的注入测试。rg 显示裸 signalProcessGroup 只余 M5 isolated studio；如不在本里程碑媒体运行路径，请在回执注明该遗留调用的范围，不扩大此次修复。

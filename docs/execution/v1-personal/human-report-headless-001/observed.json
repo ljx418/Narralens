@@ -1,0 +1,45 @@
+{
+  "human": "NOT_RUN",
+  "scope": "report rendering/media metadata/feedback export automation only",
+  "headless": true,
+  "muted": true,
+  "desktop": {
+    "title": "Narralens · 个人V1验收",
+    "status": "IMPLEMENTING_NOT_V1_READY\n本页汇总自动开发证据；声音、内容与创作质量由你实际审看。当前人验：NOT_RUN。",
+    "width": 1414,
+    "scrollWidth": 1399,
+    "videos": [
+      {
+        "duration": 95.833333,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      },
+      {
+        "duration": 95.833333,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      },
+      {
+        "duration": 109.7,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      },
+      {
+        "duration": 109.7,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      }
+    ],
+    "missingImages": []
+  },
+  "state": "FAILED",
+  "error": "Error: REPORT_DESKTOP_OR_MEDIA_FAILED"
+}

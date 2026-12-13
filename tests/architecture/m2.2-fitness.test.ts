@@ -26,6 +26,70 @@ function walk(directory: string): string[] {
 const SOURCE_FILES = walk(resolve(REPO, "src"));
 const sourceOf = (file: string): string => readFileSync(file, "utf8");
 
+/**
+ * The two files that may open a database connection.
+ *
+ * The first owns the live instance connection. The second owns the one read-only
+ * connection to a sealed backup copy, and nothing else may open either.
+ */
+const LIVE_CONNECTION_OWNER = resolve(REPO, "src/host/projects/revision-store.ts");
+const SEALED_BACKUP_AUTHORITY = resolve(REPO, "src/host/projects/sealed-backup-authority.ts");
+
+/**
+ * The names a file binds to `node:sqlite`'s `DatabaseSync`.
+ *
+ * A value import binds the name it is written under, not the name it is exported as:
+ * `import { DatabaseSync as BackupDatabase }` binds `BackupDatabase`, and that is exactly
+ * the shape a hidden second connection takes. A type-only import binds nothing that can be
+ * constructed, and a namespace import binds a namespace whose `DatabaseSync` member is a
+ * constructor too.
+ */
+function sqliteBindings(source: string): { readonly direct: Set<string>; readonly namespaces: Set<string> } {
+  const tree = ts.createSourceFile("sqlite-owner.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const direct = new Set<string>();
+  const namespaces = new Set<string>();
+  for (const statement of tree.statements) {
+    if (!ts.isImportDeclaration(statement)) continue;
+    if (!ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    if (statement.moduleSpecifier.text !== "node:sqlite") continue;
+    if (statement.importClause?.isTypeOnly) continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (!bindings) continue;
+    if (ts.isNamespaceImport(bindings)) { namespaces.add(bindings.name.text); continue; }
+    for (const element of bindings.elements) {
+      if (element.isTypeOnly) continue;
+      if ((element.propertyName ?? element.name).text !== "DatabaseSync") continue;
+      direct.add(element.name.text);
+    }
+  }
+  return { direct, namespaces };
+}
+
+/**
+ * Every database connection the source constructs, as the text of its arguments.
+ *
+ * The detection resolves the imported name, so an aliased or namespaced import cannot
+ * hide a connection from it. It is a pure function of the source, so the rule can be
+ * exercised against synthetic sources as well as against the real tree.
+ */
+function databaseConnections(source: string): string[] {
+  const tree = ts.createSourceFile("sqlite-owner.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const { direct, namespaces } = sqliteBindings(source);
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isNewExpression(node)) {
+      const expression = node.expression;
+      const constructsDatabase = (ts.isIdentifier(expression) && direct.has(expression.text))
+        || (ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression)
+          && namespaces.has(expression.expression.text) && expression.name.text === "DatabaseSync");
+      if (constructsDatabase) found.push((node.arguments ?? []).map((argument) => argument.getText(tree)).join(", "));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return found;
+}
+
 /** Use syntax ownership, not two-space indentation or the last call-like line. */
 function owningMethod(source: string, position: number): string {
   const tree = ts.createSourceFile("state-owner.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -192,11 +256,69 @@ describe("M2.2 fitness: no second actor, queue, store or timeline", () => {
     expect(offenders.map((file) => relative(REPO, file))).toEqual([]);
   });
 
-  it("6. the revision store owns one database handle; no second DatabaseSync for project state", () => {
-    const offenders = SOURCE_FILES
-      .filter((file) => !file.endsWith("revision-store.ts"))
-      .filter((file) => /new DatabaseSync\(/u.test(sourceOf(file)));
-    expect(offenders.map((file) => relative(REPO, file))).toEqual([]);
+  it("6. the revision store owns the one live connection, and the sealed backup authority owns the one read-only copy connection", () => {
+    // The project database has exactly one active connection, and the revision store owns
+    // it. A schema migration still has to read "what this database looked like before",
+    // and that proof needs a second connection: it belongs to the sealed backup authority,
+    // to exactly one file, and the authority may only open a sealed copy, read-only.
+    //
+    // The allowance is two named files, not a pattern, and the detection resolves the
+    // imported name: an aliased import (`import { DatabaseSync as X }`) is still found.
+    const offenders: string[] = [];
+    for (const file of SOURCE_FILES) {
+      const connections = databaseConnections(sourceOf(file));
+      if (connections.length === 0) continue;
+      if (file === LIVE_CONNECTION_OWNER || file === SEALED_BACKUP_AUTHORITY) continue;
+      offenders.push(`${relative(REPO, file)}: ${connections.length}`);
+    }
+    expect(offenders).toEqual([]);
+
+    // The live owner's one connection is the instance database, and it is writable.
+    const live = databaseConnections(sourceOf(LIVE_CONNECTION_OWNER));
+    expect(live).toHaveLength(1);
+    expect(live[0]).not.toMatch(/readOnly/u);
+
+    // The authority's one connection opens the sealed copy, read-only, and never the live
+    // path: `sealed.path` is produced by the seal itself and cannot be the live file.
+    const authority = databaseConnections(sourceOf(SEALED_BACKUP_AUTHORITY));
+    expect(authority).toHaveLength(1);
+    expect(authority[0]).toMatch(/^sealed\.path\s*,\s*\{\s*readOnly:\s*true\s*\}/u);
+    expect(authority[0]).not.toMatch(/livePath/u);
+
+    // The authority never writes. It may seal a copy; it may not touch the schema, the
+    // rows, or anything else.
+    const authoritySource = sourceOf(SEALED_BACKUP_AUTHORITY);
+    expect(authoritySource).not.toMatch(/\b(INSERT|UPDATE|DELETE|ALTER|DROP|CREATE)\b/u);
+    expect(authoritySource).toContain("VACUUM INTO");
+  });
+
+  it("6b. a connection hidden behind an aliased or namespaced import is still a connection", () => {
+    const plain = `import { DatabaseSync } from 'node:sqlite';\nconst copy = new DatabaseSync(backup);`;
+    const alias = `import { DatabaseSync as BackupDatabase } from 'node:sqlite';\nconst copy = new BackupDatabase(backup, { readOnly: true });`;
+    const namespace = `import * as sqlite from 'node:sqlite';\nconst copy = new sqlite.DatabaseSync(backup);`;
+    const typeOnly = `import type { DatabaseSync } from 'node:sqlite';\ndeclare const db: DatabaseSync;`;
+    expect(databaseConnections(plain)).toHaveLength(1);
+    expect(databaseConnections(alias)).toHaveLength(1);
+    expect(databaseConnections(namespace)).toHaveLength(1);
+    // A type-only import binds nothing that can be constructed.
+    expect(databaseConnections(typeOnly)).toHaveLength(0);
+  });
+
+  it("6c. the migrations open no connection of their own, and verify the copy before they touch the live database", () => {
+    for (const file of [resolve(REPO, "src/host/agent-driven/personal-template-schema.ts"),
+      resolve(REPO, "src/host/agent-driven/research-template-schema.ts")]) {
+      const source = sourceOf(file);
+      // The migration modules own no connection at all: the authority does.
+      expect(databaseConnections(source)).toEqual([]);
+      expect(source).toContain("from '../projects/sealed-backup-authority.js'");
+      // The sealed copy is verified before the transaction opens, so a refused copy leaves
+      // the live database unmigrated.
+      const verified = source.indexOf("verifySealedBackup(");
+      const transaction = source.indexOf("BEGIN IMMEDIATE");
+      expect(verified).toBeGreaterThan(-1);
+      expect(transaction).toBeGreaterThan(-1);
+      expect(verified).toBeLessThan(transaction);
+    }
   });
 
   it("7. EngineProjection is still a read-only projection with no persistence", () => {

@@ -1,0 +1,29 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/media/personal-outline-plan.test.ts",
+      "tests/agent-driven/media/preflight.test.ts",
+      "tests/agent-driven/integration/personal-production-delivery.test.ts"
+    ],
+    "exit": 0,
+    "sha256": "bad047b4abc706e1d966cb32c5e719cfe8314a4b66a316b2c9e38b97b6ab4b5c"
+  }
+]

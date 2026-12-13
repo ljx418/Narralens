@@ -85,6 +85,31 @@ describe("M4A-P01: the adapter reports every node it could not map", () => {
       expect(await problemsFor(doc(box))).toContain(`${OPENFILM_PROJECTION_PROBLEM_PREFIX}CLIP_UNMODELED_FIELD:page:box`);
   });
 
+  it("recovers pinned millisecond-normalized 30fps boundaries without adding the 2490th frame",async()=>{
+    const p=await projectionFor({...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[
+      {id:'first',src:'scenes/shot-001.html',at:0,time:[0,21.033]},
+      {id:'next',src:'scenes/shot-001.html',at:21.033,time:[0,34.2]},
+      {id:'third',src:'scenes/shot-001.html',at:55.233,time:[0,11.767]},
+      {id:'last',src:'scenes/shot-001.html',at:67,time:[0,15.967]},
+    ]}]});
+    expect(p.frame_count).toBe(2489);
+    expect(p.clips.map(c=>c.frame_range)).toEqual([
+      {start_frame:0,end_frame_exclusive:631},{start_frame:631,end_frame_exclusive:1657},
+      {start_frame:1657,end_frame_exclusive:2010},{start_frame:2010,end_frame_exclusive:2489}]);
+    const off=await projectionFor({...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[
+      {id:'off',src:'scenes/shot-001.html',at:10.01,time:[0.01,1.01]},
+      {id:'outside-grid',src:'scenes/shot-001.html',at:0.034,time:[0.034,1.034]},
+    ]}]});
+    expect(off.clips[0]!.frame_range).toEqual({start_frame:300,end_frame_exclusive:331});
+    expect(off.clips[1]!.source_frame_range).toEqual({start_frame:1,end_frame_exclusive:32});
+    // The pinned millisecond representation cannot distinguish a literal .033
+    // from a serialized 1/30; both canonically represent frame1 at this boundary.
+    const millis=await projectionFor({...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[
+      {id:'millis',src:'scenes/shot-001.html',at:0.033,time:[0,0.967]},
+    ]}]});
+    expect(millis.clips[0]!.frame_range).toEqual({start_frame:1,end_frame_exclusive:30});
+  });
+
   it("recovers native frame-grid decimals without inventing overlaps or expanding the source",async()=>{
     const p=await projectionFor({...CLEAN,tracks:[{attrs:{'data-track':'picture'},clips:[
       {id:'first',src:'scenes/shot-001.html',at:0,time:[0,130/30]},

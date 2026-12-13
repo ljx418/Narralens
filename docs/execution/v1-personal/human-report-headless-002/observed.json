@@ -1,0 +1,104 @@
+{
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "tested_report_state": "IMPLEMENTING_NOT_V1_READY",
+  "human": "NOT_RUN",
+  "scope": "report rendering/media metadata/feedback export automation only",
+  "headless": true,
+  "muted": true,
+  "desktop": {
+    "title": "Narralens · 个人V1验收",
+    "status": "IMPLEMENTING_NOT_V1_READY\n本页汇总自动开发证据；声音、内容与创作质量由你实际审看。当前人验：NOT_RUN。",
+    "width": 1414,
+    "scrollWidth": 1399,
+    "videos": [
+      {
+        "duration": 95.833333,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      },
+      {
+        "duration": 95.833333,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      },
+      {
+        "duration": 109.7,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      },
+      {
+        "duration": 109.7,
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true
+      }
+    ],
+    "missingImages": []
+  },
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "feedback": {
+    "format": "narralens.personal-human-review@1",
+    "recorded_at": "2026-11-30T19:05:32.091Z",
+    "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+    "checks": [
+      {
+        "step": 1,
+        "label": "通过启动图标进入原工作台，能找到两个真实工程",
+        "confirmed": true
+      },
+      {
+        "step": 2,
+        "label": "完整观看首片：旁白意思清楚，中文正确，声音连续且可听清",
+        "confirmed": false
+      },
+      {
+        "step": 3,
+        "label": "字幕能读完且排版清楚，AI概念素材有标识，实拍来源可辨",
+        "confirmed": false
+      },
+      {
+        "step": 4,
+        "label": "第二主题内容、旁白及画面与第一主题不同，时长为60–180秒",
+        "confirmed": false
+      },
+      {
+        "step": 5,
+        "label": "请Agent在同一工程修改一处概念文字或字幕，在工作台看真实候选后确认",
+        "confirmed": false
+      },
+      {
+        "step": 6,
+        "label": "概念/字幕修改与单镜素材替换均各只前进一次revision；旁白保留，原工程版本及旧成片可核对",
+        "confirmed": false
+      },
+      {
+        "step": 7,
+        "label": "载入已保存版本后能选中独立镜头，界面展示的版本与新Snapshot一致",
+        "confirmed": false
+      },
+      {
+        "step": 8,
+        "label": "关闭再启动后工程、已保存内容与交付仍存在",
+        "confirmed": false
+      },
+      {
+        "step": 9,
+        "label": "工作流展示真实待批/生成/采用/导出状态，系统面板状态与实际相符",
+        "confirmed": false
+      }
+    ],
+    "notes": "HEADLESS QA ONLY, NOT USER APPROVAL",
+    "conclusion": "USER_TO_DECIDE"
+  },
+  "state": "REPORT_HEADLESS_QA_PASS_NOT_HUMAN_ACCEPTANCE"
+}

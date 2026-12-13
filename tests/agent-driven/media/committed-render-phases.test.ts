@@ -566,6 +566,23 @@ describe("publishing from the encoded and inspected bytes", () => {
       .rejects.toMatchObject({ code: "QC_DISPOSITION_MISSING" });
   });
 
+  it("publishes the output-space advisory and keeps it visible in the package", async () => {
+    const built = await harness({ label: "phase-publish-space-advisory" });
+    const encoded = await built.phases.prepareEncoded(requestFor(built));
+    const qc = await built.phases.inspectEncoded({ request: deliveryRequestFor(built), encoded });
+    const advisory: QCItem = { id: "output_space", status: "warn", reason: "the staging area has 1500 MiB free", evidence_ref: null };
+    const content = { ...qc, qc_items: [...qc.qc_items, advisory] };
+    const withAdvisory: QcReceiptV1 = { ...content, receipt_digest: phaseReceiptDigest(content) };
+
+    const published = await built.phases.publishValidated({
+      request: deliveryRequestFor(built, 1, []),
+      encoded,
+      qc: withAdvisory,
+    });
+    expect(published.package_receipt.manifest.qc).toContainEqual(advisory);
+    expect(published.package_receipt.manifest.qc.some((item) => item.id === "qc_disposition")).toBe(false);
+  });
+
   it("publishes a warned inspection when the decision is recorded", async () => {
     const built = await harness({ label: "phase-publish-warn-ok" });
     const encoded = await built.phases.prepareEncoded(requestFor(built));

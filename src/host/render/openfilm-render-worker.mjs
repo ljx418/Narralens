@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync, writeFileSync, mkdirSync, lstatSync, realpathSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync, mkdirSync, lstatSync, realpathSync, linkSync, copyFileSync, rmSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
+import { spawnSync } from "node:child_process";
 import { register } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -186,6 +187,15 @@ async function main() {
     if(realpathSync(stagingRoot)!==resolve(stagingRoot)||realpathSync(projectRoot)!==resolve(projectRoot))reject('STAGING_ROOT_REJECTED','native staging must be canonical');
     mkdirSync(privateHome,{mode:0o700});process.env.OPENFILM_HOME=privateHome;process.env.OPENFILM_NO_UPDATE_CHECK='1';
   }catch(error){reject('NATIVE_HOME_UNAVAILABLE','the private native metadata root could not be created');}
+  let checkpoints, checkpointSource;
+  const checkpoint=request.checkpoint;
+  if(checkpoint!==undefined&&(checkpoint===null||typeof checkpoint!=='object'||Object.keys(checkpoint).sort().join(',')!=='root,segment_frames'||typeof checkpoint.root!=='string'||!isAbsolute(checkpoint.root)||!Number.isSafeInteger(checkpoint.segment_frames)||checkpoint.segment_frames<1||checkpoint.segment_frames>1800))reject('CHECKPOINT_CONFIGURATION_INVALID','invalid native checkpoint configuration');
+  const checkpointed=checkpoint!==undefined&&fps===30&&Number.isSafeInteger(request.frame_count)&&request.frame_count>checkpoint.segment_frames&&projectRoot!==stagingRoot;
+  if(checkpointed){
+    roots.push([checkpoint.root,'<native-cache>']);
+    try{checkpoints=await import(new URL('./native-render-checkpoints.mjs',import.meta.url));checkpointSource=checkpoints.sourceClosure(projectRoot);}
+    catch(error){reject('CHECKPOINT_SOURCE_UNAVAILABLE',String(error?.message??'source closure unavailable'));}
+  }
   const mediaPolicy = await import(new URL("./media-process-policy.mjs", import.meta.url));
   mediaPolicy.installMediaProcessPolicy();
 
@@ -283,13 +293,31 @@ async function main() {
     if(plan!==undefined){
       if(plan.format!=='narralens.native-draft-plan@1'||plan.timing_basis!=='storyboard_plan'||plan.fps?.num!==30||plan.fps?.den!==1||!Array.isArray(plan.storyboard?.shots))throw new Error('invalid planned native subtitle facts');
       const lines=[];let frame=0;
+      const independent=plan.storyboard.subtitle_cues;
+      const coverage=new Map();
       for(const shot of plan.storyboard.shots){
         if(!Number.isSafeInteger(shot.duration_frames)||shot.duration_frames<=0||typeof shot.caption!=='string')throw new Error('invalid planned cue interval');
         const startMs=Math.round(frame*1000/30);frame+=shot.duration_frames;
         if(!Number.isSafeInteger(frame))throw new Error('invalid planned frame total');
-        if(shot.caption)lines.push({text:shot.caption.replace(/\s+/g,' ').trim(),startMs,endMs:Math.round(frame*1000/30)});
+        const previous=coverage.get(shot.paragraph_id);
+        if(previous&&previous.end!==frame-shot.duration_frames)previous.contiguous=false;
+        coverage.set(shot.paragraph_id,{start:previous?.start??frame-shot.duration_frames,end:frame,contiguous:previous?.contiguous??true});
+        if(independent===undefined&&shot.caption)lines.push({text:shot.caption.replace(/\s+/g,' ').trim(),startMs,endMs:Math.round(frame*1000/30)});
       }
       if(frame!==request.frame_count)throw new Error('source frame count does not match the planned native film');
+      if(independent!==undefined){
+        if(!Array.isArray(independent)||independent.length<1||independent.length>512||plan.storyboard.shots.some(s=>s.caption)||!Array.isArray(plan.script?.paragraphs))throw new Error('invalid independent native subtitle facts');
+        const ids=new Set(),texts=new Map();let previousEnd=0;
+        for(const cue of independent){
+          if(!cue||Object.keys(cue).sort().join(',')!=='cue_id,end_frame,paragraph_id,start_frame,text'||typeof cue.cue_id!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(cue.cue_id)||ids.has(cue.cue_id.toLowerCase())||typeof cue.text!=='string'||!cue.text.trim()||cue.text.length>2000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff]/u.test(cue.text)||!Number.isSafeInteger(cue.start_frame)||!Number.isSafeInteger(cue.end_frame)||cue.start_frame<previousEnd||cue.end_frame<=cue.start_frame||cue.end_frame>frame)throw new Error('invalid independent native subtitle interval');
+          const span=coverage.get(cue.paragraph_id);
+          if(!span?.contiguous||cue.start_frame<span.start||cue.end_frame>span.end)throw new Error('independent native subtitle crosses its paragraph');
+          ids.add(cue.cue_id.toLowerCase());previousEnd=cue.end_frame;
+          texts.set(cue.paragraph_id,(texts.get(cue.paragraph_id)??'')+cue.text);
+          lines.push({text:cue.text.replace(/\s+/g,' ').trim(),startMs:Math.round(cue.start_frame*1000/30),endMs:Math.round(cue.end_frame*1000/30)});
+        }
+        if(plan.script.paragraphs.some(p=>typeof p.text!=='string'||!texts.has(p.paragraph_id)||texts.get(p.paragraph_id).replace(/\s+/g,'')!==p.text.replace(/\s+/g,'')))throw new Error('independent native subtitles changed the script');
+      }
       let expected=[];
       if(lines.length){
         const voice=nativeDoc.tracks.flatMap(track=>track.clips).find(clip=>clip.id==='narration');
@@ -328,7 +356,53 @@ async function main() {
   const started = Date.now();
   let result;
   try {
-    result = await renderModule.render([renderPath], options);
+    if(!checkpointed)result = await renderModule.render([renderPath], options);
+    else{
+      const lease=checkpoints.acquireCheckpointLease(checkpoint.root,[stagingRoot,upstreamRoot]);
+      const work=resolve(stagingRoot,'native-checkpoint-work');
+      const identity={version:1,source_digest:checkpointSource.digest,native_entry:nativeEntry,frame_count:request.frame_count,width,height,fps,
+        options:{samples:options.samples,shutter:options.shutter,format:options.format},
+        pin:{worker:pin.worker_sha256,modules:pin.loaded_module_sha256,guard:pin.guard_module_sha256},runtime:(()=>{try{return checkpoints.nativeRuntimeIdentity(upstreamRoot);}catch{throw Error('CHECKPOINT_RUNTIME_UNAVAILABLE');}})()};
+      const measure=(path,frames,silent)=>{
+        const probe=spawnSync('ffprobe',['-v','error','-err_detect','explode','-threads','1','-count_frames','-show_streams','-of','json',path],{encoding:'utf8',timeout:120000,maxBuffer:1048576,windowsHide:true});
+        if(probe.error||probe.status!==0||probe.stderr.trim())throw Error('CHECKPOINT_VIDEO_DECODE_FAILED');
+        const streams=JSON.parse(probe.stdout).streams,video=streams.filter(s=>s.codec_type==='video');
+        if(video.length!==1||video[0].codec_name!=='h264'||video[0].width!==width||video[0].height!==height||video[0].r_frame_rate!=='30/1'||Number(video[0].nb_read_frames)!==frames||silent&&streams.some(s=>s.codec_type==='audio'))throw Error('CHECKPOINT_VIDEO_FACTS_DIFFER');
+      };
+      try{
+        const cache=new checkpoints.NativeSegmentCache(lease,identity);
+        const shared=await import(pathToFileURL(resolve(upstreamRoot,'packages/openfilm/src/shared.mjs')).href);
+        result=await checkpoints.renderNativeSegments({cache,frames:request.frame_count,segmentFrames:checkpoint.segment_frames,work,
+          verifySource:()=>checkpoints.verifySourceClosure(projectRoot,checkpointSource),
+          renderRange:async(path,range)=>{
+            const rendered=await renderModule.render([renderPath,`${range.from/fps}-${range.to/fps}`],{...options,out:path,silent:true,onProgress:()=>{}});
+            if(mediaPolicy.nativeOutputProblems(rendered).length)throw Error('CHECKPOINT_NATIVE_CONTENT_INVALID');
+          },
+          verifyRange:async(path,range)=>measure(path,range.to-range.from,true),
+          onProgress:event=>process.stderr.write(JSON.stringify(event)+'\n'),
+          finish:async(parts)=>{
+            // Names beside the list avoid path quoting/injection in FFmpeg concat.
+            const names=[];
+            for(let i=0;i<parts.length;i++){
+              const name=`part-${i}.mp4`,target=resolve(work,name);
+              try{linkSync(parts[i],target);}catch(error){if(error?.code!=='EXDEV')throw error;copyFileSync(parts[i],target);}
+              names.push(`file '${name}'`);
+            }
+            const list=resolve(work,'list.txt'),video=resolve(work,'video.mp4');writeFileSync(list,names.join('\n')+'\n',{flag:'wx',mode:0o600});
+            await shared.ffmpeg(['-f','concat','-safe','0','-i',list,'-c','copy',video]).done;
+            // Exactly the original whole-film audio semantics, once, without segment AAC padding.
+            const probe=await shared.open(renderPath,{root:projectRoot});let clips;
+            try{clips=await shared.filmSound(probe,0);}finally{await probe.close();}
+            const tag=['-bsf:v','h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0'];
+            if(clips.length){
+              const audio=resolve(work,'sound.m4a');await shared.mix(clips,request.frame_count/fps,audio,options.format.audio);
+              await shared.ffmpeg(['-i',video,'-i',audio,'-map','0:v','-map','1:a','-c','copy',...tag,'-movflags','+faststart',outPath]).done;
+            }else await shared.ffmpeg(['-i',video,'-c','copy',...tag,'-movflags','+faststart',outPath]).done;
+            measure(outPath,request.frame_count,false);
+            return {out:outPath,lines:[`native checkpoint render: ${request.frame_count} frames; original upstream ranges and whole-film audio`]};
+          }});
+      }finally{rmSync(work,{recursive:true,force:true});lease.close();}
+    }
     const problems = mediaPolicy.nativeOutputProblems(result);
     if (problems.length > 0) throw new Error("native content validation failed");
   } catch (error) {
@@ -351,6 +425,12 @@ async function main() {
     stage: { w: stage.w, h: stage.h },
     scale: factor,
     elapsed_ms: Date.now() - started,
+    // The identity of the tools that REALLY produced this render. Both the ordinary
+    // path and the checkpoint path arrive here, and the list is whatever the policy
+    // observed at the launches themselves — never the install tree, never a version
+    // banner, never the checkpoint key. A render that was served entirely from the
+    // cache launched no browser, and therefore has no browser in this list.
+    tools: mediaPolicy.observedToolIdentities(),
   });
   process.exit(0);
 }

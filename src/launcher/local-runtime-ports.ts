@@ -52,7 +52,8 @@ export class LocalRuntimePorts implements InstanceDiscoveryPort,InstanceLaunchPo
   const child=spawn(process.execPath,['--import',loader,resolve('src/host/agent-driven/start-runtime.ts'),this.config.root,this.config.vendor,this.config.port],{stdio,env:process.env});
   this.#child=child;
   this.#exit=new Promise(r=>{child.once('error',()=>{this.#spawnFailed=true;r({code:1,signal:null});});child.once('exit',(code,signal)=>r({code,signal}));});
-  const deadline=Date.now()+25000;
+  // Importing the pinned engine on a cold WSL mount can exceed 25 seconds.
+  const deadline=Date.now()+90000;
   while(Date.now()<deadline){
    if(this.#interrupted)throw new Error('RUNTIME_START_CANCELLED');
    if(this.#spawnFailed||child.exitCode!==null||child.signalCode!==null)throw new Error('RUNTIME_PROCESS_TERMINATED');

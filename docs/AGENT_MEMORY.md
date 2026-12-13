@@ -1,6 +1,40 @@
+<!-- UNIFIED-NL-20261202 -->
+> **唯一开发编号已整改**：以[NL顺序编号规范](process/14_PROJECT_NUMBERING_SPEC.md)和`docs/process/project-plan.json`为准。V1剩余为NL-001..007，当前NL-001；旧IT/M/Wave/PROC仅历史别名，禁止据其新派工。此前“沿用17个IT作为当前编号”已由用户本次要求覆盖；需求/合同/case及封存证据编号不改。
+
+<!-- CHAT-TO-VIDEO-20261202 -->
+> **2026-12-02 执行入口已统一**：[当前三节点计划](execution/chat-to-video-v1/PLAN.md)与docs/process/project-plan.json/chat_to_video_delivery优先。V1为“便携聊天总结Skill→结构化内容包→自动制作→工作台审改/再导出”，沿用17个IT编号。
+> 下文仅作历史范围/证据参考；旧排程、旧窗口、人工录音前置和过时状态不再驱动新任务。研究不再扩大，已证底座复用；返修独审/新声音依赖/架构rule13仍未签通过。本轮仅文档。
+
+## 2026-11-30 最新授权：方案A，Codex直接实施个人V1
+用户明确批准方案A，并准许直接使用Codex终端开发直到完成V1。这是本次429后的明确Codex接手许可，覆盖下方历史“Claude默认实施/仅文档/等待恢复”文字。
+MAIN Codex可负责计划、代码、接线与自验证；领域Codex按需，未参与实现的Codex作阶段独立审查。原Claude ctx_6e769a6b50ab已经stopped/ptyKilled，保持停止，不恢复或重试429。保全六路径WIP和全部原始证据。
+以PRD v1.4个人60–180秒大纲驱动旁白混合素材片、工作台审片修改、再导出与第二主题为主线。PROC0通用完善后置V2、DEFERRED_NOT_PASSED，不启动079，不使用未接受runner/checker出片；首批核实际调用、必要缺陷及下载/配音/Comfy两模板可用性，不绕过实际工程/进程风险。
+同源一次一个writer；测试占用输入时不改源；headless静音。新费用/外传/模型下载、关键内容或高风险路线仍需适用授权；只在真实阻塞/必要人工决定/最终V1人验入口停。不代签人验，不进V2/V3。当前权威文件：Narralens/docs/process/03_TEAM_AND_OWNERSHIP.md、11_V1_EXECUTION_SPEC.md、06_NEXT_GOAL.md与docs/execution/v1-personal/NEXT.md。
+
+
+## 2026-11-30 ClaudeCode窗口管理常设授权
+
+用户明确授权MAIN自行管理本工作目录（/mnt/c/workspace/videoworkline）及所属工作区内的ClaudeCode窗口，包括派生、启动、停止、删除/释放窗口和所属资源清理，后续不重复请求窗口管理授权。使用Orca精确Task/Dispatch/terminal身份及受保护停止；存活无法核验时可直接请求停止，只有回执确认停止后才恢复同一任务或派生替代writer，不能把超时当退出；stop_unknown按工具指示核查，不盲目重复停止或双写。保留实际回执和唯一writer关系，窗口删除不等于删除源码、用户数据、未提交改动、原始证据或冻结合同。
+
+此授权仅消除窗口管理的重复询问，不自动扩大开发范围、测试许可、付费/外传或工作区数据删除权限。ClaudeCode新429仍立即停止实现并保全；没有针对该次的明确恢复/接手指令，不自动重试、重启绕过、换供应商或由Codex接写。普通非429服务端错误可在确认旧writer停下、保留现场后由MAIN自主恢复同一任务。
+
+> 2026-11-23 已批准个人V1目标。执行划分见docs/process/10_V1_EXECUTION_PLAN.md，具体多Agent职责见03_TEAM_AND_OWNERSHIP.md，长程流程以11_V1_EXECUTION_SPEC.md优先；旧多层/全矩阵前置不再默认适用。当前只交计划/spec/goal，未恢复429实现；仅在用户提交明确恢复goal后启动。
+
+> 2026-11-23 最新范围：PRD v1.4 / docs/process/09_VERSION_SCOPE.md优先。V1为个人60–180秒创作、审片修改、再导出与重复制作；V2效率/服务完善；V3长片/风格/通用产品。旧完整V1/全部矩阵文字为历史范围，不作新V1全量前置；旧Gate不改签。仅文档，429未恢复。
+
+## 2026-11-23 统一项目编号（当前优先）
+
+用户要求旧计划与大纲驱动目标合并，唯一主清单docs/process/project-plan.json、可读计划02_REMAINING_PLAN.md。只用原17个IT工作包，AD-S阶段、AD-T验收；PROC-0/R6/R7/R8/NEXT按统一清单挂原包，历史证据ID不改。OF阶段退历史；首片仍A-EXIT/AD_SHORT_FILM_READY，IT-B02..05必要子范围前移但不关闭完整B。20–35日未计底层，不作总工期，IT-P02核查后统一重估。原NEXT开工门与当前429暂停不解除，仅修文档。
+
+## 2026-11-23 目标重对齐：仅文档（优先于旧排序）
+
+用户已确认：大纲驱动、旁白为主的混合素材制作；近期60–180秒中文完整审片粗剪，首轮就接真实下载/配音/已有Comfy生图及视频。PRD已改v1.3，入口docs/outline-first-v1/00_READ_FIRST.md。OF-0依赖核查→OF-1真实制作链→OF-2可编辑工程/双导出→OF-3双主题人工验收。先事实依赖裁决再决定PROC0/R6后置，未豁免安全/旧编号，不以目标图当实现。完整V1长片P0/P1/NFR保留。当前本轮只文档，不恢复新429停工的task_e1b1c23b0218或Codex接写。
+
 ## 2026-11-23 新429停工检查点（当前优先）
 
 Claude task_e1b1c23b0218 / ctx_047f5eb75dc0 因Token Plan 429停工，官方worker-stop已确认exited、窗口released。五源码+两OWN报告部分返修，未验收，不自动重试/重启/换供应商/Codex接写。最新检查点canonical docs/process/proc-0/l2-consolidated-repair/implementation/NEW_429_STOP/STOP_CHECKPOINT.json；C01..08未完整闭环，012尚未签发，L3/R6未开始。须用户对本次新429明确恢复后再核当前字节并续同Task。
+
+保全补记：实际WIP提交8f309a5d4e52a05b51c576b144426c7a307852b7已推送origin/agent-driven/main-a-integration，提交后W工作树clean；不代表测试/外审通过。源码停止状态以紧接本段的最新429章节为准。
 
 ## 2026-11-20 最新429停工（覆盖旧恢复/实施许可）
 
@@ -8,7 +42,69 @@ ClaudeCode本次新429 Token Plan用量上限，窗口原自动重试attempt8/10
 停在PROC0 l2-repair-002（局部var根修正与反例），正在更新OWN报告，尚无freeze006；源为未验收WIP。最后实际B1/005 inner1/outer1/observer2 CLEAN零漂移，B2/B3未跑，新root修正与新反例未跑。完整checkpoint见docs/process/proc-0/implementation/l2-repair-002/NEW_429_STOP/STOP_CHECKPOINT.json与interrupted-source；OWN可能未完成/旧摘要，不当交还。
 只有此新429之后用户再次明确恢复/接手才能继续；自动goal续轮与旧额度恢复批准无效。当前仅保全与必要安全清理，不做后续文档开发/代码/测试。目标未完成，不把停工称通过。R7条件设计已DOC_CONDITIONAL_READY但实施仍未放行；完整goal依旧PROC0→R6→真实验收→R7/R8冻结→NEXT重锚后停。
 
+## 2026-11-20 最新：005 B1真实失败，已发小范围WRITE002
+
+原Claude question msg_b88a06ea3fe5确认B1/005原调用已结束，MAIN独立核原六SHA与actual wait sidecar：inner1/outer1、observer自身2、CLEAN、无源漂移；30tests=4pass/19fail/7errors，B2/B3未跑无claim。19+7主要被同一入口拒绝遮蔽，不能声称其底层语义已验证。此前短暂无原件/无采样进程的观察已被完整终局事实更新，不再按未知在途处理。
+共同根因由MAIN与原实施者各自从代码核实：runner与checker的project_artefact_root及runner release expected_prefix漏var，错误拼project/process-admission；合同/fixture正确是project/var/process-admission。不能改fixture迁就错误实现。完整失败及source5、OWN-at-capture、sidecar在docs/process/proc-0/implementation/bootstrap-005/MAIN_FAILED_CAPTURE_VERIFICATION.json与failed-source保留，原recorder六件套不动。
+已正式reply msg_4c4bb88e9bad发同Task task_1e803fda402b / ctx_ab2f1ac4c732的WRITE_ONLY小修票implementation/l2-repair-002/RELEASE.json SHA8e91373e1d2d550f17ff857ba6b155b0a1edb9089ae229c9da0cac2ea8fad79f。只许两工具局部统一var根+两direct test对应回归；helper与其余652源/保护项不改、不重写全文件。当前source_frozen=false、唯一writer原Claude；无运行许可。完成后ask MAIN新freeze，才发全新006原FIRST三门，不复用005。新429即停、不自动重试/换供应商/Codex接写。R6/L3仍未放行，完整goal未完成。
+
+## 2026-11-20 最新：bootstrap005纯测试已精确释放
+
+Claude Task task_1e803fda402b / ctx_ab2f1ac4c732通过Orca question msg_aa861c7b1d46明确代码准备完成并停止写入，5源码摘要与实际匹配。MAIN静态核5AST、其余651源与保护项均未改、实际扫描656、未见本项目原recorder在途；新票docs/process/proc-0/implementation/bootstrap-005/RELEASE.json SHA75350607e4fd4ca44bed65524d9adb63d3e850bf21a19befd181ad213128c0cd，PRECHECK.json有事实。已正式reply msg_31c8456a4bba，原owner只准用既有MAIN observe-first.py串行B1/B2/B3（原recorder FIRST）。新basename proc0-l1-admission-005 / proc0-l1-handoff-005 / proc0-l1-checkself-005，run_id proc0-l1-005-b1/b2/b3。旧002等不覆盖，OWN文字里的旧bootstrap002标签不作授权。
+当前source_frozen=true，源码writer=NONE，Claude仅运行获准pure mock并在实际命令结束后更新OWN文字。任何非0/缺件/漂移/UNKNOWN立即停剩余，用ask报MAIN；未核真实结束不得改输入，红灯后也须新WRITE票。MAIN不运行冲突验证、不改W/Git，不假定三门已经执行。L3/helper/newrunner实际调用/R6/产品仍NOT_RELEASED；新429立即停，不自动重试接写。
+R7条件文档已DOC_CONDITIONAL_READY，记录见MAIN_CONDITIONAL_DOCUMENT_ACCEPTANCE.json，接受R6后再重锚，不提前实现。完整goal继续全链，未完成。
+
+## 2026-11-20 R7条件文档已独立闭环
+
+独立ctx_781a69cf54d5已worker_done msg_8aec57846bd9 DOC_CONDITIONAL_READY：D03/D05闭合，D01/D02/D04复用rev2结论。MAIN已核rev3全部6输入实际SHA等于起止记录，原35ID/NOT_RUN保持，正式条件文档回执docs/process/r7-design/MAIN_CONDITIONAL_DOCUMENT_ACCEPTANCE.json。不再无差别重审已核不变部分；取得R6实际接受commit后只重锚责任引用/parent事实来源/受影响私有caller和验收票。R7没有实现/runtime票。后续不要把旧REQUEST_CHANGES当当前未修，不要把本结论当R7_PLAN_READY/产品PASS。
+Claude工具修订仍Task task_1e803fda402b / ctx_ab2f1ac4c732唯一writer；最后真实窗口在分块完成checker与selftest fixture，未交源码冻结、未获测试票，无新429已报。MAIN不改W源码/Git，不运行测试，待其ask后新pin。完整goal继续PROC0→R6→实际验收→R7/R8→NEXT，旧失败保留。
+
+## 2026-11-20 R7条件文档修订并行检查点
+
+独立R7文档预审ctx_2449bae945d3已worker_done msg_50f3a95c2c19 REQUEST_CHANGES，五项R7-D01..D05真实缺口；MAIN已按实际产品caller补candidate/PRIVATE_SEAMS_REV2.md并同步架构/验收/原35case map/MAIN裁决，旧版history/before-independent-revision-001保留。具体为draw调用前opaque attempt及真实parent、未交付PRE/POST acquisition、未发布/未注册根回滚、原operation/队列/新拒绝三类、最终mint/activate/consume/release同步可见性。R7仍没有实施票，35项均NOT_RUN，不签PLAN_READY。
+已官方send新独立增量复核Task task_d258efa814e1 / Dispatch ctx_7b27d06de6bf / term_94bdf24bdd1425090ae114cf53365920；输出docs/process/r7-design/independent-review-rev2/。旧审查原件不动。仅条件文档、与Claude工具五文件隔离。
+Claude Task task_1e803fda402b / ctx_ab2f1ac4c732仍工具修订唯一writer；当前source_frozen=false，旧25/24/28与packet004只对历史9c候选有效，当前修订尚NOT_RUN。MAIN不能改W/Git或运行源码测试。等待其ask冻结后再给原recorder FIRST票；L3/helper/R6仍未放行。目标全范围索引docs/process/GOAL_COMPLETION_INDEX.json已与原35、NEXT计划28逐集合核，不是验收结论。新429即时停规则不变。
+
+## 2026-11-20 PROC0 L2修订最新检查点
+
+独立L2 ctx_bf6e8d803270实际worker_done msg_52a408475e4c：REQUEST_CHANGES，3 BLOCKER/4 MAJOR/2 MINOR；原件docs/process/proc-0/l2-review/三文件不得覆盖。已由MAIN合并接受L2-01..09并写CONTRACT rev4 §7（项目固定authority、Popen后finally wait、身份缺证UNKNOWN、路径先核后读、完整slot与terminal提交证明等），不减少16case。原W候选9c2f6237与历史失败/003/004保持。B文档检查点aa2de37、W9c2f6237均已push各自开发分支，未合main。
+原Claude通过官方send重新派生可见窗口term_8ce0fd38495e75583c94e69607edc5da，新Task task_1e803fda402b / Dispatch ctx_ab2f1ac4c732。已发WRITE_ONLY精确票docs/process/proc-0/implementation/l2-repair-001/RELEASE.json，SHA48fc472720140e62e1587ed87729b6df55f9a8898552f79fd3dfd9014437985f；发送回执WRITE_TRANSPORT.json，msg_8ba4f7196c0d。允许五工具/测试文件与指定OWN_L2两个新报告；其他651 source+保护项不可改。MAIN不再写W、运行测试或Git；待Claude ask已准备代码时MAIN只读核范围、冻结新pin再给原observer B1/B2/B3。当前新wrapper/helper/真实L3/R6仍NOT_RELEASED。新429即时停规则不变，不自动retry或接写。完整goal仍PROC0→R6→真实C09/17+ISO18→R7/R8→NEXT重锚后停。
+
+## 2026-11-20 04:45 UTC 最新检查点
+
+PROC0 L1三门与实际16case交还包004已核0/CLEAN/零漂移；工具候选W 9c2f6237f997c27e3f2d013fec48107a56f862ba已显式提交，656实际源逐Git blob同源证明。Claude task_d0bbeef5f54f已settled，源码writer=NONE。独立L2 Orca ctx_bf6e8d803270 / task_4103d51533cb / term_11a757f5-55ac-4dcd-8280-50bfd8bf95ac已启动，仅只读审查，回执docs/process/proc-0/l2-review/START_TRANSPORT.json。等待Orca交还，不轮询；未允许L3/helper/R6真实运行，PROC0/R6/N1N2均未完成。新429停工规则不变。
+
 <!-- CURRENT_N1N2_EXECUTION_CHECKPOINT_START -->
+
+### 合并候选bootstrap-003已放行，等真实三门
+repair-002统一7处str/Path并加self_test direct正控恢复；MAIN另发现inner argv[0]误作outer Python导致原R6 corepack/node无法运行，已给原Claude repair-003修fixed OUTER_INTERPRETER及corepack/node pure mock，未增加实际R6许可。ask msg_b728f2ebbbdb五新SHA已核、656实际源/保护项一致、无recorded在途，bootstrap-003票SHA5cd157511a0e4888383835b57563cf842e65427848386956c8632459a3e39a92按同observer原recorded FIRST串行B1/B2/B3，capture全003。当前W源码冻结，实际helper/newrunner/R6均未放行；任何非0或UNKNOWN停并ask，不自行改源重跑。L1全交还后MAIN收回writer显式路径提交真实工具候选，独立L2要绑定实际commit及raw capture.same-source（保留capture当时HEAD/dirty事实）；L2任务准备docs/process/proc-0/L2_REVIEW_TASK_DRAFT.md。PROC0/R6/N1N2等均未完成，新429仍停不接手。
+
+
+### bootstrap-002 B1/B2通过，B3夹具红灯；repair-002 WRITE_ONLY
+MAIN核三capture六件套与sidecar：B1/B2=23/23、inner/outer0、CLEAN；B3=1/1、CLEAN，全部零输入漂移。B3 self_test outer_mismatch因captures路径是str却.read_text抛AttributeError，是夹具未到目标断言，不当语义负例。MAIN逐7同类点诊断，原五源去重快照与原件摘要在bootstrap-002/MAIN_CAPTURE_VERIFICATION.json。ask msg_1d9fe5d084e4→reply msg_b9f1018c0a9d，repair-002/RELEASE SHA3b02dd0d0f6d03919b4768024804ab1f013b69e20f433d5fed7835dbaaf3ca10仅checker+handoff-test+OWN：统一I/O Path边界、JSON仍字符串、finally restore和每负例正控复原、B2加真实self_test调用。未准任何新测试，等新两SHA发bootstrap-003，旧002不得重用。
+R7 ctx_2d51b207e372已worker_done msg_63c5aabf3da1，四稿含35原ID全NOT_RUN。MAIN复核38摘要，37当前不变，仅实时00_STATE随MAIN进展变化，原INPUTS不覆盖；MAIN条件架构裁决和差异在docs/process/r7-design/MAIN_*。须R6真实接受commit后核私有parent disposition再冻结，R7未释放。原Claude唯一源码writer，新429立即停不接手。
+
+
+### PROC-0首轮B1真实红灯保全；R7文档并行
+B1 proc0-l1-admission-001实际21项20绿1红，inner/outer1、source_changed/added空、原组CLEAN，MAIN逐六摘要核实。旧五源备份bootstrap-001/failed-source，FAILED_CAPTURE_INDEX保存，B2/B3未执行。ask msg_d4ca6183ac3d→reply msg_2b968d932ec7，repair-001/RELEASE SHA518fa9402ff55cc1fe75c08741e9a7576d96dd2da75f0a3c8e74920dee6508ee只原Claude修runner/admission/handoff三文件与OWN，先修真实command_id与精确case/command/capture/run匹配，旧fixture也须合法run-b授权且保原断言，加错slot负控；物理CLEAN不因授权缺失伪UNKNOWN。无测试许可，新freeze后MAIN才重绑bootstrap-002。
+为避免等待，用户批准的领域Codex分工用于R7只读设计：ctx_2d51b207e372/task_770e8615d940/term_2a6d1e06-5ae9-49af-a866-dc188cb42b60，仅写docs/process/r7-design/candidate四稿，不改源/测试/Git/运行。R6通过前R7仍DRAFT_NOT_RELEASED。两任务都用run_399f9dd3ce5a，等待Orca消息，不重复启动。新429停原Claude不接手。
+
+
+### PROC-0修正后656输入冻结，L1 FIRST已具名释放
+ask msg_b7e06c09362a五SHA已核实际相同；保护项无变、无recorded在途，W HEAD9bde8c4不变。票docs/process/proc-0/implementation/bootstrap-001/RELEASE.json SHA0cc9e8ce8cc538ac33895be45e70e963124f016688c978c17356b732df465761。原Claude同ctx_8dca63a0061d/task_d0bbeef5f54f按B1(admission)/B2(handoff)/B3(checker self-test)串行原recorder FIRST；MAIN一次性observer仅保存原Popen wait/源与保护项prepost/六摘要及已观察组，不使用新runner或完整fork历史。源码全部冻结，不并发改W/Git。observer或命令非0/缺证/UNKNOWN停后续并ask MAIN，原件全留，新pin后才继续。实际helper/新runner CLI/R6/产品C/N/信号/Host/Chrome/media仍未放行，L2/L3/L4未通过。新429仍停不重试接手。
+
+
+### PROC-0首份冻结请求已合并回修，纯测试仍未释放
+原Claude ctx_8dca63a0061d/task_d0bbeef5f54f已写五文件，OWN_IMPLEMENTATION_REPORT，ask msg_978fc693dce0。MAIN只读保护652项无变化，未执行源码。合并裁决docs/process/proc-0/implementation/MAIN_PREBOOTSTRAP_DISPOSITION.md，reply msg_948c80116789：A1/A3/A6接受；L1/最终status和contract必需、全六件套失败凭据、protected pre/post、runner实际sidecar→checker闭环、未知组不CLEAN、after-Popen异常持wait、finite file barrier准备均为原rev3义务，五路径内原writer修正后重freeze。未发B1/B2/B3许可，无工具/产品测试。旧malformed已恢复，曾两自有/tmp编辑脚本已由worker报告清理，不能宣称全程零偏差。新429仍停。
+
+
+### PROC-0 rev3 PLAN_READY，原供应商Claude已派发WRITE_ONLY
+独立msg_124b5714aa1b/ctx_67a82eaaffab，11输入起止与MAIN当前摘要一致，R2-01关闭，G1–G4设计已闭合。精确assignment在docs/process/proc-0/implementation/RELEASE.json，SHA97960315d1918f067a6e7c679ba1e6a9503506d9f8ba6e36e6af6c699dac617a；W HEAD9bde8c4584e3d13bcad474564caccfcbce2ced6f，652初始recorded输入，旧Claude已stopped/exited，无recorded在途。唯一writer Claude task_d0bbeef5f54f/ctx_8dca63a0061d，Orca可见term_36fa2c01-86e8-4edf-87a5-deac16f83889，窗口ClaudeCode｜PROC-0工具实施。只五工具/test路径+OWN报告；WRITE_ONLY无测试/编译/helper/产品运行许可。Claude准备16项direct后ask MAIN冻结源，MAIN绑定FIRST bootstrap再回复运行；不要并发改W或Git。真实工具L3待独立源码审另票，R6等产品范围尚未释放。新429立即停不重试接手。
+
+
+### PROC-0 rev2独立复审在途
+官方run-use已恢复原Run绑定；首轮独立审msg_5f3c165d7b00为REQUEST_CHANGES，23项输入起止与MAIN当前逐hash一致。G1 case/命令信任、G2路径/分层、G3短锁/state/cancel、G4内外退出码已一次修订，原件history/contract-round1与review保留。followup ctx_6ff0a3562213因workspace trust readiness失败；已只回应已授权项目的原生信任菜单，未读写配置文件，随后复用同一已空闲终端并重试同一task（未新建替代task），正式ready ctx_149c486b3d4e/task_7ad4317813e9/term_2ebfc6de8db01e09308f3f7d57b044a3。新输出review-round2，等待Orca回报，不轮询mail。W源码及HEAD9bde8c4保持，无Claude实现/runtime release；完整R6/R7/R8/NEXT目标未完成。
+
 
 ### 当前维护收口与调度状态（2026-11-20）
 流程v2、剩余计划和安全清理已落盘；PROC-0独立审查启动实际返回consumer_fenced，未产生成功派发、未发实施release。不是429，不据此接手Claude源码。先恢复合法Orca协调绑定再独立审合同；不重试窗口绕过。所有源码检查点仍UNACCEPTED。清理详情见docs/process/07_REVISION_AND_CLEANUP_REPORT.md。

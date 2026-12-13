@@ -1,0 +1,18 @@
+{
+  "command": [
+    "corepack",
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "--config",
+    "vitest.config.ts",
+    "tests/agent-driven/integration/created-workbench-read.test.ts",
+    "tests/agent-driven/integration/created-workbench-headless.test.ts",
+    "tests/agent-driven/integration/created-native-entry.test.ts"
+  ],
+  "cwd": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "exit_code": 0,
+  "scope": "real Host native ingress/workbench regression; no browser or human acceptance",
+  "at": "2026-11-30T08:27:10.258636+00:00"
+}

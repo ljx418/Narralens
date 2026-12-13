@@ -1026,6 +1026,23 @@ describe('personal V1 fixed execution profile',()=>{
   const stored=await f.repository.transaction(tx=>tx.get('plan_version',{project_id:'project-1',run_id:f.runId,plan_version:1}));
   expect(stored?.plan_json.template_id).toBe('personal-short-film');
  });
+ it('refuses the cover in the personal profile: that profile has no cover stage and takes no cover package',async()=>{
+  // NL-010 stage closure: the cover capability is implemented, but the PERSONAL
+  // profile cannot reach it. The profile has three stages and no cover stage, so
+  // there is no cover attempt, and the profile only takes sample and audio review
+  // packages, so there is no cover decision either. A cover candidate therefore
+  // cannot enter a committed snapshot through the existing authorization path in
+  // this profile. This is MAIN's open question Q5 and it is recorded, not fixed
+  // here: the legacy profile keeps its cover stage and nothing in it moves.
+  const f=await prepared({template:'personal-short-film'});
+  const grant=await authorized(f);
+  await expect(recordAttempt(f,grant,'cover')).rejects.toMatchObject({code:'CAPABILITY_UNAVAILABLE'});
+  // The refusal code is not pinned here: the cover package is refused before the
+  // profile check is even reached, because the attempt it would name cannot exist
+  // in this profile. What is pinned is that it IS refused.
+  await expect(publish(f,{package_id:'package-cover',kind:'cover',step_id:'cover',parts:[CHAPTER_PARTS[0]!]}))
+    .rejects.toMatchObject({code:expect.stringMatching(/RUN_PLAN_STALE|CAPABILITY_UNAVAILABLE/)});
+ });
  it('retains the original six-stage workflow and its unaccepted review gates',async()=>{
   const f=await prepared();
   const run=await f.service.readRun({project_id:'project-1',run_id:f.runId},RELAY_CALLER);

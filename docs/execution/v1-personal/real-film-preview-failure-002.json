@@ -1,0 +1,12 @@
+{
+  "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+  "preview_job_id": "job_ad832cf98e8c43e9864284bf7fe6a3c0",
+  "actual_job_state": "failed",
+  "actual_terminal_reason": "PREVIEW_FAILED",
+  "actual_provider_error": "CAPABILITY_UNAVAILABLE",
+  "raw_renderer_reason": "NOT_PERSISTED_BY_OLD_WORKER",
+  "observed_runtime_seconds": 608,
+  "attribution": "duration consistent with timeout but raw renderer reason was discarded; do not assert proven timeout",
+  "source_only_preparation": "preserved, not adopted",
+  "poller_stopped": "owned script PID1635034 after actual preview terminal; no resubmission"
+}

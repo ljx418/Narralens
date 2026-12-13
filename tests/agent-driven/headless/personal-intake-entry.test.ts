@@ -29,8 +29,10 @@ it('confirms the actual pending brief in the normal root UI and lets the driver 
   const evidence=resolve('docs/execution/A/logs','personal-intake-'+Date.now());await mkdir(evidence,{recursive:true});
   await writeFile(join(evidence,'before-confirm.png'),Buffer.from(await tab.screenshot(),'base64'));
   expect(await tab.evaluate<string>(`document.querySelector('[data-nl-intake="${intake.intake_id}"]').innerText`)).toContain(brief.concept_summary);
-  // Real UI handler, not a direct call to the decision API from test code.
-  await tab.evaluate(`document.querySelector('[data-nl-intake="${intake.intake_id}"] button').click()`);
+  // Real UI handler, not a direct call to the decision API from test code. The title
+  // area sits above the confirmation, so the confirmation is addressed by its own label
+  // and not by its position among the buttons.
+  await tab.evaluate(`Array.from(document.querySelectorAll('[data-nl-intake="${intake.intake_id}"] button')).find(button=>button.textContent.includes('确认以上创作内容')).click()`);
   await wait(`document.querySelector('.nl-intake-inbox').innerText.includes('创作确认已记录')`);
   const observed=await f.request('/api/agent/v1/intakes/'+intake.intake_id);expect(observed.status).toBe(200);const current=await observed.json();expect(current.creation_decision?.choice).toBe('confirm_brief');
   const created=await f.request('/api/agent/v1/projects',{meta:{idempotency_key:'headless-create',correlation_id:'headless-create'},intake_id:intake.intake_id,intake_version:current.version,decision_id:current.creation_decision.decision_id});expect(created.status).toBe(202);let job=await created.json();

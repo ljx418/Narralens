@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:narralens:conversation-video-brief:1",
+  "title": "ConversationVideoBrief@1 — NL-001 handoff data, not a production authorization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "title", "intent", "user_voice", "materials", "decisions", "constraints", "draft", "open_questions", "coverage"],
+  "properties": {
+    "format": {"const": "narralens.conversation-video-brief@1"},
+    "title": {"$ref": "#/$defs/maybeText"},
+    "intent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["central_question", "audience", "takeaway", "tone", "target_duration_seconds"],
+      "properties": {
+        "central_question": {"$ref": "#/$defs/maybeText"}, "audience": {"$ref": "#/$defs/maybeText"},
+        "takeaway": {"$ref": "#/$defs/maybeText"}, "tone": {"$ref": "#/$defs/maybeText"},
+        "target_duration_seconds": {"type": ["integer", "null"], "minimum": 1, "maximum": 86400}
+      }
+    },
+    "user_voice": {
+      "type": "object", "additionalProperties": false,
+      "required": ["positions", "experiences", "keep_phrases"],
+      "properties": {
+        "positions": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/userStatement"}},
+        "experiences": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/userStatement"}},
+        "keep_phrases": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "materials": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "text", "origin", "kind", "verification", "source_urls", "conversation_evidence"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^m-[0-9]{3}$"}, "text": {"$ref": "#/$defs/text"},
+          "origin": {"enum": ["user", "assistant", "external"]},
+          "kind": {"enum": ["fact", "opinion", "example", "source_excerpt", "hypothesis"]},
+          "verification": {"enum": ["unverified", "source_provided"]},
+          "source_urls": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 4096, "pattern": "^https?://[^\\s]+$"}},
+          "conversation_evidence": {"$ref": "#/$defs/maybeText"}
+        },
+        "allOf": [{"if": {"properties": {"verification": {"const": "source_provided"}}}, "then": {"properties": {"source_urls": {"minItems": 1}}}}]
+      }
+    },
+    "decisions": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["text", "status", "conversation_evidence"],
+        "properties": {"text": {"$ref": "#/$defs/text"}, "status": {"enum": ["user_confirmed", "proposed", "unresolved"]}, "conversation_evidence": {"$ref": "#/$defs/maybeText"}},
+        "allOf": [{"if": {"properties": {"status": {"const": "user_confirmed"}}}, "then": {"properties": {"conversation_evidence": {"$ref": "#/$defs/text"}}}}]
+      }
+    },
+    "constraints": {
+      "type": "object", "additionalProperties": false, "required": ["must_keep", "must_avoid", "visual_preferences", "voice_intent"],
+      "properties": {"must_keep": {"$ref": "#/$defs/texts"}, "must_avoid": {"$ref": "#/$defs/texts"}, "visual_preferences": {"$ref": "#/$defs/texts"}, "voice_intent": {"$ref": "#/$defs/maybeText"}}
+    },
+    "draft": {
+      "type": "object", "additionalProperties": false, "required": ["outline", "script"],
+      "properties": {
+        "outline": {"type": "array", "maxItems": 64, "items": {"type": "object", "additionalProperties": false, "required": ["heading", "point", "material_ids"], "properties": {"heading": {"$ref": "#/$defs/text"}, "point": {"$ref": "#/$defs/text"}, "material_ids": {"type": "array", "maxItems": 200, "uniqueItems": true, "items": {"type": "string", "pattern": "^m-[0-9]{3}$"}}}}},
+        "script": {"$ref": "#/$defs/maybeText"}
+      }
+    },
+    "open_questions": {"$ref": "#/$defs/texts"},
+    "coverage": {
+      "type": "object", "additionalProperties": false, "required": ["scope", "limitations", "omitted_private_details"],
+      "properties": {"scope": {"const": "visible_conversation_only"}, "limitations": {"$ref": "#/$defs/texts"}, "omitted_private_details": {"$ref": "#/$defs/texts"}}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 12000, "pattern": "\\S"},
+    "maybeText": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+    "texts": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/text"}},
+    "userStatement": {"type": "object", "additionalProperties": false, "required": ["text", "conversation_evidence"], "properties": {"text": {"$ref": "#/$defs/text"}, "conversation_evidence": {"$ref": "#/$defs/text"}}}
+  }
+}

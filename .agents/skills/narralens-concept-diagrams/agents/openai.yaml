@@ -1,0 +1,4 @@
+interface:
+  display_name: "概念解析图解"
+  short_description: "将研究旁白解析为有条件、有证据、可编辑、按语义揭示的复杂概念与逻辑关系图"
+  default_prompt: "使用 $narralens-concept-diagrams 将这段旁白解析成解释图，调用真实图解后端并自行检查后交接样片。"

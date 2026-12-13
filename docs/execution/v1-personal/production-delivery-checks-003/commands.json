@@ -1,0 +1,16 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/integration/personal-production-delivery.test.ts"
+    ],
+    "exit": 1,
+    "sha256": "49b6b3215445bdefba2c4deabe1f178bcd316982b2d3c33911777c1985cca104"
+  }
+]

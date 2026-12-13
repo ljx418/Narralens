@@ -1,0 +1,2 @@
+# Evidence hashes bind original bytes, including CRLF. Never normalize captures.
+* -text

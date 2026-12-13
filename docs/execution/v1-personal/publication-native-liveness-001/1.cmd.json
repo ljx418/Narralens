@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "--config", "vitest.config.ts", "tests/agent-driven/integration/created-native-workspace.test.ts", "-t", "keeps the real issued", "--maxWorkers=1"]

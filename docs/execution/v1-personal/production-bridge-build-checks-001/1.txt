@@ -1,0 +1,21 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/bridge/mcp-registry.test.ts (41 tests) 314ms
+ ✓ tests/agent-driven/bridge/mcp-stdio-client.test.ts (8 tests) 50736ms
+   ✓ A-MCP stdio façade > advertises exactly the registry's tool allowlist over a real stdio transport  4389ms
+   ✓ A-MCP stdio façade > reads the concrete health resource over the real transport  5222ms
+   ✓ A-MCP stdio façade > reaches the host over http and returns the contract output  5268ms
+   ✓ A-MCP stdio façade > verifies the host's contract version before the first dispatch  6825ms
+   ✓ A-MCP stdio façade > reads a project resource through the host  7596ms
+   ✓ A-MCP stdio façade > rejects an invalid field without reaching the host  4301ms
+   ✓ A-MCP stdio façade > reports an unreachable host and recovers when the host returns  8677ms
+   ✓ A-MCP stdio façade > refuses an unknown tool name  8424ms
+ ✓ tests/agent-driven/product/agent-schema-compilation.test.ts (1 test) 223ms
+ ✓ tests/agent-driven/product/personal-render-defaults.test.ts (3 tests) 19ms
+
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  18:10:33
+   Duration  72.59s (transform 550ms, setup 0ms, collect 12.52s, tests 51.29s, environment 1ms, prepare 5.86s)
+

@@ -276,6 +276,25 @@ export function preparedAdoptionPlanFacts(plan: PreparedAdoptionPlanV1): Record<
   };
 }
 
+/** Same reviewed whole-project content/effect after navigation or TTL moved.
+ * This is NOT a current-world proof or an authorization. Callers must separately
+ * validate the new full plan, current selection, locks, rights and fresh approval. */
+export function samePreparedReviewEffect(original: PreparedAdoptionPlanV1, current: PreparedAdoptionPlanV1): boolean {
+  assertPreparedAdoptionPlan(original);assertPreparedAdoptionPlan(current);
+  if(original.consumer.consumer_id!=='native'||current.consumer.consumer_id!=='native')return false;
+  const {expires_at:_oldExpiry,selection_version:_oldSelection,...oldFacts}=preparedAdoptionPlanFacts(original);
+  const {expires_at:_newExpiry,selection_version:_newSelection,...newFacts}=preparedAdoptionPlanFacts(current);
+  return canonicalJson(oldFacts)===canonicalJson(newFacts);
+}
+
+/** A new explicit confirmation may rebase ONLY expiry or actual navigation.
+ * Unexpired, unchanged navigation never justifies replacing an effective plan. */
+export function preparedReviewPlanCanRebase(original: PreparedAdoptionPlanV1,current: PreparedAdoptionPlanV1,issuedAt: number): boolean {
+  return Number.isSafeInteger(issuedAt)&&samePreparedReviewEffect(original,current)
+    &&Date.parse(current.expires_at)>issuedAt*1000
+    &&(Date.parse(original.expires_at)<=issuedAt*1000||original.selection_version!==current.selection_version);
+}
+
 /**
  * The canonical preimage of a plan.
  *

@@ -1,0 +1,1018 @@
+{
+  "format": "narralens.personal-v1-creative-followup-plan@1",
+  "date": "2026-12-02",
+  "release": "V1 personal creative-quality follow-up; not V2 platform",
+  "milestone": "V1",
+  "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "namespace": "NL-###",
+  "baseline_state": "TECHNICAL_WORKFLOW_EVIDENCED_USER_CONTENT_AND_SUBTITLE_FEEDBACK_RECEIVED",
+  "baseline_report": "../v1-personal/checks-final.json",
+  "user_feedback": "../v1-personal-review-20261201.md",
+  "implementation_state": "REPAIRED_SOURCE_VERIFIED_INDEPENDENT_REPAIR_REVIEW_BLOCKED",
+  "implementation_owner": "CLAUDE_INITIAL_IMPLEMENTATION_FAILED_HANDOFF_AFTER_ORCA_LOSS; MAIN_REPAIR_COMPLETE; SOURCE_FROZEN",
+  "claude_required": false,
+  "phases": [
+    {
+      "order": 1,
+      "label": "交接入口可用",
+      "milestone": "V1",
+      "state": "REAL_RESEARCH_INTAKE_HTTP_SQLITE_EVIDENCED_PRODUCTION_EXECUTION_NOT_READY",
+      "deliverable": "独立Markdown Skill、结构化内容格式草案、正确/缺项/冲突示例、导入检查与创作意图回执",
+      "gate": "网页聊天AI不读本地目录、不用MCP即可总结；用户只传一个文件/粘贴内容，不填资产ID/帧数/hash；导入无生产副作用且保留观点/来源/未定项",
+      "depends": [],
+      "human_gate": "用户提供一份真实聊天总结包；关键歧义合并问一次，不审内部合同字段",
+      "historical_packages": [
+        "IT-A02",
+        "IT-A03",
+        "IT-A04"
+      ],
+      "packages": [
+        "NL-001",
+        "NL-002"
+      ],
+      "historical_short_film_estimate_effective_days": [
+        0.5,
+        1.0
+      ],
+      "estimate_effective_days": null
+    },
+    {
+      "order": 2,
+      "label": "真实对话生成首片",
+      "milestone": "V1",
+      "state": "CONTENT_DRAFT_AND_RESEARCH_INTAKE_READY_EXECUTION_PROFILE_AND_VOICE_PENDING",
+      "deliverable": "逐章研究文稿、贴题镜头/来源、数据可视化及实际工程/导出；篇幅待核，不伪造音频时长",
+      "gate": "按用户核对的章节与篇幅完成真实研究片；旧60–180秒仅为当前Host能力，不冒充本选题全部范围已实现。数据/声音/原生工程/提交导出逐项有证。",
+      "depends": [
+        "交接入口可用"
+      ],
+      "human_gate": "内容/镜头一次合审；已有同版本认可可复用。代表性音画小样后批量制作；未稳定时保留首章核对",
+      "historical_packages": [
+        "IT-A03",
+        "IT-A04",
+        "IT-A05",
+        "IT-A06",
+        "IT-B04",
+        "IT-B05"
+      ],
+      "packages": [
+        "NL-003",
+        "NL-004",
+        "NL-005"
+      ],
+      "historical_short_film_estimate_effective_days": [
+        1.5,
+        3.0
+      ],
+      "estimate_effective_days": null
+    },
+    {
+      "order": 3,
+      "label": "修改闭环可用",
+      "milestone": "V1",
+      "state": "PARTIAL_LEGACY_EDITS_PROVEN_NEW_HANDOFF_REPEAT_NOT_RUN",
+      "deliverable": "工作台定位一镜/一句→自然语言修改→原生工程受控提交→再次导出，保存重开与第二份聊天包复做",
+      "gate": "至少一次换画面保留声音、一次文本/字幕修改正确传播；未改内容不重生成；旧片与版本保留；用户实际审改通过；第二份不同主题包可重复",
+      "depends": [
+        "真实对话生成首片"
+      ],
+      "human_gate": "完整片审看、提出具体修改、对比再导出并确认可用于个人创作",
+      "historical_packages": [
+        "IT-A01",
+        "IT-A05",
+        "IT-A06",
+        "IT-B03",
+        "IT-B05"
+      ],
+      "packages": [
+        "NL-006",
+        "NL-007"
+      ],
+      "historical_short_film_estimate_effective_days": [
+        1.0,
+        2.0
+      ],
+      "estimate_effective_days": null
+    }
+  ],
+  "incremental_effective_days": null,
+  "calendar_commitment": false,
+  "excludes": [
+    "content approval wait",
+    "voice service delivery and integration not yet specified",
+    "new service/model/provider setup",
+    "V2/V3 productization"
+  ],
+  "next_stop": "真实分章研究片的资料与章节方案核对",
+  "master_before_sha256": "9336b21b5b7f37dcb31b41bb6c505e24bf79e867db3994dd34804c8428c17efc",
+  "dependency_semantics": "depends refers to draft/technical output availability, NOT a separate human approval at every phase; steps1+2 share one content approval",
+  "human_gates": [
+    {
+      "label": "内容镜头合审",
+      "after_draft_steps": [
+        1,
+        2
+      ],
+      "required_before": "final content bulk production"
+    },
+    {
+      "label": "真实声画字幕小样审看",
+      "after_real_inputs_steps": [
+        3,
+        4
+      ],
+      "required_before": "bulk final creative production after real voice service/audio available"
+    },
+    {
+      "label": "完整片审改与认可",
+      "after_real_inputs_steps": [
+        5
+      ],
+      "required_before": "creator quality acceptance"
+    }
+  ],
+  "history_before_voice_service_20261201": {
+    "phases": [
+      {
+        "order": 1,
+        "label": "大纲与旁白稿",
+        "packages": [
+          "IT-A03"
+        ],
+        "state": "PLANNED_NOT_IMPLEMENTED",
+        "days": [
+          0.25,
+          0.5
+        ],
+        "deliverable": "一个主题的受众/核心问题/结论、逐段旁白、取舍说明及确认版本",
+        "gate": "大纲草稿就绪；与镜头草稿合并由用户确认，不能要求镜头准备前先单独人审大纲",
+        "human": "与第2步合并一次创作方案核对",
+        "key": "A-EXIT/创作质量/大纲与旁白稿",
+        "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+        "output": "一个主题的受众/核心问题/结论、逐段旁白、取舍说明及确认版本",
+        "depends": [],
+        "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+        "human_gate": "内容镜头合审",
+        "separate_human_approval_required": false
+      },
+      {
+        "order": 2,
+        "label": "镜头设计与贴题素材",
+        "packages": [
+          "IT-A04",
+          "IT-B04"
+        ],
+        "state": "PLANNED_NOT_IMPLEMENTED",
+        "days": [
+          0.5,
+          1.0
+        ],
+        "deliverable": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+        "gate": "大纲/镜头合审认可；每镜用途/来源可见，不用无关风景凑时长",
+        "human": "与第1步合并确认；默认沿用第二主题作为对照，可在确认前换题",
+        "key": "A-EXIT/创作质量/镜头设计与贴题素材",
+        "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+        "output": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+        "depends": [
+          "A-EXIT/创作质量/大纲与旁白稿"
+        ],
+        "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+        "human_gate": "内容镜头合审",
+        "separate_human_approval_required": false
+      },
+      {
+        "order": 3,
+        "label": "人工配音导入与真实计时",
+        "packages": [
+          "IT-B05",
+          "IT-A05"
+        ],
+        "state": "GENERIC_AUDIO_IMPORT_EXISTS_PERSONAL_WORKFLOW_GAP",
+        "days": [
+          0.75,
+          1.5
+        ],
+        "deliverable": "优先每段一个真实录音文件，经既有资产入口登记；保留原录音，测样本/时长并绑定段落版本",
+        "gate": "真实人工录音可试听/替换、与已确认稿一致；实际音频决定时长；不伪造SAPI回执，不把文本hash当说对了的证明",
+        "human": "实际录音输入尚未提供；接口可先实现自测，真实业务验收等待录音",
+        "key": "A-EXIT/创作质量/人工配音导入与真实计时",
+        "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+        "output": "优先每段一个真实录音文件，经既有资产入口登记；保留原录音，测样本/时长并绑定段落版本",
+        "depends": [
+          "A-EXIT/创作质量/镜头设计与贴题素材"
+        ],
+        "independent_preparation_allowed": [
+          "internal contract and adapter implementation after next goal invocation",
+          "component tests using honestly labelled fixtures; not human voice acceptance"
+        ],
+        "business_inputs_required": [
+          "confirmed script and shots",
+          "actual human recording"
+        ],
+        "business_acceptance_without_real_inputs": false
+      },
+      {
+        "order": 4,
+        "label": "字幕核对与镜头节奏",
+        "packages": [
+          "IT-A05",
+          "IT-B05"
+        ],
+        "state": "SHOT_TIMED_CAPTIONS_EXIST_QUALITY_GAP",
+        "days": [
+          0.5,
+          1.0
+        ],
+        "deliverable": "按最终录音/段界生成短句字幕；显式镜头时长；字幕不再因每次切镜重复整段旁白",
+        "gate": "没有漏字错字/越界cue；段界与录音对应，文字可读；cue与镜头切换分别表达，最终仍只写原生工程",
+        "human": "用真实录音的代表性小样合并核对画面、声音、字幕",
+        "key": "A-EXIT/创作质量/字幕核对与镜头节奏",
+        "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+        "output": "按最终录音/段界生成短句字幕；显式镜头时长；字幕不再因每次切镜重复整段旁白",
+        "depends": [
+          "A-EXIT/创作质量/人工配音导入与真实计时"
+        ],
+        "independent_preparation_allowed": [
+          "internal contract and adapter implementation after next goal invocation",
+          "component tests using honestly labelled fixtures; not human voice acceptance"
+        ],
+        "business_inputs_required": [
+          "confirmed script and shots",
+          "actual human recording"
+        ],
+        "business_acceptance_without_real_inputs": false
+      },
+      {
+        "order": 5,
+        "label": "完整审片、局部修改、再导出",
+        "packages": [
+          "IT-A05",
+          "IT-A06"
+        ],
+        "state": "TECHNICAL_CHAIN_REUSABLE_CREATIVE_ACCEPTANCE_PENDING",
+        "days": [
+          0.5,
+          1.5
+        ],
+        "deliverable": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+        "gate": "用户认可贴合度/声音/字幕；修改点正确，未改录音不重生成，旧片保留，保存重开；技术全解码/QC与人工创作结论分开",
+        "human": "完整审片与最后认可，旧人验未报告的交互项可顺便核对",
+        "key": "A-EXIT/创作质量/完整审片、局部修改、再导出",
+        "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+        "output": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+        "depends": [
+          "A-EXIT/创作质量/字幕核对与镜头节奏"
+        ]
+      }
+    ],
+    "estimate": [
+      2.5,
+      5.5
+    ]
+  },
+  "estimate_superseded": true,
+  "estimate_note": "Current research-film scope differs from the previous short-film estimate; re-estimate after chapter/data/production-contract design. No calendar commitment.",
+  "research_reference": "VOICE_AND_STYLE_RESEARCH.md",
+  "research": {
+    "creators": 6,
+    "videos_each": 5,
+    "target": 30,
+    "full_transcripts": "see transcription-summary.json",
+    "sensevoice_checked_windows": 18,
+    "methods": "narrative-method-cards.json",
+    "independent_forward_test": "skill-forward-review.json",
+    "production_runtime_changes": false,
+    "full_machine_transcripts": 30,
+    "text_characters": 231662,
+    "status": "CORPUS_AND_PILOT_SKILL_READY_NOT_PERSONAL_STYLE_ACCEPTED",
+    "holdout_method_applicability": {
+      "FIT": 4,
+      "PARTIAL": 1,
+      "NOT_FIT": 1,
+      "UNASSESSABLE": 0
+    },
+    "word_accuracy_measured": false,
+    "human_style_approval": false,
+    "scope_note": "Research itself did not change runtime; separate timing/cue implementation is now present and locally verified"
+  },
+  "history_before_progress_audit": {
+    "implementation_state": "NOT_STARTED_THIS_STAGE_DOCUMENTS_ONLY",
+    "reference_status": "PREFERENCES_AND_FOUR_VIDEO_METADATA_ONLY"
+  },
+  "current_blockers": [
+    {
+      "key": "repair_review",
+      "state": "BLOCKED_LAST_RECORDED_NOT_LIVE_RECHECKED",
+      "affects": "使用返修独立cue/renderer能力的候选采用；不阻塞离线Skill与交接设计",
+      "fact": "现存Orca回执：task_3bc8a33af9cb/ctx_e49dbedcb6b2 failed never_ready；目录信任未确认，正文未送达；原独审NOT_PASS保留",
+      "recommended": "人工在原窗口完成目录信任；MAIN核真实身份后按Orca恢复同一Task；不代答、不重复派发",
+      "alternative": "原终端确实无法恢复时，人工准备已信任且未参与实现的Codex终端，显式交接相同冻结候选/未完复审；按工具恢复规则处理原Task",
+      "cost": "人工约2–5分钟；独审约0.25–0.5有效日，发现真缺陷另计；替代窗口额外约15–30分钟上下文准备，非实测承诺"
+    },
+    {
+      "key": "voice_service",
+      "state": "HANDBOOK_AND_AUDIO_NOT_SUPPLIED",
+      "affects": "新路线的真实旁白、精确字幕计时、最终有声成片；不阻塞交接包/稿件/素材/声音意图准备",
+      "recommended": "按已批准边界准备短句、语气、停顿与读音；收到同工作空间声音服务手册后接入",
+      "alternative": "如用户明确选择，可临时导入现成授权音频或复用旧SAPI做技术粗剪；必须标记临时路线，不签新声音服务通过，也不强迫人工录音",
+      "cost": "等候时间未知；手册到位后先做适配探针再重估，暂留0.5–1.5有效日；临时音频可能多一次替换/对齐，不计作零成本"
+    },
+    {
+      "key": "architecture_rule13",
+      "state": "KNOWN_RED_REQUIRES_CALL_PATH_RULING",
+      "affects": "全项目全绿声明；若新生产链会触达job attention/取消/恢复，则为该链发布阻塞",
+      "fact": "既有created-preview-worker.ts/created-task-store.ts直写job状态与m2.2规则13冲突；原HEAD与候选均有，未由本轮造成不等于可忽略",
+      "recommended": "在节点2接线前用实际调用链判定；触达则在原IT-A06/B02范围修复并验证；不触达则具名记录范围与剩余风险",
+      "alternative": "经证据证明的未触达路径可不前置全Job重构；不得关门、改测试变绿或无证据豁免",
+      "cost": "调用核对约0.25有效日；修复成本尚不能承诺，查明后才估"
+    }
+  ],
+  "parallel_delivery": {
+    "spec": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
+    "run": "run_8ad3d9c03c83",
+    "receipts": "docs/execution/v1-creative-quality/parallel-20261201/dispatch-receipts.json",
+    "phase": "REPAIRED_CANDIDATE_VERIFIED_REVIEW_START_FAILED",
+    "lanes": [
+      "CONTENT Codex",
+      "ENGINE Codex",
+      "Claude implementation preflight"
+    ],
+    "shared_code_writer": "one per file and tested dependency closure",
+    "new_worktree_required": false,
+    "implementation_dispatch": null,
+    "implementation_ticket": "docs/execution/v1-creative-quality/parallel-20261201/IMPLEMENTATION_TICKET.md",
+    "contract": "docs/execution/v1-creative-quality/parallel-20261201/ADR-CREATIVE-001-timing-and-cues.md",
+    "status_receipt": "docs/execution/v1-creative-quality/parallel-20261201/current-worker-status.json",
+    "historical_implementation_dispatches": [
+      "ctx_98bbd757a70c",
+      "ctx_88fbc7e73c93"
+    ],
+    "review_dispatch": "ctx_e49dbedcb6b2",
+    "review_task": "task_3bc8a33af9cb",
+    "review_status": "FAILED_NEVER_READY_BRIEF_NOT_DELIVERED",
+    "source_writer": "NONE_FROZEN",
+    "actual_current_roles": {
+      "MAIN": "contract/content and repairs completed; source frozen",
+      "Claude": "preflight delivered; original implementation attempts lost during Orca restart; no active writer",
+      "CONTENT_ENGINE": "initial preparation never received brief; MAIN explicitly fulfilled preparation",
+      "REVIEW": "round1 NOT_PASS archived; repaired-candidate independent review not started"
+    }
+  },
+  "remaining_production_gaps": [
+    "independent repaired-candidate review (44 related tests/type/build/browser already passed)",
+    "one combined content/shot approval of the existing draft",
+    "future voice-service handbook, actual integration and real audio",
+    "selected exact footage intervals/concept layers after content approval",
+    "real audio-aligned sample and full-film edit/re-export creator acceptance"
+  ],
+  "content_draft": {
+    "sections": 6,
+    "utterances": 24,
+    "designed_shots": 12,
+    "source_candidates": 2,
+    "audio_asset_id": null,
+    "actual_duration_seconds": null,
+    "human_approval": "NOT_RUN",
+    "browser_check": "PASS_15_HEADLESS_CHECKS_NOT_CONTENT_APPROVAL"
+  },
+  "observed_at": "2026-12-01T07:14:07.717046+00:00",
+  "current_progress_report": "docs/execution/chat-to-video-v1/PROGRESS_GAP.md",
+  "history_before_chat_to_video_20261202": {
+    "format": "narralens.personal-v1-creative-followup-plan@1",
+    "date": "2026-12-01",
+    "release": "V1 personal creative-quality follow-up; not V2 platform",
+    "milestone": "A-EXIT",
+    "source_sha": "fe665c32c491d2acc526fa4f05d334e58e436841",
+    "namespace": "existing IT-* only; phase order is not a new work-package namespace",
+    "baseline_state": "TECHNICAL_WORKFLOW_EVIDENCED_USER_CONTENT_AND_SUBTITLE_FEEDBACK_RECEIVED",
+    "baseline_report": "../v1-personal/checks-final.json",
+    "user_feedback": "../v1-personal-review-20261201.md",
+    "implementation_state": "REPAIRED_SOURCE_VERIFIED_INDEPENDENT_REPAIR_REVIEW_BLOCKED",
+    "implementation_owner": "CLAUDE_INITIAL_IMPLEMENTATION_FAILED_HANDOFF_AFTER_ORCA_LOSS; MAIN_REPAIR_COMPLETE; SOURCE_FROZEN",
+    "claude_required": false,
+    "phases": [
+      {
+        "order": 1,
+        "label": "大纲与旁白稿",
+        "packages": [
+          "IT-A03"
+        ],
+        "state": "REAL_TOPIC_DRAFT_READY_COMBINED_HUMAN_REVIEW_PENDING",
+        "days": [
+          0.25,
+          0.5
+        ],
+        "deliverable": "有证据的参考方法卡、用户表达偏好、两种立意、逐段大纲与口语稿",
+        "gate": "大纲草稿就绪；与镜头草稿合并由用户确认，不能要求镜头准备前先单独人审大纲",
+        "human": "与第2步合并一次创作方案核对",
+        "key": "A-EXIT/创作质量/大纲与旁白稿",
+        "owner": "MAIN Codex完成草案；用户一次内容/镜头合审，未代签",
+        "output": "有证据的参考方法卡、用户表达偏好、两种立意、逐段大纲与口语稿",
+        "depends": [],
+        "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+        "human_gate": "内容镜头合审",
+        "separate_human_approval_required": false,
+        "reference_status": "30_FULL_MACHINE_DRAFTS_18_NAVIA_WINDOWS_SIX_PILOT_METHODS_INDEPENDENT_FORWARD_AND_HOLDOUT_CHECKED",
+        "evidence": "docs/execution/v1-creative-quality/parallel-20261201/content-shot-review.html"
+      },
+      {
+        "order": 2,
+        "label": "镜头设计与贴题素材",
+        "packages": [
+          "IT-A04",
+          "IT-B04"
+        ],
+        "state": "REAL_CANDIDATES_AND_SHOT_DRAFT_READY_HUMAN_REVIEW_PENDING",
+        "days": [
+          0.5,
+          1.0
+        ],
+        "deliverable": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+        "gate": "大纲/镜头合审认可；每镜用途/来源可见，不用无关风景凑时长",
+        "human": "与第1步合并确认；默认沿用第二主题作为对照，可在确认前换题",
+        "key": "A-EXIT/创作质量/镜头设计与贴题素材",
+        "owner": "MAIN Codex完成草案；用户一次内容/镜头合审，未代签",
+        "output": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+        "depends": [
+          "A-EXIT/创作质量/大纲与旁白稿"
+        ],
+        "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+        "human_gate": "内容镜头合审",
+        "separate_human_approval_required": false,
+        "evidence": "docs/execution/v1-creative-quality/parallel-20261201/content-shot-review.html"
+      },
+      {
+        "order": 3,
+        "label": "旁白短句与声音意图",
+        "packages": [
+          "IT-B05",
+          "IT-A05"
+        ],
+        "state": "REAL_TOPIC_24_UTTERANCE_INTENT_READY_AUDIO_NOT_REQUESTED",
+        "days": [
+          0.25,
+          0.5
+        ],
+        "deliverable": "分段短句、文本版本、语气/语速/重音/停顿备注；真实音频与时长为空",
+        "gate": "逐句可读、可核对、可交接；不伪称声音服务已接入",
+        "human": "声音服务手册后续交接，当前不要求人工录音",
+        "key": "A-EXIT/创作质量/旁白短句与声音意图",
+        "owner": "MAIN Codex完成草案；用户一次内容/镜头合审，未代签",
+        "output": "分段短句、文本版本、语气/语速/重音/停顿备注；真实音频与时长为空",
+        "depends": [
+          "A-EXIT/创作质量/镜头设计与贴题素材"
+        ],
+        "independent_preparation_allowed": [
+          "text and voice-intent draft preparation"
+        ],
+        "business_inputs_required": [
+          "confirmed script"
+        ],
+        "business_acceptance_without_real_inputs": false,
+        "evidence": "docs/execution/v1-creative-quality/parallel-20261201/content-shot-review.html"
+      },
+      {
+        "order": 4,
+        "label": "字幕核对与镜头节奏",
+        "packages": [
+          "IT-A05",
+          "IT-B05"
+        ],
+        "state": "MINIMUM_SEAM_REPAIRED_44_RELATED_TESTS_BUILD_TYPECHECK_VERIFIED_REPAIR_REVIEW_PENDING",
+        "days": [
+          0.5,
+          1.0
+        ],
+        "deliverable": "当前先准备短句字幕文本与镜头节奏意图；真实音频到位后再测时/对齐",
+        "gate": "没有漏字错字/越界cue；段界与录音对应，文字可读；cue与镜头切换分别表达，最终仍只写原生工程",
+        "human": "有真实音频后合并核对；当前先做文字cue草案",
+        "key": "A-EXIT/创作质量/字幕核对与镜头节奏",
+        "owner": "MAIN repaired production consumer and tests after Claude loss; current source frozen; independent Codex repair review blocked",
+        "output": "当前先准备短句字幕文本与镜头节奏意图；真实音频到位后再测时/对齐",
+        "depends": [
+          "A-EXIT/创作质量/旁白短句与声音意图"
+        ],
+        "independent_preparation_allowed": [
+          "define explicit shot-duration and independent caption-cue input contract without assuming voice service API",
+          "targeted implementation/tests after local contract review; fixtures are not actual voice/creative acceptance"
+        ],
+        "business_inputs_required": [
+          "confirmed script and shots",
+          "real audio from later service or explicit import"
+        ],
+        "business_acceptance_without_real_inputs": false,
+        "component_test_evidence": "parallel-20261201/latest-cc-repair-final.json: 44 related tests + tsc/build + 15 HTML checks; actual production preview, old caption render and negative proofs",
+        "remaining": "Independent repair review; content-approved real audio then exact cue alignment and representative sample",
+        "development_documents": "ADR/implementation/repair scope sufficient for current code; voice-service integration cannot be specified fully until handbook"
+      },
+      {
+        "order": 5,
+        "label": "完整审片、局部修改、再导出",
+        "packages": [
+          "IT-A05",
+          "IT-A06"
+        ],
+        "state": "TECHNICAL_CHAIN_REUSABLE_CREATIVE_ACCEPTANCE_PENDING",
+        "days": [
+          0.5,
+          1.5
+        ],
+        "deliverable": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+        "gate": "用户认可贴合度/声音/字幕；修改点正确，未改录音不重生成，旧片保留，保存重开；技术全解码/QC与人工创作结论分开",
+        "human": "声音服务或明确真实音频到位后，完整审片；当前不得签声音/整片质量通过",
+        "key": "A-EXIT/创作质量/完整审片、局部修改、再导出",
+        "owner": "MAIN Codex；用户在内容/镜头合审、小样及整片审看时介入；声音服务手册后续交接",
+        "output": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+        "depends": [
+          "A-EXIT/创作质量/字幕核对与镜头节奏"
+        ]
+      }
+    ],
+    "incremental_effective_days": null,
+    "calendar_commitment": false,
+    "excludes": [
+      "content approval wait",
+      "voice service delivery and integration not yet specified",
+      "new service/model/provider setup",
+      "V2/V3 productization"
+    ],
+    "next_stop": "Resolve repaired-candidate independent review; combine content/shot review once; draft can be reviewed in parallel without claiming technical acceptance",
+    "master_before_sha256": "9336b21b5b7f37dcb31b41bb6c505e24bf79e867db3994dd34804c8428c17efc",
+    "dependency_semantics": "depends refers to draft/technical output availability, NOT a separate human approval at every phase; steps1+2 share one content approval",
+    "human_gates": [
+      {
+        "label": "内容镜头合审",
+        "after_draft_steps": [
+          1,
+          2
+        ],
+        "required_before": "final content bulk production"
+      },
+      {
+        "label": "真实声画字幕小样审看",
+        "after_real_inputs_steps": [
+          3,
+          4
+        ],
+        "required_before": "bulk final creative production after real voice service/audio available"
+      },
+      {
+        "label": "完整片审改与认可",
+        "after_real_inputs_steps": [
+          5
+        ],
+        "required_before": "creator quality acceptance"
+      }
+    ],
+    "history_before_voice_service_20261201": {
+      "phases": [
+        {
+          "order": 1,
+          "label": "大纲与旁白稿",
+          "packages": [
+            "IT-A03"
+          ],
+          "state": "PLANNED_NOT_IMPLEMENTED",
+          "days": [
+            0.25,
+            0.5
+          ],
+          "deliverable": "一个主题的受众/核心问题/结论、逐段旁白、取舍说明及确认版本",
+          "gate": "大纲草稿就绪；与镜头草稿合并由用户确认，不能要求镜头准备前先单独人审大纲",
+          "human": "与第2步合并一次创作方案核对",
+          "key": "A-EXIT/创作质量/大纲与旁白稿",
+          "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+          "output": "一个主题的受众/核心问题/结论、逐段旁白、取舍说明及确认版本",
+          "depends": [],
+          "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+          "human_gate": "内容镜头合审",
+          "separate_human_approval_required": false
+        },
+        {
+          "order": 2,
+          "label": "镜头设计与贴题素材",
+          "packages": [
+            "IT-A04",
+            "IT-B04"
+          ],
+          "state": "PLANNED_NOT_IMPLEMENTED",
+          "days": [
+            0.5,
+            1.0
+          ],
+          "deliverable": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+          "gate": "大纲/镜头合审认可；每镜用途/来源可见，不用无关风景凑时长",
+          "human": "与第1步合并确认；默认沿用第二主题作为对照，可在确认前换题",
+          "key": "A-EXIT/创作质量/镜头设计与贴题素材",
+          "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+          "output": "逐段镜头表：对应旁白、镜头用途、候选来源/预览、原生说明层与素材缺口",
+          "depends": [
+            "A-EXIT/创作质量/大纲与旁白稿"
+          ],
+          "draft_completion": "DRAFT_READY_FOR_COMBINED_CONTENT_REVIEW",
+          "human_gate": "内容镜头合审",
+          "separate_human_approval_required": false
+        },
+        {
+          "order": 3,
+          "label": "人工配音导入与真实计时",
+          "packages": [
+            "IT-B05",
+            "IT-A05"
+          ],
+          "state": "GENERIC_AUDIO_IMPORT_EXISTS_PERSONAL_WORKFLOW_GAP",
+          "days": [
+            0.75,
+            1.5
+          ],
+          "deliverable": "优先每段一个真实录音文件，经既有资产入口登记；保留原录音，测样本/时长并绑定段落版本",
+          "gate": "真实人工录音可试听/替换、与已确认稿一致；实际音频决定时长；不伪造SAPI回执，不把文本hash当说对了的证明",
+          "human": "实际录音输入尚未提供；接口可先实现自测，真实业务验收等待录音",
+          "key": "A-EXIT/创作质量/人工配音导入与真实计时",
+          "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+          "output": "优先每段一个真实录音文件，经既有资产入口登记；保留原录音，测样本/时长并绑定段落版本",
+          "depends": [
+            "A-EXIT/创作质量/镜头设计与贴题素材"
+          ],
+          "independent_preparation_allowed": [
+            "internal contract and adapter implementation after next goal invocation",
+            "component tests using honestly labelled fixtures; not human voice acceptance"
+          ],
+          "business_inputs_required": [
+            "confirmed script and shots",
+            "actual human recording"
+          ],
+          "business_acceptance_without_real_inputs": false
+        },
+        {
+          "order": 4,
+          "label": "字幕核对与镜头节奏",
+          "packages": [
+            "IT-A05",
+            "IT-B05"
+          ],
+          "state": "SHOT_TIMED_CAPTIONS_EXIST_QUALITY_GAP",
+          "days": [
+            0.5,
+            1.0
+          ],
+          "deliverable": "按最终录音/段界生成短句字幕；显式镜头时长；字幕不再因每次切镜重复整段旁白",
+          "gate": "没有漏字错字/越界cue；段界与录音对应，文字可读；cue与镜头切换分别表达，最终仍只写原生工程",
+          "human": "用真实录音的代表性小样合并核对画面、声音、字幕",
+          "key": "A-EXIT/创作质量/字幕核对与镜头节奏",
+          "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+          "output": "按最终录音/段界生成短句字幕；显式镜头时长；字幕不再因每次切镜重复整段旁白",
+          "depends": [
+            "A-EXIT/创作质量/人工配音导入与真实计时"
+          ],
+          "independent_preparation_allowed": [
+            "internal contract and adapter implementation after next goal invocation",
+            "component tests using honestly labelled fixtures; not human voice acceptance"
+          ],
+          "business_inputs_required": [
+            "confirmed script and shots",
+            "actual human recording"
+          ],
+          "business_acceptance_without_real_inputs": false
+        },
+        {
+          "order": 5,
+          "label": "完整审片、局部修改、再导出",
+          "packages": [
+            "IT-A05",
+            "IT-A06"
+          ],
+          "state": "TECHNICAL_CHAIN_REUSABLE_CREATIVE_ACCEPTANCE_PENDING",
+          "days": [
+            0.5,
+            1.5
+          ],
+          "deliverable": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+          "gate": "用户认可贴合度/声音/字幕；修改点正确，未改录音不重生成，旧片保留，保存重开；技术全解码/QC与人工创作结论分开",
+          "human": "完整审片与最后认可，旧人验未报告的交互项可顺便核对",
+          "key": "A-EXIT/创作质量/完整审片、局部修改、再导出",
+          "owner": "MAIN Codex；用户仅在创作/录音/审片节点介入",
+          "output": "一条60–180秒质量改进片、同工程局部修改后新片、对比及中文报告",
+          "depends": [
+            "A-EXIT/创作质量/字幕核对与镜头节奏"
+          ]
+        }
+      ],
+      "estimate": [
+        2.5,
+        5.5
+      ]
+    },
+    "estimate_superseded": true,
+    "estimate_note": "旧2.5–5.5日包含人工录音接缝，已过时；先计小样获取/转写与方案成本，服务集成收到手册后估算",
+    "research_reference": "VOICE_AND_STYLE_RESEARCH.md",
+    "research": {
+      "creators": 6,
+      "videos_each": 5,
+      "target": 30,
+      "full_transcripts": "see transcription-summary.json",
+      "sensevoice_checked_windows": 18,
+      "methods": "narrative-method-cards.json",
+      "independent_forward_test": "skill-forward-review.json",
+      "production_runtime_changes": false,
+      "full_machine_transcripts": 30,
+      "text_characters": 231662,
+      "status": "CORPUS_AND_PILOT_SKILL_READY_NOT_PERSONAL_STYLE_ACCEPTED",
+      "holdout_method_applicability": {
+        "FIT": 4,
+        "PARTIAL": 1,
+        "NOT_FIT": 1,
+        "UNASSESSABLE": 0
+      },
+      "word_accuracy_measured": false,
+      "human_style_approval": false,
+      "scope_note": "Research itself did not change runtime; separate timing/cue implementation is now present and locally verified"
+    },
+    "history_before_progress_audit": {
+      "implementation_state": "NOT_STARTED_THIS_STAGE_DOCUMENTS_ONLY",
+      "reference_status": "PREFERENCES_AND_FOUR_VIDEO_METADATA_ONLY"
+    },
+    "current_blockers": {
+      "current_text_and_shot_preparation": [],
+      "future_real_voice_delivery": [
+        "service handbook and real audio output not supplied"
+      ],
+      "acceptance": [
+        "actual topic script/shot approval",
+        "representative audio-visual preview approval",
+        "full-film review and local edit/re-export acceptance"
+      ],
+      "independent_review": [
+        "task_3bc8a33af9cb failed never-ready; workspace trust prompt; brief never delivered; no auto retry"
+      ]
+    },
+    "parallel_delivery": {
+      "spec": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
+      "run": "run_8ad3d9c03c83",
+      "receipts": "docs/execution/v1-creative-quality/parallel-20261201/dispatch-receipts.json",
+      "phase": "REPAIRED_CANDIDATE_VERIFIED_REVIEW_START_FAILED",
+      "lanes": [
+        "CONTENT Codex",
+        "ENGINE Codex",
+        "Claude implementation preflight"
+      ],
+      "shared_code_writer": "one per file and tested dependency closure",
+      "new_worktree_required": false,
+      "implementation_dispatch": null,
+      "implementation_ticket": "docs/execution/v1-creative-quality/parallel-20261201/IMPLEMENTATION_TICKET.md",
+      "contract": "docs/execution/v1-creative-quality/parallel-20261201/ADR-CREATIVE-001-timing-and-cues.md",
+      "status_receipt": "docs/execution/v1-creative-quality/parallel-20261201/current-worker-status.json",
+      "historical_implementation_dispatches": [
+        "ctx_98bbd757a70c",
+        "ctx_88fbc7e73c93"
+      ],
+      "review_dispatch": "ctx_e49dbedcb6b2",
+      "review_task": "task_3bc8a33af9cb",
+      "review_status": "FAILED_NEVER_READY_BRIEF_NOT_DELIVERED",
+      "source_writer": "NONE_FROZEN",
+      "actual_current_roles": {
+        "MAIN": "contract/content and repairs completed; source frozen",
+        "Claude": "preflight delivered; original implementation attempts lost during Orca restart; no active writer",
+        "CONTENT_ENGINE": "initial preparation never received brief; MAIN explicitly fulfilled preparation",
+        "REVIEW": "round1 NOT_PASS archived; repaired-candidate independent review not started"
+      }
+    },
+    "remaining_production_gaps": [
+      "independent repaired-candidate review (44 related tests/type/build/browser already passed)",
+      "one combined content/shot approval of the existing draft",
+      "future voice-service handbook, actual integration and real audio",
+      "selected exact footage intervals/concept layers after content approval",
+      "real audio-aligned sample and full-film edit/re-export creator acceptance"
+    ],
+    "content_draft": {
+      "sections": 6,
+      "utterances": 24,
+      "designed_shots": 12,
+      "source_candidates": 2,
+      "audio_asset_id": null,
+      "actual_duration_seconds": null,
+      "human_approval": "NOT_RUN",
+      "browser_check": "PASS_15_HEADLESS_CHECKS_NOT_CONTENT_APPROVAL"
+    },
+    "observed_at": "2026-12-01T07:14:07.717046+00:00",
+    "current_progress_report": "docs/execution/v1-creative-quality/parallel-20261201/CURRENT_PROGRESS_GAP_AND_RECOVERY.md"
+  },
+  "authority": "docs/execution/chat-to-video-v1/PLAN.md",
+  "superseded_scope": "原5步只作为节点2内部制作活动，不再作为主排程",
+  "current_task": "NL-007",
+  "numbering_authority": "docs/process/project-plan.json",
+  "historical_numbering_only": "旧IT引用只供查历史，不参与当前派工",
+  "current_delivery": {
+    "updated_at": "2026-12-02",
+    "authority": "docs/execution/chat-to-video-v1/PLAN.md",
+    "acceptance": "docs/execution/chat-to-video-v1/ACCEPTANCE.md",
+    "progress_report": "docs/execution/chat-to-video-v1/PROGRESS_GAP.md",
+    "target": "可携带聊天总结Skill → 结构化交接 → MAIN驱动Narralens自动制作 → 工作台审改和再次导出",
+    "milestone": "V1",
+    "declaration": "V1_PERSONAL_WORKFLOW_READY",
+    "current_stage": "NL003_RESEARCH_INTAKE_INTERNAL_VALIDATED_EXECUTION_PROFILE_PENDING",
+    "nodes": [
+      {
+        "order": 1,
+        "label": "交接入口可用",
+        "milestone": "V1",
+        "state": "REAL_RESEARCH_INTAKE_HTTP_SQLITE_EVIDENCED_PRODUCTION_EXECUTION_NOT_READY",
+        "deliverable": "独立Markdown Skill、结构化内容格式草案、正确/缺项/冲突示例、导入检查与创作意图回执",
+        "gate": "网页聊天AI不读本地目录、不用MCP即可总结；用户只传一个文件/粘贴内容，不填资产ID/帧数/hash；导入无生产副作用且保留观点/来源/未定项",
+        "depends": [],
+        "human_gate": "用户提供一份真实聊天总结包；关键歧义合并问一次，不审内部合同字段",
+        "historical_packages": [
+          "IT-A02",
+          "IT-A03",
+          "IT-A04"
+        ],
+        "packages": [
+          "NL-001",
+          "NL-002"
+        ],
+        "historical_short_film_estimate_effective_days": [
+          0.5,
+          1.0
+        ],
+        "estimate_effective_days": null
+      },
+      {
+        "order": 2,
+        "label": "真实对话生成首片",
+        "milestone": "V1",
+        "state": "CONTENT_DRAFT_AND_RESEARCH_INTAKE_READY_EXECUTION_PROFILE_AND_VOICE_PENDING",
+        "deliverable": "逐章研究文稿、贴题镜头/来源、数据可视化及实际工程/导出；篇幅待核，不伪造音频时长",
+        "gate": "按用户核对的章节与篇幅完成真实研究片；旧60–180秒仅为当前Host能力，不冒充本选题全部范围已实现。数据/声音/原生工程/提交导出逐项有证。",
+        "depends": [
+          "交接入口可用"
+        ],
+        "human_gate": "内容/镜头一次合审；已有同版本认可可复用。代表性音画小样后批量制作；未稳定时保留首章核对",
+        "historical_packages": [
+          "IT-A03",
+          "IT-A04",
+          "IT-A05",
+          "IT-A06",
+          "IT-B04",
+          "IT-B05"
+        ],
+        "packages": [
+          "NL-003",
+          "NL-004",
+          "NL-005"
+        ],
+        "historical_short_film_estimate_effective_days": [
+          1.5,
+          3.0
+        ],
+        "estimate_effective_days": null
+      },
+      {
+        "order": 3,
+        "label": "修改闭环可用",
+        "milestone": "V1",
+        "state": "PARTIAL_LEGACY_EDITS_PROVEN_NEW_HANDOFF_REPEAT_NOT_RUN",
+        "deliverable": "工作台定位一镜/一句→自然语言修改→原生工程受控提交→再次导出，保存重开与第二份聊天包复做",
+        "gate": "至少一次换画面保留声音、一次文本/字幕修改正确传播；未改内容不重生成；旧片与版本保留；用户实际审改通过；第二份不同主题包可重复",
+        "depends": [
+          "真实对话生成首片"
+        ],
+        "human_gate": "完整片审看、提出具体修改、对比再导出并确认可用于个人创作",
+        "historical_packages": [
+          "IT-A01",
+          "IT-A05",
+          "IT-A06",
+          "IT-B03",
+          "IT-B05"
+        ],
+        "packages": [
+          "NL-006",
+          "NL-007"
+        ],
+        "historical_short_film_estimate_effective_days": [
+          1.0,
+          2.0
+        ],
+        "estimate_effective_days": null
+      }
+    ],
+    "research": "SUFFICIENT_REUSE_30_MACHINE_TRANSCRIPTS_6_METHODS_NO_MORE_CORPUS_PREREQUISITE",
+    "schema_status": "REAL_PACKAGE_VALIDATED_NEW_ADAPTER_CANDIDATE_NOT_COMMITTED",
+    "production_writer": "MAIN_CODEX; existing 492 inputs preserved; research profile not implemented",
+    "blockers": [
+      {
+        "key": "repair_review",
+        "state": "BLOCKED_LAST_RECORDED_NOT_LIVE_RECHECKED",
+        "affects": "使用返修独立cue/renderer能力的候选采用；不阻塞离线Skill与交接设计",
+        "fact": "现存Orca回执：task_3bc8a33af9cb/ctx_e49dbedcb6b2 failed never_ready；目录信任未确认，正文未送达；原独审NOT_PASS保留",
+        "recommended": "人工在原窗口完成目录信任；MAIN核真实身份后按Orca恢复同一Task；不代答、不重复派发",
+        "alternative": "原终端确实无法恢复时，人工准备已信任且未参与实现的Codex终端，显式交接相同冻结候选/未完复审；按工具恢复规则处理原Task",
+        "cost": "人工约2–5分钟；独审约0.25–0.5有效日，发现真缺陷另计；替代窗口额外约15–30分钟上下文准备，非实测承诺"
+      },
+      {
+        "key": "voice_service",
+        "state": "HANDBOOK_AND_AUDIO_NOT_SUPPLIED",
+        "affects": "新路线的真实旁白、精确字幕计时、最终有声成片；不阻塞交接包/稿件/素材/声音意图准备",
+        "recommended": "按已批准边界准备短句、语气、停顿与读音；收到同工作空间声音服务手册后接入",
+        "alternative": "如用户明确选择，可临时导入现成授权音频或复用旧SAPI做技术粗剪；必须标记临时路线，不签新声音服务通过，也不强迫人工录音",
+        "cost": "等候时间未知；手册到位后先做适配探针再重估，暂留0.5–1.5有效日；临时音频可能多一次替换/对齐，不计作零成本"
+      },
+      {
+        "key": "architecture_rule13",
+        "state": "KNOWN_RED_REQUIRES_CALL_PATH_RULING",
+        "affects": "全项目全绿声明；若新生产链会触达job attention/取消/恢复，则为该链发布阻塞",
+        "fact": "既有created-preview-worker.ts/created-task-store.ts直写job状态与m2.2规则13冲突；原HEAD与候选均有，未由本轮造成不等于可忽略",
+        "recommended": "在节点2接线前用实际调用链判定；触达则在原IT-A06/B02范围修复并验证；不触达则具名记录范围与剩余风险",
+        "alternative": "经证据证明的未触达路径可不前置全Job重构；不得关门、改测试变绿或无证据豁免",
+        "cost": "调用核对约0.25有效日；修复成本尚不能承诺，查明后才估"
+      }
+    ],
+    "expected_remaining_effective_days": null,
+    "estimate_qualification": "Current research-film scope differs from the previous short-film estimate; re-estimate after chapter/data/production-contract design. No calendar commitment.",
+    "voice_boundary": "TEXT_INTENT_NOW_SERVICE_HANDBOOK_LATER_NO_SILENT_SAPI_SUBSTITUTION",
+    "automatic_work": "MAIN负责补齐执行资产/实测时间/版本摘要，用户只交创作内容；缺输入应返回可理解的缺项，不把内部技术格式抛给用户",
+    "deferred": "V2/B-EXIT效率/通用编排/更多服务；V3/C-EXIT长片/风格体系/全产品矩阵",
+    "task_ids": [
+      "NL-001",
+      "NL-002",
+      "NL-003",
+      "NL-004",
+      "NL-005",
+      "NL-006",
+      "NL-007",
+      "NL-008",
+      "NL-009",
+      "NL-010",
+      "NL-011",
+      "NL-012",
+      "NL-013",
+      "NL-014"
+    ],
+    "historical_gates_unchanged": true,
+    "numbering": "NL-001..NL-014",
+    "current_delivery": "docs/execution/chat-to-video-v1/inputs/china-us-2040/RECEIPT_AND_NEXT.md",
+    "next_action": "补齐人口/生产率资料、核章节方案，再确定NL-003分章接入范围；不是等待原包",
+    "real_user_package_received": true,
+    "current_content_scope_override": {
+      "date": "2026-12-02",
+      "title": "中美长期国力竞争",
+      "source": "USER_RETURNED_CHATGPT_RESULT",
+      "raw_content_file": "docs/execution/chat-to-video-v1/inputs/china-us-2040/original-brief.json",
+      "raw_file_sha256": "8c224d8d9c51a6556e926ab642ed05bd8a2a65a6be917521e3afccb139ad3f7b",
+      "mode": "chaptered_research",
+      "scope_decision": "docs/execution/chat-to-video-v1/inputs/china-us-2040/user-scope-decision.json",
+      "report": "docs/execution/chat-to-video-v1/inputs/china-us-2040/RECEIPT_AND_NEXT.md",
+      "review_html": "docs/execution/chat-to-video-v1/inputs/china-us-2040/review.html",
+      "original_chat_history_accessed": false,
+      "real_preparation_import": "PERSISTED_REPLAY_VERIFIED",
+      "real_host_intake": "NOT_WRITTEN_DURATION_AND_CHAPTER_CONTRACT_GAP",
+      "compatible_control_host_intake": "HTTP_SQLITE_REPLAY_AND_RESTART_PASS",
+      "tests": "12 targeted tests, typecheck and production build exit0",
+      "independent_review": "NOT_RUN",
+      "human_content_approval": "NOT_RUN",
+      "voice_audio": null,
+      "unresolved": [
+        "chapter structure and budget",
+        "Future productivity scenarios, UN original-CSV audit and remaining industrial/military/history sources",
+        "existing Host Brief 60..180s vs chaptered research",
+        "voice service",
+        "old cue repair independent review"
+      ],
+      "pwt_history": "OFFICIAL_WORKBOOK_78_ROWS_RECOMPUTED_2023_PRIOR_NUMBERS_MATCH"
+    },
+    "historical_short_film_remaining_effective_days": [
+      3.0,
+      6.0
+    ],
+    "content_progress": {
+      "case": "china-us-2040",
+      "report": "docs/execution/chat-to-video-v1/inputs/china-us-2040/CONTENT_PROGRESS.md",
+      "chapters": 6,
+      "characters": 6023,
+      "utterances": 180,
+      "shot_intents": 45,
+      "content_direction": "USER_APPROVED_CONTINUE_AFTER_CHAPTER1_V2",
+      "new_chapters": "DRAFT_NOT_FINAL_APPROVED",
+      "actual_duration_seconds": null,
+      "audio_generated": false,
+      "research_profile": "DESIGN_ONLY_NOT_IMPLEMENTED",
+      "next_implementation": "NL-003 research profile; existing prepared package is sufficient input, no circular wait for NL-002 full acceptance"
+    },
+    "research_intake_increment": {
+      "status": "INTERNAL_VALIDATED_NOT_EXECUTION_READY",
+      "evidence": "docs/execution/chat-to-video-v1/nl003-research-intake/README.md",
+      "affected_tests": 347,
+      "typecheck_exit": 0,
+      "build_exit": 0,
+      "real_case_persisted": true,
+      "raw_content_preserved": true,
+      "unknown_duration_preserved": true,
+      "host_reopen_equal": true,
+      "auto_confirmed": false,
+      "project_or_job_created": false,
+      "execution_template_registered": false,
+      "full_project_suite": "NOT_RUN",
+      "independent_review": "CODE_ONLY_NO_OPEN_PRODUCT_BLOCKERS",
+      "human_or_film_acceptance": "NOT_RUN"
+    }
+  }
+}

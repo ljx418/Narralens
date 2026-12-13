@@ -1,5 +1,11 @@
 # 双击启动 Narralens
 
+## 个人 V1 工作台
+
+双击 [Start-NL007-Workbench.cmd](execution/nl-007-personal-v1/acceptance/Start-NL007-Workbench.cmd) 打开本地持久工作台。[中文审片页](execution/nl-007-personal-v1/acceptance/review.html)提供两版成片、操作步骤和 Windows 路径。个人 V1 的集中验收结论为有意见通过。[验收回执](execution/nl-007-personal-v1/acceptance/HUMAN_REVIEW_RECEIPT.json)
+
+## 历史 M5 隔离体验
+
 桌面双击 **Narralens** 图标，或双击仓库根目录 `Narralens.cmd`。
 启动窗口会检查本机依赖、构建导演面板，随后预热本地视频、示例迁移、Host、OpenFilm Studio 与 Gateway，准备好后打开 Chrome。
 启动期间保留状态窗口；失败时窗口显示原因并等待确认，不会自动下载依赖。

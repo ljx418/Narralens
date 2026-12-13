@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VoiceDirection NL-004 draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "voice_direction_id",
+    "paragraph_id",
+    "narration_revision",
+    "delivery_mode",
+    "energy_target",
+    "status"
+  ],
+  "properties": {
+    "voice_direction_id": {
+      "type": "string"
+    },
+    "paragraph_id": {
+      "type": "string"
+    },
+    "narration_revision": {
+      "type": "string"
+    },
+    "voice_profile_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "delivery_mode": {
+      "enum": [
+        "neutral",
+        "explanatory",
+        "emphasis",
+        "reflective",
+        "urgent",
+        "restrained"
+      ]
+    },
+    "pace_target": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "energy_target": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "pause_before_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pause_after_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "emphasis_spans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "light",
+              "medium",
+              "strong"
+            ]
+          }
+        }
+      }
+    },
+    "pronunciation_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "pronunciation"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "pronunciation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "provider_capabilities_snapshot": {
+      "type": "object"
+    },
+    "rendered_audio_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "audio_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "actual_duration_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "alignment_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "generated",
+        "review",
+        "approved",
+        "adopted",
+        "stale",
+        "failed",
+        "blocked"
+      ]
+    }
+  }
+}

@@ -1,10 +1,10 @@
 {
   "format": "narralens.iteration-plan@2",
   "source": "docs/agent-driven-v1/06_ITERATION_EXECUTION_PLAN.md",
-  "source_sha256": "836149d84553237358df25628b4b3b3096d46e382496bd957e0e4ea52717d818",
+  "source_sha256": "a5aa272b8e16da122ba685349788c16d84973f3a7dab71fc23098ea1b1a50162",
   "validation": "DOC_CONSISTENT_NOT_BUSINESS_ACCEPTANCE",
   "implementationAuthorization": "NOT_GRANTED_BY_CURRENT_PLANNING_REQUEST",
-  "dependenciesMeaning": "PACKAGE_ACCEPTANCE; coding may start earlier on frozen ports with MAIN release",
+  "dependenciesMeaning": "HISTORICAL_FULL_PACKAGE_ACCEPTANCE; current early-slice DAG only in currentPlan",
   "topologicalOrder": [
     "IT-P01",
     "IT-P02",
@@ -364,5 +364,25 @@
       "documentGate": null,
       "status": "PLANNED"
     }
-  ]
+  ],
+  "currentPlan": "docs/process/project-plan.json",
+  "status": "HISTORICAL_CATALOG_NOT_CURRENT_SCHEDULE",
+  "current_plan": "docs/process/project-plan.json",
+  "current_version_scope": "docs/process/09_VERSION_SCOPE.md",
+  "historical_full_scope_not_V1_gate": true,
+  "current_delivery_key": "chat_to_video_delivery",
+  "current_execution_authority": "docs/execution/chat-to-video-v1/PLAN.md",
+  "canonical_task_namespace": "NL-###",
+  "current_task": "NL-001",
+  "historical_numbering_only": true,
+  "current_scope_overrides": {
+    "source": "docs/process/NL012_VERSION_SCOPE_DECISION_20261212.md",
+    "scope": "NL-012/V2 owns generic 10–15 minute/100+ independent-shot scale samples and the AD-T24 performance matrix. The scale sample in AD-T21 is not a V1 exit gate. The selected NL-005 ~21-minute six-chapter film content, organization, footage fit, narration, subtitles, graphics/motion, editable revision, reopen and re-export remain V1 obligations; use that film for these V1 workflow checks.",
+    "legacy_ids_preserved": [
+      "AD-T21",
+      "AD-T24",
+      "IT-C02"
+    ],
+    "history_rewritten": false
+  }
 }

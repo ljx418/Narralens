@@ -6,6 +6,7 @@ import {asHostResourceError} from '../api-error.js';
 import {canonicalDigest} from '../creative/digest.js';
 import {ProductError} from '../creative/trusted-context.js';
 import {runLocalMediaTool} from '../agent-driven/local-media-probe.js';
+import {ceilAudioFrames} from '../media/audio-frame-rounding.js';
 import {NativeRenderCancelled,NativeRenderError,NativeRenderer} from './native-renderer.js';
 import {SnapshotCopyError,assertSafeRelativePath} from './snapshot-copy.js';
 import type {
@@ -134,7 +135,7 @@ interface VideoFacts {
  /** The raw probe values the measurement was made from. They are kept as facts. */
  readonly raw:{readonly avg_frame_rate:string;readonly r_frame_rate:string;readonly nb_read_frames:number;readonly duration:string;readonly constant_frame_step:number};
 }
-interface AudioFacts {
+export interface AudioFacts {
  readonly sample_rate:number;
  readonly sample_count:number;
  readonly channels:number;
@@ -180,7 +181,10 @@ async function probeVideo(path:string,expected:{num:number;den:number},expectedF
  return {fps,frame_count:frames,raw:{avg_frame_rate:String(video.avg_frame_rate),r_frame_rate:String(video.r_frame_rate),nb_read_frames:frames,duration,constant_frame_step:step}};
 }
 
-async function probeAudio(path:string,expectedFrames:number,fps:{num:number;den:number},decodedPath:string,signal?:AbortSignal):Promise<AudioFacts> {
+/** The narration of the copied prepared source, measured from the samples the decoder
+ * really produced. Exported for the focused frame-rounding cases; the service is its only
+ * production caller. */
+export async function probeAudio(path:string,expectedFrames:number,fps:{num:number;den:number},decodedPath:string,signal?:AbortSignal):Promise<AudioFacts> {
  let probe:{stdout:string};
  try{probe=await runLocalMediaTool('ffprobe',['-v','error','-show_entries','stream=codec_type,codec_name,sample_rate,channels,duration_ts,time_base','-of','json',path],signal?{signal}:{});}
  catch(error){return failure(error);}
@@ -200,8 +204,11 @@ async function probeAudio(path:string,expectedFrames:number,fps:{num:number;den:
  if(!info.isFile()||info.size<=0n||info.size%(2n*BigInt(channels))!==0n)throw changed('The narration did not decode into whole samples');
  const sampleCount=Number(info.size/(2n*BigInt(channels)));
  if(!Number.isSafeInteger(sampleCount)||sampleCount<1)throw changed('The narration has no usable sample count');
- const frames=Math.round(sampleCount*fps.num/(sampleRate*fps.den));
- if(frames!==expectedFrames)throw changed('The narration does not cover the planned draft');
+ // The planned length is the contract's whole frames: the last partial frame is kept and
+ // the audio is neither trimmed nor padded. A length that cannot be stated as whole
+ // frames is a narration that does not cover the planned draft, exactly as a mismatch is.
+ const frames=ceilAudioFrames(sampleCount,sampleRate,fps);
+ if(frames===null||frames!==expectedFrames)throw changed('The narration does not cover the planned draft');
  return {sample_rate:sampleRate,sample_count:sampleCount,channels,raw:{duration_ts:durationTs,time_base:typeof stream.time_base==='string'?stream.time_base:''}};
 }
 
@@ -383,7 +390,7 @@ export class PreparedPreviewService implements PreparedPreviewPort {
   for(const root of [...options.protectedRoots.map(value=>resolve(value)),resolve(options.upstreamRoot)]){
    if(overlaps(workspace,root)||overlaps(objects,root))throw unavailable('The prepared preview domains overlap a protected source domain');
   }
-  this.#verifier=verifier;this.#options=options;this.#renderer=new NativeRenderer({upstream_root:resolve(options.upstreamRoot)});
+  this.#verifier=verifier;this.#options=options;this.#renderer=new NativeRenderer({upstream_root:resolve(options.upstreamRoot),checkpoint_root:resolve(objects,'native-checkpoints')});
  }
  /** The staging directories that were kept because a render tree could not be shown to be gone. */
  retainedStaging():readonly string[]{return [...this.#retained];}
@@ -494,13 +501,18 @@ export class PreparedPreviewService implements PreparedPreviewPort {
     const renderRoot=resolve(workspace.path,'render');
     await mkdir(renderRoot,{mode:0o700});
     const outPath=resolve(renderRoot,'preview.mp4');
+    // The identity of the tools the render REALLY used. It is kept beside the result
+    // of the same call, and it is bound to the preview part below — so it can only
+    // ever describe the preview this receipt is about.
+    let renderedTools:readonly {readonly tool:string;readonly binary_path:string;readonly binary_sha256:string}[]=[];
     try{
-     await this.#renderer.render({
+     const rendered=await this.#renderer.render({
       project_root:copy.projectRoot,native_entry:'film.html',frame_count:plannedFrames,
       out_path:outPath,staging_root:workspace.path,upstream_root:resolve(this.#options.upstreamRoot),
       width:this.#options.width,height:this.#options.height,fps:plannedFps.num/plannedFps.den,
       timeout_ms:this.#options.timeoutMs,signal:request.signal,
      });
+     renderedTools=rendered.renderer_identity?.tools??[];
     }catch(error){
      // A render tree that could not be shown to be gone may still write. Its staging
      // is kept for reconciliation instead of being removed under a running child.
@@ -518,10 +530,14 @@ export class PreparedPreviewService implements PreparedPreviewPort {
     const plan=JSON.parse(planRaw) as Record<string,unknown>;
     if(!isObject(plan)||!isObject(plan.storyboard)||!Array.isArray(plan.storyboard.shots))throw changed();
     const shots=plan.storyboard.shots.filter((value):value is Record<string,unknown>=>isObject(value));
+    // The independent cues are new facts of the same preview; a draft without them
+    // keeps the summary exactly as it was.
+    const cues=Array.isArray(plan.storyboard.subtitle_cues)?plan.storyboard.subtitle_cues.filter((value):value is Record<string,unknown>=>isObject(value)):null;
     const summaryBytes=Buffer.from(JSON.stringify({
      format:'narralens.prepared-preview-shot-summary@1',project_id:completed.project_id,
      frame_count:plannedFrames,fps:plannedFps,
      shots:shots.map(shot=>({shot_id:shot.shot_id,duration_frames:shot.duration_frames,caption:shot.caption??''})),
+     ...(cues?{subtitle_cues:cues}:{}),
     })+'\n','utf8');
     const rightsBytes=Buffer.from(JSON.stringify({
      format:'narralens.prepared-preview-rights-quality@1',project_id:completed.project_id,
@@ -550,6 +566,14 @@ export class PreparedPreviewService implements PreparedPreviewPort {
     await publish('subtitles',VTT_TYPE,subtitleBytes,{kind:'text'});
     await publish('shot_summary',JSON_TYPE,summaryBytes,{kind:'json'});
     await publish('rights_quality',JSON_TYPE,rightsBytes,{kind:'json'});
+    // The renderer identity is bound to the preview part it produced: the digest it
+    // names is the digest of the preview part of THIS receipt, so the identity cannot
+    // travel to another artifact. A render that established no tool identity carries
+    // no identity at all — that is the compatible case, and it stays that way.
+    const previewPart=parts.find(part=>part.slot==='preview');
+    const rendererIdentity=renderedTools.length>0&&previewPart!==undefined
+     ?{artifact_sha256:previewPart.sha256,tools:renderedTools}
+     :undefined;
     const content={
      format:'narralens.prepared-preview-receipt@1' as const,project_id:completed.project_id,
      run_id:binding.run_id,plan_version:binding.execution.plan_version,step_id:binding.execution.step_id,
@@ -557,6 +581,10 @@ export class PreparedPreviewService implements PreparedPreviewPort {
      prepared_source_id:binding.prepared_source_id,source_digest:fact.source_digest,
      plan_digest:planDigest,rights_digest:fact.rights_digest,producer_attempt:completed.producer_attempt,
      fps:measured.fps,frame_count:measured.frame_count,parts,
+     // The identity is part of the content, and therefore part of the canonical
+     // receipt digest: an identity cannot be added to, or taken from, a receipt
+     // without changing its digest.
+     ...(rendererIdentity!==undefined?{renderer_identity:rendererIdentity}:{}),
     };
     await currentObjects();
     if(request.signal?.aborted||this.#closed)throw unavailable('The prepared preview stopped before receipt exposure');

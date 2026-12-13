@@ -1,3 +1,12 @@
+<!-- UNIFIED-NL-20261202 -->
+> **唯一开发编号已整改**：以[NL顺序编号规范](../process/14_PROJECT_NUMBERING_SPEC.md)和`docs/process/project-plan.json`为准。V1剩余为NL-001..007，当前NL-001；旧IT/M/Wave/PROC仅历史别名，禁止据其新派工。此前“沿用17个IT作为当前编号”已由用户本次要求覆盖；需求/合同/case及封存证据编号不改。
+
+<!-- CHAT-TO-VIDEO-20261202 -->
+> **2026-12-02 当前执行口径**：以[聊天交接到视频三节点主计划](../execution/chat-to-video-v1/PLAN.md)及 `docs/process/project-plan.json` 的 `chat_to_video_delivery` 为准。
+> V1主线：网页聊天AI使用自包含Skill总结对话 → 用户交回结构化内容 → MAIN自动制作 → 工作台审片修改再导出。沿用17个IT编号、A-EXIT和已有工程；旧底座不重做。
+> 下文为原范围/原排程参考，不再据其中旧“仅文档/429未恢复/人工录音必需/固定旧工期/全部框架前置”启动任务。历史PASS/FAIL及未完范围保留，后置不等于通过。当前返修独审、新声音与真实新入口验收仍未完成。
+> 本轮只修订文档；不启动窗口、服务、模型、产品编码或付费任务。
+
 # 并行Agent任务入口与交付协议
 
 > **2026-11-11 最新执行流程**：用户批准“主Codex → BRIDGE/PRODUCT/MEDIA领域Codex → 各自ClaudeCode（MiniMax）”三级分工。组织、任务释放、合同与验收责任以[11_AGENT_DELIVERY_PROCESS.md](11_AGENT_DELIVERY_PROCESS.md)为准；旧授权状态为历史快照，A实际授权与当前暂停分开判断。本次仅文档更新，不启动实现。

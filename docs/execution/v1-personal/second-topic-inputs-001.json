@@ -1,0 +1,23 @@
+{
+  "scope": "source-only assets, NOT project adoption",
+  "files": [
+    {
+      "source": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/nasa-proxy-002/visual.mp4",
+      "target": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/creator-inputs/camera-nasa-002.mp4",
+      "sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+      "bytes": 10630886
+    },
+    {
+      "source": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/nasa-proxy-003/visual.mp4",
+      "target": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/creator-inputs/camera-nasa-003.mp4",
+      "sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+      "bytes": 8174022
+    },
+    {
+      "source": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/narration-002/narration.wav",
+      "target": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/creator-inputs/narration-002.wav",
+      "sha256": "e2e3691760fb9a3b38be52263baff69aa794359d592ffd94c9528559fa48a202",
+      "bytes": 10531278
+    }
+  ]
+}

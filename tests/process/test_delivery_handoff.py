@@ -10106,6 +10106,24 @@ class ChainCase(unittest.TestCase):
     # P077: the proved history and the current authority must agree
     # ------------------------------------------------------------------
 
+    def a_receipt_allocation(self):
+        """The allocation of a run whose receipt cannot be written.
+
+        The run has a capture and a run id of its own, so that it never
+        touches the pieces of the two runs of the chain.
+        """
+        return {"basename": "chain-receipt-001", "command_id": "helper0",
+                "run_id": "chain-run-receipt", "phase": "TOOL_RUNTIME",
+                "case_ids": ["PROC0-13"],
+                "recorder_directory": str(self.recorder_dir)}
+
+    def run_args_of_this_project(self, run_id):
+        """The arguments of a real run of this project."""
+        stage_path = self.root / "L3_CHAIN.json"
+        return argparse.Namespace(
+            release=str(stage_path), expected_release_sha256=sha256_of(stage_path),
+            owner_task=self.owner_task, command_id="helper0", run_id=run_id)
+
     def a_never_settled_allocation(self):
         """The allocation of a run of this project whose resource never settled.
 
@@ -10564,6 +10582,305 @@ class ChainCase(unittest.TestCase):
         self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
                          "no evidence of the old package is read below the refusal: %s"
                          % read_paths)
+
+
+    # ------------------------------------------------------------------
+    # P078: the proved events decide the responsibility, the source of a
+    # ready admission and the publication of a run
+    # ------------------------------------------------------------------
+
+    def the_terminal_of_that_run_claims(self, run_id, resource_status):
+        """Make the terminal of that run report another resource.
+
+        The terminal is chosen by the run id **and** by the reservation
+        interval of that run: the terminal of the reservation that the
+        anchor of the slot follows, and never the first terminal of the
+        journal.  Only the resource of its detail changes: the sequence,
+        the previous head, the event id, the run id and every other field
+        of that record keep their values and the prefix stays continuous.
+        """
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original = journal_path.read_bytes()
+        records = [json.loads(line) for line in
+                   original.decode("utf-8").splitlines() if line.strip()]
+        reservations = [record for record in records
+                        if record.get("action") == "run-starting"
+                        and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertTrue(reservations,
+                        "that run was really reserved: %s" % records)
+        first = reservations[0]
+        following = [record.get("sequence") for record in reservations[1:]]
+        candidates = [record for record in records
+                      if record.get("action") in ("run-terminal", "run-no-child")
+                      and (record.get("detail") or {}).get("run_id") == run_id
+                      and record.get("sequence") > first.get("sequence")
+                      and all(record.get("sequence") < limit for limit in following)]
+        self.assertEqual(len(candidates), 1,
+                         "that run committed exactly one terminal: %s" % candidates)
+        target = candidates[0]
+        lines = original.decode("utf-8").splitlines(True)
+        broken = []
+        changed = 0
+        for line in lines:
+            if not line.strip():
+                broken.append(line)
+                continue
+            record = json.loads(line)
+            if record.get("event_id") == target.get("event_id"):
+                detail = dict(record.get("detail") or {})
+                detail["resource_status"] = resource_status
+                record = dict(record)
+                record["detail"] = detail
+                line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                changed += 1
+            broken.append(line)
+        self.assertEqual(changed, 1, "exactly one terminal of that run changed")
+        journal_path.write_text("".join(broken))
+        return journal_path.read_bytes(), original
+
+    def a_higher_generation_ticket(self, release_id, generation, basename, run_id):
+        """A release file of its own, of a higher generation than the chain.
+
+        The file is a copy of the stage release of the chain with its own
+        generation and its own allocation, so that the run of that ticket
+        is really a run of another ticket and it never touches the pieces
+        of the two runs of the chain.
+        """
+        stage = json.loads((self.root / "L3_CHAIN.json").read_text())
+        release = dict(stage)
+        release["release_id"] = release_id
+        release["generation"] = generation
+        release["capture_allocations"] = list(stage.get("capture_allocations") or []) + [
+            {"basename": basename, "command_id": "helper0", "run_id": run_id,
+             "phase": "TOOL_RUNTIME", "case_ids": ["PROC0-13"],
+             "recorder_directory": str(self.recorder_dir)}]
+        path = self.root / (release_id + ".json")
+        path.write_text(json.dumps(release, ensure_ascii=False, indent=2, sort_keys=True))
+        return path, sha256_of(path)
+
+    def the_current_publication_claims_none(self):
+        """Make the open publication of the run claim that it never started."""
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["publication"] = "NONE"
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_current_reason_is_blank(self):
+        """Make the reason of the responsibility blank."""
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["blocked_reason"] = " "
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_current_slot_claims_another_release(self, digest):
+        """Make the slot of the authority claim another legal release."""
+        state_path = self.authority_dir() / "state.json"
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["release_sha256"] = digest
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_checker_against_a_broken_authority(self, extra_allocations, premise,
+                                                 mutate, named):
+        """The old package, a real premise, one broken fact and the checker.
+
+        The old package of this project is really published and the
+        checker really admits it first.  Then the premise really commits
+        what it commits and the mutation really changes one fact of the
+        authority or of its history.  The checker refuses the package
+        through the global history gate, it names the broken relation and
+        it reads no piece of the evidence of the old package below that
+        refusal.
+        """
+        final_path, final_sha, packet_path = self.build_two_run_chain(
+            extra_allocations=extra_allocations)
+        self.assertEqual(checker.check(final_path, final_sha, packet_path), [],
+                         "the old package is really verifiable before it is broken")
+        published_before = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_before,
+                                                      "before the append")
+        premise()
+        published_after = self.the_published_receipts_of_the_package()
+        self.assert_the_published_receipts_are_there(published_after,
+                                                      "after the append")
+        self.assertEqual(published_after, published_before,
+                         "the append did not touch the receipts of the old package: %s"
+                         % published_after)
+        layout = self.chain_evidence_layout()
+        problems, read_paths = self.check_with_read_probe(
+            final_path, final_sha, packet_path)
+        self.assertEqual(problems, [],
+                         "the old package is still verifiable under the healthy "
+                         "terminal: %s" % problems)
+        categories = self.evidence_categories(read_paths, layout)
+        for name in sorted(categories):
+            self.assertGreater(len(categories[name]), 0,
+                               "the spy must see the %s of the old package: %s"
+                               % (name, categories))
+        state_path = self.authority_dir() / "state.json"
+        journal_path = self.authority_dir() / "journal.jsonl"
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        original = self.the_facts_of_the_authority()
+        original_receipts = original["receipts"]
+        problems = []
+        read_paths = []
+        broken_state = None
+        broken_journal = original_journal
+        actual = {}
+        try:
+            broken_state, broken_journal = mutate()
+            problems, read_paths = self.check_with_read_probe(
+                final_path, final_sha, packet_path)
+            # The probe is closed here: what follows is the collection of
+            # the facts of the tested path and it is not a business read.
+            actual = self.the_facts_of_the_authority()
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assert_the_refused_check_wrote_nothing(
+            actual, broken_state, broken_journal, original_receipts)
+        for run_id, (existed, blob) in sorted(published_before.items()):
+            self.assertEqual(original_receipts.get(run_id), (existed, blob),
+                             "the receipt of %s is the one that was there before the "
+                             "append: %s" % (run_id, original_receipts))
+        self.assertTrue(problems, "the broken authority is refused")
+        self.assertTrue(any(problem.startswith("REJECTED_UNSTABLE_AUTHORITY")
+                            for problem in problems),
+                        "the refusal is the global history gate: %s" % problems)
+        self.assertTrue(any(named in problem for problem in problems),
+                        "the broken relation is named: %s" % problems)
+        self.assertEqual(self.run_evidence_reads(read_paths, layout), [],
+                         "no evidence of the old package is read below the refusal: %s"
+                         % read_paths)
+
+    def test_the_checker_refuses_an_older_unsettled_run(self):
+        """A later terminal never covers the responsibility of an older run.
+
+        The premise is the real one: a real run of the ticket really
+        closed without qualifying, then a **real** higher generation
+        ticket really took the authority and its run really closed without
+        a child.  The state, the head, the binding and the legitimate
+        successor keep their values.
+
+        Only one fact changes: the terminal of the **older** run reports a
+        resource that never settled.  That responsibility is still open and
+        the current slot is the slot of the **later** run, so the
+        responsibility of the older run would disappear with it.
+
+        The checker refuses the package through the global history gate
+        and it reads no piece of the evidence of the old package below
+        that refusal.
+        """
+        def premise():
+            self.run_a_never_qualified_run()
+            path, release_sha = self.a_higher_generation_ticket(
+                "CHAIN_LATER", 2, "chain-later-001", "chain-run-later")
+            rebind_args = argparse.Namespace(
+                release=str(path), expected_release_sha256=release_sha,
+                owner_task=self.owner_task)
+            runner.command_rebind(rebind_args)
+            self.run_a_no_child_run_of(path, release_sha, "chain-run-later",
+                                       "chain-later-001")
+
+        self.the_checker_against_a_broken_authority(
+            [self.a_never_qualified_allocation()],
+            premise,
+            lambda: self.the_terminal_of_that_run_claims(
+                "chain-run-unqualified", "DIRTY"),
+            "the run whose resource never settled must keep its slot")
+
+    def test_the_checker_refuses_a_ready_admission_with_an_unproved_release(self):
+        """A ready admission needs a binding that the history installed.
+
+        The premise is the real one: a real run of the ticket really
+        closed without a child and it was never published, so the
+        authority is blocked with the reason of that run.
+
+        Two facts change: the admission claims to be READY and the slot
+        claims another legal release.  **No** rebind really happened, so
+        the history does not install that binding and the failed run of
+        that ticket still holds it.
+
+        The checker refuses the package through the global history gate
+        and it reads no piece of the evidence of the old package below
+        that refusal.
+        """
+        def premise():
+            self.run_a_no_child_run()
+
+        def mutate():
+            broken_state, _original = self.the_current_admission_claims_to_be_ready()
+            return self.the_current_slot_claims_another_release("b" * 64)
+
+        self.the_checker_against_a_broken_authority(
+            [self.a_no_child_allocation()],
+            premise,
+            mutate,
+            "a ready authority must not stand on an unfinished run of its binding")
+
+    def test_the_checker_refuses_a_publication_that_really_started(self):
+        """A publication that really started never claims that it never did.
+
+        The premise is the real one: the receipt of a real run could not
+        be written, so the producer committed the terminal of that run,
+        its metadata was certified, its publication really started and it
+        never completed, and the authority is blocked with the reason of
+        that open publication.
+
+        Only one fact changes: the publication of the slot claims NONE.
+
+        The checker refuses the package through the global history gate
+        and it reads no piece of the evidence of the old package below
+        that refusal.
+        """
+        def premise():
+            with mock.patch.object(runner.os, "fdopen",
+                                   side_effect=OSError(28, "no space left on device")):
+                payload = runner.command_run(
+                    self.run_args_of_this_project("chain-run-receipt"))
+            self.assertFalse(payload.get("admitted"),
+                             "the run was never admitted: %s" % payload)
+            state = json.loads((self.authority_dir() / "state.json").read_text())
+            self.assertEqual((state.get("slot") or {}).get("publication"), "PENDING",
+                             "the publication of that run really started: %s" % state)
+            self.assertEqual(state.get("blocked_reason"), "RECEIPT_PENDING",
+                             "the reason of that open publication is named: %s" % state)
+
+        self.the_checker_against_a_broken_authority(
+            [self.a_receipt_allocation()],
+            premise,
+            self.the_current_publication_claims_none,
+            "the publication of that run really started and it never completed")
+
+    def test_the_checker_refuses_a_blank_reason(self):
+        """The reason of an unresolved resource names that responsibility.
+
+        The premise is the real one: the resource of a real run never
+        settled, so the current slot of the authority is UNKNOWN and the
+        authority is blocked with the reason of that responsibility.
+
+        Only that reason changes: it becomes a single ASCII space and it
+        names nothing.
+
+        The checker refuses the package through the global history gate
+        and it reads no piece of the evidence of the old package below
+        that refusal.
+        """
+        self.the_checker_against_a_broken_authority(
+            [self.a_never_settled_allocation()],
+            self.run_a_never_settled_run,
+            self.the_current_reason_is_blank,
+            "an unknown resource must keep the reason of that responsibility")
 
 
 if __name__ == "__main__":

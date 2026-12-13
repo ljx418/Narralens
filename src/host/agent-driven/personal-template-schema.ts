@@ -1,8 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { DatabaseSync as BackupDatabase } from 'node:sqlite';
-import { randomUUID,createHash } from 'node:crypto';
-import { readFileSync,chmodSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { matchesFrozenAgentSchema,matchesFrozenSchemaNamespace } from './agent-schema-definition.js';
+import { sealBackup,verifySealedBackup } from '../projects/sealed-backup-authority.js';
 import { PERSONAL_PLAN_DIGEST } from '../creative/execution-profile.js';
 
 const RECEIPT_DDL=`CREATE TABLE personal_template_schema_receipt(
@@ -10,6 +9,7 @@ const RECEIPT_DDL=`CREATE TABLE personal_template_schema_receipt(
  to_fingerprint TEXT NOT NULL,target_schema_sha256 TEXT NOT NULL,backup_path TEXT NOT NULL,backup_sha256 TEXT NOT NULL);
  CREATE TRIGGER personal_template_schema_receipt_no_update BEFORE UPDATE ON personal_template_schema_receipt BEGIN SELECT RAISE(ABORT,'IMMUTABLE_PERSONAL_SCHEMA_RECEIPT'); END;
  CREATE TRIGGER personal_template_schema_receipt_no_delete BEFORE DELETE ON personal_template_schema_receipt BEGIN SELECT RAISE(ABORT,'IMMUTABLE_PERSONAL_SCHEMA_RECEIPT'); END;`;
+export const PERSONAL_TEMPLATE_RECEIPT_DDL=RECEIPT_DDL;
 export const hasPersonalSchema=(db:DatabaseSync)=>!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name GLOB 'personal_template_schema_receipt*' LIMIT 1").get();
 export function agentSchemaFingerprint(db:DatabaseSync):string{
  return createHash('sha256').update(JSON.stringify(db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name GLOB 'cp_a0_*' OR name='agent_driven_schema_receipt' ORDER BY type,name").all())).digest('hex');
@@ -44,12 +44,14 @@ export function migratePersonalSchema(db:DatabaseSync,databasePath:string,migrat
  const before=JSON.stringify(db.prepare('SELECT '+COLUMNS+' FROM cp_a0_template_version ORDER BY template_id,version').all());
  let backup='',backupHash='';
  if(databasePath!==':memory:'){
-  backup=databasePath+'.pre-personal-v1-'+randomUUID()+'.sqlite';
-  db.exec("VACUUM INTO '"+backup.replaceAll("'","''")+"'");chmodSync(backup,0o600);
-  const checked=new BackupDatabase(backup,{readOnly:true});
-  try{if(checked.prepare('PRAGMA quick_check').get()?.quick_check!=='ok'||JSON.stringify(checked.prepare('SELECT '+COLUMNS+' FROM cp_a0_template_version ORDER BY template_id,version').all())!==before)
-    throw Error('PERSONAL_SCHEMA_BACKUP_UNVERIFIABLE');}finally{checked.close();}
-  backupHash=createHash('sha256').update(readFileSync(backup)).digest('hex');
+  // The sealed copy is the only thing that may be opened by a second connection, and it is
+  // verified before the live database is touched: a refusal here leaves the live database
+  // exactly as it was, because the transaction below has not been opened yet.
+  const sealed=sealBackup(db,databasePath,'pre-personal-v1');
+  backup=sealed.path;
+  verifySealedBackup(sealed,databasePath,'PERSONAL_SCHEMA_BACKUP_UNVERIFIABLE',(copy)=>
+   JSON.stringify(copy.prepare('SELECT '+COLUMNS+' FROM cp_a0_template_version ORDER BY template_id,version').all())===before);
+  backupHash=sealed.sha256;
  }
  const target=personalSchemaSql(migration),table=target.match(/CREATE TABLE IF NOT EXISTS cp_a0_template_version\([\s\S]*?;\n/)![0];
  const triggers=migration.match(/CREATE TRIGGER IF NOT EXISTS cp_a0_template_version_(?:update|delete) [^\n]+/g);

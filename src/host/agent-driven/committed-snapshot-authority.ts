@@ -21,7 +21,11 @@ import {CreativeProjectAuthority} from './creative-project-authority.js';
 import {CreatedSourceAdoptionStore} from './created-source-adoption-store.js';
 import {assertPreparedAdoptionPlan,preparedAdoptionPlanDigest,type PreparedAdoptionPlanV1} from './created-source-ports.js';
 import {preparedSourceConsumerGraph} from './created-source-publisher.js';
+import {coverAssetId,coverRelativePath} from '../render/native-draft-plan.js';
 import {validateCreatedSourceFact} from '../projects/project-creation-store.js';
+import {readFrozenProjectCover} from '../media/project-cover-freeze.js';
+import {readCoverAdoptionFacts} from '../media/project-cover-adoption.js';
+import {ProductSqliteRepository} from './product-sqlite-repository.js';
 import {RetainedNativeClosure,RetainedNativeError,mergeRetainedCleanupCauses,retainedCleanupFailures,markRetainedCleanupFailures,RETAINED_NATIVE_ASSET_EXTENSIONS} from './retained-native-closure.js';
 import type {RetainedNativeDescriptorOps,RetainedDescriptorPool} from './retained-native-closure.js';
 
@@ -33,7 +37,18 @@ interface CommitBinding {
  readonly project_revision:number;
  readonly fact:CreatedSourceFact;
 }
+type NativeLineage={
+ metadata:Parameters<typeof preparedSourceConsumerGraph>[0]&{format:string;plan_digest:string};
+ draft:Parameters<typeof preparedSourceConsumerGraph>[1];
+ graph:ReturnType<typeof preparedSourceConsumerGraph>;
+ geometry:CreatedSourceFact;
+ cover:NativeCoverFact|null;
+ doc:unknown;
+ film_sha256:string;
+ plan_sha256:string;
+};
 const id=/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const SHA256=/^[a-f0-9]{64}$/;
 const missing=()=>new ProductError('NOT_FOUND','No owned committed snapshot');
 /** The revision fence of the committed source.
  *
@@ -51,6 +66,61 @@ const revisionFence=(error:unknown):never=>{
  if(genuine.length>0)markRetainedCleanupFailures(refusal,genuine);
  throw refusal;
 };
+/** The cover of a committed native source, as the producer's own plan froze it. */
+export interface NativeCoverFact {
+ readonly cover_id:string;
+ readonly candidate_set_id:string;
+ readonly asset_id:string;
+ /** The registered asset the cover was derived from: the lineage of the cover. */
+ readonly source_asset_id:string;
+ readonly relative_path:string;
+ readonly sha256:string;
+ readonly bytes:number;
+ readonly source:unknown;
+ readonly license:unknown;
+ readonly rights_ref:string;
+ readonly selection_digest:string;
+}
+/** The cover of a committed source, read from the producer's own plan.
+ *
+ * The cover is OPTIONAL: a source that has none is an ordinary source and stays one.
+ * When the plan names one, the committed tree must carry exactly those bytes under
+ * exactly that name, and the rights basis of the cover must be the basis the plan
+ * froze. A cover that cannot be shown is a changed snapshot, not a missing one.
+ *
+ * It is exported for the cover branch's own test, in the same way the live-parse
+ * counters of this module are: it is a pure reading of facts, not a new authority. */
+export function readNativeCoverFact(draft:unknown,metadata:{readonly assets:readonly {readonly asset_id:string;readonly path:string;readonly sha256:string;readonly bytes:number;readonly media_type:string;readonly source:unknown;readonly license:unknown;readonly rights_ref:string}[]},manifest:SourceDigestManifest):NativeCoverFact|null{
+ const value=(draft&&typeof draft==='object'?(draft as {readonly cover?:unknown}).cover:undefined);
+ if(value===undefined||value===null)return null;
+ if(!value||typeof value!=='object')throw changed();
+ const cover=value as Record<string,unknown>;
+ if(typeof cover.cover_id!=='string'||!/^cover-[a-f0-9]{32}$/.test(cover.cover_id)||typeof cover.candidate_set_id!=='string'||!/^[a-f0-9]{32}$/.test(cover.candidate_set_id)
+  ||typeof cover.asset_id!=='string'||cover.asset_id.length===0||typeof cover.source_asset_id!=='string'||cover.source_asset_id.trim().length===0
+  ||typeof cover.relative_path!=='string'||cover.relative_path.length===0
+  ||cover.relative_path.startsWith('/')||cover.relative_path.includes('..')
+  ||typeof cover.sha256!=='string'||!/^[a-f0-9]{64}$/.test(cover.sha256)||!Number.isSafeInteger(cover.bytes)||(cover.bytes as number)<=0
+  ||cover.media_type!=='image/png'||typeof cover.rights_ref!=='string'
+  ||typeof cover.selection_digest!=='string'||!/^[a-f0-9]{64}$/.test(cover.selection_digest)
+  ||!cover.source||!cover.license)throw changed();
+ // The candidate identifier and the tree identifier are TWO different derivations
+ // and must never be confused: the candidate id is the SELECTION identity (it is
+ // derived from the project, the source asset, the frame and the PNG digest), while
+ // the identifier the cover takes inside the native tree is derived from the PNG
+ // digest alone. Only the latter is constrained by the content digest, and the file
+ // it takes in the tree is the one that identifier names.
+ if(cover.asset_id!==coverAssetId(cover.sha256)||cover.relative_path!==coverRelativePath(cover.sha256))throw changed();
+ // The committed tree must carry exactly those bytes under exactly that name.
+ const staged=metadata.assets.find(asset=>asset.asset_id===cover.asset_id);
+ if(!staged||staged.path!==cover.relative_path||staged.sha256!==cover.sha256||staged.bytes!==cover.bytes)throw changed();
+ const committed=manifest.assets.find(row=>row.path===cover.relative_path);
+ if(!committed||committed.sha256!==cover.sha256||committed.size!==cover.bytes)throw changed();
+ // The rights basis of the cover is the one the plan froze.
+ if(canonicalDigest(staged.license)!==canonicalDigest(cover.license)||staged.rights_ref!==cover.rights_ref
+  ||canonicalDigest(staged.source)!==canonicalDigest(cover.source))throw changed();
+ return {cover_id:cover.cover_id,candidate_set_id:cover.candidate_set_id,asset_id:cover.asset_id,source_asset_id:cover.source_asset_id,relative_path:cover.relative_path,
+  sha256:cover.sha256,bytes:cover.bytes as number,source:cover.source,license:cover.license,rights_ref:cover.rights_ref,selection_digest:cover.selection_digest};
+}
 const changed=(cause?:unknown)=>{
  const error=new ProductError('REVISION_CONFLICT','The committed snapshot facts or bytes changed');
  // The syscall that stopped the work is kept as the cause of the refusal: a refusal
@@ -83,6 +153,13 @@ export interface VerifiedNativeFacts {
  readonly source_entries:readonly {readonly relative_path:string;readonly sha256:string}[];
  readonly assets:readonly {readonly asset_id:string;readonly path:string;readonly sha256:string;readonly bytes:number;
   readonly status:string;readonly commercial_use:boolean;readonly rights_ref:string}[];
+ /** The cover of this source, when the producer's plan froze one.
+  *
+  * It is a supplement: it is not a scene, it does not carry frames, and its absence
+  * is an ordinary state of a source. */
+ readonly cover:{readonly cover_id:string;readonly asset_id:string;readonly source_asset_id:string;readonly relative_path:string;readonly sha256:string;
+  readonly bytes:number;readonly role:'cover';readonly rights_ref:string;readonly source:unknown;readonly license:unknown;
+  readonly candidate_set_id:string;readonly selection_digest:string}|null;
 }
 
 /** The opaque lease of one committed native source.
@@ -307,19 +384,29 @@ export class CommittedSnapshotAuthority {
   *
   * It is `null` when this project has no created producer at all — the legacy case,
   * which stays unsupported — and it throws when the lineage contradicts itself. */
- async #nativeLineage(binding:CommitBinding,root:string,manifest:SourceDigestManifest,closure?:RetainedNativeClosure):Promise<{
-  metadata:Parameters<typeof preparedSourceConsumerGraph>[0]&{format:string;plan_digest:string};
-  draft:Parameters<typeof preparedSourceConsumerGraph>[1];
-  graph:ReturnType<typeof preparedSourceConsumerGraph>;
-  geometry:CreatedSourceFact;
-  doc:unknown;
-  film_sha256:string;
-  plan_sha256:string;
- }|null>{
+ async #nativeLineage(binding:CommitBinding,root:string,manifest:SourceDigestManifest,closure?:RetainedNativeClosure):Promise<NativeLineage|null>{
+  const transaction=this.revisions.projectTransaction(binding.transaction_id);
+  if(transaction?.kind==='snapshot_publish'){
+   let request:Record<string,unknown>|null=null;
+   try{request=JSON.parse(transaction.request_json) as Record<string,unknown>;}catch{/* non-cover snapshot publishers keep their established path */}
+   if(request?.format==='narralens.cover-supplement-request@1')
+    return this.#coverSupplementLineage(binding,root,manifest,request,transaction,closure);
+   if(request?.format==='narralens.cover-supplement-request@')throw changed();
+  }
   const exists=this.revisions.compose(db=>db.prepare("SELECT name FROM sqlite_master WHERE name='created_adopted_source_fact'").get());
   if(!exists)return null;
   const store=new CreatedSourceAdoptionStore(this.revisions),source=store.sourceFact(binding.project_id,binding.snapshot_id);
-  if(!source)return null;
+  if(!source){
+   // A committed adoption cannot fall back to legacy parsing after its immutable
+   // producer fact disappears. An initial project with no adoption remains legacy.
+   const adopted=this.revisions.compose(db=>db.prepare(`SELECT 1 FROM created_adoption_fact a
+     JOIN project_transaction t ON t.transaction_id=a.transaction_id
+     WHERE a.project_id=? AND a.expected_snapshot_id=? AND t.state='committed'
+       AND t.project_id=a.project_id AND t.snapshot_id=a.expected_snapshot_id LIMIT 1`)
+     .get(binding.project_id,binding.snapshot_id));
+   if(adopted)throw changed();
+   return null;
+  }
   const fact=store.adoptionFact(source.transaction_id);
   const row=this.revisions.compose(db=>db.prepare('SELECT plan_json,plan_sha256 FROM created_impact_fact WHERE impact_id=?').get(source.impact_id));
   if(!fact||!row)throw changed();
@@ -359,6 +446,9 @@ export class CommittedSnapshotAuthority {
     media_type:asset.media_type,source:asset.source,license:asset.license}))});
   if(canonicalDigest(geometry)!==canonicalDigest(binding.fact)||geometry.frame_count!==plan.frame_count||geometry.fps.num!==plan.fps_numerator
    ||geometry.fps.den!==plan.fps_denominator||canonicalDigest(preparedSourceConsumerGraph(metadata,draft))!==plan.consumer.graph_digest)throw changed();
+  // The cover is optional. When the producer's plan froze one, it must be HERE, in
+  // this closure, with these bytes.
+  const cover=readNativeCoverFact(draft,metadata,manifest);
   // The controlled Native path parses a PRIVATE, IMMUTABLE copy of the bytes the
   // closure retained; the legacy render path keeps its own behaviour.
   const parsed=closure!==undefined
@@ -377,7 +467,113 @@ export class CommittedSnapshotAuthority {
   const doc=parsed.doc as {tracks?:{clips?:{id?:unknown}[]}[]}|null;
   const ids=doc?.tracks?.flatMap(track=>track.clips?.map(clip=>clip.id)??[])??[];
   if(canonicalDigest(ids)!==canonicalDigest(metadata.clip_ids))throw changed();
-  return {metadata,draft,graph:preparedSourceConsumerGraph(metadata,draft),geometry,doc,film_sha256:film.sha256,plan_sha256:planDigest};
+  return {metadata,draft,graph:preparedSourceConsumerGraph(metadata,draft),geometry,cover,doc,film_sha256:film.sha256,plan_sha256:planDigest};
+ }
+
+ /** Verify the immutable producer lineage of a cover-only snapshot supplement.
+  * The base adoption is re-proved through the existing adoption authority; only the
+  * PNG and the three declared sidecars may differ from it. */
+ async #coverSupplementLineage(binding:CommitBinding,root:string,manifest:SourceDigestManifest,
+  request:Record<string,unknown>,transaction:ReturnType<RevisionStore['projectTransaction']>,closure?:RetainedNativeClosure):Promise<NativeLineage>{
+  if(!transaction||transaction.state!=='committed'||transaction.project_id!==binding.project_id||transaction.snapshot_id!==binding.snapshot_id
+   ||transaction.source_digest_after!==binding.source_digest||transaction.request_hash!==canonicalDigest(request)
+   ||request.project_id!==binding.project_id||request.target_snapshot_id!==binding.snapshot_id||request.target_source_digest!==binding.source_digest
+   ||!Number.isSafeInteger(request.base_revision)||typeof request.base_snapshot_id!=='string'||!SHA256.test(String(request.base_source_digest))
+   ||typeof request.run_id!=='string'||typeof request.producer_lineage_digest!=='string'||!SHA256.test(request.producer_lineage_digest))throw changed();
+  const fact=validateCreatedSourceFact(binding.fact);
+  if(canonicalDigest(request.source_fact)!==canonicalDigest(fact)||request.cover_binding===null||typeof request.cover_binding!=='object')throw changed();
+  const coverBinding=request.cover_binding as {format?:unknown;document?:unknown;digest?:unknown};
+  if(coverBinding.format!=='narralens.project-cover-binding@1'||typeof coverBinding.document!=='string'||typeof coverBinding.digest!=='string')throw changed();
+  let frozen;
+  try{frozen=readFrozenProjectCover({document:coverBinding.document,digest:coverBinding.digest});}catch{throw changed();}
+  if(frozen.project_id!==binding.project_id||frozen.run_id!==request.run_id||frozen.selection.run_id!==frozen.run_id
+   ||frozen.selection.sha256!==frozen.action_digest||frozen.selection.principal_id!==frozen.principal_id)throw changed();
+  const expectedLineage=canonicalDigest({format:'narralens.cover-supplement-lineage@1',project_id:binding.project_id,run_id:frozen.run_id,
+   base_snapshot_id:request.base_snapshot_id,base_revision:request.base_revision,base_source_digest:request.base_source_digest,
+   cover_binding:coverBinding.digest,cover_id:frozen.selection.cover_id,candidate_set_id:frozen.selection.candidate_set_id,
+   selection_digest:frozen.selection.selection_digest,target_snapshot_id:binding.snapshot_id,target_source_digest:binding.source_digest,
+   source_fact:fact});
+  if(expectedLineage!==request.producer_lineage_digest)throw changed();
+  // Re-read the package, accepted decision and trusted confirmation from the same
+  // database used by review.decide. The confirmation must name the exact PNG digest.
+  try{
+   const authority=await new ProductSqliteRepository(this.revisions).transaction(tx=>readCoverAdoptionFacts(tx,{
+    project_id:binding.project_id,run_id:frozen.run_id,package_id:frozen.review_package_id}));
+   if(authority.review.review_id!==frozen.review_package_id||authority.review.state!=='accepted'||authority.review.artifact_version!==frozen.package_version
+    ||authority.decision.decision_id!==frozen.decision_id||authority.decision.choice!=='accepted'||authority.decision.channel!=='trusted_ui'
+    ||authority.decision.actor_id!==frozen.principal_id||authority.confirmation.confirmation_id!==frozen.confirmation_id
+    ||authority.confirmation.channel!=='trusted_ui'||authority.confirmation.authenticated_actor!==frozen.principal_id
+    ||authority.confirmation.review_id!==frozen.review_package_id||authority.confirmation.action_digest!==frozen.action_digest
+    ||authority.candidate_set_id!==frozen.selection.candidate_set_id)throw changed();
+  }catch(error){if((error as {code?:unknown}).code==='REVISION_CONFLICT')throw error;throw changed(error);}
+  const baseSnapshot=String(request.base_snapshot_id);
+  const baseRow=this.revisions.snapshotRow(baseSnapshot);
+  const baseFact=this.creation.sourceFact(binding.project_id,baseSnapshot);
+  const sourceStore=new CreatedSourceAdoptionStore(this.revisions),baseSource=sourceStore.sourceFact(binding.project_id,baseSnapshot);
+  if(!baseRow||baseRow.project_id!==binding.project_id||baseRow.engine!=='openfilm'||baseRow.source_digest!==request.base_source_digest
+   ||baseRow.snapshot_id!==snapshotIdFor(binding.project_id,String(request.base_source_digest))||!baseFact||!baseSource)throw changed();
+  const baseTx=this.revisions.projectTransaction(baseSource.transaction_id);
+  if(!baseTx||baseTx.state!=='committed'||baseTx.snapshot_id!==baseSnapshot||baseTx.source_digest_after!==baseRow.source_digest)throw changed();
+  const baseBinding:CommitBinding={project_id:binding.project_id,transaction_id:baseSource.transaction_id,snapshot_id:baseSnapshot,
+   source_digest:baseRow.source_digest,project_revision:baseTx.base_revision+1,fact:baseFact};
+  const baseRoot=resolve(this.snapshots.snapshotRoot(binding.project_id,baseSnapshot),'source');
+  const baseDigest=await computeSourceDigest({root:baseRoot,roots:baseFact.roots,engine:'openfilm',engineUpstreamSha:OPENFILM_UPSTREAM_SHA});
+  if(baseDigest.source_digest!==baseRow.source_digest)throw changed();
+  const base=await this.#nativeLineage(baseBinding,baseRoot,baseDigest.manifest);
+  if(!base||base.cover!==null||baseBinding.project_revision!==request.base_revision)throw changed();
+  const readJson=async(path:string):Promise<unknown>=>{
+   const entry=manifest.files.find(file=>file.path===path);if(!entry)throw changed();
+   if(closure){const retained=await closure.retainFile(path);if(retained.sha256!==entry.sha256||retained.bytes!==entry.size)throw changed();return JSON.parse(await closure.readText(retained)) as unknown;}
+   const handle=await open(resolve(root,path),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+   try{const stat=await handle.stat();if(!stat.isFile()||stat.size!==entry.size||stat.size>64*1024*1024)throw changed();
+    const bytes=await handle.readFile();if(createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw changed();return JSON.parse(bytes.toString('utf8')) as unknown;
+   }finally{await handle.close();}
+  };
+  const metadata=await readJson('prepared-native.json') as Parameters<typeof preparedSourceConsumerGraph>[0]&{format:string;plan_digest:string};
+  const draft=await readJson('draft-plan.json') as Parameters<typeof preparedSourceConsumerGraph>[1];
+  const rights=await readJson('rights.json') as {format?:unknown;project_id?:unknown;assets?:unknown};
+  if(metadata.format!=='narralens.prepared-native-output@1'||metadata.project_id!==binding.project_id
+   ||rights.format!=='narralens.staged-rights@1'||rights.project_id!==binding.project_id
+   ||canonicalDigest(rights.assets)!==canonicalDigest(metadata.assets))throw changed();
+  const draftWithoutCover={...draft} as Record<string,unknown>;delete draftWithoutCover['cover'];
+  if(canonicalDigest(draftWithoutCover)!==canonicalDigest(base.draft))throw changed();
+  const currentMetadata={...metadata} as Record<string,unknown>;delete currentMetadata['assets'];delete currentMetadata['plan_digest'];
+  const baseMetadata={...base.metadata} as Record<string,unknown>;delete baseMetadata['assets'];delete baseMetadata['plan_digest'];
+  if(canonicalDigest(currentMetadata)!==canonicalDigest(baseMetadata))throw changed();
+  const added=metadata.assets.filter(asset=>!base.metadata.assets.some(prior=>prior.asset_id===asset.asset_id));
+  if(added.length!==1||added[0]!.sha256!==frozen.selection.sha256||added[0]!.source.kind!=='derived'
+   ||!added[0]!.source.lineage.includes(frozen.selection.source_asset_id))throw changed();
+  const cover=readNativeCoverFact(draft,metadata,manifest);
+  if(!cover||cover.sha256!==frozen.selection.sha256||cover.cover_id!==frozen.selection.cover_id
+   ||cover.candidate_set_id!==frozen.selection.candidate_set_id||cover.source_asset_id!==frozen.selection.source_asset_id
+   ||cover.selection_digest!==frozen.selection.selection_digest)throw changed();
+  const geometry=validateCreatedSourceFact({schema_version:1,roots:[...base.geometry.roots,cover.relative_path],subtitles:metadata.subtitles,frame_count:metadata.frame_count,fps:metadata.fps,
+   assets:metadata.assets.map(asset=>({asset_id:asset.asset_id,path:asset.path,sha256:asset.sha256,bytes:asset.bytes,duration_frames:asset.duration_frames,
+    media_type:asset.media_type,source:asset.source,license:asset.license}))});
+  const metadataWithoutCover={...metadata,assets:metadata.assets.filter(asset=>asset.sha256!==frozen.selection.sha256)};
+  if(canonicalDigest(geometry)!==canonicalDigest(fact)||metadata.plan_digest!==createHash('sha256').update(canonicalJson(draft),'utf8').digest('hex')
+   ||canonicalDigest(preparedSourceConsumerGraph(metadataWithoutCover,draftWithoutCover as unknown as Parameters<typeof preparedSourceConsumerGraph>[1]))!==canonicalDigest(base.graph))throw changed();
+  const parsed=closure!==undefined?await this.#parseRetainedFilm(closure):await(await createPinnedOpenFilmUpstream(this.vendorRoot)).readProjectFilm(root);
+  const film=manifest.files.find(file=>file.path==='film.html');
+  if(parsed.problems.length||!film||film.sha256!==base.film_sha256||createHash('sha256').update(parsed.text).digest('hex')!==film.sha256)throw changed();
+  const clipIds=((parsed.doc as {tracks?:{clips?:{id?:unknown}[]}[]}|null)?.tracks??[]).flatMap(track=>track.clips?.map(clip=>clip.id)??[]);
+  if(canonicalDigest(clipIds)!==canonicalDigest(metadata.clip_ids))throw changed();
+  const changedSidecars=new Set(['prepared-native.json','draft-plan.json','rights.json']);
+  const basePaths=new Map([...baseDigest.manifest.files,...baseDigest.manifest.assets].map(entry=>[entry.path,entry]));
+  const targetPaths=[...manifest.files,...manifest.assets];
+  for(const path of changedSidecars){
+   if(!basePaths.has(path)||targetPaths.filter(entry=>entry.path===path).length!==1)throw changed();
+   basePaths.delete(path);
+  }
+  for(const entry of targetPaths){
+   const prior=basePaths.get(entry.path);
+   if(changedSidecars.has(entry.path))continue;
+   if(prior&&prior.sha256===entry.sha256&&prior.size===entry.size){basePaths.delete(entry.path);continue;}
+   if(entry.path!==cover.relative_path||prior)throw changed();
+  }
+  if(basePaths.size!==0||targetPaths.filter(entry=>entry.path===cover.relative_path).length!==1)throw changed();
+  return {metadata,draft,graph:preparedSourceConsumerGraph(metadata,draft),geometry,cover,doc:parsed.doc,film_sha256:film.sha256,
+   plan_sha256:createHash('sha256').update(canonicalJson(draft),'utf8').digest('hex')};
  }
  /** The film as the pinned parser sees it.
   *
@@ -531,6 +727,47 @@ export class CommittedSnapshotAuthority {
   try{
    const exists=this.revisions.compose(db=>db.prepare("SELECT name FROM sqlite_master WHERE name='created_adopted_source_fact'").get());
    if(!exists)return null;
+   const committed=this.revisions.projectTransaction(binding.transaction_id);
+   if(committed?.kind==='snapshot_publish'){
+    let request:Record<string,unknown>|null=null;
+    try{request=JSON.parse(committed.request_json) as Record<string,unknown>;}catch{/* Other snapshot publishers retain their own authority. */}
+    if(request?.format==='narralens.cover-supplement-request@1'){
+     if(committed.state!=='committed'||committed.project_id!==binding.project_id||committed.snapshot_id!==binding.snapshot_id
+      ||committed.source_digest_after!==binding.source_digest||committed.request_hash!==canonicalDigest(request)
+      ||request.project_id!==binding.project_id||request.target_snapshot_id!==binding.snapshot_id
+      ||request.target_source_digest!==binding.source_digest||typeof request.cover_binding!=='object'||request.cover_binding===null)return null;
+     const coverBinding=request.cover_binding as {format?:unknown;document?:unknown;digest?:unknown};
+     if(coverBinding.format!=='narralens.project-cover-binding@1'||typeof coverBinding.document!=='string'||typeof coverBinding.digest!=='string')return null;
+     const frozen=readFrozenProjectCover({document:coverBinding.document,digest:coverBinding.digest});
+     if(frozen.project_id!==binding.project_id||frozen.run_id!==request.run_id)return null;
+     const baseSnapshot=String(request.base_snapshot_id??''),baseSource=new CreatedSourceAdoptionStore(this.revisions).sourceFact(binding.project_id,baseSnapshot);
+     if(!baseSource)return null;
+     const baseAdoption=new CreatedSourceAdoptionStore(this.revisions).adoptionFact(baseSource.transaction_id);
+     const baseImpact=this.revisions.compose(db=>db.prepare('SELECT plan_json,plan_sha256 FROM created_impact_fact WHERE impact_id=?').get(baseSource.impact_id)) as {plan_json?:unknown;plan_sha256?:unknown}|undefined;
+     if(!baseAdoption||!baseImpact)return null;
+     const product=this.revisions.compose(db=>{
+      const review=db.prepare('SELECT * FROM cp_a0_review_request WHERE project_id=? AND run_id=? AND review_id=?').get(binding.project_id,frozen.run_id,frozen.review_package_id);
+      const decision=db.prepare('SELECT * FROM cp_a0_content_decision WHERE project_id=? AND run_id=? AND decision_id=?').get(binding.project_id,frozen.run_id,frozen.decision_id);
+      const confirmation=db.prepare('SELECT * FROM cp_a0_trusted_confirmation WHERE project_id=? AND run_id=? AND confirmation_id=?').get(binding.project_id,frozen.run_id,frozen.confirmation_id);
+      const artifactRef=(review as {artifact_id?:unknown;artifact_version?:unknown}|undefined);
+      const packageArtifact=artifactRef&&typeof artifactRef.artifact_id==='string'&&Number.isSafeInteger(artifactRef.artifact_version)
+       ?db.prepare('SELECT * FROM cp_a0_artifact_version WHERE project_id=? AND artifact_id=? AND version=?').get(binding.project_id,artifactRef.artifact_id,Number(artifactRef.artifact_version)):undefined;
+      const body=(packageArtifact as {content_json?:unknown}|undefined)?.content_json;
+      const packageContent=typeof body==='string'?JSON.parse(body) as {parts?:unknown}:body as {parts?:unknown}|undefined;
+      const preview=Array.isArray(packageContent?.parts)?packageContent.parts.find(part=>!!part&&typeof part==='object'&&(part as {kind?:unknown}).kind==='preview') as {artifact_ref?:{id?:unknown;version?:unknown}}|undefined:undefined;
+      const candidate=preview?.artifact_ref;
+      const candidateArtifact=candidate&&typeof candidate.id==='string'&&Number.isSafeInteger(candidate.version)
+       ?db.prepare('SELECT * FROM cp_a0_artifact_version WHERE project_id=? AND artifact_id=? AND version=?').get(binding.project_id,candidate.id,Number(candidate.version)):undefined;
+      const run=db.prepare('SELECT run_scope_digest,state,checkpoint_json FROM cp_a0_run WHERE project_id=? AND run_id=?').get(binding.project_id,frozen.run_id);
+      return {review,decision,confirmation,packageArtifact,candidateArtifact,run};
+     });
+     if(!product.review||!product.decision||!product.confirmation||!product.packageArtifact||!product.candidateArtifact||!product.run)return null;
+     const control=this.revisions.compose(db=>db.prepare('SELECT control_revision FROM project_state WHERE project_id=?').get(binding.project_id)) as {control_revision?:unknown}|undefined;
+     return canonicalDigest({transaction:committed,request,source:binding.fact,frozen,baseSource,baseAdoption,baseImpact,
+      product,control_revision:Number(control?.control_revision??0)});
+    }
+    if(request?.format?.toString().startsWith('narralens.cover-supplement-request@'))return null;
+   }
    const store=new CreatedSourceAdoptionStore(this.revisions),source=store.sourceFact(binding.project_id,binding.snapshot_id);
    if(!source)return null;
    const fact=store.adoptionFact(source.transaction_id);
@@ -604,8 +841,15 @@ export class CommittedSnapshotAuthority {
     const path=resolve(root,file.path);
     const asset=assets.get(file.path);
     const role='role' in file?file.role:undefined;
-    const kind=subtitles.has(file.path)?'supplement':asset||role==='font'||role===undefined?'asset':'native_source';
-    entries.push({relative_path:file.path,absolute_path:path,sha256:file.sha256,bytes:file.size,kind,rights_ref:asset?.asset_id??null,role:kind==='supplement'?'subtitles':null});
+    // THE COVER IS A SUPPLEMENT. It is not a scene and it does not carry frames, but
+    // it travels with the delivery: it is one of the files the package carries and
+    // one of the files the person who receives it can download. The rule is ADDITIVE:
+    // it classifies THIS ONE file, and it changes nothing about how the subtitles,
+    // the rights document, the media or the fonts are classified, and nothing about
+    // the `rights_ref` of any entry.
+    const isCover=lineage.cover!==null&&lineage.cover.relative_path===file.path;
+    const kind=isCover?'supplement':subtitles.has(file.path)?'supplement':asset||role==='font'||role===undefined?'asset':'native_source';
+    entries.push({relative_path:file.path,absolute_path:path,sha256:file.sha256,bytes:file.size,kind,rights_ref:asset?.asset_id??null,role:isCover?'cover':kind==='supplement'?'subtitles':null});
    }
    const film=digest.manifest.files.find(file=>file.path==='film.html');
    if(!film)throw changed();
@@ -633,6 +877,11 @@ export class CommittedSnapshotAuthority {
     source_entries:[...digest.manifest.files,...digest.manifest.assets].map(file=>({relative_path:file.path,sha256:file.sha256})),
     assets:lineage.metadata.assets.map(asset=>({asset_id:asset.asset_id,path:asset.path,sha256:asset.sha256,bytes:asset.bytes,
      status:asset.license.status,commercial_use:asset.license.commercial_use,rights_ref:asset.rights_ref})),
+    cover:lineage.cover===null?null:{cover_id:lineage.cover.cover_id,asset_id:lineage.cover.asset_id,
+     source_asset_id:lineage.cover.source_asset_id,
+     relative_path:lineage.cover.relative_path,sha256:lineage.cover.sha256,bytes:lineage.cover.bytes,role:'cover' as const,
+     rights_ref:lineage.cover.rights_ref,source:lineage.cover.source,license:lineage.cover.license,
+     candidate_set_id:lineage.cover.candidate_set_id,selection_digest:lineage.cover.selection_digest},
    });
    const held:NativeFactsFacts={instance:this.#instance,binding,principal_id:principalId,closure,facts,
     lineage_digest:lineageDigest,released:false};
@@ -718,10 +967,13 @@ export class CommittedSnapshotAuthority {
    // It does not clear any imported media, fonts or unknown sidecar. rights.json
    // was matched byte-for-byte to the committed producer metadata above.
    const ownDocument=lineage!==null&&(subtitles.has(file.path)||file.path==='rights.json');
-   const kind=ownDocument||subtitles.has(file.path)?'supplement':asset||role==='font'||role===undefined?'asset':'native_source';
+   // THE COVER IS A SUPPLEMENT, in this path exactly as in the retained one: it
+   // travels with the delivery, and the rule classifies THIS ONE file only.
+   const isCover=lineage!==null&&lineage.cover!==null&&lineage.cover.relative_path===file.path;
+   const kind=isCover?'supplement':ownDocument||subtitles.has(file.path)?'supplement':asset||role==='font'||role===undefined?'asset':'native_source';
    entries.push({relative_path:file.path,absolute_path:path,sha256:file.sha256,bytes:file.size,kind,
     rights_ref:ownDocument?'source_document_'+binding.snapshot_id:asset?.asset_id??null,
-    role:kind==='supplement'?(file.path==='rights.json'?'rights':'subtitles'):null});
+    role:isCover?'cover':kind==='supplement'?(file.path==='rights.json'?'rights':'subtitles'):null});
   }
   assertBinding();
   return {project_id:binding.project_id,snapshot_id:binding.snapshot_id,source_digest:binding.source_digest,project_revision:binding.project_revision,expected_frames:binding.fact.frame_count,expected_duration_seconds:binding.fact.frame_count*binding.fact.fps.den/binding.fact.fps.num,native_root:root,native_entry:'film.html',entries,rights:[...binding.fact.assets.map(asset=>({asset_id:asset.asset_id,status:asset.license.status,commercial_use:asset.license.commercial_use,ref:asset.asset_id})),

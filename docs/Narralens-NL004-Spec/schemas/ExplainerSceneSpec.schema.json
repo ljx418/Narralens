@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExplainerSceneSpec NL-004 draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scene_id",
+    "chapter_id",
+    "shot_id",
+    "paragraph_id",
+    "explain_intent",
+    "visual_intent",
+    "primary_style",
+    "duration_frames",
+    "layers",
+    "reveal_steps",
+    "provenance",
+    "status"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string"
+    },
+    "chapter_id": {
+      "type": "string"
+    },
+    "shot_id": {
+      "type": "string"
+    },
+    "paragraph_id": {
+      "type": "string"
+    },
+    "explain_intent": {
+      "enum": [
+        "compare",
+        "causal_chain",
+        "process",
+        "timeline",
+        "structure",
+        "relationship",
+        "flow",
+        "scenario",
+        "concept",
+        "evidence"
+      ]
+    },
+    "visual_intent": {
+      "type": "string"
+    },
+    "primary_style": {
+      "enum": [
+        "editorial",
+        "handdrawn",
+        "cinematic",
+        "comfy",
+        "minimal"
+      ]
+    },
+    "supporting_styles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "editorial",
+          "handdrawn",
+          "cinematic",
+          "comfy",
+          "minimal"
+        ]
+      },
+      "maxItems": 2
+    },
+    "duration_frames": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fps_ref": {
+      "type": "string"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dataset_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "layer_id",
+          "kind",
+          "editable",
+          "z_index"
+        ],
+        "properties": {
+          "layer_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "shape",
+              "chart",
+              "diagram",
+              "image",
+              "video",
+              "background",
+              "annotation"
+            ]
+          },
+          "source_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "z_index": {
+            "type": "integer"
+          },
+          "layout": {
+            "type": "object"
+          },
+          "style": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "reveal_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "frame_offset",
+          "target_layer_id",
+          "action"
+        ],
+        "properties": {
+          "frame_offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target_layer_id": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "show",
+              "hide",
+              "highlight",
+              "connect",
+              "transform",
+              "move",
+              "scale",
+              "draw"
+            ]
+          },
+          "easing": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "motion_recipe_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generated_assets": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "asset_origin",
+        "license_status"
+      ],
+      "properties": {
+        "asset_origin": {
+          "enum": [
+            "user_upload",
+            "licensed_source",
+            "generated",
+            "public_domain",
+            "unknown"
+          ]
+        },
+        "license_status": {
+          "enum": [
+            "verified",
+            "pending",
+            "restricted",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "generated",
+        "review",
+        "approved",
+        "adopted",
+        "stale",
+        "failed",
+        "blocked"
+      ]
+    }
+  }
+}

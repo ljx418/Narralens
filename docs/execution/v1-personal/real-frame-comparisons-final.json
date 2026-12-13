@@ -1,0 +1,29 @@
+{
+  "scope": "actual exported MP4 decoded frames, MAIN visual read; NOT user approval",
+  "frames": [
+    {
+      "path": "concept-before-37s.png",
+      "sha256": "520f7387cdc5e02d4af23c4f233db111f68eae790d7f51dbbaf31da454cd1c9e",
+      "bytes": 210643
+    },
+    {
+      "path": "concept-after-37s.png",
+      "sha256": "2aa41e49aeb214fd02b1d70f9176ce7daf25ef1f0a3761d1b50aa6824b4e83e4",
+      "bytes": 248484
+    },
+    {
+      "path": "swap-before-2s.png",
+      "sha256": "3a9410c846417ee7066e038f2d40fa8648a606aef249ae9c8fb0507bec032b19",
+      "bytes": 2752118
+    },
+    {
+      "path": "swap-after-2s.png",
+      "sha256": "aaf6ea0625f0bb811bdc559baa3dc08631dd0799e89f621d16f0c6b23ace96e7",
+      "bytes": 3724528
+    }
+  ],
+  "concept_difference": "actual card changed to 大纲先行/每段回答一个问题/画面服务旁白先审片再细调",
+  "swap_difference": "2s first shot changed from wide orbital horizon to closer coast/land; narration/subtitle text retained",
+  "encoded_audio_proof": "swap-actual-audio-comparison-001.json",
+  "human": "NOT_RUN"
+}

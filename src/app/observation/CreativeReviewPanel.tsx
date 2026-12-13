@@ -6,6 +6,10 @@ import type {
   Script,
   Storyboard,
 } from "../../contracts/agent-driven-types.js";
+import type {
+  CoverCandidateDescriptorV1,
+  CoverCandidateDescriptorV1Entry,
+} from "../../contracts/cover-candidate.js";
 import { BriefView, ScriptView, StoryboardView } from "./content-views.js";
 
 /**
@@ -64,6 +68,23 @@ export interface CreativeReviewPanelProps {
   readonly decision?: ReviewDecision | null;
   /** What is known about the adoption a decision may have started. */
   readonly adoption?: ReviewAdoptionState | null;
+  /**
+   * The cover candidates of a cover package, when they are known.
+   *
+   * `undefined` means this panel is not showing a cover listing at all; `null` means the
+   * listing was asked for and is not available. The two are different facts and the
+   * panel says different things about them.
+   */
+  readonly coverCandidates?: CoverCandidateDescriptorV1 | null;
+  /**
+   * The digest of the candidate the operator picked.
+   *
+   * It is the digest of the candidate's own bytes, and it is the very digest the
+   * decision has to carry: a cover accept names the cover it accepts.
+   */
+  readonly selectedCoverSha256?: string | null;
+  /** Pick one cover candidate. Only offered for a cover package. */
+  readonly onSelectCover?: (entry: CoverCandidateDescriptorV1Entry) => void;
   /**
    * The project's own committed revision.
    *
@@ -222,6 +243,14 @@ export function CreativeReviewPanel(props: CreativeReviewPanelProps) {
   const allowed = new Set(packageDocument.allowed_choices);
   const canAdopt = allowed.has("accept_and_adopt") && packageDocument.impact !== null;
   const isCover = packageDocument.kind === "cover";
+  const candidates = props.coverCandidates;
+  const selected = props.selectedCoverSha256 ?? null;
+  // A cover accept NAMES the cover it accepts: it carries the digest of the bytes of
+  // ONE candidate of the set the package named. So an accept is only offered when the
+  // listing is known and one of its candidates is picked. A rejection needs none of
+  // that: refusing a broken cover must always stay possible.
+  const coverReady = !isCover || (candidates !== undefined && candidates !== null
+    && selected !== null && candidates.covers.some((entry) => entry.sha256 === selected));
   const decision = props.decision ?? null;
   const adoption = props.adoption ?? null;
   // A package that is stale, or that the Host has already decided, cannot be decided
@@ -275,6 +304,45 @@ export function CreativeReviewPanel(props: CreativeReviewPanelProps) {
           {isCover ? (
             <p className="nl-muted">封面是独立审阅，不与章节内容合并确认。</p>
           ) : null}
+          {isCover ? (
+            <section className="nl-review-covers" aria-label="封面候选">
+              <h3>封面候选</h3>
+              {candidates === undefined ? null : candidates === null ? (
+                <p className="nl-muted" data-nl-cover-candidates="unavailable">
+                  封面候选现在读不到：接受需要先读到候选并选中一张，其余动作仍然可用。
+                </p>
+              ) : candidates.covers.length === 0 ? (
+                <p className="nl-muted" data-nl-cover-candidates="empty">
+                  这个封面没有候选：接受需要先选中一张候选。
+                </p>
+              ) : (
+                <ul className="nl-cover-candidates">
+                  {candidates.covers.map((entry) => (
+                    <li key={entry.cover_id} className="nl-cover-candidate">
+                      <label>
+                        <input
+                          type="radio"
+                          name="nl-cover-candidate"
+                          value={entry.sha256}
+                          checked={selected === entry.sha256}
+                          onChange={() => props.onSelectCover?.(entry)}
+                        />
+                        <span>
+                          第 {entry.frame_index} 帧 · {entry.width}×{entry.height} ·{" "}
+                          {entry.media_type}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {selected !== null ? (
+                <p className="nl-muted" data-nl-cover-selected={selected}>
+                  已选候选摘要 {selected}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
           <p className="nl-muted">
             来源镜头 {packageDocument.source_shot_ids.length === 0
               ? "未记录"
@@ -294,6 +362,23 @@ export function CreativeReviewPanel(props: CreativeReviewPanelProps) {
           <StoryboardView storyboard={props.storyboard ?? null} />
         </section>
       </div>
+
+      {packageDocument.impact && (
+        <section aria-label="采用影响范围" className="nl-review-adoption">
+          <h3>采用影响范围</h3>
+          <p>以工程 r{packageDocument.impact.base_revision} 为基线。</p>
+          <p>{packageDocument.impact.summary === "Adopt the verified native draft into this project"
+            ? "确认后由 Coordinator 提交整份原生工程快照。即使只改局部，提交仍覆盖整条时间线。"
+            : packageDocument.impact.summary}</p>
+          <details>
+            <summary>查看目标快照与计划</summary>
+            <dl>
+              <dt>目标快照</dt><dd>{packageDocument.impact.target_snapshot_id}</dd>
+              <dt>计划摘要</dt><dd>{packageDocument.impact.plan_sha256}</dd>
+            </dl>
+          </details>
+        </section>
+      )}
 
       {decision === null ? null : (
         <section className="nl-review-decision" aria-label="决定记录">
@@ -320,7 +405,7 @@ export function CreativeReviewPanel(props: CreativeReviewPanelProps) {
       <footer className="nl-review-actions">
         <button
           type="button"
-          disabled={!decidable || !allowed.has("accept") || props.onAccept === undefined}
+          disabled={!decidable || !allowed.has("accept") || props.onAccept === undefined || !coverReady}
           onClick={() => props.onAccept?.()}
         >
           接受
@@ -342,7 +427,7 @@ export function CreativeReviewPanel(props: CreativeReviewPanelProps) {
         <button
           type="button"
           className="nl-primary"
-          disabled={!decidable || !canAdopt || props.onAcceptAndAdopt === undefined}
+          disabled={!decidable || !canAdopt || props.onAcceptAndAdopt === undefined || !coverReady}
           onClick={() => props.onAcceptAndAdopt?.()}
         >
           确认并采用

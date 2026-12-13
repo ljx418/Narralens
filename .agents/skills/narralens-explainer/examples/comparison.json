@@ -1,0 +1,22 @@
+{
+  "format": "narralens.explainer-pilot@1",
+  "kind": "comparison",
+  "title": "比较版式试用（非研究数据）",
+  "unit": "示意单位",
+  "evidence": {
+    "status": "illustrative",
+    "source": "仅用于版式验证的示意数，不代表中美统计"
+  },
+  "nodes": [
+    {
+      "id": "a",
+      "label": "方案甲",
+      "value": 30
+    },
+    {
+      "id": "b",
+      "label": "方案乙",
+      "value": 60
+    }
+  ]
+}

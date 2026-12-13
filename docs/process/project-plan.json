@@ -1,0 +1,908 @@
+{
+  "format": "narralens.unified-project-plan@2",
+  "project": "Narralens",
+  "canonical_task_namespace": "NL-###",
+  "task_count": 14,
+  "tasks": [
+    {
+      "id": "NL-001",
+      "order": 1,
+      "version": "V1",
+      "title": "便携聊天总结Skill",
+      "delivery_node": "交接入口可用",
+      "deliverable": "自包含Markdown、内容包格式与示例；网页AI不需本地工具即可输出",
+      "gate": "缺项/冲突/用户观点与AI建议区分；用户不填工程参数",
+      "status": "USER_REPORTED_WEB_CHAT_RESULT_RECEIVED_SCHEMA_VALID",
+      "historical_aliases": [
+        "IT-A02",
+        "IT-A03"
+      ],
+      "dependencies": [],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "evidence": "docs/execution/chat-to-video-v1/inputs/china-us-2040/original-brief.json",
+      "human_trial": "USER_RETURNED_RESULT_NOT_OBSERVED_UI",
+      "offline_checks": "23 checks; real schema pass"
+    },
+    {
+      "id": "NL-002",
+      "order": 2,
+      "version": "V1",
+      "title": "内容包导入与归一化",
+      "delivery_node": "交接入口可用",
+      "deliverable": "接收/检查/保存原包与出处，转换为既有创作输入",
+      "gate": "真实包可导入，重复不重开生产；AI自写批准不替用户授权",
+      "status": "V1_DUAL_TOPIC_INTAKE_EVIDENCED",
+      "historical_aliases": [
+        "IT-A03",
+        "IT-A04"
+      ],
+      "dependencies": [
+        "NL-001"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "evidence": "docs/execution/chat-to-video-v1/inputs/china-us-2040/RECEIPT_AND_NEXT.md",
+      "cross_topic_evidence": "docs/execution/nl-007-personal-v1/runtime/real-import.json",
+      "remaining": "个人 V1 范围内，两份真实聊天包均已验证导入和读回。NL-007 留存了幂等重放证据。"
+    },
+    {
+      "id": "NL-003",
+      "order": 3,
+      "version": "V1",
+      "title": "自动制作链贯通",
+      "delivery_node": "真实对话生成首片",
+      "deliverable": "MAIN驱动既有准备/原生组装/预览/导出，显示阶段与可恢复缺项",
+      "gate": "同一内容包贯穿；新cue采用前完成修后独审，核实际job风险",
+      "status": "V1_DUAL_TOPIC_PRODUCTION_EVIDENCED",
+      "historical_aliases": [
+        "IT-A01",
+        "IT-A04",
+        "IT-A05",
+        "IT-A06"
+      ],
+      "dependencies": [
+        "NL-002"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "evidence": "docs/execution/chat-to-video-v1/nl003-research-execution/README.md",
+      "remaining": "个人 V1 范围内，六章主片和第二主题短片均已正式交付。通用队列和恢复仍按 NL-011 排期。",
+      "latest_integration_evidence": "docs/execution/nl-007-personal-v1/acceptance/INDEPENDENT_NL007_FINAL.md"
+    },
+    {
+      "id": "NL-004",
+      "order": 4,
+      "version": "V1",
+      "title": "创作质量增强：文案、图解、声音与综合样本",
+      "delivery_node": "真实对话生成首片",
+      "deliverable": "DataMagic选中配方源、ztd组件兼容、复用Archify/Excalidraw/Plot的三Recipe与综合样片；文案/声音已选部分保留",
+      "gate": "原生完整样片的事实/中文/时序/解释质量；最小真实采用/native ack/重开/改单图/双导出；独审后集中人审",
+      "status": "NL004_ACCEPTED_WITH_NOTES_VISUAL_ART_DIRECTION_UPLIFT_PLANNED",
+      "historical_aliases": [
+        "IT-A03",
+        "IT-A04",
+        "IT-B04"
+      ],
+      "dependencies": [
+        "NL-003"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "evidence": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
+      "previous_descriptor_before_nl004_spec": {
+        "title": "贴题镜头与混合素材",
+        "deliverable": "按论证/旁白生成镜头、检索下载/已有Comfy按需补缺、原生概念层",
+        "gate": "每镜用途/来源可查；内容镜头一次合审，缺材明示，不以风景凑时长",
+        "status": "SIX_CHAPTER_TEXT_AND_SHOT_INTENTS_READY_REAL_MEDIA_PENDING",
+        "evidence": "docs/execution/chat-to-video-v1/inputs/china-us-2040/full-script-draft.json"
+      },
+      "remaining": "保留已通过的解释作用和自然动态。样式精修以 NL-006 人验意见为准，NL-007 用独立候选验证。",
+      "visual_backend_correction": "docs/execution/nl-004-open-source-visuals/README.md",
+      "skill_lib_plan": "docs/execution/nl-004-skill-lib/PLAN.md",
+      "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
+      "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md"
+    },
+    {
+      "id": "NL-005",
+      "order": 5,
+      "version": "V1",
+      "title": "完整视频交付：六章研究内容升级",
+      "delivery_node": "真实对话生成首片",
+      "deliverable": "现有约21分钟六章研究内容，按最新解释图解与动效要求升级，进入既有正式research链并交完整视频；不是最终发布题材",
+      "gate": "六章完整且原生正式采用/重开/输出可追溯；图解、动作和艺术风格整片一致；至少一次局部源修改与再导出；最终集中人工审片",
+      "status": "NL005_R8_HUMAN_ACCEPTED_WITH_NOTES",
+      "historical_aliases": [
+        "IT-A05",
+        "IT-B05"
+      ],
+      "dependencies": [
+        "NL-004"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "remaining": "视觉改进留项：跨章统一设计语言、图解表达条理、图表精致度和风格；用代表镜头对照检验后再推广。",
+      "previous_descriptor_before_nl004_spec": {
+        "title": "声音意图、真实声音与字幕",
+        "deliverable": "短句/语气/停顿；手册到位后接声音、测时、独立字幕与小样",
+        "gate": "未有声音只交意图；不静默旧SAPI替代；真实音画字幕同版",
+        "status": "PARTIAL_INTENT_READY_SERVICE_PENDING",
+        "remaining": "声音服务手册待交接；180个短句意图就绪，没有业务音频、实测时长或字幕时序"
+      },
+      "visual_quality_plan": "docs/execution/nl-004-compat/quality-uplift/PLAN.md",
+      "quality_uplift_scope": "对象/状态驱动解释、统一艺术tokens、跨镜头连续、三Recipe复用、完整片集中审阅",
+      "estimate_limit": "新增20–34主动小时，约4–6个6小时有效工作日；渲染/配音排队另计，代表章实测后更新，不是交付保证。",
+      "evidence": "docs/execution/nl-005-visual-storytelling/HUMAN_HANDOFF_AUDIT.json",
+      "human_trial": "SIX_CHAPTER_R8_ACCEPTED_WITH_NOTES",
+      "review": "docs/execution/nl-005-full-film-continuation/art-rollout-run-01/review.html",
+      "note": "当前用户明确选择现有六章约21分钟验证全片工作流；旧不重制21分钟限制在此授权范围内被替代，但不无条件重生所有资产。",
+      "human_review_receipt": "docs/execution/nl-005-full-film-continuation/art-rollout-run-01/formal/human-review-receipt.json",
+      "accepted_benchmark": {
+        "seconds": 82.9667,
+        "revision": 7,
+        "receipt": "docs/execution/nl-005-visual-storytelling/human-acceptance/RECEIPT.json",
+        "scope": "四项短样质量接受仍有效，不等于六章全片接受"
+      },
+      "current_checkpoint": "docs/execution/nl-005-full-film-continuation/PLAN_AND_GAP.md",
+      "full_film_scope_approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json"
+    },
+    {
+      "id": "NL-006",
+      "order": 6,
+      "version": "V1",
+      "title": "工作台审片、局部修改与可见制作状态",
+      "delivery_node": "修改闭环可用",
+      "deliverable": "可见制作状态、选镜/一句修改、受控提交、保留旧片再导出",
+      "gate": "实际预览、文本/素材/图解局部修改、重开再导出；制作状态真实可见，服务异常有可执行提示；不重复NL-004底层接缝实现",
+      "status": "NL006_HUMAN_ACCEPTED_WITH_NOTES",
+      "historical_aliases": [
+        "IT-A05",
+        "IT-A06",
+        "IT-B03"
+      ],
+      "dependencies": [
+        "NL-005"
+      ],
+      "dependency_note": "NL005质量基线已满足该支持工作启动前提；工作台人验可并行，不阻塞NL005全片升级。",
+      "remaining": "字体、字号、图文精细度及图例排布列入 NL-007 独立视觉候选。",
+      "nl005_necessary_wiring": "Real Run scope/UI decision/Coordinator/native reload/cold reopen/export exercised; not full NL006 unaided creator UX acceptance",
+      "current_checkpoint": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/CURRENT_EXECUTION.json",
+      "evidence": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/HUMAN_HANDOFF.json",
+      "human_trial": "ACCEPTED_WITH_NOTES",
+      "review": "docs/execution/nl-006-creator-workbench/review-r8.html",
+      "human_review": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/HUMAN_REVIEW_RECEIPT.json"
+    },
+    {
+      "id": "NL-007",
+      "order": 7,
+      "version": "V1",
+      "title": "真实聊天双主题验收与交付",
+      "delivery_node": "修改闭环可用",
+      "deliverable": "六章主片交付后，第二真实聊天包的最小完整片、启动/修改说明和个人V1集中验收",
+      "gate": "用户不填内部ID/Hash，同入口双主题可用，至少一完整片完成制作与修改闭环；用户通过后才个人V1_READY，不扩签旧V1-Full",
+      "status": "NL007_HUMAN_ACCEPTED_WITH_NOTES",
+      "historical_aliases": [
+        "IT-P01",
+        "IT-P02",
+        "IT-A01",
+        "IT-A06"
+      ],
+      "dependencies": [
+        "NL-006"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "remaining": "个人 V1 验收已收口。用户同意意见后置。",
+      "input_gap": "已导入并验证第二份真实聊天包，同入口完成制作、审改、重开与两版正式导出。",
+      "current_checkpoint": "docs/execution/nl-007-personal-v1/PROGRESS.json",
+      "human_trial": "ACCEPTED_WITH_NOTES",
+      "human_review": "docs/execution/nl-007-personal-v1/acceptance/HUMAN_REVIEW_RECEIPT.json",
+      "evidence": "docs/execution/nl-007-personal-v1/acceptance/INDEPENDENT_NL007_FINAL.md",
+      "review": "docs/execution/nl-007-personal-v1/acceptance/review.html"
+    },
+    {
+      "id": "NL-008",
+      "order": 8,
+      "version": "V2",
+      "title": "复杂选案与工作流编辑",
+      "delivery_node": "效率完善",
+      "deliverable": "多方案/节点编辑/影响与局部重算",
+      "gate": "在V1真实反馈后冻结场景与门",
+      "status": "NL008_HUMAN_ACCEPTED_WITH_NOTES",
+      "current_checkpoint": "docs/execution/nl-008-workflow-reuse/PROGRESS.json",
+      "proposed_first_slice": "选择创作方案、保存可复用路线、修改一个受控参数并发布新版本，从另一份真实聊天复用并完整导出。",
+      "proposed_goal": "docs/process/06_NEXT_GOAL.md",
+      "historical_aliases": [
+        "IT-B01",
+        "IT-A03"
+      ],
+      "dependencies": [
+        "NL-007"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "human_trial": "ACCEPTED_WITH_NOTES",
+      "human_review_receipt": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json"
+    },
+    {
+      "id": "NL-009",
+      "order": 9,
+      "version": "V2",
+      "title": "多驱动与资源调度",
+      "delivery_node": "效率完善",
+      "deliverable": "接管/并发/队列/资源池与全面监控",
+      "gate": "不把V1必需的数据/取消风险后置；其余另票验收",
+      "status": "NL009_TECHNICALLY_ACCEPTED_HUMAN_REVIEW_DEFERRED",
+      "historical_aliases": [
+        "IT-A02",
+        "IT-B02",
+        "IT-B03"
+      ],
+      "dependencies": [
+        "NL-008"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "current_checkpoint": "docs/execution/nl-009-driver-resilience/review.html",
+      "planned_current_slice": "真实双驱动、同一生产链、工作台等待/失败/重试、一次真实服务中断并恢复交付，补活跃运行保持版本绑定",
+      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
+      "independent_review": "docs/execution/nl-009-driver-resilience/INDEPENDENT_REVIEW_R3.md",
+      "advancement_decision": "docs/execution/nl-009-driver-resilience/ADVANCEMENT_DECISION.json"
+    },
+    {
+      "id": "NL-010",
+      "order": 10,
+      "version": "V2",
+      "title": "更多服务与交付包装",
+      "delivery_node": "效率完善",
+      "deliverable": "更多素材/声音/Comfy模板、标题封面/全QC包装",
+      "gate": "R4剩余技术范围已闭合并经独立复核；human_acceptance=false，集中留至NL-014",
+      "status": "NL010_TECHNICALLY_CLOSED_HUMAN_ACCEPTANCE_DEFERRED_NL014",
+      "historical_aliases": [
+        "IT-B04",
+        "IT-B05",
+        "IT-B06"
+      ],
+      "dependencies": [
+        "NL-009"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "current_checkpoint": "docs/execution/nl-010-services-delivery/R4_SLICE_ACCEPTANCE.json",
+      "technical_closure": "stage_closed=true; remaining=[]; independent_review_result=PASS; human_acceptance=false",
+      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW"
+    },
+    {
+      "id": "NL-011",
+      "order": 11,
+      "version": "V2",
+      "title": "通用流程工具完善",
+      "delivery_node": "效率完善",
+      "deliverable": "保留PROC0/R6等未验义务，按真实调用风险处理",
+      "gate": "冻结完整SHA基线；明确tool.version与H5 PASS关系；候选冻结后独审通过，再完成真实资格/恢复矩阵验证",
+      "status": "NL011_R5_R2_CANDIDATE_FROZEN_AND_INDEPENDENTLY_REVIEWED_READINESS_NOT_PASS_H5_NO_GO",
+      "historical_aliases": [
+        "IT-P02",
+        "IT-A06"
+      ],
+      "dependencies": [
+        "NL-010"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
+      "current_checkpoint": "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R5_TICKET_MAIN_R1.md",
+      "remaining": "R5 R2 已由 MAIN 冻结候选字节，并获未参与者候选范围复核 PASS（B0/M0/m0）；详见 docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md 与 docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md。此结论只覆盖候选准确性、边界和保存证据，不关闭 NL-011 readiness。Registry 内 12 个 OPEN 保持；tool.version 的实际 renderer 身份和执行期 H5 verdict consumer 缺失；Route B 20 个操作槽及 5 个备份均未运行。H5 仍 NO-GO/NOT_RUN/未授权。遵守 429 停止规则，不重派已停止的作者票；任何恢复实施必须先获得用户明确授权并按新边界继续。",
+      "evidence": [
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/candidate-summary.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_READINESS_DELTA.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/source-lock-observation.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/INDEPENDENT_COMPOSITION_REVIEW_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_MAIN_CURRENT_SOURCE_REVALIDATION_R2.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_SEMANTIC_REVIEW_FREEZE_R1.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/INDEPENDENT_SEMANTIC_REVIEW_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R9/R9_READINESS_DELTA.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R9/source-lock-observation.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R9/R9_CANDIDATE_FREEZE_R1.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R9/INDEPENDENT_REVIEW_R1.md",
+        "docs/process/NL011_READINESS_CLOSURE_ROOT_CAUSE_RETROSPECTIVE_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_TOOL_PROVENANCE_INTEGRATION_R4/README.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_TOOL_PROVENANCE_INTEGRATION_R4/INDEPENDENT_REVIEW.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md",
+        "docs/execution/nl-011-queue-recovery/round13-evidence/NL011_R13_ATTRIBUTION_CORRECTION_AND_TWO_FOCUSED_REPAIRS_RECEIPT_R1.md",
+        "docs/execution/nl-011-queue-recovery/round13-evidence/SHA256SUMS.txt",
+        "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
+        "docs/process/NL011_READINESS_DEPENDENCY_CLOSURE_MATRIX_DRAFT_R1.md",
+        "docs/process/NL011_TYPESCRIPT_RESOLUTION_RECEIPT_R1.json",
+        "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R2_FREEZE_MAIN_R1.json",
+        "docs/process/NL011_R2_MAIN_STATUS_UPDATE_R1.md",
+        "docs/process/NL011_CLAUDE_EXECUTION_TICKET_R3_20261213.md",
+        "docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md",
+        "docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md"
+      ],
+      "latest_status_record": "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R5_TICKET_MAIN_R1.md#实施票；docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R4_DELIVERY_NOTE_R2.md#R4 round 2 输入",
+      "current_status_override": "2026-12-13 MAIN freeze R1 选择 R5 R2 为唯一候选并冻结精确字节；R1 独立复核报告已核对冻结锚点。候选级复核 PASS，不是 readiness/H5 PASS。"
+    },
+    {
+      "id": "NL-012",
+      "order": 12,
+      "version": "V2",
+      "title": "通用长片、100+镜头规模与性能",
+      "delivery_node": "效率完善",
+      "deliverable": "通用长片、100+独立镜头规模与性能故障矩阵；不替代NL-005所选六章验证片的V1内容质量目标",
+      "gate": "冻结素材权利、段落覆盖和语义适配清单后，按明确目标执行必要规模验证；性能矩阵完成前不宣称通过",
+      "status": "NL012_V2_SCOPE_MIGRATED_COVERAGE_GAPS_PERFORMANCE_NOT_RUN",
+      "historical_aliases": [
+        "IT-C02"
+      ],
+      "dependencies": [
+        "NL-011"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW"
+    },
+    {
+      "id": "NL-013",
+      "order": 13,
+      "version": "V3",
+      "title": "个人风格与高级精修",
+      "delivery_node": "完整产品",
+      "deliverable": "风格体系、局部override、评论与完整后期",
+      "gate": "R8 plan is NOT PASS (B1/M0/m0): the required pre-draft matrix review had no eligible PASS receipt when R8 was reviewed on 2026-12-11. A pre-draft Matrix A/B/C R2 independent review now exists (2026-12-13) but is NOT PASS (B1/M3/m0); no accepted PASS receipt exists. Complete and accept the matrix gate before creating a successor plan; no retroactive exception, T-A2, or Host write.",
+      "status": "NL013_R2_CANDIDATE_NOT_PASS_MAIN_AUDITED_SOURCE_DECISIONS_REQUIRED",
+      "historical_aliases": [
+        "IT-C01"
+      ],
+      "dependencies": [
+        "NL-012"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
+      "remaining": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 Candidate gates: S-01 PASS; S-02 FAIL; S-03 FAIL; S-04 OPEN; S-05 FAIL; S-06…S-09 self-report PASS, but MAIN found S-09 closure mismatch (8 unlisted pyc) and future freeze timestamp. No independent review request because candidate policy requires all gates PASS. Preserve R1/R2/R7 and all source evidence. Wait for authorized source revision/MAIN semantic rulings; do not create successor plan, T-A2, Host, or mutate production. See docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md.",
+      "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
+      "main_triage": {
+        "file": "docs/process/NL013_MATRIX_SEMANTIC_GAP_MAIN_TRIAGE_R1.md",
+        "candidate_matrix_sha256": "de098764f2c5615b3c2b30aa19331413cc5ee47d34e0e303391fd9a8f306d9e3",
+        "gate_report_sha256": "10319e9705261e01107cd0048175f853e295be10984b55562f9457fac7ec5dad",
+        "overall": "NOT_PASS",
+        "human_acceptance": false
+      },
+      "evidence": [
+        "docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md",
+        "docs/process/NL013_R2_MATRIX_REWORK_RETROSPECTIVE.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R5/R3_PROGRESS_MAIN_R8.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R5/R5_INTEGRITY_RECEIPT.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R5/manifest-r5.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R5/control/NL013_MAIN_SOURCE_CROSSWALK_DISPOSITION_R5.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R5/control/NL013_MATRIX_R3_SOURCE_CROSSWALK_REPAIR_TICKET_MAIN_R5.md",
+        "docs/process/NL013_R2_STRUCTURAL_ID_INVENTORY_MAIN_R1.md",
+        "docs/process/NL013_MAIN_HOST_DAG_DISPOSITION_R6.md",
+        "docs/process/NL013_HOST_DAG_REPAIR_TICKET_R6.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_B2_PRODUCER_PARTITION_IMPLEMENTATION_PLAN_R8.md",
+        "docs/execution/nl-014-consolidated-acceptance/MAIN_COORDINATION_NOTES.md",
+        "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_R6_INDEPENDENT_REVIEW_FINDINGS_RECEIPT.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R6R1_REVIEW_FIX/R6R1_REVIEW_RESPONSE_AND_SCOPE.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R6R1_REVIEW_FIX/R6R1_INTEGRITY_RECEIPT.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R6R1_REVIEW_FIX/manifest-r6r1.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R7/R7_VALIDATION_RECEIPT.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R7/R7_INTEGRITY_RECEIPT.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R7/manifest-r7.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_R3_WORKING_20261213_R7/review-map.md",
+        "docs/process/NL013_R1_R2_ROOT_CAUSE_RETROSPECTIVE.md",
+        "docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213/matrix-source.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213/validation/gate-report.json",
+        "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json",
+        "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md"
+      ],
+      "current_status_override": "2026-12-13 18:40 Asia/Shanghai: ClaudeCode R2 delivered; candidate NOT_PASS; MAIN audited, S-09 closure/timestamp mismatch recorded; source semantics remain blockers.",
+      "latest_status_record": "docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md"
+    },
+    {
+      "id": "NL-014",
+      "order": 14,
+      "version": "V3",
+      "title": "完整产品范围总验收",
+      "delivery_node": "完整产品",
+      "deliverable": "历史P0/P1/NFR与体验目录完整实证",
+      "gate": "NL010至NL013技术门、限制及Windows交付包集中复核后由用户一次验收；用户未签收前不得封板",
+      "status": "NL014_PACKET_STALE_NOT_READY_NL011_AND_NL013_OPEN",
+      "historical_aliases": [
+        "IT-C03"
+      ],
+      "dependencies": [
+        "NL-013"
+      ],
+      "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
+      "human_trial": "CONSOLIDATED_REVIEW_BEFORE_SIGNOFF",
+      "remaining": "集中验收包当前仍过期。待 NL-011 readiness 与 NL-013 完整矩阵门达到可复核稳定状态后，再刷新代码/媒体/VTT/rights/工程重开和再次导出证据、逐场景用户操作与预期、Windows 路径及限制，并完成未参与者复核。NL-011/H5 或 NL-013 矩阵未通过时不得以 NL-014 文档刷新替代阶段门。human_acceptance=false；不代签。",
+      "evidence": [
+        "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md"
+      ],
+      "latest_status_record": "docs/process/06_NEXT_GOAL.md"
+    }
+  ],
+  "current_release": "V1",
+  "current_task": "NL-011 正式入口票 task_a6d19c363e69 因 ClaudeCode 额度 429 停在离线集成验证，派发 ctx_1c8735670813 保留。",
+  "current_authority": "docs/process/02_REMAINING_PLAN.md",
+  "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
+  "historical_task_mapping": {
+    "IT-P01": [
+      "NL-007"
+    ],
+    "IT-P02": [
+      "NL-007",
+      "NL-011"
+    ],
+    "IT-A01": [
+      "NL-003",
+      "NL-007"
+    ],
+    "IT-A02": [
+      "NL-001",
+      "NL-009"
+    ],
+    "IT-A03": [
+      "NL-001",
+      "NL-002",
+      "NL-004",
+      "NL-008"
+    ],
+    "IT-A04": [
+      "NL-002",
+      "NL-003",
+      "NL-004"
+    ],
+    "IT-A05": [
+      "NL-003",
+      "NL-005",
+      "NL-006"
+    ],
+    "IT-A06": [
+      "NL-003",
+      "NL-006",
+      "NL-007",
+      "NL-011"
+    ],
+    "IT-B01": [
+      "NL-008"
+    ],
+    "IT-B02": [
+      "NL-009"
+    ],
+    "IT-B03": [
+      "NL-006",
+      "NL-009"
+    ],
+    "IT-B04": [
+      "NL-004",
+      "NL-010"
+    ],
+    "IT-B05": [
+      "NL-005",
+      "NL-010"
+    ],
+    "IT-B06": [
+      "NL-010"
+    ],
+    "IT-C01": [
+      "NL-013"
+    ],
+    "IT-C02": [
+      "NL-012"
+    ],
+    "IT-C03": [
+      "NL-014"
+    ]
+  },
+  "requirement_version_allocation": [
+    {
+      "id": "P0-01",
+      "release": "V1",
+      "scope": "单用户项目创建/保存；复杂任务包兼容V2"
+    },
+    {
+      "id": "P0-02",
+      "release": "V1",
+      "scope": "一个大纲与逐段旁白/镜头关系"
+    },
+    {
+      "id": "P0-03",
+      "release": "V1",
+      "scope": "真实预览/字幕/时间对应"
+    },
+    {
+      "id": "P0-04",
+      "release": "V1+V3",
+      "scope": "复用现有时间轴；新增高级精修V3"
+    },
+    {
+      "id": "P0-05",
+      "release": "V1+V3",
+      "scope": "选镜和局部修改V1；专业逐帧能力扩展V3"
+    },
+    {
+      "id": "P0-06",
+      "release": "V2",
+      "scope": "3–6案比较"
+    },
+    {
+      "id": "P0-07",
+      "release": "V1+V2",
+      "scope": "既有约束保持、换镜保留旁白时长；完整三锁交互矩阵V2"
+    },
+    {
+      "id": "P0-08",
+      "release": "V1+V2",
+      "scope": "固定来源/本地素材可用与来源记录；多来源通用适配V2"
+    },
+    {
+      "id": "P0-09",
+      "release": "V1",
+      "scope": "修改范围可说明与确认，不新增通用影响分析框架"
+    },
+    {
+      "id": "P0-10",
+      "release": "V1+V2",
+      "scope": "保存旧产物、旧版本可找回；高级历史/并发冲突UX扩展V2"
+    },
+    {
+      "id": "P0-11",
+      "release": "V1",
+      "scope": "工程重开、真实MP4再次导出"
+    },
+    {
+      "id": "P0-12",
+      "release": "V2",
+      "scope": "完整标题封面候选区"
+    },
+    {
+      "id": "P0-13",
+      "release": "V1+V2",
+      "scope": "基本音画字幕/缺材检查V1；完整QC规则平台V2"
+    },
+    {
+      "id": "NFR-01",
+      "release": "V1",
+      "scope": "保留本地默认、必要外调授权与凭据保护"
+    },
+    {
+      "id": "NFR-02",
+      "release": "V1+V2",
+      "scope": "已保存工程重开/旧文件保全V1；完整崩溃恢复矩阵V2"
+    },
+    {
+      "id": "NFR-03",
+      "release": "V1+V2",
+      "scope": "真实步骤状态/失败提示V1；全面实时监控与告警V2"
+    },
+    {
+      "id": "NFR-04",
+      "release": "V1+V3",
+      "scope": "真实制作/修改/导出及必要负例V1；全合同/故障矩阵扩展V3"
+    },
+    {
+      "id": "NFR-05",
+      "release": "V2",
+      "scope": "通用长片/100+独立镜头规模与性能矩阵V2；所选六章验证片内容和画面质量仍按V1"
+    },
+    {
+      "id": "NFR-06",
+      "release": "V1+V3",
+      "scope": "保留现有可访问能力、不引入明显操作障碍；专项全面审计V3"
+    },
+    {
+      "id": "AD-E01",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E02",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E03",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E04",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E05",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E06",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E07",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E08",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E09",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E10",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E11",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E12",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E13",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E14",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E15",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E16",
+      "release": "V3",
+      "scope": "长片/风格/多驱动综合体验"
+    },
+    {
+      "id": "AD-E17",
+      "release": "V1+V2",
+      "scope": "V1仅个人固定制作路径与最小可用交互，原扩展条款V2"
+    },
+    {
+      "id": "AD-E18",
+      "release": "V1+V2",
+      "scope": "V1可编辑概念文字/图形；专场模板/高级AI转场V2"
+    },
+    {
+      "id": "AD-E19",
+      "release": "V2",
+      "scope": "原完整体验规格后置V2"
+    },
+    {
+      "id": "AD-E20",
+      "release": "V1+V2",
+      "scope": "V1真实步骤/失败提示；精确延迟SLO、事件补偿/版本ack全面体验V2"
+    },
+    {
+      "id": "AD-E21",
+      "release": "V1+V2",
+      "scope": "V1已有系统面板显示固定服务就绪/失败与必要重试；完整模型生命周期/资源采样/共享服务治理V2"
+    }
+  ],
+  "p1_allocation": [
+    {
+      "scope": "固定下载/配音/字幕/Comfy图视频",
+      "release": "V1",
+      "extension": "通用provider/模板/队列V2"
+    },
+    {
+      "scope": "通用长片/100+独立镜头规模与性能矩阵",
+      "release": "V2"
+    },
+    {
+      "scope": "账号风格、评论反馈与高级精修",
+      "release": "V3"
+    },
+    {
+      "scope": "预算/完整失败重试/队列",
+      "release": "V2",
+      "V1": "必要付费受控与有限重试"
+    }
+  ],
+  "requirement_catalog_policy": "分配中的旧工作包引用仅历史来源，实际执行按historical_task_mapping换算；需求/合同/验收编号不当作开发项目编号",
+  "version_roadmap": {
+    "V1": {
+      "tasks": [
+        "NL-001",
+        "NL-002",
+        "NL-003",
+        "NL-004",
+        "NL-005",
+        "NL-006",
+        "NL-007"
+      ],
+      "state": "V1_PERSONAL_WORKFLOW_READY",
+      "human_review": "docs/execution/nl-007-personal-v1/acceptance/HUMAN_REVIEW_RECEIPT.json"
+    },
+    "V2": {
+      "tasks": [
+        "NL-008",
+        "NL-009",
+        "NL-010",
+        "NL-011",
+        "NL-012"
+      ],
+      "state": "DEFERRED_NOT_PASSED"
+    },
+    "V3": {
+      "tasks": [
+        "NL-013",
+        "NL-014"
+      ],
+      "state": "DEFERRED_NOT_PASSED"
+    }
+  },
+  "estimate": {
+    "basis": "New full-film increment; implementation/authoring budget, not measured delivery time",
+    "active_hours": [
+      20,
+      34
+    ],
+    "effective_days_at_6h": [
+      4,
+      6
+    ],
+    "render_and_provider_wait_included": false,
+    "reforecast_after": "Representative chapter through actual producer/renderer",
+    "commitment": false
+  },
+  "historical_gates_unchanged": true,
+  "current_stage": "NL011_READINESS_OPEN_NL013_R2_NOT_PASS_MAIN_AUDITED_NL014_NOT_READY",
+  "current_evidence": "docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md; docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213/validation/gate-report.json",
+  "current_limits": [
+    "个人本地工作流范围已验收。两版供本地审片。",
+    "逐项人工操作记录以用户实际提供的信息为准。",
+    "作品精修和更广服务、工作流编排能力按后续计划推进。"
+  ],
+  "execution": {
+    "mode": "NL010_TO_NL014_ROLLING_TECHNICAL_CLOSURE",
+    "implementation_released": true,
+    "source_writer": "CLAUDECODE_ACTIVE_AFTER_USER_AUTHORIZED_RESUME",
+    "worktree": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration",
+    "plan_approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json",
+    "current_plan": "docs/process/02_REMAINING_PLAN.md",
+    "checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213/validation/gate-report.json",
+    "next_gate": "NL-013 原 Task task_f6b7bf3aa715 已授权续接，当前 dispatch ctx_2e6b3c3a1b61。等待新隔离候选交付后，MAIN 核对每个冻结输入的 SHA、候选目录独立性、S-01…S-09 每门、完整命令/证据三联、报告与当前 source SHA 一致性。任何 OPEN/FAIL 均保持 NOT_PASS 并保留证据；全门 PASS 后 MAIN 冻结，交未参与者完整独审。NL-011 readiness 仍 OPEN；不运行 PLAN/runtime freeze/EXECUTE/H5/Route B。两门稳定后才刷新 NL-014，human_acceptance=false。",
+    "current_turn_scope": "用户于 2026-12-13 明确确认 ClaudeCode 额度恢复并授权续接原 NL-013 Task。旧 dispatch ctx_624b58ce73ef 已停止且终端释放；同一 task_f6b7bf3aa715 已由新 dispatch ctx_2e6b3c3a1b61 在原工作区启动，writer 仅写新隔离候选轮次。MAIN 仅做候选审查及文档状态同步。不得运行 PLAN/H5/EXECUTE/Host/T-A2、Route B 实际变异/恢复、下载、GPU/媒体任务；不 reset/clean/stash、提交/推送。",
+    "parallel_dispatch_policy": "MAIN+1 long-lived ClaudeCode writer by default; maximum 2 implementation writers plus 1 frozen-candidate reviewer; no per-file/per-subtask windows; preserve Claude 429 stop rule",
+    "status_override": "2026-12-13 18:04: user confirmed ClaudeCode quota restored and authorized resuming original NL-013 task. Same task is active in new dispatch ctx_2e6b3c3a1b61; old R1 candidate and stale gate evidence remain preserved."
+  },
+  "history_plan": "docs/design/nl-004-realignment/history/docs/process/project-plan.json",
+  "historical_requirement_catalog": "docs/design/nl-004-realignment/history/docs/01_PRD.md",
+  "current_content_scope": {
+    "final_publication_topic": null,
+    "current_validation_topic": "中美长期国力竞争",
+    "scope": "明确选现有约21分钟六章内容验证全片升级，非最终发布题材",
+    "original_brief": "docs/execution/chat-to-video-v1/inputs/china-us-2040/original-brief.json",
+    "voice": "沿用已选本人声音；先复用良好声轨，改句才更新相应音频和字幕锚点",
+    "target_duration": "约21分钟，以实际音轨为准，不硬贴旧秒数",
+    "approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json"
+  },
+  "legacy_requirement_map": "docs/design/nl-004-realignment/LEGACY_REQUIREMENT_MAP.md",
+  "resource_override": "docs/execution/nl-004-vector-adapter/paging-authorization/authorization.json",
+  "user_quality_feedback": "docs/execution/nl-004-visual-grammar/USER_FEEDBACK.json",
+  "visual_quality_plan": "docs/execution/nl-005-full-film-continuation/PLAN_AND_GAP.md",
+  "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
+  "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
+  "approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json",
+  "full_outline": "docs/process/02_REMAINING_PLAN.md",
+  "current_work_package": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 remain NOT_PASS; NL-012通用规模和性能仍为V2；NL-014过期且human_acceptance=false。",
+  "remaining_work_packages": [
+    {
+      "name": "集中人工验收",
+      "status": "DEFERRED_TO_NL014",
+      "scope": "汇总 NL-009–014，封板前一次人工验收。"
+    },
+    {
+      "name": "NL-010–014 后续功能",
+      "status": "ROLLING_TECHNICAL_CLOSURE_NL010_TO_NL014",
+      "scope": "按NL-010→NL-014推进技术验收；阶段间不请求用户逐票验收；NL-014封板前集中人验。当前红门与差距以02_REMAINING_PLAN.md为准。"
+    },
+    {
+      "name": "集中质量提升",
+      "status": "DEFERRED_WITH_USER_ACCEPTANCE",
+      "scope": "保留视频质量、风格、图例绘制和章节组织四项反馈。"
+    }
+  ],
+  "current_priority": {
+    "primary": "NL-013 原任务已在用户明确授权和 ClaudeCode 额度恢复后于同一 Run/Task 续接；按原冻结票建立新隔离候选并完成 S-01…S-09，MAIN 审核后再冻结/独审。NL-011 readiness 仍 OPEN。",
+    "later": "NL-014 集中技术复核与用户一次人验；NL-012 通用 100+ 镜头/性能门保留 V2；六章 V1 内容质量义务不后移。",
+    "plan": "docs/process/06_NEXT_GOAL.md"
+  },
+  "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
+  "accepted_benchmark_output": {
+    "revision": 7,
+    "file": "docs/execution/nl-005-visual-storytelling/polished-edit-formal/final-export.mp4",
+    "sha256": "b66dae3c851857fad2ff0ad5dfc124ebfefa143ddff7e2a384e135ad7d67012f",
+    "seconds": 82.9667,
+    "human": "FOUR_CHECKS_ACCEPTED_NOTES_EMPTY"
+  },
+  "current_delivery": {
+    "scope": "personal V1 dual-topic production and revision",
+    "state": "V1_PERSONAL_WORKFLOW_READY",
+    "review": "docs/execution/nl-007-personal-v1/acceptance/review.html",
+    "receipt": "docs/execution/nl-007-personal-v1/acceptance/HUMAN_REVIEW_RECEIPT.json",
+    "movies": [
+      "docs/execution/nl-007-personal-v1/review-media/01-原版.mp4",
+      "docs/execution/nl-007-personal-v1/review-media/02-图解修改版.mp4"
+    ],
+    "primary_film_receipt": "docs/execution/nl-005-full-film-continuation/art-rollout-run-01/formal/human-review-receipt.json"
+  },
+  "nl005_pre_execution_work_packages": [
+    {
+      "name": "六章输入/能力与依赖盘点",
+      "status": "READONLY_MEDIA_HASH_CHECKED_DEPENDENCY_MAP_PENDING"
+    },
+    {
+      "name": "全片导演表与视觉配方/主对象",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "研究正式链与代表章内部验证",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "按缺口升级六章",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "全片正式采用/输出/审改/独审与集中人验",
+      "status": "NOT_RUN"
+    }
+  ],
+  "nl006_delivery": {
+    "state": "NL006_HUMAN_ACCEPTED_WITH_NOTES",
+    "file": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/formal/full-film-export.mp4",
+    "review": "docs/execution/nl-006-creator-workbench/review-r8.html",
+    "receipt": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/HUMAN_HANDOFF.json",
+    "human_review": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/HUMAN_REVIEW_RECEIPT.json"
+  },
+  "personal_v1_acceptance": {
+    "status": "V1_PERSONAL_WORKFLOW_READY",
+    "decision": "ACCEPTED_WITH_NOTES",
+    "human_review": "docs/execution/nl-007-personal-v1/acceptance/HUMAN_REVIEW_RECEIPT.json",
+    "human_review_sha256": "602774992c1c175952754b8cbb23c23420ff64f2edeb54ec1bca74571fb9f728",
+    "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
+  },
+  "nl008_handoff_feedback": {
+    "source": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json",
+    "phase_order": [
+      "按统一编号推进剩余规划功能",
+      "功能收口后制定并集中推进视频产出质量提升计划"
+    ],
+    "deferred_quality_gaps": [
+      "视频质量",
+      "风格",
+      "图例绘制",
+      "章节组织"
+    ],
+    "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
+  },
+  "next_gate": "等待 ClaudeCode 额度恢复或用户明确授权 Codex 接手正式入口离线修复；接续后先跑账本集成，再冻结独审。NL-012 权利来源已补，B1/B5 仍缺逐帧证据，47/103；正式执行、长片规模验证和 GitHub 同步未完成。",
+  "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
+  "current_documentation_gap": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 remain NOT_PASS; NL-012通用规模和性能仍为V2；NL-014过期且human_acceptance=false。",
+  "current_work": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 remain NOT_PASS; NL-012通用规模和性能仍为V2；NL-014过期且human_acceptance=false。",
+  "current_turn_scope": "ClaudeCode original task completed and MAIN audit complete. Preserve all candidate/history bytes. No source-semantic invention, successor plan, T-A2, Host, H5, Route B mutation, network/GPU/media task, reset/clean/stash, commit or push.",
+  "updated_at": "2026-12-14T01:29:37+08:00",
+  "current_review": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 Independent review is not requestable under candidate freeze policy; source-level resolution needed first.",
+  "latest_status_source": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/00_CURRENT_STATE.json; docs/process/02_REMAINING_PLAN.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json; validation/gate-report.json",
+  "drawio_status_sync": {
+    "file": "docs/Narralens-V1-Development-GAP.drawio",
+    "page_count": 7,
+    "last_verified": "2026-12-13T18:43:00+08:00",
+    "status": "NL-013 R2 候选已交付但 NOT_PASS；MAIN 审计发现 8 个未列入清单的 pyc、未来冻结时间，以及 S-02/03/04/05 语义门失败/开放。等权威来源修订或项目所有者对明确的有限语义规则作裁定，再构建全新候选。NL-011 readiness 仍 NOT_PASS，H5 未授权；NL-014 包过期，human_acceptance=false。 NL-012 通用规模/性能属 V2。",
+    "architecture_page": "历史目标架构标记为过期；NL-014前仍需按当前代码重建并独立复核。"
+  }
+}

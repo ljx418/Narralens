@@ -1,0 +1,1 @@
+读取用户短样反馈并核声音/文案hash；按段落语义保留可用演绎，不能把选一份样本当全篇统一腔调。对疑似术语/数字读音先听核，不无依据重生成。以现有Assembler/plan/PreparedDraftVerifier/processor构成单一生产修改闭包，落实确定性三recipe薄接入和真实input_refs绑定；不接受任意外部HTML，不新增Renderer/timeline/Job库，不把PNG伪装video。通过候选/回归与资源门后做短原生渲染、重开/改源/再导出；声音变化重测字幕/揭示。推进到NL-004D准入，未获真实采用所需事实与批准不写正式工程，不直接重制整片。

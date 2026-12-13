@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "tests/agent-driven/integration/created-preview-publication.test.ts", "-t", "renders a real prepared preview, binds durable current media"]

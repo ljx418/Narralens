@@ -1,0 +1,27 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (34 tests) 164ms
+ ✓ tests/agent-driven/product/execution-guard.test.ts (42 tests) 27ms
+(node:1540629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-task-gate.test.ts (7 tests) 23197ms
+   ✓ reserves one real job, cp step/checkpoint and mirrored event atomically, then replays without new effects  3278ms
+   ✓ rejects stale base, altered refs/scope/attempt and crossing the sample gate before creating any job  3542ms
+   ✓ rolls back real job, step, checkpoint, event and grant mutation if final authorization is revoked  3144ms
+   ✓ rejects a creative closure changed after authorization without task side effects  3026ms
+   ✓ emits real pending-to-running progress and rolls back step/checkpoint/outbox if the event mirror fails  3956ms
+   ✓ recovers exhausted leases atomically with the real workflow checkpoint, and is idempotent after SQLite reopen  3060ms
+   ✓ recovers cancelled leases atomically with the real workflow checkpoint, and is idempotent after SQLite reopen  3189ms
+(node:1540853) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/created-preview-publication.test.ts (1 test) 18972ms
+   ✓ renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision  18971ms
+ ✓ tests/agent-driven/product/static-agent-validation.test.ts (65 tests) 87ms
+ ✓ tests/agent-driven/product/personal-execution-profile.test.ts (4 tests) 15ms
+
+ Test Files  6 passed (6)
+      Tests  153 passed (153)
+   Start at  17:07:41
+   Duration  72.02s (transform 4.17s, setup 0ms, collect 17.96s, tests 42.46s, environment 1ms, prepare 7.83s)
+

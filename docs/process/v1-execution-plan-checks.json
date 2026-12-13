@@ -1,0 +1,14 @@
+{
+  "scope": "PLANNING_STRUCTURE_ONLY",
+  "checks": [
+    "17 original IT IDs",
+    "batch dependency order",
+    "8–14 total and 3–5 first film",
+    "all batch owners assigned; no dispatch claim",
+    "current429 stop retained; goal is future explicit resume"
+  ],
+  "passed": true,
+  "business_acceptance": "NOT_RUN",
+  "independent_review": "NOT_RUN",
+  "implementation_resumed": false
+}

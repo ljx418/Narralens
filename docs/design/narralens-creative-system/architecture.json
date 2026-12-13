@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Narralens 创作系统目标架构",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "viewBox": [1250, 930],
+    "views": [
+      { "id": "production-path", "label": "生产主链", "focus": ["creator", "entry", "host", "creative", "compiler", "coordinator", "stores", "openfilm", "renderer"], "note": "从聊天包到可编辑工程与正式导出的唯一生产链。" },
+      { "id": "visual-recipes", "label": "视觉配方", "focus": ["creative", "providers", "skilllib", "compiler", "coordinator", "openfilm", "renderer"], "note": "外部方法先变成受控配方，再编译到 OpenFilm 原生场景。" },
+      { "id": "creator-control", "label": "工作台与控制", "focus": ["creator", "entry", "host", "coordinator", "stores", "workbench"], "note": "工作台观察同一 Host 状态；修改经受控服务，不绕过 Coordinator。" }
+    ]
+  },
+  "components": [
+    { "id": "creator", "type": "external", "label": "创作者 / 聊天 AI", "sublabel": "Brief 与集中审片", "tag": "使用者", "pos": [20, 350], "size": [150, 74] },
+    { "id": "entry", "type": "backend", "label": "入口 Skill / MCP", "sublabel": "工具发现与调用", "tag": "部分接入", "pos": [195, 350], "size": [150, 74] },
+    { "id": "host", "type": "backend", "label": "Host 应用服务", "sublabel": "Creative · Project · Render", "tag": "生产服务边界", "pos": [370, 350], "size": [150, 74] },
+    { "id": "creative", "type": "backend", "label": "创作任务 / 产物", "sublabel": "Task · Workflow · Artifact", "tag": "条件启用", "pos": [545, 350], "size": [150, 74] },
+    { "id": "providers", "type": "external", "label": "素材 / 声音 / Comfy", "sublabel": "Adapter · Rights · Provenance", "tag": "能力逐项验证", "pos": [370, 650], "size": [150, 78] },
+    { "id": "skilllib", "type": "backend", "label": "Visual Skill-Lib", "sublabel": "Style · Scene Recipes", "tag": "目标补齐", "pos": [720, 105], "size": [150, 76] },
+    { "id": "compiler", "type": "backend", "label": "Scene Compiler", "sublabel": "Explainer → OpenFilm draft", "tag": "受限能力已存在", "pos": [720, 350], "size": [150, 78] },
+    { "id": "coordinator", "type": "security", "label": "ProjectCoordinator", "sublabel": "唯一正式写入口", "tag": "保留权威", "pos": [895, 350], "size": [150, 78] },
+    { "id": "stores", "type": "database", "label": "Job / Revision", "sublabel": "Snapshot · 持久证据", "tag": "复用现存存储", "pos": [895, 650], "size": [150, 78] },
+    { "id": "openfilm", "type": "database", "label": "OpenFilm 工程", "sublabel": "唯一时间线 / 可编辑源", "tag": "生产底座", "pos": [1070, 350], "size": [150, 78] },
+    { "id": "renderer", "type": "backend", "label": "NativeRenderer", "sublabel": "快照渲染 · QC · Delivery", "tag": "唯一最终渲染器", "pos": [1070, 650], "size": [150, 78] },
+    { "id": "workbench", "type": "frontend", "label": "创作者工作台", "sublabel": "流程 Bar · 系统面板 · 审片", "tag": "需复核/完善", "pos": [545, 650], "size": [150, 78] }
+  ],
+  "connections": [
+    { "id": "brief-handoff", "from": "creator", "to": "entry", "variant": "emphasis" },
+    { "id": "mcp-tools", "from": "entry", "to": "host", "variant": "emphasis" },
+    { "id": "create-tasks", "from": "host", "to": "creative" },
+    { "id": "prepare-assets", "from": "providers", "to": "host", "fromSide": "top", "toSide": "bottom" },
+    { "id": "recipe-choice", "from": "skilllib", "to": "compiler", "fromSide": "bottom", "toSide": "top" },
+    { "id": "scene-plan", "from": "creative", "to": "compiler" },
+    { "id": "prepared-draft", "from": "compiler", "to": "coordinator", "variant": "emphasis" },
+    { "id": "commit-record", "from": "coordinator", "to": "stores", "fromSide": "bottom", "toSide": "top" },
+    { "id": "publish-source", "from": "coordinator", "to": "openfilm", "variant": "emphasis" },
+    { "id": "render-snapshot", "from": "openfilm", "to": "renderer", "fromSide": "bottom", "toSide": "top" },
+    { "id": "delivery-record", "from": "renderer", "to": "stores", "fromSide": "left", "toSide": "right" },
+    { "id": "workbench-read", "from": "creative", "to": "workbench", "fromSide": "bottom", "toSide": "top", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "orange", "title": "架构不变量", "items": ["不新增第二条最终渲染链、时间线、Job 数据库或正式工程写入口。", "正式写入仍由 ProjectCoordinator 受控提交；候选先验证。"] },
+    { "dot": "slate", "title": "状态说明", "items": ["节点标签标注现存、条件启用或目标补齐。", "连线描述目标关系，不等于已接通或运行 PASS。"] }
+  ]
+}

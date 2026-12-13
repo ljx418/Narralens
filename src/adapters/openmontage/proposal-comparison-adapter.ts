@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { validateProposalComparison, validateProposalComparisonDraft } from "../../contracts/validator.js";
 import type { ProposalComparison, ProposalComparisonDraft, ProposalComparisonRequest, RunnerGenerationAudit } from "../../contracts/types.js";
 import { HttpError } from "../../host/api-error.js";
+import { proposalComparisonReceiptJson } from "../../host/proposal-comparison-receipt.js";
 
 const TMP_PATTERN = /^\.narralens-comparison-[A-Za-z0-9_-]+\.tmp$/;
 
@@ -13,8 +14,33 @@ export interface ProposalStructureSignature {
   normalized_durations: number[];
 }
 
+/**
+ * The durable read authority for a comparison.
+ *
+ * `readRecorded` answers with the comparison a settled job recorded, or `undefined` when
+ * no settled job owns that identifier. It never answers with a quarantined artifact: a
+ * refused result is not a result, and reading one would adopt it.
+ */
+export interface ProposalComparisonAuthority {
+  readRecorded(comparisonId: string): Promise<unknown | undefined>;
+}
+
 export class ProposalComparisonAdapter {
+  #authority: ProposalComparisonAuthority | undefined;
+
   constructor(private readonly stagingRoot: string) {}
+
+  /**
+   * Give this adapter the durable read authority.
+   *
+   * One read entry for every consumer. The Host sets this once at composition, and after
+   * that the comparison route, the materialization path and the M5 replay all read
+   * through the same authority: the job row first, and the file only for the comparisons
+   * that predate the durable settlement.
+   */
+  setAuthority(authority: ProposalComparisonAuthority | undefined): void {
+    this.#authority = authority;
+  }
 
   build(value: unknown, projectId: string, request: ProposalComparisonRequest,
     audit: RunnerGenerationAudit, now = new Date()): ProposalComparison {
@@ -72,15 +98,44 @@ export class ProposalComparisonAdapter {
     }
   }
 
+  /**
+   * The durable receipt of this comparison: the exact bytes the job row will carry.
+   *
+   * The comparison is validated exactly as `save` validates it, so nothing that the file
+   * path would have refused can reach the job row. A comparison that is too large to
+   * persist is refused here rather than truncated.
+   */
+  receiptJson(comparison: ProposalComparison): string {
+    return proposalComparisonReceiptJson(this.#validated(comparison));
+  }
+
+  /**
+   * The one read entry for a comparison.
+   *
+   * The settled job row answers first, because it is the authority for a comparison this
+   * Host settled. A file answers only when no settled job owns the identifier — the
+   * comparisons that predate the durable settlement, and the M5 replay's own recordings.
+   */
   async read(comparisonId: string): Promise<ProposalComparison> {
     if (!/^comparison_[A-Za-z0-9_-]+$/.test(comparisonId)) throw new HttpError(400, "INVALID_REQUEST", "Invalid comparison identifier");
+    const recorded = await this.#authority?.readRecorded(comparisonId);
+    if (recorded !== undefined) return this.#validated(recorded);
+    return this.#readLegacyFile(comparisonId);
+  }
+
+  #validated(raw: unknown): ProposalComparison {
+    const valid = validateProposalComparison(raw);
+    if (!valid.ok) throw new HttpError(422, "INVALID_PROPOSAL_SET", "Stored proposal comparison is invalid", { errors: valid.errors });
+    const semanticErrors = validateFinalSemantics(valid.value);
+    if (semanticErrors.length) throw new HttpError(422, "INVALID_PROPOSAL_SET", "Stored proposal comparison is invalid", { errors: semanticErrors });
+    return valid.value;
+  }
+
+  /** The file that used to be the only answer. It stays readable for what it always held. */
+  async #readLegacyFile(comparisonId: string): Promise<ProposalComparison> {
     try {
       const raw: unknown = JSON.parse(await readFile(resolve(this.stagingRoot, `${comparisonId}.json`), "utf8"));
-      const valid = validateProposalComparison(raw);
-      if (!valid.ok) throw new HttpError(422, "INVALID_PROPOSAL_SET", "Stored proposal comparison is invalid", { errors: valid.errors });
-      const semanticErrors = validateFinalSemantics(valid.value);
-      if (semanticErrors.length) throw new HttpError(422, "INVALID_PROPOSAL_SET", "Stored proposal comparison is invalid", { errors: semanticErrors });
-      return valid.value;
+      return this.#validated(raw);
     } catch (error) {
       if (error instanceof HttpError) throw error;
       if (error instanceof SyntaxError) throw new HttpError(422, "INVALID_PROPOSAL_SET", "Stored proposal comparison is invalid");

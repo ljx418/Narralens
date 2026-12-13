@@ -1,0 +1,18 @@
+{
+  "//": "The type check of the acceptance driver. The repository's own tsconfig only includes src/ and tests/, so the driver — which lives under docs/execution/ — was never compiled. This file is that gate, and it is scoped to the driver's own five modules: it says the driver type checks, not that the product is sound.",
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "nl011-v2-materialize-host-driver.ts",
+    "nl011-v2-materialize-host-verdicts.ts",
+    "nl011-v2-claim-observer.ts",
+    "nl011-v2-preview-receipts.ts",
+    "nl011-v2-project-ledger.ts",
+    "nl011-v2-materialize-host-guards.ts",
+    "nl011-v2-isolated-host.ts",
+    "nl011-v2-materialize-host-prepare.ts",
+    "nl011-v2-freeze.ts"
+  ]
+}

@@ -1,3 +1,7 @@
+import {rankedRecipe,DATAMAGIC_RUNTIME_PATH,datamagicRuntimeSource} from '../render/datamagic-ranked-recipe.js';
+import {compileExplainerScene,explainerSourceSidecar,EXPLAINER_SOURCES_PATH} from '../render/explainer-scene-compiler.js';
+import {explainerSubtitleStyle} from '../render/explainer-subtitle-style.js';
+import {nativeDraftEntry} from '../render/native-draft-entry.js';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {constants,openSync,closeSync,fstatSync,lstatSync,realpathSync,readdirSync,readSync,type BigIntStats} from 'node:fs';
@@ -9,10 +13,11 @@ import {asHostResourceError} from '../api-error.js';
 import {computeSourceDigest} from '../engine/source-digest-v1.js';
 import {OPENFILM_UPSTREAM_SHA} from '../engine/engine-binding-store.js';
 import {assertSafeRelativePath} from '../render/snapshot-copy.js';
-import {planNativeDraft,draftVtt,frameSeconds,type DraftPlan} from '../render/native-draft-plan.js';
+import {planNativeDraft,draftVtt,frameSeconds,planSubtitleSource,coverAssetId,coverRelativePath,type DraftPlan} from '../render/native-draft-plan.js';
 import {verifyRenderPin} from '../render/upstream-pin.js';
-import type {StagedNativeDraft,NativeDraftAsset,CompletedPreparedSourceV1,PreparedReadBindingV1,PreparedAdoptionBindingV1,PreparedReadProofV1,PreparedAdoptionProofV1} from '../render/assembly-ports.js';
+import type {StagedNativeDraft,NativeDraftAsset,NativeDraftCover,CompletedPreparedSourceV1,PreparedReadBindingV1,PreparedAdoptionBindingV1,PreparedReadProofV1,PreparedAdoptionProofV1} from '../render/assembly-ports.js';
 import type {LocalAsset} from './local-asset-registry.js';
+import {readPreparedSourceCover,ProjectCoverError,type PreparedSourceCover} from '../media/project-cover-candidate.js';
 import {PublicationCleanupError} from './publication-cleanup.js';
 import type {TaskReservation,TaskLease,PreparedTaskFact} from './created-task-store.js';
 
@@ -63,6 +68,12 @@ interface RecordProof {
  producerAttempt:number;
 }
 interface NativeFormat {readFilmFile:(text:string)=>{doc:unknown;problems:readonly unknown[]};style:unknown;}
+/** The cover block the producer's own plan froze.
+ *
+ * It is OPTIONAL: a draft without a cover is an ordinary draft and stays one. The
+ * block is never taken from a request: it is read back from the staged plan, which
+ * is the single frozen fact the assembler wrote and this verifier re-proves. */
+type FrozenCover=PreparedSourceCover;
 export interface PreparedDraftVerifierOptions {
  /** Fixed Host-selected existing private stage domain; never a request field. */
  readonly stageDomainRoot:string;
@@ -196,30 +207,91 @@ export class PreparedDraftVerifier {
   }
   return freeze(copy);
  }
+ /** The ONE cover of this draft, read back from the staged plan, or null.
+  *
+  * The staged plan IS the single frozen fact: the assembler wrote it and this
+  * verifier re-proves it. A cover that is not in that plan is not a cover of this
+  * draft, and a plan without a cover block is an ordinary draft: its absence is
+  * never a gate. */
+ #cover(record:RecordProof,raw:Record<string,unknown>):FrozenCover|null {
+  let cover:FrozenCover|null;
+  try{cover=readPreparedSourceCover(raw);}
+  catch(error){if(error instanceof ProjectCoverError)throw reject();throw error;}
+  if(cover===null)return null;
+  // The identity of the cover and its place inside the tree are decided by its digest.
+  check(cover.asset_id===coverAssetId(cover.sha256)&&cover.relative_path===coverRelativePath(cover.sha256));
+  relative(cover.relative_path);
+  // The cover inherits the rights chain of a registered asset of THIS draft. It is
+  // not registered media of its own: it has no registration row and no rights of its own.
+  const source=record.registry.find(asset=>asset.asset_id===cover.source_asset_id);check(source);
+  check(!record.registry.some(asset=>asset.asset_id===cover.asset_id));
+  check(obj(cover.source)&&cover.source.kind==='derived'&&Array.isArray(cover.source.lineage)&&cover.source.lineage.includes(cover.source_asset_id));
+  check(obj(cover.license)&&canonicalDigest(cover.license)===canonicalDigest(source.license)&&cover.rights_ref===source.rights_ref);
+  // The staged bytes are the bytes the plan froze.
+  const file=record.files.get(cover.relative_path);check(file&&file.sha256===cover.sha256&&file.bytes===cover.bytes);
+  return cover;
+ }
+ /** The same frozen cover, handed back to the plan so that the plan is rebuilt from
+  * it. The host path is the staged file itself: bytes that are already inside the
+  * closure, never a path from a request. */
+ #coverRequest(record:RecordProof,task:TaskReservation,cover:FrozenCover):NativeDraftCover {
+  return {project_id:task.request.project_id,cover_id:cover.cover_id,candidate_set_id:cover.candidate_set_id,
+   source_asset_id:cover.source_asset_id,absolute_path:join(record.root,cover.relative_path),
+   sha256:cover.sha256,bytes:cover.bytes,width:cover.width,height:cover.height,
+   source:cover.source,license:cover.license,rights_ref:cover.rights_ref,selection_digest:cover.selection_digest};
+ }
  #plan(record:RecordProof,task:TaskReservation,draft:StagedNativeDraft,format:NativeFormat):DraftPlan {
   const raw=this.#json(record,'draft-plan.json');check(obj(raw)&&Array.isArray(raw.assets));
+  const cover=this.#cover(record,raw);
   const registry=new Map(record.registry.map(asset=>[asset.asset_id,asset]));const assets:NativeDraftAsset[]=raw.assets.map(value=>{
    check(obj(value)&&typeof value.asset_id==='string');const a=registry.get(value.asset_id);check(a);const blob=record.blobs.get(a.asset_id);check(blob);
    return {project_id:a.project_id,asset_id:a.asset_id,absolute_path:blob.path,sha256:a.sha256,bytes:a.bytes,duration_frames:a.media.duration_frames,kind:a.media.kind,mime_type:a.media.media_type,source:a.source,license:a.license,rights_ref:a.rights_ref,recording_origin:a.attestation.recording_origin};
   });
   check(assets.length===record.registry.length);
-  const plan=planNativeDraft({...(this.#personalUse(task)?{intended_use:'personal_noncommercial' as const}:{}),project_id:task.request.project_id,script:raw.script as DraftPlan['script'],storyboard:raw.storyboard as DraftPlan['storyboard'],assets,narration_asset_id:raw.narration_asset_id as string|null,width:raw.width as number,height:raw.height as number,target_root:record.root,protected_roots:[this.#domain]});
+  const plan=planNativeDraft({...(this.#personalUse(task)?{intended_use:'personal_noncommercial' as const}:{}),project_id:task.request.project_id,script:raw.script as DraftPlan['script'],storyboard:raw.storyboard as DraftPlan['storyboard'],assets,narration_asset_id:raw.narration_asset_id as string|null,width:raw.width as number,height:raw.height as number,...(cover?{cover:this.#coverRequest(record,task,cover)}:{}),target_root:record.root,protected_roots:[this.#domain]});
   check(same(raw,JSON.parse(plan.factJson))&&draft.plan_digest===plan.digest&&draft.frame_count===plan.totalFrames&&same(draft.fps,{num:30,den:1}));
+  // The staged timing basis is the one the rebuilt plan derives from the actual
+  // artifact, compared for equality: an allowed value alone proves nothing.
+  check(draft.subtitle_timing_basis===plan.subtitleTimingBasis);
   check(task.request.input_refs.some(ref=>ref.sha256===canonicalDigest(plan.script))&&task.request.input_refs.some(ref=>ref.sha256===canonicalDigest(plan.storyboard)));
-  check(same(this.#json(record,'.film/settings.json'),{fps:30})&&same(this.#json(record,'.film/subtitles.json'),format.style));
+  check(same(this.#json(record,'.film/settings.json'),{fps:30})&&same(this.#json(record,'.film/subtitles.json'),explainerSubtitleStyle(plan.storyboard,format.style)));
   const expectedAssets=draft.assets.map(value=>{
-   const a=registry.get(value.asset_id);check(a);relative(value.path);
+   const a=registry.get(value.asset_id);
+   if(!a){
+    // The cover is NOT registered media: it has no registration row of its own. Its
+    // row comes from the frozen cover block, and its bytes are the ones the staged
+    // file really carries.
+    if(cover===null||value.asset_id!==cover.asset_id)throw reject();
+    relative(value.path);
+    const file=record.files.get(value.path);check(file&&file.sha256===cover.sha256&&file.bytes===cover.bytes);
+    return {asset_id:cover.asset_id,path:value.path,sha256:cover.sha256,bytes:cover.bytes,duration_frames:0,media_type:'image/png',source:cover.source,license:cover.license,rights_ref:cover.rights_ref,recording_origin:null};
+   }
+   relative(value.path);
    const file=record.files.get(value.path);check(file&&file.sha256===a.sha256&&file.bytes===a.bytes);
    return {asset_id:a.asset_id,path:value.path,sha256:a.sha256,bytes:a.bytes,duration_frames:a.media.duration_frames,media_type:a.media.media_type,source:a.source,license:a.license,rights_ref:a.rights_ref,recording_origin:a.attestation.recording_origin};
   });
-  check(expectedAssets.length===registry.size&&new Set(expectedAssets.map(a=>a.asset_id)).size===registry.size&&same(draft.assets,expectedAssets));
+  const expectedCount=registry.size+(cover?1:0);
+  check(expectedAssets.length===expectedCount&&new Set(expectedAssets.map(a=>a.asset_id)).size===expectedCount&&same(draft.assets,expectedAssets));
   check(same(this.#json(record,'rights.json'),{format:'narralens.staged-rights@1',project_id:task.request.project_id,assets:expectedAssets}));
-  const expectedSubtitles=plan.narration&&plan.storyboard.shots.some(s=>s.caption)?[{subtitle_id:'storyboard-captions',path:draft.assets.find(a=>a.asset_id===plan.narration!.asset_id)!.path.replace(/\.[a-z0-9]+$/,'.vtt')}]:[];
+  const expectedSubtitles=plan.narration&&planSubtitleSource(plan)?[{subtitle_id:'storyboard-captions',path:draft.assets.find(a=>a.asset_id===plan.narration!.asset_id)!.path.replace(/\.[a-z0-9]+$/,'.vtt')}]:[];
   check(same(draft.subtitles,expectedSubtitles));for(const subtitle of draft.subtitles)check(this.#bytes(record,subtitle.path).equals(Buffer.from(draftVtt(plan),'utf8')));
+  const scenes=plan.storyboard.explainer_scenes;
+  if(scenes){
+   check(this.#bytes(record,'film.html').equals(Buffer.from(nativeDraftEntry(plan,draft.assets),'utf8')));
+   const sidecar=explainerSourceSidecar(plan.storyboard);check(sidecar!==null&&record.root===draft.root&&draft.roots.includes(EXPLAINER_SOURCES_PATH));
+   check(this.#bytes(record,EXPLAINER_SOURCES_PATH).equals(Buffer.from(sidecar,'utf8')));
+   for(const [i,shot]of plan.storyboard.shots.entries()){
+    const scene=scenes.find(s=>s.shot_id===shot.shot_id);if(scene)check(this.#bytes(record,`scenes/${String(i+1).padStart(3,'0')}.html`).equals(Buffer.from(compileExplainerScene(scene,plan.width,plan.height),'utf8')));
+   }
+   const hasRanked=scenes.some(scene=>rankedRecipe(scene));
+   if(hasRanked)check(this.#bytes(record,DATAMAGIC_RUNTIME_PATH).equals(Buffer.from(datamagicRuntimeSource(),'utf8')));
+   const expectedFiles=new Set([...(hasRanked?[DATAMAGIC_RUNTIME_PATH]:[]),'film.html','draft-plan.json','rights.json','.film/settings.json','.film/subtitles.json',META,EXPLAINER_SOURCES_PATH,...draft.assets.map(a=>a.path),...draft.subtitles.map(s=>s.path),...plan.storyboard.shots.flatMap((shot,i)=>(shot.concept_text||scenes.some(s=>s.shot_id===shot.shot_id))?[`scenes/${String(i+1).padStart(3,'0')}.html`]:[])]);
+   check(record.files.size===expectedFiles.size&&[...record.files.keys()].every(p=>expectedFiles.has(p)));
+  }else check(!record.files.has(EXPLAINER_SOURCES_PATH));
   const parsed=format.readFilmFile(this.#bytes(record,'film.html').toString('utf8'));check(parsed.problems.length===0&&obj(parsed.doc)&&obj(parsed.doc.stage)&&parsed.doc.stage.w===plan.width&&parsed.doc.stage.h===plan.height&&Array.isArray(parsed.doc.tracks));
   const clips=parsed.doc.tracks.flatMap(track=>{check(obj(track)&&Array.isArray(track.clips));return track.clips;});
   const ids=clips.map(clip=>{check(obj(clip)&&typeof clip.id==='string');return clip.id;});
-  const expectedIds=plan.storyboard.shots.flatMap(shot=>[...['shot-'+shot.shot_id],...(shot.asset_id!==null&&shot.concept_text?['concept-'+shot.shot_id]:[])]).concat(plan.narration?['narration']:[]);
+  const expectedIds=plan.storyboard.shots.flatMap(shot=>[...['shot-'+shot.shot_id],...(shot.asset_id!==null&&(shot.concept_text||plan.storyboard.explainer_scenes?.some(s=>s.shot_id===shot.shot_id))?['concept-'+shot.shot_id]:[])]).concat(plan.narration?['narration']:[]);
   check(new Set(ids).size===ids.length&&ids.length===expectedIds.length&&expectedIds.every(id=>ids.includes(id))&&same(ids,draft.clip_ids));
   // Feed the real producer's seconds through the SAME pinned parser normalization.
   // film-doc readClip currently toMs-normalizes raw numbers; do not hand-round or
@@ -236,7 +308,7 @@ export class PreparedDraftVerifier {
    const expectedTiming=timing(frame,shot.duration_frames);
    check(clip.src===path&&clip.at===expectedTiming.at&&same(clip.time,expectedTiming.time)&&clip.speed===undefined);
    if(shot.asset_id!==null)check(plan.narration?clip.volume===0:clip.volume===undefined);
-   if(shot.asset_id!==null&&shot.concept_text){const overlay=clips.find(c=>obj(c)&&c.id==='concept-'+shot.shot_id);check(obj(overlay)&&overlay.src===`scenes/${String(index+1).padStart(3,'0')}.html`&&overlay.at===expectedTiming.at&&same(overlay.time,expectedTiming.time));}
+   if(shot.asset_id!==null&&(shot.concept_text||plan.storyboard.explainer_scenes?.some(s=>s.shot_id===shot.shot_id))){const overlay=clips.find(c=>obj(c)&&c.id==='concept-'+shot.shot_id);check(obj(overlay)&&overlay.src===`scenes/${String(index+1).padStart(3,'0')}.html`&&overlay.at===expectedTiming.at&&same(overlay.time,expectedTiming.time));}
    frame+=shot.duration_frames;
   }
   if(plan.narration){const audio=clips.find(c=>obj(c)&&c.id==='narration');check(obj(audio)&&audio.src===draft.assets.find(a=>a.asset_id===plan.narration!.asset_id)!.path&&audio.at===0&&audio.time===undefined&&audio.speed===undefined&&audio.volume===undefined);}
@@ -255,7 +327,7 @@ export class PreparedDraftVerifier {
    check(roots.every(path=>record.files.has(relative(path)))&&roots.includes(META));this.#tree(record);
    for(const asset of record.registry){const path=this.#blobPath(asset);check(typeof path==='string');absolute(path);check(!inside(this.#domain,path)&&path!==this.#domain);const file=this.#file(record,path);check(file.sha256===asset.sha256&&file.bytes===asset.bytes);record.blobs.set(asset.asset_id,file);}
    const metadata=this.#json(record,META);check(obj(metadata)&&Object.keys(metadata).sort().join(',')==='assets,clip_ids,format,fps,frame_count,plan_digest,project_id,subtitle_timing_basis,subtitles');
-   check(metadata.format==='narralens.prepared-native-output@1'&&metadata.project_id===task.request.project_id&&metadata.subtitle_timing_basis==='storyboard_plan');
+   check(metadata.format==='narralens.prepared-native-output@1'&&metadata.project_id===task.request.project_id&&(metadata.subtitle_timing_basis==='storyboard_plan'||metadata.subtitle_timing_basis==='explicit_subtitle_cues'));
    const draft=freeze({format:'narralens.staged-native-draft@1',project_id:metadata.project_id,root,fps:metadata.fps,frame_count:metadata.frame_count,clip_ids:metadata.clip_ids,roots:[...roots],files:structuredClone([...files]),subtitles:metadata.subtitles,assets:metadata.assets,plan_digest:metadata.plan_digest,subtitle_timing_basis:metadata.subtitle_timing_basis} as StagedNativeDraft);
    if(options.known)check(same(draft,options.known));check(Array.isArray(draft.assets)&&draft.assets.every(asset=>roots.includes(asset.path)));
    const format=await this.#format();this.#current(record,true);const plan=this.#plan(record,task,draft,format);

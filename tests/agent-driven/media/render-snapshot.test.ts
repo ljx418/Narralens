@@ -194,7 +194,7 @@ function requestFor(harness: Harness, attempt = 1, requiredSupplements: readonly
 describe("the disposition gate", () => {
   const items: QCItem[] = [
     { id: "media_container", status: "pass", reason: "the container is mp4", evidence_ref: null },
-    { id: "output_space", status: "warn", reason: "the staging area is nearly full", evidence_ref: null },
+    { id: "quality_warning", status: "warn", reason: "a person has to look at this", evidence_ref: null },
   ];
 
   it("blocks a warning that has no recorded decision", () => {
@@ -203,9 +203,16 @@ describe("the disposition gate", () => {
   });
 
   it("lets a warning through when the decision is recorded", () => {
-    const gated = applyDispositionGate(items, ["output_space"]);
+    const gated = applyDispositionGate(items, ["quality_warning"]);
     expect(gated.find((item) => item.id === "qc_disposition")).toBeUndefined();
     expect(gated).toHaveLength(2);
+  });
+
+  it("retains a low-space advisory without treating the soft threshold as a release gate", () => {
+    const advisory: QCItem = { id: "output_space", status: "warn", reason: "the staging area has 1500 MiB free", evidence_ref: null };
+    const gated = applyDispositionGate([advisory], []);
+    expect(gated).toEqual([advisory]);
+    expect(gated.find((item) => item.id === "qc_disposition")).toBeUndefined();
   });
 });
 

@@ -1,0 +1,45 @@
+{
+  "provider": "lucide-icons/lucide",
+  "pin": "8e3f283942b76e31d97515695d2cc250db1f2fa4",
+  "source": "Official SVG only, not new runtime/library dependency",
+  "license_file": "LICENSE",
+  "license_sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+  "files": {
+    "factory": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/factory.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "5482b8d73276e072a951f4c1be530d31efa584c8d1a7affbeec22a560f0d5cc0",
+      "bytes": 481
+    },
+    "ship": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/ship.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "b30772c300a6f7d9053f0ec8e8d825faf438b6fb73b5f73dcf3e6588f0e386ad",
+      "bytes": 546
+    },
+    "package": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/package.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "69d6bc7650d26c4d24dd55eb22791607b982ce7637073944c256f1f61575509d",
+      "bytes": 446
+    },
+    "wrench": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/wrench.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "b5f3bf792743edb9e81b543dd1b13ccc26d3afe1d33500a1cd8dee2e052d6197",
+      "bytes": 417
+    },
+    "cpu": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/cpu.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "ec83bb69ec029d367d749afc445b39c8e95891ebf99b0400652677c2b149b99c",
+      "bytes": 590
+    },
+    "user-round": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/user-round.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "84870f26f3faf8da45da84174517519e81b9e8f00319c78954fcbb74f50038a1",
+      "bytes": 279
+    },
+    "clock-3": {
+      "url": "https://api.github.com/repos/lucide-icons/lucide/contents/icons/clock-3.svg?ref=8e3f283942b76e31d97515695d2cc250db1f2fa4",
+      "sha256": "0e097d0b66278965fb53bc14900575d95f5c21b9cca932028bbb33294b56c9e2",
+      "bytes": 269
+    }
+  },
+  "usage": "Object geometry for candidate design only; exact labels/data remain deterministic overlays"
+}

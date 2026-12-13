@@ -13977,6 +13977,140 @@ class RunnerCase(unittest.TestCase):
         state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
         return state_path.read_bytes(), original
 
+    def the_terminal_of_that_run_claims(self, run_id, resource_status):
+        """Make the terminal of that run report another resource.
+
+        The terminal is chosen by the run id **and** by the reservation
+        interval of that run: the terminal of the reservation that the
+        anchor of the slot follows, and never the first terminal of the
+        journal.  Only the resource of its detail changes: the sequence,
+        the previous head, the event id, the run id and every other field
+        of that record keep their values and the prefix stays continuous.
+        """
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original = journal_path.read_bytes()
+        records = [json.loads(line) for line in
+                   original.decode("utf-8").splitlines() if line.strip()]
+        reservations = [record for record in records
+                        if record.get("action") == "run-starting"
+                        and (record.get("detail") or {}).get("run_id") == run_id]
+        self.assertTrue(reservations,
+                        "that run was really reserved: %s" % records)
+        first = reservations[0]
+        following = [record.get("sequence") for record in reservations[1:]]
+        candidates = [record for record in records
+                      if record.get("action") in ("run-terminal", "run-no-child")
+                      and (record.get("detail") or {}).get("run_id") == run_id
+                      and record.get("sequence") > first.get("sequence")
+                      and all(record.get("sequence") < limit for limit in following)]
+        self.assertEqual(len(candidates), 1,
+                         "that run committed exactly one terminal: %s" % candidates)
+        target = candidates[0]
+        lines = original.decode("utf-8").splitlines(True)
+        broken = []
+        changed = 0
+        for line in lines:
+            if not line.strip():
+                broken.append(line)
+                continue
+            record = json.loads(line)
+            if record.get("event_id") == target.get("event_id"):
+                detail = dict(record.get("detail") or {})
+                detail["resource_status"] = resource_status
+                record = dict(record)
+                record["detail"] = detail
+                line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                changed += 1
+            broken.append(line)
+        self.assertEqual(changed, 1, "exactly one terminal of that run changed")
+        journal_path.write_text("".join(broken))
+        return journal_path.read_bytes(), original
+
+    def the_slot_claims_another_release(self, digest):
+        """Make the slot of the authority claim another release.
+
+        Only that one field of the slot changes: it names another legal
+        digest and nothing else.  No rebind really happened, so the
+        history does not install that binding.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["release_sha256"] = digest
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_publication_of_the_run_claims_none(self):
+        """Make the open publication of the run claim that it never started.
+
+        Only the publication of the slot changes: the terminal of that run
+        really qualified, its publication really started and it never
+        completed, and the slot now claims that it never published.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        slot = dict(original.get("slot") or {})
+        slot["publication"] = "NONE"
+        broken["slot"] = slot
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_reason_of_the_responsibility_is_blank(self):
+        """Make the reason of the responsibility blank.
+
+        Only that one field of the authority changes: it becomes a single
+        ASCII space and names nothing.
+        """
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        original = json.loads(state_path.read_bytes().decode("utf-8"))
+        broken = dict(original)
+        broken["blocked_reason"] = " "
+        state_path.write_text(json.dumps(broken, indent=2, sort_keys=True))
+        return state_path.read_bytes(), original
+
+    def the_running_run_of_the_authority(self):
+        """A real run that is really running and whose owner really waits.
+
+        The premise is the real one: the recorder of the run is really
+        created, its child really comes back and the owner really enters
+        the wait of that child.  The terminal of the run is not committed
+        yet: the run is in flight and it keeps the responsibility of its
+        owner.
+
+        The thread of the run and the gate of that wait are returned, so
+        that the case can observe the authority while the run is really
+        in flight and can release and join the thread before it ends.
+        """
+        gate = threading.Event()
+        self.fake.wait_gate = gate
+        real_commit = run_delivery.commit_event
+
+        def commit_and_signal(authority, new_state, action, detail=None, proof=None,
+                              terminal_anchor=None, expected_promises=None):
+            result = real_commit(authority, new_state, action, detail, proof,
+                                 terminal_anchor, expected_promises)
+            if action == "run-running":
+                self.fake.wait_entered.set()
+            return result
+
+        holder = {}
+
+        def worker():
+            try:
+                holder["result"] = run_delivery.command_run(self.run_args())
+            except Exception as error:  # pragma: no cover - the failure is reported
+                holder["error"] = repr(error)
+
+        with mock.patch.object(run_delivery, "commit_event", commit_and_signal):
+            thread = threading.Thread(target=worker, daemon=True)
+            thread.start()
+            self.assertTrue(self.fake.wait_entered.wait(20),
+                            "the run must reach the wait of its child")
+        return thread, gate, holder
+
     def assert_the_history_gate_refused(self, status, named):
         """The status names the broken relation and is not executable."""
         self.assertNotEqual(status.get("admission"), "READY",
@@ -14301,6 +14435,407 @@ class RunnerCase(unittest.TestCase):
             self.assertIsNone(broken.get("blocked_reason"),
                               "the reason of that responsibility is really cleared: %s"
                               % broken)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "an unknown resource must keep the reason of that responsibility")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the status wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+
+    def test_an_older_unsettled_run_is_not_covered_by_a_later_terminal(self):
+        """A later terminal never covers the responsibility of an older run.
+
+        The premise is the real one: the run of the first ticket really
+        closed and never qualified (its resource settled but its metadata
+        was not certified and it was never published), and then a **real**
+        higher generation ticket really took the authority and its run
+        really closed without a child.  The state, the head, the binding
+        and the legitimate successor keep their values.
+
+        Only one fact changes: the terminal of the **older** run reports
+        a resource that never settled.  That responsibility is still open
+        and the current slot is the slot of the **later** run, so the
+        responsibility of the older run would disappear with it.
+
+        The status names the open responsibility, and the write entry and
+        a legal higher generation rebind are both refused: nothing is
+        written, no lease is taken, no binding and no head move.
+        """
+        self.run_that_never_qualified()
+        # A real higher generation ticket takes the authority and its run
+        # really closes without a child.
+        self.release_path = self.root / "TICKET_B.json"
+        higher = self.make_a_legal_ticket("PROC0_TEST_TICKET_B", 2, "run-b",
+                                          "capture-b", "ticket-b")
+        self.write_release(higher)
+        code, payload = self.cli("rebind")
+        self.assertEqual(code, 0, "the second ticket takes the authority: %s" % payload)
+        with mock.patch.object(run_delivery.subprocess, "Popen",
+                               side_effect=OSError(13, "cannot exec")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-b")
+        self.assertEqual(code, 2, "the run of the second ticket never had a child: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("run_id"), "run-b",
+                         "the current slot is the slot of the second run: %s" % state)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            broken_journal, _original = self.the_terminal_of_that_run_claims(
+                "run-a", "DIRTY")
+            self.assertNotEqual(broken_journal, original_journal,
+                                "the older terminal really changed: %s" % broken_journal)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "the run whose resource never settled must keep its slot")
+            self.assertEqual(journal_path.read_bytes(), broken_journal,
+                             "the status wrote no journal byte")
+            # The write entry is refused and it writes nothing.
+            code, refused = self.cli("begin-write")
+            self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the write: %s" % refused)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending write is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"),
+                             json.loads(original_state.decode("utf-8")).get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            self.assertEqual(after.get("bound_release_sha256"),
+                             json.loads(original_state.decode("utf-8")).get("bound_release_sha256"),
+                             "the binding did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("begin-write", actions, "no event was written: %s" % actions)
+            # A legal higher generation rebind is refused as well.
+            self.release_path = self.root / "TICKET_C.json"
+            third = self.make_a_legal_ticket("PROC0_TEST_TICKET_C", 3, "run-c",
+                                             "capture-c", "ticket-c")
+            self.write_release(third)
+            code, refused = self.cli("rebind")
+            self.assertEqual(code, 2, "the rebind is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the rebind: %s" % refused)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertEqual(after.get("bound_release_sha256"),
+                             json.loads(original_state.decode("utf-8")).get("bound_release_sha256"),
+                             "the binding did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("rebind", actions, "no rebind was written: %s" % actions)
+            self.assertEqual(journal_path.read_bytes(), broken_journal,
+                             "the refused rebind wrote no journal byte")
+            self.assertEqual(state_path.read_bytes(), original_state,
+                             "the refused rebind wrote no state byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_running_run_that_loses_its_slot_takes_no_lease(self):
+        """A run that is really running keeps its slot and its responsibility.
+
+        The premise is the real one: the recorder of the run is really
+        created, its child really comes back and the owner really enters
+        the wait of that child.  The terminal of the run is not committed
+        yet: the run is in flight and it keeps the responsibility of its
+        owner.
+
+        The slot that keeps that responsibility is then dropped and the
+        authority claims to be TERMINAL.  The in flight run is proved by
+        the events of the prefix, not by the claims of the state.
+
+        The status names the open run and the write entry is refused.  The
+        facts are read while the run is really in flight, and the gate of
+        that wait is released and the thread of the run is joined before
+        this case ends: no background thread is left behind.
+        """
+        thread, gate, holder = self.the_running_run_of_the_authority()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            state = self.state()
+            slot = state.get("slot") or {}
+            self.assertEqual(slot.get("phase"), "RUNNING",
+                             "the run is really in flight: %s" % state)
+            self.assertIsNone(slot.get("terminal"),
+                              "the run in flight has no terminal: %s" % state)
+            broken_state, original = self.the_slot_of_the_unsettled_run_is_dropped()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertIsNone(injected.get("slot"),
+                              "the slot that kept the run is dropped: %s" % injected)
+            self.assertEqual(injected.get("phase"), "TERMINAL",
+                             "the authority claims to be closed: %s" % injected)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "the run that never closed must keep its slot")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            code, refused = self.cli("begin-write")
+            self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the write: %s" % refused)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+            self.assertFalse(after.get("pending_audit"),
+                             "no pending write is left behind: %s" % after)
+            self.assertEqual(after.get("committed_head"),
+                             json.loads(original_state.decode("utf-8")).get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("begin-write", actions, "no event was written: %s" % actions)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused write wrote no journal byte")
+            # The authority is restored before the gate of the wait is
+            # released, so that the run really finishes on the bytes it
+            # expects and this case does not depend on a broken authority.
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        finally:
+            # The gate of the wait is released and the thread of the run is
+            # joined: no background thread is left behind.
+            gate.set()
+            thread.join(20)
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+        self.assertFalse(thread.is_alive(), "the thread of the run must be finished")
+        self.assertIsNone(holder.get("error"), "the run raised: %s" % holder.get("error"))
+        self.assertEqual(self.fake.waits, 1,
+                         "the owner waited for its child exactly once: %s" % self.fake.waits)
+
+    def test_a_ready_admission_with_an_unproved_release_starts_no_run(self):
+        """A ready admission needs a binding that the history installed.
+
+        The premise is the real one: the run of that ticket really closed
+        without a child and it was never published, so the authority is
+        blocked with the reason of that run.
+
+        Two facts change: the admission claims to be READY and the slot
+        claims another legal release.  **No** rebind really happened, so
+        the history does not install that binding and the failed run of
+        that ticket still holds it.
+
+        The status does not report a ready authority, and the second
+        allocation of that same ticket really runs into the refusal: it
+        appends no reservation, it starts no child and the journal, the
+        head and the authority keep their bytes.
+        """
+        self.run_that_never_had_a_child()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            broken_state, original = self.the_admission_claims_to_be_ready()
+            broken_state, original = self.the_slot_claims_another_release("b" * 64)
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual(injected.get("admission"), "READY",
+                             "the admission really claims to be ready: %s" % injected)
+            self.assertEqual((injected.get("slot") or {}).get("release_sha256"), "b" * 64,
+                             "the slot really claims another release: %s" % injected)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "a ready authority must not stand on an unfinished run "
+                        "of its binding")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            calls = len(self.fake.calls)
+            before = run_delivery.read_journal(self.authority)
+            second_run_before = [record for record in before
+                                 if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_before, [],
+                             "the second run was never reserved before: %s" % before)
+            code, refused = self.cli("run", "--command-id", "direct-fail",
+                                     "--run-id", "run-b")
+            self.assertEqual(code, 2, "the run is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the run: %s" % refused)
+            self.assertEqual(len(self.fake.calls), calls,
+                             "no child was started: %s" % self.fake.calls)
+            records = run_delivery.read_journal(self.authority)
+            second_run_after = [record for record in records
+                               if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_after, [],
+                             "the refused run appended no reservation: %s" % records)
+            first_run_before = [record for record in before
+                                if (record.get("detail") or {}).get("run_id") == "run-a"]
+            first_run_after = [record for record in records
+                              if (record.get("detail") or {}).get("run_id") == "run-a"]
+            self.assertEqual(first_run_after, first_run_before,
+                             "the reservation and the terminal of the first run are "
+                             "untouched: %s" % records)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused run wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_ready_admission_after_a_closed_write_starts_no_run(self):
+        """An earlier publication never covers a write that really closed.
+
+        The premise is the real one: the run of that ticket really
+        published, then a real write lease was really taken and really
+        closed, so the authority is blocked with the reason of that
+        closure and the historical published slot is still there.
+
+        Only one fact changes: the admission claims to be READY.  The
+        earlier publication of that ticket does not cover the closure that
+        came after it: only an explicit new ticket may clear it.
+
+        The status does not report a ready authority, and the second
+        allocation of that same ticket really runs into the refusal: it
+        appends no reservation, it starts no child and the journal, the
+        head and the authority keep their bytes.
+        """
+        code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 0, "the run really published: %s" % payload)
+        code, payload = self.cli("begin-write")
+        self.assertEqual(code, 0, "the write lease is really taken: %s" % payload)
+        nonce = payload["nonce"]
+        code, payload = self.cli("end-write", "--nonce", nonce, "--generation", "1")
+        self.assertEqual(code, 0, "the write really closed: %s" % payload)
+        self.assertEqual(payload.get("blocked_reason"),
+                         "STALE_PIN_AFTER_AUTHORIZED_SOURCE_CHANGE",
+                         "the reason of that closure is named: %s" % payload)
+        state = self.state()
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by that closure: %s" % state)
+        self.assertEqual((state.get("slot") or {}).get("publication"), "COMMITTED",
+                         "the historical published slot is still there: %s" % state)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            broken_state, original = self.the_admission_claims_to_be_ready()
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "a ready authority must not stand on a closed write of "
+                        "its binding")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            calls = len(self.fake.calls)
+            before = run_delivery.read_journal(self.authority)
+            second_run_before = [record for record in before
+                                 if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_before, [],
+                             "the second run was never reserved before: %s" % before)
+            code, refused = self.cli("run", "--command-id", "direct-fail",
+                                     "--run-id", "run-b")
+            self.assertEqual(code, 2, "the run is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the run: %s" % refused)
+            self.assertEqual(len(self.fake.calls), calls,
+                             "no child was started: %s" % self.fake.calls)
+            records = run_delivery.read_journal(self.authority)
+            second_run_after = [record for record in records
+                               if (record.get("detail") or {}).get("run_id") == "run-b"]
+            self.assertEqual(second_run_after, [],
+                             "the refused run appended no reservation: %s" % records)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused run wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_a_publication_that_really_started_may_not_claim_none(self):
+        """A publication that really started never claims that it never did.
+
+        The premise is the real one: the receipt of the run could not be
+        written, so the producer committed the terminal of that run, its
+        metadata was certified, its publication really started and it
+        never completed, and the authority is blocked with the reason of
+        that open publication.
+
+        Only one fact changes: the publication of the slot claims NONE.
+        The terminal of that run really qualified and was never admitted,
+        so the history shows a publication that really started.
+
+        The status names the contradiction, and the write entry and a
+        legal higher generation rebind are both refused: nothing is
+        written, no lease is taken, no binding and no head move.
+        """
+        with mock.patch.object(run_delivery.os, "fdopen",
+                               side_effect=OSError(28, "no space left on device")):
+            code, payload = self.cli("run", "--command-id", "direct", "--run-id", "run-a")
+        self.assertEqual(code, 2, "the receipt of that run could not be written: %s" % payload)
+        state = self.state()
+        self.assertEqual((state.get("slot") or {}).get("publication"), "PENDING",
+                         "the publication of that run really started: %s" % state)
+        self.assertEqual(state.get("admission"), "BLOCKED",
+                         "the authority is blocked by that open publication: %s" % state)
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            broken_state, original = self.the_publication_of_the_run_claims_none()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual((injected.get("slot") or {}).get("publication"), "NONE",
+                             "the slot really claims that it never published: %s" % injected)
+            code, status = self.cli("status")
+            self.assertEqual(code, 0, "the status reports the authority: %s" % status)
+            self.assert_the_history_gate_refused(
+                status, "the publication of that run really started and it never completed")
+            self.assertEqual(state_path.read_bytes(), broken_state,
+                             "the status wrote no state byte")
+            code, refused = self.cli("begin-write")
+            self.assertEqual(code, 2, "the write entry is refused: %s" % refused)
+            self.assertEqual(refused.get("reason"), "SLOT_ANCHOR_UNRESOLVED",
+                             "the common history gate refuses the write: %s" % refused)
+            after = json.loads(state_path.read_bytes().decode("utf-8"))
+            self.assertIsNone(after.get("write_lease"), "no lease is taken: %s" % after)
+            self.assertEqual(after.get("committed_head"),
+                             json.loads(original_state.decode("utf-8")).get("committed_head"),
+                             "the committed head did not move: %s" % after)
+            actions = [record.get("action")
+                       for record in run_delivery.read_journal(self.authority)]
+            self.assertNotIn("begin-write", actions, "no event was written: %s" % actions)
+            self.assertEqual(journal_path.read_bytes(), original_journal,
+                             "the refused write wrote no journal byte")
+        finally:
+            state_path.write_bytes(original_state)
+            journal_path.write_bytes(original_journal)
+
+    def test_an_unknown_reason_may_not_be_blank(self):
+        """The reason of an unresolved resource names that responsibility.
+
+        The premise is the real one: the resource of the run never
+        settled, so the slot of that run is UNKNOWN and the authority is
+        blocked with the reason of that responsibility.
+
+        Only that reason changes: it becomes a single ASCII space.  A
+        reason that names nothing is not a reason, and the real code of
+        that responsibility is not replaced by a new one.
+
+        The status names the contradiction and the authority is not
+        healthy; the broken state is left exactly as the injection left
+        it.
+        """
+        self.run_that_never_settled()
+        state_path = self.authority / run_delivery.STATE_FILENAME
+        journal_path = self.authority / run_delivery.JOURNAL_FILENAME
+        original_state = state_path.read_bytes()
+        original_journal = journal_path.read_bytes()
+        try:
+            broken_state, original = self.the_reason_of_the_responsibility_is_blank()
+            injected = json.loads(broken_state.decode("utf-8"))
+            self.assertEqual(injected.get("blocked_reason"), " ",
+                             "the reason really names nothing: %s" % injected)
             code, status = self.cli("status")
             self.assertEqual(code, 0, "the status reports the authority: %s" % status)
             self.assert_the_history_gate_refused(

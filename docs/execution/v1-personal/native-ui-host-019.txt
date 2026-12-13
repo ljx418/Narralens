@@ -1,0 +1,3 @@
+(node:1934477) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"event":"host.listening","instance_id":"instance_cb9391099c2dfe4184c1f2d32044ea9a","generation":19,"pid":1934477,"origin":"http://127.0.0.1:55334","health":"ready"}

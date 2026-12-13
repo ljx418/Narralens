@@ -1,0 +1,1 @@
+["corepack", "pnpm", "exec", "vitest", "run", "tests/wave2/m4a/openfilm-projection-completeness.test.ts", "tests/wave2/m4a/consumer-graph.test.ts"]

@@ -1,0 +1,10 @@
+{
+  "finding": "The new intake test registered Network.* listeners without calling Network.enable. Its DOM confirmation/create assertions remain executed, but zero page external requests was not proven.",
+  "affected": [
+    "workbench-entry-headless-003",
+    "workbench-entry-ui-001/observed.json"
+  ],
+  "claim": "UI_CONFIRMATION_PATH_PROVEN_NETWORK_OBSERVATION_PENDING",
+  "next": "Explicitly enable Network domain before navigation; rerun same DOM/creation assertions and persist event counts. Keep raw old files unchanged.",
+  "real_workbench": "open005 and006 now explicitly Network.enable, failed HTTP paths captured; actual Native UI remains NOT_PASS."
+}

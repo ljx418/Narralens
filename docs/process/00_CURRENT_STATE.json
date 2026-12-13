@@ -1,88 +1,248 @@
 {
-  "format": "narralens.process-state@1",
-  "updated_at": "2026-11-20T05:41:54.540303+00:00",
-  "authorization": "User activated the full resume goal on 2026-11-20; PROC-0 design/review then exact Claude release, no automatic takeover on future429",
-  "phase": "A / N1N2 / R6",
-  "product_status": "INCOMPLETE_UNACCEPTED",
-  "implementation_worktree": "Narralens-agents/main-integration",
-  "implementation_branch": "agent-driven/main-a-integration",
-  "documentation_worktree": "Narralens",
-  "documentation_branch": "migration/m2.2-coordinator-persistence",
-  "claude_state": "STOPPED_NEW_429_TOKEN_PLAN_LIMIT",
-  "source_writer": "NONE_VERIFIED_CLAUDE_EXITED",
-  "product_runtime_release": false,
-  "next_gate": "Await fresh explicit user resume; preserve repair002 WIP, then verify scope/pins and freeze006 before any tests",
-  "baseline_minimal_runtime": "R5I normal002/fault001 accepted for historical fixed inputs only, not current R6",
-  "current_checkpoint": "docs/process/proc-0/implementation/l2-repair-002/NEW_429_STOP/STOP_CHECKPOINT.json",
-  "spec": "docs/process/01_DELIVERY_SPEC.md",
-  "remaining_plan": "docs/process/02_REMAINING_PLAN.md",
-  "roles": "docs/process/03_TEAM_AND_OWNERSHIP.md",
-  "validation": "docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md",
-  "workspace_policy": "docs/process/05_WORKSPACE_AND_ARCHIVE_SPEC.md",
-  "next_goal": "docs/process/06_NEXT_GOAL.md",
+  "format": "narralens.process-state@2",
+  "phase": "NL010_TO_NL014_ROLLING_TECHNICAL_CLOSURE",
+  "authorization": "用户授权 NL-009 技术通过后进入 NL-010，并将人工验收合并至 NL-014 封板前。",
+  "implementation_release": true,
+  "product_runtime_release": true,
+  "source_writer": "MAIN_AUDIT_COMPLETE_NO_ACTIVE_WRITER",
+  "current_task": "NL-011 正式入口票 task_a6d19c363e69 因 ClaudeCode 额度 429 停在离线集成验证，派发 ctx_1c8735670813 保留。",
+  "canonical_plan": "docs/process/project-plan.json",
+  "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md",
+  "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
+  "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
+  "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "implementation_head": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
+  "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
+  "next_gate": "等待 ClaudeCode 额度恢复或用户明确授权 Codex 接手正式入口离线修复；接续后先跑账本集成，再冻结独审。NL-012 权利来源已补，B1/B5 仍缺逐帧证据，47/103；正式执行、长片规模验证和 GitHub 同步未完成。",
+  "product_status": "V1_PERSONAL_WORKFLOW_READY",
+  "review_policy": "NL006工作台人验并行，不阻塞全片；用户不逐图求批，Agent技术确认不冒称人类艺术接受。",
   "not_accepted": [
-    "R6",
-    "C09",
-    "R7",
-    "R8",
-    "original17+ISO18",
-    "N1N2",
-    "A-human",
-    "B",
-    "C",
-    "V1-Full"
+    "旧 V1-P0、V1-Full、Gate D4.2 及 V2/V3 按各自范围验收。"
   ],
-  "checkpoint_kind": "UNACCEPTED_RECOVERY_CHECKPOINT",
-  "source_dirty_preserved_in_git": true,
-  "implementation_source_checkpoint": "fd2bd2b38a78cc667e598acb00bee6998df0a2c5",
-  "implementation_head_ref": "refs/heads/agent-driven/main-a-integration",
-  "head_rule": "Always resolve actual HEAD/ref on resume; later documentation-only commits do not make this source payload accepted.",
-  "orchestration_status": "STOPPED_NEW_429_REQUIRES_FRESH_USER_RESUME",
-  "independent_proc0_review": "L2_REQUEST_CHANGES_3B_4M_2m",
-  "implementation_release": false,
-  "maintenance_report": "docs/process/07_REVISION_AND_CLEANUP_REPORT.md",
-  "review_dispatch": "ctx_bf6e8d803270",
-  "review_task": "task_4103d51533cb",
-  "review_terminal": "term_11a757f5-55ac-4dcd-8280-50bfd8bf95ac",
-  "implementation_dispatch": "ctx_ab2f1ac4c732",
-  "implementation_task": "task_1e803fda402b",
-  "implementation_terminal": "term_8ce0fd38495e75583c94e69607edc5da",
-  "latest_tool_error": "Prior malformed stream recovered; no429 observed in latest inspected output",
-  "current_question": null,
-  "main_reply": "Bootstrap005 exact original observer B1/B2/B3; no source edits; stop on first failure",
-  "bootstrap_release": null,
-  "bootstrap_release_sha256": null,
-  "source_frozen": false,
-  "last_validation": {
-    "B1_005": "inner1 outer1 observer2 CLEAN no drift; 30 tests=4pass/19fail/7error; common missing-var root error",
-    "B2_005": "NOT_RUN",
-    "B3_005": "NOT_RUN"
+  "resource_policy": "docs/process/15_RESOURCE_BUDGET_SPEC.md",
+  "historical_review_state": {
+    "last_independent_proc0_review": "POST078_REQUEST_CHANGES",
+    "note": "旧记录归档，不自动重开或改签"
   },
-  "parallel_document_task": {
-    "scope": "R7 design only, no implementation/runtime grant",
-    "task": "task_770e8615d940",
-    "dispatch": "ctx_2d51b207e372",
-    "terminal": "term_2a6d1e06-5ae9-49af-a866-dc188cb42b60",
-    "state": "DRAFTS_MAIN_REVIEWED_CONDITIONAL_ON_ACCEPTED_R6",
-    "output": "docs/process/r7-design/candidate/"
+  "implementation_release_record": "docs/execution/nl-004-implementation-start/IMPLEMENTATION_RELEASE.json",
+  "runtime_policy": "原 Host/Coordinator/NativeRenderer 正式交付 r8；当前阶段已收口。",
+  "formal_project_preparation": "docs/execution/nl-004-vector-adapter/formal-project/README.md",
+  "resource_override": "docs/execution/nl-004-vector-adapter/paging-authorization/authorization.json",
+  "resource_snapshot_historical": {
+    "time": 1796275839.9942894,
+    "event": "preflight",
+    "state": {
+      "windows_available": 6830878720,
+      "wsl_available": 11333910528,
+      "c_free": 320691019776,
+      "cache_disk_free": 19626553344,
+      "cache_bytes": 0
+    },
+    "blocked": [
+      "WINDOWS_MEMORY_RESERVE"
+    ],
+    "cache": "/home/administrator/.cache/narralens-nl004-vector-render",
+    "profile": "heavy",
+    "limits": {
+      "start_windows": 8589934592,
+      "stop_windows": 4294967296,
+      "start_wsl": 6442450944,
+      "stop_wsl": 4294967296,
+      "rss": 2147483648,
+      "cache": 1610612736,
+      "growth": 268435456,
+      "cores": 2
+    }
   },
-  "current_uncommitted_tool_changes_checkpointed_in_git": false,
-  "checkpoint_scope": "Pre-tool R6 WIP fd2bd2b and PROC0 L1 candidate9c2f6237 committed/pushed; current Claude L2 repair remains uncommitted and unaccepted",
-  "tool_candidate_commit": "9c2f6237f997c27e3f2d013fec48107a56f862ba",
-  "implementation_repair_release": "/mnt/c/workspace/videoworkline/Narralens/docs/process/proc-0/implementation/l2-repair-002/RELEASE.json",
-  "implementation_repair_sha256": "8e91373e1d2d550f17ff857ba6b155b0a1edb9089ae229c9da0cac2ea8fad79f",
-  "parallel_r7_document_review": {
-    "scope": "R7 rev2 five-finding conditional document recheck only",
-    "task": "task_203b5ca348c1",
-    "dispatch": "ctx_781a69cf54d5",
-    "terminal": "term_2b9b938a3e193460d2af47a8bc1183ea",
-    "output": "docs/process/r7-design/independent-review-rev3/",
-    "previous_verdict": "rev2 D01/D02/D04 independently closed; D03/D05 remaining clauses now revised, targeted review pending",
-    "dependency": "Actual R6 acceptance and precise private interface reanchor remain mandatory",
-    "state": "DOC_CONDITIONAL_READY_ALL5_CLOSED",
-    "receipt": "docs/process/r7-design/MAIN_CONDITIONAL_DOCUMENT_ACCEPTANCE.json"
+  "current_native_output": {
+    "file": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/formal/full-film-export.mp4",
+    "revision": 9,
+    "sha256": "fa31c606171afba68e37b57b0e4d032b57d1e4ba921752f278fdb8dc588ac64c",
+    "frames_expected": 39095,
+    "independent_full_decode": "PASSED",
+    "human_acceptance": true,
+    "human_decision": "ACCEPTED_WITH_NOTES"
   },
-  "last_validation_applicability": "005 failed source captured under failed-source, no current acceptance",
-  "stop_reason": "New Claude429 detected while updating repair002 OWN report; automatic retry was stopped via exact worker-stop",
-  "last_tool_error": "429 Token Plan hard limit; not malformed JSON or ENOMEM"
+  "resource_actual": {
+    "time": 1796279051.867827,
+    "event": "finished",
+    "exit_code": 0,
+    "resource_stop": [],
+    "sampled_peak_rss_bytes": 1519419392
+  },
+  "user_quality_feedback": "docs/execution/nl-004-visual-grammar/USER_FEEDBACK.json",
+  "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
+  "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
+  "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
+  "current_stage": "NL011_READINESS_OPEN_NL013_MATRIX_R2_NOT_PASS_MAIN_AUDITED_NL014_NOT_READY",
+  "current_work_package": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 未通过；NL-012通用规模和性能仍属V2；NL-014包过期，待技术门稳定后刷新并独审，human_acceptance=false。",
+  "plan_approval": "docs/execution/nl-004-open-source-plan/APPROVAL.json",
+  "current_review": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 不启动独审：候选 FREEZE_STATE 明示需所有门 PASS，而当前门和闭包均不满足。",
+  "formal_intake": {
+    "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
+    "version": 3,
+    "confirmed": true,
+    "evidence": "formal/confirmation-observations/1796299007101855780.json",
+    "real_ui": "formal/RESUMED_EXECUTION.json"
+  },
+  "formal_project_id": "project_83c60a8489ae46acb86060335074860a",
+  "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
+  "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
+  "human_quality": "ACCEPTED_WITH_NOTES",
+  "current_work": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 未通过；NL-012通用规模和性能仍属V2；NL-014包过期，待技术门稳定后刷新并独审，human_acceptance=false。",
+  "formal_delivery": {
+    "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
+    "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
+    "scope": "actual local noncommercial review; not human/V1/full suite PASS"
+  },
+  "quality_uplift_plan": "docs/execution/nl-004-compat/quality-uplift/PLAN.md",
+  "current_live_job": null,
+  "current_review_windows": "NL-011 R5 R2 候选独立复核：docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md；NL-013 当前无独立复核（作者 dispatch ctx_624b58ce73ef 因 429 停止；现有全矩阵候选 NOT_PASS 且 gate-report/source SHA 不匹配）。",
+  "historical_blocked_audit": "docs/execution/nl-004-vector-adapter/BLOCKED_AUDIT.json",
+  "historical_user_concentrated_review": {
+    "decision": "ACCEPTED_WITH_NOTES",
+    "accepted_scope": [
+      "图解帮助理解",
+      "动态自然"
+    ],
+    "all_checkboxes": false,
+    "source": "docs/execution/nl-004-compat/quality-uplift/REVIEW_RECEIPT.json",
+    "unchecked_not_assumed_passed": true
+  },
+  "latest_user_review": {
+    "decision": "ACCEPTED_WITH_NOTES",
+    "notes": "有意见通过，意见后置",
+    "source": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json",
+    "scope": "NL-008 首轮集中人工验收"
+  },
+  "current_scope_approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json",
+  "current_source_freeze": "docs/execution/nl-005-full-film-continuation/source-candidate-10.json",
+  "nl006_delivery": {
+    "state": "NL006_HUMAN_ACCEPTED_WITH_NOTES",
+    "file": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/formal/full-film-export.mp4",
+    "review": "docs/execution/nl-006-creator-workbench/review-r8.html",
+    "receipt": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/HUMAN_HANDOFF.json",
+    "human_review": "docs/execution/nl-005-full-film-continuation/nl006-r8-review-run-02/HUMAN_REVIEW_RECEIPT.json"
+  },
+  "nl005_accepted_baseline": {
+    "file": "docs/execution/nl-005-full-film-continuation/art-rollout-run-01/formal/full-film-export.mp4",
+    "revision": 8,
+    "sha256": "479c6c78fb93da450654bd511f080fc6074289f971a3b638b81ffe68622ca021",
+    "frames_expected": 39095,
+    "independent_full_decode": "PASSED",
+    "human_acceptance": true,
+    "human_decision": "ACCEPTED_WITH_NOTES"
+  },
+  "personal_v1_acceptance": {
+    "status": "V1_PERSONAL_WORKFLOW_READY",
+    "decision": "ACCEPTED_WITH_NOTES",
+    "human_review": "docs/execution/nl-007-personal-v1/acceptance/HUMAN_REVIEW_RECEIPT.json",
+    "human_review_sha256": "602774992c1c175952754b8cbb23c23420ff64f2edeb54ec1bca74571fb9f728",
+    "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
+  },
+  "formal_current_review": "NL-011 R5 R2 candidate-scope review PASS; readiness remains NOT_PASS, H5 NO-GO. NL-013 R2 candidate NOT_PASS; MAIN audit found unlisted pyc and future freeze timestamp; no independent review requested under candidate rule.",
+  "current_evidence": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json; validation/gate-report.json; FREEZE_STATE.json",
+  "current_documentation_gap": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 未通过；NL-012通用规模和性能仍属V2；NL-014包过期，待技术门稳定后刷新并独审，human_acceptance=false。",
+  "cross_worktree_reconciliation": "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
+  "latest_nl011_review": {
+    "latest_bounded_review": {
+      "candidate": "NL011_R13_MUTATION_REPAIR",
+      "result": "PASS_BOUNDED",
+      "findings": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0
+      },
+      "scope": "两项 mutation 定点修复与 82 个去重 ID 的窄项归因",
+      "evidence": "docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md"
+    },
+    "latest_full_readiness_candidate": {
+      "candidate": "NL011_H5_PREPARATION_READINESS_R9",
+      "result": "NOT_PASS",
+      "findings": {
+        "blocker": 1,
+        "major": 1,
+        "minor": 0
+      },
+      "evidence": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R9/INDEPENDENT_REVIEW_R1.md"
+    },
+    "latest_main_static_audit": {
+      "candidate": "R7 current working draft R15 audit",
+      "result": "PASS_STATIC_STRUCTURE_AND_DECLARED_SEMANTIC_INVARIANTS_ONLY",
+      "scope": "150 IDs / 75 commands / 13 declared invariants; not independent review or H5 pass",
+      "evidence": "docs/execution/nl-014-consolidated-acceptance/NL011_R7_SEMANTIC_AUDIT_MAIN_R15.stdout"
+    },
+    "latest_r2_readiness_candidate": {
+      "candidate": "NL011_READINESS_CLOSURE_CANDIDATE_R2",
+      "result": "NOT_PASS",
+      "findings": {
+        "blocker": 0,
+        "major": 3,
+        "minor": 1
+      },
+      "scope": "仅候选交付完整性、关系闭包与声明边界；非NL-011阶段/H5审查",
+      "evidence": "docs/process/NL011_R2_MAIN_STATUS_UPDATE_R1.md",
+      "task": "task_b133e97ecfc5",
+      "dispatch": "ctx_3e468a8839ea"
+    },
+    "latest_r5_r2_candidate": {
+      "candidate": "NL011_READINESS_CLOSURE_CANDIDATE_R5_20261213_R2",
+      "result": "CANDIDATE_SCOPE_PASS_READINESS_NOT_PASS",
+      "findings": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0
+      },
+      "evidence": "docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md",
+      "main_freeze": "docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md",
+      "limitations": [
+        "12 OPEN remain",
+        "tool.version runtime identity/consumer absent",
+        "Route B NOT_RUN",
+        "H5 NO_GO/NOT_RUN/unauthorized"
+      ]
+    }
+  },
+  "nl011_runtime_graph_discovery": {
+    "result": "EXPLORATORY_CANDIDATE_UNIVERSE_NOT_NORMATIVE_LOCK_SET",
+    "runtime_reachable_nodes": 314,
+    "runtime_edges": 1401,
+    "type_only_edges": 644,
+    "external_specifiers": 22,
+    "non_literal_dynamic_import_sites": 9,
+    "source_head": "fe665c32c491d2acc526fa4f05d334e58e436841",
+    "source_status_sha256": "b4afaeed23d247047950c9f266caa63b2f216caf4b6b44b62bb38716687bfc3e",
+    "script": "docs/process/NL011_RUNTIME_GRAPH_SCAN_MAIN_R1.mjs",
+    "script_sha256": "f6b4d9f70303e89b969f5a47602eecdadd80fb4dd9c15414f9395eb342c3ee3e",
+    "discovery": "docs/process/NL011_RUNTIME_GRAPH_DISCOVERY_MAIN_R1.json",
+    "discovery_sha256": "52963d31d8e2e6d43f2d7215022d3f35914508bfd7db915c894015161a45e680",
+    "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
+    "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
+  },
+  "updated_at": "2026-12-14T01:29:37+08:00",
+  "current_turn_scope": "MAIN 已完成 ClaudeCode 交付后的只读证据审计及计划对齐。候选保持原样。不得发起未获授权的语义补写、H5、Host/T-A2、Route B 实变异、下载、GPU/媒体任务；不 reset/clean/stash、提交/推送。",
+  "drawio_status_sync": {
+    "file": "docs/Narralens-V1-Development-GAP.drawio",
+    "page_count": 7,
+    "last_verified": "2026-12-13T18:40:00+08:00",
+    "status": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011/H5 remain open; NL-014 stale, human_acceptance=false.",
+    "architecture_page": "历史目标架构标记为过期；NL-014前仍需按当前代码重建并独立复核。"
+  },
+  "latest_status_source": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/validation/gate-report.json",
+  "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
+  "current_authoring_dispatch": {
+    "run": "run_9f86002cd169",
+    "task": "task_f6b7bf3aa715",
+    "previous_dispatch": "ctx_624b58ce73ef",
+    "previous_dispatch_state": "stopped_after_429_terminal_released",
+    "active_dispatch": null,
+    "terminal": "term_fb4df286-a793-4cd2-a63a-3040851e8fa0",
+    "agent": "claude",
+    "state": "completed_candidate_not_pass",
+    "worktree": "90974dd7-625f-46bf-a442-37f7cbadac25::C:\\workSpace\\videoWorkLine",
+    "scope": "original NL013 MAIN R1 ticket; new isolated candidate only",
+    "completion": "worker_done received; candidate NOT_PASS; MAIN audit completed; no review request because candidate gates not PASS.",
+    "current_writer": null
+  }
 }

@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Narralens 部件级架构、阻塞与 Agent 责任",
+    "locale": "zh-CN",
+    "output": "architecture-components.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "production-path",
+        "label": "正式生产主链",
+        "focus": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "note": "从聊天 brief 到 OpenFilm 原生候选、唯一正式写口、渲染与用户工作台。"
+      },
+      {
+        "id": "write-gates",
+        "label": "正式写入与阻塞门",
+        "focus": [
+          "C03",
+          "C07",
+          "C08",
+          "C09",
+          "C10"
+        ],
+        "note": "NL-013 矩阵门影响 Host DAG 与正式写入合同；阻塞细节见同页卡片。"
+      },
+      {
+        "id": "review-delivery",
+        "label": "交付与集中验收",
+        "focus": [
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "note": "NL-014 证据包刷新与用户集中验收落在 NativeRenderer 和工作台交付边。"
+      }
+    ],
+    "repository": {
+      "url": "https://github.com/ljx418/Narralens",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "5bfd7ac68990ea59b5ecb89daeaab958ed5a17a8"
+    },
+    "viewBox": [
+      1120,
+      650
+    ]
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      48,
+      50
+    ],
+    "cols": 3,
+    "gapX": 42,
+    "gapY": 50,
+    "cellW": 315,
+    "cellH": 92
+  },
+  "components": [
+    {
+      "id": "C01",
+      "type": "external",
+      "label": "C01 Agent / MCP",
+      "sublabel": "MCP入口尚未落入当前checkout",
+      "tag": "规划模块 · MAIN",
+      "row": 0,
+      "col": 0,
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C02",
+      "type": "backend",
+      "label": "C02 Brief 合同",
+      "sublabel": "结构化输入 / claim / source",
+      "tag": "已有 · MAIN / 用户",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        {
+          "path": "src/contracts/agent-driven-types.ts",
+          "label": "brief types"
+        },
+        {
+          "path": "src/contracts/agent-driven-validator.ts",
+          "label": "validator"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C03",
+      "type": "backend",
+      "label": "C03 Job / Workflow",
+      "sublabel": "既有Job；非任意DAG",
+      "tag": "条件实现 · B011 / B013",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "src/host/persistent-job-store.ts",
+          "label": "persistent job"
+        },
+        {
+          "path": "src/host/job-store.ts",
+          "label": "job store"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C04",
+      "type": "backend",
+      "label": "C04 Asset / Service",
+      "sublabel": "素材导入有；Voice/Comfy待证",
+      "tag": "部分 · Writer按票",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "src/host/assets/asset-import-service.ts",
+          "label": "asset import"
+        },
+        {
+          "path": "src/host/projects/asset-registry.ts",
+          "label": "asset registry"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C05",
+      "type": "backend",
+      "label": "C05 Visual Skill-Lib",
+      "sublabel": "Recipe / VisualPlan目标模块",
+      "tag": "规划 · MAIN定合同",
+      "row": 1,
+      "col": 1,
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C06",
+      "type": "backend",
+      "label": "C06 Native Plan",
+      "sublabel": "原生计划与物化；解释器待补",
+      "tag": "部分 · Writer按票",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "src/host/materialize/native-plan-builder.ts",
+          "label": "native plan"
+        },
+        {
+          "path": "src/host/materialize/materialize-service.ts",
+          "label": "materialize"
+        },
+        {
+          "path": "src/adapters/openfilm/openfilm-engine-adapter.ts",
+          "label": "OpenFilm adapter"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C07",
+      "type": "security",
+      "label": "C07 Adoption Gate",
+      "sublabel": "候选/证据验证边界",
+      "tag": "已有 · B011 / B013",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "src/host/adoption/adoption-coordinator.ts",
+          "label": "adoption"
+        },
+        {
+          "path": "src/host/adoption/author-source-publisher.ts",
+          "label": "source publisher"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C08",
+      "type": "backend",
+      "label": "C08 Coordinator",
+      "sublabel": "唯一正式写入口",
+      "tag": "已有 · B013",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "src/host/projects/project-coordinator.ts",
+          "label": "coordinator"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C09",
+      "type": "database",
+      "label": "C09 Project State",
+      "sublabel": "Job / revision / snapshot",
+      "tag": "已有 · MAIN状态源",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        {
+          "path": "src/host/persistent-job-store.ts",
+          "label": "jobs"
+        },
+        {
+          "path": "src/host/projects/revision-store.ts",
+          "label": "revision"
+        },
+        {
+          "path": "src/host/projects/snapshot-store.ts",
+          "label": "snapshot"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C10",
+      "type": "backend",
+      "label": "C10 OpenFilm",
+      "sublabel": "唯一正式工程 / timeline",
+      "tag": "已有 · 唯一项目源",
+      "row": 3,
+      "col": 2,
+      "sources": [
+        {
+          "path": "src/adapters/openfilm/openfilm-engine-adapter.ts",
+          "label": "engine adapter"
+        },
+        {
+          "path": "src/adapters/openfilm/openfilm-upstream.ts",
+          "label": "upstream binding"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C11",
+      "type": "backend",
+      "label": "C11 Render / Delivery",
+      "sublabel": "ProxyRenderer；正式链待复核",
+      "tag": "部分 · B014",
+      "row": 3,
+      "col": 1,
+      "sources": [
+        {
+          "path": "src/host/materialize/proxy-renderer.ts",
+          "label": "proxy renderer"
+        },
+        {
+          "path": "src/host/m5/openfilm-studio-supervisor.ts",
+          "label": "studio supervisor"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    },
+    {
+      "id": "C12",
+      "type": "frontend",
+      "label": "C12 Workbench",
+      "sublabel": "M5 panel / review入口",
+      "tag": "部分 · B014 / 用户",
+      "row": 3,
+      "col": 0,
+      "sources": [
+        {
+          "path": "src/app/m5/M5Panel.tsx",
+          "label": "workbench panel"
+        },
+        {
+          "path": "src/host/m5/workbench-service.ts",
+          "label": "workbench service"
+        }
+      ],
+      "size": [
+        245,
+        104
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e01",
+      "from": "C01",
+      "to": "C02",
+      "variant": "dashed"
+    },
+    {
+      "id": "e02",
+      "from": "C02",
+      "to": "C03",
+      "variant": "dashed"
+    },
+    {
+      "id": "e03",
+      "from": "C03",
+      "to": "C04",
+      "variant": "dashed"
+    },
+    {
+      "id": "e04",
+      "from": "C04",
+      "to": "C05",
+      "variant": "dashed"
+    },
+    {
+      "id": "e05",
+      "from": "C05",
+      "to": "C06",
+      "variant": "dashed"
+    },
+    {
+      "id": "e06",
+      "from": "C06",
+      "to": "C07",
+      "variant": "dashed"
+    },
+    {
+      "id": "e07",
+      "from": "C07",
+      "to": "C08",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e08",
+      "from": "C08",
+      "to": "C09",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e09",
+      "from": "C09",
+      "to": "C10"
+    },
+    {
+      "id": "e10",
+      "from": "C10",
+      "to": "C11",
+      "variant": "dashed"
+    },
+    {
+      "id": "e11",
+      "from": "C11",
+      "to": "C12",
+      "variant": "dashed"
+    }
+  ]
+}

@@ -2,23 +2,36 @@ import {registeredExecutionPlanMatches} from '../creative/execution-profile.js';
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { MigrationStore } from "./migration-store.js";
+import { prepareStartupConnection, withStartupTransaction } from "./sqlite-startup-seam.js";
 import { JOB_TABLE_DDL, migrateJobKind } from "./job-kind-migration.js";
+import { TERMINAL_JOB_STATES } from "../job-defaults.js";
 import type { ApiError, AssetImportResponse, EditResponse, JobEvent, JobState } from "../../contracts/types.js";
 import type { ControlledWriteFailureResponseV1, ControlledWriteResponseV1 } from "../../contracts/wave2-types.js";
 import { HttpError } from "../api-error.js";
+import {
+  PROPOSAL_COMPARISON_RECEIPT_MAX_BYTES, proposalComparisonFromReceipt,
+} from "../proposal-comparison-receipt.js";
 import { verifyOrInsertProjectionFact } from "../adoption/adoption-store.js";
-import { assertPreparedAdoptionPlan, preparedAdoptionPlanDigest, type PreparedAdoptionPlanV1,
+import { assertPreparedAdoptionPlan, preparedAdoptionPlanDigest, samePreparedReviewEffect, preparedReviewPlanCanRebase, type PreparedAdoptionPlanV1,
   isCreatedSourceApplyTransaction, type CommitPreparedCreatedSourceInput, type CreatedSourceCommitScope } from "../agent-driven/created-source-ports.js";
 import type { Applied, ReviewPackage } from "../../contracts/agent-driven-types.js";
 import { validateAgentDefinition } from "../../contracts/agent-driven-validator.js";
 import { canonicalDigest, canonicalJson } from "../creative/digest.js";
 import { ProductSqliteRepository } from "../agent-driven/product-sqlite-repository.js";
 import { OperationIdempotencyStore } from "./operation-idempotency-store.js";
+import {
+  assertMediaCapacity, mediaCapacityConflict, mediaCapacityDeclaration,
+  isSqliteBusyError, MATERIALIZATION_CONSUMABLE_STATES, MEDIA_ADMISSION_DEFAULT_CAPACITY, MEDIA_RESOURCE_KINDS,
+  PREVIEW_CONSUMABLE_RUN_STATES, PREVIEW_CONSUMABLE_STEP_IDS, PREVIEW_RESEARCH_STEP_ID,
+  researchProfileEnabled,
+  RESEARCH_TEMPLATE_ID,
+  type MediaAdmissionFaultPoint, type MediaAdmissionOutcome, type MediaCapacityDeclaration, type MediaProducer,
+} from "../media-admission.js";
 import { snapshotIdFor } from "./snapshot-store.js";
 import { computeCreatedImpactHash, type CreatedImpactSpecV1 } from "../agent-driven/created-source-impact-store.js";
 import { CreatedSourceAdoptionStore } from "../agent-driven/created-source-adoption-store.js";
 import { assertCreatedPublicationForCommit } from "../agent-driven/created-source-publisher.js";
-import { ProjectCreationStore } from './project-creation-store.js';
+import { ProjectCreationStore, validateCreatedSourceFact, type CreatedSourceFact } from './project-creation-store.js';
 import { creativeInputClosure } from '../creative/creative-closure.js';
 import { guardExecution, readGuardFacts, readNarrowEffectFacts } from '../creative/execution-guard.js';
 import { FixedWorkflowService } from '../creative/fixed-workflow-service.js';
@@ -289,8 +302,54 @@ export class RevisionStore {
   readonly databasePath: string;
   /** M2.3 migration facts live in this same database, never a second one. */
   readonly migrations: MigrationStore;
+  /**
+   * NL-011-A4 · the one local-media budget of this database.
+   *
+   * The budget belongs to the database, not to a job store: every producer of a Host —
+   * including the ones that build their own `PersistentJobStore` over the same
+   * connection — reads it from here, so they cannot drift apart. A call may lower it for
+   * one claim; it may never raise it.
+   *
+   * NL-011-A8 · the value is the one the database record holds, not one this process
+   * decided: the record is the authority and the claim transaction reads it again, so an
+   * adjustment that another process made is the one that applies.
+   */
+  #mediaCapacity: number;
+  /**
+   * NL-011-A8 · what this connection said about the budget when it was opened.
+   *
+   * A declaration is only compared with the record when there is one: a connection that
+   * said nothing uses the value of the database and is never a configuration mistake.
+   */
+  readonly #mediaCapacityDeclaration: MediaCapacityDeclaration;
+  /**
+   * NL-011-A4 · whether this database's Host may execute research production.
+   *
+   * The research profile is a Host capability. A research job that no instance of this
+   * Host can execute must not take the head of the global media queue, where it would
+   * block every other producer.
+   */
+  readonly #mediaResearchEnabled: boolean;
 
-  constructor(path = ":memory:") {
+  constructor(path = ":memory:", options: {
+    /**
+     * NL-011-A8 · what this connection declares about the budget.
+     *
+     * It is a declaration, not an override: a database that already holds a budget keeps
+     * it, and a declaration that contradicts it is refused at start-up. A connection that
+     * declares nothing uses the value of the database.
+     */
+    readonly mediaCapacity?: number;
+    /** Overrides the Host's research profile capability. */
+    readonly mediaResearchEnabled?: boolean;
+  } = {}) {
+    // NL-011-A9T: the pure validation happens BEFORE the database is opened. A
+    // declaration that cannot be used is refused while there is still nothing on disk:
+    // opening the file first would create it, and a refusal after that would leave the
+    // handle of the connection it opened behind. The file and the descriptor are side
+    // effects of a start-up that was refused — they are not evidence of a Host.
+    this.#mediaCapacityDeclaration = mediaCapacityDeclaration(options.mediaCapacity);
+    this.#mediaResearchEnabled = options.mediaResearchEnabled ?? researchProfileEnabled();
     this.#db = new DatabaseSync(path);
     // The path this store was opened on, so a composition can derive its own storage from
     // the database it actually uses rather than from a constructor parameter that the
@@ -298,48 +357,189 @@ export class RevisionStore {
     // it from a parameter production leaves unset gave every boot a fresh directory, and the
     // crash sweep could never reclaim anything.
     this.databasePath = path;
-    this.migrations = new MigrationStore(this.#db);
-    this.#db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
-    this.#db.exec(`
-      CREATE TABLE IF NOT EXISTS project_state (
-        project_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, visual_locked INTEGER NOT NULL DEFAULT 0,
-        attention INTEGER NOT NULL DEFAULT 0,
-        source_digest TEXT NOT NULL DEFAULT '',
-        source_digest_observed TEXT NOT NULL DEFAULT '',
-        source_digest_detected_at TEXT NOT NULL DEFAULT '',
-        updated_at TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS edit_journal (
-        transaction_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, correlation_id TEXT NOT NULL,
-        state TEXT NOT NULL, request_json TEXT NOT NULL, request_hash TEXT NOT NULL,
-        base_revision INTEGER NOT NULL, authoring_id TEXT NOT NULL, before_fit TEXT NOT NULL,
-        target_fit TEXT NOT NULL, source_before TEXT NOT NULL, run_before TEXT NOT NULL,
-        narration_before TEXT NOT NULL, semantic_before TEXT NOT NULL, source_path TEXT NOT NULL,
-        source_expected TEXT NOT NULL, studio_revision_before INTEGER NOT NULL,
-        compensation_attempt INTEGER NOT NULL DEFAULT 0, manifest_sha TEXT NOT NULL DEFAULT '', error_code TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS edit_idempotency (
-        project_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, request_hash TEXT NOT NULL,
-        response_json TEXT NOT NULL, PRIMARY KEY(project_id, idempotency_key)
-      );
-      CREATE TABLE IF NOT EXISTS revision_event (
-        project_id TEXT NOT NULL, revision INTEGER NOT NULL, transaction_id TEXT NOT NULL,
-        changed INTEGER NOT NULL, response_json TEXT NOT NULL, created_at TEXT NOT NULL,
-        PRIMARY KEY(project_id, revision, transaction_id)
-      );
-      CREATE TABLE IF NOT EXISTS asset_import_journal (
-        transaction_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, correlation_id TEXT NOT NULL,
-        idempotency_key TEXT NOT NULL, request_hash TEXT NOT NULL, state TEXT NOT NULL,
-        asset_id TEXT NOT NULL, bytes_sha TEXT NOT NULL, manifest_before_sha TEXT NOT NULL,
-        manifest_after_sha TEXT NOT NULL, manifest_before_json TEXT NOT NULL, manifest_after_json TEXT NOT NULL,
-        bytes_created INTEGER NOT NULL DEFAULT 0, response_status INTEGER, response_json TEXT,
-        error_code TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-        UNIQUE(project_id, idempotency_key)
-      );
-      CREATE TABLE IF NOT EXISTS host_identity (
-        id INTEGER PRIMARY KEY CHECK (id = 1), actor_uuid TEXT NOT NULL, created_at TEXT NOT NULL
-      );
-    `);
+    // NL-011-A8: the declaration is settled before anything is written, so an unusable
+    // number is refused before the database is touched at all. NL-011-A9T moved that
+    // settlement in front of the connection, so it happens before anything exists.
+    // NL-011-A9 · the start-up seam. Everything the schema needs may take a lock, so
+    // the bounded busy timeout is configured FIRST: a connection that configures it last
+    // has no protection while its first CREATE TABLE runs, and that is exactly the
+    // window in which two processes cold-starting the same file collide. A start-up that
+    // fails closes the connection it opened, so a refused start-up leaves no handle
+    // behind on the database file.
+    let initialized: { readonly migrations: MigrationStore; readonly mediaCapacity: number };
+    try {
+      initialized = this.#initializeSchema();
+    } catch (error) {
+      try { this.#db.close(); } catch { /* the database is already gone */ }
+      throw error;
+    }
+    this.migrations = initialized.migrations;
+    this.#mediaCapacity = initialized.mediaCapacity;
+  }
+
+  /**
+   * The schema of this database, and the budget it settles.
+   *
+   * Everything in here may take a lock, so it runs behind the start-up seam: the bounded
+   * busy timeout is already configured, and the journal mode has been made. The order
+   * inside is the order of the facts — the tables first, the budget last, because the
+   * budget of an old database is read from the history those tables carry.
+   */
+  #initializeSchema(): { readonly migrations: MigrationStore; readonly mediaCapacity: number } {
+    prepareStartupConnection(this.#db);
+    // NL-011-A9T: the schema is ONE write transaction. The check for a missing column and
+    // the statement that adds it are one decision, and the write lock is what makes it
+    // one: two processes that cold-start the same file must not both see a missing
+    // column and both add it. The two statements that follow the schema each open a
+    // transaction of their own — the job-kind migration and the first initialization of
+    // the budget — so they run after this one has been closed, and no transaction is ever
+    // nested inside another.
+    const migrations = withStartupTransaction(this.#db, () => {
+      const store = new MigrationStore(this.#db);
+      this.#db.exec(`
+        CREATE TABLE IF NOT EXISTS project_state (
+          project_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, visual_locked INTEGER NOT NULL DEFAULT 0,
+          attention INTEGER NOT NULL DEFAULT 0,
+          source_digest TEXT NOT NULL DEFAULT '',
+          source_digest_observed TEXT NOT NULL DEFAULT '',
+          source_digest_detected_at TEXT NOT NULL DEFAULT '',
+          updated_at TEXT NOT NULL,
+          -- NL-011-A9T: the two columns an old database may not have are part of the
+          -- definition from now on, so a FRESH database needs no ALTER at all. Only a
+          -- database that predates them reaches the ALTER path — and that path runs under
+          -- the write lock, so two processes cannot both add the same column.
+          attention_reason TEXT NOT NULL DEFAULT '',
+          control_revision INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS edit_journal (
+          transaction_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, correlation_id TEXT NOT NULL,
+          state TEXT NOT NULL, request_json TEXT NOT NULL, request_hash TEXT NOT NULL,
+          base_revision INTEGER NOT NULL, authoring_id TEXT NOT NULL, before_fit TEXT NOT NULL,
+          target_fit TEXT NOT NULL, source_before TEXT NOT NULL, run_before TEXT NOT NULL,
+          narration_before TEXT NOT NULL, semantic_before TEXT NOT NULL, source_path TEXT NOT NULL,
+          source_expected TEXT NOT NULL, studio_revision_before INTEGER NOT NULL,
+          compensation_attempt INTEGER NOT NULL DEFAULT 0, manifest_sha TEXT NOT NULL DEFAULT '', error_code TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS edit_idempotency (
+          project_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, request_hash TEXT NOT NULL,
+          response_json TEXT NOT NULL, PRIMARY KEY(project_id, idempotency_key)
+        );
+        CREATE TABLE IF NOT EXISTS revision_event (
+          project_id TEXT NOT NULL, revision INTEGER NOT NULL, transaction_id TEXT NOT NULL,
+          changed INTEGER NOT NULL, response_json TEXT NOT NULL, created_at TEXT NOT NULL,
+          PRIMARY KEY(project_id, revision, transaction_id)
+        );
+        CREATE TABLE IF NOT EXISTS asset_import_journal (
+          transaction_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, correlation_id TEXT NOT NULL,
+          idempotency_key TEXT NOT NULL, request_hash TEXT NOT NULL, state TEXT NOT NULL,
+          asset_id TEXT NOT NULL, bytes_sha TEXT NOT NULL, manifest_before_sha TEXT NOT NULL,
+          manifest_after_sha TEXT NOT NULL, manifest_before_json TEXT NOT NULL, manifest_after_json TEXT NOT NULL,
+          bytes_created INTEGER NOT NULL DEFAULT 0, response_status INTEGER, response_json TEXT,
+          error_code TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+          UNIQUE(project_id, idempotency_key)
+        );
+        CREATE TABLE IF NOT EXISTS host_identity (
+          id INTEGER PRIMARY KEY CHECK (id = 1), actor_uuid TEXT NOT NULL, created_at TEXT NOT NULL
+        );
+        -- NL-011-A8: the one local-media budget of this database. One row, always id 1:
+        -- the budget belongs to the database, so every producer that opens this file reads
+        -- the same one. The source column says how the value got there (which declaration,
+        -- or the trusted adjustment), the actor column says who adjusted it.
+        CREATE TABLE IF NOT EXISTS host_media_budget (
+          id INTEGER PRIMARY KEY CHECK (id = 1), capacity INTEGER NOT NULL, source TEXT NOT NULL,
+          actor TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL
+        );
+      `);
+      this.#addMissingColumns();
+      // M2.2 durable layer. One database, no second revision scale, no second timeline.
+      this.#db.exec(`
+        CREATE TABLE IF NOT EXISTS project_transaction (
+          transaction_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, state TEXT NOT NULL,
+          kind TEXT NOT NULL CHECK (kind IN ('edit','asset_import','lock','history','snapshot_publish')),
+          correlation_id TEXT NOT NULL DEFAULT '', request_json TEXT NOT NULL DEFAULT '{}',
+          request_hash TEXT NOT NULL DEFAULT '', base_revision INTEGER NOT NULL DEFAULT 0,
+          source_digest_before TEXT NOT NULL DEFAULT '', source_digest_after TEXT NOT NULL DEFAULT '',
+          snapshot_id TEXT NOT NULL DEFAULT '', error_code TEXT NOT NULL DEFAULT '',
+          terminal_reason TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS project_transaction_by_project
+          ON project_transaction (project_id, created_at);
+        CREATE TABLE IF NOT EXISTS snapshot (
+          snapshot_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, source_digest TEXT NOT NULL,
+          engine TEXT NOT NULL, created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS active_commit (
+          project_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, snapshot_id TEXT NOT NULL,
+          source_digest TEXT NOT NULL, engine TEXT NOT NULL, transaction_id TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS project_lock (
+          lock_id TEXT PRIMARY KEY, project_id TEXT NOT NULL,
+          lock_type TEXT NOT NULL CHECK (lock_type IN ('visual','narration','duration')),
+          scope TEXT NOT NULL CHECK (scope IN ('project','shot')),
+          target_id TEXT NOT NULL DEFAULT '', start_frame INTEGER NOT NULL DEFAULT 0,
+          end_frame_exclusive INTEGER NOT NULL DEFAULT 0, owner TEXT NOT NULL DEFAULT '',
+          reason TEXT NOT NULL DEFAULT '', control_revision INTEGER NOT NULL DEFAULT 0,
+          active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS project_lock_by_project ON project_lock (project_id, active);
+        -- The job definition is shared with the forward migration, so a fresh database and a
+        -- migrated one cannot drift apart: error_json is carried here so GET /api/jobs/:id
+        -- keeps the error the legacy in-memory store returned.
+        ${JOB_TABLE_DDL.replace("CREATE TABLE job (", "CREATE TABLE IF NOT EXISTS job (")};
+        CREATE TABLE IF NOT EXISTS job_event (
+          event_id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL, seq INTEGER NOT NULL,
+          type TEXT NOT NULL, payload_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL,
+          UNIQUE (job_id, seq)
+        );
+        CREATE TABLE IF NOT EXISTS outbox (
+          event_id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT NOT NULL, project_id TEXT NOT NULL DEFAULT '',
+          payload_json TEXT NOT NULL, created_at TEXT NOT NULL, delivered_at TEXT,
+          attempts INTEGER NOT NULL DEFAULT 0, terminal_reason TEXT NOT NULL DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS outbox_delivery (
+          event_id INTEGER NOT NULL, consumer TEXT NOT NULL, delivered_at TEXT NOT NULL,
+          PRIMARY KEY (event_id, consumer)
+        );
+        -- M2.1 put this in its own file; M2.2 folds it into the one database.
+        CREATE TABLE IF NOT EXISTS engine_binding (
+          project_id TEXT PRIMARY KEY, engine TEXT NOT NULL CHECK (engine IN ('hypit','openfilm')),
+          engine_upstream_sha TEXT NOT NULL, binding_version INTEGER NOT NULL DEFAULT 1,
+          created_at TEXT NOT NULL, migrated_from TEXT
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS engine_binding_single_active
+          ON engine_binding (project_id) WHERE project_id IS NOT NULL;
+      `);
+      return store;
+    });
+    // W2.0's one permitted table migration runs *after* the tables exist, so a brand-new
+    // database is already at version 2 by construction and a legacy one is migrated in
+    // place. Running it before creation is what left fresh databases on the old CHECK.
+    // It throws rather than repairing itself if a recorded migration cannot be verified.
+    // It runs OUTSIDE the start-up transaction: it opens a transaction of its own, and a
+    // transaction inside a transaction is refused by SQLite.
+    migrateJobKind(this.#db, this.databasePath);
+    // NL-011-A8: the budget of this database is settled last, so it can read the history
+    // an old database carries and so a second process that opens the same file at the
+    // same time finds one record instead of two.
+    const mediaCapacity = this.#initializeMediaBudget(this.#mediaCapacityDeclaration);
+    return { migrations, mediaCapacity };
+  }
+
+  /**
+   * The columns an old database may not have.
+   *
+   * NL-011-A9T: this runs inside the start-up transaction, so the check and the `ALTER`
+   * that follows it are one decision. A process that finds the column already there
+   * does not add it again, and a process that adds it does so while it holds the write
+   * lock — so two processes that cold-start the same old file cannot both add the same
+   * column and one of them fail with "duplicate column name".
+   *
+   * The check compares the names as SQLite reports them, and the statement that acts on
+   * the answer is the same statement it always was. Nothing here swallows an error: a
+   * column that cannot be added is raised as it was raised before.
+   */
+  #addMissingColumns(): void {
     const columns = this.#db.prepare("PRAGMA table_info(edit_journal)").all() as Array<{ name: string }>;
     if (!columns.some((column) => column.name === "manifest_sha")) {
       this.#db.exec("ALTER TABLE edit_journal ADD COLUMN manifest_sha TEXT NOT NULL DEFAULT ''");
@@ -356,71 +556,83 @@ export class RevisionStore {
     if (!stateColumns.some((existing) => existing.name === "control_revision")) {
       this.#db.exec("ALTER TABLE project_state ADD COLUMN control_revision INTEGER NOT NULL DEFAULT 0");
     }
-    // M2.2 durable layer. One database, no second revision scale, no second timeline.
-    this.#db.exec(`
-      CREATE TABLE IF NOT EXISTS project_transaction (
-        transaction_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, state TEXT NOT NULL,
-        kind TEXT NOT NULL CHECK (kind IN ('edit','asset_import','lock','history','snapshot_publish')),
-        correlation_id TEXT NOT NULL DEFAULT '', request_json TEXT NOT NULL DEFAULT '{}',
-        request_hash TEXT NOT NULL DEFAULT '', base_revision INTEGER NOT NULL DEFAULT 0,
-        source_digest_before TEXT NOT NULL DEFAULT '', source_digest_after TEXT NOT NULL DEFAULT '',
-        snapshot_id TEXT NOT NULL DEFAULT '', error_code TEXT NOT NULL DEFAULT '',
-        terminal_reason TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS project_transaction_by_project
-        ON project_transaction (project_id, created_at);
-      CREATE TABLE IF NOT EXISTS snapshot (
-        snapshot_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, source_digest TEXT NOT NULL,
-        engine TEXT NOT NULL, created_at TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS active_commit (
-        project_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, snapshot_id TEXT NOT NULL,
-        source_digest TEXT NOT NULL, engine TEXT NOT NULL, transaction_id TEXT NOT NULL,
-        created_at TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS project_lock (
-        lock_id TEXT PRIMARY KEY, project_id TEXT NOT NULL,
-        lock_type TEXT NOT NULL CHECK (lock_type IN ('visual','narration','duration')),
-        scope TEXT NOT NULL CHECK (scope IN ('project','shot')),
-        target_id TEXT NOT NULL DEFAULT '', start_frame INTEGER NOT NULL DEFAULT 0,
-        end_frame_exclusive INTEGER NOT NULL DEFAULT 0, owner TEXT NOT NULL DEFAULT '',
-        reason TEXT NOT NULL DEFAULT '', control_revision INTEGER NOT NULL DEFAULT 0,
-        active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS project_lock_by_project ON project_lock (project_id, active);
-      -- The job definition is shared with the forward migration, so a fresh database and a
-      -- migrated one cannot drift apart: error_json is carried here so GET /api/jobs/:id
-      -- keeps the error the legacy in-memory store returned.
-      ${JOB_TABLE_DDL.replace("CREATE TABLE job (", "CREATE TABLE IF NOT EXISTS job (")};
-      CREATE TABLE IF NOT EXISTS job_event (
-        event_id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL, seq INTEGER NOT NULL,
-        type TEXT NOT NULL, payload_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL,
-        UNIQUE (job_id, seq)
-      );
-      CREATE TABLE IF NOT EXISTS outbox (
-        event_id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT NOT NULL, project_id TEXT NOT NULL DEFAULT '',
-        payload_json TEXT NOT NULL, created_at TEXT NOT NULL, delivered_at TEXT,
-        attempts INTEGER NOT NULL DEFAULT 0, terminal_reason TEXT NOT NULL DEFAULT ''
-      );
-      CREATE TABLE IF NOT EXISTS outbox_delivery (
-        event_id INTEGER NOT NULL, consumer TEXT NOT NULL, delivered_at TEXT NOT NULL,
-        PRIMARY KEY (event_id, consumer)
-      );
-      -- M2.1 put this in its own file; M2.2 folds it into the one database.
-      CREATE TABLE IF NOT EXISTS engine_binding (
-        project_id TEXT PRIMARY KEY, engine TEXT NOT NULL CHECK (engine IN ('hypit','openfilm')),
-        engine_upstream_sha TEXT NOT NULL, binding_version INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL, migrated_from TEXT
-      );
-      CREATE UNIQUE INDEX IF NOT EXISTS engine_binding_single_active
-        ON engine_binding (project_id) WHERE project_id IS NOT NULL;
-    `);
-    // W2.0's one permitted table migration runs *after* the tables exist, so a brand-new
-    // database is already at version 2 by construction and a legacy one is migrated in
-    // place. Running it before creation is what left fresh databases on the old CHECK.
-    // It throws rather than repairing itself if a recorded migration cannot be verified.
-    migrateJobKind(this.#db, path);
   }
+
+  /**
+   * The local-media budget of this database.
+   *
+   * Every producer of a Host reads it from the database, so a producer that builds its own
+   * job store over the same connection cannot quietly run with a different budget.
+   *
+   * NL-011-A8: this is the value the database record holds, not one this process decided.
+   * A claim reads the record again inside its own transaction, so an adjustment another
+   * process made applies to the next claim even while this value is still the old one.
+   */
+  get mediaCapacity(): number { return this.#mediaCapacity; }
+
+  /**
+   * NL-011-A8 · the trusted adjustment of this database's local-media budget.
+   *
+   * This is the only way to change the budget of a database that already holds one. It
+   * is a method of the store and nothing else: there is no HTTP route, no CLI command and
+   * no environment variable that reaches it, so the amount cannot be changed by a request
+   * that arrives from outside the Host.
+   *
+   * What it does, and what it deliberately does not do:
+   *
+   * - It writes the one record. Nothing else is touched: a downgrade never cancels,
+   *   preempts or takes back a job that is already running, and an upgrade never starts
+   *   one. The work that is running keeps running.
+   * - It refuses a budget it cannot use: a number that is not a positive integer is a
+   *   configuration mistake, not a value to be rounded into something that looks
+   *   deliberate.
+   * - It takes effect for the claims that follow the update. The claim reads the record
+   *   inside its own transaction, so the next claim after the adjustment is committed
+   *   sees the new budget — and no claim before it does.
+   */
+  setMediaBudget(capacity: number, options: { readonly actor?: string } = {}):
+    { readonly previous: number; readonly current: number } {
+    const value = assertMediaCapacity(capacity);
+    const adjusted = this.atomic(() => {
+      const previous = this.#readMediaBudget() ?? MEDIA_ADMISSION_DEFAULT_CAPACITY;
+      this.#db.prepare(`INSERT INTO host_media_budget(id,capacity,source,actor,updated_at)
+        VALUES(1,?,?,?,?)
+        ON CONFLICT(id) DO UPDATE SET capacity=excluded.capacity, source=excluded.source,
+          actor=excluded.actor, updated_at=excluded.updated_at`)
+        .run(value, "trusted_adjustment", options.actor ?? "", new Date().toISOString());
+      return { previous, current: value };
+    });
+    this.#mediaCapacity = adjusted.current;
+    return adjusted;
+  }
+
+  /**
+   * NL-011-A9 · the start-up criterion of an explicit declaration, on the current record.
+   *
+   * A Host that is given an already open store must judge its explicit declaration
+   * (the `mediaCapacity` option) by the row the database holds NOW — not by the value
+   * this connection cached when it was opened, and not by the value another connection
+   * may have written since. The getter `mediaCapacity` is such a cached value: a
+   * connection that was opened at capacity 2 keeps reporting 2 after another
+   * connection of the same file has adjusted the budget to 1, and judging the
+   * declaration by that cached value refuses a declaration of 1 as a contradiction of
+   * a budget of 2 that no longer exists, and accepts a declaration of 2 that the
+   * database no longer holds.
+   *
+   * So the criterion lives here, in the store, where the row is read: the same method
+   * serves a store that opens the database itself and a store that was handed in. A
+   * declaration of nothing is never a contradiction: the database's own budget is
+   * used then.
+   */
+  assertMediaCapacityDeclaration(capacity: number | undefined): void {
+    if (capacity === undefined) return;
+    const value = assertMediaCapacity(capacity);
+    const persisted = this.#readMediaBudget() ?? MEDIA_ADMISSION_DEFAULT_CAPACITY;
+    if (persisted !== value) throw mediaCapacityConflict(value, persisted, "option");
+  }
+
+  /** Whether this database's Host may execute research production. */
+  get mediaResearchEnabled(): boolean { return this.#mediaResearchEnabled; }
 
   /**
    * Composes a store over *this* connection.
@@ -585,7 +797,7 @@ export class RevisionStore {
         if (!run || !grant || !approval || !step || !['ready','running','waiting_user'].includes(run.state)
           || run.current_plan_version !== 1 || run.run_scope_digest !== execution.run_scope_digest
           || canonicalDigest(run.scope_json) !== execution.run_scope_digest
-          || grant.state !== 'active' || grant.expires_at <= seconds || grant.run_scope_digest !== execution.run_scope_digest
+          || grant.state !== 'active' || grant.run_scope_digest !== execution.run_scope_digest
           || grant.allow_paid !== 0 || grant.allow_external !== 0 || !run.scope_json.allowed_actions.includes('change.apply')
           || run.scope_json.project_id !== input.project_id || run.scope_json.run_id !== execution.run_id
           || run.scope_json.input_digest !== execution.input_digest || run.scope_json.allow_paid
@@ -607,7 +819,9 @@ export class RevisionStore {
           || confirmation.action_digest !== approval.action_digest || confirmation.input_digest !== execution.input_digest
           || confirmation.authenticated_actor !== grant.principal_id || confirmation.issued_at > seconds
           || grantConfirmation.issued_at > seconds || grantConfirmation.action_digest !== execution.run_scope_digest
-          || grantConfirmation.purpose !== 'run.authorize' || grantConfirmation.expires_at <= seconds
+          || grantConfirmation.purpose !== 'run.authorize' || grantConfirmation.channel !== 'trusted_ui'
+          || grantConfirmation.expires_at !== grant.expires_at || grantConfirmation.issued_at >= grantConfirmation.expires_at
+          || grantConfirmation.input_digest !== execution.input_digest
           || grantConfirmation.authenticated_actor !== grant.principal_id || !authorization
           || authorization.project_id !== input.project_id || authorization.run_id !== execution.run_id
           || authorization.approval_id !== input.approval_id || authorization.facts_digest !== digest) fail('CONFIRMATION_STALE');
@@ -621,8 +835,18 @@ export class RevisionStore {
         if (!packageArtifact || packageArtifact.content_digest !== review.package_digest || canonicalDigest(packageArtifact.content_json)!==review.package_digest) fail('PACKAGE_STALE');
         const pkg=validateAgentDefinition<ReviewPackage>('ReviewPackage',packageArtifact.content_json);
         if(pkg.project_id!==input.project_id||pkg.run_id!==execution.run_id||pkg.package_id!==review.artifact_id
-          ||pkg.version!==review.artifact_version||pkg.input_digest!==execution.input_digest||pkg.impact?.impact_id!==input.impact_id
-          ||pkg.impact.plan_sha256!==digest||pkg.impact.materialization_id!==input.prepared_source_id) fail('PACKAGE_IMPACT_MISMATCH');
+          ||pkg.version!==review.artifact_version||pkg.input_digest!==execution.input_digest
+          ||!pkg.impact||pkg.impact.materialization_id!==input.prepared_source_id) fail('PACKAGE_IMPACT_MISMATCH');
+        if(pkg.impact!.impact_id===input.impact_id){
+          if(pkg.impact!.plan_sha256!==digest)fail('PACKAGE_IMPACT_MISMATCH');
+        }else{
+          // The review media remains immutable. Only a newly and explicitly approved
+          // equivalent whole-project plan may replace its expired preparation plan.
+          const oldRow=row('SELECT * FROM created_impact_fact WHERE impact_id=?',pkg.impact!.impact_id);
+          const oldPlan=assertPreparedAdoptionPlan(JSON.parse(String(oldRow.plan_json)) as PreparedAdoptionPlanV1);
+          if(preparedAdoptionPlanDigest(oldPlan)!==pkg.impact!.plan_sha256
+            ||!preparedReviewPlanCanRebase(oldPlan,plan,confirmation.issued_at))fail('PACKAGE_IMPACT_MISMATCH');
+        }
         // Full-project source replacement affects all three lock dimensions. Refuse an
         // active relevant lock; actual consumers remain explicitly in the immutable plan.
         if (this.activeLocks(input.project_id).some(lock => lock.active)) fail('TARGET_LOCKED');
@@ -637,8 +861,7 @@ export class RevisionStore {
           const seconds=Math.floor(clock.getTime()/1000);
           if(!Number.isFinite(clock.getTime())||clock.getTime()>=Date.parse(impact.expires_at)
             ||clock.getTime()>=Date.parse(plan.expires_at)||seconds>=approval.expires_at
-            ||seconds>=grant.expires_at||seconds>=confirmation.expires_at
-            ||seconds>=grantConfirmation.expires_at||seconds<confirmation.issued_at
+            ||seconds>=confirmation.expires_at||seconds<confirmation.issued_at
             ||seconds<grantConfirmation.issued_at)fail('AUTHORITY_EXPIRED_AT_COMMIT');
         };
         assertLiveAuthority(new Date());
@@ -864,6 +1087,166 @@ export class RevisionStore {
       }, now);
       this.#db.exec("COMMIT");
     } catch (error) { this.#db.exec("ROLLBACK"); throw error; }
+  }
+
+  /**
+   * NL-010's gate-neutral cover supplement commit. This is deliberately a narrow
+   * `snapshot_publish` commit, not an EditResponse and not a Run/task transition.
+   * The producer has already built and published the immutable content-addressed
+   * snapshot. This transaction atomically makes that snapshot current, registers its
+   * immutable created-source fact, records the idempotent receipt and outbox event,
+   * and commits the existing project transaction.
+   */
+  commitCoverSupplement(input: {
+    readonly transaction_id: string;
+    readonly project_id: string;
+    readonly run_id: string;
+    readonly previous_revision: number;
+    readonly expected_source_digest: string;
+    readonly expected_control_revision: number;
+    readonly snapshot_id: string;
+    readonly source_digest_after: string;
+    readonly source_fact: CreatedSourceFact;
+    readonly idempotency_key: string;
+    readonly request_digest: string;
+    readonly now?: Date;
+    readonly fault?: (point: string) => void;
+  }): Readonly<Record<string, unknown>> {
+    const fact = validateCreatedSourceFact(input.source_fact);
+    const at = (input.now ?? new Date()).toISOString();
+    const fault = (point: string) => input.fault?.(point);
+    this.#db.exec("BEGIN IMMEDIATE");
+    try {
+      fault("before_verify_transaction");
+      const transaction = this.#db.prepare(`SELECT project_id,kind,state,base_revision,request_hash,request_json
+        FROM project_transaction WHERE transaction_id=?`).get(input.transaction_id) as Record<string, unknown> | undefined;
+      if (!transaction || transaction.project_id !== input.project_id || transaction.kind !== "snapshot_publish"
+        || transaction.state !== "prepared" || Number(transaction.base_revision) !== input.previous_revision
+        || transaction.request_hash !== input.request_digest) throw new Error("COVER_SUPPLEMENT_TRANSACTION_MISMATCH");
+      let request: Record<string, unknown>;
+      try { request = JSON.parse(String(transaction.request_json)) as Record<string, unknown>; }
+      catch { throw new Error("COVER_SUPPLEMENT_REQUEST_MALFORMED"); }
+      const coverBinding = request.cover_binding as Record<string, unknown> | undefined;
+      let coverDocument: Record<string, unknown> | undefined;
+      try { coverDocument = JSON.parse(String(coverBinding?.document)) as Record<string, unknown>; }
+      catch { throw new Error("COVER_SUPPLEMENT_BINDING_MALFORMED"); }
+      if (request.format !== "narralens.cover-supplement-request@1"
+        || request.project_id !== input.project_id || request.run_id !== input.run_id
+        || request.base_revision !== input.previous_revision
+        || request.base_source_digest !== input.expected_source_digest
+        || request.target_snapshot_id !== input.snapshot_id
+        || request.target_source_digest !== input.source_digest_after
+        || request.idempotency_key !== input.idempotency_key
+        || request.base_snapshot_id !== this.activeCommit(input.project_id)?.snapshot_id
+        || !coverBinding || coverBinding.format !== "narralens.project-cover-binding@1"
+        || typeof coverBinding.document !== "string" || typeof coverBinding.digest !== "string"
+        || canonicalDigest(coverDocument) !== coverBinding.digest
+        || coverDocument.project_id !== input.project_id || coverDocument.run_id !== input.run_id
+        || typeof request.producer_lineage_digest !== "string"
+        || !/^[a-f0-9]{64}$/.test(request.producer_lineage_digest)
+        || input.snapshot_id !== snapshotIdFor(input.project_id, input.source_digest_after)
+        || canonicalDigest(request.source_fact) !== canonicalDigest(fact)) {
+        throw new Error("COVER_SUPPLEMENT_REQUEST_FACT_MISMATCH");
+      }
+      fault("after_verify_transaction");
+
+      const state = this.#db.prepare(`UPDATE project_state SET revision=revision+1,source_digest=?,
+        source_digest_observed='',source_digest_detected_at='',updated_at=?
+        WHERE project_id=? AND revision=? AND source_digest=? AND control_revision=? AND attention=0`)
+        .run(input.source_digest_after, at, input.project_id, input.previous_revision,
+          input.expected_source_digest, input.expected_control_revision);
+      if (Number(state.changes) !== 1) throw new Error("COVER_SUPPLEMENT_PROJECT_CAS_FAILED");
+      fault("after_project_state");
+
+      const priorSnapshot = this.#db.prepare("SELECT project_id,source_digest,engine FROM snapshot WHERE snapshot_id=?")
+        .get(input.snapshot_id) as Record<string, unknown> | undefined;
+      if (priorSnapshot === undefined) {
+        this.#db.prepare(`INSERT INTO snapshot(snapshot_id,project_id,source_digest,engine,created_at)
+          VALUES(?,?,?,'openfilm',?)`).run(input.snapshot_id, input.project_id, input.source_digest_after, at);
+      } else if (priorSnapshot.project_id !== input.project_id || priorSnapshot.source_digest !== input.source_digest_after
+        || priorSnapshot.engine !== "openfilm") throw new Error("COVER_SUPPLEMENT_SNAPSHOT_CONFLICT");
+      fault("after_snapshot");
+
+      const existingFact = this.#db.prepare(`SELECT fact_json,fact_sha256 FROM created_source_fact
+        WHERE project_id=? AND snapshot_id=?`).get(input.project_id, input.snapshot_id) as Record<string, unknown> | undefined;
+      if (existingFact === undefined) {
+        this.#db.prepare("INSERT INTO created_source_fact(project_id,snapshot_id,fact_json,fact_sha256) VALUES(?,?,?,?)")
+          .run(input.project_id, input.snapshot_id, canonicalJson(fact), canonicalDigest(fact));
+      } else if (existingFact.fact_sha256 !== canonicalDigest(fact)
+        || canonicalDigest(validateCreatedSourceFact(JSON.parse(String(existingFact.fact_json)) as CreatedSourceFact)) !== canonicalDigest(fact)) {
+        throw new Error("COVER_SUPPLEMENT_SOURCE_FACT_CONFLICT");
+      }
+      fault("after_source_fact");
+
+      const active = this.#db.prepare(`UPDATE active_commit SET revision=?,snapshot_id=?,source_digest=?,engine='openfilm',
+        transaction_id=?,created_at=? WHERE project_id=? AND revision=? AND snapshot_id=? AND source_digest=? AND engine='openfilm'`)
+        .run(input.previous_revision + 1, input.snapshot_id, input.source_digest_after, input.transaction_id, at,
+          input.project_id, input.previous_revision, String(request.base_snapshot_id), input.expected_source_digest);
+      if (Number(active.changes) !== 1) throw new Error("COVER_SUPPLEMENT_ACTIVE_CAS_FAILED");
+      fault("after_active_commit");
+
+      const existingKey = this.#db.prepare(`SELECT request_digest FROM operation_idempotency
+        WHERE project_id=? AND operation_kind='controlled_write.cover_supplement' AND idempotency_key=?`)
+        .get(input.project_id, input.idempotency_key) as { request_digest?: unknown } | undefined;
+      if (existingKey !== undefined) throw new Error(existingKey.request_digest === input.request_digest
+        ? "COVER_SUPPLEMENT_IDEMPOTENCY_RACE" : "COVER_SUPPLEMENT_IDEMPOTENCY_CONFLICT");
+      const outbox = this.#db.prepare(`INSERT INTO outbox(topic,project_id,payload_json,created_at)
+        VALUES('project.committed',?,?,?)`).run(input.project_id, canonicalJson({ project_id: input.project_id,
+        transaction_id: input.transaction_id, revision: input.previous_revision + 1,
+        snapshot_id: input.snapshot_id, operation: "personal_cover_supplement" }), at);
+      const receipt = Object.freeze({ format: "narralens.cover-supplement-receipt@1", status: "committed",
+        project_id: input.project_id, run_id: input.run_id, transaction_id: input.transaction_id,
+        previous_revision: input.previous_revision, project_revision: input.previous_revision + 1,
+        snapshot_id: input.snapshot_id, source_digest: input.source_digest_after,
+        outbox_event_id: Number(outbox.lastInsertRowid) });
+      this.#db.prepare(`INSERT INTO operation_idempotency(project_id,operation_kind,idempotency_key,request_digest,
+        response_json,transaction_id,created_at) VALUES(?,'controlled_write.cover_supplement',?,?,?,?,?)`)
+        .run(input.project_id, input.idempotency_key, input.request_digest, JSON.stringify(receipt), input.transaction_id, at);
+      fault("after_outbox_and_idempotency");
+
+      const moved = this.#db.prepare(`UPDATE project_transaction SET state='committed',snapshot_id=?,
+        source_digest_after=?,updated_at=? WHERE transaction_id=? AND project_id=? AND kind='snapshot_publish' AND state='prepared'`)
+        .run(input.snapshot_id, input.source_digest_after, at, input.transaction_id, input.project_id);
+      if (Number(moved.changes) !== 1) throw new Error("COVER_SUPPLEMENT_TRANSACTION_CAS_FAILED");
+      fault("after_transaction_commit");
+      this.#db.exec("COMMIT");
+      return receipt;
+    } catch (error) { this.#db.exec("ROLLBACK"); throw error; }
+  }
+
+  /** Read the original Host receipt for one exact cover supplement key.
+   *
+   * A caller may use this before opening another project transaction. The digest is
+   * checked by the caller against its freshly reconstructed Host request; this method
+   * deliberately returns the stored digest and response together so the two cannot
+   * come from separate reads.
+   */
+  coverSupplementIdempotency(projectId: string, key: string): {
+    readonly request_digest: string;
+    readonly response: Readonly<Record<string, unknown>>;
+    readonly transaction_id: string;
+    readonly transaction: Readonly<{ state: ProjectTransactionState; request_json: string;
+      snapshot_id: string | null; source_digest_after: string | null }>;
+  } | undefined {
+    const row = this.#db.prepare(`SELECT o.request_digest,o.response_json,o.transaction_id,
+        t.state,t.request_json,t.snapshot_id,t.source_digest_after
+      FROM operation_idempotency o JOIN project_transaction t
+        ON t.transaction_id=o.transaction_id AND t.project_id=o.project_id
+      WHERE o.project_id=? AND o.operation_kind='controlled_write.cover_supplement' AND o.idempotency_key=?`)
+      .get(projectId, key) as Record<string, unknown> | undefined;
+    if (!row) return undefined;
+    let response: unknown;
+    try { response = JSON.parse(String(row.response_json)); }
+    catch { throw new Error('COVER_SUPPLEMENT_IDEMPOTENCY_RECEIPT_MALFORMED'); }
+    if (response === null || typeof response !== 'object' || Array.isArray(response)
+      || typeof row.request_digest !== 'string' || typeof row.transaction_id !== 'string'
+      || typeof row.state !== 'string' || typeof row.request_json !== 'string') {
+      throw new Error('COVER_SUPPLEMENT_IDEMPOTENCY_RECEIPT_MALFORMED');
+    }
+    return { request_digest: row.request_digest, response: response as Readonly<Record<string, unknown>>,
+      transaction_id: row.transaction_id, transaction: Object.freeze({ state: row.state as ProjectTransactionState,
+        request_json: row.request_json, snapshot_id: typeof row.snapshot_id === 'string' ? row.snapshot_id : null,
+        source_digest_after: typeof row.source_digest_after === 'string' ? row.source_digest_after : null }) };
   }
 
   /**
@@ -1356,6 +1739,457 @@ export class RevisionStore {
   }
 
   /**
+   * NL-011-A4 · take one local-media job, if the budget allows it.
+   *
+   * The capacity check, the global candidate choice, the lease compare-and-set and the
+   * `running` event are one write transaction. Two Host processes on the same database
+   * therefore cannot both take the last slot: the second one re-reads the occupancy after
+   * the first one committed and refuses.
+   *
+   * The queue is global. Every producer of this database competes for the same head, and
+   * the head is chosen from the durable facts of all of them; a producer that does not own
+   * the head is told to wait instead of being handed a narrower queue of its own. That is
+   * what makes the project rotation real: the project that ran longest ago comes first,
+   * whichever producer happens to poll first.
+   *
+   * A refusal leaves the job exactly as it was — `queued`, no event — so the producer's
+   * existing scheduling loop tries again later. Nothing here preempts a job that is
+   * already running, and nothing here settles one: the producer keeps its own recovery
+   * and settlement paths per kind.
+   */
+  claimMediaJob(input: {
+    readonly owner: string;
+    readonly leaseMs: number;
+    /** The millisecond clock, read inside the transaction, after the write lock. */
+    readonly clock: () => number;
+    /** The producer that is asking. The global head decides, not the caller. */
+    readonly producer: MediaProducer;
+    /** The job the caller read as the head. A head that moved is refused, not replaced. */
+    readonly expectJobId?: string;
+    /** A budget that may only lower this database's configured one. */
+    readonly requestedCapacity?: number;
+    readonly fault?: (point: MediaAdmissionFaultPoint) => void;
+  }): { readonly outcome: MediaAdmissionOutcome; readonly event?: JobEventRecord } {
+    try {
+      return this.atomic(() => {
+        const capacity = this.#effectiveMediaCapacity(input.requestedCapacity);
+        const occupied = this.#mediaOccupancy();
+        if (occupied >= capacity) {
+          return { outcome: { claimed: false, job_id: null, producer: null,
+            reason: "CAPACITY_EXHAUSTED", occupied, capacity, head_job_id: null } };
+        }
+        const head = this.#nextMediaCandidate();
+        if (head === undefined) {
+          return { outcome: { claimed: false, job_id: null, producer: null,
+            reason: "NO_ELIGIBLE_CANDIDATE", occupied, capacity, head_job_id: null } };
+        }
+        if (input.expectJobId !== undefined && head.job_id !== input.expectJobId) {
+          // The head the caller read is not the head any more. Nothing is taken: a
+          // caller never receives a job it did not ask for by name.
+          return { outcome: { claimed: false, job_id: null, producer: head.producer,
+            reason: "HEAD_MOVED", occupied, capacity, head_job_id: head.job_id } };
+        }
+        if (head.producer !== input.producer) {
+          // The head belongs to another producer. The caller waits; its owner takes it on
+          // its own next poll. Narrowing the queue here would let a fast producer starve
+          // the project that has been waiting longest.
+          return { outcome: { claimed: false, job_id: head.job_id, producer: head.producer,
+            reason: "NOT_YOURS", occupied, capacity, head_job_id: head.job_id } };
+        }
+        // The clock is read after the write lock is held: a lock wait must not eat the
+        // lease the caller is about to receive.
+        const now = input.clock();
+        const expiresAt = now + input.leaseMs;
+        input.fault?.("before_lease");
+        const acquired = this.tryAcquireLease(head.job_id, input.owner, now, expiresAt);
+        if (!acquired) {
+          return { outcome: { claimed: false, job_id: head.job_id, producer: head.producer,
+            reason: "LEASE_NOT_ACQUIRED", occupied, capacity, head_job_id: head.job_id } };
+        }
+        input.fault?.("after_lease");
+        const event = this.appendJobEvent(head.job_id, "running", new Date(now).toISOString(),
+          { message: `Lease acquired by ${input.owner}`,
+            media: { budget: capacity, producer: head.producer } }, true);
+        return { outcome: { claimed: true, job_id: head.job_id, producer: head.producer,
+          reason: "CLAIMED", occupied, capacity, head_job_id: head.job_id }, event };
+      });
+    } catch (error) {
+      // Contention is not a failure. The write lock could not be taken within the busy
+      // timeout, so nothing was read and nothing was written: the caller retries on its
+      // own poll cadence, and no job becomes failed or attention.
+      if (isSqliteBusyError(error)) {
+        // Nothing was read and nothing was written. The budget is reported as the record
+        // holds it, not as this process last saw it.
+        return { outcome: { claimed: false, job_id: null, producer: null,
+          reason: "LOCK_BUSY", occupied: null,
+          capacity: this.#readMediaBudget() ?? this.#mediaCapacity, head_job_id: null } };
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * The head of the global media queue, read without taking anything.
+   *
+   * This is a read of the same durable facts the claim reads, not a second queue: no
+   * state, no table, no timer. A producer uses it to decide whether it should even ask
+   * for a lease — a worker that is already running the head must not take it a second
+   * time — and then names the job it saw in `claimMedia`, so a head that moved in
+   * between is refused rather than replaced.
+   */
+  mediaHead(): { readonly job_id: string; readonly producer: MediaProducer } | undefined {
+    return this.#nextMediaCandidate();
+  }
+
+  /**
+   * The budget that is actually in force for one decision.
+   *
+   * Two numbers decide it, and the smallest wins: the budget the database record holds
+   * and the budget the caller asked for (which may only lower it).
+   *
+   * NL-011-A8: the record is read here, inside the claim's own write transaction, so the
+   * budget and the occupancy are read together. A budget that was adjusted between two
+   * claims is therefore the one that applies to the next one, and a budget that was
+   * adjusted while this transaction was open cannot slip in beside the occupancy it was
+   * compared with.
+   */
+  #effectiveMediaCapacity(requested: number | undefined): number {
+    const persisted = this.#readMediaBudget() ?? MEDIA_ADMISSION_DEFAULT_CAPACITY;
+    return Math.min(persisted, requested ?? persisted);
+  }
+
+  /**
+   * The budget this database holds, read from the one record it keeps.
+   *
+   * `null` means the database has no record yet — which is the state of an old database
+   * that was created before the record existed.
+   */
+  #readMediaBudget(): number | null {
+    const row = this.#db.prepare("SELECT capacity FROM host_media_budget WHERE id=1")
+      .get() as { capacity?: number } | undefined;
+    const value = row?.capacity;
+    return value === null || value === undefined ? null : Number(value);
+  }
+
+  /**
+   * NL-011-A8 · the first initialization of the budget of this database.
+   *
+   * The record is the authority, so this runs exactly once per database: the first
+   * connection that opens it writes the row, and every later connection reads it.
+   *
+   * - A connection that declared nothing uses the record as it is.
+   * - A connection that declared a budget and the record holds another one is a
+   *   configuration mistake, and the start-up is refused. A process may not change the
+   *   amount of a database implicitly, and it may not run against a value it did not
+   *   declare either.
+   * - The first initialization of an OLD database — one that has no record but has run
+   *   media work — is conservative: the budget it has already run at is the smallest
+   *   budget it may be given, so the initial value is the smaller of the candidate and
+   *   that history. The history takes part in the initialization and nowhere else.
+   *
+   * NL-011-A9: the history is consulted ONLY by the connection that really performs the
+   * first write. A connection that finds a record — the one it read before the write
+   * lock, or the one another process committed in the meantime — compares its
+   * declaration with that record exactly, and the history never lowers a value that is
+   * already persisted. Comparing the declaration with the conservative candidate
+   * instead of with the record is what let the loser of the race start: on an old
+   * database the candidate and the record are often the same number, so the
+   * contradiction between the declaration and the record went unnoticed.
+   */
+  #initializeMediaBudget(declaration: MediaCapacityDeclaration): number {
+    // The common case is a database that already holds a budget: it is read, not
+    // written, so opening a store does not take the write lock of a running Host.
+    const existing = this.#readMediaBudget();
+    if (existing !== null) {
+      if (declaration.declared && declaration.value !== existing) {
+        throw mediaCapacityConflict(declaration.value, existing, declaration.source);
+      }
+      return existing;
+    }
+    return this.atomic(() => {
+      // NL-011-A9: the record is read again INSIDE the write lock. The read above may
+      // have found nothing while another process committed the record in the meantime,
+      // and the decision may only be taken on the row as it is under the lock.
+      const record = this.#readMediaBudget();
+      if (record !== null) {
+        // The record is the authority and it is there: the declaration is compared with
+        // it exactly. The history does not take part — it may lower the first write of
+        // a database, never a value that is already persisted.
+        if (declaration.declared && declaration.value !== record) {
+          throw mediaCapacityConflict(declaration.value, record, declaration.source);
+        }
+        return record;
+      }
+      // This connection really is the first one to write the record of this database,
+      // so the history may lower the candidate: an old database is never given a budget
+      // larger than the one it has already run at. Nothing is persisted yet, so there
+      // is nothing for a declaration to contradict.
+      const floor = this.#mediaBudgetFloor();
+      const initial = floor === null ? declaration.value : Math.min(declaration.value, floor);
+      this.#db.prepare(`INSERT OR IGNORE INTO host_media_budget(id,capacity,source,actor,updated_at)
+        VALUES(1,?,?,?,?)`)
+        .run(initial, declaration.source, "", new Date().toISOString());
+      const written = this.#readMediaBudget();
+      if (written === null) throw new Error("HOST_MEDIA_BUDGET_MISSING");
+      return written;
+    });
+  }
+
+  /**
+   * The smallest budget this database has already been claimed under.
+   *
+   * The budget in force is written into the payload of every media claim event, so the
+   * floor is durable: a second Host process on the same database reads it after a
+   * restart. Events that are not media claims carry no budget and do not constrain it.
+   *
+   * NL-011-A8: this is the history of the database, not its configuration. It is read
+   * once, when the budget is initialized for the first time, and it never lowers a claim.
+   */
+  #mediaBudgetFloor(): number | null {
+    const row = this.#db.prepare(`SELECT MIN(CASE WHEN json_valid(e.payload_json)
+      THEN CAST(json_extract(e.payload_json,'$.media.budget') AS INTEGER) END) AS floor
+      FROM job_event e WHERE e.type='running'`).get() as { floor?: number | null } | undefined;
+    const value = row?.floor;
+    return value === null || value === undefined ? null : Number(value);
+  }
+
+  /**
+   * How many local-media jobs this database is already running.
+   *
+   * Derived from the lease facts in `job`, never from a counter in memory: a `running`
+   * job holds the resource, and a `cancel_requested` job that still holds a lease keeps
+   * holding it until the producer finishes or the existing recovery path takes it back.
+   * A cancelled job with no lease holds nothing, and a queued job pending cancellation is
+   * not claimable either.
+   */
+  #mediaOccupancy(): number {
+    const kinds = MEDIA_RESOURCE_KINDS.map(() => "?").join(",");
+    const row = this.#db.prepare(`SELECT COUNT(*) AS n FROM job
+      WHERE kind IN (${kinds})
+        AND (state='running' OR (state='cancel_requested' AND lease_expires_at IS NOT NULL))`)
+      .get(...MEDIA_RESOURCE_KINDS) as { n?: number } | undefined;
+    return Number(row?.n ?? 0);
+  }
+
+  /**
+   * The next job this database may run, chosen from the durable facts of every producer.
+   *
+   * A job qualifies only when the Job row and the committed facts of exactly one producer
+   * agree: that producer wrote the input, the project matches, the job kind matches, and
+   * the run the work belongs to is still alive. A queued job nobody can consume — an old
+   * orphan, a work item of a finished run, a job whose producer facts disagree — is left
+   * alone, so it never takes the head of the global queue. Two producers claiming one job
+   * is refused rather than guessed at.
+   */
+  #nextMediaCandidate():
+    { readonly job_id: string; readonly producer: MediaProducer } | undefined {
+    const rows = this.#db.prepare(`SELECT job_id, project_id, kind, created_at FROM job
+      WHERE state='queued' AND kind IN (${MEDIA_RESOURCE_KINDS.map(() => "?").join(",")})`)
+      .all(...MEDIA_RESOURCE_KINDS) as Array<Record<string, unknown>>;
+    const eligible: Array<{ job_id: string; project_id: string; created_at: string; producer: MediaProducer }> = [];
+    for (const row of rows) {
+      const jobId = String(row.job_id);
+      const projectId = String(row.project_id);
+      const kind = String(row.kind);
+      const owners: MediaProducer[] = [];
+      if (this.#isCreatedTaskCandidate(jobId, projectId, kind)) owners.push("created_task");
+      if (this.#isCreatedPreviewCandidate(jobId, projectId, kind)) owners.push("created_preview");
+      if (this.#isMaterializeCandidate(jobId, projectId, kind)) owners.push("materialize");
+      if (this.#isProjectCreationCandidate(jobId, projectId, kind)) owners.push("project_creation");
+      if (owners.length !== 1) continue;
+      eligible.push({ job_id: jobId, project_id: projectId, created_at: String(row.created_at), producer: owners[0]! });
+    }
+    if (eligible.length === 0) return undefined;
+    return this.#orderMediaCandidates(eligible);
+  }
+
+  /**
+   * The created-task producer's own facts.
+   *
+   * The input row is the reservation the workflow made, and it is what the producer's own
+   * candidate query joins with the queued job. The reserved kind is the kind the job row
+   * carries, so a job that changed its kind under the producer is not taken by it.
+   *
+   * Nothing else is required. The producer settles a task it turns out not to be able to
+   * execute, so a task of a run that is gone still has an owner here: refusing it in the
+   * admission would strand it in the queue instead.
+   *
+   * The one exception is the research template. A Host without the research profile can
+   * never execute such a task, and work that no instance of this Host can execute must not
+   * hold the head of the global queue. The preview producer applies the same rule.
+   */
+  #isCreatedTaskCandidate(jobId: string, projectId: string, kind: string): boolean {
+    if (!this.#tableExists("created_task_input")) return false;
+    const input = this.#db.prepare(`SELECT project_id, run_id, job_kind FROM created_task_input WHERE job_id=?`)
+      .get(jobId) as Record<string, unknown> | undefined;
+    if (!input) return false;
+    if (String(input.project_id) !== projectId || String(input.job_kind) !== kind) return false;
+    if (!this.#tableExists("cp_a0_run")) return true;
+    const run = this.#db.prepare(`SELECT template_id FROM cp_a0_run WHERE project_id=? AND run_id=?`)
+      .get(projectId, String(input.run_id)) as Record<string, unknown> | undefined;
+    if (!run) return true;
+    return String(run.template_id) !== RESEARCH_TEMPLATE_ID || this.#mediaResearchEnabled;
+  }
+
+  /**
+   * The created-preview producer's own facts.
+   *
+   * The input row alone is not enough: the preview belongs to a prepared source, and the
+   * prepared source belongs to a run. The run must still be in a state the producer itself
+   * renders in, the step must be one the producer renders, and the research profile must
+   * be available for a research run — the same rules its own candidate query applies, read
+   * here from the committed facts instead of from the caller's memory.
+   *
+   * A preview that fails any of them is work nobody can do. It must not take the head of
+   * the global queue: the producer would take it, find it unusable and hand it back, and
+   * the queue would stand still for ever.
+   */
+  #isCreatedPreviewCandidate(jobId: string, projectId: string, kind: string): boolean {
+    if (kind !== "render") return false;
+    if (!this.#tableExists("created_preview_input") || !this.#tableExists("created_prepared_source")
+      || !this.#tableExists("cp_a0_run")) return false;
+    const input = this.#db.prepare(`SELECT prepared_source_id FROM created_preview_input WHERE job_id=?`)
+      .get(jobId) as Record<string, unknown> | undefined;
+    if (!input) return false;
+    const source = this.#db.prepare(`SELECT project_id, execution_json FROM created_prepared_source WHERE prepared_source_id=?`)
+      .get(String(input.prepared_source_id)) as Record<string, unknown> | undefined;
+    if (!source || String(source.project_id) !== projectId) return false;
+    let execution: { run_id?: unknown; step_id?: unknown };
+    try { execution = JSON.parse(String(source.execution_json)) as { run_id?: unknown; step_id?: unknown }; }
+    catch { return false; }
+    const runId = typeof execution.run_id === "string" ? execution.run_id : "";
+    if (runId === "") return false;
+    const run = this.#db.prepare(`SELECT state, template_id FROM cp_a0_run WHERE project_id=? AND run_id=?`)
+      .get(projectId, runId) as Record<string, unknown> | undefined;
+    if (!run) return false;
+    if (!(PREVIEW_CONSUMABLE_RUN_STATES as readonly string[]).includes(String(run.state))) return false;
+    const research = String(run.template_id) === RESEARCH_TEMPLATE_ID;
+    if (research && !this.#mediaResearchEnabled) return false;
+    const stepId = typeof execution.step_id === "string" ? execution.step_id : "";
+    if ((PREVIEW_CONSUMABLE_STEP_IDS as readonly string[]).includes(stepId)) return true;
+    return research && stepId === PREVIEW_RESEARCH_STEP_ID;
+  }
+
+  /**
+   * The materialize producer's own facts.
+   *
+   * `materialization.job_id` is not unique in an old database, so more than one row for a
+   * job is an ambiguity: the job is refused instead of being resolved by taking the
+   * first row that happens to match.
+   */
+  #isMaterializeCandidate(jobId: string, projectId: string, kind: string): boolean {
+    if (kind !== "materialize") return false;
+    if (!this.#tableExists("materialization")) return false;
+    const rows = this.#db.prepare(`SELECT project_id, state FROM materialization WHERE job_id=?`)
+      .all(jobId) as Array<Record<string, unknown>>;
+    if (rows.length !== 1) return false;
+    const row = rows[0]!;
+    if (String(row.project_id) !== projectId) return false;
+    return (MATERIALIZATION_CONSUMABLE_STATES as readonly string[]).includes(String(row.state));
+  }
+
+  /**
+   * The direct project-creation path.
+   *
+   * `ProjectCreationStore` reserves the `snapshot_publish` job, the journal transaction
+   * and the bootstrap command itself, so this job has no `created_task_input` row and
+   * must never be given one. The binding is read from those three records: the command
+   * owns the project, its accepted receipt names this job, and the journal transaction
+   * of that command names the same job. A snapshot job without that binding is not
+   * claimable by anybody.
+   */
+  #isProjectCreationCandidate(jobId: string, projectId: string, kind: string): boolean {
+    if (kind !== "snapshot_publish") return false;
+    if (!this.#tableExists("cp_a0_bootstrap_command") || !this.#tableExists("project_transaction")) return false;
+    const commands = this.#db.prepare(`SELECT command_id, state, response_json FROM cp_a0_bootstrap_command WHERE reserved_project_id=?`)
+      .all(projectId) as Array<Record<string, unknown>>;
+    if (commands.length !== 1) return false;
+    const command = commands[0]!;
+    if (!(["reserved", "staging"] as readonly string[]).includes(String(command.state))) return false;
+    let accepted: { job_id?: unknown } | undefined;
+    try { accepted = (JSON.parse(String(command.response_json)) as { accepted?: { job_id?: unknown } }).accepted; }
+    catch { return false; }
+    if (!accepted || accepted.job_id !== jobId) return false;
+    const transactions = this.#db.prepare(`SELECT state, request_json FROM project_transaction WHERE project_id=? AND kind='snapshot_publish'`)
+      .all(projectId) as Array<Record<string, unknown>>;
+    const matching = transactions.filter((row) => {
+      try {
+        const envelope = JSON.parse(String(row.request_json)) as { job_id?: unknown; command_id?: unknown };
+        return envelope.job_id === jobId && envelope.command_id === String(command.command_id);
+      } catch { return false; }
+    });
+    if (matching.length !== 1) return false;
+    return (["received", "preconditions_checked", "staged", "validated", "prepared"] as readonly string[])
+      .includes(String(matching[0]!.state));
+  }
+
+  /**
+   * Order the candidates: by project rotation first, then by enqueue order.
+   *
+   * The rotation comes from the durable claim events. A project that never took a media
+   * job goes before every project that did; after that the project that ran longest ago
+   * goes next. Inside one project the order is the persistent enqueue moment and then the
+   * job id, which is the only ordering the durable facts can prove.
+   */
+  #orderMediaCandidates(candidates: Array<{ job_id: string; project_id: string; created_at: string; producer: MediaProducer }>):
+    { readonly job_id: string; readonly producer: MediaProducer } | undefined {
+    const lastClaim = this.#mediaProjectLastClaim();
+    const byProject = new Map<string, typeof candidates>();
+    for (const item of candidates) {
+      const list = byProject.get(item.project_id) ?? [];
+      list.push(item);
+      byProject.set(item.project_id, list);
+    }
+    const projects = [...byProject.keys()].sort((a, b) => {
+      const left = lastClaim.get(a) ?? null;
+      const right = lastClaim.get(b) ?? null;
+      if (left === null && right === null) return a < b ? -1 : a > b ? 1 : 0;
+      if (left === null) return -1;
+      if (right === null) return 1;
+      if (left !== right) return left < right ? -1 : 1;
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    for (const project of projects) {
+      const list = byProject.get(project)!;
+      list.sort((x, y) => {
+        if (x.created_at !== y.created_at) return x.created_at < y.created_at ? -1 : 1;
+        return x.job_id < y.job_id ? -1 : x.job_id > y.job_id ? 1 : 0;
+      });
+      const first = list[0];
+      if (first !== undefined) return { job_id: first.job_id, producer: first.producer };
+    }
+    return undefined;
+  }
+
+  /**
+   * When each project last took a media job, from the durable claim events.
+   *
+   * The `running` event is written inside the same transaction as the lease, so it is the
+   * record of a claim that actually happened. Its `event_id` is the durable insertion
+   * order of this database: a timestamp is not, because two claims can share a
+   * millisecond and a clock can move backwards.
+   */
+  #mediaProjectLastClaim(): Map<string, number | null> {
+    const kinds = MEDIA_RESOURCE_KINDS.map(() => "?").join(",");
+    const rows = this.#db.prepare(`SELECT j.project_id AS project_id, MAX(e.event_id) AS last_claim
+      FROM job_event e JOIN job j ON j.job_id=e.job_id
+      WHERE e.type='running' AND j.kind IN (${kinds}) GROUP BY j.project_id`)
+      .all(...MEDIA_RESOURCE_KINDS) as Array<Record<string, unknown>>;
+    const claims = new Map<string, number | null>();
+    for (const row of rows) {
+      const last = row.last_claim === null || row.last_claim === undefined ? null : Number(row.last_claim);
+      claims.set(String(row.project_id), last);
+    }
+    return claims;
+  }
+
+  /** Whether this database has the named table. A producer's table may not exist yet. */
+  #tableExists(name: string): boolean {
+    return this.#db.prepare("SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name=?")
+      .get(name) !== undefined;
+  }
+
+  /**
    * Compare-and-set lease renewal.
    *
    * Every predicate matters and each one has bitten: `state='running'` so a terminal or
@@ -1439,11 +2273,23 @@ export class RevisionStore {
     links: { proposal_id?: string; comparison_id?: string; error_json?: string } = {}): void {
     // The result identifiers and the error live on the job so GET /api/jobs/:id keeps
     // returning exactly what the legacy in-memory store returned (AC-019).
+    //
+    // NL-011 · a terminal job holds NO lease. The lease is the one thing that says
+    // "this worker owns this job"; a job that can never move again has no owner. A
+    // terminal row that kept its lease looked busy to every reader that counts leases,
+    // and the reaper never saw it: `expiredLeases` only looks at `running` and
+    // `cancel_requested`, so a stale lease on a `failed` job was permanent.
+    // `cancel_requested` is NOT terminal: the worker that holds the lease still has to
+    // settle that cancellation, so its lease stays until it does.
+    const terminal = TERMINAL_JOB_STATES.has(state);
     this.#db.prepare(`UPDATE job SET state=?, terminal_reason=?, updated_at=?,
       proposal_id=COALESCE(?, proposal_id), comparison_id=COALESCE(?, comparison_id),
-      error_json=COALESCE(?, error_json) WHERE job_id=?`)
+      error_json=COALESCE(?, error_json),
+      lease_owner=CASE WHEN ? THEN NULL ELSE lease_owner END,
+      lease_expires_at=CASE WHEN ? THEN NULL ELSE lease_expires_at END
+      WHERE job_id=?`)
       .run(state, terminalReason, at, links.proposal_id ?? null, links.comparison_id ?? null,
-        links.error_json ?? null, jobId);
+        links.error_json ?? null, terminal ? 1 : 0, terminal ? 1 : 0, jobId);
   }
 
   /** Only a running job may be finalised; returns false when it moved on underneath us. */
@@ -1466,20 +2312,109 @@ export class RevisionStore {
     return Number(result.changes) === 1;
   }
 
+  /**
+   * NL-011-A2 · settle a proposal job and record its comparison in one transaction.
+   *
+   * The comparison is the job's result and the job's terminal state is the only thing
+   * that makes a result readable. Writing them apart leaves two windows that both end in
+   * a lie: a result that is readable while its job is still running, and a job that says
+   * `succeeded` while its result is missing. So both are written here, in one write
+   * transaction, and the result becomes readable exactly when the job is settled.
+   *
+   * Every predicate is checked against the row as it is at this moment, never against a
+   * value the caller read earlier:
+   *
+   * - `state='running'`: a cancelled, reclaimed or already terminal job is never revived;
+   * - `kind`: only a proposal job is settled by this method; every other kind keeps the
+   *   lifecycle its own settlement already had;
+   * - `lease_owner` and `attempt`: a superseded attempt or a foreign worker never wins;
+   * - `lease_expires_at > now`: an expired lease is not a lease.
+   *
+   * The clock starts *inside* the transaction, after the write lock is held. A lease that
+   * expired while this call was waiting for the lock is expired now, and the settlement
+   * is refused — which is the whole point of checking here rather than before.
+   */
+  settleProposalComparison(input: {
+    readonly jobId: string;
+    readonly owner: string;
+    readonly attempt: number;
+    readonly kind: string;
+    readonly comparisonId: string;
+    readonly receiptJson: string;
+    readonly costStatus: "unknown" | "known";
+    readonly terminalReason: string;
+    readonly message: string;
+  }): { applied: boolean; reason: string; event?: JobEventRecord } {
+    // The receipt is bounded. A result that does not fit is refused, never truncated: a
+    // truncated comparison is a different comparison, and publishing one under the same
+    // identifier would be a lie. The check is on the input, so it happens before the
+    // write lock is taken.
+    if (Buffer.byteLength(input.receiptJson, "utf8") > PROPOSAL_COMPARISON_RECEIPT_MAX_BYTES) {
+      return { applied: false, reason: "RECEIPT_TOO_LARGE" };
+    }
+    return this.atomic<{ applied: boolean; reason: string; event?: JobEventRecord }>(() => {
+      const now = new Date();
+      const row = this.#db.prepare(
+        "SELECT state, kind, lease_owner, attempt, lease_expires_at FROM job WHERE job_id=?")
+        .get(input.jobId) as Record<string, unknown> | undefined;
+      if (row === undefined) return { applied: false, reason: "JOB_MISSING" };
+      if (String(row.kind) !== input.kind) return { applied: false, reason: "KIND_MISMATCH" };
+      if (String(row.state) !== "running") return { applied: false, reason: "STATE_NOT_RUNNING" };
+      if (row.lease_owner === null || String(row.lease_owner) !== input.owner) {
+        return { applied: false, reason: "OWNER_MISMATCH" };
+      }
+      if (Number(row.attempt) !== input.attempt) return { applied: false, reason: "ATTEMPT_MISMATCH" };
+      const expiresAt = row.lease_expires_at === null || row.lease_expires_at === undefined
+        ? null : Number(row.lease_expires_at);
+      if (expiresAt === null || expiresAt <= now.getTime()) return { applied: false, reason: "LEASE_EXPIRED" };
+      const changed = this.#db.prepare(`UPDATE job SET state='succeeded', cost_status=?, provider_receipt_json=?,
+        terminal_reason=?, comparison_id=COALESCE(?, comparison_id), lease_owner=NULL, lease_expires_at=NULL,
+        updated_at=? WHERE job_id=? AND state='running' AND lease_owner=? AND attempt=? AND lease_expires_at>?`)
+        .run(input.costStatus, input.receiptJson, input.terminalReason, input.comparisonId,
+          now.toISOString(), input.jobId, input.owner, input.attempt, now.getTime());
+      if (Number(changed.changes) !== 1) return { applied: false, reason: "RACE_LOST" };
+      const event = this.appendJobEvent(input.jobId, "succeeded", now.toISOString(),
+        { message: input.message, comparison_id: input.comparisonId }, true);
+      return { applied: true, reason: "SETTLED", event };
+    });
+  }
+
+  /**
+   * The comparison a settled job recorded, or `undefined` when no settled job owns it.
+   *
+   * This is the durable read authority for a comparison. A row that carries another
+   * kind's receipt, or a receipt written by an older Host, carries no comparison and
+   * answers `undefined` — it never answers with a partial result.
+   */
+  readRecordedProposalComparison(comparisonId: string): unknown | undefined {
+    const row = this.#db.prepare(
+      "SELECT provider_receipt_json FROM job WHERE comparison_id=? AND state='succeeded' ORDER BY updated_at DESC, rowid DESC LIMIT 1")
+      .get(comparisonId) as { provider_receipt_json?: unknown } | undefined;
+    if (row === undefined) return undefined;
+    const raw = row.provider_receipt_json;
+    if (typeof raw !== "string") return undefined;
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); } catch { return undefined; }
+    return proposalComparisonFromReceipt(parsed);
+  }
+
   quarantine(jobId: string, artifact: string, receipt: string, now = new Date()): void {
     this.#db.prepare(`UPDATE job SET quarantined_artifact_json=?, quarantined_receipt_json=?, updated_at=?
       WHERE job_id=?`).run(artifact, receipt, now.toISOString(), jobId);
   }
 
   appendJobEvent(jobId: string, type: JobState, at: string,
-    extra: { message?: string; proposal_id?: string; comparison_id?: string; error?: unknown } = {},
+    extra: { message?: string; proposal_id?: string; comparison_id?: string; error?: unknown;
+      /** NL-011-A4 · the budget in force when a media claim was taken. Durable, so a
+       * second Host process on the same database reads the same budget. */
+      media?: { readonly budget: number; readonly producer: string } } = {},
     withinTransaction = false): JobEventRecord {
     if (!withinTransaction) this.#db.exec("BEGIN IMMEDIATE");
     try {
       const next = Number((this.#db.prepare(
         "SELECT COALESCE(MAX(seq), 0) + 1 AS next FROM job_event WHERE job_id=?").get(jobId) as { next: number }).next);
       const payload = { message: extra.message, proposal_id: extra.proposal_id,
-        comparison_id: extra.comparison_id, error: extra.error };
+        comparison_id: extra.comparison_id, error: extra.error, media: extra.media };
       const result = this.#db.prepare(
         "INSERT INTO job_event(job_id, seq, type, payload_json, created_at) VALUES(?,?,?,?,?)")
         .run(jobId, next, type, JSON.stringify(payload), at);

@@ -1,0 +1,29 @@
+[
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "corepack",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--config",
+      "vitest.config.ts",
+      "tests/agent-driven/integration/created-preview-publication.test.ts",
+      "-t",
+      "persists a real renderer timeout"
+    ],
+    "exit": 1,
+    "sha256": "da80fa17ed678933be17300c6fc93d48fc6af9c4088738b544b830942ec608ac"
+  }
+]

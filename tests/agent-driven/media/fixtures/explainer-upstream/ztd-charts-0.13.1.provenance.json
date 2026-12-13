@@ -1,0 +1,12 @@
+{
+  "generator": "official ztd-charts/server.renderSpecToSVG",
+  "package_version": "0.13.1",
+  "package_integrity": "sha512-WtyYW2ooE+e61mi9Xo+FqnK1dhik67IFzreDKlbeuIsUOcwCO7qIMa3utJYaV8O4iL7pYV7iymsBNvBpFARz5A==",
+  "reviewed_upstream_commit": "01dc108a8904d2852220e9a6a922c9e857176926",
+  "package_gitHead": "NOT_PRESENT_IN_REGISTRY_METADATA_NOT_CLAIMED_IDENTICAL_BUILD",
+  "svg_sha256": "12161657b32114e3f0e90a3cd0efeec2df7c2d12006d72dd7dad9f036f26c377",
+  "input_spec": "docs/execution/nl-004-compat/ztd-spec.json in canonical docs repo",
+  "wire_backend": "ztd_charts",
+  "license": "MIT",
+  "scope": "static actual official SVG; no production dynamic path proven"
+}

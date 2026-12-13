@@ -1,0 +1,91 @@
+# 02 · 当前实现与目标架构
+
+## 1 架构主张
+
+**外部 Agent 决定“讲什么、怎样讲”；Narralens Host 提供本机视频工作能力；OpenFilm 原生工程是唯一成片时间线；ProjectCoordinator 是唯一正式工程写入口；NativeRenderer 是唯一正式渲染出口。** Skill-Lib 负责方法与配方路由，不拥有工程状态、Job 生命周期或最终媒体。
+
+目标系统是现有 Host/Coordinator/OpenFilm 生产底座上的增量演进，不是重写成“Agent 平台”、不在浏览器中造一套独立剪辑器，也不为每项开源 Skill 增设渲染系统。
+
+## 2 当前代码实体与运行边界（现状快照）
+
+现有只读代码地图来自 `docs/design/nl-004-realignment/CURRENT_CODE_MAP.md`，其源码根为 `Narralens-agents/main-integration`；该地图的观察时间为 2026-12-03，以下状态是需要在实现票前以当前工作树复核的事实底稿，不把它伪装为本轮最新运行观测。
+
+| 层 | 真实实现实体 | 已证实责任/边界 | 当前状态 |
+|---|---|---|---|
+| Brief | `src/host/creative/conversation-brief-import.ts`, `creative-service.ts` | 导入/读回结构化包和确认；导入不等于自动创建工程/生产/采用 | 已有但能力边界需维持 |
+| 固定业务流程 | `src/host/creative/execution-profile.ts`, `fixed-workflow-service.ts` | `personal-research-film` 固定流程：内容、首章、章节、交付；有 opt-in 条件和固定状态机 | 条件启用；不能宣称任意 DAG/动态跳过已支持 |
+| Task / Job | `created-task-application.ts`, `created-task-store.ts`, `created-task-worker.ts` | 复用现有 PersistentJobStore/Job 表，无第二 Job DB；完成任务不等于工程已提交 | 已有接缝；生产能力需逐场景核验 |
+| Draft/Scene | `native-draft-plan.ts`, `explainer-scene-compiler.ts`, `native-draft-assembler.ts` | 验证 story/scene/素材，编译受限 SVG/HTML，再组装 OpenFilm 原生草稿 | 已有子集，不等于图形通用/外部程序已接入 |
+| 正式写入口 | `created-source-adoption-service.ts`, `src/host/projects/project-coordinator.ts` | prepared proof/审批/锁/base 校验后通过 Coordinator transaction/revision 受控写入 | 唯一写入权威；不可旁路 |
+| 生产状态存储 | Job/Revision/History/Snapshot stores | 记录任务、修订、历史和渲染快照 | 继续复用；不创建平行状态 DB |
+| 原生时间线 | OpenFilm `film.html` 与资产目录 | 唯一正式工程源和原生时间线；内层 SVG 可编辑不等于 GUI 每层都是独立剪辑片段 | 已有底座，编辑边界要在 UI 如实呈现 |
+| 渲染 | `created-render-processor.ts`, `render-snapshot.ts`, `native-renderer.ts` | 从固定 snapshot 调用现有 NativeRenderer / Chromium / ffmpeg，再走 QC/delivery | 唯一正式渲染链 |
+| 工作台 | `src/app/m5/M5Panel.tsx`, `src/app/agent-workbench-client.ts`, `WorkflowTopBar` 等 | 观察工作流与 Native loaded/version；系统面板当前主要读取 health | 有首批真实组件；完整模型加载/服务操作闭环未证 |
+| 开源/AI视觉 | `docs/execution/nl-004-skill-lib`、受限编译器、固定 Comfy 盘点结果 | 有研究、选择性 recipe/SVG/图层试验；生成模型输出仍需作为候选 | 部分来源/适配候选，不是整库接入 |
+
+**阅读限制：** 代码地图/历史回执能证明某时刻的源码和证据范围，不证明当前运行服务、统一测试或最新 production HEAD。正式实施票需写明 `source-before` 的确切 repo/worktree/HEAD/hash，并复验关键消费者。
+
+## 3 目标分层与实体
+
+| 层 | 目标实体 | 责任 | 写入/数据权威 |
+|---|---|---|---|
+| 创作交互 | 外部 Chat AI + `skills/narralens/SKILL.md` | 对话分解、问题澄清、立场/受众/大纲/表达协作，交付标准化 brief | 对话结果按用户授权进入 intake，不直接写工程 |
+| 工具接口 | MCP `ToolRegistry` / `ResourceRegistry` 与现有 Host Application Services | 发现工具、读取上下文、创建任务、查询状态、请求候选准备/应用 | MCP 是 façade；业务规则仍在 Host |
+| 任务/产物 | `CreativeTask`, `ArtifactRevision`, `WorkflowCheckpoint`（缺项时增量补齐） | 持久化创作阶段、输入/输出版本、等待原因和下游依赖，支持重启/恢复 | 优先扩展既有 Job/Revision 语义；不能新建第二 Job DB |
+| 内容/导演数据 | `Outline`, `NarrationSegment`, `ShotPlan`, `VisualPlan`, `ClaimRef`, `SourceRef` | 章节目的、旁白、镜头任务、解释意图、数据来源和媒体引用 | 结构化版本可读回；事实与用户观点有来源分类 |
+| 视觉 Skill-Lib | `VisualRouter`, `RecipeRegistry`, `StyleProfile`, `VisualPlanSchema` | 根据解释任务选择动态图表、因果关系、手绘概念、档案/实拍语法；保存来源/许可/版本 | Skill/Recipe 不持有正式工程写权，不生成可信事实数据 |
+| 视觉编译 | 现有 `ExplainerSceneCompiler` + `NativeDraftAssembler` + 经批准的 adapter | recipe/spec 转成可编辑 SVG/HTML/frame(t) 场景并装配原生工程 | 产出是候选草稿，仍走 PreparedDraftVerifier |
+| 资产服务 | `AssetPlanService` / Source & Rights ledger / Voice/Subtitles/Comfy adapters | 分批检索、获取或本地生成媒体；记录许可、hash、模型/模板与成本 | Asset Registry/rights 是源，候选与已采用分开 |
+| 工程控制 | 现有 `ProjectCoordinator`, Impact/Lock/Approval/History/Revision | 评估差异、验证锁/批准/base、单事务提交、历史恢复 | 唯一正式源写入口 |
+| 工程/持久化 | OpenFilm project + Job/Revision/Journal/Snapshot/Outbox | 保存时间线、运行任务、快照和交付引用 | 使用现有持久化与事务 |
+| 渲染交付 | `NativeRenderer`, QC, Delivery manifest | 只渲染 committed snapshot，执行媒体检测、字幕/音轨/哈希与可下载交付 | 唯一最终渲染系统 |
+| 用户观察 | `WorkflowTopBar`, `TaskInspector`, `SystemControlPanel`, `ReviewWorkspace` | 同源展示阶段状态、任务细节、服务健康、候选预览和定点反馈 | 页面是读模型；修改动作走受控 Host 命令 |
+
+上表中无路径或代码证据的目标实体以 **待实现** 处理，不得因为其已出现在设计图上就报告“已完成”。
+
+## 4 目标数据/控制流
+
+1. 聊天包 → Brief validator → Intake（保留原始内容 hash、来源、决策和未核验态）。
+2. Agent 读 context 和启发问题 → 用户回答/跳过 → 形成 Outline/Narration/Claim/Source contract。
+3. VisualRouter 先读旁白意图、Claim/数据表和章节上下文，再选 Recipe；不是先决定“套哪张图”。
+4. AssetPlan 按章节缺口提出真实素材/已验证本地 workflow 候选，Rights/Provenance 检查后才准许进入 Candidate Asset。
+5. NativeDraftAssembler + SceneCompiler 产出 candidate；Verifier 在最后真实消费者入口复建并绑定 snapshot/base/rights/版本。
+6. 创作者工作台呈现候选和影响；批准后 `ProjectCoordinator` 受锁和版本检查执行一次正式提交。
+7. committed OpenFilm snapshot → NativeRenderer → QC → Delivery manifest；工程重开后再导出可重现相同状态。
+8. 用户意见以章/镜/时间区间锚点记录为反馈；有结构变化时重定位或明确 orphan；按依赖关系只重算受影响产物。
+
+## 5 架构不变量
+
+- 最终片只由 NativeRenderer 渲染；ComfyUI/开源项目只产候选媒体或源结构，不成为 final renderer。
+- OpenFilm 是唯一最终时间线；所有图层场景映射要保留可编辑源和稳定 `scene_id`/媒体引用。
+- ProjectCoordinator 是唯一正式工程写入口；Host route、MCP、工作台、外部 Agent 均不得直接覆写 film、pointer、revision 或跳过 locks/impact。
+- 持久 Job、状态机、History、Snapshot、outbox继续复用；允许扩字段/投影但不造同义第二份真源。
+- Skill-Lib 是版本化方法和模板存储，不是运行状态源。Recipe 的成功由真实调用、原生装配、重新打开及渲染证据证明。
+- 图片生成模型不能生成权威数字、坐标轴或精确标签。精确数据文字来自原生/HTML/SVG 文本层。
+- 真实服务未探测、状态过期、失败、待人工处理均显示为对应事实，不用模拟“运行中/通过”。
+- 网络、GPU、成本、权利和媒体体量按单独授权门；此设计不批准自动下载、重渲或付费调用。
+
+## 6 重大架构风险与治理
+
+| 风险 | 会导致什么 | 设计防线 / 验收 |
+|---|---|---|
+| 目标图实体与当前代码混淆 | 设计图被误读成已实现 | 图节点标状态；追踪表给路径/证据和“现状不保证” |
+| Skill 各自带渲染器/时间线 | 工程不可重开、版本不一致 | 全部采用 Recipe Adapter → 原 Compiler/Assembler → Coordinator |
+| Agent 直接写原生工程 | 绕过锁、history、用户批准 | 只通过 MCP→Host→Coordinator；不可信路径写负向测试 |
+| Task 和 Job 状态重复 | 丢失/冲突/恢复错误 | 使用既有 Job Store，新增领域表只作有明确 owner 的 projection |
+| 数据/图像生成失真 | 观众把 AI 图当事实 | Claim/source 绑定、数据注入模板、静音/缩小 QA、来源核验 |
+| 长片重渲过多 | 资源耗尽与高返工成本 | 依赖图、局部 stale/re-render、阶段限制重型任务单写 |
+| 封面或素材版权不明 | 无法安全使用/交付 | source/rights ledger 与授权检查纳入候选 Adopt 门 |
+| 人工反馈锚点漂移 | 修改错镜头或意见失效 | stable scene/shot IDs、revision 校验、显式 orphan/重定位 |
+
+## 7 技术路线和开源复用决策
+
+优先复用 Narralens 已有 `ExplainerSceneCompiler`、SVG/HTML frame bridge、OpenFilm、NativeRenderer、Coordinator、现有 workflow/job/asset/rights 设施。外部项目只按 `04_VISUAL_STYLE_AND_COVER_SPEC.md` 逐项盘点、固定 commit、许可/依赖/模型/素材核查，再决定以下类别之一：方法借鉴、独立 recipe adapter、有限代码复用或拒绝集成。
+
+不因流行度直接纳入。DataMagic/ztd/Archify/Excalidraw/Shotcraft/Dashi/Xilo/Stickman 等分别服务数据配方、关系图、流程/机制图、手绘、镜头语法或单一美术风格；在代码入口、运行环境、数据/源码保真、许可证或维护成本不匹配时只借方法。
+
+## 8 组件级设计和执行映射
+
+系统级主拓扑不能替代模块与合同细化。组件 ID C01–C12、输入/输出、状态、唯一 owner、关键模块合同和 NL 依赖见 [09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md](09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md)。Draw.io 第 7 页把这些模块放入层次和真实交互边；第 8 页将 NL-011/013/014 阻塞定位到架构合同，并把 MAIN、ClaudeCode、独立复核与用户的计划/实现职责连接到相应实体。
+
+上述交付采用扩充后的 `architecture-delivery-map` Skill 规则。工作窗口未有 Orca 派发/接受回执时必须标 `unknown/unassigned`；历史 code map/checkout 有变化时，派发前重新核验路径和 source-before SHA。颜色只作冗余状态编码，所有实现/计划状态均须有文字和证据路径。

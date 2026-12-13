@@ -205,7 +205,7 @@ describe("A-MCP stdio façade", () => {
     try {
       const tools = await client.listTools();
       expect(tools.tools.map((tool) => tool.name).sort()).toEqual(exposedToolNames().slice().sort());
-      expect(tools.tools).toHaveLength(24);
+      expect(tools.tools).toHaveLength(26);
 
       // Four of the five FROZEN registered resources are templates. The fifth is
       // concrete and is listed as a resource, not as a template. The reviewed adjunct

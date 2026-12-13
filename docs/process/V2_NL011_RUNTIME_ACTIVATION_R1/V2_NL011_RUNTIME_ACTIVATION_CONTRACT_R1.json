@@ -1,0 +1,202 @@
+{
+  "format": "narralens.nl011-runtime-activation-contract@1",
+  "state": "CANDIDATE_AWAITING_MAIN_FREEZE_NOT_AN_AUTHORIZATION",
+  "purpose": "NL-011 **正式入口替换合同**：本件是 A-1 / A-2 具名授权可以**引用**的唯一载体。它点名新入口、gate、合同、模板、验证器及其字节摘要，给出**实际命令**、EVID 归属与 T-03 顺序，并把旧 R7 的 N-00a…N-00d / N-10 映射到 SRC-00 / SRC-01 / SRC-02 与新增的 N-GATE，同时写明 N-GATE 与下游 PLAN-BASE 的约束。它**替代**上一票那份仍指向旧四件的替换契约；**不改写** R7/R8/R9 历史，也不构成运行窗口的授权。",
+  "produced_by": {
+    "role": "ClaudeCode worker (candidate + offline verification)",
+    "task_id": "task_a6d19c363e69",
+    "dispatch_id": "ctx_1c8735670813",
+    "produced_at_local": "2026-12-14T01:17:09+08:00"
+  },
+  "supersedes": {
+    "contract": "docs/process/V2_NL011_EXECUTION_ENTRY_R1/EXECUTION_ENTRY_REPLACEMENT_CONTRACT_R1.json",
+    "sha256": "3cf00ef14dd30e40badee5a600c87d6e4a5606b9a56083b2e5f841e7352173a8",
+    "why": "它的 entry_contract 指向**旧四件**（source_check_entry.mjs@01a2b075…、verify_source_lock.r2.mjs@1106c118…、EXECUTION_SOURCE_TEMPLATE_R1.json@281d58eb…、CLOSURE_MANIFEST_CANDIDATE_R1.json@26ae65b5…），而实际执行的是 **v2 四件**；且其中 **N-GATE 出现 0 次** ⇒ 按它签发的授权会写错字节，账本里也没有那道门。该件保持原字节不动（历史），由本件取代其**授权载体**地位。",
+    "frozen_candidate_review": {
+      "path": "docs/process/V2_NL011_RUNTIME_WIRING_INDEPENDENT_REVIEW_R1.md",
+      "sha256": "5be2901ba66604f6819042a2f53210a078acc893359acbcfdd3b74e7e60264ee",
+      "findings_addressed_here": [
+        "MAJOR-1 授权载体指向旧四件且账本无 N-GATE",
+        "MAJOR-2 N-GATE 的 --contract 可缺省",
+        "MINOR-2 新模板未复述 T-03 出处链",
+        "MINOR-1 共享身份模块头注释的受审覆盖面表述过宽（本件逐文件更正，文件本身在冻结集内不动）"
+      ]
+    }
+  },
+  "frozen_items": {
+    "count": 15,
+    "freeze_file": "docs/process/V2_NL011_RUNTIME_WIRING_FREEZE_R1.sha256",
+    "note": "已冻结的 15 件与全部历史材料**逐字节未动**；本激活包只**新增**目录内的文件。"
+  },
+  "named_components": {
+    "entry": {
+      "path": "docs/process/V2_NL011_RUNTIME_WIRING_R1/source_check_entry.v2.mjs",
+      "sha256": "bd98b2dd5fb2eeefdc0f6ffb78b819c822dd5daf26114a65a40b513c02c78f4e",
+      "role": "按 stage 校验一根：解析一次、加载前核对冻结字节、调用验证器、打印绑定行"
+    },
+    "gate": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/n_branch_gate.v3.mjs",
+      "sha256": "ab6d0996ad46a3fee8cce6e5c8d4d700a04e5434e1d6a0e5e4b33e2cce2a9ddd",
+      "role": "N 分支的门：读 SRC-00/01/02 三联，逐项对冻结权威核对，给出 PASS/STOP 与下游约束"
+    },
+    "contract": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/SOURCE_LOCK_ROOT_CONTRACT_R1.json",
+      "sha256": "506b036fa164b456712cb7b60a470a5d753ceb75b59a894664fd988a6246aa91",
+      "role": "每根预期子集合同（83/56/66）；**由 gate 从同目录固定加载**，不接受参数指向",
+      "note": "与 docs/process/V2_NL011_RUNTIME_WIRING_R1/ 下的同名文件**逐字节相同**"
+    },
+    "template": {
+      "path": "docs/process/V2_NL011_RUNTIME_WIRING_R1/SOURCE_LOCK_TEMPLATE_R1.json",
+      "sha256": "f7c7ba59007ccd42eaac416fc699917cd9a16e2e6e2704dd18bbdefe1ce5cf12",
+      "role": "绑定合同（路径 + 文件 SHA + 内容摘要）；不含行与行数"
+    },
+    "verifier": {
+      "path": "docs/process/V2_NL011_RUNTIME_WIRING_R1/verify_source_lock.v2.mjs",
+      "sha256": "e1739496b56f3a8d01ded411c57c235265546b72d90b7cb879fc58b8ee9b4956",
+      "role": "每根验证器：按该根的预期子集判定，fail closed"
+    },
+    "implementation_items": {
+      "nl011-v2-freeze.ts": "372d103a02525ac455ebbe1bb4ba71868f1c62f44519ae901cab64ff848497d0",
+      "nl011-v2-materialize-fix-identity.ts": "c61bfca5152c2b773b0a0db0011f7de78b5082f9239cf8319ad27d8c13be8b0d",
+      "nl011-v2-materialize-host-driver.ts": "b12789db067f55ad9c99c7089632521f428c5a08ffd1511efbf215e56c0e6664",
+      "nl011-v2-materialize-host-prepare.ts": "fd10c6a9b24458da8dc71cb1bf00d862013337e9136a02af7c496de00ae60fbe",
+      "note": "实施树的四件（复制名单、共享身份权威、driver、prepare）在本票**只读**；它们的摘要登记在此，供授权引用。"
+    }
+  },
+  "variables": {
+    "$CHECKOUT": "集成工作树的绝对路径（A-1 绑定）",
+    "$NODE_BIN": "**T-03 已采集**的 Node 绝对路径；一切调用都用它，**不得**用 PATH 里的 node",
+    "$SHA256SUM_BIN": "**T-07 已采集**的 sha256sum 绝对路径",
+    "$EVID": "本轮唯一的证据根（Orca 在首条 shell 命令前提供）；三联写入 $EVID/steps/",
+    "$ENTRY_FILE": "本合同的 named_components.entry.path",
+    "$GATE_FILE": "本合同的 named_components.gate.path",
+    "$CONTRACT_FILE": "**不需要**：gate 从自己的目录固定加载 named_components.contract.file",
+    "$SOURCE_ROOT": "checkout 根（被复制的集成树）",
+    "$CAND/repo": "A-2 产出的候选根",
+    "$PREP/repo": "A-2 产出的准备根"
+  },
+  "ordering": {
+    "sequence": [
+      "W-0 证据 bootstrap",
+      "ENV-01…ENV-21 / T-01…T-21 身份采集（T-03 给出 NODE_BIN，T-07 给出 SHA256SUM_BIN）",
+      "SRC-00-pre 入口自身字节核对",
+      "SRC-00 checkout 根校验（A-1 只读窗内，读源码树之前）",
+      "A-2 产出 CAND 与 PREP（**产物需重冻**：PREP 的字节闭包变了）",
+      "SRC-01 CAND 根校验",
+      "SRC-02 PREP 根校验",
+      "N-GATE 三联消费",
+      "PLAN-BASE（仅当 N-GATE exit 0）"
+    ],
+    "t03_note": "SRC-00 及其前置在 **ENV/T 采集之后**执行（NODE_BIN 取自 T-03、SHA256SUM_BIN 取自 T-07）；**N-11 / N-12 / T-22 是 A-2 调用链的证据，不得作 A-1 前置**；它们保持原样。",
+    "a1_note": "SRC-00/SRC-00-pre 属 A-1 只读观察窗；它们**不是** ENV/T 采集的前置，也不早于它",
+    "a2_note": "SRC-01/SRC-02 属 A-2 之后的闭包核对；A-2 的候选/准备产物**需要重冻**"
+  },
+  "commands": {
+    "SRC-00-pre": "run_step SRC-00-pre \"$CHECKOUT\" \"$SHA256SUM_BIN\" -- \"$ENTRY_FILE\"",
+    "SRC-00": "run_step SRC-00 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
+    "SRC-01": "run_step SRC-01 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"",
+    "SRC-02": "run_step SRC-02 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+    "N-GATE": "run_step N-GATE \"$CHECKOUT\" \"$NODE_BIN\" \"$GATE_FILE\" --evid \"$EVID\" --checkout \"$SOURCE_ROOT\" --cand \"$CAND/repo\" --prep \"$PREP/repo\"",
+    "PLAN-BASE": "run_step PLAN-BASE \"$PREP/repo\" plan_driver PLAN-BASE",
+    "note": "R7 的 run_step 是 `run_step <ID> <CWD> <cmd...>`（shift 2 后直接执行 \"$@\"）：**CWD 与命令之间不插单独的 `--`**；上面 SRC-00-pre 里的 `--` 是 **sha256sum 自己的**参数分隔符。"
+  },
+  "replaced_commands": [
+    {
+      "old_id": "N-00a",
+      "old": "复制 R7 那份 28 行模板",
+      "new_id": "SRC-00",
+      "when": "A-1 窗内，ENV/T 之后"
+    },
+    {
+      "old_id": "N-00b",
+      "old": "把模板 SHA 写死为常量",
+      "new_id": "SRC-00",
+      "when": "同上"
+    },
+    {
+      "old_id": "N-00c",
+      "old": "建执行锁并断言 len(files)==28（行数写死）",
+      "new_id": "SRC-00",
+      "when": "同上"
+    },
+    {
+      "old_id": "N-00d",
+      "old": "对生成的 source-lock.json 取摘要并手工传递",
+      "new_id": "SRC-00 / SRC-01 / SRC-02",
+      "when": "每阶段各一次"
+    },
+    {
+      "old_id": "N-10",
+      "old": "一次调用要求三根同时存在且 len(paths)==28",
+      "new_id": "SRC-01 / SRC-02",
+      "when": "A-2 之后，E-01 先于 E-02"
+    },
+    {
+      "old_id": "（新增）",
+      "old": "账本里没有这道门",
+      "new_id": "N-GATE",
+      "when": "SRC-02 之后、PLAN-BASE 之前"
+    }
+  ],
+  "retained_commands": [
+    {
+      "id": "N-01…N-10（除被替换者外）",
+      "note": "R7 的 N 分支其余门保持原样，不在本合同的替换范围内"
+    },
+    {
+      "id": "N-11",
+      "note": "有效 Node 解析（**A-2 链证据**，不得作 A-1 前置）"
+    },
+    {
+      "id": "N-12",
+      "note": "capture_tool T-22（A-2 链证据）"
+    },
+    {
+      "id": "N-13",
+      "note": "ACTION/PLAN 路径闭包"
+    }
+  ],
+  "downstream_constraint": {
+    "rule": "**PLAN-BASE 只有在 N-GATE 退出码为 0 时才可运行**；N-GATE 非零 ⇒ 整轮作废，下游一条都不跑",
+    "enforced_by": [
+      "账本顺序：N-GATE 落在 SRC-02 与 PLAN-BASE 之间",
+      "gate 的输出行 `\"downstream\": \"PLAN-BASE may run only when this gate exits 0\"`",
+      "离线集成用例：用 R7 原样的 run_step 跑正负两支，负支断言 PLAN-BASE 连 exit 文件都没有"
+    ],
+    "not_a_state_machine": "N-GATE 只是证据消费规则：只读三联、只给 PASS/STOP，不发明门、不授权、不起第二套状态"
+  },
+  "expected_sets": {
+    "checkout": 83,
+    "cand": 56,
+    "prep": 66,
+    "authority": "named_components.contract（每根的写明子集，由真实复制范围导出，由合同内容摘要绑定）",
+    "source_only": "合同的 source_only 逐条给出理由与出处；**不**复制进 CAND/PREP 以让校验变绿"
+  },
+  "authorization_boundaries": {
+    "unchanged": "A-1 → A-2 → A-3 → A-4 → A-5 的顺序、RES-01（G-03）、G-01/G-04/G-05/G-06/G-07/G-08 的产出点、EVID 唯一根与三联规则",
+    "this_contract_grants": "**什么都不授予**：它是一份可被**引用**的替换合同，不是运行授权",
+    "preconditions_before_any_use": [
+      "MAIN 具名签发 RES-01",
+      "MAIN 具名签发 A-1 只读观察授权",
+      "MAIN 冻结本合同（本件）与被点名的组件字节",
+      "A-2 产出的 CAND/PREP **已重冻**"
+    ],
+    "h5": "H5 与 Route B 保持未运行、未授权"
+  },
+  "provenance_correction": {
+    "subject": "src/host/agent-driven/.../nl011-v2-materialize-fix-identity.ts 的头注释",
+    "note": "该注释把两个文件的期望值都归给 R4 的受审复核，**覆盖面过宽**：R4 的 source-sha256.txt 列了 materialize-service.ts，却**没有**列 comparison-identity.ts。后者的 87e277d1… 出处是 **R7 §4.3 的只读观察值**（与树字节一致，但那次不是独立复核）。该文件在**冻结的 15 件**内，本票**不改它**；此处的逐文件出处即更正。",
+    "per_file": {
+      "src/host/materialize/materialize-service.ts": "R4 受审复核（NL011_TOOL_PROVENANCE_INTEGRATION_R4/source-sha256.txt，PASS B0/M0/m0）",
+      "src/host/materialize/comparison-identity.ts": "R7 §4.3 的只读观察值 + 树字节一致；**无**独立复核"
+    }
+  },
+  "prohibitions": [
+    "不得以本合同作为运行授权",
+    "不得修改 R7/R8/R9 历史与既有阶段状态",
+    "不得以旧四件的字节签发授权",
+    "不得省略或替换 gate 的合同（gate 自己固定加载并核对）",
+    "不得在 N-GATE 非零时进入 PLAN-BASE",
+    "不得把源码专属测试/记录复制进 CAND 或 PREP 以让校验变绿"
+  ]
+}

@@ -47,69 +47,13 @@
       ]
     },
     "Brief": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "topic": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 2000
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ShortFilmBrief"
         },
-        "audience": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "duration_seconds": {
-          "type": "integer",
-          "minimum": 60,
-          "maximum": 180
-        },
-        "tone": {
-          "type": "string",
-          "enum": [
-            "explanatory",
-            "documentary",
-            "tutorial"
-          ]
-        },
-        "local_asset_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-          },
-          "maxItems": 64
-        },
-        "narration_asset_id": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "concept_summary": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 1000
-        },
-        "content_brief": {
-          "$ref": "#/$defs/ContentBrief"
+        {
+          "$ref": "#/$defs/ResearchBrief"
         }
-      },
-      "required": [
-        "topic",
-        "audience",
-        "duration_seconds",
-        "tone",
-        "local_asset_ids",
-        "narration_asset_id",
-        "concept_summary",
-        "content_brief"
       ]
     },
     "IntakePut": {
@@ -554,6 +498,41 @@
         "paragraphs"
       ]
     },
+    "SubtitleCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cue_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "paragraph_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_frame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 108000
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "cue_id",
+        "paragraph_id",
+        "start_frame",
+        "end_frame",
+        "text"
+      ]
+    },
     "Storyboard": {
       "type": "object",
       "additionalProperties": false,
@@ -571,6 +550,22 @@
           },
           "maxItems": 128,
           "minItems": 1
+        },
+        "subtitle_cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SubtitleCue"
+          },
+          "maxItems": 512,
+          "minItems": 1
+        },
+        "explainer_scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExplainerScene"
+          },
+          "minItems": 1,
+          "maxItems": 32
         }
       },
       "required": [
@@ -680,6 +675,31 @@
         "input_refs"
       ]
     },
+    "CoverBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The frozen cover fact of a task, in its own strict version. Optional on TaskPrepare: a task without it is exactly the task it always was.",
+      "properties": {
+        "format": {
+          "const": "narralens.project-cover-binding@1"
+        },
+        "document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The canonical JSON of the frozen cover binding."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "The digest of the canonical JSON of the frozen cover binding."
+        }
+      },
+      "required": [
+        "format",
+        "document",
+        "digest"
+      ]
+    },
     "TaskPrepare": {
       "type": "object",
       "additionalProperties": false,
@@ -741,6 +761,10 @@
         "use_host_render_defaults": {
           "const": true,
           "description": "Personal V1 only: explicitly request the pinned Host configuration when render_spec is null. The Host materializes the full spec before original Task reservation."
+        },
+        "cover_binding": {
+          "$ref": "#/$defs/CoverBinding",
+          "description": "Optional. The frozen cover fact of this task, in its own strict version. Only the Host derives it from an accepted, trusted cover decision; the runtime consumes it and never reads the latest candidates."
         }
       },
       "required": [
@@ -1270,7 +1294,11 @@
         "contract_version": {
           "enum": [
             "cp-a0-r4",
-            "cp-a0-r4+personal-v1"
+            "cp-a0-r4+personal-v1",
+            "cp-a0-r4+research-intake-v1",
+            "cp-a0-r4+research-v1",
+            "cp-a0-r4+chapter-feedback-v1",
+            "cp-a0-r4+research-partition-v1"
           ]
         },
         "capabilities": {
@@ -3458,6 +3486,57 @@
             "status",
             "composition"
           ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "template_id": {
+              "const": "personal-research-film"
+            },
+            "template_version": {
+              "enum": [
+                1
+              ]
+            },
+            "execution_digest": {
+              "const": "1ea58843a3acd145b36adca1038fcece4c72e239ce5cd0a668da665a6464961c"
+            },
+            "stage_ids": {
+              "const": [
+                "definition",
+                "sample",
+                "first_chapter",
+                "chapters",
+                "delivery"
+              ]
+            },
+            "capability_ids": {
+              "const": [
+                "clip.prepare",
+                "snapshot.render",
+                "qc.inspect",
+                "delivery.package"
+              ]
+            },
+            "status": {
+              "enum": [
+                "published"
+              ]
+            },
+            "composition": {
+              "const": "fixed_research_v1"
+            }
+          },
+          "required": [
+            "template_id",
+            "template_version",
+            "execution_digest",
+            "stage_ids",
+            "capability_ids",
+            "status",
+            "composition"
+          ]
         }
       ]
     },
@@ -3642,6 +3721,97 @@
             "allow_external_write",
             "allow_runtime_mutation"
           ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "plan_version": {
+              "const": 1
+            },
+            "template_id": {
+              "const": "personal-research-film"
+            },
+            "template_version": {
+              "enum": [
+                1
+              ]
+            },
+            "execution_digest": {
+              "const": "1ea58843a3acd145b36adca1038fcece4c72e239ce5cd0a668da665a6464961c"
+            },
+            "input_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "content_type": {
+              "const": "chaptered_research"
+            },
+            "style_ref": {
+              "$ref": "#/$defs/Ref"
+            },
+            "capability_fingerprint": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "allowed_actions": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "clip.prepare",
+                  "snapshot.render",
+                  "qc.inspect",
+                  "delivery.package",
+                  "change.prepare",
+                  "change.apply"
+                ]
+              },
+              "maxItems": 1000
+            },
+            "allow_paid": {
+              "enum": [
+                false
+              ]
+            },
+            "allow_external_write": {
+              "enum": [
+                false
+              ]
+            },
+            "allow_runtime_mutation": {
+              "enum": [
+                false
+              ]
+            },
+            "research_inputs": {
+              "$ref": "#/$defs/ResearchInputs"
+            }
+          },
+          "required": [
+            "project_id",
+            "run_id",
+            "plan_version",
+            "template_id",
+            "template_version",
+            "execution_digest",
+            "input_digest",
+            "content_type",
+            "style_ref",
+            "capability_fingerprint",
+            "allowed_actions",
+            "allow_paid",
+            "allow_external_write",
+            "allow_runtime_mutation",
+            "research_inputs"
+          ]
         }
       ]
     },
@@ -3702,62 +3872,15 @@
       ]
     },
     "RunPrepare": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "meta": {
-          "$ref": "#/$defs/Meta"
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ShortFilmRunPrepare"
         },
-        "project_id": {
-          "type": "string",
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-        },
-        "intake_decision_id": {
-          "type": "string",
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-        },
-        "template_id": {
-          "enum": [
-            "local-short-film",
-            "personal-short-film"
-          ]
-        },
-        "template_version": {
-          "enum": [
-            1
-          ]
-        },
-        "input_refs": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Ref"
-          },
-          "maxItems": 1000
-        },
-        "input_digest": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "style_ref": {
-          "$ref": "#/$defs/Ref"
-        },
-        "content_type": {
-          "enum": [
-            "short_film"
-          ]
+        {
+          "$ref": "#/$defs/ResearchRunPrepare"
         }
-      },
-      "required": [
-        "meta",
-        "project_id",
-        "intake_decision_id",
-        "template_id",
-        "template_version",
-        "input_refs",
-        "input_digest",
-        "style_ref",
-        "content_type"
-      ]
+      ],
+      "type": "object"
     },
     "RunAuthorize": {
       "type": "object",
@@ -4097,6 +4220,32 @@
                 "properties": {
                   "template_id": {
                     "const": "personal-short-film"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "workflow": {
+                "properties": {
+                  "template_id": {
+                    "const": "personal-research-film"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "properties": {
+                  "template_id": {
+                    "const": "personal-research-film"
                   }
                 },
                 "type": "object"
@@ -5481,6 +5630,2338 @@
         "deferred",
         "fixedWorkflow",
         "errorMapping"
+      ]
+    },
+    "ShortFilmBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 180
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "explanatory",
+            "documentary",
+            "tutorial"
+          ]
+        },
+        "local_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "maxItems": 64
+        },
+        "narration_asset_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "concept_summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "content_brief": {
+          "$ref": "#/$defs/ContentBrief"
+        }
+      },
+      "required": [
+        "topic",
+        "audience",
+        "duration_seconds",
+        "tone",
+        "local_asset_ids",
+        "narration_asset_id",
+        "concept_summary",
+        "content_brief"
+      ]
+    },
+    "ConversationVideoBrief": {
+      "title": "ConversationVideoBrief@1 — NL-001 handoff data, not a production authorization",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "title",
+        "intent",
+        "user_voice",
+        "materials",
+        "decisions",
+        "constraints",
+        "draft",
+        "open_questions",
+        "coverage"
+      ],
+      "properties": {
+        "format": {
+          "const": "narralens.conversation-video-brief@1"
+        },
+        "title": {
+          "$ref": "#/$defs/ConversationMaybeText"
+        },
+        "intent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "central_question",
+            "audience",
+            "takeaway",
+            "tone",
+            "target_duration_seconds"
+          ],
+          "properties": {
+            "central_question": {
+              "$ref": "#/$defs/ConversationMaybeText"
+            },
+            "audience": {
+              "$ref": "#/$defs/ConversationMaybeText"
+            },
+            "takeaway": {
+              "$ref": "#/$defs/ConversationMaybeText"
+            },
+            "tone": {
+              "$ref": "#/$defs/ConversationMaybeText"
+            },
+            "target_duration_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 86400
+            }
+          }
+        },
+        "user_voice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "positions",
+            "experiences",
+            "keep_phrases"
+          ],
+          "properties": {
+            "positions": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/ConversationUserStatement"
+              }
+            },
+            "experiences": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/ConversationUserStatement"
+              }
+            },
+            "keep_phrases": {
+              "$ref": "#/$defs/ConversationTexts"
+            }
+          }
+        },
+        "materials": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text",
+              "origin",
+              "kind",
+              "verification",
+              "source_urls",
+              "conversation_evidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^m-[0-9]{3}$"
+              },
+              "text": {
+                "$ref": "#/$defs/ConversationText"
+              },
+              "origin": {
+                "enum": [
+                  "user",
+                  "assistant",
+                  "external"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "fact",
+                  "opinion",
+                  "example",
+                  "source_excerpt",
+                  "hypothesis"
+                ]
+              },
+              "verification": {
+                "enum": [
+                  "unverified",
+                  "source_provided"
+                ]
+              },
+              "source_urls": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "pattern": "^https?://[^\\s]+$"
+                }
+              },
+              "conversation_evidence": {
+                "$ref": "#/$defs/ConversationMaybeText"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verification": {
+                      "const": "source_provided"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "source_urls": {
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "status",
+              "conversation_evidence"
+            ],
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/ConversationText"
+              },
+              "status": {
+                "enum": [
+                  "user_confirmed",
+                  "proposed",
+                  "unresolved"
+                ]
+              },
+              "conversation_evidence": {
+                "$ref": "#/$defs/ConversationMaybeText"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "user_confirmed"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "conversation_evidence": {
+                      "$ref": "#/$defs/ConversationText"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "must_keep",
+            "must_avoid",
+            "visual_preferences",
+            "voice_intent"
+          ],
+          "properties": {
+            "must_keep": {
+              "$ref": "#/$defs/ConversationTexts"
+            },
+            "must_avoid": {
+              "$ref": "#/$defs/ConversationTexts"
+            },
+            "visual_preferences": {
+              "$ref": "#/$defs/ConversationTexts"
+            },
+            "voice_intent": {
+              "$ref": "#/$defs/ConversationMaybeText"
+            }
+          }
+        },
+        "draft": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outline",
+            "script"
+          ],
+          "properties": {
+            "outline": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "heading",
+                  "point",
+                  "material_ids"
+                ],
+                "properties": {
+                  "heading": {
+                    "$ref": "#/$defs/ConversationText"
+                  },
+                  "point": {
+                    "$ref": "#/$defs/ConversationText"
+                  },
+                  "material_ids": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^m-[0-9]{3}$"
+                    }
+                  }
+                }
+              }
+            },
+            "script": {
+              "$ref": "#/$defs/ConversationMaybeText"
+            }
+          }
+        },
+        "open_questions": {
+          "$ref": "#/$defs/ConversationTexts"
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "limitations",
+            "omitted_private_details"
+          ],
+          "properties": {
+            "scope": {
+              "const": "visible_conversation_only"
+            },
+            "limitations": {
+              "$ref": "#/$defs/ConversationTexts"
+            },
+            "omitted_private_details": {
+              "$ref": "#/$defs/ConversationTexts"
+            }
+          }
+        }
+      }
+    },
+    "ResearchBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "explanatory",
+            "documentary",
+            "tutorial"
+          ]
+        },
+        "local_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "maxItems": 64
+        },
+        "narration_asset_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "concept_summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "content_brief": {
+          "$ref": "#/$defs/ContentBrief"
+        },
+        "intake_profile": {
+          "const": "chaptered_research"
+        },
+        "conversation_content": {
+          "$ref": "#/$defs/ConversationVideoBrief"
+        },
+        "conversation_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "topic",
+        "audience",
+        "duration_seconds",
+        "tone",
+        "local_asset_ids",
+        "narration_asset_id",
+        "concept_summary",
+        "content_brief",
+        "intake_profile",
+        "conversation_content",
+        "conversation_digest"
+      ]
+    },
+    "ConversationText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000,
+      "pattern": "\\S"
+    },
+    "ConversationMaybeText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConversationText"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ConversationTexts": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/ConversationText"
+      }
+    },
+    "ConversationUserStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "conversation_evidence"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/ConversationText"
+        },
+        "conversation_evidence": {
+          "$ref": "#/$defs/ConversationText"
+        }
+      }
+    },
+    "ShortFilmRunPrepare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "intake_decision_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "template_id": {
+          "enum": [
+            "local-short-film",
+            "personal-short-film"
+          ]
+        },
+        "template_version": {
+          "enum": [
+            1
+          ]
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 1000
+        },
+        "input_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "style_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "content_type": {
+          "enum": [
+            "short_film"
+          ]
+        }
+      },
+      "required": [
+        "meta",
+        "project_id",
+        "intake_decision_id",
+        "template_id",
+        "template_version",
+        "input_refs",
+        "input_digest",
+        "style_ref",
+        "content_type"
+      ]
+    },
+    "ResearchRunPrepare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "intake_decision_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "template_id": {
+          "const": "personal-research-film"
+        },
+        "template_version": {
+          "enum": [
+            1
+          ]
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 1000
+        },
+        "input_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "style_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "content_type": {
+          "const": "chaptered_research"
+        },
+        "research_inputs": {
+          "$ref": "#/$defs/ResearchInputs"
+        }
+      },
+      "required": [
+        "meta",
+        "project_id",
+        "intake_decision_id",
+        "template_id",
+        "template_version",
+        "input_refs",
+        "input_digest",
+        "style_ref",
+        "content_type",
+        "research_inputs"
+      ]
+    },
+    "ResearchStageInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "script_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "storyboard_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "narration_asset_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        }
+      },
+      "required": [
+        "script_ref",
+        "storyboard_ref",
+        "narration_asset_id"
+      ]
+    },
+    "ResearchChapterPartition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "narralens.chapter-partition@1"
+        },
+        "chapters": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "paragraph_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+                }
+              }
+            },
+            "required": [
+              "paragraph_ids"
+            ]
+          }
+        }
+      },
+      "required": [
+        "format",
+        "chapters"
+      ]
+    },
+    "ResearchInputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sample": {
+          "$ref": "#/$defs/ResearchStageInput"
+        },
+        "first_chapter": {
+          "$ref": "#/$defs/ResearchStageInput"
+        },
+        "chapters": {
+          "$ref": "#/$defs/ResearchStageInput"
+        },
+        "first_chapter_paragraph_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "chapter_partition": {
+          "$ref": "#/$defs/ResearchChapterPartition"
+        }
+      },
+      "required": [
+        "sample",
+        "first_chapter",
+        "chapters",
+        "first_chapter_paragraph_ids"
+      ]
+    },
+    "ExplainerRect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "rect"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 819200
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 819200
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 819200
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 819200
+        },
+        "fill": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "width",
+        "height",
+        "fill"
+      ]
+    },
+    "ExplainerText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 819200
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 819200
+        },
+        "font_size": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 24000
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "fill": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "anchor": {
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "font_size",
+        "text",
+        "fill",
+        "anchor"
+      ]
+    },
+    "ExplainerLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "polyline"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 819200
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 819200
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 256
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "stroke_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "kind",
+        "points",
+        "stroke",
+        "stroke_width"
+      ]
+    },
+    "ExplainerLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layer_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "primitives": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ExplainerRect"
+              },
+              {
+                "$ref": "#/$defs/ExplainerText"
+              },
+              {
+                "$ref": "#/$defs/ExplainerLine"
+              },
+              {
+                "$ref": "#/$defs/ExplainerSvgGroup"
+              },
+              {
+                "$ref": "#/$defs/ExplainerRankedRecipe"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "layer_id",
+        "claim_ids",
+        "primitives"
+      ]
+    },
+    "ExplainerSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "verified_data",
+            "analysis_framework"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "source_id",
+        "sha256",
+        "kind",
+        "label"
+      ]
+    },
+    "ExplainerClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "analysis"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "claim_id",
+        "kind",
+        "source_ids"
+      ]
+    },
+    "ExplainerReveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 17999
+        },
+        "end_frame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18000
+        },
+        "layer_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "action": {
+          "enum": [
+            "show",
+            "draw",
+            "highlight",
+            "unit_reveal",
+            "translate"
+          ]
+        },
+        "group_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
+        },
+        "translation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dx": {
+              "type": "integer",
+              "minimum": -192000,
+              "maximum": 192000
+            },
+            "dy": {
+              "type": "integer",
+              "minimum": -108000,
+              "maximum": 108000
+            }
+          },
+          "required": [
+            "dx",
+            "dy"
+          ]
+        }
+      },
+      "required": [
+        "start_frame",
+        "end_frame",
+        "layer_id",
+        "action"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "translate"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "translation",
+              "group_id"
+            ],
+            "properties": {
+              "translation": {},
+              "group_id": {}
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "translation"
+              ],
+              "properties": {
+                "translation": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ExplainerScene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scene_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "shot_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "paragraph_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "duration_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18000
+        },
+        "fps": {
+          "const": 30
+        },
+        "design_width": {
+          "const": 1920
+        },
+        "design_height": {
+          "const": 1080
+        },
+        "recipe": {
+          "enum": [
+            "comparison_v1",
+            "conditional_chain_v1",
+            "logistics_handdrawn_v1"
+          ]
+        },
+        "coordinate_unit": {
+          "const": "centipixel"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExplainerSource"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExplainerClaim"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExplainerLayer"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "reveal_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExplainerReveal"
+          },
+          "minItems": 1,
+          "maxItems": 48
+        },
+        "timing_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "narration_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "shot_start_frame": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "subtitle_cues_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "narration_sha256",
+            "shot_start_frame",
+            "subtitle_cues_sha256"
+          ]
+        }
+      },
+      "required": [
+        "scene_id",
+        "shot_id",
+        "paragraph_id",
+        "duration_frames",
+        "fps",
+        "design_width",
+        "design_height",
+        "recipe",
+        "coordinate_unit",
+        "sources",
+        "claims",
+        "layers",
+        "reveal_steps"
+      ]
+    },
+    "ExplainerSvgGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "svg_group"
+        },
+        "svg": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 262144
+        },
+        "view_box": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 200
+        },
+        "source_ref": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "backend": {
+          "enum": [
+            "observable_plot",
+            "archify",
+            "excalidraw",
+            "ztd_charts",
+            "lucide",
+            "narralens_authored"
+          ]
+        },
+        "backend_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reveal_group_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
+          },
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "svg",
+        "view_box",
+        "source_ref",
+        "backend",
+        "backend_version",
+        "source_sha256",
+        "output_sha256",
+        "license",
+        "reveal_group_ids"
+      ]
+    },
+    "ExplainerRankedRecipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "datamagic_ranked"
+        },
+        "source_ref": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+        },
+        "takeaway": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+        },
+        "metric_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 44,
+          "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+        },
+        "maximum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "value_scale": {
+          "enum": [
+            1,
+            10,
+            100,
+            1000
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "row_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12,
+                "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[^\\u0000-\\u001f\\ud800-\\udfff]*$"
+              }
+            },
+            "required": [
+              "row_id",
+              "label",
+              "value",
+              "caption"
+            ]
+          }
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        }
+      },
+      "required": [
+        "kind",
+        "source_ref",
+        "title",
+        "question",
+        "takeaway",
+        "metric_label",
+        "unit",
+        "maximum",
+        "value_scale",
+        "rows"
+      ]
+    },
+    "FeedbackAnchorTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "narralens.feedback-anchor-target@1"
+            },
+            "kind": {
+              "const": "chapter"
+            },
+            "chapter_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "format",
+            "kind",
+            "chapter_key"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "narralens.feedback-anchor-target@1"
+            },
+            "kind": {
+              "const": "paragraph"
+            },
+            "paragraph_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "format",
+            "kind",
+            "paragraph_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "narralens.feedback-anchor-target@1"
+            },
+            "kind": {
+              "const": "shot"
+            },
+            "shot_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "offset_start_frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "offset_end_frame_exclusive": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "format",
+            "kind",
+            "shot_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "narralens.feedback-anchor-target@1"
+            },
+            "kind": {
+              "const": "scene"
+            },
+            "scene_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "offset_start_frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "offset_end_frame_exclusive": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "format",
+            "kind",
+            "scene_id"
+          ]
+        }
+      ]
+    },
+    "ChapterIndexRefusalReason": {
+      "enum": [
+        "source_missing",
+        "duplicate_id",
+        "ambiguous_membership",
+        "frame_conflict",
+        "version_incompatible",
+        "invalid_facts"
+      ]
+    },
+    "AnchorStaleReason": {
+      "enum": [
+        "source_missing",
+        "duplicate_id",
+        "ambiguous_membership",
+        "frame_conflict",
+        "version_incompatible",
+        "invalid_facts",
+        "project_mismatch",
+        "not_found",
+        "invalid_target",
+        "target_out_of_range",
+        "chapter_partition_missing"
+      ]
+    },
+    "ChapterShotEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "paragraph_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "clip_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end_frame_exclusive": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "scene_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "shot_id",
+        "paragraph_id",
+        "clip_ids",
+        "start_frame",
+        "end_frame_exclusive",
+        "scene_id"
+      ]
+    },
+    "ChapterParagraphEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paragraph_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "chapter_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end_frame_exclusive": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "paragraph_id",
+        "chapter_key",
+        "shot_ids",
+        "start_frame",
+        "end_frame_exclusive"
+      ]
+    },
+    "ChapterEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paragraph_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "shot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "scene_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end_frame_exclusive": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "contiguous": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "chapter_key",
+        "ordinal",
+        "paragraph_ids",
+        "shot_ids",
+        "scene_ids",
+        "start_frame",
+        "end_frame_exclusive",
+        "contiguous"
+      ]
+    },
+    "ChapterIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "narralens.chapter-index@1"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChapterEntry"
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChapterParagraphEntry"
+          }
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChapterShotEntry"
+          }
+        },
+        "unassigned_paragraph_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "consumer_graph": {
+          "enum": [
+            "present",
+            "absent"
+          ]
+        }
+      },
+      "required": [
+        "format",
+        "project_id",
+        "snapshot_id",
+        "source_digest",
+        "revision",
+        "fps",
+        "frame_count",
+        "chapters",
+        "paragraphs",
+        "shots",
+        "unassigned_paragraph_ids",
+        "consumer_graph"
+      ]
+    },
+    "ChapterIndexRead": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "ready"
+            },
+            "project_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "project_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "snapshot_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "source_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "index": {
+              "$ref": "#/$defs/ChapterIndex"
+            }
+          },
+          "required": [
+            "status",
+            "project_id",
+            "run_id",
+            "project_revision",
+            "snapshot_id",
+            "source_digest",
+            "index"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "refused"
+            },
+            "project_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "reason": {
+              "$ref": "#/$defs/ChapterIndexRefusalReason"
+            }
+          },
+          "required": [
+            "status",
+            "project_id",
+            "run_id",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "ChapterIndexReadInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        }
+      },
+      "required": [
+        "project_id",
+        "run_id"
+      ]
+    },
+    "FeedbackFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feedback_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "target": {
+          "$ref": "#/$defs/FeedbackAnchorTarget"
+        },
+        "observed_start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "observed_end_frame_exclusive": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "created_by": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "feedback_id",
+        "project_id",
+        "run_id",
+        "snapshot_id",
+        "source_digest",
+        "revision",
+        "target",
+        "observed_start_frame",
+        "observed_end_frame_exclusive",
+        "body",
+        "created_by",
+        "created_at"
+      ]
+    },
+    "FeedbackResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resolution_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "feedback_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "resolved_by": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "resolved_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "resolution_id",
+        "project_id",
+        "feedback_id",
+        "resolved_by",
+        "resolved_at",
+        "note"
+      ]
+    },
+    "FeedbackItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feedback": {
+          "$ref": "#/$defs/FeedbackFact"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FeedbackResolution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "feedback",
+        "resolution"
+      ]
+    },
+    "AnchorSegmentWire": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end_frame_exclusive": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "shot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "required": [
+        "start_frame",
+        "end_frame_exclusive",
+        "shot_ids"
+      ]
+    },
+    "AnchorResolutionWire": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "feedback_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "chapter_key": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chapter_ordinal": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paragraph_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "shot_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "scene_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "clip_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "start_frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "end_frame_exclusive": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AnchorSegmentWire"
+              }
+            },
+            "envelope_relocated": {
+              "type": "boolean"
+            },
+            "same_source_digest": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "state",
+            "feedback_id",
+            "chapter_key",
+            "chapter_ordinal",
+            "paragraph_ids",
+            "shot_ids",
+            "scene_ids",
+            "clip_ids",
+            "start_frame",
+            "end_frame_exclusive",
+            "segments",
+            "envelope_relocated",
+            "same_source_digest"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "stale"
+            },
+            "feedback_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            "reason": {
+              "$ref": "#/$defs/AnchorStaleReason"
+            }
+          },
+          "required": [
+            "state",
+            "feedback_id",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "FeedbackCurrentProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "project_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "anchor_resolution": {
+          "$ref": "#/$defs/AnchorResolutionWire"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "project_revision",
+        "source_digest",
+        "anchor_resolution"
+      ]
+    },
+    "FeedbackReadItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/FeedbackItem"
+        },
+        "current_projection": {
+          "$ref": "#/$defs/FeedbackCurrentProjection"
+        }
+      },
+      "required": [
+        "item",
+        "current_projection"
+      ]
+    },
+    "FeedbackRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FeedbackReadItem"
+          }
+        },
+        "next_after_feedback_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_after_feedback_id"
+      ]
+    },
+    "FeedbackReadInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after_feedback_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]{1,3}$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "project_id"
+      ]
+    },
+    "FeedbackCreateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "target": {
+          "$ref": "#/$defs/FeedbackAnchorTarget"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        }
+      },
+      "required": [
+        "meta",
+        "project_id",
+        "run_id",
+        "snapshot_id",
+        "source_digest",
+        "revision",
+        "target",
+        "body"
+      ]
+    },
+    "FeedbackResolveInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "feedback_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+        },
+        "resolution_note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "meta",
+        "project_id",
+        "feedback_id"
+      ]
+    },
+    "FeedbackCreateOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/FeedbackItem"
+        }
+      },
+      "required": [
+        "item"
+      ]
+    },
+    "FeedbackResolveOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/FeedbackItem"
+        }
+      },
+      "required": [
+        "item"
       ]
     }
   },

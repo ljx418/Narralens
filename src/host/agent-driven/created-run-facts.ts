@@ -93,8 +93,11 @@ export class CreatedRunFacts implements ProductFactPort {
       if (!version) return { brief: null, closure_digest: null, matches_current_run: false, reason: 'the current creative closure is unavailable' };
       const brief = version.content_json as unknown as Brief;
       const closure_digest = canonicalDigest(creativeInputClosure(tx, created.request.intake_id, head.current_version));
-      const runs = tx.list('run', { project_id: projectId });
-      if (runs.length === 0) return { brief, closure_digest, matches_current_run: true, reason: 'no run is prepared for this project yet' };
+      const runs = tx.list('run', { project_id: projectId })
+        .filter(run => !['completed', 'failed', 'cancelled'].includes(run.state));
+      // Terminal runs keep their immutable historical closure; they do not own
+      // a future creation round. Actual current rights are still verified below.
+      if (runs.length === 0) return { brief, closure_digest, matches_current_run: true, reason: 'no live run constrains the current creative closure' };
       const matches = runs.some((run) => {
         const plan = tx.get('plan_version', { project_id: projectId, run_id: run.run_id, plan_version: 1 });
         return plan !== null && plan.input_digest === closure_digest;

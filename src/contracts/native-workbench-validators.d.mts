@@ -19,3 +19,5 @@ export function agentDelivery(value:unknown):value is import("./agent-driven-typ
 export function agentIntake(value:unknown):value is import("./agent-driven-types.js").Intake;
 export function agentDecision(value:unknown):value is import("./agent-driven-types.js").Decision;
 export function agentRunAuthorization(value:unknown):value is import("./agent-driven-types.js").RunAuthorization;
+export function workflowRouteList(value: unknown): boolean;
+export function workflowRouteVersion(value: unknown): boolean;

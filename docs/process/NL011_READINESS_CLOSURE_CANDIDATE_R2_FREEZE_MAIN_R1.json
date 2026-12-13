@@ -1,0 +1,49 @@
+{
+  "record_id": "NL011_READINESS_CLOSURE_CANDIDATE_R2_FREEZE_MAIN_R1",
+  "recorded_at": "2026-12-13",
+  "purpose": "固定 NL-011 R2 候选包供未参与者只读独立复核；不构成 readiness 通过或执行授权。",
+  "repository": {
+    "root": "/mnt/c/workspace/videoworkline/Narralens",
+    "branch": "migration/m2.2-coordinator-persistence",
+    "head": "5bfd7ac68990ea59b5ecb89daeaab958ed5a17a8",
+    "working_tree_porcelain_entry_count_at_freeze": 255,
+    "candidate_git_state": "untracked directory; no candidate path modifications were observed"
+  },
+  "candidate": {
+    "path": "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R2/",
+    "conclusion": "NOT_READY",
+    "nl011_status": "NOT_PASS",
+    "h5_status": "NO_GO_NOT_RUN_UNAUTHORIZED",
+    "file_count_in_index": 74,
+    "filesystem_file_count_including_index_and_checksum_list": 76,
+    "integrity_command": "(cd docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R2 && sha256sum -c SHA256SUMS.txt)",
+    "integrity_result": "PASS; every file listed in SHA256SUMS.txt verified OK",
+    "sha256": {
+      "INDEX.json": "6b46d1676b1e104e75d118b42a15aaf55c2d08faf015eae3e11830e84d0ddc6a",
+      "SHA256SUMS.txt": "c9b6a79ea9c788443439dcfa7c3e4fa82a5cca2ceae254469fd22d46ee5afd9a",
+      "00_EXECUTION_SUMMARY.md": "df6dc01534c349ecbcb0be4892ba7250f052e7cf95cbe3d2b27949b06e800668",
+      "01_RELATION_REGISTRY_R2.json": "c957188b173468726ad4dc450258a42203a3a440967ef02f388d4d145c87d243",
+      "02_CLOSURE_MATRIX_R2.md": "34a3d4d41b79c35d009276bc2773ac58bc0514a6262d1f1cbad81164b3eff65c",
+      "03_FINDING_CLOSURE_R2.md": "5741cc5aa6f37f160ef18b7e062d57b8078baba7e0b455738074a6f95b8e8873",
+      "04_OPEN_ITEMS_R2.md": "c42c0a60384170cca5b576901322bfc8a5436d53ac28f42bbdd1572cd69348b6"
+    }
+  },
+  "review_scope": [
+    "核对 R2 与当前 R7 readiness 判据、NL011 执行票和既有 R1/R8/R9/R11/R13 证据的映射及版本边界。",
+    "独立复核 registry 的 requirement/source/production consumer/assertion/test/command/evidence 关系闭包及 OPEN 项。",
+    "核对候选完整性与声明是否过度；重点复核 U1-7、F4-4、FND-01、FND-02、tool.version、tree drift 和历史失败证据。",
+    "指出缺失、矛盾、不可复现或不应接受的具体路径/行号和可验证依据。"
+  ],
+  "review_constraints": [
+    "只读；不得修改候选、生产源码、计划、状态、历史证据或其他工作树文件。",
+    "不得运行 PLAN、H5、EXECUTE、共享 Host 写入、网络下载、GPU/ComfyUI、媒体渲染或高资源测试。",
+    "独立复核只对本记录列出的 R2 字节与限定范围出具结论；不得据此声明 NL-011 PASS、NL-014 READY、产品/V1 通过或人工验收通过。"
+  ],
+  "review_status": "PENDING",
+  "authorization": {
+    "plan": false,
+    "h5": false,
+    "execute": false,
+    "host_write": false
+  }
+}

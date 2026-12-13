@@ -1,0 +1,6 @@
+tests/agent-driven/media/personal-outline-plan.test.ts(78,29): error TS2379: Argument of type '{ intended_use: undefined; assets: { license: { commercial_use: boolean; status: "cleared" | "restricted" | "unknown"; label: string; }; project_id: string; asset_id: string; absolute_path: string; ... 7 more ...; recording_origin: "human_recording" | "synthetic" | "unknown" | null; }[]; ... 8 more ...; signal?: Abo...' is not assignable to parameter of type 'NativeDraftRequest' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'intended_use' are incompatible.
+    Type 'undefined' is not assignable to type '"personal_noncommercial"'.
+tests/agent-driven/media/personal-outline-plan.test.ts(82,51): error TS2379: Argument of type '{ intended_use: undefined; project_id: string; script: Script; storyboard: Storyboard; assets: readonly NativeDraftAsset[]; narration_asset_id: string | null; ... 4 more ...; signal?: AbortSignal; }' is not assignable to parameter of type 'NativeDraftRequest' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'intended_use' are incompatible.
+    Type 'undefined' is not assignable to type '"personal_noncommercial"'.

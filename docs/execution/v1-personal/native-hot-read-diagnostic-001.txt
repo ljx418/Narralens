@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:2007800) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-driven/integration/native-hot-read-diagnostic.test.ts (1 test) 24279ms
+   ✓ keeps captions readable across repeated controlled opens with overlapping old reads  24279ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:06:45
+   Duration  33.33s (transform 4.31s, setup 0ms, collect 7.16s, tests 24.28s, environment 0ms, prepare 1.25s)
+

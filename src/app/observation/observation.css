@@ -555,3 +555,89 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* NL-013 D-06: the chapter locator and the feedback panel.
+   They sit inside the M5 observation layout, so they keep the panel's own type scale and
+   border rhythm — they are not a second application. */
+.m5-feedback-loop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nl-chapter-locator header,
+.nl-feedback-panel header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nl-chapter-locator h3,
+.nl-feedback-panel h3 {
+  margin: 0;
+}
+
+.nl-chapter-list,
+.nl-feedback-list {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.nl-chapter-list ul {
+  margin: 4px 0;
+  padding-left: 16px;
+  list-style: none;
+}
+
+.nl-chapter-list li {
+  margin: 4px 0;
+}
+
+.nl-chapter-list li > span {
+  margin-right: 8px;
+}
+
+.nl-chapter-list button,
+.nl-feedback-list button {
+  margin-right: 6px;
+}
+
+.nl-feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.nl-feedback-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.nl-feedback-list > li {
+  margin: 10px 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--nl-border, #b6a894);
+}
+
+.nl-feedback-list > li > p {
+  margin: 2px 0;
+}
+
+.nl-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.nl-feedback-actions label {
+  margin: 0;
+}
+
+.nl-feedback-actions input {
+  font: inherit;
+}

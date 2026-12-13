@@ -16,7 +16,7 @@ import { PreparedTextView } from "../../../src/app/observation/content-views.js"
 import { nativeSyncState as nativeSyncStateFromItsOwnModule } from "../../../src/app/observation/NativeSyncIndicator.js";
 import { SystemControlPanel } from "../../../src/app/system/SystemControlPanel.js";
 import { AgentWorkbenchClient } from "../../../src/app/agent-workbench-client.js";
-import { GatewayApiError, type GatewayApiClient } from "../../../src/app/m5/GatewayApiClient.js";
+import { GatewayApiError, GatewayApiClient, MAX_INLINE_REVIEW_BYTES } from "../../../src/app/m5/GatewayApiClient.js";
 import { M5Panel } from "../../../src/app/m5/M5Panel.js";
 import { STUDIO_HOST_BRIDGE_SCRIPT } from "../../../src/host/m5/studio-host-bridge.js";
 import vm from "node:vm";
@@ -161,6 +161,16 @@ describe("the R4 workflow bar", () => {
     expect(screen.getByText("连接中断 · 保留最后已知状态")).toBeTruthy();
     expect(screen.getByText("连接已断开，结果尚未确认。")).toBeTruthy();
   });
+
+  it("surfaces a failed stage even when another stage can run", () => {
+    const workflow = { ...WORKFLOW, nodes: WORKFLOW.nodes.map(node =>
+      node.node_id === "sample" ? { ...node, state: "failed" as const } : node) };
+    const { rerender } = render(<WorkflowTopBar workflow={workflow} connection="connected" />);
+    expect(screen.getByText("失败：样片")).toBeTruthy();
+    rerender(<WorkflowTopBar workflow={workflow} connection="unknown" />);
+    expect(screen.getByText("连接状态未知 · 保留最后已知状态")).toBeTruthy();
+    expect(screen.queryByText("失败：样片")).toBeNull();
+  });
 });
 
 describe("the creative review panel", () => {
@@ -183,6 +193,21 @@ describe("the creative review panel", () => {
     expect(adopt.disabled).toBe(true);
   });
 
+  it("shows the snapshot scope before asking for an adoption", () => {
+    const impact = {
+      project_id: "project-1", impact_id: "impact-1", materialization_id: "source-1",
+      base_revision: 8, control_revision: 1, selection_version: 1,
+      source_digest: "a".repeat(64), plan_sha256: "b".repeat(64),
+      target_snapshot_id: "c".repeat(64), state: "active" as const, expires_at: EXPIRES_AT,
+      summary: "Adopt the verified native draft into this project",
+    };
+    render(<CreativeReviewPanel package={{ ...PACKAGE, impact }} />);
+    const scope = screen.getByRole("region", { name: "采用影响范围" });
+    expect(scope.textContent).toContain("工程 r8");
+    expect(scope.textContent).toContain("整条时间线");
+    expect(scope.textContent).toContain(impact.target_snapshot_id);
+  });
+
   it("asks the host to open a part instead of playing it itself", () => {
     const onOpenPart = vi.fn();
     render(<CreativeReviewPanel package={PACKAGE} onOpenPart={onOpenPart} />);
@@ -203,6 +228,24 @@ describe("the creative review panel", () => {
     expect(screen.getByText("独立封面")).toBeTruthy();
     expect(screen.getByText("封面内容")).toBeTruthy();
   });
+});
+
+it("cancels an oversized movie before allocating the inline body", async () => {
+  const cancel = vi.fn().mockResolvedValue(undefined);
+  const read = vi.fn();
+  const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+    ok: true, headers: new Headers({ "Content-Length": "771780177" }),
+    body: { cancel }, arrayBuffer: read,
+  } as unknown as Response);
+  try {
+    const gateway = new GatewayApiClient("http://127.0.0.1:10888");
+    await expect(gateway.reviewMedia("long-movie", undefined, MAX_INLINE_REVIEW_BYTES))
+      .rejects.toMatchObject({ code: "INLINE_MEDIA_LIMIT" });
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(read).not.toHaveBeenCalled();
+  } finally {
+    fetch.mockRestore();
+  }
 });
 
 describe("the system control panel", () => {
@@ -297,7 +340,24 @@ describe("the system control panel", () => {
     expect(buttons).not.toContain("按需加载");
     expect(buttons).not.toContain("预热");
     expect(buttons).not.toContain("卸载");
-    expect(buttons.filter((label) => label === "检查就绪状态")).toHaveLength(1);
+    expect(buttons.filter((label) => label === "读取最新状态")).toHaveLength(1);
+  });
+
+  it("separates a verified model configuration from its load state and connection loss", () => {
+    const observed = { ...health, services: [
+      service({ service_id: "video-production", state: "degraded" }),
+      service({ service_id: "model-cosyvoice3", state: "ready", ownership: "shared",
+        reason: "configuration_verified:cosyvoice3-0.5b" }),
+    ] };
+    const retry = vi.fn();
+    const { rerender } = render(<SystemControlPanel health={observed} nowMs={1794000000000} open onLocateRetry={retry} />);
+    expect(screen.getByText(/配置已验证.*装载状态未上报/)).toBeTruthy();
+    expect(screen.getByText(/本机视频制作异常/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "前往重试当前制作" }));
+    expect(retry).toHaveBeenCalledOnce();
+    rerender(<SystemControlPanel health={observed} nowMs={1794000000000} open observationUnavailable />);
+    expect(screen.getByText(/配置未确认.*装载状态未上报/)).toBeTruthy();
+    expect(screen.getByText("当前依赖状态尚未确认。")).toBeTruthy();
   });
 });
 
@@ -651,6 +711,29 @@ const RUN = {
   next_actions: [],
 };
 
+/** A real personal-short-film run whose step failed: the Host says it may be retried. */
+const PERSONAL_FAILED_RUN = {
+  ...RUN,
+  workflow: {
+    template_id: "personal-short-film",
+    template_version: 1,
+    execution_digest: "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+    stage_ids: ["definition", "sample", "delivery"],
+    capability_ids: ["clip.prepare", "snapshot.render", "qc.inspect", "delivery.package"],
+    status: "published",
+    composition: "fixed_personal_v1",
+  },
+  scope: {
+    ...RUN.scope,
+    template_id: "personal-short-film",
+    execution_digest: "4359ab2f62a1fec87610dc02c9b13feb8177333f7638ad3e232339e80930311f",
+    allowed_actions: ["clip.prepare", "snapshot.render"],
+  },
+  state: "failed",
+  gates: [],
+  next_actions: ["retry_failed_step"],
+};
+
 const CONTEXT_WITH_RUN: Context = {
   project_id: "project-1",
   origin: "created",
@@ -704,7 +787,7 @@ const DEFAULT_ANSWERS: Record<string, unknown> = {
 };
 
 interface GatewayStub {
-  workbench: () => Promise<unknown>;
+  workbench: (projectId?: string) => Promise<unknown>;
   inventory: () => Promise<unknown>;
   reviewMedia: (ref: string, signal?: AbortSignal) => Promise<unknown>;
   uiCall: (surface: string, operation: string, input: unknown, signal?: AbortSignal) => Promise<unknown>;
@@ -756,6 +839,37 @@ function mountPanel(client: GatewayApiClient = gatewayStub()) {
 }
 
 describe("the M5 panel, mounted", () => {
+  it("does not suppress a new target read while the previous target bootstrap is pending", async () => {
+    let finishA: ((value: unknown) => void) | undefined;
+    let finishB: ((value: unknown) => void) | undefined;
+    const workbench = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finishA = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { finishB = resolve; }));
+    const client = gatewayStub({workbench});const view = mountPanel(client);
+    await waitFor(() => expect(workbench).toHaveBeenCalledWith("project-1"));
+    view.rerender(<M5Panel client={client} targetProjectId="project-2" />);
+    await waitFor(() => expect(workbench).toHaveBeenCalledWith("project-2"));
+    await act(async () => { finishA!(PROJECTION);finishB!({...PROJECTION,project_id:"project-2"}); });
+  });
+
+  it("recovers the review panel after a failed bootstrap using only an explicit workbench read", async () => {
+    let finish: ((value: unknown) => void) | undefined;
+    const workbench = vi.fn().mockRejectedValueOnce(new GatewayApiError(503, "CAPABILITY_UNAVAILABLE", "读取暂不可用。"))
+      .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const uiCall = vi.fn(async (surface: string, operation: string) => DEFAULT_ANSWERS[`${surface}/${operation}`]);
+    mountPanel(gatewayStub({workbench, uiCall}));
+    const retry = await screen.findByRole("button", {name: "重新读取工作台"});
+    expect(workbench).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("[data-narralens-panel='blocked']")).not.toBeNull();
+    fireEvent.click(retry);
+    await waitFor(() => expect(workbench).toHaveBeenCalledTimes(2));
+    expect((retry as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(retry);expect(workbench).toHaveBeenCalledTimes(2);
+    await act(async () => { finish!(PROJECTION); });
+    await waitFor(() => expect(document.querySelector("[data-nl-review-package]")).not.toBeNull());
+    expect(document.querySelector("[data-narralens-panel='blocked']")).toBeNull();
+    expect(uiCall.mock.calls.every(([, op]) => op.endsWith(".read") || op.endsWith(".read.ui") || op === "local-source-files.read")).toBe(true);
+  });
+
   it("shows the workflow only after a read has really answered, and says when it failed", async () => {
     const failing = gatewayStub({
       uiCall: async () => { throw new GatewayApiError(503, "CAPABILITY_UNAVAILABLE", "观察入口未就绪。"); },
@@ -1145,7 +1259,7 @@ describe("the review read, fenced", () => {
         await Promise.resolve();
       });
       await flush();
-      await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
       await flush();
       expect(workflowReads).toBe(2);
     } finally {
@@ -1357,7 +1471,7 @@ describe("the controlled listings, page by page", () => {
     fireEvent.click(screen.getByRole("button", { name: "加载更多候选" }));
     // The stale cursor is refused, and the listing starts again at the first page.
     await waitFor(() => { expect(asked).toEqual([undefined, "cursor-2", undefined]); });
-    expect(screen.getByRole("alert").textContent).toContain("已过期");
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent).join("\n")).toContain("已过期");
   });
 });
 
@@ -1386,7 +1500,7 @@ describe("the controlled listings, at the edges", () => {
     await waitFor(() => { expect(asked).toHaveLength(1); });
     fireEvent.click(screen.getByRole("button", { name: "加载更多已登记素材" }));
     await waitFor(() => { expect(asked).toEqual([undefined, "cursor-2", undefined]); });
-    expect(screen.getByRole("alert").textContent).toContain("已过期");
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent).join("\n")).toContain("已过期");
   });
 
   it("discards the cursors and the pages when the project changes", async () => {
@@ -1635,6 +1749,7 @@ describe("the Studio bridge and the native observation", () => {
     const windowStub: Record<string, unknown> = {
       location: { search: "" },
       dispatchEvent: () => undefined,
+      addEventListener: () => undefined,
     };
     const sandbox: Record<string, unknown> = {
       window: windowStub,
@@ -1643,11 +1758,11 @@ describe("the Studio bridge and the native observation", () => {
       localStorage: shared,
       CustomEvent: class { constructor(readonly type: string, readonly init: { detail: unknown }) {} },
       MutationObserver: class { observe(): void {} },
-      URLSearchParams,
+      URLSearchParams, AbortController, setTimeout, clearTimeout,
       JSON, String, Number, Object, Array, Boolean, parseInt, isFinite, console,
       fetch: async (input: unknown, init?: { body?: string }) => {
         sent.push({ url: String(input), body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown> });
-        return { ok: true, status: 200 };
+        const envelope=JSON.parse(String(init?.body));return { ok: true, status: 200, text:async()=>JSON.stringify({format:"narralens.native-observation-outcome@1",accepted:true,reason:"OBSERVED",sequence:envelope.sequence}) };
       },
     };
     vm.createContext(sandbox);
@@ -1663,7 +1778,7 @@ describe("the Studio bridge and the native observation", () => {
     };
   };
 
-  it("reports a document event with a strictly increasing sequence", () => {
+  it("reports a document event with a strictly increasing sequence", async () => {
     const bridge = bridgeOf();
     bridge.host.narralensObservation.onDocumentState({
       protocol_version: 1, kind: "invalidated", project_id: "n1",
@@ -1673,7 +1788,8 @@ describe("the Studio bridge and the native observation", () => {
       protocol_version: 1, kind: "invalidated", project_id: "n1",
       editor_view_id: "view1", document_epoch: 2, reason: "dirty",
     });
-    expect(bridge.sent.length).toBe(2);
+    expect(bridge.sent.length).toBe(1);
+    await waitFor(()=>expect(bridge.sent.length).toBe(2));
     expect(bridge.sent[0]?.url).toBe("/narralens/native/observation");
     expect(bridge.sent[0]?.body.format).toBe("narralens.native-observation@1");
     expect(bridge.sent[0]?.body.event_kind).toBe("document");
@@ -1697,7 +1813,7 @@ describe("the Studio bridge and the native observation", () => {
     expect(event.hydration_epoch).toBe(4);
   });
 
-  it("reports a selection when it changes, and not on every report", () => {
+  it("reports a selection when it changes, and not on every report", async () => {
     const bridge = bridgeOf();
     const selection = { projectId: "n1", time: 1, refs: [{ kind: "clip", id: "shot1" }] };
     bridge.host.onSelection(selection);
@@ -1710,7 +1826,7 @@ describe("the Studio bridge and the native observation", () => {
     expect(bridge.sent.length).toBe(1);
     // The selected clip changed: that is a changed selection.
     bridge.host.onSelection({ ...selection, time: 2, refs: [{ kind: "clip", id: "shot2" }] });
-    expect(bridge.sent.length).toBe(2);
+    await waitFor(()=>expect(bridge.sent.length).toBe(2));
   });
 
   it("sends nothing at all without a native session", () => {
@@ -1789,4 +1905,680 @@ it('uses personal stage names in the summary, rail and node dialog without chang
  expect(screen.getByText('等你决定：完整粗剪')).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'完整粗剪 待你决定'}));
  expect(screen.getByRole('heading',{name:'完整粗剪'})).toBeTruthy();
+});
+
+// NL006: actual Studio clip refs do not always carry a marked range.
+// These are component input fixtures, never manufactured Host loaded acknowledgements.
+describe('NL006 native edit observation',()=>{
+ it('keeps the whole selected clip when native range is null and rounds millisecond cursor correctly',async()=>{
+  const v=mountPanel();await flush();
+  fireEvent(window,new CustomEvent('narralens:studio-selection',{detail:{refs:[{kind:'clip',id:'clip-1'}],time:.033,range:null}}));await flush();
+  const panel=v.container.querySelector('[data-narralens-panel="ready"]') as HTMLElement;
+  expect(panel.dataset.selectionRange).toBe('0-900');expect(panel.dataset.playhead).toBe('1');
+ });
+ it('lets native editing own arrow keys, and follows the resulting observation instead of running a second cursor',async()=>{
+  const v=mountPanel();await flush();const key=new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true});document.dispatchEvent(key);await flush();expect(key.defaultPrevented).toBe(false);
+  expect((v.container.querySelector('[data-narralens-panel="ready"]') as HTMLElement).dataset.playhead).toBe('0');
+  fireEvent(window,new CustomEvent('narralens:studio-selection',{detail:{refs:[{kind:'clip',id:'clip-1'}],time:.033,range:null}}));await flush();
+  expect((v.container.querySelector('[data-narralens-panel="ready"]') as HTMLElement).dataset.playhead).toBe('1');
+ });
+ it('wires dependency refresh to serialized real reads, never task execution',async()=>{
+  const calls:string[]=[];const client=gatewayStub({uiCall:async(surface,operation)=>{const key=surface+'/'+operation;calls.push(key);const answer=DEFAULT_ANSWERS[key];if(answer===undefined)throw new Error(key);return answer;}});mountPanel(client);await flush();calls.length=0;
+  fireEvent.click(screen.getByRole('button',{name:'打开系统面板（可继续剪辑）'}));fireEvent.click(screen.getByRole('button',{name:'读取依赖状态'}));await flush();
+  expect(calls).toContain('agent.v1/health.read');expect(calls.every(k=>['agent.v1/health.read','agent.v1/context.read','agent.v1/workflow.read'].includes(k))).toBe(true);
+ });
+});
+
+it('NL006 follows the actual native cursor without inventing a selected clip',async()=>{
+ const v=mountPanel();await flush();fireEvent(window,new CustomEvent('narralens:studio-selection',{detail:{refs:[],time:.067,range:null}}));await flush();const panel=v.container.querySelector('[data-narralens-panel="ready"]') as HTMLElement;expect(panel.dataset.selectionClip).toBe('');expect(panel.dataset.playhead).toBe('2');
+});
+
+it('keeps the nonmodal system panel open when Escape closes a workflow modal',()=>{const close=vi.fn();render(<><WorkflowTopBar workflow={WORKFLOW}/><SystemControlPanel health={null} nowMs={Date.now()} open onClose={close}/></>);fireEvent.click(screen.getByRole('button',{name:'工作流'}));fireEvent.click(screen.getByRole('button',{name:/样片/}));expect(screen.getByRole('dialog')).toBeTruthy();fireEvent.keyDown(document,{key:'Escape'});expect(screen.queryByRole('dialog')).toBeNull();expect(close).not.toHaveBeenCalled();expect(screen.getByRole('heading',{name:'系统控制'})).toBeTruthy();});
+
+it('checks modal ownership before a bubble listener can remove the dialog',()=>{const close=vi.fn(),dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');document.body.appendChild(dialog);const remove=()=>dialog.remove();document.addEventListener('keydown',remove);try{render(<SystemControlPanel health={null} nowMs={Date.now()} open onClose={close}/>);fireEvent.keyDown(document,{key:'Escape'});expect(close).not.toHaveBeenCalled();}finally{document.removeEventListener('keydown',remove);dialog.remove();}});
+
+/**
+ * NL-009 R2: a cached run may not produce a retry focus or a write surface while the
+ * connection is not known to be live. The retry affordance is only offered for a run
+ * the Host currently says may be retried.
+ */
+it('offers the retry focus only for a currently observed run the Host says may be retried', async () => {
+  const client = gatewayStub({
+    uiCall: async (surface, operation) => {
+      const key = `${surface}/${operation}`;
+      if (key === "agent.v1/context.read") {
+        return { ...CONTEXT_WITH_RUN, active_run: PERSONAL_FAILED_RUN };
+      }
+      const answer = DEFAULT_ANSWERS[key];
+      if (answer === undefined) throw new GatewayApiError(503, "CAPABILITY_UNAVAILABLE", "该能力当前不可用，未伪造可用。");
+      return answer;
+    },
+  });
+  mountPanel(client); await flush();
+  expect(document.querySelector("[data-nl-run-authorization]")).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "打开系统面板（可继续剪辑）" }));
+  expect(screen.getByRole("button", { name: "前往重试当前制作" })).toBeTruthy();
+});
+
+it('withholds the retry focus and the run authorization once a later read cannot confirm the connection', async () => {
+  let lost = false;
+  const client = gatewayStub({
+    uiCall: async (surface, operation) => {
+      const key = `${surface}/${operation}`;
+      if (key === "agent.v1/context.read") {
+        // The first read answers; a later poll cannot be confirmed.
+        if (lost) throw new GatewayApiError(503, "CAPABILITY_UNAVAILABLE", "该能力当前不可用，未伪造可用。");
+        return { ...CONTEXT_WITH_RUN, active_run: PERSONAL_FAILED_RUN };
+      }
+      const answer = DEFAULT_ANSWERS[key];
+      if (answer === undefined) throw new GatewayApiError(503, "CAPABILITY_UNAVAILABLE", "该能力当前不可用，未伪造可用。");
+      return answer;
+    },
+  });
+  mountPanel(client); await flush();
+  // While the connection is observed, the retry focus and the authorization are offered.
+  expect(document.querySelector("[data-nl-run-authorization]")).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "打开系统面板（可继续剪辑）" }));
+  expect(screen.getByRole("button", { name: "前往重试当前制作" })).toBeTruthy();
+
+  // The connection is lost. The cached run stays on screen, but it may no longer produce
+  // a retry focus or a write surface.
+  lost = true;
+  await act(async () => { await new Promise((done) => { setTimeout(done, 1_700); }); });
+  await flush();
+  expect(document.querySelector("[data-nl-observation='unavailable']")).not.toBeNull();
+  expect(document.querySelector("[data-nl-run-authorization]")).toBeNull();
+  expect(screen.queryByRole("button", { name: "前往重试当前制作" })).toBeNull();
+});
+
+/* -------------------------------------------------------------------------------------- */
+/* NL-013 D-05/D-06: the chapter locator and the feedback loop, inside the existing M5 panel */
+/* -------------------------------------------------------------------------------------- */
+
+interface RecordedCall {
+  readonly surface: string;
+  readonly operation: string;
+  readonly input: unknown;
+}
+
+interface StubFeedbackFact {
+  readonly feedback_id: string;
+  readonly project_id: string;
+  readonly run_id: string;
+  readonly snapshot_id: string;
+  readonly source_digest: string;
+  readonly revision: number;
+  readonly target: unknown;
+  readonly observed_start_frame: number;
+  readonly observed_end_frame_exclusive: number;
+  readonly body: string;
+  readonly created_by: string;
+  readonly created_at: string;
+}
+
+const FEEDBACK_DIGEST = "9".repeat(64);
+
+/** The committed directory of the current revision, as the Host reads it. */
+const CHAPTER_INDEX_READY = {
+  status: "ready",
+  project_id: "project-1",
+  run_id: "run-1",
+  project_revision: 3,
+  snapshot_id: "snapshot-3",
+  source_digest: FEEDBACK_DIGEST,
+  index: {
+    format: "narralens.chapter-index@1",
+    project_id: "project-1",
+    snapshot_id: "snapshot-3",
+    source_digest: FEEDBACK_DIGEST,
+    revision: 3,
+    fps: 30,
+    frame_count: 900,
+    chapters: [{
+      chapter_key: "chapter-1", ordinal: 0, paragraph_ids: ["para-1"], shot_ids: ["shot-1"],
+      scene_ids: ["scene-1"], start_frame: 0, end_frame_exclusive: 900, contiguous: true,
+    }],
+    paragraphs: [{
+      paragraph_id: "para-1", chapter_key: "chapter-1", shot_ids: ["shot-1"],
+      start_frame: 0, end_frame_exclusive: 900,
+    }],
+    shots: [{
+      shot_id: "shot-1", paragraph_id: "para-1", clip_ids: ["clip-1"],
+      start_frame: 0, end_frame_exclusive: 900, scene_id: "scene-1",
+    }],
+    unassigned_paragraph_ids: [],
+    consumer_graph: "present",
+  },
+};
+
+/** The directory of the OTHER project, so a switch can be answered honestly. */
+const CHAPTER_INDEX_OTHER_PROJECT = {
+  ...CHAPTER_INDEX_READY,
+  project_id: "project-2",
+  run_id: "run-2",
+  index: { ...CHAPTER_INDEX_READY.index, project_id: "project-2" },
+};
+
+/**
+ * A revision that declares NO chapter at all.
+ *
+ * Every paragraph of it is unassigned, and so are its shots and the scene the storyboard
+ * binds to one of them. The ids and the frames are the Host's own.
+ */
+const CHAPTER_INDEX_NO_CHAPTER = {
+  status: "ready",
+  project_id: "project-1",
+  run_id: "run-1",
+  project_revision: 3,
+  snapshot_id: "snapshot-3",
+  source_digest: FEEDBACK_DIGEST,
+  index: {
+    format: "narralens.chapter-index@1",
+    project_id: "project-1",
+    snapshot_id: "snapshot-3",
+    source_digest: FEEDBACK_DIGEST,
+    revision: 3,
+    fps: 30,
+    frame_count: 1200,
+    chapters: [],
+    paragraphs: [
+      {
+        paragraph_id: "para-free-1", chapter_key: null, shot_ids: ["shot-free-1"],
+        start_frame: 0, end_frame_exclusive: 300,
+      },
+      {
+        paragraph_id: "para-free-2", chapter_key: null, shot_ids: ["shot-free-2"],
+        start_frame: 300, end_frame_exclusive: 1200,
+      },
+    ],
+    shots: [
+      {
+        shot_id: "shot-free-1", paragraph_id: "para-free-1", clip_ids: ["clip-free-1"],
+        start_frame: 0, end_frame_exclusive: 300, scene_id: null,
+      },
+      {
+        shot_id: "shot-free-2", paragraph_id: "para-free-2", clip_ids: ["clip-free-2"],
+        start_frame: 300, end_frame_exclusive: 1200, scene_id: "scene-free-1",
+      },
+    ],
+    unassigned_paragraph_ids: ["para-free-1", "para-free-2"],
+    consumer_graph: "present",
+  },
+};
+
+/** A revision that declares one chapter AND leaves targets outside of it. */
+const CHAPTER_INDEX_WITH_UNASSIGNED = {
+  ...CHAPTER_INDEX_READY,
+  index: {
+    ...CHAPTER_INDEX_READY.index,
+    frame_count: 1200,
+    paragraphs: [
+      ...CHAPTER_INDEX_READY.index.paragraphs,
+      {
+        paragraph_id: "para-free-1", chapter_key: null, shot_ids: ["shot-free-1"],
+        start_frame: 900, end_frame_exclusive: 1200,
+      },
+    ],
+    shots: [
+      ...CHAPTER_INDEX_READY.index.shots,
+      {
+        shot_id: "shot-free-1", paragraph_id: "para-free-1", clip_ids: ["clip-free-2"],
+        start_frame: 900, end_frame_exclusive: 1200, scene_id: "scene-free-1",
+      },
+    ],
+    unassigned_paragraph_ids: ["para-free-1"],
+  },
+};
+
+/** One anchored opinion of run-1: the shot the operator was looking at. */
+const FEEDBACK_FACT: StubFeedbackFact = {
+  feedback_id: "fb-1",
+  project_id: "project-1",
+  run_id: "run-1",
+  snapshot_id: "snapshot-3",
+  source_digest: FEEDBACK_DIGEST,
+  revision: 3,
+  target: {
+    format: "narralens.feedback-anchor-target@1",
+    kind: "shot",
+    shot_id: "shot-1",
+    offset_start_frame: 300,
+    offset_end_frame_exclusive: 330,
+  },
+  observed_start_frame: 300,
+  observed_end_frame_exclusive: 330,
+  body: "这一镜的字幕挡住了关键关系。",
+  created_by: "creator-1",
+  created_at: "2026-11-11T00:00:00.000Z",
+};
+
+/** One anchored opinion of the other run — it must never show up under run-1. */
+const FEEDBACK_FACT_OTHER_RUN: StubFeedbackFact = {
+  ...FEEDBACK_FACT,
+  feedback_id: "fb-9",
+  project_id: "project-2",
+  run_id: "run-2",
+  body: "这一轮的意见。",
+};
+
+const RUN_OTHER_PROJECT = {
+  ...RUN,
+  project_id: "project-2",
+  run_id: "run-2",
+  scope: { ...RUN.scope, project_id: "project-2", run_id: "run-2" },
+};
+
+const CONTEXT_OTHER_PROJECT: Context = {
+  ...CONTEXT_WITH_RUN,
+  project_id: "project-2",
+  active_run: RUN_OTHER_PROJECT as never,
+};
+
+interface FeedbackStubOptions {
+  readonly calls: RecordedCall[];
+  /** The anchor of every opinion no longer resolves. */
+  readonly stale?: boolean;
+  /** The chapter index answer carries a field outside the contract. */
+  readonly chapterIndexExtra?: boolean;
+  /** The feedback read answer carries a field outside the contract. */
+  readonly readExtra?: boolean;
+  /** The directory of this run, when the case needs its own. */
+  readonly chapterIndex?: unknown;
+}
+
+/**
+ * The Host's side of the feedback loop.
+ *
+ * It answers the four feedback operations, records every call, and answers everything
+ * else with the shared fixtures. The facts it returns are the contract's own shape.
+ */
+function feedbackStub(options: FeedbackStubOptions) {
+  const calls = options.calls;
+  const stale = options.stale ?? false;
+  const facts: StubFeedbackFact[] = [FEEDBACK_FACT, FEEDBACK_FACT_OTHER_RUN];
+  const resolved = new Set<string>();
+
+  const resolutionOf = (fact: StubFeedbackFact) => ({
+    resolution_id: `res-${fact.feedback_id}`,
+    project_id: fact.project_id,
+    feedback_id: fact.feedback_id,
+    resolved_by: "creator-1",
+    resolved_at: "2026-11-11T02:00:00.000Z",
+    note: "已经改过字幕。",
+  });
+
+  const itemsOf = (runId: string | null) => facts
+    .filter((fact) => runId === null || fact.run_id === runId)
+    .map((fact) => ({
+      item: {
+        feedback: fact,
+        resolution: resolved.has(fact.feedback_id) ? resolutionOf(fact) : null,
+      },
+      current_projection: {
+        snapshot_id: fact.snapshot_id,
+        project_revision: fact.revision,
+        source_digest: fact.source_digest,
+        anchor_resolution: stale
+          ? { state: "stale", feedback_id: fact.feedback_id, reason: "not_found" }
+          : {
+              state: "resolved",
+              feedback_id: fact.feedback_id,
+              chapter_key: "chapter-1",
+              chapter_ordinal: 0,
+              paragraph_ids: ["para-1"],
+              shot_ids: ["shot-1"],
+              scene_ids: ["scene-1"],
+              clip_ids: ["clip-1"],
+              start_frame: 300,
+              end_frame_exclusive: 330,
+              segments: [{ start_frame: 300, end_frame_exclusive: 330, shot_ids: ["shot-1"] }],
+              envelope_relocated: false,
+              same_source_digest: true,
+            },
+      },
+    }));
+
+  return async (surface: string, operation: string, input: unknown): Promise<unknown> => {
+    const key = `${surface}/${operation}`;
+    calls.push({ surface, operation, input });
+    if (key === "agent.v1/workflow.read") {
+      return { ...WORKFLOW, project_id: (input as { project_id: string }).project_id };
+    }
+    if (key === "agent.v1/context.read") {
+      const projectId = (input as { project_id: string }).project_id;
+      return projectId === "project-2" ? CONTEXT_OTHER_PROJECT : CONTEXT_WITH_RUN;
+    }
+    if (key === "agent.v1/chapter.index.read") {
+      const runId = (input as { run_id: string }).run_id;
+      if (runId === "run-2") return CHAPTER_INDEX_OTHER_PROJECT;
+      if (options.chapterIndex !== undefined) return options.chapterIndex;
+      return options.chapterIndexExtra === true
+        ? { ...CHAPTER_INDEX_READY, extra_field: "不在合同里" }
+        : CHAPTER_INDEX_READY;
+    }
+    if (key === "agent.v1/feedback.read") {
+      const answer = {
+        items: itemsOf((input as { run_id?: string | null }).run_id ?? null),
+        next_after_feedback_id: null,
+      };
+      return options.readExtra === true
+        ? { ...answer, extra_field: "不在合同里" }
+        : answer;
+    }
+    if (key === "agent.v1/feedback.create") {
+      const request = input as {
+        project_id: string; run_id: string; snapshot_id: string; source_digest: string;
+        revision: number; target: unknown; body: string;
+      };
+      const created: StubFeedbackFact = {
+        feedback_id: "fb-new",
+        project_id: request.project_id,
+        run_id: request.run_id,
+        snapshot_id: request.snapshot_id,
+        source_digest: request.source_digest,
+        revision: request.revision,
+        target: request.target,
+        observed_start_frame: 300,
+        observed_end_frame_exclusive: 330,
+        body: request.body,
+        created_by: "creator-1",
+        created_at: "2026-11-11T03:00:00.000Z",
+      };
+      facts.push(created);
+      return { item: { feedback: created, resolution: null } };
+    }
+    if (key === "agent.v1/feedback.resolve") {
+      const request = input as { feedback_id: string; resolution_note?: string | null };
+      const fact = facts.find((entry) => entry.feedback_id === request.feedback_id);
+      if (fact === undefined) {
+        throw new GatewayApiError(404, "NOT_FOUND", "找不到这条意见。");
+      }
+      resolved.add(fact.feedback_id);
+      return {
+        item: {
+          feedback: fact,
+          resolution: {
+            resolution_id: `res-${fact.feedback_id}`,
+            project_id: fact.project_id,
+            feedback_id: fact.feedback_id,
+            resolved_by: "creator-1",
+            resolved_at: "2026-11-11T04:00:00.000Z",
+            note: request.resolution_note ?? null,
+          },
+        },
+      };
+    }
+    const answer = DEFAULT_ANSWERS[key];
+    if (answer === undefined) {
+      throw new GatewayApiError(503, "CAPABILITY_UNAVAILABLE", "该能力当前不可用，未伪造可用。");
+    }
+    return answer;
+  };
+}
+
+/** The button that resolves one named opinion. */
+function resolveButton(feedbackId: string): HTMLElement {
+  const button = document.querySelector<HTMLElement>(`[data-nl-feedback-resolve="${feedbackId}"]`);
+  if (button === null) throw new Error(`没有 ${feedbackId} 的确认处理按钮`);
+  return button;
+}
+
+/** The current selection range of the workbench, as the panel itself reports it. */
+function selectionRange(): string | null {
+  return document.querySelector("[data-narralens-panel='ready']")?.getAttribute("data-selection-range") ?? null;
+}
+
+describe("the chapter locator and the feedback loop, mounted in the M5 panel", () => {
+  it("mounts both surfaces in the M5 panel, bound to this project's run", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls }) }));
+    const locator = await screen.findByRole("region", { name: "章节目录" });
+    const panel = await screen.findByRole("region", { name: "章节反馈" });
+    expect(locator).toBeTruthy();
+    expect(panel).toBeTruthy();
+    expect(panel.getAttribute("data-nl-feedback-run")).toBe("run-1");
+    expect(panel.getAttribute("data-nl-feedback-project")).toBe("project-1");
+    // Nothing is picked before the creator picks something.
+    expect(document.querySelector("[data-nl-chapter-selected]")?.getAttribute("data-nl-chapter-selected")).toBe("none");
+    // The stored opinions are read back from the Host when the panel is opened.
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    expect(calls.filter((call) => call.operation === "feedback.read").length).toBeGreaterThan(0);
+  });
+
+  it("reads the stored opinions back when the panel is opened again", async () => {
+    const calls: RecordedCall[] = [];
+    const client = gatewayStub({ uiCall: feedbackStub({ calls }) });
+    const view = mountPanel(client);
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    const reads = calls.filter((call) => call.operation === "feedback.read").length;
+    view.unmount();
+    mountPanel(client);
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    expect(calls.filter((call) => call.operation === "feedback.read").length).toBeGreaterThan(reads);
+  });
+
+  it("writes an opinion against the current version and the picked anchor", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls }) }));
+    await screen.findByRole("region", { name: "章节反馈" });
+    // The operator looks at a frame range of the first shot.
+    reportNative("clip-1", 10);
+    await waitFor(() => expect(selectionRange()).toBe("300-330"));
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await screen.findByRole("button", { name: "选择本镜头" });
+    fireEvent.click(screen.getByRole("button", { name: "选择本镜头" }));
+    fireEvent.change(screen.getByLabelText("对当前锚点的意见"), {
+      target: { value: "字幕挡住了关键关系。" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "写下意见" }));
+    await waitFor(() => expect(calls.filter((call) => call.operation === "feedback.create")).toHaveLength(1));
+    const request = calls.find((call) => call.operation === "feedback.create")!.input as Record<string, unknown>;
+    // The version is the one that is on screen, not a version of the browser's own.
+    expect(request["project_id"]).toBe("project-1");
+    expect(request["run_id"]).toBe("run-1");
+    expect(request["snapshot_id"]).toBe("snapshot-3");
+    expect(request["source_digest"]).toBe(FEEDBACK_DIGEST);
+    expect(request["revision"]).toBe(3);
+    // The anchor is the shot AND the half-open range inside it that was looked at.
+    expect(request["target"]).toEqual({
+      format: "narralens.feedback-anchor-target@1",
+      kind: "shot",
+      shot_id: "shot-1",
+      offset_start_frame: 300,
+      offset_end_frame_exclusive: 330,
+    });
+    expect(request["body"]).toBe("字幕挡住了关键关系。");
+  });
+
+  it("resolves an opinion only when the creator says so", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls }) }));
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    // Nothing is resolved before the creator asks for it.
+    expect(document.querySelector("[data-nl-feedback-state='resolved']")).toBeNull();
+    expect(calls.filter((call) => call.operation === "feedback.resolve")).toHaveLength(0);
+    fireEvent.click(resolveButton("fb-1"));
+    await waitFor(() => expect(calls.filter((call) => call.operation === "feedback.resolve")).toHaveLength(1));
+    const request = calls.find((call) => call.operation === "feedback.resolve")!.input as Record<string, unknown>;
+    expect(request["feedback_id"]).toBe("fb-1");
+    await waitFor(() => expect(document.querySelector("[data-nl-feedback-state='resolved']")).not.toBeNull());
+    // The original opinion is untouched: a resolution is an appended fact.
+    expect(document.querySelector("[data-nl-feedback-body-text='true']")?.textContent).toBe("这一镜的字幕挡住了关键关系。");
+  });
+
+  it("clears the previous run's opinions and reads the new run's own", async () => {
+    const calls: RecordedCall[] = [];
+    const client = gatewayStub({
+      workbench: async (projectId?: string) => ({ ...PROJECTION, project_id: projectId ?? "project-1" }),
+      uiCall: feedbackStub({ calls }),
+    });
+    const view = mountPanel(client);
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    view.rerender(<M5Panel client={client} targetProjectId="project-2" />);
+    // The previous run's opinion is gone before the new one is on screen.
+    await waitFor(() => expect(screen.queryByText("这一镜的字幕挡住了关键关系。")).toBeNull());
+    await screen.findByText("这一轮的意见。");
+    const panel = document.querySelector("[data-nl-feedback-run]");
+    expect(panel?.getAttribute("data-nl-feedback-run")).toBe("run-2");
+    expect(panel?.getAttribute("data-nl-feedback-project")).toBe("project-2");
+    // The other run's opinion never landed under this run's name.
+    expect(calls.filter((call) => call.operation === "feedback.read").every((call) => {
+      const request = call.input as { run_id?: string | null };
+      return request.run_id === "run-1" || request.run_id === "run-2";
+    })).toBe(true);
+  });
+
+  it("keeps a stale opinion on its own anchor instead of moving it", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls, stale: true }) }));
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    expect(document.querySelector("[data-nl-feedback-stale='not_found']")).not.toBeNull();
+    // The original text and the original target are still on screen.
+    expect(document.querySelector("[data-nl-feedback-body-text='true']")?.textContent).toBe("这一镜的字幕挡住了关键关系。");
+    const target = document.querySelector("[data-nl-feedback-target-of='shot']")?.textContent ?? "";
+    expect(target).toContain("shot-1");
+    expect(target).toContain("300–330");
+    // Nothing was redirected to another shot, and no resolution was invented.
+    expect(document.querySelector("[data-nl-feedback-projection='resolved']")).toBeNull();
+    expect(document.querySelector("[data-nl-feedback-state='resolved']")).toBeNull();
+  });
+
+  it("refuses an answer that carries a field outside the contract", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls, chapterIndexExtra: true, readExtra: true }) }));
+    await screen.findByRole("region", { name: "章节目录" });
+    // The chapter index with the extra field is refused as a whole, not repaired.
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await waitFor(() => expect(document.querySelector("[data-nl-chapter-read-failure='true']")).not.toBeNull());
+    expect(document.querySelector("[data-nl-chapter-index='true']")).toBeNull();
+    // The feedback read with the extra field is refused as a whole: no item is shown.
+    await waitFor(() => expect(document.querySelector("[data-nl-feedback-read-failure='true']")).not.toBeNull());
+    expect(document.querySelector("[data-nl-feedback]")).toBeNull();
+    expect(screen.queryByText("这一镜的字幕挡住了关键关系。")).toBeNull();
+  });
+
+  it("changes no approval gate when an opinion is written and resolved", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls }) }));
+    await screen.findByText("这一镜的字幕挡住了关键关系。");
+    const accept = screen.getByRole("button", { name: "接受" }) as HTMLButtonElement;
+    const disabledBefore = accept.disabled;
+    const committedBefore = document.querySelector("[data-nl-review-committed]")?.getAttribute("data-nl-review-committed") ?? null;
+    // One opinion is written.
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await screen.findByRole("button", { name: "选择本镜头" });
+    fireEvent.click(screen.getByRole("button", { name: "选择本镜头" }));
+    fireEvent.change(screen.getByLabelText("对当前锚点的意见"), {
+      target: { value: "字幕挡住了关键关系。" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "写下意见" }));
+    await waitFor(() => expect(calls.filter((call) => call.operation === "feedback.create")).toHaveLength(1));
+    // And one opinion is resolved.
+    fireEvent.click(resolveButton("fb-1"));
+    await waitFor(() => expect(calls.filter((call) => call.operation === "feedback.resolve")).toHaveLength(1));
+    // The approval gate is exactly as it was.
+    const acceptAfter = screen.getByRole("button", { name: "接受" }) as HTMLButtonElement;
+    expect(acceptAfter.disabled).toBe(disabledBefore);
+    expect(document.querySelector("[data-nl-review-committed]")?.getAttribute("data-nl-review-committed") ?? null).toBe(committedBefore);
+    // And nothing about the project itself was written.
+    expect(calls.filter((call) => ["review.decide", "change.prepare", "change.apply"].includes(call.operation))).toHaveLength(0);
+  });
+});
+
+/* -------------------------------------------------------------------------------------- */
+/* NL-013 B3/B4: the targets no chapter declares, and the whole shot / whole scene anchor  */
+/* -------------------------------------------------------------------------------------- */
+
+describe("the targets that no chapter declares", () => {
+  it("reaches them in a directory that declares no chapter at all", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls, chapterIndex: CHAPTER_INDEX_NO_CHAPTER }) }));
+    await screen.findByRole("region", { name: "章节目录" });
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await waitFor(() => expect(document.querySelector("[data-nl-chapter-index='true']")).not.toBeNull());
+    // The directory is there, and it says plainly that no chapter is declared.
+    expect(document.querySelector("[data-nl-chapter-empty='true']")).not.toBeNull();
+    // The unassigned targets are shown with the Host's own ids and the Host's own frames.
+    const unassigned = document.querySelector("[data-nl-unassigned='true']");
+    expect(unassigned).not.toBeNull();
+    expect(unassigned?.textContent).toContain("para-free-1");
+    expect(unassigned?.textContent).toContain("shot-free-1");
+    expect(unassigned?.textContent).toContain("scene-free-1");
+    expect(unassigned?.textContent).toContain("300–1200");
+    // No chapter was invented for them, and no target was hidden.
+    expect(document.querySelector("[data-nl-chapter]")).toBeNull();
+    expect(document.querySelector("[data-nl-paragraph='para-free-1']")).not.toBeNull();
+    expect(document.querySelector("[data-nl-shot='shot-free-1']")).not.toBeNull();
+  });
+
+  it("keeps them reachable beside the chapters that are declared", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls, chapterIndex: CHAPTER_INDEX_WITH_UNASSIGNED }) }));
+    await screen.findByRole("region", { name: "章节目录" });
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await waitFor(() => expect(document.querySelector("[data-nl-unassigned='true']")).not.toBeNull());
+    // The declared chapter is untouched.
+    const chapter = document.querySelector("[data-nl-chapter='chapter-1']");
+    expect(chapter).not.toBeNull();
+    expect(chapter?.textContent).toContain("para-1");
+    // The unassigned paragraph was NOT moved into the declared chapter.
+    expect(chapter?.textContent).not.toContain("para-free-1");
+    // The unassigned shot and the scene bound to it are shown with their own frames.
+    const unassigned = document.querySelector("[data-nl-unassigned='true']");
+    expect(unassigned?.textContent).toContain("shot-free-1");
+    expect(unassigned?.textContent).toContain("scene-free-1");
+    expect(unassigned?.textContent).toContain("900–1200");
+  });
+
+  it("writes an opinion on a whole unassigned shot and reads it back", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls, chapterIndex: CHAPTER_INDEX_NO_CHAPTER }) }));
+    await screen.findByRole("region", { name: "章节目录" });
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await waitFor(() => expect(document.querySelector("[data-nl-shot-pick='shot-free-2']")).not.toBeNull());
+    // The shot is picked whole: nothing of it is selected, so no sub-range is named.
+    fireEvent.click(document.querySelector<HTMLElement>("[data-nl-shot-pick='shot-free-2']")!);
+    await waitFor(() => expect(document.querySelector("[data-nl-chapter-selected]")?.getAttribute("data-nl-chapter-selected")).toBe("shot"));
+    expect(document.querySelector("[data-nl-feedback-target='shot']")?.textContent).not.toContain("段内");
+    fireEvent.change(screen.getByLabelText("对当前锚点的意见"), {
+      target: { value: "这个镜头还没有章节，但依然要改。" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "写下意见" }));
+    await waitFor(() => expect(calls.filter((call) => call.operation === "feedback.create")).toHaveLength(1));
+    const request = calls.find((call) => call.operation === "feedback.create")!.input as Record<string, unknown>;
+    // The whole shot: the identity, and no offset at all. Neither dropped nor invented.
+    expect(request["target"]).toEqual({
+      format: "narralens.feedback-anchor-target@1",
+      kind: "shot",
+      shot_id: "shot-free-2",
+    });
+    // The answer was read back: the opinion is on screen and nothing failed to decode.
+    await waitFor(() => expect(document.querySelector("[data-nl-feedback-create-failure='true']")).toBeNull());
+    expect(document.querySelector("[data-nl-feedback-read-failure='true']")).toBeNull();
+    expect(screen.getByText("这个镜头还没有章节，但依然要改。")).toBeTruthy();
+  });
+
+  it("writes an opinion on a whole unassigned scene", async () => {
+    const calls: RecordedCall[] = [];
+    mountPanel(gatewayStub({ uiCall: feedbackStub({ calls, chapterIndex: CHAPTER_INDEX_NO_CHAPTER }) }));
+    await screen.findByRole("region", { name: "章节目录" });
+    fireEvent.click(screen.getByRole("button", { name: "读取章节目录" }));
+    await waitFor(() => expect(document.querySelector("[data-nl-scene-pick='scene-free-1']")).not.toBeNull());
+    fireEvent.click(document.querySelector<HTMLElement>("[data-nl-scene-pick='scene-free-1']")!);
+    await waitFor(() => expect(document.querySelector("[data-nl-chapter-selected]")?.getAttribute("data-nl-chapter-selected")).toBe("scene"));
+    fireEvent.change(screen.getByLabelText("对当前锚点的意见"), {
+      target: { value: "这个场景整体都要改。" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "写下意见" }));
+    await waitFor(() => expect(calls.filter((call) => call.operation === "feedback.create")).toHaveLength(1));
+    const request = calls.find((call) => call.operation === "feedback.create")!.input as Record<string, unknown>;
+    // The whole scene: the identity, and no offset at all.
+    expect(request["target"]).toEqual({
+      format: "narralens.feedback-anchor-target@1",
+      kind: "scene",
+      scene_id: "scene-free-1",
+    });
+    await waitFor(() => expect(document.querySelector("[data-nl-feedback-create-failure='true']")).toBeNull());
+    expect(screen.getByText("这个场景整体都要改。")).toBeTruthy();
+  });
 });

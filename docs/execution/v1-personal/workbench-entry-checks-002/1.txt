@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+ ✓ tests/agent-driven/media/personal-visual.test.ts (3 tests) 687ms
+   ✓ actually decodes a trimmed 1080p30 proxy and retains original bytes and lineage  565ms
+ ✓ tests/agent-driven/media/personal-download.test.ts (3 tests) 25ms
+ ✓ tests/agent-driven/media/personal-outline-plan.test.ts (6 tests) 17ms
+ ✓ tests/agent-driven/media/personal-media-cli.test.ts (2 tests) 7ms
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  20:11:35
+   Duration  12.47s (transform 254ms, setup 0ms, collect 4.15s, tests 737ms, environment 0ms, prepare 5.14s)
+

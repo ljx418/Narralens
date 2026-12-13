@@ -1,0 +1,77 @@
+{
+  "scene_id": "EX-CH02-004",
+  "chapter_id": "CH02",
+  "shot_id": "SH-018",
+  "paragraph_id": "P-012",
+  "explain_intent": "causal_chain",
+  "visual_intent": "解释工业产能如何影响装备持续补充能力",
+  "primary_style": "editorial",
+  "supporting_styles": [
+    "cinematic",
+    "minimal"
+  ],
+  "duration_frames": 240,
+  "fps_ref": "project.output.fps",
+  "claims": [
+    "CL-012"
+  ],
+  "sources": [
+    "SRC-001"
+  ],
+  "dataset_ref": null,
+  "layers": [
+    {
+      "layer_id": "title",
+      "kind": "text",
+      "editable": true,
+      "z_index": 10,
+      "layout": {
+        "anchor": "top"
+      },
+      "style": {
+        "size": "large"
+      }
+    },
+    {
+      "layer_id": "chain",
+      "kind": "diagram",
+      "editable": true,
+      "z_index": 20,
+      "source_ref": "diagram-source-001",
+      "layout": {
+        "type": "horizontal_causal_chain"
+      },
+      "style": {
+        "accent": "warm"
+      }
+    }
+  ],
+  "reveal_steps": [
+    {
+      "frame_offset": 0,
+      "target_layer_id": "title",
+      "action": "show",
+      "easing": "easeOut"
+    },
+    {
+      "frame_offset": 36,
+      "target_layer_id": "chain",
+      "action": "draw",
+      "easing": "linear"
+    },
+    {
+      "frame_offset": 120,
+      "target_layer_id": "chain",
+      "action": "highlight",
+      "easing": "easeInOut"
+    }
+  ],
+  "motion_recipe_ref": "motion.editorial-reveal-01",
+  "generated_assets": [],
+  "provenance": {
+    "asset_origin": "user_upload",
+    "license_status": "verified",
+    "notes": "数据和关系绑定已登记 claim/source"
+  },
+  "status": "draft"
+}

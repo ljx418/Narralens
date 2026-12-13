@@ -411,6 +411,19 @@ describe("M3.3 every read re-verifies and only ever moves to stale", () => {
     expect((await h.service.read(created.materialization_id)).state).toBe("ready_for_adoption");
   }, 300_000);
 
+  it("withdraws a legacy ready row when renderer identity is unavailable", async () => {
+    const h = await harness();
+    const created = await requestMaterialization(h);
+    await h.service.run(created.materialization_id, "worker-a");
+    h.revisions.compose((db) => db.prepare(
+      "UPDATE materialization SET tool_json=NULL WHERE materialization_id=?",
+    ).run(created.materialization_id));
+
+    const row = await h.service.read(created.materialization_id);
+    expect(row.state).toBe("attention");
+    expect(row.blocking_reasons).toContain("RENDERER_TOOL_IDENTITY_UNAVAILABLE");
+  }, 300_000);
+
   it("becomes stale when the target's asset bytes drift", async () => {
     const h = await harness();
     const created = await requestMaterialization(h);

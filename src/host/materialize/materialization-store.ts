@@ -48,6 +48,55 @@ export interface ReplayLineage {
   readonly mode: "RECORDED_PROVIDER_OUTPUT_REPLAY";
 }
 
+/**
+ * The renderer identity as it is persisted with a proxy.
+ *
+ * The binary pair is optional because the shape is additive: a row written before this
+ * ticket carries the three fields and nothing else, and it is read back with no binary in
+ * it at all. Such a row is never back-filled — the current Host binary is not evidence of
+ * which binary produced an older proxy.
+ */
+export interface PersistedRendererTool {
+  readonly profile_id: string;
+  readonly version: string;
+  readonly argv_is_fixed: true;
+  /** The absolute path of the binary that really ran. */
+  readonly binary_path?: string;
+  /** The SHA-256 of that binary, lower-case hex. */
+  readonly binary_sha256?: string;
+}
+
+/**
+ * A path that names a file rather than a command on a PATH.
+ *
+ * The same rule the round's renderer-identity criterion applies
+ * (`docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts`), so a row
+ * this store accepts is a row that criterion can bind: `/…`, `\\server\share\…` and
+ * `C:\…` are absolute here and there alike.
+ */
+const isAbsoluteBinaryPath = (value: string): boolean =>
+  value.startsWith("/") || value.startsWith("\\\\") || /^[A-Za-z]:[\\/]/.test(value);
+
+/**
+ * The binary pair, or nothing.
+ *
+ * Both halves or neither. A path without a digest names a file whose bytes are unknown,
+ * and a digest without a path names bytes whose file is unknown; neither identifies the
+ * renderer, and a half-written pair is a record that disagrees with itself. A malformed
+ * half is refused for the same reason: it would be read back as a fact that was never
+ * established.
+ */
+function readBinaryPair(tool: PersistedRendererTool):
+  { readonly binary_path: string; readonly binary_sha256: string } | undefined {
+  const path = tool.binary_path ?? null;
+  const digest = tool.binary_sha256 ?? null;
+  if (path === null && digest === null) return undefined;
+  if (path === null || digest === null) throw new Error("INVALID_RENDERER_TOOL_BINARY_PAIR");
+  if (!isAbsoluteBinaryPath(path)) throw new Error("INVALID_RENDERER_TOOL_BINARY_PATH");
+  if (!/^[a-f0-9]{64}$/.test(digest)) throw new Error("INVALID_RENDERER_TOOL_BINARY_SHA256");
+  return { binary_path: path, binary_sha256: digest };
+}
+
 export interface CreateMaterialization {
   readonly materializationId: string;
   readonly projectId: string;
@@ -89,6 +138,22 @@ export interface CreateMaterialization {
   readonly now?: Date;
 }
 
+/**
+ * What one idempotent materialization request produced.
+ *
+ * `job_id` is the job the *durable row* is bound to, whether this call inserted that row
+ * or replayed one a peer had already inserted. It is the only job id a caller may be
+ * given: a job id that belongs to no row names work nobody will ever do.
+ */
+export interface MaterializationCreation {
+  /** The durable row: the one that was inserted, or the one a peer already inserted. */
+  readonly row: MaterializationV1;
+  /** The job the durable row is bound to. */
+  readonly job_id: string;
+  /** True when this call inserted the row; false when it replayed a row that already existed. */
+  readonly created: boolean;
+}
+
 interface MaterializationRow {
   readonly materialization_id: string;
   readonly project_id: string;
@@ -106,6 +171,8 @@ interface MaterializationRow {
   readonly idempotency_key: string;
   readonly plan_json: string | null;
   readonly proxy_json: string | null;
+  /** Renderer identity observed for this proxy. Legacy rows remain NULL; never host-backfilled. */
+  readonly tool_json: string | null;
   readonly lineage_json: string | null;
   readonly blocking_json: string;
   readonly request_json: string;
@@ -139,7 +206,7 @@ export class MaterializationStore {
         proposal_sha256 TEXT NOT NULL, asset_inventory_sha256 TEXT NOT NULL, rights_digest TEXT NOT NULL,
         request_digest TEXT NOT NULL, idempotency_key TEXT NOT NULL, request_json TEXT NOT NULL,
         comparison_sha256 TEXT NOT NULL DEFAULT '',
-        plan_json TEXT, proxy_json TEXT, lineage_json TEXT,
+        plan_json TEXT, proxy_json TEXT, tool_json TEXT, lineage_json TEXT,
         blocking_json TEXT NOT NULL DEFAULT '[]', replay_json TEXT,
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         UNIQUE (project_id, idempotency_key)
@@ -147,6 +214,13 @@ export class MaterializationStore {
       CREATE INDEX IF NOT EXISTS materialization_by_job ON materialization (job_id);
       CREATE INDEX IF NOT EXISTS materialization_by_state ON materialization (state, updated_at);
     `);
+    // Additive migration for databases created before renderer provenance was persisted.
+    // Existing rows deliberately remain NULL: the current host binary is not evidence of
+    // which binary produced an older proxy.
+    const columns = this.#db.prepare("PRAGMA table_info(materialization)").all() as Array<{ name?: string }>;
+    if (!columns.some((column) => column.name === "tool_json")) {
+      this.#db.exec("ALTER TABLE materialization ADD COLUMN tool_json TEXT");
+    }
   }
 
   /**
@@ -169,6 +243,49 @@ export class MaterializationStore {
       }
       return this.#insert(input);
     });
+  }
+
+  /**
+   * Creates the materialization row and the job it is bound to in one write.
+   *
+   * The idempotency decision, the job row and the materialization row are one
+   * transaction, because they used to be three writes with a hole between them: a caller
+   * that lost the race had already created a job, and the response it got named the job
+   * that won while the job it had created sat in the queue for ever, bound to nothing and
+   * holding a place in the shared media budget that no worker would ever claim.
+   *
+   * `createJob` is called only when this call wins the race, so a request that replays
+   * writes nothing at all. It runs inside this transaction and must not open one of its
+   * own.
+   */
+  async createWithJob(
+    input: Omit<CreateMaterialization, "jobId">,
+    createJob: () => { job: { job_id: string }; publish: () => void },
+  ): Promise<MaterializationCreation> {
+    // A list rather than a single optional: the closure assigns it inside the
+    // transaction, and a variable assigned in a callback is not narrowed by the type
+    // checker afterwards.
+    const publishes: Array<() => void> = [];
+    const outcome = this.#revisions.atomic(() => {
+      const existing = this.#byKey(input.projectId, input.idempotencyKey);
+      if (existing !== undefined) {
+        if (existing.request_digest !== input.requestDigest) {
+          throw new HttpError(409, "IDEMPOTENCY_KEY_CONFLICT",
+            "This idempotency key was used with a different request",
+            { materialization_id: existing.materialization_id }, input.projectId);
+        }
+        return { row: toView(existing), job_id: existing.job_id, created: false };
+      }
+      const made = createJob();
+      publishes.push(made.publish);
+      const row = this.#insert({ ...input, jobId: made.job.job_id });
+      return { row, job_id: made.job.job_id, created: true };
+    });
+    // The observers hear about the job only once the row that binds it is committed. A
+    // rollback takes both away, and an event published for a row that no longer exists
+    // describes a job nobody will ever run.
+    for (const publish of publishes) publish();
+    return outcome;
   }
 
   #insert(input: CreateMaterialization): MaterializationV1 {
@@ -281,7 +398,7 @@ export class MaterializationStore {
    */
   isComplete(materializationId: string): boolean {
     const row = this.#requireRow("materialization_id = ?", materializationId);
-    return row.plan_json !== null && row.proxy_json !== null && row.lineage_json !== null
+    return row.plan_json !== null && row.proxy_json !== null && row.tool_json !== null && row.lineage_json !== null
       && row.proposal_sha256 !== "" && row.asset_inventory_sha256 !== "" && row.rights_digest !== "";
   }
 
@@ -298,7 +415,7 @@ export class MaterializationStore {
    * - a row whose job is `cancel_requested` is cancelled, never resumed;
    * - an incomplete row resumes at `running` under the new attempt: nothing was published, so
    *   there is nothing to reconcile;
-   * - a *complete* row — plan, proxy and lineage all present and its facts still recorded —
+   * - a *complete* row — plan, proxy, observed renderer identity and lineage present, and its facts still recorded —
    *   resumes at `validating`, so the new attempt can promote it without re-encoding;
    * - a complete row whose facts were superseded is stale, not resumed;
    * - anything else is `attention`: this worker cannot tell whose it was, and guessing is the
@@ -310,12 +427,27 @@ export class MaterializationStore {
     // `stale` means the premises moved. Re-opening it would re-assert facts nobody
     // re-verified, so it is left exactly as it is.
     if (row.state === "stale") return "stale";
-    if (row.state === "ready_for_adoption") return "ready";
+    if (row.state === "ready_for_adoption") {
+      if (row.tool_json !== null) return "ready";
+      const withdrawn = this.withdrawUnattributedReady(materializationId, now);
+      switch (withdrawn.state) {
+        case "ready_for_adoption": return "ready";
+        case "stale": return "stale";
+        case "cancel_requested":
+        case "cancelled": return "cancelled";
+        case "failed":
+        case "attention": return "attention";
+        case "queued":
+        case "running":
+        case "validating": return "running";
+      }
+    }
     if (row.state === "cancel_requested") return "cancelled";
     if (row.state === "attention" || row.state === "failed" || row.state === "cancelled") {
       return row.state === "attention" ? "attention" : "cancelled";
     }
-    const complete = row.plan_json !== null && row.proxy_json !== null && row.lineage_json !== null
+    const complete = row.plan_json !== null && row.proxy_json !== null && row.tool_json !== null
+      && row.lineage_json !== null
       && row.proposal_sha256 !== "" && row.asset_inventory_sha256 !== "" && row.rights_digest !== "";
     const target = complete ? "validating" : "running";
     if (row.state === target) return target;
@@ -325,6 +457,16 @@ export class MaterializationStore {
     ).run(target, now.toISOString(), materializationId, row.state).changes);
     if (changes !== 1) throw new Error(`INVALID_MATERIALIZATION_TRANSITION:${row.state}->${target}`);
     return target;
+  }
+
+  /** A pre-provenance ready row is not trusted after upgrade and cannot stay adoptable. */
+  withdrawUnattributedReady(materializationId: string, now = new Date()): MaterializationV1 {
+    const changes = Number(this.#db.prepare(
+      `UPDATE materialization SET state='attention', blocking_json=?, updated_at=?
+       WHERE materialization_id=? AND state='ready_for_adoption' AND tool_json IS NULL`,
+    ).run(JSON.stringify(["RENDERER_TOOL_IDENTITY_UNAVAILABLE"]), now.toISOString(), materializationId).changes);
+    if (changes > 1) throw new Error(`NON_UNIQUE_MATERIALIZATION:${materializationId}`);
+    return this.require(materializationId);
   }
 
   /** Facts the worker has not proven yet are recorded as empty, never guessed. */
@@ -362,6 +504,33 @@ export class MaterializationStore {
     this.#writeIfLive(materializationId, "proxy_json", JSON.stringify(proxy));
   }
 
+  /** Persist the renderer's observed identity atomically with its proxy payload. */
+  async setProxyAndTool(materializationId: string, proxy: MaterializationProxy,
+    tool: PersistedRendererTool): Promise<void> {
+    if (tool.profile_id.length === 0 || tool.version.length === 0 || tool.version.length > 500
+      || tool.argv_is_fixed !== true) {
+      throw new Error("INVALID_RENDERER_TOOL_PROVENANCE");
+    }
+    const binary = readBinaryPair(tool);
+    // The persisted shape keeps the legacy three fields EXACTLY as they were. A caller
+    // that knows nothing about binaries writes the row it used to write, byte for byte,
+    // and such a row keeps reading back with no binary in it.
+    const persisted = binary === undefined
+      ? { profile_id: tool.profile_id, version: tool.version, argv_is_fixed: tool.argv_is_fixed }
+      : {
+        profile_id: tool.profile_id,
+        version: tool.version,
+        argv_is_fixed: tool.argv_is_fixed,
+        binary_path: binary.binary_path,
+        binary_sha256: binary.binary_sha256,
+      };
+    const changes = Number(this.#db.prepare(
+      `UPDATE materialization SET proxy_json=?, tool_json=?, updated_at=?
+       WHERE materialization_id=? AND state IN ('queued','running','validating')`,
+    ).run(JSON.stringify(proxy), JSON.stringify(persisted), new Date().toISOString(), materializationId).changes);
+    if (changes !== 1) throw new Error(`MATERIALIZATION_NOT_WRITABLE:${materializationId}:proxy_tool`);
+  }
+
   async setLineage(materializationId: string, lineage: readonly LineageEntryV1[]): Promise<void> {
     this.#writeIfLive(materializationId, "lineage_json", JSON.stringify(lineage));
   }
@@ -393,7 +562,8 @@ export class MaterializationStore {
   }
 
   /**
-   * `ready_for_adoption` is a promise about completeness, so it checks the three artefacts
+   * `ready_for_adoption` is a promise about completeness, so it checks the artefacts and
+   * renderer identity
    * rather than trusting the caller to have set them.
    */
   #assertReady(materializationId: string): void {
@@ -401,6 +571,7 @@ export class MaterializationStore {
     const missing: string[] = [];
     if (row.plan_json === null) missing.push("native_plan");
     if (row.proxy_json === null) missing.push("proxy");
+    if (row.tool_json === null) missing.push("renderer_tool_identity");
     if (row.lineage_json === null) missing.push("lineage");
     // The digests are what an impact or an adoption will bind to, and they are written only
     // when the worker re-proved them. `ready_for_adoption` over empty ones would promise a
@@ -531,7 +702,7 @@ function toRow(row: Record<string, unknown>): MaterializationRow {
     control_revision: Number(row.control_revision), proposal_sha256: String(row.proposal_sha256),
     asset_inventory_sha256: String(row.asset_inventory_sha256), rights_digest: String(row.rights_digest),
     request_digest: String(row.request_digest), idempotency_key: String(row.idempotency_key),
-    plan_json: optional(row.plan_json), proxy_json: optional(row.proxy_json),
+    plan_json: optional(row.plan_json), proxy_json: optional(row.proxy_json), tool_json: optional(row.tool_json),
     lineage_json: optional(row.lineage_json),
     blocking_json: String(row.blocking_json ?? "[]"), replay_json: optional(row.replay_json),
     request_json: String(row.request_json ?? '{"bindings":[]}'),

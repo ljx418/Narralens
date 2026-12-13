@@ -1,0 +1,69 @@
+{
+  "scope": "diagnostic mutable implementation, not frozen acceptance",
+  "profile": "W/var/v1-personal/native-read-001.cpuprofile",
+  "duration_ms": 5604.358,
+  "top_cumulative": [
+    {
+      "function": "(root)",
+      "url": "",
+      "ms": 5603.443
+    },
+    {
+      "function": "",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/agent-driven/start-runtime.ts",
+      "ms": 5501.024
+    },
+    {
+      "function": "productionReadiness",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/agent-driven/creation-application.ts",
+      "ms": 5493.254
+    },
+    {
+      "function": "readiness",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/agent-driven/personal-capabilities.ts",
+      "ms": 5491.306
+    },
+    {
+      "function": "",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/agent-driven/creation-application.ts",
+      "ms": 5469.318
+    },
+    {
+      "function": "readFileSync",
+      "url": "node:fs",
+      "ms": 5455.897
+    },
+    {
+      "function": "",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/m5/openfilm-studio-gateway.ts",
+      "ms": 4750.315
+    },
+    {
+      "function": "#current",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/m5/controlled-studio-access.ts",
+      "ms": 4566.611
+    },
+    {
+      "function": "emit",
+      "url": "node:events",
+      "ms": 3749.85
+    },
+    {
+      "function": "productionCapabilities",
+      "url": "file:///mnt/c/workspace/videoworkline/Narralens-agents/main-integration/src/host/agent-driven/creation-application.ts",
+      "ms": 3654.94
+    },
+    {
+      "function": "parserOnHeadersComplete",
+      "url": "node:_http_common",
+      "ms": 3493.583
+    },
+    {
+      "function": "parserOnIncoming",
+      "url": "node:_http_server",
+      "ms": 3492.518
+    }
+  ],
+  "fixed_by": "separate Host startup generation from capability readiness; retain capability hash checking at discovery/execution",
+  "formal_acceptance": "PENDING"
+}

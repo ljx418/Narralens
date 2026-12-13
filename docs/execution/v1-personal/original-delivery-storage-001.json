@@ -1,0 +1,11 @@
+{
+  "scope": "same original package served through configured C-volume store; no source/revision change",
+  "project_id": "project_4e27e06461904a3e852a910a4bf0c1d2",
+  "job_id": "job_50877ff3c5cf406c99103f6010882426",
+  "snapshot_id": "7bb2d63af8cad63451ec6a783c138833c816536dae50bd9625c324748c4faefd",
+  "sha256": "ff34750aaa9314a3116b0fb50e1ff538494b548fc90c44ea2f378eedbdea51e4",
+  "delivery_state": "ready",
+  "media_http_status": 206,
+  "range_bytes": 1024,
+  "etag_matches": true
+}

@@ -1,0 +1,45 @@
+
+ RUN  v3.2.4 /mnt/c/workspace/videoworkline/Narralens-agents/main-integration
+
+(node:1644589) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/agent-driven/integration/created-preview-publication.test.ts > persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt
+{"source":"created-preview-worker","code":"PREVIEW_CLEANUP_REQUIRED"}
+
+ ❯ tests/agent-driven/integration/created-preview-publication.test.ts (4 tests | 1 failed) 113012ms
+   ✓ renders a real prepared preview, binds durable current media, and adopts only after the actual review authority decision  22298ms
+   ✓ automatically renders a completed source from the original persistent queue without a manual render call  16962ms
+   ✓ cancels an owned preview Job without publishing a review or changing the author  8099ms
+   × persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt 65651ms
+     → cannot start a transaction within a transaction
+ ✓ tests/agent-driven/product/fixed-workflow-service.test.ts (35 tests) 183ms
+ ✓ tests/agent-driven/product/personal-preview-profile.test.ts (1 test) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-driven/integration/created-preview-publication.test.ts > persists a real renderer timeout, closes the child, records failed step and permits the next controlled attempt
+Error: cannot start a transaction within a transaction
+ ❯ RevisionStore.atomic src/host/projects/revision-store.ts:436:14
+    434| 
+    435|   atomic<T>(operation: () => T): T {
+    436|     this.#db.exec("BEGIN IMMEDIATE");
+       |              ^
+    437|     try {
+    438|       const result = operation();
+ ❯ PersistentJobStore.recordCallback src/host/persistent-job-store.ts:229:33
+ ❯ src/host/agent-driven/created-preview-worker.ts:223:32
+ ❯ src/host/agent-driven/product-sqlite-repository.ts:173:21
+ ❯ ProductSqliteRepository.scope src/host/agent-driven/product-sqlite-repository.ts:180:7
+ ❯ src/host/agent-driven/product-sqlite-repository.ts:65:63
+ ❯ RevisionStore.atomic src/host/projects/revision-store.ts:438:22
+ ❯ ProductSqliteRepository.transaction src/host/agent-driven/product-sqlite-repository.ts:65:47
+ ❯ CreatedPreviewWorker.#execute src/host/agent-driven/created-preview-worker.ts:222:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 39 passed (40)
+   Start at  18:57:52
+   Duration  130.58s (transform 5.00s, setup 0ms, collect 10.78s, tests 113.20s, environment 0ms, prepare 4.37s)
+

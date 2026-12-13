@@ -1,0 +1,29 @@
+# 08 · 需求—架构—阶段—验收追踪
+
+此表把新设计目标映射到现有 NL 编号，不创建新编号。NL 状态来自 `docs/process/project-plan.json`，详见 [05_IMPLEMENTATION_ROADMAP.md](05_IMPLEMENTATION_ROADMAP.md)。架构实现状态引用阶段源文件和真实实现入口；变更候选必须在执行票中绑定当前源 SHA。
+
+具体 C01–C12 的代码路径、模块合同、阻塞节点与 Agent 写入 scope 见 [09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md](09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md)；该文档不创建第二份 NL 状态源。
+
+| 需求 | 目标体验 | 关键架构实体 | NL 归属 | 可核验验收 |
+|---|---|---|---|---|
+| PR-01 结构化聊天包 | 用户把聊天总结交给入口 Skill，AI 立场/事实/假设不会混淆 | conversation brief importer, CreativeService, MCP schema | NL-001/002 | brief 有效/失败/重复导入、读回和零副作用 |
+| PR-02 大纲/旁白叙事 | 章节有问题链、个人表达和承接 | Outline/Narration artifacts, CreativeTask | NL-003/004/005 | 章目的—旁白—Claim—素材逐章核对 |
+| PR-03 镜头贴题 | 真实素材说明旁白论点，而不是幻灯片堆叠 | ShotPlan, AssetPlanService, rights/provenance registry | NL-005/013 | 六章素材覆盖表、来源/权利、带声/静音抽样 |
+| PR-04 解释图准确 | 结构化数据驱动文本/单位/年份和动画 | VisualPlan, RecipeRegistry, ExplainerSceneCompiler | NL-004/005/013 | SourceRef → data → layer，数值和呈现双重校验 |
+| PR-05 统一视觉语言 | 纪录片基调，实拍+数据图+机制图，少量隐喻 | StyleProfile/Visual tokens/Recipe adapters | NL-005/013 | 跨章连续性 + 多尺度/带声审片 |
+| PR-06 声音字幕 | 本人声档/允许声音、字幕单行且版本同步 | Voice Adapter, VTT, audio anchors, task deps | NL-004/005/010 | 实际音轨、字幕、时间锚版本核验 |
+| PR-07 工作流透明 | 横向可折叠进度 Bar，任务详情可查 | WorkflowTopBar, TaskInspector, task read model | NL-006/009/013 | 真实任务详情、断线重连、错误与重试 |
+| PR-08 控制服务 | 独立系统服务控制，不是 Agent 控制台 | SystemControlPanel, Health/Capability APIs | NL-006/009/010 | 服务状态 TTL、受控启停/预热/重试与故障路径 |
+| PR-09 可改/可重开 | 镜头级反馈，局部重算，保持其他章节 | FeedbackAnchor, StyleProfile, Impact/Lock/History, Coordinator | NL-013 | 修改一镜 → 确认/提交 → reopen → 局部再导出及不变区 hash |
+| PR-10 封面一致 | 贴题、可读、来源合法、源文件可回溯 | Cover recipe, asset/right ledger, candidate/adoption/Delivery | NL-010/014 | 大图/缩略图、正文一致、rights/hash与正式 revision 关联 |
+| PR-11 单一正式写/渲染链 | Agent/Skill/Adapter 不绕开工程治理 | ProjectCoordinator, OpenFilm, NativeRenderer | NL-003/007/009/010/013 | route 负向用例、Coordinator commit 与 native reopen/QC |
+| PR-12 集中验收 | 用户不被拆成小审片，最后集中看完整体验 | NL014 review pack, evidence index | NL-014 | 完整用户操作清单、路径、媒体证据、人工决定 |
+| PR-13 一般规模能力 | 大型素材集和 100+ 镜头性能可测 | Task/ResourceScheduler、Renderer、monitoring | NL-012 | V2 benchmark; 本次未运行仍标 NOT_RUN |
+
+## 差异分类
+
+- **已有底座：** 个人 V1 真实工作流、OpenFilm/Coordinator/NativeRenderer、brief/task/scene 的受限路径、工作流顶 Bar 与 System health 显示等；具体范围需看对应阶段回执，不推断为全功能。
+- **需补齐/通用化：** VisualPlan/RecipeRegistry 的一致版本/数据结构；叙事/素材/图解三线关系；StyleProfile 与反馈锚点；完整的系统控制动作；整片层面的视觉/封面验收证据。
+- **未批准/后置：** 通用100+镜性能；任意流程编辑平台；商业云/批量外部生成；新增 renderer/timeline/job database；AI 自动发布。
+
+正式执行票必须把本表相关 PR 项展开到具体源文件、输入输出、测试 id、命令和结果。仅有本追踪表不构成 implementation pass。

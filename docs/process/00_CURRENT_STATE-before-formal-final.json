@@ -1,0 +1,94 @@
+{
+  "format": "narralens.process-state@2",
+  "updated_at": "2026-12-03",
+  "phase": "NL004_REAL_PROJECT_REGISTERED_RUN_PREVIEW_RUNNING",
+  "authorization": "用户批准开源方案与持续实施，本次更新计划和实际检查点",
+  "implementation_release": true,
+  "product_runtime_release": false,
+  "source_writer": "MAIN_CODEX_ASSIGNED",
+  "current_task": "NL-004",
+  "canonical_plan": "docs/process/project-plan.json",
+  "current_checkpoint": "docs/process/02_REMAINING_PLAN.md",
+  "current_implementation_checkpoint": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
+  "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
+  "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "implementation_head": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "source_bytes": "docs/execution/nl-004-vector-adapter/visual-repair/final-checkpoint.json",
+  "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
+  "next_gate": "当前无待用户确认；等待实际预览终态后继续既有采用链",
+  "product_status": "SOURCE_ONLY_NATIVE_TECHNICAL_AND_TARGETED_VISUAL_CHECKS_PASS_NOT_ADOPTED",
+  "review_policy": "已接受整体样片基线，图解仍需系统提升；内部检视，完整跨题样片集中人审",
+  "not_accepted": [
+    "NL-004D",
+    "NL-005推广",
+    "NL-007个人V1",
+    "原Gate D4.2/V1-P0/V1-Full"
+  ],
+  "resource_policy": "docs/process/15_RESOURCE_BUDGET_SPEC.md",
+  "historical_review_state": {
+    "last_independent_proc0_review": "POST078_REQUEST_CHANGES",
+    "note": "旧记录归档，不自动重开或改签"
+  },
+  "implementation_release_record": "docs/execution/nl-004-implementation-start/IMPLEMENTATION_RELEASE.json",
+  "runtime_policy": "Windows物理RAM只观测，用户已授权paging；保留其他任务预算；无本任务渲染/浏览器残留",
+  "formal_project_preparation": "docs/execution/nl-004-vector-adapter/formal-project/README.md",
+  "blocked_audit": "docs/execution/nl-004-vector-adapter/BLOCKED_AUDIT.json",
+  "resource_override": "docs/execution/nl-004-vector-adapter/paging-authorization/authorization.json",
+  "resource_snapshot_historical": {
+    "time": 1796275839.9942894,
+    "event": "preflight",
+    "state": {
+      "windows_available": 6830878720,
+      "wsl_available": 11333910528,
+      "c_free": 320691019776,
+      "cache_disk_free": 19626553344,
+      "cache_bytes": 0
+    },
+    "blocked": [
+      "WINDOWS_MEMORY_RESERVE"
+    ],
+    "cache": "/home/administrator/.cache/narralens-nl004-vector-render",
+    "profile": "heavy",
+    "limits": {
+      "start_windows": 8589934592,
+      "stop_windows": 4294967296,
+      "start_wsl": 6442450944,
+      "stop_wsl": 4294967296,
+      "rss": 2147483648,
+      "cache": 1610612736.0,
+      "growth": 268435456,
+      "cores": 2
+    }
+  },
+  "current_native_output": {
+    "file": "native-compat-raster-preview.mp4",
+    "sha256": "526a02b58517053968d44492e6711e435685fd2fc1dcb3cf86ddedca41178bad",
+    "frames": 2489,
+    "full_decode": "PASS",
+    "same_bytes_as_previous_native": true
+  },
+  "resource_actual": {
+    "time": 1796279051.867827,
+    "event": "finished",
+    "exit_code": 0,
+    "resource_stop": [],
+    "sampled_peak_rss_bytes": 1519419392
+  },
+  "user_quality_feedback": "docs/execution/nl-004-visual-grammar/USER_FEEDBACK.json",
+  "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
+  "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
+  "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
+  "current_stage": "NL004_REAL_PROJECT_REGISTERED_RUN_PREVIEW_RUNNING",
+  "current_work_package": "真实Host预览运行，随后采用和审改",
+  "plan_approval": "docs/execution/nl-004-open-source-plan/APPROVAL.json",
+  "current_review": "docs/execution/nl-004-compat/review-current.html",
+  "formal_intake": {
+    "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
+    "version": 3,
+    "confirmed": false,
+    "evidence": "formal-intake-creator-result.json",
+    "real_ui": "real-pending-workbench-current-result.json"
+  },
+  "formal_project_id": "project_83c60a8489ae46acb86060335074860a",
+  "formal_run_id": "run-9683a4f1-5d0a-4583-aca0-0529468b255f"
+}

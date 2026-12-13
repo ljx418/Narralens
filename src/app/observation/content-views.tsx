@@ -67,7 +67,7 @@ export function BriefView(props: { readonly brief: Brief | null }) {
         <dt>观众</dt>
         <dd>{brief.audience}</dd>
         <dt>时长</dt>
-        <dd>{brief.duration_seconds} 秒</dd>
+        <dd>{brief.duration_seconds === null ? '待规划（未生成声音）' : `${brief.duration_seconds} 秒（目标）`}</dd>
         <dt>语气</dt>
         <dd>{brief.tone}</dd>
         <dt>旁白素材</dt>

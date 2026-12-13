@@ -1,0 +1,492 @@
+{
+  "provenance": {
+    "fixture": "narralens.agent-driven.test-fixture@1",
+    "description": "Verbatim NL-007 storyboard fragment: the real PMI comparison chart scene, one real control scene, their two shots and two real subtitle cues. Every other scene, shot and cue of the frozen storyboard is omitted.",
+    "source_artifact": "docs/execution/nl-007-personal-v1/runtime/actual-storyboard-artifact.json",
+    "source_ref": {
+      "id": "artifact-fc27dc8b-cccf-411a-abe1-bf92e0c76394",
+      "version": 1,
+      "sha256": "19e9f61fd6fae5d91eba84d49bc3d8b791a1ef24786afd5588ed6b4f2f308a3c"
+    },
+    "source_storyboard_sha256": "19e9f61fd6fae5d91eba84d49bc3d8b791a1ef24786afd5588ed6b4f2f308a3c",
+    "source_subtitle_cues_sha256": "48eb78d87651eda588a6bea990d2f3a8e88cf5bdeafdf914d502be79bf335b8e",
+    "extracted": {
+      "scene_ids": [
+        "scene-nl007-pmi",
+        "scene-nl007-china-cpi"
+      ],
+      "shot_ids": [
+        "shot-nl007-pmi",
+        "shot-nl007-china-cpi"
+      ],
+      "cue_ids": [
+        "p-nl007-c04-u03",
+        "p-nl007-c04-u04"
+      ],
+      "omitted": "3 explainer scenes, 9 shots and 50 subtitle cues of the same storyboard"
+    },
+    "scene_sha256": {
+      "scene-nl007-pmi": "f7421f72f59e66db229eb6467a00ec41d18a2c608b7f0d45a50603544e9359c7",
+      "scene-nl007-china-cpi": "4e967587f06b7ac3b11f9c00842feb95444eda00e33c32a8a0738bf0a7479429"
+    },
+    "fragment_sha256": "5b2e29f6c44bc3d907a95d7b6b54a39f3e5147522224685ec202ecee7ac48a0b",
+    "verification": "canonicalDigest(board) must equal fragment_sha256; anyone holding the source artifact can recompute scene_sha256 and source_storyboard_sha256 from it. The timing_binding.subtitle_cues_sha256 inside each scene is verbatim from the source and covers the full 52-cue list, not this fragment."
+  },
+  "board": {
+    "kind": "storyboard",
+    "fps": 30,
+    "shots": [
+      {
+        "shot_id": "shot-nl007-pmi",
+        "paragraph_id": "p-nl007-c04",
+        "asset_id": "asset_685b9d791fc781426b97425d64465224d6c84f8694fe771336128e62",
+        "duration_frames": 484,
+        "concept_text": "",
+        "caption": ""
+      },
+      {
+        "shot_id": "shot-nl007-china-cpi",
+        "paragraph_id": "p-nl007-c04",
+        "asset_id": "asset_b008ee7ae88d69cb2cdeeb8f04ad72dd6df950f70cd81e3605697a63",
+        "duration_frames": 433,
+        "concept_text": "",
+        "caption": ""
+      }
+    ],
+    "subtitle_cues": [
+      {
+        "cue_id": "p-nl007-c04-u03",
+        "paragraph_id": "p-nl007-c04",
+        "text": "制造业生产指数是五十点五，",
+        "start_frame": 2411,
+        "end_frame": 2517
+      },
+      {
+        "cue_id": "p-nl007-c04-u04",
+        "paragraph_id": "p-nl007-c04",
+        "text": "新订单只有四十九点四。",
+        "start_frame": 2517,
+        "end_frame": 2611
+      }
+    ],
+    "explainer_scenes": [
+      {
+        "scene_id": "scene-nl007-pmi",
+        "shot_id": "shot-nl007-pmi",
+        "paragraph_id": "p-nl007-c04",
+        "duration_frames": 484,
+        "fps": 30,
+        "design_width": 1920,
+        "design_height": 1080,
+        "recipe": "comparison_v1",
+        "coordinate_unit": "centipixel",
+        "sources": [
+          {
+            "source_id": "verified-observations",
+            "sha256": "be944ba9d95251c6e982ba4270be94bd48aa7ad48a53cd6b2694ffbb318aab3a",
+            "kind": "verified_data",
+            "label": "国家统计局 · 2026 年 11 月中国采购经理指数"
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "observation-nl007-pmi",
+            "kind": "fact",
+            "source_ids": [
+              "verified-observations"
+            ]
+          }
+        ],
+        "layers": [
+          {
+            "layer_id": "frame",
+            "claim_ids": [
+              "observation-nl007-pmi"
+            ],
+            "primitives": [
+              {
+                "kind": "rect",
+                "x": 8000,
+                "y": 6500,
+                "width": 176000,
+                "height": 84500,
+                "fill": "#14292c"
+              },
+              {
+                "kind": "rect",
+                "x": 10500,
+                "y": 9600,
+                "width": 10600,
+                "height": 400,
+                "fill": "#f4c778"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 16100,
+                "font_size": 2800,
+                "text": "经济周期　·　看证据",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 25100,
+                "font_size": 5600,
+                "text": "机器在转，订单跟上了吗？",
+                "fill": "#f2eee7",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 31100,
+                "font_size": 3200,
+                "text": "2026 年 11 月 · 制造业 PMI 分项",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "rect",
+                "x": 10500,
+                "y": 34000,
+                "width": 171000,
+                "height": 200,
+                "fill": "#547371"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 87600,
+                "font_size": 2400,
+                "text": "资料来源　国家统计局 · 2026-11-30",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 178000,
+                "y": 13200,
+                "font_size": 2400,
+                "text": "瑞士工厂 · 2014 年资料画面",
+                "fill": "#a8c9c2",
+                "anchor": "end"
+              }
+            ]
+          },
+          {
+            "layer_id": "axis",
+            "claim_ids": [
+              "observation-nl007-pmi"
+            ],
+            "primitives": [
+              {
+                "kind": "rect",
+                "x": 37000,
+                "y": 73000,
+                "width": 124000,
+                "height": 300,
+                "fill": "#547371"
+              },
+              {
+                "kind": "rect",
+                "x": 98400,
+                "y": 39000,
+                "width": 200,
+                "height": 34000,
+                "fill": "#a8c9c2"
+              },
+              {
+                "kind": "text",
+                "x": 98500,
+                "y": 78600,
+                "font_size": 2800,
+                "text": "50　荣枯线",
+                "fill": "#a8c9c2",
+                "anchor": "middle"
+              },
+              {
+                "kind": "text",
+                "x": 54000,
+                "y": 78600,
+                "font_size": 2800,
+                "text": "收缩",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 139000,
+                "y": 78600,
+                "font_size": 2800,
+                "text": "扩张",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              }
+            ]
+          },
+          {
+            "layer_id": "production",
+            "claim_ids": [
+              "observation-nl007-pmi"
+            ],
+            "primitives": [
+              {
+                "kind": "text",
+                "x": 11500,
+                "y": 48900,
+                "font_size": 4000,
+                "text": "生产指数",
+                "fill": "#f2eee7",
+                "anchor": "start"
+              },
+              {
+                "kind": "rect",
+                "x": 98500,
+                "y": 42600,
+                "width": 34000,
+                "height": 7400,
+                "fill": "#f4c778"
+              },
+              {
+                "kind": "text",
+                "x": 135500,
+                "y": 48500,
+                "font_size": 5600,
+                "text": "50.5",
+                "fill": "#f4c778",
+                "anchor": "start"
+              }
+            ]
+          },
+          {
+            "layer_id": "orders",
+            "claim_ids": [
+              "observation-nl007-pmi"
+            ],
+            "primitives": [
+              {
+                "kind": "text",
+                "x": 11500,
+                "y": 65200,
+                "font_size": 4000,
+                "text": "新订单指数",
+                "fill": "#f2eee7",
+                "anchor": "start"
+              },
+              {
+                "kind": "rect",
+                "x": 57700,
+                "y": 59000,
+                "width": 40800,
+                "height": 7400,
+                "fill": "#80cccc"
+              },
+              {
+                "kind": "text",
+                "x": 54700,
+                "y": 64800,
+                "font_size": 5600,
+                "text": "49.4",
+                "fill": "#80cccc",
+                "anchor": "end"
+              }
+            ]
+          }
+        ],
+        "reveal_steps": [
+          {
+            "layer_id": "frame",
+            "start_frame": 0,
+            "end_frame": 18,
+            "action": "show"
+          },
+          {
+            "layer_id": "axis",
+            "start_frame": 0,
+            "end_frame": 18,
+            "action": "show"
+          },
+          {
+            "layer_id": "production",
+            "start_frame": 135,
+            "end_frame": 153,
+            "action": "show"
+          },
+          {
+            "layer_id": "orders",
+            "start_frame": 241,
+            "end_frame": 259,
+            "action": "show"
+          }
+        ],
+        "timing_binding": {
+          "narration_sha256": "bfa3f4cd09ebf75e3996ca5a4957f1334a7d1f30838470385ce584edfeea56d9",
+          "shot_start_frame": 2276,
+          "subtitle_cues_sha256": "48eb78d87651eda588a6bea990d2f3a8e88cf5bdeafdf914d502be79bf335b8e"
+        }
+      },
+      {
+        "scene_id": "scene-nl007-china-cpi",
+        "shot_id": "shot-nl007-china-cpi",
+        "paragraph_id": "p-nl007-c04",
+        "duration_frames": 433,
+        "fps": 30,
+        "design_width": 1920,
+        "design_height": 1080,
+        "recipe": "comparison_v1",
+        "coordinate_unit": "centipixel",
+        "sources": [
+          {
+            "source_id": "verified-observations",
+            "sha256": "be944ba9d95251c6e982ba4270be94bd48aa7ad48a53cd6b2694ffbb318aab3a",
+            "kind": "verified_data",
+            "label": "国家统计局 · 2026 年 10 月居民消费价格"
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "observation-nl007-china-cpi",
+            "kind": "fact",
+            "source_ids": [
+              "verified-observations"
+            ]
+          }
+        ],
+        "layers": [
+          {
+            "layer_id": "frame",
+            "claim_ids": [
+              "observation-nl007-china-cpi"
+            ],
+            "primitives": [
+              {
+                "kind": "rect",
+                "x": 8000,
+                "y": 6500,
+                "width": 176000,
+                "height": 84500,
+                "fill": "#14292c"
+              },
+              {
+                "kind": "rect",
+                "x": 10500,
+                "y": 9600,
+                "width": 10600,
+                "height": 400,
+                "fill": "#f4c778"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 16100,
+                "font_size": 2800,
+                "text": "经济周期　·　看证据",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 25100,
+                "font_size": 5600,
+                "text": "价格提供另一条线索",
+                "fill": "#f2eee7",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 31100,
+                "font_size": 3200,
+                "text": "中国 · 2026 年 10 月 · 居民消费价格",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "rect",
+                "x": 10500,
+                "y": 34000,
+                "width": 171000,
+                "height": 200,
+                "fill": "#547371"
+              },
+              {
+                "kind": "text",
+                "x": 10500,
+                "y": 87600,
+                "font_size": 2400,
+                "text": "资料来源　国家统计局 · 2026-11-09",
+                "fill": "#a8c9c2",
+                "anchor": "start"
+              },
+              {
+                "kind": "text",
+                "x": 178000,
+                "y": 13200,
+                "font_size": 2400,
+                "text": "瑞士工厂 · 2014 年资料画面",
+                "fill": "#a8c9c2",
+                "anchor": "end"
+              }
+            ]
+          },
+          {
+            "layer_id": "cpi",
+            "claim_ids": [
+              "observation-nl007-china-cpi"
+            ],
+            "primitives": [
+              {
+                "kind": "rect",
+                "x": 56000,
+                "y": 40600,
+                "width": 80000,
+                "height": 34200,
+                "fill": "#203a3b"
+              },
+              {
+                "kind": "text",
+                "x": 96000,
+                "y": 55800,
+                "font_size": 5600,
+                "text": "+0.7%",
+                "fill": "#f4c778",
+                "anchor": "middle"
+              },
+              {
+                "kind": "text",
+                "x": 96000,
+                "y": 66400,
+                "font_size": 4000,
+                "text": "同比",
+                "fill": "#a8c9c2",
+                "anchor": "middle"
+              }
+            ]
+          }
+        ],
+        "reveal_steps": [
+          {
+            "layer_id": "frame",
+            "start_frame": 0,
+            "end_frame": 18,
+            "action": "show"
+          },
+          {
+            "layer_id": "cpi",
+            "start_frame": 0,
+            "end_frame": 18,
+            "action": "show"
+          }
+        ],
+        "timing_binding": {
+          "narration_sha256": "bfa3f4cd09ebf75e3996ca5a4957f1334a7d1f30838470385ce584edfeea56d9",
+          "shot_start_frame": 2760,
+          "subtitle_cues_sha256": "48eb78d87651eda588a6bea990d2f3a8e88cf5bdeafdf914d502be79bf335b8e"
+        }
+      }
+    ]
+  }
+}

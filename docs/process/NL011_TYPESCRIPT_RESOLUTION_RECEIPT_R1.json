@@ -1,0 +1,26 @@
+{
+  "format": "narralens.nl011-typescript-resolution@1",
+  "result": "TYPE_ONLY_IMPORT_RESOLVES_TO_DECLARATION",
+  "capture_kind": "direct TypeScript compiler API resolution observation; no test, build, or emitted runtime execution",
+  "repository": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
+  "branch": "agent-driven/main-a-integration",
+  "head": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "typescript": "5.9.2",
+  "tsconfig": {
+    "path": "tsconfig.json",
+    "sha256": "83fbe518b8002a19afcf522215bdd431b9addca24f88771732e123f689acb475",
+    "module_resolution": "Bundler"
+  },
+  "import": {
+    "importer": "src/host/m5/openfilm-native-expected.ts",
+    "importer_sha256": "19110e45a83b6d5b611b4260620ce873f923f1e5a5b907bc6176c4b734fbeed3",
+    "specifier": "../../../tools/agent-driven/product/native-inputs/expected-projection.js",
+    "kind": "import type",
+    "resolved_path": "tools/agent-driven/product/native-inputs/expected-projection.d.ts",
+    "resolved_sha256": "0f5f565a3d8b70de995aeb0dfdfb6052acad53cbf452c8d70168f555a8937f80"
+  },
+  "limitations": [
+    "This resolves the compile-time type import only; it does not prove that any emitted runtime .js/.mjs file is produced or loaded.",
+    "It does not determine whether the resolved declaration or runtime implementation belongs in any particular NL-011 source lock; that requires assertion-rooted relevance analysis."
+  ]
+}

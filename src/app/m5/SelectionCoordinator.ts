@@ -40,14 +40,16 @@ export class SelectionCoordinator {
     range?: { start_frame: number; end_frame_exclusive: number }): SelectionContext | null {
     const clip = projection.clips.find((candidate) => candidate.clip_id === clipId);
     if (clip === undefined) return null;
+    if (range && (!Number.isSafeInteger(range.start_frame) || !Number.isSafeInteger(range.end_frame_exclusive))) return null;
     const start = Math.max(clip.start_frame, range?.start_frame ?? clip.start_frame);
     const end = Math.min(clip.end_frame_exclusive, range?.end_frame_exclusive ?? clip.end_frame_exclusive);
+    if (end <= start) return null;
     const next: SelectionContext = {
       project_id: projection.project_id,
       snapshot_id: projection.active_snapshot_id,
       clip_id: clip.clip_id,
       source_shot_id: clip.source_shot_id,
-      range: { start_frame: start, end_frame_exclusive: Math.max(start, end) },
+      range: { start_frame: start, end_frame_exclusive: end },
     };
     this.#write(next);
     return next;
@@ -122,4 +124,12 @@ export function clipOf(projection: WorkbenchSelectionView,
   selection: SelectionContext | null): WorkbenchClipV1 | undefined {
   if (selection === null) return undefined;
   return projection.clips.find((clip) => clip.clip_id === selection.clip_id);
+}
+
+/** Native Studio reports rounded milliseconds. Round that observation to the nearest
+ * project frame; flooring 21.033s at30fps incorrectly displays frame630, not631.
+ * This boundary conversion never creates or advances a clock. */
+export function frameFromNativeSeconds(seconds:number|null|undefined,fps:{num:number;den:number}):number|null {
+ if(seconds==null||!Number.isFinite(seconds)||seconds<0||!Number.isFinite(fps.num)||!Number.isFinite(fps.den)||fps.num<=0||fps.den<=0)return null;
+ const frame=Math.round(seconds*fps.num/fps.den);return Number.isSafeInteger(frame)?frame:null;
 }

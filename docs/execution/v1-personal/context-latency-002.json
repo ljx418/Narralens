@@ -1,0 +1,44 @@
+[
+  {
+    "label": "sequential-0",
+    "ms": 95.263103,
+    "status": 200,
+    "native_sync": "unknown"
+  },
+  {
+    "label": "sequential-1",
+    "ms": 34.87789799999999,
+    "status": 200,
+    "native_sync": "unknown"
+  },
+  {
+    "label": "sequential-2",
+    "ms": 29.040276000000006,
+    "status": 200,
+    "native_sync": "unknown"
+  },
+  {
+    "label": "parallel-0",
+    "ms": 67.123335,
+    "status": 200,
+    "native_sync": "unknown"
+  },
+  {
+    "label": "parallel-1",
+    "ms": 74.69069999999999,
+    "status": 200,
+    "native_sync": "unknown"
+  },
+  {
+    "label": "parallel-2",
+    "ms": 70.166561,
+    "status": 200,
+    "native_sync": "unknown"
+  },
+  {
+    "label": "parallel-3",
+    "ms": 72.339136,
+    "status": 200,
+    "native_sync": "unknown"
+  }
+]

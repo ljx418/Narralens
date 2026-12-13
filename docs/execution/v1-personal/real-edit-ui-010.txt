@@ -1,0 +1,13 @@
+DEVELOPMENT_RUN_AUTHORIZATION_RECORDED
+DEVELOPMENT_REVIEW_DECISION_RECORDED
+{"state":"FAILED","failure":"Error: ACTUAL_CONTEXT_REFUSED_503","phase":"已有保存的制作内容；原生加载请查看同步状态"}
+/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-ui-010.mts:23
+async function context(){const response=await fetch(connection.origin+`/api/agent/v1/projects/${record.project_id}/context`,{headers:{Origin:connection.origin,Authorization:'Bearer '+connection.token},signal:AbortSignal.timeout(60000)});if(!response.ok)throw Error('ACTUAL_CONTEXT_REFUSED_'+response.status);return response.json();}
+                                                                                                                                                                                                                                                                   ^
+
+Error: ACTUAL_CONTEXT_REFUSED_503
+    at context (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-ui-010.mts:23:260)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async <anonymous> (/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-personal/real-edit-ui-010.mts:74:75)
+
+Node.js v22.22.1
