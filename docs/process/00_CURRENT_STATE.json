@@ -78,7 +78,7 @@
   "current_stage": "V2_NL011_R6_H5_LIMITED_NL012_COVERAGE_GAP",
   "current_work_package": "在获准的隔离工程核验 Host 下专属渲染任务中断后冷重开、重导出和同版绑定。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
-  "current_review": "两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
+  "current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。 在获准的隔离工程核验 Host 下专属渲染任务中断后冷重开、重导出和同版绑定。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。 在获准的隔离工程核验 Host 下专属渲染任务中断后冷重开、重导出和同版绑定。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 [NL-010 界面复测](../execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json) 已完成。NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -141,7 +141,7 @@
     "human_review_sha256": "602774992c1c175952754b8cbb23c23420ff64f2edeb54ec1bca74571fb9f728",
     "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
   },
-  "formal_current_review": "两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
+  "formal_current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "current_evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "cross_worktree_reconciliation": "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
@@ -212,7 +212,7 @@
     "r6": {
       "dispatch": "ctx_d775a8470135",
       "message": "msg_ae9b70da5f6c",
-      "outcome": "两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
+      "outcome": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
       "receipt": "docs/process/V2_NL011_POSTRUN_REVIEW_R6.md"
     }
   },
@@ -232,13 +232,13 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T20:27:39+08:00",
-  "current_turn_scope": "两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
+  "updated_at": "2026-12-15T20:36:26+08:00",
+  "current_turn_scope": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
     "last_verified": "2026-12-13T18:40:00+08:00",
-    "status": "历史导出。当前交互总览以主计划为准。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。预览已取消并清场，未注入故障。先核对父进程、请求和快照，再验证单进程中断与恢复。重开读回与再次导出分别记录。长片缺 65 镜。",
+    "status": "历史导出。当前交互总览以主计划为准。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。两次预览均已清场，未注入故障。先静态核对进程归属、第二次提交和媒体读取，再恢复实跑。长片缺 65 镜。",
     "architecture_page": "历史目标架构标记为过期；NL-014前仍需按当前代码重建并独立复核。"
   },
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
@@ -522,7 +522,7 @@
     "task": "task_58360b4d7cc3",
     "terminal": "term_e8220764dbb6c5a6653986587db0a008",
     "implementation_base": "70ce08f",
-    "observed_at": "2026-12-15T20:27:39+08:00",
+    "observed_at": "2026-12-15T20:36:26+08:00",
     "material_dispatch": null,
     "material_stop": {
       "dispatch": "ctx_7bfe88010070",
@@ -584,7 +584,7 @@
   "previous_task_receipt": {
     "dispatch": "ctx_d775a8470135",
     "message": "msg_ae9b70da5f6c",
-    "outcome": "两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
+    "outcome": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
     "receipt": "docs/process/V2_NL011_POSTRUN_REVIEW_R6.md"
   },
   "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",

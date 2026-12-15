@@ -1,0 +1,22 @@
+{
+  "head": "71ec7c084181db700835f7791f1bcd534d94bae9",
+  "date": "2026-12-15 +08:00",
+  "scope": "happy-dom 组件与模拟网关，未实测真实 Host、媒体导出或人工操作",
+  "sha256": {
+    "tests/agent-driven/product/cover-candidate-decision-ui.test.tsx": "6edfa345d13872a3eb91b6b86da23e41f00657e6513c21ab1eccaf42d7cdfffb",
+    "tests/agent-driven/product/cover-packaging-request-ui.test.tsx": "10a48b987cbff6ae347aa18f8c7d705a3071772e624a5b7a7ad166f4b91fa54b",
+    "tests/agent-driven/product/delivery-card-handoff.test.tsx": "6a0d5d41e3ff9f7c39660e76d744880e1c6376911a7f183c110406e5e4dd28cf",
+    "src/app/m5/M5Panel.tsx": "e104410950254736606e15c50159ed4a52d2b1c8497805b238fce999daa1245b",
+    "src/app/observation/DeliveryCard.tsx": "a0eaa095faba7fa1e15e15c94b50175e62a1b93030ad5dc41f3764fceb1d777b",
+    "src/app/agent-workbench-client.ts": "3ea1ccf8547c7325c923008e47348cea998e5fbd084fa9235b8fee204cfd8435"
+  },
+  "command": "node node_modules/vitest/vitest.mjs run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true tests/agent-driven/product/{cover-candidate-decision-ui,cover-packaging-request-ui,delivery-card-handoff}.test.tsx",
+  "resource_guard": {
+    "time": 1797338078.4184127,
+    "event": "finished",
+    "exit_code": 0,
+    "resource_stop": [],
+    "sampled_peak_rss_bytes": 573288448
+  },
+  "output": "RUN  v3.2.4 /mnt/c/workSpace/videoWorkLine/Narralens\n\n ✓ tests/agent-driven/product/cover-candidate-decision-ui.test.tsx (27 tests) 635ms\n ✓ tests/agent-driven/product/cover-packaging-request-ui.test.tsx (10 tests) 89ms\n ✓ tests/agent-driven/product/delivery-card-handoff.test.tsx (4 tests) 41ms\n\n Test Files  3 passed (3)\n      Tests  41 passed (41)\n   Start at  20:34:15\n   Duration  19.78s (transform 1.01s, setup 0ms, collect 8.83s, tests 765ms, environment 8.05s, prepare 1.44s)"
+}

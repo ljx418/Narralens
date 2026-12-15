@@ -104,3 +104,9 @@ d1de058c3ec585f8446717108f4a0678e19d160f7286c517b2ccf65ebb8882db  contracts/agen
 ## 独审交接
 
 未参与本增量实施的 ctx_38aefce447a9 经 msg_abf0fafdf497 回执核对 7/7，限定接受迁移身份与五项存储层检查。MAIN 已将原七件提交为 cc24e77，保留原报告范围。独审未定位临时库，未代替 MAIN 执行读回。MAIN 随后实查两份库仍存在于 WSL 的 /home/administrator/.local/state/nl011-readback-0a8jgdb9 下，按子目录 nl010、personal 分别对 host.sqlite 复算得到 c0f625ff7925ffeb543ff495bcbdb9b7e3eb1f83f902161350fd112415ecf863、1fa02418e78c5e1eec54ed36011f2c8ce5e4c6ce06338b8f4bc617b968b21e17。副本只保留本地。未授权发布任何数据库或原始音视频。
+
+## 隔离恢复试验准备 · 2026-12-15
+
+此次试验使用独立临时工程，与已消耗的 R6 分开。首次调用身份不匹配。MAIN 在随后两轮预览时分别取消了资源监控任务，日志均为 SIGNAL_SIGTERM，清场后 remaining_owned 为空，采样峰值分别为 1,245,679,616 和 1,220,874,240 字节。未到交付故障注入点，不能计作恢复成功。外层命令退出码不能代替内层测例结果。
+
+返工原因是先运行再核对真实调用路径。先以 NL-009 的 run-isolated-delivery.mts 和当前 delivery-handoff-ui.test.ts 静态交叉核对。只允许向重新确认归属和启动时间的单个隔离 worker 发信号。普通 failed 需确认退出，attention 必须等实际对账，未决不得重试。原键重放指向旧 Job，可信重新授权后需用新键提交同一输入的第二次尝试，核实新 Job。通过 UI 下载核实响应状态和媒体摘要，区分重开后再次读取与再次渲染。
