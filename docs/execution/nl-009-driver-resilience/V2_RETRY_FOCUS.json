@@ -1,0 +1,49 @@
+{
+  "format": "narralens.nl009-v2-retry-focus@1",
+  "generated_at": "2026-12-15T14:17:08.729063+00:00",
+  "seat": "implementation seat (NL-009 V2 retry focus pre-verification)",
+  "baseline": {
+    "repository_root": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "head": "4891af027ea58874ca90a5feaa1dff6d8baab919",
+    "original_test": "tests/agent-driven/product/observation-ui.test.tsx",
+    "original_test_sha256": "f0ae1fcde9335b0daad433ec445b108d13700a51a1d78f168d46e540563e77ad",
+    "temporary_copy": "tests/agent-driven/product/v2-retry-focus.test.tsx",
+    "temporary_copy_sha256_after_patch": "c61b84cf4881f91f803ab0d9f7df53a99814c6a34ff6281bd091dd95205f2a39",
+    "temporary_copy_removed": true,
+    "production_code_changed": false
+  },
+  "scope": "One NL-009 pre-verification: inside a TEMPORARY COPY of the existing observation UI test, the 'offers the retry focus' case was extended to prove that '前往重试当前制作' only LOCATES the authorization surface (document.activeElement becomes the '重新授权，接续未完成步骤' button), that the locate itself sends no workflow.run.authorize, and that the explicit authorization sends exactly ONE request naming this round's run_id. No Host was run, nothing was downloaded or rendered, no production code was changed.",
+  "temporary_diff": {
+    "how_to_reproduce": "cp tests/agent-driven/product/observation-ui.test.tsx tests/agent-driven/product/v2-retry-focus.test.tsx, then apply the unified diff below; the copy is deleted afterwards.",
+    "diff_sha256": "86b87b43308b652acfccc24205eebf011e6b4a0b2af991cc5e2e218740f3867b",
+    "diff_lines": 46,
+    "diff": "--- tests/agent-driven/product/observation-ui.test.tsx\t2026-12-15 15:30:07.384401500 +0800\n+++ tests/agent-driven/product/v2-retry-focus.test.tsx\t2026-12-15 22:15:54.275219800 +0800\n@@ -1943,8 +1943,10 @@\n  * the Host currently says may be retried.\n  */\n it('offers the retry focus only for a currently observed run the Host says may be retried', async () => {\n+  const calls: { surface: string; operation: string; input: unknown }[] = [];\n   const client = gatewayStub({\n-    uiCall: async (surface, operation) => {\n+    uiCall: async (surface, operation, input) => {\n+      calls.push({ surface, operation, input });\n       const key = `${surface}/${operation}`;\n       if (key === \"agent.v1/context.read\") {\n         return { ...CONTEXT_WITH_RUN, active_run: PERSONAL_FAILED_RUN };\n@@ -1958,6 +1960,31 @@\n   expect(document.querySelector(\"[data-nl-run-authorization]\")).not.toBeNull();\n   fireEvent.click(screen.getByRole(\"button\", { name: \"打开系统面板（可继续剪辑）\" }));\n   expect(screen.getByRole(\"button\", { name: \"前往重试当前制作\" })).toBeTruthy();\n+\n+  // NL-009 V2 pre-verification: the retry focus LOCATES the authorization surface.\n+  // Locating is not authorizing: no workflow.run.authorize may leave the browser\n+  // because of the locate itself.\n+  const authorizations = () => calls.filter((call) => call.operation === \"workflow.run.authorize\");\n+  expect(authorizations().length, \"the locate asked for an authorization before it was asked for\").toBe(0);\n+  fireEvent.click(screen.getByRole(\"button\", { name: \"前往重试当前制作\" }));\n+  const focused = document.activeElement as HTMLElement | null;\n+  expect(focused?.tagName, \"the locate did not focus a control\").toBe(\"BUTTON\");\n+  expect(focused?.textContent?.trim()).toBe(\"重新授权，接续未完成步骤\");\n+  expect(authorizations().length, \"the locate asked for an authorization\").toBe(0);\n+\n+  // The explicit authorization: exactly one request, and it names THIS round's run.\n+  // The stub refuses it, which is the simulated refusal: the refusal must not turn\n+  // into a second request.\n+  fireEvent.click(focused!);\n+  await flush();\n+  const sent = authorizations();\n+  expect(sent.length, \"the authorization was not sent exactly once\").toBe(1);\n+  const input = sent[0]!.input as { project_id: string; run_id: string; scope_digest: string; choice: string };\n+  expect(input.run_id, \"the authorization named another run\").toBe(PERSONAL_FAILED_RUN.run_id);\n+  expect(input.project_id).toBe(\"project-1\");\n+  expect(input.scope_digest).toBe(PERSONAL_FAILED_RUN.scope_digest);\n+  expect(input.choice).toBe(\"authorize\");\n+  expect(authorizations().length, \"the refusal produced a second authorization\").toBe(1);\n });\n \n it('withholds the retry focus and the run authorization once a later read cannot confirm the connection', async () => {\n"
+  },
+  "commands": [
+    "python3 tools/run-resource-bounded.py --cache /tmp/nl009-cache --log /tmp/nl009-rsb.log --profile heavy --allow-windows-paging --observe-cache-disk-only -- npx vitest run --config vitest.config.ts tests/agent-driven/product/v2-retry-focus.test.tsx -t \"offers the retry focus\" --pool=forks --poolOptions.forks.singleFork",
+    "diff -u tests/agent-driven/product/observation-ui.test.tsx tests/agent-driven/product/v2-retry-focus.test.tsx"
+  ],
+  "measured_output": {
+    "vitest": "RUN v3.2.4 /mnt/c/workSpace/videoWorkLine/Narralens\n\n ✓ tests/agent-driven/product/v2-retry-focus.test.tsx (107 tests | 106 skipped) 76ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 106 skipped (107)\n   Duration  35.88s",
+    "resource_guard": "finished with exit_code 0, resource_stop [], sampled_peak_rss_bytes 447406080, cache_bytes 0, cache_disk_free 12091588608, wsl_available 11695554560, windows_available 5107654656",
+    "first_attempt": "The same command without --allow-windows-paging --observe-cache-disk-only was refused by the guard with RESOURCE_BUDGET_BLOCKED: WINDOWS_MEMORY_RESERVE, CACHE_DISK_RESERVE; both flags are the user authorizations recorded in docs/process/15_RESOURCE_BUDGET_SPEC.md (virtual memory recovery allowed, the fixed cache filesystem start/stop thresholds temporarily removed).",
+    "observations": [
+      "document.activeElement after the locate is a BUTTON whose text is exactly 重新授权，接续未完成步骤.",
+      "No workflow.run.authorize call is recorded before the locate or because of it.",
+      "The explicit click sends exactly one workflow.run.authorize, with run_id 'run-1' (this round's PERSONAL_FAILED_RUN), project_id 'project-1', the run's scope_digest and choice 'authorize'.",
+      "The stub refuses the authorization (GatewayApiError 503 CAPABILITY_UNAVAILABLE, the simulated refusal) and no second request follows."
+    ]
+  },
+  "limits": [
+    "This is a UI-level pre-verification against the existing test stub. It does not start a Host, does not talk to a real Gateway and proves nothing about the live authorization path.",
+    "The refusal is simulated by the test stub's own missing answer, not by a real Host refusal.",
+    "Only the named case was executed (-t filter); the other 106 cases of the copy were skipped, and the original test file was left byte-identical.",
+    "No production source, no contract and no other test file was modified; the temporary copy was removed after the run and nothing was committed."
+  ],
+  "files_written": [
+    "docs/execution/nl-009-driver-resilience/V2_RETRY_FOCUS.json"
+  ],
+  "files_removed": [
+    "tests/agent-driven/product/v2-retry-focus.test.tsx"
+  ]
+}

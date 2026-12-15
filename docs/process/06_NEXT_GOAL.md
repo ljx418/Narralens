@@ -8,6 +8,10 @@
 
 ## 当前恢复点
 
+[原转码响应头](../execution/nl-012-long-film-performance/V2_B1_B5_HEADERS.json) · B1、B5 原 480p 地址 HEAD 均为 200，支持范围请求，申报长度相符。传输待授权，先核对 13,520,491 字节与两份 SHA-256，再重核 149 帧。
+
+[候选证据对照](V2_CANDIDATE_BINDING.json) · 4891af02 对照复用、工作台和封面四份回执，27 项文件摘要匹配。重试与再导出的快照不同，仍缺同片交付。模拟网关实测定位零授权、确认一次、拒绝无重发。真人实操待验。按同一工程记录路线、快照、恢复任务、封面与交付摘要。优先解决 NL-012 素材传输与 B1/B5 原转码。
+
 [共享池差集](../execution/nl-012-long-film-performance/V2_LOCAL_DELTA.json) · 共享素材池比本片多 17 份视频，36 条登记均属其他项目，可直接新增 0 镜。[片源与目标帧](../execution/nl-012-long-film-performance/V2_SOURCE_SHORTLIST.json) · 首批建议仅探测 4 份候选，合计上限 45 MiB。传输待授权，保留 B1/B5 原转码核验与 65 镜缺口。不再重复扫描同一批文件。
 
 [同轮工作台与交付](../execution/nl-009-driver-resilience/V2_PANEL.json) · 同一隔离任务的工作台等待审片、首次失败、重试运行、恢复完成均已实测，交付 QC 通过，重建 Host 后媒体摘要一致。按审批返回的新 impact_id 采用。独审确认四态读回，人工按钮路径尚未验证。保留原权限边界，无需再次注入同一故障。

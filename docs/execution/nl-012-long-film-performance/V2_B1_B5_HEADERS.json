@@ -1,0 +1,48 @@
+{
+  "time": "2026-12-15T22:16:46+08:00",
+  "scope": "仅 HEAD，未请求视频正文。响应头不证明字节、内容、权利或可用帧一致。",
+  "B1": {
+    "reference": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Broll-_US%2C_Kenya_maintenance_teams_conduct_vehicle_recovery%2C_sustainment_training_during_Justified_Accord_2026_%28998691%29.webm/Broll-_US%2C_Kenya_maintenance_teams_conduct_vehicle_recovery%2C_sustainment_training_during_Justified_Accord_2026_%28998691%29.webm.480p.vp9.webm",
+      "content_length": 5973434,
+      "width": 854,
+      "height": 480,
+      "codec": "vp9",
+      "audio": "opus (dropped)",
+      "local_bytes": 5973434,
+      "local_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b"
+    },
+    "exit": 0,
+    "headers": [
+      "HTTP/1.1 200 Connection established",
+      "HTTP/2 200 ",
+      "content-type: video/webm",
+      "etag: 6058c24ad7d57c878e8b16a24c0c12c2",
+      "last-modified: Fri, 17 Jul 2026 14:32:44 GMT",
+      "accept-ranges: bytes",
+      "content-length: 5973434"
+    ]
+  },
+  "B5": {
+    "reference": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fc/Secretary_of_the_Army_tours_Powidz_APS-2_worksite_in_Poland_on_first_visit_to_Europe_%28958544%29.webm/Secretary_of_the_Army_tours_Powidz_APS-2_worksite_in_Poland_on_first_visit_to_Europe_%28958544%29.webm.480p.vp9.webm",
+      "content_length": 7547057,
+      "width": 854,
+      "height": 480,
+      "codec": "vp9",
+      "audio": "opus (dropped)",
+      "local_bytes": 7547057,
+      "local_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d"
+    },
+    "exit": 0,
+    "headers": [
+      "HTTP/1.1 200 Connection established",
+      "HTTP/2 200 ",
+      "content-type: video/webm",
+      "etag: dcf1e3fd0966d37f05881e95988d5f06",
+      "last-modified: Thu, 09 Jul 2026 02:39:14 GMT",
+      "accept-ranges: bytes",
+      "content-length: 7547057"
+    ]
+  }
+}
