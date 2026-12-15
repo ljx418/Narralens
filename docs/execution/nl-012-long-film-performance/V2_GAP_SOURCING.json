@@ -1,0 +1,201 @@
+{
+  "status": "仅补源排程。未下载、未采用。现有图解是叠加层，不计作独立镜头。历史标签未经适配和许可复核。",
+  "scan": {
+    "roots": {
+      "/home/administrator/.local/state/narralens-v1-personal-film-001": 1084,
+      "/home/administrator/.local/state/narralens-v1-personal-001": 0,
+      "/home/administrator/.local/state/narralens": 0,
+      "/mnt/c/workspace/videoworkline/Narralens": 598,
+      "/mnt/c/workspace/videoworkline/Narralens-runtime-cache": 0
+    },
+    "derivatives": 54,
+    "items": 21,
+    "matches": [
+      [
+        "/mnt/c/workspace/videoworkline/Narralens/docs/execution/nl-012-long-film-performance/evidence/t5_trainingwome/candidate/TrainingWome_512kb.mp4",
+        37600804
+      ]
+    ],
+    "errors": []
+  },
+  "method": "扫描主仓、运行缓存及三个本地状态目录，按视频扩展名或历史文件名筛选，再按不区分大小写的同名或相同字节数匹配。跳过依赖、Git、符号链接及参考博主库，不排除改名转码。",
+  "match_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+  "source_sha256": {
+    "chapters-storyboard.json": "d1ae1ce6fee8404ad5c8d568bf2bd4decb1490666c5f11e74603e00a6d032b91",
+    "V2_TAKE_PARAGRAPH_WINDOWS.json": "52212b6f47bf6d096c3b1dbbb30236c7405fafacbd3a4bce9c50b1969f888feb",
+    "t4_sources_meta.json": "3b9904fa53f9797cf2a69c6fb9db7d820bc5a98cbe3176b27a144825f980262a"
+  },
+  "rows": [
+    {
+      "paragraph": "c01-p06",
+      "frames": 451,
+      "overlay": null,
+      "recipe": null,
+      "need": "工厂外景转通勤人流，承接产业与人口两条线",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c01-p07",
+      "frames": 315,
+      "overlay": null,
+      "recipe": null,
+      "need": "同一街口昼夜变化，留出年份提问空间",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c03-p07",
+      "frames": 879,
+      "overlay": null,
+      "recipe": null,
+      "need": "社区服务窗口与上班人流，表现公共服务压力",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c04-p06",
+      "frames": 962,
+      "overlay": null,
+      "recipe": null,
+      "need": "普通企业现场与社区办事大厅，配合收入和服务反馈",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c06-p01",
+      "frames": 987,
+      "overlay": null,
+      "recipe": null,
+      "need": "港区、道路、市场三类民用场景，区分冲击渠道",
+      "historical_tags": [
+        "0606_Port_of_Call_San_Francisco_03_22_36_00"
+      ]
+    },
+    {
+      "paragraph": "c06-p08",
+      "frames": 899,
+      "overlay": null,
+      "recipe": null,
+      "need": "回到日常劳动者，收束真实价值问题",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c02-p06",
+      "frames": 941,
+      "overlay": "scene-c02-p06",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "仅作章节过渡的工业园远景，不指代具体能力",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c03-p02",
+      "frames": 1141,
+      "overlay": "scene-c03-p02",
+      "recipe": "comparison_v1",
+      "need": "四国同年年龄结构图下用低运动街景",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c03-p03",
+      "frames": 1147,
+      "overlay": "scene-c03-p03",
+      "recipe": "comparison_v1",
+      "need": "年龄比例图下用跨代行人远景",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c03-p04",
+      "frames": 1150,
+      "overlay": "scene-c03-p04",
+      "recipe": "comparison_v1",
+      "need": "保持同一背景让四国曲线连续对照",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c03-p08",
+      "frames": 717,
+      "overlay": "scene-c03-p08",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "从产线切到居民消费场景，说明价值分配",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c04-p03",
+      "frames": 1101,
+      "overlay": "scene-c04-p03",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "社区诊所外景或照护场景，不指代实际财政数值",
+      "historical_tags": [
+        "0522_What_Is_Money_18_21_51_21",
+        "right_to_health_1"
+      ]
+    },
+    {
+      "paragraph": "c04-p05",
+      "frames": 900,
+      "overlay": "scene-c04-p05",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "工业区和生活区对照，不靠单一机械臂解释分化",
+      "historical_tags": []
+    },
+    {
+      "paragraph": "c05-p02",
+      "frames": 960,
+      "overlay": "scene-c05-p02",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "自动化设备完整拣选动作，避免把就业变化等同于产能流失",
+      "historical_tags": [
+        "0555_Master_Hands_18_27_28_00"
+      ]
+    },
+    {
+      "paragraph": "c06-p02",
+      "frames": 856,
+      "overlay": "scene-c06-p02",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "民用集装箱装卸，作为条件情景示意",
+      "historical_tags": [
+        "0650_Oil_Paths_of_Progress",
+        "0606_Port_of_Call_San_Francisco_03_22_36_00",
+        "0469_Keeping_New_York_Harbor_Clear_01_33_26_05"
+      ]
+    },
+    {
+      "paragraph": "c06-p03",
+      "frames": 883,
+      "overlay": "scene-c06-p03",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "通用贸易市场，不用美国供水片替代边境",
+      "historical_tags": [
+        "0650_Oil_Paths_of_Progress",
+        "pipeline_to_the_clouds"
+      ]
+    },
+    {
+      "paragraph": "c06-p04",
+      "frames": 886,
+      "overlay": "scene-c06-p04",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "民用商贸街景，不暗示特定事件已经发生",
+      "historical_tags": [
+        "0469_Keeping_New_York_Harbor_Clear_01_33_26_05"
+      ]
+    },
+    {
+      "paragraph": "c06-p05",
+      "frames": 905,
+      "overlay": "scene-c06-p05",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "物流与采购现场，衔接多个情景的相互作用",
+      "historical_tags": [
+        "0650_Oil_Paths_of_Progress",
+        "pipeline_to_the_clouds"
+      ]
+    },
+    {
+      "paragraph": "c06-p07",
+      "frames": 995,
+      "overlay": "scene-c06-p07",
+      "recipe": "logistics_handdrawn_v1",
+      "need": "普通车间使用数字工具，回扣生产率",
+      "historical_tags": []
+    }
+  ]
+}

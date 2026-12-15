@@ -1,0 +1,48 @@
+{
+  "stage": "A-1",
+  "owner": "Codex MAIN",
+  "signed_at": "2026-12-15T17:16:57.568435+08:00",
+  "scope": "本轮一次只读观察 W-0、ENV/T、SRC-00-pre、SRC-00、W-1/2/3/5 及依赖，不含 A-2、Host、重型任务。",
+  "evid": "/home/administrator/.local/state/nl011-a1-20261215-1717",
+  "paths": {
+    "EVID": "/home/administrator/.local/state/nl011-a1-20261215-1717",
+    "CHECKOUT": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "HOST_MARKER": "^/usr/bin/node --import tsx src/host/start[.]ts$",
+    "ISO": "/tmp/nl011-iso-20261215-1717",
+    "CAND": "/tmp/nl011-iso-20261215-1717/cand",
+    "PREP": "/tmp/nl011-iso-20261215-1717/prep",
+    "SAFE_HOME": "/tmp/nl011-iso-20261215-1717/home",
+    "SAFE_TMP": "/tmp/nl011-iso-20261215-1717/tmp",
+    "ACTION_PATH": "/usr/bin",
+    "PLAN_PATH": "/usr/bin",
+    "PLAN_DEADLINE": "900000",
+    "DRIVER": "/tmp/nl011-iso-20261215-1717/prep/repo/docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+    "FAKE_RUNNER": "/tmp/nl011-iso-20261215-1717/prep/repo/tests/fixtures/fake-runner.mjs",
+    "READ_ME": "/tmp/nl011-iso-20261215-1717/prep/repo/node_modules/react/README.md",
+    "READ_ME_REAL": "/tmp/nl011-iso-20261215-1717/prep/repo/node_modules/.pnpm/react@19.1.1/node_modules/react/README.md",
+    "VENDOR_ROOT": "/mnt/c/workSpace/videoWorkLine/Narralens/vendor/openfilm",
+    "ORIGINALS": "/home/administrator/.local/state/nl011-a1-20261215-1717/route-b/originals",
+    "CAND_PORT": "39423",
+    "DRV_PORT": "39419"
+  },
+  "dependencies": {
+    "docs/process/V2_NL011_MAIN_FREEZE_R2.json": "c72af5bc38b0a62388905d59502fcaf9998dc236baeed302a6843e9cca075187",
+    "docs/process/V2_NL011_R2_GATE_MAPPING.md": "6e0dcb5db71c73701c91dd452027d484c6287a054b1d7ee32277b89dd93b0813",
+    "docs/process/V2_NL011_C1_VENDOR.md": "ee0f859a24152b83db0b21a636b19e8b3e7bfe89f94037ca238e752d49fe36a9",
+    "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md": "b07b1d83facc0c545ae024c5a4027aec18275a7e91e098db642939337c23e4fa",
+    "docs/process/V2_NL011_G02_INDEPENDENT_DECISION.md": "a12217c56af2d8c2f535e242bed8972a4c58af8571aa19d7c3d481a89191d702",
+    "docs/process/V2_NL011_WINDOW_DELTA.md": "ba31adbe94917c982e3cddbba5cfef8e39efc9a64d829f4b01d7644bcc37fc8c",
+    "docs/process/V2_NL011_A2_MAPPING.md": "ae8ee5c6f3d20d08c09218631072f54b0c4bb9f6301d2136b41aac72f548c81e",
+    "docs/process/V2_NL011_WINDOW_REVIEW.md": "89c02c0501e47b2ae5825c3a651f682964023d78dcec3b3abb11fe520db103c8"
+  },
+  "launcher_sha256": "9ed2c9eeb6dca731c765a6cb06c2a077d6bb5fb4c6107dcb6d01c8dc45648ca0",
+  "gitlink": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+  "fake_sha256": "db4852eca0f904ce8c52d2fee1a89ecf6f71b1c62a56095a9bc011fb01670224",
+  "RES_01": {
+    "wsl_available_bytes": 12590727168,
+    "free_bytes": 10039635968,
+    "read_basis_bytes": 14546744087,
+    "stop": "单核串行，900 秒，RSS 512 MiB，临时文件总量 64 MiB，可用盘低于 2 GiB 即停。不使用 GPU。仅观察 39423、39419，证据缺失、漂移、目录异常或步骤失败即停。"
+  },
+  "mapping_addendum": "G-02 msg_58984ea23ca7 已接收。本表增补 R2 清单，依赖全部逐项核实。EVID/steps 按 ID 唯一拒绝覆盖。C-1 明确排除于对照表的其他步骤通则，仅按 V2_NL011_C1_VENDOR.md。A-3 前核实 R7 §5.2 plan_driver 白名单。F2-03 旧档及 K-4 来源限制仍保留。"
+}
