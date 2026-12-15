@@ -75,3 +75,30 @@
 账本测试文件 activation_ledger_integration_r2.test.mjs 的受测草稿 SHA-256 为 e8775aeb84ab318a53392fc25b73be032e1dcb0934a8c5937701ea562457929c。复现时将临时副本的 ENTRY_FILE 指向预检所在包中的同一入口，将该入口替换为仅打印标记并退出 42 的测试文件，调用一次 activation({})。SRC-00-pre 返回 1，SRC-00 仍返回 42，N-GATE 返回 3，PLAN 替身未运行，外层 Bash 返回 0。R7 的 run_step 返回子命令退出码，调用者没有据此中止，末尾 echo 又掩盖失败。已向原实施席发送 msg_03bacb058592。复验须保留预检失败三联，未调用入口、无后继三联、无 PLAN 替身、总退出非零，另验正常分支。未运行正式 PLAN。
 
 R7 §4.2 的七份旧证据在迁移备份中均可读。六份摘要与原表一致。h4-driver-plan-exit-capture.log 为 a40ffdf34e0906ec688e34c2170eca1851d30195b4caf518c3f3cba1119f0758，符合本机 R8_READINESS_DELTA.md §4 的更正。保留原表，仅作历史来源。下一次独审应分别裁定 R2 与 G-02 的适用范围，检查 R9 提出的旧 28 项执行路径是否已被替换，以及 media-admission.ts 和 revision-store.ts 是否均在执行锁中。不得用入口测试结论代签 G-02 或 A-1。
+
+### R2 单树观察窗执行补充
+
+MAIN 于 2026-12-15 提交独审。只覆盖 R7 在单树的执行差异，未签发运行授权。R7 正文和工具模板、R2 目录、本文的精确字节由 V2_NL011_MAIN_FREEZE_R2.json 绑定。R7 历史状态不回写。
+
+1. G-02 复核通过及 MAIN 单独签发预算和 A-1 后，由 Orca 受控启动器先取得外层会话真实窗口、终端、启动时刻及 cwd，创建唯一 EVID 和只读声明，再启动继承原始环境及 cwd 的采集 Bash。缺失元数据或声明校验失败即停止。按 R7 原文 W-0、ENV-01…21、T-01…21 顺序执行。保留变量未设与捕获失败区别，不把 UNSET 当作工具失败。
+2. 先从包外按 MAIN 冻结件的 SHA 和全部 files、dependencies 核对字节，再用已采集的工具执行 R2 合同 steps 的 SRC-00-pre、SRC-00。REVIEWED_LIST 指向 MAIN 冻结件，PACKAGE_DIR 仅指向其 package 目录，所有工具精确路径以合同为准。每步核对本轮 run_step 返回值与新增退出文件，非零、旧回执、缺失、矛盾均立即终止。禁止空目录重开覆盖已有回执。activation_ledger_consumer.mjs 是整段离线替身测试器，不能代替真实分段执行。
+3. 接续 W-1、W-2、W-3、W-5。历史快照函数直接运行会覆盖 round11-evidence。仅在 W-1/W-2/X-4a/X-4b 使用下方 Python 适配段，复用原函数和原始源根，输出重定向到 EVID 内各自新建的空目录。依次对应 define/open/post-mutation/close，后两者仍按 R7 的后续授权执行。用原 run_step ID、CHECKOUT 和已采集的绝对 ENV_BIN 调用 GIT_OPTIONAL_LOCKS=0、已采集的绝对 PYTHON_BIN、-I -B -c、下方源码、原脚本绝对路径、该步骤输出目录、阶段名。核对每次定义摘要相同，逐项比对三份清单和状态。缺文件不得因脚本返回 0 放行。
+
+```python
+import sys,runpy,hashlib
+from pathlib import Path
+src,out,phase=sys.argv[1:]
+assert hashlib.sha256(Path(src).read_bytes()).hexdigest()=='5f7f78013608511599947ee2cde158fbc04b84863bd8c1405d23dd3cd05c5033'
+root=Path(out)
+if root.resolve()!=root or not root.is_dir() or root.is_symlink() or any(root.iterdir()):sys.exit(73)
+main=runpy.run_path(src)['main']
+main.__globals__['EVIDENCE']=root
+sys.argv=[src,phase]
+sys.exit(main())
+```
+
+W-3 仍由生产根守卫采集，两根须真实存在，拒绝 MISSING_ROOT。按 R7 G-01/04/05-pre/06/07/08 核对源码、工具、OpenFilm gitlink 与实检 HEAD、依赖目录、fake-runner 摘要及权限、端口。A-1 到此停止，保留 EVID。未授权时不运行 C 或 PLAN。
+
+4. A-2 另行签发后复用同轮 EVID 及原始三联。C-3 使用主目录下 vendor/openfilm。CAND/PREP 产出并按 R7 核对后执行 SRC-01、SRC-02、N-GATE，R2 仅替代其明列的旧命令，保留其他 N 检查及 T-22。N-GATE 成功仍需 A-3 授权，后续保持 R7 的五项变异与还原、双签、单次执行及收尾条件。
+
+MAIN 离线复测在 f23af65 上完成。R2 三组测试 9/9、15/15、14/14，前后 12 份 JSON/MJS 字节一致。独立临时目录另测正常替身返回 0，旧回执 2、同目录异名入口 2、入口替换 1，均无拒绝后的下游回执。三文件临时 Git 样本验证四次快照均未覆盖历史哨兵，重复目录返回 73，三份清单字节一致。未执行正式窗口、PLAN、Host、GPU、渲染或 H5。

@@ -1,0 +1,190 @@
+{
+  "format": "narralens.nl011.runtime-activation-r2-candidate@1",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION",
+  "purpose": "NL-011 V2 单树激活**候选**的机读清单：① 执行前包校验用的**可执行件**逐件摘要（files）；② 本轮实测的证据。**它不是冻结清单**：冻结清单由 MAIN 另发，本件不得被当作冻结使用。",
+  "produced_by": {
+    "role": "ClaudeCode worker (唯一实施席 · R2 单树修复)",
+    "task_id": "task_4e5192fdfde9",
+    "dispatch_id": "ctx_6063082a5f86",
+    "produced_at_local": "2026-12-15",
+    "source_tree_head": "70ce08f4813c99de35507d5f67a0a0d8d409d644"
+  },
+  "not_a_freeze": "本件是候选自述。SRC-00-pre 的**权威**输入是 MAIN 的冻结清单；离线验证使用本件作**替身**，替身不构成授权、不构成冻结。",
+  "files": {
+    "SOURCE_LOCK_ROOT_CONTRACT_R2.json": "22b8144f73d51e9acf105576184d38c9cdb11689ba0590370e08af6176df9f18",
+    "SOURCE_LOCK_TEMPLATE_R2.json": "44f8f7345964c6e4fdbb5f3df3bb8c4e15ffe7c6e5a16b8af7c336343c72c411",
+    "verify_source_lock.v2.mjs": "e1739496b56f3a8d01ded411c57c235265546b72d90b7cb879fc58b8ee9b4956",
+    "source_check_entry.v3.mjs": "6e9d8e9de91d64021bb22fe6c4769a2b09f024077d0314b6d2bb6b641bc79d00",
+    "n_branch_gate.v4.mjs": "de7b94a8a4b510eba3f92608b2907c342fddfe1f02b11bc76612b5acca4fc1f6",
+    "verify_activation_package.v1.mjs": "4a30b3e792a19d248613cae3eab70c58acfa3cce498c39b5a573fd95181b1e16",
+    "activation_ledger_consumer.mjs": "0fb95e0b7950f2646e960887ccd77862202e541d19adb3534214df5e475c14dc",
+    "V2_NL011_RUNTIME_ACTIVATION_CONTRACT_R2.json": "91cb830558a2f80d2973aa50f2917bbeeceea6ea476fdd6eb6e5f58066bf1b6a"
+  },
+  "files_note": "执行前包校验（verify_activation_package.v1.mjs --manifest <本件> --package-dir <本目录>）逐件核对的**可执行件**摘要。七件执行件 + 激活合同；测试件、回执与**本件自身**不在其中——清单不能包含自己的摘要。",
+  "executable_package": {
+    "directory": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R2",
+    "note": "执行前包校验覆盖的全部件（见顶层 files）。同目录规则：$PACKAGE_DIR 就是入口/门/合同/模板/验证器所在目录，因此校验器覆盖的是**实际被执行的那一份入口**。"
+  },
+  "measured": {
+    "main_freeze_manifest": {
+      "path": "docs/process/V2_NL011_MAIN_FREEZE_R1.json",
+      "items": 21,
+      "matched": 21,
+      "mismatched": 0,
+      "missing": 0
+    },
+    "old_freeze_file_verbatim": {
+      "command": "sha256sum -c Narralens/docs/process/V2_NL011_RUNTIME_WIRING_FREEZE_R1.sha256 (workspace root)",
+      "ok": 10,
+      "failed": 5,
+      "exit": 1
+    },
+    "old_freeze_file_single_tree_remap": {
+      "rule": "Narralens-agents/main-integration/ → Narralens/ (workspace-root relative)",
+      "ok": 15,
+      "failed": 0,
+      "bytes_changed": 0
+    },
+    "checkout_rows_against_real_tree": {
+      "rows": 83,
+      "matched": 83,
+      "edges": 50,
+      "checked_edges": 50,
+      "verifier_exit": 0
+    },
+    "cand_subset_present_in_tree": 56,
+    "prep_subset_present_in_tree": 66
+  },
+  "r7_reconciliation": {
+    "source": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md §4",
+    "totals": {
+      "rows": 34,
+      "same": 21,
+      "changed": 6,
+      "missing": 7
+    },
+    "by_section": {
+      "4.1": {
+        "rows": 14,
+        "same": 11,
+        "changed": 3
+      },
+      "4.2": {
+        "rows": 7,
+        "missing": 7
+      },
+      "4.3": {
+        "rows": 11,
+        "same": 8,
+        "changed": 3
+      },
+      "4.4": {
+        "rows": 2,
+        "same": 2
+      }
+    }
+  },
+  "repair_scope": {
+    "authority": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md §修复范围",
+    "rows_updated": 2,
+    "rows_unchanged": 81,
+    "designated": {
+      "tests/agent-driven/media/offline-guard.test.ts": "8bcd22fcd99c71528de544cc7cbcfb0f0b2b952540a09c624bdb110efe8065cd",
+      "tests/wave2/m4a/harness.ts": "d5b817cf257b299ed4be790c1c639271a70e0a0081fcd030ab631e975ce80808"
+    }
+  },
+  "tool_lock": {
+    "NL011_VENDOR_ROOT": "<repo>/vendor/openfilm",
+    "submodule_pin": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+    "T-03_T-07_collected_this_round": false
+  },
+  "test_results": {
+    "n_branch_gate.v4.test.mjs": {
+      "exit": 0,
+      "scenarios": "14/14"
+    },
+    "activation_package_binding.test.mjs": {
+      "exit": 0,
+      "scenarios": "15/15"
+    },
+    "activation_ledger_integration_r2.test.mjs": {
+      "exit": 0,
+      "scenarios": "9/9"
+    },
+    "regression:n_branch_gate.test.mjs (frozen 15, copy + single-tree remap)": {
+      "exit": 0,
+      "scenarios": "11/11"
+    },
+    "regression:verify_source_lock.v2.test.mjs (frozen 15)": {
+      "exit": 1,
+      "scenarios": "11/12",
+      "failure": "the only failure is the checkout root: the FROZEN R1 contract still requires the two pre-migration digests — exactly the F-1 this package repairs; R1 is not modified"
+    },
+    "regression:source_check_entry.v2.test.mjs (frozen 15)": {
+      "exit": 1,
+      "scenarios": "6/8",
+      "failure": "same cause as above"
+    },
+    "regression:entry_ledger_integration.test.mjs (frozen 15)": {
+      "exit": 1,
+      "scenarios": "1/3",
+      "failure": "same cause as above (the positive branch)"
+    },
+    "regression:nl011-v2-runtime-wiring.test.mjs (frozen item 15)": {
+      "exit": 0,
+      "scenarios": "5/5"
+    },
+    "verify_source_lock.v2.mjs against the REAL repository root": {
+      "exit": 0,
+      "output": "OK source lock verified; expected=83 rows=83 edges=50 checked_edges=50"
+    },
+    "verify_activation_package.v1.mjs --manifest <this file> --package-dir .": {
+      "exit": 0,
+      "output": "8 listed / 8 matched / verdict MATCH"
+    }
+  },
+  "negative_branches": {
+    "candidate root tampered": "SRC-01 receipt exit 1 → the chain stops there; SRC-02/N-GATE/PLAN-BASE have NO triplet; the plan stand-in is never reached; the ledger exit code is non-zero",
+    "contract swapped in the package dir": "the pre-check exits 1 → no later triplet at all; the plan stand-in is never reached",
+    "entry replaced in the pre-check directory (F-3)": "the pre-check exits 1 (MISMATCH source_check_entry.v3.mjs) → no later triplet; the refusal reaches the shell; the ledger exit code is non-zero; the plan stand-in is never reached",
+    "entry replaced beside the gate": "the gate exits 3 with STOP ENTRY_BYTES_DIFFER and does not answer",
+    "contract replaced beside the gate": "the gate exits 3 with STOP CONTRACT_BYTES_DIFFER and does not answer",
+    "receipt made by another entry": "STOP ENTRY_BYTES_DIFFER:<id>",
+    "receipt that names no entry": "STOP ENTRY_DIGEST_NOT_DECLARED:<id>",
+    "no plan stand-in": "the consumer exits 2 and refuses to run — a real PLAN cannot happen by accident"
+  },
+  "not_run": [
+    "Host",
+    "browser",
+    "GPU",
+    "render",
+    "media",
+    "download",
+    "network probe",
+    "git write",
+    "PLAN (a controlled stand-in only; the consumer refuses to run without one)",
+    "A-1/A-2 real windows",
+    "H5",
+    "Route B",
+    "performance matrix",
+    "heavy tests",
+    "the real A-2 CAND/PREP roots (stand-in roots built from the contract 56/66 sets)",
+    "T-01…T-21 tool-lock collection (the local node/sha256sum are STAND-INS; they must not be claimed equal to R7 T-03/T-07)",
+    "the real old-library read-back (SQLite consistent backup, migration receipts, WAL state)",
+    "native Chromium start-up sample",
+    "the migration backup zip check",
+    "any ruling on R1…R7",
+    "any independent external review",
+    "any stage PASS",
+    "MAIN's freeze manifest for R2 (this package does NOT self-sign a freeze)"
+  ],
+  "vendor_openfilm": {
+    "pin": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+    "initial_observation": "git submodule status showed `-e70d9d93… vendor/openfilm` — the checkout was at the pin but the submodule was NOT initialised in the superproject module registry; registered for MAIN to handle",
+    "after_main_remediation": "MAIN ran `git submodule init -- vendor/openfilm`: status is now ` e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3 vendor/openfilm (v0.1.7-3-ge70d9d9)` — a SPACE prefix = registered and in sync with the index",
+    "checked_out_head": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+    "index_gitlink": "160000 commit e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3 (identical to the checkout HEAD)",
+    "work_tree": "clean",
+    "git_config": "not modified by this ticket — the registration was MAIN's action"
+  }
+}

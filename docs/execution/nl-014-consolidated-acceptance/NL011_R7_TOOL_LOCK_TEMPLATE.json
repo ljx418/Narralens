@@ -1,0 +1,288 @@
+{
+  "format": "narralens.nl011-r7-tool-lock-template@1",
+  "state": "REQUIRED_CAPTURE_NOT_OBSERVED_NOT_FROZEN",
+  "source_basis": "R7 static source inspection of candidate-build, prepare, driver, guards, scope-snapshot and original-roots scripts",
+  "tool_records": [
+    {
+      "id": "T-01",
+      "name": "env",
+      "role": "A-1 outer clean environment launcher",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-02",
+      "name": "bash",
+      "role": "run_step wrappers and future audit shell",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-03",
+      "name": "node",
+      "role": "candidate, prepare, driver and fake-runner runtime",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH/PLAN_PATH/SANITIZED_PATH_TAIL",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-04",
+      "name": "python3",
+      "role": "scope snapshots and source-lock verifier",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-05",
+      "name": "ss",
+      "role": "candidate and driver listener checks",
+      "version_args": "-V",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-06",
+      "name": "realpath",
+      "role": "absolute path and node_modules resolution",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-07",
+      "name": "sha256sum",
+      "role": "evidence and file digest capture",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-08",
+      "name": "/bin/sh",
+      "role": "candidate/PREP claude shim shebang interpreter",
+      "version_args": null,
+      "resolution_scope": "absolute path",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-09",
+      "name": "git",
+      "role": "scope snapshot subprocess",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-10",
+      "name": "cut",
+      "role": "original-root guard digest parsing",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-11",
+      "name": "ffmpeg",
+      "role": "PREP media duration/stream measurements",
+      "version_args": "-version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-12",
+      "name": "ffprobe",
+      "role": "PREP media stream/frame measurements",
+      "version_args": "-version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-13",
+      "name": "mkdir",
+      "role": "run_step and evidence directory creation",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-14",
+      "name": "test",
+      "role": "C-0 predicates and mutation restore checks",
+      "version_args": null,
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-15",
+      "name": "install",
+      "role": "mutation backup and restore operations",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-16",
+      "name": "cp",
+      "role": "frozen/unsigned evidence snapshot operations",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-17",
+      "name": "mv",
+      "role": "mutation restore and freeze atomic replace shell",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-18",
+      "name": "ln",
+      "role": "dependency symlink mutation",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-19",
+      "name": "rm",
+      "role": "dependency symlink restore",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-20",
+      "name": "stat",
+      "role": "node_modules identity and process file facts",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-21",
+      "name": "pgrep",
+      "role": "process-close marker observation",
+      "version_args": "--version",
+      "resolution_scope": "ACTION_PATH",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null
+    },
+    {
+      "id": "T-22",
+      "name": "node (effective)",
+      "role": "node resolved after driver applies shim + SANITIZED_PATH_TAIL",
+      "version_args": "--version",
+      "resolution_scope": "shim-dir:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "absolute_path": null,
+      "version_output": null,
+      "sha256": null,
+      "resolved_from_path_entry": null,
+      "capture_order": "After N-11 effective PATH-resolution observation; capture by absolute resolved path"
+    }
+  ],
+  "path_contracts": [
+    {
+      "name": "ACTION_PATH",
+      "entries": null,
+      "sha256_manifest": null
+    },
+    {
+      "name": "PLAN_PATH",
+      "entries": null,
+      "sha256_manifest": null
+    },
+    {
+      "name": "SANITIZED_PATH_TAIL",
+      "value": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "source": "nl011-v2-materialize-host-guards.ts",
+      "sha256": null
+    },
+    {
+      "name": "CANDIDATE_CHILD_PATH",
+      "value": "<candidate>/bin:<ACTION_PATH>",
+      "source": "nl011-v2-candidate-build.mjs",
+      "sha256_manifest": null
+    },
+    {
+      "name": "DRIVER_RUNNER_PATH",
+      "value": "<pinned-shim-directory>:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "source": "sanitizedPath() in nl011-v2-materialize-host-guards.ts",
+      "sha256_manifest": null
+    }
+  ],
+  "notes": [
+    "Populate from the actual future H5 window; do not substitute this template for observed identities.",
+    "Record every PATH lookup as command name, resolved absolute path, version (if supported), SHA-256, PATH entry index, and consuming command ID.",
+    "The prepare module invokes ffmpeg and ffprobe by name through PATH.",
+    "The fake-runner shim uses /bin/sh and resolves node after the driver replaces PATH with shim directory plus SANITIZED_PATH_TAIL.",
+    "The driver verifies the claude shim path but does not itself prove the node binary resolved by /bin/sh is NODE_BIN; capture that resolution and digest independently. Any mismatch is STOP.",
+    "The fixed SANITIZED_PATH_TAIL bypasses PLAN_PATH for child runner commands. Preserve this fact in evidence and do not claim PLAN_PATH alone fully controls runtime PATH."
+  ]
+}
