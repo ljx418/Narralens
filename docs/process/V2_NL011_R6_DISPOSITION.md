@@ -120,3 +120,11 @@ d1de058c3ec585f8446717108f4a0678e19d160f7286c517b2ccf65ebb8882db  contracts/agen
 只覆盖直接失败分支。服务进程强制中断、未决对账、重开后新渲染、百镜长片、人验均不据此通过。后续使用独立临时工程，不复用已关闭的测试根或 R6 授权。优先串联 workflow-route-reuse.test.ts 的单参改色与 delivery-handoff-ui.test.ts 的交付，沿用唯一生产路径。
 
 独审 ctx_5d727e1803b8（msg_8e6af2b4275b）核对了上述三件冻结文件，复算日志 facts、资源峰值与 38 镜绑定。MAIN 限定接受重试和同进程重建 Host 后的读回。JobReceipt 未暴露失败原因，归因以 Host 日志和任务行交叉验证。独审指出原始日志易失，MAIN 已在同一证据的 raw 下保留完整输出、资源记录及摘要，标注 during_retry 的只读来源。原测试制品已清理，不能供人工回放；测试文件 SHA 为运行后复算。独审未覆盖这次归档补充。
+
+## 服务恢复口径复核 · 2026-12-15
+
+以 [NL-009 现场核对表](../execution/nl-009-driver-resilience/LIVE_PROOF_CHECKLIST.md) 为准。Host 和共享服务保持运行，故障注入范围为该隔离工程的专属渲染 worker。此前计划把强制终止整个 Host 列为额外条件，现已纠正。保留同版等待、失败、重试、恢复工作台观察及交付核对。整机中断和强制结束 Host 未测，不承诺支持。
+
+[界面复验](../execution/nl-009-driver-resilience/V2_STATUS_UI_CHECK.json) 在 e17bc85 核对历史冻结清单 130 项，46 项有变化或缺失，包括工作台和渲染处理。三份历史界面回执摘要匹配，记录第一次失败、第二次运行中、第三次完成。现行组件两份测试共 122 项通过，覆盖断线后不继续显示成功。与本次渲染第二次成功的证据分列，不能拼成同一次浏览器实测。
+
+[NL-008 验收设计](../execution/nl-008-workflow-reuse/ACCEPTANCE_DESIGN.md) 要求以新操作产生新任务并取得可信交付回执。render-snapshot.ts 的 renderStageKeys 按项目、快照、配置和使用意图确定制品身份。同一快照同配置可以有相同文件摘要，判断是否重新渲染还要核对 Job、尝试、进程和交付证据。单参变更后另查非目标内容与历史版本。

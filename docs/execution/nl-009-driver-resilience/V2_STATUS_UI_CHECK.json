@@ -1,0 +1,204 @@
+{
+  "scope": "NL-009 历史工作台回执与现行组件复测分列。R3 成功为第三次，本轮独立渲染试验为第二次。界面测试使用 happy-dom，不证明本轮运行的浏览器实时显示。",
+  "head": "e17bc85a7e4a1a29978f7b642f689a44baf34be7",
+  "frozen_sha256": "4131e0275c812b2e3fca0cdf11a60d30fcea00ed8463c54550565254e7ecb914",
+  "historical_ui": {
+    "isolated-delivery-failed-ui.json": {
+      "observed": {
+        "state": "进行中",
+        "step-reason": "RENDER_EXIT_FAILED",
+        "attempt": "1",
+        "recovery": "首次尝试失败，待处理"
+      },
+      "sha256": "0af8fd02a2658d98997b3d87f1a1fbe2f0c5db89cf894cac814bff3b22424264"
+    },
+    "isolated-delivery-retry-running-ui.json": {
+      "observed": {
+        "state": "进行中",
+        "step-reason": "attempt_2_running",
+        "attempt": "2",
+        "recovery": "重试进行中：第 2 次尝试，尚无结果"
+      },
+      "sha256": "8ec0795123469bb83da316bd62f1c705acdf948dfd1339da00d12882b71be57b"
+    },
+    "isolated-delivery-recovered-ui.json": {
+      "observed": {
+        "state": "已完成",
+        "step-reason": "attempt_3_succeeded",
+        "attempt": "3",
+        "recovery": "恢复完成：第 3 次尝试已成功"
+      },
+      "sha256": "c388205b87385790ca0e1a828b71f1a62cfda24bdde407056722483f3ead8450"
+    }
+  },
+  "source_count": 130,
+  "changed_or_missing": 46,
+  "current_digests_for_deltas": {
+    "dist/m5/narralens-panel.js": "251c91610ed399ea44c81ffb9a150e028c111831d410fb7f1733dd96e23de397",
+    "src/app/m5/M5Panel.tsx": "e104410950254736606e15c50159ed4a52d2b1c8497805b238fce999daa1245b",
+    "src/app/system/SystemControlPanel.tsx": "c2eeb4581d846930c8c0f20897a325af05c41fb25c8575d1612d6e9a09e85cff",
+    "src/host/agent-driven/agent-http-router.ts": "cb98eb2928b71da1420c948815647419faddecfa24253a15f834f40947d72397",
+    "src/host/agent-driven/agent-schema.ts": "ed12afe8e3d9e8db82c897821ad6015070225df3205f33e531bded633a7a6821",
+    "src/host/agent-driven/asset-inventory.ts": "081e2f6c5a0d38014e79a4252c9e32b77aaec9b950645d8a880713e45aba082a",
+    "src/host/agent-driven/committed-snapshot-authority.ts": "5dec549c2bfab7cb8961d7c624beef178a029cdfe124568dd2057acce2fae52b",
+    "src/host/agent-driven/created-draft-processor.ts": "bd5b6f33163d9e1552431dd787c2688b365c0f512a0750bf04bb6b3a53e8a94a",
+    "src/host/agent-driven/created-media-processor.ts": "5905f5b87caca6d509aae5fe2d287866cee6b92b41ff3b11100f602ebbcbe2ed",
+    "src/host/agent-driven/created-preview-receipts.ts": "882d6d3d885971816b8cb17b03385197e953d67f6c1150d2d85e6e67e9f24c6d",
+    "src/host/agent-driven/created-preview-worker.ts": "e65d51c7cbe1e66da33a4d77de9f4a1cbe3ef607be7749ab8aceb925c46d2f72",
+    "src/host/agent-driven/created-render-processor.ts": "0885a8c797eea5d1afe13a33063d5c9c31ec0987e27047b36dff360d1d4ae167",
+    "src/host/agent-driven/created-source-facts-reader.ts": "9d65fb15f7c86573eabea628b2ffee616d855eebb921ecd8c0f119947989bdc3",
+    "src/host/agent-driven/created-source-publisher.ts": "66ccdbe83b1d6530727e7165f8cc2f4de9fe42e74a7eed6e709a3ab7a012d0fa",
+    "src/host/agent-driven/created-task-application.ts": "688ea3adcee8ea84f51a4ae7fd93be2cf82f1cbe76a936deb57b5f8b008ea65b",
+    "src/host/agent-driven/created-task-gate.ts": "c2a8fdcceb1eceee79fcb3295fd3882400a95cdb6285341ee42adff5178c5ccf",
+    "src/host/agent-driven/created-task-store.ts": "0973e1cb13faf76d014a767b6e5baf10445c3f40e79b7e55ffd5abbd544fdc72",
+    "src/host/agent-driven/created-task-worker.ts": "aee1903812a28d72517e96ae2cf9bad1b5490b1829da435d837988d16e28abdf",
+    "src/host/agent-driven/creation-application.ts": "050ee42b29e501bdc1ac7598b83dbd5d1d13bcdca305808e3076c864e97d8991",
+    "src/host/agent-driven/local-asset-registry.ts": "b32de4e310161435a8b3e002990f53272c0a0e15fe56d98d36910c2bd99e2c9d",
+    "src/host/agent-driven/personal-template-schema.ts": "c4f4a1dff223f38f5fa14508455227559223f0bd2d340e30045cd51fbf976951",
+    "src/host/agent-driven/prepared-draft-verifier.ts": "7161d69e458fd92cb948049745d1156a9d13239df0e81b09ff05b3a6f58d2c07",
+    "src/host/agent-driven/research-template-schema.ts": "c55e4eb038afd493a94aae602433e98b4797c169c9a8c2b4f692e8ab445b497c",
+    "src/host/agent-driven/start-runtime.ts": "8dde2bb55203f10f46d2629ad11d5f3cb15cdd74a3b29d0ccf1a19c093849a70",
+    "src/host/creative/fixed-workflow-service.ts": "0e6efd9eafb6201d7a9ad710272ba45023c618193cf2e8291c68b29206282671",
+    "src/host/delivery/published-package-store.ts": "50004dea9141b6c93b0677cf15ed879bde1b86a32290ed8742c106d3a4387e1f",
+    "src/host/delivery/qc.ts": "4bfe3e90c7adc4b686427473a99f477842e7f6e3ad4ea85fdf63163f456a5a13",
+    "src/host/render/assembly-ports.ts": "5c9ed81cc56bee66e1400aef5498f7ffd11d1394508ef42f52b5016f8a450a38",
+    "src/host/render/committed-render-phases.ts": "b06ad4a5e31dd6015387822f785994fb780f2f0a6143626cbc5bc4d828921e83",
+    "src/host/render/explainer-scene-compiler.ts": "5f999ae87b8ea491c27be248aaf7bb9bc4a2aba255b1085adfe485d2201e9f10",
+    "src/host/render/explainer-source-adapter.ts": "87bc801e55d23d4b4c49d4d7d9b17a0b93d4b6fac7cf7118337c9eacf3f5e260",
+    "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+    "src/host/render/native-draft-assembler.ts": "04fe54067b37a06f0d0883b034350cb8636b5bd16edecc2af342334fdd22fff8",
+    "src/host/render/native-draft-io.ts": "bf2712754643d06f2efb56ea6978995c7ea182f1edfeac85fa3fa9ade9ae4983",
+    "src/host/render/native-draft-plan.ts": "43f237d8ab90c8a1a098def1634a56ace84c49d7da1ff752d9f4f2b0fac0363a",
+    "src/host/render/native-renderer.ts": "31f1dba71f0fe9d6ec1cfedb9aa17c4411aa0c010ea0372756b797ea053e2b1d",
+    "src/host/render/openfilm-render-pin.json": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+    "src/host/render/openfilm-render-worker.mjs": "69ac9350d390ee0714250b850fb2ce7ab4263b65cb9e6862f823a2bd130db721",
+    "src/host/render/ports.ts": "7d5437a1a58febc3cab0aaad6993109eed7c2ec2ced87082f0d9f9b8e05802fa",
+    "src/host/render/preview-prepared-source.ts": "040b36b9ed489037189107a65b23a77c05b2cd384d7537cca638b88dc6477c30",
+    "src/host/render/render-snapshot.ts": "51df8e9b7a25ec6a0277d7fe833c8922ebaa278cf1b1a27a16576a83ab6269db",
+    "tests/agent-driven/bridge/owned-workflow-route-mcp.test.ts": "bdf8ccd04347c28d8f61dc7a47a572fa273647426b19b9993caf6c95ab6e1d98",
+    "tests/agent-driven/media/offline-guard.test.ts": "8bcd22fcd99c71528de544cc7cbcfb0f0b2b952540a09c624bdb110efe8065cd",
+    "tests/agent-driven/product/observation-ui.test.tsx": "f0ae1fcde9335b0daad433ec445b108d13700a51a1d78f168d46e540563e77ad",
+    "tools/agent-runtime.ts": "c11f8c13351788eba5015f94276f9de1fe845b8232e5d56466b57a6e635fdf17",
+    "tools/launch-personal-v1.sh": "6b02c86bdaa1d1f861b9c4449218de3c0c39ad58f5a5dd09c7e0f212008c1eab"
+  },
+  "command": "node node_modules/vitest/vitest.mjs run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true tests/agent-driven/product/nl009-system-run-status.test.tsx tests/agent-driven/product/observation-ui.test.tsx",
+  "test_sha256": {
+    "tests/agent-driven/product/nl009-system-run-status.test.tsx": "db5be6073292c1b26ba2cc3115e7d05bb37847e4eec5a0781ee43ee902777072",
+    "tests/agent-driven/product/observation-ui.test.tsx": "f0ae1fcde9335b0daad433ec445b108d13700a51a1d78f168d46e540563e77ad"
+  },
+  "output": "\n RUN  v3.2.4 /mnt/c/workSpace/videoWorkLine/Narralens\n\n ✓ tests/agent-driven/product/observation-ui.test.tsx (107 tests) 3962ms\n   ✓ withholds the retry focus and the run authorization once a later read cannot confirm the connection  1725ms\n ✓ tests/agent-driven/product/nl009-system-run-status.test.tsx (15 tests) 26ms\n\n Test Files  2 passed (2)\n      Tests  122 passed (122)\n   Start at  20:55:35\n   Duration  25.94s (transform 1.31s, setup 0ms, collect 6.22s, tests 3.99s, environment 10.91s, prepare 1.98s)\n\n",
+  "guard": [
+    {
+      "time": 1797339324.2079759,
+      "event": "preflight",
+      "cache_disk_reserve_enforced": false,
+      "state": {
+        "windows_available": 8218763264,
+        "wsl_available": 13182808064,
+        "wsl_swap_free": 3090186240,
+        "wsl_swap_total": 4294967296,
+        "c_free": 172826529792,
+        "cache_disk_free": 12381732864,
+        "cache_bytes": 0
+      },
+      "blocked": [],
+      "cache": "/tmp/tmp.EXhqLHYcif",
+      "profile": "heavy",
+      "limits": {
+        "start_windows": 8589934592,
+        "stop_windows": 4294967296,
+        "start_wsl": 6442450944,
+        "stop_wsl": 4294967296,
+        "rss": 2147483648,
+        "cache": 1610612736.0,
+        "growth": 268435456,
+        "cores": 2
+      },
+      "cache_budget_mib": null,
+      "windows_physical_reserve_enforced": false,
+      "wsl_reserve_basis": "MemAvailable+SwapFree"
+    },
+    {
+      "time": 1797339324.2284434,
+      "event": "started",
+      "pid": 978194,
+      "executable": "node",
+      "cpu_cores": 2
+    },
+    {
+      "time": 1797339324.6572294,
+      "event": "sample",
+      "rss_bytes": 31797248,
+      "state": {
+        "windows_available": 8202792960,
+        "wsl_available": 13181136896,
+        "wsl_swap_free": 3090186240,
+        "wsl_swap_total": 4294967296,
+        "c_free": 172826529792,
+        "cache_disk_free": 12381720576,
+        "cache_bytes": 0
+      }
+    },
+    {
+      "time": 1797339335.0806074,
+      "event": "sample",
+      "rss_bytes": 100278272,
+      "state": {
+        "windows_available": 8068968448,
+        "wsl_available": 13147545600,
+        "wsl_swap_free": 3090456576,
+        "wsl_swap_total": 4294967296,
+        "c_free": 172826488832,
+        "cache_disk_free": 12381675520,
+        "cache_bytes": 0
+      }
+    },
+    {
+      "time": 1797339345.473264,
+      "event": "sample",
+      "rss_bytes": 151756800,
+      "state": {
+        "windows_available": 11539025920,
+        "wsl_available": 13147926528,
+        "wsl_swap_free": 3090464768,
+        "wsl_swap_total": 4294967296,
+        "c_free": 172826324992,
+        "cache_disk_free": 12381593600,
+        "cache_bytes": 0
+      }
+    },
+    {
+      "time": 1797339355.8708084,
+      "event": "sample",
+      "rss_bytes": 203022336,
+      "state": {
+        "windows_available": 11526471680,
+        "wsl_available": 13120516096,
+        "wsl_swap_free": 3090489344,
+        "wsl_swap_total": 4294967296,
+        "c_free": 172825702400,
+        "cache_disk_free": 12381487104,
+        "cache_bytes": 0
+      }
+    },
+    {
+      "time": 1797339363.8808558,
+      "event": "reaped_adopted",
+      "pids": [
+        978313
+      ]
+    },
+    {
+      "time": 1797339365.8899655,
+      "event": "cleanup",
+      "remaining_owned": []
+    },
+    {
+      "time": 1797339365.8900394,
+      "event": "finished",
+      "exit_code": 0,
+      "resource_stop": [],
+      "sampled_peak_rss_bytes": 468733952
+    }
+  ]
+}
