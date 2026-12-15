@@ -226,7 +226,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T18:12:04+08:00",
+  "updated_at": "2026-12-15T18:13:59+08:00",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -504,6 +504,7 @@
       "scope": "read-only and temporary fixture only, recheck before issuing"
     },
     "f2": "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/R7-main-reconciliation.json",
-    "f2_sha256": "422e94b157224e4b2a21283b4a3fdac8f96ab2e74991e5961be47e232f94c3e9"
+    "f2_sha256": "422e94b157224e4b2a21283b4a3fdac8f96ab2e74991e5961be47e232f94c3e9",
+    "freeze_preview": "只在临时副本验证 R7 F-3b 仅变更 independently_frozen 与 frozen_by。"
   }
 }
