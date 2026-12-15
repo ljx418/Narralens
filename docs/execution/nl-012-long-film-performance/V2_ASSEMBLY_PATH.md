@@ -62,3 +62,16 @@ python3 tools/run-resource-bounded.py --cache "$cache" --log "$cache/guard-$(dat
 ClaudeCode 回执 msg_98a46270a18b 与 msg_96cda2447fc6 分别对应隔离预处理和入口核查。下一步先核对各源权利、署名、改动和旁白用途。经 local-assets.import 登记后用真实 ID 替换 pending 占位，核对 126 视频与一条等长旁白。planNativeDraft 要求字幕覆盖各段正文，图解绑定音轨及字幕摘要。只有 ProjectCoordinator 能写正式工程。不得重用 NL-011 R6。长片性能、导出和恢复尚未实测。
 
 按来源页排除后重新去重。若仅排除 [Cork 航拍](https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm)，剩 94 组，离 103 差 9 组。若三页全部排除，剩 88 组，差 15 组。以上为备选测算，不能将涉及的 33 镜全数扣作独立机位。两条 USDA 原始页的检查见 V2_SOURCE_PAGES.json。Cork 页面仍提示外站许可待核，先找原始许可或可替代素材。
+
+## 替换 Cork 后的当前输入
+
+[九组换源与逐镜摘要](V2_PORT_REPLACEMENTS.json) 使用六个原视频。依据各页所列作者和许可保留源链接，记录裁切、静音与缩放。莱茵河段保留 Raimond Spekking 署名，源片尾为 CC BY-SA 3.0，文件页许可区为 4.0，交付前需核对版本。未采用授权不明确的 Cork。两条 USDA 原始标记见 V2_SOURCE_PAGES.json，仍保留 Commons 待审提示。
+
+在上节生成计划的步骤使用以下命令，后续验证与预处理不变。仅使用空缓存或已匹配新摘要的缓存，旧输入输出须先分开保留。
+
+```bash
+set -o pipefail
+python3 "$p/build-v2-shot-plan.py" | python3 "$p/apply-port-replacements.py" > "$cache/plan.json"
+```
+
+首中尾及切点检查仅支持选窗。港口货轮、堆场、码头机械和航道画面均为示意。第 3 章人口约束段用航运画面作过渡，语义关联较弱。旧 126 镜核对表用于差分，现行输入以换源表为准。正式登记需依据逐镜来源键关联原页。未发起采用或发布。

@@ -1,0 +1,1565 @@
+{
+  "base": "566915588186b9936cf06139db950c8dcabf47d9faf4a241c55270f81cc48f18",
+  "checked": "2026-12-16T00:24:18+08:00",
+  "scope": "候选，未登记。移除来源页 18，保留目标帧与复用关系。9 段按 30fps 实解码，320×180 scdet 8 未报切点。采样摘要取灰度 64×36 首中尾。截取、静音、缩放，示意运输，不代表特定国家或事件。",
+  "sources": {
+    "Opening": {
+      "page": "https://commons.wikimedia.org/wiki/File:Opening_Maasvlakte_2_door_minister_IenM.webm",
+      "revision": "1218875025",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1218875025",
+      "html_sha256": "bd3b95744d2c6998e9805f6cc349952a99a034d18a1f7b06da95d5d391919671",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Opening_Maasvlakte_2_door_minister_IenM.webm",
+      "credit": "Ministerie van Infrastructuur en Milieu",
+      "mark": "CC0",
+      "license_links": [
+        "https://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "pending_review_notice": false,
+      "sha256": "20ffd3ccba24e16e16e3414d775859d3bf555249b2e958a60ad383f0666ae323",
+      "bytes": 32092476,
+      "local": "~/.cache/narralens-nl012-public/port29-Opening.webm"
+    },
+    "Containerkraan": {
+      "page": "https://commons.wikimedia.org/wiki/File:Containerkraan_Delfzijl.webm",
+      "revision": "867814773",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=867814773",
+      "html_sha256": "70fd5e7035f0495f4dc4dc124762a8eb96682e7ce5010b9fcb260f8783d41869",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Containerkraan_Delfzijl.webm",
+      "credit": "Riki1979",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "pending_review_notice": false,
+      "sha256": "108054364b0bbd186dbcfbd6c2732ac883af5bda8fbd74378d9d0054e54d717a",
+      "bytes": 71303019,
+      "local": "~/.cache/narralens-nl012-public/port29-Containerkraan.webm"
+    },
+    "Container_ship": {
+      "page": "https://commons.wikimedia.org/wiki/File:Container_ship.webm",
+      "revision": "1132491667",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1132491667",
+      "html_sha256": "dad09d74c810547f3f567658fe04d6873ba036e46bd0ee22679230e7e1c3b6cc",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Container_ship.webm",
+      "credit": "Jan Ainali",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "pending_review_notice": false,
+      "sha256": "b14e7f14b30d2cbcdffef416add8ce914faa046395968617d22c556b9a6ba89e",
+      "bytes": 58409004,
+      "local": "~/.cache/narralens-nl012-public/port29-Container_ship.webm"
+    },
+    "Angela": {
+      "page": "https://commons.wikimedia.org/wiki/File:Angela_Oulu_20210724.webm",
+      "revision": "1171819243",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1171819243",
+      "html_sha256": "47faf22a906251c0959501faff2e04a2705abbd9619b115a6ae0bb14f52dae7b",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Angela_Oulu_20210724.webm",
+      "credit": "Estormiz",
+      "mark": "CC0",
+      "license_links": [
+        "https://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "pending_review_notice": false,
+      "sha256": "3c66176cf31ecedbb1ff7059033ac7c19975e1ddb54ad29cfcbef19daa44803c",
+      "bytes": 21741782,
+      "local": "~/.cache/narralens-nl012-public/port29-Angela.webm"
+    },
+    "Cargo_ship": {
+      "page": "https://commons.wikimedia.org/wiki/File:Cargo_ship_disembark_at_the_port.webm",
+      "revision": "1112152428",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1112152428",
+      "html_sha256": "0e1a25fa424ffa4366754f1799cc248c32d64d47a5906af1a5a1488c3d126529",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Cargo_ship_disembark_at_the_port.webm",
+      "credit": "RahimMngwaya",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "pending_review_notice": false,
+      "sha256": "f4e1d77152bc3cae028663dd859ed1a4274787b71083ed93dfbf065185677b44",
+      "bytes": 32814480,
+      "local": "~/.cache/narralens-nl012-public/port29-Cargo_ship.webm"
+    },
+    "Leichtern": {
+      "page": "https://commons.wikimedia.org/wiki/File:Leichtern_des_Kohlefrachters_Maranta_auf_der_Deutzer_Platte_auf_dem_Rhein_bei_K%C3%B6ln.webm",
+      "revision": "1302127201",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1302127201",
+      "html_sha256": "1b5ea187c80475dd82dbaeb99f7dc2c39462a04e9c515fdc4b1ad897f75e02d1",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Leichtern_des_Kohlefrachters_Maranta_auf_der_Deutzer_Platte_auf_dem_Rhein_bei_K%C3%B6ln.webm",
+      "credit": "Raimond Spekking",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "pending_review_notice": false,
+      "sha256": "975963cfb5c24191f2b75d7c37e64e37d8b616d83b5dd8c4b98adfea4dc35506",
+      "bytes": 21789715,
+      "local": "~/.cache/narralens-nl012-public/port29-Leichtern.webm"
+    }
+  },
+  "windows": [
+    {
+      "replaces": "PORT-SVC-05",
+      "uid": "NLPORT-00",
+      "paragraph": "c02-p06",
+      "span": [
+        10578,
+        10732
+      ],
+      "source": "Containerkraan",
+      "offset_seconds": 29,
+      "frames": 154,
+      "reason": "起吊与转运",
+      "alerts": "",
+      "sample_sha256": "c2f54c10819e41ce0a187988ff123f896dfde857b6ce2ddbcf98f368677ad169"
+    },
+    {
+      "replaces": "CUT-0",
+      "uid": "NLPORT-01",
+      "paragraph": "c03-p07",
+      "span": [
+        18338,
+        18651
+      ],
+      "source": "Container_ship",
+      "offset_seconds": 10,
+      "frames": 313,
+      "reason": "运输耗时仅作过渡，不代表人口数据",
+      "alerts": "",
+      "sample_sha256": "04c4ddcbc1874849cc0f02707ab6f80eb2043833e85cdefe8087c8d0384738f7"
+    },
+    {
+      "replaces": "AX-12",
+      "uid": "NLPORT-02",
+      "paragraph": "c05-p07",
+      "span": [
+        31006,
+        31126
+      ],
+      "source": "Opening",
+      "offset_seconds": 95.6,
+      "frames": 120,
+      "reason": "港区堆场面临外部冲击",
+      "alerts": "",
+      "sample_sha256": "e1c2c60a6a23254930379ced59936c321bd7f6ded6faaa706d06388472f9a910"
+    },
+    {
+      "replaces": "PORT-SVC-00",
+      "uid": "NLPORT-03",
+      "paragraph": "c06-p02",
+      "span": [
+        32751,
+        32939
+      ],
+      "source": "Cargo_ship",
+      "offset_seconds": 0,
+      "frames": 188,
+      "reason": "港区航道",
+      "alerts": "",
+      "sample_sha256": "77460d7512a33cf4d780f8e1dcb8c6e05fa5269e975a81fae6c6e7f5a5016b3c"
+    },
+    {
+      "replaces": "AX-13",
+      "uid": "NLPORT-04",
+      "paragraph": "c06-p02",
+      "span": [
+        33039,
+        33087
+      ],
+      "source": "Opening",
+      "offset_seconds": 110.4,
+      "frames": 48,
+      "reason": "货轮横向穿过",
+      "alerts": "",
+      "sample_sha256": "a0c9dfcc121eda497e85fcee4335f4000c1a8029a1725ec1be41863b001afc4b"
+    },
+    {
+      "replaces": "PORT-SVC-02",
+      "uid": "NLPORT-05",
+      "paragraph": "c06-p03",
+      "span": [
+        34114,
+        34299
+      ],
+      "source": "Angela",
+      "offset_seconds": 3,
+      "frames": 185,
+      "reason": "货轮驶离",
+      "alerts": "",
+      "sample_sha256": "26f47a3b938875bb7234d57bb2afc6db5ddfd9d5ae776b0cad777e151571e595"
+    },
+    {
+      "replaces": "AX-14",
+      "uid": "NLPORT-06",
+      "paragraph": "c06-p04",
+      "span": [
+        34457,
+        34541
+      ],
+      "source": "Opening",
+      "offset_seconds": 106.75,
+      "frames": 84,
+      "reason": "航道尾流",
+      "alerts": "",
+      "sample_sha256": "d2deaef2307bc81e2e1a01b1d2e235cffc8d69a7a5982f624b018f2b95b8fbb0"
+    },
+    {
+      "replaces": "PORT-SVC-03",
+      "uid": "NLPORT-07",
+      "paragraph": "c06-p05",
+      "span": [
+        35464,
+        35629
+      ],
+      "source": "Leichtern",
+      "offset_seconds": 43,
+      "frames": 165,
+      "reason": "转运设备协作",
+      "alerts": "",
+      "sample_sha256": "56893570b6c391e37b1164920a64d7c35190ef7a9affa217362b31ebc69060d8"
+    },
+    {
+      "replaces": "CUT-1",
+      "uid": "NLPORT-08",
+      "paragraph": "c06-p08",
+      "span": [
+        38714,
+        38813
+      ],
+      "source": "Opening",
+      "offset_seconds": 113.24,
+      "frames": 99,
+      "reason": "码头吊机全景",
+      "alerts": "",
+      "sample_sha256": "e7b5e97f79cb3da7e35622a88a100afd65f7058dcba381ef08865b39099f138d"
+    }
+  ],
+  "proof": {
+    "plan_sha256": "7d7d6b781fb613c7def397196babec260c221e87be4d90dbfd0ee2b9d3299ef5",
+    "verified": "2026-12-16T00:26:06+08:00",
+    "changed": [
+      "shot-c02-p04",
+      "shot-c02-p06-1",
+      "shot-c03-p02-1",
+      "shot-c03-p04-4",
+      "shot-c03-p07-1",
+      "shot-c03-p08-0",
+      "shot-c05-p05-2",
+      "shot-c05-p07-0",
+      "shot-c06-p02-0",
+      "shot-c06-p02-1",
+      "shot-c06-p02-3",
+      "shot-c06-p03-0",
+      "shot-c06-p03-1",
+      "shot-c06-p04-0",
+      "shot-c06-p04-1",
+      "shot-c06-p05-0",
+      "shot-c06-p05-1",
+      "shot-c06-p06-0",
+      "shot-c06-p08-2",
+      "shot-c06-p08-3",
+      "shot-c06-p08-4"
+    ],
+    "unchanged": 105,
+    "adjacent_same_source": 59,
+    "source_keys_by_shot": {
+      "shot-c01-p01-0": [
+        "0",
+        "1",
+        "5",
+        "6",
+        "8"
+      ],
+      "shot-c01-p01-1": [
+        "0"
+      ],
+      "shot-c01-p02": [
+        "0",
+        "1",
+        "17",
+        "8"
+      ],
+      "shot-c01-p03-0": [
+        "6"
+      ],
+      "shot-c01-p03-1": [
+        "2",
+        "5"
+      ],
+      "shot-c01-p03-2": [
+        "0",
+        "1",
+        "17",
+        "8"
+      ],
+      "shot-c01-p04-0": [
+        "0",
+        "1",
+        "4",
+        "6"
+      ],
+      "shot-c01-p04-1": [
+        "5"
+      ],
+      "shot-c01-p05-0": [
+        "0"
+      ],
+      "shot-c01-p05-1": [
+        "0"
+      ],
+      "shot-c01-p05-2": [
+        "4",
+        "5",
+        "6"
+      ],
+      "shot-c01-p05-3": [
+        "17",
+        "2",
+        "4"
+      ],
+      "shot-c01-p06-0": [
+        "6"
+      ],
+      "shot-c01-p06-1": [
+        "8"
+      ],
+      "shot-c01-p06-2": [
+        "17",
+        "6"
+      ],
+      "shot-c01-p07-0": [
+        "17"
+      ],
+      "shot-c01-p07-1": [
+        "0",
+        "17"
+      ],
+      "shot-c01-p07-2": [
+        "17"
+      ],
+      "shot-c02-p01-0": [
+        "2"
+      ],
+      "shot-c02-p01-1": [
+        "2"
+      ],
+      "shot-c02-p01-2": [
+        "0",
+        "6"
+      ],
+      "shot-c02-p01-3": [
+        "2"
+      ],
+      "shot-c02-p01-4": [
+        "2"
+      ],
+      "shot-c02-p01-5": [
+        "1",
+        "2"
+      ],
+      "shot-c02-p02-0": [
+        "6"
+      ],
+      "shot-c02-p02-1": [
+        "0",
+        "1",
+        "2",
+        "6"
+      ],
+      "shot-c02-p03-0": [
+        "6"
+      ],
+      "shot-c02-p03-1": [
+        "6"
+      ],
+      "shot-c02-p03-2": [
+        "2"
+      ],
+      "shot-c02-p03-3": [
+        "0",
+        "2"
+      ],
+      "shot-c02-p04": [
+        "0",
+        "1",
+        "5",
+        "9",
+        "Containerkraan"
+      ],
+      "shot-c02-p05-0": [
+        "0",
+        "1"
+      ],
+      "shot-c02-p05-1": [
+        "9"
+      ],
+      "shot-c02-p05-2": [
+        "5"
+      ],
+      "shot-c02-p05-3": [
+        "5"
+      ],
+      "shot-c02-p05-4": [
+        "2",
+        "5"
+      ],
+      "shot-c02-p05-5": [
+        "10",
+        "6"
+      ],
+      "shot-c02-p06-0": [
+        "0",
+        "1",
+        "2",
+        "5"
+      ],
+      "shot-c02-p06-1": [
+        "10",
+        "2",
+        "5",
+        "Containerkraan"
+      ],
+      "shot-c02-p07-0": [
+        "0",
+        "2"
+      ],
+      "shot-c02-p07-1": [
+        "2",
+        "20"
+      ],
+      "shot-c03-p01-0": [
+        "4"
+      ],
+      "shot-c03-p01-1": [
+        "4"
+      ],
+      "shot-c03-p01-2": [
+        "0",
+        "1",
+        "4"
+      ],
+      "shot-c03-p02-0": [
+        "0"
+      ],
+      "shot-c03-p02-1": [
+        "0",
+        "1",
+        "17",
+        "7",
+        "Container_ship"
+      ],
+      "shot-c03-p03-0": [
+        "4"
+      ],
+      "shot-c03-p03-1": [
+        "20",
+        "4"
+      ],
+      "shot-c03-p03-2": [
+        "0",
+        "4"
+      ],
+      "shot-c03-p03-3": [
+        "0",
+        "2",
+        "4"
+      ],
+      "shot-c03-p03-4": [
+        "1",
+        "4"
+      ],
+      "shot-c03-p04-0": [
+        "0"
+      ],
+      "shot-c03-p04-1": [
+        "17",
+        "4"
+      ],
+      "shot-c03-p04-2": [
+        "4"
+      ],
+      "shot-c03-p04-3": [
+        "0",
+        "4"
+      ],
+      "shot-c03-p04-4": [
+        "4",
+        "Container_ship"
+      ],
+      "shot-c03-p05": [
+        "0",
+        "1",
+        "2",
+        "7"
+      ],
+      "shot-c03-p06-0": [
+        "0"
+      ],
+      "shot-c03-p06-1": [
+        "0"
+      ],
+      "shot-c03-p06-2": [
+        "0",
+        "1",
+        "17",
+        "6"
+      ],
+      "shot-c03-p07-0": [
+        "17"
+      ],
+      "shot-c03-p07-1": [
+        "0",
+        "1",
+        "7",
+        "Container_ship"
+      ],
+      "shot-c03-p08-0": [
+        "0",
+        "4",
+        "Container_ship"
+      ],
+      "shot-c03-p08-1": [
+        "2"
+      ],
+      "shot-c03-p08-2": [
+        "7"
+      ],
+      "shot-c03-p08-3": [
+        "4"
+      ],
+      "shot-c04-p01-0": [
+        "0",
+        "4"
+      ],
+      "shot-c04-p01-1": [
+        "0"
+      ],
+      "shot-c04-p01-2": [
+        "0",
+        "1",
+        "7"
+      ],
+      "shot-c04-p02-0": [
+        "7"
+      ],
+      "shot-c04-p02-1": [
+        "0"
+      ],
+      "shot-c04-p02-2": [
+        "4"
+      ],
+      "shot-c04-p03-0": [
+        "4"
+      ],
+      "shot-c04-p03-1": [
+        "0",
+        "1",
+        "2",
+        "20",
+        "7"
+      ],
+      "shot-c04-p04": [
+        "0",
+        "1",
+        "17",
+        "2",
+        "7"
+      ],
+      "shot-c04-p05-0": [
+        "7"
+      ],
+      "shot-c04-p05-1": [
+        "0",
+        "7"
+      ],
+      "shot-c04-p06-0": [
+        "4",
+        "7"
+      ],
+      "shot-c04-p06-1": [
+        "2"
+      ],
+      "shot-c04-p06-2": [
+        "0",
+        "20"
+      ],
+      "shot-c04-p06-3": [
+        "2"
+      ],
+      "shot-c04-p06-4": [
+        "1",
+        "17",
+        "7"
+      ],
+      "shot-c05-p01-0": [
+        "11",
+        "3"
+      ],
+      "shot-c05-p01-1": [
+        "2",
+        "3"
+      ],
+      "shot-c05-p02-0": [
+        "3"
+      ],
+      "shot-c05-p02-1": [
+        "11"
+      ],
+      "shot-c05-p02-2": [
+        "2"
+      ],
+      "shot-c05-p03-0": [
+        "3"
+      ],
+      "shot-c05-p03-1": [
+        "3",
+        "6"
+      ],
+      "shot-c05-p03-2": [
+        "1",
+        "3"
+      ],
+      "shot-c05-p04": [
+        "0",
+        "1",
+        "3"
+      ],
+      "shot-c05-p05-0": [
+        "3"
+      ],
+      "shot-c05-p05-1": [
+        "0",
+        "6"
+      ],
+      "shot-c05-p05-2": [
+        "0",
+        "3",
+        "6",
+        "Opening"
+      ],
+      "shot-c05-p06-0": [
+        "12"
+      ],
+      "shot-c05-p06-1": [
+        "3"
+      ],
+      "shot-c05-p06-2": [
+        "3"
+      ],
+      "shot-c05-p06-3": [
+        "20",
+        "3"
+      ],
+      "shot-c05-p06-4": [
+        "3"
+      ],
+      "shot-c05-p07-0": [
+        "11",
+        "3",
+        "Opening"
+      ],
+      "shot-c05-p07-1": [
+        "12",
+        "2",
+        "3"
+      ],
+      "shot-c06-p01-0": [
+        "13"
+      ],
+      "shot-c06-p01-1": [
+        "14"
+      ],
+      "shot-c06-p01-2": [
+        "15"
+      ],
+      "shot-c06-p02-0": [
+        "Angela"
+      ],
+      "shot-c06-p02-1": [
+        "Cargo_ship"
+      ],
+      "shot-c06-p02-2": [
+        "19"
+      ],
+      "shot-c06-p02-3": [
+        "13",
+        "Leichtern",
+        "Opening"
+      ],
+      "shot-c06-p03-0": [
+        "14",
+        "Cargo_ship",
+        "Leichtern",
+        "Opening"
+      ],
+      "shot-c06-p03-1": [
+        "15",
+        "Angela"
+      ],
+      "shot-c06-p04-0": [
+        "Angela",
+        "Cargo_ship",
+        "Opening"
+      ],
+      "shot-c06-p04-1": [
+        "17",
+        "19",
+        "Leichtern",
+        "Opening"
+      ],
+      "shot-c06-p05-0": [
+        "Cargo_ship"
+      ],
+      "shot-c06-p05-1": [
+        "16",
+        "6",
+        "Angela",
+        "Leichtern",
+        "Opening"
+      ],
+      "shot-c06-p06-0": [
+        "6",
+        "Opening"
+      ],
+      "shot-c06-p06-1": [
+        "13",
+        "14",
+        "16",
+        "6"
+      ],
+      "shot-c06-p07-0": [
+        "17"
+      ],
+      "shot-c06-p07-1": [
+        "2"
+      ],
+      "shot-c06-p07-2": [
+        "6"
+      ],
+      "shot-c06-p07-3": [
+        "4"
+      ],
+      "shot-c06-p07-4": [
+        "15",
+        "16",
+        "4",
+        "6"
+      ],
+      "shot-c06-p08-0": [
+        "19",
+        "2",
+        "6"
+      ],
+      "shot-c06-p08-1": [
+        "6"
+      ],
+      "shot-c06-p08-2": [
+        "6",
+        "Opening"
+      ],
+      "shot-c06-p08-3": [
+        "Opening"
+      ],
+      "shot-c06-p08-4": [
+        "7",
+        "Angela",
+        "Cargo_ship"
+      ]
+    },
+    "source_key_note": "数字指 V2_WINDOW_PROVENANCE.json 页索引，其余为本表 sources 键。",
+    "pending_usda": [
+      "shot-c03-p02-1",
+      "shot-c03-p05",
+      "shot-c03-p07-1",
+      "shot-c03-p08-2",
+      "shot-c04-p01-2",
+      "shot-c04-p02-0",
+      "shot-c04-p03-1",
+      "shot-c04-p04",
+      "shot-c04-p05-0",
+      "shot-c04-p05-1",
+      "shot-c04-p06-0",
+      "shot-c04-p06-4",
+      "shot-c06-p01-1",
+      "shot-c06-p03-0",
+      "shot-c06-p06-1",
+      "shot-c06-p08-4"
+    ],
+    "audio_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+    "pcm_samples": 31276000,
+    "guard": {
+      "time": 1797351961.073618,
+      "event": "finished",
+      "exit_code": 0,
+      "resource_stop": [],
+      "sampled_peak_rss_bytes": 150425600
+    },
+    "columns": [
+      "shot",
+      "sha256",
+      "bytes",
+      "frames"
+    ],
+    "videos": [
+      [
+        "shot-c01-p01-0",
+        "7144dbf5e06ca7fd021d65c721f901185b7898aa9b78669766ccbc9483b74b07",
+        8096446,
+        721
+      ],
+      [
+        "shot-c01-p01-1",
+        "bed267a6e42f778544e2aeb06021a613e7ff92e7a881c8b550e833df90f6be8d",
+        2815987,
+        286
+      ],
+      [
+        "shot-c01-p02",
+        "90493f693a8a3c17c9c779dc4d50e206bf9db93daa05c5133b8f3f37fe1e2ab4",
+        7545124,
+        699
+      ],
+      [
+        "shot-c01-p03-0",
+        "4b7bf492facb03b34557de8cd8435ccaacf6690bfd9e9faf7493fa6e8107c054",
+        1199273,
+        92
+      ],
+      [
+        "shot-c01-p03-1",
+        "5556fc690ec1cc634c9d847f5813e3a96c81ffaad3fcbd594b4824734534e196",
+        1988776,
+        150
+      ],
+      [
+        "shot-c01-p03-2",
+        "10224e444901d9405dd12fc233a210f7161b5a86d382b7b0b5e3faf4c003d9d4",
+        9343320,
+        871
+      ],
+      [
+        "shot-c01-p04-0",
+        "f0e41b849c5814608a35dc83e1ec74597dd8d56864a268f55b037315c3e82515",
+        8036873,
+        726
+      ],
+      [
+        "shot-c01-p04-1",
+        "0b3edbaf9760f3c9a36db92584800cfcc8325d3719df0f011f96704c4e55bc9d",
+        1628769,
+        143
+      ],
+      [
+        "shot-c01-p05-0",
+        "cf0131e015617cc56c8382a44fe47237e48e4964f6cd1aad853e7db9893bf181",
+        2446070,
+        241
+      ],
+      [
+        "shot-c01-p05-1",
+        "528c90b05c8755e8b2fcb45edd834893ece747031b3d355fbb97ce307f67056d",
+        1432424,
+        121
+      ],
+      [
+        "shot-c01-p05-2",
+        "48009b4ff64c2c5d522466578b8e2db13dd5a3ffee2c0e54b1c041f2902ec4be",
+        2832653,
+        207
+      ],
+      [
+        "shot-c01-p05-3",
+        "f5b2cf89356c726827ff6406658a4b639459b59a4f06653dd98787b8f9b6c1f7",
+        2945624,
+        226
+      ],
+      [
+        "shot-c01-p06-0",
+        "f11170b1718b2daf88b6acd19940feeefb0532c845f360f14a876d555ca2a7a1",
+        941674,
+        61
+      ],
+      [
+        "shot-c01-p06-1",
+        "434624da2dd22a179e21f6dd8ea991ded961e9ed6f71daba319c926f77acc508",
+        2216728,
+        214
+      ],
+      [
+        "shot-c01-p06-2",
+        "54c377033bc6b0379e7bb00834f7bf4b96262142f3074e916e85fbbb3beab975",
+        2768804,
+        179
+      ],
+      [
+        "shot-c01-p07-0",
+        "6c4d97623f03fe01718ccb3c74b7b3f8ec0c7b7208808fcb9a22505827ae9a08",
+        982120,
+        66
+      ],
+      [
+        "shot-c01-p07-1",
+        "d67d2357235b6e21b9bf1537dad98a304f3033e994a694678cad47dffa4c5af1",
+        2091314,
+        161
+      ],
+      [
+        "shot-c01-p07-2",
+        "ec7917642227c9478a7ff1ac39a337c3a4e65b1ce44b7ddfaa0562cd3e2d4dc4",
+        1188637,
+        91
+      ],
+      [
+        "shot-c02-p01-0",
+        "8ba802c89b13f3acb3bd5f67c0502fbf9e5e5fb04524a61f6b2e8c2d7688dc4c",
+        2002530,
+        196
+      ],
+      [
+        "shot-c02-p01-1",
+        "15c62ba2ab28412c7cc4a9849eafcb25ee5e7e5a6ac41ca7cc87f87fd55b2bd9",
+        1968336,
+        200
+      ],
+      [
+        "shot-c02-p01-2",
+        "cfd7b69969e61ff49a9dd517473fc6f396a0b8b04d60511f6a2f2b2a1b9abd2c",
+        1235269,
+        84
+      ],
+      [
+        "shot-c02-p01-3",
+        "4846d716f82c9f6b18d1bad4137b59607ad9cd5f77a26dc1e596d48174dca0b8",
+        885710,
+        72
+      ],
+      [
+        "shot-c02-p01-4",
+        "d4d34c76f8387c1ed70caaf2687fd67db4677fbdc08cc7f284152e7b2cf6ff30",
+        815807,
+        93
+      ],
+      [
+        "shot-c02-p01-5",
+        "93b64d57bbe176a71d496bd0465f0386e0bd0b42a52c3e36bd147c4ead3841f1",
+        3230244,
+        304
+      ],
+      [
+        "shot-c02-p02-0",
+        "ec7505e9b50dc044cfbe0519d51b3304e545b23f3d03e8d4f46f3f345de7b458",
+        2017169,
+        153
+      ],
+      [
+        "shot-c02-p02-1",
+        "7dcee072300ae7fdd1a18aef7519f42355973ce92c5a01c634f5f7ab7fbb8cbb",
+        7948424,
+        761
+      ],
+      [
+        "shot-c02-p03-0",
+        "73f62d42d0d0d4ee87b9b2e821d19ca82c2cbbcb6ef57c3790a2b3c61cd8472f",
+        2442379,
+        197
+      ],
+      [
+        "shot-c02-p03-1",
+        "3ab84500818a9874b990688660aeabc1de24de851cc5c5801e694ed8349172fb",
+        1997470,
+        188
+      ],
+      [
+        "shot-c02-p03-2",
+        "2aeec93883452b510d42d2b8d9c1d67ddddf94b77b0847cf2067177b0dfafa6c",
+        1521844,
+        148
+      ],
+      [
+        "shot-c02-p03-3",
+        "1d39abe25c948318df7ce3b9b2f1d9281172d9c13ae9f083fc1bc933944cac88",
+        6447402,
+        613
+      ],
+      [
+        "shot-c02-p04",
+        "bfb944789126b73a5f67a23eb020fb6a5e0e28527a4736989cdce3a817663283",
+        9981848,
+        854
+      ],
+      [
+        "shot-c02-p05-0",
+        "e738cb8612d024c8b3d55543fd9142e7887d60d5a559f4c94b0894d252ec2bbe",
+        4195216,
+        402
+      ],
+      [
+        "shot-c02-p05-1",
+        "e6dda82f1f6e099882cc60d38fa92e85c8a70a989f6db622d7e71a9204d45841",
+        1095677,
+        80
+      ],
+      [
+        "shot-c02-p05-2",
+        "4ba20f15681ddb6e31ebe9619547118a4d134ad852a19b14bfcee67c92cc0cfd",
+        1351864,
+        110
+      ],
+      [
+        "shot-c02-p05-3",
+        "8879ed118f1f44d1b11992a32218255ee5fd4f03011d5dd9f3bb6596ff7075a7",
+        532862,
+        51
+      ],
+      [
+        "shot-c02-p05-4",
+        "5af261f53d51080a4caaec3bd450e296c4ce6ff4080558b6d253ff8ea9ca06c6",
+        1926452,
+        145
+      ],
+      [
+        "shot-c02-p05-5",
+        "108fbffac1ac1a162716b26078f626976112c5187a84595e77ae361b306f6ad9",
+        2461475,
+        191
+      ],
+      [
+        "shot-c02-p06-0",
+        "52622dba94c12047c7a2b9c879e0188087fec7a96e72f1605c221332539fe99f",
+        5917569,
+        519
+      ],
+      [
+        "shot-c02-p06-1",
+        "c3d9aa5fa779ccb9e4d7ac00afe34f12786aca6f67c7c8a25713df932fc2c5d1",
+        4939741,
+        424
+      ],
+      [
+        "shot-c02-p07-0",
+        "e1a38f1c9e4d34b6cb28e92a789bf62acf7ef5385c8c884944d4ea47ce5267c9",
+        4558006,
+        460
+      ],
+      [
+        "shot-c02-p07-1",
+        "2b5d56db5b35cadd8cfc6137326dc01e3e90c0e355cce304999eeef120187bc1",
+        4612496,
+        425
+      ],
+      [
+        "shot-c03-p01-0",
+        "1c353790cb0f6af23d5026a292df81c0ea1fdf3e1aef4d5a451e6ea85e3cca02",
+        4071364,
+        318
+      ],
+      [
+        "shot-c03-p01-1",
+        "cb2d4b97848ebbf604cd868ea8b916ce5473a56a37f30d4dfdbc3a80796bb3ee",
+        1466597,
+        164
+      ],
+      [
+        "shot-c03-p01-2",
+        "18cb305aa3d91f47c622716ade26d333a5c39dfa1711990d78a1358479cf8e9e",
+        5529675,
+        540
+      ],
+      [
+        "shot-c03-p02-0",
+        "3b2bf62248a5a72f5c5efa89a87427e1713a15d02b58d68a31642ced6227f97a",
+        1415732,
+        119
+      ],
+      [
+        "shot-c03-p02-1",
+        "7242d5b6872dd27744fc8d48b6c5c5696437ecf20f8b76ff82221f67406cfbca",
+        10827463,
+        1024
+      ],
+      [
+        "shot-c03-p03-0",
+        "e2b0f7b8e1d1ce43fd7ca625a87db750cd0caf7b1629ff66097dfb2dbc2afcc1",
+        1127096,
+        91
+      ],
+      [
+        "shot-c03-p03-1",
+        "5b8e4da60bfe69254b94ee6ded5a2358d2a3256b217ffdd6c0cf9d4c3f284a95",
+        1777410,
+        140
+      ],
+      [
+        "shot-c03-p03-2",
+        "b305a62d02a3c08a9f1cc9820ab7b5aaf68ebad6955bd622258f675ba9419f97",
+        3421926,
+        280
+      ],
+      [
+        "shot-c03-p03-3",
+        "30553a3949768d4a7b1bdca89671ff9c209ed47af7456b014ec6c3302e511c4d",
+        4645146,
+        429
+      ],
+      [
+        "shot-c03-p03-4",
+        "025a1583bb9bd2faae5166d85b3425bbaef908ab573f762563e80c39c013fee2",
+        2471403,
+        212
+      ],
+      [
+        "shot-c03-p04-0",
+        "dd1a67e08c2e05c6cee3b4664f1ebd7756a4b5664bcba8e4d04e68ffe4134fca",
+        1896790,
+        183
+      ],
+      [
+        "shot-c03-p04-1",
+        "7412b5e18af86b6aa50680a34a2701f98abe1e7068386139b793b3b2f79aa7e4",
+        5430400,
+        423
+      ],
+      [
+        "shot-c03-p04-2",
+        "b49b61fe507a6afbc5c880b6feb831878c1c73db03c92fd2de08edbd2d50124c",
+        961446,
+        76
+      ],
+      [
+        "shot-c03-p04-3",
+        "d87a2cb711539dc11afd02e7829eb96e520b4e495cd567cde2956c851dcc64af",
+        2376946,
+        208
+      ],
+      [
+        "shot-c03-p04-4",
+        "d67ec904870f9cfbfd351aa9bcddca96b5b036204d8ec5ae368967fd9b653467",
+        2816450,
+        265
+      ],
+      [
+        "shot-c03-p05",
+        "1a821637947dc4a1762d8fc8c4cbff00c79e09bb09f5fbb06872c431914b01c3",
+        11591351,
+        1072
+      ],
+      [
+        "shot-c03-p06-0",
+        "f54a1221b486a398dfef39537c5e5e6ce30e4d5cb2b56805356993efdee6bf69",
+        1330772,
+        115
+      ],
+      [
+        "shot-c03-p06-1",
+        "7caa65d17495551a476e97aecfa14b880db4601f6469699170a57b7d9f9ae85f",
+        3746129,
+        367
+      ],
+      [
+        "shot-c03-p06-2",
+        "363b561987e51427d4bb4bf678b631b5f6016540fcdd63e2614c8d097d9644f0",
+        4810343,
+        384
+      ],
+      [
+        "shot-c03-p07-0",
+        "126b458f7a61d8fa83a630118ca6f849355ebea87cd6051f20b03d474bdbc7df",
+        964734,
+        64
+      ],
+      [
+        "shot-c03-p07-1",
+        "fe950781987a785f25385f213cd39a598e44b23982e099706c83a2fe71a72a1f",
+        8427713,
+        817
+      ],
+      [
+        "shot-c03-p08-0",
+        "b575863550fe8ad2194b1820f9505446f2abd8ad170c77ad9610cd9e83158fea",
+        3395982,
+        276
+      ],
+      [
+        "shot-c03-p08-1",
+        "b3c2a308d79c066c153ec543dd88c82659ee155d88cc6a9cd705be9ee5dc5719",
+        1010448,
+        91
+      ],
+      [
+        "shot-c03-p08-2",
+        "4c87d03951fcdfdf5f8c551e8e7746640e1e5442b476b21d7bba5dd739dd23ed",
+        2595126,
+        260
+      ],
+      [
+        "shot-c03-p08-3",
+        "b977393da1005fb519f46b33f73712165919aec78ad055776b50e6804574b5b2",
+        1109903,
+        94
+      ],
+      [
+        "shot-c04-p01-0",
+        "d773599390155afe9ca337d6fdd325d1c59cb74787205d2f5ecf8e4eb81e8e26",
+        2872482,
+        241
+      ],
+      [
+        "shot-c04-p01-1",
+        "dad8a11dacb52b49d256cc5f4dd39ca42ab63bd284b3156c5a9154810b7d9fb9",
+        1754769,
+        171
+      ],
+      [
+        "shot-c04-p01-2",
+        "db219dd3e89d3f7f90f6e7e025fb424de331c796ad1fca7f298e59d80a874f19",
+        5157187,
+        470
+      ],
+      [
+        "shot-c04-p02-0",
+        "85df8fde669822edfbbfc5db8e7aad0b43d1f041da7f11b457a9eb898b115489",
+        5158948,
+        481
+      ],
+      [
+        "shot-c04-p02-1",
+        "47fee96d3785d7a049313e456de927974dbb051930961b9630b2c3ed44cd354f",
+        3622258,
+        349
+      ],
+      [
+        "shot-c04-p02-2",
+        "d2b4ff134d86d65b782d6e628842e814d060b591ee69e8a816c88ff1c783069f",
+        1468245,
+        106
+      ],
+      [
+        "shot-c04-p03-0",
+        "ebf4255613aea8dc59f8f541a91769494d7f2a4326fab6de02a8d77b77a6cb32",
+        1426595,
+        123
+      ],
+      [
+        "shot-c04-p03-1",
+        "aa36d9fa02aa946bd7230b852cad30f0bf9824019c24a5a9b3a7a68fe5d282d8",
+        10369265,
+        980
+      ],
+      [
+        "shot-c04-p04",
+        "ab20b3d2097c336a25a5cb3fb72b50fa4e6a56a35cec58604ddfc39da33872e8",
+        10375416,
+        950
+      ],
+      [
+        "shot-c04-p05-0",
+        "78833dd388b6b2cb92c757029833cf89d6135ae014b2346b7c4575a5f6231e68",
+        2657680,
+        233
+      ],
+      [
+        "shot-c04-p05-1",
+        "8ed95f67573f2b26d8ae7a940b882ea334870dc45da5f4db9c6dee50cb5c7bbc",
+        6615025,
+        669
+      ],
+      [
+        "shot-c04-p06-0",
+        "33a32633b82b31f56854e76be60ccfc5fa1b944171f80dda6754f5f80ce1115f",
+        2347144,
+        184
+      ],
+      [
+        "shot-c04-p06-1",
+        "a3646d166780c3011c81777e61a2755ecf145e895709c4649ca7d5912000de4f",
+        1067716,
+        91
+      ],
+      [
+        "shot-c04-p06-2",
+        "bd7fe31ec7466577b692971c607e4ec95bade8db12ba7cd8bc0a13f4c8d90841",
+        1556096,
+        110
+      ],
+      [
+        "shot-c04-p06-3",
+        "a5b0ba80f12932694f7ca75201ce7e9b2b14b6b70aa7ebd5001762f420108997",
+        2286453,
+        239
+      ],
+      [
+        "shot-c04-p06-4",
+        "fd7726ad63d7622968b57714ccfe691cbd02653ef0043d56b874542fe8c33023",
+        4140604,
+        343
+      ],
+      [
+        "shot-c05-p01-0",
+        "901982e191c1b592cfd573c0410ba124289d68040ef4e59d08c9b74f3bf3f7d5",
+        4837597,
+        481
+      ],
+      [
+        "shot-c05-p01-1",
+        "81d18e1fb0971e4362985a7b1a6701526560e0e1446a4fb465aab6d4393f89e2",
+        4328403,
+        443
+      ],
+      [
+        "shot-c05-p02-0",
+        "0579dde667d487b820c704ffa7a1dad9846ab0f8910a2a230be4df9873745625",
+        3203569,
+        299
+      ],
+      [
+        "shot-c05-p02-1",
+        "a8798cd5fa002a5a8bbe88a4c091bb9ab7f23645445f8895f4d5657e2df00418",
+        3009813,
+        310
+      ],
+      [
+        "shot-c05-p02-2",
+        "d6cf719a506ea8013dda57fcf4d942e4722736fb9f022cfec56586e384f5972f",
+        3250549,
+        354
+      ],
+      [
+        "shot-c05-p03-0",
+        "70d309b68c6aa6c9b3c6edb2d6f947d69f88f8b80122d4dd5d961bce4c32549d",
+        2444882,
+        241
+      ],
+      [
+        "shot-c05-p03-1",
+        "9722e33576c96e13043e9420b1309db37740bc9cd4a14f35e7102face3479937",
+        3208955,
+        241
+      ],
+      [
+        "shot-c05-p03-2",
+        "2e6a6da76861f62e80dba74ce7dd67b8466d0c7aec7ed7cbe908300a24dbce6e",
+        4448948,
+        436
+      ],
+      [
+        "shot-c05-p04",
+        "8e07d7feabeb52b9becc38518084accacb0376f4dbea604252a5e084fee5e772",
+        10482986,
+        992
+      ],
+      [
+        "shot-c05-p05-0",
+        "8792ac0668fc5fc9a156a44c42b39f44ca1effa047099ca06194f93d9c455547",
+        1299263,
+        114
+      ],
+      [
+        "shot-c05-p05-1",
+        "392ec185731e733a52a00de92a55676a26f1eccbb420847e596651a4f467c560",
+        2061371,
+        163
+      ],
+      [
+        "shot-c05-p05-2",
+        "da58fb4a9845c63951b45382732a9419eb6c4f424a83ca4c754c041f2934658d",
+        6047584,
+        535
+      ],
+      [
+        "shot-c05-p06-0",
+        "db75a4cb9d9305dc6be794407b588f0dfc4aa7eca70388866515bbaeb1fbc84b",
+        889138,
+        55
+      ],
+      [
+        "shot-c05-p06-1",
+        "f3d56f2c38a57efd078e70ce9729a3b8622a2f3f0ff4ebfd45939e309a403714",
+        772032,
+        57
+      ],
+      [
+        "shot-c05-p06-2",
+        "b1a00fc30e81656fb8162ed3f3648c466dc3bc8b27f41631f3d7f53d6906995b",
+        1515149,
+        131
+      ],
+      [
+        "shot-c05-p06-3",
+        "ff4393348eb6238611505ae10d94e6ee724e9be5b32e4dd41b06c60ee6179e31",
+        4027687,
+        350
+      ],
+      [
+        "shot-c05-p06-4",
+        "525d79de5d267cf1adca0c3595bdf0178b0fbfd83d1fa05bf81cdcf66a926b59",
+        2628115,
+        226
+      ],
+      [
+        "shot-c05-p07-0",
+        "ca36bb11f2679b71974a40151f040fd6588f696ae130c14bcff182397ea567cf",
+        3152351,
+        241
+      ],
+      [
+        "shot-c05-p07-1",
+        "aaa8325890089a6706219f98377c7814a8cc5079962e615e1026d1961a969150",
+        5222192,
+        486
+      ],
+      [
+        "shot-c06-p01-0",
+        "9c455185c4f4c82cf36f66eb180c7a7b26eb796e68c00ad09649ec574bd95ffd",
+        3082177,
+        318
+      ],
+      [
+        "shot-c06-p01-1",
+        "75756d911472d13d6228ad2ab53d72d3776b8db69b2f87d4c9bf223d0bb04170",
+        4616670,
+        503
+      ],
+      [
+        "shot-c06-p01-2",
+        "5c2a120c1c0774a07076dc8a5a127f59d6eabb6c4dc996dddb7e585a4f7f7e64",
+        1839666,
+        169
+      ],
+      [
+        "shot-c06-p02-0",
+        "b3bf461e2daef4571b0901519a44127733648c7ab7d18176656873962983e7b3",
+        715804,
+        34
+      ],
+      [
+        "shot-c06-p02-1",
+        "94702dd62f9dcbf4ed008f5dac41815dfcd23b925d5ba8dffc72ba363344e3c3",
+        2003228,
+        189
+      ],
+      [
+        "shot-c06-p02-2",
+        "1fcf2d171cf049ba13721f440c92da5280e7010d977a8226e708b0042499ed70",
+        1201784,
+        101
+      ],
+      [
+        "shot-c06-p02-3",
+        "f101e775b1a07aa5f8d51d5c9ddf7ff8b07f2a919348e5eba0dfa66cfcd1363d",
+        6090338,
+        536
+      ],
+      [
+        "shot-c06-p03-0",
+        "b7a1ac419fab21b82943266c20826e40a04a17da4c83f468af74c7967947afcf",
+        6225673,
+        541
+      ],
+      [
+        "shot-c06-p03-1",
+        "dd1636b3287a6a8dc9128b101004fbb4f7899c88ff16a48132f432aa05eb4e38",
+        3730794,
+        344
+      ],
+      [
+        "shot-c06-p04-0",
+        "1685d59c2361472682b9a1f2e2fa22b18c16b199708d5c9e32e633c7f04e7e34",
+        4998501,
+        445
+      ],
+      [
+        "shot-c06-p04-1",
+        "87d85bdd829f7812e6e68cd330ec91dae92caf3fc1a7b8760b38942a49b97ada",
+        5336730,
+        443
+      ],
+      [
+        "shot-c06-p05-0",
+        "1c1bdb6cdd2ce729d1dc4fa3e7efd2a98bd71550545174be6f89040e369de1fb",
+        1452572,
+        122
+      ],
+      [
+        "shot-c06-p05-1",
+        "a28a26d5f3bbbea5f4182b550298f5e1732ec88dba40303af0958cc047518c96",
+        8612536,
+        785
+      ],
+      [
+        "shot-c06-p06-0",
+        "b4d48f9271bda7bb6da08e1b6ffc944d090d59370fa733213f8493a858d260a8",
+        2871459,
+        241
+      ],
+      [
+        "shot-c06-p06-1",
+        "9fcdc604cc6ca82707eeaf3f77ed30726eac5dd19a4a04c6f95be17fe547d8ed",
+        7447065,
+        714
+      ],
+      [
+        "shot-c06-p07-0",
+        "2149e4b2af319a65489c849d90c7c3c7a874514ade475c34ccd4084d88941d35",
+        989396,
+        67
+      ],
+      [
+        "shot-c06-p07-1",
+        "b32a08132ac37cb1192cf8991e55b6aee017af4da39067408fe7fd01832c2d88",
+        998064,
+        83
+      ],
+      [
+        "shot-c06-p07-2",
+        "4bb69258bf452dd58e8d88462f25fdc3036bbcfbfba7804adecd63c8b22da157",
+        1056329,
+        93
+      ],
+      [
+        "shot-c06-p07-3",
+        "864863cb4967f3f80dcd89c3153399dc4ab68b4cef338ac8f3ee940ff23d2a15",
+        740587,
+        54
+      ],
+      [
+        "shot-c06-p07-4",
+        "3ba15d10b12a079569f24efabf407d57a33a896b07414f0aa60f98ee6a754c05",
+        7780678,
+        703
+      ],
+      [
+        "shot-c06-p08-0",
+        "2e93f45a83ae7c3e3488c98226ca9f9e105ee714632605be98dfbaa0dd33108f",
+        2452392,
+        194
+      ],
+      [
+        "shot-c06-p08-1",
+        "76de41abceeaaa174d2fbf90a4fd28ecd401421334ea618c893f53b46b10286d",
+        1252671,
+        99
+      ],
+      [
+        "shot-c06-p08-2",
+        "6dfc411a3946052c840d31cc7985ffca950652891b7a8d4b6d0c1c77b8f9c1a2",
+        2657872,
+        228
+      ],
+      [
+        "shot-c06-p08-3",
+        "132c50cf418af2034b4d6c90ddb44d7e114ede54c4d987ceae46c65531e13f8e",
+        1259679,
+        100
+      ],
+      [
+        "shot-c06-p08-4",
+        "1f42f5e421593dbfdf88b62c3aa836a0cfde905a3d8feba42727374baa9afb99",
+        3480327,
+        283
+      ]
+    ]
+  }
+}
