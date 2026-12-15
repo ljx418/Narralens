@@ -186,6 +186,8 @@ describe("the settlement of a native cache draw - the NON-BROWSER lane", () => {
     });
   });
 
+  // The real browser fixtures include Host setup, a draw and kernel cleanup.
+  // Only those two cases need more than the default five seconds.
   it("keeps the scope of a production while the production runs", async () => {
     const fixture = await nativeSourceFixture();
     closers.push(() => fixture.close());
@@ -198,7 +200,7 @@ describe("the settlement of a native cache draw - the NON-BROWSER lane", () => {
     expect(cacheProductionRootState(fixture.workspaceRoot)).toBe("producing");
     await production;
     expect(cacheProductionRootState(fixture.workspaceRoot)).toBe("idle");
-  });
+  }, 120_000);
 });
 
 describe("the settlement of a native cache draw - the BROWSER lane (P2b)", () => {
@@ -218,7 +220,7 @@ describe("the settlement of a native cache draw - the BROWSER lane (P2b)", () =>
     expect(cacheProductionRootState(fixture.workspaceRoot)).toBe("idle");
     // The picture is really in the working copy.
     expect(witness.outputs.length).toBeGreaterThan(0);
-  });
+  }, 120_000);
 });
 
 /**
