@@ -8,9 +8,9 @@
 
 ## 当前恢复点
 
-MAIN 已冻结 0ed3851 的原清单 15 项与激活包 6 项，均匹配 Git。单树复跑 N-GATE 9/9，账本集成 1/5。独审与素材盘点已送达，等待结论。账本测试仍从已移除的 main-integration 读文件，SRC-00 没有回执。checkout 83 项中 offline-guard.test.ts 和 m4a/harness.ts 两个摘要因 3e09f36 改动失配，二者均不在 CAND/PREP。需更新受审来源、模板及入口绑定，复测后重新独审。PREP 必须显式传入 NL011_VENDOR_ROOT 指向主目录 vendor/openfilm。收取 NL-011 独审和 NL-012 清点。按结论派 A 修订迁移候选，保留 R1 旧字节，复测 83/56/66、账本正反例与拒绝路径，再重冻 A-2。见 [MAIN 冻结清单](V2_NL011_MAIN_FREEZE_R1.json)。
+按独审结论修复 NL-011 迁移候选，重新验证三根与账本。NL-012 按分配表核对短窗、权利和缺源，未确认传输范围前不下载。
 
-主目录静态对账 81/83，CAND 与 PREP 所需的源文件分别符合 56/56、66/66。尚未生成实际运行根。12 个历史登记项已逐条分流，路径身份沿用既有关闭，两处源码归属已裁定。详见 [12 项处置及迁移修复边界](V2_NL011_EXECUTION_DEPENDENCIES_R1.md)。
+历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。见 [初验准备与分配](V2_ACCEPTANCE_PREVIEW.html) 和 [12 项处置](V2_NL011_EXECUTION_DEPENDENCIES_R1.md)。
 
 ## V2 功能初验长程 Goal
 

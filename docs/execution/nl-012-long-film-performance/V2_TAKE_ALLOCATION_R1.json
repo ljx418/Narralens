@@ -1,0 +1,446 @@
+{
+  "status": "候选分配，未采用，未渲染。每个 UID 只给一章，段落选项不重复计数。",
+  "inventory": "V2_TAKE_INVENTORY_R1.json",
+  "sha256": "3af879b1cfa683a28121e18627e03458601717e1d6ea3d2e290e8edaab51a657",
+  "excluded_single_frames": [
+    "F0136",
+    "F0138",
+    "F0140"
+  ],
+  "review": "六条不足一秒的非单帧窗需确认可读性。相邻切点需回看。B1/B5 和 TrainingWome 未计入。",
+  "chapters": [
+    {
+      "chapter": "c01",
+      "target": 14,
+      "unique_candidates": 9,
+      "gap": 5,
+      "uncovered_after_assignment": [
+        "c01-p06",
+        "c01-p07"
+      ],
+      "candidates": [
+        {
+          "take_uid": "F0083",
+          "paragraph_options": [
+            "c01-p03"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0134",
+          "paragraph_options": [
+            "c01-p01",
+            "c01-p02",
+            "c01-p03"
+          ],
+          "frames": 850,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0135",
+          "paragraph_options": [
+            "c01-p05"
+          ],
+          "frames": 294,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0155",
+          "paragraph_options": [
+            "c01-p04"
+          ],
+          "frames": 28,
+          "review_short": true
+        },
+        {
+          "take_uid": "F0163",
+          "paragraph_options": [
+            "c01-p04"
+          ],
+          "frames": 142,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0164",
+          "paragraph_options": [
+            "c01-p04"
+          ],
+          "frames": 5,
+          "review_short": true
+        },
+        {
+          "take_uid": "F0217",
+          "paragraph_options": [
+            "c01-p03"
+          ],
+          "frames": 2,
+          "review_short": true
+        },
+        {
+          "take_uid": "F0218",
+          "paragraph_options": [
+            "c01-p03"
+          ],
+          "frames": 14,
+          "review_short": true
+        },
+        {
+          "take_uid": "F0219",
+          "paragraph_options": [
+            "c01-p03"
+          ],
+          "frames": 22,
+          "review_short": true
+        }
+      ]
+    },
+    {
+      "chapter": "c02",
+      "target": 18,
+      "unique_candidates": 9,
+      "gap": 9,
+      "uncovered_after_assignment": [
+        "c02-p06"
+      ],
+      "candidates": [
+        {
+          "take_uid": "F0084",
+          "paragraph_options": [
+            "c02-p02"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0085",
+          "paragraph_options": [
+            "c02-p04"
+          ],
+          "frames": 204,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0086",
+          "paragraph_options": [
+            "c02-p04"
+          ],
+          "frames": 36,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0137",
+          "paragraph_options": [
+            "c02-p01"
+          ],
+          "frames": 51,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0141",
+          "paragraph_options": [
+            "c02-p03"
+          ],
+          "frames": 190,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0142",
+          "paragraph_options": [
+            "c02-p07"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0160",
+          "paragraph_options": [
+            "c02-p05"
+          ],
+          "frames": 109,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0161",
+          "paragraph_options": [
+            "c02-p05"
+          ],
+          "frames": 50,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0162",
+          "paragraph_options": [
+            "c02-p05"
+          ],
+          "frames": 81,
+          "review_short": false
+        }
+      ]
+    },
+    {
+      "chapter": "c03",
+      "target": 21,
+      "unique_candidates": 8,
+      "gap": 13,
+      "uncovered_after_assignment": [
+        "c03-p02",
+        "c03-p03",
+        "c03-p04",
+        "c03-p07",
+        "c03-p08"
+      ],
+      "candidates": [
+        {
+          "take_uid": "F0087",
+          "paragraph_options": [
+            "c03-p05"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0088",
+          "paragraph_options": [
+            "c03-p05"
+          ],
+          "frames": 111,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0144",
+          "paragraph_options": [
+            "c03-p01"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0145",
+          "paragraph_options": [
+            "c03-p06"
+          ],
+          "frames": 114,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0146",
+          "paragraph_options": [
+            "c03-p06"
+          ],
+          "frames": 126,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0147",
+          "paragraph_options": [
+            "c03-p06"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0148",
+          "paragraph_options": [
+            "c03-p06"
+          ],
+          "frames": 131,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0149",
+          "paragraph_options": [
+            "c03-p06"
+          ],
+          "frames": 12,
+          "review_short": true
+        }
+      ]
+    },
+    {
+      "chapter": "c04",
+      "target": 15,
+      "unique_candidates": 4,
+      "gap": 11,
+      "uncovered_after_assignment": [
+        "c04-p03",
+        "c04-p05",
+        "c04-p06"
+      ],
+      "candidates": [
+        {
+          "take_uid": "F0089",
+          "paragraph_options": [
+            "c04-p04"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0150",
+          "paragraph_options": [
+            "c04-p01"
+          ],
+          "frames": 170,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0151",
+          "paragraph_options": [
+            "c04-p01"
+          ],
+          "frames": 70,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0154",
+          "paragraph_options": [
+            "c04-p02"
+          ],
+          "frames": 240,
+          "review_short": false
+        }
+      ]
+    },
+    {
+      "chapter": "c05",
+      "target": 16,
+      "unique_candidates": 13,
+      "gap": 3,
+      "uncovered_after_assignment": [
+        "c05-p02"
+      ],
+      "candidates": [
+        {
+          "take_uid": "F0090",
+          "paragraph_options": [
+            "c05-p04"
+          ],
+          "frames": 195,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0091",
+          "paragraph_options": [
+            "c05-p04"
+          ],
+          "frames": 45,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0139",
+          "paragraph_options": [
+            "c05-p05"
+          ],
+          "frames": 365,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0165",
+          "paragraph_options": [
+            "c05-p01"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0166",
+          "paragraph_options": [
+            "c05-p01"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0167",
+          "paragraph_options": [
+            "c05-p03"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0168",
+          "paragraph_options": [
+            "c05-p03"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0169",
+          "paragraph_options": [
+            "c05-p04"
+          ],
+          "frames": 240,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0173",
+          "paragraph_options": [
+            "c05-p06"
+          ],
+          "frames": 56,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0174",
+          "paragraph_options": [
+            "c05-p06"
+          ],
+          "frames": 130,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0175",
+          "paragraph_options": [
+            "c05-p06"
+          ],
+          "frames": 109,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0176",
+          "paragraph_options": [
+            "c05-p06"
+          ],
+          "frames": 131,
+          "review_short": false
+        },
+        {
+          "take_uid": "F0215",
+          "paragraph_options": [
+            "c05-p07"
+          ],
+          "frames": 250,
+          "review_short": false
+        }
+      ]
+    },
+    {
+      "chapter": "c06",
+      "target": 19,
+      "unique_candidates": 1,
+      "gap": 18,
+      "uncovered_after_assignment": [
+        "c06-p01",
+        "c06-p02",
+        "c06-p03",
+        "c06-p04",
+        "c06-p05",
+        "c06-p07",
+        "c06-p08"
+      ],
+      "candidates": [
+        {
+          "take_uid": "F0220",
+          "paragraph_options": [
+            "c06-p06"
+          ],
+          "frames": 564,
+          "review_short": false
+        }
+      ]
+    }
+  ]
+}

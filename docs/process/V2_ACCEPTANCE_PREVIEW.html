@@ -9,7 +9,7 @@ body{margin:0;background:#f3f6f7;color:#172e3a;font:17px/1.65 system-ui,sans-ser
 <main>
 <h1>V2 功能预验与证据索引</h1>
 <p>当前可以试用已有功能。正式验收包待 NL-011 资格恢复和 NL-012 规模矩阵完成。本页按阶段链接历史证据，各结果尚未绑定到同一 V2 验收候选。</p>
-<p>Windows 启动入口：<code>C:\workSpace\videoWorkLine\Narralens-agents\main-integration\Narralens-Personal-V1.cmd</code>。对修改类操作，使用你同意修改的试用工程，记录打开时的工程版本。</p>
+<p>Windows 启动入口：<code>C:\workSpace\videoWorkLine\Narralens\Narralens-Personal-V1.cmd</code>。对修改类操作，使用你同意修改的试用工程，记录打开时的工程版本。</p>
 <p>入口通过 PowerShell 调用 Ubuntu 24.04（WSL）中的 Narralens 服务。验收时应在 Windows 浏览器中打开工作台，保留实际检出的版本和对应构建。Windows 原生 FFmpeg 的执行是另一项兼容性验证。</p>
 <article><h2>NL-008 · 复用路线与局部修改</h2>
 <p>打开已保存的方案，复用到已有试用项目，修改一个受控参数。预览影响范围，关闭重开，再导出。检查修改仍在、未选中的段落保持原状、导出可以播放。</p>
@@ -22,10 +22,16 @@ body{margin:0;background:#f3f6f7;color:#172e3a;font:17px/1.65 system-ui,sans-ser
 <p>技术已关闭。<a href="../execution/nl-010-services-delivery/R4_SLICE_ACCEPTANCE.json">技术回执</a></p></article>
 <article class="open"><h2>NL-011 · 资格与 Route B</h2>
 <p>资格通过并获授权后，按冻结用例核对当期 renderer 身份、变异、恢复与 H5 执行期行为。期望每项操作都有原始回执并且结果与同一运行基线相符。当前 readiness 未通过，H5 未运行。</p>
-<p>判据修复已通过独审。代理工具身份已通过独审，原生预览工具身份实现已通过独审，迁移兼容已通过独审，模板缺省放行问题已修，前版入口通过离线独审。真实复制、驱动依赖、旧摘要与三根结果消费离线独审通过。正式账本集成尚未通过，ClaudeCode 因额度 429 中断。受控旧库读回和同轮实际工具取证待完成。<a href="V2_NL011_VERDICT_REPAIR_INDEPENDENT_REVIEW_R2.md">独审回执</a> · <a href="V2_NL011_VERDICT_REPAIR_RECEIPT_R2.md">判据修复回执</a> · <a href="V2_NL011_EXECUTION_DEPENDENCIES_R1.md">执行窗口与限制</a> · <a href="V2_NL011_EXECUTION_ENTRY_TICKET_R1.md">执行入口改接</a> · <a href="V2_NL011_EXECUTION_ENTRY_INDEPENDENT_REVIEW_R1.md">执行入口离线独审</a> · <a href="V2_NL011_RUNTIME_WIRING_INDEPENDENT_REVIEW_R1.md">真实执行链独审</a></p></article>
+<p>判据修复已通过独审。代理工具身份已通过独审，原生预览工具身份实现已通过独审，迁移兼容已通过独审，模板缺省放行问题已修，前版入口通过离线独审。真实复制、驱动依赖、旧摘要与三根结果消费离线独审通过。单树迁移后 R1 离线账本复测 1/5。旧目录引用及两项源码摘要失配待修复。受控旧库读回和同轮实际工具取证待完成。<a href="V2_NL011_VERDICT_REPAIR_INDEPENDENT_REVIEW_R2.md">独审回执</a> · <a href="V2_NL011_VERDICT_REPAIR_RECEIPT_R2.md">判据修复回执</a> · <a href="V2_NL011_EXECUTION_DEPENDENCIES_R1.md">执行窗口与限制</a> · <a href="V2_NL011_EXECUTION_ENTRY_TICKET_R1.md">执行入口改接</a> · <a href="V2_NL011_EXECUTION_ENTRY_INDEPENDENT_REVIEW_R1.md">执行入口离线独审</a> · <a href="V2_NL011_RUNTIME_WIRING_INDEPENDENT_REVIEW_R1.md">真实执行链独审</a></p></article>
 <article class="open"><h2>NL-012 · 100+ 独立镜头长片</h2>
-<p>待合格素材和获准的规模样本就绪后，打开工程、检查字幕与素材配对、定位代表镜头、重开及导出。对照实际镜头覆盖、内存与磁盘峰值，并核查故障后的恢复证据。当前仅有 47 镜已证下界，性能矩阵未运行。</p>
-<p>四个缺段的 25 条候选可用于补段或改善画面，新增上游帧为零。按当前去重口径，距 103 个独立镜头还差 56 镜。正式样本须分别核对缺段覆盖、去重数量和权利。<a href="../execution/nl-012-long-film-performance/NL012_PERSISTENCE_ASSEMBLY_LEDGER_RECEIPT.md">素材台账与待裁口径</a> · <a href="V2_NL012_ZERO_DOWNLOAD_WINDOW_RECEIPT_R1.md">选窗回执</a></p></article>
+<p>待合格素材和获准的规模样本就绪后，打开工程、检查字幕与素材配对、定位代表镜头、重开及导出。对照实际镜头覆盖、内存与磁盘峰值，并核查故障后的恢复证据。历史台账有 47 个切段，性能矩阵未运行。</p>
+<p>四个缺段的 25 条候选可用于补段或改善画面，新增上游帧为零。按历史口径还差 56 镜。去除三个单帧切段并按全片唯一编号分配，最多有 44 个可排候选，距 103 镜至少差 59 镜。正式样本须分别核对缺段覆盖、去重数量和权利。<a href="../execution/nl-012-long-film-performance/NL012_PERSISTENCE_ASSEMBLY_LEDGER_RECEIPT.md">素材台账与待裁口径</a> · <a href="V2_NL012_ZERO_DOWNLOAD_WINDOW_RECEIPT_R1.md">选窗回执</a></p></article>
+<article><h2>六章补源顺序</h2>
+<p>先补第六章的民生、交通和国际交流场景，再补第三章的人口对照与第四章的公共服务。图表可解释数据，重复画面和图卡不增加独立镜头数。</p>
+<div style="overflow:auto"><table style="width:100%;text-align:left"><caption>每个候选只分配给一个章节，段落编号为章内序号</caption>
+<thead><tr><th>章节</th><th>目标</th><th>候选</th><th>还缺</th><th>分配后未覆盖段落</th></tr></thead><tbody><tr><td>c01</td><td>14</td><td>9</td><td>5</td><td>p06、p07</td></tr><tr><td>c02</td><td>18</td><td>9</td><td>9</td><td>p06</td></tr><tr><td>c03</td><td>21</td><td>8</td><td>13</td><td>p02、p03、p04、p07、p08</td></tr><tr><td>c04</td><td>15</td><td>4</td><td>11</td><td>p03、p05、p06</td></tr><tr><td>c05</td><td>16</td><td>13</td><td>3</td><td>p02</td></tr><tr><td>c06</td><td>19</td><td>1</td><td>18</td><td>p01、p02、p03、p04、p05、p07、p08</td></tr></tbody></table></div>
+<p>允许跨章复用时覆盖 27/43 段。按本表分配后最多覆盖 24/43 段。仍需复核相邻切点与六个不足一秒的短窗。B1、B5 和 TrainingWome 暂不计入。</p>
+<a href="../execution/nl-012-long-film-performance/V2_TAKE_INVENTORY_R1.md">素材、时码及权利核对</a> · <a href="../execution/nl-012-long-film-performance/V2_TAKE_ALLOCATION_R1.json">逐镜分配</a></article>
 <article class="open"><h2>正式验收应随包交付的产物</h2>
 <p>验收候选就绪后，用同一版本的 Windows 启动入口、可编辑工程、全片、字幕、封面与权利清单逐步验收。附上打包或渲染回执、旧库读回、局部改动再导出、恢复事件和性能数据。每条回执对照同一个候选标识；仍未运行的步骤在验收包中注明。</p>
 <p><a href="V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md">迁移兼容独审</a> · <a href="../execution/nl-012-long-film-performance/BASELINE_AND_GATE_PREPARATION.md">历史长片与规模验证计划</a></p></article>
