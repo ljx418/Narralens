@@ -1,0 +1,162 @@
+{
+  "format": "narralens.nl012-v2-c2-compare@1",
+  "generated_at": "2026-12-15T14:21:54.755770+00:00",
+  "seat": "NL-012 seat B (C2 frame comparison)",
+  "baseline": {
+    "repository_root": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "head": "e0d4284b3871cad53a1c78361691a14faa2394e5",
+    "headers_evidence": "docs/execution/nl-012-long-film-performance/V2_B1_B5_HEADERS.json",
+    "retrieved_by": "MAIN, into ~/.cache/narralens-nl012-c2",
+    "files_read_only": [
+      "/home/administrator/.cache/narralens-nl012-c2/B1.webm",
+      "/home/administrator/.cache/narralens-nl012-c2/B5.webm",
+      "docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media/slot_b1d.mp4",
+      "docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media/slot_b5s08.mp4"
+    ]
+  },
+  "sha_check": {
+    "method": "sha256 of the retrieved file against local_sha256 and content_length of V2_B1_B5_HEADERS.json",
+    "B1": {
+      "file_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "header_local_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "bytes": 5973434,
+      "header_content_length": 5973434,
+      "matches": true
+    },
+    "B5": {
+      "file_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "header_local_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "bytes": 7547057,
+      "header_content_length": 7547057,
+      "matches": true
+    },
+    "note": "The header evidence says the headers do not prove the bytes, the content, the rights or the usable frames; this check only proves that the retrieved files are the ones the headers described."
+  },
+  "method": {
+    "decode": "ffmpeg -threads 1, single process, 8-bit gray, rawvideo to stdout. The source range is cut with trim=start_frame=A:end_frame=B (frame accurate, not a timestamp seek); the slot is decoded whole.",
+    "metric": "mean absolute difference per frame pair, on the full 854x480 gray frames for the aligned pairs and on an 8x spatial downsample (106x60) for the all-pairs offset scan.",
+    "alignment_scan": "every source frame against every slot frame; the histogram of the per-frame best offset plus a global shift scan over -6..+6 frames.",
+    "resource": "single process, one thread, decode only; no render, no GPU, no Host, no network."
+  },
+  "results": {
+    "B1": {
+      "pair": "B1",
+      "source_webm": "/home/administrator/.cache/narralens-nl012-c2/B1.webm",
+      "source_range": [
+        1196,
+        1274
+      ],
+      "source_frames_decoded": 79,
+      "slot_mp4": "docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media/slot_b1d.mp4",
+      "slot_frames_decoded": 79,
+      "frame_count_matches": true,
+      "aligned_full_resolution_mean_absolute_difference_0_255": {
+        "min": 0.7588383099141296,
+        "median": 0.9191793520686963,
+        "max": 1.0825966042154567
+      },
+      "per_frame_best_match_offset_histogram": {
+        "0": 79
+      },
+      "frames_whose_best_match_is_not_the_aligned_one": 0,
+      "global_shift_scan_small_resolution": [
+        {
+          "shift_frames": 0,
+          "mean_mae": 0.2678065896034241
+        },
+        {
+          "shift_frames": -1,
+          "mean_mae": 1.6682778596878052
+        },
+        {
+          "shift_frames": 1,
+          "mean_mae": 1.670998454093933
+        },
+        {
+          "shift_frames": -2,
+          "mean_mae": 3.06429386138916
+        }
+      ],
+      "margin_best_vs_second_best_shift": 1.400471270084381,
+      "timing": {
+        "source_rate": "30000/1001 (29.97 fps)",
+        "slot_rate": "30/1",
+        "source_range_duration_seconds": 2.6359666666666666,
+        "slot_duration_seconds": "2.633333",
+        "difference_seconds": 0.0026336666666666453,
+        "note": "The same 79 source frames are stored at 30 fps in the slot, so the slot is about 3.3 ms shorter in wall clock than the source range at its own 29.97 fps cadence. No frame was dropped or duplicated: the counts are equal and every frame matches its own index."
+      },
+      "verdict": "The slot holds exactly the source pictures of frames 1196..1274, in order, with no adjacent-frame misalignment and no ambiguity: every one of the 79 frames matches its own index best, and shifting the whole range by one frame multiplies the difference by about six."
+    },
+    "B5": {
+      "pair": "B5",
+      "source_webm": "/home/administrator/.cache/narralens-nl012-c2/B5.webm",
+      "source_range": [
+        1099,
+        1168
+      ],
+      "source_frames_decoded": 70,
+      "slot_mp4": "docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media/slot_b5s08.mp4",
+      "slot_frames_decoded": 70,
+      "frame_count_matches": true,
+      "aligned_full_resolution_mean_absolute_difference_0_255": {
+        "min": 1.0050790398126463,
+        "median": 1.2784189597970337,
+        "max": 1.6362363387978143
+      },
+      "per_frame_best_match_offset_histogram": {
+        "-1": 1,
+        "0": 68,
+        "1": 1
+      },
+      "frames_whose_best_match_is_not_the_aligned_one": 2,
+      "global_shift_scan_small_resolution": [
+        {
+          "shift_frames": 0,
+          "mean_mae": 0.31072139739990234
+        },
+        {
+          "shift_frames": 1,
+          "mean_mae": 4.358073711395264
+        },
+        {
+          "shift_frames": -1,
+          "mean_mae": 4.370575428009033
+        },
+        {
+          "shift_frames": 2,
+          "mean_mae": 7.622208595275879
+        }
+      ],
+      "margin_best_vs_second_best_shift": 4.047352313995361,
+      "timing": {
+        "source_rate": "30/1",
+        "slot_rate": "30/1",
+        "source_range_duration_seconds": 2.3333333333333335,
+        "slot_duration_seconds": "2.333333",
+        "difference_seconds": 3.33333333379926e-07,
+        "note": "The source range and the slot carry the same cadence and the same duration."
+      },
+      "verdict": "The slot holds the source pictures of frames 1099..1168 in order. 68 of the 70 frames match their own index best; two frames are ambiguous and match their immediate neighbour equally well, so those two frames cannot be told apart from the adjacent picture. The global alignment is unambiguous: shifting the whole range by one frame multiplies the difference by about fourteen."
+    }
+  },
+  "commands": [
+    "sha256sum ~/.cache/narralens-nl012-c2/B1.webm ~/.cache/narralens-nl012-c2/B5.webm",
+    "ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames,r_frame_rate,width,height,codec_name -of default=nw=1 <file>",
+    "ffmpeg -v error -threads 1 -i ~/.cache/narralens-nl012-c2/B1.webm -vf \"trim=start_frame=1196:end_frame=1275,setpts=PTS-STARTPTS\" -f rawvideo -pix_fmt gray - | wc -c   # 32383680 = 79 frames of 854x480",
+    "python3 tools/run-resource-bounded.py --cache /tmp/nl009-cache --log /tmp/nl012-c2-rsb.log --profile media-inspect --allow-windows-paging --observe-cache-disk-only -- python3 /tmp/nl012-c2-compare.py"
+  ],
+  "script": "\"\"\"NL-012 C2: frame-by-frame comparison of one retrieved webm range against its slot render.\"\"\"\nimport json, subprocess, sys, numpy as np\n\ndef decode(path, vf=None):\n    cmd = ['ffmpeg', '-v', 'error', '-threads', '1', '-i', path]\n    if vf: cmd += ['-vf', vf]\n    cmd += ['-f', 'rawvideo', '-pix_fmt', 'gray', '-']\n    out = subprocess.run(cmd, capture_output=True, check=True).stdout\n    return np.frombuffer(out, dtype=np.uint8)\n\ndef small(frames, block=8):\n    # a per-frame spatial downsample; the frame axis is never mixed\n    n = frames.shape[0]\n    h = frames.shape[1] // block\n    w = frames.shape[2] // block\n    f = frames[:, :h*block, :w*block].astype(np.float32)\n    return f.reshape(n, h, block, w, block).mean(axis=(2, 4))\n\ndef compare(name, webm, first, last, mp4):\n    sel = \"trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS\" % (first, last + 1)\n    a = decode(webm, sel).reshape(-1, 480, 854)\n    b = decode(mp4).reshape(-1, 480, 854)\n    sa, sb = small(a), small(b)\n    diff = np.abs(sa[:, None, :, :].astype(np.float32) - sb[None, :, :, :].astype(np.float32)).mean(axis=(2, 3))\n    diag = np.diag(diff) if diff.shape[0] == diff.shape[1] else np.array([np.nan])\n    best_j = diff.argmin(axis=1)\n    off = best_j - np.arange(diff.shape[0])\n    # full resolution for the aligned pairs\n    aligned = np.array([np.abs(a[i].astype(np.int16) - b[i].astype(np.int16)).mean() for i in range(min(len(a), len(b)))])\n    # best global diagonal shift\n    shifts = []\n    for s in range(-6, 7):\n        idx = [(i, i + s) for i in range(diff.shape[0]) if 0 <= i + s < diff.shape[1]]\n        if len(idx) >= diff.shape[0] - 6:\n            shifts.append((float(np.mean([diff[i, j] for i, j in idx])), s))\n    shifts.sort()\n    return {\n        'name': name, 'webm': webm, 'mp4': mp4, 'webm_range': [first, last],\n        'webm_frames_decoded': int(len(a)), 'mp4_frames_decoded': int(len(b)),\n        'aligned_mae_full_res': {'min': float(aligned.min()), 'median': float(np.median(aligned)), 'max': float(aligned.max())},\n        'small_res_aligned_mae': {'min': float(diag.min()), 'median': float(np.median(diag)), 'max': float(diag.max())},\n        'per_frame_best_offset_histogram': {str(int(k)): int(v) for k, v in zip(*np.unique(off, return_counts=True))},\n        'frames_whose_best_match_is_not_the_aligned_one': int((off != 0).sum()),\n        'best_global_shift_small_mae': [{'shift_frames': s, 'mean_mae': v} for v, s in shifts[:4]],\n        'margin_best_vs_second_shift': (float(shifts[1][0] - shifts[0][0]) if len(shifts) > 1 else None),\n        'aligned_vs_best_shift_ratio': (float(shifts[0][0] / diag.mean()) if len(shifts) else None),\n    }\n\ndef probe(path):\n    out = subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-count_frames',\n        '-show_entries','stream=nb_read_frames,r_frame_rate,width,height,codec_name,duration','-of','json',path],\n        capture_output=True, check=True, text=True).stdout\n    return json.loads(out)['streams'][0]\n\nR='/mnt/c/workSpace/videoWorkLine/Narralens'\nE=R+'/docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media'\nresult = {\n 'B1': compare('B1', '/home/administrator/.cache/narralens-nl012-c2/B1.webm', 1196, 1274, E+'/slot_b1d.mp4'),\n 'B5': compare('B5', '/home/administrator/.cache/narralens-nl012-c2/B5.webm', 1099, 1168, E+'/slot_b5s08.mp4'),\n 'headers': {\n   'B1_webm': probe('/home/administrator/.cache/narralens-nl012-c2/B1.webm'),\n   'B5_webm': probe('/home/administrator/.cache/narralens-nl012-c2/B5.webm'),\n   'slot_b1d_mp4': probe(E+'/slot_b1d.mp4'),\n   'slot_b5s08_mp4': probe(E+'/slot_b5s08.mp4'),\n },\n}\nprint(json.dumps(result, indent=1))\n",
+  "limits": [
+    "This is a picture comparison only. It says nothing about rights, licences or how either side was originally prepared: that check belongs to MAIN, not to this seat.",
+    "Only these two retrieved webm files and the two slot renders named in the brief were read. The rest of each source file was not examined, so this says nothing about any other frame range.",
+    "The comparison is on 8-bit luma. Chroma, metadata, audio and container differences are outside it.",
+    "The slot is an h264 re-encode of the source frames, so a small residual difference (about 0.8 to 1.6 of 255) is expected and is not a picture change.",
+    "The offset scan uses an 8x spatial downsample for speed; the aligned pairs are measured at full resolution.",
+    "The two ambiguous B5 frames are ambiguous in luma; without a chroma or a full-resolution neighbourhood they cannot be resolved further here.",
+    "The B1 range is expressed at 30 fps in the slot while the source carries 29.97 fps: the frame content is 1:1, but the wall-clock duration differs by about 3.3 ms over the range."
+  ],
+  "files_written": [
+    "docs/execution/nl-012-long-film-performance/V2_C2_COMPARE.json"
+  ]
+}
