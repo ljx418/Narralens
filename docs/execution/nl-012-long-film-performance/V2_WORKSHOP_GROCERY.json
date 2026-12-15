@@ -1,0 +1,275 @@
+{
+  "time": "2026-12-15T22:39:17+08:00",
+  "source_map_sha256": "1997ba7a154634e7f5fcdf050fd263bdb2c5ec0141bfc17f57ef0c121fd48d2d",
+  "base": "9d40c691",
+  "probe_sha256": "c20aba4420d78e1f604d795c9ee88d4e77b5adc606130182b1e8eabc2a010115",
+  "sources": {
+    "workshop": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8e/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm.480p.vp9.webm",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "bytes": 29164455,
+      "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+      "credit": "中国新闻网",
+      "license": "CC BY 3.0，保留署名、原链接与裁切说明。",
+      "scdet_seconds": [
+        1.174,
+        3.254,
+        10.774,
+        26.494,
+        42.134,
+        45.654,
+        51.054,
+        51.974,
+        53.494,
+        54.414,
+        54.934,
+        55.294,
+        56.054,
+        57.014,
+        58.494,
+        59.334,
+        64.854,
+        71.894,
+        75.134,
+        78.894,
+        80.454,
+        83.014,
+        84.854,
+        86.374,
+        87.254,
+        88.094,
+        88.134,
+        88.894,
+        89.814,
+        91.494,
+        92.134,
+        93.494,
+        95.214,
+        95.774,
+        97.574,
+        129.614,
+        134.414,
+        136.694,
+        144.174,
+        148.414,
+        167.734,
+        171.694,
+        173.294,
+        176.494,
+        177.654,
+        178.654,
+        178.694,
+        182.494,
+        189.014,
+        220.134
+      ]
+    },
+    "grocery": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Supermarket_Grocery_Products_%2813083756734%29.webm",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "bytes": 20585916,
+      "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+      "credit": "USDAgov",
+      "license": "Commons 标记 Public domain，外站许可复核仍待完成。只作本地试用。",
+      "scdet_seconds": [
+        0.215,
+        0.257,
+        4.465,
+        11.049,
+        33.632,
+        48.84,
+        77.59,
+        96.465,
+        111.465,
+        124.84,
+        134.215,
+        138.215,
+        138.424
+      ]
+    }
+  },
+  "scope": "两份公开素材，WSL ~/.cache/narralens-nl012-public。仅候选，未正式采用。以字幕帧为准，30 fps 左闭右开。静音，源秒数为取窗参数。片头、采访和近似构图排除。切点按不同拍摄视角计，待全池复核。",
+  "method": "逐源按 320 宽 scdet 8 初筛。每窗 ffmpeg -xerror -threads 1 -ss 源起秒 -i 文件 -an -vf 指定滤镜,scale=320:-2,scdet=t=8 -frames:v 目标帧数 -f framehash -，另抽首中尾帧核对。25 和 24 fps 转 30 fps 存在重复帧，不增加镜数。",
+  "windows": [
+    {
+      "source": "workshop",
+      "paragraph": "c06-p07",
+      "film": [
+        37349,
+        37441
+      ],
+      "source_seconds": [
+        60,
+        63.06666666666667
+      ],
+      "fps": 25,
+      "frames": 92,
+      "filter": "crop=704:396:76:72,fps=30",
+      "unique_320": 76,
+      "sha256_framehash_320": "b1b2916319c32b79b960ba68e6088df69765218b66e6f345391b8e07762459fc",
+      "alerts": "",
+      "selected": false,
+      "reason": "抽屉特写无法支撑数字工具应用"
+    },
+    {
+      "source": "workshop",
+      "paragraph": "c04-p06",
+      "film": [
+        25015,
+        25129
+      ],
+      "source_seconds": [
+        46,
+        49.8
+      ],
+      "fps": 25,
+      "frames": 114,
+      "filter": "crop=704:396:76:72,fps=30",
+      "unique_320": 95,
+      "sha256_framehash_320": "f4d54438177de848a211592bdfc1529cada171824d66f1f8642c6457a1e28cd6",
+      "alerts": "",
+      "selected": false,
+      "reason": "取件动作不能证明技术扩散"
+    },
+    {
+      "source": "workshop",
+      "paragraph": "c06-p08",
+      "film": [
+        38389,
+        38487
+      ],
+      "source_seconds": [
+        183,
+        186.26666666666668
+      ],
+      "fps": 25,
+      "frames": 98,
+      "filter": "crop=640:360:106:72,fps=30",
+      "unique_320": 81,
+      "sha256_framehash_320": "a788019755fc82c3548eabbd74c30dd30ee2cfa85bb8e452484ee7adcc4ad254",
+      "alerts": "",
+      "selected": true,
+      "reason": "从纸面设计开始提问。二次构图裁去底部原字，非统计证据"
+    },
+    {
+      "source": "workshop",
+      "paragraph": "c06-p08",
+      "film": [
+        38487,
+        38675
+      ],
+      "source_seconds": [
+        137,
+        143.26666666666668
+      ],
+      "fps": 25,
+      "frames": 188,
+      "filter": "crop=704:396:76:72,fps=30",
+      "unique_320": 156,
+      "sha256_framehash_320": "065d59c6998e34a3910087f64d08d6231fde9a780510d9b73072162e9bf9eb92",
+      "alerts": "",
+      "selected": true,
+      "reason": "从图纸切到手上装配，跟随同样的人和资金的提问"
+    },
+    {
+      "source": "workshop",
+      "paragraph": "c01-p06",
+      "film": [
+        4471,
+        4531
+      ],
+      "source_seconds": [
+        179,
+        181.0
+      ],
+      "fps": 25,
+      "frames": 60,
+      "filter": "crop=704:396:76:72,fps=30",
+      "unique_320": 50,
+      "sha256_framehash_320": "88980ae29d5485d8e357827203eb1972a400ec8f13f2f4165b71eaa86610b462",
+      "alerts": "",
+      "selected": true,
+      "reason": "以车间全景引出产业链，不代表产业规模"
+    },
+    {
+      "source": "grocery",
+      "paragraph": "c03-p08",
+      "film": [
+        19518,
+        19725
+      ],
+      "source_seconds": [
+        13,
+        19.9
+      ],
+      "fps": 24,
+      "frames": 207,
+      "filter": "fps=30",
+      "unique_320": 166,
+      "sha256_framehash_320": "690767f1865bcdebe84331369c58e3f7e5a6177a8dd46e9a5140021ec1af5c2d",
+      "alerts": "",
+      "selected": true,
+      "reason": "货架与日常开支，不能由商品供给推断收入"
+    },
+    {
+      "source": "grocery",
+      "paragraph": "c04-p05",
+      "film": [
+        23965,
+        24115
+      ],
+      "source_seconds": [
+        97,
+        102.0
+      ],
+      "fps": 24,
+      "frames": 150,
+      "filter": "fps=30",
+      "unique_320": 119,
+      "sha256_framehash_320": "738a916fe598da4d055139b95e6803285ae813d756aec5ae82bdbe44a812d576",
+      "alerts": "",
+      "selected": true,
+      "reason": "消费场景与生产现场对照，不读作本地价格"
+    },
+    {
+      "source": "grocery",
+      "paragraph": "c06-p05",
+      "film": [
+        35978,
+        36083
+      ],
+      "source_seconds": [
+        79,
+        82.5
+      ],
+      "fps": 24,
+      "frames": 105,
+      "filter": "fps=30",
+      "unique_320": 84,
+      "sha256_framehash_320": "23a19c4e9885eeb6b751dd06c33c4e3ba24dfe3f3f6ac7993d8c35cac5f285a7",
+      "alerts": "",
+      "selected": false,
+      "reason": "蔬菜近景不能单独解释贸易传导"
+    },
+    {
+      "source": "grocery",
+      "paragraph": "c06-p08",
+      "film": [
+        38714,
+        38897
+      ],
+      "source_seconds": [
+        114,
+        120.1
+      ],
+      "fps": 24,
+      "frames": 183,
+      "filter": "fps=30",
+      "unique_320": 136,
+      "sha256_framehash_320": "28d2af04ef8e1348466553a5ce748fcccb6ed420fbbcbcea1e775ff4ba05dde0",
+      "alerts": "",
+      "selected": false,
+      "reason": "与散装货架过近，保留备选"
+    }
+  ]
+}

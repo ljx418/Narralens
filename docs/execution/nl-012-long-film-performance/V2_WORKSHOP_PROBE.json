@@ -1,0 +1,814 @@
+{
+  "format": "narralens.nl012-v2-workshop-probe@1",
+  "generated_at": "2026-12-15T14:36:30.233055+00:00",
+  "seat": "NL-012 B material seat (workshop source probe)",
+  "baseline": {
+    "repository_root": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "head": "9d40c691a5d3efa36be13825a1e78be4005bf861",
+    "files_read_only": [
+      "/home/administrator/.cache/narralens-nl012-public/workshop.webm",
+      "/home/administrator/.cache/narralens-nl012-public/workshop.json"
+    ],
+    "metadata_note": "The metadata file carries the url, the sha256, the byte length and the Commons page; it carries no target window, so this probe measures the source and does not match it to a paragraph."
+  },
+  "bytes": {
+    "file": "/home/administrator/.cache/narralens-nl012-public/workshop.webm",
+    "bytes": 29164455,
+    "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+    "metadata_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+    "metadata_bytes": 29164455,
+    "matches_metadata": true
+  },
+  "timing": {
+    "codec": "vp9",
+    "width": 854,
+    "height": 480,
+    "r_frame_rate": "25/1",
+    "avg_frame_rate": "25/1",
+    "time_base": "1/1000",
+    "start_pts": 7,
+    "start_time_seconds": "0.007000",
+    "first_packet_pts_dts_duration": [
+      "0.007000,0.007000,0.040000"
+    ],
+    "decoded_frames": 5628,
+    "decoded_duration_seconds": 225.12,
+    "container_duration_seconds": 225.155,
+    "stream_duration_tag": "00:03:45.127000000",
+    "note": "A 25 fps PAL stream with no embedded timecode track: the first packet starts at 0.007 s with a 0.040 s frame duration, and 5628 frames at 25 fps is 225.12 s against a container duration of 225.155 s. The frames carry no SMPTE timecode of their own, so any placement on the film timeline has to be computed from the frame count."
+  },
+  "method": {
+    "resource": "one file, one ffmpeg thread, decode only, run under tools/run-resource-bounded.py (profile media-inspect, --allow-windows-paging --observe-cache-disk-only); exit_code 0, resource_stop [], peak RSS 92524544 bytes. No render, no Host, no network.",
+    "decode": "ffmpeg -threads 1 -vf scale=320:180 -f rawvideo -pix_fmt gray, streamed frame by frame so one frame is in memory at a time; the frame luma and the frame-to-frame mean absolute difference are computed in that stream.",
+    "thresholds": "a cut candidate is a frame-to-frame mean absolute difference above 20 of 255; a strong cut point is one above 60 of 255, which on this file separates the edits (the top differences run from 68 to 137) from the motion inside a shot (the 99th percentile is 31.6 and the median 1.63); a black frame is a mean luma below 16 of 255; a near-duplicate run is a run of frames whose difference to the previous frame is at most 0.5 of 255.",
+    "windows": "a continuous window is the run of frames between two cut points; it is reported with its start and end frame and its length in seconds at the source rate."
+  },
+  "metrics": {
+    "cut_candidates_over_20": 189,
+    "strong_cut_points_over_60": [
+      29,
+      81,
+      269,
+      1053,
+      1141,
+      1276,
+      1299,
+      1401,
+      1425,
+      1483,
+      1621,
+      1878,
+      2075,
+      2121,
+      2159,
+      2222,
+      2245,
+      2287,
+      2303,
+      2380,
+      2439,
+      3604,
+      4292,
+      4466,
+      4467,
+      4725,
+      5503
+    ],
+    "strong_cut_point_count": 27,
+    "strong_cut_points_with_mae": [
+      {
+        "frame": 29,
+        "mae": 65.83,
+        "seconds": 1.16
+      },
+      {
+        "frame": 81,
+        "mae": 75.498,
+        "seconds": 3.24
+      },
+      {
+        "frame": 269,
+        "mae": 60.056,
+        "seconds": 10.76
+      },
+      {
+        "frame": 1053,
+        "mae": 68.504,
+        "seconds": 42.12
+      },
+      {
+        "frame": 1141,
+        "mae": 73.725,
+        "seconds": 45.64
+      },
+      {
+        "frame": 1276,
+        "mae": 60.763,
+        "seconds": 51.04
+      },
+      {
+        "frame": 1299,
+        "mae": 60.32,
+        "seconds": 51.96
+      },
+      {
+        "frame": 1401,
+        "mae": 62.323,
+        "seconds": 56.04
+      },
+      {
+        "frame": 1425,
+        "mae": 73.046,
+        "seconds": 57.0
+      },
+      {
+        "frame": 1483,
+        "mae": 80.469,
+        "seconds": 59.32
+      },
+      {
+        "frame": 1621,
+        "mae": 70.721,
+        "seconds": 64.84
+      },
+      {
+        "frame": 1878,
+        "mae": 70.023,
+        "seconds": 75.12
+      },
+      {
+        "frame": 2075,
+        "mae": 68.165,
+        "seconds": 83.0
+      },
+      {
+        "frame": 2121,
+        "mae": 64.728,
+        "seconds": 84.84
+      },
+      {
+        "frame": 2159,
+        "mae": 60.682,
+        "seconds": 86.36
+      },
+      {
+        "frame": 2222,
+        "mae": 65.727,
+        "seconds": 88.88
+      },
+      {
+        "frame": 2245,
+        "mae": 64.212,
+        "seconds": 89.8
+      },
+      {
+        "frame": 2287,
+        "mae": 62.216,
+        "seconds": 91.48
+      },
+      {
+        "frame": 2303,
+        "mae": 70.319,
+        "seconds": 92.12
+      },
+      {
+        "frame": 2380,
+        "mae": 81.466,
+        "seconds": 95.2
+      },
+      {
+        "frame": 2439,
+        "mae": 65.736,
+        "seconds": 97.56
+      },
+      {
+        "frame": 3604,
+        "mae": 66.267,
+        "seconds": 144.16
+      },
+      {
+        "frame": 4292,
+        "mae": 63.094,
+        "seconds": 171.68
+      },
+      {
+        "frame": 4466,
+        "mae": 107.74,
+        "seconds": 178.64
+      },
+      {
+        "frame": 4467,
+        "mae": 68.728,
+        "seconds": 178.68
+      },
+      {
+        "frame": 4725,
+        "mae": 62.983,
+        "seconds": 189.0
+      },
+      {
+        "frame": 5503,
+        "mae": 137.458,
+        "seconds": 220.12
+      }
+    ],
+    "black_frames": 0,
+    "black_runs": [],
+    "min_luma": 30.96,
+    "mean_luma": 113.74,
+    "max_luma": 254.99,
+    "near_duplicate_run_count": 221,
+    "near_duplicate_runs_longest_first": [
+      {
+        "start_frame": 5524,
+        "end_frame": 5627,
+        "length_frames": 104,
+        "start_seconds": 220.96,
+        "end_seconds": 225.08,
+        "seconds": 4.16
+      },
+      {
+        "start_frame": 1088,
+        "end_frame": 1125,
+        "length_frames": 38,
+        "start_seconds": 43.52,
+        "end_seconds": 45.0,
+        "seconds": 1.52
+      },
+      {
+        "start_frame": 1300,
+        "end_frame": 1327,
+        "length_frames": 28,
+        "start_seconds": 52.0,
+        "end_seconds": 53.08,
+        "seconds": 1.12
+      },
+      {
+        "start_frame": 3384,
+        "end_frame": 3409,
+        "length_frames": 26,
+        "start_seconds": 135.36,
+        "end_seconds": 136.36,
+        "seconds": 1.04
+      },
+      {
+        "start_frame": 2961,
+        "end_frame": 2985,
+        "length_frames": 25,
+        "start_seconds": 118.44,
+        "end_seconds": 119.4,
+        "seconds": 1.0
+      },
+      {
+        "start_frame": 976,
+        "end_frame": 994,
+        "length_frames": 19,
+        "start_seconds": 39.04,
+        "end_seconds": 39.76,
+        "seconds": 0.76
+      },
+      {
+        "start_frame": 1280,
+        "end_frame": 1298,
+        "length_frames": 19,
+        "start_seconds": 51.2,
+        "end_seconds": 51.92,
+        "seconds": 0.76
+      },
+      {
+        "start_frame": 3821,
+        "end_frame": 3837,
+        "length_frames": 17,
+        "start_seconds": 152.84,
+        "end_seconds": 153.48,
+        "seconds": 0.68
+      },
+      {
+        "start_frame": 1072,
+        "end_frame": 1086,
+        "length_frames": 15,
+        "start_seconds": 42.88,
+        "end_seconds": 43.44,
+        "seconds": 0.6
+      },
+      {
+        "start_frame": 4968,
+        "end_frame": 4982,
+        "length_frames": 15,
+        "start_seconds": 198.72,
+        "end_seconds": 199.28,
+        "seconds": 0.6
+      },
+      {
+        "start_frame": 4056,
+        "end_frame": 4069,
+        "length_frames": 14,
+        "start_seconds": 162.24,
+        "end_seconds": 162.76,
+        "seconds": 0.56
+      },
+      {
+        "start_frame": 3050,
+        "end_frame": 3062,
+        "length_frames": 13,
+        "start_seconds": 122.0,
+        "end_seconds": 122.48,
+        "seconds": 0.52
+      }
+    ],
+    "frame_diff_percentiles": {
+      "50": 1.6332117915153503,
+      "90": 11.413781166076665,
+      "99": 31.59244970321655,
+      "99.9": 73.29920135498081
+    },
+    "max_frame_diff": 137.458,
+    "top_frame_differences": [
+      {
+        "frame": 5503,
+        "mae": 137.458
+      },
+      {
+        "frame": 4466,
+        "mae": 107.74
+      },
+      {
+        "frame": 2380,
+        "mae": 81.466
+      },
+      {
+        "frame": 1483,
+        "mae": 80.469
+      },
+      {
+        "frame": 81,
+        "mae": 75.498
+      },
+      {
+        "frame": 1141,
+        "mae": 73.725
+      },
+      {
+        "frame": 1425,
+        "mae": 73.046
+      },
+      {
+        "frame": 1621,
+        "mae": 70.721
+      },
+      {
+        "frame": 2303,
+        "mae": 70.319
+      },
+      {
+        "frame": 1878,
+        "mae": 70.023
+      },
+      {
+        "frame": 4467,
+        "mae": 68.728
+      },
+      {
+        "frame": 1053,
+        "mae": 68.504
+      },
+      {
+        "frame": 2075,
+        "mae": 68.165
+      },
+      {
+        "frame": 3604,
+        "mae": 66.267
+      },
+      {
+        "frame": 29,
+        "mae": 65.83
+      },
+      {
+        "frame": 2439,
+        "mae": 65.736
+      },
+      {
+        "frame": 2222,
+        "mae": 65.727
+      },
+      {
+        "frame": 2121,
+        "mae": 64.728
+      },
+      {
+        "frame": 2245,
+        "mae": 64.212
+      },
+      {
+        "frame": 4292,
+        "mae": 63.094
+      }
+    ]
+  },
+  "continuous_windows_between_strong_cut_points": [
+    {
+      "start_frame": 0,
+      "end_frame": 28,
+      "length_frames": 29,
+      "start_seconds": 0.0,
+      "end_seconds": 1.12,
+      "seconds": 1.16
+    },
+    {
+      "start_frame": 29,
+      "end_frame": 80,
+      "length_frames": 52,
+      "start_seconds": 1.16,
+      "end_seconds": 3.2,
+      "seconds": 2.08
+    },
+    {
+      "start_frame": 81,
+      "end_frame": 268,
+      "length_frames": 188,
+      "start_seconds": 3.24,
+      "end_seconds": 10.72,
+      "seconds": 7.52
+    },
+    {
+      "start_frame": 269,
+      "end_frame": 1052,
+      "length_frames": 784,
+      "start_seconds": 10.76,
+      "end_seconds": 42.08,
+      "seconds": 31.36
+    },
+    {
+      "start_frame": 1053,
+      "end_frame": 1140,
+      "length_frames": 88,
+      "start_seconds": 42.12,
+      "end_seconds": 45.6,
+      "seconds": 3.52
+    },
+    {
+      "start_frame": 1141,
+      "end_frame": 1275,
+      "length_frames": 135,
+      "start_seconds": 45.64,
+      "end_seconds": 51.0,
+      "seconds": 5.4
+    },
+    {
+      "start_frame": 1276,
+      "end_frame": 1298,
+      "length_frames": 23,
+      "start_seconds": 51.04,
+      "end_seconds": 51.92,
+      "seconds": 0.92
+    },
+    {
+      "start_frame": 1299,
+      "end_frame": 1400,
+      "length_frames": 102,
+      "start_seconds": 51.96,
+      "end_seconds": 56.0,
+      "seconds": 4.08
+    },
+    {
+      "start_frame": 1401,
+      "end_frame": 1424,
+      "length_frames": 24,
+      "start_seconds": 56.04,
+      "end_seconds": 56.96,
+      "seconds": 0.96
+    },
+    {
+      "start_frame": 1425,
+      "end_frame": 1482,
+      "length_frames": 58,
+      "start_seconds": 57.0,
+      "end_seconds": 59.28,
+      "seconds": 2.32
+    },
+    {
+      "start_frame": 1483,
+      "end_frame": 1620,
+      "length_frames": 138,
+      "start_seconds": 59.32,
+      "end_seconds": 64.8,
+      "seconds": 5.52
+    },
+    {
+      "start_frame": 1621,
+      "end_frame": 1877,
+      "length_frames": 257,
+      "start_seconds": 64.84,
+      "end_seconds": 75.08,
+      "seconds": 10.28
+    },
+    {
+      "start_frame": 1878,
+      "end_frame": 2074,
+      "length_frames": 197,
+      "start_seconds": 75.12,
+      "end_seconds": 82.96,
+      "seconds": 7.88
+    },
+    {
+      "start_frame": 2075,
+      "end_frame": 2120,
+      "length_frames": 46,
+      "start_seconds": 83.0,
+      "end_seconds": 84.8,
+      "seconds": 1.84
+    },
+    {
+      "start_frame": 2121,
+      "end_frame": 2158,
+      "length_frames": 38,
+      "start_seconds": 84.84,
+      "end_seconds": 86.32,
+      "seconds": 1.52
+    },
+    {
+      "start_frame": 2159,
+      "end_frame": 2221,
+      "length_frames": 63,
+      "start_seconds": 86.36,
+      "end_seconds": 88.84,
+      "seconds": 2.52
+    },
+    {
+      "start_frame": 2222,
+      "end_frame": 2244,
+      "length_frames": 23,
+      "start_seconds": 88.88,
+      "end_seconds": 89.76,
+      "seconds": 0.92
+    },
+    {
+      "start_frame": 2245,
+      "end_frame": 2286,
+      "length_frames": 42,
+      "start_seconds": 89.8,
+      "end_seconds": 91.44,
+      "seconds": 1.68
+    },
+    {
+      "start_frame": 2287,
+      "end_frame": 2302,
+      "length_frames": 16,
+      "start_seconds": 91.48,
+      "end_seconds": 92.08,
+      "seconds": 0.64
+    },
+    {
+      "start_frame": 2303,
+      "end_frame": 2379,
+      "length_frames": 77,
+      "start_seconds": 92.12,
+      "end_seconds": 95.16,
+      "seconds": 3.08
+    },
+    {
+      "start_frame": 2380,
+      "end_frame": 2438,
+      "length_frames": 59,
+      "start_seconds": 95.2,
+      "end_seconds": 97.52,
+      "seconds": 2.36
+    },
+    {
+      "start_frame": 2439,
+      "end_frame": 3603,
+      "length_frames": 1165,
+      "start_seconds": 97.56,
+      "end_seconds": 144.12,
+      "seconds": 46.6
+    },
+    {
+      "start_frame": 3604,
+      "end_frame": 4291,
+      "length_frames": 688,
+      "start_seconds": 144.16,
+      "end_seconds": 171.64,
+      "seconds": 27.52
+    },
+    {
+      "start_frame": 4292,
+      "end_frame": 4465,
+      "length_frames": 174,
+      "start_seconds": 171.68,
+      "end_seconds": 178.6,
+      "seconds": 6.96
+    },
+    {
+      "start_frame": 4466,
+      "end_frame": 4466,
+      "length_frames": 1,
+      "start_seconds": 178.64,
+      "end_seconds": 178.64,
+      "seconds": 0.04
+    },
+    {
+      "start_frame": 4467,
+      "end_frame": 4724,
+      "length_frames": 258,
+      "start_seconds": 178.68,
+      "end_seconds": 188.96,
+      "seconds": 10.32
+    },
+    {
+      "start_frame": 4725,
+      "end_frame": 5502,
+      "length_frames": 778,
+      "start_seconds": 189.0,
+      "end_seconds": 220.08,
+      "seconds": 31.12
+    },
+    {
+      "start_frame": 5503,
+      "end_frame": 5627,
+      "length_frames": 125,
+      "start_seconds": 220.12,
+      "end_seconds": 225.08,
+      "seconds": 5.0
+    }
+  ],
+  "windows_summary": {
+    "count": 28,
+    "at_least_5_seconds": [
+      {
+        "start_frame": 81,
+        "end_frame": 268,
+        "length_frames": 188,
+        "start_seconds": 3.24,
+        "end_seconds": 10.72,
+        "seconds": 7.52
+      },
+      {
+        "start_frame": 269,
+        "end_frame": 1052,
+        "length_frames": 784,
+        "start_seconds": 10.76,
+        "end_seconds": 42.08,
+        "seconds": 31.36
+      },
+      {
+        "start_frame": 1141,
+        "end_frame": 1275,
+        "length_frames": 135,
+        "start_seconds": 45.64,
+        "end_seconds": 51.0,
+        "seconds": 5.4
+      },
+      {
+        "start_frame": 1483,
+        "end_frame": 1620,
+        "length_frames": 138,
+        "start_seconds": 59.32,
+        "end_seconds": 64.8,
+        "seconds": 5.52
+      },
+      {
+        "start_frame": 1621,
+        "end_frame": 1877,
+        "length_frames": 257,
+        "start_seconds": 64.84,
+        "end_seconds": 75.08,
+        "seconds": 10.28
+      },
+      {
+        "start_frame": 1878,
+        "end_frame": 2074,
+        "length_frames": 197,
+        "start_seconds": 75.12,
+        "end_seconds": 82.96,
+        "seconds": 7.88
+      },
+      {
+        "start_frame": 2439,
+        "end_frame": 3603,
+        "length_frames": 1165,
+        "start_seconds": 97.56,
+        "end_seconds": 144.12,
+        "seconds": 46.6
+      },
+      {
+        "start_frame": 3604,
+        "end_frame": 4291,
+        "length_frames": 688,
+        "start_seconds": 144.16,
+        "end_seconds": 171.64,
+        "seconds": 27.52
+      },
+      {
+        "start_frame": 4292,
+        "end_frame": 4465,
+        "length_frames": 174,
+        "start_seconds": 171.68,
+        "end_seconds": 178.6,
+        "seconds": 6.96
+      },
+      {
+        "start_frame": 4467,
+        "end_frame": 4724,
+        "length_frames": 258,
+        "start_seconds": 178.68,
+        "end_seconds": 188.96,
+        "seconds": 10.32
+      },
+      {
+        "start_frame": 4725,
+        "end_frame": 5502,
+        "length_frames": 778,
+        "start_seconds": 189.0,
+        "end_seconds": 220.08,
+        "seconds": 31.12
+      },
+      {
+        "start_frame": 5503,
+        "end_frame": 5627,
+        "length_frames": 125,
+        "start_seconds": 220.12,
+        "end_seconds": 225.08,
+        "seconds": 5.0
+      }
+    ],
+    "at_least_10_seconds": [
+      {
+        "start_frame": 269,
+        "end_frame": 1052,
+        "length_frames": 784,
+        "start_seconds": 10.76,
+        "end_seconds": 42.08,
+        "seconds": 31.36
+      },
+      {
+        "start_frame": 1621,
+        "end_frame": 1877,
+        "length_frames": 257,
+        "start_seconds": 64.84,
+        "end_seconds": 75.08,
+        "seconds": 10.28
+      },
+      {
+        "start_frame": 2439,
+        "end_frame": 3603,
+        "length_frames": 1165,
+        "start_seconds": 97.56,
+        "end_seconds": 144.12,
+        "seconds": 46.6
+      },
+      {
+        "start_frame": 3604,
+        "end_frame": 4291,
+        "length_frames": 688,
+        "start_seconds": 144.16,
+        "end_seconds": 171.64,
+        "seconds": 27.52
+      },
+      {
+        "start_frame": 4467,
+        "end_frame": 4724,
+        "length_frames": 258,
+        "start_seconds": 178.68,
+        "end_seconds": 188.96,
+        "seconds": 10.32
+      },
+      {
+        "start_frame": 4725,
+        "end_frame": 5502,
+        "length_frames": 778,
+        "start_seconds": 189.0,
+        "end_seconds": 220.08,
+        "seconds": 31.12
+      }
+    ],
+    "longest": {
+      "start_frame": 2439,
+      "end_frame": 3603,
+      "length_frames": 1165,
+      "start_seconds": 97.56,
+      "end_seconds": 144.12,
+      "seconds": 46.6
+    }
+  },
+  "commands": [
+    "sha256sum ~/.cache/narralens-nl012-public/workshop.webm",
+    "ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames,r_frame_rate,avg_frame_rate,width,height,codec_name,time_base,start_pts,start_time,duration -show_entries format=duration,size,format_name -of json ~/.cache/narralens-nl012-public/workshop.webm",
+    "ffmpeg -v error -threads 1 -i ~/.cache/narralens-nl012-public/workshop.webm -vf scale=320:180 -f rawvideo -pix_fmt gray -   (per frame: mean luma and mean absolute difference to the previous frame)",
+    "python3 tools/run-resource-bounded.py --cache /tmp/nl009-cache --log /tmp/nl012-workshop-rsb.log --profile media-inspect --allow-windows-paging --observe-cache-disk-only -- python3 /tmp/nl012-workshop-probe.py"
+  ],
+  "script": "\"\"\"NL-012 workshop source probe: one sequential, single-threaded decode pass.\"\"\"\nimport hashlib, json, os, subprocess, sys\nimport numpy as np\n\nCACHE = '/home/administrator/.cache/narralens-nl012-public'\nVIDEO = os.path.join(CACHE, 'workshop.webm')\nMETA = os.path.join(CACHE, 'workshop.json')\nW, H = 320, 180\nCUT_MAE = 20.0\nBLACK_LUMA = 16.0\nFREEZE_MAE = 0.5\n\ndef sha256(p):\n    h = hashlib.sha256()\n    with open(p, 'rb') as fh:\n        for chunk in iter(lambda: fh.read(1 << 20), b''):\n            h.update(chunk)\n    return h.hexdigest()\n\ndef ffprobe(args):\n    return subprocess.run(['ffprobe','-v','error'] + args, capture_output=True, check=True, text=True).stdout\n\ndef probe():\n    s = json.loads(ffprobe(['-select_streams','v:0','-count_frames','-show_entries',\n        'stream=nb_read_frames,r_frame_rate,avg_frame_rate,width,height,codec_name,time_base,start_time,start_pts,duration',\n        '-show_entries','format=duration,size,format_name,tags','-show_entries','stream_tags','-of','json', VIDEO]))['streams'][0]\n    fmt = json.loads(ffprobe(['-show_entries','format=duration,size,format_name,tags','-of','json', VIDEO]))['format']\n    first = ffprobe(['-select_streams','v:0','-show_entries','packet=pts_time,dts_time,duration_time','-read_intervals','%+1','-of','csv=p=0', VIDEO]).strip().splitlines()\n    return s, fmt, first[:1]\n\ndef stream():\n    cmd = ['ffmpeg','-v','error','-threads','1','-i',VIDEO,'-vf','scale=%d:%d' % (W,H),\n           '-f','rawvideo','-pix_fmt','gray','-']\n    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)\n    size = H * W\n    luma, diff, prev = [], [], None\n    while True:\n        buf = proc.stdout.read(size)\n        if len(buf) < size: break\n        frame = np.frombuffer(buf, dtype=np.uint8).reshape(H, W).astype(np.float32)\n        luma.append(float(frame.mean()))\n        diff.append(0.0 if prev is None else float(np.abs(frame - prev).mean()))\n        prev = frame\n    proc.stdout.close(); proc.wait()\n    return np.array(luma), np.array(diff)\n\ndef runs(mask, offset=0):\n    out, start = [], None\n    for i, v in enumerate(mask):\n        if v and start is None: start = i\n        if not v and start is not None: out.append((start+offset, i-1+offset)); start = None\n    if start is not None: out.append((start+offset, len(mask)-1+offset))\n    return out\n\ndef main():\n    meta = json.load(open(META, encoding='utf-8'))\n    s, fmt, first_packet = probe()\n    luma, diff = stream()\n    n = len(luma)\n    fps = float(s['r_frame_rate'].split('/')[0]) / float(s['r_frame_rate'].split('/')[1])\n    cut_idx = [int(i) for i in np.where(diff[1:] > CUT_MAE)[0] + 1]\n    black_idx = [int(i) for i in np.where(luma < BLACK_LUMA)[0]]\n    freeze = runs(diff[1:] <= FREEZE_MAE, 1)\n    identical = runs(diff[1:] == 0, 1)\n    # continuous windows: the file cut by its own physical cut points\n    bounds = [0] + cut_idx + [n]\n    windows = []\n    for a, b in zip(bounds[:-1], bounds[1:]):\n        start = a\n        end = b - 1 if b - 1 >= a else a\n        if cut_idx and bounds.index(b) > 0:\n            start = a\n        windows.append({'start_frame': int(start), 'end_frame': int(end), 'length_frames': int(end - start + 1),\n                        'start_seconds': round(start/fps, 3), 'end_seconds': round(end/fps, 3),\n                        'seconds': round((end-start+1)/fps, 3)})\n    # a window is the run of frames BETWEEN two cut points: the frames after a cut up to the next cut\n    edges = [0] + cut_idx + [n]\n    segments = []\n    for i in range(len(edges)-1):\n        s0 = edges[i] if i == 0 else edges[i]\n        e0 = edges[i+1]-1\n        if i > 0: s0 = edges[i]\n        segments.append({'start_frame': int(s0), 'end_frame': int(e0), 'length_frames': int(e0-s0+1),\n                          'start_seconds': round(s0/fps,3), 'end_seconds': round(e0/fps,3), 'seconds': round((e0-s0+1)/fps,3)})\n    out = {\n      'file': VIDEO, 'bytes': os.path.getsize(VIDEO), 'sha256': sha256(VIDEO),\n      'metadata_sha256': meta.get('sha256'), 'metadata_bytes': meta.get('bytes'),\n      'sha_matches_metadata': sha256(VIDEO) == meta.get('sha256') and os.path.getsize(VIDEO) == meta.get('bytes'),\n      'stream': s, 'format': fmt, 'first_packet': first_packet,\n      'decoded_frames': n, 'fps': fps, 'duration_seconds_decoded': n/fps,\n      'cut_threshold_mae_over_255': CUT_MAE, 'black_threshold_luma_over_255': BLACK_LUMA, 'freeze_threshold_mae_over_255': FREEZE_MAE,\n      'cut_frames': cut_idx, 'cut_count': len(cut_idx),\n      'black_frames': black_idx, 'black_count': len(black_idx),\n      'black_runs': runs(np.array([i in set(black_idx) for i in range(n)])),\n      'near_duplicate_runs': freeze, 'near_duplicate_run_count': len(freeze),\n      'identical_frame_runs': identical,\n      'frame_diff_percentiles': {str(q): float(np.percentile(diff, q)) for q in (50,90,99,99.9)},\n      'max_frame_diff': float(diff.max()),\n      'min_luma': float(luma.min()), 'mean_luma': float(luma.mean()), 'max_luma': float(luma.max()),\n      'segments_between_cut_points': segments,\n      'longest_segment': max(segments, key=lambda w: w['length_frames']) if segments else None,\n      'segments_at_least_5_seconds': [w for w in segments if w['seconds'] >= 5.0],\n      'segments_at_least_10_seconds': [w for w in segments if w['seconds'] >= 10.0],\n      'top_frame_differences': [{'frame': int(i), 'mae': round(float(diff[i]),3)} for i in np.argsort(diff)[-30:][::-1]],\n    }\n    with open('/tmp/nl012-workshop-out.json','w',encoding='utf-8') as fh:\n        json.dump(out, fh, ensure_ascii=False, indent=1)\n    print('frames', n, 'cuts', len(cut_idx), 'black', len(black_idx), 'freeze runs', len(freeze), flush=True)\n    return 0\n\nif __name__ == '__main__':\n    sys.exit(main())\n",
+  "limits": [
+    "Only physical cut points are identified here. Whether two shots are independent, whether the file carries subtitles or a watermark and what the pictures mean are MAIN decisions, not this seat",
+    "The difference is measured on an 8-bit luma downsample of 320x180: a cut between two visually similar shots, or a change in chroma only, can be missed",
+    "The 20 and 60 thresholds are this seat fixed numbers; the percentiles, the maximum and the top differences are recorded so another threshold can be re-evaluated from the same decode",
+    "The 221 near-duplicate runs are read as still passages or as very low motion; a run shorter than the near-duplicate threshold would not be reported as a freeze",
+    "No black frame was found at the 16/255 luma threshold; a dark shot that is not black is not reported here",
+    "The file carries no embedded timecode, so the seconds are the source frame count divided by 25",
+    "The hash proves which bytes were measured, not their rights or their independence",
+    "Nothing was rendered, no Host was started, no network was used, nothing was committed and no other file was changed"
+  ],
+  "files_written": [
+    "docs/execution/nl-012-long-film-performance/V2_WORKSHOP_PROBE.json"
+  ]
+}
