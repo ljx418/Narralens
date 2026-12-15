@@ -1,0 +1,188 @@
+{
+  "format": "narralens.nl011.v2-render-interruption-proof@1",
+  "state": "ISOLATED_RENDER_RETRY_AND_COLD_READBACK_PASS",
+  "baseline": "a8c5821bb992b02d2a41a90bcf05667d7f6d1d17",
+  "test": "tests/agent-driven/integration/v2-render-interruption.test.ts",
+  "sha256": "08ba7990b53e2bab6ead20d6187b1b3bbe30faa8a6c051efd4bbe4029fa44342",
+  "command": "NARRALENS_ISOLATED_INTERRUPT=1 python3 tools/run-resource-bounded.py --cache $TMPDIR --log $TMPDIR.guard --allow-windows-paging --observe-cache-disk-only --profile heavy -- node node_modules/vitest/vitest.mjs run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true tests/agent-driven/integration/v2-render-interruption.test.ts",
+  "environment": "WSL Linux · TMPDIR=$(mktemp -d) 并 export。仅隔离生成的 60s 视频和测试音。运行一次。",
+  "date": "2026-12-15 20:40:25 +08:00",
+  "duration_seconds": 263.5,
+  "guard": [
+    {
+      "time": 1797338691.8410811,
+      "event": "cleanup",
+      "remaining_owned": []
+    },
+    {
+      "time": 1797338691.8411944,
+      "event": "finished",
+      "exit_code": 0,
+      "resource_stop": [],
+      "sampled_peak_rss_bytes": 1255620608
+    }
+  ],
+  "sampled_max_cache_bytes": 52667630,
+  "during_retry": [
+    {
+      "job_id": "job_45364849a23a4da6bb415f309b2bd365",
+      "state": "failed",
+      "terminal_reason": "RENDER_EXIT_FAILED",
+      "execution_attempt": 1,
+      "pid": 958198,
+      "lease_attempt": 1,
+      "start_ticks": 2933911
+    },
+    {
+      "job_id": "job_ed359807bd0147f292b325f2e90947da",
+      "state": "running",
+      "terminal_reason": "",
+      "execution_attempt": 2,
+      "pid": 958249,
+      "lease_attempt": 1,
+      "start_ticks": 2934108
+    }
+  ],
+  "facts": {
+    "render_job_id": "job_45364849a23a4da6bb415f309b2bd365",
+    "render_snapshot_id": "e93fadb78405e70ba289f63813ef217ab115093302922445bbe21765f73f2628",
+    "render_project_id": "project_62575e9c24194d0babd6d42103c210fe",
+    "render_attempt": 1,
+    "worker": {
+      "pid": 958198,
+      "pgid": 958198,
+      "sid": 958198,
+      "start_ticks": 2933911,
+      "lease_owner": "created_worker_c68634cc4cb74ee194cf5c6a6167e9cc",
+      "cmdline": "/usr/bin/node --require /mnt/c/workSpace/videoWorkLine/Narralens/src/host/render/render-start-permit.cjs /mnt/c/workSpace/videoWorkLine/Narralens/src/host/render/openfilm-render-worker.mjs /tmp/nl-v2-real-JBIPOt/narralens-created-workspace-s7NH84/projects-deliveries/staging/attempt1-24523616-a266-410d-915f-ef06937cd3eb/render-request.json /tmp/nl-v2-real-JBIPOt/narralens-created-workspace-s7NH84/projects-deliveries/staging/attempt1-24523616-a266-410d-915f-ef06937cd3eb/render-response.json "
+    },
+    "worker_group_members": 1,
+    "worker_parent_chain": [
+      958198,
+      956276,
+      956276
+    ],
+    "render_request_path": "/tmp/nl-v2-real-JBIPOt/narralens-created-workspace-s7NH84/projects-deliveries/staging/attempt1-24523616-a266-410d-915f-ef06937cd3eb/render-request.json",
+    "render_request": {
+      "kind": "narralens.native_render_request@1.0",
+      "staging_root": "/tmp/nl-v2-real-JBIPOt/narralens-created-workspace-s7NH84/projects-deliveries/staging/attempt1-24523616-a266-410d-915f-ef06937cd3eb",
+      "project_root": "/tmp/nl-v2-real-JBIPOt/narralens-created-workspace-s7NH84/projects-deliveries/staging/attempt1-24523616-a266-410d-915f-ef06937cd3eb/project"
+    },
+    "worker_job_project_id": "project_62575e9c24194d0babd6d42103c210fe",
+    "before_the_signal": {
+      "pid": 958198,
+      "pgid": 958198,
+      "sid": 958198,
+      "start_ticks": 2933911,
+      "job_state": "running",
+      "snapshot_id": "e93fadb78405e70ba289f63813ef217ab115093302922445bbe21765f73f2628"
+    },
+    "interruption": {
+      "at": "2026-12-15T12:42:49.519Z",
+      "target_pid": 958198,
+      "observed_pgid": 958198,
+      "observed_group_members": 1,
+      "signal": "SIGKILL",
+      "scope": "the single dedicated worker pid",
+      "process_gone": true
+    },
+    "failure_read_back": {
+      "state": "failed",
+      "terminal_reason": null
+    },
+    "settlement_proof": null,
+    "group_after_the_interruption": {
+      "members_left": 0,
+      "members": []
+    },
+    "replay": {
+      "job_id": "job_45364849a23a4da6bb415f309b2bd365",
+      "same_job": true
+    },
+    "run_actions_after_the_failure": [
+      "retry_failed_step"
+    ],
+    "run_state_after_the_failure": "running",
+    "failure_reason": "RENDER_EXIT_FAILED",
+    "retry_grant": {
+      "authorization_id": "grant-652c7f21-da43-44fa-a434-f9bc40fab201",
+      "channel": "trusted_ui"
+    },
+    "retry": {
+      "job_id": "job_ed359807bd0147f292b325f2e90947da",
+      "new_job": true,
+      "attempt": 2,
+      "idempotency_key": "render-retry"
+    },
+    "retry_state": "succeeded",
+    "delivery": {
+      "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
+      "bytes": 1560289,
+      "snapshot": "e93fadb78405e70ba289f63813ef217ab115093302922445bbe21765f73f2628",
+      "job": "job_ed359807bd0147f292b325f2e90947da",
+      "qc": "passed"
+    },
+    "cold_readback": {
+      "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
+      "bytes": 1560289,
+      "snapshot": "e93fadb78405e70ba289f63813ef217ab115093302922445bbe21765f73f2628",
+      "job": "job_ed359807bd0147f292b325f2e90947da",
+      "qc": "passed"
+    },
+    "new_render_after_reopen": false
+  },
+  "limitations": [
+    "直接 failed 路径。JobReceipt 无 terminal_reason，失败码由 Job 行和 Host stderr 取得。未走 attention。",
+    "同进程关闭并重建 Host。重新下载同一制品，不等同重开后重新渲染。",
+    "未测整机或服务进程中断、百镜负载、人验，未保留媒体或临时工程。"
+  ],
+  "preliminary": [
+    {
+      "run": 1,
+      "command": "python3 tools/run-resource-bounded.py --cache $TMPDIR --log $TMPDIR.guard.log --allow-windows-paging --observe-cache-disk-only --profile heavy -- node node_modules/vitest/vitest.mjs run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true tests/agent-driven/integration/v2-render-interruption.test.ts",
+      "wall_seconds": 16,
+      "outcome": "FAILED_IN_4_SECONDS",
+      "cause": "the harness passed the fixture's issued principal where the local asset import requires a trusted caller context (ProductError: An authenticated owner is required) - a defect of my harness, not of the product",
+      "fixed": "the import now receives the trusted_ui context, the way delivery-handoff-ui.test.ts hands it over"
+    },
+    {
+      "run": 2,
+      "wall_seconds": 92.7,
+      "outcome": "CANCELLED_BY_MAIN_AT_THE_PREVIEW_STAGE",
+      "guard": {
+        "event": "cancelled",
+        "reasons": [
+          "SIGNAL_SIGTERM"
+        ],
+        "sampled_peak_rss_bytes": 1245679616,
+        "rss_limit_bytes": 2147483648,
+        "cache_disk_free_at_preflight": 12027854848,
+        "wsl_available_at_preflight": 13420544000,
+        "windows_available_at_preflight": 4218572800,
+        "cores": 2,
+        "reaped_adopted_pids": 6,
+        "remaining_owned": 0
+      },
+      "note": "MAIN stopped this run on purpose, before any signal was sent, so that no unconfirmed process-group injection could happen"
+    },
+    {
+      "run": 3,
+      "wall_seconds": 74.9,
+      "outcome": "CANCELLED_BY_MAIN_AT_THE_PREVIEW_STAGE",
+      "guard": {
+        "event": "cancelled",
+        "reasons": [
+          "SIGNAL_SIGTERM"
+        ],
+        "sampled_peak_rss_bytes": 1220874240,
+        "rss_limit_bytes": 2147483648,
+        "cache_disk_free_at_preflight": 12377796608,
+        "wsl_available_at_preflight": 13374246912,
+        "windows_available_at_preflight": 4317818880,
+        "cores": 2,
+        "remaining_owned": 0
+      },
+      "note": "the second cancellation, after MAIN's corrections had been applied to the test"
+    }
+  ]
+}

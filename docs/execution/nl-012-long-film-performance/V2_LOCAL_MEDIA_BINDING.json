@@ -1,0 +1,1540 @@
+{
+  "scope": "2026-12-15 · 本地派生素材。ffprobe 视频流 nb_frames、平均帧率、文件大小和 SHA-256 与历史记录及对象名核对。区间为 30 fps 左闭右开，source 为历史上游帧，local 为派生文件帧。未验证上游原字节、权利声明真伪或逐帧解码，未采用。",
+  "counts": {
+    "local_files": 24,
+    "unique_takes": 38,
+    "windows": 41,
+    "frames": 7107
+  },
+  "inputs": {
+    "V2_TAKE_PARAGRAPH_WINDOWS.json": "52212b6f47bf6d096c3b1dbbb30236c7405fafacbd3a4bce9c50b1969f888feb",
+    "V2_TAKE_INVENTORY_R1.json": "3af879b1cfa683a28121e18627e03458601717e1d6ea3d2e290e8edaab51a657",
+    "evidence/shot_source_lineage.json": "fede9869b413f0d50091f17b5bb8cde82604def7ccbfa5bb0c5b7aa187339d4a"
+  },
+  "assets": {
+    "asset_1910b317667c8f1f99f65bb25c498608e8ce62c7a564698ff35a1035": {
+      "file": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+      "sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+      "size": 8647669,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1006"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0 / CC0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_703e2768e52b3d71e2c551d2a3d8442544137e0f15247358b08856cf": {
+      "file": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+      "sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+      "size": 7105086,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "699"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e": {
+      "file": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "size": 10897480,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1111"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_c371d5a77951a8d6a36b207b64f10625a2205b2fbcd2ac9c289f7d05": {
+      "file": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+      "sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+      "size": 8959603,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "868"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY-SA 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_2c89d78851e3fb98d1b984005d2f3e4cc52d979b0948dcd37e740d84": {
+      "file": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+      "sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+      "size": 8329172,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "792"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_add03ca8df892455f81a3618b3af9ed8249a1554ab20dd05dd921963": {
+      "file": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+      "sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+      "size": 9361697,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "944"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_a8745adc2c957d8eefd99eb4da0001cf03fe4fba205aac2750e4c3a6": {
+      "file": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+      "sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+      "size": 9285234,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "913"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_eae59375b02fc73fad7cfdbcf7483369e45e9e9f90338a2b3be195d1": {
+      "file": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+      "sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+      "size": 11567650,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1143"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6": {
+      "file": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "size": 8841113,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "854"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0": {
+      "file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "size": 9847140,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "974"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: Public domain; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_231aff1a7de09e4db60478fc7cf710614a1066dc871ce3324da83da8": {
+      "file": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+      "sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+      "size": 9095280,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "884"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_fc8c61ef4c191f0330c46f853bfe1c1bc50e9364d7c88a551329cb5c": {
+      "file": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+      "sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+      "size": 10224668,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1020"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0": {
+      "file": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "size": 10686639,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "1072"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448": {
+      "file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "size": 8482354,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "864"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0": {
+      "file": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "size": 8907505,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "880"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_e52f25dc47d398ce1e13037d7960e330f91cfd6cb7bab9e1a146b699": {
+      "file": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+      "sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+      "size": 9486478,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "934"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_abc334782ab3dd2f580886377237d088b9557f85be523af9bb80551b": {
+      "file": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+      "sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+      "size": 9615000,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "950"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 4.0 / CC BY-SA 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd": {
+      "file": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "size": 9188407,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "923"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00": {
+      "file": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "size": 9183529,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "916"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a": {
+      "file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "size": 9032845,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "992"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc": {
+      "file": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "size": 8199684,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "810"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923": {
+      "file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "size": 8365300,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "815"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_0173c937a4fbd5150f6e7b729d660545a6bb691963321a49bcac8769": {
+      "file": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+      "sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "size": 7352132,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "726"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY-SA 4.0 / CC0; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    },
+    "asset_34bc3a4236a89627eb5fa34890c6696f1c8fb0f47e87c13b2f590c68": {
+      "file": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+      "sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "size": 7976062,
+      "stream": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_frames": "954"
+      },
+      "license_record": {
+        "commercial_use": true,
+        "label": "Licensed illustrative adaptation: CC BY 3.0 / Public domain; attribution retained; ShareAlike where applicable",
+        "status": "cleared"
+      },
+      "matching_bytes": true,
+      "hash_matches_filename": true,
+      "matching_frames": true
+    }
+  },
+  "windows": [
+    {
+      "uid": "F0134",
+      "paragraph": "c01-p01",
+      "asset": "asset_1910b317667c8f1f99f65bb25c498608e8ce62c7a564698ff35a1035",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        0,
+        285
+      ],
+      "local_interval": [
+        720,
+        1005
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        0,
+        850
+      ]
+    },
+    {
+      "uid": "F0134",
+      "paragraph": "c01-p02",
+      "asset": "asset_703e2768e52b3d71e2c551d2a3d8442544137e0f15247358b08856cf",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        306,
+        524
+      ],
+      "local_interval": [
+        480,
+        698
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        0,
+        850
+      ]
+    },
+    {
+      "uid": "F0083",
+      "paragraph": "c01-p03",
+      "asset": "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        0,
+        240
+      ],
+      "local_interval": [
+        240,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        0,
+        240
+      ]
+    },
+    {
+      "uid": "F0134",
+      "paragraph": "c01-p03",
+      "asset": "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        545,
+        833
+      ],
+      "local_interval": [
+        822,
+        1110
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        0,
+        850
+      ]
+    },
+    {
+      "uid": "F0163",
+      "paragraph": "c01-p04",
+      "asset": "asset_c371d5a77951a8d6a36b207b64f10625a2205b2fbcd2ac9c289f7d05",
+      "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+      "attribution": [
+        "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+      ],
+      "labels": [
+        "Public domain"
+      ],
+      "source_interval": [
+        1080,
+        1222
+      ],
+      "local_interval": [
+        720,
+        862
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1080,
+        1222
+      ]
+    },
+    {
+      "uid": "F0135",
+      "paragraph": "c01-p05",
+      "asset": "asset_2c89d78851e3fb98d1b984005d2f3e4cc52d979b0948dcd37e740d84",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        854,
+        974
+      ],
+      "local_interval": [
+        240,
+        360
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        854,
+        1148
+      ]
+    },
+    {
+      "uid": "F0137",
+      "paragraph": "c02-p01",
+      "asset": "asset_add03ca8df892455f81a3618b3af9ed8249a1554ab20dd05dd921963",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        1149,
+        1200
+      ],
+      "local_interval": [
+        394,
+        445
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1149,
+        1200
+      ]
+    },
+    {
+      "uid": "F0084",
+      "paragraph": "c02-p02",
+      "asset": "asset_a8745adc2c957d8eefd99eb4da0001cf03fe4fba205aac2750e4c3a6",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        261,
+        501
+      ],
+      "local_interval": [
+        480,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        261,
+        501
+      ]
+    },
+    {
+      "uid": "F0141",
+      "paragraph": "c02-p03",
+      "asset": "asset_eae59375b02fc73fad7cfdbcf7483369e45e9e9f90338a2b3be195d1",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        1567,
+        1757
+      ],
+      "local_interval": [
+        530,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1567,
+        1757
+      ]
+    },
+    {
+      "uid": "F0085",
+      "paragraph": "c02-p04",
+      "asset": "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        522,
+        726
+      ],
+      "local_interval": [
+        480,
+        684
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        522,
+        726
+      ]
+    },
+    {
+      "uid": "F0086",
+      "paragraph": "c02-p04",
+      "asset": "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        726,
+        762
+      ],
+      "local_interval": [
+        684,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        726,
+        762
+      ]
+    },
+    {
+      "uid": "F0160",
+      "paragraph": "c02-p05",
+      "asset": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+      "attribution": [
+        "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+      ],
+      "labels": [
+        "Public domain"
+      ],
+      "source_interval": [
+        810,
+        919
+      ],
+      "local_interval": [
+        480,
+        589
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        810,
+        919
+      ]
+    },
+    {
+      "uid": "F0161",
+      "paragraph": "c02-p05",
+      "asset": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+      "attribution": [
+        "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+      ],
+      "labels": [
+        "Public domain"
+      ],
+      "source_interval": [
+        919,
+        969
+      ],
+      "local_interval": [
+        589,
+        639
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        919,
+        969
+      ]
+    },
+    {
+      "uid": "F0162",
+      "paragraph": "c02-p05",
+      "asset": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+      "attribution": [
+        "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+      ],
+      "labels": [
+        "Public domain"
+      ],
+      "source_interval": [
+        969,
+        1050
+      ],
+      "local_interval": [
+        639,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        969,
+        1050
+      ]
+    },
+    {
+      "uid": "F0142",
+      "paragraph": "c02-p07",
+      "asset": "asset_231aff1a7de09e4db60478fc7cf710614a1066dc871ce3324da83da8",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        1778,
+        2018
+      ],
+      "local_interval": [
+        0,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1778,
+        2018
+      ]
+    },
+    {
+      "uid": "F0144",
+      "paragraph": "c03-p01",
+      "asset": "asset_fc8c61ef4c191f0330c46f853bfe1c1bc50e9364d7c88a551329cb5c",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        2223,
+        2463
+      ],
+      "local_interval": [
+        480,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        2223,
+        2463
+      ]
+    },
+    {
+      "uid": "F0087",
+      "paragraph": "c03-p05",
+      "asset": "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        783,
+        1023
+      ],
+      "local_interval": [
+        240,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        783,
+        1023
+      ]
+    },
+    {
+      "uid": "F0088",
+      "paragraph": "c03-p05",
+      "asset": "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        1044,
+        1155
+      ],
+      "local_interval": [
+        960,
+        1071
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1044,
+        1155
+      ]
+    },
+    {
+      "uid": "F0145",
+      "paragraph": "c03-p06",
+      "asset": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        2484,
+        2598
+      ],
+      "local_interval": [
+        0,
+        114
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        2484,
+        2598
+      ]
+    },
+    {
+      "uid": "F0146",
+      "paragraph": "c03-p06",
+      "asset": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        2598,
+        2724
+      ],
+      "local_interval": [
+        114,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        2598,
+        2724
+      ]
+    },
+    {
+      "uid": "F0147",
+      "paragraph": "c03-p06",
+      "asset": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        2745,
+        2985
+      ],
+      "local_interval": [
+        240,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        2745,
+        2985
+      ]
+    },
+    {
+      "uid": "F0148",
+      "paragraph": "c03-p06",
+      "asset": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        3006,
+        3137
+      ],
+      "local_interval": [
+        720,
+        851
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        3006,
+        3137
+      ]
+    },
+    {
+      "uid": "F0150",
+      "paragraph": "c04-p01",
+      "asset": "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        3170,
+        3340
+      ],
+      "local_interval": [
+        240,
+        410
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        3170,
+        3340
+      ]
+    },
+    {
+      "uid": "F0151",
+      "paragraph": "c04-p01",
+      "asset": "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        3340,
+        3410
+      ],
+      "local_interval": [
+        410,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        3340,
+        3410
+      ]
+    },
+    {
+      "uid": "F0154",
+      "paragraph": "c04-p02",
+      "asset": "asset_e52f25dc47d398ce1e13037d7960e330f91cfd6cb7bab9e1a146b699",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        3953,
+        4193
+      ],
+      "local_interval": [
+        480,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        3953,
+        4193
+      ]
+    },
+    {
+      "uid": "F0089",
+      "paragraph": "c04-p04",
+      "asset": "asset_abc334782ab3dd2f580886377237d088b9557f85be523af9bb80551b",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        1176,
+        1416
+      ],
+      "local_interval": [
+        480,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1176,
+        1416
+      ]
+    },
+    {
+      "uid": "F0165",
+      "paragraph": "c05-p01",
+      "asset": "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        8661,
+        8901
+      ],
+      "local_interval": [
+        0,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        8661,
+        8901
+      ]
+    },
+    {
+      "uid": "F0166",
+      "paragraph": "c05-p01",
+      "asset": "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        8922,
+        9162
+      ],
+      "local_interval": [
+        480,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        8922,
+        9162
+      ]
+    },
+    {
+      "uid": "F0167",
+      "paragraph": "c05-p03",
+      "asset": "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        9183,
+        9423
+      ],
+      "local_interval": [
+        0,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        9183,
+        9423
+      ]
+    },
+    {
+      "uid": "F0168",
+      "paragraph": "c05-p03",
+      "asset": "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        9444,
+        9684
+      ],
+      "local_interval": [
+        480,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        9444,
+        9684
+      ]
+    },
+    {
+      "uid": "F0090",
+      "paragraph": "c05-p04",
+      "asset": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        1437,
+        1632
+      ],
+      "local_interval": [
+        240,
+        435
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1437,
+        1632
+      ]
+    },
+    {
+      "uid": "F0091",
+      "paragraph": "c05-p04",
+      "asset": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "attribution": [
+        "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+      ],
+      "labels": [
+        "CC BY 4.0"
+      ],
+      "source_interval": [
+        1632,
+        1677
+      ],
+      "local_interval": [
+        435,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1632,
+        1677
+      ]
+    },
+    {
+      "uid": "F0169",
+      "paragraph": "c05-p04",
+      "asset": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        9705,
+        9945
+      ],
+      "local_interval": [
+        0,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        9705,
+        9945
+      ]
+    },
+    {
+      "uid": "F0139",
+      "paragraph": "c05-p05",
+      "asset": "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        1201,
+        1328
+      ],
+      "local_interval": [
+        113,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1201,
+        1566
+      ]
+    },
+    {
+      "uid": "F0139",
+      "paragraph": "c05-p05",
+      "asset": "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "attribution": [
+        "Brigitte Norman /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        1348,
+        1566
+      ],
+      "local_interval": [
+        480,
+        698
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        1201,
+        1566
+      ]
+    },
+    {
+      "uid": "F0173",
+      "paragraph": "c05-p06",
+      "asset": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        10312,
+        10368
+      ],
+      "local_interval": [
+        54,
+        110
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        10312,
+        10368
+      ]
+    },
+    {
+      "uid": "F0174",
+      "paragraph": "c05-p06",
+      "asset": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        10368,
+        10498
+      ],
+      "local_interval": [
+        110,
+        240
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        10368,
+        10498
+      ]
+    },
+    {
+      "uid": "F0175",
+      "paragraph": "c05-p06",
+      "asset": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        10519,
+        10628
+      ],
+      "local_interval": [
+        480,
+        589
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        10519,
+        10628
+      ]
+    },
+    {
+      "uid": "F0176",
+      "paragraph": "c05-p06",
+      "asset": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+      "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "attribution": [
+        "Reagan Library /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        10628,
+        10759
+      ],
+      "local_interval": [
+        589,
+        720
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        10628,
+        10759
+      ]
+    },
+    {
+      "uid": "F0215",
+      "paragraph": "c05-p07",
+      "asset": "asset_0173c937a4fbd5150f6e7b729d660545a6bb691963321a49bcac8769",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+      "attribution": [
+        "Quahadi Añtó 08:41, 13 April 2020 (UTC) /"
+      ],
+      "labels": [
+        "CC BY-SA 4.0"
+      ],
+      "source_interval": [
+        10,
+        250
+      ],
+      "local_interval": [
+        240,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        0,
+        250
+      ]
+    },
+    {
+      "uid": "F0220",
+      "paragraph": "c06-p06",
+      "asset": "asset_34bc3a4236a89627eb5fa34890c6696f1c8fb0f47e87c13b2f590c68",
+      "upstream": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "attribution": [
+        "no_kids_for_dads /"
+      ],
+      "labels": [
+        "CC BY 3.0"
+      ],
+      "source_interval": [
+        174,
+        414
+      ],
+      "local_interval": [
+        240,
+        480
+      ],
+      "asset_link": true,
+      "valid_local": true,
+      "upstream_span": [
+        38,
+        602
+      ]
+    }
+  ]
+}
