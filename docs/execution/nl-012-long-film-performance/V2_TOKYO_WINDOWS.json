@@ -1,0 +1,498 @@
+{
+  "time": "2026-12-15T22:48:06+08:00",
+  "base": "1895a8f5",
+  "previous": "V2_UNIFIED_WINDOWS.json",
+  "previous_sha256": "9375d7a15566664119f26d8430cb6559d91ddaf3757dd1c25bf0a5e853717c3d",
+  "identity": "原清单本地按 shot_uid 去重，另11个已选非本地窗以 UW 编号标识，独立性仍待全池画面比对。",
+  "source": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/79/First_nights_in_Tokyo.webm/First_nights_in_Tokyo.webm.480p.vp9.webm",
+    "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+    "bytes": 48847661,
+    "page": "https://commons.wikimedia.org/wiki/File%3AFirst_nights_in_Tokyo.webm",
+    "credit": "Guillaume J. Lauzier",
+    "license": "CC BY 3.0",
+    "revision": "1253560469",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "title": "First nights in Tokyo",
+    "usage": "截取、静音、转 30 fps。仅本地候选。东京 2012 冬季旅行影像，不作为统计、同日同机位或现实事件证据。原声不使用。"
+  },
+  "method": "WSL ~/.cache/narralens-nl012-public/tokyo.webm，ffmpeg -threads 1 -ss 起秒 -i 输入 -an -vf fps=30,scale=320:-2,scdet=t=8 -frames:v 帧数 -f framehash -。抽看首中尾及入选窗每秒四帧。帧号左闭右开。未写正式工程。",
+  "windows": [
+    {
+      "source": "tokyo",
+      "paragraph": "c01-p07",
+      "film": [
+        4922,
+        4987
+      ],
+      "source_seconds": [
+        34.15,
+        36.31666666666666
+      ],
+      "fps": "24000/1001",
+      "frames": 65,
+      "filter": "fps=30",
+      "unique_320": 52,
+      "sha256_framehash_320": "bf163446447c620bffc211bd7f006306daa20a674921bdaff561fa4555d2ba20",
+      "alerts": "",
+      "selected": true,
+      "reason": "雪夜路口人流引出远期年份",
+      "shot_uid": "TOKYO-00"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c01-p07",
+      "film": [
+        4987,
+        5070
+      ],
+      "source_seconds": [
+        38,
+        40.766666666666666
+      ],
+      "fps": "24000/1001",
+      "frames": 83,
+      "filter": "fps=30",
+      "unique_320": 66,
+      "sha256_framehash_320": "81389d05e235f7ea2270db9d1c4b5f34c4bcb4d8c1868bb81cf95e2ffb67d204",
+      "alerts": "frame:1    pts:2       pts_time:0.0666667\nlavfi.scd.time=0.0666667\nframe:3    pts:4       pts_time:0.133333\nlavfi.scd.time=0.133333\nframe:7    pts:8       pts_time:0.266667\nlavfi.scd.time=0.266667\nfra",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c01-p07",
+      "film": [
+        5070,
+        5147
+      ],
+      "source_seconds": [
+        41.55,
+        44.11666666666667
+      ],
+      "fps": "24000/1001",
+      "frames": 77,
+      "filter": "fps=30",
+      "unique_320": 62,
+      "sha256_framehash_320": "43ba84d61206944687cfe2b09354874f7f80a509bac9bc41bce77e90ea8e4db3",
+      "alerts": "frame:1    pts:2       pts_time:0.0666667\nlavfi.scd.time=0.0666667\nframe:3    pts:4       pts_time:0.133333\nlavfi.scd.time=0.133333\nframe:8    pts:9       pts_time:0.3\nlavfi.scd.time=0.3\nframe:13   pt",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c01-p07",
+      "film": [
+        5147,
+        5237
+      ],
+      "source_seconds": [
+        281.85,
+        284.85
+      ],
+      "fps": "24000/1001",
+      "frames": 90,
+      "filter": "fps=30",
+      "unique_320": 72,
+      "sha256_framehash_320": "e1f38b9e43dd86861d27cf1086044133fcce4328e2d850c427c7948fdba32c9b",
+      "alerts": "",
+      "selected": true,
+      "reason": "车灯与街口回应条件变化",
+      "shot_uid": "TOKYO-03"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p04",
+      "film": [
+        15373,
+        15472
+      ],
+      "source_seconds": [
+        152.5,
+        155.8
+      ],
+      "fps": "24000/1001",
+      "frames": 99,
+      "filter": "fps=30",
+      "unique_320": 79,
+      "sha256_framehash_320": "b9db5917b63b595deb925161dc159cba252e68dd1e2d119b8e419ac9b1718f2c",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p07",
+      "film": [
+        18275,
+        18338
+      ],
+      "source_seconds": [
+        296.7,
+        298.8
+      ],
+      "fps": "24000/1001",
+      "frames": 63,
+      "filter": "fps=30",
+      "unique_320": 50,
+      "sha256_framehash_320": "12e77bcb5d0bb7ae1f60cdbdf6c69688ca530be07b80b31cb9c9d51664404718",
+      "alerts": "",
+      "selected": true,
+      "reason": "通勤人群引入人口约束，未展示服务窗口",
+      "shot_uid": "TOKYO-05"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p03",
+      "film": [
+        14680,
+        14796
+      ],
+      "source_seconds": [
+        289.15,
+        293.01666666666665
+      ],
+      "fps": "24000/1001",
+      "frames": 116,
+      "filter": "fps=30",
+      "unique_320": 93,
+      "sha256_framehash_320": "85f217a10235dd7857be7319769df2789f0f8f3e0b9c2b959dca64422a9c6f58",
+      "alerts": "frame:105  pts:106     pts_time:3.53333\nlavfi.scd.time=3.53333\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c06-p04",
+      "film": [
+        34457,
+        34549
+      ],
+      "source_seconds": [
+        48.95,
+        52.01666666666667
+      ],
+      "fps": "24000/1001",
+      "frames": 92,
+      "filter": "fps=30",
+      "unique_320": 74,
+      "sha256_framehash_320": "379fb57dce489afa7e3b353e3e5cb84001bb0539d559681bb47f63c607ea72cc",
+      "alerts": "frame:5    pts:6       pts_time:0.2\nlavfi.scd.time=0.2\nframe:70   pts:71      pts_time:2.36667\nlavfi.scd.time=2.36667\nframe:80   pts:81      pts_time:2.7\nlavfi.scd.time=2.7\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c06-p04",
+      "film": [
+        34901,
+        34982
+      ],
+      "source_seconds": [
+        108.5,
+        111.2
+      ],
+      "fps": "24000/1001",
+      "frames": 81,
+      "filter": "fps=30",
+      "unique_320": 65,
+      "sha256_framehash_320": "14d5e41f34d4910f3fc6f2122000e8842367f2ccc28b4643e3cfaa811f217c34",
+      "alerts": "frame:1    pts:2       pts_time:0.0666667\nlavfi.scd.time=0.0666667\nframe:44   pts:45      pts_time:1.5\nlavfi.scd.time=1.5\nframe:49   pts:50      pts_time:1.66667\nlavfi.scd.time=1.66667\nframe:54   pts:",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p02",
+      "film": [
+        13021,
+        13084
+      ],
+      "source_seconds": [
+        274,
+        276.1
+      ],
+      "fps": "24000/1001",
+      "frames": 63,
+      "filter": "fps=30",
+      "unique_320": 51,
+      "sha256_framehash_320": "4737251471ed6a2bde3533d22156f951f6dd1f9252ca1827dbc52df2f5b7734e",
+      "alerts": "",
+      "selected": true,
+      "reason": "东京站区交通示意，仅作日本过场，不能代表中国",
+      "shot_uid": "TOKYO-09"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p04",
+      "film": [
+        15373,
+        15472
+      ],
+      "source_seconds": [
+        181,
+        184.3
+      ],
+      "fps": "24000/1001",
+      "frames": 99,
+      "filter": "fps=30",
+      "unique_320": 80,
+      "sha256_framehash_320": "b38594e950cbd3d0abd3dfcd2363a66f21e8b2178128a482f933810012722c33",
+      "alerts": "frame:1    pts:2       pts_time:0.0666667\nlavfi.scd.time=0.0666667\nframe:5    pts:6       pts_time:0.2\nlavfi.scd.time=0.2\nframe:10   pts:11      pts_time:0.366667\nlavfi.scd.time=0.366667\nframe:15   pt",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p03",
+      "film": [
+        14680,
+        14796
+      ],
+      "source_seconds": [
+        173.1,
+        176.96666666666667
+      ],
+      "fps": "24000/1001",
+      "frames": 116,
+      "filter": "fps=30",
+      "unique_320": 93,
+      "sha256_framehash_320": "ac5e4a44f0260c84c9277726847267dd2e462e65f0242d677a8fc81cad577810",
+      "alerts": "frame:106  pts:107     pts_time:3.56667\nlavfi.scd.time=3.56667\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c06-p04",
+      "film": [
+        34901,
+        34982
+      ],
+      "source_seconds": [
+        110.7,
+        113.4
+      ],
+      "fps": "24000/1001",
+      "frames": 81,
+      "filter": "fps=30",
+      "unique_320": 65,
+      "sha256_framehash_320": "2a136b21a30187a1a3563fe8d51fbae6b2dc7748da6abf1fbb1838548e108fcf",
+      "alerts": "frame:13   pts:14      pts_time:0.466667\nlavfi.scd.time=0.466667\nframe:28   pts:29      pts_time:0.966667\nlavfi.scd.time=0.966667\nframe:73   pts:74      pts_time:2.46667\nlavfi.scd.time=2.46667\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c06-p04",
+      "film": [
+        34457,
+        34549
+      ],
+      "source_seconds": [
+        125.7,
+        128.76666666666668
+      ],
+      "fps": "24000/1001",
+      "frames": 92,
+      "filter": "fps=30",
+      "unique_320": 73,
+      "sha256_framehash_320": "4a2550da43fa434e758a644395d4f95f2b66d6c239e43d8247d5fef07191c2ed",
+      "alerts": "frame:57   pts:57      pts_time:1.9\nlavfi.scd.time=1.9\nframe:72   pts:72      pts_time:2.4\nlavfi.scd.time=2.4\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c01-p07",
+      "film": [
+        5070,
+        5147
+      ],
+      "source_seconds": [
+        289,
+        291.56666666666666
+      ],
+      "fps": "24000/1001",
+      "frames": 77,
+      "filter": "fps=30",
+      "unique_320": 62,
+      "sha256_framehash_320": "14002873219492ddb702d9a2b8d9e155beea582d1897353fdd271622c9ab87a1",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c01-p07",
+      "film": [
+        4987,
+        5070
+      ],
+      "source_seconds": [
+        185.2,
+        187.96666666666667
+      ],
+      "fps": "24000/1001",
+      "frames": 83,
+      "filter": "fps=30",
+      "unique_320": 67,
+      "sha256_framehash_320": "9ceafbb9eef0a51d68ca5d5a6ff8f91a3125f6d6d6bca4cafc1dd31452f427cf",
+      "alerts": "frame:1    pts:2       pts_time:0.0666667\nlavfi.scd.time=0.0666667\nframe:4    pts:5       pts_time:0.166667\nlavfi.scd.time=0.166667\nframe:9    pts:10      pts_time:0.333333\nlavfi.scd.time=0.333333\nfra",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p04",
+      "film": [
+        15373,
+        15472
+      ],
+      "source_seconds": [
+        90,
+        93.3
+      ],
+      "fps": "24000/1001",
+      "frames": 99,
+      "filter": "fps=30",
+      "unique_320": 74,
+      "sha256_framehash_320": "e6639aca32cf3343bd49d30f7b8a25d89dd3144a5b78a2f88ea96973e76a16b4",
+      "alerts": "frame:34   pts:34      pts_time:1.13333\nlavfi.scd.time=1.13333\nframe:68   pts:68      pts_time:2.26667\nlavfi.scd.time=2.26667\nframe:97   pts:97      pts_time:3.23333\nlavfi.scd.time=3.23333\nframe:98   ",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c06-p04",
+      "film": [
+        34901,
+        34982
+      ],
+      "source_seconds": [
+        114.8,
+        117.5
+      ],
+      "fps": "24000/1001",
+      "frames": 81,
+      "filter": "fps=30",
+      "unique_320": 65,
+      "sha256_framehash_320": "28b0afe9a99fc39ae80411d7c04239eabb8ce383b0cdc2f37ba6cc4c3fbd5e83",
+      "alerts": "",
+      "selected": true,
+      "reason": "轨道交通作为人员流动的示意，不定位朝鲜半岛",
+      "shot_uid": "TOKYO-17"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c06-p04",
+      "film": [
+        34457,
+        34549
+      ],
+      "source_seconds": [
+        50,
+        53.06666666666667
+      ],
+      "fps": "24000/1001",
+      "frames": 92,
+      "filter": "fps=30",
+      "unique_320": 73,
+      "sha256_framehash_320": "5a2235c0418d24e0a430b3f6f755f4100fac6d6b83cdd33afe375300a94871de",
+      "alerts": "frame:80   pts:80      pts_time:2.66667\nlavfi.scd.time=2.66667\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "tokyo",
+      "paragraph": "c03-p03",
+      "film": [
+        14680,
+        14740
+      ],
+      "source_seconds": [
+        292.85,
+        294.85
+      ],
+      "fps": "24000/1001",
+      "frames": 60,
+      "filter": "fps=30",
+      "unique_320": 48,
+      "sha256_framehash_320": "87e3b86b6ca6b65376df551056baf225dd743baec3f5a869dcf9a2961d231fd6",
+      "alerts": "frame:52   pts:53      pts_time:1.76667\nlavfi.scd.time=1.76667\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    }
+  ],
+  "combined": {
+    "shots": 54,
+    "windows": 57,
+    "frames": 9521,
+    "chapter_shots": [
+      8,
+      11,
+      10,
+      5,
+      13,
+      7
+    ],
+    "paragraph_frames": {
+      "c01-p01": 285,
+      "c01-p02": 218,
+      "c01-p03": 528,
+      "c01-p04": 142,
+      "c01-p05": 120,
+      "c01-p06": 273,
+      "c01-p07": 155,
+      "c02-p01": 51,
+      "c02-p02": 240,
+      "c02-p03": 190,
+      "c02-p04": 240,
+      "c02-p05": 389,
+      "c02-p06": 0,
+      "c02-p07": 240,
+      "c03-p01": 240,
+      "c03-p02": 63,
+      "c03-p03": 0,
+      "c03-p04": 0,
+      "c03-p05": 351,
+      "c03-p06": 611,
+      "c03-p07": 63,
+      "c03-p08": 207,
+      "c04-p01": 240,
+      "c04-p02": 240,
+      "c04-p03": 0,
+      "c04-p04": 240,
+      "c04-p05": 150,
+      "c04-p06": 0,
+      "c05-p01": 480,
+      "c05-p02": 0,
+      "c05-p03": 480,
+      "c05-p04": 480,
+      "c05-p05": 345,
+      "c05-p06": 426,
+      "c05-p07": 240,
+      "c06-p01": 987,
+      "c06-p02": 0,
+      "c06-p03": 0,
+      "c06-p04": 81,
+      "c06-p05": 0,
+      "c06-p06": 240,
+      "c06-p07": 0,
+      "c06-p08": 286
+    },
+    "empty": [
+      "c02-p06",
+      "c03-p03",
+      "c03-p04",
+      "c04-p03",
+      "c04-p06",
+      "c05-p02",
+      "c06-p02",
+      "c06-p03",
+      "c06-p05",
+      "c06-p07"
+    ],
+    "film_overlap": 0
+  }
+}

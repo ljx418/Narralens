@@ -1,0 +1,4514 @@
+{
+  "format": "narralens.nl012-v2-unified-windows@2",
+  "generated_at": "2026-12-15T14:46:11.341932+00:00",
+  "seat": "NL-012 B material seat (unified candidate window list, corrected)",
+  "corrections": [
+    "The film frame of every local window is now the paragraph film base plus the within-paragraph range: the local_interval of the binding is the range inside the paragraph, and the film base of a paragraph is the sum of the budgets of all paragraphs before it in the film order (43 paragraphs, the order of V2_TAKE_PARAGRAPH_WINDOWS.json). The check is exact: the base of c01-p06 comes out as 4471, which is the first free gap V2_PUBLIC_WINDOWS.json records for that paragraph, and the base of c01-p07 as 4922, which is where that record stops.",
+    "The source range of a local window is the source_interval (the upstream original); the local_interval is the derived local file frame range, which V2_LOCAL_FRAME_CHECK.json decoded with PTS from 0 at one thirtieth of a second per frame.",
+    "The empty segment check now runs over all 43 paragraphs of the film, not only over the paragraphs that the binding already mentions.",
+    "The two slot windows of V2_B1_B5_FRAME_CHECK.json are added, with their film_half_open and the exact cross-check of V2_C2_REPLAY.json.",
+    "A shot is counted once by uid: the 41 local windows are 38 shots.",
+    "The statistics of the previous version were wrong and are replaced: the count is 49 shots and 9159 frames."
+  ],
+  "scope": "Candidates only, not a formal adoption. One reviewable list of the local binding windows, the public source windows, the selected workshop and grocery windows and the two slot windows, each with its source file and index, an independent id, its paragraph, its whole-film 30 fps left closed right open frames, its source range and unit, the file SHA and the rights pointer.",
+  "baseline": {
+    "repository_root": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "head": "1895a8f5ffcaae526e56ec79f6b119e91bab50d6",
+    "input_files": {
+      "V2_TAKE_PARAGRAPH_WINDOWS.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
+        "sha256": "52212b6f47bf6d096c3b1dbbb30236c7405fafacbd3a4bce9c50b1969f888feb",
+        "bytes": 13310
+      },
+      "V2_LOCAL_MEDIA_BINDING.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_LOCAL_MEDIA_BINDING.json",
+        "sha256": "60dcb6b5247857b4574da2211152d3175fd14b28bf13d8083eb80468d9f7a57c",
+        "bytes": 43381
+      },
+      "V2_T5_WINDOWS.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
+        "sha256": "33473a89e516426b8525a78dbf4ef5ea34f202b4e649260d8fcf59e4e4b5d40b",
+        "bytes": 14770
+      },
+      "V2_PUBLIC_WINDOWS.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json",
+        "sha256": "8d4e1ed59c9a94471ff30b683c5385293a3d0d0259970ca14150c1b62f77e1c8",
+        "bytes": 6739
+      },
+      "V2_WORKSHOP_GROCERY.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_WORKSHOP_GROCERY.json",
+        "sha256": "c8334aa67689ef04789443494eda9f36689a64c1648a2285b2c4dc5b3e44e097",
+        "bytes": 8064
+      },
+      "V2_LOCAL_FRAME_CHECK.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_LOCAL_FRAME_CHECK.json",
+        "sha256": "9099400acd30c2a4cf945a9c5fde9a734558fcbc791f63bbb7af10ec68e43543",
+        "bytes": 21788
+      },
+      "V2_B1_B5_FRAME_CHECK.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",
+        "sha256": "f94750c5ad40120418cc138bf81c49d8181a5848a227d950368abcbe39e6d886",
+        "bytes": 5341
+      },
+      "V2_C2_REPLAY.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_C2_REPLAY.json",
+        "sha256": "7a174f89a1c7f5ca561892513749c526df44b02b89766f822ab772630d48926b",
+        "bytes": 10236
+      }
+    }
+  },
+  "paragraph_film_layout": {
+    "paragraphs": 43,
+    "film_frames_total": 39095,
+    "order": [
+      "c01-p01",
+      "c01-p02",
+      "c01-p03",
+      "c01-p04",
+      "c01-p05",
+      "c01-p06",
+      "c01-p07",
+      "c02-p01",
+      "c02-p02",
+      "c02-p03",
+      "c02-p04",
+      "c02-p05",
+      "c02-p06",
+      "c02-p07",
+      "c03-p01",
+      "c03-p02",
+      "c03-p03",
+      "c03-p04",
+      "c03-p05",
+      "c03-p06",
+      "c03-p07",
+      "c03-p08",
+      "c04-p01",
+      "c04-p02",
+      "c04-p03",
+      "c04-p04",
+      "c04-p05",
+      "c04-p06",
+      "c05-p01",
+      "c05-p02",
+      "c05-p03",
+      "c05-p04",
+      "c05-p05",
+      "c05-p06",
+      "c05-p07",
+      "c06-p01",
+      "c06-p02",
+      "c06-p03",
+      "c06-p04",
+      "c06-p05",
+      "c06-p06",
+      "c06-p07",
+      "c06-p08"
+    ],
+    "base_of_each_paragraph": {
+      "c01-p01": 0,
+      "c01-p02": 1005,
+      "c01-p03": 1703,
+      "c01-p04": 2813,
+      "c01-p05": 3680,
+      "c01-p06": 4471,
+      "c01-p07": 4922,
+      "c02-p01": 5237,
+      "c02-p02": 6180,
+      "c02-p03": 7092,
+      "c02-p04": 8234,
+      "c02-p05": 9087,
+      "c02-p06": 10060,
+      "c02-p07": 11001,
+      "c03-p01": 11884,
+      "c03-p02": 12903,
+      "c03-p03": 14044,
+      "c03-p04": 15191,
+      "c03-p05": 16341,
+      "c03-p06": 17412,
+      "c03-p07": 18275,
+      "c03-p08": 19154,
+      "c04-p01": 19871,
+      "c04-p02": 20750,
+      "c04-p03": 21683,
+      "c04-p04": 22784,
+      "c04-p05": 23733,
+      "c04-p06": 24633,
+      "c05-p01": 25595,
+      "c05-p02": 26517,
+      "c05-p03": 27477,
+      "c05-p04": 28392,
+      "c05-p05": 29383,
+      "c05-p06": 30192,
+      "c05-p07": 31006,
+      "c06-p01": 31731,
+      "c06-p02": 32718,
+      "c06-p03": 33574,
+      "c06-p04": 34457,
+      "c06-p05": 35343,
+      "c06-p06": 36248,
+      "c06-p07": 37201,
+      "c06-p08": 38196
+    },
+    "span_of_each_paragraph": {
+      "c01-p01": [
+        0,
+        1005
+      ],
+      "c01-p02": [
+        1005,
+        1703
+      ],
+      "c01-p03": [
+        1703,
+        2813
+      ],
+      "c01-p04": [
+        2813,
+        3680
+      ],
+      "c01-p05": [
+        3680,
+        4471
+      ],
+      "c01-p06": [
+        4471,
+        4922
+      ],
+      "c01-p07": [
+        4922,
+        5237
+      ],
+      "c02-p01": [
+        5237,
+        6180
+      ],
+      "c02-p02": [
+        6180,
+        7092
+      ],
+      "c02-p03": [
+        7092,
+        8234
+      ],
+      "c02-p04": [
+        8234,
+        9087
+      ],
+      "c02-p05": [
+        9087,
+        10060
+      ],
+      "c02-p06": [
+        10060,
+        11001
+      ],
+      "c02-p07": [
+        11001,
+        11884
+      ],
+      "c03-p01": [
+        11884,
+        12903
+      ],
+      "c03-p02": [
+        12903,
+        14044
+      ],
+      "c03-p03": [
+        14044,
+        15191
+      ],
+      "c03-p04": [
+        15191,
+        16341
+      ],
+      "c03-p05": [
+        16341,
+        17412
+      ],
+      "c03-p06": [
+        17412,
+        18275
+      ],
+      "c03-p07": [
+        18275,
+        19154
+      ],
+      "c03-p08": [
+        19154,
+        19871
+      ],
+      "c04-p01": [
+        19871,
+        20750
+      ],
+      "c04-p02": [
+        20750,
+        21683
+      ],
+      "c04-p03": [
+        21683,
+        22784
+      ],
+      "c04-p04": [
+        22784,
+        23733
+      ],
+      "c04-p05": [
+        23733,
+        24633
+      ],
+      "c04-p06": [
+        24633,
+        25595
+      ],
+      "c05-p01": [
+        25595,
+        26517
+      ],
+      "c05-p02": [
+        26517,
+        27477
+      ],
+      "c05-p03": [
+        27477,
+        28392
+      ],
+      "c05-p04": [
+        28392,
+        29383
+      ],
+      "c05-p05": [
+        29383,
+        30192
+      ],
+      "c05-p06": [
+        30192,
+        31006
+      ],
+      "c05-p07": [
+        31006,
+        31731
+      ],
+      "c06-p01": [
+        31731,
+        32718
+      ],
+      "c06-p02": [
+        32718,
+        33574
+      ],
+      "c06-p03": [
+        33574,
+        34457
+      ],
+      "c06-p04": [
+        34457,
+        35343
+      ],
+      "c06-p05": [
+        35343,
+        36248
+      ],
+      "c06-p06": [
+        36248,
+        37201
+      ],
+      "c06-p07": [
+        37201,
+        38196
+      ],
+      "c06-p08": [
+        38196,
+        39095
+      ]
+    }
+  },
+  "windows": [
+    {
+      "origin": "local_binding",
+      "source_index": 0,
+      "shot_uid": "F0134",
+      "source_file": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+      "source_sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+      "source_bytes": 8647669,
+      "paragraph": "c01-p01",
+      "paragraph_film_span": [
+        0,
+        1005
+      ],
+      "film_frames_30fps": [
+        720,
+        1005
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        720,
+        1005
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          0,
+          285
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          0,
+          850
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0 / CC0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_1910b317667c8f1f99f65bb25c498608e8ce62c7a564698ff35a1035"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 285,
+        "frame_check_distinct": 285,
+        "frame_check_sha256_of_ordered_frame_digests": "34d532e0c68dc736a0eb34d28341082a952ee2ae1d8db2d2391cd56558ef3535"
+      },
+      "id": "UW-001"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 1,
+      "shot_uid": "F0134",
+      "source_file": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+      "source_sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+      "source_bytes": 7105086,
+      "paragraph": "c01-p02",
+      "paragraph_film_span": [
+        1005,
+        1703
+      ],
+      "film_frames_30fps": [
+        1485,
+        1703
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        698
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          306,
+          524
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          0,
+          850
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_703e2768e52b3d71e2c551d2a3d8442544137e0f15247358b08856cf"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 218,
+        "frame_check_distinct": 218,
+        "frame_check_sha256_of_ordered_frame_digests": "ba9c394fbbdad5567d6292e5b1871f2d664d1001d1230f4233b269a5a29fc5cd"
+      },
+      "id": "UW-002"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 2,
+      "shot_uid": "F0083",
+      "source_file": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "source_sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "source_bytes": 10897480,
+      "paragraph": "c01-p03",
+      "paragraph_film_span": [
+        1703,
+        2813
+      ],
+      "film_frames_30fps": [
+        1943,
+        2183
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          0,
+          240
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          0,
+          240
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "407069fc7c0b3e4480a8b9c476315867a5f49f50e5678a1186766174bbdf6f15"
+      },
+      "id": "UW-003"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 3,
+      "shot_uid": "F0134",
+      "source_file": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "source_sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "source_bytes": 10897480,
+      "paragraph": "c01-p03",
+      "paragraph_film_span": [
+        1703,
+        2813
+      ],
+      "film_frames_30fps": [
+        2525,
+        2813
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        822,
+        1110
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          545,
+          833
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          0,
+          850
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 288,
+        "frame_check_distinct": 288,
+        "frame_check_sha256_of_ordered_frame_digests": "0024cd7b0a3beb846017febf7e2eb364da2dc896c760024f78fa351b38d00a28"
+      },
+      "id": "UW-004"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 4,
+      "shot_uid": "F0163",
+      "source_file": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+      "source_sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+      "source_bytes": 8959603,
+      "paragraph": "c01-p04",
+      "paragraph_film_span": [
+        2813,
+        3680
+      ],
+      "film_frames_30fps": [
+        3533,
+        3675
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        720,
+        862
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1080,
+          1222
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1080,
+          1222
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+        "attribution": [
+          "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+        ],
+        "labels": [
+          "Public domain"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY-SA 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_c371d5a77951a8d6a36b207b64f10625a2205b2fbcd2ac9c289f7d05"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 142,
+        "frame_check_distinct": 142,
+        "frame_check_sha256_of_ordered_frame_digests": "00730256a362000272169315ddb6aa0c60bca8fe30b487e000e40f1e0887f977"
+      },
+      "id": "UW-005"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 5,
+      "shot_uid": "F0135",
+      "source_file": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+      "source_sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+      "source_bytes": 8329172,
+      "paragraph": "c01-p05",
+      "paragraph_film_span": [
+        3680,
+        4471
+      ],
+      "film_frames_30fps": [
+        3920,
+        4040
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        360
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          854,
+          974
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          854,
+          1148
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_2c89d78851e3fb98d1b984005d2f3e4cc52d979b0948dcd37e740d84"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 120,
+        "frame_check_distinct": 120,
+        "frame_check_sha256_of_ordered_frame_digests": "68cc4f222a91983e77e93ed697fdf0622415b7c3eae1a294f80344e028b5a485"
+      },
+      "id": "UW-006"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 6,
+      "shot_uid": "F0137",
+      "source_file": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+      "source_sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+      "source_bytes": 9361697,
+      "paragraph": "c02-p01",
+      "paragraph_film_span": [
+        5237,
+        6180
+      ],
+      "film_frames_30fps": [
+        5631,
+        5682
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        394,
+        445
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1149,
+          1200
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1149,
+          1200
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_add03ca8df892455f81a3618b3af9ed8249a1554ab20dd05dd921963"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 51,
+        "frame_check_distinct": 51,
+        "frame_check_sha256_of_ordered_frame_digests": "e12ee27ed1318bdb4cf8df612062e914479f15d95494f1f0d0f03f5584f3bdbb"
+      },
+      "id": "UW-007"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 7,
+      "shot_uid": "F0084",
+      "source_file": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+      "source_sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+      "source_bytes": 9285234,
+      "paragraph": "c02-p02",
+      "paragraph_film_span": [
+        6180,
+        7092
+      ],
+      "film_frames_30fps": [
+        6660,
+        6900
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          261,
+          501
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          261,
+          501
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_a8745adc2c957d8eefd99eb4da0001cf03fe4fba205aac2750e4c3a6"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "d63a93ec9475bbf81253f6b2fa54501cbcfb027dd7b5619aa101890b104eeb82"
+      },
+      "id": "UW-008"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 8,
+      "shot_uid": "F0141",
+      "source_file": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+      "source_sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+      "source_bytes": 11567650,
+      "paragraph": "c02-p03",
+      "paragraph_film_span": [
+        7092,
+        8234
+      ],
+      "film_frames_30fps": [
+        7622,
+        7812
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        530,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1567,
+          1757
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1567,
+          1757
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_eae59375b02fc73fad7cfdbcf7483369e45e9e9f90338a2b3be195d1"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 190,
+        "frame_check_distinct": 190,
+        "frame_check_sha256_of_ordered_frame_digests": "61613c431d33744e17b678268de9e5970d25c5870ff105d2693a6bc543795c9a"
+      },
+      "id": "UW-009"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 9,
+      "shot_uid": "F0085",
+      "source_file": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "source_sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "source_bytes": 8841113,
+      "paragraph": "c02-p04",
+      "paragraph_film_span": [
+        8234,
+        9087
+      ],
+      "film_frames_30fps": [
+        8714,
+        8918
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        684
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          522,
+          726
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          522,
+          726
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 204,
+        "frame_check_distinct": 204,
+        "frame_check_sha256_of_ordered_frame_digests": "64bb83a8e42918492a831088349bca0adb4c9a25d5942e139f7b15655fb8e108"
+      },
+      "id": "UW-010"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 10,
+      "shot_uid": "F0086",
+      "source_file": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "source_sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "source_bytes": 8841113,
+      "paragraph": "c02-p04",
+      "paragraph_film_span": [
+        8234,
+        9087
+      ],
+      "film_frames_30fps": [
+        8918,
+        8954
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        684,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          726,
+          762
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          726,
+          762
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 36,
+        "frame_check_distinct": 36,
+        "frame_check_sha256_of_ordered_frame_digests": "aaaac9bdad6e1ac1ec6c00ad8b2a5e8559fa65be3a53ac9e29dbe82a5884268f"
+      },
+      "id": "UW-011"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 11,
+      "shot_uid": "F0160",
+      "source_file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "source_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "source_bytes": 9847140,
+      "paragraph": "c02-p05",
+      "paragraph_film_span": [
+        9087,
+        10060
+      ],
+      "film_frames_30fps": [
+        9567,
+        9676
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        589
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          810,
+          919
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          810,
+          919
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+        "attribution": [
+          "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+        ],
+        "labels": [
+          "Public domain"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 109,
+        "frame_check_distinct": 109,
+        "frame_check_sha256_of_ordered_frame_digests": "13bdf63a63a9fb1a5ce2516dd132b7d70070cab483709b644803f21ef34f39b2"
+      },
+      "id": "UW-012"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 12,
+      "shot_uid": "F0161",
+      "source_file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "source_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "source_bytes": 9847140,
+      "paragraph": "c02-p05",
+      "paragraph_film_span": [
+        9087,
+        10060
+      ],
+      "film_frames_30fps": [
+        9676,
+        9726
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        589,
+        639
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          919,
+          969
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          919,
+          969
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+        "attribution": [
+          "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+        ],
+        "labels": [
+          "Public domain"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 50,
+        "frame_check_distinct": 50,
+        "frame_check_sha256_of_ordered_frame_digests": "6f991cf0ab52423c651f1408e0e36f06b9e3c2f2d42fb39f3f98dc06bbe87809"
+      },
+      "id": "UW-013"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 13,
+      "shot_uid": "F0162",
+      "source_file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "source_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "source_bytes": 9847140,
+      "paragraph": "c02-p05",
+      "paragraph_film_span": [
+        9087,
+        10060
+      ],
+      "film_frames_30fps": [
+        9726,
+        9807
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        639,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          969,
+          1050
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          969,
+          1050
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+        "attribution": [
+          "U.S. Army video by Sgt. 1st Class Tanisha Karn /"
+        ],
+        "labels": [
+          "Public domain"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 81,
+        "frame_check_distinct": 81,
+        "frame_check_sha256_of_ordered_frame_digests": "9e0fb58faa09e7fe67f61a15de3b62537906f806075c9412c25ee17e399ff8bc"
+      },
+      "id": "UW-014"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 14,
+      "shot_uid": "F0142",
+      "source_file": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+      "source_sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+      "source_bytes": 9095280,
+      "paragraph": "c02-p07",
+      "paragraph_film_span": [
+        11001,
+        11884
+      ],
+      "film_frames_30fps": [
+        11001,
+        11241
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        0,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1778,
+          2018
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1778,
+          2018
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_231aff1a7de09e4db60478fc7cf710614a1066dc871ce3324da83da8"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "cb0978729f10ade085b3a6663eeaed978ef828e194cd3a91be2c6c9692b93073"
+      },
+      "id": "UW-015"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 15,
+      "shot_uid": "F0144",
+      "source_file": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+      "source_sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+      "source_bytes": 10224668,
+      "paragraph": "c03-p01",
+      "paragraph_film_span": [
+        11884,
+        12903
+      ],
+      "film_frames_30fps": [
+        12364,
+        12604
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          2223,
+          2463
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          2223,
+          2463
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_fc8c61ef4c191f0330c46f853bfe1c1bc50e9364d7c88a551329cb5c"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "7d952f1269552a54c96ed5a4fa73dc3a1953960d10ea07a06e7210fa2d5ba4ab"
+      },
+      "id": "UW-016"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 16,
+      "shot_uid": "F0087",
+      "source_file": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "source_sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "source_bytes": 10686639,
+      "paragraph": "c03-p05",
+      "paragraph_film_span": [
+        16341,
+        17412
+      ],
+      "film_frames_30fps": [
+        16581,
+        16821
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          783,
+          1023
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          783,
+          1023
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "c20c53bbd09a6ec7eeb2b3d2add57eff5cfa228499abf6bc3be6588f17e2c86f"
+      },
+      "id": "UW-017"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 17,
+      "shot_uid": "F0088",
+      "source_file": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "source_sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "source_bytes": 10686639,
+      "paragraph": "c03-p05",
+      "paragraph_film_span": [
+        16341,
+        17412
+      ],
+      "film_frames_30fps": [
+        17301,
+        17412
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        960,
+        1071
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1044,
+          1155
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1044,
+          1155
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 111,
+        "frame_check_distinct": 111,
+        "frame_check_sha256_of_ordered_frame_digests": "a8588ebee98ae17a6bd3620655e0ceac38aa7b94207589451f4f3b714a2ef64a"
+      },
+      "id": "UW-018"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 18,
+      "shot_uid": "F0145",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "source_bytes": 8482354,
+      "paragraph": "c03-p06",
+      "paragraph_film_span": [
+        17412,
+        18275
+      ],
+      "film_frames_30fps": [
+        17412,
+        17526
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        0,
+        114
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          2484,
+          2598
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          2484,
+          2598
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 114,
+        "frame_check_distinct": 114,
+        "frame_check_sha256_of_ordered_frame_digests": "fa1772c92e3cb04133ea890e88b19bf124b6beefd0f0209ca1da049eda9236d5"
+      },
+      "id": "UW-019"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 19,
+      "shot_uid": "F0146",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "source_bytes": 8482354,
+      "paragraph": "c03-p06",
+      "paragraph_film_span": [
+        17412,
+        18275
+      ],
+      "film_frames_30fps": [
+        17526,
+        17652
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        114,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          2598,
+          2724
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          2598,
+          2724
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 126,
+        "frame_check_distinct": 126,
+        "frame_check_sha256_of_ordered_frame_digests": "1307457032246b87d2a9aff2d2c2653257dd4f48ca34781b8ffe4def26bf4ae2"
+      },
+      "id": "UW-020"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 20,
+      "shot_uid": "F0147",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "source_bytes": 8482354,
+      "paragraph": "c03-p06",
+      "paragraph_film_span": [
+        17412,
+        18275
+      ],
+      "film_frames_30fps": [
+        17652,
+        17892
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          2745,
+          2985
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          2745,
+          2985
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "c28e9bfb273e6fa2e511809844636708fc76ccf74bcf044c067a888eb8e9dbe4"
+      },
+      "id": "UW-021"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 21,
+      "shot_uid": "F0148",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "source_bytes": 8482354,
+      "paragraph": "c03-p06",
+      "paragraph_film_span": [
+        17412,
+        18275
+      ],
+      "film_frames_30fps": [
+        18132,
+        18263
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        720,
+        851
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          3006,
+          3137
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          3006,
+          3137
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 131,
+        "frame_check_distinct": 131,
+        "frame_check_sha256_of_ordered_frame_digests": "a51debe1eac31d49596b0c128b7668182d7c25d4f800e3a8749e417e63c466ce"
+      },
+      "id": "UW-022"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 22,
+      "shot_uid": "F0150",
+      "source_file": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "source_sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "source_bytes": 8907505,
+      "paragraph": "c04-p01",
+      "paragraph_film_span": [
+        19871,
+        20750
+      ],
+      "film_frames_30fps": [
+        20111,
+        20281
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        410
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          3170,
+          3340
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          3170,
+          3340
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 170,
+        "frame_check_distinct": 170,
+        "frame_check_sha256_of_ordered_frame_digests": "0af68d247e2c661c2f29edc9af88527acd7dfbe7822cfe91a30eb1c0c0621e0f"
+      },
+      "id": "UW-023"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 23,
+      "shot_uid": "F0151",
+      "source_file": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "source_sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "source_bytes": 8907505,
+      "paragraph": "c04-p01",
+      "paragraph_film_span": [
+        19871,
+        20750
+      ],
+      "film_frames_30fps": [
+        20281,
+        20351
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        410,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          3340,
+          3410
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          3340,
+          3410
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 70,
+        "frame_check_distinct": 70,
+        "frame_check_sha256_of_ordered_frame_digests": "f02a0d53655e8511f0fd48f70c5d4ddacd79644c3ab2e2fa41cf3cf0145c3ee3"
+      },
+      "id": "UW-024"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 24,
+      "shot_uid": "F0154",
+      "source_file": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+      "source_sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+      "source_bytes": 9486478,
+      "paragraph": "c04-p02",
+      "paragraph_film_span": [
+        20750,
+        21683
+      ],
+      "film_frames_30fps": [
+        21230,
+        21470
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          3953,
+          4193
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          3953,
+          4193
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_e52f25dc47d398ce1e13037d7960e330f91cfd6cb7bab9e1a146b699"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "82b4690afb254aa8c2c07ae8392148a3443264c030fcd5e5917fa7bcef9f20b7"
+      },
+      "id": "UW-025"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 25,
+      "shot_uid": "F0089",
+      "source_file": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+      "source_sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+      "source_bytes": 9615000,
+      "paragraph": "c04-p04",
+      "paragraph_film_span": [
+        22784,
+        23733
+      ],
+      "film_frames_30fps": [
+        23264,
+        23504
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1176,
+          1416
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1176,
+          1416
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 4.0 / CC BY-SA 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_abc334782ab3dd2f580886377237d088b9557f85be523af9bb80551b"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "39c5b8b67022e9e6a38dc91d98c76c749786c0580cbecac275f30822dea81e97"
+      },
+      "id": "UW-026"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 26,
+      "shot_uid": "F0165",
+      "source_file": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "source_sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "source_bytes": 9188407,
+      "paragraph": "c05-p01",
+      "paragraph_film_span": [
+        25595,
+        26517
+      ],
+      "film_frames_30fps": [
+        25595,
+        25835
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        0,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          8661,
+          8901
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          8661,
+          8901
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "e995ec9b8784f4a7db8016ad304f7e49a54b20565e21aea488827a9c4caee384"
+      },
+      "id": "UW-027"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 27,
+      "shot_uid": "F0166",
+      "source_file": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "source_sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "source_bytes": 9188407,
+      "paragraph": "c05-p01",
+      "paragraph_film_span": [
+        25595,
+        26517
+      ],
+      "film_frames_30fps": [
+        26075,
+        26315
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          8922,
+          9162
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          8922,
+          9162
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "ae43fb8e0794e9702b9f9f2410d186890d07639fd506ebb645470d2a9adb2775"
+      },
+      "id": "UW-028"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 28,
+      "shot_uid": "F0167",
+      "source_file": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "source_sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "source_bytes": 9183529,
+      "paragraph": "c05-p03",
+      "paragraph_film_span": [
+        27477,
+        28392
+      ],
+      "film_frames_30fps": [
+        27477,
+        27717
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        0,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          9183,
+          9423
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          9183,
+          9423
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "bf4e0d210eb7f5511f612f7b01d8a35945f3dd8e61f2d28d755f1f8d10688352"
+      },
+      "id": "UW-029"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 29,
+      "shot_uid": "F0168",
+      "source_file": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "source_sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "source_bytes": 9183529,
+      "paragraph": "c05-p03",
+      "paragraph_film_span": [
+        27477,
+        28392
+      ],
+      "film_frames_30fps": [
+        27957,
+        28197
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          9444,
+          9684
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          9444,
+          9684
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "6ca0b70bf0361e75e3a62ab84591692342dfce585b6f3f835108002580ea2764"
+      },
+      "id": "UW-030"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 30,
+      "shot_uid": "F0090",
+      "source_file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "source_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "source_bytes": 9032845,
+      "paragraph": "c05-p04",
+      "paragraph_film_span": [
+        28392,
+        29383
+      ],
+      "film_frames_30fps": [
+        28632,
+        28827
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        435
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1437,
+          1632
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1437,
+          1632
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 195,
+        "frame_check_distinct": 195,
+        "frame_check_sha256_of_ordered_frame_digests": "baaf84588cc0b913fd928604eb48575e5cb268c26150a28f5d1dffb56307b238"
+      },
+      "id": "UW-031"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 31,
+      "shot_uid": "F0091",
+      "source_file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "source_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "source_bytes": 9032845,
+      "paragraph": "c05-p04",
+      "paragraph_film_span": [
+        28392,
+        29383
+      ],
+      "film_frames_30fps": [
+        28827,
+        28872
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        435,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1632,
+          1677
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1632,
+          1677
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+        "attribution": [
+          "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. /"
+        ],
+        "labels": [
+          "CC BY 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 45,
+        "frame_check_distinct": 45,
+        "frame_check_sha256_of_ordered_frame_digests": "634488c98602b21d505abc7aa3ddfeb3b0c1fd57e2cc06b430572499f8ed2ca8"
+      },
+      "id": "UW-032"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 32,
+      "shot_uid": "F0169",
+      "source_file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "source_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "source_bytes": 9032845,
+      "paragraph": "c05-p04",
+      "paragraph_film_span": [
+        28392,
+        29383
+      ],
+      "film_frames_30fps": [
+        28392,
+        28632
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        0,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          9705,
+          9945
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          9705,
+          9945
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "90c74e9a8983665308d01359b4bc88c00240a53f3a39b6d2b43a886f6f0219c5"
+      },
+      "id": "UW-033"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 33,
+      "shot_uid": "F0139",
+      "source_file": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "source_sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "source_bytes": 8199684,
+      "paragraph": "c05-p05",
+      "paragraph_film_span": [
+        29383,
+        30192
+      ],
+      "film_frames_30fps": [
+        29496,
+        29623
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        113,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1201,
+          1328
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1201,
+          1566
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 218,
+        "frame_check_distinct": 218,
+        "frame_check_sha256_of_ordered_frame_digests": "4dfb3dfaf2769219a2a844a9c5a8be5ae28e266fed460fb7a07e217ad087df78"
+      },
+      "id": "UW-034"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 34,
+      "shot_uid": "F0139",
+      "source_file": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "source_sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "source_bytes": 8199684,
+      "paragraph": "c05-p05",
+      "paragraph_film_span": [
+        29383,
+        30192
+      ],
+      "film_frames_30fps": [
+        29863,
+        30081
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        698
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          1348,
+          1566
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          1201,
+          1566
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+        "attribution": [
+          "Brigitte Norman /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 218,
+        "frame_check_distinct": 218,
+        "frame_check_sha256_of_ordered_frame_digests": "4dfb3dfaf2769219a2a844a9c5a8be5ae28e266fed460fb7a07e217ad087df78"
+      },
+      "id": "UW-035"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 35,
+      "shot_uid": "F0173",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "source_bytes": 8365300,
+      "paragraph": "c05-p06",
+      "paragraph_film_span": [
+        30192,
+        31006
+      ],
+      "film_frames_30fps": [
+        30246,
+        30302
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        54,
+        110
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          10312,
+          10368
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          10312,
+          10368
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 56,
+        "frame_check_distinct": 56,
+        "frame_check_sha256_of_ordered_frame_digests": "5b4ba415685fcf8b1383cb2b9c8e5e205dab76968ef303148ce7f2f4adb19859"
+      },
+      "id": "UW-036"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 36,
+      "shot_uid": "F0174",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "source_bytes": 8365300,
+      "paragraph": "c05-p06",
+      "paragraph_film_span": [
+        30192,
+        31006
+      ],
+      "film_frames_30fps": [
+        30302,
+        30432
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        110,
+        240
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          10368,
+          10498
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          10368,
+          10498
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 130,
+        "frame_check_distinct": 130,
+        "frame_check_sha256_of_ordered_frame_digests": "3de0840c73e00593344951bc9969d86f98cd5e74a11798900771abdfd457dc9d"
+      },
+      "id": "UW-037"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 37,
+      "shot_uid": "F0175",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "source_bytes": 8365300,
+      "paragraph": "c05-p06",
+      "paragraph_film_span": [
+        30192,
+        31006
+      ],
+      "film_frames_30fps": [
+        30672,
+        30781
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        480,
+        589
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          10519,
+          10628
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          10519,
+          10628
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 109,
+        "frame_check_distinct": 109,
+        "frame_check_sha256_of_ordered_frame_digests": "9f627a71e31e6e71c655eb67ff2ea4290a3dad9a88b279505b771d4c85466184"
+      },
+      "id": "UW-038"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 38,
+      "shot_uid": "F0176",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "source_bytes": 8365300,
+      "paragraph": "c05-p06",
+      "paragraph_film_span": [
+        30192,
+        31006
+      ],
+      "film_frames_30fps": [
+        30781,
+        30912
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        589,
+        720
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          10628,
+          10759
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          10628,
+          10759
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+        "attribution": [
+          "Reagan Library /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 131,
+        "frame_check_distinct": 131,
+        "frame_check_sha256_of_ordered_frame_digests": "65e5b3ad217ee9e13ebf319c3a90fc3f5efd9810a012e56f9e9f731fe7ef88d0"
+      },
+      "id": "UW-039"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 39,
+      "shot_uid": "F0215",
+      "source_file": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+      "source_sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "source_bytes": 7352132,
+      "paragraph": "c05-p07",
+      "paragraph_film_span": [
+        31006,
+        31731
+      ],
+      "film_frames_30fps": [
+        31246,
+        31486
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          10,
+          250
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          0,
+          250
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+        "attribution": [
+          "Quahadi Añtó 08:41, 13 April 2020 (UTC) /"
+        ],
+        "labels": [
+          "CC BY-SA 4.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY-SA 4.0 / CC0; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_0173c937a4fbd5150f6e7b729d660545a6bb691963321a49bcac8769"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "82c83de1450c4a5aef1603bf78f941ec08ae56a4d0de47211db09c37f5b3c865"
+      },
+      "id": "UW-040"
+    },
+    {
+      "origin": "local_binding",
+      "source_index": 40,
+      "shot_uid": "F0220",
+      "source_file": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+      "source_sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "source_bytes": 7976062,
+      "paragraph": "c06-p06",
+      "paragraph_film_span": [
+        36248,
+        37201
+      ],
+      "film_frames_30fps": [
+        36488,
+        36728
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        240,
+        480
+      ],
+      "local_file_frames_meaning": "the derived local file frame range; V2_LOCAL_FRAME_CHECK decoded it with PTS from 0 at one thirtieth of a second per frame",
+      "source_interval": {
+        "frames": [
+          174,
+          414
+        ],
+        "unit": "frames of the upstream original file",
+        "upstream_span": [
+          38,
+          602
+        ]
+      },
+      "rights": {
+        "upstream": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+        "attribution": [
+          "no_kids_for_dads /"
+        ],
+        "labels": [
+          "CC BY 3.0"
+        ],
+        "license_record": {
+          "commercial_use": true,
+          "label": "Licensed illustrative adaptation: CC BY 3.0 / Public domain; attribution retained; ShareAlike where applicable",
+          "status": "cleared"
+        },
+        "asset_id": "asset_34bc3a4236a89627eb5fa34890c6696f1c8fb0f47e87c13b2f590c68"
+      },
+      "status": "candidate_local_binding",
+      "flags": {
+        "asset_link": true,
+        "valid_local": true,
+        "frame_check_decoded": 240,
+        "frame_check_distinct": 240,
+        "frame_check_sha256_of_ordered_frame_digests": "a74b02c4d37ea183c10ef6e58818c2f27cb7890a54ef35c2b099f95fa4cde2d8"
+      },
+      "id": "UW-041"
+    },
+    {
+      "origin": "public_window",
+      "source_index": 0,
+      "shot_uid": null,
+      "source_file": "3.webm",
+      "source_sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+      "source_bytes": 2523504,
+      "paragraph": "c01-p06",
+      "paragraph_film_span": [
+        4471,
+        4922
+      ],
+      "film_frames_30fps": [
+        4531,
+        4744
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "frames": [
+          150,
+          363
+        ],
+        "pts": [
+          5.0,
+          12.1
+        ],
+        "fps": "30",
+        "unit": "frames of the source file"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3AShibuya_crossing_time-lapse_2019-01-05.webm",
+        "credit": "Asanagi",
+        "license": "CC0",
+        "revision": "1129733074",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Shibuya_crossing_time-lapse_2019-01-05.webm",
+        "label": "东京涩谷街口"
+      },
+      "status": "candidate_public",
+      "flags": {
+        "cue_starts": [
+          4531,
+          4636
+        ],
+        "purpose": "人流对应人口与生产率。保留工厂与历史类比缺口，未见昼夜变化，不挪作下一段。",
+        "paragraph_from_the_file": "c01-p06"
+      },
+      "id": "UW-042"
+    },
+    {
+      "origin": "public_window",
+      "source_index": 1,
+      "shot_uid": null,
+      "source_file": "1.webm",
+      "source_sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+      "source_bytes": 9060456,
+      "paragraph": "c06-p01",
+      "paragraph_film_span": [
+        31731,
+        32718
+      ],
+      "film_frames_30fps": [
+        31731,
+        32048
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "frames": [
+          15,
+          332
+        ],
+        "pts": [
+          0.5,
+          11.067
+        ],
+        "fps": "30",
+        "unit": "frames of the source file"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3ACongested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+        "credit": "AlphaBeta135",
+        "license": "CC BY 4.0",
+        "revision": "1228740501",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Congested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+        "label": "芝加哥公路"
+      },
+      "status": "candidate_public",
+      "flags": {
+        "cue_starts": [
+          31731,
+          31835,
+          31913
+        ],
+        "purpose": "公路车流先建立日常流动感。原片十倍延时，不表达实时流量。",
+        "paragraph_from_the_file": "c06-p01"
+      },
+      "id": "UW-043"
+    },
+    {
+      "origin": "public_window",
+      "source_index": 2,
+      "shot_uid": null,
+      "source_file": "0.webm",
+      "source_sha256": "c4f2925a1b2e9e86d1f7fa80165166568004c9c2ae23703e613739d412106005",
+      "source_bytes": 7633458,
+      "paragraph": "c06-p01",
+      "paragraph_film_span": [
+        31731,
+        32718
+      ],
+      "film_frames_30fps": [
+        32048,
+        32550
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "frames": [
+          150,
+          651
+        ],
+        "pts": [
+          5.005,
+          21.722
+        ],
+        "fps": "30000/1001",
+        "unit": "frames of the source file"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0052-CLIP.webm",
+        "credit": "USDAgov",
+        "license": "Public domain",
+        "revision": "1235209367",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/20201119-TFAA-LSC-0052-CLIP.webm",
+        "label": "美国港区"
+      },
+      "status": "candidate_public",
+      "flags": {
+        "cue_starts": [
+          32048,
+          32093,
+          32228,
+          32335,
+          32403,
+          32485
+        ],
+        "purpose": "转入运输渠道，港区远景仅示意正常物流，不暗示现场发生事件。",
+        "paragraph_from_the_file": "c06-p01"
+      },
+      "id": "UW-044"
+    },
+    {
+      "origin": "public_window",
+      "source_index": 3,
+      "shot_uid": null,
+      "source_file": "2.webm",
+      "source_sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+      "source_bytes": 25559915,
+      "paragraph": "c06-p01",
+      "paragraph_film_span": [
+        31731,
+        32718
+      ],
+      "film_frames_30fps": [
+        32550,
+        32718
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "frames": [
+          6,
+          174
+        ],
+        "pts": [
+          0.207,
+          5.807
+        ],
+        "fps": "30",
+        "unit": "frames of the source file"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3AVegetable_Market_%28Amman%29.webm",
+        "credit": "Виктор Пинчук",
+        "license": "CC BY-SA 4.0",
+        "revision": "1185244860",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Vegetable_Market_%28Amman%29.webm",
+        "label": "安曼市场"
+      },
+      "status": "candidate_public",
+      "flags": {
+        "cue_starts": [
+          32550,
+          32626
+        ],
+        "purpose": "落在市场摊位，避开后半段遮挡和竖向光斑。保留原画幅，低清仅候选；署名与相同方式共享条件待交付复核。",
+        "paragraph_from_the_file": "c06-p01"
+      },
+      "id": "UW-045"
+    },
+    {
+      "origin": "workshop_grocery_selected",
+      "source_index": 2,
+      "shot_uid": null,
+      "source_file": "workshop",
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "source_bytes": 29164455,
+      "paragraph": "c06-p08",
+      "paragraph_film_span": [
+        38196,
+        39095
+      ],
+      "film_frames_30fps": [
+        38389,
+        38487
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "seconds": [
+          183,
+          186.26666666666668
+        ],
+        "fps": 25,
+        "unit": "seconds of the source file",
+        "filter": "crop=640:360:106:72,fps=30"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+        "credit": "中国新闻网",
+        "license": "CC BY 3.0，保留署名、原链接与裁切说明。",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8e/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm.480p.vp9.webm"
+      },
+      "status": "candidate_selected_shop",
+      "flags": {
+        "reason": "从纸面设计开始提问。二次构图裁去底部原字，非统计证据",
+        "alerts": "",
+        "unique_320": 81,
+        "sha256_framehash_320": "a788019755fc82c3548eabbd74c30dd30ee2cfa85bb8e452484ee7adcc4ad254",
+        "paragraph_from_the_file": "c06-p08"
+      },
+      "id": "UW-046"
+    },
+    {
+      "origin": "workshop_grocery_selected",
+      "source_index": 3,
+      "shot_uid": null,
+      "source_file": "workshop",
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "source_bytes": 29164455,
+      "paragraph": "c06-p08",
+      "paragraph_film_span": [
+        38196,
+        39095
+      ],
+      "film_frames_30fps": [
+        38487,
+        38675
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "seconds": [
+          137,
+          143.26666666666668
+        ],
+        "fps": 25,
+        "unit": "seconds of the source file",
+        "filter": "crop=704:396:76:72,fps=30"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+        "credit": "中国新闻网",
+        "license": "CC BY 3.0，保留署名、原链接与裁切说明。",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8e/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm.480p.vp9.webm"
+      },
+      "status": "candidate_selected_shop",
+      "flags": {
+        "reason": "从图纸切到手上装配，跟随同样的人和资金的提问",
+        "alerts": "",
+        "unique_320": 156,
+        "sha256_framehash_320": "065d59c6998e34a3910087f64d08d6231fde9a780510d9b73072162e9bf9eb92",
+        "paragraph_from_the_file": "c06-p08"
+      },
+      "id": "UW-047"
+    },
+    {
+      "origin": "workshop_grocery_selected",
+      "source_index": 4,
+      "shot_uid": null,
+      "source_file": "workshop",
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "source_bytes": 29164455,
+      "paragraph": "c01-p06",
+      "paragraph_film_span": [
+        4471,
+        4922
+      ],
+      "film_frames_30fps": [
+        4471,
+        4531
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "seconds": [
+          179,
+          181.0
+        ],
+        "fps": 25,
+        "unit": "seconds of the source file",
+        "filter": "crop=704:396:76:72,fps=30"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+        "credit": "中国新闻网",
+        "license": "CC BY 3.0，保留署名、原链接与裁切说明。",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8e/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm.480p.vp9.webm"
+      },
+      "status": "candidate_selected_shop",
+      "flags": {
+        "reason": "以车间全景引出产业链，不代表产业规模",
+        "alerts": "",
+        "unique_320": 50,
+        "sha256_framehash_320": "88980ae29d5485d8e357827203eb1972a400ec8f13f2f4165b71eaa86610b462",
+        "paragraph_from_the_file": "c01-p06"
+      },
+      "id": "UW-048"
+    },
+    {
+      "origin": "workshop_grocery_selected",
+      "source_index": 5,
+      "shot_uid": null,
+      "source_file": "grocery",
+      "source_sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "source_bytes": 20585916,
+      "paragraph": "c03-p08",
+      "paragraph_film_span": [
+        19154,
+        19871
+      ],
+      "film_frames_30fps": [
+        19518,
+        19725
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "seconds": [
+          13,
+          19.9
+        ],
+        "fps": 24,
+        "unit": "seconds of the source file",
+        "filter": "fps=30"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+        "credit": "USDAgov",
+        "license": "Commons 标记 Public domain，外站许可复核仍待完成。只作本地试用。",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Supermarket_Grocery_Products_%2813083756734%29.webm"
+      },
+      "status": "candidate_selected_shop",
+      "flags": {
+        "reason": "货架与日常开支，不能由商品供给推断收入",
+        "alerts": "",
+        "unique_320": 166,
+        "sha256_framehash_320": "690767f1865bcdebe84331369c58e3f7e5a6177a8dd46e9a5140021ec1af5c2d",
+        "paragraph_from_the_file": "c03-p08"
+      },
+      "id": "UW-049"
+    },
+    {
+      "origin": "workshop_grocery_selected",
+      "source_index": 6,
+      "shot_uid": null,
+      "source_file": "grocery",
+      "source_sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "source_bytes": 20585916,
+      "paragraph": "c04-p05",
+      "paragraph_film_span": [
+        23733,
+        24633
+      ],
+      "film_frames_30fps": [
+        23965,
+        24115
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "source_interval": {
+        "seconds": [
+          97,
+          102.0
+        ],
+        "fps": 24,
+        "unit": "seconds of the source file",
+        "filter": "fps=30"
+      },
+      "rights": {
+        "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+        "credit": "USDAgov",
+        "license": "Commons 标记 Public domain，外站许可复核仍待完成。只作本地试用。",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Supermarket_Grocery_Products_%2813083756734%29.webm"
+      },
+      "status": "candidate_selected_shop",
+      "flags": {
+        "reason": "消费场景与生产现场对照，不读作本地价格",
+        "alerts": "",
+        "unique_320": 119,
+        "sha256_framehash_320": "738a916fe598da4d055139b95e6803285ae813d756aec5ae82bdbe44a812d576",
+        "paragraph_from_the_file": "c04-p05"
+      },
+      "id": "UW-050"
+    },
+    {
+      "origin": "b1_b5_slot_window",
+      "source_index": 0,
+      "shot_uid": null,
+      "source_file": "B1.webm",
+      "source_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "source_bytes": 5973434,
+      "paragraph": "c02-p05",
+      "paragraph_film_span": [
+        9087,
+        10060
+      ],
+      "film_frames_30fps": [
+        9488,
+        9567
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        1196,
+        1275
+      ],
+      "source_interval": {
+        "frames": [
+          1196,
+          1275
+        ],
+        "unit": "frames of the upstream original file",
+        "source_fps_recorded": 29.97003
+      },
+      "rights": {
+        "item": "https://commons.wikimedia.org/wiki/File:Broll-_US,_Kenya_maintenance_teams_conduct_vehicle_recovery,_sustainment_training_during_Justified_Accord_2026_(998691).webm",
+        "record": "Public domain",
+        "license_url": null,
+        "origin": "https://www.dvidshub.net/video/998691",
+        "credit": "Video by Staff Sgt. Raquel Birk, U.S. Army Southern European Task Force, Africa, via DVIDS (https://www.dvidshub.site/video/998691/broll-us-kenya-maintenance-teams-conduct-vehicle-recovery-sustainment-training-during-justified-accord-2026).",
+        "notice": "The appearance of U.S. Department of Defense (DoD) visual information does not imply or constitute DoD endorsement. Video by Staff Sgt. Raquel Birk, U.S. Army Southern European Task Force, Africa, via DVIDS (https://www.dvidshub.site/video/998691/broll-us-kenya-maintenance-teams-conduct-vehicle-recovery-sustainment-training-during-justified-accord-2026).",
+        "record_sha256": "e15efca7029d64c79422ce2728118edbe8d3e1174ddcc7a863b1ee75bd7e5b1e",
+        "slot": "evidence/c02_p05_r3_slot_render/media/slot_b1d.mp4",
+        "slot_sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919"
+      },
+      "status": "candidate_slot_window",
+      "flags": {
+        "exact_cross_check": {
+          "expected_slot_sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919",
+          "reproduced_slot_sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919",
+          "exact": true,
+          "frame_mismatch": [],
+          "decoded_count": [
+            79,
+            79
+          ],
+          "ordered_sha256": "b567c895e057d0a8d4531debf59c8fa1f4e41e0d76098c6b0cbe0c6640c5c4c6",
+          "evidence": "V2_C2_REPLAY.json"
+        },
+        "anchor": {
+          "preview": "evidence/c02_p05_cut_survey/previews/B1-D_f01270.png",
+          "sha256": "15de0f38ce5d1ca05d91b05f0981c11063326165b08c7fcdedce4a6e958b5c76",
+          "source_frame": 1270,
+          "local_best": 74,
+          "score": 0.999914,
+          "runner_up": 0.997749
+        },
+        "pending_source_pairs": 78,
+        "source_range_inclusive": [
+          1196,
+          1274
+        ]
+      },
+      "id": "UW-051"
+    },
+    {
+      "origin": "b1_b5_slot_window",
+      "source_index": 1,
+      "shot_uid": null,
+      "source_file": "B5.webm",
+      "source_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "source_bytes": 7547057,
+      "paragraph": "c02-p05",
+      "paragraph_film_span": [
+        9087,
+        10060
+      ],
+      "film_frames_30fps": [
+        9870,
+        9940
+      ],
+      "film_frames_unit": "frames at 30 fps on the whole film, left closed right open",
+      "local_file_frames": [
+        1099,
+        1169
+      ],
+      "source_interval": {
+        "frames": [
+          1099,
+          1169
+        ],
+        "unit": "frames of the upstream original file",
+        "source_fps_recorded": 30.0
+      },
+      "rights": {
+        "item": "https://commons.wikimedia.org/wiki/File:Secretary_of_the_Army_tours_Powidz_APS-2_worksite_in_Poland_on_first_visit_to_Europe_(958544).webm",
+        "record": "Public domain",
+        "license_url": null,
+        "origin": "https://www.dvidshub.net/video/958544",
+        "credit": "Courtesy Video, 405th Army Field Support Brigade - Europe &amp; Africa, via DVIDS (https://www.dvidshub.site/video/958544/secretary-army-tours-powidz-aps-2-worksite-poland-first-visit-europe).",
+        "notice": "The appearance of U.S. Department of Defense (DoD) visual information does not imply or constitute DoD endorsement. Courtesy Video, 405th Army Field Support Brigade - Europe &amp; Africa, via DVIDS (https://www.dvidshub.site/video/958544/secretary-army-tours-powidz-aps-2-worksite-poland-first-visit-europe).",
+        "record_sha256": "6f7444615945ed0cd23e0351cf78feaddbe2af317996c25e26c107a72158bfb8",
+        "slot": "evidence/c02_p05_r3_slot_render/media/slot_b5s08.mp4",
+        "slot_sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa"
+      },
+      "status": "candidate_slot_window",
+      "flags": {
+        "exact_cross_check": {
+          "expected_slot_sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa",
+          "reproduced_slot_sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa",
+          "exact": true,
+          "frame_mismatch": [],
+          "decoded_count": [
+            70,
+            70
+          ],
+          "ordered_sha256": "3337ab8a734a8020d452490c89ef18d7cf58203873a4c667fca65445658b5382",
+          "evidence": "V2_C2_REPLAY.json"
+        },
+        "anchor": {
+          "preview": "evidence/c02_p05_cut_survey/previews/B5-S08_f01121.png",
+          "sha256": "34776dbb26183bcc4a8d77b80a1888c1ebb2ea897a4860a3b5ce274fdc14feba",
+          "source_frame": 1121,
+          "local_best": 22,
+          "score": 0.999577,
+          "runner_up": 0.999568
+        },
+        "pending_source_pairs": 69,
+        "source_range_inclusive": [
+          1099,
+          1168
+        ]
+      },
+      "id": "UW-052"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 0,
+      "shot_uid": "#032",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          3828,
+          3995
+        ],
+        "seconds": [
+          127.73,
+          133.303
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "两名女工在长木框工位上抬移、装夹大幅木框",
+        "frames_declared": 167,
+        "frames_measured": 167,
+        "count_delta": 0
+      },
+      "id": "UW-053"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 1,
+      "shot_uid": "#068",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          6608,
+          6704
+        ],
+        "seconds": [
+          220.492,
+          223.695
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "暂缓，暗部只有轮廓",
+        "historical_cue": "近乎全黑的厂房内景，只有一盏工作灯与一个剪影人物",
+        "frames_declared": 96,
+        "frames_measured": 96,
+        "count_delta": 0
+      },
+      "id": "UW-054"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 2,
+      "shot_uid": "#073",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          7024,
+          7179
+        ],
+        "seconds": [
+          234.372,
+          239.544
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "女工在机台前操作（另有一名年长工人同框，车床与工作灯）",
+        "frames_declared": 155,
+        "frames_measured": 155,
+        "count_delta": 0
+      },
+      "id": "UW-055"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 3,
+      "shot_uid": "#076a",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          7407,
+          7531
+        ],
+        "seconds": [
+          247.152,
+          251.29
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "一名年长工人站在机台旁，向一名坐着的女工示范手持工具（暗厂房、侧窗）",
+        "frames_declared": 124,
+        "frames_measured": 124,
+        "count_delta": 0
+      },
+      "id": "UW-056"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 4,
+      "shot_uid": "#076b",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          7533,
+          7643
+        ],
+        "seconds": [
+          251.356,
+          255.027
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "一名女工独自在长凳前举起手工具作业（背光窗）",
+        "frames_declared": 110,
+        "frames_measured": 110,
+        "count_delta": 0
+      },
+      "id": "UW-057"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 5,
+      "shot_uid": "#080",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          7873,
+          7954
+        ],
+        "seconds": [
+          262.701,
+          265.404
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "戴帽与护目镜的工人在机床上作业",
+        "frames_declared": 81,
+        "frames_measured": 81,
+        "count_delta": 0
+      },
+      "id": "UW-058"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 6,
+      "shot_uid": "#083",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          8462,
+          8533
+        ],
+        "seconds": [
+          282.355,
+          284.724
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "暂缓，历史回执有划痕提示",
+        "historical_cue": "双手把铸件举到光亮处检视（背景有机床与室外树影）",
+        "frames_declared": 71,
+        "frames_measured": 71,
+        "count_delta": 0
+      },
+      "id": "UW-059"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 7,
+      "shot_uid": "#085",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          8699,
+          8861
+        ],
+        "seconds": [
+          290.263,
+          295.668
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "戴深色护目镜的女工在机床旁操作，工作灯照明",
+        "frames_declared": 162,
+        "frames_measured": 162,
+        "count_delta": 0
+      },
+      "id": "UW-060"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 8,
+      "shot_uid": "#097",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          10653,
+          10796
+        ],
+        "seconds": [
+          355.463,
+          360.234
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "排除当前窗口，入点叠影",
+        "historical_cue": "暗房内一名女工在长凳前伏案作业",
+        "frames_declared": 143,
+        "frames_measured": 143,
+        "count_delta": 0
+      },
+      "id": "UW-061"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 9,
+      "shot_uid": "#108",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          11609,
+          11747
+        ],
+        "seconds": [
+          387.362,
+          391.966
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "两名戴焊接面罩的女工在焊接，火花四溅",
+        "frames_declared": 138,
+        "frames_measured": 138,
+        "count_delta": 0
+      },
+      "id": "UW-062"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 10,
+      "shot_uid": "#110",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          11886,
+          11975
+        ],
+        "seconds": [
+          396.605,
+          399.574
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "排除当前窗口，入点叠影",
+        "historical_cue": "戴面罩的焊接工围着工件作业",
+        "frames_declared": 89,
+        "frames_measured": 89,
+        "count_delta": 0
+      },
+      "id": "UW-063"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 11,
+      "shot_uid": "#112",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          12130,
+          12283
+        ],
+        "seconds": [
+          404.746,
+          409.851
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "仅车间历史类比，不能图示养车成本",
+        "historical_cue": "工人在厂内对汽车车身板件施工作业",
+        "frames_declared": 153,
+        "frames_measured": 153,
+        "count_delta": 0
+      },
+      "id": "UW-064"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 12,
+      "shot_uid": "#113",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          12362,
+          12562
+        ],
+        "seconds": [
+          412.487,
+          419.161
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "仅车间历史类比，不能图示养车成本",
+        "historical_cue": "工人搬动/操作大幅车身板件",
+        "frames_declared": 200,
+        "frames_measured": 200,
+        "count_delta": 0
+      },
+      "id": "UW-065"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 13,
+      "shot_uid": "#123",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          13687,
+          13794
+        ],
+        "seconds": [
+          456.699,
+          460.269
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "一箱机加工零件",
+        "frames_declared": 107,
+        "frames_measured": 107,
+        "count_delta": 0
+      },
+      "id": "UW-066"
+    },
+    {
+      "origin": "t5_training_analogy",
+      "source_index": 14,
+      "shot_uid": "#133",
+      "source_file": "(the T5 source named by the receipt)",
+      "source_sha256": "1e0c372289e132da04669aedeb12eb296087dcfcf70f44ae149dc0c1f10241a0",
+      "source_bytes": null,
+      "paragraph": null,
+      "paragraph_film_span": null,
+      "film_frames_30fps": null,
+      "film_frames_unit": "not placed on the film timeline",
+      "source_interval": {
+        "frames": [
+          14582,
+          14759
+        ],
+        "seconds": [
+          486.563,
+          492.469
+        ],
+        "unit": "frames of the source file at 30000/1001"
+      },
+      "rights": {
+        "rights_note": "仅历史类比，署名和推断属性见原回执 account_3_license。不可推定当代国家、工艺、规模或质量。",
+        "ledger": "docs/execution/nl-012-long-film-performance/evidence/c02_segment_candidates/c02_paragraph_ledger.json",
+        "ledger_sha256": "d0b8717bd99eae08c323d1a51e3c282ec8eae0e61ac6665e3434e4d059138138"
+      },
+      "status": "declined_by_main_review",
+      "flags": {
+        "reason": "历史类比备选，未采用",
+        "historical_cue": "工人在摆满一排排零件的长凳前作业",
+        "frames_declared": 177,
+        "frames_measured": 177,
+        "count_delta": 0
+      },
+      "id": "UW-067"
+    }
+  ],
+  "counts": {
+    "windows_rows": 67,
+    "windows_counted": 52,
+    "local_windows": 41,
+    "local_shots_by_uid": 38,
+    "local_uid_multi_use": {
+      "F0134": 3,
+      "F0139": 2
+    },
+    "shots_total": 49,
+    "frames_total": 9159,
+    "frames_by_origin": {
+      "b1_b5_slot_window": 149,
+      "local_binding": 7107,
+      "public_window": 1200,
+      "workshop_grocery_selected": 703
+    },
+    "expected_shots": 49,
+    "expected_frames": 9159,
+    "shots_match_49": true,
+    "frames_match_9159": true
+  },
+  "checks": {
+    "same_source_and_time_overlaps": [],
+    "different_source_same_film_time_overlaps": [],
+    "paragraph_out_of_bounds": [],
+    "empty_paragraph_segments_all_43": [
+      {
+        "paragraph": "c01-p07",
+        "span": [
+          4922,
+          5237
+        ],
+        "budget": 315
+      },
+      {
+        "paragraph": "c02-p06",
+        "span": [
+          10060,
+          11001
+        ],
+        "budget": 941
+      },
+      {
+        "paragraph": "c03-p02",
+        "span": [
+          12903,
+          14044
+        ],
+        "budget": 1141
+      },
+      {
+        "paragraph": "c03-p03",
+        "span": [
+          14044,
+          15191
+        ],
+        "budget": 1147
+      },
+      {
+        "paragraph": "c03-p04",
+        "span": [
+          15191,
+          16341
+        ],
+        "budget": 1150
+      },
+      {
+        "paragraph": "c03-p07",
+        "span": [
+          18275,
+          19154
+        ],
+        "budget": 879
+      },
+      {
+        "paragraph": "c04-p03",
+        "span": [
+          21683,
+          22784
+        ],
+        "budget": 1101
+      },
+      {
+        "paragraph": "c04-p06",
+        "span": [
+          24633,
+          25595
+        ],
+        "budget": 962
+      },
+      {
+        "paragraph": "c05-p02",
+        "span": [
+          26517,
+          27477
+        ],
+        "budget": 960
+      },
+      {
+        "paragraph": "c06-p02",
+        "span": [
+          32718,
+          33574
+        ],
+        "budget": 856
+      },
+      {
+        "paragraph": "c06-p03",
+        "span": [
+          33574,
+          34457
+        ],
+        "budget": 883
+      },
+      {
+        "paragraph": "c06-p04",
+        "span": [
+          34457,
+          35343
+        ],
+        "budget": 886
+      },
+      {
+        "paragraph": "c06-p05",
+        "span": [
+          35343,
+          36248
+        ],
+        "budget": 905
+      },
+      {
+        "paragraph": "c06-p07",
+        "span": [
+          37201,
+          38196
+        ],
+        "budget": 995
+      }
+    ],
+    "empty_count": 14,
+    "per_chapter": {
+      "c01": {
+        "paragraphs": 7,
+        "windows": 8,
+        "shots": 6,
+        "candidate_frames": 1566,
+        "merged_ranges": [
+          [
+            720,
+            1005
+          ],
+          [
+            1485,
+            1703
+          ],
+          [
+            1943,
+            2183
+          ],
+          [
+            2525,
+            2813
+          ],
+          [
+            3533,
+            3675
+          ],
+          [
+            3920,
+            4040
+          ],
+          [
+            4471,
+            4744
+          ]
+        ],
+        "holes": [
+          [
+            1005,
+            1485
+          ],
+          [
+            1703,
+            1943
+          ],
+          [
+            2183,
+            2525
+          ],
+          [
+            2813,
+            3533
+          ],
+          [
+            3675,
+            3920
+          ],
+          [
+            4040,
+            4471
+          ]
+        ],
+        "hole_count": 6,
+        "chapter_span": [
+          0,
+          5237
+        ]
+      },
+      "c02": {
+        "paragraphs": 7,
+        "windows": 11,
+        "shots": 11,
+        "candidate_frames": 1350,
+        "merged_ranges": [
+          [
+            5631,
+            5682
+          ],
+          [
+            6660,
+            6900
+          ],
+          [
+            7622,
+            7812
+          ],
+          [
+            8714,
+            8954
+          ],
+          [
+            9488,
+            9807
+          ],
+          [
+            9870,
+            9940
+          ],
+          [
+            11001,
+            11241
+          ]
+        ],
+        "holes": [
+          [
+            5682,
+            6660
+          ],
+          [
+            6900,
+            7622
+          ],
+          [
+            7812,
+            8714
+          ],
+          [
+            8954,
+            9488
+          ],
+          [
+            9807,
+            9870
+          ],
+          [
+            9940,
+            11001
+          ]
+        ],
+        "hole_count": 6,
+        "chapter_span": [
+          5237,
+          11884
+        ]
+      },
+      "c03": {
+        "paragraphs": 8,
+        "windows": 8,
+        "shots": 8,
+        "candidate_frames": 1409,
+        "merged_ranges": [
+          [
+            12364,
+            12604
+          ],
+          [
+            16581,
+            16821
+          ],
+          [
+            17301,
+            17892
+          ],
+          [
+            18132,
+            18263
+          ],
+          [
+            19518,
+            19725
+          ]
+        ],
+        "holes": [
+          [
+            12604,
+            16581
+          ],
+          [
+            16821,
+            17301
+          ],
+          [
+            17892,
+            18132
+          ],
+          [
+            18263,
+            19518
+          ]
+        ],
+        "hole_count": 4,
+        "chapter_span": [
+          11884,
+          19871
+        ]
+      },
+      "c04": {
+        "paragraphs": 6,
+        "windows": 5,
+        "shots": 5,
+        "candidate_frames": 870,
+        "merged_ranges": [
+          [
+            20111,
+            20351
+          ],
+          [
+            21230,
+            21470
+          ],
+          [
+            23264,
+            23504
+          ],
+          [
+            23965,
+            24115
+          ]
+        ],
+        "holes": [
+          [
+            20351,
+            21230
+          ],
+          [
+            21470,
+            23264
+          ],
+          [
+            23504,
+            23965
+          ]
+        ],
+        "hole_count": 3,
+        "chapter_span": [
+          19871,
+          25595
+        ]
+      },
+      "c05": {
+        "paragraphs": 7,
+        "windows": 14,
+        "shots": 13,
+        "candidate_frames": 2451,
+        "merged_ranges": [
+          [
+            25595,
+            25835
+          ],
+          [
+            26075,
+            26315
+          ],
+          [
+            27477,
+            27717
+          ],
+          [
+            27957,
+            28197
+          ],
+          [
+            28392,
+            28872
+          ],
+          [
+            29496,
+            29623
+          ],
+          [
+            29863,
+            30081
+          ],
+          [
+            30246,
+            30432
+          ],
+          [
+            30672,
+            30912
+          ],
+          [
+            31246,
+            31486
+          ]
+        ],
+        "holes": [
+          [
+            25835,
+            26075
+          ],
+          [
+            26315,
+            27477
+          ],
+          [
+            27717,
+            27957
+          ],
+          [
+            28197,
+            28392
+          ],
+          [
+            28872,
+            29496
+          ],
+          [
+            29623,
+            29863
+          ],
+          [
+            30081,
+            30246
+          ],
+          [
+            30432,
+            30672
+          ],
+          [
+            30912,
+            31246
+          ]
+        ],
+        "hole_count": 9,
+        "chapter_span": [
+          25595,
+          31731
+        ]
+      },
+      "c06": {
+        "paragraphs": 8,
+        "windows": 6,
+        "shots": 6,
+        "candidate_frames": 1513,
+        "merged_ranges": [
+          [
+            31731,
+            32718
+          ],
+          [
+            36488,
+            36728
+          ],
+          [
+            38389,
+            38675
+          ]
+        ],
+        "holes": [
+          [
+            32718,
+            36488
+          ],
+          [
+            36728,
+            38389
+          ]
+        ],
+        "hole_count": 2,
+        "chapter_span": [
+          31731,
+          39095
+        ]
+      }
+    },
+    "chapter_shot_targets": {
+      "c01": 14,
+      "c02": 18,
+      "c03": 21,
+      "c04": 15,
+      "c05": 16,
+      "c06": 19
+    },
+    "chapter_shots_counted": {
+      "c01": 6,
+      "c02": 11,
+      "c03": 8,
+      "c04": 5,
+      "c05": 13,
+      "c06": 6
+    },
+    "chapter_targets_match": {
+      "c01": false,
+      "c02": false,
+      "c03": false,
+      "c04": false,
+      "c05": false,
+      "c06": false
+    },
+    "story_gap_recorded_by_the_c2_replay": [
+      10,
+      7,
+      14,
+      11,
+      3,
+      18
+    ],
+    "paragraph_budget_context": {
+      "paragraphs": 43,
+      "budget_frames_total": 39095,
+      "matched_frames_total": 7107,
+      "remaining_frames_total": 31988
+    },
+    "per_chapter_shot_basis": {
+      "explanation": "The chapter targets 14/18/21/15/16/19 are the shot target of each chapter, and the recorded story gap is how many shots each chapter still needs. The local binding windows are the material the chapter already has, while the public, shop and slot windows are new candidates, so the two are counted separately: the total against the target, the new candidates alone against the recorded gap.",
+      "rows": [
+        {
+          "chapter": "c01",
+          "existing_local_windows": 6,
+          "existing_local_shots": 4,
+          "existing_local_frames": 1293,
+          "new_candidates": 2,
+          "new_candidate_frames": 273,
+          "total_candidate_shots": 6,
+          "chapter_shot_target": 14,
+          "total_within_target": true,
+          "recorded_story_gap": 10,
+          "new_candidates_within_recorded_gap": true
+        },
+        {
+          "chapter": "c02",
+          "existing_local_windows": 9,
+          "existing_local_shots": 9,
+          "existing_local_frames": 1201,
+          "new_candidates": 2,
+          "new_candidate_frames": 149,
+          "total_candidate_shots": 11,
+          "chapter_shot_target": 18,
+          "total_within_target": true,
+          "recorded_story_gap": 7,
+          "new_candidates_within_recorded_gap": true
+        },
+        {
+          "chapter": "c03",
+          "existing_local_windows": 7,
+          "existing_local_shots": 7,
+          "existing_local_frames": 1202,
+          "new_candidates": 1,
+          "new_candidate_frames": 207,
+          "total_candidate_shots": 8,
+          "chapter_shot_target": 21,
+          "total_within_target": true,
+          "recorded_story_gap": 14,
+          "new_candidates_within_recorded_gap": true
+        },
+        {
+          "chapter": "c04",
+          "existing_local_windows": 4,
+          "existing_local_shots": 4,
+          "existing_local_frames": 720,
+          "new_candidates": 1,
+          "new_candidate_frames": 150,
+          "total_candidate_shots": 5,
+          "chapter_shot_target": 15,
+          "total_within_target": true,
+          "recorded_story_gap": 11,
+          "new_candidates_within_recorded_gap": true
+        },
+        {
+          "chapter": "c05",
+          "existing_local_windows": 14,
+          "existing_local_shots": 13,
+          "existing_local_frames": 2451,
+          "new_candidates": 0,
+          "new_candidate_frames": 0,
+          "total_candidate_shots": 13,
+          "chapter_shot_target": 16,
+          "total_within_target": true,
+          "recorded_story_gap": 3,
+          "new_candidates_within_recorded_gap": true
+        },
+        {
+          "chapter": "c06",
+          "existing_local_windows": 1,
+          "existing_local_shots": 1,
+          "existing_local_frames": 240,
+          "new_candidates": 5,
+          "new_candidate_frames": 1273,
+          "total_candidate_shots": 6,
+          "chapter_shot_target": 19,
+          "total_within_target": true,
+          "recorded_story_gap": 18,
+          "new_candidates_within_recorded_gap": true
+        }
+      ]
+    },
+    "b1_b5_placement": [
+      {
+        "id": "UW-051",
+        "origin": "b1_b5_slot_window",
+        "paragraph": "c02-p05",
+        "paragraph_film_span": [
+          9087,
+          10060
+        ],
+        "film_frames_30fps": [
+          9488,
+          9567
+        ],
+        "source_range": [
+          1196,
+          1275
+        ],
+        "exact_cross_check": {
+          "expected_slot_sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919",
+          "reproduced_slot_sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919",
+          "exact": true,
+          "frame_mismatch": [],
+          "decoded_count": [
+            79,
+            79
+          ],
+          "ordered_sha256": "b567c895e057d0a8d4531debf59c8fa1f4e41e0d76098c6b0cbe0c6640c5c4c6",
+          "evidence": "V2_C2_REPLAY.json"
+        }
+      },
+      {
+        "id": "UW-052",
+        "origin": "b1_b5_slot_window",
+        "paragraph": "c02-p05",
+        "paragraph_film_span": [
+          9087,
+          10060
+        ],
+        "film_frames_30fps": [
+          9870,
+          9940
+        ],
+        "source_range": [
+          1099,
+          1169
+        ],
+        "exact_cross_check": {
+          "expected_slot_sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa",
+          "reproduced_slot_sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa",
+          "exact": true,
+          "frame_mismatch": [],
+          "decoded_count": [
+            70,
+            70
+          ],
+          "ordered_sha256": "3337ab8a734a8020d452490c89ef18d7cf58203873a4c667fca65445658b5382",
+          "evidence": "V2_C2_REPLAY.json"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "The T5 rows are kept visible with their source range and rights pointer because main_review asked for them to be checked; main_review declined them (count_delta 0), they carry no film range and they are excluded from every total.",
+    "A different source overlap is a fact about the candidate list, not a defect of either file: the candidates are not adopted and the local coverage still stands.",
+    "The chapter targets are compared with the counted candidate shots per chapter. The targets are not carried by any of the input files, so they are compared, not derived.",
+    "Nothing here is a formal adoption, and no shot was re-timed, re-cut or rendered.",
+    "The two slot windows land in c02-p05, the paragraph the C2 replay names for them, and both are marked exact by that replay: the reproduced slot digest equals the expected slot digest and no frame mismatches were found.",
+    "Every counted candidate window now sits inside its own paragraph film span, and no two counted windows overlap in the film timeline, neither within one source nor across sources."
+  ],
+  "reproduce": {
+    "command": "python3 /tmp/nl012-unified-v2.py",
+    "script": "/tmp/nl012-unified-v2.py (a temporary script outside the repository)",
+    "inputs_sha256": {
+      "V2_TAKE_PARAGRAPH_WINDOWS.json": "52212b6f47bf6d096c3b1dbbb30236c7405fafacbd3a4bce9c50b1969f888feb",
+      "V2_LOCAL_MEDIA_BINDING.json": "60dcb6b5247857b4574da2211152d3175fd14b28bf13d8083eb80468d9f7a57c",
+      "V2_T5_WINDOWS.json": "33473a89e516426b8525a78dbf4ef5ea34f202b4e649260d8fcf59e4e4b5d40b",
+      "V2_PUBLIC_WINDOWS.json": "8d4e1ed59c9a94471ff30b683c5385293a3d0d0259970ca14150c1b62f77e1c8",
+      "V2_WORKSHOP_GROCERY.json": "c8334aa67689ef04789443494eda9f36689a64c1648a2285b2c4dc5b3e44e097",
+      "V2_LOCAL_FRAME_CHECK.json": "9099400acd30c2a4cf945a9c5fde9a734558fcbc791f63bbb7af10ec68e43543",
+      "V2_B1_B5_FRAME_CHECK.json": "f94750c5ad40120418cc138bf81c49d8181a5848a227d950368abcbe39e6d886",
+      "V2_C2_REPLAY.json": "7a174f89a1c7f5ca561892513749c526df44b02b89766f822ab772630d48926b"
+    }
+  },
+  "files_written": [
+    "docs/execution/nl-012-long-film-performance/V2_UNIFIED_WINDOWS.json"
+  ]
+}
