@@ -1,0 +1,85 @@
+{
+  "format": "narralens.nl011-source-lock-root-template@2",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION_NOT_A_WINDOW",
+  "purpose": "R3 沿用 R2 模板接口，绑定新来源。",
+  "produced_by": {
+    "role": "Codex MAIN",
+    "base": "f0ba31c",
+    "implementation": "ctx_bf62a895f7d1",
+    "reason": "第四轮 H5 原生工具缺 Chromium，精确补认 Playwright chrome-headless-shell，未改判据。"
+  },
+  "manifest": {
+    "path": "SOURCE_LOCK_ROOT_CONTRACT_R2.json",
+    "sha256": "95316ce0f7572acdeaaa928d82e80a464b88aa5f4e535b49a2749dfc9429bdf3",
+    "content_sha256": "fee0095257257034f1fa7891973bdb40e761734954df37d31d827ae763290f8e",
+    "note": "sha256 是合同**文件**的摘要；content_sha256 是合同的 **roots/rows/edges** 的规范摘要（改任何字段即断）。两者由验证器自身的 contractContentDigest 计算，与 verify_source_lock.v2.mjs 同源同算法。"
+  },
+  "root_sets": {
+    "rule": "每一根的预期集**写在合同里**，由真实复制定义导出，不是「有什么算什么」",
+    "checkout": 83,
+    "cand": 56,
+    "prep": 66,
+    "note": "源码专属的测试/记录**不在**运行根的预期集里；它们保留出处与理由，不复制进运行目录。"
+  },
+  "commands_authority": {
+    "single_source": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/V2_NL011_RUNTIME_ACTIVATION_CONTRACT_R2.json#/steps",
+    "rule": "本模板**不复制任何命令行**；`procedure[]` 只登记步骤 id、名字与它绑定什么。",
+    "why": "F-4：R1 的模板 procedure[].command 仍是旧形——SRC-00/01/02 不带 NL011_EVIDENCE_DIR=$EVID，N-GATE 还带着一个指向合同的额外参数（v3 门以 exit 2 拒绝该参数）。两个载体给出不同命令，是合同/文档双源。R2 把命令收敛到一个来源，并删除旧形，避免历史命令覆盖当前 steps。",
+    "no_command_strings_here": true,
+    "enforced_by": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/activation_package_binding.test.mjs 的 F-4 场景：本文件中出现任何账本命令行字符串即判失败"
+  },
+  "procedure": [
+    {
+      "id": "SRC-00-pre",
+      "name": "入口自身字节的前置核对",
+      "binds": "入口自身字节",
+      "executes": false
+    },
+    {
+      "id": "SRC-00",
+      "name": "checkout 根",
+      "binds": "合同里 checkout 的预期集",
+      "executes": false
+    },
+    {
+      "id": "SRC-01",
+      "name": "CAND 根",
+      "binds": "合同里 cand 的预期集",
+      "executes": false
+    },
+    {
+      "id": "SRC-02",
+      "name": "PREP 根",
+      "binds": "合同里 prep 的预期集",
+      "executes": false
+    },
+    {
+      "id": "N-GATE",
+      "name": "N 分支消费三联",
+      "binds": "SRC-00/01/02 三联：同一轮、同字节、同 EVID 根、三个阶段与根各自对得上、合同字节是当前的、**运行入口自身的字节与合同一致**",
+      "executes": false
+    }
+  ],
+  "integration": {
+    "where": "SRC-00 在 A-1 只读窗内（W-0/ENV/T 采集之后、读源码树之前）；SRC-01/SRC-02 在 A-2 产出 CAND/PREP 之后；N-GATE 在三个 SRC-* 之后、PLAN-BASE 之前",
+    "gate_consumption": "N-GATE 只消费三联并给出 PASS/STOP；它不是产品流程的第二套状态或授权机制",
+    "preserves": "受审来源的全量覆盖（checkout 根 83 项）与 50 条关系；每根的子集是写明的名单",
+    "single_tree": "本模板与合同、入口、门、验证器同处一个目录（docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/），入口与门只按**精确文件名**从自己的目录加载同目录件，不再跨目录拼接"
+  },
+  "what_this_does_not_prove": [
+    "不证明这棵树就是正确的那棵树（HEAD 不代表 dirty 字节）",
+    "不证明接受断言本身正确（那是判据独审的范围）",
+    "不构成冻结、不构成授权、不替代 R7/R8/R9 的任何历史件",
+    "不产生任何执行期证据：它读文件，不跑 Host、不渲染、不改库",
+    "不替代 MAIN 的冻结清单：本目录里的一切仍是候选"
+  ],
+  "prohibitions": [
+    "不得把本候选当作运行授权",
+    "不得把源码专属测试/记录复制进 CAND 或 PREP 以让校验变绿",
+    "不得修改 R7/R8/R9 历史与既有阶段状态",
+    "不得跳过校验器直接按行数比对",
+    "不得把全量清单绑到携带内容不同的根上",
+    "不得在本模板里恢复或新增命令行（命令的唯一来源是激活合同的 steps[]）",
+    "不得把本目录的候选摘要当作冻结摘要使用（冻结清单由 MAIN 另发）"
+  ]
+}

@@ -1,0 +1,506 @@
+{
+  "format": "narralens.nl011-runtime-activation-contract@2",
+  "state": "CANDIDATE_AWAITING_MAIN_FREEZE_NOT_AN_AUTHORIZATION",
+  "purpose": "R3 仅调整三条来源和相应绑定，文件名沿用 R2 接口。",
+  "produced_by": {
+    "role": "Codex MAIN",
+    "base": "f0ba31c",
+    "implementation": "ctx_bf62a895f7d1",
+    "reason": "第四轮 H5 原生工具缺 Chromium，精确补认 Playwright chrome-headless-shell，未改判据。"
+  },
+  "supersedes": {
+    "freeze": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
+    "sha256": "c72af5bc38b0a62388905d59502fcaf9998dc236baeed302a6843e9cca075187"
+  },
+  "frozen_items": {
+    "count": 15,
+    "freeze_file": "docs/process/V2_NL011_RUNTIME_WIRING_FREEZE_R1.sha256",
+    "note": "已冻结的 15 件与全部历史材料**逐字节未动**；本激活包只**新增**目录内的文件。",
+    "verified_before_this_candidate": {
+      "main_freeze_manifest": "docs/process/V2_NL011_MAIN_FREEZE_R1.json",
+      "main_freeze_manifest_items": 21,
+      "main_freeze_manifest_matched": 21,
+      "old_freeze_file_single_tree_remap": "15/15 一致（路径前缀 Narralens-agents/main-integration/ → Narralens/，工作区根为基准）",
+      "old_freeze_file_verbatim": "10 OK / 5 FAILED（exit 1）—— 未重映射的原样自检，见 §unmigrated_paths"
+    }
+  },
+  "named_components": {
+    "entry": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/source_check_entry.v3.mjs",
+      "sha256": "5844d90ef86014d163265b5ea8fe3cdd6d3ba49bcdf484c8aa7d4713f1ef5065",
+      "role": "按 stage 校验一根：解析一次、加载前核对冻结字节、调用验证器、打印绑定行（含 entry_sha256）"
+    },
+    "gate": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/n_branch_gate.v4.mjs",
+      "sha256": "3e33fe08c8caf611e3cd1771a82fa95255284c99cb5d9eb9857d50864732dcd8",
+      "role": "N 分支的门：读 SRC-00/01/02 三联，逐项对冻结权威核对，**先核对入口文件字节**，给出 PASS/STOP 与下游约束"
+    },
+    "contract": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/SOURCE_LOCK_ROOT_CONTRACT_R2.json",
+      "sha256": "95316ce0f7572acdeaaa928d82e80a464b88aa5f4e535b49a2749dfc9429bdf3",
+      "role": "每根预期子集合同（83/56/66）；**由 gate 从同目录固定加载**，不接受参数指向",
+      "content_sha256": "fee0095257257034f1fa7891973bdb40e761734954df37d31d827ae763290f8e",
+      "note": "保持三根集合与 50 条边，来源按 repair_scope 复核。"
+    },
+    "template": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/SOURCE_LOCK_TEMPLATE_R2.json",
+      "sha256": "126a049f803922ee9c1c6b549882fcbf290ccef284d7478b8143397d4f23e3f0",
+      "role": "绑定合同（路径 + 文件 SHA + 内容摘要）；不含行与行数，**不含任何命令行**"
+    },
+    "verifier": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/verify_source_lock.v2.mjs",
+      "sha256": "e1739496b56f3a8d01ded411c57c235265546b72d90b7cb879fc58b8ee9b4956",
+      "role": "每根验证器：按该根的预期子集判定，fail closed",
+      "note": "**逐字节复用**冻结件，未改一字节"
+    },
+    "package_checker": {
+      "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/verify_activation_package.v1.mjs",
+      "sha256": "4a30b3e792a19d248613cae3eab70c58acfa3cce498c39b5a573fd95181b1e16",
+      "role": "执行前的包校验：拿**预置受审摘要**逐件核对实际文件（含入口），不符即拒"
+    },
+    "implementation_items": {
+      "nl011-v2-freeze.ts": "372d103a02525ac455ebbe1bb4ba71868f1c62f44519ae901cab64ff848497d0",
+      "nl011-v2-materialize-fix-identity.ts": "c61bfca5152c2b773b0a0db0011f7de78b5082f9239cf8319ad27d8c13be8b0d",
+      "nl011-v2-materialize-host-driver.ts": "b12789db067f55ad9c99c7089632521f428c5a08ffd1511efbf215e56c0e6664",
+      "nl011-v2-materialize-host-prepare.ts": "fd10c6a9b24458da8dc71cb1bf00d862013337e9136a02af7c496de00ae60fbe",
+      "note": "实施树的四件（复制名单、共享身份权威、driver、prepare）在本票**只读**；它们的摘要登记在此，供授权引用。R1 合同的这四行逐字节沿用。"
+    }
+  },
+  "variables": {
+    "$CHECKOUT": "集成工作树的绝对路径（A-1 绑定）；**单树**下与 $SOURCE_ROOT 同为仓库根",
+    "$NODE_BIN": "**T-03 已采集**的 Node 绝对路径；一切调用都用它，**不得**用 PATH 里的 node",
+    "$SHA256SUM_BIN": "**T-07 已采集**的 sha256sum 绝对路径",
+    "$EVID": "本轮唯一的证据根（Orca 在首条 shell 命令前提供）；三联写入 $EVID/steps/；**显式**经 \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" 传给每一次入口调用，因此不依赖账本 shell 是否 export 过它",
+    "$ENTRY_FILE": "本合同的 named_components.entry.path",
+    "$GATE_FILE": "本合同的 named_components.gate.path",
+    "$PACKAGE_CHECKER": "本合同的 named_components.package_checker.path",
+    "$PACKAGE_DIR": "本激活包自己的目录（docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/）",
+    "$REVIEWED_LIST": "**MAIN 的冻结清单路径**（预置受审摘要）；本轮尚未下发 ⇒ 离线验证只能使用**替身**，替身不得当作冻结",
+    "$CONTRACT_FILE": "**不需要**：gate 从自己的目录固定加载 named_components.contract.file",
+    "$SOURCE_ROOT": "checkout 根（单树：仓库根 /mnt/c/workSpace/videoWorkLine/Narralens）",
+    "$CAND/repo": "A-2 产出的候选根",
+    "$PREP/repo": "A-2 产出的准备根",
+    "$ENV_BIN": "账本已绑定的 env 绝对路径（T-01/T-02 一带的受控工具之一）；用它把 EVID 显式传给入口",
+    "$NL011_VENDOR_ROOT": "**新版工具锁**：主目录的 vendor/openfilm（本机 /mnt/c/workSpace/videoWorkLine/Narralens/vendor/openfilm）；R7 的 C-3 步用它，R2 显式化，不再隐式依赖旧 checkout 的绝对路径"
+  },
+  "ordering": {
+    "sequence": [
+      "W-0 证据 bootstrap",
+      "ENV-01…ENV-21 / T-01…T-21 身份采集（T-03 给出 NODE_BIN，T-07 给出 SHA256SUM_BIN）",
+      "SRC-00-pre 执行前包校验（实际入口文件对预置受审摘要）",
+      "SRC-00 checkout 根校验（A-1 只读窗内，读源码树之前）",
+      "A-2 产出 CAND 与 PREP（**产物需重冻**：PREP 的字节闭包变了）",
+      "SRC-01 CAND 根校验",
+      "SRC-02 PREP 根校验",
+      "N-GATE 三联消费",
+      "PLAN-BASE（仅当 N-GATE exit 0）"
+    ],
+    "t03_note": "SRC-00 及其前置在 **ENV/T 采集之后**执行（NODE_BIN 取自 T-03、SHA256SUM_BIN 取自 T-07）；**N-11 / N-12 / T-22 是 A-2 调用链的证据，不得作 A-1 前置**；它们保持原样。",
+    "a1_note": "SRC-00/SRC-00-pre 属 A-1 只读观察窗；它们**不是** ENV/T 采集的前置，也不早于它",
+    "a2_note": "SRC-01/SRC-02 属 A-2 之后的闭包核对；A-2 的候选/准备产物**需要重冻**"
+  },
+  "command_authority": {
+    "single_source": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/V2_NL011_RUNTIME_ACTIVATION_CONTRACT_R2.json#/steps",
+    "rule": "本合同的 steps[].command 是命令的**唯一**来源；R1 的 commands 副本已删除，模板不含任何命令行。",
+    "why": "F-4：R1 的模板 procedure[].command 是旧形（SRC-00/01/02 不带 NL011_EVIDENCE_DIR；N-GATE 还带着一个指向合同的额外参数，而 v3 门以 exit 2 拒绝该参数）。两个载体给出不同命令 = 合同/文档双源。",
+    "resolution": "R2 删除 commands 副本并让模板沉默；由 activation_package_binding.test.mjs 断言：合同里不再存在第二处命令载体、模板里没有任何账本命令字符串。",
+    "r1_template_left_untouched": "docs/process/V2_NL011_RUNTIME_WIRING_R1/SOURCE_LOCK_TEMPLATE_R1.json 逐字节不动（历史件）"
+  },
+  "entry_binding": {
+    "finding": "F-3（独审 R1）：入口自身字节没有任何**执行**断言绑定；R1 合同里的 entry.sha256 没有任何消费者。",
+    "three_ways_r2_binds_it": [
+      {
+        "id": "B1-pre-execution",
+        "what": "执行前用 **$REVIEWED_LIST**（MAIN 预置受审摘要）核对**实际入口文件**的字节",
+        "who": "verify_activation_package.v1.mjs（在本目录之外读受审清单，不自证）",
+        "on_mismatch": "退出码 1/4 ⇒ SRC-00-pre 非零 ⇒ 按账本规则该轮 STOP"
+      },
+      {
+        "id": "B2-file-before-answer",
+        "what": "门在**回答任何东西之前**核对同目录入口文件的字节",
+        "who": "n_branch_gate.v4.mjs 的 verifyEntryBytes()",
+        "on_mismatch": "exit 3（与合同字节不符同级）⇒ 门不回答 ⇒ PLAN-BASE 不跑"
+      },
+      {
+        "id": "B3-runtime-running-entry",
+        "what": "入口在绑定行里申报**运行中的自己**的摘要 `entry_sha256`；门逐条核对",
+        "who": "n_branch_gate.v4.mjs 的 judge()",
+        "on_mismatch": "STOP ENTRY_BYTES_DIFFER:<id>"
+      }
+    ],
+    "not_self_signed": "入口**不**自证：它不读也不信任任何清单，只**申报**自己的摘要；核对由门（B2/B3）与包校验器（B1）从外部完成。",
+    "reviewed_list_status": "本轮 MAIN 尚未下发 R2 的冻结清单 ⇒ 离线验证只使用**替身**清单（见回执 §NOT_RUN）；替身不得被当作冻结。"
+  },
+  "steps": [
+    {
+      "id": "SRC-00-pre",
+      "command": "run_step SRC-00-pre \"$CHECKOUT\" \"$NODE_BIN\" \"$PACKAGE_CHECKER\" --manifest \"$REVIEWED_LIST\" --package-dir \"$PACKAGE_DIR\"",
+      "guard": null,
+      "binds": "本激活包各件（含入口）对预置受审摘要的逐件字节核对",
+      "on_guard_failure": "SKIP_WITHOUT_RECEIPT",
+      "receipt_rule": "the step writes its own triplet only when it actually ran; a skipped step has NO exit file"
+    },
+    {
+      "id": "SRC-00",
+      "command": "run_step SRC-00 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
+      "guard": {
+        "requires": [
+          "SRC-00-pre"
+        ],
+        "exit_code": 0
+      },
+      "binds": "合同里 checkout 的预期集（83 项）",
+      "on_guard_failure": "SKIP_WITHOUT_RECEIPT",
+      "receipt_rule": "the step writes its own triplet only when it actually ran; a skipped step has NO exit file"
+    },
+    {
+      "id": "SRC-01",
+      "command": "run_step SRC-01 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"",
+      "guard": {
+        "requires": [
+          "SRC-00-pre",
+          "SRC-00"
+        ],
+        "exit_code": 0
+      },
+      "binds": "合同里 cand 的预期集（56 项）",
+      "on_guard_failure": "SKIP_WITHOUT_RECEIPT",
+      "receipt_rule": "the step writes its own triplet only when it actually ran; a skipped step has NO exit file"
+    },
+    {
+      "id": "SRC-02",
+      "command": "run_step SRC-02 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+      "guard": {
+        "requires": [
+          "SRC-00-pre",
+          "SRC-00",
+          "SRC-01"
+        ],
+        "exit_code": 0
+      },
+      "binds": "合同里 prep 的预期集（66 项）",
+      "on_guard_failure": "SKIP_WITHOUT_RECEIPT",
+      "receipt_rule": "the step writes its own triplet only when it actually ran; a skipped step has NO exit file"
+    },
+    {
+      "id": "N-GATE",
+      "command": "run_step N-GATE \"$CHECKOUT\" \"$NODE_BIN\" \"$GATE_FILE\" --evid \"$EVID\" --checkout \"$SOURCE_ROOT\" --cand \"$CAND/repo\" --prep \"$PREP/repo\"",
+      "guard": {
+        "requires": [
+          "SRC-00-pre",
+          "SRC-00",
+          "SRC-01",
+          "SRC-02"
+        ],
+        "exit_code": 0
+      },
+      "binds": "SRC-00/01/02 三联：同一轮、同字节、同 EVID 根、三个阶段与根各自对得上、合同字节是当前的、**运行入口自身的字节与合同一致**",
+      "on_guard_failure": "SKIP_WITHOUT_RECEIPT",
+      "receipt_rule": "the step writes its own triplet only when it actually ran; a skipped step has NO exit file"
+    },
+    {
+      "id": "PLAN-BASE",
+      "command": "run_step PLAN-BASE \"$PREP/repo\" plan_driver PLAN-BASE",
+      "guard": {
+        "requires": [
+          "N-GATE"
+        ],
+        "exit_code": 0
+      },
+      "binds": "（下游）只在 N-GATE exit 0 时可运行",
+      "on_guard_failure": "SKIP_WITHOUT_RECEIPT",
+      "receipt_rule": "the step writes its own triplet only when it actually ran; a skipped step has NO exit file"
+    }
+  ],
+  "steps_note": "**这就是账本入口本身**：步骤的顺序、每一步的命令行、以及**每一步的前置门**都在 `steps[]` 里，**没有第二处命令载体**。一个消费者按 `steps` 逐条执行即得到本票要求的实际顺序。`guard.requires` 列出该步必须已 exit 0 的前置步骤；`on_guard_failure = SKIP_WITHOUT_RECEIPT` 写明前置不满足时该步不执行、**不写三联**。PLAN-BASE 的 guard 是 N-GATE exit 0 ⇒ PLAN-BASE；门非零时这个 STOP 必须**传给阶段 shell**（账本总退出码非 0），而不是只让下游那一步安静地不出现。**R7 的 run_step 只 return rc、不中止账本** ⇒ 停止与退出码传递由**账本消费者**实现，见 §ledger。",
+  "replaced_commands": [
+    {
+      "old_id": "N-00a",
+      "old": "复制 R7 那份 28 行模板",
+      "new_id": "SRC-00",
+      "when": "A-1 窗内，ENV/T 之后"
+    },
+    {
+      "old_id": "N-00b",
+      "old": "把模板 SHA 写死为常量",
+      "new_id": "SRC-00",
+      "when": "同上"
+    },
+    {
+      "old_id": "N-00c",
+      "old": "建执行锁并断言 len(files)==28（行数写死）",
+      "new_id": "SRC-00",
+      "when": "同上"
+    },
+    {
+      "old_id": "N-00d",
+      "old": "对生成的 source-lock.json 取摘要并手工传递",
+      "new_id": "SRC-00 / SRC-01 / SRC-02",
+      "when": "每阶段各一次"
+    },
+    {
+      "old_id": "N-10",
+      "old": "一次调用要求三根同时存在且 len(paths)==28",
+      "new_id": "SRC-01 / SRC-02",
+      "when": "A-2 之后，E-01 先于 E-02"
+    },
+    {
+      "old_id": "（新增）",
+      "old": "账本里没有这道门",
+      "new_id": "N-GATE",
+      "when": "SRC-02 之后、PLAN-BASE 之前"
+    },
+    {
+      "old_id": "R1 的 SRC-00-pre",
+      "old": "只跑一次 sha256sum，输出**不被任何断言比较**（F-3）",
+      "new_id": "R2 的 SRC-00-pre",
+      "when": "改为包校验器：按预置受审摘要逐件核对，入口被替换即拒"
+    }
+  ],
+  "retained_commands": [
+    {
+      "id": "N-01…N-10（除被替换者外）",
+      "note": "R7 的 N 分支其余门保持原样，不在本合同的替换范围内"
+    },
+    {
+      "id": "N-11",
+      "note": "有效 Node 解析（**A-2 链证据**，不得作 A-1 前置）"
+    },
+    {
+      "id": "N-12",
+      "note": "capture_tool T-22（A-2 链证据）"
+    },
+    {
+      "id": "N-13",
+      "note": "ACTION/PLAN 路径闭包"
+    }
+  ],
+  "downstream_constraint": {
+    "rule": "**PLAN-BASE 只有在 N-GATE 退出码为 0 时才可运行**；N-GATE 非零 ⇒ 整轮作废，下游一条都不跑",
+    "enforced_by": [
+      "账本顺序：N-GATE 落在 SRC-02 与 PLAN-BASE 之间",
+      "gate 的输出行 `\"downstream\": \"PLAN-BASE may run only when this gate exits 0\"`",
+      "离线集成用例：用 R7 原样的 run_step 跑正负两支，负支断言 PLAN-BASE 连 exit 文件都没有"
+    ],
+    "not_a_state_machine": "N-GATE 只是证据消费规则：只读三联、只给 PASS/STOP，不发明门、不授权、不起第二套状态",
+    "expressed_in": "steps[].guard（N-GATE exit_code == 0 ⇒ PLAN-BASE）；门非零 ⇒ 阶段 shell 读到 N-GATE 的非零 exit 文件",
+    "stop_propagation": "N-GATE 的 exit 文件即 STOP 的载体：账本按该文件的非零码判定该轮作废；离线用例断言该文件非零，且阶段 shell 的输出里带着 guard 的拒绝说明。"
+  },
+  "expected_sets": {
+    "checkout": 83,
+    "cand": 56,
+    "prep": 66,
+    "authority": "named_components.contract（每根的写明子集，由真实复制范围导出，由合同内容摘要绑定）",
+    "source_only": "合同的 source_only 逐条给出理由与出处；**不**复制进 CAND/PREP 以让校验变绿"
+  },
+  "authoritative_set_and_evidence_boundaries": {
+    "finding": "F-5（独审 R1，提示级）：PREP 预期集只绑定 lane 复制件中的一部分；其余复制件**被复制但不绑定摘要**。",
+    "authoritative_set": {
+      "checkout_rows": 83,
+      "cand_rows": 56,
+      "prep_rows": 66,
+      "edges": 50,
+      "rule": "这三根的**行**是权威集合：每一行都有路径、摘要、角色、出处类、验证边界；关系（边）逐条写明消费方/生产方/证据串/理由，并在两端都落在该根时由验证器检查证据串是否真在消费方的字节里。"
+    },
+    "copied_but_not_digest_bound": {
+      "count": 16,
+      "of": "copy_scope.prep.lane_runtime_files 的 28 件中，12 件是合同行（摘要绑定），其余 16 件只由「名字在闭包里」保证",
+      "evidence_boundary": "这 16 件的字节**不在**任何摘要绑定内；它们的存在只由复制名单与静态导入闭包保证。**不得**把它们说成逐字节可证。",
+      "items": [
+        "docs/execution/nl-011-queue-recovery/nl011-v2-claim-observer.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-preview-receipts.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-project-ledger.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-modules.d.mts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-owned-roots.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-owned-roots.d.mts",
+        "docs/execution/nl-011-queue-recovery/tsconfig.driver.json",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e03-start-classic.sh",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e04-facts.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e05-materialize.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e07-stop.sh",
+        "docs/execution/nl-011-queue-recovery/nl011-v2run-start-classic-host.sh",
+        "docs/execution/nl-011-queue-recovery/nl011-v2run-start-v2-runtime.sh",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "note": "R1 合同把这 28 件的名单与实现侧的 REQUIRED_CLOSURE_FILES 逐条相等（28 = 28）；R2 沿用该名单，未增未删。"
+    }
+  },
+  "repair_scope": {
+    "designated_digests": {
+      "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+      "src/host/render/openfilm-render-pin.json": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+      "tests/agent-driven/media/native-preview-tool-identity.test.ts": "7ffb6a0fad3333fc52e4ed956d04ee34684c7517aeda10087a600926d9dd4969"
+    },
+    "rows_unchanged": 80,
+    "edges_unchanged": 50
+  },
+  "r7_reconciliation": {
+    "source": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md §4 的四张 SHA 表",
+    "measured_at": "2026-12-15，HEAD 70ce08f",
+    "totals": {
+      "rows": 34,
+      "same": 21,
+      "changed": 6,
+      "missing": 7
+    },
+    "by_section": {
+      "4.1": {
+        "rows": 14,
+        "same": 11,
+        "changed": 3
+      },
+      "4.2": {
+        "rows": 7,
+        "same": 0,
+        "changed": 0,
+        "missing": 7,
+        "note": "§4.2 是**历史执行证据**（source identity only），这 7 个文件不在本树；不构成漂移"
+      },
+      "4.3": {
+        "rows": 11,
+        "same": 8,
+        "changed": 3
+      },
+      "4.4": {
+        "rows": 2,
+        "same": 2,
+        "changed": 0
+      }
+    },
+    "changed_rows": [
+      {
+        "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+        "r7": "a4adf16ddf4c2eb4796927a6a543dcff3699e956302e3e0f1a0afbee567fd63a",
+        "tree": "b12789db067f55ad9c99c7089632521f428c5a08ffd1511efbf215e56c0e6664",
+        "note": "R1 合同与 MAIN 冻结清单已登记当前值 b12789db…"
+      },
+      {
+        "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts",
+        "r7": "57630fcc78256d37c12820c51b00b7f76f4360601d63bf20f8dcba23b45c6921",
+        "tree": "fd10c6a9b24458da8dc71cb1bf00d862013337e9136a02af7c496de00ae60fbe",
+        "note": "R1 合同的 delta 已记录这一行"
+      },
+      {
+        "path": "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+        "r7": "7a674202f1581e973b53f4b971e05acf2461b9953b1aadadc1d15a557bac60ec",
+        "tree": "372d103a02525ac455ebbe1bb4ba71868f1c62f44519ae901cab64ff848497d0",
+        "note": "R1 合同的 delta 已记录这一行"
+      },
+      {
+        "path": "src/host/materialize/materialize-service.ts",
+        "r7": "239912b8e7472cc4b0f7955ca1600961d18d97ffaa55068850c757c2b858729a",
+        "tree": "4b31ed0ae5a729a9bba8f6f47db77dff567ab2a5106c2c2b3962b4c04a440248",
+        "note": "DRIFT-SRC-02 已裁定：采用 R4 工具来源修复件"
+      },
+      {
+        "path": "src/host/materialize/materialization-store.ts",
+        "r7": "ea4df74e6a0d2b5c69b1154efd01219b436b3bc302db88b462c34697c3c3b44e",
+        "tree": "31c8c11c1ba863d72c43c89033ae195b4ff989db5926af5a1381a47fefebc282",
+        "note": "DRIFT-SRC-03 已裁定：采用代理工具独审的 materialization-store.ts"
+      },
+      {
+        "path": "src/host/materialize/proxy-renderer.ts",
+        "r7": "a2fbcd84fe2c7456eb23102f9b888f8a7afd71e2e54e47a2fd52405dcd980a10",
+        "tree": "3b4f0268aca3c2e4ae0f7fdc0c5e7a98c8b479710a800ec4e0704cda402e9037"
+      }
+    ],
+    "note": "R7 的表是**只读观察表**，不是冻结锁；R2 保留 R7 原样（逐字节不动），只在此登记本轮实测的差异。**依赖说明里 2026-12-14 那次 28 项对账（24 相同 / 4 改变）与本轮实测（34 行 / 21 相同 / 6 改变 / 7 缺失）范围不同**：本轮把 §4.2 的历史执行证据也算进缺失，其余行的当前值以本表为准。"
+  },
+  "unmigrated_paths": {
+    "finding": "F-2（独审 R1，次要）：冻结清单文件自身的 5 条路径仍指向已移除的根。",
+    "measured": {
+      "verbatim_check_from_workspace_root": "10 OK / 5 FAILED（exit 1）",
+      "after_single_tree_remap": "15/15 一致",
+      "remap_rule": "路径前缀 `Narralens-agents/main-integration/` → `Narralens/`；基准是工作区根 /mnt/c/workSpace/videoWorkLine/",
+      "bytes_changed": 0
+    },
+    "decision": "R1 的冻结清单**逐字节不动**（它是已冻结件，MAIN 的冻结清单按摘要引用它）。R2 只**记录**这条路径重映射与实测结果，并让本包自身不再依赖旧前缀。",
+    "r1_packages_still_carrying_the_old_root": {
+      "count": 9,
+      "files": [
+        "docs/process/V2_NL011_EXECUTION_ENTRY_R1/CLOSURE_MANIFEST_CANDIDATE_R1.json",
+        "docs/process/V2_NL011_EXECUTION_ENTRY_R1/entry_ledger_integration.test.mjs",
+        "docs/process/V2_NL011_EXECUTION_ENTRY_R1/source_check_entry.test.mjs",
+        "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/activation_ledger_integration.test.mjs",
+        "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/n_branch_gate.v3.test.mjs",
+        "docs/process/V2_NL011_RUNTIME_WIRING_R1/V2_NL011_RUNTIME_WIRING_RECEIPT_R1.md",
+        "docs/process/V2_NL011_RUNTIME_WIRING_R1/entry_ledger_integration.test.mjs",
+        "docs/process/V2_NL011_RUNTIME_WIRING_R1/source_check_entry.v2.test.mjs",
+        "docs/process/V2_NL011_RUNTIME_WIRING_R1/verify_source_lock.v2.test.mjs"
+      ],
+      "note": "这些是**历史件**，逐字节不动；R2 的用例用自己的单树路径，不再复制旧硬编码。复现 R1 的用例须在**副本**上重指路径（原样跑会因旧根不存在而失败）。"
+    }
+  },
+  "tool_lock": {
+    "historical_tool_lock": {
+      "source": "R7 的 T-01…T-21 身份采集（T-03 = NODE_BIN，T-07 = SHA256SUM_BIN）",
+      "status": "**本轮未采集**；离线验证用的是本机 `node` 与 `sha256sum` 作**替身**",
+      "rule": "**不得**据此声称等于 T-03/T-07 的采集值"
+    },
+    "new_version_tool_lock": {
+      "id": "NL011_VENDOR_ROOT",
+      "value": "<repo>/vendor/openfilm",
+      "purpose": "R7 的 C-3 步使用；R2 显式化为变量，不再隐式依赖旧 checkout 的绝对路径",
+      "submodule_pin": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+      "measured": "初观（2026-12-15 本票实施期间）：git submodule status 显示 `-e70d9d93… vendor/openfilm`，即目录里的字节确实在 pin 上，但该子模块**未在超级项目的模块登记里初始化**（`-` 前缀）；已登记待处置。处置后（MAIN 于 2026-12-15 执行 git submodule init -- vendor/openfilm）：git submodule status 显示` e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3 vendor/openfilm (v0.1.7-3-ge70d9d9)` —— **前缀为空格 = 已登记且与索引一致**；git -C vendor/openfilm rev-parse HEAD 与索引 gitlink（160000 commit e70d9d93…）**同为** e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3，vendor 工作树干净。本票**未改动任何 Git 配置**，该登记由 MAIN 完成。",
+      "note": "与 R1 历史合同的区分：R1 的合同没有这个变量；它是 R2 新增的**新版工具锁**。它不改变 R7 历史，也不构成任何授权。",
+      "state": "已登记且与索引一致（MAIN 处置后实测）"
+    },
+    "vendor_root_not_a_product_lock": "vendor/openfilm 是**被钉住的外部 checkout**；R2 只核对它的 pin，**不**把它的字节纳入 83 行权威集合。"
+  },
+  "authorization_boundaries": {
+    "unchanged": "A-1 → A-2 → A-3 → A-4 → A-5 的顺序、RES-01（G-03）、G-01/G-04/G-05/G-06/G-07/G-08 的产出点、EVID 唯一根与三联规则",
+    "this_contract_grants": "**什么都不授予**：它是一份可被**引用**的替换合同，不是运行授权",
+    "preconditions_before_any_use": [
+      "MAIN 具名签发 RES-01",
+      "MAIN 具名签发 A-1 只读观察授权",
+      "MAIN 冻结本合同（本件）与被点名的组件字节（本件仍是候选）",
+      "MAIN 下发 R2 的冻结清单，供 SRC-00-pre 的包校验使用（在此之前不得执行 SRC-00-pre）",
+      "A-2 产出的 CAND/PREP **已重冻**"
+    ],
+    "h5": "H5 与 Route B 保持未运行、未授权"
+  },
+  "provenance_correction": {
+    "subject": "src/host/agent-driven/.../nl011-v2-materialize-fix-identity.ts 的头注释",
+    "note": "该注释把两个文件的期望值都归给 R4 的受审复核，**覆盖面过宽**：R4 的 source-sha256.txt 列了 materialize-service.ts，却**没有**列 comparison-identity.ts。后者的 87e277d1… 出处是 **R7 §4.3 的只读观察值**（与树字节一致，但那次不是独立复核）。该文件在**冻结的 15 件**内，本票**不改它**；此处的逐文件出处即更正。",
+    "per_file": {
+      "src/host/materialize/materialize-service.ts": "R4 受审复核（NL011_TOOL_PROVENANCE_INTEGRATION_R4/source-sha256.txt，PASS B0/M0/m0）",
+      "src/host/materialize/comparison-identity.ts": "R7 §4.3 的只读观察值 + 树字节一致；**无**独立复核"
+    }
+  },
+  "prohibitions": [
+    "不得以本合同作为运行授权",
+    "不得修改 R7/R8/R9 历史与既有阶段状态",
+    "不得以旧四件的字节签发授权",
+    "不得省略或替换 gate 的合同（gate 自己固定加载并核对）",
+    "不得在 N-GATE 非零时进入 PLAN-BASE",
+    "不得把源码专属测试/记录复制进 CAND 或 PREP 以让校验变绿",
+    "不得在本合同之外的任何载体里复述或改写命令行（命令的唯一来源是本合同的 commands/steps）",
+    "不得把本目录的候选摘要当作冻结摘要使用（冻结清单由 MAIN 另发）",
+    "不得按当前树的值给那 81 行重签摘要（只允许 MAIN 指定的两行变化）",
+    "不得让账本在门失败后继续执行下游步骤（停止规则由 steps[].guard.requires 决定，由消费者实现）",
+    "不得用 echo 之类把账本的总退出码掩盖成 0"
+  ],
+  "ledger": {
+    "single_source_of_commands": "steps[].command —— R1 的 commands 副本已**删除**（命令双源，F-4）。",
+    "run_step": {
+      "source": "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md",
+      "extraction": "逐字抽取 R7 代码块里的 run_step() 函数；**不改 R7**（R7 逐字节不动）",
+      "why": "R7 的 run_step **只 return rc**：它不中止账本。停止规则必须由**消费者**实现，否则门失败后账本照样往下跑。",
+      "consumer": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3/activation_ledger_consumer.mjs（本包内，随包交付）"
+    },
+    "stop_propagation": {
+      "rule": "消费者按 steps[].guard.requires 判定：任一前置步骤的 exit 文件不是 0 ⇒ 该步**不执行**、**不写三联**，该轮标记为失败。",
+      "overall_exit": "消费者的进程退出码 = 首个失败步骤的退出码（非 0）；**不得**用 echo 之类把总退出码掩盖成 0。",
+      "receipt_rule": "被跳过的步骤**没有** exit 文件（不伪造收据）；执行过而失败的步骤有真实 exit 文件。",
+      "main_point": "把停止规则写进 steps 是必要的，但**还不够**：账本消费者必须真的按它停，并且把失败码传出来。"
+    },
+    "same_directory_rule": {
+      "rule": "$PACKAGE_DIR 必须就是 $ENTRY_FILE 与 $GATE_FILE 所在目录：入口只按**精确文件名**从自己所在目录加载合同/模板/验证器；门只按**精确文件名**从自己所在目录加载合同与入口。",
+      "why": "这样校验器覆盖的就是**实际被执行的那一份入口**，而不是某份副本。",
+      "on_violation": "消费者拒绝运行（用法错误），不降级、不改指。"
+    }
+  }
+}

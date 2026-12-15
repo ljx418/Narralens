@@ -1,0 +1,34 @@
+{
+  "scope": "R3 源码候选与激活入口。只冻结本清单列出的字节供独审，不授权任何运行。包内接口名继续使用 R2。",
+  "observed_at": "2026-12-15T18:59:31.864676+08:00",
+  "package": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R3",
+  "files": {
+    "SOURCE_LOCK_ROOT_CONTRACT_R2.json": "95316ce0f7572acdeaaa928d82e80a464b88aa5f4e535b49a2749dfc9429bdf3",
+    "SOURCE_LOCK_TEMPLATE_R2.json": "126a049f803922ee9c1c6b549882fcbf290ccef284d7478b8143397d4f23e3f0",
+    "V2_NL011_RUNTIME_ACTIVATION_CONTRACT_R2.json": "84bc5e2738ce3f91b73c3992cd233d09cc96cec81130b4b6ee831d32f95c8876",
+    "V2_NL011_RUNTIME_ACTIVATION_R2_CANDIDATE.json": "98127177ad9a2c76c9eb66d1aea51c8e5aa4b3539f1f5731148748c004237187",
+    "activation_ledger_consumer.mjs": "0fb95e0b7950f2646e960887ccd77862202e541d19adb3534214df5e475c14dc",
+    "activation_ledger_integration_r2.test.mjs": "c7749fa15c83ed6f02c8995ad7ba8a6cce64dce529b2ff84c91d9789c4eab197",
+    "activation_package_binding.test.mjs": "be063f93505735c3ef6cde0c28a38528626160b517569e4708da3956f51f50c9",
+    "n_branch_gate.v4.mjs": "3e33fe08c8caf611e3cd1771a82fa95255284c99cb5d9eb9857d50864732dcd8",
+    "n_branch_gate.v4.test.mjs": "5c5f0e72867217af18e9fa716559345cf2e9fcf37cdbe11bd5fa82b462a33c12",
+    "source_check_entry.v3.mjs": "5844d90ef86014d163265b5ea8fe3cdd6d3ba49bcdf484c8aa7d4713f1ef5065",
+    "verify_activation_package.v1.mjs": "4a30b3e792a19d248613cae3eab70c58acfa3cce498c39b5a573fd95181b1e16",
+    "verify_source_lock.v2.mjs": "e1739496b56f3a8d01ded411c57c235265546b72d90b7cb879fc58b8ee9b4956"
+  },
+  "dependencies": {
+    "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md": "2acbdae43d8384c0d03116a33091891bf83b464b4da958fb3f858fbf7fd307fb",
+    "docs/process/V2_NL011_MAIN_FREEZE_R1.json": "170cff89d41d2ea4079023b4a48ff4405ffee8b3dcae8aa6a9a75a2da9fe6b26",
+    "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md": "3d01391c460aa2339a1bde158830cde73a8da677f1de7c45a7c1a9bce02cb1df",
+    "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R7.md": "ffeebed41899b30979799f997b737ec67b0be653904ab1d4de40a9d1bc2a2594",
+    "docs/execution/nl-014-consolidated-acceptance/NL011_R7_TOOL_LOCK_TEMPLATE.json": "127885170a97dd08292e2bcb76cde02cee9cb14f4d45da14483a7813ff1d84f6",
+    "docs/process/V2_NL011_MAIN_FREEZE_R2.json": "c72af5bc38b0a62388905d59502fcaf9998dc236baeed302a6843e9cca075187",
+    "docs/process/V2_NL011_E1_RESULT_R4.json": "e7ee1aeaa6ecaf2223cd58daa98d1bfd8ce674f26a58ea1b6dce229dfe1ad990",
+    "docs/process/V2_NL011_G02_INDEPENDENT_DECISION.md": "a12217c56af2d8c2f535e242bed8972a4c58af8571aa19d7c3d481a89191d702",
+    "docs/process/V2_NL011_ENV_REVIEW_R4.md": "4e8cb63f62df3a02f2e74a1d31848f887491cbab75394f4539c8d5853422ed4d",
+    "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+    "src/host/render/openfilm-render-pin.json": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+    "tests/agent-driven/media/native-preview-tool-identity.test.ts": "7ffb6a0fad3333fc52e4ed956d04ee34684c7517aeda10087a600926d9dd4969"
+  },
+  "source_base": "f0ba31c"
+}

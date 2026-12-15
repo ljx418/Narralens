@@ -1,0 +1,1971 @@
+{
+  "format": "narralens.nl012.nl011-source-lock-root-contract@2",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION",
+  "purpose": "R3 沿用 R2 文件接口，仅调整三条来源。",
+  "produced_by": {
+    "role": "Codex MAIN",
+    "base": "f0ba31c",
+    "implementation": "ctx_bf62a895f7d1",
+    "reason": "第四轮 H5 原生工具缺 Chromium，精确补认 Playwright chrome-headless-shell，未改判据。"
+  },
+  "parent": {
+    "path": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R2/SOURCE_LOCK_ROOT_CONTRACT_R2.json",
+    "sha256": "22b8144f73d51e9acf105576184d38c9cdb11689ba0590370e08af6176df9f18"
+  },
+  "delta": {
+    "designated_digests": {
+      "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+      "src/host/render/openfilm-render-pin.json": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+      "tests/agent-driven/media/native-preview-tool-identity.test.ts": "7ffb6a0fad3333fc52e4ed956d04ee34684c7517aeda10087a600926d9dd4969"
+    },
+    "rows_unchanged": 80,
+    "edges_unchanged": 50
+  },
+  "copy_scope": {
+    "checkout": {
+      "authority": "集成树本身",
+      "paths": [
+        "(the whole tree)"
+      ],
+      "note": "受审的全部 83 项都在这一根；全量绑定在这一根成立"
+    },
+    "cand": {
+      "authority": "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-build.mjs :: COPY_PATHS",
+      "paths": [
+        "src",
+        "contracts",
+        "tools",
+        "fixtures",
+        "tests/fixtures",
+        "docs/agent-driven-v1/cp-a0",
+        "package.json",
+        "tsconfig.json",
+        "pnpm-lock.yaml"
+      ],
+      "plus_materialized": [
+        "node_modules/react/README.md"
+      ],
+      "note": "候选只复制这些目录/文件，并**物化**依赖树；它不复制 lane 目录与源码专属测试"
+    },
+    "prep": {
+      "authority": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts :: COPY_PATHS + LANE_RUNTIME_FILES",
+      "paths": [
+        "src",
+        "contracts",
+        "tools",
+        "fixtures",
+        "tests/fixtures",
+        "docs/agent-driven-v1/cp-a0"
+      ],
+      "lane_runtime_files": [
+        "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-claim-observer.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-preview-receipts.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-preview-selection.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-project-ledger.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-host.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-modules.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-modules.d.mts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-owned-roots.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-owned-roots.d.mts",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-build.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-capture.mjs",
+        "docs/execution/nl-011-queue-recovery/tsconfig.driver.json",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e03-start-classic.sh",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e04-facts.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e05-materialize.mjs",
+        "docs/execution/nl-011-queue-recovery/nl011-re-e07-stop.sh",
+        "docs/execution/nl-011-queue-recovery/nl011-v2run-start-classic-host.sh",
+        "docs/execution/nl-011-queue-recovery/nl011-v2run-start-v2-runtime.sh",
+        "tests/fixtures/fake-runner.mjs",
+        "package.json",
+        "pnpm-lock.yaml",
+        "tsconfig.json"
+      ],
+      "plus_materialized": [
+        "node_modules/react/README.md"
+      ],
+      "note": "PREP 复制这些目录**加上** LANE_RUNTIME_FILES（= REQUIRED_CLOSURE_FILES），并物化依赖树"
+    }
+  },
+  "roots": {
+    "checkout": [
+      "contracts/agent-driven-a.v2.source-manifest.json",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-build.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-capture.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-closure-mutations.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-modules.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-original-roots-guard.sh",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-prep-coherence.py",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-preview-selection.ts",
+      "docs/execution/nl-011-queue-recovery/round11-evidence/SHA256SUMS.txt",
+      "docs/execution/nl-011-queue-recovery/round11-evidence/make-scope-snapshot-window.py",
+      "docs/execution/nl-011-queue-recovery/round11-evidence/make-scope-snapshot.py",
+      "docs/execution/nl-011-queue-recovery/round9-evidence/readback.mjs",
+      "node_modules/react/README.md",
+      "pnpm-lock.yaml",
+      "src/app/agent-workbench-client.ts",
+      "src/app/observation/index.ts",
+      "src/contracts/agent-driven-types.ts",
+      "src/contracts/prepared-preview.ts",
+      "src/contracts/wave2-types.ts",
+      "src/host/agent-driven/agent-schema.ts",
+      "src/host/agent-driven/created-preview-bindings.ts",
+      "src/host/agent-driven/created-preview-receipts.ts",
+      "src/host/agent-driven/created-preview-worker.ts",
+      "src/host/agent-driven/created-render-processor.ts",
+      "src/host/agent-driven/created-source-ports.ts",
+      "src/host/agent-driven/creation-application.ts",
+      "src/host/agent-driven/local-media-probe.ts",
+      "src/host/agent-driven/nl013-feedback-store.ts",
+      "src/host/agent-driven/personal-capabilities.ts",
+      "src/host/agent-driven/prepared-draft-verifier.ts",
+      "src/host/agent-driven/product-sqlite-repository.ts",
+      "src/host/agent-driven/research-template-v2-identity.ts",
+      "src/host/agent-driven/research-template-v2-schema.ts",
+      "src/host/delivery/qc.ts",
+      "src/host/m5/isolated-studio.ts",
+      "src/host/m5/openfilm-studio-child.mjs",
+      "src/host/materialize/binding-service.ts",
+      "src/host/materialize/comparison-identity.ts",
+      "src/host/materialize/derived-artifact-store.ts",
+      "src/host/materialize/materialization-store.ts",
+      "src/host/materialize/materialize-service.ts",
+      "src/host/materialize/proxy-renderer.ts",
+      "src/host/media-admission.ts",
+      "src/host/media/project-cover-candidate-read.ts",
+      "src/host/media/project-cover-candidate.ts",
+      "src/host/persistent-job-store.ts",
+      "src/host/preflight/preflight.ts",
+      "src/host/projects/asset-inventory-port.ts",
+      "src/host/projects/migrated-asset-ledger.ts",
+      "src/host/projects/project-creation-service.ts",
+      "src/host/projects/revision-store.ts",
+      "src/host/projects/sqlite-startup-seam.ts",
+      "src/host/render/assembly-ports.ts",
+      "src/host/render/committed-render-phases.ts",
+      "src/host/render/media-process-policy.mjs",
+      "src/host/render/native-draft-assembler.ts",
+      "src/host/render/native-render-checkpoints.mjs",
+      "src/host/render/native-renderer.ts",
+      "src/host/render/openfilm-render-pin.json",
+      "src/host/render/openfilm-render-worker.mjs",
+      "src/host/render/ports.ts",
+      "src/host/render/preview-prepared-source.ts",
+      "src/host/render/render-profile.ts",
+      "src/host/render/render-snapshot.ts",
+      "src/host/render/upstream-pin.ts",
+      "src/host/server.ts",
+      "tests/agent-driven/integration/research-template-v2-schema.test.ts",
+      "tests/agent-driven/media/native-preview-tool-identity.test.ts",
+      "tests/agent-driven/media/offline-guard.test.ts",
+      "tests/fixtures/fake-runner.mjs",
+      "tests/wave2/m3/lease-and-recovery.test.ts",
+      "tests/wave2/m3/materialization-store.test.ts",
+      "tests/wave2/m3/materialize-service.test.ts",
+      "tests/wave2/m3/nl011-proxy-identity.contract.test.ts",
+      "tests/wave2/m3/nl011-v2-preview-selection.contract.test.ts",
+      "tests/wave2/m3/nl011-v2-renderer-identity-verdict.contract.test.ts",
+      "tests/wave2/m4a/harness.ts"
+    ],
+    "cand": [
+      "contracts/agent-driven-a.v2.source-manifest.json",
+      "node_modules/react/README.md",
+      "pnpm-lock.yaml",
+      "src/app/agent-workbench-client.ts",
+      "src/app/observation/index.ts",
+      "src/contracts/agent-driven-types.ts",
+      "src/contracts/prepared-preview.ts",
+      "src/contracts/wave2-types.ts",
+      "src/host/agent-driven/agent-schema.ts",
+      "src/host/agent-driven/created-preview-bindings.ts",
+      "src/host/agent-driven/created-preview-receipts.ts",
+      "src/host/agent-driven/created-preview-worker.ts",
+      "src/host/agent-driven/created-render-processor.ts",
+      "src/host/agent-driven/created-source-ports.ts",
+      "src/host/agent-driven/creation-application.ts",
+      "src/host/agent-driven/local-media-probe.ts",
+      "src/host/agent-driven/nl013-feedback-store.ts",
+      "src/host/agent-driven/personal-capabilities.ts",
+      "src/host/agent-driven/prepared-draft-verifier.ts",
+      "src/host/agent-driven/product-sqlite-repository.ts",
+      "src/host/agent-driven/research-template-v2-identity.ts",
+      "src/host/agent-driven/research-template-v2-schema.ts",
+      "src/host/delivery/qc.ts",
+      "src/host/m5/isolated-studio.ts",
+      "src/host/m5/openfilm-studio-child.mjs",
+      "src/host/materialize/binding-service.ts",
+      "src/host/materialize/comparison-identity.ts",
+      "src/host/materialize/derived-artifact-store.ts",
+      "src/host/materialize/materialization-store.ts",
+      "src/host/materialize/materialize-service.ts",
+      "src/host/materialize/proxy-renderer.ts",
+      "src/host/media-admission.ts",
+      "src/host/media/project-cover-candidate-read.ts",
+      "src/host/media/project-cover-candidate.ts",
+      "src/host/persistent-job-store.ts",
+      "src/host/preflight/preflight.ts",
+      "src/host/projects/asset-inventory-port.ts",
+      "src/host/projects/migrated-asset-ledger.ts",
+      "src/host/projects/project-creation-service.ts",
+      "src/host/projects/revision-store.ts",
+      "src/host/projects/sqlite-startup-seam.ts",
+      "src/host/render/assembly-ports.ts",
+      "src/host/render/committed-render-phases.ts",
+      "src/host/render/media-process-policy.mjs",
+      "src/host/render/native-draft-assembler.ts",
+      "src/host/render/native-render-checkpoints.mjs",
+      "src/host/render/native-renderer.ts",
+      "src/host/render/openfilm-render-pin.json",
+      "src/host/render/openfilm-render-worker.mjs",
+      "src/host/render/ports.ts",
+      "src/host/render/preview-prepared-source.ts",
+      "src/host/render/render-profile.ts",
+      "src/host/render/render-snapshot.ts",
+      "src/host/render/upstream-pin.ts",
+      "src/host/server.ts",
+      "tests/fixtures/fake-runner.mjs"
+    ],
+    "prep": [
+      "contracts/agent-driven-a.v2.source-manifest.json",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-build.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-capture.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-modules.mjs",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+      "docs/execution/nl-011-queue-recovery/nl011-v2-preview-selection.ts",
+      "node_modules/react/README.md",
+      "pnpm-lock.yaml",
+      "src/app/agent-workbench-client.ts",
+      "src/app/observation/index.ts",
+      "src/contracts/agent-driven-types.ts",
+      "src/contracts/prepared-preview.ts",
+      "src/contracts/wave2-types.ts",
+      "src/host/agent-driven/agent-schema.ts",
+      "src/host/agent-driven/created-preview-bindings.ts",
+      "src/host/agent-driven/created-preview-receipts.ts",
+      "src/host/agent-driven/created-preview-worker.ts",
+      "src/host/agent-driven/created-render-processor.ts",
+      "src/host/agent-driven/created-source-ports.ts",
+      "src/host/agent-driven/creation-application.ts",
+      "src/host/agent-driven/local-media-probe.ts",
+      "src/host/agent-driven/nl013-feedback-store.ts",
+      "src/host/agent-driven/personal-capabilities.ts",
+      "src/host/agent-driven/prepared-draft-verifier.ts",
+      "src/host/agent-driven/product-sqlite-repository.ts",
+      "src/host/agent-driven/research-template-v2-identity.ts",
+      "src/host/agent-driven/research-template-v2-schema.ts",
+      "src/host/delivery/qc.ts",
+      "src/host/m5/isolated-studio.ts",
+      "src/host/m5/openfilm-studio-child.mjs",
+      "src/host/materialize/binding-service.ts",
+      "src/host/materialize/comparison-identity.ts",
+      "src/host/materialize/derived-artifact-store.ts",
+      "src/host/materialize/materialization-store.ts",
+      "src/host/materialize/materialize-service.ts",
+      "src/host/materialize/proxy-renderer.ts",
+      "src/host/media-admission.ts",
+      "src/host/media/project-cover-candidate-read.ts",
+      "src/host/media/project-cover-candidate.ts",
+      "src/host/persistent-job-store.ts",
+      "src/host/preflight/preflight.ts",
+      "src/host/projects/asset-inventory-port.ts",
+      "src/host/projects/migrated-asset-ledger.ts",
+      "src/host/projects/project-creation-service.ts",
+      "src/host/projects/revision-store.ts",
+      "src/host/projects/sqlite-startup-seam.ts",
+      "src/host/render/assembly-ports.ts",
+      "src/host/render/committed-render-phases.ts",
+      "src/host/render/media-process-policy.mjs",
+      "src/host/render/native-draft-assembler.ts",
+      "src/host/render/native-render-checkpoints.mjs",
+      "src/host/render/native-renderer.ts",
+      "src/host/render/openfilm-render-pin.json",
+      "src/host/render/openfilm-render-worker.mjs",
+      "src/host/render/ports.ts",
+      "src/host/render/preview-prepared-source.ts",
+      "src/host/render/render-profile.ts",
+      "src/host/render/render-snapshot.ts",
+      "src/host/render/upstream-pin.ts",
+      "src/host/server.ts",
+      "tests/fixtures/fake-runner.mjs"
+    ]
+  },
+  "root_sizes": {
+    "checkout": 83,
+    "cand": 56,
+    "prep": 66
+  },
+  "rows": [
+    {
+      "path": "contracts/agent-driven-a.v2.source-manifest.json",
+      "sha256": "d1de058c3ec585f8446717108f4a0678e19d160f7286c517b2ccf65ebb8882db",
+      "role": "已发布清单：77 个成员与各自摘要、闭包元数据、identity_sha256",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "generator-check",
+      "provenance_ref": "V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-build.mjs",
+      "sha256": "577f14dc504c8c3922a1fc7927dceefee9bae12b0d7834fa69a5ca5c22184d87",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-candidate-capture.mjs",
+      "sha256": "a4aac303de1ecf75dad80f50dfe8881eb6ea91484a40342b70a80b894bbb0fcf",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-closure-mutations.mjs",
+      "sha256": "0dfc18dce8c2b1a331c7c1c72a17d94ce69f93e31f950e2864bf15502d1cbf7f",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts",
+      "sha256": "372d103a02525ac455ebbe1bb4ba71868f1c62f44519ae901cab64ff848497d0",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "changed-by-this-ticket-pending-independent-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "本票改动：字节随本票更新，尚未由独立复核冻结",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-isolated-modules.mjs",
+      "sha256": "5726bcf3ca3661eead78d574545a26c4c7e0472e654ca1646a7973c22d8d5880",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts",
+      "sha256": "c61bfca5152c2b773b0a0db0011f7de78b5082f9239cf8319ad27d8c13be8b0d",
+      "role": "共享的经典物化修复身份权威：prepare 与 driver 都静态 import 它，两处不再各写一份期望",
+      "provenance_class": "locked-by-this-ticket-pending-independent-review",
+      "verification_boundary": "static-source + contract-test",
+      "provenance_ref": "本票新增：被两条真实的静态 import 边指向；PREP 的复制名单已含它",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "sha256": "b12789db067f55ad9c99c7089632521f428c5a08ffd1511efbf215e56c0e6664",
+      "role": "轮次 driver：执行期读账本、跑七步、判 verdict、写 summary.json、给退出码",
+      "provenance_class": "changed-by-this-ticket-pending-independent-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "本票改动：字节随本票更新，尚未由独立复核冻结",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-guards.ts",
+      "sha256": "3abc22d521f978cc699d78fe954b4038c516b385fd39227a801d7b029df1c2ca",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts",
+      "sha256": "fd10c6a9b24458da8dc71cb1bf00d862013337e9136a02af7c496de00ae60fbe",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "changed-by-this-ticket-pending-independent-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "本票改动：字节随本票更新，尚未由独立复核冻结",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+      "sha256": "98c108e7455bd30619d5de3849e7672d03e9a317a1e11b933ad40b04a9a08853",
+      "role": "两条腿的判据与本轮汇总（纯函数）",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test + static-source",
+      "provenance_ref": "V2_NL011_VERDICT_REPAIR_INDEPENDENT_REVIEW_R2.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-original-roots-guard.sh",
+      "sha256": "0d14c6d2b829bbab3bbe21d2b1b467b2c09e3f65b6237ee6e399a74edbff48cd",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-prep-coherence.py",
+      "sha256": "d301ff9bd4a165a2959c9fd5aaa572483f5578ea8fd26726b6385d03e86664ce",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-preview-selection.ts",
+      "sha256": "95fc4453c27307d434dd0dc2dd062efb258e1f871c0f23639708154cc3f77411",
+      "role": "多任务下按本轮 task 选预览（只读快照）",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test + static-source",
+      "provenance_ref": "V2_NL011_PREVIEW_SELECTION_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "prep"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round11-evidence/SHA256SUMS.txt",
+      "sha256": "590e57ab206ed796bb854b67f5a8530f08b1f017b36d7db98506f379784057e8",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round11-evidence/make-scope-snapshot-window.py",
+      "sha256": "971540cd5c520793d03aecf3bbd60f70be46110578d1fc7fb05f1a531310a7c6",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round11-evidence/make-scope-snapshot.py",
+      "sha256": "5f7f78013608511599947ee2cde158fbc04b84863bd8c1405d23dd3cd05c5033",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round9-evidence/readback.mjs",
+      "sha256": "35879de75b9fe9c7100bb225ebda2c22c9814e484557e309ad8007021dbbed61",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "node_modules/react/README.md",
+      "sha256": "faf7a5814bedadb9ecabcb8cf727a3477696bb0d3a5b57d5433110aa6094b85e",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "0947234e178cae4187627294426f212b7158fec62a7d7b97f931f686bd71894c",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/app/agent-workbench-client.ts",
+      "sha256": "3ea1ccf8547c7325c923008e47348cea998e5fbd084fa9235b8fee204cfd8435",
+      "role": "产品侧收据消费",
+      "provenance_class": "observed-documentary-only",
+      "verification_boundary": "static-source",
+      "provenance_ref": "MAIN documentary only",
+      "axis": "E_unlocked_production_consumers",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/app/observation/index.ts",
+      "sha256": "17fcab08165be29afaced7f9fb57244457646c1ff28c856a9398ceadd6d522e7",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/contracts/agent-driven-types.ts",
+      "sha256": "6ddb1ba251c4014822170f0b0d2981d7afb50617e38061ce6e8f81fa1528dfc5",
+      "role": "公共 DTO（agent-driven）",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + generator-check",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/contracts/prepared-preview.ts",
+      "sha256": "8a6be7708af53f034e9a4fc2ae253389364f16e75bb434b63b8f4f495f84f238",
+      "role": "预览收据合同与只读身份状态校验",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + generator-check",
+      "provenance_ref": "V2_NL011_NATIVE_PROVENANCE_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/contracts/wave2-types.ts",
+      "sha256": "969c10228729156c273c43a29762f7c127b2af9fe01c0127bc821a9e84876976",
+      "role": "公共 DTO（wave2）",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/agent-schema.ts",
+      "sha256": "ed12afe8e3d9e8db82c897821ad6015070225df3205f33e531bded633a7a6821",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/created-preview-bindings.ts",
+      "sha256": "2109d7b60dcfb4036cf3696ce68b5f2d604d9e8d399de54df68be58e9bb7a6a9",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/created-preview-receipts.ts",
+      "sha256": "882d6d3d885971816b8cb17b03385197e953d67f6c1150d2d85e6e67e9f24c6d",
+      "role": "收据读写：写路径与读路径都校验身份状态",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_NATIVE_PROVENANCE_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/created-preview-worker.ts",
+      "sha256": "e65d51c7cbe1e66da33a4d77de9f4a1cbe3ef607be7749ab8aceb925c46d2f72",
+      "role": "预览 worker：enqueue 预览作业并驱动预览服务",
+      "provenance_class": "observed-documentary-only",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "MAIN documentary only",
+      "axis": "E_unlocked_production_consumers",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/created-render-processor.ts",
+      "sha256": "0885a8c797eea5d1afe13a33063d5c9c31ec0987e27047b36dff360d1d4ae167",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/created-source-ports.ts",
+      "sha256": "ce5ecee5dd2d46e1f333d4337209fd1ae01ca011eb04ea9f0040e22296af12e0",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/creation-application.ts",
+      "sha256": "050ee42b29e501bdc1ac7598b83dbd5d1d13bcdca305808e3076c864e97d8991",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/local-media-probe.ts",
+      "sha256": "f2b0c7492161c5e6c564bc5a9d2b21b206e603e74010bebf1ccb17b27560cd68",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/nl013-feedback-store.ts",
+      "sha256": "73fbc32b5d444e0a3bc9ae8a2993fb9ae2ff89ed21ce8213d4f8173228ad27cb",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/personal-capabilities.ts",
+      "sha256": "0f78d0645a5a9a3cbadc47444815ad63d570807b78ba44775e4d27edd5ebef6a",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/prepared-draft-verifier.ts",
+      "sha256": "7161d69e458fd92cb948049745d1156a9d13239df0e81b09ff05b3a6f58d2c07",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/product-sqlite-repository.ts",
+      "sha256": "d2233cae1669f42f3236cb793c7f4a2864bb9d2fc467be2bb56531cef09f9226",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/research-template-v2-identity.ts",
+      "sha256": "a6af8752a499d3b95d578450d175d7bb57644d7ecaf80bae2b19631aced0575c",
+      "role": "v2 迁移控制实现的身份：覆盖集、算法、pin 槽、已发布历史身份登记项",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "generator-check + contract-test",
+      "provenance_ref": "V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/agent-driven/research-template-v2-schema.ts",
+      "sha256": "7ef90b5558a5ccc0409caaa0c696aa300b1a4e7f962a70dacba045f79008934d",
+      "role": "v2 迁移与链校验：26 项检查，收据身份按已发布集合判定",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "generator-check + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/delivery/qc.ts",
+      "sha256": "4bfe3e90c7adc4b686427473a99f477842e7f6e3ad4ea85fdf63163f456a5a13",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/m5/isolated-studio.ts",
+      "sha256": "c6dfec0581682284c5d50787d10d89b637dbcfe84755f617613404c0efa21c48",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/m5/openfilm-studio-child.mjs",
+      "sha256": "8eea0873122ac262f5de41ca62bc133a8f31c7b3e2bdd214ce819ad420f1e74c",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/materialize/binding-service.ts",
+      "sha256": "4e1930dd60ea786d1d7461da0a192c9d431a42bb9c27797e725a7f977f0c5338",
+      "role": "绑定服务",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/materialize/comparison-identity.ts",
+      "sha256": "87e277d1d7699e15fdfa6b622dac581b66c35326bf1d182057f03b3b31767775",
+      "role": "比较身份",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/materialize/derived-artifact-store.ts",
+      "sha256": "be449c128b87fd4e03f539f064be6a685713d9e1283d646825b5b4df30203278",
+      "role": "派生产物存储（proxy 落盘位置）",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/materialize/materialization-store.ts",
+      "sha256": "31c8c11c1ba863d72c43c89033ae195b4ff989db5926af5a1381a47fefebc282",
+      "role": "物化行存储：proxy_json/tool_json 同一 UPDATE、状态判定与旧 ready 撤回",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_PROXY_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/materialize/materialize-service.ts",
+      "sha256": "4b31ed0ae5a729a9bba8f6f47db77dff567ab2a5106c2c2b3962b4c04a440248",
+      "role": "物化编排：把 rendered.proxy/rendered.tool 交给 store",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "NL011_TOOL_PROVENANCE_INTEGRATION_R4/INDEPENDENT_REVIEW.md",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/materialize/proxy-renderer.ts",
+      "sha256": "3b4f0268aca3c2e4ae0f7fdc0c5e7a98c8b479710a800ec4e0704cda402e9037",
+      "role": "代理渲染器：解析一次 ffmpeg 绝对路径、编码与取版本同路径、收尾复核",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_PROXY_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/media-admission.ts",
+      "sha256": "499e75d1c94aecfacddeb826a1b13f68806793436c1b39347d21658f9856cefc",
+      "role": "媒体资源种类常量（MEDIA_RESOURCE_KINDS）",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + generator-check",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/media/project-cover-candidate-read.ts",
+      "sha256": "2adef8ce452db9fec754b00dec445238b69f7f99392847e9a274445a38e8b47d",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/media/project-cover-candidate.ts",
+      "sha256": "a7c789abcfa185ef71f0a93c2386c0dd986a2ea322f254f11343147cdd448abd",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/persistent-job-store.ts",
+      "sha256": "16ff80c1aa33148faf3b6e73d2c6ddbe3711345c69b0973a3b51e66e491a86bb",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/preflight/preflight.ts",
+      "sha256": "6e0149b56b8004065a86aff8fa163de608a102bceec88ea6a82c77910553cbfc",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/projects/asset-inventory-port.ts",
+      "sha256": "25a1c17a319f067195f2d17035b10ee865961db46b4d7bd4be5bca93a2da2ea7",
+      "role": "资产清单端口",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/projects/migrated-asset-ledger.ts",
+      "sha256": "67cf33e938ad98c3a995ae02759d6f1fd82e1110775a6da1c3e6710916e814f9",
+      "role": "已迁移资产账本",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/projects/project-creation-service.ts",
+      "sha256": "2c2e81942adf16a34bee13f168c34aa68ce99b7ca80c0ec66a17b5fbeb8920a0",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/projects/revision-store.ts",
+      "sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae",
+      "role": "修订库：容量默认消费方 MEDIA_ADMISSION_DEFAULT_CAPACITY",
+      "provenance_class": "observed-documentary-only",
+      "verification_boundary": "static-source + generator-check",
+      "provenance_ref": "MAIN documentary only",
+      "axis": "E_unlocked_production_consumers",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/projects/sqlite-startup-seam.ts",
+      "sha256": "b418a2f5a2c19958c8c48a7debd77aa486c5b94cd14ade7dfb16b64c90eb6a5a",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/assembly-ports.ts",
+      "sha256": "5c9ed81cc56bee66e1400aef5498f7ffd11d1394508ef42f52b5016f8a450a38",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/committed-render-phases.ts",
+      "sha256": "b06ad4a5e31dd6015387822f785994fb780f2f0a6143626cbc5bc4d828921e83",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/media-process-policy.mjs",
+      "sha256": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+      "role": "进程策略：启动前捕获工具身份、成功才登记、收尾真重读",
+      "provenance_class": "candidate-pending-review",
+      "verification_boundary": "static-source + contract-test + generator-check",
+      "provenance_ref": "V2_NL011_E1_RESULT_R4.json",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": true,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/native-draft-assembler.ts",
+      "sha256": "04fe54067b37a06f0d0883b034350cb8636b5bd16edecc2af342334fdd22fff8",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/native-render-checkpoints.mjs",
+      "sha256": "7bc464aebb198c79a00f8a984b786d4687aadcca2564d0864c34b557d2308c5b",
+      "role": "checkpoint 身份与缓存键模块（缓存命中即无浏览器启动）",
+      "provenance_class": "observed-documentary-only",
+      "verification_boundary": "static-source + pin-recorded-sha",
+      "provenance_ref": "MAIN documentary only",
+      "axis": "E_unlocked_production_consumers",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/native-renderer.ts",
+      "sha256": "31f1dba71f0fe9d6ec1cfedb9aa17c4411aa0c010ea0372756b797ea053e2b1d",
+      "role": "原生渲染器：解析并暴露 worker 报的工具列表",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_NATIVE_PROVENANCE_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/openfilm-render-pin.json",
+      "sha256": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+      "role": "渲染 pin：worker 与 5 个 guard 模块的 SHA",
+      "provenance_class": "candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "V2_NL011_E1_RESULT_R4.json",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/openfilm-render-worker.mjs",
+      "sha256": "69ac9350d390ee0714250b850fb2ce7ab4263b65cb9e6862f823a2bd130db721",
+      "role": "渲染 worker：汇总响应时附上实际启动的工具身份",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_NATIVE_PROVENANCE_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/ports.ts",
+      "sha256": "7d5437a1a58febc3cab0aaad6993109eed7c2ec2ced87082f0d9f9b8e05802fa",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/preview-prepared-source.ts",
+      "sha256": "040b36b9ed489037189107a65b23a77c05b2cd384d7537cca638b88dc6477c30",
+      "role": "预览服务：把工具身份绑定到本收据的 preview part",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "static-source + contract-test + acceptance-window-required",
+      "provenance_ref": "V2_NL011_NATIVE_PROVENANCE_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/render-profile.ts",
+      "sha256": "dc7c02f08bf8e6955943a573f3755d55c905be48a790e50fd02519c130d9553b",
+      "role": "渲染 profile",
+      "provenance_class": "observed-documentary-only",
+      "verification_boundary": "static-source",
+      "provenance_ref": "MAIN documentary only",
+      "axis": "E_unlocked_production_consumers",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/render-snapshot.ts",
+      "sha256": "51df8e9b7a25ec6a0277d7fe833c8922ebaa278cf1b1a27a16576a83ab6269db",
+      "role": "闭包成员：被一条已核实的消费边指向",
+      "provenance_class": "locked-by-this-candidate-pending-review",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "闭包新增：被一条已核实的消费边指向，但尚无独审冻结",
+      "axis": "E_closure_consumers_verified",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/render/upstream-pin.ts",
+      "sha256": "1272c30b91b7d67b26fe42f1ba643f1d0188d90f194f8165dfd912c03e50c4b0",
+      "role": "上游 pin 校验",
+      "provenance_class": "observed-documentary-only",
+      "verification_boundary": "static-source",
+      "provenance_ref": "MAIN documentary only",
+      "axis": "E_unlocked_production_consumers",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "src/host/server.ts",
+      "sha256": "b93d8c25db0611aae6f64fe9ca030b98aa37c7a67e476702063b9a0af686777d",
+      "role": "Host 组合与路由",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "D_r7_production_facts_not_review_frozen",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "tests/agent-driven/integration/research-template-v2-schema.test.ts",
+      "sha256": "ccb0b1b23f79fc97a74eb4faf6816b956f8ac3ee0650bcac0058c4544ac512ab",
+      "role": "v2 迁移链、旧库兼容与登记项自证的用例",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test",
+      "provenance_ref": "V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/agent-driven/media/native-preview-tool-identity.test.ts",
+      "sha256": "7ffb6a0fad3333fc52e4ed956d04ee34684c7517aeda10087a600926d9dd4969",
+      "role": "原生身份捕获/登记/重读与收据合同的离线用例",
+      "provenance_class": "candidate-pending-review",
+      "verification_boundary": "contract-test",
+      "provenance_ref": "V2_NL011_E1_RESULT_R4.json",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/agent-driven/media/offline-guard.test.ts",
+      "sha256": "8bcd22fcd99c71528de544cc7cbcfb0f0b2b952540a09c624bdb110efe8065cd",
+      "role": "离线守卫与 pin 一致性的断言",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test",
+      "provenance_ref": "V2_NL011_MIGRATION_IDENTITY_COMPAT_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/fixtures/fake-runner.mjs",
+      "sha256": "db4852eca0f904ce8c52d2fee1a89ecf6f71b1c62a56095a9bc011fb01670224",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout",
+        "cand",
+        "prep"
+      ]
+    },
+    {
+      "path": "tests/wave2/m3/lease-and-recovery.test.ts",
+      "sha256": "40cec26378de1b276e9b11522887d3454563c5aab8bfbfd836f92de48b19b408",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/wave2/m3/materialization-store.test.ts",
+      "sha256": "bf16b2067e2b31060eadcd573f7d9a6abfa4fa114207f1fb2c5af3083d27a1ef",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/wave2/m3/materialize-service.test.ts",
+      "sha256": "164720b6f4f8e298d956f6b9f041982b982cda13638b4664c27f17d89a863d65",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/wave2/m3/nl011-proxy-identity.contract.test.ts",
+      "sha256": "0a1c2ecb1184146a23272d31316d562ab8976429a4eb8225ea5a7d3f23b734b4",
+      "role": "代理身份解析与成对落盘的合同用例",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test",
+      "provenance_ref": "V2_NL011_PROXY_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/wave2/m3/nl011-v2-preview-selection.contract.test.ts",
+      "sha256": "8f657c6af5b289063daf807189de6e1bb4b6aabc29e3bd8b39a560e02754cd4c",
+      "role": "预览选择的合同用例",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test",
+      "provenance_ref": "V2_NL011_PREVIEW_SELECTION_INDEPENDENT_REVIEW_R1.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/wave2/m3/nl011-v2-renderer-identity-verdict.contract.test.ts",
+      "sha256": "8792930072fb931c5c89e9d7d7df6fa2a224a5d83f26049d6ab3a20248b113a8",
+      "role": "判据极性与汇总/退出码的合同用例",
+      "provenance_class": "reviewed-independent",
+      "verification_boundary": "contract-test",
+      "provenance_ref": "V2_NL011_VERDICT_REPAIR_INDEPENDENT_REVIEW_R2.md",
+      "axis": "B_renderer_identity_and_criteria_chain",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    },
+    {
+      "path": "tests/wave2/m4a/harness.ts",
+      "sha256": "d5b817cf257b299ed4be790c1c639271a70e0a0081fcd030ab631e975ce80808",
+      "role": "R7 §4.1 接受工具",
+      "provenance_class": "observed-lock-row",
+      "verification_boundary": "static-source + acceptance-window-required",
+      "provenance_ref": "R9 source-lock observation (2026-12-12)",
+      "axis": "C_acceptance_tooling_and_build_identity",
+      "in_v2_identity_closure": false,
+      "expected_roots": [
+        "checkout"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "consumer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "producer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-verdicts.ts",
+      "evidence": "nl011-v2-materialize-host-verdicts.js",
+      "kind": "import",
+      "why": "判据与汇总：两条腿的 verdict、失败理由与退出码由这里产出"
+    },
+    {
+      "consumer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "producer": "docs/execution/nl-011-queue-recovery/nl011-v2-preview-selection.ts",
+      "evidence": "nl011-v2-preview-selection.js",
+      "kind": "import",
+      "why": "预览选择：按本轮 task 锚定唯一预览，产出 previewJobId"
+    },
+    {
+      "consumer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "producer": "src/host/materialize/materialization-store.ts",
+      "evidence": "FROM materialization WHERE materialization_id=?",
+      "kind": "data",
+      "why": "代理腿读取：同一行的 tool_json 与 proxy_json"
+    },
+    {
+      "consumer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "producer": "src/host/agent-driven/created-preview-receipts.ts",
+      "evidence": "FROM created_preview_receipt WHERE prepared_source_id=?",
+      "kind": "data",
+      "why": "原生腿读取：预览收据的 renderer_identity 与产物摘要"
+    },
+    {
+      "consumer": "src/host/materialize/materialize-service.ts",
+      "producer": "src/host/materialize/materialization-store.ts",
+      "evidence": "materialization-store.js",
+      "kind": "import",
+      "why": "落盘传递点：setProxyAndTool(proxy, tool) 同一事务写两列"
+    },
+    {
+      "consumer": "src/host/materialize/materialize-service.ts",
+      "producer": "src/host/materialize/proxy-renderer.ts",
+      "evidence": "proxy-renderer.js",
+      "kind": "import",
+      "why": "代理渲染器产出 proxy 与 tool（含 binary 对）"
+    },
+    {
+      "consumer": "src/host/materialize/proxy-renderer.ts",
+      "producer": "src/host/materialize/derived-artifact-store.ts",
+      "evidence": "derived-artifact-store.js",
+      "kind": "import",
+      "why": "代理字节落盘位置"
+    },
+    {
+      "consumer": "src/host/render/openfilm-render-worker.mjs",
+      "producer": "src/host/render/media-process-policy.mjs",
+      "evidence": "media-process-policy.mjs",
+      "kind": "import",
+      "why": "进程策略：启动前捕获、成功登记、收尾真重读"
+    },
+    {
+      "consumer": "src/host/render/openfilm-render-worker.mjs",
+      "producer": "src/host/render/openfilm-render-pin.json",
+      "evidence": "openfilm-render-pin.json",
+      "kind": "file-read",
+      "why": "渲染 pin：worker 与 5 个 guard 模块的 SHA"
+    },
+    {
+      "consumer": "src/host/render/openfilm-render-worker.mjs",
+      "producer": "src/host/render/native-render-checkpoints.mjs",
+      "evidence": "native-render-checkpoints.mjs",
+      "kind": "import",
+      "why": "checkpoint 身份与缓存键（缓存命中即无浏览器启动）"
+    },
+    {
+      "consumer": "src/host/render/native-renderer.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "原生渲染器经 pin 读取点拿到 worker 路径"
+    },
+    {
+      "consumer": "src/host/render/native-renderer.ts",
+      "producer": "src/host/render/openfilm-render-worker.mjs",
+      "evidence": "renderWorkerPath",
+      "kind": "indirect-via-pin",
+      "why": "原生渲染器经 pin 间接启动 worker，并读回 response.tools"
+    },
+    {
+      "consumer": "src/host/render/preview-prepared-source.ts",
+      "producer": "src/host/render/native-renderer.ts",
+      "evidence": "native-renderer.js",
+      "kind": "import",
+      "why": "预览服务调用原生渲染器并取回 renderer_identity"
+    },
+    {
+      "consumer": "src/host/agent-driven/created-preview-worker.ts",
+      "producer": "src/host/render/preview-prepared-source.ts",
+      "evidence": "preview-prepared-source.js",
+      "kind": "import",
+      "why": "原生预览入口：enqueue 预览作业并驱动预览服务"
+    },
+    {
+      "consumer": "src/host/agent-driven/creation-application.ts",
+      "producer": "src/host/render/preview-prepared-source.ts",
+      "evidence": "preview-prepared-source.js",
+      "kind": "import",
+      "why": "预览服务的另一个装配点（PreparedReviewMediaReaderImpl）"
+    },
+    {
+      "consumer": "src/host/agent-driven/created-preview-receipts.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "prepared-preview.js",
+      "kind": "import",
+      "why": "收据读写两路径都做只读身份状态校验"
+    },
+    {
+      "consumer": "src/host/agent-driven/created-source-ports.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "prepared-preview.js",
+      "kind": "import",
+      "why": "收据合同的端口层消费者"
+    },
+    {
+      "consumer": "src/host/media/project-cover-candidate.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "prepared-preview.js",
+      "kind": "import",
+      "why": "封面候选读预览收据"
+    },
+    {
+      "consumer": "src/host/media/project-cover-candidate-read.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "prepared-preview.js",
+      "kind": "import",
+      "why": "封面候选读取"
+    },
+    {
+      "consumer": "src/host/render/assembly-ports.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "prepared-preview.js",
+      "kind": "import",
+      "why": "装配端口消费收据合同"
+    },
+    {
+      "consumer": "src/app/agent-workbench-client.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "prepared-preview.js",
+      "kind": "import",
+      "why": "工作台收据消费者"
+    },
+    {
+      "consumer": "src/app/observation/index.ts",
+      "producer": "src/app/agent-workbench-client.ts",
+      "evidence": "agent-workbench-client",
+      "kind": "import",
+      "why": "工作台收据消费者的上游"
+    },
+    {
+      "consumer": "src/host/agent-driven/agent-schema.ts",
+      "producer": "src/host/agent-driven/research-template-v2-schema.ts",
+      "evidence": "research-template-v2-schema.js",
+      "kind": "import",
+      "why": "每次开库都跑 v2 链校验（26 项）"
+    },
+    {
+      "consumer": "src/host/agent-driven/product-sqlite-repository.ts",
+      "producer": "src/host/agent-driven/agent-schema.ts",
+      "evidence": "agent-schema.js",
+      "kind": "import",
+      "why": "既有库受控只读重开的实际入口"
+    },
+    {
+      "consumer": "src/host/agent-driven/nl013-feedback-store.ts",
+      "producer": "src/host/agent-driven/research-template-v2-schema.ts",
+      "evidence": "research-template-v2-schema.js",
+      "kind": "import",
+      "why": "只读审计路径也走同一校验"
+    },
+    {
+      "consumer": "src/host/agent-driven/research-template-v2-identity.ts",
+      "producer": "src/host/render/media-process-policy.mjs",
+      "evidence": "src/host/render/media-process-policy.mjs",
+      "kind": "registry",
+      "why": "已发布历史身份登记项的成员路径"
+    },
+    {
+      "consumer": "src/host/agent-driven/research-template-v2-identity.ts",
+      "producer": "src/contracts/prepared-preview.ts",
+      "evidence": "src/contracts/prepared-preview.ts",
+      "kind": "registry",
+      "why": "已发布历史身份登记项的成员路径"
+    },
+    {
+      "consumer": "src/host/projects/revision-store.ts",
+      "producer": "src/host/media-admission.ts",
+      "evidence": "media-admission.js",
+      "kind": "import",
+      "why": "容量默认的生产消费者（R9 MAJOR-01 指名的那个）"
+    },
+    {
+      "consumer": "src/host/persistent-job-store.ts",
+      "producer": "src/host/media-admission.ts",
+      "evidence": "media-admission.js",
+      "kind": "import",
+      "why": "媒体准入常量的消费者"
+    },
+    {
+      "consumer": "src/host/projects/project-creation-service.ts",
+      "producer": "src/host/media-admission.ts",
+      "evidence": "media-admission.js",
+      "kind": "import",
+      "why": "媒体准入常量的消费者"
+    },
+    {
+      "consumer": "src/host/projects/sqlite-startup-seam.ts",
+      "producer": "src/host/media-admission.ts",
+      "evidence": "media-admission.js",
+      "kind": "import",
+      "why": "启动接缝读媒体准入常量"
+    },
+    {
+      "consumer": "src/host/render/upstream-pin.ts",
+      "producer": "src/host/render/openfilm-render-pin.json",
+      "evidence": "openfilm-render-pin.json",
+      "kind": "import",
+      "why": "渲染 pin 的读取点（上游 pin 校验）"
+    },
+    {
+      "consumer": "src/host/render/render-profile.ts",
+      "producer": "src/host/render/openfilm-render-pin.json",
+      "evidence": "openfilm-render-pin.json",
+      "kind": "import",
+      "why": "渲染 profile 读同一 pin"
+    },
+    {
+      "consumer": "src/host/m5/openfilm-studio-child.mjs",
+      "producer": "src/host/render/openfilm-render-pin.json",
+      "evidence": "openfilm-render-pin.json",
+      "kind": "import",
+      "why": "M5 子进程读同一 pin"
+    },
+    {
+      "consumer": "src/host/m5/openfilm-studio-child.mjs",
+      "producer": "src/host/render/media-process-policy.mjs",
+      "evidence": "media-process-policy.mjs",
+      "kind": "import",
+      "why": "M5 子进程安装同一进程策略"
+    },
+    {
+      "consumer": "src/host/agent-driven/local-media-probe.ts",
+      "producer": "src/host/render/media-process-policy.mjs",
+      "evidence": "media-process-policy.mjs",
+      "kind": "import",
+      "why": "本地媒体探针复用 argv 策略"
+    },
+    {
+      "consumer": "src/host/agent-driven/created-render-processor.ts",
+      "producer": "src/host/render/native-renderer.ts",
+      "evidence": "native-renderer.js",
+      "kind": "import",
+      "why": "渲染处理器消费原生渲染器"
+    },
+    {
+      "consumer": "src/host/agent-driven/created-render-processor.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "渲染处理器消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/render/render-snapshot.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "快照渲染消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/render/ports.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "渲染端口消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/preflight/preflight.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "preflight 消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/agent-driven/personal-capabilities.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "个人能力面消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/render/native-draft-assembler.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "草稿装配消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/agent-driven/prepared-draft-verifier.ts",
+      "producer": "src/host/render/upstream-pin.ts",
+      "evidence": "upstream-pin.js",
+      "kind": "import",
+      "why": "准备事实校验消费 pin 读取点"
+    },
+    {
+      "consumer": "src/host/render/committed-render-phases.ts",
+      "producer": "src/host/render/native-renderer.ts",
+      "evidence": "native-renderer.js",
+      "kind": "import",
+      "why": "提交渲染阶段消费原生渲染器"
+    },
+    {
+      "consumer": "src/host/delivery/qc.ts",
+      "producer": "src/host/render/native-renderer.ts",
+      "evidence": "native-renderer.js",
+      "kind": "import",
+      "why": "交付 QC 消费原生渲染器"
+    },
+    {
+      "consumer": "src/host/m5/isolated-studio.ts",
+      "producer": "src/host/render/native-renderer.ts",
+      "evidence": "native-renderer.js",
+      "kind": "import",
+      "why": "隔离工作室消费原生渲染器"
+    },
+    {
+      "consumer": "src/host/agent-driven/created-preview-bindings.ts",
+      "producer": "src/host/agent-driven/created-preview-receipts.ts",
+      "evidence": "created-preview-receipts.js",
+      "kind": "import",
+      "why": "预览绑定消费收据校验"
+    },
+    {
+      "consumer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts",
+      "producer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts",
+      "evidence": "from \"./nl011-v2-materialize-fix-identity.js\"",
+      "kind": "import",
+      "why": "两个消费者都从这一个权威取期望值，期望值不再各写一份"
+    },
+    {
+      "consumer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts",
+      "producer": "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts",
+      "evidence": "from \"./nl011-v2-materialize-fix-identity.js\"",
+      "kind": "import",
+      "why": "两个消费者都从这一个权威取期望值，期望值不再各写一份"
+    }
+  ],
+  "source_only": [
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-closure-mutations.mjs",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-original-roots-guard.sh",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/nl011-v2-prep-coherence.py",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round11-evidence/SHA256SUMS.txt",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round11-evidence/make-scope-snapshot-window.py",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round11-evidence/make-scope-snapshot.py",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "docs/execution/nl-011-queue-recovery/round9-evidence/readback.mjs",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/agent-driven/integration/research-template-v2-schema.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/agent-driven/media/native-preview-tool-identity.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/agent-driven/media/offline-guard.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m3/lease-and-recovery.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m3/materialization-store.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m3/materialize-service.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m3/nl011-proxy-identity.contract.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m3/nl011-v2-preview-selection.contract.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m3/nl011-v2-renderer-identity-verdict.contract.test.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    },
+    {
+      "path": "tests/wave2/m4a/harness.ts",
+      "reason": "源码专属的测试/记录：不属于任何运行根的依赖",
+      "provenance": "保留原出处与理由；**不**为了变绿而复制进运行目录"
+    }
+  ],
+  "prohibitions": [
+    "不得把源码专属测试/记录复制进 CAND 或 PREP 以让校验变绿",
+    "不得把全量清单绑到携带内容不同的根上",
+    "不得以本合同代替冻结锁或执行期收据",
+    "不得改变受审来源的覆盖范围来迁就某一根"
+  ],
+  "repair_scope": {
+    "designated_digests": {
+      "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+      "src/host/render/openfilm-render-pin.json": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+      "tests/agent-driven/media/native-preview-tool-identity.test.ts": "7ffb6a0fad3333fc52e4ed956d04ee34684c7517aeda10087a600926d9dd4969"
+    },
+    "rows_unchanged": 80,
+    "edges_unchanged": 50
+  }
+}

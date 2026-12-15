@@ -57,7 +57,13 @@ afterEach(() => {
 });
 
 /** A directory of fake tools, laid out the way the renderer finds them. */
-function toolDirectory(label: string, options: { readonly broken?: boolean } = {}) {
+function toolDirectory(label: string, options: {
+  readonly broken?: boolean;
+  /** The browser's layout: Playwright 1.61.1's headless shell, or a directory that is not one. */
+  readonly browserLayout?: "playwright-1228" | "not-playwright";
+  /** The browser's file name, when the case is about a name that only looks like Playwright's. */
+  readonly browserName?: string;
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), `nl011-tool-${label}-`));
   directories.push(root);
   const script = (name: string, body: string) => {
@@ -69,7 +75,14 @@ function toolDirectory(label: string, options: { readonly broken?: boolean } = {
   const ffmpeg = script("ffmpeg", options.broken === true ? "#!/nonexistent/interpreter\nexit 0\n" : "#!/bin/sh\nexit 0\n");
   // The substitute in the same directory that is never launched.
   const ffprobe = script("ffprobe", "#!/bin/sh\nexit 0\n");
-  const browser = join(root, "chromium_headless_shell-9999", "chrome-linux", "headless_shell");
+  // Playwright 1.61.1 lays its headless shell out as
+  // chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell
+  // (playwright-core 1.61.1: "linux-x64": ["chrome-headless-shell-linux64", "chrome-headless-shell"]).
+  const browser = options.browserLayout === "playwright-1228"
+    ? join(root, "chromium_headless_shell-1228", "chrome-headless-shell-linux64", options.browserName ?? "chrome-headless-shell")
+    : options.browserLayout === "not-playwright"
+      ? join(root, "not-a-browser-directory", options.browserName ?? "chrome-headless-shell")
+      : join(root, "chromium_headless_shell-9999", "chrome-linux", "headless_shell");
   mkdirSync(dirname(browser), { recursive: true });
   writeFileSync(browser, "#!/bin/sh\nexit 0\n");
   chmodSync(browser, 0o755);
@@ -165,6 +178,34 @@ describe.runIf(process.platform === "linux")("the tools a render really launched
     expect(identities).toHaveLength(1);
     expect(identities[0]!.tool).toBe("chromium");
     expect(identities[0]!.binary_path).toBe(tools.browser);
+  });
+
+  it("names the browser that was launched, by the layout Playwright 1.61.1 lays its headless shell out in", async () => {
+    // The real layout is chromium_headless_shell-<rev>/chrome-headless-shell-linux64/
+    // chrome-headless-shell — the file name is NOT "headless_shell".
+    const tools = toolDirectory("browser-1228", { browserLayout: "playwright-1228" });
+    const identities = await observe(`spawnSync(${JSON.stringify(tools.browser)}, ["--version"]);`);
+    expect(identities).toHaveLength(1);
+    expect(identities[0]!.tool).toBe("chromium");
+    expect(identities[0]!.binary_path).toBe(tools.browser);
+    expect(identities[0]!.binary_sha256).toBe(digestOf(tools.browser));
+  });
+
+  it("names no browser when that file name sits outside a Playwright browser directory", async () => {
+    // The right name, the wrong directory: the strict directory rule still holds.
+    const tools = toolDirectory("browser-wrong-dir", { browserLayout: "not-playwright" });
+    const identities = await observe(`spawnSync(${JSON.stringify(tools.browser)}, ["--version"]);`);
+    expect(identities).toEqual([]);
+  });
+
+  it("names no browser when only the file name looks like Playwright's", async () => {
+    // A near-miss name inside a real Playwright directory is still not the browser.
+    const tools = toolDirectory("browser-near-miss", {
+      browserLayout: "playwright-1228",
+      browserName: "chrome-headless-shell-lookalike",
+    });
+    const identities = await observe(`spawnSync(${JSON.stringify(tools.browser)}, ["--version"]);`);
+    expect(identities).toEqual([]);
   });
 
   it("loses the identity when the binary changed while the render was running", async () => {

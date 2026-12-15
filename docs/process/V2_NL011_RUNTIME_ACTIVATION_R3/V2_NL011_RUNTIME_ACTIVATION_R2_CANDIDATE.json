@@ -1,0 +1,29 @@
+{
+  "format": "narralens.nl011.runtime-activation-r2-candidate@1",
+  "state": "CANDIDATE_NOT_FROZEN_NOT_AN_AUTHORIZATION",
+  "produced_by": {
+    "role": "Codex MAIN",
+    "base": "f0ba31c",
+    "implementation": "ctx_bf62a895f7d1",
+    "reason": "第四轮 H5 原生工具缺 Chromium，精确补认 Playwright chrome-headless-shell，未改判据。"
+  },
+  "files": {
+    "SOURCE_LOCK_ROOT_CONTRACT_R2.json": "95316ce0f7572acdeaaa928d82e80a464b88aa5f4e535b49a2749dfc9429bdf3",
+    "SOURCE_LOCK_TEMPLATE_R2.json": "126a049f803922ee9c1c6b549882fcbf290ccef284d7478b8143397d4f23e3f0",
+    "verify_source_lock.v2.mjs": "e1739496b56f3a8d01ded411c57c235265546b72d90b7cb879fc58b8ee9b4956",
+    "source_check_entry.v3.mjs": "5844d90ef86014d163265b5ea8fe3cdd6d3ba49bcdf484c8aa7d4713f1ef5065",
+    "n_branch_gate.v4.mjs": "3e33fe08c8caf611e3cd1771a82fa95255284c99cb5d9eb9857d50864732dcd8",
+    "verify_activation_package.v1.mjs": "4a30b3e792a19d248613cae3eab70c58acfa3cce498c39b5a573fd95181b1e16",
+    "activation_ledger_consumer.mjs": "0fb95e0b7950f2646e960887ccd77862202e541d19adb3534214df5e475c14dc",
+    "V2_NL011_RUNTIME_ACTIVATION_CONTRACT_R2.json": "84bc5e2738ce3f91b73c3992cd233d09cc96cec81130b4b6ee831d32f95c8876"
+  },
+  "repair_scope": {
+    "designated_digests": {
+      "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
+      "src/host/render/openfilm-render-pin.json": "12ddc0c4e05ce687e2f4bd107c04a23d778f3a1e851379b5260925225531aed9",
+      "tests/agent-driven/media/native-preview-tool-identity.test.ts": "7ffb6a0fad3333fc52e4ed956d04ee34684c7517aeda10087a600926d9dd4969"
+    },
+    "rows_unchanged": 80,
+    "edges_unchanged": 50
+  }
+}

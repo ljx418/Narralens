@@ -74,7 +74,15 @@ export const RENDER_TOOL_KINDS = Object.freeze(["chromium", "ffmpeg", "ffprobe"]
 
 /** Playwright lays the browser out as `chromium-<rev>` or `chromium_headless_shell-<rev>`. */
 const PLAYWRIGHT_CHROMIUM_DIRECTORY = /^chromium(_headless_shell)?-\d+$/u;
-const BROWSER_BINARIES = ["headless_shell", "chrome", "chromium"];
+/**
+ * The file names Playwright's browsers carry.
+ *
+ * The headless shell is `chrome-headless-shell` (Playwright 1.61.1 lays it out as
+ * `chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell`),
+ * and the full browser is `chrome` in `chromium-<rev>/chrome-linux64/`. A name that is
+ * not exactly one of these is not a browser, whatever its directory says.
+ */
+const BROWSER_BINARIES = ["headless_shell", "chrome", "chromium", "chrome-headless-shell"];
 
 /** One launch that was observed. */
 const observedLaunches = [];
