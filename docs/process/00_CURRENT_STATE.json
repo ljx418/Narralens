@@ -78,7 +78,7 @@
   "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
   "current_work_package": "保留第三窗口及原始 shell，实施席离线准备路线 B。实施结束后由未参与者核对实根和命令对照表，MAIN 再决定 A-3。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
-  "current_review": "第三窗口 A-1 核对 156 项。A-2 真实 C/N、SRC-01、SRC-02 和 N-GATE 通过，29 组三联、11 份输入与 249 项证据已核验。实根待独审。",
+  "current_review": "第三窗口 A-1 核对 156 项。A-2 真实 C/N、SRC-01、SRC-02 和 N-GATE 通过，29 组三联、11 份输入与 249 项证据已核验。实根待独审。 代理工具版本、路径及摘要与 T-11 一致。离线反例显示单看 BOUND 会漏判不匹配，执行后须与 T-11 对照。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "第三窗口 A-1 核对 156 项。A-2 真实 C/N、SRC-01、SRC-02 和 N-GATE 通过，29 组三联、11 份输入与 249 项证据已核验。实根待独审。 保留第三窗口及原始 shell，实施席离线准备路线 B。实施结束后由未参与者核对实根和命令对照表，MAIN 再决定 A-3。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "第三窗口 A-1 核对 156 项。A-2 真实 C/N、SRC-01、SRC-02 和 N-GATE 通过，29 组三联、11 份输入与 249 项证据已核验。实根待独审。 代理工具版本、路径及摘要与 T-11 一致。离线反例显示单看 BOUND 会漏判不匹配，执行后须与 T-11 对照。 保留第三窗口及原始 shell，实施席离线准备路线 B。实施结束后由未参与者核对实根和命令对照表，MAIN 再决定 A-3。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -226,7 +226,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T17:41:05+08:00",
+  "updated_at": "2026-12-15T17:45:13+08:00",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -238,7 +238,7 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "第三窗口 A-1 核对 156 项。A-2 真实 C/N、SRC-01、SRC-02 和 N-GATE 通过，29 组三联、11 份输入与 249 项证据已核验。实根待独审。",
+    "observation": "第三窗口 A-1 核对 156 项。A-2 真实 C/N、SRC-01、SRC-02 和 N-GATE 通过，29 组三联、11 份输入与 249 项证据已核验。实根待独审。 代理工具版本、路径及摘要与 T-11 一致。离线反例显示单看 BOUND 会漏判不匹配，执行后须与 T-11 对照。",
     "source": "f23af6546df4047f7e3297c3204e59b0e134f011",
     "freeze": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
     "run": "run_3ebef0e3f36e",
