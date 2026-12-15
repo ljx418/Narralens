@@ -354,7 +354,8 @@
         "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json",
         "docs/execution/nl-012-long-film-performance/V2_TRIAL_REVIEW.json",
         "docs/execution/nl-012-long-film-performance/V2_REV4_COLD_OPEN.json",
-        "docs/execution/nl-012-long-film-performance/V2_REV4_SHOT_INDEX.json"
+        "docs/execution/nl-012-long-film-performance/V2_REV4_SHOT_INDEX.json",
+        "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json"
       ]
     },
     {
@@ -933,8 +934,8 @@
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "current_work": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
   "current_turn_scope": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
-  "updated_at": "2026-12-16T07:19:19+08:00",
-  "current_review": "修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。K04-c 绘制通道提前关闭，随后 F05-c 报根目录忙，隔离测试 F05-c 通过。缓存回归未关闭。",
+  "updated_at": "2026-12-16T07:57:49+08:00",
+  "current_review": "修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1012,14 +1013,14 @@
         "C12"
       ],
       "status": "LOCAL_TRIAL_READY / FORMAL_OPEN",
-      "observed_at": "2026-12-16T07:19:19+08:00",
-      "observed": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。K04-c 绘制通道提前关闭，随后 F05-c 报根目录忙，隔离测试 F05-c 通过。缓存回归未关闭。",
+      "observed_at": "2026-12-16T07:57:49+08:00",
+      "observed": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。",
       "gap": "初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "MAIN",
-      "unblock": "暂停重复跑套件，先采集绘制子进程退出码、脱敏诊断和清理结果，再核对根目录占用。保留修订 4，长片修改与再导出仅在获准副本上验证。",
+      "unblock": "先核对 103 个首用组的独立性与 19 处来源提示，另核试用副本授权。保留修订 4，长片修改与再导出仅在获准副本上验证。",
       "expected_answer": "记录查看结果、时间码和操作异常，无需放宽资源上限。",
-      "evidence": "docs/execution/nl-012-long-film-performance/V2_REV4_COLD_OPEN.json",
+      "evidence": "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json",
       "independent_work": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\Narralens-六章-1080p.mp4"
     },
     {

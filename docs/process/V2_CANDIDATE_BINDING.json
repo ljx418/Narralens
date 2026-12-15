@@ -269,5 +269,11 @@
       "tests/agent-driven/integration/research-template-v2-source-identity.test.ts": "fab5700cda53c98c21c62b68637eea6d476e1baf2cae8981a71a4a798901d65c"
     },
     "scope": "字幕读取变化与测试。未更换导出文件，不将旧渲染任务登记为新任务。冷启动计时含脚本检测、PowerShell 启动解析，不含人工浏览器操作。关闭浏览器后第二次打开复用相同 Host。 包含历史来源清单和当前摘要更新。"
+  },
+  "cache_revision": {
+    "base": "85c74c5e9b9a6c041e2c9ef38f35e44f2f79c3c3",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json",
+    "sha256": "baa64c8de06bc6b41e49bec05aba1d2cf26480e3effeda901987a4e063dcaa9c",
+    "scope": "隔离缓存回归，不重算旧版成片，不表示长片修改重导或人工通过。"
   }
 }

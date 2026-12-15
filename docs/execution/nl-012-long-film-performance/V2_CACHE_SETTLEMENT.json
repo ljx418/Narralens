@@ -1,0 +1,80 @@
+{
+  "base": "85c74c5e9b9a6c041e2c9ef38f35e44f2f79c3c3",
+  "at": "2026-12-16T07:57:49+08:00",
+  "files": {
+    "src/adapters/openfilm/cache-process-custodian.py": "137cb4c5bd40bc9f95cd99b5173626b183490576e70deb901623a2430b8c8b7e",
+    "src/adapters/openfilm/cache-process-supervisor.ts": "7e9109a5a30d95ac6e0a0617a029f1363dfac8a7795b35a48b59abe090b0872b",
+    "src/adapters/openfilm/cache-worker-integrity.json": "b737d12e2b75f1f700050253f48779e096821cfad6e62fe23d73223b40136aa8",
+    "tests/agent-driven/integration/cache-custodian-lifecycle.test.ts": "15c8c1037ff94e39f34de31a34db3d81940bcd35be2f8d4e7b93676e9c070bd0",
+    "tests/agent-driven/integration/cache-process-identity.test.ts": "10afcb657b75c0422d91b10835e962df5acd3e858c4c8ecead1dbefee5980a88",
+    "tests/agent-driven/integration/cache-process-settlement.test.ts": "925f5c5f51bd61c5577f610db9470bf6c281e7ddfa92d4bac49b4f2436f0152e",
+    "tests/agent-driven/integration/helpers/cache-custodian-unit.py": "a481b9c5f20cff18c08a2862a636c740e854c748775b2cc6cd8469fbd25e7d8c",
+    "tests/agent-driven/integration/native-cache-normal-pilot.test.ts": "15e1cdad3a87ea6850b838606adae3f503958a72afc5f3b12c8292ba0c8bcac2"
+  },
+  "diagnosis": [
+    "隔离诊断观测 Python 退出码 2，错误 INTEGRITY_INTERPRETER_MISMATCH。默认检查还报三份本仓源码与旧清单不符。Ubuntu python3.12-minimal 3.12.3-1ubuntu0.18 amd64 包 SHA256 b39f263f2d9e91a82b118b24d3ff16ddd4d1739b9c885972d52ca01185c21d2d，解包后的解释器与本机摘要一致。上游未改。",
+    "重建清单后得到真实帧。首次清理失败时 Host 拒收 adopted 子进程的数字信号 15。另见 3 秒收尾时限内未收到完整回执，以及 worker 已退出但未完成 WNOWAIT 观测。停止未能结算的诊断测试，未将其记为通过。",
+    "读取真实 Linux 信号 1–64，不改变摘要字节。先观察退出再回收。收尾限时 50 秒包含 48 秒分段预算，绘制仍 60 秒。保留拒绝及进程组检查。独审 trial_review 已复核生产差异。未测 50 秒临界调度。",
+    "原始读取 179/182，早期进程控制 122/126。控制套件 120 秒测试时限复核 127/127 后仅为两个真实生产用例设单项 120 秒；下列最终测试未使用全局超时覆盖。"
+  ],
+  "tests": {
+    "read62": {
+      "command": "tests/agent-driven/integration/{created-native-source-reader,created-native-ack,created-selection-read-cost}.test.ts",
+      "sha256": "855faa8ae7b540268ff4cb4ea56fa0adaff0e5ed3e7fc3dfc590e257c18bd27b",
+      "summary": [
+        "✓ tests/agent-driven/integration/created-native-source-reader.test.ts (94 tests) 648493ms",
+        "✓ tests/agent-driven/integration/created-selection-read-cost.test.ts (3 tests) 8774ms",
+        "✓ tests/agent-driven/integration/created-native-ack.test.ts (85 tests) 811ms",
+        "Tests  182 passed (182)",
+        "Duration  673.89s (transform 6.78s, setup 0ms, collect 13.76s, tests 658.08s, environment 0ms, prepare 1.35s)"
+      ],
+      "guard": {
+        "time": 1797378873.2492216,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 777842688
+      }
+    },
+    "controls64": {
+      "command": "tests/agent-driven/integration/cache-{process-identity,process-settlement,production-scope}.test.ts",
+      "sha256": "7ba8ebd46de5fb520532ed476e731090c70a56b3b0e7dac3ae8d57edfd7310e3",
+      "summary": [
+        "✓ tests/agent-driven/integration/cache-process-settlement.test.ts (6 tests) 26433ms",
+        "✓ tests/agent-driven/integration/cache-process-identity.test.ts (105 tests) 2800ms",
+        "✓ tests/agent-driven/integration/cache-production-scope.test.ts (16 tests) 693ms",
+        "Tests  127 passed (127)",
+        "Duration  43.49s (transform 5.63s, setup 0ms, collect 11.72s, tests 29.93s, environment 0ms, prepare 1.24s)"
+      ],
+      "guard": {
+        "time": 1797379019.8490922,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1150529536
+      }
+    },
+    "ts64": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [],
+      "guard": {
+        "time": 1797379047.4690106,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1363869696
+      }
+    },
+    "unit62": {
+      "command": "python3 -IB tests/agent-driven/integration/helpers/cache-custodian-unit.py",
+      "sha256": "b5be62f87605861904f4ed19124c31c6503147e542359954d27878bcf04d60e9",
+      "summary": [
+        "Ran 76 tests in 0.039s",
+        "OK"
+      ]
+    }
+  },
+  "scope": "隔离缓存回归，不重算旧版成片，不表示长片修改重导或人工通过。",
+  "vitest": "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright node node_modules/vitest/vitest.mjs run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true"
+}
