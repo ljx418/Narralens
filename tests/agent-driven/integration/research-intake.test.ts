@@ -45,7 +45,7 @@ it('checks preserved-source digest, duration and semantic references even on dir
 });
 it('persists the real package over HTTP/SQLite, replays after restart, exposes it in pending intake and rejects production with zero jobs/projects',async()=>{
  const root=await mkdtemp(join(tmpdir(),'narralens-research-intake-'));
- const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';let host:NarralensHost|undefined;
+ const vendorRoot=`${process.cwd()}/vendor/openfilm`;let host:NarralensHost|undefined;
  const start=async()=>{
   let app!:CreationApplication;
   host=new NarralensHost({catalog:new ProjectCatalog(new Map()),dbPath:join(root,'host.sqlite'),snapshotsRoot:join(root,'snapshots'),adoptionStagingRoot:join(root,'stage'),migrationsRoot:join(root,'migrations'),derivedRoot:join(root,'derived'),openFilmVendorRoot:vendorRoot,agentApplication:h=>app=new CreationApplication(h,{createdRoot:join(root,'projects'),vendorRoot,instance:()=>({instance_id:'research-test',generation:1,api_version:'agent.v1',contract_version:'cp-a0-r4',capabilities:[],health:'ready'})})});

@@ -63,7 +63,7 @@ import type { EngineKind } from "../../src/contracts/engine-types.js";
  *    such a state is a FAILURE, never a quiet "there was nothing to kill".
  */
 
-const VENDOR = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const VENDOR = `${process.cwd()}/vendor/openfilm`;
 const SOURCE_FIXTURE = resolve("tests/fixtures/m2.1/snapshot-project");
 const OPENFILM_SHA = "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3";
 const PROJECT = "d1-30s";

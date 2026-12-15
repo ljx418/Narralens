@@ -23,7 +23,7 @@ import { RevisionStore } from "../../src/host/projects/revision-store.js";
  * leaves the capability closed rather than loading whatever is on disk.
  */
 
-const REAL_UPSTREAM = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const REAL_UPSTREAM = `${process.cwd()}/vendor/openfilm`;
 
 const dirs: string[] = [];
 const stores: RevisionStore[] = [];

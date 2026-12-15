@@ -104,7 +104,7 @@ describe("MIG-02 the migrated project is a native three-clip film", () => {
   });
 
   it("writes a film the pinned upstream reads back as three editable clips", async () => {
-    const upstreamRoot = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+    const upstreamRoot = `${process.cwd()}/vendor/openfilm`;
     // Absence is reported as NOT_RUN, never as a pass: a weaker assertion must not stand in.
     if (!existsUpstream(upstreamRoot)) throw new Error("PINNED_OPENFILM_ABSENT: native read-back cannot run here");
     const { sourceRoot, targetRoot } = await workspace();

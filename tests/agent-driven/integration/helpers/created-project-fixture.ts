@@ -10,7 +10,7 @@ import {styleDigest} from '../../../../src/host/creative/digest.js';
 import {createTrustedCallerContext} from '../../../../src/host/creative/trusted-context.js';
 import type {IntakePut,Intake,Decision,JobReceipt,Question,QuestionAnswer} from '../../../../src/contracts/agent-driven-types.js';
 import {titleCandidateChoices,titleCandidatePrompt,TITLE_CANDIDATE_QUESTION_ID} from '../../../../src/contracts/title-candidate-contract.js';
-export const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+export const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 type FixtureRequest=(path:string,body?:unknown,human?:boolean)=>Promise<Response>;
 /** Answers the protected title question of a fixture intake with its first candidate. */
 async function answerFixtureTitle(request:FixtureRequest,intake:Intake,question:Question):Promise<QuestionAnswer>{

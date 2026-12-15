@@ -33,7 +33,7 @@ import { removeDirectory, temporaryDirectory } from "./support.js";
  * `NOT_RUN`.
  */
 
-const REAL_UPSTREAM = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const REAL_UPSTREAM = `${process.cwd()}/vendor/openfilm`;
 
 const dirs: string[] = [];
 

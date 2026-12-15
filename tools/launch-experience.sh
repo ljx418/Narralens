@@ -8,7 +8,7 @@ for narralens_tool in node corepack ffmpeg ffprobe flock; do
 done
 node -e 'const [a,b]=process.versions.node.split(".").map(Number);if(a<22||(a===22&&b<15))throw Error("Node >=22.15 required")'
 test -f node_modules/tsx/package.json || { printf 'Local dependencies missing. Ask the maintainer to install the locked dependencies.\n' >&2; exit 1; }
-export NARRALENS_OPENFILM_VENDOR="${NARRALENS_OPENFILM_VENDOR:-$(dirname "$PWD")/Narralens-openfilm-m1b}"
+export NARRALENS_OPENFILM_VENDOR="${NARRALENS_OPENFILM_VENDOR:-$PWD}"
 test -f "$NARRALENS_OPENFILM_VENDOR/vendor/openfilm/package.json" || { printf 'Pinned OpenFilm checkout missing: %s\n' "$NARRALENS_OPENFILM_VENDOR" >&2; exit 1; }
 test -f 'fixtures/d1-30s/assets/generated/visual-10s.mp4' || { printf 'Local example media missing.\n' >&2; exit 1; }
 if [[ "${1:-}" == '--check' ]]; then

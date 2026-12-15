@@ -91,7 +91,7 @@ export async function startEnvironment(options: StartOptions = {}): Promise<Head
   const base = await mkdtemp(join(tmpdir(), "narralens-m5-headless-"));
 
   process.env.NARRALENS_OPENFILM_VENDOR = process.env.NARRALENS_OPENFILM_VENDOR
-    ?? "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b";
+    ?? process.cwd();
 
   // The fixtures: real media, built locally from the repository's verified bytes. They
   // are built *before* the Host, because the Gateway serves them by name from a

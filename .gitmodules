@@ -4,3 +4,6 @@
 [submodule "vendor/hypit"]
 	path = vendor/hypit
 	url = https://github.com/ljx418/hypit
+[submodule "vendor/openfilm"]
+	path = vendor/openfilm
+	url = https://github.com/openfilm/openfilm.git

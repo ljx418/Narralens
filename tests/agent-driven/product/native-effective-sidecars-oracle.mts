@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import vm from 'node:vm';
 const sha='e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3';
-const repo='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const repo=`${process.cwd()}/vendor/openfilm`;
 const base='packages/openfilm/';
 const names=['src/film-doc.mjs','studio/server/film-subtitle.mjs','studio/server/subtitle-segments.mjs','studio/server/transcripts.mjs','studio/server/captions.mjs'];
 const sources=Object.fromEntries(names.map(name=>[base+name,execFileSync('git',['-C',repo,'show',sha+':'+base+name],{encoding:'utf8'})]));

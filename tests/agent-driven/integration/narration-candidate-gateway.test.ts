@@ -24,7 +24,7 @@ import type {IntakePut,Intake,Decision,JobReceipt} from '../../../src/contracts/
  * is downloaded and nothing is rendered.
  */
 
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 const MODEL_REVISION='29e01c4e8d000f4bcd70751be16fa94bf3d85a18';
 const WORKFLOW_VERSION='cosyvoice3-narration-1';
 const VOICE_ID='fixture_voice';

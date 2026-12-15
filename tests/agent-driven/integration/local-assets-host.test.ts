@@ -14,7 +14,7 @@ import { validateImportedMedia } from '../../../src/host/assets/media-validator.
 import { styleDigest } from '../../../src/host/creative/digest.js';
 import { LocalAssetRegistry, type LocalAssetInput, type LocalAssetRegistryOptions } from '../../../src/host/agent-driven/local-asset-registry.js';
 import type { IntakePut, Intake, Decision, JobReceipt } from '../../../src/contracts/agent-driven-types.js';
-const vendorRoot = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot = `${process.cwd()}/vendor/openfilm`;
 let generated: string;
 beforeAll(async () => {
     generated = await mkdtemp(join(tmpdir(), 'narralens-local-asset-diagnostics-'));

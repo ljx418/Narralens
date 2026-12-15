@@ -11,7 +11,7 @@ import {CreativeService} from '../../../../src/host/creative/creative-service.js
 import {ProductSqliteRepository} from '../../../../src/host/agent-driven/product-sqlite-repository.js';
 import type {IntakePut} from '../../../../src/contracts/agent-driven-types.js';
 const [root,point]=process.argv.slice(2);if(!root||!point)throw new Error('Missing owned crash-test root/boundary');
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 let app!:CreationApplication;
 const host=new NarralensHost({catalog:new ProjectCatalog(new Map()),dbPath:join(root,'host.sqlite'),snapshotsRoot:join(root,'snapshots'),adoptionStagingRoot:join(root,'stage'),migrationsRoot:join(root,'migrations'),derivedRoot:join(root,'derived'),openFilmVendorRoot:vendorRoot,
  agentApplication:instance=>app=new CreationApplication(instance,{createdRoot:join(root,'projects'),vendorRoot,worker:{leaseMs:1000,pollMs:10,boundary:(boundary,reservation)=>{if(boundary===point||(point==='cancel_after_source'&&boundary==='after_source')){if(point==='cancel_after_source')new PersistentJobStore(instance.revisions).requestCancel(reservation.job_id);writeFileSync(join(root,'crash-marker.json'),JSON.stringify({boundary:point,accepted:reservation.accepted,transaction_id:reservation.transaction_id}));process.kill(process.pid,'SIGKILL');}}}})});

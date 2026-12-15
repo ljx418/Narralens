@@ -13,7 +13,7 @@ import {probeRuntime} from '../../../src/host/agent-driven/runtime-probe.js';
 import {styleDigest} from '../../../src/host/creative/digest.js';
 import type {IntakePut,Intake,Instance,HealthRead} from '../../../src/contracts/agent-driven-types.js';
 const loader=createRequire(import.meta.url).resolve('tsx/esm');
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 interface Started {event:'host.listening'|'host.reused';instance_id:string;generation:number;pid:number;origin:string;health:string;}
 function launch(root:string,sourceRoot?:string){
  const child=spawn(process.execPath,['--import',loader,resolve('tools/agent-runtime.ts'),'start','--root',root,'--vendor',vendorRoot,'--port','0'],{stdio:['ignore','pipe','pipe'],env:{...process.env,NARRALENS_AGENT_TOKEN_TTL_MS:'8000',...(sourceRoot?{NARRALENS_LOCAL_ASSETS_ROOT:sourceRoot}:{})}});
@@ -44,7 +44,10 @@ it('uses real flock, persistent instance generations, authenticated HTTP and act
   expect((await stat(join(root,'connection.json'))).mode&0o077).toBe(0);
   const headers=()=>({Origin:connection.origin,Authorization:'Bearer '+readRuntimeConnection(root)!.token});
   const instanceResponse=await fetch(connection.origin+'/api/agent/v1/instance',{headers:headers()});expect(instanceResponse.status).toBe(200);const instance=await instanceResponse.json() as Instance;
-  expect(instance).toMatchObject({instance_id:first.instance_id,generation:1,health:'degraded',capabilities:[]});
+  expect(instance).toMatchObject({instance_id:first.instance_id,generation:1,health:'degraded',capabilities:[
+   {id:'research_intake',version:1,state:'available',reason:'content_storage_only_execution_profile_unavailable'},
+   {id:'chapter-feedback-v1',version:1,state:'available',reason:'chapter_feedback_over_the_committed_snapshot'}
+  ]});
   const healthResponse=await fetch(connection.origin+'/api/agent/v1/health',{headers:headers()});expect(healthResponse.status).toBe(200);const health=await healthResponse.json() as HealthRead;
   expect(health.services.find(s=>s.service_id==='host')?.state).toBe('ready');expect(health.services.find(s=>s.service_id==='video-production')?.state).toBe('degraded');
   expect((await fetch(connection.origin+'/api/agent/v1/instance',{headers:{Origin:connection.origin,Authorization:'Bearer invalid'}})).status).toBe(401);

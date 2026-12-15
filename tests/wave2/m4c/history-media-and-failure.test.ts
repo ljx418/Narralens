@@ -25,7 +25,7 @@ import {
 
 const hosts: NarralensHost[] = [];
 const dirs: string[] = [];
-const VENDOR = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const VENDOR = `${process.cwd()}/vendor/openfilm`;
 const run = promisify(execFile);
 afterEach(async () => { await stopAll(hosts.splice(0), dirs.splice(0)); });
 

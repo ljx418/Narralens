@@ -6,7 +6,7 @@ import {resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const policy=resolve(root,'src/host/render/media-process-policy.mjs');
-const vendor='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendor=resolve(root,'vendor/openfilm');
 const wait=ms=>new Promise(done=>setTimeout(done,ms));
 if(process.argv[2]==='--worker'){
  const {installMediaProcessPolicy}=await import(pathToFileURL(policy));installMediaProcessPolicy();

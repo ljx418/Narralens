@@ -10,7 +10,7 @@ import {CreationApplication} from '../../../src/host/agent-driven/creation-appli
 import {styleDigest} from '../../../src/host/creative/digest.js';
 import type {IntakePut,Intake,Decision,JobReceipt} from '../../../src/contracts/agent-driven-types.js';
 
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 let media='';
 beforeAll(async()=>{
  media=await mkdtemp(join(tmpdir(),'narralens-transport-media-'));

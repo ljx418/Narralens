@@ -86,7 +86,7 @@ function narrowRightsFact(fact:{readonly asset_id:string;readonly status:string;
  * - no human saw a cover, no UI was exercised, and no OpenFilm render happened.
  * - the media is a synthetic local diagnostic, not an authorised film.
  */
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 const cleanups:Array<()=>Promise<void>>=[];
 afterEach(async()=>{for(const close of cleanups.splice(0).reverse())await close();});
 

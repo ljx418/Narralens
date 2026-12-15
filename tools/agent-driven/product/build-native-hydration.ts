@@ -20,7 +20,7 @@
  * Usage (from the repository root):
  *
  *   corepack pnpm exec tsx tools/agent-driven/product/build-native-hydration.ts \
- *     --upstream /mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm
+ *     --upstream vendor/openfilm
  *
  * `--stage-only` prepares the tree and prints the digests without building; `--build`
  * additionally runs the pinned build. Without a build, the expected side stays

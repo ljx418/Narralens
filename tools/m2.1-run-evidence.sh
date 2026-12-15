@@ -19,8 +19,8 @@ if [ -d "$LOGS" ]; then echo "evidence directory $LOGS already exists; remove it
 mkdir -p "$LOGS" "$ARTIFACTS" docs/evidence/M2/M2.1/screenshots
 echo "capture_sha=$CAPTURE_SHA"
 
-PINNED_VENDOR="/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm"
-PINNED_PROJECT="/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/spikes/openfilm-m1b/project"
+PINNED_VENDOR="$PWD/vendor/openfilm"
+PINNED_PROJECT="$PWD/spikes/openfilm-m1b/project"
 
 overall=0
 run() {

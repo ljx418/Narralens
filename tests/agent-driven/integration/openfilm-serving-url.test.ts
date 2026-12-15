@@ -16,7 +16,7 @@ import {fileURLToPath} from "node:url";
  * Nothing is rendered and nothing is probed: the only file asked for is a text
  * file of the fixture's own folder.
  */
-const VENDOR_ROOT = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const VENDOR_ROOT = `${process.cwd()}/vendor/openfilm`;
 const CHILD = resolve("tests/fixtures/openfilm-serving-url-child.mjs");
 const HELLO = "hello from the fixture\n";
 

@@ -13,7 +13,7 @@ import { computeSourceDigest } from '../../../src/host/engine/source-digest-v1.j
 // No test here establishes real decode, recorded speech, render, visible captions or native loaded ack.
 const unitVideo = Buffer.from('unit registry-owned video bytes');
 const unitAudio = Buffer.from('unit registry-owned synthetic diagnostic audio bytes');
-const upstream = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const upstream = `${process.cwd()}/vendor/openfilm`;
 let root: string, source: string, stage: string, protectedRoot: string;
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'narralens-draft-unit-'));

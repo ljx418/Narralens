@@ -28,7 +28,7 @@ import { readFileSync } from "node:fs";
 
 const SOURCE_FIXTURE = resolve("fixtures/d1-30s");
 /** The Host treats this as the *parent* of `vendor/openfilm`, not the checkout. */
-const REAL_UPSTREAM_PARENT = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b";
+const REAL_UPSTREAM_PARENT = process.cwd();
 const OPENFILM_SHA = "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3";
 
 const dirs: string[] = [];

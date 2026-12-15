@@ -9,7 +9,7 @@ import { buildPinnedNativeSubtitleBurnSource as typedEntry } from '../../../src/
 import fixture from './native-subtitle-burn.fixture.json' with { type: 'json' };
 
 const hash = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-const modulePath = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm/packages/openfilm/studio/server/film-subtitle.mjs';
+const modulePath = `${process.cwd()}/vendor/openfilm/packages/openfilm/studio/server/film-subtitle.mjs`;
 async function input(): Promise<NativeSubtitleBurnInput> {
   return { ...structuredClone(fixture.input), subtitle_module_bytes: await readFile(modulePath) };
 }

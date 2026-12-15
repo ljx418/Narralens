@@ -20,7 +20,7 @@ const upstreamRoot = resolve(
   process.argv.includes("--upstream")
     ? process.argv[process.argv.indexOf("--upstream") + 1]
     : process.env.NARRALENS_OPENFILM_VENDOR
-      ?? "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm",
+      ?? "vendor/openfilm",
 );
 
 console.log(`upstream_root=${upstreamRoot}`);

@@ -6,7 +6,7 @@ import {requestWorkbenchEntry} from '../src/launcher/workbench-entry.js';
 import {LauncherSupervisor} from '../src/launcher/service-supervisor.js';
 import {LocalRuntimePorts} from '../src/launcher/local-runtime-ports.js';
 function args(){
- const input=process.argv.slice(2);let command='start',root=resolve('var/agent-a'),vendor=process.env.NARRALENS_OPENFILM_VENDOR?resolve(process.env.NARRALENS_OPENFILM_VENDOR,'vendor/openfilm'):resolve('../Narralens-openfilm-m1b/vendor/openfilm'),port='0';
+ const input=process.argv.slice(2);let command='start',root=resolve('var/agent-a'),vendor=process.env.NARRALENS_OPENFILM_VENDOR?resolve(process.env.NARRALENS_OPENFILM_VENDOR,'vendor/openfilm'):resolve('vendor/openfilm'),port='0';
  for(let i=0;i<input.length;i++){
   const value=input[i]!;
   if(['start','status','stop','open'].includes(value)&&i===0)command=value;

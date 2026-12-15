@@ -16,7 +16,7 @@ it('keeps the default store, separates an operator media root and refuses protec
 });
 
 it('rejects real DrvFS case aliases, future case aliases and filesystem roots',async()=>{
- const root=await mkdtemp('/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/root-case-test-');
+ const root=await mkdtemp(`${process.cwd()}/var/v1-personal/root-case-test-`);
  try{
   const input=join(root,'Inputs');await mkdir(input);
   const alias=join(root,'INPUTS');const {stat}=await import('node:fs/promises');

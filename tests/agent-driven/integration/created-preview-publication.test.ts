@@ -34,7 +34,7 @@ it.each([false,true])('renders a real prepared preview with strict approval and 
     expect(request.binding.purpose).toBe('preview'); expect(request.proof.purpose).toBe('preview');
     const objects = join(f.root, 'objects'), workspace = join(f.root, 'preview');
     await mkdir(objects, { mode: 0o700 }); await mkdir(workspace, { mode: 0o700 });
-    preview = new PreparedPreviewService(f.verifier, { upstreamRoot: '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',
+    preview = new PreparedPreviewService(f.verifier, { upstreamRoot: `${process.cwd()}/vendor/openfilm`,
       objectRoot: objects, workspaceRoot: workspace, protectedRoots: [f.authorRoot, f.taskRoot, ...f.registry.protectedRoots()],
       width: 320, height: 180, timeoutMs: 120000,
       assertCurrentAuthorAndRights: () => { source!.facts.assertCurrent(input, 'owner', proof!); } });
@@ -140,7 +140,7 @@ it('renders while selection changes and captures a fresh strict selection only f
   });
   const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
   worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
-   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   upstreamRoot:`${process.cwd()}/vendor/openfilm`,workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
    protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10,timeoutMs:120000});
   f.worker.start();await waitForCompletedDraft(f);
   const command={project_id:f.projectId,run_id:f.run.run_id,expected_plan_version:1 as const,run_scope_digest:f.run.scope_digest,authorization_id:f.grant.authorization_id};
@@ -165,7 +165,7 @@ it('renders while selection changes and captures a fresh strict selection only f
   expect(f.host.revisions.activeCommit(f.projectId)).toEqual(f.commit);
   await worker.close();worker=undefined;
   const second=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
-   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   upstreamRoot:`${process.cwd()}/vendor/openfilm`,workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
    protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10});
   worker=second;second.start();expect(second.receipt(id!,'owner')).toEqual(receipt);
   expect(f.host.revisions.compose(db=>db.prepare('SELECT count(*) n FROM created_preview_input').get()?.n)).toBe(1);
@@ -181,7 +181,7 @@ it('cancels an owned preview Job without publishing a review or changing the aut
    sessionGuard:({principal_id,session_ref})=>f.app.auth.isPrincipalActive({principal_id,session_ref,channel:'trusted_ui',expires_at:0})});
   const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
   worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
-   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   upstreamRoot:`${process.cwd()}/vendor/openfilm`,workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
    protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10});
   worker.start();f.worker.start();await waitForCompletedDraft(f);
   let id:string|undefined;const deadline=Date.now()+30000;
@@ -209,7 +209,7 @@ it('persists a real renderer timeout, closes the child, records failed step and 
    sessionGuard:({principal_id,session_ref})=>f.app.auth.isPrincipalActive({principal_id,session_ref,channel:'trusted_ui',expires_at:0})});
   const workflow=new FixedWorkflowService({repository:f.repo,adoption:source.reviewAuthority}),jobs=new PersistentJobStore(f.host.revisions);
   worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
-   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   upstreamRoot:`${process.cwd()}/vendor/openfilm`,workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
    protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10,timeoutMs:1});
   f.worker.start();await waitForCompletedDraft(f);worker.start();
   let id:string|undefined;const deadline=Date.now()+60000;
@@ -239,7 +239,7 @@ it('persists a real renderer timeout, closes the child, records failed step and 
   jobs.recordCallback(old.job_id,{owner:'legacy-preview-fixture',attempt:oldAttempt},{state:'failed',terminalReason:'PREVIEW_FAILED',providerReceipt:{kind:'local.prepared-preview@1',error_code:'CAPABILITY_UNAVAILABLE'}});
   expect(await step()).toMatchObject({state:'waiting_user',attempt:2});
   worker=new CreatedPreviewWorker({revisions:f.host.revisions,jobs,creation:f.app.creation,source,tasks:f.tasks,verifier:f.verifier,workflow,
-   upstreamRoot:'/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm',workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
+   upstreamRoot:`${process.cwd()}/vendor/openfilm`,workspaceRoot:join(f.root,'preview-work'),objectRoot:join(f.root,'objects'),
    protectedRoots:[f.authorRoot,f.taskRoot,...f.registry.protectedRoots()],width:320,height:180,pollMs:10,timeoutMs:1});
   await worker.recoverBeforeGeneric();expect(await step()).toMatchObject({state:'failed',attempt:2});
   const before=await workflow.readRun({project_id:f.projectId,run_id:f.run.run_id},f.owner);await worker.recoverBeforeGeneric();

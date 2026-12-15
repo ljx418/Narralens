@@ -7,8 +7,8 @@ import {createPinnedOpenFilmUpstream,upstreamRevOf} from '../../../src/adapters/
 import {OpenFilmEngineAdapter} from '../../../src/adapters/openfilm/openfilm-engine-adapter.js';
 import {computeSourceDigest} from '../../../src/host/engine/source-digest-v1.js';
 import {OPENFILM_UPSTREAM_SHA} from '../../../src/host/engine/engine-binding-store.js';
-const vendor='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
-const original='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/spikes/openfilm-m1b/project';
+const vendor=`${process.cwd()}/vendor/openfilm`;
+const original=`${process.cwd()}/spikes/openfilm-m1b/project`;
 it('reads the actual three-page/audio project through the pinned parser and keeps completeness, source and cancellation guards',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'narralens-a06-three-clip-'));const root=join(directory,'project');
  const sourceFilmBefore=await readFile(join(original,'film.html'));

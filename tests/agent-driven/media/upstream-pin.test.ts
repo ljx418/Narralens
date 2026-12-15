@@ -17,7 +17,7 @@ import { removeDirectory, temporaryDirectory } from "./support.js";
  * it is the real T20 acceptance that proves the render itself, which is `NOT_RUN`.
  */
 
-const REAL_UPSTREAM = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const REAL_UPSTREAM = `${process.cwd()}/vendor/openfilm`;
 
 const dirs: string[] = [];
 

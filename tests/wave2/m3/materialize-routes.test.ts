@@ -82,7 +82,7 @@ const POLL_ATTEMPTS = 400;
 const POLL_INTERVAL_MS = 250;
 
 const SOURCE_FIXTURE = resolve("fixtures/d1-30s");
-const REAL_UPSTREAM_PARENT = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b";
+const REAL_UPSTREAM_PARENT = process.cwd();
 
 const hosts: NarralensHost[] = [];
 const dirs: string[] = [];

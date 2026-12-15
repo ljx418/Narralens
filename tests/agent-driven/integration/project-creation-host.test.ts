@@ -14,7 +14,7 @@ import {styleDigest} from '../../../src/host/creative/digest.js';
 import type {IntakePut,Intake,Decision,JobReceipt,CreateProject} from '../../../src/contracts/agent-driven-types.js';
 import type {CreationServiceDeps} from '../../../src/host/projects/project-creation-service.js';
 
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 async function fixture(root:string,worker?:Pick<CreationServiceDeps,'boundary'|'pollMs'>){
  let app!:CreationApplication;
  const host=new NarralensHost({catalog:new ProjectCatalog(new Map()),leaseReapIntervalMs:10,dbPath:join(root,'host.sqlite'),snapshotsRoot:join(root,'snapshots'),adoptionStagingRoot:join(root,'stage'),migrationsRoot:join(root,'migrations'),derivedRoot:join(root,'derived'),openFilmVendorRoot:vendorRoot,

@@ -1092,7 +1092,7 @@ it('F10 lists the media as the pinned consumer lists it',async()=>{
   mkdirSync(assets,{recursive:true});
   for(const name of ['video2.mp4','video10.mp4','video1.mp4','非ASCII.mp4'])writeFileSync(join(assets,name),'x');
   // The pinned consumer itself, loaded from the read-only upstream checkout.
-  const pinnedModule='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm/packages/openfilm/studio/server/files.mjs';
+  const pinnedModule=`${process.cwd()}/vendor/openfilm/packages/openfilm/studio/server/files.mjs`;
   const pinned=await import(pinnedModule) as {listFiles:(root:string)=>Promise<{files:{path:string;kind:string}[]}>};
   const listed=await pinned.listFiles(root);
   const expected=listed.files.filter(file=>file.kind==='video').map(file=>file.path);

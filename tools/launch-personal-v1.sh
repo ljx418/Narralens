@@ -96,9 +96,7 @@ case "$command" in
    if ! systemctl --user is-active --quiet "$unit.service"; then
     vendor="${NARRALENS_PERSONAL_OPENFILM_ROOT:-}"
     if [[ -z "$vendor" ]]; then
-     for candidate in "$PWD/../Narralens-openfilm-m1b/vendor/openfilm" "$PWD/../../Narralens-openfilm-m1b/vendor/openfilm"; do
-      if [[ -f "$candidate/packages/openfilm/package.json" ]]; then vendor="$candidate"; break; fi
-     done
+     vendor="$PWD/vendor/openfilm"
     fi
     [[ -n "$vendor" && -f "$vendor/packages/openfilm/package.json" ]] || { printf 'Pinned OpenFilm is missing; set NARRALENS_PERSONAL_OPENFILM_ROOT to the existing vendor/openfilm directory.\n' >&2; exit 1; }
     vendor="$(realpath -- "$vendor")"

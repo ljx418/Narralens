@@ -18,7 +18,7 @@ const unitVideo = Buffer.from('unit registry-owned video bytes');
 const unitAudio = Buffer.from('unit registry-owned synthetic diagnostic audio bytes');
 // A real 8x8 PNG. Its digest and its size are facts the plan and the tree agree on.
 const unitCover = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAEklEQVR4nGP4y8CAFWEXHbQSAPZwP0G2GkFNAAAAAElFTkSuQmCC', 'base64');
-const upstream = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const upstream = `${process.cwd()}/vendor/openfilm`;
 const ENGINE_UPSTREAM_SHA = 'e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3';
 
 let root: string, source: string, stage: string, protectedRoot: string, candidates: string;

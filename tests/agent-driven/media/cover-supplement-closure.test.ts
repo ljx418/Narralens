@@ -37,7 +37,7 @@ const unitCover = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAEklEQVR4nGP4y8CAFWEXHbQSAPZwP0G2GkFNAAAAAElFTkSuQmCC',
   'base64',
 );
-const upstream = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const upstream = `${process.cwd()}/vendor/openfilm`;
 
 const PROJECT = 'project_cover_supplement';
 const RUN = 'run_cover_supplement';

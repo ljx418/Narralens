@@ -56,7 +56,7 @@ vi.mock('node:fs/promises',async importOriginal=>{
 });
 afterEach(()=>{Object.assign(ioFault,{cleanupRoot:'',onCleanupClose:undefined,root:'',readerMode:'',onRead:undefined,beforePublish:undefined,onFifthSync:undefined,shortWrite:false,zeroWrite:false,shortHits:0,closes:0,publishes:0});vi.restoreAllMocks();});
 
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const PROJECT='project_preview_probe';
 

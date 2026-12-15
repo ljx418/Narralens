@@ -31,7 +31,7 @@ import { retryRecoverable } from "../../support/retry-recoverable.js";
  * from the same path production reads.
  */
 
-export const REAL_UPSTREAM_PARENT = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b";
+export const REAL_UPSTREAM_PARENT = process.cwd();
 
 export interface Started {
   readonly host: NarralensHost;

@@ -96,7 +96,7 @@ it('the copied schema is exactly the portable NL-001 candidate',async()=>{
 });
 it('imports through real authenticated HTTP/SQLite, replays after Host restart and cannot auto-confirm/create/run',async()=>{
  const root=await mkdtemp(join(tmpdir(),'narralens-chat-host-'));
- const vendor='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+ const vendor=`${process.cwd()}/vendor/openfilm`;
  let host:NarralensHost|undefined;
  const start=async()=>{
   let app!:CreationApplication;

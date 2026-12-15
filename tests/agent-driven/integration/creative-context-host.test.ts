@@ -17,7 +17,7 @@ import {TestAdoptionAuthority} from '../product/support/fixtures.js';
 import {PersistentJobStore} from '../../../src/host/persistent-job-store.js';
 import {canonicalDigest,styleDigest} from '../../../src/host/creative/digest.js';
 import type {IntakePut,Intake,Decision,JobReceipt,Artifact,ArtifactPut,Context,Ref,ContentDecision,QuestionPut,Question} from '../../../src/contracts/agent-driven-types.js';
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 async function fixture(){
  const root=await mkdtemp(join(tmpdir(),'narralens-creative-context-'));let app!:CreationApplication;
  const host=new NarralensHost({catalog:new ProjectCatalog(new Map()),dbPath:join(root,'host.sqlite'),snapshotsRoot:join(root,'snapshots'),adoptionStagingRoot:join(root,'stage'),migrationsRoot:join(root,'migrations'),derivedRoot:join(root,'derived'),openFilmVendorRoot:vendorRoot,agentApplication:instance=>app=new CreationApplication(instance,{createdRoot:join(root,'projects'),vendorRoot,worker:{pollMs:10}})});

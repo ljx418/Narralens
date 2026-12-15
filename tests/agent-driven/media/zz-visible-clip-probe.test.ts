@@ -2,7 +2,7 @@ import { describe, it } from 'vitest';
 import { nativeSourceFixture } from '../integration/helpers/native-source-fixture.js';
 import { CommittedSnapshotAuthority } from '../../../src/host/agent-driven/committed-snapshot-authority.js';
 
-const VENDOR_ROOT = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const VENDOR_ROOT = `${process.cwd()}/vendor/openfilm`;
 const MODE = process.env.COVER_PROBE_MODE as 'shorter' | 'longer' | 'tie' | undefined;
 
 describe('probe', () => {

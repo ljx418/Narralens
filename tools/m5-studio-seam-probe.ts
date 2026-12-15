@@ -26,14 +26,13 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * Where the pinned checkout is.
  *
  * The probe reads the *same* checkout the Host's composition reads, and it never searches
- * for another one: an explicit root wins, then the sibling checkout the M1B spike made,
+ * for another one: an explicit root wins, then
  * then the repository's own `vendor/`.
  */
 function resolveVendorRoot(): string {
   const explicit = process.env.OPENFILM_VENDOR_ROOT ?? process.env.NARRALENS_OPENFILM_VENDOR;
   if (explicit !== undefined && explicit !== "") return resolve(explicit, "vendor/openfilm");
-  const sibling = resolve(REPO, "../Narralens-openfilm-m1b/vendor/openfilm");
-  return sibling;
+  return resolve(REPO, "vendor/openfilm");
 }
 
 const vendorRoot = resolveVendorRoot();

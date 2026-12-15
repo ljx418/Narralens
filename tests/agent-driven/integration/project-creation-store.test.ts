@@ -30,7 +30,7 @@ async function fixture() {
     let now = new Date('2026-11-09T15:00:00Z');
     const path = join(root, 'host.sqlite'), store = new RevisionStore(path);
     stores.push(store);
-    const snapshots = new SnapshotStore({ snapshotsRoot: join(root, 'snapshots') }), createdRoot = join(root, 'projects'), verifier = new CreationSourceVerifier(snapshots, '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm', createdRoot);
+    const snapshots = new SnapshotStore({ snapshotsRoot: join(root, 'snapshots') }), createdRoot = join(root, 'projects'), verifier = new CreationSourceVerifier(snapshots, `${process.cwd()}/vendor/openfilm`, createdRoot);
     const creation = new ProjectCreationStore(store, () => now, verifier), repo = new ProductSqliteRepository(store), creative = new CreativeService({ repository: repo, now: () => Math.floor(now.getTime() / 1000) });
     const caller = createTrustedCallerContext({ principal_id: 'owner', channel: 'authenticated', source: 'driver_relay', session_ref: 'driver' });
     const ui = createTrustedCallerContext({ principal_id: 'owner', channel: 'trusted_ui', source: 'trusted_ui', session_ref: 'human' });
@@ -271,11 +271,11 @@ it('re-proves reused snapshot durability through its source and both parent dire
     const reused = await f.snapshots.publish({projectId: input.reservation.project_id, engine: 'openfilm', engineUpstreamSha: OPENFILM_UPSTREAM_SHA, sourceRoot: input.sourceRoot, roots: ['film.html']});
     expect(reused.created).toBe(false);
     const visited: string[] = [];
-    const verifier = new CreationSourceVerifier(f.snapshots, '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm', f.createdRoot, {afterFsync: path => { visited.push(path); }});
+    const verifier = new CreationSourceVerifier(f.snapshots, `${process.cwd()}/vendor/openfilm`, f.createdRoot, {afterFsync: path => { visited.push(path); }});
     await verifier.prove(input.reservation, reused, input.fact);
     const snapshotRoot = f.snapshots.snapshotRoot(input.reservation.project_id, input.snapshot.snapshot_id);
     expect(visited).toEqual(expect.arrayContaining([join(snapshotRoot, 'source', 'film.html'), join(snapshotRoot, 'source'), snapshotRoot, f.snapshots.projectRoot(input.reservation.project_id), join(f.root, 'snapshots'), input.sourceRoot, join(f.createdRoot, input.reservation.project_id), f.createdRoot]));
-    const interrupted = new CreationSourceVerifier(f.snapshots, '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm', f.createdRoot, {afterFsync: path => { if (path === snapshotRoot) throw new Error('snapshot fsync boundary interrupted'); }});
+    const interrupted = new CreationSourceVerifier(f.snapshots, `${process.cwd()}/vendor/openfilm`, f.createdRoot, {afterFsync: path => { if (path === snapshotRoot) throw new Error('snapshot fsync boundary interrupted'); }});
     await expect(interrupted.prove(input.reservation, reused, input.fact)).rejects.toThrow('snapshot fsync boundary interrupted');
     expect(f.store.activeCommit(input.reservation.project_id)).toBeUndefined();
 });

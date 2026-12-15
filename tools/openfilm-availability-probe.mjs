@@ -14,7 +14,7 @@ import { resolve } from "node:path";
  */
 
 const VENDOR = process.env.NARRALENS_OPENFILM_VENDOR
-  ?? resolve("/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm");
+  ?? resolve("vendor/openfilm");
 
 // Run through tsx: the production module is TypeScript with `.js` import specifiers.
 const { OPENFILM_PIN, openFilmAvailability } = await import("tsx/esm").then(

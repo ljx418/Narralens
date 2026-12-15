@@ -30,7 +30,7 @@ import type { ProposalComparison, ProposalComparisonRequest } from "../../../src
  */
 
 /** The OpenFilm checkout the Host vendors its engine from. */
-const REAL_UPSTREAM_PARENT = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b";
+const REAL_UPSTREAM_PARENT = process.cwd();
 /** Two one-second segments: the seam tests do not depend on the film being long. */
 const SEGMENT_FRAMES = [30, 30];
 const SELECTION_FRAMES = SEGMENT_FRAMES.reduce((sum, frames) => sum + frames, 0);

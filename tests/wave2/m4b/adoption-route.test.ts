@@ -20,7 +20,7 @@ import {
 
 const hosts: NarralensHost[] = [];
 const dirs: string[] = [];
-const VENDOR = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const VENDOR = `${process.cwd()}/vendor/openfilm`;
 const run = promisify(execFile);
 afterEach(async () => { await stopAll(hosts.splice(0), dirs.splice(0)); });
 
@@ -74,7 +74,7 @@ function validAdoptRequest(idempotencyKey: string): Record<string, unknown> {
  * class of mistake observable.
  */
 async function startWithStore(database: string): Promise<Started> {
-  process.env.NARRALENS_OPENFILM_VENDOR = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b";
+  process.env.NARRALENS_OPENFILM_VENDOR = process.cwd();
   const host = new NarralensHost({ revisionStore: new RevisionStore(database) });
   const port = await host.listen(0);
   const origin = `http://127.0.0.1:${port}`;

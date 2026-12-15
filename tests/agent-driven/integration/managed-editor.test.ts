@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareManagedEditor,assertManagedEditor} from '../../../src/host/m5/managed-editor.mjs';
 import pin from '../../../src/host/m5/managed-editor-pin.json' with {type:'json'};
-const vendor='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendor=`${process.cwd()}/vendor/openfilm`;
 it('publishes exactly the fixed managed build, reuses it without writes and verifies independently before serving',async()=>{
  const root=await mkdtemp(join(tmpdir(),'narralens-managed-editor-'));
  try{

@@ -17,7 +17,7 @@ import { RENDER_PIN } from '../../../src/host/render/upstream-pin.js';
  * is a 60-second local diagnostic at 320x180 with a sine, NOT Chinese narration,
  * mixed downloaded/Comfy content, a browser or human V1 acceptance. No fake facts. */
 it('uses the operator C-volume store through real preview, adoption, full encode/decode and original ready delivery',async()=>{
- const external=await mkdtemp('/mnt/c/workspace/videoworkline/Narralens-agents/main-integration/var/v1-personal/delivery-store-test-');
+ const external=await mkdtemp(`${process.cwd()}/var/v1-personal/delivery-store-test-`);
  const fs=await statfs(external);expect(Number(fs.bavail)*Number(fs.bsize)).toBeGreaterThan(2*1024**3);
  const f=await createdProjectFixture({localInputs:true,nativeStage:{width:320,height:180},deliveryRoot:external});
  const meta=(id:string)=>({idempotency_key:id,correlation_id:id});

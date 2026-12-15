@@ -12,7 +12,7 @@ import {filmHtml,clipIdFor} from '../../../src/host/projects/openfilm-migrator.j
 import {FPS_30} from '../../../src/host/engine/time-model.js';
 import {startIsolatedStudio} from '../../../src/host/m5/isolated-studio.js';
 import {OpenFilmStudioSupervisor,type StartedStudio} from '../../../src/host/m5/openfilm-studio-supervisor.js';
-const vendorRoot='/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot=`${process.cwd()}/vendor/openfilm`;
 it('starts the actual pinned Studio in an owned child, isolates its key/state, and waits for both listeners to stop',async()=>{
  const root=await mkdtemp(join(tmpdir(),'narralens-isolated-studio-'));let studio:StartedStudio|undefined;
  const before={home:process.env.OPENFILM_HOME,library:process.env.OPENFILM_LIBRARY,updates:process.env.OPENFILM_NO_UPDATE_CHECK};

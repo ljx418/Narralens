@@ -27,7 +27,7 @@ import type { IntakePut, Intake, Decision, JobReceipt } from '../../../src/contr
  * ownership refusal; `other` owns project C, which is the different-principal case.
  */
 
-const vendorRoot = '/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm';
+const vendorRoot = `${process.cwd()}/vendor/openfilm`;
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 /** One real, decodable mono 16-bit PCM WAV. */

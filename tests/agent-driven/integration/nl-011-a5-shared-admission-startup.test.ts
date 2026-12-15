@@ -30,7 +30,7 @@ import { ProductError } from "../../../src/host/creative/trusted-context.js";
 import type { IntakePut, Intake, Decision, JobReceipt, CreateProject } from "../../../src/contracts/agent-driven-types.js";
 import type { CreationServiceDeps } from "../../../src/host/projects/project-creation-service.js";
 
-const vendorRoot = "/mnt/c/workspace/videoworkline/Narralens-openfilm-m1b/vendor/openfilm";
+const vendorRoot = `${process.cwd()}/vendor/openfilm`;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const vectors = JSON.parse(readFileSync("docs/agent-driven-v1/cp-a0/contract-vectors.json", "utf8")) as { vectors: { id: string; value: unknown }[] };
 
