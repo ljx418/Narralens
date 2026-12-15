@@ -282,7 +282,7 @@
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
       "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
-      "remaining": "同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。长片缺 63 镜。",
+      "remaining": "同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。长片缺 59 镜。",
       "evidence": [
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/candidate-summary.json",
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_READINESS_DELTA.md",
@@ -348,7 +348,7 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
-      "remaining": "B1、B5 已按原摘要取回。149 帧逐帧落位，重切文件逐字节相同。按个人非商业试用排入 2 镜，合计 40/103 个候选，缺 63 镜。未正式采用。逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。依赖满足后串行验证百镜长片、峰值、故障恢复和导出。",
+      "remaining": "首批 4 份公开片源按字幕排入 1,200 帧。全片 44/103 个候选，缺 59 镜。未正式采用。逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。串行验证长片、峰值、恢复和重导出。",
       "evidence": [
         "docs/execution/nl-012-long-film-performance/V2_B1_B5_ARCHIVE_LOOKUP.json"
       ]
@@ -438,7 +438,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "NL-012 · 逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。",
+  "current_task": "NL-012 · 逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -812,7 +812,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-012 · 逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。",
+  "current_work_package": "NL-012 · 逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
@@ -825,7 +825,7 @@
       "name": "NL-012",
       "owner": "B / A",
       "components": "C03 C04 C11",
-      "scope": "B1、B5 已按原摘要取回。149 帧逐帧落位，重切文件逐字节相同。按个人非商业试用排入 2 镜，合计 40/103 个候选，缺 63 镜。未正式采用。第二章 p05 覆盖从 240 增至 389 帧。全片已排 7,256 / 39,095 帧，仍有 19 段无交集。逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。",
+      "scope": "首批 4 份公开片源按字幕排入 1,200 帧。全片 44/103 个候选，缺 59 镜。未正式采用。已排 8,456 / 39,095 帧。第六章 p01 全段有候选，第一章 p06 新增 213 帧。17 段仍无交集。逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。",
       "exit": "NL-011 通过后串行验证 100+ 独立镜头，记录耗时、内存、磁盘峰值、中断恢复和重导出。"
     },
     {
@@ -924,12 +924,12 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "NL-012 · 逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。",
+  "next_gate": "NL-012 · 逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。",
   "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "B1、B5 已按原摘要取回。149 帧逐帧落位，重切文件逐字节相同。按个人非商业试用排入 2 镜，合计 40/103 个候选，缺 63 镜。未正式采用。第二章 p05 覆盖从 240 增至 389 帧。全片已排 7,256 / 39,095 帧，仍有 19 段无交集。同工程复用和重试恢复均有隔离实测，快照不同。模拟网关验证重试定位不触发授权。NL-011 R6 仅限原范围。",
+  "current_work": "首批 4 份公开片源按字幕排入 1,200 帧。全片 44/103 个候选，缺 59 镜。未正式采用。已排 8,456 / 39,095 帧。第六章 p01 全段有候选，第一章 p06 新增 213 帧。17 段仍无交集。B1/B5 已按原件复现。隔离复用和恢复快照不同，保留同片实测。",
   "current_turn_scope": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
-  "updated_at": "2026-12-15T22:23:47+08:00",
+  "updated_at": "2026-12-15T22:31:24+08:00",
   "current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
@@ -974,7 +974,7 @@
       "unblock": "按同一候选绑定 V2 证据，核对 NL-012 长片负载。",
       "expected_answer": "MAIN 绑定同版本、素材、任务、交付和验收入口。无需用户重复审片。",
       "evidence": "docs/process/V2_CANDIDATE_BINDING.json",
-      "independent_work": "NL-012 · 逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。",
+      "independent_work": "逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。",
       "disposition": "docs/process/V2_NL011_R6_DISPOSITION.md"
     },
     {
@@ -1005,15 +1005,15 @@
         "C11"
       ],
       "status": "INVENTORY_CHECKED / RUNTIME_NOT_RUN",
-      "observed_at": "2026-12-15T22:23:47+08:00",
-      "observed": "B1、B5 已按原摘要取回。149 帧逐帧落位，重切文件逐字节相同。按个人非商业试用排入 2 镜，合计 40/103 个候选，缺 63 镜。未正式采用。第二章 p05 覆盖从 240 增至 389 帧。全片已排 7,256 / 39,095 帧，仍有 19 段无交集。",
-      "gap": "逐章补 10、7、14、11、3、18 镜。优先补第六章与 19 个零覆盖段，保留同工程恢复与再导出验证。新增来源仍需逐项核对。百镜实跑未完成。",
+      "observed_at": "2026-12-15T22:31:24+08:00",
+      "observed": "首批 4 份公开片源按字幕排入 1,200 帧。全片 44/103 个候选，缺 59 镜。未正式采用。已排 8,456 / 39,095 帧。第六章 p01 全段有候选，第一章 p06 新增 213 帧。17 段仍无交集。",
+      "gap": "逐章补 9、7、14、11、3、15 镜。优先补第六章 p08、第三章 p07、第四章 p06、第一章 p07，核对全池去重及权利。尚未实跑百镜。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "MAIN，B 已停止",
       "unblock": "冻结目标片段和权限清单；每镜有唯一ID、时间范围、来源/rights、逐帧检查回执；达到合同覆盖要求；之后在获准资源窗口跑100+镜头的真实性能和故障恢复，再复核日志。",
       "expected_answer": "镜头表：shot_id、章节/旁白 claim、素材路径与 SHA、in/out 时间码、rights/provenance、B1/B5帧核验结果、采用状态；性能回执含源码/素材 SHA、命令、工具版本、峰值内存/磁盘、耗时、故障注入及恢复/重导出结果。",
-      "evidence": "docs/execution/nl-012-long-film-performance/V2_C2_REPLAY.json",
-      "independent_work": "现有两段无需再次取回。保留来源声明和非背书提示，后续核对全池及采用状态。"
+      "evidence": "docs/execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json",
+      "independent_work": "复用已验时段，港区仅用重封装件，市场仅作低清候选。"
     },
     {
       "id": "B-NL014",

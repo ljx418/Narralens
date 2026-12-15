@@ -1,0 +1,198 @@
+{
+  "observed_at": "2026-12-15T22:28:25+08:00",
+  "source_map_sha256": "1997ba7a154634e7f5fcdf050fd263bdb2c5ec0141bfc17f57ef0c121fd48d2d",
+  "scope": "按字幕切点，30 fps 左闭右开。文件来自 WSL ~/.cache/narralens-nl012-public。每源只排一个候选，不推断同一地点、实际事件、成片授权或正式采用。仅作本地个人试用。",
+  "rows": [
+    {
+      "file": "3.webm",
+      "sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+      "bytes": 2523504,
+      "source": {
+        "label": "东京涩谷街口",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Shibuya_crossing_time-lapse_2019-01-05.webm",
+        "page": "https://commons.wikimedia.org/wiki/File%3AShibuya_crossing_time-lapse_2019-01-05.webm",
+        "revision": "1129733074",
+        "credit": "Asanagi",
+        "license": "CC0",
+        "spec": "35 s, 1,920 × 1,080"
+      },
+      "paragraph": "c01-p06",
+      "film": [
+        4531,
+        4744
+      ],
+      "frames": 213,
+      "source_fps": "30",
+      "source_frame": [
+        150,
+        363
+      ],
+      "source_pts": [
+        5.0,
+        12.1
+      ],
+      "cue_starts": [
+        4531,
+        4636
+      ],
+      "purpose": "人流对应人口与生产率。保留工厂与历史类比缺口，未见昼夜变化，不挪作下一段。",
+      "verified_file": "3.webm",
+      "sampled_unique": 213,
+      "scene_peak": 1.332,
+      "freeze": false,
+      "hash_report": "9be542f063f7f8c206db40e276b3c2cedf653f4ab2b666f102bf2db2111f06a8"
+    },
+    {
+      "file": "1.webm",
+      "sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+      "bytes": 9060456,
+      "source": {
+        "label": "芝加哥公路",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Congested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACongested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+        "revision": "1228740501",
+        "credit": "AlphaBeta135",
+        "license": "CC BY 4.0",
+        "spec": "12 s, 1,920 × 1,080"
+      },
+      "paragraph": "c06-p01",
+      "film": [
+        31731,
+        32048
+      ],
+      "frames": 317,
+      "source_fps": "30",
+      "source_frame": [
+        15,
+        332
+      ],
+      "source_pts": [
+        0.5,
+        11.067
+      ],
+      "cue_starts": [
+        31731,
+        31835,
+        31913
+      ],
+      "purpose": "公路车流先建立日常流动感。原片十倍延时，不表达实时流量。",
+      "verified_file": "1.webm",
+      "sampled_unique": 317,
+      "scene_peak": 4.036,
+      "freeze": false,
+      "hash_report": "5e8ef09312d372a75118935d5b52f96b3474c0fbef3d53bfd26486a77a5e69eb"
+    },
+    {
+      "file": "0.webm",
+      "sha256": "c4f2925a1b2e9e86d1f7fa80165166568004c9c2ae23703e613739d412106005",
+      "bytes": 7633458,
+      "source": {
+        "label": "美国港区",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/20201119-TFAA-LSC-0052-CLIP.webm",
+        "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0052-CLIP.webm",
+        "revision": "1235209367",
+        "credit": "USDAgov",
+        "license": "Public domain",
+        "spec": "1 min 1 s, 1,920 × 1,080"
+      },
+      "paragraph": "c06-p01",
+      "film": [
+        32048,
+        32550
+      ],
+      "frames": 502,
+      "source_fps": "30000/1001",
+      "source_frame": [
+        150,
+        651
+      ],
+      "source_pts": [
+        5.005,
+        21.722
+      ],
+      "cue_starts": [
+        32048,
+        32093,
+        32228,
+        32335,
+        32403,
+        32485
+      ],
+      "purpose": "转入运输渠道，港区远景仅示意正常物流，不暗示现场发生事件。",
+      "verified_file": "port-review.webm",
+      "sampled_unique": 496,
+      "scene_peak": 0.313,
+      "freeze": false,
+      "hash_report": "c70256874b8762724a672deb0ee2f4b7d4fd9f9b804adca15fc795f85edbeae6"
+    },
+    {
+      "file": "2.webm",
+      "sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+      "bytes": 25559915,
+      "source": {
+        "label": "安曼市场",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Vegetable_Market_%28Amman%29.webm",
+        "page": "https://commons.wikimedia.org/wiki/File%3AVegetable_Market_%28Amman%29.webm",
+        "revision": "1185244860",
+        "credit": "Виктор Пинчук",
+        "license": "CC BY-SA 4.0",
+        "spec": "27 s, 640 × 480"
+      },
+      "paragraph": "c06-p01",
+      "film": [
+        32550,
+        32718
+      ],
+      "frames": 168,
+      "source_fps": "30",
+      "source_frame": [
+        6,
+        174
+      ],
+      "source_pts": [
+        0.207,
+        5.807
+      ],
+      "cue_starts": [
+        32550,
+        32626
+      ],
+      "purpose": "落在市场摊位，避开后半段遮挡和竖向光斑。保留原画幅，低清仅候选；署名与相同方式共享条件待交付复核。",
+      "verified_file": "2.webm",
+      "sampled_unique": 168,
+      "scene_peak": 12.044,
+      "freeze": false,
+      "hash_report": "e7f1ccf3b8826c091e3833b449170101e1702d3ae65efb73c7965d6400e475a0"
+    }
+  ],
+  "probe_sha256": "8e4efd84158e162cd0b11722d13b959218b6c9c86d41533e7e44439be1bd6a76",
+  "method": "先按每源 12 帧抽查构图，再用下列 FFmpeg 参数复核。首轮固定亮度差把慢移标为冻结、快速运动标为切镜，保留原回执。公路 208–211 帧与市场 5–8 帧逐帧核对均为连续视角。首帧差分不单独判切镜。",
+  "command": "ffmpeg -v error -xerror -threads 1 -ss START -i FILE -an -vf fps=30,scale=320:-2,freezedetect=n=-60dB:d=0.5,scdet=t=10,metadata=print:file=LOG -frames:v N -f framehash -",
+  "port_note": "原件末尾有 Truncating packet 告警。取前 23 秒 -map 0:v:0 -c copy -t 23 重新封装为 port-review.webm。原文件顺序解码 trim=start=5.005,setpts=PTS-STARTPTS,fps=30 与重封装文件 -ss 5.005 -vf fps=30，502 帧全尺寸视频 framehash 记录完全一致，音频不使用。496 个不同帧，末段 6 次单帧重复，不增加镜数。",
+  "remux_sha256": "7098e3266614d143628c1a525637010a77947f4088f7330fb055a1b032676857",
+  "port_video_rows_sha256": "3bc4ea5dec8c3143c1531369f44e2b749dd1775d71c0350742faa0dafeef1004",
+  "bytes": 44777333,
+  "remaining": {
+    "c01-p06": [
+      [
+        4471,
+        4531
+      ],
+      [
+        4744,
+        4922
+      ]
+    ],
+    "c06-p01": [],
+    "chapter_gaps": [
+      9,
+      7,
+      14,
+      11,
+      3,
+      15
+    ],
+    "candidate_frames": 8456,
+    "missing_frames": 30639
+  }
+}
