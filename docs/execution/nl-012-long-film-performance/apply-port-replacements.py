@@ -35,6 +35,9 @@ for shot in plan['paragraphs']:
         cut.update(uid=uid, source_key='v2-'+path.stem, source_path=str(path),
                    source_path_receipt=asset['local'], source_sha256=asset['sha256'],
                    source_offset_seconds=x['offset_seconds'], sample_sha256=x['sample_sha256'])
+excluded_digest = '8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc'
+if any(c['source_sha256'] == excluded_digest for r in plan['paragraphs'] for c in r['background_slices']):
+    raise ValueError('Excluded source digest')
 if len(counts) != 9 or max(counts.values()) != 1 or 'cork.webm' in json.dumps(plan):
     raise ValueError('Incomplete substitution')
 print(json.dumps(plan, ensure_ascii=False))

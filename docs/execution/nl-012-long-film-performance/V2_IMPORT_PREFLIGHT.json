@@ -1,0 +1,77 @@
+{
+  "base": "0cde86dd",
+  "checked": "2026-12-16T00:30:06+08:00",
+  "scope": "仅核对来源文字与登记前媒体输入。无 Host 会话、登记、采用或授权结论。",
+  "inputs": {
+    "V2_PORT_REPLACEMENTS.json": "f858fa4ff4a73e4ebb84c9c9ff62cfd096f4da971afa3d67b73708926aafad41",
+    "V2_WINDOW_PROVENANCE.json": "e8dbe5368157274ced94fe05db0ec441c783ec71872f7bef3d51ed98d3659693",
+    "V2_SOURCE_PAGES.json": "c13902a2599f2ab3ceefa97c7b55bed9b22e5aac23ec0ff2e996cf701d9b56d4"
+  },
+  "audio": {
+    "key": "voice-chapters",
+    "sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+    "origin": "synthetic",
+    "scope": "User authorized local own-voice review; no publication or commercial permission inferred"
+  },
+  "frame_rates": "ffprobe 126/126 avg_frame_rate == r_frame_rate == 30/1",
+  "probeLocalMedia": [
+    "full-narration 39095 39095",
+    "shot-c01-p01-0 721 721",
+    "shot-c01-p01-1 286 286",
+    "shot-c01-p02 699 699",
+    "shot-c01-p03-0 92 92",
+    "shot-c01-p03-1 150 150",
+    "shot-c01-p03-2 871 871"
+  ],
+  "probe_scope": "整条旁白及前六份视频。余 120 份在实际登记时严格解码。",
+  "credits": {
+    "0": "Brigitte Norman / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1030880552",
+    "1": "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G. / CC BY 4.0 / https://commons.wikimedia.org/w/index.php?oldid=1067943536",
+    "2": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Scott Wiessinger, University of Maryland College Park/Jeanette Kazmierczak, ADNET Systems, Inc./Aaron E. Lepsch / Public domain / https://commons.wikimedia.org/w/index.php?oldid=1065550286",
+    "3": "Reagan Library / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1288704741",
+    "4": "中国新闻网 / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1031598598",
+    "5": "U.S. Army video by Sgt. 1st Class Tanisha Karn / Public domain / https://commons.wikimedia.org/w/index.php?oldid=1245071897",
+    "6": "中国新闻网 / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1023505035",
+    "7": "USDAgov / Public domain / https://commons.wikimedia.org/w/index.php?oldid=1183718951",
+    "8": "Asanagi / CC0 / https://commons.wikimedia.org/w/index.php?oldid=1129733074",
+    "9": "U.S. Army video by Staff Sgt. Raquel Birk / Public domain / https://commons.wikimedia.org/w/index.php?oldid=1248597344",
+    "10": "U.S. Army 405TH-AFSB by [null Courtesy] / Public domain / https://commons.wikimedia.org/w/index.php?oldid=1245429884",
+    "11": "EGU-Metall / CC BY-SA 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1220532031",
+    "12": "Quahadi Añtó 08:41, 13 April 2020 (UTC) / CC BY-SA 4.0 / https://commons.wikimedia.org/w/index.php?oldid=1247338492",
+    "13": "AlphaBeta135 / CC BY 4.0 / https://commons.wikimedia.org/w/index.php?oldid=1228740501",
+    "14": "USDAgov / Public domain / https://commons.wikimedia.org/w/index.php?oldid=1235209367",
+    "15": "Виктор Пинчук / CC BY-SA 4.0 / https://commons.wikimedia.org/w/index.php?oldid=1185244860",
+    "16": "no_kids_for_dads / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1000066968",
+    "17": "Guillaume J. Lauzier / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1253560469",
+    "19": "Work With Sounds / Sound recordist: Teemu Ahola. Video recordist: Leena Ahonen / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1313262119",
+    "20": "agencianapse / CC BY 3.0 / https://commons.wikimedia.org/w/index.php?oldid=1302847086",
+    "Opening": "Ministerie van Infrastructuur en Milieu / CC0 / https://commons.wikimedia.org/w/index.php?oldid=1218875025",
+    "Containerkraan": "Riki1979 / CC BY-SA 4.0 / https://commons.wikimedia.org/w/index.php?oldid=867814773",
+    "Container_ship": "Jan Ainali / CC BY-SA 4.0 / https://commons.wikimedia.org/w/index.php?oldid=1132491667",
+    "Angela": "Estormiz / CC0 / https://commons.wikimedia.org/w/index.php?oldid=1171819243",
+    "Cargo_ship": "RahimMngwaya / CC BY-SA 4.0 / https://commons.wikimedia.org/w/index.php?oldid=1112152428",
+    "Leichtern": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) / https://commons.wikimedia.org/w/index.php?oldid=1302127201 / file end and attribution field also state CC BY-SA 3.0"
+  },
+  "longest_label": 785,
+  "usda": [
+    {
+      "url": "https://www.flickr.com/photos/usdagov/13083756734",
+      "html_sha256": "c81c079df93653d5045710a250c46720d1b7283b15f80daab75c9bcc031e3258",
+      "owner": "U.S. Department of Agriculture",
+      "mark": "https://creativecommons.org/publicdomain/mark/1.0/"
+    },
+    {
+      "url": "https://www.flickr.com/photos/usdagov/50700620896",
+      "html_sha256": "929901b58db2f4c663badb4c3bea061563af0538e61058240a46b3211e13ef31",
+      "owner": "U.S. Department of Agriculture",
+      "mark": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "rhine": [
+    "shot-c06-p02-3",
+    "shot-c06-p03-0",
+    "shot-c06-p04-1",
+    "shot-c06-p05-1"
+  ],
+  "rhine_note": "片尾、署名栏为 3.0，许可区作者声明为 4.0。保留两个口径，未据此签发登记。"
+}

@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-16T00:09:49+08:00",
-  "review": "msg_af266358a45c 对 f200cfa2 仅认可候选装配。以下为后续 MAIN 补证。",
-  "scope": "逐文件重算 SHA256，核对同名缓存元数据内的 url、page、sha256 与来源索引。未确认发布授权，不覆盖 Commons 待复核状态。",
+  "at": "2026-12-16T00:31:43+08:00",
+  "review": "msg_a0e088e333d3 独审复现 0cde86dd。换源前的核对表保存在该提交，现行表使用换源后输入。",
+  "scope": "首批增量来源文件及九段替代，逐镜来源键为数字时指向 V2_WINDOW_PROVENANCE.pages，否则指向 V2_PORT_REPLACEMENTS.sources。未登记。",
   "files": {
     "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541": {
       "file": "workshop.webm",
@@ -94,23 +94,6 @@
         "BX-05"
       ]
     },
-    "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc": {
-      "file": "cork.webm",
-      "metadata_sha256": "64e09c690798b0f22306efcdca406bfdb87c7dcefae3c22b7933afee0ad7a3e8",
-      "source": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Aerial_views_of_a_container_terminal_at_the_Port_of_Cork%2C_Cork%2C_Ireland.webm/Aerial_views_of_a_container_terminal_at_the_Port_of_Cork%2C_Cork%2C_Ireland.webm.480p.vp9.webm",
-      "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm",
-      "page_revision": "1034692779",
-      "credit": "FILMING CORK",
-      "mark": "CC BY 3.0",
-      "pending": true,
-      "uids": [
-        "CUT-0",
-        "AX-12",
-        "AX-13",
-        "AX-14",
-        "CUT-1"
-      ]
-    },
     "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c": {
       "file": "grocery.webm",
       "metadata_sha256": "b3b230c812c1a1922b2e3b1ee9ef76919706fcfa28fb2c60634bef54afa0d24d",
@@ -124,6 +107,81 @@
         "AX-06",
         "AX-07",
         "CUT-2"
+      ]
+    },
+    "20ffd3ccba24e16e16e3414d775859d3bf555249b2e958a60ad383f0666ae323": {
+      "file": "port29-Opening.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/d/da/Opening_Maasvlakte_2_door_minister_IenM.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Opening_Maasvlakte_2_door_minister_IenM.webm",
+      "page_revision": "1218875025",
+      "credit": "Ministerie van Infrastructuur en Milieu",
+      "mark": "CC0",
+      "pending": false,
+      "uids": [
+        "NLPORT-02",
+        "NLPORT-04",
+        "NLPORT-06",
+        "NLPORT-08"
+      ]
+    },
+    "108054364b0bbd186dbcfbd6c2732ac883af5bda8fbd74378d9d0054e54d717a": {
+      "file": "port29-Containerkraan.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Containerkraan_Delfzijl.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Containerkraan_Delfzijl.webm",
+      "page_revision": "867814773",
+      "credit": "Riki1979",
+      "mark": "CC BY-SA 4.0",
+      "pending": false,
+      "uids": [
+        "NLPORT-00"
+      ]
+    },
+    "b14e7f14b30d2cbcdffef416add8ce914faa046395968617d22c556b9a6ba89e": {
+      "file": "port29-Container_ship.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/7/73/Container_ship.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Container_ship.webm",
+      "page_revision": "1132491667",
+      "credit": "Jan Ainali",
+      "mark": "CC BY-SA 4.0",
+      "pending": false,
+      "uids": [
+        "NLPORT-01"
+      ]
+    },
+    "3c66176cf31ecedbb1ff7059033ac7c19975e1ddb54ad29cfcbef19daa44803c": {
+      "file": "port29-Angela.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Angela_Oulu_20210724.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Angela_Oulu_20210724.webm",
+      "page_revision": "1171819243",
+      "credit": "Estormiz",
+      "mark": "CC0",
+      "pending": false,
+      "uids": [
+        "NLPORT-05"
+      ]
+    },
+    "f4e1d77152bc3cae028663dd859ed1a4274787b71083ed93dfbf065185677b44": {
+      "file": "port29-Cargo_ship.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Cargo_ship_disembark_at_the_port.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Cargo_ship_disembark_at_the_port.webm",
+      "page_revision": "1112152428",
+      "credit": "RahimMngwaya",
+      "mark": "CC BY-SA 4.0",
+      "pending": false,
+      "uids": [
+        "NLPORT-03"
+      ]
+    },
+    "975963cfb5c24191f2b75d7c37e64e37d8b616d83b5dd8c4b98adfea4dc35506": {
+      "file": "port29-Leichtern.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/1/18/Leichtern_des_Kohlefrachters_Maranta_auf_der_Deutzer_Platte_auf_dem_Rhein_bei_K%C3%B6ln.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Leichtern_des_Kohlefrachters_Maranta_auf_der_Deutzer_Platte_auf_dem_Rhein_bei_K%C3%B6ln.webm",
+      "page_revision": "1302127201",
+      "credit": "Raimond Spekking",
+      "mark": "CC BY-SA 4.0",
+      "pending": false,
+      "uids": [
+        "NLPORT-07"
       ]
     }
   },
@@ -591,7 +649,10 @@
     "V2_WINDOW_PROVENANCE.json": "e8dbe5368157274ced94fe05db0ec441c783ec71872f7bef3d51ed98d3659693",
     "check-v2-shot-plan.mts": "e0bc45348c61c6d42d0d9a9e4d76ea6d3244d636eab26c7cce35517152300c55",
     "prepare-v2-shots.py": "25bd0bb1b5406d29db4d73deea70b865f3c4f3d9f9c36a6fdc44d68aca57cdac",
-    "prepare-background-assets.py": "3ff80b706119ddc5a79a73dfba744b203543d92ee04533082d174d5a1e5913fd"
+    "prepare-background-assets.py": "3ff80b706119ddc5a79a73dfba744b203543d92ee04533082d174d5a1e5913fd",
+    "apply-port-replacements.py": "23944a835b1093a0c372b2afcc1452d40181bd7d06155c42fd258d29623339cc",
+    "V2_PORT_REPLACEMENTS.json": "f858fa4ff4a73e4ebb84c9c9ff62cfd096f4da971afa3d67b73708926aafad41",
+    "V2_IMPORT_PREFLIGHT.json": "c20c76659547a9b6a77711aaa5c24d50085e7dbb631488bf2922113c17ed78c7"
   },
   "validation": "现有 Storyboard schema、checkExplainerScenes 与五场 compileExplainerScene 通过。129 镜和图解帧长错位反例均被拒。临时 ID 仅检查结构，不可登记或采用。",
   "scenes": [
@@ -873,7 +934,7 @@
       "original_paragraph_id": "c02-p06",
       "start_frame": 10578,
       "end_frame": 11001,
-      "camera_group": "PORT-SVC-05"
+      "camera_group": "NLPORT-00"
     },
     {
       "paragraph_id": "shot-c02-p07-0",
@@ -1034,7 +1095,7 @@
       "original_paragraph_id": "c03-p07",
       "start_frame": 18338,
       "end_frame": 19154,
-      "camera_group": "CUT-0"
+      "camera_group": "NLPORT-01"
     },
     {
       "paragraph_id": "shot-c03-p08-0",
@@ -1300,7 +1361,7 @@
       "original_paragraph_id": "c05-p07",
       "start_frame": 31006,
       "end_frame": 31246,
-      "camera_group": "AX-12"
+      "camera_group": "NLPORT-02"
     },
     {
       "paragraph_id": "shot-c05-p07-1",
@@ -1342,7 +1403,7 @@
       "original_paragraph_id": "c06-p02",
       "start_frame": 32751,
       "end_frame": 32939,
-      "camera_group": "PORT-SVC-00"
+      "camera_group": "NLPORT-03"
     },
     {
       "paragraph_id": "shot-c06-p02-2",
@@ -1356,7 +1417,7 @@
       "original_paragraph_id": "c06-p02",
       "start_frame": 33039,
       "end_frame": 33574,
-      "camera_group": "AX-13"
+      "camera_group": "NLPORT-04"
     },
     {
       "paragraph_id": "shot-c06-p03-0",
@@ -1370,14 +1431,14 @@
       "original_paragraph_id": "c06-p03",
       "start_frame": 34114,
       "end_frame": 34457,
-      "camera_group": "PORT-SVC-02"
+      "camera_group": "NLPORT-05"
     },
     {
       "paragraph_id": "shot-c06-p04-0",
       "original_paragraph_id": "c06-p04",
       "start_frame": 34457,
       "end_frame": 34901,
-      "camera_group": "AX-14"
+      "camera_group": "NLPORT-06"
     },
     {
       "paragraph_id": "shot-c06-p04-1",
@@ -1398,7 +1459,7 @@
       "original_paragraph_id": "c06-p05",
       "start_frame": 35464,
       "end_frame": 36248,
-      "camera_group": "PORT-SVC-03"
+      "camera_group": "NLPORT-07"
     },
     {
       "paragraph_id": "shot-c06-p06-0",
@@ -1475,7 +1536,7 @@
       "original_paragraph_id": "c06-p08",
       "start_frame": 38714,
       "end_frame": 38813,
-      "camera_group": "CUT-1"
+      "camera_group": "NLPORT-08"
     },
     {
       "paragraph_id": "shot-c06-p08-4",
@@ -1490,9 +1551,9 @@
     "without_scene": 19869
   },
   "derivatives": {
-    "checked": "2026-12-16T00:15:28+08:00",
+    "checked": "2026-12-16T00:31:43+08:00",
     "stage": "来源派生，未登记、未采用、未渲染成片",
-    "plan_sha256": "c3e88e6d9a59daa9615ac121568fed52c102a504e2bf19ba369abebba439f7a2",
+    "plan_sha256": "7d7d6b781fb613c7def397196babec260c221e87be4d90dbfd0ee2b9d3299ef5",
     "audio_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
     "pcm_samples": 31276000,
     "pcm_matches": true,
@@ -1686,8 +1747,8 @@
       ],
       [
         "shot-c02-p04",
-        "9f0bd9ea873224fb8392cb9d21caaa42f26cb5adc6b1bfa26c5ada747e07ea1d",
-        9981835,
+        "bfb944789126b73a5f67a23eb020fb6a5e0e28527a4736989cdce3a817663283",
+        9981848,
         854
       ],
       [
@@ -1734,8 +1795,8 @@
       ],
       [
         "shot-c02-p06-1",
-        "92a75f29c3b0d19a4067def91757481e9b62329563e2fbd9c7efcdd24dc46ebc",
-        4939729,
+        "c3d9aa5fa779ccb9e4d7ac00afe34f12786aca6f67c7c8a25713df932fc2c5d1",
+        4939741,
         424
       ],
       [
@@ -1776,8 +1837,8 @@
       ],
       [
         "shot-c03-p02-1",
-        "ad2d883702fbab51d6458669425b7d7638f5f0351cb21093e481f73108156c4d",
-        10824195,
+        "7242d5b6872dd27744fc8d48b6c5c5696437ecf20f8b76ff82221f67406cfbca",
+        10827463,
         1024
       ],
       [
@@ -1836,8 +1897,8 @@
       ],
       [
         "shot-c03-p04-4",
-        "e0507152d9717b42306f9dfe55d83c4cbd1adfbdc8ab507e0a64a3d2d967ca2b",
-        2815005,
+        "d67ec904870f9cfbfd351aa9bcddca96b5b036204d8ec5ae368967fd9b653467",
+        2816450,
         265
       ],
       [
@@ -1872,14 +1933,14 @@
       ],
       [
         "shot-c03-p07-1",
-        "24336b3ba936da611fddd08f764bf8c889868c88046b9a3ff9f79c4995875876",
-        8424017,
+        "fe950781987a785f25385f213cd39a598e44b23982e099706c83a2fe71a72a1f",
+        8427713,
         817
       ],
       [
         "shot-c03-p08-0",
-        "f7fbce6ab3a4c8d71d4192fe0b67326ccf297a9cb9c6019c1918c7f11c3d309f",
-        3391021,
+        "b575863550fe8ad2194b1820f9505446f2abd8ad170c77ad9610cd9e83158fea",
+        3395982,
         276
       ],
       [
@@ -2064,8 +2125,8 @@
       ],
       [
         "shot-c05-p05-2",
-        "f3f674cf14929c69ddeb8933eae1c481f6769d17525a118a1a8099ed35fda146",
-        6045059,
+        "da58fb4a9845c63951b45382732a9419eb6c4f424a83ca4c754c041f2934658d",
+        6047584,
         535
       ],
       [
@@ -2100,8 +2161,8 @@
       ],
       [
         "shot-c05-p07-0",
-        "f34e9c64ba0dfb9667f64a309eb856689e80cb554ec9ee4d7253662688bb05ee",
-        3145992,
+        "ca36bb11f2679b71974a40151f040fd6588f696ae130c14bcff182397ea567cf",
+        3152351,
         241
       ],
       [
@@ -2130,14 +2191,14 @@
       ],
       [
         "shot-c06-p02-0",
-        "d586759a3fe388fe767aa18e9b18759dbb5ba79ef659776f53ae6efb04ff3bc7",
-        681277,
+        "b3bf461e2daef4571b0901519a44127733648c7ab7d18176656873962983e7b3",
+        715804,
         34
       ],
       [
         "shot-c06-p02-1",
-        "d4f32d597726795abfd020ca07d2e84fcef60c324b964b20b4c96ef1d2703491",
-        2002937,
+        "94702dd62f9dcbf4ed008f5dac41815dfcd23b925d5ba8dffc72ba363344e3c3",
+        2003228,
         189
       ],
       [
@@ -2148,50 +2209,50 @@
       ],
       [
         "shot-c06-p02-3",
-        "5fd3cc9d8eceadbf1599071ddfbb488c1a7aa032519f0565745a3837e1c12796",
-        6188050,
+        "f101e775b1a07aa5f8d51d5c9ddf7ff8b07f2a919348e5eba0dfa66cfcd1363d",
+        6090338,
         536
       ],
       [
         "shot-c06-p03-0",
-        "2fe052940554670a51e76a9337aa236a62cdaf0a226dbb6718ec4974311fdf88",
-        6233058,
+        "b7a1ac419fab21b82943266c20826e40a04a17da4c83f468af74c7967947afcf",
+        6225673,
         541
       ],
       [
         "shot-c06-p03-1",
-        "bb6e9b74afb41fbce86a316a7f878dbe95971dbd63b7003aa76bc6d9bc12f1c2",
-        3726862,
+        "dd1636b3287a6a8dc9128b101004fbb4f7899c88ff16a48132f432aa05eb4e38",
+        3730794,
         344
       ],
       [
         "shot-c06-p04-0",
-        "ca503a92b6919122443480addd9f649bb91fec05754d80095ec93773709d2c00",
-        4993705,
+        "1685d59c2361472682b9a1f2e2fa22b18c16b199708d5c9e32e633c7f04e7e34",
+        4998501,
         445
       ],
       [
         "shot-c06-p04-1",
-        "2f3e535434d328540361f0ff192fd4a4d5225e7c855d4e347203941962c45e14",
-        5343145,
+        "87d85bdd829f7812e6e68cd330ec91dae92caf3fc1a7b8760b38942a49b97ada",
+        5336730,
         443
       ],
       [
         "shot-c06-p05-0",
-        "3c54808d2be01d66218cf24ec2f663e0f8ea8d5c43cab9c18745516348f46b4a",
-        1440029,
+        "1c1bdb6cdd2ce729d1dc4fa3e7efd2a98bd71550545174be6f89040e369de1fb",
+        1452572,
         122
       ],
       [
         "shot-c06-p05-1",
-        "6276cecf83443d057862caabe8d4810877aef6c6ddc769e97c36546ea6d769ba",
-        8615015,
+        "a28a26d5f3bbbea5f4182b550298f5e1732ec88dba40303af0958cc047518c96",
+        8612536,
         785
       ],
       [
         "shot-c06-p06-0",
-        "548d80384e9cf4abda633f113b9ab27c95b8f6b71a7da728a08f166c565533cc",
-        2863358,
+        "b4d48f9271bda7bb6da08e1b6ffc944d090d59370fa733213f8493a858d260a8",
+        2871459,
         241
       ],
       [
@@ -2244,52 +2305,33 @@
       ],
       [
         "shot-c06-p08-2",
-        "657cd487f2246f229869a55d3316695a661f0f3b702be0a83e1fd2a442c1129f",
-        2753167,
+        "6dfc411a3946052c840d31cc7985ffca950652891b7a8d4b6d0c1c77b8f9c1a2",
+        2657872,
         228
       ],
       [
         "shot-c06-p08-3",
-        "d1c96ff330d496e25dfc3fb7eaceb5c0c1d4a8c582461b951fe744d49fc5e852",
-        1265259,
+        "132c50cf418af2034b4d6c90ddb44d7e114ede54c4d987ceae46c65531e13f8e",
+        1259679,
         100
       ],
       [
         "shot-c06-p08-4",
-        "87b323cfcca5b5355a61b657629f0d532c7e983fae23620d81b4ee9e703cbda4",
-        3454299,
+        "1f42f5e421593dbfdf88b62c3aa836a0cfde905a3d8feba42727374baa9afb99",
+        3480327,
         283
       ]
     ],
     "guards": [
       {
-        "log": "g28a.guard",
-        "sha256": "867e753c5d0270ecfccf8229e5f5de0daa7a442d4de19f8990fd8833ce889a35",
-        "elapsed": 35.66,
-        "time": 1797351046.7654414,
+        "time": 1797351961.073618,
         "event": "finished",
         "exit_code": 0,
         "resource_stop": [],
-        "sampled_peak_rss_bytes": 127377408
-      },
-      {
-        "log": "g28b.guard",
-        "sha256": "95de48ef6c3e998bc0420a808952ce04ba259fc08ae8132176e441cb15a75d89",
-        "session_exit": 143,
-        "observed_max_rss": 146341888,
-        "note": "末段监控记录缺失，子进程写完全部回执后退出。另在守护下重读 126 份并复核，不认定完整资源峰值。"
-      },
-      {
-        "log": "g28c.guard",
-        "sha256": "fd3dfc8a5b823847a3c7972719f64965c6a341fc2660675edc9610342db5e8fe",
-        "elapsed": 4.41,
-        "time": 1797351322.9731445,
-        "event": "finished",
-        "exit_code": 0,
-        "resource_stop": [],
-        "sampled_peak_rss_bytes": 8065024
+        "sampled_peak_rss_bytes": 150425600
       }
-    ]
+    ],
+    "guard_scope": "仅 21 项更新 + 105 项缓存读回，旧全量预处理末段监控缺失。"
   },
   "source_page_indices": {
     "shot-c01-p01-0": [
@@ -2305,8 +2347,8 @@
     "shot-c01-p02": [
       0,
       1,
-      8,
-      17
+      17,
+      8
     ],
     "shot-c01-p03-0": [
       6
@@ -2318,8 +2360,8 @@
     "shot-c01-p03-2": [
       0,
       1,
-      8,
-      17
+      17,
+      8
     ],
     "shot-c01-p04-0": [
       0,
@@ -2342,9 +2384,9 @@
       6
     ],
     "shot-c01-p05-3": [
+      17,
       2,
-      4,
-      17
+      4
     ],
     "shot-c01-p06-0": [
       6
@@ -2353,8 +2395,8 @@
       8
     ],
     "shot-c01-p06-2": [
-      6,
-      17
+      17,
+      6
     ],
     "shot-c01-p07-0": [
       17
@@ -2413,7 +2455,7 @@
       1,
       5,
       9,
-      18
+      "Containerkraan"
     ],
     "shot-c02-p05-0": [
       0,
@@ -2433,8 +2475,8 @@
       5
     ],
     "shot-c02-p05-5": [
-      6,
-      10
+      10,
+      6
     ],
     "shot-c02-p06-0": [
       0,
@@ -2443,10 +2485,10 @@
       5
     ],
     "shot-c02-p06-1": [
+      10,
       2,
       5,
-      10,
-      18
+      "Containerkraan"
     ],
     "shot-c02-p07-0": [
       0,
@@ -2473,16 +2515,16 @@
     "shot-c03-p02-1": [
       0,
       1,
-      7,
       17,
-      18
+      7,
+      "Container_ship"
     ],
     "shot-c03-p03-0": [
       4
     ],
     "shot-c03-p03-1": [
-      4,
-      20
+      20,
+      4
     ],
     "shot-c03-p03-2": [
       0,
@@ -2501,8 +2543,8 @@
       0
     ],
     "shot-c03-p04-1": [
-      4,
-      17
+      17,
+      4
     ],
     "shot-c03-p04-2": [
       4
@@ -2513,7 +2555,7 @@
     ],
     "shot-c03-p04-4": [
       4,
-      18
+      "Container_ship"
     ],
     "shot-c03-p05": [
       0,
@@ -2530,8 +2572,8 @@
     "shot-c03-p06-2": [
       0,
       1,
-      6,
-      17
+      17,
+      6
     ],
     "shot-c03-p07-0": [
       17
@@ -2540,12 +2582,12 @@
       0,
       1,
       7,
-      18
+      "Container_ship"
     ],
     "shot-c03-p08-0": [
       0,
       4,
-      18
+      "Container_ship"
     ],
     "shot-c03-p08-1": [
       2
@@ -2584,15 +2626,15 @@
       0,
       1,
       2,
-      7,
-      20
+      20,
+      7
     ],
     "shot-c04-p04": [
       0,
       1,
+      17,
       2,
-      7,
-      17
+      7
     ],
     "shot-c04-p05-0": [
       7
@@ -2617,12 +2659,12 @@
     ],
     "shot-c04-p06-4": [
       1,
-      7,
-      17
+      17,
+      7
     ],
     "shot-c05-p01-0": [
-      3,
-      11
+      11,
+      3
     ],
     "shot-c05-p01-1": [
       2,
@@ -2664,7 +2706,7 @@
       0,
       3,
       6,
-      18
+      "Opening"
     ],
     "shot-c05-p06-0": [
       12
@@ -2676,21 +2718,21 @@
       3
     ],
     "shot-c05-p06-3": [
-      3,
-      20
+      20,
+      3
     ],
     "shot-c05-p06-4": [
       3
     ],
     "shot-c05-p07-0": [
-      3,
       11,
-      18
+      3,
+      "Opening"
     ],
     "shot-c05-p07-1": [
+      12,
       2,
-      3,
-      12
+      3
     ],
     "shot-c06-p01-0": [
       13
@@ -2702,51 +2744,59 @@
       15
     ],
     "shot-c06-p02-0": [
-      18
+      "Angela"
     ],
     "shot-c06-p02-1": [
-      18
+      "Cargo_ship"
     ],
     "shot-c06-p02-2": [
       19
     ],
     "shot-c06-p02-3": [
       13,
-      18
+      "Leichtern",
+      "Opening"
     ],
     "shot-c06-p03-0": [
       14,
-      18
+      "Cargo_ship",
+      "Leichtern",
+      "Opening"
     ],
     "shot-c06-p03-1": [
       15,
-      18
+      "Angela"
     ],
     "shot-c06-p04-0": [
-      18
+      "Angela",
+      "Cargo_ship",
+      "Opening"
     ],
     "shot-c06-p04-1": [
       17,
-      18,
-      19
+      19,
+      "Leichtern",
+      "Opening"
     ],
     "shot-c06-p05-0": [
-      18
+      "Cargo_ship"
     ],
     "shot-c06-p05-1": [
-      6,
       16,
-      18
+      6,
+      "Angela",
+      "Leichtern",
+      "Opening"
     ],
     "shot-c06-p06-0": [
       6,
-      18
+      "Opening"
     ],
     "shot-c06-p06-1": [
-      6,
       13,
       14,
-      16
+      16,
+      6
     ],
     "shot-c06-p07-0": [
       17
@@ -2761,29 +2811,30 @@
       4
     ],
     "shot-c06-p07-4": [
-      4,
-      6,
       15,
-      16
+      16,
+      4,
+      6
     ],
     "shot-c06-p08-0": [
+      19,
       2,
-      6,
-      19
+      6
     ],
     "shot-c06-p08-1": [
       6
     ],
     "shot-c06-p08-2": [
       6,
-      18
+      "Opening"
     ],
     "shot-c06-p08-3": [
-      18
+      "Opening"
     ],
     "shot-c06-p08-4": [
       7,
-      18
+      "Angela",
+      "Cargo_ship"
     ]
   },
   "pending_notice_shots": {
@@ -2806,29 +2857,6 @@
       "shot-c06-p01-1",
       "shot-c06-p03-0",
       "shot-c06-p06-1"
-    ],
-    "18": [
-      "shot-c02-p04",
-      "shot-c02-p06-1",
-      "shot-c03-p02-1",
-      "shot-c03-p04-4",
-      "shot-c03-p07-1",
-      "shot-c03-p08-0",
-      "shot-c05-p05-2",
-      "shot-c05-p07-0",
-      "shot-c06-p02-0",
-      "shot-c06-p02-1",
-      "shot-c06-p02-3",
-      "shot-c06-p03-0",
-      "shot-c06-p03-1",
-      "shot-c06-p04-0",
-      "shot-c06-p04-1",
-      "shot-c06-p05-0",
-      "shot-c06-p05-1",
-      "shot-c06-p06-0",
-      "shot-c06-p08-2",
-      "shot-c06-p08-3",
-      "shot-c06-p08-4"
     ]
   },
   "cue_check": {
@@ -2836,5 +2864,90 @@
     "cues": 448,
     "overlaps": 0,
     "text_equal_ignoring_whitespace": true
+  },
+  "opening": {
+    "method": "全源 93–118 秒 fps=30,scale=320:180,scdet=t=8；同一源四段的首中尾灰度平均绝对差。区分剪切区间，不推断物理机位。",
+    "cuts": [
+      2843,
+      2999,
+      3186,
+      3311,
+      3396,
+      3498
+    ],
+    "segment_bounds": {
+      "NLPORT-02": [
+        2843,
+        2999
+      ],
+      "NLPORT-04": [
+        3311,
+        3396
+      ],
+      "NLPORT-06": [
+        3186,
+        3311
+      ],
+      "NLPORT-08": [
+        3396,
+        3498
+      ]
+    },
+    "pairs": [
+      [
+        "NLPORT-02",
+        "NLPORT-04",
+        [
+          28.717,
+          19.359,
+          19.296
+        ]
+      ],
+      [
+        "NLPORT-02",
+        "NLPORT-06",
+        [
+          61.613,
+          41.141,
+          33.579
+        ]
+      ],
+      [
+        "NLPORT-02",
+        "NLPORT-08",
+        [
+          63.252,
+          62.42,
+          62.685
+        ]
+      ],
+      [
+        "NLPORT-04",
+        "NLPORT-06",
+        [
+          62.632,
+          43.293,
+          35.993
+        ]
+      ],
+      [
+        "NLPORT-04",
+        "NLPORT-08",
+        [
+          61.34,
+          62.129,
+          63.434
+        ]
+      ],
+      [
+        "NLPORT-06",
+        "NLPORT-08",
+        [
+          81.072,
+          59.099,
+          66.755
+        ]
+      ]
+    ]
   }
 }

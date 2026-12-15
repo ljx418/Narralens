@@ -74,4 +74,10 @@ set -o pipefail
 python3 "$p/build-v2-shot-plan.py" | python3 "$p/apply-port-replacements.py" > "$cache/plan.json"
 ```
 
-首中尾及切点检查仅支持选窗。港口货轮、堆场、码头机械和航道画面均为示意。第 3 章人口约束段用航运画面作过渡，语义关联较弱。旧 126 镜核对表用于差分，现行输入以换源表为准。正式登记需依据逐镜来源键关联原页。未发起采用或发布。
+首中尾及切点检查仅支持选窗。港口货轮、堆场、码头机械和航道画面均为示意。第 3 章人口约束段用航运画面作过渡，语义关联较弱。换源前核对表见提交 0cde86dd，现行核对表已按换源表刷新。正式登记需依据逐镜来源键关联原页。未发起采用或发布。
+
+## 登记准备复核
+
+独审 msg_a0e088e333d3 复现换源后的计划摘要，允许准备隔离登记。MAIN 复核四段 Opening 的切点和首中尾，见现行核对表 opening。新增旧源摘要拒绝检查，改名反例被拦截，正常输入仍逐字节一致。原独审按原位统计 USDA 六窗，计入复用后涉及 16 个镜头。
+
+[登记前核对](V2_IMPORT_PREFLIGHT.json) 保留来源署名及旁白历史授权边界。运行 `node_modules/.bin/tsx docs/execution/nl-012-long-film-performance/check-import-preflight.mts` 可复核 126 份候选文字通过 RegistrationRequest 格式校验，最长 785 字符，超长反例均拒绝。真实登记由 Host 的 AssetInventory.importAsset 经 UI 会话执行，候选标识有效期 15 分钟，每页最多 64 项。不得拿离线标识提交，不得将检查结果写作授权。
