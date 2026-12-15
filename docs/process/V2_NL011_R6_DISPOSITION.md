@@ -44,3 +44,22 @@ node_modules/.bin/vitest run --config vitest.config.ts --pool=threads --poolOpti
 MAIN 只读窗口 nl011-readback-pwvksmwd。两根来自 W-3。fuser 无使用者，WAL 均 0 字节，各有两份历史备份，无 v2 收据。以 SQLite mode=ro&immutable=1 及 backup API 分别取隔离副本，quick_check 均 ok，原根数据库及边车摘要前后一致。原库 SHA-256 为 c949af83ae8b3b34d291706e0bb168f264a6b0f9d92134d613d4e9d1e0818777（NL010）和 effdbc93bd48002a0c6763e514179ea2142121d6a259cab444b55333f8704ff1（个人）。
 
 个人副本首次执行 enableResearchTemplateV2Schema 退出 1，另一副本暂缓。node --import tsx tools/build-research-v2-source-identity.ts --check 同样拒绝。源码闭包逐文件比对仅 src/host/render/media-process-policy.mjs 漂移，efdadc8 的 Chromium 识别改动未同步迁移身份。修复应保留历史发布摘要，验证现行清单，在副本上首次迁移后重开，核对父链、收据与备份数。不得修改生产库。
+## 路线与交付复测 · 2026-12-15
+
+基于 74c543b 的主目录进行针对性复测。注册表已经加入章节索引和反馈读取，旧路线测试仍要求 24 个基础工具。NL-010 两个封面操作也未进入旧测试的工作台列表。首轮路线组 9/10，次轮路线与注册表组 45/46。交叉核对合同后只更新三份测试的预期，保留基础清单精确匹配、四个路线名称、未声明时不暴露及可信 UI 权限检查。基准数由 mcp-registry 独立断言为 26。未修改 MCP 或 Gateway 的产品权限。
+
+| 实测 | 最后一次结果 |
+|---|---|
+| route-active-version、delivery-title-binding、delivery-title-frozen | 9/9，发布新版不改变已运行路线，标题保留原交付事实 |
+| workflow-route-reuse、owned-workflow-route-mcp | 5/5，含真实 MCP 列出入口、复用及改色、授权边界 |
+| mcp-registry | 41/41，含工作台封面申请与补充发布入口 |
+| delivery-handoff-ui | 1/1，260.12 秒。320×180，30 fps，60 秒本地合成画面和测试音。受控预览、采用、OpenFilm 快照渲染，读取交付说明并检查拒绝路径。进程树采样峰值 1197.4 MiB，专属缓存 45.8 MiB。退出 0，测试自动清理诊断文件。 |
+
+复验时在仓库根运行，先将 TMPDIR 设为专属空临时目录。最后一条须单独串行。这里列的是各文件最终结果，未将分次运行声明成同一冻结包。
+
+```bash
+node_modules/.bin/vitest run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true tests/agent-driven/integration/{workflow-route-active-version,workflow-route-reuse,delivery-title-binding,delivery-title-frozen}.test.ts tests/agent-driven/bridge/{owned-workflow-route-mcp,mcp-registry}.test.ts
+python3 tools/run-resource-bounded.py --cache "$TMPDIR" --log "$TMPDIR.guard.log" --allow-windows-paging --observe-cache-disk-only --profile heavy -- node node_modules/vitest/vitest.mjs run --config vitest.config.ts --pool=threads --poolOptions.threads.singleThread=true tests/agent-driven/integration/delivery-handoff-ui.test.ts
+```
+
+此诊断未进行真实中断后重导出、中文成片审阅或 Windows 交互，不作为创作者签收。

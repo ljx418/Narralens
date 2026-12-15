@@ -246,8 +246,8 @@ describe("NL-009 owned-runtime MCP entry", () => {
     try {
       const names = (await client.listTools()).tools.map((tool) => tool.name);
       const baseline = exposedToolNames();
-      expect(baseline).toHaveLength(24);
-      expect(names).toHaveLength(28);
+      expect(baseline).toEqual(expect.arrayContaining(["narralens_chapter_index_read", "narralens_feedback_read"]));
+      expect(names).toHaveLength(baseline.length + 4);
       expect(names.filter((name) => !name.startsWith("narralens_workflow_route_")).sort())
         .toEqual([...baseline].sort());
       expect(names.filter((name) => name.startsWith("narralens_workflow_route_")).sort())
@@ -268,7 +268,7 @@ describe("NL-009 owned-runtime MCP entry", () => {
     const client = await spawnClient(root);
     try {
       const names = (await client.listTools()).tools.map((tool) => tool.name);
-      expect(names).toHaveLength(24);
+      expect(names).toHaveLength(exposedToolNames().length);
       expect(names.sort()).toEqual([...exposedToolNames()].sort());
       expect(names.some((name) => name.startsWith("narralens_workflow_route_"))).toBe(false);
     } finally {

@@ -652,6 +652,8 @@ describe("A-MCP workbench UI registry", () => {
       "narration.candidate.prepare",
       "narration.candidate.read",
       "cover.candidate.read",
+      "cover.packaging.request",
+      "cover.supplement.publish",
     ]);
     expect(runtime!.operations["local-assets.v1"]).toEqual([
       "local-source-files.read",

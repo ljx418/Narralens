@@ -40,8 +40,8 @@ test('compares, publishes and binds a real MCP route to a Host run that still re
     await client.connect(transport);
     const names = (await client.listTools()).tools.map(tool => tool.name);
     const baselineNames = exposedToolNames();
-    expect(baselineNames).toHaveLength(24);
-    expect(names).toHaveLength(28);
+    expect(baselineNames).toEqual(expect.arrayContaining(["narralens_chapter_index_read", "narralens_feedback_read"]));
+    expect(names).toHaveLength(baselineNames.length + 4);
     expect(names.filter(name => !name.startsWith('narralens_workflow_route_')).sort()).toEqual([...baselineNames].sort());
     expect(names.filter(name => name.startsWith('narralens_workflow_route_')).sort()).toEqual([
       'narralens_workflow_route_list',
