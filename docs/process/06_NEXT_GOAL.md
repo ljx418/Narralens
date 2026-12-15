@@ -8,6 +8,8 @@
 
 ## 当前恢复点
 
+[共享池差集](../execution/nl-012-long-film-performance/V2_LOCAL_DELTA.json) · 共享素材池比本片多 17 份视频，36 条登记均属其他项目，可直接新增 0 镜。[片源与目标帧](../execution/nl-012-long-film-performance/V2_SOURCE_SHORTLIST.json) · 首批建议仅探测 4 份候选，合计上限 45 MiB。传输待授权，保留 B1/B5 原转码核验与 65 镜缺口。不再重复扫描同一批文件。
+
 [同轮工作台与交付](../execution/nl-009-driver-resilience/V2_PANEL.json) · 同一隔离任务的工作台等待审片、首次失败、重试运行、恢复完成均已实测，交付 QC 通过，重建 Host 后媒体摘要一致。按审批返回的新 impact_id 采用。独审确认四态读回，人工按钮路径尚未验证。保留原权限边界，无需再次注入同一故障。
 
 [复用与再导出](../execution/nl-008-workflow-reuse/V2_ROUTE_REEXPORT.json) · 同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。源文件仅两处填色变化，提交整片渲染任务，未测缓存命中范围。

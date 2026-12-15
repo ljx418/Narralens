@@ -1,0 +1,259 @@
+{
+  "observed_at": "2026-12-15T22:11:41+08:00",
+  "scope": "仅核对 Commons 文件页。按旁白预算分配目标帧，左闭右开。源时间码未知。相同组仅比较备选。未下载、未采用，新增镜头为零。",
+  "policy": "非零上限为首批建议，单位 MiB。传输前核对授权、实际字节、范围支持与条目许可。零上限排除。",
+  "rows": [
+    {
+      "paragraph": "c06-p01",
+      "label": "美国港区",
+      "group": "港",
+      "review": "只作运输示意，三个同日同港备选先不取",
+      "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0052-CLIP.webm",
+      "revision": "1235209367",
+      "credit": "USDAgov",
+      "license": "Public domain",
+      "spec": "1 min 1 s, 1,920 × 1,080",
+      "size": "7.28 MB",
+      "cap_mib": 8,
+      "target_30fps": [
+        31731,
+        32060
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p01",
+      "label": "芝加哥公路",
+      "group": "路",
+      "review": "十倍延时，不能当实时流量",
+      "page": "https://commons.wikimedia.org/wiki/File%3ACongested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+      "revision": "1228740501",
+      "credit": "AlphaBeta135",
+      "license": "CC BY 4.0",
+      "spec": "12 s, 1,920 × 1,080",
+      "size": "8.64 MB",
+      "cap_mib": 9,
+      "target_30fps": [
+        32060,
+        32389
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p01",
+      "label": "安曼市场",
+      "group": "市",
+      "review": "低清，核对主体和裁切。三地不可暗示同一条物流路线",
+      "page": "https://commons.wikimedia.org/wiki/File%3AVegetable_Market_%28Amman%29.webm",
+      "revision": "1185244860",
+      "credit": "Виктор Пинчук",
+      "license": "CC BY-SA 4.0",
+      "spec": "27 s, 640 × 480",
+      "size": "24.38 MB",
+      "cap_mib": 25,
+      "target_30fps": [
+        32389,
+        32718
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c01-p07",
+      "label": "东京涩谷街口",
+      "group": "街",
+      "review": "待确认是否同机位覆盖昼夜",
+      "page": "https://commons.wikimedia.org/wiki/File%3AShibuya_crossing_time-lapse_2019-01-05.webm",
+      "revision": "1129733074",
+      "credit": "Asanagi",
+      "license": "CC0",
+      "spec": "35 s, 1,920 × 1,080",
+      "size": "2.41 MB",
+      "cap_mib": 3,
+      "target_30fps": [
+        4922,
+        5237
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p01",
+      "label": "同港备选一",
+      "group": "港",
+      "review": "先与主片比对",
+      "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0144-CLIP.webm",
+      "revision": "1309337810",
+      "credit": "USDAgov",
+      "license": "Public domain",
+      "spec": "10 s, 1,920 × 1,080",
+      "size": "4.75 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        31731,
+        32060
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p01",
+      "label": "同港备选二",
+      "group": "港",
+      "review": "先与主片比对",
+      "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0117-CLIP.webm",
+      "revision": "1235209396",
+      "credit": "USDAgov",
+      "license": "Public domain",
+      "spec": "51 s, 1,920 × 1,080",
+      "size": "6.25 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        31731,
+        32060
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p01",
+      "label": "同港备选三",
+      "group": "港",
+      "review": "先与主片比对",
+      "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0116-CLIP.webm",
+      "revision": "1235209388",
+      "credit": "USDAgov",
+      "license": "Public domain",
+      "spec": "44 s, 1,920 × 1,080",
+      "size": "5.05 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        31731,
+        32060
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p01",
+      "label": "达卡市场",
+      "group": "市",
+      "review": "不足单窗时长",
+      "page": "https://commons.wikimedia.org/wiki/File%3AStreet_market%2C_Jurain%2C_Dhaka.webm",
+      "revision": "976422769",
+      "credit": "Yahya",
+      "license": "CC BY 4.0",
+      "spec": "7.5 s, 1,920 × 1,080",
+      "size": "24.47 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        32389,
+        32718
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c01-p06",
+      "label": "台北通勤",
+      "group": "通勤",
+      "review": "方幅，不能补工厂外景",
+      "page": "https://commons.wikimedia.org/wiki/File%3AJune_2023_motorcycle_waterfall_on_Taipei_Bridge_by_rush_hour_commuters_08.webm",
+      "revision": "1032999674",
+      "credit": "Tze Chiang Hao",
+      "license": "CC BY-SA 4.0",
+      "spec": "46 s, 782 × 782",
+      "size": "12.23 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        4471,
+        4922
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c04-p06",
+      "label": "生产车间",
+      "group": "企业",
+      "review": "不足单窗时长，缺办事大厅",
+      "page": "https://commons.wikimedia.org/wiki/File%3AElite_Factory_in_Nazareth_Illit_MVI_2703.webm",
+      "revision": "1227824974",
+      "credit": "Deror avi",
+      "license": "CC BY-SA 4.0",
+      "spec": "12 s, 1,920 × 1,080",
+      "size": "86.49 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        24633,
+        25114
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p08",
+      "label": "修剪树木",
+      "group": "劳动",
+      "review": "只能作劳动场景，缺第二独立视角",
+      "page": "https://commons.wikimedia.org/wiki/File%3AWorker_trimming_a_tree_from_a_cherry_picker.webm",
+      "revision": "1273846312",
+      "credit": "Grendelkhan",
+      "license": "CC BY-SA 4.0",
+      "spec": "18 s, 3,840 × 2,160",
+      "size": "101.95 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        38196,
+        38645
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c06-p08",
+      "label": "户外劳动",
+      "group": "劳动",
+      "review": "竖幅，需核对取景",
+      "page": "https://commons.wikimedia.org/wiki/File%3AA_worker_welding_outdoor_for_a_school_next_to_a_busy_bus_stop%2C_Tai_Po%2C_Hong_Kong.webm",
+      "revision": "1003988323",
+      "credit": "Dustfreeworld",
+      "license": "CC BY-SA 4.0",
+      "spec": "15 s, 1,080 × 1,920",
+      "size": "63.54 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        38196,
+        38645
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c03-p07",
+      "label": "上海地铁",
+      "group": "通勤",
+      "review": "超预算，缺服务窗口",
+      "page": "https://commons.wikimedia.org/wiki/File%3AWalking_China%2C_Shanghai%2C_Taking_Shanghai_Underground%2C_Line_1%2C_Shanghai_Metro%2C_Travelling_in_China.webm",
+      "revision": "1033313660",
+      "credit": "Walking China",
+      "license": "CC BY 3.0",
+      "spec": "4 min 29 s, 3,840 × 2,160",
+      "size": "927.54 MB",
+      "cap_mib": 0,
+      "target_30fps": [
+        18275,
+        19154
+      ],
+      "source_window": null
+    },
+    {
+      "paragraph": "c03-p07",
+      "label": "陆家嘴",
+      "group": "通勤",
+      "review": "超预算，缺服务窗口",
+      "page": "https://commons.wikimedia.org/wiki/File%3AShanghai%2C_China._The_amazing_Lujiazui._4K_HDR.webm",
+      "revision": "1155664570",
+      "credit": "LOVE SHANGHAI",
+      "license": "CC BY 3.0",
+      "spec": "1 h 5 min 49 s, 1,920 × 1,080",
+      "size": "4.93 GB",
+      "cap_mib": 0,
+      "target_30fps": [
+        18275,
+        19154
+      ],
+      "source_window": null
+    }
+  ]
+}

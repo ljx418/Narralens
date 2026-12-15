@@ -1,0 +1,248 @@
+{
+  "format": "narralens.nl012-v2-local-delta@1",
+  "generated_at": "2026-12-15T14:08:11.704507+00:00",
+  "seat": "read-only material seat (NL-012 V2 local delta)",
+  "scope": "The difference between the 55 videos of evidence/shot_asset_inventory.json and the 72 mp4 blobs of the same project's Host blob directory: 17 blobs, their project attribution, whether the same bytes are already registered and included elsewhere, their rights and their reusability. Read-only: no download, no decode, no render, no Host start or stop, no write to the original ledger, no other file changed, no full-tree scan.",
+  "inputs": {
+    "inventory": "docs/execution/nl-012-long-film-performance/evidence/shot_asset_inventory.json",
+    "inventory_project_id": "project_1c03b5f061d647c0be7a5b1949012184",
+    "host_state_dir": "/home/administrator/.local/state/narralens-v1-personal-film-001",
+    "host_db": "/home/administrator/.local/state/narralens-v1-personal-film-001/host.sqlite",
+    "blob_object_dir": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects",
+    "ledger_copy_read_only": "/tmp/nl012-ledger/host.sqlite (copy of host.sqlite with an empty WAL, opened file:...?mode=ro; the original database was never written)"
+  },
+  "method": {
+    "basis": "Every blob file name is its own sha256, and the ledger row's fact.sha256 equals the digest in the file name for every matched row (36 of 36). The 17 are matched by SHA, not by name or order.",
+    "sha_recomputed_for": "3 of the 17 blob files were read as bytes and hashed to confirm the naming convention; no file was decoded, probed or rendered.",
+    "ledger_query": "select project_id,asset_id,registration_digest,blob_token,fact_sha256,fact_json from created_local_asset where blob_token=? (sqlite, mode=ro, on the copy)"
+  },
+  "totals": {
+    "blob_directory_mp4": 72,
+    "blob_directory_wav": 7,
+    "inventory_video": 55,
+    "inventory_audio": 3,
+    "inventory_videos_without_a_blob": 0,
+    "delta_video_blobs": 17,
+    "delta_audio_blobs": 4
+  },
+  "target_project": {
+    "project_id": "project_1c03b5f061d647c0be7a5b1949012184",
+    "ledger_rows_for_the_55_inventory_videos": 55,
+    "ledger_rows_total": 58,
+    "inventory_video_adopted_in_r8": 43,
+    "inventory_video_registered_not_adopted": 12,
+    "video_rights_aggregate": {
+      "cleared/commercial_use=True": 55
+    },
+    "video_source_kind_aggregate": {
+      "licensed": 55
+    },
+    "delta_video_rows_held_by_this_project": 0
+  },
+  "delta_videos": {
+    "count": 17,
+    "ledger_rows": 36,
+    "blobs_registered_under_more_than_one_project": 11,
+    "per_project_counts": {
+      "project_ed2ee70593bd4da196a22b2a74700551": 8,
+      "project_77fbc3c9eca3431a8787c3a7d0cc5b46": 8,
+      "project_f39f4610d2754ed89bd320eaa6301bb8": 8,
+      "project_4e27e06461904a3e852a910a4bf0c1d2": 3,
+      "project_a35905e7586f4fe395902eebe9805ad1": 5,
+      "project_83c60a8489ae46acb86060335074860a": 4
+    },
+    "rights_aggregate": {
+      "cleared/commercial_use=False": 31,
+      "cleared/commercial_use=True": 5
+    },
+    "source_kind_aggregate": {
+      "generated": 10,
+      "licensed": 26
+    },
+    "entries": [
+      {
+        "blob_sha256": "023d254f1c4789e960869876a4cc0c3d13da7b3d29c549437d45ea878ccbaa4f",
+        "blob_token": "023d254f1c4789e960869876a4cc0c3d13da7b3d29c549437d45ea878ccbaa4f.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "0a8da632e76d3d4a2b6b3a6c56b2e223f30028f54a8a1ff849a9abb387f4c129",
+        "blob_token": "0a8da632e76d3d4a2b6b3a6c56b2e223f30028f54a8a1ff849a9abb387f4c129.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "356aef045512ac021b64598d9ab1c463a54c4b59bbab48a67a194547ecb7632e",
+        "blob_token": "356aef045512ac021b64598d9ab1c463a54c4b59bbab48a67a194547ecb7632e.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b",
+        "blob_token": "47d54cba61bcce50bbcd2fe6d6dcfc83122dcef24f73bf3d959ded6106cd0c5b.mp4",
+        "ledger_rows": 2,
+        "project_ids": [
+          "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "project_a35905e7586f4fe395902eebe9805ad1"
+        ]
+      },
+      {
+        "blob_sha256": "4a46f58a9f01af4b72d2aaed5b5db2f16295e1902cf1aaac380ba9c247eb2d34",
+        "blob_token": "4a46f58a9f01af4b72d2aaed5b5db2f16295e1902cf1aaac380ba9c247eb2d34.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "5be873deeb0c007100297da9d9c6f69c339751140f40e02f438310b3d13fba7d",
+        "blob_token": "5be873deeb0c007100297da9d9c6f69c339751140f40e02f438310b3d13fba7d.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "7555521cbd72489d4c9ee6c476c9ecc800f6f7d02068bfa96de9ba9c482afe05",
+        "blob_token": "7555521cbd72489d4c9ee6c476c9ecc800f6f7d02068bfa96de9ba9c482afe05.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "8405ccb20936900fd3596ee96f352d2c722ed0115dad23d553be928423427945",
+        "blob_token": "8405ccb20936900fd3596ee96f352d2c722ed0115dad23d553be928423427945.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "aeb34d72dae209a829c660b3eff730562080f52dc9cb89027da572197a905a8d",
+        "blob_token": "aeb34d72dae209a829c660b3eff730562080f52dc9cb89027da572197a905a8d.mp4",
+        "ledger_rows": 3,
+        "project_ids": [
+          "project_77fbc3c9eca3431a8787c3a7d0cc5b46",
+          "project_ed2ee70593bd4da196a22b2a74700551",
+          "project_f39f4610d2754ed89bd320eaa6301bb8"
+        ]
+      },
+      {
+        "blob_sha256": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce",
+        "blob_token": "b7e63ee680407ffa82b8f844a9cac507bfb6f2b8c8821fd2ae9e8cc16a65c2ce.mp4",
+        "ledger_rows": 1,
+        "project_ids": [
+          "project_a35905e7586f4fe395902eebe9805ad1"
+        ]
+      },
+      {
+        "blob_sha256": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211",
+        "blob_token": "c1f174d678ab0ff9299e021cb67d8236c8d8416794bdd110569f9cfd248f7211.mp4",
+        "ledger_rows": 2,
+        "project_ids": [
+          "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "project_a35905e7586f4fe395902eebe9805ad1"
+        ]
+      },
+      {
+        "blob_sha256": "c39de777314a3850062a0137fa017729d07fb722ecfa01d04ad4652891091130",
+        "blob_token": "c39de777314a3850062a0137fa017729d07fb722ecfa01d04ad4652891091130.mp4",
+        "ledger_rows": 1,
+        "project_ids": [
+          "project_83c60a8489ae46acb86060335074860a"
+        ]
+      },
+      {
+        "blob_sha256": "caa773ee6276952e02c51ecc883d7ea4cb02614b7bd660fa5b567945f1789557",
+        "blob_token": "caa773ee6276952e02c51ecc883d7ea4cb02614b7bd660fa5b567945f1789557.mp4",
+        "ledger_rows": 1,
+        "project_ids": [
+          "project_83c60a8489ae46acb86060335074860a"
+        ]
+      },
+      {
+        "blob_sha256": "cec4846c5f5e87e151251637b549bc9c0513b740bc4ccc6a50157c4b94db6613",
+        "blob_token": "cec4846c5f5e87e151251637b549bc9c0513b740bc4ccc6a50157c4b94db6613.mp4",
+        "ledger_rows": 1,
+        "project_ids": [
+          "project_83c60a8489ae46acb86060335074860a"
+        ]
+      },
+      {
+        "blob_sha256": "db267b03193e4d26890213e9f340bdf4564d1500da4c33e9d0df7739921ef5cf",
+        "blob_token": "db267b03193e4d26890213e9f340bdf4564d1500da4c33e9d0df7739921ef5cf.mp4",
+        "ledger_rows": 1,
+        "project_ids": [
+          "project_83c60a8489ae46acb86060335074860a"
+        ]
+      },
+      {
+        "blob_sha256": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266",
+        "blob_token": "de7f37989c43db990ef6a461d49e130ea33959ee5c22efc5cb846853197a1266.mp4",
+        "ledger_rows": 2,
+        "project_ids": [
+          "project_4e27e06461904a3e852a910a4bf0c1d2",
+          "project_a35905e7586f4fe395902eebe9805ad1"
+        ]
+      },
+      {
+        "blob_sha256": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd",
+        "blob_token": "fd80e2bb4adb13f796210b699d164996c73866b21436a54c4f2389b1400d5ddd.mp4",
+        "ledger_rows": 1,
+        "project_ids": [
+          "project_a35905e7586f4fe395902eebe9805ad1"
+        ]
+      }
+    ]
+  },
+  "delta_audio": {
+    "count": 4,
+    "ledger_rows": 6,
+    "rights_aggregate": {
+      "cleared/commercial_use=False": 6
+    },
+    "source_kind_aggregate": {
+      "generated": 6
+    },
+    "per_project_counts": "one row in each of the six non-target projects",
+    "note": "The brief covers the video difference; this is the same finding for the four audio blobs the inventory does not list."
+  },
+  "conclusions": {
+    "attribution": "None of the 17 belongs to the target project. That project's ledger holds exactly the 55 inventory videos and the 3 inventory audio rows and nothing else. The 17 extra mp4 blobs sit in the shared blob directory of the Host instance, so they are bytes other projects of the same instance registered, not material of this project.",
+    "same_source": "Partly, and not for this project: 26 of the 36 ledger rows are licensed material and 10 are generated, while the target project's own 55 are licensed throughout. The 17 are therefore not this project's source set; they are material other projects of the same instance brought in.",
+    "already_included": "Yes, elsewhere: 11 of the 17 are registered under two or three projects each, so the identical bytes are already in production in other projects. In the target project they are neither registered nor adopted and add no new material to it.",
+    "rights": "Every one of the 36 rows is registered with a cleared licence, but 31 of the 36 are cleared for non-commercial use only and 5 for commercial use. The clearance belongs to the registering project's own rights record and does not transfer to another project.",
+    "reusability": "Not reusable by the target project as they stand. The bytes are physically present in the shared blob directory, but the local asset ledger is per project, and the import path needs the source file under the project's own source root and creates that project's own asset id and rights attestation; a foreign blob is not a registered asset here. If any of them is wanted for this project it has to be imported again through that project's own registration, with its own rights attestation, and the 31 non-commercial rows have to be judged against the intended use. The 11 multi-registered blobs are already in use elsewhere, so taking them is a duplication question rather than a supply question."
+  },
+  "not_proven": [
+    "No ffprobe facts for the 17: decoding and probing were forbidden, so their duration, frame count and codec are unknown here.",
+    "The source labels, licences and shot identities of the six non-target projects were deliberately not reproduced; only aggregate counts and the SHA matching basis are reported.",
+    "Whether any of the 17 is the same shot as one of the target project's 43 adopted r8 shots was not examined; that would read another project's production content.",
+    "The inventory's own totals (all_blobs_present, all_video_ffprobe_exit0) were not re-verified for the 17; they were measured for the 55 only."
+  ],
+  "files_written": [
+    "docs/execution/nl-012-long-film-performance/V2_LOCAL_DELTA.json"
+  ]
+}
