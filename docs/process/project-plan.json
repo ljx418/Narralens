@@ -419,7 +419,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 历史片段 15 段摘要一致，视觉复核中断，未新增计数或下载。",
+  "current_task": "A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -793,7 +793,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 历史片段 15 段摘要一致，视觉复核中断，未新增计数或下载。",
+  "current_work_package": "A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
@@ -905,12 +905,12 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 历史片段 15 段摘要一致，视觉复核中断，未新增计数或下载。",
+  "next_gate": "A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "G-02 技术独审及 A-1 只读观察通过。真实 checkout 83 项，快照 757 路径，21 项环境和 21 项工具，两个生产根 4,833 文件。未签 H5。 A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 历史片段 15 段摘要一致，视觉复核中断，未新增计数或下载。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。",
+  "current_work": "G-02 技术独审及 A-1 只读观察通过。真实 checkout 83 项，快照 757 路径，21 项环境和 21 项工具，两个生产根 4,833 文件。未签 H5。 A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T16:46:05+08:00",
+  "updated_at": "2026-12-15T16:48:44+08:00",
   "current_review": "G-02 技术独审及 A-1 只读观察通过。真实 checkout 83 项，快照 757 路径，21 项环境和 21 项工具，两个生产根 4,833 文件。未签 H5。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
@@ -987,7 +987,7 @@
       ],
       "status": "INVENTORY_CHECKED / RUNTIME_NOT_RUN",
       "observed_at": "2026-12-15T16:46:05+08:00",
-      "observed": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。  历史片段 15 段摘要一致，视觉复核中断，未新增计数或下载。",
+      "observed": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。  MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
       "gap": "保守逐章补源 10、9、14、11、3、18。B1/B5 缺上游帧，TrainingWome 仍需过门。新增下载范围待确认，性能与恢复尚未运行。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "MAIN，B 已停止",
