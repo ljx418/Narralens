@@ -8,13 +8,15 @@
 
 ## 当前恢复点
 
+[复用与再导出](../execution/nl-008-workflow-reuse/V2_ROUTE_REEXPORT.json) · 同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。源文件仅两处填色变化，提交整片渲染任务，未测缓存命中范围。
+
 [工作台复测](../execution/nl-009-driver-resilience/V2_STATUS_UI_CHECK.json) 122/122。[本地视频逐帧复核](../execution/nl-012-long-film-performance/V2_LOCAL_FRAME_CHECK.json) 7,107 帧未发现完全重复。按[现场合同](../execution/nl-009-driver-resilience/LIVE_PROOF_CHECKLIST.md)保持 Host 运行，中断限定为专属渲染进程。不得额外要求终止整个 Host，保留同版工作台恢复核对与重开再导出。
 
 [隔离恢复](../execution/nl-011-queue-recovery/V2_RENDER_INTERRUPTION.json) · 隔离渲染中断后，原键重放返回原任务，重新授权后第二次尝试通过。重建 Host 后同一制品摘要一致。[本地24份素材](../execution/nl-012-long-film-performance/V2_LOCAL_MEDIA_BINDING.json) 摘要与帧数相符。
 
 [备份清查](../execution/nl-012-long-film-performance/V2_B1_B5_ARCHIVE_LOOKUP.json) 另查 34,326 个备份文件和 19 个压缩包内 90,571 个文件条目，B1/B5 原转码大小均未命中。 已查范围无需重复。
 
-[第六轮判定](V2_NL011_R6_DISPOSITION.md) · [独审](V2_NL011_POSTRUN_REVIEW_R6.md) · [实测](V2_NL011_E1_RESULT_R6.json)。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。核验重开后修改单参、局部更新与再次渲染，并对照现行工作台的恢复状态。补源须先确认传输范围。 只绑定 worker_done 最终摘要。
+[第六轮判定](V2_NL011_R6_DISPOSITION.md) · [独审](V2_NL011_POSTRUN_REVIEW_R6.md) · [实测](V2_NL011_E1_RESULT_R6.json)。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。 只绑定 worker_done 最终摘要。
 
 NL-012 的原转码按 5,973,434 和 7,547,057 字节查找。637f01c 时通过 git cat-file --batch-all-objects 核对本地对象，迁移前 pre-unify-20261215.bundle 的 pack 校验值为 c447e631b92b4d9eae2af7c4579ad067e3e28a04，临时索引经 git verify-pack 核对。范围仅含两处 Git 文件对象，不排除外部存储或压缩包内保留源文件。
 
@@ -38,7 +40,7 @@ NL-012 的原转码按 5,973,434 和 7,547,057 字节查找。637f01c 时通过 
 
 在 Narralens 主目录从最新 HEAD 与实际差异恢复，核对 vendor/openfilm 和本地原生构建。保持 NL-008 有意见通过及 NL-009、010 技术结论。MAIN 负责范围、冻结、证据和体验复核，复用一个 ClaudeCode CLI 实施席。仅可另开一席并行清点素材，独审替换实施席。按现行计划连续执行到 V2 可试用或真实阻塞。
 
-1. NL-011 R6 授权已消耗。核验重开后修改单参、局部更新与再次渲染，并对照现行工作台的恢复状态。补源须先确认传输范围。重建 Host 后已重新下载，尚未重新渲染。长片缺 65 镜。
+1. NL-011 R6 授权已消耗。采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。长片缺 65 镜。
 2. NL-012 核对独立 take、时间码、权利、段落和 B1/B5 帧证据。按 38 个候选逐章补 10、9、14、11、3、18 镜。依赖满足后串行完成获准的百镜长片、峰值、故障恢复与导出验证。
 3. 同一候选交付 NL-008 至 012 的 Windows 入口、复用与单参修改、冷重开再导出、服务中断恢复、大工程和交付实测，列明限制和未运行项。NL-013 只阻塞有证据的相关操作，NL-014 保留集中人验。用户实操前不登记通过。
 4. 禁止绕过 ProjectCoordinator。遇 429、缺授权、缺权威输入或同因两次失败，保全回执、暂停受影响票，继续独立工作。每次停下前刷新状态、下一步和总览，运行 build-overview-map.py --check 并检查证据链接。
