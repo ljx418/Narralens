@@ -1,0 +1,15 @@
+{
+  "owner": "Codex MAIN",
+  "scope": "R5 · 接受 R3 三行候选用于隔离验证，保留冻结时的来源标记。K-1 补充清单与原清单共同复算。G-02 技术通过，未签 H5。",
+  "dependencies": {
+    "docs/process/V2_NL011_MAIN_FREEZE_R3.json": "1847152c90439b7226e0ed9191055565e0b992e2908f138ed5e6a05e84a84371",
+    "docs/process/V2_NL011_R2_GATE_MAPPING.md": "6e0dcb5db71c73701c91dd452027d484c6287a054b1d7ee32277b89dd93b0813",
+    "docs/process/V2_NL011_C1_VENDOR.md": "ee0f859a24152b83db0b21a636b19e8b3e7bfe89f94037ca238e752d49fe36a9",
+    "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md": "b07b1d83facc0c545ae024c5a4027aec18275a7e91e098db642939337c23e4fa",
+    "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R3.md": "92d0d7719e49fb4b77cfbac0cd0e9b323ad180a551ed38d75dc84ac3a054606d",
+    "docs/process/V2_NL011_RENDER_DIAGNOSIS_R3.md": "3ef62e551423cdaccc030f7b97633368685b8ed032ea1b191dc4f76fe67835e9",
+    "docs/process/V2_NL011_G02_INDEPENDENT_DECISION.md": "a12217c56af2d8c2f535e242bed8972a4c58af8571aa19d7c3d481a89191d702",
+    "docs/process/V2_NL011_ENV_REVIEW_R4.md": "4e8cb63f62df3a02f2e74a1d31848f887491cbab75394f4539c8d5853422ed4d"
+  },
+  "conditions": "K-3 按 ID 逐一记录。K-6 对照表 C-1 已修订，仅以 C1_VENDOR 为准。K-4 revision-store 来源边界与 media-admission 默认容量由 G-05 另核。K-5 仅限 PLAN_MAPPING 白名单，K-2 在 F2-03 对账。"
+}
