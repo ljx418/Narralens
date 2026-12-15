@@ -1,0 +1,1028 @@
+{
+  "base": "a01ba3b5",
+  "schedule_sha256": "441d130f6a1ac13d3996be6c1a0b6048ee97964e6f4d67eef278c76e70085634",
+  "time": "2026-12-15T23:14:48+08:00",
+  "method": "逐窗取首、中、尾 (0, floor(N/2), N-1)，ffmpeg scale=64:36 gray，按三帧原始字节串记 SHA256。秒制片源先按所选 filter 转帧裁切。UW-044 从 5.005 秒顺序截取，重置 PTS 后转 30fps，取 0/251/501。跨 UID 计算三帧像素绝对差均值，值越低越接近。",
+  "windows": [
+    {
+      "window": "UW-001",
+      "uid": "F0134",
+      "span": [
+        720,
+        1005
+      ],
+      "gray64x36_sha256": "06ebb33fd45818968181a4f1cd7c2bb6b475bf59bc2e9c19b6d0e9fac2956d5a",
+      "planning_group": "F0134",
+      "first": true
+    },
+    {
+      "window": "UW-002",
+      "uid": "F0134",
+      "span": [
+        1485,
+        1703
+      ],
+      "gray64x36_sha256": "f8621581d50d3e66c579442341c3524e3af1e0a4c2c852a1db11e7f688cbf214",
+      "planning_group": "F0134",
+      "first": false
+    },
+    {
+      "window": "UW-003",
+      "uid": "F0083",
+      "span": [
+        1943,
+        2183
+      ],
+      "gray64x36_sha256": "9d24ef41e6dde0f41a3044e6b1d4cf086beb79faaaa379286e877770ec514c60",
+      "planning_group": "UW-003",
+      "first": true
+    },
+    {
+      "window": "UW-004",
+      "uid": "F0134",
+      "span": [
+        2525,
+        2813
+      ],
+      "gray64x36_sha256": "b555577f3877732e6876f2bfc09c4c34a96f18bb58cfdd47f8bbd2304c0390b4",
+      "planning_group": "F0134",
+      "first": false
+    },
+    {
+      "window": "UW-005",
+      "uid": "F0163",
+      "span": [
+        3533,
+        3675
+      ],
+      "gray64x36_sha256": "5d98a52d57a90c8516bc744320f1c13f09b624bce1177e8ce09530c7b3484dcc",
+      "planning_group": "F0163",
+      "first": true
+    },
+    {
+      "window": "UW-006",
+      "uid": "F0135",
+      "span": [
+        3920,
+        4040
+      ],
+      "gray64x36_sha256": "37bd1add239e6999cbf23b91fa80bfc87320d9237f5ade916a6b3d53cad0559f",
+      "planning_group": "F0135",
+      "first": true
+    },
+    {
+      "window": "UW-007",
+      "uid": "F0137",
+      "span": [
+        5631,
+        5682
+      ],
+      "gray64x36_sha256": "46e923b0736a4c0e7cbb328b7e512c24df814d67d40eee7428d751a9cff81a49",
+      "planning_group": "F0137",
+      "first": true
+    },
+    {
+      "window": "UW-008",
+      "uid": "F0084",
+      "span": [
+        6660,
+        6900
+      ],
+      "gray64x36_sha256": "8ac9e1d642619519a73928a8d8e6dfde4df8cadbbff08d8778a1e27d50879a8f",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-009",
+      "uid": "F0141",
+      "span": [
+        7622,
+        7812
+      ],
+      "gray64x36_sha256": "457f9313eb9f03e63c0a01ccfbf907ed62c5de131a52ac7d406e8f8fbf0cd6f8",
+      "planning_group": "F0141",
+      "first": true
+    },
+    {
+      "window": "UW-010",
+      "uid": "F0085",
+      "span": [
+        8714,
+        8918
+      ],
+      "gray64x36_sha256": "6193d61473461089fb7b9638d7dd0c981b796606023f2da30119ffef4e55afe3",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-011",
+      "uid": "F0086",
+      "span": [
+        8918,
+        8954
+      ],
+      "gray64x36_sha256": "c2837d64f499725c2872e040dbde2f6954077f2df1981caa9796470813deef36",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-012",
+      "uid": "F0160",
+      "span": [
+        9567,
+        9676
+      ],
+      "gray64x36_sha256": "a29f297fe4a955d62ec76a22c0de0e53970922e85f92f395354ff6942d0b17f7",
+      "planning_group": "F0160",
+      "first": true
+    },
+    {
+      "window": "UW-013",
+      "uid": "F0161",
+      "span": [
+        9676,
+        9726
+      ],
+      "gray64x36_sha256": "7761457ce4ba002bb01b1b241e82610798b6b6ba3669e232e1cbc564bf1b8288",
+      "planning_group": "F0161",
+      "first": true
+    },
+    {
+      "window": "UW-014",
+      "uid": "F0162",
+      "span": [
+        9726,
+        9807
+      ],
+      "gray64x36_sha256": "e11f2761bfb5acc338b01fbc22cd73f7528ace380620133f6a29b1b196056216",
+      "planning_group": "F0162",
+      "first": true
+    },
+    {
+      "window": "UW-015",
+      "uid": "F0142",
+      "span": [
+        11001,
+        11241
+      ],
+      "gray64x36_sha256": "1c33ebb3287f89fc131b05ca3743845c23922331614ae31cad0b17e79248b0ee",
+      "planning_group": "F0142",
+      "first": true
+    },
+    {
+      "window": "UW-016",
+      "uid": "F0144",
+      "span": [
+        12364,
+        12604
+      ],
+      "gray64x36_sha256": "8524e9213e6870836a640c17b926ca12395fb0571535c627ba375063747f2167",
+      "planning_group": "F0144",
+      "first": true
+    },
+    {
+      "window": "UW-017",
+      "uid": "F0087",
+      "span": [
+        16581,
+        16821
+      ],
+      "gray64x36_sha256": "0fa7fc62249205e4f9e4c588985b623bb9f6662f13c11bfedfa39741bbf06676",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-018",
+      "uid": "F0088",
+      "span": [
+        17301,
+        17412
+      ],
+      "gray64x36_sha256": "73ece66477e9a6fa7a80bc184ab19e280838cc3dcdb277e0bfd3f134c3112930",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-019",
+      "uid": "F0145",
+      "span": [
+        17412,
+        17526
+      ],
+      "gray64x36_sha256": "22007e24319c050b893cd50f4e3a7006388cfff43f6037a3b0e6f19f37265439",
+      "planning_group": "F0145",
+      "first": true
+    },
+    {
+      "window": "UW-020",
+      "uid": "F0146",
+      "span": [
+        17526,
+        17652
+      ],
+      "gray64x36_sha256": "c17ad5fa504d683b45045fb34210f96ba374e41ca18b61014677d68ded988483",
+      "planning_group": "F0146",
+      "first": true
+    },
+    {
+      "window": "UW-021",
+      "uid": "F0147",
+      "span": [
+        17652,
+        17892
+      ],
+      "gray64x36_sha256": "01bc8f7d863495b77141e5919af0bbc9fff43e87bc6f64e119e76d44b9e210cd",
+      "planning_group": "UW-021",
+      "first": true
+    },
+    {
+      "window": "UW-022",
+      "uid": "F0148",
+      "span": [
+        18132,
+        18263
+      ],
+      "gray64x36_sha256": "ddbebff8764b260d14b35e6e11f1ae187ee820e401424a7420148d31307d30c6",
+      "planning_group": "UW-021",
+      "first": false
+    },
+    {
+      "window": "UW-023",
+      "uid": "F0150",
+      "span": [
+        20111,
+        20281
+      ],
+      "gray64x36_sha256": "dbd6497cd49cc033465ccfb9d17507f23d314b4994102297306375402434bb82",
+      "planning_group": "F0150",
+      "first": true
+    },
+    {
+      "window": "UW-024",
+      "uid": "F0151",
+      "span": [
+        20281,
+        20351
+      ],
+      "gray64x36_sha256": "f507b29e7a445f7e8b1998140cd66b3614b7a6009163b69e3ca8dda2ab209b8d",
+      "planning_group": "F0151",
+      "first": true
+    },
+    {
+      "window": "UW-025",
+      "uid": "F0154",
+      "span": [
+        21230,
+        21470
+      ],
+      "gray64x36_sha256": "20d6ab16b75f7dd044f0f47277731859257ca11c8e33d4ed963440b6de6592a7",
+      "planning_group": "F0154",
+      "first": true
+    },
+    {
+      "window": "UW-026",
+      "uid": "F0089",
+      "span": [
+        23264,
+        23504
+      ],
+      "gray64x36_sha256": "ea166e5dd79c73ab214a4ca828e01e0b3b22c65dd0f63bb5db2939aa29cf03c3",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-027",
+      "uid": "F0165",
+      "span": [
+        25595,
+        25835
+      ],
+      "gray64x36_sha256": "bde886458e457faa382426681968e219aaf934c5eba02c3d381d6d6000d7f17c",
+      "planning_group": "F0165",
+      "first": true
+    },
+    {
+      "window": "UW-028",
+      "uid": "F0166",
+      "span": [
+        26075,
+        26315
+      ],
+      "gray64x36_sha256": "775d3acb95c0cc797f4accfdbd27f17efe15473ed608e757a02911b06c9d7198",
+      "planning_group": "F0166",
+      "first": true
+    },
+    {
+      "window": "UW-029",
+      "uid": "F0167",
+      "span": [
+        27477,
+        27717
+      ],
+      "gray64x36_sha256": "a02606af310e1ffc74345b234ed2284e903004f6c74f0dd9836116398a54b17c",
+      "planning_group": "F0167",
+      "first": true
+    },
+    {
+      "window": "UW-030",
+      "uid": "F0168",
+      "span": [
+        27957,
+        28197
+      ],
+      "gray64x36_sha256": "4bada01ddd8ce029af2d9e71fc008c0d9fc5ca6c681a976df11dc71b40df2775",
+      "planning_group": "F0168",
+      "first": true
+    },
+    {
+      "window": "UW-031",
+      "uid": "F0090",
+      "span": [
+        28632,
+        28827
+      ],
+      "gray64x36_sha256": "ac6d826c279743795b670ae4815de084f4dfc4a6b05b18a8909a3e608b167cbc",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-032",
+      "uid": "F0091",
+      "span": [
+        28827,
+        28872
+      ],
+      "gray64x36_sha256": "e13c86bc89a5d3f050e3873b930c6f1b37b04980679ab1775c3356cccdd48cff",
+      "planning_group": "UW-003",
+      "first": false
+    },
+    {
+      "window": "UW-033",
+      "uid": "F0169",
+      "span": [
+        28392,
+        28632
+      ],
+      "gray64x36_sha256": "a6bc81ba12d6081039f83bf80d1af7a1a2a7baabdcf2714d966f56efbaa7024f",
+      "planning_group": "F0169",
+      "first": true
+    },
+    {
+      "window": "UW-034",
+      "uid": "F0139",
+      "span": [
+        29496,
+        29623
+      ],
+      "gray64x36_sha256": "7bea755d5ae27788935b5026a958dc7afd7aec4f638daf44497841917bf28e85",
+      "planning_group": "F0139",
+      "first": true
+    },
+    {
+      "window": "UW-035",
+      "uid": "F0139",
+      "span": [
+        29863,
+        30081
+      ],
+      "gray64x36_sha256": "937073c9008f997ed0606f874284009e642686dac331c839a6c5e71d7f76611a",
+      "planning_group": "F0139",
+      "first": false
+    },
+    {
+      "window": "UW-036",
+      "uid": "F0173",
+      "span": [
+        30246,
+        30302
+      ],
+      "gray64x36_sha256": "6ab4315e5de7539933656bfb490647a14fdd1427a2acb055358f9a74a09fedc5",
+      "planning_group": "F0173",
+      "first": true
+    },
+    {
+      "window": "UW-037",
+      "uid": "F0174",
+      "span": [
+        30302,
+        30432
+      ],
+      "gray64x36_sha256": "0a33cfcb6a3421cd55078b8d70e1f07e1a1d057ef38acd106ab5f75cab79bb9e",
+      "planning_group": "F0174",
+      "first": true
+    },
+    {
+      "window": "UW-038",
+      "uid": "F0175",
+      "span": [
+        30672,
+        30781
+      ],
+      "gray64x36_sha256": "6279e740e95233f509d467a58bed0d3b5afda1ce48293c89f7b938d66f952141",
+      "planning_group": "F0175",
+      "first": true
+    },
+    {
+      "window": "UW-039",
+      "uid": "F0176",
+      "span": [
+        30781,
+        30912
+      ],
+      "gray64x36_sha256": "c4ec5112b2a24577314196c059cca74b9801a1495f84222b84dd95c09f49de3b",
+      "planning_group": "F0176",
+      "first": true
+    },
+    {
+      "window": "UW-040",
+      "uid": "F0215",
+      "span": [
+        31246,
+        31486
+      ],
+      "gray64x36_sha256": "1dd01836a5ccd1fa5958bd2902088cb46267933a2958d2928409119950b9ada2",
+      "planning_group": "F0215",
+      "first": true
+    },
+    {
+      "window": "UW-041",
+      "uid": "F0220",
+      "span": [
+        36488,
+        36728
+      ],
+      "gray64x36_sha256": "a29a54a8beea50c170ae87c54d5906357f7f4ce420ea74158394082ea8069250",
+      "planning_group": "F0220",
+      "first": true
+    },
+    {
+      "window": "UW-042",
+      "uid": "UW-042",
+      "span": [
+        4531,
+        4744
+      ],
+      "gray64x36_sha256": "365281441779a67383af8b06f001907d0f1c1b7744cd91e626d217771dd87fcb",
+      "planning_group": "UW-042",
+      "first": true
+    },
+    {
+      "window": "UW-043",
+      "uid": "UW-043",
+      "span": [
+        31731,
+        32048
+      ],
+      "gray64x36_sha256": "07c0fdec54121d31af56fc1bc0b51652c6089180303b29e38bef2dfda5fb8b72",
+      "planning_group": "UW-043",
+      "first": true
+    },
+    {
+      "window": "UW-044",
+      "uid": "UW-044",
+      "span": [
+        32048,
+        32550
+      ],
+      "gray64x36_sha256": "7ff4e54ef409285247f18365b9cc213a588b486ac55998e50f3a85241155ebba",
+      "planning_group": "UW-044",
+      "first": true
+    },
+    {
+      "window": "UW-045",
+      "uid": "UW-045",
+      "span": [
+        32550,
+        32718
+      ],
+      "gray64x36_sha256": "4354b758a9ba3e1eca8a6492a505a8acd62fa9f472bffbe293e0ce17a8a9ebc5",
+      "planning_group": "UW-045",
+      "first": true
+    },
+    {
+      "window": "UW-046",
+      "uid": "UW-046",
+      "span": [
+        38389,
+        38487
+      ],
+      "gray64x36_sha256": "ca05636dcd51eb0e53d5fc460cd32c9f6f123879726d0efcc2bb827be4ca3783",
+      "planning_group": "UW-046",
+      "first": true
+    },
+    {
+      "window": "UW-047",
+      "uid": "UW-047",
+      "span": [
+        38487,
+        38675
+      ],
+      "gray64x36_sha256": "020bb48aaefb5bbbd8a7ae35ff7d9666899c57fcb616ef97e3aa5800a2015c34",
+      "planning_group": "UW-047",
+      "first": true
+    },
+    {
+      "window": "UW-048",
+      "uid": "UW-048",
+      "span": [
+        4471,
+        4531
+      ],
+      "gray64x36_sha256": "b37f24213f414da832c1c6d312fb9d47bc49ac5ce72cbeda3f43a13661ea7dc7",
+      "planning_group": "UW-048",
+      "first": true
+    },
+    {
+      "window": "UW-049",
+      "uid": "UW-049",
+      "span": [
+        19518,
+        19777
+      ],
+      "gray64x36_sha256": "e1f9c4ce2b8982ad696cae6409d6d4ec9352167d8a638b5ab88e7e3808af9550",
+      "planning_group": "UW-049",
+      "first": true
+    },
+    {
+      "window": "UW-050",
+      "uid": "UW-050",
+      "span": [
+        23965,
+        24311
+      ],
+      "gray64x36_sha256": "dc27eb98a8b038fc26b20be2c3a215ef5c374c568859a2608bb24565be98ee33",
+      "planning_group": "UW-050",
+      "first": true
+    },
+    {
+      "window": "UW-051",
+      "uid": "UW-051",
+      "span": [
+        9488,
+        9567
+      ],
+      "gray64x36_sha256": "98fc325cdd7eb69b7e356dd1112e896180d720dcf77f37fb9a2fae1629a59c92",
+      "planning_group": "UW-051",
+      "first": true
+    },
+    {
+      "window": "UW-052",
+      "uid": "UW-052",
+      "span": [
+        9870,
+        9940
+      ],
+      "gray64x36_sha256": "65f16f1242ef97f9ae357b7b94422bd0b3249918e97b841eedbbcad0f9772fec",
+      "planning_group": "UW-052",
+      "first": true
+    },
+    {
+      "window": "TOKYO-00",
+      "uid": "TOKYO-00",
+      "span": [
+        4922,
+        4987
+      ],
+      "gray64x36_sha256": "4f968b09014b2f38067b0c05ab58afe0c26c3676e28a9eee97c979c46b517544",
+      "planning_group": "TOKYO-00",
+      "first": true
+    },
+    {
+      "window": "TOKYO-03",
+      "uid": "TOKYO-03",
+      "span": [
+        5147,
+        5237
+      ],
+      "gray64x36_sha256": "27d6e622c47d4ef277fc9bc79300d97c80872ae9bb6bda806a173464a1c8392e",
+      "planning_group": "TOKYO-03",
+      "first": true
+    },
+    {
+      "window": "TOKYO-05",
+      "uid": "TOKYO-05",
+      "span": [
+        18275,
+        18338
+      ],
+      "gray64x36_sha256": "4f81f80b82946d95952fd18488703f18da3adf87759ad03845602440b3bd6869",
+      "planning_group": "TOKYO-05",
+      "first": true
+    },
+    {
+      "window": "TOKYO-09",
+      "uid": "TOKYO-09",
+      "span": [
+        13021,
+        13084
+      ],
+      "gray64x36_sha256": "279c721b57c74fe49c5d772049a6b9f4fef5ce5aae6acfeb31c23a29dbe76650",
+      "planning_group": "TOKYO-09",
+      "first": true
+    },
+    {
+      "window": "TOKYO-17",
+      "uid": "TOKYO-17",
+      "span": [
+        34901,
+        34982
+      ],
+      "gray64x36_sha256": "c5733f8ecf9665f97bcc3a60096533e0f56ee2f36c22f4028301b52656375c0d",
+      "planning_group": "TOKYO-17",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-00",
+      "uid": "PORT-SVC-00",
+      "span": [
+        32751,
+        32939
+      ],
+      "gray64x36_sha256": "089be9032c25239905cc5b91ddbad37b42a3ce0ceec85eed91d503c343db1325",
+      "planning_group": "PORT-SVC-00",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-02",
+      "uid": "PORT-SVC-02",
+      "span": [
+        34114,
+        34299
+      ],
+      "gray64x36_sha256": "573452d88c1bfeff17b70638cab50faa6a790e67c8f0cdf416782c073c2533db",
+      "planning_group": "PORT-SVC-02",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-03",
+      "uid": "PORT-SVC-03",
+      "span": [
+        35464,
+        35629
+      ],
+      "gray64x36_sha256": "9d3fb074c9f4c80231473c416fb07c5b8918280b9df4b48a065c645a5035bd8b",
+      "planning_group": "PORT-SVC-03",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-05",
+      "uid": "PORT-SVC-05",
+      "span": [
+        10578,
+        10732
+      ],
+      "gray64x36_sha256": "b17e103219ae5e278cbac79db3b6ea14285b7c8ddce97691eae29a0195bb4ea7",
+      "planning_group": "PORT-SVC-05",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-10",
+      "uid": "PORT-SVC-10",
+      "span": [
+        24906,
+        24953
+      ],
+      "gray64x36_sha256": "de907b67063550b0be0267459933eef020a6bcd4c5b15d4cba35a7d5fadf63af",
+      "planning_group": "PORT-SVC-10",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-14",
+      "uid": "PORT-SVC-14",
+      "span": [
+        21805,
+        21861
+      ],
+      "gray64x36_sha256": "a4e8055474f796b7327a871bdf1715707bf1d4a2df7182f0f20b0c05539ef16b",
+      "planning_group": "PORT-SVC-14",
+      "first": true
+    },
+    {
+      "window": "PORT-SVC-16",
+      "uid": "PORT-SVC-16",
+      "span": [
+        32939,
+        33039
+      ],
+      "gray64x36_sha256": "d9540286e686434e151acd2d0f3a5cdf42280c978a8d15bb5fb5409fda769d9d",
+      "planning_group": "PORT-SVC-16",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-00",
+      "uid": "CLASS-MILL-00",
+      "span": [
+        14044,
+        14134
+      ],
+      "gray64x36_sha256": "2e9892df46d6d248e9e75f1c1d6fe6496d29d34140a775c99b2dbbfe4736fe6b",
+      "planning_group": "CLASS-MILL-00",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-01",
+      "uid": "CLASS-MILL-01",
+      "span": [
+        14273,
+        14380
+      ],
+      "gray64x36_sha256": "46ffc02506a01bb76a39c68050d3b806757f0ef10d55058258ca1d5f00dee6c9",
+      "planning_group": "CLASS-MILL-01",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-03",
+      "uid": "CLASS-MILL-03",
+      "span": [
+        15795,
+        15870
+      ],
+      "gray64x36_sha256": "6299c1813dbbb08f8ed7344744741649d0f0fdecd2b3d1733540b689e9f972a7",
+      "planning_group": "CLASS-MILL-03",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-04",
+      "uid": "CLASS-MILL-04",
+      "span": [
+        19777,
+        19870
+      ],
+      "gray64x36_sha256": "31c35b8e53a42191fe63b1208624cedacd1c209f8af60a61b24b1a1b6f9d4621",
+      "planning_group": "CLASS-MILL-04",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-06",
+      "uid": "CLASS-MILL-06",
+      "span": [
+        21578,
+        21655
+      ],
+      "gray64x36_sha256": "7697f03e6b0e3aad38d5ded5c5bed997d5f57f1b227df15688a38f5acb39b126",
+      "planning_group": "CLASS-MILL-06",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-08",
+      "uid": "CLASS-MILL-08",
+      "span": [
+        5432,
+        5631
+      ],
+      "gray64x36_sha256": "6bcb307f9e77f936569afa853a434200a82a72abffffbe4252d77cd44a608bdd",
+      "planning_group": "CLASS-MILL-08",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-09",
+      "uid": "CLASS-MILL-09",
+      "span": [
+        5714,
+        5785
+      ],
+      "gray64x36_sha256": "ee950c354d2002ea646e2bbda3e86287153d7cd048c9784ad2da8cf4e99f9936",
+      "planning_group": "CLASS-MILL-09",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-10",
+      "uid": "CLASS-MILL-10",
+      "span": [
+        5785,
+        5877
+      ],
+      "gray64x36_sha256": "ec22173a369157f425736aff2ed14c9f6119c0c3d82978058108f4b41f0783e0",
+      "planning_group": "CLASS-MILL-10",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-11",
+      "uid": "CLASS-MILL-11",
+      "span": [
+        5877,
+        5994
+      ],
+      "gray64x36_sha256": "5bcca613955fee0107844c860948e2d99d9a69f5eda5614588e7ab18e12e9c72",
+      "planning_group": "CLASS-MILL-11",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-12",
+      "uid": "CLASS-MILL-12",
+      "span": [
+        24816,
+        24906
+      ],
+      "gray64x36_sha256": "53c7010345f983a25a8b5d45e2cf62ec4dcf65e36e9cbb803d487d37a9307880",
+      "planning_group": "CLASS-MILL-12",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-14",
+      "uid": "CLASS-MILL-14",
+      "span": [
+        27124,
+        27477
+      ],
+      "gray64x36_sha256": "1e4daddfc2b64c46c9ace8344b3bc7ae7b0aa2864f8190cb5908a97b552108df",
+      "planning_group": "CLASS-MILL-14",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-15",
+      "uid": "CLASS-MILL-15",
+      "span": [
+        37267,
+        37349
+      ],
+      "gray64x36_sha256": "d4fb819fce8bbb9a953495007df9fae47cd84d93b6bd78a5a72d2faadaa421a9",
+      "planning_group": "CLASS-MILL-15",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-17",
+      "uid": "CLASS-MILL-17",
+      "span": [
+        25015,
+        25253
+      ],
+      "gray64x36_sha256": "75a5a7004d23abc2dbff0ee617a59e903b3430a1c6988e270737d1688a51389a",
+      "planning_group": "CLASS-MILL-17",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-18",
+      "uid": "CLASS-MILL-18",
+      "span": [
+        19428,
+        19518
+      ],
+      "gray64x36_sha256": "5c4b6c9a0ad09c3be2f7b3c20682f57831428a4cfa0e181c9bead289600c651f",
+      "planning_group": "CLASS-MILL-18",
+      "first": true
+    },
+    {
+      "window": "CLASS-MILL-19",
+      "uid": "CLASS-MILL-19",
+      "span": [
+        26815,
+        27124
+      ],
+      "gray64x36_sha256": "4bc06bbda82144b107ba3e2d371608d99376036bb049089475a2b2bfe7dbe29a",
+      "planning_group": "CLASS-MILL-19",
+      "first": true
+    }
+  ],
+  "pairs": 3077,
+  "exact_matches": 0,
+  "nearest": [
+    {
+      "mae": 11.858,
+      "a": "UW-021",
+      "b": "UW-022"
+    },
+    {
+      "mae": 18.229,
+      "a": "UW-011",
+      "b": "UW-032"
+    },
+    {
+      "mae": 19.94,
+      "a": "UW-011",
+      "b": "UW-018"
+    },
+    {
+      "mae": 20.363,
+      "a": "UW-003",
+      "b": "UW-008"
+    },
+    {
+      "mae": 20.368,
+      "a": "UW-011",
+      "b": "UW-017"
+    },
+    {
+      "mae": 21.054,
+      "a": "UW-010",
+      "b": "UW-032"
+    },
+    {
+      "mae": 21.251,
+      "a": "UW-020",
+      "b": "UW-021"
+    },
+    {
+      "mae": 22.098,
+      "a": "UW-017",
+      "b": "UW-032"
+    },
+    {
+      "mae": 22.213,
+      "a": "UW-026",
+      "b": "UW-031"
+    },
+    {
+      "mae": 22.377,
+      "a": "UW-020",
+      "b": "UW-022"
+    },
+    {
+      "mae": 22.991,
+      "a": "UW-017",
+      "b": "UW-018"
+    },
+    {
+      "mae": 23.995,
+      "a": "UW-010",
+      "b": "UW-011"
+    },
+    {
+      "mae": 24.197,
+      "a": "UW-008",
+      "b": "UW-010"
+    },
+    {
+      "mae": 24.884,
+      "a": "UW-010",
+      "b": "UW-017"
+    },
+    {
+      "mae": 25.168,
+      "a": "UW-003",
+      "b": "UW-010"
+    },
+    {
+      "mae": 25.427,
+      "a": "UW-037",
+      "b": "UW-038"
+    },
+    {
+      "mae": 25.878,
+      "a": "UW-018",
+      "b": "UW-032"
+    },
+    {
+      "mae": 26.374,
+      "a": "UW-010",
+      "b": "UW-018"
+    },
+    {
+      "mae": 27.029,
+      "a": "UW-018",
+      "b": "UW-026"
+    },
+    {
+      "mae": 27.356,
+      "a": "UW-017",
+      "b": "UW-026"
+    }
+  ],
+  "camera_groups": [
+    [
+      "UW-021",
+      "UW-022"
+    ],
+    [
+      "UW-003",
+      "UW-008",
+      "UW-010",
+      "UW-011",
+      "UW-017",
+      "UW-018",
+      "UW-026",
+      "UW-031",
+      "UW-032"
+    ]
+  ],
+  "previous_changed": [
+    "UW-049",
+    "UW-050",
+    "UW-044"
+  ],
+  "reason": "UW-049/050 延长，UW-044 修正为转帧后抽样。其余旧窗指纹一致。按首次出现归章，后续同机位保留时长。抽帧只筛查重复，完整切点、权利、独立性未签收。",
+  "planning_by_chapter": [
+    8,
+    13,
+    12,
+    9,
+    13,
+    12
+  ],
+  "target": [
+    14,
+    18,
+    21,
+    15,
+    16,
+    19
+  ],
+  "shortfall": [
+    6,
+    5,
+    9,
+    6,
+    3,
+    7
+  ]
+}
