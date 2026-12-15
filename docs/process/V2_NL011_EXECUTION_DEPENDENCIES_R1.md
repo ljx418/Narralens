@@ -66,3 +66,12 @@
 候选与 driver 历史端口分别为 39423、39419。具名 A-1 只观察监听状态，正式使用前按该轮指定值复核，不预约 GPU 或启动服务。本机预查 C 盘约 162 GiB、WSL 根盘约 9 GiB，MemAvailable 约 5.9 GiB。这是准备数据，RES-01 和执行授权维持待签发，未新增固定容量门槛。
 
 2026-12-14T01:13:54+08:00 预查：W-3 将顺序读取两个生产根的文件进行 SHA 校验。目录占用约 46 MiB 和 14 GiB，实际读取量尚未测得。运行预算须按这项 I/O 计入，证据只落文件清单。当前 Orca terminal show 有 handle/tabId/incarnationId/worktreePath，但该接口未返回启动时刻和进程 cwd。使用新终端的真实启动回执和受控原始 Bash 的 cwd 补足声明，不能用 worktreePath 或观察时刻替代。
+
+
+### 2026-12-15 · MAIN 单树复测与冻结前缺陷
+
+在 1392b6e 及未提交的 R2 临时副本上，先按 170cff89… 校验 R1 清单，21/21 匹配。仅代入上述两项预定摘要，R2 的 83 项、三根子集、50 条关系及复制范围符合预期。离线 checkout 返回 0。未生成正式 CAND/PREP。
+
+账本测试文件 activation_ledger_integration_r2.test.mjs 的受测草稿 SHA-256 为 e8775aeb84ab318a53392fc25b73be032e1dcb0934a8c5937701ea562457929c。复现时将临时副本的 ENTRY_FILE 指向预检所在包中的同一入口，将该入口替换为仅打印标记并退出 42 的测试文件，调用一次 activation({})。SRC-00-pre 返回 1，SRC-00 仍返回 42，N-GATE 返回 3，PLAN 替身未运行，外层 Bash 返回 0。R7 的 run_step 返回子命令退出码，调用者没有据此中止，末尾 echo 又掩盖失败。已向原实施席发送 msg_03bacb058592。复验须保留预检失败三联，未调用入口、无后继三联、无 PLAN 替身、总退出非零，另验正常分支。未运行正式 PLAN。
+
+R7 §4.2 的七份旧证据在迁移备份中均可读。六份摘要与原表一致。h4-driver-plan-exit-capture.log 为 a40ffdf34e0906ec688e34c2170eca1851d30195b4caf518c3f3cba1119f0758，符合本机 R8_READINESS_DELTA.md §4 的更正。保留原表，仅作历史来源。下一次独审应分别裁定 R2 与 G-02 的适用范围，检查 R9 提出的旧 28 项执行路径是否已被替换，以及 media-admission.ts 和 revision-store.ts 是否均在执行锁中。不得用入口测试结论代签 G-02 或 A-1。

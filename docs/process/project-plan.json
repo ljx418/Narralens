@@ -419,7 +419,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "ClaudeCode A 处理单树 R2 入口与摘要绑定。MAIN 收回执后核对正负路径、重冻候选并交未参与者复核。NL-012 等待补源范围确认。",
+  "current_task": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -793,13 +793,13 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "ClaudeCode A 处理单树 R2 入口与摘要绑定。MAIN 收回执后核对正负路径、重冻候选并交未参与者复核。NL-012 等待补源范围确认。",
+  "current_work_package": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "ClaudeCode A 处理单树 R2 入口与摘要绑定。MAIN 收回执后核对正负路径、重冻候选并交未参与者复核。逐项验证运行资格、真实工具身份和 H5 消费。",
+      "scope": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。逐项验证运行资格、真实工具身份和 H5 消费。",
       "exit": "满足原有前置与授权后按合同执行 PLAN、冻结、EXECUTE、H5 和 Route B 恢复，分别留存真实回执。当前未放行。"
     },
     {
@@ -905,13 +905,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "ClaudeCode A 处理单树 R2 入口与摘要绑定。MAIN 收回执后核对正负路径、重冻候选并交未参与者复核。NL-012 等待补源范围确认。",
+  "next_gate": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "current_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T16:04:02+08:00",
-  "current_review": "NL-011 R1 独审未通过。21 项冻结字节相符，SRC-00 因两项摘要失配返回 1，N-GATE 正确阻止下游。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
+  "updated_at": "2026-12-15T16:09:12+08:00",
+  "current_review": "R2 离线主目录 83/83 匹配。预检单测拒绝替换入口，但账本在预检失败后仍执行入口，最终返回 0。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -947,14 +947,14 @@
         "C11"
       ],
       "status": "READINESS_OPEN / H5_NO_GO / ROUTE_B_NOT_RUN",
-      "observed_at": "2026-12-15T15:59:49+08:00",
-      "observed": "NL-011 R1 独审未通过。21 项冻结字节相符，SRC-00 因两项摘要失配返回 1，N-GATE 正确阻止下游。",
+      "observed_at": "2026-12-15T16:09:12+08:00",
+      "observed": "R2 离线主目录 83/83 匹配。预检单测拒绝替换入口，但账本在预检失败后仍执行入口，最终返回 0。",
       "gap": "账本测试仍从已移除的 main-integration 读文件，SRC-00 没有回执。checkout 83 项中 offline-guard.test.ts 和 m4a/harness.ts 两个摘要因 3e09f36 改动失配，二者均不在 CAND/PREP。需更新受审来源、模板及入口绑定，复测后重新独审。PREP 必须显式传入 NL011_VENDOR_ROOT 指向主目录 vendor/openfilm。 剩余运行项见资格依赖表、renderer tool.version 与 H5 执行期消费。",
       "impact": "不得进入 H5、Route B、PLAN/runtime freeze/EXECUTE 或 Host 写操作；NL-012实际长片性能验证和NL-014封板依赖该门稳定。",
       "owner": "MAIN 复核，ClaudeCode A ctx_6063082a5f86 修复。",
       "unblock": "同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
       "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
-      "evidence": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md",
+      "evidence": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md",
       "independent_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。",
       "disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
     },
