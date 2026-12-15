@@ -419,7 +419,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_task": "保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -793,13 +793,13 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_work_package": "保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。保留工具身份、执行期消费及恢复验证。",
+      "scope": "保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。保留工具身份、执行期消费及恢复验证。",
       "exit": "满足原有前置与授权后按合同执行 PLAN、冻结、EXECUTE、H5 和 Route B 恢复，分别留存真实回执。当前未放行。"
     },
     {
@@ -905,13 +905,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "next_gate": "保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "第三窗口 A-2 已到 N-GATE，29 组三联、11 份输入与 249 项证据待独审。路线 B 离线 101 项通过，外层替身验证 27 步，含 5 次预期拒绝和还原。真实 PLAN 未运行。 MAIN 只读复核 T-01 至 T-22、双端口、原 Bash 及 27 个空槽，临时目录单步备份与资源监控通过。 保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "第三窗口 A-2 实根和入口独审通过。A-3 真实 PLAN 与路线 B 全部 27 步通过，5 组拒绝后恢复基线，17,737 项共享树快照一致。冻结前 PLAN 19 行一致，MAIN F-2 八类对账通过。 保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T17:59:30+08:00",
-  "current_review": "第三窗口 A-2 已到 N-GATE，29 组三联、11 份输入与 249 项证据待独审。路线 B 离线 101 项通过，外层替身验证 27 步，含 5 次预期拒绝和还原。真实 PLAN 未运行。 MAIN 只读复核 T-01 至 T-22、双端口、原 Bash 及 27 个空槽，临时目录单步备份与资源监控通过。",
+  "updated_at": "2026-12-15T18:12:04+08:00",
+  "current_review": "第三窗口 A-2 实根和入口独审通过。A-3 真实 PLAN 与路线 B 全部 27 步通过，5 组拒绝后恢复基线，17,737 项共享树快照一致。冻结前 PLAN 19 行一致，MAIN F-2 八类对账通过。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -947,14 +947,14 @@
         "C11"
       ],
       "status": "READINESS_OPEN / H5_NO_GO / ROUTE_B_NOT_RUN",
-      "observed_at": "2026-12-15T17:56:20+08:00",
-      "observed": "第三窗口 A-2 已到 N-GATE，29 组三联、11 份输入与 249 项证据待独审。路线 B 离线 101 项通过，外层替身验证 27 步，含 5 次预期拒绝和还原。真实 PLAN 未运行。 MAIN 只读复核 T-01 至 T-22、双端口、原 Bash 及 27 个空槽，临时目录单步备份与资源监控通过。",
-      "gap": "保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。真实 renderer 版本、执行消费及拒绝、PLAN、路线 B、H5 待验证。",
+      "observed_at": "2026-12-15T18:12:04+08:00",
+      "observed": "第三窗口 A-2 实根和入口独审通过。A-3 真实 PLAN 与路线 B 全部 27 步通过，5 组拒绝后恢复基线，17,737 项共享树快照一致。冻结前 PLAN 19 行一致，MAIN F-2 八类对账通过。保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。",
+      "gap": "保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。真实 renderer 版本、执行消费及拒绝、PLAN、路线 B、H5 待验证。",
       "impact": "不得进入 H5、Route B、PLAN/runtime freeze/EXECUTE 或 Host 写操作；NL-012实际长片性能验证和NL-014封板依赖该门稳定。",
-      "owner": "MAIN 和独审 ctx_080e1d3fad5f",
-      "unblock": "保留原始 shell。独审分别裁定实根与命令对照表，MAIN 复核后决定 A-3。先以 PLAN-BASE 验证真实警告分流和 19 行检查，再逐步核对备份、拒绝和恢复。同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
+      "owner": "MAIN 和独审 ctx_ed49f2ef4344",
+      "unblock": "保留原始 shell，等待 F-1 对同一未冻结候选独审。复核回执后另签 F-3 与冻结后 PLAN，尚未授权 E-1 或 H5。同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
       "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
-      "evidence": "docs/process/V2_NL011_A2_REAL_ROOTS.json",
+      "evidence": "docs/process/V2_NL011_A3_RECEIPT_R3.json",
       "independent_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
       "disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
     },
