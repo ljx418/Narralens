@@ -214,7 +214,7 @@
         "NL-007"
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
-      "human_trial": "ACCEPTED_WITH_NOTES",
+      "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
       "human_review_receipt": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json"
     },
     {
@@ -237,7 +237,7 @@
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "current_checkpoint": "docs/execution/nl-009-driver-resilience/review.html",
       "planned_current_slice": "真实双驱动、同一生产链、工作台等待/失败/重试、一次真实服务中断并恢复交付，补活跃运行保持版本绑定",
-      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
+      "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
       "independent_review": "docs/execution/nl-009-driver-resilience/INDEPENDENT_REVIEW_R3.md",
       "advancement_decision": "docs/execution/nl-009-driver-resilience/ADVANCEMENT_DECISION.json"
     },
@@ -261,7 +261,7 @@
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "current_checkpoint": "docs/execution/nl-010-services-delivery/R4_SLICE_ACCEPTANCE.json",
       "technical_closure": "stage_closed=true; remaining=[]; independent_review_result=PASS; human_acceptance=false",
-      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW"
+      "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL"
     },
     {
       "id": "NL-011",
@@ -271,7 +271,7 @@
       "delivery_node": "效率完善",
       "deliverable": "保留PROC0/R6等未验义务，按真实调用风险处理",
       "gate": "冻结完整SHA基线；明确tool.version与H5 PASS关系；候选冻结后独审通过，再完成真实资格/恢复矩阵验证",
-      "status": "NL011_R5_R2_CANDIDATE_FROZEN_AND_INDEPENDENTLY_REVIEWED_READINESS_NOT_PASS_H5_NO_GO",
+      "status": "NL011_RUNTIME_ACTIVATION_OFFLINE_CANDIDATE_DELIVERED_READINESS_NOT_PASS_H5_NO_GO",
       "historical_aliases": [
         "IT-P02",
         "IT-A06"
@@ -280,9 +280,9 @@
         "NL-010"
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
-      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
-      "current_checkpoint": "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R5_TICKET_MAIN_R1.md",
-      "remaining": "R5 R2 已由 MAIN 冻结候选字节，并获未参与者候选范围复核 PASS（B0/M0/m0）；详见 docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md 与 docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md。此结论只覆盖候选准确性、边界和保存证据，不关闭 NL-011 readiness。Registry 内 12 个 OPEN 保持；tool.version 的实际 renderer 身份和执行期 H5 verdict consumer 缺失；Route B 20 个操作槽及 5 个备份均未运行。H5 仍 NO-GO/NOT_RUN/未授权。遵守 429 停止规则，不重派已停止的作者票；任何恢复实施必须先获得用户明确授权并按新边界继续。",
+      "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
+      "current_checkpoint": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+      "remaining": "NL-011_RUNTIME_ACTIVATION_R1 离线票已交付：N-GATE 9/9、账本集成5/5、既有回归39/39、冻结清单15/15。该票未关闭阶段 readiness。当前仍需 MAIN 冻结及未参与者独审；A-2按最新 PREP 闭包重冻；补真实 renderer tool.version 身份及执行期 H5 verdict consumer 证据；readiness registry 的12项 OPEN逐项处置。Route B操作槽和H5均未运行/未获门控放行。详见 docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md。",
       "evidence": [
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/candidate-summary.json",
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_READINESS_DELTA.md",
@@ -309,10 +309,11 @@
         "docs/process/NL011_R2_MAIN_STATUS_UPDATE_R1.md",
         "docs/process/NL011_CLAUDE_EXECUTION_TICKET_R3_20261213.md",
         "docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md",
-        "docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md"
+        "docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md",
+        "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md"
       ],
-      "latest_status_record": "docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R5_TICKET_MAIN_R1.md#实施票；docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R4_DELIVERY_NOTE_R2.md#R4 round 2 输入",
-      "current_status_override": "2026-12-13 MAIN freeze R1 选择 R5 R2 为唯一候选并冻结精确字节；R1 独立复核报告已核对冻结锚点。候选级复核 PASS，不是 readiness/H5 PASS。"
+      "latest_status_record": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R5_TICKET_MAIN_R1.md#实施票；docs/process/NL011_READINESS_CLOSURE_CANDIDATE_R4_DELIVERY_NOTE_R2.md#R4 round 2 输入",
+      "current_status_override": "2026-12-15：正式入口激活候选离线自验通过（gate 9/9、集成5/5、既有候选39/39、冻结15/15）；本包仍待MAIN冻结与独立复核，A-2需重冻，readiness/H5/Route B均未通过或未运行。"
     },
     {
       "id": "NL-012",
@@ -330,7 +331,8 @@
         "NL-011"
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
-      "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW"
+      "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
+      "remaining": "并行清点已有素材与时间码、权利、旁白映射和 B1/B5 帧证据。47 为下界，距目标 103 差 56，先去重再判断新增需求。NL-011 通过后串行验证 100+ 独立镜头，记录耗时、内存、磁盘峰值、中断恢复和重导出。"
     },
     {
       "id": "NL-013",
@@ -349,7 +351,7 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
-      "remaining": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 Candidate gates: S-01 PASS; S-02 FAIL; S-03 FAIL; S-04 OPEN; S-05 FAIL; S-06…S-09 self-report PASS, but MAIN found S-09 closure mismatch (8 unlisted pyc) and future freeze timestamp. No independent review request because candidate policy requires all gates PASS. Preserve R1/R2/R7 and all source evidence. Wait for authorized source revision/MAIN semantic rulings; do not create successor plan, T-A2, Host, or mutate production. See docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md.",
+      "remaining": "MAIN 可提前整理 D-01…07 和来源反例。旧时间保持未知。来源明确后一次重建并检查 S-01…09、目录和时钟。",
       "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
       "main_triage": {
         "file": "docs/process/NL013_MATRIX_SEMANTIC_GAP_MAIN_TRIAGE_R1.md",
@@ -389,7 +391,7 @@
         "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json",
         "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md"
       ],
-      "current_status_override": "2026-12-13 18:40 Asia/Shanghai: ClaudeCode R2 delivered; candidate NOT_PASS; MAIN audited, S-09 closure/timestamp mismatch recorded; source semantics remain blockers.",
+      "current_status_override": "R2 NOT_PASS，MAIN 维护规范。MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
       "latest_status_record": "docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md"
     },
     {
@@ -416,9 +418,9 @@
       "latest_status_record": "docs/process/06_NEXT_GOAL.md"
     }
   ],
-  "current_release": "V1",
-  "current_task": "NL-011 正式入口票 task_a6d19c363e69 因 ClaudeCode 额度 429 停在离线集成验证，派发 ctx_1c8735670813 保留。",
-  "current_authority": "docs/process/02_REMAINING_PLAN.md",
+  "current_release": "V2",
+  "current_task": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
+  "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
     "IT-P01": [
@@ -734,7 +736,7 @@
         "NL-011",
         "NL-012"
       ],
-      "state": "DEFERRED_NOT_PASSED"
+      "state": "IN_PROGRESS_FUNCTIONAL_TRIAL_PENDING"
     },
     "V3": {
       "tasks": [
@@ -745,39 +747,32 @@
     }
   },
   "estimate": {
-    "basis": "New full-film increment; implementation/authoring budget, not measured delivery time",
-    "active_hours": [
-      20,
-      34
-    ],
-    "effective_days_at_6h": [
+    "basis": "V2 初验规划估算，未实测，不含渲染、服务和授权等待",
+    "effective_days": [
       4,
-      6
-    ],
-    "render_and_provider_wait_included": false,
-    "reforecast_after": "Representative chapter through actual producer/renderer",
-    "commitment": false
+      8
+    ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "NL011_READINESS_OPEN_NL013_R2_NOT_PASS_MAIN_AUDITED_NL014_NOT_READY",
-  "current_evidence": "docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md; docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213/validation/gate-report.json",
+  "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
+  "current_evidence": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md; docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md; docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md; docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md; docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
     "逐项人工操作记录以用户实际提供的信息为准。",
     "作品精修和更广服务、工作流编排能力按后续计划推进。"
   ],
   "execution": {
-    "mode": "NL010_TO_NL014_ROLLING_TECHNICAL_CLOSURE",
+    "mode": "V2_FUNCTIONAL_TRIAL_FIRST",
     "implementation_released": true,
-    "source_writer": "CLAUDECODE_ACTIVE_AFTER_USER_AUTHORIZED_RESUME",
-    "worktree": "/mnt/c/workSpace/videoWorkLine/Narralens-agents/main-integration",
-    "plan_approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json",
-    "current_plan": "docs/process/02_REMAINING_PLAN.md",
-    "checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213/validation/gate-report.json",
-    "next_gate": "NL-013 原 Task task_f6b7bf3aa715 已授权续接，当前 dispatch ctx_2e6b3c3a1b61。等待新隔离候选交付后，MAIN 核对每个冻结输入的 SHA、候选目录独立性、S-01…S-09 每门、完整命令/证据三联、报告与当前 source SHA 一致性。任何 OPEN/FAIL 均保持 NOT_PASS 并保留证据；全门 PASS 后 MAIN 冻结，交未参与者完整独审。NL-011 readiness 仍 OPEN；不运行 PLAN/runtime freeze/EXECUTE/H5/Route B。两门稳定后才刷新 NL-014，human_acceptance=false。",
-    "current_turn_scope": "用户于 2026-12-13 明确确认 ClaudeCode 额度恢复并授权续接原 NL-013 Task。旧 dispatch ctx_624b58ce73ef 已停止且终端释放；同一 task_f6b7bf3aa715 已由新 dispatch ctx_2e6b3c3a1b61 在原工作区启动，writer 仅写新隔离候选轮次。MAIN 仅做候选审查及文档状态同步。不得运行 PLAN/H5/EXECUTE/Host/T-A2、Route B 实际变异/恢复、下载、GPU/媒体任务；不 reset/clean/stash、提交/推送。",
-    "parallel_dispatch_policy": "MAIN+1 long-lived ClaudeCode writer by default; maximum 2 implementation writers plus 1 frozen-candidate reviewer; no per-file/per-subtask windows; preserve Claude 429 stop rule",
-    "status_override": "2026-12-13 18:04: user confirmed ClaudeCode quota restored and authorized resuming original NL-013 task. Same task is active in new dispatch ctx_2e6b3c3a1b61; old R1 candidate and stale gate evidence remain preserved."
+    "source_writer": "MAIN_DOCS_ONLY_NO_PRODUCT_WRITER",
+    "worktree": "/mnt/c/workspace/videoworkline/Narralens",
+    "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
+    "current_plan": "docs/process/project-plan.json",
+    "checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+    "next_gate": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
+    "current_turn_scope": "V2 迭代与分工收敛、Orca 清理。未执行产品运行任务。",
+    "parallel_dispatch_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
+    "status_override": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。"
   },
   "history_plan": "docs/design/nl-004-realignment/history/docs/process/project-plan.json",
   "historical_requirement_catalog": "docs/design/nl-004-realignment/history/docs/01_PRD.md",
@@ -796,30 +791,50 @@
   "visual_quality_plan": "docs/execution/nl-005-full-film-continuation/PLAN_AND_GAP.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json",
-  "full_outline": "docs/process/02_REMAINING_PLAN.md",
-  "current_work_package": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 remain NOT_PASS; NL-012通用规模和性能仍为V2；NL-014过期且human_acceptance=false。",
+  "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
+  "full_outline": "docs/process/project-plan.json#tasks",
+  "current_work_package": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
   "remaining_work_packages": [
     {
-      "name": "集中人工验收",
-      "status": "DEFERRED_TO_NL014",
-      "scope": "汇总 NL-009–014，封板前一次人工验收。"
+      "name": "NL-011",
+      "owner": "MAIN / A",
+      "components": "C01 C03 C07 C09 C11",
+      "scope": "激活包 15 项核对与独审，A-2 重冻，逐项处置 12 个 OPEN，绑定真实 renderer 版本和 H5 判定的执行期接受与拒绝路径。",
+      "exit": "满足原有前置与授权后按合同执行 PLAN、冻结、EXECUTE、H5 和 Route B 恢复，分别留存真实回执。当前未放行。"
     },
     {
-      "name": "NL-010–014 后续功能",
-      "status": "ROLLING_TECHNICAL_CLOSURE_NL010_TO_NL014",
-      "scope": "按NL-010→NL-014推进技术验收；阶段间不请求用户逐票验收；NL-014封板前集中人验。当前红门与差距以02_REMAINING_PLAN.md为准。"
+      "name": "NL-012",
+      "owner": "B / A",
+      "components": "C03 C04 C11",
+      "scope": "并行清点已有素材与时间码、权利、旁白映射和 B1/B5 帧证据。47 为下界，距目标 103 差 56，先去重再判断新增需求。",
+      "exit": "NL-011 通过后串行验证 100+ 独立镜头，记录耗时、内存、磁盘峰值、中断恢复和重导出。"
     },
     {
-      "name": "集中质量提升",
-      "status": "DEFERRED_WITH_USER_ACCEPTANCE",
-      "scope": "保留视频质量、风格、图例绘制和章节组织四项反馈。"
+      "name": "NL-008～012",
+      "owner": "MAIN / 独审 / 创作者",
+      "components": "C01–C12",
+      "scope": "同一候选绑定 Windows 入口、工程、媒体、封面、VTT、权利与复核证据。保留 008 有意见通过、009/010 技术结论。",
+      "exit": "独审后用户试用新内容包、方案复用、改单项、冷重开、恢复、再导出和长片交付。单独记录 V2 初验，目前未开始。"
+    },
+    {
+      "name": "NL-013",
+      "owner": "MAIN / A",
+      "components": "C03 C04 C05 C06 C07 C08",
+      "scope": "MAIN 可提前整理 D-01…07 和来源反例。旧时间保持未知。来源明确后一次重建并检查 S-01…09、目录和时钟。",
+      "exit": "矩阵通过冻结与独审后再实施风格、精修和反馈。仅有实际复现的共享依赖才影响对应 V2 操作。"
+    },
+    {
+      "name": "NL-014",
+      "owner": "MAIN / 独审 / 创作者",
+      "components": "C11 C12",
+      "scope": "刷新同版六章影片、工程、字幕、素材、封面和 Windows 操作包。",
+      "exit": "全范围技术复核后集中人验。保留内容质量义务，随后集中改善视频质量、风格、图例与章节组织。"
     }
   ],
   "current_priority": {
-    "primary": "NL-013 原任务已在用户明确授权和 ClaudeCode 额度恢复后于同一 Run/Task 续接；按原冻结票建立新隔离候选并完成 S-01…S-09，MAIN 审核后再冻结/独审。NL-011 readiness 仍 OPEN。",
-    "later": "NL-014 集中技术复核与用户一次人验；NL-012 通用 100+ 镜头/性能门保留 V2；六章 V1 内容质量义务不后移。",
-    "plan": "docs/process/06_NEXT_GOAL.md"
+    "primary": "NL-011",
+    "parallel": "NL-012 素材清点",
+    "later": "NL-013、NL-014"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
   "accepted_benchmark_output": {
@@ -890,19 +905,114 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "等待 ClaudeCode 额度恢复或用户明确授权 Codex 接手正式入口离线修复；接续后先跑账本集成，再冻结独审。NL-012 权利来源已补，B1/B5 仍缺逐帧证据，47/103；正式执行、长片规模验证和 GitHub 同步未完成。",
-  "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
-  "current_documentation_gap": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 remain NOT_PASS; NL-012通用规模和性能仍为V2；NL-014过期且human_acceptance=false。",
-  "current_work": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 remain NOT_PASS; NL-012通用规模和性能仍为V2；NL-014过期且human_acceptance=false。",
-  "current_turn_scope": "ClaudeCode original task completed and MAIN audit complete. Preserve all candidate/history bytes. No source-semantic invention, successor plan, T-A2, Host, H5, Route B mutation, network/GPU/media task, reset/clean/stash, commit or push.",
-  "updated_at": "2026-12-14T01:29:37+08:00",
-  "current_review": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 Independent review is not requestable under candidate freeze policy; source-level resolution needed first.",
-  "latest_status_source": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/00_CURRENT_STATE.json; docs/process/02_REMAINING_PLAN.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json; validation/gate-report.json",
+  "next_gate": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
+  "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+  "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
+  "current_work": "Narralens 主目录统一源码、文档与依赖。Git 与 Orca 各核到一个主工作区，子 Agent 0。旧树已离线归档。",
+  "current_turn_scope": "工作树归并与迁移回归，未执行 H5、Route B 或长片。",
+  "updated_at": "2026-12-15T15:39:46+08:00",
+  "current_review": "迁移定向回归通过。NL-011 需按新源码重核激活清单与 A-2。",
+  "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
     "last_verified": "2026-12-13T18:43:00+08:00",
-    "status": "NL-013 R2 候选已交付但 NOT_PASS；MAIN 审计发现 8 个未列入清单的 pyc、未来冻结时间，以及 S-02/03/04/05 语义门失败/开放。等权威来源修订或项目所有者对明确的有限语义规则作裁定，再构建全新候选。NL-011 readiness 仍 NOT_PASS，H5 未授权；NL-014 包过期，human_acceptance=false。 NL-012 通用规模/性能属 V2。",
+    "status": "NL-011激活票离线候选已交付并自验通过，阶段readiness仍OPEN、H5 NO-GO；NL-013 R2 NOT_PASS且需语义裁决/权威修订后重建；NL-012性能矩阵未跑；NL-014验收包过期，human_acceptance=false。",
     "architecture_page": "历史目标架构标记为过期；NL-014前仍需按当前代码重建并独立复核。"
-  }
+  },
+  "latest_nl011_runtime_activation": {
+    "task": "task_a6d19c363e69",
+    "dispatch": "ctx_1c8735670813",
+    "outcome": "succeeded",
+    "receipt": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+    "receipt_sha256": "85549dc9105b0edded040b7f26a9092b6bac051a50f8d48c45a8bb72f4b99cbf",
+    "checks": {
+      "n_branch_gate": "9/9 PASS",
+      "activation_ledger_integration": "5/5 PASS",
+      "frozen_candidate_regression": "39/39 PASS",
+      "freeze_manifest": "15/15 OK"
+    },
+    "scope": "离线候选与合同集成；未冻结本包、未独审、未进入 readiness/H5/Route B/PLAN/真实窗口/Host/渲染/写库。",
+    "next": "MAIN冻结并交未参与者独审；A-2因PREP闭包变化重冻；随后仍需补实测tool.version与执行期H5判据消费者证据，readiness关闭前不得运行H5或Route B。"
+  },
+  "current_blocker_register": [
+    {
+      "id": "B-NL011",
+      "title": "执行资格与运行期证据未闭合",
+      "anchors": [
+        "C01",
+        "C03",
+        "C07",
+        "C09",
+        "C11"
+      ],
+      "status": "READINESS_OPEN / H5_NO_GO / ROUTE_B_NOT_RUN",
+      "observed_at": "2026-12-15 状态核对；激活回执 2026-12-14",
+      "observed": "正式入口激活票离线自验 N-GATE 9/9、账本集成 5/5、既有回归 39/39、冻结清单 15/15；票级完成不等于 NL-011 readiness 通过。",
+      "gap": "激活候选尚无 MAIN 冻结和未参与者独立复核；A-2 必须按最新 PREP 闭包重冻。readiness 仍缺真实 renderer 的 tool.version 身份证据与执行期 H5 verdict consumer 证据；readiness registry 仍有 12 项 OPEN。 单树迁移后按 3e09f36 开始核对路径与实际源码差异。",
+      "impact": "不得进入 H5、Route B、PLAN/runtime freeze/EXECUTE 或 Host 写操作；NL-012实际长片性能验证和NL-014封板依赖该门稳定。",
+      "owner": "MAIN 冻结与派审，A 负责 renderer 和执行期接线，尚未派发。",
+      "unblock": "同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
+      "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
+      "evidence": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+      "independent_work": "可并行开展 NL-012 静态盘点。MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。"
+    },
+    {
+      "id": "B-NL013",
+      "title": "全矩阵语义源冲突且候选冻结不合格",
+      "anchors": [
+        "C03",
+        "C07",
+        "C08"
+      ],
+      "status": "R2_NOT_PASS / SOURCE_DECISION_REQUIRED",
+      "observed_at": "2026-12-15 状态核对；R2 MAIN 审计 2026-12-13",
+      "observed": "MAIN 审计候选 R2：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；候选自报的 S-09 不能接受。84 项清单之外有 8 个 pyc；冻结时间 12:00Z 晚于 MAIN 复核时钟 10:38Z。",
+      "gap": "语义缺口：§5.2 成功边仅使 6/10 节点可达而 §10 声称 10/10；H-END/H-STOP 未分类；STOP_RECORD 有两个未解析 producer；16/16 Host 边没有来源支持的 guard；7 个 authority 中 5 个无对应 stop edge，所有 action/effective/expiry 时间 UNKNOWN；P-02/P-03/P-04 重叠，P-01/P-02/P-02D/P-03/P-05 有未分类输入，P-02/P-03 多 failure exit。",
+      "impact": "阻塞 NL-013 后继功能及 NL-014 全范围验收。V2 仅在有实际依赖证据时暂停对应操作。",
+      "owner": "MAIN 维护内部来源和产品合同，ClaudeCode 实施，未参与者独审。",
+      "unblock": "每个来源争议要么由权威维护者发布新版本+新 SHA+逐 occurrence 对照，要么由有权项目所有者给出有依据、限定范围的明确语义裁决；无证据事实保持 UNKNOWN。之后新隔离候选一次性闭合 S-01…S-09、准确目录 SHA 闭包和真实冻结时钟，MAIN 冻结后再独审。",
+      "expected_answer": "按 docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md 的逐项答案表提交：source occurrence/行号；裁决值或保留 UNKNOWN；理由与适用范围；权威来源路径及新 SHA；边/终态/producer/authority/guard/输入分区的完整行表；互斥、穷尽、未知态和唯一 fail-closed 出口；负例 witness。不得只回复“同意继续”或用图名/节点名推断。",
+      "evidence": "docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md",
+      "independent_work": "矩阵通过冻结与独审后再实施风格、精修和反馈。仅有实际复现的共享依赖才影响对应 V2 操作。"
+    },
+    {
+      "id": "B-NL012",
+      "title": "规模目标与镜头证据未完成（后续工作包）",
+      "anchors": [
+        "C03",
+        "C04",
+        "C11"
+      ],
+      "status": "NOT_RUN / COVERAGE_GAP",
+      "observed_at": "2026-12-15 主状态快照",
+      "observed": "当前可证镜头下界 47/103；已完成素材/来源候选不等同逐镜头采用或覆盖通过。",
+      "gap": "还差 56 个达到 103 的独立镜头；B1、B5 缺上游逐帧核验；100+镜头长片性能、磁盘/内存峰值、失败恢复与再导出矩阵未真实运行。",
+      "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
+      "owner": "MAIN 划定已授权验证范围；媒体/素材 owner 需逐镜绑定来源、rights 与帧证据。当前未见活动 writer 回执。",
+      "unblock": "冻结目标片段和权限清单；每镜有唯一ID、时间范围、来源/rights、逐帧检查回执；达到合同覆盖要求；之后在获准资源窗口跑100+镜头的真实性能和故障恢复，再复核日志。",
+      "expected_answer": "镜头表：shot_id、章节/旁白 claim、素材路径与 SHA、in/out 时间码、rights/provenance、B1/B5帧核验结果、采用状态；性能回执含源码/素材 SHA、命令、工具版本、峰值内存/磁盘、耗时、故障注入及恢复/重导出结果。",
+      "evidence": "docs/process/project-plan.json",
+      "independent_work": "并行清点已有素材与时间码、权利、旁白映射和 B1/B5 帧证据。47 为下界，距目标 103 差 56，先去重再判断新增需求。"
+    },
+    {
+      "id": "B-NL014",
+      "title": "集中人工验收包过期且未签收",
+      "anchors": [
+        "C11",
+        "C12"
+      ],
+      "status": "PACKET_STALE / HUMAN_ACCEPTANCE_FALSE",
+      "observed_at": "2026-12-15 主状态快照",
+      "observed": "当前没有绑定 NL-011/013 最新候选的可操作验收包；用户尚未进行 NL-014 集中人工验收。",
+      "gap": "需重建同版本证据索引：成片/工程/字幕VTT/音频/素材权利/候选 revision SHA；工程冷重开与修改后再次导出的实测记录；Windows启动入口、逐场景操作步骤、预期结果、失败限制及清晰回看片段。",
+      "impact": "旧包不能用于最终签收。V2 初验独立准备并登记。",
+      "owner": "MAIN负责打包、版本绑定与技术复核；用户只在包可操作且未参与者复核通过后一次性签收。",
+      "unblock": "NL-011/013技术门稳定；NL-012按当前明确范围完成或将仍未运行项列为明确限制；生成新包并由未参与者核对路径/哈希/步骤；之后交用户一次性验收。",
+      "expected_answer": "不需要用户此刻提供意见。交付时包内必须有 Windows 路径、版本号/SHA、启动命令、场景编号、逐步操作、预期/实测结果、证据链接、未运行项和限制；用户回执按接受/有条件接受/退回及具体场景填写。",
+      "evidence": "docs/process/project-plan.json",
+      "independent_work": "可先维护可复用验收步骤模板，但不能把 stale packet 标成可审。"
+    }
+  ],
+  "agent_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md"
 }

@@ -1,5 +1,6 @@
 """Refresh the embedded architecture view from checked-in sources."""
 import argparse
+from html import escape
 import json
 import re
 from pathlib import Path
@@ -62,7 +63,17 @@ def generate(page):
     for number, status in gate_status.items():
         if status not in stages[number-1]["status"]:
             raise ValueError(f"NL-{number:03} 已变化，请核对图上的阻塞和 Agent 回执")
-    data = json.dumps({"context":context,"modules":modules,"stages":stages,"stamp":checkpoint["updated_at"] + " · 计划 " + plan["updated_at"]}, ensure_ascii=False).replace("<", "\\u003c")
+    start, end = "<!-- ITERATION:START -->", "<!-- ITERATION:END -->"
+    if page.count(start) != 1 or page.count(end) != 1:
+        raise ValueError("实施计划生成区域缺失或重复")
+    rows = []
+    for work in plan["remaining_work_packages"]:
+        cells = "".join(f"<td>{escape(work[key])}</td>" for key in ("name", "components", "scope", "owner", "exit"))
+        rows.append(f"<tr>{cells}</tr>")
+    page = page.split(start)[0] + start + "\n".join(rows) + end + page.split(end)[1]
+    data = json.dumps({"context":context,"modules":modules,"stages":stages,
+                       "blockers":plan.get("current_blocker_register",[]),
+                       "stamp":checkpoint["updated_at"] + " · 计划 " + plan["updated_at"]}, ensure_ascii=False).replace("<", "\\u003c")
     payload = "\n" + '<div id="map-base">' + raw_svg + '</div>\n'
     payload += '<script type="application/json">' + data + '</script>\n'
     payload += "<script>document.addEventListener('DOMContentLoaded', () => {\n" + (BASE / "overview-map.js").read_text(encoding="utf-8") + "});</script>\n"

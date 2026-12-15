@@ -1,3 +1,5 @@
+> 2026-12-15 执行口径以 [现行计划](../process/project-plan.json) 和 [分工机制](../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 为准。以下旧排期、派发和待裁决描述仅供追溯。MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。
+
 <!-- UNIFIED-NL-20261202 -->
 > **唯一开发编号已整改**：以[NL顺序编号规范](../process/14_PROJECT_NUMBERING_SPEC.md)和`docs/process/project-plan.json`为准。V1剩余为NL-001..007，当前NL-001；旧IT/M/Wave/PROC仅历史别名，禁止据其新派工。此前“沿用17个IT作为当前编号”已由用户本次要求覆盖；需求/合同/case及封存证据编号不改。
 

@@ -1,11 +1,7 @@
-# Narralens Claude Code CLI实现约定
+# Narralens · CLAUDE
 
-先读取根`AGENTS.md`与`docs/agent-driven-v1/09_PARALLEL_AGENT_HANDOFFS.md`。按当前目录/分支识别bridge/product/media lane，不以CLI名称扩大权限。
+唯一现行入口为 [开发计划](docs/process/project-plan.json) 的 remaining_work_packages、[Agent 分工](docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 及 [执行快照](docs/process/00_CURRENT_STATE.json)。按顺序读取，旧票及历史阶段目录不用于派发。
 
-你是该lane的主要实现者，由同目录Codex负责设计、文档与验收，MAIN负责公共合同、接线、统一验收。先读取Codex给出的TASK.md/ReleaseAssignment；未有具体实现release不得自行开发生产功能。所有保护路径和白名单继续生效。
+先核对实际工作树及未提交差异，保护用户改动。保留原有写入白名单、资源限制和验证合同。正式工程只经 ProjectCoordinator 写入，复用 OpenFilm 与 NativeRenderer。待审材料给出 Windows 路径。
 
-Codex和Claude在同一lane分时单writer，不能并发修改代码、Git或运行根。保留用户dirty工作，禁止reset/stash覆盖、自动push和改main。Headless静音；重型/GPU/全量测试须MAIN资源预约。
-
-收到429时在可执行的范围内保存HANDOFF.md：真实错误、HEAD、改动、进行中命令/子进程、未完成case与日志；停止派发新实现任务并交Codex接手。不能声称429等于所有子进程已停。恢复额度后等待Codex显式交回，不自动恢复写入。没有机会写交接时由Codex只读复核现场补记。
-
-每个实现候选提供代码、测试、实际命令/exit、日志/产物SHA256、失败与NOT_RUN。不得自签独立外审或全阶段PASS。Codex接手实现的候选也须未参与者独立复核。
+[开发总览](docs/design/narralens-creative-system/development-overview.html) · [验证要求](docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md) · [资源预算](docs/process/15_RESOURCE_BUDGET_SPEC.md)

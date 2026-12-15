@@ -1,3 +1,5 @@
+> 2026-12-15 执行口径以 [现行计划](project-plan.json) 和 [分工机制](13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 为准。以下旧排期、派发和待裁决描述仅供追溯。MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。
+
 ## 2026-12-14 · V2 迁移身份发布规则
 
 旧库读取保留已独审的历史迁移摘要与不可变收据，继续校验数据库结构、父链和模板版本。旧摘要曾经通过完整性校验，当前运行仍须通过当前源码摘要和 manifest 校验。未知历史摘要拒绝。新迁移刻印当期真实摘要。
@@ -58,3 +60,37 @@ NL-011 readiness R4、R5、R6 连续复核暴露同一流程缺陷：修复者�
 NL-011 R7 复核期间发现，活 readiness 正文把 R10/R11 的 12 项不变量、7 项变异数字留在当前清单和补充记录中，而现行 R14/R15 证据已覆盖 13 项与 8 项；历史捕获正确保留，但未明确标为历史，导致当前覆盖口径出现漂移。
 
 从本增补起，活动候选的状态/覆盖数字必须唯一引用最近一份绑定候选完整 SHA 的证据回执。较早轮次的检查数字只能出现在明确的“历史捕获/已被哪一轮取代”语境，不得复制进活动 checklist 后伪装为当前结果。修订活动候选后，必须重跑受影响的静态审计和变异探针，生成新一轮 stdout/stderr/exit；同步更新证据清单与唯一当前状态源，并复算所有引用 SHA。历史捕获文件只追加、不覆盖。冻结前由独立复核逐项检查：候选 SHA、回执输入 SHA、正文当前数字、project-plan/剩余计划/goal 当前状态四者一致；任一失配即不得冻结。
+
+## 2026-12-15 · 阻塞证据与期望答复规格
+
+每个阶段 blocker 记录要做到“读完可以行动”，禁止只写 `NOT_READY`、`语义缺口`、`等待 Agent` 或 `未完成测试`。主状态字段和总览卡需包含：
+
+1. **Observed**：精确候选/代码/环境身份、状态与计数、观察时间、证据路径和 SHA。标明这是作者自报、MAIN观察、独审还是实际运行。
+2. **Predicate**：哪个具体门要求什么、当前观察为何不满足。`FAIL`、`OPEN`、`NOT_RUN`、`UNKNOWN` 分开，不得合并。
+3. **Gap**：列稳定行/节点/edge/authority/command ID、缺少字段或未运行动作；写出预期值的类型及范围。
+4. **Impact**：具体被阻止的下一操作和下游阶段，以及不受影响、可以继续的任务。
+5. **Owner and authority**：实现、来源维护、MAIN裁定、独立复核与用户决策分别是谁；未查明者标 `UNKNOWN` 并安排主控指派，不假定当前 Agent roster 就是 owner。
+6. **Expected response/artifact**：给出可复制 schema 或逐字段表格，明确来源行/路径、SHA、证据 witness、未知值处理、范围与 rationale。只回复“批准继续”不满足含事实/语义的答复门。
+7. **Unblock event and costs**：写明通过哪张回执、哪一版本、哪个实测条件后可继续；附至少一个保留未知的安全方案及相应时间/返工/功能延期成本。
+
+### 答复形式例
+
+```yaml
+blocker_id: B-NL013
+item_id: D-04
+mode: source_revision | owner_semantic_decision | retain_unknown
+source_owner: "具名来源维护者或 UNKNOWN"
+decision_authority: "具名有权角色"
+source_ref: "正式来源路径"
+source_sha256: "新 SHA；未知可空"
+rows:
+  - stable_id: "edge/authority/partition ID"
+    source_occurrence: "来源行/稳定段落 ID"
+    canonical_value: "明确值或 UNKNOWN"
+    rationale_and_scope: "理由及适用边界"
+    witness_ref: "支持证据及正/负例"
+unresolved_rows: []
+unknown_behavior: "唯一 fail-closed 停止边；或明确保持 OPEN"
+```
+
+字段有直接证据缺失时，`retain_unknown` 是有效答复，但门仍保持 OPEN/FAIL。用户决策不能回溯生成历史授权时刻、外部来源事实或 runtime 测试结果。总览链接到专项答复单，不要求将长论证塞进图节点文本。

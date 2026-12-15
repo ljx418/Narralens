@@ -67,13 +67,14 @@
     "$CHECKOUT": "集成工作树的绝对路径（A-1 绑定）",
     "$NODE_BIN": "**T-03 已采集**的 Node 绝对路径；一切调用都用它，**不得**用 PATH 里的 node",
     "$SHA256SUM_BIN": "**T-07 已采集**的 sha256sum 绝对路径",
-    "$EVID": "本轮唯一的证据根（Orca 在首条 shell 命令前提供）；三联写入 $EVID/steps/",
+    "$EVID": "本轮唯一的证据根（Orca 在首条 shell 命令前提供）；三联写入 $EVID/steps/；**显式**经 \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" 传给每一次入口调用，因此不依赖账本 shell 是否 export 过它",
     "$ENTRY_FILE": "本合同的 named_components.entry.path",
     "$GATE_FILE": "本合同的 named_components.gate.path",
     "$CONTRACT_FILE": "**不需要**：gate 从自己的目录固定加载 named_components.contract.file",
     "$SOURCE_ROOT": "checkout 根（被复制的集成树）",
     "$CAND/repo": "A-2 产出的候选根",
-    "$PREP/repo": "A-2 产出的准备根"
+    "$PREP/repo": "A-2 产出的准备根",
+    "$ENV_BIN": "账本已绑定的 env 绝对路径（T-01/T-02 一带的受控工具之一）；用它把 EVID 显式传给入口"
   },
   "ordering": {
     "sequence": [
@@ -93,12 +94,12 @@
   },
   "commands": {
     "SRC-00-pre": "run_step SRC-00-pre \"$CHECKOUT\" \"$SHA256SUM_BIN\" -- \"$ENTRY_FILE\"",
-    "SRC-00": "run_step SRC-00 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
-    "SRC-01": "run_step SRC-01 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"",
-    "SRC-02": "run_step SRC-02 \"$CHECKOUT\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+    "SRC-00": "run_step SRC-00 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
+    "SRC-01": "run_step SRC-01 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"",
+    "SRC-02": "run_step SRC-02 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
     "N-GATE": "run_step N-GATE \"$CHECKOUT\" \"$NODE_BIN\" \"$GATE_FILE\" --evid \"$EVID\" --checkout \"$SOURCE_ROOT\" --cand \"$CAND/repo\" --prep \"$PREP/repo\"",
     "PLAN-BASE": "run_step PLAN-BASE \"$PREP/repo\" plan_driver PLAN-BASE",
-    "note": "R7 的 run_step 是 `run_step <ID> <CWD> <cmd...>`（shift 2 后直接执行 \"$@\"）：**CWD 与命令之间不插单独的 `--`**；上面 SRC-00-pre 里的 `--` 是 **sha256sum 自己的**参数分隔符。"
+    "note": "R7 的 run_step 是 `run_step <ID> <CWD> <cmd...>`（shift 2 后直接执行 \"$@\"）：**CWD 与命令之间不插单独的 `--`**；上面 SRC-00-pre 里的 `--` 是 **sha256sum 自己的**参数分隔符。 入口每次调用都**显式**带上 NL011_EVIDENCE_DIR（经 $ENV_BIN），所以入口的绑定行一定带本轮 EVID；不依赖账本 shell 有没有 export 它。"
   },
   "replaced_commands": [
     {
@@ -163,7 +164,9 @@
       "gate 的输出行 `\"downstream\": \"PLAN-BASE may run only when this gate exits 0\"`",
       "离线集成用例：用 R7 原样的 run_step 跑正负两支，负支断言 PLAN-BASE 连 exit 文件都没有"
     ],
-    "not_a_state_machine": "N-GATE 只是证据消费规则：只读三联、只给 PASS/STOP，不发明门、不授权、不起第二套状态"
+    "not_a_state_machine": "N-GATE 只是证据消费规则：只读三联、只给 PASS/STOP，不发明门、不授权、不起第二套状态",
+    "expressed_in": "steps[].guard（N-GATE exit_code == 0 ⇒ PLAN-BASE）；门非零 ⇒ 阶段 shell 读到 N-GATE 的非零 exit 文件",
+    "stop_propagation": "N-GATE 的 exit 文件即 STOP 的载体：账本按该文件的非零码判定该轮作废；离线用例断言该文件非零，且阶段 shell 的输出里带着 guard 的拒绝说明。"
   },
   "expected_sets": {
     "checkout": 83,
@@ -198,5 +201,41 @@
     "不得省略或替换 gate 的合同（gate 自己固定加载并核对）",
     "不得在 N-GATE 非零时进入 PLAN-BASE",
     "不得把源码专属测试/记录复制进 CAND 或 PREP 以让校验变绿"
-  ]
+  ],
+  "steps": [
+    {
+      "id": "SRC-00-pre",
+      "command": "run_step SRC-00-pre \"$CHECKOUT\" \"$SHA256SUM_BIN\" -- \"$ENTRY_FILE\"",
+      "guard": null
+    },
+    {
+      "id": "SRC-00",
+      "command": "run_step SRC-00 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage checkout --root \"$SOURCE_ROOT\"",
+      "guard": null
+    },
+    {
+      "id": "SRC-01",
+      "command": "run_step SRC-01 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage cand --root \"$CAND/repo\"",
+      "guard": null
+    },
+    {
+      "id": "SRC-02",
+      "command": "run_step SRC-02 \"$CHECKOUT\" \"$ENV_BIN\" \"NL011_EVIDENCE_DIR=$EVID\" \"$NODE_BIN\" \"$ENTRY_FILE\" --stage prep --root \"$PREP/repo\"",
+      "guard": null
+    },
+    {
+      "id": "N-GATE",
+      "command": "run_step N-GATE \"$CHECKOUT\" \"$NODE_BIN\" \"$GATE_FILE\" --evid \"$EVID\" --checkout \"$SOURCE_ROOT\" --cand \"$CAND/repo\" --prep \"$PREP/repo\"",
+      "guard": null
+    },
+    {
+      "id": "PLAN-BASE",
+      "command": "run_step PLAN-BASE \"$PREP/repo\" plan_driver PLAN-BASE",
+      "guard": {
+        "step": "N-GATE",
+        "exit_code": 0
+      }
+    }
+  ],
+  "steps_note": "**这就是账本入口本身**：步骤的顺序、每一步的命令行、以及**每一步的前置门**都在这里。一个消费者按 `steps` 逐条执行即得到本票要求的实际顺序；PLAN-BASE 的 guard 写明它**只有在 N-GATE 退出码为 0 时才可运行**——guard 是合同的一部分，不是消费者的自觉。门非零时，这个 STOP 必须**传给阶段 shell**（门自己的 exit 文件非零），而不是只让下游那一步安静地不出现。"
 }

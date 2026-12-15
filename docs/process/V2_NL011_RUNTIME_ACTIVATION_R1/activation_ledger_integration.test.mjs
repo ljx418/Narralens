@@ -49,21 +49,20 @@ export function extractRunStep(markdown) {
   throw new Error("run_step not found in the R7 document");
 }
 
-/** The N-branch steps, in the order THE CONTRACT declares. */
+/** The N-branch steps, in the order THE CONTRACT declares (its `steps` ledger entry). */
 function branchSteps() {
-  const ids = [];
-  for (const entry of CONTRACT.ordering.sequence) {
-    for (const id of Object.keys(CONTRACT.commands)) {
-      if (id === "note") continue;
-      if (entry.includes(id) && !ids.includes(id)) ids.push(id);
-    }
-  }
-  return ids;
+  return (CONTRACT.steps ?? []).map((step) => step.id);
 }
 
-/** A root that carries exactly the contract's expected set for that stage. */
-function stageRoot(stage, { tamper } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "nl011-act-"));
+/**
+ * A root that carries exactly the contract's expected set for that stage.
+ *
+ * It is laid out as `<base>/<name>/repo`, because the contract's commands address it as
+ * `"$CAND/repo"` and `"$PREP/repo"`: the *parent* is the variable, `repo` is the tree.
+ */
+function stageRoot(stage, { name, tamper } = {}) {
+  const base = mkdtempSync(join(tmpdir(), "nl011-act-"));
+  const root = join(base, name, "repo");
   for (const path of sourceContract.roots[stage]) {
     const target = join(root, path);
     mkdirSync(dirname(target), { recursive: true });
@@ -79,8 +78,8 @@ function stageRoot(stage, { tamper } = {}) {
 function activation({ tamperStage, tamperFile, swapContract }) {
   const evid = mkdtempSync(join(tmpdir(), "nl011-act-evid-"));
   mkdirSync(join(evid, "steps"), { recursive: true });
-  const candRoot = stageRoot("cand", { tamper: tamperStage === "cand" ? tamperFile : undefined });
-  const prepRoot = stageRoot("prep", { tamper: tamperStage === "prep" ? tamperFile : undefined });
+  const candRoot = stageRoot("cand", { name: "cand", tamper: tamperStage === "cand" ? tamperFile : undefined });
+  const prepRoot = stageRoot("prep", { name: "prep", tamper: tamperStage === "prep" ? tamperFile : undefined });
   const marker = join(evid, "PLAN-STANDIN-CALLED");
   const standIn = join(evid, "plan-standin.sh");
   writeFileSync(standIn, `#!/usr/bin/env bash\ntouch "${marker}"\necho "controlled stand-in: no plan was produced"\n`);
@@ -95,6 +94,7 @@ function activation({ tamperStage, tamperFile, swapContract }) {
   const variables = {
     CHECKOUT: SOURCE_ROOT,
     NODE_BIN: process.execPath,
+    ENV_BIN: "/usr/bin/env",
     SHA256SUM_BIN: "/usr/bin/sha256sum",
     EVID: evid,
     ENTRY_FILE: entryFile,
@@ -104,21 +104,35 @@ function activation({ tamperStage, tamperFile, swapContract }) {
     PREP: dirname(prepRoot),
     PLAN_STANDIN: standIn,
   };
-  // The contract's command lines, with the variables substituted.
-  const lines = branchSteps().map((id) => {
-    const command = CONTRACT.commands[id];
-    assert.equal(typeof command, "string", `the contract must define the command of ${id}`);
+  // The contract's command lines, with the variables substituted — and each step's GUARD
+  // honoured exactly as the contract writes it. The guard is evaluated **at run time**
+  // from the guard step's own exit file, so the decision is made by the ledger, not by
+  // the builder of this script.
+  const lines = [];
+  for (const step of CONTRACT.steps ?? []) {
+    const command = step.command;
+    assert.equal(typeof command, "string", `the contract must define the command of ${step.id}`);
     let expanded = command;
     for (const [name, value] of Object.entries(variables)) {
       expanded = expanded.replaceAll(`$${name}`, value);
     }
-    return expanded;
-  });
+    if (step.guard !== null && step.guard !== undefined) {
+      lines.push(
+        `if [[ "$(cat "$EVID/steps/${step.guard.step}.exit" 2>/dev/null || echo missing)" == "${step.guard.exit_code}" ]]; then`,
+      );
+      lines.push(`  ${expanded}`);
+      lines.push("else");
+      lines.push(`  echo "the guard ${step.guard.step} did not exit ${step.guard.exit_code}: ${step.id} is not run"`);
+      lines.push("fi");
+    } else {
+      lines.push(expanded);
+    }
+  }
   // PLAN-BASE is the controlled stand-in: the contract names `plan_driver`, the stand-in
   // only touches a marker.
   const script = `#!/usr/bin/env bash
 ${extractRunStep(readFileSync(R7, "utf8"))}
-${Object.entries(variables).map(([name, value]) => `${name}="${value}"`).join("\n")}
+${Object.entries(variables).map(([name, value]) => `export ${name}="${value}"`).join("\n")}
 ${lines.map((line) => line.replace("plan_driver PLAN-BASE", `bash "$PLAN_STANDIN" PLAN-BASE`)).join("\n")}
 `;
   const scriptPath = join(evid, "activation.sh");
@@ -158,11 +172,15 @@ await scenario("the positive branch: the gate passes and the downstream stand-in
   assert.equal(run.exitOf("PLAN-BASE"), "0");
 });
 
-await scenario("a tampered root: the gate is non-zero and PLAN-BASE is NEVER entered", () => {
+await scenario("a tampered root: the gate is non-zero, the STOP reaches the stage shell, and PLAN-BASE is NEVER entered", () => {
   const victim = sourceContract.roots.cand[0];
   const run = activation({ tamperStage: "cand", tamperFile: victim });
   assert.equal(run.exitOf("SRC-01"), "1", "the tampered root must fail its own receipt");
+  // The STOP is carried by the gate's own exit file — the stage shell reads it.
   assert.equal(run.exitOf("N-GATE"), "1", "the gate must stop the round");
+  assert.notEqual(run.exitOf("N-GATE"), "0");
+  // …and the stage shell is told, not merely deprived of the downstream step.
+  assert.match(run.result.stdout, /the guard N-GATE did not exit 0: PLAN-BASE is not run/u);
   assert.equal(existsSync(run.marker), false, "the downstream must NOT be reached after a gate failure");
   assert.equal(run.exitOf("PLAN-BASE"), null, "no downstream command may have run at all");
 });
@@ -170,8 +188,19 @@ await scenario("a tampered root: the gate is non-zero and PLAN-BASE is NEVER ent
 await scenario("a swapped contract beside the gate: the gate does not answer and PLAN-BASE is NEVER entered", () => {
   const run = activation({ swapContract: true });
   assert.equal(run.exitOf("N-GATE"), "3", "the gate must refuse to answer with the wrong contract bytes");
+  assert.notEqual(run.exitOf("N-GATE"), "0");
+  assert.match(run.result.stdout, /the guard N-GATE did not exit 0: PLAN-BASE is not run/u);
   assert.equal(existsSync(run.marker), false, "the downstream must NOT be reached");
   assert.equal(run.exitOf("PLAN-BASE"), null, "no downstream command may have run at all");
+});
+
+await scenario("the EVID reaches the entry explicitly, and the receipts name this round's root", () => {
+  const run = activation({});
+  for (const id of ["SRC-00", "SRC-01", "SRC-02"]) {
+    const stdout = readFileSync(join(run.evid, "steps", `${id}.stdout`), "utf8");
+    const binding = JSON.parse(stdout.trim().split("\n").filter((line) => line.startsWith("{")).pop());
+    assert.equal(binding.evid, run.evid, `${id} must carry the evidence root it ran in`);
+  }
 });
 
 let failed = 0;

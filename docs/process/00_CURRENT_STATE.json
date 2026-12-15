@@ -1,22 +1,22 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "NL010_TO_NL014_ROLLING_TECHNICAL_CLOSURE",
-  "authorization": "用户授权 NL-009 技术通过后进入 NL-010，并将人工验收合并至 NL-014 封板前。",
+  "phase": "V2_FUNCTIONAL_TRIAL_FIRST",
+  "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "implementation_release": true,
   "product_runtime_release": true,
-  "source_writer": "MAIN_AUDIT_COMPLETE_NO_ACTIVE_WRITER",
-  "current_task": "NL-011 正式入口票 task_a6d19c363e69 因 ClaudeCode 额度 429 停在离线集成验证，派发 ctx_1c8735670813 保留。",
+  "source_writer": "MAIN_DOCS_ONLY_NO_PRODUCT_WRITER",
+  "current_task": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
   "canonical_plan": "docs/process/project-plan.json",
-  "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/NL013_MATRIX_FULL_REBUILD_TICKET_MAIN_R1.md",
+  "current_checkpoint": "docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md; docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/design/narralens-creative-system/development-overview.html",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
   "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
-  "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens-agents/main-integration",
-  "implementation_head": "fe665c32c491d2acc526fa4f05d334e58e436841",
+  "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens",
+  "implementation_head": "3e09f36f36ed354618ff129265a44a3c34118922",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "等待 ClaudeCode 额度恢复或用户明确授权 Codex 接手正式入口离线修复；接续后先跑账本集成，再冻结独审。NL-012 权利来源已补，B1/B5 仍缺逐帧证据，47/103；正式执行、长片规模验证和 GitHub 同步未完成。",
+  "next_gate": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
-  "review_policy": "NL006工作台人验并行，不阻塞全片；用户不逐图求批，Agent技术确认不冒称人类艺术接受。",
+  "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
     "旧 V1-P0、V1-Full、Gate D4.2 及 V2/V3 按各自范围验收。"
   ],
@@ -75,10 +75,10 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "NL011_READINESS_OPEN_NL013_MATRIX_R2_NOT_PASS_MAIN_AUDITED_NL014_NOT_READY",
-  "current_work_package": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 未通过；NL-012通用规模和性能仍属V2；NL-014包过期，待技术门稳定后刷新并独审，human_acceptance=false。",
-  "plan_approval": "docs/execution/nl-004-open-source-plan/APPROVAL.json",
-  "current_review": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 不启动独审：候选 FREEZE_STATE 明示需所有门 PASS，而当前门和闭包均不满足。",
+  "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
+  "current_work_package": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
+  "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
+  "current_review": "迁移定向回归通过。NL-011 需按新源码重核激活清单与 A-2。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 未通过；NL-012通用规模和性能仍属V2；NL-014包过期，待技术门稳定后刷新并独审，human_acceptance=false。",
+  "current_work": "Narralens 主目录统一源码、文档与依赖。Git 与 Orca 各核到一个主工作区，子 Agent 0。旧树已离线归档。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -98,7 +98,7 @@
   },
   "quality_uplift_plan": "docs/execution/nl-004-compat/quality-uplift/PLAN.md",
   "current_live_job": null,
-  "current_review_windows": "NL-011 R5 R2 候选独立复核：docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md；NL-013 当前无独立复核（作者 dispatch ctx_624b58ce73ef 因 429 停止；现有全矩阵候选 NOT_PASS 且 gate-report/source SHA 不匹配）。",
+  "current_review_windows": [],
   "historical_blocked_audit": "docs/execution/nl-004-vector-adapter/BLOCKED_AUDIT.json",
   "historical_user_concentrated_review": {
     "decision": "ACCEPTED_WITH_NOTES",
@@ -116,7 +116,7 @@
     "source": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json",
     "scope": "NL-008 首轮集中人工验收"
   },
-  "current_scope_approval": "docs/execution/nl-005-full-film-continuation/APPROVAL.json",
+  "current_scope_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "current_source_freeze": "docs/execution/nl-005-full-film-continuation/source-candidate-10.json",
   "nl006_delivery": {
     "state": "NL006_HUMAN_ACCEPTED_WITH_NOTES",
@@ -142,8 +142,8 @@
     "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
   },
   "formal_current_review": "NL-011 R5 R2 candidate-scope review PASS; readiness remains NOT_PASS, H5 NO-GO. NL-013 R2 candidate NOT_PASS; MAIN audit found unlisted pyc and future freeze timestamp; no independent review requested under candidate rule.",
-  "current_evidence": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json; validation/gate-report.json; FREEZE_STATE.json",
-  "current_documentation_gap": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011 readiness/H5 未通过；NL-012通用规模和性能仍属V2；NL-014包过期，待技术门稳定后刷新并独审，human_acceptance=false。",
+  "current_evidence": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md; docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md; docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md; docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md; docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md",
+  "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "cross_worktree_reconciliation": "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
   "latest_nl011_review": {
     "latest_bounded_review": {
@@ -220,29 +220,51 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-14T01:29:37+08:00",
-  "current_turn_scope": "MAIN 已完成 ClaudeCode 交付后的只读证据审计及计划对齐。候选保持原样。不得发起未获授权的语义补写、H5、Host/T-A2、Route B 实变异、下载、GPU/媒体任务；不 reset/clean/stash、提交/推送。",
+  "updated_at": "2026-12-15T15:39:46+08:00",
+  "current_turn_scope": "工作树归并与迁移回归，未执行 H5、Route B 或长片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
     "last_verified": "2026-12-13T18:40:00+08:00",
-    "status": "NL-013 全矩阵候选 R2 已交付但为 NOT_PASS。MAIN 审计记录 docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；此外候选 SHA 清单漏掉 8 个 pyc，冻结时间戳晚于复核时钟，故 MAIN 不接受其 S-09/冻结闭包。候选原件保留；不发起独审，因为候选自身冻结规则要求全门 PASS。下一步需权威来源修订或明确 MAIN 裁决语义缺口，之后新候选完整重建；不进后继计划/T-A2/Host。 NL-011/H5 remain open; NL-014 stale, human_acceptance=false.",
+    "status": "NL-011激活票离线候选已交付并自验通过，阶段readiness仍OPEN、H5 NO-GO；NL-013 R2 NOT_PASS且需语义裁决/权威修订后重建；NL-012性能矩阵未跑；NL-014验收包过期，human_acceptance=false。",
     "architecture_page": "历史目标架构标记为过期；NL-014前仍需按当前代码重建并独立复核。"
   },
-  "latest_status_source": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/manifest.json; docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/validation/gate-report.json",
+  "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "run": "run_9f86002cd169",
-    "task": "task_f6b7bf3aa715",
-    "previous_dispatch": "ctx_624b58ce73ef",
-    "previous_dispatch_state": "stopped_after_429_terminal_released",
     "active_dispatch": null,
-    "terminal": "term_fb4df286-a793-4cd2-a63a-3040851e8fa0",
-    "agent": "claude",
-    "state": "completed_candidate_not_pass",
-    "worktree": "90974dd7-625f-46bf-a442-37f7cbadac25::C:\\workSpace\\videoWorkLine",
-    "scope": "original NL013 MAIN R1 ticket; new isolated candidate only",
-    "completion": "worker_done received; candidate NOT_PASS; MAIN audit completed; no review request because candidate gates not PASS.",
-    "current_writer": null
+    "observation": "Orca 文档区 2、集成区 16 个已完成 Agent 已清理。关闭旧终端标签 3 + 23，停止运行进程 0。复查三个子空间均 0 Agent。保留主控。"
+  },
+  "current_task_receipt": {
+    "task": "task_a6d19c363e69",
+    "dispatch": "ctx_1c8735670813",
+    "outcome": "succeeded",
+    "receipt": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+    "receipt_sha256": "85549dc9105b0edded040b7f26a9092b6bac051a50f8d48c45a8bb72f4b99cbf",
+    "checks": {
+      "n_branch_gate": "9/9 PASS",
+      "activation_ledger_integration": "5/5 PASS",
+      "frozen_candidate_regression": "39/39 PASS",
+      "freeze_manifest": "15/15 OK"
+    },
+    "scope": "离线候选与合同集成；未冻结本包、未独审、未进入 readiness/H5/Route B/PLAN/真实窗口/Host/渲染/写库。",
+    "next": "MAIN冻结并交未参与者独审；A-2因PREP闭包变化重冻；随后仍需补实测tool.version与执行期H5判据消费者证据，readiness关闭前不得运行H5或Route B。"
+  },
+  "current_blocker_register": "docs/process/project-plan.json#current_blocker_register",
+  "workspace_cleanup": {
+    "observed_at": "2026-12-15T15:12:45+08:00",
+    "receipt_ids": [
+      "1e699320-f1b0-4c48-8edf-cee35940eead",
+      "a17177fb-cf1d-4a67-89ba-fea0e09e0740"
+    ],
+    "result": "Orca 文档区 2、集成区 16 个已完成 Agent 已清理。关闭旧终端标签 3 + 23，停止运行进程 0。复查三个子空间均 0 Agent。保留主控。",
+    "backup": "Narralens-migration-backups/governance-2026-12-15T15-12-45.zip",
+    "migration": {
+      "observed_at": "2026-12-15T15:39:46+08:00",
+      "result": "Narralens 主目录统一源码、文档与依赖。Git 与 Orca 各核到一个主工作区，子 Agent 0。旧树已离线归档。",
+      "backup": "Narralens-migration-backups/unify-20261215",
+      "tests": "verify.log 固定依赖 5 项通过。补迁 var/native-hydration-r2 后 recheck.log 两项原生读取通过。按 Host 实现更新能力列表断言后 startup.log 验证启动、复用、HTTP、MCP 与重启通过。",
+      "next": "复核 NL-011 激活候选。独立清点 NL-012。"
+    }
   }
 }

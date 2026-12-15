@@ -1,5 +1,5 @@
 const root = document.querySelector('#architecture');
-const {context, modules, stages, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+const {context, modules, stages, blockers, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
 const svg = root.querySelector('#map-base svg');
 const view = root.querySelector('#map-local');
 const detail = root.querySelector('#map-detail');
@@ -15,18 +15,12 @@ const dependencies = [
   ['C08','C09','修订 / 快照'],['C08','C10','受控工程写入',true],['C10','C11','已提交快照',true],
   ['C11','C12','媒体 / 交付证据',true],['C09','C12','工作台读回',true]
 ];
-const blockers = [
-  {id:'NL-011',title:'旧库兼容与执行资格',anchors:['C01','C03','C07','C09','C11'],owner:'ClaudeCode · 修复旧库兼容；MAIN · 复核集成及资格',impact:'真实复制与共享源码摘要修复已交付。三根预期 83/56/66，离线独审通过。新版 N-GATE 用例 9/9，正式账本集成 2/4；ClaudeCode 额度 429，实际入口未切换。旧库真实读回、H5 与 Route B 未运行。',file:'V2_NL011_RUNTIME_WIRING_INDEPENDENT_REVIEW_R1.md'},
-  {id:'NL-013',title:'矩阵 R2 未通过',anchors:['C03','C07','C08'],owner:'MAIN · 来源修订或裁决。有冻结票后才由 Writer 重建候选',impact:'等待 S-02…S-05 权威来源修订或裁决。新候选须通过 S-01…S-09 及冻结复核；后继功能票、T-A2 和 Host 写入暂停。',file:'NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md'},
-  {id:'NL-014',title:'集中验收包过期',anchors:['C11','C12'],owner:'MAIN · 刷新验收包，独审通过后交创作者',impact:'等待 NL-011 与 NL-013 稳定，核对媒体、VTT、权利、工程和 Windows 路径。人工验收尚未完成。',file:'00_CURRENT_STATE.json'}
-];
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构、公共合同、阶段计划及状态。集中集成与放行。'},
-  {name:'Writer',anchors:['C01','C03','C07'],state:'判据 R2 已交付',text:'ctx_900f725300d0 已交付判据。ctx_118e66dbee7c 已交付代理身份，M3 243 项通过。ctx_dfc05c591557 已签代理独审通过。ctx_3ca65607ae24 签多任务预览选择通过。'},
-  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'R2 判据独审通过',text:'ctx_22061f283dd7 核定判据与 driver 类型。真运行身份仍待验证。'},
-  {name:'执行入口改接',anchors:['C03','C07','C09','C11'],state:'独审已派发',text:'ClaudeCode ctx_1c8735670813 因额度 429 停在正式账本集成复测。'},
-  {name:'素材选窗',anchors:['C03','C04'],state:'NL-012 选窗已交付',text:'四个缺段的 25 条候选可改善画面。B1/B5 已补来源，待逐帧核验。独立镜头 47/103，性能矩阵未运行。'},
-  {name:'创作者',anchors:['C02','C12'],state:'集中验收待就绪',text:'决定关键内容与授权，验收完整产物及局部改动。'}
+  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 未派发',text:'NL-011 执行与恢复，后续接长片实测。'},
+  {name:'B',anchors:['C03','C04','C11'],state:'ClaudeCode · 按需，未派发',text:'NL-012 现有素材、权利、镜头覆盖。'},
+  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'等待候选达到可审条件',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，NL-011 激活候选待 MAIN 冻结。'},
+  {name:'创作者',anchors:['C02','C12'],state:'V2 初验与最终验收均未开始',text:'决定关键内容与授权，验收完整产物及局部改动。'}
 ];
 let domain = '';
 let component = '';
@@ -66,9 +60,9 @@ function badges(group, x, y, ids, overview = false) {
   const activeStage = stages.find(stage => stage.id === select.value);
   const changes = activeStage ? matching([activeStage], ids) : matching(stages, ids);
   const entries = [
-    [blocked.length ? [...new Set(blocked.map(item => item.id.slice(3)))].join('/') + ' 阻塞' : '无登记阻塞', 'block'],
+    [blocked.length ? [...new Set(blocked.map(item => item.id.replace(/^B-/,'')))].join('/') + ' 阻塞' : '无登记阻塞', 'block'],
     [activeStage ? (changes.length ? activeStage.id + ' 涉及' : '阶段无变更') : changes.length + ' 阶段涉及', 'stage'],
-    [['MAIN', ...owners.map(role => role.name === 'Writer' ? 'Writer 已交付' : role.name)].join(' / '), 'role']
+    [['MAIN', ...owners.map(role => role.name)].join(' / '), 'role']
   ];
   if (overview && !blocked.length) entries.shift();
   const overlay = svgElement('g', {'class':'map-badges','aria-hidden':'true'}, group);
@@ -111,18 +105,23 @@ function inspect(label, ids, current) {
   for (const item of affected) {
     const line = html('p','',detail);
     const link = html('a',item.id + ' · ' + item.title,line);
-    link.href = '../../process/' + item.file;
-    html('p',item.anchors.join(' / ') + ' ｜ ' + item.impact,detail);
-    html('p',item.owner,detail);
+    link.href = '../../' + item.evidence.replace(/^docs\//,'');
+    html('p','状态：' + item.status + ' ｜ 观察：' + item.observed_at,detail);
+    html('p','已观察：' + item.observed,detail);
+    html('p','精确缺口：' + item.gap,detail);
+    html('p','影响：' + item.impact,detail);
+    html('p','责任/裁决：' + item.owner + ' ｜ 解阻事件：' + item.unblock,detail);
+    html('p','期望回执：' + item.expected_answer,detail);
+    if (item.independent_work) html('p','可独立继续：' + item.independent_work,detail);
   }
   html('h4','Agent 责任与会话',detail);
   for (const role of matching(roles,ids)) {
     const anchors = role.name === 'MAIN' ? '本节点计划与公共合同' : role.anchors.filter(id => ids.includes(id)).join(' / ');
     html('p',role.name + ' · ' + role.state + ' ｜ ' + anchors + ' ｜ ' + role.text,detail);
   }
-  if (matching(roles,ids).some(role => role.name === 'Writer')) {
-    const receipt = html('a','查看本轮派发证据',detail);
-    receipt.href = '../../process/V2_EXECUTION_CHECKPOINT_R1.md';
+  if (matching(roles,ids).some(role => role.name === 'A')) {
+    const receipt = html('a','查看分工与窗口规则',detail);
+    receipt.href = '../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md';
   }
   html('h4','涉及的阶段',detail);
   const filtered = matching(stages,ids).filter(stage => !select.value || select.value === stage.id);
