@@ -1,0 +1,152 @@
+{
+  "base": "d8e947570097594310af116c6fc47f868906413b",
+  "intake_sha256": "8678d0724f8c9d2d4f4908fa90be7007fe9f29ccc6944d74d69a17fd90780804",
+  "scope": "仅本机非商业审片与原生查看。尚未人工通过。",
+  "review": [
+    {
+      "role": "ClaudeCode CLI",
+      "scope": "d8e94757 源码与前两次停止回执",
+      "result": "代码可用。要求补实测交付、进程采样、低速解码限制与旧面板差异。",
+      "sha256": "c80e0fcc174b70ae0ba415d21ecc7e1ed3e27d67bb465574a20ccdfdea4302d9"
+    },
+    {
+      "role": "Codex trial_review",
+      "scope": "d8e94757 与 8678d072 长片回执、成片和入口",
+      "result": "同意本地只读初验。独立核对媒体、预览、脚本摘要、ffprobe、448 条 VTT。不覆盖修改保存。"
+    }
+  ],
+  "process_peaks_attempt3": {
+    "host": 264638464,
+    "chrome-headless": 923643904,
+    "ffmpeg": 433688576,
+    "node": 248377344,
+    "studio": 150093824,
+    "launcher": 90705920
+  },
+  "samples": 324,
+  "limitations": [
+    "各组进程每 15 秒采样，峰值不同时，不能相加。第四轮只采树总量。",
+    "本机第三次产物单线程检测 141.774 秒，第四次全量通过。900 秒上限对低于约 43.5 fps 的机器仍有风险。",
+    "115 个编号合并为 103 组，去 Cork 后 94，三处均去除后 88。仅按 103 组计算技术负载，不确认独立性。",
+    "工作副本首次字幕校验失败，重进可见，未测试长片修改后保存再导出。",
+    "旧面板构建摘要不同。按当前面板重新观察，R6 权限未重用。"
+  ],
+  "test43": {
+    "sha256": "47a727b6d8904971abfcc73819121dc2d0d53f2becc2e3d387a7c53554a6a497",
+    "summary": [
+      "✓ tests/architecture/m2.1-fitness.test.ts (22 tests) 1610ms",
+      "✓ tests/m2.1/source-digest-v1.test.ts (20 tests) 1481ms",
+      "✓ tests/m2.2/snapshot-store.test.ts (9 tests) 433ms",
+      "✓ tests/agent-driven/media/upstream-pin.test.ts (5 tests) 758ms",
+      "Test Files  4 passed (4)",
+      "Tests  56 passed (56)",
+      "Duration  9.31s (transform 478ms, setup 0ms, collect 3.03s, tests 4.28s, environment 0ms, prepare 1.32s)"
+    ]
+  },
+  "test44": {
+    "sha256": "a5080d8d4d5e181a09c7612d774800fc912d74d1f35421edd5c9e1c460ff757b",
+    "summary": [
+      "✓ tests/agent-driven/media/native-preview-tool-identity.test.ts (27 tests) 344ms",
+      "✓ tests/agent-driven/media/upstream-pin.test.ts (5 tests) 851ms",
+      "✓ tests/agent-driven/media/published-package-store.test.ts (17 tests) 611ms",
+      "✓ tests/agent-driven/integration/contract-freeze.test.ts (19 tests) 417ms",
+      "✓ tests/agent-driven/media/native-render-checkpoints.test.ts (11 tests | 1 skipped) 240ms",
+      "Test Files  5 passed (5)",
+      "Tests  78 passed | 1 skipped (79)",
+      "Duration  10.52s (transform 1.75s, setup 0ms, collect 6.05s, tests 2.46s, environment 0ms, prepare 1.38s)"
+    ]
+  },
+  "ui45": {
+    "sha256": "4434f0a1332e146d8222eeb6d157064e86a9e21b640cc99159c2c35a48ab7831",
+    "summary": [
+      "✓ tests/agent-driven/product/observation-ui.test.tsx (107 tests) 3259ms",
+      "✓ tests/agent-driven/product/cover-candidate-decision-ui.test.tsx (27 tests) 407ms",
+      "✓ tests/agent-driven/product/cover-packaging-request-ui.test.tsx (10 tests) 198ms",
+      "✓ tests/agent-driven/product/delivery-card-handoff.test.tsx (4 tests) 35ms",
+      "✓ tests/agent-driven/product/nl009-system-run-status.test.tsx (15 tests) 25ms",
+      "Test Files  5 passed (5)",
+      "Tests  163 passed (163)",
+      "Duration  20.78s (transform 975ms, setup 0ms, collect 7.79s, tests 3.92s, environment 7.24s, prepare 1.19s)"
+    ],
+    "last_guard_event": "finished"
+  },
+  "routes45": {
+    "sha256": "536e50920d44db42a1f1e21420174cdad34bac98a52161a28504e12cc8538a93",
+    "summary": [
+      "✓ tests/agent-driven/integration/v2-route-reexport.test.ts (1 test) 650059ms",
+      "Test Files  1 passed (1)",
+      "Tests  1 passed (1)",
+      "Duration  661.82s (transform 5.26s, setup 0ms, collect 9.99s, tests 650.06s, environment 0ms, prepare 1.16s)"
+    ],
+    "last_guard_event": "sample",
+    "first_artifact": {
+      "job_id": "job_bb9666e55acc4a8290a32ef27814a338",
+      "delivery_id": "d_63cd24233686e0a606bd83c1628bb309",
+      "media_sha256": "38eba9de9e11fb6602811c8c0838a2d33773023a36bc25c9831f1ca975960aaf",
+      "snapshot_id": "1cbf6acfe0a1d39b9fb2a5387c7fc875afb1083e6306a9edce1a3ad67be3a49f"
+    },
+    "second_artifact": {
+      "job_id": "job_ff659839e5704a35869673ea455649ec",
+      "delivery_id": "d_34e7189e69437b724c0c0c6c38424fd5",
+      "media_sha256": "852f73d6292c053a7e7f7e66186b6d6b3a6b7e52d1a4680f5b78c29a1a5f8ae7",
+      "snapshot_id": "08bd2948f6eb96f1d1a790e80d637f726c3f06ee14e82060d2fb922a591254ae"
+    },
+    "reexport": {
+      "job_id": "job_cbfc711842b84eee90a39757734b30cd",
+      "delivery_id": "d_34e7189e69437b724c0c0c6c38424fd5",
+      "media_sha256": "852f73d6292c053a7e7f7e66186b6d6b3a6b7e52d1a4680f5b78c29a1a5f8ae7",
+      "snapshot_id": "08bd2948f6eb96f1d1a790e80d637f726c3f06ee14e82060d2fb922a591254ae"
+    },
+    "resource_note": "外层守护记录中途终止，测试自行完成。仅计功能结果，不计峰值。"
+  },
+  "panel45": {
+    "sha256": "a8001961c5657c30ed95c361eb9ad731fdd3fc1e6ecf0535ba1313065622e6e1",
+    "summary": [
+      "✓ tests/agent-driven/integration/v2-render-interruption.test.ts (1 test) 262765ms",
+      "Test Files  1 passed (1)",
+      "Tests  1 passed (1)",
+      "Duration  274.24s (transform 5.16s, setup 0ms, collect 9.69s, tests 262.76s, environment 0ms, prepare 1.16s)"
+    ],
+    "last_guard_event": "finished",
+    "cold_readback": {
+      "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
+      "snapshot": "8fdbff8f64bd4971750c0bdee3ac2791593445b6c1d93e3b3ce3808244383f19",
+      "qc": "passed"
+    },
+    "delivery": {
+      "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
+      "snapshot": "8fdbff8f64bd4971750c0bdee3ac2791593445b6c1d93e3b3ce3808244383f19",
+      "qc": "passed"
+    },
+    "workbench": [
+      {
+        "point": "waiting",
+        "exit": 0
+      },
+      {
+        "point": "failure",
+        "exit": 0
+      },
+      {
+        "point": "retry_running",
+        "exit": 0
+      },
+      {
+        "point": "recovery",
+        "exit": 0
+      }
+    ],
+    "sampled_peak_rss_bytes": 2140147712
+  },
+  "local_player": {
+    "frames": 39095,
+    "cues_loaded": 448,
+    "seek_seconds": [
+      300,
+      900,
+      1295
+    ],
+    "width": 1920,
+    "height": 1080
+  }
+}

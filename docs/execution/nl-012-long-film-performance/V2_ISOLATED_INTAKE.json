@@ -1,5 +1,5 @@
 {
-  "observed": "2026-12-16T03:20:10+08:00",
+  "observed": "2026-12-16T06:33:00+08:00",
   "base": "3c6ea09e",
   "project_id": "project_038db1a3abd64ad7945d0d789eccec5a",
   "run_id": "run-8a77375c-1ddb-4739-b44e-77638b4e7ac6",
@@ -1164,9 +1164,9 @@
     "chapters-actual-ui-decision.json": "010472cd786e1644270229b67964bac663d491043396d0378e4c568ae5aaf41a",
     "chapters-run-resume.json": "5e3e11104d226f5b5e8e72f3d8743fd67c6dcadf18edb0a2c705f2637b3aed6b"
   },
-  "summary": "六章修订 4 已技术采用。样片、首章、全片分别完整解码 1703、5237、39095 帧，448 条单行字幕及三份旁白匹配。960×540 预览可看。",
-  "blocked": "C11 原生 1080p 导出两次超过 2048 MiB 进程树上限，峰值 2055.5、2059.2 MiB。第二次缩短编码预读仍失败，试改已撤回。两次无残留进程，Host 已停。",
-  "next": "暂停同因重试。优先分测 Host、Chromium、编码器峰值和快照驻留，保持 2 GiB 后再验证。备选单次隔离测试上限 2.5 GiB，须创作者明确选择。恢复先核对第二次任务、结算证明、快照和授权，禁止直接重发。",
+  "summary": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。",
+  "blocked": "初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出、同片封面及人工签收未完成。",
+  "next": "先按初验页核对成片与原生工程。保留修订 4，不重发已完成任务。后续另建受控修改与再导出操作。",
   "windows_preview": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\preview.mp4",
   "adoption": {
     "project_id": "project_038db1a3abd64ad7945d0d789eccec5a",
@@ -1191,7 +1191,9 @@
       },
       "remaining_owned": [],
       "guard_sha256": "ff9013034c990edf7eb4c7a223158b6f838797ebb95095414c833f3e30fbf160",
-      "minimum_free_bytes": 17910308864
+      "minimum_free_bytes": 17910308864,
+      "settled_at": "2026-12-15T19:12:46.400Z",
+      "proof_sha256": "f54dbbbb9f7865d6a7872cd1d733009dd57d72c8b3d93ba2d71720a113e74360"
     },
     {
       "job": "job_6d47edf3136b419994369b613a7a15d8",
@@ -1207,10 +1209,99 @@
       },
       "remaining_owned": [],
       "guard_sha256": "b01c4d93927e194b3b7728c0626a39204db0e3d4d4ca9e19982ec4cf16360fb2",
-      "minimum_free_bytes": 16896827392
+      "minimum_free_bytes": 16896827392,
+      "settled_at": "2026-12-15T19:22:59.836Z",
+      "proof_sha256": "9d39b12af890386239c4ec52a2446cc61efa7b322cc2aab16e997cb36f124970"
+    },
+    {
+      "job": "job_d6e07d58fc1f440ab529158b37ae3356",
+      "attempt": 3,
+      "guard": {
+        "time": 1797367814.8793519,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 2067570688
+      },
+      "remaining_owned": [],
+      "guard_sha256": "0b2538b810b30350f29a4b17394683d3aaa9917563628ebc787d1b50768c7d4a",
+      "minimum_free_bytes": 11627270144,
+      "projects_tasks_cache_peak": 589988156,
+      "observed_job_seconds": 4678.2,
+      "state": "failed",
+      "history_sha256": "764ef9ca7e9d5754c29c9daef663ad3d72423c9d22c443611235d97db41f6cbb"
+    },
+    {
+      "job": "job_e84072638adc4694955a8462d6b01f81",
+      "attempt": 4,
+      "guard": {
+        "time": 1797373457.6485157,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 2061004800
+      },
+      "remaining_owned": [],
+      "guard_sha256": "2bcec45b146fe7c476d1fc372bf1da99f5c38dd877350d63d0ce9a37784aac90",
+      "minimum_free_bytes": 9391120384,
+      "projects_tasks_cache_peak": 589988156,
+      "observed_job_seconds": 5433.2,
+      "state": "succeeded",
+      "history_sha256": "bec3811289d08fd6b2b62d1273c23f5529faf3849ac463bc62038a96b7a3ab1b"
     }
   ],
   "trial_patch_sha256": "ac9c74b8d07035b428404a6313f140f0a7522d144f787a0c5131b917979e65a9",
   "trial_reverted": true,
-  "observed_recovery": "第一轮进程已结算，重开同一快照。变更配置后默认参数重放 409，原精确参数重放同 Job。重新授权创建 attempt 2，仍触限。未交付。"
+  "observed_recovery": "前两次进程停止后恢复，第三次检测失败后重新授权，第四次同一快照交付。旧尝试独立保留。",
+  "delivery_base": "d8e947570097594310af116c6fc47f868906413b",
+  "delivery": {
+    "delivery_id": "d_de81db614a047a60fb10ab1a91d90c82",
+    "source_digest": "2e090098c37e8f91a7583979dc4d960241a5916bdd6ff3bf6d45eddc4edf3562",
+    "snapshot_id": "20a0a81ec16b7840a934b29c2357033cbfedeb29b1fa766a06fbff8eeba919ee",
+    "render_spec": {
+      "audio_codec": "aac",
+      "config_digest": "8c0f53c8f47e87114e357d498969973d83c0ec661b4a61b13006578224bdb607",
+      "container": "mp4",
+      "engine_id": "openfilm",
+      "engine_version": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+      "fps_denominator": 1,
+      "fps_numerator": 30,
+      "height": 1080,
+      "video_codec": "h264",
+      "width": 1920
+    },
+    "published_at": "2026-12-15T22:22:37.775Z",
+    "media_ref": {
+      "id": "d_de81db614a047a60fb10ab1a91d90c82_media",
+      "sha256": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
+      "version": 1
+    },
+    "full_decode_ref": {
+      "id": "d_de81db614a047a60fb10ab1a91d90c82_full_decode",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version": 1
+    },
+    "ffprobe_ref": {
+      "id": "d_de81db614a047a60fb10ab1a91d90c82_ffprobe",
+      "sha256": "3364e92ad0b7f3f2b5f5bbb29228c6ca8514df11d1e101ca3ea3a39eb34afe80",
+      "version": 1
+    }
+  },
+  "qc": "passed",
+  "windows_media": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\Narralens-六章-1080p.mp4",
+  "bytes": 1142466990,
+  "cold": {
+    "identical_manifest": true,
+    "stream_sha256": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
+    "task_replay": "同键返回原 Job 的 queued 回执，随后 GET 为 succeeded，Run completed，无新任务。",
+    "editor": "工作台保存版本 4，1920×1080，30 fps，3 轨 132 clips。首次工作副本校验 NATIVE_SOURCE_CLOSURE_MOVED，重新进入字幕 HTTP 200，可见中文。",
+    "panel_sha256": "29b057fa5f95bed2f3e364d9e58b18189c7a9305391c1b8a4ca0849475bcbc8a",
+    "launcher": "Windows Start.cmd 和 Stop.cmd 实跑，跳过自动打开默认浏览器，独立 Chromium 实测原生剪辑。",
+    "launcher_sha256": {
+      "Start.cmd": "608e4bd8695870cab23b5f5900ada9e75091d4b9589e0d734418450f800dcc91",
+      "Stop.cmd": "1feb91f3c282e83e80c86a55d66681b6e0607b93c3f75526eded9d42a3f9c5f6"
+    },
+    "helper_sha256": "f69d4e094b5ce43d71275439552c5de7c145b1c3a629f6a67343ab620d1287f9"
+  },
+  "diagnosis": "前两次触限均已结算，撤回编码试改。127 个文件 498956254 字节的同输入摘要基准，摘要一致，独立进程峰值 570768 → 117324 KiB。第三次通过内存门，完整视频检测耗时 141.774 秒超旧限 120 秒。按时长延展至最多 900 秒，保留全量检查，第四次通过。进程树 RSS 为采样值，缓存只计 projects-tasks，磁盘余量为全卷，计时按首末 Job 观察。"
 }

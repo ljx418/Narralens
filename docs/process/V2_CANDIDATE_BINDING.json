@@ -1,5 +1,5 @@
 {
-  "base": "4891af027ea58874ca90a5feaa1dff6d8baab919",
+  "base": "d8e947570097594310af116c6fc47f868906413b",
   "openfilm": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
   "scope": "对照已提交树，排除 docs 和 tests。逐项核对回执列出的文件与当前工作树。仅证明列出的文件和源码差异，不证明同工程、同运行环境或已人验。",
   "checks": {
@@ -7,7 +7,18 @@
       "file": "docs/execution/nl-008-workflow-reuse/V2_ROUTE_REEXPORT.json",
       "sha256": "9c8dbda246bd34ff0b564879b8db9fca407cbeb336f29458b7ea0b9b0c6e82d5",
       "source": "fc9d04245206d5f42298f172dfbc5be84396e5df",
-      "changes": [],
+      "changes": [
+        "contracts/agent-driven-a.schema.json",
+        "contracts/agent-driven-a.v2.source-manifest.json",
+        "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json",
+        "src/contracts/native-workbench-validator-inputs.json",
+        "src/contracts/native-workbench-validators.mjs",
+        "src/host/agent-driven/research-template-v2-identity.ts",
+        "src/host/delivery/published-package-store.ts",
+        "src/host/engine/source-digest-v1.ts",
+        "src/host/render/openfilm-render-pin.json",
+        "src/host/render/openfilm-render-worker.mjs"
+      ],
       "matched": [
         "tests/agent-driven/integration/v2-route-reexport.test.ts",
         "docs/execution/nl-008-workflow-reuse/V2_ROUTE_REEXPORT.txt",
@@ -49,7 +60,18 @@
       "file": "docs/execution/nl-009-driver-resilience/V2_PANEL.json",
       "sha256": "0268d23766bad520e77c5df22da33c6518618cbe46d4539f7eb8065f5c4f44bd",
       "source": "0fa55c720a5ac6cfaa83b27e37fc2f19dfa804b5",
-      "changes": [],
+      "changes": [
+        "contracts/agent-driven-a.schema.json",
+        "contracts/agent-driven-a.v2.source-manifest.json",
+        "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json",
+        "src/contracts/native-workbench-validator-inputs.json",
+        "src/contracts/native-workbench-validators.mjs",
+        "src/host/agent-driven/research-template-v2-identity.ts",
+        "src/host/delivery/published-package-store.ts",
+        "src/host/engine/source-digest-v1.ts",
+        "src/host/render/openfilm-render-pin.json",
+        "src/host/render/openfilm-render-worker.mjs"
+      ],
       "matched": [
         "tests/agent-driven/integration/v2-render-interruption.test.ts",
         "tests/agent-driven/integration/helpers/workbench-panel-observation.py",
@@ -64,10 +86,11 @@
         "dist/assets/index-CxSux2ET.js.map",
         "dist/assets/index-DSjmfzHc.css",
         "dist/index.html",
-        "dist/m5/narralens-panel.css",
+        "dist/m5/narralens-panel.css"
+      ],
+      "unmatched": [
         "dist/m5/narralens-panel.js"
       ],
-      "unmatched": [],
       "project": "project_88812e5f23e3469c9bdb35b91e4b641a",
       "delivery": {
         "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
@@ -81,7 +104,18 @@
       "file": "docs/execution/nl-009-driver-resilience/V2_STATUS_UI_CHECK.json",
       "sha256": "1e533da71e436c8a571b0f5cc9fa274f25ef6bf45f0f98898f5396c12b0e9b07",
       "source": "e17bc85a7e4a1a29978f7b642f689a44baf34be7",
-      "changes": [],
+      "changes": [
+        "contracts/agent-driven-a.schema.json",
+        "contracts/agent-driven-a.v2.source-manifest.json",
+        "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json",
+        "src/contracts/native-workbench-validator-inputs.json",
+        "src/contracts/native-workbench-validators.mjs",
+        "src/host/agent-driven/research-template-v2-identity.ts",
+        "src/host/delivery/published-package-store.ts",
+        "src/host/engine/source-digest-v1.ts",
+        "src/host/render/openfilm-render-pin.json",
+        "src/host/render/openfilm-render-worker.mjs"
+      ],
       "matched": [
         "tests/agent-driven/product/nl009-system-run-status.test.tsx",
         "tests/agent-driven/product/observation-ui.test.tsx"
@@ -92,7 +126,18 @@
       "file": "docs/execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json",
       "sha256": "a59aa61877f5f706b93759262b7b98f594b9dc73f496b91b855c36269cf4a215",
       "source": "71ec7c084181db700835f7791f1bcd534d94bae9",
-      "changes": [],
+      "changes": [
+        "contracts/agent-driven-a.schema.json",
+        "contracts/agent-driven-a.v2.source-manifest.json",
+        "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json",
+        "src/contracts/native-workbench-validator-inputs.json",
+        "src/contracts/native-workbench-validators.mjs",
+        "src/host/agent-driven/research-template-v2-identity.ts",
+        "src/host/delivery/published-package-store.ts",
+        "src/host/engine/source-digest-v1.ts",
+        "src/host/render/openfilm-render-pin.json",
+        "src/host/render/openfilm-render-worker.mjs"
+      ],
       "matched": [
         "tests/agent-driven/product/cover-candidate-decision-ui.test.tsx",
         "tests/agent-driven/product/cover-packaging-request-ui.test.tsx",
@@ -107,7 +152,18 @@
       "file": "docs/execution/nl-011-queue-recovery/V2_RENDER_INTERRUPTION.json",
       "sha256": "efcfd770ffae1318a4fa53cd8d657a851335ab9d3ef07945c556d6108698f54a",
       "source": "a8c5821bb992b02d2a41a90bcf05667d7f6d1d17",
-      "changes": [],
+      "changes": [
+        "contracts/agent-driven-a.schema.json",
+        "contracts/agent-driven-a.v2.source-manifest.json",
+        "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json",
+        "src/contracts/native-workbench-validator-inputs.json",
+        "src/contracts/native-workbench-validators.mjs",
+        "src/host/agent-driven/research-template-v2-identity.ts",
+        "src/host/delivery/published-package-store.ts",
+        "src/host/engine/source-digest-v1.ts",
+        "src/host/render/openfilm-render-pin.json",
+        "src/host/render/openfilm-render-worker.mjs"
+      ],
       "matched": [],
       "unmatched": [
         "tests/agent-driven/integration/v2-render-interruption.test.ts"
@@ -147,9 +203,17 @@
       "sha256": "316a1a5e92d9714726dcdb72a059a12b869cbaff3ed137a12af8601e4da94824",
       "source": "8fb36490e1721ca08c75691cb1ac602f180454b5",
       "changes": [
+        "contracts/agent-driven-a.schema.json",
         "contracts/agent-driven-a.v2.source-manifest.3e337a93.json",
         "contracts/agent-driven-a.v2.source-manifest.json",
-        "src/host/agent-driven/research-template-v2-identity.ts"
+        "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json",
+        "src/contracts/native-workbench-validator-inputs.json",
+        "src/contracts/native-workbench-validators.mjs",
+        "src/host/agent-driven/research-template-v2-identity.ts",
+        "src/host/delivery/published-package-store.ts",
+        "src/host/engine/source-digest-v1.ts",
+        "src/host/render/openfilm-render-pin.json",
+        "src/host/render/openfilm-render-worker.mjs"
       ]
     }
   },
@@ -157,7 +221,7 @@
     "NL-008 再导出与 NL-009 恢复交付的快照不同，复用回执未列工程 ID。",
     "NL-010 为模拟网关，缺同片封面与交付。",
     "NL-011 旧中断脚本已更新，以 PANEL 同轮实测核对，R6 限定结论不转签。",
-    "NL-012 仅素材与排程，未执行规模验证。"
+    "NL-012 隔离六章交付见 V2_ISOLATED_INTAKE.json，跨工程回执仅作回归对照。"
   ],
   "entry_sha256": {
     "Narralens-Personal-V1.cmd": "fec727e17409f2a27e0113f682ddd28d8a2c0013f400e6a46ee714ad9fc3ea9f",
@@ -180,5 +244,13 @@
       "sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f",
       "match": true
     }
+  },
+  "trial": {
+    "review": "docs/execution/nl-012-long-film-performance/V2_TRIAL_REVIEW.json",
+    "review_sha256": "1aa9216212b84db837c65977b512065a1f0da54958dc826918202410aa4732f4",
+    "intake": "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json",
+    "intake_sha256": "8678d0724f8c9d2d4f4908fa90be7007fe9f29ccc6944d74d69a17fd90780804",
+    "panel_sha256": "29b057fa5f95bed2f3e364d9e58b18189c7a9305391c1b8a4ca0849475bcbc8a",
+    "scope": "同版不同工程。下方 checks 是旧版逐文件回查，复测记录单列。"
   }
 }
