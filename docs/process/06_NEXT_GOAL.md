@@ -34,7 +34,7 @@
 
 [NL-010 界面复测](../execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json) 已完成。NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。该轮未启动 Host。此后 60 秒诊断导出与工作台交付读取通过。 [本机预验入口](V2_ACCEPTANCE_PREVIEW.html)。下一次只补同候选运行证据。
 
-[新增镜头与排期](../execution/nl-012-long-film-performance/V2_CACHED_TAKES.json) · [权利回溯](../execution/nl-012-long-film-performance/V2_RIGHTS_ROLLUP.json)。[取窗复核](../execution/nl-012-long-film-performance/V2_BOUND_WINDOWS.json) · [来源版本](../execution/nl-012-long-film-performance/V2_SOURCE_PAGES.json) · [装配路线](../execution/nl-012-long-film-performance/V2_ASSEMBLY_PATH.md) · 21 个来源页已核对。43 段离线排满，183 个同章复用切片不计新镜，58 对同文件相邻待复查。未正式采用或渲染。
+[新增镜头与排期](../execution/nl-012-long-film-performance/V2_CACHED_TAKES.json) · [权利回溯](../execution/nl-012-long-film-performance/V2_RIGHTS_ROLLUP.json)。[取窗复核](../execution/nl-012-long-film-performance/V2_BOUND_WINDOWS.json) · [来源版本](../execution/nl-012-long-film-performance/V2_SOURCE_PAGES.json) · [装配路线](../execution/nl-012-long-film-performance/V2_ASSEMBLY_PATH.md) · ClaudeCode B 受派只读清点四章余量，MAIN 核对实际取窗。21 个来源页已核对。43 段离线排满，183 个同章复用切片不计新镜，58 对同文件相邻待复查。未正式采用或渲染。
 
 ## 下一批取材
 
