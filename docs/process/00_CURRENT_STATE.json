@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": "MAIN_DOCS_ONLY_NO_PRODUCT_WRITER",
-  "current_task": "独审核对激活入口与 R7 单树执行合同，分别裁定 R2 和 G-02。通过后 MAIN 签发具名资源预算及 A-1 只读观察授权。NL-012 仍待补源范围确认。",
+  "current_task": "独审核对分段停止规则与旧 28 项替代关系并裁定 G-02。通过后 MAIN 签发预算及 A-1 观察授权。NL-012 复核 TrainingWome 历史类比窗口，未授权下载。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md; docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/design/narralens-creative-system/development-overview.html",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
@@ -14,7 +14,7 @@
   "implementation_head": "3e09f36f36ed354618ff129265a44a3c34118922",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "独审核对激活入口与 R7 单树执行合同，分别裁定 R2 和 G-02。通过后 MAIN 签发具名资源预算及 A-1 只读观察授权。NL-012 仍待补源范围确认。",
+  "next_gate": "独审核对分段停止规则与旧 28 项替代关系并裁定 G-02。通过后 MAIN 签发预算及 A-1 观察授权。NL-012 复核 TrainingWome 历史类比窗口，未授权下载。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
-  "current_work_package": "独审核对激活入口与 R7 单树执行合同，分别裁定 R2 和 G-02。通过后 MAIN 签发具名资源预算及 A-1 只读观察授权。NL-012 仍待补源范围确认。",
+  "current_work_package": "独审核对分段停止规则与旧 28 项替代关系并裁定 G-02。通过后 MAIN 签发预算及 A-1 观察授权。NL-012 复核 TrainingWome 历史类比窗口，未授权下载。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
-  "current_review": "R2 主目录 83/83，依赖 50/50，离线测试 38/38。OpenFilm 已登记且检出与 gitlink 相符。MAIN 已冻结 R2，正式窗口未运行。",
+  "current_review": "R2 入口独审附条件通过，13 项包内文件、5 项依赖、83 项来源和 50 条边核对一致，38 项离线测试通过。G-02 未签，正式窗口未运行。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -220,7 +220,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T16:29:02+08:00",
+  "updated_at": "2026-12-15T16:34:58+08:00",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -232,7 +232,7 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "R2 主目录 83/83，依赖 50/50，离线测试 38/38。OpenFilm 已登记且检出与 gitlink 相符。MAIN 已冻结 R2，正式窗口未运行。",
+    "observation": "R2 入口独审附条件通过，13 项包内文件、5 项依赖、83 项来源和 50 条边核对一致，38 项离线测试通过。G-02 未签，正式窗口未运行。",
     "source": "f23af6546df4047f7e3297c3204e59b0e134f011",
     "freeze": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
     "run": "run_3ebef0e3f36e",
@@ -272,18 +272,44 @@
         "terminal": "term_b70b91c11b91f811c905d7b889036528",
         "workspace": "2e732423-9bcc-494c-a0ed-e27a9488f313::C:/workSpace/videoWorkLine/Narralens",
         "next": "Orca wakes you when workers report; end your turn when you're done."
+      },
+      "g02": {
+        "delivery": "reopened",
+        "followUpOf": "ctx_c9cf81e0cb76",
+        "dispatchId": "ctx_77ba726f6e1e",
+        "taskId": "task_5b8fd9335bfe",
+        "runId": "run_3ebef0e3f36e",
+        "state": "ready",
+        "agent": "claude",
+        "terminal": "term_ed1da0f61e88e197cf229f96030ea793",
+        "workspace": "2e732423-9bcc-494c-a0ed-e27a9488f313::C:/workSpace/videoWorkLine/Narralens",
+        "next": "Orca wakes you when workers report; end your turn when you're done."
+      },
+      "t5": {
+        "delivery": "reopened",
+        "followUpOf": "ctx_6063082a5f86",
+        "dispatchId": "ctx_7bfe88010070",
+        "taskId": "task_427d987721ad",
+        "runId": "run_3ebef0e3f36e",
+        "state": "ready",
+        "agent": "claude",
+        "terminal": "term_e5028ed753cc7ac230bc33e0a8f7a345",
+        "workspace": "2e732423-9bcc-494c-a0ed-e27a9488f313::C:/workSpace/videoWorkLine/Narralens",
+        "next": "Orca wakes you when workers report; end your turn when you're done."
       }
     },
     "completed": [
       "ctx_19c2a7d7e6da",
       "ctx_2b6c724b581b",
-      "ctx_6063082a5f86"
+      "ctx_6063082a5f86",
+      "ctx_c9cf81e0cb76"
     ],
-    "active_dispatch": "ctx_c9cf81e0cb76",
-    "task": "task_75ad056af2ac",
-    "terminal": "term_b70b91c11b91f811c905d7b889036528",
+    "active_dispatch": "ctx_77ba726f6e1e",
+    "task": "task_5b8fd9335bfe",
+    "terminal": "term_ed1da0f61e88e197cf229f96030ea793",
     "implementation_base": "70ce08f",
-    "observed_at": "2026-12-15T16:23:28+08:00"
+    "observed_at": "2026-12-15T16:34:58+08:00",
+    "material_dispatch": "ctx_7bfe88010070"
   },
   "current_task_receipt": {
     "task": "task_a6d19c363e69",
@@ -329,5 +355,6 @@
   "nl011_activation_review": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md",
   "nl012_cut_review": "docs/execution/nl-012-long-film-performance/V2_TAKE_CUT_REVIEW.json",
   "nl011_activation_freeze_r2": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
-  "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json"
+  "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
+  "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md"
 }
