@@ -1,0 +1,278 @@
+{
+  "owner": "Codex MAIN",
+  "head": "700194d0106f82b5f2b23c73b66be4c2e6bd9de4",
+  "status": "NOT PASS",
+  "terminal_closed": true,
+  "repeat": false,
+  "authorizations": {
+    "docs/process/V2_NL011_A4_AUTH_R4.json": "e68b88b98f04d468767f03fffab25999284d5f9b102a2662aa3ddee96b99f6b0",
+    "docs/process/V2_NL011_A4_RECEIPT_R4.json": "2f43e773d2201098eb3fdea6da20d4138b935d818543699eab5d7a2422829393",
+    "docs/process/V2_NL011_A5_AUTH_R4.json": "6edea999a72c1cac47bd3cc4c28ec6662cb52992f5520bc56ea8358462df6090",
+    "docs/process/V2_NL011_X_AUTH_R4.json": "4840e3ef55c74a735a8a2d69e5dec6cb884177d66d252925764bb04e2840d9a0"
+  },
+  "evid": "/home/administrator/.local/state/nl011-a1-20261215-1830",
+  "archive": {
+    "attribution.json": [
+      2139,
+      "d4a1299a54416dd5b75963ecf9b003a6278e7e0761b76478261c034246a593a3"
+    ],
+    "budget.json": [
+      59,
+      "45bb4fe911e01917652b18a664cd4431447282408208ea3e339ce3f16a591cde"
+    ],
+    "claim-observations.json": [
+      125776,
+      "712f115b9f970422135d8335e8ed15cb793181e93a626ca6b1dab4336f691643"
+    ],
+    "composition.json": [
+      558,
+      "d02b28458d07adc07633fc18ffb9f9ec385773c170c0074fa0a71415d188e562"
+    ],
+    "contention.json": [
+      746,
+      "f325211b34fd9277c48ae7a9f5b949563369392454d81188dce0154aa0ea09aa"
+    ],
+    "inputs.json": [
+      3052,
+      "1381ea3b0d0ead84326b672012b9bdc326f6f6515e20e0fa52d30425f9e629bb"
+    ],
+    "jobs-after.json": [
+      2546,
+      "166b4b02f41e31e4c30620a544bc5d506c4dadee2b5046d741b3dbfd61f31cad"
+    ],
+    "jobs-before.json": [
+      585,
+      "6a3399d2149456ffb7549f52f67ceaba90519dd78a4656fee6356c0a0df92adc"
+    ],
+    "materialization.json": [
+      2139,
+      "38a20c251780322da7353997875feba3ff7b7f7b801ff66693a2106e416e7c81"
+    ],
+    "materialize.json": [
+      1999,
+      "bc1065991d233684cb3c6bd2f281958c57d0a0c925ddabcbd59c66877c97406e"
+    ],
+    "negative-binding.json": [
+      1383,
+      "d1f1ae8c45b0e51b986aed4c90a730a36a6f7bd74a49f80990957fc5bb97938c"
+    ],
+    "negative-controls.json": [
+      489,
+      "3737bd0be7bde4d9cda4f42990b23278aaf11a3dbbcaf55f8c119e0101856937"
+    ],
+    "occupancy-samples.json": [
+      42077,
+      "2791d6c6f51057fed1c24bf1ff9392ac28ca388ecbf9596e00dc286305af349c"
+    ],
+    "optional.json": [
+      2,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "prerequisites.json": [
+      2,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "renderer-identity.json": [
+      2396,
+      "36cc1d16c7935475f4b2ab4ec7b5c01f3140ba3efc33672b19d653d17a65ddf2"
+    ],
+    "replay.json": [
+      715,
+      "4e4833c85a47d7030e58a40d9f65ec7bf66282db78780de346d6af2bcea8b80c"
+    ],
+    "resource-ledger.json": [
+      633,
+      "9c3db658e84f47e8f1e33611777c76190634d307a42cd84c7e839b347bdd1e67"
+    ],
+    "summary.json": [
+      17561,
+      "392da8438a1527e532fb0c2c8942383f9d6e0fbea82e2f62b9c6e928017c4fd7"
+    ],
+    "timeline.jsonl": [
+      6846,
+      "7935aa9e8ec79f57998a099186a0ab2d5d888efdeb93c8ad43fca982ee20a33a"
+    ]
+  },
+  "raw": {
+    "exit": 1,
+    "scope": "EVID triple + A5 write set and runtime exceptions below",
+    "files": {
+      "steps/E-1.stdout": "42bf671cca4405275e42cb83b4c465eadd556e9f8a9b9461f6558e98136a3e1e",
+      "steps/E-1.stderr": "fa16a2c5a69d8697a1d0acb1f806c83e21bf4f56a8644bfdd5d947c2d7cd7797",
+      "steps/E-1.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    }
+  },
+  "verdicts": {
+    "one_budget_row_of_capacity_one": true,
+    "real_peak_at_most_one": true,
+    "cross_producer_contention_observed": true,
+    "waiting_producers_cost_no_attempt_and_no_lease": true,
+    "real_producer_claims_refused_behind_the_live_holder": true,
+    "every_producer_job_is_new_and_claimed_once": true,
+    "every_producer_produced_its_output": true,
+    "the_task_and_preview_inputs_are_complete": true,
+    "the_preview_receipt_is_verified": true,
+    "the_materialization_is_ready_with_its_proxy_and_lineage": true,
+    "the_malformed_binding_was_refused": true,
+    "the_host_closed_in_time": true,
+    "classic_write_paths_still_refuse": true,
+    "no_trusted_secret_in_evidence": true,
+    "product_v2_403_boundary_stated": true,
+    "every_leg_reached_a_verdict": true,
+    "the_new_jobs_exclude_the_pre_existing_rows": true,
+    "the_contention_observation_came_back_whole": true,
+    "the_renderer_identity_is_bound_to_this_round": false
+  },
+  "outputs": [
+    {
+      "producer": "project_creation",
+      "output_present": true,
+      "detail": "2/2 created project(s) carry an origin record"
+    },
+    {
+      "producer": "created_task",
+      "output_present": true,
+      "detail": "1/1 task(s) produced a prepared source"
+    },
+    {
+      "producer": "created_preview",
+      "output_present": true,
+      "detail": "1/1 preview(s) produced a verified receipt"
+    },
+    {
+      "producer": "materialize",
+      "output_present": true,
+      "detail": "1/1 materialization(s) are not stale (ready_for_adoption)"
+    }
+  ],
+  "preview_job": "job_1777e311f3794d4b88aa2d6b1d7647cf",
+  "receipt": {
+    "kind": "local.prepared-preview@1",
+    "receipt_digest": "2dae25654787b7285c3206a00ab60b0a6026d6c2f80b66d5c431d19a9627fea6"
+  },
+  "renderer": {
+    "ok": false,
+    "status": "REFUSED",
+    "reasons": [
+      "native: the native renderer's identity names no chromium"
+    ],
+    "legs": [
+      {
+        "leg": "proxy",
+        "status": "BOUND",
+        "reasons": []
+      },
+      {
+        "leg": "native",
+        "status": "REFUSED",
+        "reasons": [
+          "the native renderer's identity names no chromium"
+        ]
+      }
+    ]
+  },
+  "sampling_bytes": {
+    "rss": 1036775424,
+    "iso": 629534981,
+    "free": 9262620672,
+    "mem": 15721574400
+  },
+  "monitor_samples": 56,
+  "close": {
+    "triples": 141,
+    "env_differences": 0,
+    "original_root_differences": 0,
+    "scope_paths": 757,
+    "independent_manifest_rows": 155,
+    "sha256": "a8e5708599c304debaec919ceeb11762035b7846dc3a2bc8e5f2c74ecca760ef",
+    "exceptions": [],
+    "validator": "b44ebabd58554ca2778bab276d6d44c21d268a0e2016ad3bd38391b52bd4dfc9"
+  },
+  "reviews": {
+    "/home/administrator/.local/state/nl011-a1-20261215-1830/reviews/A6-01-summary.md": "1bcb1c4edf51b790453aeb65f53346149ea23d7f1380d4407c387d57d49a9ca9",
+    "/home/administrator/.local/state/nl011-a1-20261215-1830/reviews/A6-02-concurrency.md": "c391871291054e8f1acad551278e6b7d865a0d7b6c580cebdcb255010d89a5c2",
+    "/home/administrator/.local/state/nl011-a1-20261215-1830/reviews/A6-03-resources.md": "4f975801c2422c00e56204d8be194b87688f234e385d23d99b25fd61345cc760",
+    "/home/administrator/.local/state/nl011-a1-20261215-1830/reviews/A6-04-rights-media.md": "53c2e2515c3b216569e1f3709b0947593783356bab010f97d5c3e535b9e78ebe",
+    "/home/administrator/.local/state/nl011-a1-20261215-1830/reviews/A6-05-decode-artifacts.md": "9a2754560ccab64629c439a19013892389f59cadc241c4364dbd9b2c7a80ad89"
+  },
+  "auxiliary": [
+    {
+      "id": "A6-01",
+      "title": "summary/verdict and every required check",
+      "state": "FAIL",
+      "detail": "the round refused itself: renderer-identity: native: the native renderer's identity names no chromium",
+      "evidence": [
+        "summary.json"
+      ]
+    },
+    {
+      "id": "A6-02",
+      "title": "timeline/job terminal states and the four producer contention",
+      "state": "OK",
+      "detail": "the contention was observed whole and the timeline ends with host.closed",
+      "evidence": [
+        "contention.json",
+        "jobs-before.json",
+        "jobs-after.json",
+        "timeline.jsonl"
+      ]
+    },
+    {
+      "id": "A6-03",
+      "title": "resource ledger, CPU/GPU/process closing",
+      "state": "OK",
+      "detail": "the Host closed in time, the budget is one row of capacity 1, the sampled peak is 1",
+      "evidence": [
+        "resource-ledger.json",
+        "budget.json",
+        "occupancy-samples.json"
+      ]
+    },
+    {
+      "id": "A6-04",
+      "title": "materialization, rights/media sources and the proxy identity",
+      "state": "OK",
+      "detail": "the proxy leg is BOUND and the materialization holds",
+      "evidence": [
+        "materialization.json",
+        "attribution.json",
+        "renderer-identity.json"
+      ]
+    },
+    {
+      "id": "A6-05",
+      "title": "decode/subtitles/artifacts, the native identity and tool.version",
+      "state": "REFUSED",
+      "detail": "the native leg is REFUSED: the native renderer's identity names no chromium",
+      "evidence": [
+        "materialize.json",
+        "renderer-identity.json"
+      ]
+    }
+  ],
+  "proxy": {
+    "materialization_id": "mat_777811cc72914a8ca75ad518274c78ee",
+    "identity_source": "materialization_row",
+    "recorded_profile_id": "wave2-proxy-720p30-v1",
+    "recorded_version": "ffmpeg version 6.1.1-3ubuntu5",
+    "recorded_binary_path": "/usr/bin/ffmpeg",
+    "recorded_binary_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+    "recorded_artifact_sha256": "3cde58db6b8e23f5d24598385ff7bbd0af3af28f0adbb7e24bfe66e7e62ad6f7",
+    "round_artifact_sha256": "3cde58db6b8e23f5d24598385ff7bbd0af3af28f0adbb7e24bfe66e7e62ad6f7",
+    "read_error": null
+  },
+  "native_tools": [
+    {
+      "tool": "ffmpeg",
+      "binary_path": "/usr/bin/ffmpeg",
+      "binary_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+    },
+    {
+      "tool": "ffprobe",
+      "binary_path": "/usr/bin/ffprobe",
+      "binary_sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+    }
+  ],
+  "F1": "aff4b913a8250763514384c2e3bee7926fc5899a74a70d0d9bace914bfdf954b",
+  "F2": "1e587009267d0a41a4dc2ce55082bb20cf8a60763bff782fd8a115e322aa283b"
+}

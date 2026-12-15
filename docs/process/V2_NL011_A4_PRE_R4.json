@@ -1,0 +1,17 @@
+{
+  "stage": "A-4 preflight only",
+  "owner": "Codex MAIN",
+  "id": "PLAN-FREEZE-PRE",
+  "start": 1797331452.5150633,
+  "end": 1797332352.5150633,
+  "signed_at": "2026-12-15T18:44:12.515067+08:00",
+  "terminal": "term_de8e8d44-1b4c-4bfd-8709-8f7289f8bc7c",
+  "resource": "参考 A-2 RSS 353636352、隔离 611117006 字节。单步串行，2 核，900 秒总窗，每步至多 900 秒，RSS 2 GiB，ISO 3 GiB，可用盘最低 3 GiB，可用内存含交换最低 4 GiB。GPU 不用。39419、39423 仅观察，不开服务。",
+  "stop": "只准一次冻结前 PLAN，复用 R7 与 PLAN_MAPPING，写原 EVID 的 steps/PLAN-FREEZE-PRE 三联与 route-b/PLAN-FREEZE-PRE.driver-evidence/node.warnings、临时目录及 MAIN pre4 日志。失败保留现场停下。禁止冻结写、执行、Host、GPU、联网与生产写。",
+  "pins": {
+    "docs/process/V2_NL011_A3_AUTH_R4.json": "6c03f3d835d46062b24111ee119623d38c35b2f3faa85f27d741b03ef50a088c",
+    "docs/process/V2_NL011_A3_RECEIPT_R4.json": "4f5b02829d550ce72b171cc2901bf1ab4587bf2ff737ede71a191276d0faff39",
+    "/tmp/nl-v2-1545/win4/pre4.py": "e1b73b2e3e48938b1fd35bdbe76403d6881fac53b2a2bebf37d77c0c28a4fa6d",
+    "/tmp/nl-v2-1545/win4/watch4.py": "ff6b65e8ed3b96b3327ef40de60abf1f937a879998d56bb1186650cda0e33dbb"
+  }
+}

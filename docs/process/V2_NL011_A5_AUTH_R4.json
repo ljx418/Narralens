@@ -1,0 +1,60 @@
+{
+  "owner": "Codex MAIN",
+  "head": "700194d0106f82b5f2b23c73b66be4c2e6bd9de4",
+  "terminal": "term_de8e8d44-1b4c-4bfd-8709-8f7289f8bc7c",
+  "start": 1797331625.1387525,
+  "end": 1797333425.1387525,
+  "stage": "A-5 E-1 only",
+  "browser": {
+    "revision": 1228,
+    "executables": {
+      "chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell": "670ba079b75107746ba41abad131180a31a7c7219aa1bd4061fb471f4535d541",
+      "chromium-1228/chrome-linux64/chrome": "2d18db9d8608b052b6a552ee00ec1e830f93692e928b65ecc67d693bd33fe801"
+    },
+    "browsers": {
+      "bytes_sha256": "40b3217027e8a4bba6802736ddb1d29f528d56b1e78a1d55b897dd31a9214746",
+      "metadata_sha256": "ee39bc924bc3d1bd895626c2910f1292d109bbfeeb5abd113acb45e1951cc942"
+    }
+  },
+  "command": "run_step E-1 \"$CHECKOUT\" \"$ENV_BIN\" -i PATH=\"$PLAN_PATH\" HOME=\"$SAFE_HOME\" PLAYWRIGHT_BROWSERS_PATH=/home/administrator/.cache/ms-playwright TMPDIR=\"$SAFE_TMP\" LC_ALL=C.UTF-8 TZ=UTC NL011_PREP_ROOT=\"$PREP\" NL011_V2_PORT=\"$DRV_PORT\" NL011_ACCEPTANCE_DEADLINE_MS=\"$PLAN_DEADLINE\" NL011_EVIDENCE_DIR=\"$PREP/evidence/v2-materialize\" NL011_ACCEPTANCE_EXECUTE=1 NARRALENS_ENABLE_RESEARCH_PROFILE=0 \"$NODE_BIN\" --import tsx \"$DRIVER\"",
+  "env": {
+    "CHECKOUT": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "PREP": "/tmp/nl011-iso-20261215-1830/prep",
+    "EVID": "/home/administrator/.local/state/nl011-a1-20261215-1830",
+    "DRV_PORT": "39419",
+    "CAND_PORT": "39423",
+    "PLAN_PATH": "/usr/bin",
+    "PLAN_DEADLINE": "900000",
+    "SAFE_HOME": "/tmp/nl011-iso-20261215-1830/home",
+    "SAFE_TMP": "/tmp/nl011-iso-20261215-1830/tmp",
+    "DRIVER": "/tmp/nl011-iso-20261215-1830/prep/repo/docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts"
+  },
+  "writes": [
+    "PREP/runtime/{host.sqlite,host.sqlite-wal,host.sqlite-shm,snapshots,adoption-stage,derived,studio-runtime/generation-1,projects,projects-tasks,projects-preview-workspaces,projects-preview-objects,host.sqlite.pre-personal-v1-<uuid>.sqlite (one),native-workspaces,local-assets/source,local-assets/storage,driver,deliveries}",
+    "/tmp/nl011-iso-20261215-1830/prep/evidence/v2-materialize",
+    "/home/administrator/.local/state/nl011-a1-20261215-1830/E-1.driver-evidence",
+    "EVID/steps/E-1.{stdout,stderr,exit}",
+    "SAFE_HOME SAFE_TMP",
+    "/tmp/nl-v2-1545/win4/e1.{monitor,log,rc}, archive5.json, browser-after.json, temporary browser check HOME"
+  ],
+  "stop": "Once. No retries. Failure preserves raw evidence, X only. No production changes. No H5 pass implied.",
+  "budget": "900s, two CPU, no GPU, RSS 2 GiB, ISO 3 GiB, disk floor 3 GiB, RAM + swap floor 4 GiB. Only own process group/children. Only 39419 active, 39423 idle.",
+  "baseline": {
+    "time": 1797331625.1901681,
+    "rss": 21495808,
+    "iso": 616937180,
+    "free": 9282281472,
+    "mem": 16217309184
+  },
+  "pins": {
+    "docs/process/V2_NL011_A4_RECEIPT_R4.json": "2f43e773d2201098eb3fdea6da20d4138b935d818543699eab5d7a2422829393",
+    "docs/process/V2_NL011_A4_AUTH_R4.json": "e68b88b98f04d468767f03fffab25999284d5f9b102a2662aa3ddee96b99f6b0",
+    "/tmp/nl-v2-1545/win4/browserpin.py": "a6cbcc89de37a819c1bba89ebeb9d3f982ca44f66fb33bee605b6e9b1ec0f441",
+    "/tmp/nl-v2-1545/win4/main5.py": "d09493414b1f75c1d69d01d72c11ee6baabb66067416f8789daae35ec7799392",
+    "/tmp/nl-v2-1545/win4/sign5.py": "bfede810275612a4d9da77fd6fc8ac77b85730c6726b706aff06634e7a460585",
+    "/tmp/nl-v2-1545/win4/watch4.py": "ff6b65e8ed3b96b3327ef40de60abf1f937a879998d56bb1186650cda0e33dbb",
+    "/tmp/nl-v2-1545/win4/freeze4.py": "554fc25fe3c13a74b16eee3a7655d52395083962fae67aae6fbcb3c2332762d7",
+    "/tmp/nl-v2-1545/win4/route3/a3entry.py": "cb10cd13d52d69ea1438e0f5dc4a01370e75282a0959433dadb7a9163ec5a63d",
+    "docs/process/V2_NL011_PLAN_DELTA.md": "864b9feb35f36bc985afab2bbf2533348e4f5ed35afbe2c7c9e60d999c387134"
+  }
+}
