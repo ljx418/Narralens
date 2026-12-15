@@ -908,9 +908,9 @@
   "next_gate": "独审核对激活入口与 R7 单树执行合同，分别裁定 R2 和 G-02。通过后 MAIN 签发具名资源预算及 A-1 只读观察授权。NL-012 仍待补源范围确认。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
+  "current_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T16:23:28+08:00",
+  "updated_at": "2026-12-15T16:29:02+08:00",
   "current_review": "R2 主目录 83/83，依赖 50/50，离线测试 38/38。OpenFilm 已登记且检出与 gitlink 相符。MAIN 已冻结 R2，正式窗口未运行。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
@@ -986,14 +986,14 @@
         "C11"
       ],
       "status": "INVENTORY_CHECKED / RUNTIME_NOT_RUN",
-      "observed_at": "2026-12-15T16:13:33+08:00",
-      "observed": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
+      "observed_at": "2026-12-15T16:29:02+08:00",
+      "observed": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。",
       "gap": "保守逐章补源 10、9、14、11、3、18。B1/B5 缺上游帧，TrainingWome 仍需过门。新增下载范围待确认，性能与恢复尚未运行。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "B 负责盘点，MAIN 核验并分配，A 待运行授权。",
       "unblock": "冻结目标片段和权限清单；每镜有唯一ID、时间范围、来源/rights、逐帧检查回执；达到合同覆盖要求；之后在获准资源窗口跑100+镜头的真实性能和故障恢复，再复核日志。",
       "expected_answer": "镜头表：shot_id、章节/旁白 claim、素材路径与 SHA、in/out 时间码、rights/provenance、B1/B5帧核验结果、采用状态；性能回执含源码/素材 SHA、命令、工具版本、峰值内存/磁盘、耗时、故障注入及恢复/重导出结果。",
-      "evidence": "docs/execution/nl-012-long-film-performance/V2_TAKE_CUT_REVIEW.json",
+      "evidence": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
       "independent_work": "并行清点已有素材与时间码、权利、旁白映射和 B1/B5 帧证据。47 为下界，距目标 103 差 56，先去重再判断新增需求。"
     },
     {

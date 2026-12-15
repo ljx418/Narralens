@@ -1,0 +1,713 @@
+{
+ "scope": "仅复核既有 38 个候选在已分配章节内的有效交集。30 fps，区间左闭右开。每帧只分配一次，按段落编号和原台账顺序处理。多段共用同一 UID 仍只算一镜。未用图解、复用、新选窗或变速补时。空余帧不是强制下载量。",
+ "ledger_sha256": "fedfce4885623cece99d1ae8b469d532cd7d30a40acf90a0c0c5c4e2c920fc10",
+ "columns": [
+  "uid",
+  "asset_id",
+  "source_start",
+  "source_end",
+  "local_start",
+  "local_end"
+ ],
+ "total_frames": 39095,
+ "matched_frames": 7107,
+ "remaining_frames": 31988,
+ "paragraphs": [
+  {
+   "paragraph": "c01-p01",
+   "budget": 1005,
+   "frames": 285,
+   "unfilled": 720,
+   "windows": [
+    [
+     "F0134",
+     "asset_1910b317667c8f1f99f65bb25c498608e8ce62c7a564698ff35a1035",
+     0,
+     285,
+     720,
+     1005
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c01-p02",
+   "budget": 698,
+   "frames": 218,
+   "unfilled": 480,
+   "windows": [
+    [
+     "F0134",
+     "asset_703e2768e52b3d71e2c551d2a3d8442544137e0f15247358b08856cf",
+     306,
+     524,
+     480,
+     698
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c01-p03",
+   "budget": 1110,
+   "frames": 528,
+   "unfilled": 582,
+   "windows": [
+    [
+     "F0083",
+     "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e",
+     0,
+     240,
+     240,
+     480
+    ],
+    [
+     "F0134",
+     "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e",
+     545,
+     833,
+     822,
+     1110
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c01-p04",
+   "budget": 867,
+   "frames": 142,
+   "unfilled": 725,
+   "windows": [
+    [
+     "F0163",
+     "asset_c371d5a77951a8d6a36b207b64f10625a2205b2fbcd2ac9c289f7d05",
+     1080,
+     1222,
+     720,
+     862
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c01-p05",
+   "budget": 791,
+   "frames": 120,
+   "unfilled": 671,
+   "windows": [
+    [
+     "F0135",
+     "asset_2c89d78851e3fb98d1b984005d2f3e4cc52d979b0948dcd37e740d84",
+     854,
+     974,
+     240,
+     360
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c01-p06",
+   "budget": 451,
+   "frames": 0,
+   "unfilled": 451,
+   "windows": [],
+   "reason": "先复核既有选窗，未通过前不计入"
+  },
+  {
+   "paragraph": "c01-p07",
+   "budget": 315,
+   "frames": 0,
+   "unfilled": 315,
+   "windows": [],
+   "reason": "先复核既有选窗，未通过前不计入"
+  },
+  {
+   "paragraph": "c02-p01",
+   "budget": 943,
+   "frames": 51,
+   "unfilled": 892,
+   "windows": [
+    [
+     "F0137",
+     "asset_add03ca8df892455f81a3618b3af9ed8249a1554ab20dd05dd921963",
+     1149,
+     1200,
+     394,
+     445
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c02-p02",
+   "budget": 912,
+   "frames": 240,
+   "unfilled": 672,
+   "windows": [
+    [
+     "F0084",
+     "asset_a8745adc2c957d8eefd99eb4da0001cf03fe4fba205aac2750e4c3a6",
+     261,
+     501,
+     480,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c02-p03",
+   "budget": 1142,
+   "frames": 190,
+   "unfilled": 952,
+   "windows": [
+    [
+     "F0141",
+     "asset_eae59375b02fc73fad7cfdbcf7483369e45e9e9f90338a2b3be195d1",
+     1567,
+     1757,
+     530,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c02-p04",
+   "budget": 853,
+   "frames": 240,
+   "unfilled": 613,
+   "windows": [
+    [
+     "F0085",
+     "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6",
+     522,
+     726,
+     480,
+     684
+    ],
+    [
+     "F0086",
+     "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6",
+     726,
+     762,
+     684,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c02-p05",
+   "budget": 973,
+   "frames": 240,
+   "unfilled": 733,
+   "windows": [
+    [
+     "F0160",
+     "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+     810,
+     919,
+     480,
+     589
+    ],
+    [
+     "F0161",
+     "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+     919,
+     969,
+     589,
+     639
+    ],
+    [
+     "F0162",
+     "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+     969,
+     1050,
+     639,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c02-p06",
+   "budget": 941,
+   "frames": 0,
+   "unfilled": 941,
+   "windows": [],
+   "reason": "可跨章复用，独立镜头不增加"
+  },
+  {
+   "paragraph": "c02-p07",
+   "budget": 883,
+   "frames": 240,
+   "unfilled": 643,
+   "windows": [
+    [
+     "F0142",
+     "asset_231aff1a7de09e4db60478fc7cf710614a1066dc871ce3324da83da8",
+     1778,
+     2018,
+     0,
+     240
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c03-p01",
+   "budget": 1019,
+   "frames": 240,
+   "unfilled": 779,
+   "windows": [
+    [
+     "F0144",
+     "asset_fc8c61ef4c191f0330c46f853bfe1c1bc50e9364d7c88a551329cb5c",
+     2223,
+     2463,
+     480,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c03-p02",
+   "budget": 1141,
+   "frames": 0,
+   "unfilled": 1141,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c03-p03",
+   "budget": 1147,
+   "frames": 0,
+   "unfilled": 1147,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c03-p04",
+   "budget": 1150,
+   "frames": 0,
+   "unfilled": 1150,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c03-p05",
+   "budget": 1071,
+   "frames": 351,
+   "unfilled": 720,
+   "windows": [
+    [
+     "F0087",
+     "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0",
+     783,
+     1023,
+     240,
+     480
+    ],
+    [
+     "F0088",
+     "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0",
+     1044,
+     1155,
+     960,
+     1071
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c03-p06",
+   "budget": 863,
+   "frames": 611,
+   "unfilled": 252,
+   "windows": [
+    [
+     "F0145",
+     "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+     2484,
+     2598,
+     0,
+     114
+    ],
+    [
+     "F0146",
+     "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+     2598,
+     2724,
+     114,
+     240
+    ],
+    [
+     "F0147",
+     "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+     2745,
+     2985,
+     240,
+     480
+    ],
+    [
+     "F0148",
+     "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+     3006,
+     3137,
+     720,
+     851
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c03-p07",
+   "budget": 879,
+   "frames": 0,
+   "unfilled": 879,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c03-p08",
+   "budget": 717,
+   "frames": 0,
+   "unfilled": 717,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c04-p01",
+   "budget": 879,
+   "frames": 240,
+   "unfilled": 639,
+   "windows": [
+    [
+     "F0150",
+     "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0",
+     3170,
+     3340,
+     240,
+     410
+    ],
+    [
+     "F0151",
+     "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0",
+     3340,
+     3410,
+     410,
+     480
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c04-p02",
+   "budget": 933,
+   "frames": 240,
+   "unfilled": 693,
+   "windows": [
+    [
+     "F0154",
+     "asset_e52f25dc47d398ce1e13037d7960e330f91cfd6cb7bab9e1a146b699",
+     3953,
+     4193,
+     480,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c04-p03",
+   "budget": 1101,
+   "frames": 0,
+   "unfilled": 1101,
+   "windows": [],
+   "reason": "公共财政段缺贴切来源，优先补源或用已核实数据图解"
+  },
+  {
+   "paragraph": "c04-p04",
+   "budget": 949,
+   "frames": 240,
+   "unfilled": 709,
+   "windows": [
+    [
+     "F0089",
+     "asset_abc334782ab3dd2f580886377237d088b9557f85be523af9bb80551b",
+     1176,
+     1416,
+     480,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c04-p05",
+   "budget": 900,
+   "frames": 0,
+   "unfilled": 900,
+   "windows": [],
+   "reason": "可跨章复用，独立镜头不增加"
+  },
+  {
+   "paragraph": "c04-p06",
+   "budget": 962,
+   "frames": 0,
+   "unfilled": 962,
+   "windows": [],
+   "reason": "先复核既有选窗，未通过前不计入"
+  },
+  {
+   "paragraph": "c05-p01",
+   "budget": 922,
+   "frames": 480,
+   "unfilled": 442,
+   "windows": [
+    [
+     "F0165",
+     "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd",
+     8661,
+     8901,
+     0,
+     240
+    ],
+    [
+     "F0166",
+     "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd",
+     8922,
+     9162,
+     480,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c05-p02",
+   "budget": 960,
+   "frames": 0,
+   "unfilled": 960,
+   "windows": [],
+   "reason": "可跨章复用，独立镜头不增加"
+  },
+  {
+   "paragraph": "c05-p03",
+   "budget": 915,
+   "frames": 480,
+   "unfilled": 435,
+   "windows": [
+    [
+     "F0167",
+     "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00",
+     9183,
+     9423,
+     0,
+     240
+    ],
+    [
+     "F0168",
+     "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00",
+     9444,
+     9684,
+     480,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c05-p04",
+   "budget": 991,
+   "frames": 480,
+   "unfilled": 511,
+   "windows": [
+    [
+     "F0090",
+     "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+     1437,
+     1632,
+     240,
+     435
+    ],
+    [
+     "F0091",
+     "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+     1632,
+     1677,
+     435,
+     480
+    ],
+    [
+     "F0169",
+     "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+     9705,
+     9945,
+     0,
+     240
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c05-p05",
+   "budget": 809,
+   "frames": 345,
+   "unfilled": 464,
+   "windows": [
+    [
+     "F0139",
+     "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc",
+     1201,
+     1328,
+     113,
+     240
+    ],
+    [
+     "F0139",
+     "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc",
+     1348,
+     1566,
+     480,
+     698
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c05-p06",
+   "budget": 814,
+   "frames": 426,
+   "unfilled": 388,
+   "windows": [
+    [
+     "F0173",
+     "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+     10312,
+     10368,
+     54,
+     110
+    ],
+    [
+     "F0174",
+     "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+     10368,
+     10498,
+     110,
+     240
+    ],
+    [
+     "F0175",
+     "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+     10519,
+     10628,
+     480,
+     589
+    ],
+    [
+     "F0176",
+     "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+     10628,
+     10759,
+     589,
+     720
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c05-p07",
+   "budget": 725,
+   "frames": 240,
+   "unfilled": 485,
+   "windows": [
+    [
+     "F0215",
+     "asset_0173c937a4fbd5150f6e7b729d660545a6bb691963321a49bcac8769",
+     10,
+     250,
+     240,
+     480
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c06-p01",
+   "budget": 987,
+   "frames": 0,
+   "unfilled": 987,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c06-p02",
+   "budget": 856,
+   "frames": 0,
+   "unfilled": 856,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c06-p03",
+   "budget": 883,
+   "frames": 0,
+   "unfilled": 883,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c06-p04",
+   "budget": 886,
+   "frames": 0,
+   "unfilled": 886,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c06-p05",
+   "budget": 905,
+   "frames": 0,
+   "unfilled": 905,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c06-p06",
+   "budget": 953,
+   "frames": 240,
+   "unfilled": 713,
+   "windows": [
+    [
+     "F0220",
+     "asset_34bc3a4236a89627eb5fa34890c6696f1c8fb0f47e87c13b2f590c68",
+     174,
+     414,
+     240,
+     480
+    ]
+   ],
+   "reason": "现有窗口部分覆盖"
+  },
+  {
+   "paragraph": "c06-p07",
+   "budget": 995,
+   "frames": 0,
+   "unfilled": 995,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  },
+  {
+   "paragraph": "c06-p08",
+   "budget": 899,
+   "frames": 0,
+   "unfilled": 899,
+   "windows": [],
+   "reason": "现有干净镜头无交集，需匹配新来源或图解"
+  }
+ ]
+}
