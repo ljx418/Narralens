@@ -8,7 +8,7 @@
 
 ## 当前恢复点
 
-[首批公开片源](../execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json) · [两段复原](../execution/nl-012-long-film-performance/V2_C2_REPLAY.json) · [第二批选窗](../execution/nl-012-long-film-performance/V2_WORKSHOP_GROCERY.json) · [统一复算](../execution/nl-012-long-film-performance/V2_UNIFIED_WINDOWS.json) · [第三批](../execution/nl-012-long-film-performance/V2_TOKYO_WINDOWS.json) · 第三批 20 窗选 5，新增 362 帧。全片 54/103 个候选，缺 49 镜。未正式采用。已排 9,521 / 39,095 帧。33 段有交集，10 段无交集。统一清单按段落起点换算全片帧，跨段同镜只计一次。逐章补 6、7、11、10、3、12 镜。优先补 c04-p06 企业与公共服务、第三章年龄对照、第六章物流。核对全池去重及权利。缓存 ~/.cache/narralens-nl012-public 和 ~/.cache/narralens-nl012-c2。
+[首批公开片源](../execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json) · [两段复原](../execution/nl-012-long-film-performance/V2_C2_REPLAY.json) · [第二批选窗](../execution/nl-012-long-film-performance/V2_WORKSHOP_GROCERY.json) · [统一复算](../execution/nl-012-long-film-performance/V2_UNIFIED_WINDOWS.json) · [第三批](../execution/nl-012-long-film-performance/V2_TOKYO_WINDOWS.json) · [第四批](../execution/nl-012-long-film-performance/V2_PORT_SERVICES.json) · 第四批 17 窗选 7，新增 895 帧。61 个候选编号，按相近机位合并暂算 52/103，规划补 51 镜。未正式采用。已排 10,416 / 39,095 帧。39 段有交集，4 段无交集。医院和港区均为异地示意。按编号逐章差 6、6、11、8、3、8 镜，另备 9 个不同机位。先补 c03-p03、p04 年龄对照，c05-p02 工厂和 c06-p07 数字化。缓存 ~/.cache/narralens-nl012-public 和 ~/.cache/narralens-nl012-c2。
 
 [候选证据对照](V2_CANDIDATE_BINDING.json) · 4891af02 对照复用、工作台和封面四份回执，27 项文件摘要匹配。重试与再导出的快照不同，仍缺同片交付。模拟网关实测定位零授权、确认一次、拒绝无重发。真人实操待验。按同一工程记录路线、快照、恢复任务、封面与交付摘要。优先解决 NL-012 素材传输范围。
 
@@ -22,29 +22,31 @@
 
 [备份清查](../execution/nl-012-long-film-performance/V2_B1_B5_ARCHIVE_LOOKUP.json) 另查 34,326 个备份文件和 19 个压缩包内 90,571 个文件条目，B1/B5 原转码大小均未命中。 已查范围无需重复。
 
-[第六轮判定](V2_NL011_R6_DISPOSITION.md) · [独审](V2_NL011_POSTRUN_REVIEW_R6.md) · [实测](V2_NL011_E1_RESULT_R6.json)。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。优先补齐 NL-012 缺少的 49 镜，核对传输授权后再取材。按同一候选绑定 V2 证据。 只绑定 worker_done 最终摘要。
+[第六轮判定](V2_NL011_R6_DISPOSITION.md) · [独审](V2_NL011_POSTRUN_REVIEW_R6.md) · [实测](V2_NL011_E1_RESULT_R6.json)。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。优先补齐 NL-012 缺少的 51 镜，核对传输授权后再取材。按同一候选绑定 V2 证据。 只绑定 worker_done 最终摘要。
 
 [原生失败复盘](V2_NL011_RENDER_DIAGNOSIS_R3.md) · [真实执行与收尾](V2_NL011_E1_RESULT_R3.json)。旧窗口不得复用。
 
-原 19 段中已有五段部分或全部覆盖，当前缺口以预验页为准。
+原 19 段中已有十五段部分或全部覆盖，当前缺口以预验页为准。
 
-[跨章拆窗复核](../execution/nl-012-long-film-performance/V2_CROSS_CHAPTER_OPTION.json)。跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。
+[跨章拆窗复核](../execution/nl-012-long-film-performance/V2_CROSS_CHAPTER_OPTION.json)。早期跨章拆窗估计多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。历史基线为 38 镜、24 段部分覆盖。
 
-已排 9,521 / 39,095 帧。33 段有交集，10 段无交集。统一清单按段落起点换算全片帧，跨段同镜只计一次。 [逐段安排](V2_ACCEPTANCE_PREVIEW.html)。
+已排 10,416 / 39,095 帧。39 段有交集，4 段无交集。医院和港区均为异地示意。 [逐段安排](V2_ACCEPTANCE_PREVIEW.html)。
 
 [NL-010 界面复测](../execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json) 已完成。NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。该轮未启动 Host。此后 60 秒诊断导出与工作台交付读取通过。 [本机预验入口](V2_ACCEPTANCE_PREVIEW.html)。下一次只补同候选运行证据。
 
-## 仍缺画面且无图解的段落
+## 仍缺实景的段落
 
 按[段落清单](../execution/nl-012-long-film-performance/V2_GAP_SOURCING.json)优先找具备来源、时间码、许可记录的独立素材。候选仅供筛选。B1/B5 两份转码按原摘要找回，近似帧不得抵扣缺口。
 
-- c04-p06 · 普通企业现场与社区办事大厅，配合收入和服务反馈
+按编号逐章差 6、6、11、8、3、8 镜，另备 9 个不同机位。先补 c03-p03、p04 年龄对照，c05-p02 工厂和 c06-p07 数字化。 c04-p06 仅有医院走廊，仍缺普通企业与社区办事大厅。
 
 ## V2 功能初验长程 Goal
 
 在 Narralens 主目录从最新 HEAD 与实际差异恢复，核对 vendor/openfilm 和本地原生构建。保持 NL-008 有意见通过及 NL-009、010 技术结论。MAIN 负责范围、冻结、证据和体验复核，复用一个 ClaudeCode CLI 实施席。仅可另开一席并行清点素材，独审替换实施席。按现行计划连续执行到 V2 可试用或真实阻塞。
 
-1. NL-011 R6 授权已消耗。优先补齐 NL-012 缺少的 49 镜，核对传输授权后再取材。按同一候选绑定 V2 证据。同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。长片缺 49 镜。
-2. NL-012 核对独立 take、时间码、权利、段落和 B1/B5 帧证据。按 54 个候选逐章补 6、7、11、10、3、12 镜。依赖满足后串行完成获准的百镜长片、峰值、故障恢复与导出验证。
+1. NL-011 R6 授权已消耗。优先补齐 NL-012 缺少的 51 镜，核对传输授权后再取材。按同一候选绑定 V2 证据。同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。长片缺 51 镜。
+2. NL-012 核对独立 take、时间码、权利、段落和 B1/B5 帧证据。按 61 个候选编号逐章补 6、6、11、8、3、8 镜，另备 9 个不同机位。依赖满足后串行完成获准的百镜长片、峰值、故障恢复与导出验证。
 3. 同一候选交付 NL-008 至 012 的 Windows 入口、复用与单参修改、冷重开再导出、服务中断恢复、大工程和交付实测，列明限制和未运行项。NL-013 只阻塞有证据的相关操作，NL-014 保留集中人验。用户实操前不登记通过。
 4. 禁止绕过 ProjectCoordinator。遇 429、缺授权、缺权威输入或同因两次失败，保全回执、暂停受影响票，继续独立工作。每次停下前刷新状态、下一步和总览，运行 build-overview-map.py --check 并检查证据链接。
+
+抽样复核只按实际取窗。帧区间长度用终点减起点，段内坐标另加段落基址。转帧裁切后再取首中尾，单一滤镜链，禁用整段原始帧内存捕获。先验一个本地窗、B1、一个秒制窗的首尾帧号。相似机位不能仅按不同 UID 认定独立。

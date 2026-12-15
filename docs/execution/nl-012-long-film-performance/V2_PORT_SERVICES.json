@@ -1,0 +1,623 @@
+{
+  "time": "2026-12-15T22:59:53+08:00",
+  "base": "7e6aa7bc",
+  "previous": "V2_TOKYO_WINDOWS.json",
+  "previous_sha256": "371056c9a4426731a14ff65e868a33f2d4795cf85fcedb6b41e127183d00fa39",
+  "identity": "原清单本地按 shot_uid 去重，另11个已选非本地窗以 UW 编号标识，独立性仍待全池画面比对。",
+  "sources": {
+    "cork": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Aerial_views_of_a_container_terminal_at_the_Port_of_Cork%2C_Cork%2C_Ireland.webm/Aerial_views_of_a_container_terminal_at_the_Port_of_Cork%2C_Cork%2C_Ireland.webm.480p.vp9.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "bytes": 13801164,
+      "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm",
+      "credit": "FILMING CORK",
+      "license": "CC BY 3.0",
+      "revision": "1034692779",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "usage": "截取、静音、转 30 fps，医院画面另裁边。限本地试用。非当地事件、统计证据或发布授权。",
+      "cuts": [
+        14.04,
+        26.88,
+        38.68,
+        60.64,
+        66.56,
+        77.96,
+        100.8,
+        121.96,
+        123.92,
+        126.28,
+        130.24
+      ]
+    },
+    "rauma": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/61/Container_reach_stacker%2C_Port_of_Rauma.webm/Container_reach_stacker%2C_Port_of_Rauma.webm.480p.vp9.webm",
+      "sha256": "07deaaca774db2d63c4f5af7214a7549773bffdc5ee8ada01100359bc4fa3f4f",
+      "bytes": 12858946,
+      "page": "https://commons.wikimedia.org/wiki/File:Container_reach_stacker,_Port_of_Rauma.webm",
+      "credit": "Work With Sounds / Leena Ahonen / Teemu Ahola",
+      "license": "CC BY 3.0",
+      "revision": "1313262119",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "usage": "截取、静音、转 30 fps，医院画面另裁边。限本地试用。非当地事件、统计证据或发布授权。",
+      "cuts": []
+    },
+    "clinic": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "bytes": 20538391,
+      "page": "https://commons.wikimedia.org/wiki/File:Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+      "credit": "agencianapse",
+      "license": "CC BY 3.0",
+      "revision": "1302847086",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "usage": "截取、静音、转 30 fps，医院画面另裁边。限本地试用。非当地事件、统计证据或发布授权。",
+      "cuts": [
+        1.014,
+        3.481,
+        5.414,
+        8.547,
+        10.514
+      ]
+    }
+  },
+  "method": "WSL ~/.cache/narralens-nl012-public/{source}.webm，ffmpeg -threads 1 -ss 起秒 -i 输入 -an -vf 指定滤镜,scale=320:-2,scdet=t=8 -frames:v 帧数 -f framehash -。抽看首中尾及部分入选窗每秒三帧。帧号左闭右开。未写正式工程。",
+  "windows": [
+    {
+      "source": "cork",
+      "paragraph": "c06-p02",
+      "film": [
+        32751,
+        32939
+      ],
+      "source_seconds": [
+        2,
+        8.266666666666666
+      ],
+      "fps": 25,
+      "frames": 188,
+      "filter": "fps=30",
+      "unique_320": 157,
+      "sha256_framehash_320": "f8a69aa23d2c58905e8bbf511d8561a5fab9c1c5fd0fb7c8190093473a0a94cb",
+      "alerts": "",
+      "selected": true,
+      "reason": "爱尔兰港区远景，仅作正常运输示意，非台海实拍",
+      "shot_uid": "PORT-SVC-00"
+    },
+    {
+      "source": "rauma",
+      "paragraph": "c06-p02",
+      "film": [
+        32939,
+        33039
+      ],
+      "source_seconds": [
+        128,
+        131.33333333333334
+      ],
+      "fps": "30000/1001",
+      "frames": 100,
+      "filter": "fps=30",
+      "unique_320": 100,
+      "sha256_framehash_320": "1e69c8732d4498e690ac922b361154c0ab650a253e9ec1f2b4178b2e9f67bf4c",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "cork",
+      "paragraph": "c06-p03",
+      "film": [
+        34114,
+        34299
+      ],
+      "source_seconds": [
+        16,
+        22.166666666666668
+      ],
+      "fps": 25,
+      "frames": 185,
+      "filter": "fps=30",
+      "unique_320": 154,
+      "sha256_framehash_320": "db5f23fff8c329f08d86a0ba1be74796749f6ba84a06e2f0a7130021296346e1",
+      "alerts": "",
+      "selected": true,
+      "reason": "俯看货柜与车辆，仅说明贸易渠道，不标称中俄",
+      "shot_uid": "PORT-SVC-02"
+    },
+    {
+      "source": "cork",
+      "paragraph": "c06-p05",
+      "film": [
+        35464,
+        35629
+      ],
+      "source_seconds": [
+        42,
+        47.5
+      ],
+      "fps": 25,
+      "frames": 165,
+      "filter": "fps=30",
+      "unique_320": 138,
+      "sha256_framehash_320": "62bcaf3d93c66f4771df4602700e59697b0a96c78617c30ed1a0dfe404f952c1",
+      "alerts": "",
+      "selected": true,
+      "reason": "堆场转向，表示物流环节之间的联系",
+      "shot_uid": "PORT-SVC-03"
+    },
+    {
+      "source": "cork",
+      "paragraph": "c06-p05",
+      "film": [
+        35978,
+        36083
+      ],
+      "source_seconds": [
+        81,
+        84.5
+      ],
+      "fps": 25,
+      "frames": 105,
+      "filter": "fps=30",
+      "unique_320": 88,
+      "sha256_framehash_320": "f406ddd7bf8316fd8cbf1c9188406e67c28a550634c5e5c2915a273a1c83c30a",
+      "alerts": "frame:46   pts:46      pts_time:1.53333\nlavfi.scd.time=1.53333\nframe:52   pts:52      pts_time:1.73333\nlavfi.scd.time=1.73333\n",
+      "selected": false,
+      "reason": "切点或运动突变告警，未计入"
+    },
+    {
+      "source": "cork",
+      "paragraph": "c02-p06",
+      "film": [
+        10578,
+        10732
+      ],
+      "source_seconds": [
+        104,
+        109.13333333333334
+      ],
+      "fps": 25,
+      "frames": 154,
+      "filter": "fps=30",
+      "unique_320": 128,
+      "sha256_framehash_320": "793563d03ba60c2094a5008f50902d0f3069e3e2f200419b73985389f846e5f4",
+      "alerts": "",
+      "selected": true,
+      "reason": "民用吊具起落，展示工业规模，不能据此推断其他能力",
+      "shot_uid": "PORT-SVC-05"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p03",
+      "film": [
+        21683,
+        21732
+      ],
+      "source_seconds": [
+        48.1,
+        49.733333333333334
+      ],
+      "fps": 30,
+      "frames": 49,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 47,
+      "sha256_framehash_320": "716330d738d3e359a3c3ac4dcfd480138b858ace9408d5fbff317dca88e32666",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p03",
+      "film": [
+        21805,
+        21856
+      ],
+      "source_seconds": [
+        76.15,
+        77.85000000000001
+      ],
+      "fps": 30,
+      "frames": 51,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 50,
+      "sha256_framehash_320": "f16d07c6072133a5b4f55b45c2c6bfa58185335587739e92a59750016a5ba77d",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p06",
+      "film": [
+        24906,
+        24954
+      ],
+      "source_seconds": [
+        108.4,
+        110.0
+      ],
+      "fps": 30,
+      "frames": 48,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 48,
+      "sha256_framehash_320": "fd258c2c05bff43f9646958149a14dd1c0c6f7b97a9e16eee2b006480e17953c",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c06-p08",
+      "film": [
+        38813,
+        38872
+      ],
+      "source_seconds": [
+        152.05,
+        154.01666666666668
+      ],
+      "fps": 30,
+      "frames": 59,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 59,
+      "sha256_framehash_320": "409e41559a2672899c167b1de15d7854c496fe6c943ad9ddd33cb0a64b54bf97",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p06",
+      "film": [
+        24906,
+        24953
+      ],
+      "source_seconds": [
+        109.7,
+        111.26666666666667
+      ],
+      "fps": 30,
+      "frames": 47,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 46,
+      "sha256_framehash_320": "5dbfa4d52dc4479dbfebe2738198a38026333016c76e118aeab111e55c7b6050",
+      "alerts": "",
+      "selected": true,
+      "reason": "巴西医院走廊，配合公共服务，仍需企业实景",
+      "shot_uid": "PORT-SVC-10"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p03",
+      "film": [
+        21683,
+        21726
+      ],
+      "source_seconds": [
+        48.95,
+        50.38333333333333
+      ],
+      "fps": 30,
+      "frames": 43,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 43,
+      "sha256_framehash_320": "3bc9dc296fe01c206cfe73d94a33510cac969b7498eda7f486171fa9a055ee97",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p06",
+      "film": [
+        24906,
+        24962
+      ],
+      "source_seconds": [
+        152.5,
+        154.36666666666667
+      ],
+      "fps": 30,
+      "frames": 56,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 56,
+      "sha256_framehash_320": "4cfedd7caefaf0c2703da9442be284c542fad4bda0da94c9ffd84bb676e7328e",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c06-p08",
+      "film": [
+        38813,
+        38849
+      ],
+      "source_seconds": [
+        109.9,
+        111.10000000000001
+      ],
+      "fps": 30,
+      "frames": 36,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 35,
+      "sha256_framehash_320": "78f8b33cbc8a61bfb6f2f6147fcfa3b60220b359364900d67540b38a32827413",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "clinic",
+      "paragraph": "c04-p03",
+      "film": [
+        21805,
+        21861
+      ],
+      "source_seconds": [
+        152.5,
+        154.36666666666667
+      ],
+      "fps": 30,
+      "frames": 56,
+      "filter": "crop=640:360:40:60,fps=30",
+      "unique_320": 56,
+      "sha256_framehash_320": "4cfedd7caefaf0c2703da9442be284c542fad4bda0da94c9ffd84bb676e7328e",
+      "alerts": "",
+      "selected": true,
+      "reason": "医院外景引出医疗照护，不展示病历",
+      "shot_uid": "PORT-SVC-14"
+    },
+    {
+      "source": "cork",
+      "paragraph": "c02-p06",
+      "film": [
+        10578,
+        10732
+      ],
+      "source_seconds": [
+        103.8,
+        108.93333333333334
+      ],
+      "fps": 25,
+      "frames": 154,
+      "filter": "fps=30",
+      "unique_320": 128,
+      "sha256_framehash_320": "d337273b22beacba1f4450824c29e1c8e775aa59b05dc2863d65c31a01f8acac",
+      "alerts": "",
+      "selected": false,
+      "reason": "构图或内容不贴合"
+    },
+    {
+      "source": "rauma",
+      "paragraph": "c06-p02",
+      "film": [
+        32939,
+        33039
+      ],
+      "source_seconds": [
+        132,
+        135.33333333333334
+      ],
+      "fps": "30000/1001",
+      "frames": 100,
+      "filter": "fps=30",
+      "unique_320": 100,
+      "sha256_framehash_320": "d9470f544f8bbdcd42d800b8103002d6843515260ed35cec9b1cd53128bd0e2c",
+      "alerts": "",
+      "selected": true,
+      "reason": "芬兰装卸实景，从码头切到车辆，不暗示现场受阻",
+      "shot_uid": "PORT-SVC-16"
+    }
+  ],
+  "screen": {
+    "method": "按全片窗逐一核对。本地由 MAIN 使用单一滤镜 trim 配合 64×36 灰度首中尾抽帧。其余 23 窗由 MAIN 从源帧号或裁切转帧后精确选首中尾，复原窗使用源 WebM。按同位置三帧像素平均绝对差排序，跳过同 UID，越小越像。仅排查明显重复，不能替代完整镜头独立性及权利复核。",
+    "windows": 64,
+    "source_sha256": "371056c9a4426731a14ff65e868a33f2d4795cf85fcedb6b41e127183d00fa39",
+    "comparisons": 2012,
+    "exact": 0,
+    "nearest": [
+      [
+        11.8581,
+        "UW-021",
+        "UW-022"
+      ],
+      [
+        18.2286,
+        "UW-011",
+        "UW-032"
+      ],
+      [
+        19.9395,
+        "UW-011",
+        "UW-018"
+      ],
+      [
+        20.3633,
+        "UW-003",
+        "UW-008"
+      ],
+      [
+        20.3679,
+        "UW-011",
+        "UW-017"
+      ],
+      [
+        21.0541,
+        "UW-010",
+        "UW-032"
+      ],
+      [
+        21.251,
+        "UW-020",
+        "UW-021"
+      ],
+      [
+        22.0977,
+        "UW-017",
+        "UW-032"
+      ],
+      [
+        22.213,
+        "UW-026",
+        "UW-031"
+      ],
+      [
+        22.3773,
+        "UW-020",
+        "UW-022"
+      ]
+    ],
+    "fingerprints": {
+      "PORT-SVC-00": "089be9032c25239905cc5b91ddbad37b42a3ce0ceec85eed91d503c343db1325",
+      "PORT-SVC-02": "573452d88c1bfeff17b70638cab50faa6a790e67c8f0cdf416782c073c2533db",
+      "PORT-SVC-03": "9d3fb074c9f4c80231473c416fb07c5b8918280b9df4b48a065c645a5035bd8b",
+      "PORT-SVC-05": "b17e103219ae5e278cbac79db3b6ea14285b7c8ddce97691eae29a0195bb4ea7",
+      "PORT-SVC-10": "de907b67063550b0be0267459933eef020a6bcd4c5b15d4cba35a7d5fadf63af",
+      "PORT-SVC-14": "a4e8055474f796b7327a871bdf1715707bf1d4a2df7182f0f20b0c05539ef16b",
+      "PORT-SVC-16": "d9540286e686434e151acd2d0f3a5cdf42280c978a8d15bb5fb5409fda769d9d",
+      "TOKYO-00": "4f968b09014b2f38067b0c05ab58afe0c26c3676e28a9eee97c979c46b517544",
+      "TOKYO-03": "27d6e622c47d4ef277fc9bc79300d97c80872ae9bb6bda806a173464a1c8392e",
+      "TOKYO-05": "4f81f80b82946d95952fd18488703f18da3adf87759ad03845602440b3bd6869",
+      "TOKYO-09": "279c721b57c74fe49c5d772049a6b9f4fef5ce5aae6acfeb31c23a29dbe76650",
+      "TOKYO-17": "c5733f8ecf9665f97bcc3a60096533e0f56ee2f36c22f4028301b52656375c0d",
+      "UW-001": "06ebb33fd45818968181a4f1cd7c2bb6b475bf59bc2e9c19b6d0e9fac2956d5a",
+      "UW-002": "f8621581d50d3e66c579442341c3524e3af1e0a4c2c852a1db11e7f688cbf214",
+      "UW-003": "9d24ef41e6dde0f41a3044e6b1d4cf086beb79faaaa379286e877770ec514c60",
+      "UW-004": "b555577f3877732e6876f2bfc09c4c34a96f18bb58cfdd47f8bbd2304c0390b4",
+      "UW-005": "5d98a52d57a90c8516bc744320f1c13f09b624bce1177e8ce09530c7b3484dcc",
+      "UW-006": "37bd1add239e6999cbf23b91fa80bfc87320d9237f5ade916a6b3d53cad0559f",
+      "UW-007": "46e923b0736a4c0e7cbb328b7e512c24df814d67d40eee7428d751a9cff81a49",
+      "UW-008": "8ac9e1d642619519a73928a8d8e6dfde4df8cadbbff08d8778a1e27d50879a8f",
+      "UW-009": "457f9313eb9f03e63c0a01ccfbf907ed62c5de131a52ac7d406e8f8fbf0cd6f8",
+      "UW-010": "6193d61473461089fb7b9638d7dd0c981b796606023f2da30119ffef4e55afe3",
+      "UW-011": "c2837d64f499725c2872e040dbde2f6954077f2df1981caa9796470813deef36",
+      "UW-012": "a29f297fe4a955d62ec76a22c0de0e53970922e85f92f395354ff6942d0b17f7",
+      "UW-013": "7761457ce4ba002bb01b1b241e82610798b6b6ba3669e232e1cbc564bf1b8288",
+      "UW-014": "e11f2761bfb5acc338b01fbc22cd73f7528ace380620133f6a29b1b196056216",
+      "UW-015": "1c33ebb3287f89fc131b05ca3743845c23922331614ae31cad0b17e79248b0ee",
+      "UW-016": "8524e9213e6870836a640c17b926ca12395fb0571535c627ba375063747f2167",
+      "UW-017": "0fa7fc62249205e4f9e4c588985b623bb9f6662f13c11bfedfa39741bbf06676",
+      "UW-018": "73ece66477e9a6fa7a80bc184ab19e280838cc3dcdb277e0bfd3f134c3112930",
+      "UW-019": "22007e24319c050b893cd50f4e3a7006388cfff43f6037a3b0e6f19f37265439",
+      "UW-020": "c17ad5fa504d683b45045fb34210f96ba374e41ca18b61014677d68ded988483",
+      "UW-021": "01bc8f7d863495b77141e5919af0bbc9fff43e87bc6f64e119e76d44b9e210cd",
+      "UW-022": "ddbebff8764b260d14b35e6e11f1ae187ee820e401424a7420148d31307d30c6",
+      "UW-023": "dbd6497cd49cc033465ccfb9d17507f23d314b4994102297306375402434bb82",
+      "UW-024": "f507b29e7a445f7e8b1998140cd66b3614b7a6009163b69e3ca8dda2ab209b8d",
+      "UW-025": "20d6ab16b75f7dd044f0f47277731859257ca11c8e33d4ed963440b6de6592a7",
+      "UW-026": "ea166e5dd79c73ab214a4ca828e01e0b3b22c65dd0f63bb5db2939aa29cf03c3",
+      "UW-027": "bde886458e457faa382426681968e219aaf934c5eba02c3d381d6d6000d7f17c",
+      "UW-028": "775d3acb95c0cc797f4accfdbd27f17efe15473ed608e757a02911b06c9d7198",
+      "UW-029": "a02606af310e1ffc74345b234ed2284e903004f6c74f0dd9836116398a54b17c",
+      "UW-030": "4bada01ddd8ce029af2d9e71fc008c0d9fc5ca6c681a976df11dc71b40df2775",
+      "UW-031": "ac6d826c279743795b670ae4815de084f4dfc4a6b05b18a8909a3e608b167cbc",
+      "UW-032": "e13c86bc89a5d3f050e3873b930c6f1b37b04980679ab1775c3356cccdd48cff",
+      "UW-033": "a6bc81ba12d6081039f83bf80d1af7a1a2a7baabdcf2714d966f56efbaa7024f",
+      "UW-034": "7bea755d5ae27788935b5026a958dc7afd7aec4f638daf44497841917bf28e85",
+      "UW-035": "937073c9008f997ed0606f874284009e642686dac331c839a6c5e71d7f76611a",
+      "UW-036": "6ab4315e5de7539933656bfb490647a14fdd1427a2acb055358f9a74a09fedc5",
+      "UW-037": "0a33cfcb6a3421cd55078b8d70e1f07e1a1d057ef38acd106ab5f75cab79bb9e",
+      "UW-038": "6279e740e95233f509d467a58bed0d3b5afda1ce48293c89f7b938d66f952141",
+      "UW-039": "c4ec5112b2a24577314196c059cca74b9801a1495f84222b84dd95c09f49de3b",
+      "UW-040": "1dd01836a5ccd1fa5958bd2902088cb46267933a2958d2928409119950b9ada2",
+      "UW-041": "a29a54a8beea50c170ae87c54d5906357f7f4ce420ea74158394082ea8069250",
+      "UW-042": "365281441779a67383af8b06f001907d0f1c1b7744cd91e626d217771dd87fcb",
+      "UW-043": "07c0fdec54121d31af56fc1bc0b51652c6089180303b29e38bef2dfda5fb8b72",
+      "UW-044": "f4809e5d811d19756d622727f52eb2b9739a09b1b98bc9b003fa8ed26a5f1fe0",
+      "UW-045": "4354b758a9ba3e1eca8a6492a505a8acd62fa9f472bffbe293e0ce17a8a9ebc5",
+      "UW-046": "ca05636dcd51eb0e53d5fc460cd32c9f6f123879726d0efcc2bb827be4ca3783",
+      "UW-047": "020bb48aaefb5bbbd8a7ae35ff7d9666899c57fcb616ef97e3aa5800a2015c34",
+      "UW-048": "b37f24213f414da832c1c6d312fb9d47bc49ac5ce72cbeda3f43a13661ea7dc7",
+      "UW-049": "a53193c856d869d527cda986a31fb53a7a8f4d9306a10e4d44d510ade2138018",
+      "UW-050": "f5da69735ec4368a3a13986772c05fb546b2bce642311eae31753a8927a6d800",
+      "UW-051": "98fc325cdd7eb69b7e356dd1112e896180d720dcf77f37fb9a2fae1629a59c92",
+      "UW-052": "65f16f1242ef97f9ae357b7b94422bd0b3249918e97b841eedbbcad0f9772fec"
+    },
+    "camera_groups": [
+      [
+        "UW-021",
+        "UW-022"
+      ],
+      [
+        "UW-003",
+        "UW-008",
+        "UW-010",
+        "UW-011",
+        "UW-017",
+        "UW-018",
+        "UW-026",
+        "UW-031",
+        "UW-032"
+      ]
+    ],
+    "decision": "同机位生产线两窗、同一机械臂桌面九窗，各暂按一镜估算，少计 9 镜。时间覆盖照留。不同动作是否独立仍需切点证据。其余组未完成全长复核。",
+    "planning_count": 52,
+    "planning_gap": 51
+  },
+  "combined": {
+    "shots": 61,
+    "windows": 64,
+    "frames": 10416,
+    "chapter_shots": [
+      8,
+      12,
+      10,
+      7,
+      13,
+      11
+    ],
+    "paragraph_frames": {
+      "c01-p01": 285,
+      "c01-p02": 218,
+      "c01-p03": 528,
+      "c01-p04": 142,
+      "c01-p05": 120,
+      "c01-p06": 273,
+      "c01-p07": 155,
+      "c02-p01": 51,
+      "c02-p02": 240,
+      "c02-p03": 190,
+      "c02-p04": 240,
+      "c02-p05": 389,
+      "c02-p06": 154,
+      "c02-p07": 240,
+      "c03-p01": 240,
+      "c03-p02": 63,
+      "c03-p03": 0,
+      "c03-p04": 0,
+      "c03-p05": 351,
+      "c03-p06": 611,
+      "c03-p07": 63,
+      "c03-p08": 207,
+      "c04-p01": 240,
+      "c04-p02": 240,
+      "c04-p03": 56,
+      "c04-p04": 240,
+      "c04-p05": 150,
+      "c04-p06": 47,
+      "c05-p01": 480,
+      "c05-p02": 0,
+      "c05-p03": 480,
+      "c05-p04": 480,
+      "c05-p05": 345,
+      "c05-p06": 426,
+      "c05-p07": 240,
+      "c06-p01": 987,
+      "c06-p02": 288,
+      "c06-p03": 185,
+      "c06-p04": 81,
+      "c06-p05": 165,
+      "c06-p06": 240,
+      "c06-p07": 0,
+      "c06-p08": 286
+    },
+    "empty": [
+      "c03-p03",
+      "c03-p04",
+      "c05-p02",
+      "c06-p07"
+    ],
+    "film_overlap": 0
+  }
+}

@@ -1,0 +1,3305 @@
+{
+  "format": "narralens.nl012-v2-readback-54@1",
+  "generated_at": "2026-12-15T14:59:23.902412+00:00",
+  "seat": "NL-012 B material seat (readback of the 57 windows / 54 shots)",
+  "scope": "Where the media for the unified candidate windows actually is, the SHA of every file behind every window, the read-back parameters of each window, and one low-cost cross-shot similarity screen. The screen is reported as NOT ACCEPTED, with its defects named.",
+  "baseline": {
+    "repository_root": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "head": "7e6aa7bc2b505532873ee575991d104c72a7ae7c",
+    "input_files": {
+      "V2_UNIFIED_WINDOWS.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_UNIFIED_WINDOWS.json",
+        "sha256": "9375d7a15566664119f26d8430cb6559d91ddaf3757dd1c25bf0a5e853717c3d",
+        "bytes": 145851
+      },
+      "V2_TOKYO_WINDOWS.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_TOKYO_WINDOWS.json",
+        "sha256": "371056c9a4426731a14ff65e868a33f2d4795cf85fcedb6b41e127183d00fa39",
+        "bytes": 14614
+      },
+      "V2_LOCAL_MEDIA_BINDING.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_LOCAL_MEDIA_BINDING.json",
+        "sha256": "60dcb6b5247857b4574da2211152d3175fd14b28bf13d8083eb80468d9f7a57c",
+        "bytes": 43381
+      },
+      "V2_B1_B5_FRAME_CHECK.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",
+        "sha256": "f94750c5ad40120418cc138bf81c49d8181a5848a227d950368abcbe39e6d886",
+        "bytes": 5341
+      },
+      "V2_PUBLIC_WINDOWS.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json",
+        "sha256": "8d4e1ed59c9a94471ff30b683c5385293a3d0d0259970ca14150c1b62f77e1c8",
+        "bytes": 6739
+      }
+    }
+  },
+  "counts": {
+    "windows": 57,
+    "shots": 54,
+    "windows_per_origin": {
+      "b1_b5_slot_window": 2,
+      "local_binding": 41,
+      "public_window": 4,
+      "tokyo_selected": 5,
+      "workshop_grocery_selected": 5
+    },
+    "shots_per_uid_multi_use": {
+      "F0134": 3,
+      "F0139": 2
+    }
+  },
+  "locations": {
+    "local_derived_assets": {
+      "count": 24,
+      "directory": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects",
+      "note": "These are the Host local asset objects, one file per registered asset, named by their own sha256.",
+      "all_present": true,
+      "sha_matches_recorded": 24,
+      "sha_matches_file_name": 24,
+      "bytes_match_recorded": 24,
+      "stream_readback_matches_recorded": 24,
+      "assets": [
+        {
+          "asset_id": "asset_1910b317667c8f1f99f65bb25c498608e8ce62c7a564698ff35a1035",
+          "file": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+          "exists": true,
+          "bytes": 8647669,
+          "sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 1006,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "1006"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0 / CC0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_703e2768e52b3d71e2c551d2a3d8442544137e0f15247358b08856cf",
+          "file": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+          "exists": true,
+          "bytes": 7105086,
+          "sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 699,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "699"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_cbdb4046b4ad137f97c912521f3d0abc1bf4ea52c617dcd1658b7d5e",
+          "file": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+          "exists": true,
+          "bytes": 10897480,
+          "sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 1111,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "1111"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_c371d5a77951a8d6a36b207b64f10625a2205b2fbcd2ac9c289f7d05",
+          "file": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+          "exists": true,
+          "bytes": 8959603,
+          "sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 868,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "868"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY-SA 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_2c89d78851e3fb98d1b984005d2f3e4cc52d979b0948dcd37e740d84",
+          "file": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+          "exists": true,
+          "bytes": 8329172,
+          "sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 792,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "792"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_add03ca8df892455f81a3618b3af9ed8249a1554ab20dd05dd921963",
+          "file": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+          "exists": true,
+          "bytes": 9361697,
+          "sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 944,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "944"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_a8745adc2c957d8eefd99eb4da0001cf03fe4fba205aac2750e4c3a6",
+          "file": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+          "exists": true,
+          "bytes": 9285234,
+          "sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 913,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "913"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_eae59375b02fc73fad7cfdbcf7483369e45e9e9f90338a2b3be195d1",
+          "file": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+          "exists": true,
+          "bytes": 11567650,
+          "sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 1143,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "1143"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_2694837b49241680670a6e4110cacd0300ab83c769b4490792a7b1b6",
+          "file": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "exists": true,
+          "bytes": 8841113,
+          "sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 854,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "854"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_42674c3f11b0676d87b1488571b0711e4eb9506f483afe0bc3bdd9e0",
+          "file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+          "exists": true,
+          "bytes": 9847140,
+          "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 974,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "974"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: Public domain; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_231aff1a7de09e4db60478fc7cf710614a1066dc871ce3324da83da8",
+          "file": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+          "exists": true,
+          "bytes": 9095280,
+          "sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 884,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "884"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_fc8c61ef4c191f0330c46f853bfe1c1bc50e9364d7c88a551329cb5c",
+          "file": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+          "exists": true,
+          "bytes": 10224668,
+          "sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 1020,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "1020"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_625032c71cf867b07cc571028ddb0ad66301fd2106499122f93cecf0",
+          "file": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+          "exists": true,
+          "bytes": 10686639,
+          "sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 1072,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "1072"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_800e4a24e943e81b01c791cd7e8544b3419584bb47e7e03a4ee82448",
+          "file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+          "exists": true,
+          "bytes": 8482354,
+          "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 864,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "864"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_732c06209c212a48f80b593cfdf40dcfadb55fafae153f774ec6c4f0",
+          "file": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+          "exists": true,
+          "bytes": 8907505,
+          "sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 880,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "880"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_e52f25dc47d398ce1e13037d7960e330f91cfd6cb7bab9e1a146b699",
+          "file": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+          "exists": true,
+          "bytes": 9486478,
+          "sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 934,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "934"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_abc334782ab3dd2f580886377237d088b9557f85be523af9bb80551b",
+          "file": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+          "exists": true,
+          "bytes": 9615000,
+          "sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 950,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "950"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 4.0 / CC BY-SA 4.0 / Public domain; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_193cdc6600bc97d34f54f6b3de7b63153ab4d4b86d79ace844634dfd",
+          "file": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+          "exists": true,
+          "bytes": 9188407,
+          "sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 923,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "923"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_f8c8cc37e8a8297164d21e14d46d019e00bbc5da6999b65aea74bb00",
+          "file": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+          "exists": true,
+          "bytes": 9183529,
+          "sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 916,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "916"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_5f6f8420a6b0bf652f87e2c3c996773c7500c9611b77b3a7452a236a",
+          "file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+          "exists": true,
+          "bytes": 9032845,
+          "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 992,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "992"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_fc6aad5953937800bc1a3a3035bc417bb6a613b322545a46d00327fc",
+          "file": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+          "exists": true,
+          "bytes": 8199684,
+          "sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 810,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "810"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_70b774a23c21dd0f02ee6a5fbea7fe8b59ced453726e5f881993b923",
+          "file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+          "exists": true,
+          "bytes": 8365300,
+          "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 815,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "815"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / CC BY-SA 4.0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_0173c937a4fbd5150f6e7b729d660545a6bb691963321a49bcac8769",
+          "file": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+          "exists": true,
+          "bytes": 7352132,
+          "sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 726,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "726"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY-SA 4.0 / CC0; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        },
+        {
+          "asset_id": "asset_34bc3a4236a89627eb5fa34890c6696f1c8fb0f47e87c13b2f590c68",
+          "file": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+          "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+          "exists": true,
+          "bytes": 7976062,
+          "sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+          "sha_matches_record": true,
+          "bytes_match_record": true,
+          "sha_matches_file_name": true,
+          "stream_readback": {
+            "nb_frames": 954,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "h264"
+          },
+          "stream_recorded": {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1",
+            "nb_frames": "954"
+          },
+          "stream_matches_record": true,
+          "license_record": {
+            "commercial_use": true,
+            "label": "Licensed illustrative adaptation: CC BY 3.0 / Public domain; attribution retained; ShareAlike where applicable",
+            "status": "cleared"
+          }
+        }
+      ]
+    },
+    "wsl_cache": {
+      "count": 21,
+      "directory": "/home/administrator/.cache/narralens-nl012-public",
+      "files": [
+        {
+          "file": "0.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/0.json",
+          "bytes": 720,
+          "sha256": "c050581c57416419e67e2f4faf3dbd3241bc3304b6ece7c0020b5503cdf924ab",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "0.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/0.webm",
+          "bytes": 7633458,
+          "sha256": "c4f2925a1b2e9e86d1f7fa80165166568004c9c2ae23703e613739d412106005",
+          "metadata": {
+            "json": "0.json",
+            "sha256": null,
+            "bytes": null,
+            "license": "Public domain",
+            "credit": "USDAgov",
+            "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0052-CLIP.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30000/1001",
+            "width": 1920,
+            "height": 1080,
+            "codec": "av1"
+          },
+          "sha_matches_v2_public_windows": true
+        },
+        {
+          "file": "1.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/1.json",
+          "bytes": 789,
+          "sha256": "4a748884b3b5055785f19382e95b7d65b90bc06247419ec54c39e38820ceb3ea",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "1.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/1.webm",
+          "bytes": 9060456,
+          "sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+          "metadata": {
+            "json": "1.json",
+            "sha256": null,
+            "bytes": null,
+            "license": "CC BY 4.0",
+            "credit": "AlphaBeta135",
+            "page": "https://commons.wikimedia.org/wiki/File%3ACongested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "vp9"
+          },
+          "sha_matches_v2_public_windows": true
+        },
+        {
+          "file": "2.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/2.json",
+          "bytes": 751,
+          "sha256": "6cf05b752c094e05bf4b32fa6cb7bd5f9a16e664c67792bae375bdb94e56b8c6",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "2.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/2.webm",
+          "bytes": 25559915,
+          "sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+          "metadata": {
+            "json": "2.json",
+            "sha256": null,
+            "bytes": null,
+            "license": "CC BY-SA 4.0",
+            "credit": "Виктор Пинчук",
+            "page": "https://commons.wikimedia.org/wiki/File%3AVegetable_Market_%28Amman%29.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30/1",
+            "width": 640,
+            "height": 480,
+            "codec": "vp9"
+          },
+          "sha_matches_v2_public_windows": true
+        },
+        {
+          "file": "3.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/3.json",
+          "bytes": 713,
+          "sha256": "8b5219f109e9d1cd18dc55f02692b106523c03fba2856464426a18b570a80922",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "3.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/3.webm",
+          "bytes": 2523504,
+          "sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+          "metadata": {
+            "json": "3.json",
+            "sha256": null,
+            "bytes": null,
+            "license": "CC0",
+            "credit": "Asanagi",
+            "page": "https://commons.wikimedia.org/wiki/File%3AShibuya_crossing_time-lapse_2019-01-05.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "vp9"
+          },
+          "sha_matches_v2_public_windows": true
+        },
+        {
+          "file": "clinic.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/clinic.json",
+          "bytes": 356,
+          "sha256": "5d6a2c38ff2a7efef6aa5c4cfac1c06681efdafd6250722fe4d6227d0055c795",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "clinic.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/clinic.webm",
+          "bytes": 20538391,
+          "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+          "metadata": {
+            "json": "clinic.json",
+            "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+            "bytes": 20538391,
+            "license": null,
+            "credit": null,
+            "page": "https://commons.wikimedia.org/wiki/File:Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30/1",
+            "width": 720,
+            "height": 480,
+            "codec": "vp9"
+          },
+          "sha_matches_metadata": true
+        },
+        {
+          "file": "cork.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/cork.json",
+          "bytes": 484,
+          "sha256": "64e09c690798b0f22306efcdca406bfdb87c7dcefae3c22b7933afee0ad7a3e8",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "cork.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/cork.webm",
+          "bytes": 13801164,
+          "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+          "metadata": {
+            "json": "cork.json",
+            "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+            "bytes": 13801164,
+            "license": null,
+            "credit": null,
+            "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "25/1",
+            "width": 854,
+            "height": 480,
+            "codec": "vp9"
+          },
+          "sha_matches_metadata": true
+        },
+        {
+          "file": "grocery.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/grocery.json",
+          "bytes": 320,
+          "sha256": "b3b230c812c1a1922b2e3b1ee9ef76919706fcfa28fb2c60634bef54afa0d24d",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "grocery.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/grocery.webm",
+          "bytes": 20585916,
+          "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+          "metadata": {
+            "json": "grocery.json",
+            "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+            "bytes": 20585916,
+            "license": null,
+            "credit": null,
+            "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "24/1",
+            "width": 1920,
+            "height": 1080,
+            "codec": "av1"
+          },
+          "sha_matches_metadata": true
+        },
+        {
+          "file": "port-review.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/port-review.webm",
+          "bytes": 3914194,
+          "sha256": "7098e3266614d143628c1a525637010a77947f4088f7330fb055a1b032676857",
+          "metadata": null,
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30000/1001",
+            "width": 1920,
+            "height": 1080,
+            "codec": "av1"
+          }
+        },
+        {
+          "file": "rauma.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/rauma.json",
+          "bytes": 381,
+          "sha256": "5f6000ab7c492d3d003a3f390f3072c1825bc2f6b772235f1778cb263f39a2b9",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "rauma.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/rauma.webm",
+          "bytes": 12858946,
+          "sha256": "07deaaca774db2d63c4f5af7214a7549773bffdc5ee8ada01100359bc4fa3f4f",
+          "metadata": {
+            "json": "rauma.json",
+            "sha256": "07deaaca774db2d63c4f5af7214a7549773bffdc5ee8ada01100359bc4fa3f4f",
+            "bytes": 12858946,
+            "license": null,
+            "credit": null,
+            "page": "https://commons.wikimedia.org/wiki/File:Container_reach_stacker,_Port_of_Rauma.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "30000/1001",
+            "width": 854,
+            "height": 480,
+            "codec": "vp9"
+          },
+          "sha_matches_metadata": true
+        },
+        {
+          "file": "tokyo.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.json",
+          "bytes": 328,
+          "sha256": "909bc3b425e2fada6116739b0e033da749bec8582e14a1f6826c3f0ad6e83e7f",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "tokyo.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.webm",
+          "bytes": 48847661,
+          "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+          "metadata": {
+            "json": "tokyo.json",
+            "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+            "bytes": 48847661,
+            "license": null,
+            "credit": null,
+            "page": "https://commons.wikimedia.org/wiki/File%3AFirst_nights_in_Tokyo.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "24000/1001",
+            "width": 854,
+            "height": 480,
+            "codec": "vp9"
+          },
+          "sha_matches_metadata": true
+        },
+        {
+          "file": "workshop.json",
+          "location": "/home/administrator/.cache/narralens-nl012-public/workshop.json",
+          "bytes": 991,
+          "sha256": "49423d8be7832a85729086854081742169dddd4f8bc99425a83d0dfa5a54cece",
+          "metadata": null,
+          "stream_readback": null
+        },
+        {
+          "file": "workshop.webm",
+          "location": "/home/administrator/.cache/narralens-nl012-public/workshop.webm",
+          "bytes": 29164455,
+          "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+          "metadata": {
+            "json": "workshop.json",
+            "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+            "bytes": 29164455,
+            "license": null,
+            "credit": null,
+            "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+            "title": null
+          },
+          "stream_readback": {
+            "nb_frames": null,
+            "avg_frame_rate": "25/1",
+            "width": 854,
+            "height": 480,
+            "codec": "vp9"
+          },
+          "sha_matches_metadata": true
+        }
+      ],
+      "note": "The four public sources carry their sha256 in V2_PUBLIC_WINDOWS.json and match it; clinic, cork, rauma, tokyo, grocery and workshop carry it in their own metadata json and match it. port-review.webm has no metadata file of its own, so only its own sha256 is recorded here."
+    },
+    "repository_evidence_slots": {
+      "files": [
+        {
+          "key": "B1-D",
+          "file": "evidence/c02_p05_r3_slot_render/media/slot_b1d.mp4",
+          "location": "/mnt/c/workSpace/videoWorkLine/Narralens/docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media/slot_b1d.mp4",
+          "exists": true,
+          "source_half_open": [
+            1196,
+            1275
+          ],
+          "film_half_open": [
+            9488,
+            9567
+          ],
+          "source_fps_recorded": 29.97003,
+          "bytes": 603785,
+          "sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919",
+          "sha_matches_record": true,
+          "stream_readback": {
+            "nb_frames": 79,
+            "avg_frame_rate": "30/1",
+            "width": 854,
+            "height": 480,
+            "codec": "h264"
+          }
+        },
+        {
+          "key": "B5-S08",
+          "file": "evidence/c02_p05_r3_slot_render/media/slot_b5s08.mp4",
+          "location": "/mnt/c/workSpace/videoWorkLine/Narralens/docs/execution/nl-012-long-film-performance/evidence/c02_p05_r3_slot_render/media/slot_b5s08.mp4",
+          "exists": true,
+          "source_half_open": [
+            1099,
+            1169
+          ],
+          "film_half_open": [
+            9870,
+            9940
+          ],
+          "source_fps_recorded": 30.0,
+          "bytes": 1025893,
+          "sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa",
+          "sha_matches_record": true,
+          "stream_readback": {
+            "nb_frames": 70,
+            "avg_frame_rate": "30/1",
+            "width": 854,
+            "height": 480,
+            "codec": "h264"
+          }
+        }
+      ],
+      "note": "The two slot renders inside the repository evidence directory; both match the sha256 recorded in V2_B1_B5_FRAME_CHECK.json."
+    }
+  },
+  "windows_readback": [
+    {
+      "window_id": "UW-001",
+      "shot_uid": "F0134",
+      "origin": "local_binding",
+      "paragraph": "c01-p01",
+      "source_file": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+      "source_sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          720,
+          1005
+        ],
+        "source_interval": {
+          "frames": [
+            0,
+            285
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            0,
+            850
+          ]
+        },
+        "film_frames_30fps": [
+          720,
+          1005
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-002",
+      "shot_uid": "F0134",
+      "origin": "local_binding",
+      "paragraph": "c01-p02",
+      "source_file": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+      "source_sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          698
+        ],
+        "source_interval": {
+          "frames": [
+            306,
+            524
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            0,
+            850
+          ]
+        },
+        "film_frames_30fps": [
+          1485,
+          1703
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-003",
+      "shot_uid": "F0083",
+      "origin": "local_binding",
+      "paragraph": "c01-p03",
+      "source_file": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "source_sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            0,
+            240
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            0,
+            240
+          ]
+        },
+        "film_frames_30fps": [
+          1943,
+          2183
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-004",
+      "shot_uid": "F0134",
+      "origin": "local_binding",
+      "paragraph": "c01-p03",
+      "source_file": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "source_sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          822,
+          1110
+        ],
+        "source_interval": {
+          "frames": [
+            545,
+            833
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            0,
+            850
+          ]
+        },
+        "film_frames_30fps": [
+          2525,
+          2813
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-005",
+      "shot_uid": "F0163",
+      "origin": "local_binding",
+      "paragraph": "c01-p04",
+      "source_file": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+      "source_sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          720,
+          862
+        ],
+        "source_interval": {
+          "frames": [
+            1080,
+            1222
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1080,
+            1222
+          ]
+        },
+        "film_frames_30fps": [
+          3533,
+          3675
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-006",
+      "shot_uid": "F0135",
+      "origin": "local_binding",
+      "paragraph": "c01-p05",
+      "source_file": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+      "source_sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          360
+        ],
+        "source_interval": {
+          "frames": [
+            854,
+            974
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            854,
+            1148
+          ]
+        },
+        "film_frames_30fps": [
+          3920,
+          4040
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-007",
+      "shot_uid": "F0137",
+      "origin": "local_binding",
+      "paragraph": "c02-p01",
+      "source_file": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+      "source_sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          394,
+          445
+        ],
+        "source_interval": {
+          "frames": [
+            1149,
+            1200
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1149,
+            1200
+          ]
+        },
+        "film_frames_30fps": [
+          5631,
+          5682
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-008",
+      "shot_uid": "F0084",
+      "origin": "local_binding",
+      "paragraph": "c02-p02",
+      "source_file": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+      "source_sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            261,
+            501
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            261,
+            501
+          ]
+        },
+        "film_frames_30fps": [
+          6660,
+          6900
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-009",
+      "shot_uid": "F0141",
+      "origin": "local_binding",
+      "paragraph": "c02-p03",
+      "source_file": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+      "source_sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          530,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            1567,
+            1757
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1567,
+            1757
+          ]
+        },
+        "film_frames_30fps": [
+          7622,
+          7812
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-010",
+      "shot_uid": "F0085",
+      "origin": "local_binding",
+      "paragraph": "c02-p04",
+      "source_file": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "source_sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          684
+        ],
+        "source_interval": {
+          "frames": [
+            522,
+            726
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            522,
+            726
+          ]
+        },
+        "film_frames_30fps": [
+          8714,
+          8918
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-011",
+      "shot_uid": "F0086",
+      "origin": "local_binding",
+      "paragraph": "c02-p04",
+      "source_file": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "source_sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          684,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            726,
+            762
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            726,
+            762
+          ]
+        },
+        "film_frames_30fps": [
+          8918,
+          8954
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-012",
+      "shot_uid": "F0160",
+      "origin": "local_binding",
+      "paragraph": "c02-p05",
+      "source_file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "source_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          589
+        ],
+        "source_interval": {
+          "frames": [
+            810,
+            919
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            810,
+            919
+          ]
+        },
+        "film_frames_30fps": [
+          9567,
+          9676
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-013",
+      "shot_uid": "F0161",
+      "origin": "local_binding",
+      "paragraph": "c02-p05",
+      "source_file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "source_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          589,
+          639
+        ],
+        "source_interval": {
+          "frames": [
+            919,
+            969
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            919,
+            969
+          ]
+        },
+        "film_frames_30fps": [
+          9676,
+          9726
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-014",
+      "shot_uid": "F0162",
+      "origin": "local_binding",
+      "paragraph": "c02-p05",
+      "source_file": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "source_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          639,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            969,
+            1050
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            969,
+            1050
+          ]
+        },
+        "film_frames_30fps": [
+          9726,
+          9807
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-015",
+      "shot_uid": "F0142",
+      "origin": "local_binding",
+      "paragraph": "c02-p07",
+      "source_file": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+      "source_sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          0,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            1778,
+            2018
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1778,
+            2018
+          ]
+        },
+        "film_frames_30fps": [
+          11001,
+          11241
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-016",
+      "shot_uid": "F0144",
+      "origin": "local_binding",
+      "paragraph": "c03-p01",
+      "source_file": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+      "source_sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            2223,
+            2463
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            2223,
+            2463
+          ]
+        },
+        "film_frames_30fps": [
+          12364,
+          12604
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-017",
+      "shot_uid": "F0087",
+      "origin": "local_binding",
+      "paragraph": "c03-p05",
+      "source_file": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "source_sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            783,
+            1023
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            783,
+            1023
+          ]
+        },
+        "film_frames_30fps": [
+          16581,
+          16821
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-018",
+      "shot_uid": "F0088",
+      "origin": "local_binding",
+      "paragraph": "c03-p05",
+      "source_file": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "source_sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          960,
+          1071
+        ],
+        "source_interval": {
+          "frames": [
+            1044,
+            1155
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1044,
+            1155
+          ]
+        },
+        "film_frames_30fps": [
+          17301,
+          17412
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-019",
+      "shot_uid": "F0145",
+      "origin": "local_binding",
+      "paragraph": "c03-p06",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          0,
+          114
+        ],
+        "source_interval": {
+          "frames": [
+            2484,
+            2598
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            2484,
+            2598
+          ]
+        },
+        "film_frames_30fps": [
+          17412,
+          17526
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-020",
+      "shot_uid": "F0146",
+      "origin": "local_binding",
+      "paragraph": "c03-p06",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          114,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            2598,
+            2724
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            2598,
+            2724
+          ]
+        },
+        "film_frames_30fps": [
+          17526,
+          17652
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-021",
+      "shot_uid": "F0147",
+      "origin": "local_binding",
+      "paragraph": "c03-p06",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            2745,
+            2985
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            2745,
+            2985
+          ]
+        },
+        "film_frames_30fps": [
+          17652,
+          17892
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-022",
+      "shot_uid": "F0148",
+      "origin": "local_binding",
+      "paragraph": "c03-p06",
+      "source_file": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "source_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          720,
+          851
+        ],
+        "source_interval": {
+          "frames": [
+            3006,
+            3137
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            3006,
+            3137
+          ]
+        },
+        "film_frames_30fps": [
+          18132,
+          18263
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-023",
+      "shot_uid": "F0150",
+      "origin": "local_binding",
+      "paragraph": "c04-p01",
+      "source_file": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "source_sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          410
+        ],
+        "source_interval": {
+          "frames": [
+            3170,
+            3340
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            3170,
+            3340
+          ]
+        },
+        "film_frames_30fps": [
+          20111,
+          20281
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-024",
+      "shot_uid": "F0151",
+      "origin": "local_binding",
+      "paragraph": "c04-p01",
+      "source_file": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "source_sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          410,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            3340,
+            3410
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            3340,
+            3410
+          ]
+        },
+        "film_frames_30fps": [
+          20281,
+          20351
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-025",
+      "shot_uid": "F0154",
+      "origin": "local_binding",
+      "paragraph": "c04-p02",
+      "source_file": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+      "source_sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            3953,
+            4193
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            3953,
+            4193
+          ]
+        },
+        "film_frames_30fps": [
+          21230,
+          21470
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-026",
+      "shot_uid": "F0089",
+      "origin": "local_binding",
+      "paragraph": "c04-p04",
+      "source_file": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+      "source_sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            1176,
+            1416
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1176,
+            1416
+          ]
+        },
+        "film_frames_30fps": [
+          23264,
+          23504
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-027",
+      "shot_uid": "F0165",
+      "origin": "local_binding",
+      "paragraph": "c05-p01",
+      "source_file": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "source_sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          0,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            8661,
+            8901
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            8661,
+            8901
+          ]
+        },
+        "film_frames_30fps": [
+          25595,
+          25835
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-028",
+      "shot_uid": "F0166",
+      "origin": "local_binding",
+      "paragraph": "c05-p01",
+      "source_file": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "source_sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            8922,
+            9162
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            8922,
+            9162
+          ]
+        },
+        "film_frames_30fps": [
+          26075,
+          26315
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-029",
+      "shot_uid": "F0167",
+      "origin": "local_binding",
+      "paragraph": "c05-p03",
+      "source_file": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "source_sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          0,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            9183,
+            9423
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            9183,
+            9423
+          ]
+        },
+        "film_frames_30fps": [
+          27477,
+          27717
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-030",
+      "shot_uid": "F0168",
+      "origin": "local_binding",
+      "paragraph": "c05-p03",
+      "source_file": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "source_sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            9444,
+            9684
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            9444,
+            9684
+          ]
+        },
+        "film_frames_30fps": [
+          27957,
+          28197
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-031",
+      "shot_uid": "F0090",
+      "origin": "local_binding",
+      "paragraph": "c05-p04",
+      "source_file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "source_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          435
+        ],
+        "source_interval": {
+          "frames": [
+            1437,
+            1632
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1437,
+            1632
+          ]
+        },
+        "film_frames_30fps": [
+          28632,
+          28827
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-032",
+      "shot_uid": "F0091",
+      "origin": "local_binding",
+      "paragraph": "c05-p04",
+      "source_file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "source_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          435,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            1632,
+            1677
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1632,
+            1677
+          ]
+        },
+        "film_frames_30fps": [
+          28827,
+          28872
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-033",
+      "shot_uid": "F0169",
+      "origin": "local_binding",
+      "paragraph": "c05-p04",
+      "source_file": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "source_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          0,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            9705,
+            9945
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            9705,
+            9945
+          ]
+        },
+        "film_frames_30fps": [
+          28392,
+          28632
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-034",
+      "shot_uid": "F0139",
+      "origin": "local_binding",
+      "paragraph": "c05-p05",
+      "source_file": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "source_sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          113,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            1201,
+            1328
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1201,
+            1566
+          ]
+        },
+        "film_frames_30fps": [
+          29496,
+          29623
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-035",
+      "shot_uid": "F0139",
+      "origin": "local_binding",
+      "paragraph": "c05-p05",
+      "source_file": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "source_sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          698
+        ],
+        "source_interval": {
+          "frames": [
+            1348,
+            1566
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            1201,
+            1566
+          ]
+        },
+        "film_frames_30fps": [
+          29863,
+          30081
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-036",
+      "shot_uid": "F0173",
+      "origin": "local_binding",
+      "paragraph": "c05-p06",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          54,
+          110
+        ],
+        "source_interval": {
+          "frames": [
+            10312,
+            10368
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            10312,
+            10368
+          ]
+        },
+        "film_frames_30fps": [
+          30246,
+          30302
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-037",
+      "shot_uid": "F0174",
+      "origin": "local_binding",
+      "paragraph": "c05-p06",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          110,
+          240
+        ],
+        "source_interval": {
+          "frames": [
+            10368,
+            10498
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            10368,
+            10498
+          ]
+        },
+        "film_frames_30fps": [
+          30302,
+          30432
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-038",
+      "shot_uid": "F0175",
+      "origin": "local_binding",
+      "paragraph": "c05-p06",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          480,
+          589
+        ],
+        "source_interval": {
+          "frames": [
+            10519,
+            10628
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            10519,
+            10628
+          ]
+        },
+        "film_frames_30fps": [
+          30672,
+          30781
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-039",
+      "shot_uid": "F0176",
+      "origin": "local_binding",
+      "paragraph": "c05-p06",
+      "source_file": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "source_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          589,
+          720
+        ],
+        "source_interval": {
+          "frames": [
+            10628,
+            10759
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            10628,
+            10759
+          ]
+        },
+        "film_frames_30fps": [
+          30781,
+          30912
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-040",
+      "shot_uid": "F0215",
+      "origin": "local_binding",
+      "paragraph": "c05-p07",
+      "source_file": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+      "source_sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            10,
+            250
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            0,
+            250
+          ]
+        },
+        "film_frames_30fps": [
+          31246,
+          31486
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-041",
+      "shot_uid": "F0220",
+      "origin": "local_binding",
+      "paragraph": "c06-p06",
+      "source_file": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+      "source_sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "location": "/home/administrator/.local/state/narralens-v1-personal-film-001/local-assets/objects/4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          240,
+          480
+        ],
+        "source_interval": {
+          "frames": [
+            174,
+            414
+          ],
+          "unit": "frames of the upstream original file",
+          "upstream_span": [
+            38,
+            602
+          ]
+        },
+        "film_frames_30fps": [
+          36488,
+          36728
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-042",
+      "shot_uid": "UW-042",
+      "origin": "public_window",
+      "paragraph": "c01-p06",
+      "source_file": "3.webm",
+      "source_sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+      "location": "/home/administrator/.cache/narralens-nl012-public/3.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "frames": [
+            150,
+            363
+          ],
+          "pts": [
+            5.0,
+            12.1
+          ],
+          "fps": "30",
+          "unit": "frames of the source file"
+        },
+        "film_frames_30fps": [
+          4531,
+          4744
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-043",
+      "shot_uid": "UW-043",
+      "origin": "public_window",
+      "paragraph": "c06-p01",
+      "source_file": "1.webm",
+      "source_sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+      "location": "/home/administrator/.cache/narralens-nl012-public/1.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "frames": [
+            15,
+            332
+          ],
+          "pts": [
+            0.5,
+            11.067
+          ],
+          "fps": "30",
+          "unit": "frames of the source file"
+        },
+        "film_frames_30fps": [
+          31731,
+          32048
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-044",
+      "shot_uid": "UW-044",
+      "origin": "public_window",
+      "paragraph": "c06-p01",
+      "source_file": "0.webm",
+      "source_sha256": "c4f2925a1b2e9e86d1f7fa80165166568004c9c2ae23703e613739d412106005",
+      "location": "/home/administrator/.cache/narralens-nl012-public/0.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "frames": [
+            150,
+            651
+          ],
+          "pts": [
+            5.005,
+            21.722
+          ],
+          "fps": "30000/1001",
+          "unit": "frames of the source file"
+        },
+        "film_frames_30fps": [
+          32048,
+          32550
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "c4f2925a1b2e9e86d1f7fa80165166568004c9c2ae23703e613739d412106005",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-045",
+      "shot_uid": "UW-045",
+      "origin": "public_window",
+      "paragraph": "c06-p01",
+      "source_file": "2.webm",
+      "source_sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+      "location": "/home/administrator/.cache/narralens-nl012-public/2.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "frames": [
+            6,
+            174
+          ],
+          "pts": [
+            0.207,
+            5.807
+          ],
+          "fps": "30",
+          "unit": "frames of the source file"
+        },
+        "film_frames_30fps": [
+          32550,
+          32718
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-046",
+      "shot_uid": "UW-046",
+      "origin": "workshop_grocery_selected",
+      "paragraph": "c06-p08",
+      "source_file": "workshop",
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "location": "/home/administrator/.cache/narralens-nl012-public/workshop.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            183,
+            186.26666666666668
+          ],
+          "fps": 25,
+          "unit": "seconds of the source file",
+          "filter": "crop=640:360:106:72,fps=30"
+        },
+        "film_frames_30fps": [
+          38389,
+          38487
+        ],
+        "filter": "crop=640:360:106:72,fps=30",
+        "pre_seek_seconds": 183
+      },
+      "file_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 1
+    },
+    {
+      "window_id": "UW-047",
+      "shot_uid": "UW-047",
+      "origin": "workshop_grocery_selected",
+      "paragraph": "c06-p08",
+      "source_file": "workshop",
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "location": "/home/administrator/.cache/narralens-nl012-public/workshop.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            137,
+            143.26666666666668
+          ],
+          "fps": 25,
+          "unit": "seconds of the source file",
+          "filter": "crop=704:396:76:72,fps=30"
+        },
+        "film_frames_30fps": [
+          38487,
+          38675
+        ],
+        "filter": "crop=704:396:76:72,fps=30",
+        "pre_seek_seconds": 137
+      },
+      "file_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 1
+    },
+    {
+      "window_id": "UW-048",
+      "shot_uid": "UW-048",
+      "origin": "workshop_grocery_selected",
+      "paragraph": "c01-p06",
+      "source_file": "workshop",
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "location": "/home/administrator/.cache/narralens-nl012-public/workshop.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            179,
+            181.0
+          ],
+          "fps": 25,
+          "unit": "seconds of the source file",
+          "filter": "crop=704:396:76:72,fps=30"
+        },
+        "film_frames_30fps": [
+          4471,
+          4531
+        ],
+        "filter": "crop=704:396:76:72,fps=30",
+        "pre_seek_seconds": 179
+      },
+      "file_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 1
+    },
+    {
+      "window_id": "UW-049",
+      "shot_uid": "UW-049",
+      "origin": "workshop_grocery_selected",
+      "paragraph": "c03-p08",
+      "source_file": "grocery",
+      "source_sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "location": "/home/administrator/.cache/narralens-nl012-public/grocery.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            13,
+            19.9
+          ],
+          "fps": 24,
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          19518,
+          19725
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 13
+      },
+      "file_sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 1
+    },
+    {
+      "window_id": "UW-050",
+      "shot_uid": "UW-050",
+      "origin": "workshop_grocery_selected",
+      "paragraph": "c04-p05",
+      "source_file": "grocery",
+      "source_sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "location": "/home/administrator/.cache/narralens-nl012-public/grocery.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            97,
+            102.0
+          ],
+          "fps": 24,
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          23965,
+          24115
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 97
+      },
+      "file_sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 1
+    },
+    {
+      "window_id": "UW-051",
+      "shot_uid": "UW-051",
+      "origin": "b1_b5_slot_window",
+      "paragraph": "c02-p05",
+      "source_file": "B1.webm",
+      "source_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "location": "/home/administrator/.cache/narralens-nl012-c2/B1.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          1196,
+          1275
+        ],
+        "source_interval": {
+          "frames": [
+            1196,
+            1275
+          ],
+          "unit": "frames of the upstream original file",
+          "source_fps_recorded": 29.97003
+        },
+        "film_frames_30fps": [
+          9488,
+          9567
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-052",
+      "shot_uid": "UW-052",
+      "origin": "b1_b5_slot_window",
+      "paragraph": "c02-p05",
+      "source_file": "B5.webm",
+      "source_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "location": "/home/administrator/.cache/narralens-nl012-c2/B5.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": [
+          1099,
+          1169
+        ],
+        "source_interval": {
+          "frames": [
+            1099,
+            1169
+          ],
+          "unit": "frames of the upstream original file",
+          "source_fps_recorded": 30.0
+        },
+        "film_frames_30fps": [
+          9870,
+          9940
+        ],
+        "filter": null,
+        "pre_seek_seconds": null
+      },
+      "file_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 2
+    },
+    {
+      "window_id": "UW-TOK-001",
+      "shot_uid": "TOKYO-00",
+      "origin": "tokyo_selected",
+      "paragraph": "c01-p07",
+      "source_file": "tokyo.webm",
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            34.15,
+            36.31666666666666
+          ],
+          "fps": "24000/1001",
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          4922,
+          4987
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 34.15
+      },
+      "file_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-TOK-004",
+      "shot_uid": "TOKYO-03",
+      "origin": "tokyo_selected",
+      "paragraph": "c01-p07",
+      "source_file": "tokyo.webm",
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            281.85,
+            284.85
+          ],
+          "fps": "24000/1001",
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          5147,
+          5237
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 281.85
+      },
+      "file_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-TOK-006",
+      "shot_uid": "TOKYO-05",
+      "origin": "tokyo_selected",
+      "paragraph": "c03-p07",
+      "source_file": "tokyo.webm",
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            296.7,
+            298.8
+          ],
+          "fps": "24000/1001",
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          18275,
+          18338
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 296.7
+      },
+      "file_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-TOK-010",
+      "shot_uid": "TOKYO-09",
+      "origin": "tokyo_selected",
+      "paragraph": "c03-p02",
+      "source_file": "tokyo.webm",
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            274,
+            276.1
+          ],
+          "fps": "24000/1001",
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          13021,
+          13084
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 274
+      },
+      "file_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    },
+    {
+      "window_id": "UW-TOK-018",
+      "shot_uid": "TOKYO-17",
+      "origin": "tokyo_selected",
+      "paragraph": "c06-p04",
+      "source_file": "tokyo.webm",
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "location": "/home/administrator/.cache/narralens-nl012-public/tokyo.webm",
+      "file_exists": true,
+      "readback_parameters": {
+        "local_file_frames": null,
+        "source_interval": {
+          "seconds": [
+            114.8,
+            117.5
+          ],
+          "fps": "24000/1001",
+          "unit": "seconds of the source file",
+          "filter": "fps=30"
+        },
+        "film_frames_30fps": [
+          34901,
+          34982
+        ],
+        "filter": "fps=30",
+        "pre_seek_seconds": 114.8
+      },
+      "file_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "file_sha256_matches_record": true,
+      "fingerprint_frames": 3
+    }
+  ],
+  "similarity_screen": {
+    "status": "NOT_ACCEPTED",
+    "why": [
+      "The pick used for the first, middle and last frame was computed from len(interval), which is the number of fields in the interval record and not its length, so for the local windows the middle and last picks were taken from the wrong frames.",
+      "One window in the 48 block raised an index error and was not sampled.",
+      "MAIN has taken over the exact window review, so this seat stops here and does not patch or re-run."
+    ],
+    "method_attempted": "One ffmpeg per window, single thread, one -vf chain that joined the source filter, the trim and the scale, a select of the first, middle and last frame and -frames:v 3, at 64x36 gray, with a single core affinity, run under tools/run-resource-bounded.py with profile media-inspect and the paging and cache authorizations.",
+    "observed_but_not_trusted": {
+      "pairs_compared": 1592,
+      "exact_duplicate_pairs": 0,
+      "pairs_at_or_below_2_of_255": 0,
+      "closest_pairs": [
+        {
+          "a": "UW-018",
+          "b": "UW-026",
+          "a_uid": "F0088",
+          "b_uid": "F0089",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+          "b_source": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+          "mean_absolute_difference_0_255": 11.6367
+        },
+        {
+          "a": "UW-003",
+          "b": "UW-010",
+          "a_uid": "F0083",
+          "b_uid": "F0085",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+          "b_source": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "mean_absolute_difference_0_255": 14.2637
+        },
+        {
+          "a": "UW-021",
+          "b": "UW-022",
+          "a_uid": "F0147",
+          "b_uid": "F0148",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+          "b_source": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+          "mean_absolute_difference_0_255": 15.849
+        },
+        {
+          "a": "UW-011",
+          "b": "UW-032",
+          "a_uid": "F0086",
+          "b_uid": "F0091",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "b_source": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+          "mean_absolute_difference_0_255": 16.4065
+        },
+        {
+          "a": "UW-008",
+          "b": "UW-010",
+          "a_uid": "F0084",
+          "b_uid": "F0085",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+          "b_source": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "mean_absolute_difference_0_255": 18.3657
+        },
+        {
+          "a": "UW-011",
+          "b": "UW-017",
+          "a_uid": "F0086",
+          "b_uid": "F0087",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "b_source": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+          "mean_absolute_difference_0_255": 19.5126
+        },
+        {
+          "a": "UW-003",
+          "b": "UW-008",
+          "a_uid": "F0083",
+          "b_uid": "F0084",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+          "b_source": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+          "mean_absolute_difference_0_255": 19.691
+        },
+        {
+          "a": "UW-011",
+          "b": "UW-026",
+          "a_uid": "F0086",
+          "b_uid": "F0089",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "b_source": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+          "mean_absolute_difference_0_255": 19.9839
+        },
+        {
+          "a": "UW-011",
+          "b": "UW-018",
+          "a_uid": "F0086",
+          "b_uid": "F0088",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+          "b_source": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+          "mean_absolute_difference_0_255": 20.3082
+        },
+        {
+          "a": "UW-017",
+          "b": "UW-032",
+          "a_uid": "F0087",
+          "b_uid": "F0091",
+          "a_origin": "local_binding",
+          "b_origin": "local_binding",
+          "a_source": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+          "b_source": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+          "mean_absolute_difference_0_255": 21.1534
+        }
+      ],
+      "note": "These numbers come from the mis-picked frames and are recorded only as the trace of the run. They are not evidence of anything and must not be used as a duplicate finding."
+    },
+    "limits_of_the_attempted_method": [
+      "Three frames per window is a coarse fingerprint; a duplicate that differs in the middle of a window can be missed.",
+      "The fingerprint was luma only and 64 wide, so a chroma-only difference or a small subject change can be missed.",
+      "The screen was never a proof of independence, of upstream identity or of suitability."
+    ]
+  },
+  "limits": [
+    "Only the files named by the unified list, the Tokyo list and the two slot records were opened, and only to read bytes and to probe their headers; nothing was written, rendered, derived or downloaded.",
+    "The frame count of each file was read from the container metadata; no file was decoded to count its frames, so the frame counts here are the container counts, not a decode proof.",
+    "A SHA proves which bytes were read, not their rights, their provenance or their independence.",
+    "The similarity screen is not accepted; see the section above.",
+    "The temporary python scripts and every intermediate file stayed under /tmp/nl012-readback; nothing was written into the repository except this file, and no git write was made."
+  ],
+  "files_written": [
+    "docs/execution/nl-012-long-film-performance/V2_READBACK_54.json"
+  ],
+  "windows_readback_note": "Each window row carries its file location, the file sha256 read here, whether that sha equals the sha recorded with the window, and the read-back parameters as recorded in the source lists (the local file frame range, the source seconds with the filter, the public pts and source frames, the slot source frame numbers). The frame fingerprints of the similarity attempt were not retained in this file, because that attempt is not accepted."
+}
