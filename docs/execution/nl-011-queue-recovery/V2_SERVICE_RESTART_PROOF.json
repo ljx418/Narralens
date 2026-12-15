@@ -1,0 +1,115 @@
+{
+  "format": "narralens.nl011.v2-service-restart-proof@1",
+  "state": "MEASURED",
+  "scope": "the scheduling/recovery service on a real SQLite file in a temporary directory",
+  "not_covered": [
+    "the Host's start-up and shutdown",
+    "the outbox delivery fan-out",
+    "the media budget and the renderer",
+    "any production root, old project, PLAN, render, GPU or network"
+  ],
+  "commands": [
+    "node --import tsx docs/execution/nl-011-queue-recovery/v2-service-restart-proof.ts"
+  ],
+  "facts": {
+    "job_id": "job_restart_proof",
+    "project_id": "proj_restart_proof",
+    "owner_interrupted": "proc-A-interrupted",
+    "owner_after_expiry": "proc-B-restart",
+    "lease_ms": 30000,
+    "interrupt": {
+      "kill_accepted": true,
+      "close_code": null,
+      "close_signal": "SIGKILL",
+      "killed_by_signal": true
+    },
+    "database_sha256": "3fc8954b608ac3da9d19308ba6c51826dcc691a19339ee1631f23db177daef55",
+    "database_bytes": 217088
+  },
+  "proofs": [
+    {
+      "step": "the owner took the lease and was killed by SIGKILL without releasing it",
+      "observed": {
+        "proof": "ready",
+        "acquired": true,
+        "lease_owner": "proc-A-interrupted",
+        "lease_expires_at": 1797337123888,
+        "attempt": 1,
+        "kill_accepted": true,
+        "close_code": null,
+        "close_signal": "SIGKILL",
+        "killed_by_signal": true
+      },
+      "passed": true
+    },
+    {
+      "step": "the restart reads the old owner's lease back and may not take it over",
+      "observed": {
+        "proof": "restart",
+        "lease_owner": "proc-A-interrupted",
+        "lease_expires_at": 1797337123888,
+        "state": "running",
+        "attempt": 1,
+        "old_owner_holds_the_lease": true,
+        "takeover_while_live_refused": true,
+        "restart_exit_code": 0,
+        "restart_exit_signal": null
+      },
+      "passed": true
+    },
+    {
+      "step": "the expired lease is reaped, then taken over, and the old owner is refused",
+      "observed": {
+        "expired_leases": [
+          "job_restart_proof"
+        ],
+        "reaped": [
+          {
+            "job_id": "job_restart_proof",
+            "requeued": true,
+            "attention": false
+          }
+        ],
+        "lease_owner_after_the_reap": null,
+        "state_after_the_reap": "queued",
+        "old_owner_still_holds_after_the_reap": false,
+        "taken_over_by_the_new_owner": true,
+        "lease_owner": "proc-B-restart",
+        "attempt": 2,
+        "new_owner_holds_the_lease": true
+      },
+      "passed": true
+    },
+    {
+      "step": "the same operation under the same key replays instead of acting twice",
+      "observed": {
+        "first": {
+          "replayed": false,
+          "response": {
+            "ok": true
+          }
+        },
+        "second": {
+          "replayed": true,
+          "response": {
+            "ok": true
+          }
+        },
+        "rows": 1,
+        "conflict": "IDEMPOTENCY_KEY_CONFLICT"
+      },
+      "passed": true
+    },
+    {
+      "step": "the same committed source is adopted again without failing, and another source under the same snapshot is refused",
+      "observed": {
+        "first_replayed": false,
+        "second_replayed": true,
+        "rows": 1,
+        "conflict": "REVISION_CONFLICT"
+      },
+      "passed": true
+    }
+  ],
+  "verdict": "PASS"
+}

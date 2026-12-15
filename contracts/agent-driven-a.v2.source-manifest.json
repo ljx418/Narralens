@@ -126,7 +126,7 @@
     {
       "path": "src/host/agent-driven/research-template-v2-identity.ts",
       "role": "implementation",
-      "sha256": "5ae787dca39c20f2b6be16278b82dd30e74b058f836610a81e4f96c17e70b370"
+      "sha256": "49369e262fa39c0050424defbee41caa70cf71bab3c72ba6039893886fb09a72"
     },
     {
       "path": "src/host/agent-driven/research-template-v2-schema.ts",
@@ -381,7 +381,7 @@
     {
       "path": "src/host/render/media-process-policy.mjs",
       "role": "implementation",
-      "sha256": "0f66d81d71ffd91a22c894fabd61945f942f90f046aac08b1aae971ac2524c63"
+      "sha256": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d"
     },
     {
       "path": "src/host/render/recipes/datamagic/runtime.generated.ts",
@@ -394,5 +394,5 @@
       "sha256": "4727d1227d54d38414d9c2b5e9c5bedd23bcb6d7548c4896df15bf8a1a4b8575"
     }
   ],
-  "identity_sha256": "3e337a93e6613ef5ac1bdf63ef50c870231e847c69bed168c47393c2051c05c4"
+  "identity_sha256": "ee6cd04f4d2c06874a8e6937e81b60364a06abdb066b23a262fdea4f231b8dd9"
 }

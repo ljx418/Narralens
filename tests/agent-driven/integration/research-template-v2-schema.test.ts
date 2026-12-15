@@ -35,6 +35,7 @@ import {
 } from '../../../src/host/creative/research-plan-v2.js';
 import { canonicalDigest, canonicalJson } from '../../../src/host/creative/digest.js';
 import {
+  V2_PUBLISHED_CURRENT_IDENTITY_DIGEST,
   V2_PUBLISHED_HISTORICAL_IDENTITY_DIGEST,
   V2_SOURCE_IDENTITY_DIGEST,
   fileSystemV2SourceReader,
@@ -673,35 +674,69 @@ it('refuses a receipt that names an identity nobody published', () => {
   }
 });
 
-it('publishes the historical identity with the manifest that was reviewed, and only that one', () => {
+it('publishes the historical identities with the manifests that were reviewed, and only those', () => {
   const published = publishedHistoricalV2SourceIdentities();
-  // Exactly one historical identity is published: the one that was reviewed.
-  expect(published).toHaveLength(1);
+  // Two historical identities are published: the one that was reviewed before, and the
+  // one this release was published with.
+  expect(published).toHaveLength(2);
   expect(published[0]!.digest).toBe(V2_PUBLISHED_HISTORICAL_IDENTITY_DIGEST);
   expect(published[0]!.digest).toBe(
     'aaab316f7308064ab94d3534c185fcd90881550852033236951b10dea35be4e5',
   );
-  // The manifest is not trusted: it is recomputed, and it has to hash to the digest the
-  // entry publishes.
-  const body = {
-    format: published[0]!.manifest.format,
-    version: published[0]!.manifest.version,
-    closure: published[0]!.manifest.closure,
-    files: published[0]!.manifest.files,
-  };
-  expect(v2SourceManifestBodyDigest(body)).toBe(published[0]!.digest);
-  // It covers the same control implementation and the same SQL bytes, which are
-  // unchanged by the implementation that moved on.
-  expect(published[0]!.manifest.files).toHaveLength(77);
-  expect(published[0]!.manifest.files.find((file) => file.role === 'sql')?.sha256).toBe(
-    'f4c91f839f5200aed9deb9c128bdc174e0e57ed0e50d4f9ddc7cacd1f50ce12d',
+  expect(published[1]!.digest).toBe(V2_PUBLISHED_CURRENT_IDENTITY_DIGEST);
+  expect(published[1]!.digest).toBe(
+    '3e337a93e6613ef5ac1bdf63ef50c870231e847c69bed168c47393c2051c05c4',
   );
-  // The published set accepts that digest and nothing else.
+  // The manifests are not trusted: each is recomputed, and it has to hash to the digest
+  // the entry publishes.
+  for (const entry of published) {
+    const body = {
+      format: entry.manifest.format,
+      version: entry.manifest.version,
+      closure: entry.manifest.closure,
+      files: entry.manifest.files,
+    };
+    expect(v2SourceManifestBodyDigest(body)).toBe(entry.digest);
+    // It covers the same control implementation and the same SQL bytes, which are
+    // unchanged by the implementation that moved on.
+    expect(entry.manifest.files).toHaveLength(77);
+    expect(entry.manifest.files.find((file) => file.role === 'sql')?.sha256).toBe(
+      'f4c91f839f5200aed9deb9c128bdc174e0e57ed0e50d4f9ddc7cacd1f50ce12d',
+    );
+  }
+  // The published set accepts those digests and nothing else.
   expect(isPublishedV2SourceIdentity(V2_PUBLISHED_HISTORICAL_IDENTITY_DIGEST)).toBe(true);
+  expect(isPublishedV2SourceIdentity(V2_PUBLISHED_CURRENT_IDENTITY_DIGEST)).toBe(true);
   expect(isPublishedV2SourceIdentity('0'.repeat(64))).toBe(false);
   expect(isPublishedV2SourceIdentity(undefined)).toBe(false);
   expect(isPublishedV2SourceIdentity(null)).toBe(false);
   expect(isPublishedV2SourceIdentity('NOT-A-DIGEST')).toBe(false);
+});
+
+it('a receipt written by the release this tree moved on from still verifies', () => {
+  const store = new RevisionStore();
+  try {
+    store.compose((db) => enableResearchTemplateSchema(db, ':memory:'));
+    store.compose((db) => enableResearchTemplateV2Schema(db, ':memory:'));
+    // A receipt that names the identity of the release that was published before this
+    // one is a receipt of a published implementation, not of an unknown one.
+    stampReceiptIdentity(store, V2_PUBLISHED_CURRENT_IDENTITY_DIGEST);
+    const checks = store.compose((db) =>
+      researchTemplateV2SchemaChecks(db, agentSchemaMigrationSource(), agentSchemaReceiptDdl()),
+    );
+    expect(checks.v2_migration).toBe(true);
+    // The same receipt, with an identity nobody published, is refused.
+    stampReceiptIdentity(store, 'f'.repeat(64));
+    const unknown = store.compose((db) =>
+      researchTemplateV2SchemaChecks(db, agentSchemaMigrationSource(), agentSchemaReceiptDdl()),
+    );
+    expect(unknown.v2_migration).toBe(false);
+    expect(store.compose((db) => verifyResearchTemplateV2Schema(
+      db, agentSchemaMigrationSource(), agentSchemaReceiptDdl(),
+    ))).toBe(false);
+  } finally {
+    store.close();
+  }
 });
 
 it('refuses a tampered source: the current tree still answers strictly to its pin', () => {

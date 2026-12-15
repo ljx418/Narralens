@@ -23,10 +23,12 @@ import {
   computeV2SourceIdentity,
   extraCoveredDependencies,
   fileSystemV2SourceReader,
+  isPublishedV2SourceIdentity,
   localImportEdges,
   localRuntimeImports,
   normalizeV2ImplementationSource,
   parseV2SourceManifest,
+  publishedHistoricalV2SourceIdentities,
   renderV2SourceManifest,
   replaceV2IdentitySlot,
   resolveLocalDependency,
@@ -34,6 +36,9 @@ import {
   uncoveredLocalDependencies,
   verifyV2SourceIdentity,
   v2SourceClosure,
+  V2_PUBLISHED_CURRENT_IDENTITY_DIGEST,
+  V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH,
+  V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256,
   V2_SOURCE_CLOSURE_ENTRIES,
   V2_SOURCE_CLOSURE_SEMANTICS,
   V2_SOURCE_EXCLUDED_DEPENDENCIES,
@@ -1007,4 +1012,41 @@ it('keeps the reviewed receipt DDL bytes frozen', () => {
   expect(sha(source.tableDdl)).toBe(
     '7d25e900e4c119404b1c33e88df9b21827395a8d623da2e1aca129df57c8a4a7',
   );
+});
+
+it('publishes the identity this release moved on from, from an immutable copy that is verified', () => {
+  // The published set carries the identity this tree moved on from, and the manifest
+  // that describes it is the immutable copy of the published document — not a list of
+  // digests that was widened.
+  const published = publishedHistoricalV2SourceIdentities();
+  const entry = published.find(
+    (candidate) => candidate.digest === V2_PUBLISHED_CURRENT_IDENTITY_DIGEST,
+  );
+  expect(entry).toBeDefined();
+  expect(entry!.manifest.identity_sha256).toBe(V2_PUBLISHED_CURRENT_IDENTITY_DIGEST);
+  expect(entry!.manifest.files).toHaveLength(77);
+  // The copy on disk is the document the entry was read from, byte for byte.
+  const copy = fileSystemV2SourceReader.read(V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH)!;
+  expect(sha(copy)).toBe(V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256);
+  const body = {
+    format: entry!.manifest.format,
+    version: entry!.manifest.version,
+    closure: entry!.manifest.closure,
+    files: entry!.manifest.files,
+  };
+  expect(`${JSON.stringify({ ...body, identity_sha256: entry!.manifest.identity_sha256 }, null, 2)}\n`)
+    .toBe(copy);
+  // A copy that was edited is not the published document and is refused.
+  expect(() => publishedHistoricalV2SourceIdentities(readerOver({
+    [V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH]: (text) =>
+      text.replace('"version": 4', '"version": 5'),
+  }))).toThrow(/V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_DRIFT/);
+  // And a copy that is not there is refused as well.
+  expect(() => publishedHistoricalV2SourceIdentities(readerOver({
+    [V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH]: () => null,
+  }))).toThrow(/V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_ABSENT/);
+  // The current pin is the tree's own, and it is not one of the published histories.
+  expect(V2_SOURCE_IDENTITY_DIGEST).not.toBe(V2_PUBLISHED_CURRENT_IDENTITY_DIGEST);
+  expect(isPublishedV2SourceIdentity(V2_SOURCE_IDENTITY_DIGEST)).toBe(true);
+  expect(isPublishedV2SourceIdentity('f'.repeat(64))).toBe(false);
 });

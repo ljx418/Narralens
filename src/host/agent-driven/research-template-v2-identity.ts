@@ -273,7 +273,7 @@ export const V2_SOURCE_IDENTITY_SLOT = '0'.repeat(64);
  *
  * Regenerate it with `tsx tools/build-research-v2-source-identity.ts`.
  */
-export const V2_SOURCE_IDENTITY_DIGEST = '3e337a93e6613ef5ac1bdf63ef50c870231e847c69bed168c47393c2051c05c4';
+export const V2_SOURCE_IDENTITY_DIGEST = 'ee6cd04f4d2c06874a8e6937e81b60364a06abdb066b23a262fdea4f231b8dd9';
 
 /* ------------------------------------------------------------------ the published identity set */
 
@@ -396,6 +396,60 @@ export interface V2PublishedSourceIdentity {
 }
 
 /**
+ * The identity that was the CURRENT pin when this release was published.
+ *
+ * It is a RECORD now, in the same sense as {@link V2_PUBLISHED_HISTORICAL_IDENTITY_DIGEST}:
+ * a database migrated by THAT implementation still verifies after the implementation
+ * moved on. Unlike the older published identity, whose manifest is rendered from the
+ * members recorded in this module, this one's manifest is kept as the very document
+ * that was published - an immutable copy under `contracts/` - and it is accepted only
+ * after that file's bytes hash to the digest recorded here AND the manifest's body is
+ * recomputed to the identity it claims. Accepting a digest is therefore never a matter
+ * of widening a list of digests: a file that was edited, or a manifest that does not
+ * describe itself, is refused.
+ */
+export const V2_PUBLISHED_CURRENT_IDENTITY_DIGEST =
+  '3e337a93e6613ef5ac1bdf63ef50c870231e847c69bed168c47393c2051c05c4';
+
+/** The immutable copy of the published manifest of {@link V2_PUBLISHED_CURRENT_IDENTITY_DIGEST}. */
+export const V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH =
+  'contracts/agent-driven-a.v2.source-manifest.3e337a93.json';
+
+/** The SHA-256 of that immutable copy's bytes. */
+export const V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256 =
+  'd1de058c3ec585f8446717108f4a0678e19d160f7286c517b2ccf65ebb8882db';
+
+/**
+ * The published current identity, read from its immutable manifest and verified.
+ *
+ * The file's bytes are hashed first: a file that was edited is not the published
+ * document and is refused before its contents are believed. Then the manifest is parsed
+ * and its body is recomputed, so the entry exists only when the manifest describes
+ * the identity it publishes.
+ */
+function publishedCurrentV2SourceIdentity(reader: V2SourceReader): V2PublishedSourceIdentity {
+  const text = reader.read(V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH);
+  if (text === null) throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_ABSENT');
+  if (sha256Hex(text) !== V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256) {
+    throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_DRIFT');
+  }
+  const manifest = parseV2SourceManifest(text);
+  if (manifest.identity_sha256 !== V2_PUBLISHED_CURRENT_IDENTITY_DIGEST) {
+    throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_DRIFT');
+  }
+  const body: V2SourceManifestBody = {
+    format: manifest.format,
+    version: manifest.version,
+    closure: manifest.closure,
+    files: manifest.files,
+  };
+  if (v2SourceManifestBodyDigest(body) !== V2_PUBLISHED_CURRENT_IDENTITY_DIGEST) {
+    throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_DRIFT');
+  }
+  return { digest: manifest.identity_sha256, manifest };
+}
+
+/**
  * The published manifest of the historical identity, rendered from the recorded members.
  *
  * It is rendered exactly the way the tool renders the current one, so the two are
@@ -425,14 +479,24 @@ let publishedHistoricalIdentities: readonly V2PublishedSourceIdentity[] | undefi
  * the entry exists only when the recorded manifest hashes to the digest it publishes,
  * and that digest is the one that was reviewed.
  */
-export function publishedHistoricalV2SourceIdentities(): readonly V2PublishedSourceIdentity[] {
-  if (publishedHistoricalIdentities !== undefined) return publishedHistoricalIdentities;
+export function publishedHistoricalV2SourceIdentities(
+  reader: V2SourceReader = fileSystemV2SourceReader,
+): readonly V2PublishedSourceIdentity[] {
+  // The shipped reader is memoised; a caller that brings its own reader gets its own
+  // answer, so a test may ask what the published set looks like when a file is absent.
+  if (reader === fileSystemV2SourceReader && publishedHistoricalIdentities !== undefined) {
+    return publishedHistoricalIdentities;
+  }
   const manifest = parseV2SourceManifest(renderPublishedHistoricalManifest());
   if (manifest.identity_sha256 !== V2_PUBLISHED_HISTORICAL_IDENTITY_DIGEST) {
     throw new Error('V2_PUBLISHED_HISTORICAL_IDENTITY_DRIFT');
   }
-  publishedHistoricalIdentities = [{ digest: manifest.identity_sha256, manifest }];
-  return publishedHistoricalIdentities;
+  const identities: readonly V2PublishedSourceIdentity[] = [
+    { digest: manifest.identity_sha256, manifest },
+    publishedCurrentV2SourceIdentity(reader),
+  ];
+  if (reader === fileSystemV2SourceReader) publishedHistoricalIdentities = identities;
+  return identities;
 }
 
 /**
