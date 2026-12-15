@@ -78,7 +78,8 @@ function withFrozenResearchBriefBound(schema: SchemaFile): SchemaFile {
   };
   const brief = copy.$defs['ResearchBrief'];
   const local = brief?.properties?.['local_asset_ids'];
-  if (local) local.maxItems = RESEARCH_BRIEF_LOCAL_ASSET_IDS_FROZEN_MAX_ITEMS;
+  expect(local?.maxItems, 'NL-012 reviewed capacity before historical comparison').toBe(RESEARCH_BRIEF_LOCAL_ASSET_IDS_MAX_ITEMS);
+  local!.maxItems = RESEARCH_BRIEF_LOCAL_ASSET_IDS_FROZEN_MAX_ITEMS;
   return copy as unknown as SchemaFile;
 }
 

@@ -41,9 +41,22 @@ if(process.argv.length>2){
  assert.equal(inventory.candidates.length,127)
  assert.equal(videos.length,126)
  assert.equal(master.media.kind,'audio')
+ // Registry rejects query strings. Use a canonical page for navigation and
+ // keep the exact version of every contributing source in the attribution.
+ for(const v of videos){
+   assert.ok(v.sources.length)
+   for(const src of v.sources){
+     const url=new URL(src.page)
+     assert.equal(url.origin,'https://commons.wikimedia.org')
+     assert.ok(decodeURIComponent(url.pathname).startsWith('/wiki/File:'))
+     assert.ok(!url.search && !url.hash && !url.username && !url.password)
+     assert.equal(src.permalink,'https://commons.wikimedia.org/w/index.php?oldid='+src.revision)
+     assert.ok(v.source_label.includes(src.credit_line) && src.credit_line.includes(src.permalink))
+   }
+ }
  const declarations=videos.map(v=>({
    key:v.shot_id,sha256:v.sha256,path:v.absolute_path,
-   source:{kind:'licensed',label:v.source_label,uri:v.sources[0].permalink??null},
+   source:{kind:'licensed',label:v.source_label,uri:v.sources[0].page},
    license:v.license,recording_origin:v.recording_origin,
  }))
  for(const s of stages){
