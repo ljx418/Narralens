@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": "MAIN_DOCS_ONLY_NO_PRODUCT_WRITER",
-  "current_task": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
+  "current_task": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。NL-012 等待补源范围确认。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md; docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/design/narralens-creative-system/development-overview.html",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
@@ -14,7 +14,7 @@
   "implementation_head": "3e09f36f36ed354618ff129265a44a3c34118922",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
+  "next_gate": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。NL-012 等待补源范围确认。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
-  "current_work_package": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
+  "current_work_package": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。NL-012 等待补源范围确认。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
-  "current_review": "R2 离线主目录 83/83 匹配。预检单测拒绝替换入口，但账本在预检失败后仍执行入口，最终返回 0。",
+  "current_review": "R2 离线主目录 83/83 匹配。原账本未中止。修订中间版离线实测，正常替身流程返回 0，旧回执、同目录异名入口、入口修改分别返回 2、2、1，三个反例均未进入后续步骤。整套测试期间文件变化，待交回固定版本复测。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
+  "current_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -220,7 +220,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T16:09:12+08:00",
+  "updated_at": "2026-12-15T16:13:33+08:00",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -232,7 +232,7 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "R2 离线主目录 83/83 匹配。预检单测拒绝替换入口，但账本在预检失败后仍执行入口，最终返回 0。",
+    "observation": "R2 离线主目录 83/83 匹配。原账本未中止。修订中间版离线实测，正常替身流程返回 0，旧回执、同目录异名入口、入口修改分别返回 2、2、1，三个反例均未进入后续步骤。整套测试期间文件变化，待交回固定版本复测。",
     "source": "0ed38512c8e1119d5f6b05cc3b694e6ffcc2db94",
     "freeze": "docs/process/V2_NL011_MAIN_FREEZE_R1.json",
     "run": "run_3ebef0e3f36e",
@@ -313,5 +313,6 @@
     "candidate_only": true,
     "preview": "docs/process/V2_ACCEPTANCE_PREVIEW.html"
   },
-  "nl011_activation_review": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md"
+  "nl011_activation_review": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md",
+  "nl012_cut_review": "docs/execution/nl-012-long-film-performance/V2_TAKE_CUT_REVIEW.json"
 }

@@ -419,7 +419,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
+  "current_task": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。NL-012 等待补源范围确认。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -793,20 +793,20 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
+  "current_work_package": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。NL-012 等待补源范围确认。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。逐项验证运行资格、真实工具身份和 H5 消费。",
+      "scope": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。逐项验证运行资格、真实工具身份和 H5 消费。",
       "exit": "满足原有前置与授权后按合同执行 PLAN、冻结、EXECUTE、H5 和 Route B 恢复，分别留存真实回执。当前未放行。"
     },
     {
       "name": "NL-012",
       "owner": "B / A",
       "components": "C03 C04 C11",
-      "scope": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。先补第六、三、四章。",
+      "scope": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。先补第六、三、四章。",
       "exit": "NL-011 通过后串行验证 100+ 独立镜头，记录耗时、内存、磁盘峰值、中断恢复和重导出。"
     },
     {
@@ -905,13 +905,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "ClaudeCode A 修复预检失败后的执行控制。MAIN 验证入口未调用、账本非零、无后继回执，随后重冻并交独审。NL-012 等待补源范围确认。",
+  "next_gate": "ClaudeCode A 收口 R2。MAIN 收回执后在固定字节上复测，核对 R7 执行约束并交独审。NL-012 等待补源范围确认。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
+  "current_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T16:09:12+08:00",
-  "current_review": "R2 离线主目录 83/83 匹配。预检单测拒绝替换入口，但账本在预检失败后仍执行入口，最终返回 0。",
+  "updated_at": "2026-12-15T16:13:33+08:00",
+  "current_review": "R2 离线主目录 83/83 匹配。原账本未中止。修订中间版离线实测，正常替身流程返回 0，旧回执、同目录异名入口、入口修改分别返回 2、2、1，三个反例均未进入后续步骤。整套测试期间文件变化，待交回固定版本复测。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -948,14 +948,14 @@
       ],
       "status": "READINESS_OPEN / H5_NO_GO / ROUTE_B_NOT_RUN",
       "observed_at": "2026-12-15T16:09:12+08:00",
-      "observed": "R2 离线主目录 83/83 匹配。预检单测拒绝替换入口，但账本在预检失败后仍执行入口，最终返回 0。",
-      "gap": "账本测试仍从已移除的 main-integration 读文件，SRC-00 没有回执。checkout 83 项中 offline-guard.test.ts 和 m4a/harness.ts 两个摘要因 3e09f36 改动失配，二者均不在 CAND/PREP。需更新受审来源、模板及入口绑定，复测后重新独审。PREP 必须显式传入 NL011_VENDOR_ROOT 指向主目录 vendor/openfilm。 剩余运行项见资格依赖表、renderer tool.version 与 H5 执行期消费。",
+      "observed": "R2 离线主目录 83/83 匹配。原账本未中止。修订中间版离线实测，正常替身流程返回 0，旧回执、同目录异名入口、入口修改分别返回 2、2、1，三个反例均未进入后续步骤。整套测试期间文件变化，待交回固定版本复测。",
+      "gap": "R2 主目录离线核对 83/83。尚需复验账本预检失败后中止、重冻和独审。PREP 需显式传入 NL011_VENDOR_ROOT，实际工具身份、H5 消费及恢复仍未验证。",
       "impact": "不得进入 H5、Route B、PLAN/runtime freeze/EXECUTE 或 Host 写操作；NL-012实际长片性能验证和NL-014封板依赖该门稳定。",
       "owner": "MAIN 复核，ClaudeCode A ctx_6063082a5f86 修复。",
       "unblock": "同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
       "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
       "evidence": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md",
-      "independent_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。",
+      "independent_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
       "disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
     },
     {
@@ -986,14 +986,14 @@
         "C11"
       ],
       "status": "INVENTORY_CHECKED / RUNTIME_NOT_RUN",
-      "observed_at": "2026-12-15T15:57:55+08:00",
-      "observed": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。",
-      "gap": "逐章缺口 5、9、13、11、3、18。B1/B5 缺上游帧，TrainingWome 仍需过门。新增下载范围待确认，性能与恢复尚未运行。",
+      "observed_at": "2026-12-15T16:13:33+08:00",
+      "observed": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
+      "gap": "保守逐章补源 10、9、14、11、3、18。B1/B5 缺上游帧，TrainingWome 仍需过门。新增下载范围待确认，性能与恢复尚未运行。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "B 负责盘点，MAIN 核验并分配，A 待运行授权。",
       "unblock": "冻结目标片段和权限清单；每镜有唯一ID、时间范围、来源/rights、逐帧检查回执；达到合同覆盖要求；之后在获准资源窗口跑100+镜头的真实性能和故障恢复，再复核日志。",
       "expected_answer": "镜头表：shot_id、章节/旁白 claim、素材路径与 SHA、in/out 时间码、rights/provenance、B1/B5帧核验结果、采用状态；性能回执含源码/素材 SHA、命令、工具版本、峰值内存/磁盘、耗时、故障注入及恢复/重导出结果。",
-      "evidence": "docs/execution/nl-012-long-film-performance/V2_TAKE_INVENTORY_R1.md",
+      "evidence": "docs/execution/nl-012-long-film-performance/V2_TAKE_CUT_REVIEW.json",
       "independent_work": "并行清点已有素材与时间码、权利、旁白映射和 B1/B5 帧证据。47 为下界，距目标 103 差 56，先去重再判断新增需求。"
     },
     {
