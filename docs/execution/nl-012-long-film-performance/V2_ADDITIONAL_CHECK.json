@@ -1,0 +1,303 @@
+{
+  "time": "2026-12-15T23:52:49+08:00",
+  "scope": "仅复核离线排期。全片逐窗核对段落、帧连续、来源摘要字段、裁切、偏移界限及相邻 UID。未逐帧渲染或确认语义、许可与独立性。",
+  "inputs": {
+    "V2_ADDITIONAL_WINDOWS.json": "5c5428487bd279b90b123d9178159272457aa0ba744a074cd7e83fd3939b42a3",
+    "plan-v2-backgrounds.py": "21e3fde4c6f0e3f8562b52351f1e519004b72c9b2996b9c0c59d7c2ea037648d",
+    "fullfilm-source-map.json": "1997ba7a154634e7f5fcdf050fd263bdb2c5ec0141bfc17f57ef0c121fd48d2d"
+  },
+  "frames": 39095,
+  "slices": 298,
+  "reuse": 183,
+  "max_reuse": 4,
+  "min_frames": 28,
+  "under_24": 0,
+  "same_file_adjacent": 74,
+  "cross_chapter_reuse": 0,
+  "additional_shots": 0,
+  "paragraphs": [
+    {
+      "id": "c01-p01",
+      "bound": 285,
+      "reuse": 720
+    },
+    {
+      "id": "c01-p02",
+      "bound": 218,
+      "reuse": 480
+    },
+    {
+      "id": "c01-p03",
+      "bound": 673,
+      "reuse": 437
+    },
+    {
+      "id": "c01-p04",
+      "bound": 142,
+      "reuse": 725
+    },
+    {
+      "id": "c01-p05",
+      "bound": 258,
+      "reuse": 533
+    },
+    {
+      "id": "c01-p06",
+      "bound": 330,
+      "reuse": 121
+    },
+    {
+      "id": "c01-p07",
+      "bound": 219,
+      "reuse": 96
+    },
+    {
+      "id": "c02-p01",
+      "bound": 530,
+      "reuse": 413
+    },
+    {
+      "id": "c02-p02",
+      "bound": 448,
+      "reuse": 464
+    },
+    {
+      "id": "c02-p03",
+      "bound": 482,
+      "reuse": 660
+    },
+    {
+      "id": "c02-p04",
+      "bound": 240,
+      "reuse": 613
+    },
+    {
+      "id": "c02-p05",
+      "bound": 389,
+      "reuse": 584
+    },
+    {
+      "id": "c02-p06",
+      "bound": 154,
+      "reuse": 787
+    },
+    {
+      "id": "c02-p07",
+      "bound": 403,
+      "reuse": 480
+    },
+    {
+      "id": "c03-p01",
+      "bound": 370,
+      "reuse": 649
+    },
+    {
+      "id": "c03-p02",
+      "bound": 63,
+      "reuse": 1078
+    },
+    {
+      "id": "c03-p03",
+      "bound": 347,
+      "reuse": 800
+    },
+    {
+      "id": "c03-p04",
+      "bound": 304,
+      "reuse": 846
+    },
+    {
+      "id": "c03-p05",
+      "bound": 351,
+      "reuse": 720
+    },
+    {
+      "id": "c03-p06",
+      "bound": 697,
+      "reuse": 166
+    },
+    {
+      "id": "c03-p07",
+      "bound": 376,
+      "reuse": 503
+    },
+    {
+      "id": "c03-p08",
+      "bound": 442,
+      "reuse": 275
+    },
+    {
+      "id": "c04-p01",
+      "bound": 300,
+      "reuse": 579
+    },
+    {
+      "id": "c04-p02",
+      "bound": 449,
+      "reuse": 484
+    },
+    {
+      "id": "c04-p03",
+      "bound": 105,
+      "reuse": 996
+    },
+    {
+      "id": "c04-p04",
+      "bound": 240,
+      "reuse": 709
+    },
+    {
+      "id": "c04-p05",
+      "bound": 466,
+      "reuse": 434
+    },
+    {
+      "id": "c04-p06",
+      "bound": 501,
+      "reuse": 461
+    },
+    {
+      "id": "c05-p01",
+      "bound": 480,
+      "reuse": 442
+    },
+    {
+      "id": "c05-p02",
+      "bound": 662,
+      "reuse": 298
+    },
+    {
+      "id": "c05-p03",
+      "bound": 586,
+      "reuse": 329
+    },
+    {
+      "id": "c05-p04",
+      "bound": 480,
+      "reuse": 511
+    },
+    {
+      "id": "c05-p05",
+      "bound": 435,
+      "reuse": 374
+    },
+    {
+      "id": "c05-p06",
+      "bound": 426,
+      "reuse": 388
+    },
+    {
+      "id": "c05-p07",
+      "bound": 360,
+      "reuse": 365
+    },
+    {
+      "id": "c06-p01",
+      "bound": 987,
+      "reuse": 0
+    },
+    {
+      "id": "c06-p02",
+      "bound": 336,
+      "reuse": 520
+    },
+    {
+      "id": "c06-p03",
+      "bound": 185,
+      "reuse": 698
+    },
+    {
+      "id": "c06-p04",
+      "bound": 165,
+      "reuse": 721
+    },
+    {
+      "id": "c06-p05",
+      "bound": 165,
+      "reuse": 740
+    },
+    {
+      "id": "c06-p06",
+      "bound": 240,
+      "reuse": 713
+    },
+    {
+      "id": "c06-p07",
+      "bound": 305,
+      "reuse": 690
+    },
+    {
+      "id": "c06-p08",
+      "bound": 469,
+      "reuse": 430
+    }
+  ],
+  "self_test": {
+    "cases": [
+      {
+        "case": "OVERLAP",
+        "target_paragraph": "c01-p01",
+        "expected_code": "OVERLAP",
+        "detected": true,
+        "codes_seen": [
+          "OVERLAP"
+        ],
+        "passes": true
+      },
+      {
+        "case": "GAP",
+        "target_paragraph": "c01-p01",
+        "expected_code": "GAP",
+        "detected": true,
+        "codes_seen": [
+          "GAP"
+        ],
+        "passes": true
+      },
+      {
+        "case": "OUT_OF_PARAGRAPH",
+        "target_paragraph": "c01-p01",
+        "expected_code": "OUT_OF_PARAGRAPH",
+        "detected": true,
+        "codes_seen": [
+          "OUT_OF_PARAGRAPH",
+          "OVERLAP",
+          "PARAGRAPH_NOT_FULLY_COVERED"
+        ],
+        "passes": true
+      },
+      {
+        "case": "ADJACENT_SAME_UID",
+        "target_paragraph": "c01-p01",
+        "expected_code": "ADJACENT_SAME_UID",
+        "detected": true,
+        "codes_seen": [
+          "ADJACENT_SAME_UID"
+        ],
+        "passes": true
+      },
+      {
+        "case": "REUSE_COUNTED_AS_NEW_SHOT",
+        "target_paragraph": "c01-p01",
+        "expected_code": "REUSE_COUNTED_AS_NEW_SHOT",
+        "detected": true,
+        "codes_seen": [
+          "REUSE_COUNTED_AS_NEW_SHOT"
+        ],
+        "passes": true
+      },
+      {
+        "case": "REUSE_WITHOUT_PROVENANCE",
+        "target_paragraph": "c01-p01",
+        "expected_code": "REUSE_WITHOUT_PROVENANCE",
+        "detected": true,
+        "codes_seen": [
+          "REUSE_WITHOUT_PROVENANCE"
+        ],
+        "passes": true
+      }
+    ],
+    "all_counterexamples_detected": true,
+    "note": "每个反例都必须被门禁抓到，否则门禁视为无效。"
+  }
+}
