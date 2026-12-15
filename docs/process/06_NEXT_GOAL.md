@@ -12,11 +12,11 @@
 
 W-0 离线临时目录试验完成，合成标识只作探针。21 项环境、21 项工具符合预期，错误摘要、错误 cwd、非空目录均返回 125。Orca worker-show --full 的 dispatchedAt 是派发时刻，不能替代原始窗口启动时间。待独审后用受控启动器记录实际启动事件。
 
-[R2 MAIN 冻结](V2_NL011_MAIN_FREEZE_R2.json) · [R2 独审](V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md) · [分段对照](V2_NL011_R2_GATE_MAPPING.md) · 未授权运行。
+[R2 MAIN 冻结](V2_NL011_MAIN_FREEZE_R2.json) · [R2 独审](V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md) · [分段对照](V2_NL011_R2_GATE_MAPPING.md) · [G-02](V2_NL011_G02_INDEPENDENT_DECISION.md) · [A-1](V2_NL011_A1_RECEIPT.json) · [仅授权 A-2](V2_NL011_A2_MAPPING.md)。本轮保持同一 EVID，不重复已运行 ID。
 
 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 [本机预验入口](V2_ACCEPTANCE_PREVIEW.html)。下一次只补同候选运行证据。
 
-NL-011 R1 独审未通过。21 项冻结字节相符，SRC-00 因两项摘要失配返回 1，N-GATE 正确阻止下游。[独审证据](V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md)。R2 入口独审附条件通过，13 项包内文件、5 项依赖、83 项来源和 50 条边核对一致，38 项离线测试通过。G-02 未签，正式窗口未运行。独审核对分段停止规则与旧 28 项替代关系并裁定 G-02。通过后 MAIN 签发预算及 A-1 观察授权。NL-012 复核 TrainingWome 历史类比窗口，未授权下载。NL-012 按 65 镜补源排程核对权利和缺源，未确认传输范围前不下载。
+NL-011 R1 独审未通过。21 项冻结字节相符，SRC-00 因两项摘要失配返回 1，N-GATE 正确阻止下游。[独审证据](V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md)。G-02 技术独审及 A-1 只读观察通过。真实 checkout 83 项，快照 757 路径，21 项环境和 21 项工具，两个生产根 4,833 文件。未签 H5。A-2 隔离构建、实际根与依赖对账，N-GATE 后交 MAIN 重冻及独审。NL-012 历史片段 15 段摘要一致，视觉复核中断，未新增计数或下载。NL-012 按 65 镜补源排程核对权利和缺源，未确认传输范围前不下载。
 
 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。见 [初验准备与分配](V2_ACCEPTANCE_PREVIEW.html) 和 [12 项处置](V2_NL011_EXECUTION_DEPENDENCIES_R1.md)。
 
