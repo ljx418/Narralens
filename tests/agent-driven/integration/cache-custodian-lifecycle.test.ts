@@ -89,7 +89,7 @@ const REVIEWED_FIXTURE_SHA256 =
  * It is still an EXPLICIT constant: the wrapper never signs its own bytes.
  */
 const REVIEWED_CUSTODIAN_SHA256 =
-  "40947936b36f94ea53b00ecf4f851c528484cea457f1ed4fef7aa031bba896a9";
+  "137cb4c5bd40bc9f95cd99b5173626b183490576e70deb901623a2430b8c8b7e";
 /** The custodian of a draw. */
 const CUSTODIAN_PATH = fileURLToPath(
   new URL("../../../src/adapters/openfilm/cache-process-custodian.py", import.meta.url));

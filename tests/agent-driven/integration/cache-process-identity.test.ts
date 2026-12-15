@@ -4,6 +4,7 @@ import { EventEmitter } from "node:events";
 import { rmSync } from "node:fs";
 import {
   CACHE_PROCESS_PROTOCOL,
+  CACHE_DRAW_LIMITS,
   CacheChannelDecoder,
   CacheDeadline,
   CacheDrawError,
@@ -1065,6 +1066,31 @@ describe("the receipt of the version 2 of this protocol", () => {
       index: 1, count: 2, items, items_digest: itemsDigest(items),
       protocol: CACHE_PROCESS_PROTOCOL, draw_id: "draw-2", ticket_digest: "ticket-1",
     })).toMatch(/another draw/);
+  });
+
+  it("leaves time to receive the receipt after the custodian finishes cleanup", () => {
+    const { finalizeMs, termGraceMs, killConfirmMs } = CACHE_DRAW_LIMITS;
+    expect(finalizeMs).toBeGreaterThan(termGraceMs + 2 * killConfirmMs + 15_000);
+  });
+
+  it("checks Linux wait signals without changing the signed receipt bytes", () => {
+    for (const signal of [15, 64, "SIGTERM", 0, -1, 65, 1.5, "15", null]) {
+      const items = [{ t: "w", v: {
+        pid: 201, status: { kind: "signaled", signal }, order: 1, category: "adopted",
+        epoch: { pid: 201, ppid: 100, pgid: 200, sid: 200, start_ticks: "21" },
+      } }];
+      const accumulator = new CacheReceiptAccumulator();
+      const result = accumulator.take({
+        index: 0, count: 1, items, items_digest: itemsDigest(items),
+        protocol: CACHE_PROCESS_PROTOCOL, draw_id: "draw-1", ticket_digest: "ticket-1",
+      });
+      if (signal === 15 || signal === 64 || signal === "SIGTERM") {
+        expect(result).toBeNull();
+        expect(accumulator.state().waits_digest).toBe(itemsDigest(items));
+      } else {
+        expect(result).toMatch(/legal terminal fact/);
+      }
+    }
   });
 
   it("refuses a wait that is not a TERMINAL one", () => {

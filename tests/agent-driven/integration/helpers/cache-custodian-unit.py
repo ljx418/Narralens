@@ -985,8 +985,8 @@ class TheRealAdapter(_RawEdgeGuardedCase):
         """What the hard signal really did. The default: nothing."""
 
     def _waitid(self, which, pid, options):
-        # The worker has not exited yet: waitid with WNOWAIT returns None.
-        return None
+        # WNOWAIT must see the same exit as waitpid without consuming it.
+        return object() if self.worker_reapable else None
 
     def _waitpid(self, pid, options):
         self.calls.append(pid)
@@ -1069,6 +1069,7 @@ class TheRealAdapter(_RawEdgeGuardedCase):
         self._install()
         result = self.instance._settle_domain()
         self.assertTrue(result["ok"], result)
+        self.assertTrue(self.instance.anchor_held)
         # The hard signal really went to the group of the worker.
         self.assertIn(("group", 200, signal.SIGKILL), self.signals)
         # The grandchild was reaped BEFORE the worker.
@@ -1447,7 +1448,7 @@ class TheRecoveryOfAnUnknownDomain(_RawEdgeGuardedCase):
         return (0, 0)
 
     def _waitid(self, which, pid, options):
-        return None
+        return object() if pid == 200 and pid not in self.reaped else None
 
     def _signal_group(self, pgid: int, number: int) -> str:
         self.signals.append(("group", pgid, number))
@@ -1613,7 +1614,7 @@ class TheUnknownIdentityOfTheWorker(_RawEdgeGuardedCase):
         return (0, 0)
 
     def _waitid(self, which, pid, options):
-        return None
+        return object() if self.killed else None
 
     def _signal_group(self, pgid: int, number: int) -> str:
         self.signals.append(("group", pgid, number))
@@ -1980,7 +1981,10 @@ class TheRevokedAuthorityStillProvesTheDomain(_RawEdgeGuardedCase):
         self.identities[200] = (_identity(200, state="Z", start_ticks=100), "known")
 
     def _waitid(self, which, pid, options):
-        return None
+        identity, state = self.identities.get(pid, (None, "gone"))
+        if state == "gone":
+            raise ChildProcessError()
+        return object() if identity and identity.get("state") == "Z" else None
 
     def _waitpid(self, pid, options):
         if pid == -1:

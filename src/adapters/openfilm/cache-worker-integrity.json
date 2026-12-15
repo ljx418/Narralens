@@ -1,11 +1,11 @@
 {
   "kind": "narralens.openfilm_cache_worker_integrity@1.0",
   "host_modules": {
-    "src/adapters/openfilm/cache-process-custodian.py": "d7eee942d3fb2acf1db12bca4ce32568e3038a1ef03e3efebed222eda6dd55c4",
-    "src/adapters/openfilm/cache-process-supervisor.ts": "3396945546985a334bd99520c97d403eb853fdd0c4a01ff4359b4ac97d414eed",
+    "src/adapters/openfilm/cache-process-custodian.py": "137cb4c5bd40bc9f95cd99b5173626b183490576e70deb901623a2430b8c8b7e",
+    "src/adapters/openfilm/cache-process-supervisor.ts": "7e9109a5a30d95ac6e0a0617a029f1363dfac8a7795b35a48b59abe090b0872b",
     "src/adapters/openfilm/cache-worker-policy.mjs": "0d2b2b38eea9922b0348ae2dbbbfbe1c2bc7715fc923879776696110015b1214",
     "src/adapters/openfilm/openfilm-cache-worker.mjs": "579a484bea740d768f7b183b46de85775446a3b0f8ea62ab7927d7e026d5b089",
-    "src/host/render/media-process-policy.mjs": "3d448ff79c497ee5e123f6931c554a716bc033088e05e701e1de42e48ae995bc",
+    "src/host/render/media-process-policy.mjs": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d",
     "src/host/render/openfilm-guard-rules.mjs": "8ff1f73170dc0fd8414fb8fc8015416ac9e8522d0d7d092b903782f657c90c0a",
     "src/host/render/openfilm-offline-hooks.mjs": "1f73d6b61741062d8b2419323174743ea42ffc93ae282a08cab6f97fe1a7f1ee",
     "src/host/render/openfilm-offline-wrapper.mjs": "3da8a0b3a817d80bc9fad8be3d92f022b638c6919e4c959b9a5d895b62a08d30"
@@ -23,7 +23,7 @@
     "node_exec_path": "/usr/bin/node",
     "python": {
       "executable": "/usr/bin/python3.12",
-      "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410",
       "version": "3.12.3"
     }
   },

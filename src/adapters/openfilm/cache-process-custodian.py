@@ -2441,6 +2441,18 @@ class Custodian:
         """
         deadline = time.monotonic() + KILL_CONFIRM_SECONDS
         while True:
+            # The worker can exit between the last census and this wait.
+            # Observe its unreaped epoch with WNOWAIT before consuming it.
+            authority = self._wait_authority()
+            if authority == "running":
+                if time.monotonic() >= deadline:
+                    return None, True
+                time.sleep(POLL_SECONDS)
+                continue
+            if authority == "reaped":
+                return None, False
+            if authority != "exited":
+                return None, True
             try:
                 reaped, status = os.waitpid(self.worker_pid, os.WNOHANG)
             except ChildProcessError:

@@ -387,8 +387,9 @@ export const CACHE_DRAW_LIMITS = Object.freeze({
   readyMs: 30_000,
   /** The whole draw once it was told to go, including the complete candidate. */
   outerMs: 60_000,
-  /** The closing of the worker, counted from the candidate. */
-  finalizeMs: 3_000,
+  // One deadline for TERM grace, kill confirmation, worker wait and receipt
+  // flush (3 + 15 + 15 + 15 seconds), including the final Host observation.
+  finalizeMs: 50_000,
   /** How long the group may take to answer the polite signal. */
   termGraceMs: 3_000,
   /** How long the confirmation of a hard kill may take. */
@@ -1023,7 +1024,11 @@ export class CacheReceiptAccumulator {
       if (typeof code !== "number" || !Number.isInteger(code)) return null;
     } else {
       const signal = statusRecord.signal;
-      if (typeof signal !== "string" || !/^[A-Z]+$/u.test(signal)) return null;
+      // The Linux custodian writes os.WTERMSIG as a number. Keep that wire
+      // value intact for digest verification, alongside existing named signals.
+      const numeric = typeof signal === "number" && Number.isInteger(signal)
+        && signal >= 1 && signal <= 64;
+      if (!numeric && (typeof signal !== "string" || !/^[A-Z]+$/u.test(signal))) return null;
     }
     return { pid, kind, epoch: this.#readEpoch(record.epoch), order, category };
   }
