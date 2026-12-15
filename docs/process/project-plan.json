@@ -419,7 +419,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
+  "current_task": "实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -793,13 +793,13 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
+  "current_work_package": "实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。保留工具身份、执行期消费及恢复验证。",
+      "scope": "实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。保留工具身份、执行期消费及恢复验证。",
       "exit": "满足原有前置与授权后按合同执行 PLAN、冻结、EXECUTE、H5 和 Route B 恢复，分别留存真实回执。当前未放行。"
     },
     {
@@ -905,13 +905,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
+  "next_gate": "实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "第二窗口通过 C-6b 和 N-13。SRC-01 返回 0 后，启动器处理摘要触发类型错误。原窗已收尾，SRC-02、N-GATE 未运行。 暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "第二窗口 SRC-01 后停止。离线三根回放及从空目录开始的顺序模拟通过。已定位 PLAN 路径与 Node 警告冲突，真实 A-2 尚未通过。 实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T17:20:32+08:00",
-  "current_review": "第二窗口通过 C-6b 和 N-13。SRC-01 返回 0 后，启动器处理摘要触发类型错误。原窗已收尾，SRC-02、N-GATE 未运行。",
+  "updated_at": "2026-12-15T17:31:34+08:00",
+  "current_review": "第二窗口 SRC-01 后停止。离线三根回放及从空目录开始的顺序模拟通过。已定位 PLAN 路径与 Node 警告冲突，真实 A-2 尚未通过。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -947,14 +947,14 @@
         "C11"
       ],
       "status": "READINESS_OPEN / H5_NO_GO / ROUTE_B_NOT_RUN",
-      "observed_at": "2026-12-15T17:20:32+08:00",
-      "observed": "第二窗口通过 C-6b 和 N-13。SRC-01 返回 0 后，启动器处理摘要触发类型错误。原窗已收尾，SRC-02、N-GATE 未运行。",
-      "gap": "暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。真实 renderer 版本、执行消费及拒绝、PLAN、路线 B、H5 待验证。",
+      "observed_at": "2026-12-15T17:31:34+08:00",
+      "observed": "第二窗口 SRC-01 后停止。离线三根回放及从空目录开始的顺序模拟通过。已定位 PLAN 路径与 Node 警告冲突，真实 A-2 尚未通过。",
+      "gap": "实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。真实 renderer 版本、执行消费及拒绝、PLAN、路线 B、H5 待验证。",
       "impact": "不得进入 H5、Route B、PLAN/runtime freeze/EXECUTE 或 Host 写操作；NL-012实际长片性能验证和NL-014封板依赖该门稳定。",
-      "owner": "MAIN 和 ClaudeCode ctx_f10e6f6aa2ce",
-      "unblock": "暂停真实试跑，先用实际输出重放完整判断和失败分支，复核增量后再签发。同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
+      "owner": "MAIN 与实施席 ctx_f10e6f6aa2ce",
+      "unblock": "实施席释放后，复用独审席审查增量和启动器。通过后 MAIN 新签 A-1，保留原终端，再按实测单签 A-2。同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
       "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
-      "evidence": "docs/process/V2_NL011_SECOND_STOP.md",
+      "evidence": "docs/process/V2_NL011_REPLAY_DELTA.md",
       "independent_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
       "disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
     },

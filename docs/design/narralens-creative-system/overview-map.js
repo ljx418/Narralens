@@ -17,9 +17,9 @@ const dependencies = [
 ];
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构、公共合同、阶段计划及状态。集中集成与放行。'},
-  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 离线重放 ctx_f10e6f6aa2ce',text:'SRC-01 后停止，复核全部输出判断。'},
+  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 离线回放 ctx_f10e6f6aa2ce · 待收尾',text:'模拟通过，等待新窗口。'},
   {name:'B',anchors:['C03','C04','C11'],state:'ClaudeCode · B 已关，MAIN 接手抽检 15 段',text:'NL-012 现有素材、权利、镜头覆盖。'},
-  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'增量独审结束',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，第二窗口增量附条件通过。'},
+  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'回放独审待派发',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，复核执行顺序和路径修订。'},
   {name:'创作者',anchors:['C02','C12'],state:'V2 初验与最终验收均未开始',text:'决定关键内容与授权，验收完整产物及局部改动。'}
 ];
 let domain = '';
