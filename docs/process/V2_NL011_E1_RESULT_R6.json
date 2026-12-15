@@ -1,0 +1,385 @@
+{
+  "owner": "Codex MAIN",
+  "head": "8fb36490e1721ca08c75691cb1ac602f180454b5",
+  "status": "A6 reviewed · isolated diagnostics only",
+  "media_check": {
+    "identity": {
+      "artifact_sha256": "d214d8981445cd3a32a3e3bf99f95eb81b3897cf8352b5af0a7e0da7e3c80e92",
+      "tools": [
+        {
+          "binary_path": "/home/administrator/.cache/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell",
+          "binary_sha256": "670ba079b75107746ba41abad131180a31a7c7219aa1bd4061fb471f4535d541",
+          "tool": "chromium"
+        },
+        {
+          "binary_path": "/usr/bin/ffmpeg",
+          "binary_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+          "tool": "ffmpeg"
+        },
+        {
+          "binary_path": "/usr/bin/ffprobe",
+          "binary_sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f",
+          "tool": "ffprobe"
+        }
+      ]
+    },
+    "muxed": 144384,
+    "job": "job_6e62f32e0f7c4101acb2f44f4188a92c",
+    "receipt": "1fa562273107da4604a087e470fb161b76188accdf1cb2a98fcfa323f3c0270e",
+    "frames": 90,
+    "samples": 144000,
+    "assets": {
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/local-assets/storage/objects/23cfae6d486bb5558e398f8b48069b68c773910cf7eb360e157adb9a83b39bc5.mp4": "23cfae6d486bb5558e398f8b48069b68c773910cf7eb360e157adb9a83b39bc5",
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/local-assets/storage/objects/42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d.wav": "42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d"
+    },
+    "parts": {
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/projects-preview-objects/obj_6b12336d20f2491e8a0cbf107a63403f": "d214d8981445cd3a32a3e3bf99f95eb81b3897cf8352b5af0a7e0da7e3c80e92",
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/projects-preview-objects/obj_f52831db0e924e55884a1a390337956e": "42c9992dbd4dcfbeaf52790767beb0febee1279ce37e2e46d5cb474bdd8e1a1d",
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/projects-preview-objects/obj_a02336a0ef064975bf7d81213fce97c8": "ef6d9750c735109246819ca280071528397f41d8f6a3fd34be7471986b24ed1a",
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/projects-preview-objects/obj_c2ed1a00d1c6488d98ef589fb2275ecf": "24355d6fb9badd715ee516cd8cd62bdbec0c6b8e95df089a8fb1bf099e45c483",
+      "/tmp/nl011-iso-20261215-1924/prep/runtime/projects-preview-objects/obj_de33c8bedb9c4557b101f195a5a3f13e": "1596e1975c31abdeebf1189408b443d0dfc047b30bd949da3e4792fd229431a0"
+    },
+    "cues": [
+      "00:00:00.000 --> 00:00:01.033\nthe first diagnostic shot",
+      "00:00:01.033 --> 00:00:02.000\nthe second diagnostic shot",
+      "00:00:02.000 --> 00:00:03.000\nthe third diagnostic shot"
+    ],
+    "av": "18.1.0"
+  },
+  "proxy_check": {
+    "proxy": "/tmp/nl011-iso-20261215-1924/prep/runtime/derived/proxy/3cde58db6b8e23f5d24598385ff7bbd0af3af28f0adbb7e24bfe66e7e62ad6f7.mp4",
+    "sha256": "3cde58db6b8e23f5d24598385ff7bbd0af3af28f0adbb7e24bfe66e7e62ad6f7",
+    "frames": 300,
+    "sources": {
+      "/tmp/nl011-iso-20261215-1924/prep/repo/fixtures/d1-30s/assets/generated/visual-10s.mp4": {
+        "sha256": "38cc9e8b7d251b70096f8a355b9823872cff8aedec440074c9d09a2f827db225",
+        "license": {
+          "commercial_use": true,
+          "label": "项目自生成测试资产",
+          "status": "cleared"
+        },
+        "source": {
+          "kind": "generated",
+          "label": "Narralens D1 本地生成测试素材"
+        }
+      },
+      "/tmp/nl011-iso-20261215-1924/prep/repo/var/migrations/mig_b4a6e9fe5b224b15b7a91fa3f2468944/assets/visual-10s.mp4": {
+        "sha256": "38cc9e8b7d251b70096f8a355b9823872cff8aedec440074c9d09a2f827db225",
+        "license": {
+          "commercial_use": true,
+          "label": "项目自生成测试资产",
+          "status": "cleared"
+        },
+        "source": {
+          "kind": "generated",
+          "label": "Narralens D1 本地生成测试素材"
+        }
+      },
+      "/tmp/nl011-iso-20261215-1924/prep/repo/fixtures/d1-30s/assets/generated/visual-alt-10s.mp4": {
+        "sha256": "95b24adfd889fac7d63c5f7ead20d76595d63ef47aa5c17c55b5de7e621572aa",
+        "license": {
+          "commercial_use": true,
+          "label": "项目自生成测试资产",
+          "status": "cleared"
+        },
+        "source": {
+          "kind": "generated",
+          "label": "Narralens D4.0 本地生成替代素材"
+        }
+      },
+      "/tmp/nl011-iso-20261215-1924/prep/repo/var/migrations/mig_b4a6e9fe5b224b15b7a91fa3f2468944/assets/visual-alt-10s.mp4": {
+        "sha256": "95b24adfd889fac7d63c5f7ead20d76595d63ef47aa5c17c55b5de7e621572aa",
+        "license": {
+          "commercial_use": true,
+          "label": "项目自生成测试资产",
+          "status": "cleared"
+        },
+        "source": {
+          "kind": "generated",
+          "label": "Narralens D4.0 本地生成替代素材"
+        }
+      }
+    },
+    "tool": {
+      "profile_id": "wave2-proxy-720p30-v1",
+      "version": "ffmpeg version 6.1.1-3ubuntu5",
+      "argv_is_fixed": true,
+      "binary_path": "/usr/bin/ffmpeg",
+      "binary_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+    }
+  },
+  "terminal_closed": true,
+  "repeat": false,
+  "authorizations": {
+    "docs/process/V2_NL011_A4_AUTH_R6.json": "3e027b2281dee4ec19d6162d5819cdd23188c1e651ac159ee7553e68881e6b00",
+    "docs/process/V2_NL011_A4_RECEIPT_R6.json": "4179d6f179a483efe128ff7721c24d6f5516fdad0dea74c21963642840737552",
+    "docs/process/V2_NL011_A5_AUTH_R6.json": "586d481d65115a384ffe4bea5def8d50b12943c1c0126883abf2fb71dc4b3150",
+    "docs/process/V2_NL011_X_AUTH_R6.json": "615f471552f9dae3464e586fea0b7c5cc23e2bb629eba63113f68a536e2e7ade"
+  },
+  "evid": "/home/administrator/.local/state/nl011-a1-20261215-1924",
+  "archive": {
+    "attribution.json": [
+      2139,
+      "b3d5749fd490b2d7e80a9c1ed57684436e14466ff19b88b0b9ab894000a839b7"
+    ],
+    "budget.json": [
+      59,
+      "45bb4fe911e01917652b18a664cd4431447282408208ea3e339ce3f16a591cde"
+    ],
+    "claim-observations.json": [
+      97899,
+      "4ad3011ab959fcce45e3317e7f2fd4d7eefc94d06bb45897e433e9de24d55cd3"
+    ],
+    "composition.json": [
+      558,
+      "94078099b5e9f65fc3ff2a11e980f5031db9a4e1e7b2675bb116ec415c902fe3"
+    ],
+    "contention.json": [
+      746,
+      "ee00f2cb4e8c567602772ecaec187b83179c384656e3231e8db0cdcd3aa16a25"
+    ],
+    "inputs.json": [
+      3052,
+      "d6dfec999e912dfe794b8fd1f0e118f0bcf71540ef96827ec32a14b6a3891d2d"
+    ],
+    "jobs-after.json": [
+      2546,
+      "27a3350cde816ebe3b6aaf4b9d556d38fd0b9db5e93b3d45ab35c9314b46911b"
+    ],
+    "jobs-before.json": [
+      585,
+      "68250fbb8e6793e60513ea074d74080d40ad24edc1eba82d5b04adca30c1192c"
+    ],
+    "materialization.json": [
+      2139,
+      "fdc6f36ad2b4b53d924b9fb4e27bda8aa60e66795bdda42a337eb7480fbf2eed"
+    ],
+    "materialize.json": [
+      1999,
+      "a37752c805f1180d22395c27f728bbcad3d5897fe33e124fced81abac526a8a3"
+    ],
+    "negative-binding.json": [
+      1383,
+      "a913cd80674ab631169b8ca84686a2c6f0a7636b484c58459ddbe1bfe2c83b55"
+    ],
+    "negative-controls.json": [
+      489,
+      "2b6414460c6400d08d40e4bc88616c50fc337ba80be33f294f2810c552557715"
+    ],
+    "occupancy-samples.json": [
+      37657,
+      "67b098ecc581c6892586491e408528a1b431b81c638bb5338f45724027a9eda3"
+    ],
+    "optional.json": [
+      2,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "prerequisites.json": [
+      2,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "renderer-identity.json": [
+      2537,
+      "151b320483b939ec9d4eaf23bb36294da46a40dd130970a7985a0c78414608fe"
+    ],
+    "replay.json": [
+      715,
+      "7e004dc59940016422211aefad7eeee97bc1c1f80f29529f4752cde786231313"
+    ],
+    "resource-ledger.json": [
+      633,
+      "94c9c9103d638716dc9072f945903305e04761666b8d5caaefda2a10b582087c"
+    ],
+    "summary.json": [
+      14757,
+      "d31e718946401913f3e7781a3dde93253624d6791c87567bf903f66583c1a491"
+    ],
+    "timeline.jsonl": [
+      6842,
+      "4de61f80a891a9b18e353dceaf68b41882cf69d5819fddd41680117d8cbf1125"
+    ]
+  },
+  "raw": {
+    "exit": 0,
+    "scope": "EVID triple + A5 write set and runtime exceptions below",
+    "files": {
+      "steps/E-1.stdout": "78ec25fe82989538af0b2d639445e591cd1d1f5e1e61e8d50a4461bec91a5668",
+      "steps/E-1.stderr": "eb8bbe584675bc9fa60e086868ba04c09c05e8ca7068523ef6feea215d99c9b7",
+      "steps/E-1.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "verdicts": {
+    "one_budget_row_of_capacity_one": true,
+    "real_peak_at_most_one": true,
+    "cross_producer_contention_observed": true,
+    "waiting_producers_cost_no_attempt_and_no_lease": true,
+    "real_producer_claims_refused_behind_the_live_holder": true,
+    "every_producer_job_is_new_and_claimed_once": true,
+    "every_producer_produced_its_output": true,
+    "the_task_and_preview_inputs_are_complete": true,
+    "the_preview_receipt_is_verified": true,
+    "the_materialization_is_ready_with_its_proxy_and_lineage": true,
+    "the_malformed_binding_was_refused": true,
+    "the_host_closed_in_time": true,
+    "classic_write_paths_still_refuse": true,
+    "no_trusted_secret_in_evidence": true,
+    "product_v2_403_boundary_stated": true,
+    "every_leg_reached_a_verdict": true,
+    "the_new_jobs_exclude_the_pre_existing_rows": true,
+    "the_contention_observation_came_back_whole": true,
+    "the_renderer_identity_is_bound_to_this_round": true
+  },
+  "outputs": [
+    {
+      "producer": "project_creation",
+      "output_present": true,
+      "detail": "2/2 created project(s) carry an origin record"
+    },
+    {
+      "producer": "created_task",
+      "output_present": true,
+      "detail": "1/1 task(s) produced a prepared source"
+    },
+    {
+      "producer": "created_preview",
+      "output_present": true,
+      "detail": "1/1 preview(s) produced a verified receipt"
+    },
+    {
+      "producer": "materialize",
+      "output_present": true,
+      "detail": "1/1 materialization(s) are not stale (ready_for_adoption)"
+    }
+  ],
+  "preview_job": "job_6e62f32e0f7c4101acb2f44f4188a92c",
+  "receipt": {
+    "kind": "local.prepared-preview@1",
+    "receipt_digest": "1fa562273107da4604a087e470fb161b76188accdf1cb2a98fcfa323f3c0270e"
+  },
+  "renderer": {
+    "ok": true,
+    "status": "BOUND",
+    "reasons": [],
+    "legs": [
+      {
+        "leg": "proxy",
+        "status": "BOUND",
+        "reasons": []
+      },
+      {
+        "leg": "native",
+        "status": "BOUND",
+        "reasons": []
+      }
+    ]
+  },
+  "sampling_bytes": {
+    "rss": 1056284672,
+    "iso": 629536214,
+    "free": 8308695040,
+    "mem": 16139124736
+  },
+  "monitor_samples": 56,
+  "close": {
+    "triples": 141,
+    "env_differences": 0,
+    "original_root_differences": 0,
+    "scope_paths": 757,
+    "independent_manifest_rows": 155,
+    "sha256": "bc61b62d9dfae686033bc4738c4e39515004eed6ecae76ac43dae4bf49ab1476",
+    "exceptions": [],
+    "validator": "d31fd5c89f10f69d9954c37768e32592e4704b9d822384e0fe13ec5e79e49f90"
+  },
+  "reviews": {
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/A6-01-summary.md": "d8294233099d05aeae00d11396daf6a68d44071f8da8a435b77a2c0b9063ccea",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/A6-02-concurrency.md": "79bf12960503d31f42603ca3c41513eb077582623a3b425d80af88d9e2a8bfb0",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/A6-03-resources.md": "5a1361aca103327416e00958e7bd0af6b6a9b22106192c2e091dda5ab9cf33e8",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/A6-04-rights-media.md": "3245efb507cd5dec6b43aa830fb7ca54a1f88188df7e40d4dcdd5b5bb7906e2d",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/A6-05-decode-artifacts.md": "5082bfdd355f8d17ff38880eb052590c90388ff6744af415263678ffa65ad347"
+  },
+  "auxiliary": [
+    {
+      "id": "A6-01",
+      "title": "summary/verdict and every required check",
+      "state": "OK",
+      "detail": "19 checks, none failed",
+      "evidence": [
+        "summary.json"
+      ]
+    },
+    {
+      "id": "A6-02",
+      "title": "timeline/job terminal states and the four producer contention",
+      "state": "OK",
+      "detail": "the contention was observed whole and the timeline ends with host.closed",
+      "evidence": [
+        "contention.json",
+        "jobs-before.json",
+        "jobs-after.json",
+        "timeline.jsonl"
+      ]
+    },
+    {
+      "id": "A6-03",
+      "title": "resource ledger, CPU/GPU/process closing",
+      "state": "OK",
+      "detail": "the Host closed in time, the budget is one row of capacity 1, the sampled peak is 1",
+      "evidence": [
+        "resource-ledger.json",
+        "budget.json",
+        "occupancy-samples.json"
+      ]
+    },
+    {
+      "id": "A6-04",
+      "title": "materialization, rights/media sources and the proxy identity",
+      "state": "OK",
+      "detail": "the proxy leg is BOUND and the materialization holds",
+      "evidence": [
+        "materialization.json",
+        "attribution.json",
+        "renderer-identity.json"
+      ]
+    },
+    {
+      "id": "A6-05",
+      "title": "decode/subtitles/artifacts, the native identity and tool.version",
+      "state": "OK",
+      "detail": "the native leg is BOUND",
+      "evidence": [
+        "materialize.json",
+        "renderer-identity.json"
+      ]
+    }
+  ],
+  "proxy": {
+    "materialization_id": "mat_9c706124941b4ffd80c3633350965649",
+    "identity_source": "materialization_row",
+    "recorded_profile_id": "wave2-proxy-720p30-v1",
+    "recorded_version": "ffmpeg version 6.1.1-3ubuntu5",
+    "recorded_binary_path": "/usr/bin/ffmpeg",
+    "recorded_binary_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+    "recorded_artifact_sha256": "3cde58db6b8e23f5d24598385ff7bbd0af3af28f0adbb7e24bfe66e7e62ad6f7",
+    "round_artifact_sha256": "3cde58db6b8e23f5d24598385ff7bbd0af3af28f0adbb7e24bfe66e7e62ad6f7",
+    "read_error": null
+  },
+  "native_tools": [
+    {
+      "tool": "chromium",
+      "binary_path": "/home/administrator/.cache/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell",
+      "binary_sha256": "670ba079b75107746ba41abad131180a31a7c7219aa1bd4061fb471f4535d541"
+    },
+    {
+      "tool": "ffmpeg",
+      "binary_path": "/usr/bin/ffmpeg",
+      "binary_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+    },
+    {
+      "tool": "ffprobe",
+      "binary_path": "/usr/bin/ffprobe",
+      "binary_sha256": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f"
+    }
+  ],
+  "F1": "d9c9ccff7930acaacfd407cc515d80d7989d1a2e80faa078d4741a4a8c95c274",
+  "F2": "029c970346fd97573f3ab3ec7b56811ce683f24d46bc25e2cd1109e4bb7fc4ef"
+}

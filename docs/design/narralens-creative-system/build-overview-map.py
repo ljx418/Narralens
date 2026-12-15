@@ -23,7 +23,7 @@ CHANGES = [
     ("C03 C09 C12", "工作流版本、方案比较及复用"),
     ("C01 C03 C09 C12", "多驱动接力、状态读回与恢复"),
     ("C01 C04 C07 C08 C11 C12", "服务能力、素材与交付包装"),
-    ("C01 C03 C07", "工具身份、执行资格及 Route B 证据"),
+    ("C01 C03 C07 C09 C11", "R6 双路身份与 Route B 已验，服务恢复待验"),
     ("C03 C04 C11", "V2 通用长片、100+ 镜及性能证据"),
     ("C03 C04 C05 C06 C07 C08 C09 C10 C11 C12", "矩阵门及后续风格、局改和反馈"),
     ("C11 C12", "整片证据汇总及集中验收"),
@@ -59,7 +59,7 @@ def generate(page):
     stages = [{"id": key, "status": tasks[key]["status"], "anchors": ids.split(), "change": change}
               for number, (ids, change) in enumerate(CHANGES, 1) for key in [f"NL-{number:03}"]]
     # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.
-    gate_status = {11:"READINESS_NOT_PASS_H5_NO_GO",13:"R2_CANDIDATE_NOT_PASS_MAIN_AUDITED",14:"PACKET_STALE_NOT_READY"}
+    gate_status = {11:"NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",13:"R2_CANDIDATE_NOT_PASS_MAIN_AUDITED",14:"PACKET_STALE_NOT_READY"}
     for number, status in gate_status.items():
         if status not in stages[number-1]["status"]:
             raise ValueError(f"NL-{number:03} 已变化，请核对图上的阻塞和 Agent 回执")

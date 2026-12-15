@@ -1,0 +1,32 @@
+{
+  "owner": "Codex MAIN",
+  "stage": "A-4 F-1/F-2",
+  "issued_at": 1797334916.5802486,
+  "scope": "仅授权未参与实施者 F-1 与 MAIN F-2 只读复核封存候选，各写独占回执。无端口、无 GPU、不启动 Host。限 1800 秒，沿用 A-3 资源停止线。缺项或异常报告并停止。不得更改输入、冻结或执行。",
+  "outputs": [
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/R7-independent-review.md",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/reviews/R7-main-reconciliation.json"
+  ],
+  "pins": {
+    "docs/process/V2_NL011_A4_PRE_R6.json": "49b9a6ebcc07e699d41bd9cf70b126142f83da6e997b70aee0b54383b98c16b5",
+    "docs/process/V2_NL011_A3_RECEIPT_R6.json": "ed9ba5a0eaad0af3d42b03ef4123474e6be7d9ce7a46ff1c405434db62314deb",
+    "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json": "293a95a52d907720b29e33b46d76cbdc4bd84f135538f41f9c2ddfdb7c8fd042",
+    "/tmp/nl-v2-1545/win6/pre4.monitor": "7c90240bc4d0afb6eb3e5a5af411b63c7d0edab337b07777a8a82f4b80bbe178",
+    "/tmp/nl-v2-1545/win6/legacy3.json": "fb5636bf4b7102fd155a8fe29f6b56859563a47494d6014cf5b136817d15c180",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/PLAN-FREEZE-PRE.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/PLAN-FREEZE-PRE.stderr": "e1d29ba299de210f9d1517044a43cbeea060170558c1c166cd52c62f22e2b9f6",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/PLAN-FREEZE-PRE.stdout": "f0db136f4fea6ae9fa6a9acfc3263fbe5d5c27cbf74e37b672f684d234efd561",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/route-b/PLAN-FREEZE-PRE.driver-evidence/node.warnings": "b7d886d6d15c58da7188edcd2b18228e2608a2cbc1da8b97c040bb0e2496eebf",
+    "docs/process/V2_NL011_A1_AUTH_R6.json": "97c848470723dfa2eeee62ece8acaa8fb24823f2fd3bcf34714f643405744970",
+    "docs/process/V2_NL011_A1_RECEIPT_R6.json": "eb86e446b94d86613523d2824a4373f6d83116cc5145adbf576758b0bc1eb831",
+    "docs/process/V2_NL011_A2_AUTH_R6.md": "9780958e435ef358ba3ad0c13ae700f86bffee9dc76068433ffdf6f49deadc57",
+    "/tmp/nl011-iso-20261215-1924/prep/acceptance-inputs.json": "ce916186e8fa8a631374343ae6dd1e3a0ca3859d2e347d6c8f7538e5e11472e6",
+    "/tmp/nl011-iso-20261215-1924/prep/execution-manifest.txt": "0fbce4ca775d6e9fb127ebb8c0be61c75f0de143065b7c043fface7788857d48",
+    "/tmp/nl011-iso-20261215-1924/prep/execution-closure.txt": "4cb9a50475739051771e9e4e78bb64a7c99cff16d40cc06a7e78edd3a39b8d19",
+    "/tmp/nl011-iso-20261215-1924/prep/evidence/preparation.json": "d85b2875fba0be70f3d1677a9ee6f1b9e754201932482f4db5862fdc2dbb4285",
+    "/tmp/nl011-iso-20261215-1924/cand/evidence/candidate.json": "90dd4c90c33abd43c482e716d67eee9a3c4b17e8d9192db4a17a69926d2150f6",
+    "/tmp/nl011-iso-20261215-1924/nl011-v2-candidate-capture.json": "8354148dd9f9d8db6b077eeef7f9dc37108b1c93a7113478453911effc733cb7",
+    "/tmp/nl011-iso-20261215-1924/cand/runtime/host.sqlite": "94b35919bba058ce57be8f66fc837ec04afc29a8fec4b7d004363cd464b907dd",
+    "/tmp/nl011-iso-20261215-1924/prep/runtime/host.sqlite": "94b35919bba058ce57be8f66fc837ec04afc29a8fec4b7d004363cd464b907dd"
+  }
+}

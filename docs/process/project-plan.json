@@ -271,7 +271,7 @@
       "delivery_node": "效率完善",
       "deliverable": "保留PROC0/R6等未验义务，按真实调用风险处理",
       "gate": "冻结完整SHA基线；明确tool.version与H5 PASS关系；候选冻结后独审通过，再完成真实资格/恢复矩阵验证",
-      "status": "NL011_R6_A2_REVIEW_READINESS_NOT_PASS_H5_NO_GO",
+      "status": "NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",
       "historical_aliases": [
         "IT-P02",
         "IT-A06"
@@ -281,8 +281,8 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
-      "current_checkpoint": "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json",
-      "remaining": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。核实原生身份、五项预览交付和恢复，逐项更新 OPEN。",
+      "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
+      "remaining": "旧库副本因渲染策略摘要漂移拒绝升级。恢复回归 146 项通过，跨进程恢复与重导出待验。",
       "evidence": [
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/candidate-summary.json",
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_READINESS_DELTA.md",
@@ -319,10 +319,16 @@
         "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R3.md",
         "docs/process/V2_NL011_MAIN_FREEZE_R3_ADDENDUM.json",
         "docs/process/V2_NL011_A1_STOP_R5.json",
-        "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json"
+        "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json",
+        "docs/process/V2_NL011_A2_REAL_REVIEW_R6.md",
+        "docs/process/V2_NL011_A3_RECEIPT_R6.json",
+        "docs/process/V2_NL011_A4_RECEIPT_R6.json",
+        "docs/process/V2_NL011_E1_RESULT_R6.json",
+        "docs/process/V2_NL011_POSTRUN_REVIEW_R6.md",
+        "docs/process/V2_NL011_R6_DISPOSITION.md"
       ],
-      "latest_status_record": "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json",
-      "current_status_override": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。"
+      "latest_status_record": "docs/process/V2_NL011_R6_DISPOSITION.md",
+      "current_status_override": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。"
     },
     {
       "id": "NL-012",
@@ -428,7 +434,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_task": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -763,8 +769,8 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
-  "current_evidence": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md; docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md; docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md; docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md; docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md; docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md",
+  "current_stage": "V2_NL011_R6_H5_LIMITED_NL012_COVERAGE_GAP",
+  "current_evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
     "逐项人工操作记录以用户实际提供的信息为准。",
@@ -802,14 +808,14 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_work_package": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。保留工具身份、执行期消费及恢复验证。",
-      "exit": "同候选双路工具身份与原生交付完整，H5 和关闭核对通过。"
+      "scope": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。旧库副本因渲染策略摘要漂移拒绝升级。恢复回归 146 项通过，跨进程恢复与重导出待验。",
+      "exit": "服务中断前后任务和产物可核对，无重复采用。"
     },
     {
       "name": "NL-012",
@@ -914,13 +920,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
-  "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
+  "next_gate": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。 保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
-  "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T19:09:06+08:00",
-  "current_review": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。",
+  "current_work": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。 修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_turn_scope": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
+  "updated_at": "2026-12-15T19:59:35+08:00",
+  "current_review": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -947,7 +953,7 @@
   "current_blocker_register": [
     {
       "id": "B-NL011",
-      "title": "第六轮实根与恢复入口待独审",
+      "title": "迁移身份漂移与服务恢复",
       "anchors": [
         "C01",
         "C03",
@@ -955,17 +961,17 @@
         "C09",
         "C11"
       ],
-      "status": "R6_A2_REVIEW / H5_NOT_RUN",
-      "observed_at": "2026-12-15T19:27:32+08:00",
-      "observed": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。",
-      "gap": "R6 三根核对一致。C09、C11 仍需同轮真实版本、预览与解码证据。",
-      "impact": "无法核对原生版本、字幕和解码，NL-012 长片实测及 V2 初验等待。",
+      "status": "NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",
+      "observed_at": "2026-12-15T19:59:35+08:00",
+      "observed": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
+      "gap": "旧库副本因渲染策略摘要漂移拒绝升级。恢复回归 146 项通过，跨进程恢复与重导出待验。",
+      "impact": "阻塞 V2 服务中断试用结论。仅限 R6 隔离诊断。",
       "owner": "MAIN / 独审",
-      "unblock": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。",
-      "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
-      "evidence": "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json",
+      "unblock": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。",
+      "expected_answer": "MAIN 核验同版中断点、重开后的任务归属、制品摘要和重导出，不要求用户代测。",
+      "evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
       "independent_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
-      "disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
+      "disposition": "docs/process/V2_NL011_R6_DISPOSITION.md"
     },
     {
       "id": "B-NL013",

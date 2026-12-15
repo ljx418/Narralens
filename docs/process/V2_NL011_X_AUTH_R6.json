@@ -1,0 +1,33 @@
+{
+  "owner": "Codex MAIN",
+  "terminal": "term_5c492df8-d84d-429d-bb69-9791313276b6",
+  "evid": "/home/administrator/.local/state/nl011-a1-20261215-1924",
+  "stage": "X only after E-1 exit 0, no repeat",
+  "start": 1797335247.3468144,
+  "end": 1797337047.3468144,
+  "steps": "X-1a X-1b X-2 X-3 X-4a X-4b ENV-CLOSE-01..22. X-2 per WINDOW_DELTA; X-4 scoped per R2. Retain PREP. Each failure stops. No Host.",
+  "writes": [
+    "EVID/steps/X-*",
+    "EVID/environment/ENV-CLOSE-*",
+    "EVID/close-session.json",
+    "EVID/original-roots.{after,diff}.txt",
+    "EVID/X-4a",
+    "EVID/X-4b",
+    "PREP/evidence/{cleanup.json,original-roots.after.txt}",
+    "SAFE_HOME SAFE_TMP",
+    "temporary logs"
+  ],
+  "pins": {
+    "docs/process/V2_NL011_A5_AUTH_R6.json": "586d481d65115a384ffe4bea5def8d50b12943c1c0126883abf2fb71dc4b3150",
+    "/tmp/nl-v2-1545/win6/x54.py": "d31fd5c89f10f69d9954c37768e32592e4704b9d822384e0fe13ec5e79e49f90",
+    "/tmp/nl-v2-1545/win6/browser-after.json": "db4e832aa9b4e9509c89fc1d7234fb1576e250f3f7beee5caaffa111ddf9d9ba",
+    "/tmp/nl-v2-1545/win6/archive5.json": "b50b0eb8e4634c3c4396a37c4f177aab96f269dc0b0d0c19f8e26cc9c18a598e",
+    "/tmp/nl-v2-1545/win6/closer4.py": "7c15784af8f6ff5c88f4acb7da85dac8509c769f440f83333a094623a5531e20",
+    "/tmp/nl-v2-1545/win6/a1r4.py": "04499a47436b93d1b6b8f27f5bfde518eede08ee2ac449ce744a9cb9ee1e4030",
+    "docs/process/V2_NL011_WINDOW_DELTA.md": "ba31adbe94917c982e3cddbba5cfef8e39efc9a64d829f4b01d7644bcc37fc8c",
+    "docs/process/V2_NL011_R2_GATE_MAPPING.md": "6e0dcb5db71c73701c91dd452027d484c6287a054b1d7ee32277b89dd93b0813",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/E-1.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/E-1.stderr": "eb8bbe584675bc9fa60e086868ba04c09c05e8ca7068523ef6feea215d99c9b7",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/E-1.stdout": "78ec25fe82989538af0b2d639445e591cd1d1f5e1e61e8d50a4461bec91a5668"
+  }
+}

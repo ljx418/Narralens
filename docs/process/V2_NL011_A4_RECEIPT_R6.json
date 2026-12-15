@@ -1,0 +1,38 @@
+{
+  "owner": "Codex MAIN",
+  "head": "8fb36490e1721ca08c75691cb1ac602f180454b5",
+  "F1": "d9c9ccff7930acaacfd407cc515d80d7989d1a2e80faa078d4741a4a8c95c274",
+  "F2": "029c970346fd97573f3ab3ec7b56811ce683f24d46bc25e2cd1109e4bb7fc4ef",
+  "F3": [
+    "F-3a",
+    "F-3b",
+    "F-3c"
+  ],
+  "F4": [
+    "exit 0, no static failures",
+    "signed fields and F-3c match",
+    "F2 roots and manifest pins unchanged",
+    "19/19 rows match except signed state",
+    "NOT_RUN, no Host or renderer evidence",
+    "tool.version OPEN, H5 NOT PASS"
+  ],
+  "stage": "A-4 PASS",
+  "pins": {
+    "docs/process/V2_NL011_A4_AUTH_R6.json": "3e027b2281dee4ec19d6162d5819cdd23188c1e651ac159ee7553e68881e6b00",
+    "/tmp/nl011-iso-20261215-1924/prep/acceptance-inputs.json": "9458b5525bb93908943b30564c02e453aebbb52c7a0447dd7a119c4264fcc781",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/acceptance-inputs-unsigned.json": "ce916186e8fa8a631374343ae6dd1e3a0ca3859d2e347d6c8f7538e5e11472e6",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3a.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3a.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3b.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3b.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3b.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3c.stdout": "b2c72efc4191844aa20c036959b596c0fa0a576f1373a6a5cd29f18743368389",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/F-3c.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/PLAN-FREEZE-POST.stdout": "f6f91a031256e4e1d142724d859304ede24753a232fb5663bb031c130f251505",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/PLAN-FREEZE-POST.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/steps/PLAN-FREEZE-POST.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/administrator/.local/state/nl011-a1-20261215-1924/route-b/PLAN-FREEZE-POST.driver-evidence/node.warnings": "c441b2884f31a7e624c756bbaa5fa2b33b448b285c360715ce789f6add1d9e4d"
+  }
+}

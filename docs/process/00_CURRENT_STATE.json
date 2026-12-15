@@ -4,17 +4,17 @@
   "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "implementation_release": true,
   "product_runtime_release": true,
-  "source_writer": "MAIN_DOCS_ONLY_NO_PRODUCT_WRITER",
-  "current_task": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "source_writer": "ctx_9b81e9a6b569",
+  "current_task": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "canonical_plan": "docs/process/project-plan.json",
-  "current_checkpoint": "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json",
+  "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
   "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
   "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens",
-  "implementation_head": "3e09f36f36ed354618ff129265a44a3c34118922",
+  "implementation_head": "8fb36490e1721ca08c75691cb1ac602f180454b5",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "next_gate": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,10 +75,10 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
-  "current_work_package": "保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_stage": "V2_NL011_R6_H5_LIMITED_NL012_COVERAGE_GAP",
+  "current_work_package": "修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
-  "current_review": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。",
+  "current_review": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。 保持 R6 原终端，核实实根和路线 B 独审后逐项执行 PLAN、拒绝与恢复，再冻结复验双路身份、媒体和字幕。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。 修复迁移清单漂移并复验两库副本、服务中断与重导出，按授权范围补齐长片素材。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -98,9 +98,7 @@
   },
   "quality_uplift_plan": "docs/execution/nl-004-compat/quality-uplift/PLAN.md",
   "current_live_job": null,
-  "current_review_windows": [
-    "term_354204b336e45a531515cacedbef7ccc"
-  ],
+  "current_review_windows": [],
   "historical_blocked_audit": "docs/execution/nl-004-vector-adapter/BLOCKED_AUDIT.json",
   "historical_user_concentrated_review": {
     "decision": "ACCEPTED_WITH_NOTES",
@@ -143,8 +141,8 @@
     "human_review_sha256": "602774992c1c175952754b8cbb23c23420ff64f2edeb54ec1bca74571fb9f728",
     "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
   },
-  "formal_current_review": "NL-011 R5 R2 candidate-scope review PASS; readiness remains NOT_PASS, H5 NO-GO. NL-013 R2 candidate NOT_PASS; MAIN audit found unlisted pyc and future freeze timestamp; no independent review requested under candidate rule.",
-  "current_evidence": "docs/process/V2_NL011_A2_REAL_ROOTS_R6.json",
+  "formal_current_review": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
+  "current_evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "cross_worktree_reconciliation": "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
   "latest_nl011_review": {
@@ -210,6 +208,12 @@
       "message": "msg_c6c0635b4d39",
       "outcome": "F-1 PASS. Message SHA transcription mismatch; actual 15035 bytes SHA independently read and frozen before execution, see F1.",
       "receipt": "docs/process/V2_NL011_E1_RESULT_R4.json"
+    },
+    "r6": {
+      "dispatch": "ctx_d775a8470135",
+      "message": "msg_ae9b70da5f6c",
+      "outcome": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
+      "receipt": "docs/process/V2_NL011_POSTRUN_REVIEW_R6.md"
     }
   },
   "nl011_runtime_graph_discovery": {
@@ -228,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T19:09:06+08:00",
-  "current_turn_scope": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。",
+  "updated_at": "2026-12-15T19:59:35+08:00",
+  "current_turn_scope": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -240,7 +244,7 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "增量 G-02 独审通过，K-1 已补绑。R5 外层误用旧清单数量，预检停止。R6 按冻结清单复算，A-1 与三根 N-GATE 通过，252 项证据待独审。未运行本轮 PLAN、恢复或真实 H5。",
+    "observation": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
     "source": "f23af6546df4047f7e3297c3204e59b0e134f011",
     "freeze": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
     "run": "run_3ebef0e3f36e",
@@ -506,13 +510,17 @@
       "ctx_5cce64da5e04",
       "ctx_a22e8ebe90f0",
       "ctx_bf62a895f7d1",
-      "ctx_7aae1944356c"
+      "ctx_7aae1944356c",
+      "ctx_247e89587c66",
+      "ctx_11980c63cbcb",
+      "ctx_121b7e2bbf32",
+      "ctx_d775a8470135"
     ],
-    "active_dispatch": "ctx_247e89587c66",
-    "task": "task_a358a7ae27c3",
-    "terminal": "term_354204b336e45a531515cacedbef7ccc",
+    "active_dispatch": "ctx_9b81e9a6b569",
+    "task": "task_ef279d22b86d",
+    "terminal": "term_e5db1393eacfe71f7670593b5c9f3b42",
     "implementation_base": "70ce08f",
-    "observed_at": "2026-12-15T19:27:32+08:00",
+    "observed_at": "2026-12-15T19:59:35+08:00",
     "material_dispatch": null,
     "material_stop": {
       "dispatch": "ctx_7bfe88010070",
@@ -533,10 +541,10 @@
     }
   },
   "current_task_receipt": {
-    "dispatch": "ctx_7aae1944356c",
-    "message": "msg_f7b0bc9c6171",
-    "outcome": "增量 G-02 PASS",
-    "receipt": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R3.md"
+    "dispatch": "ctx_d775a8470135",
+    "message": "msg_ae9b70da5f6c",
+    "outcome": "R6 真实执行 19/19，H5 限定接受，仅适用原隔离诊断。五类变更已拒绝并恢复，141 组三联收尾无差异。",
+    "receipt": "docs/process/V2_NL011_POSTRUN_REVIEW_R6.md"
   },
   "current_blocker_register": "docs/process/project-plan.json#current_blocker_register",
   "workspace_cleanup": {
@@ -555,7 +563,7 @@
       "next": "复核 NL-011 激活候选。独立清点 NL-012。"
     }
   },
-  "nl011_disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md",
+  "nl011_disposition": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "nl012_inventory": {
     "inputs_verified": 16,
     "ledger_rows_verified": 47,
@@ -570,17 +578,17 @@
   "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
   "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md",
   "previous_task_receipt": {
-    "dispatch": "ctx_bf62a895f7d1",
-    "message": "msg_9e2db2a55613",
-    "outcome": "识别与回归用例已交接，MAIN 更新 pin，重绑三项。",
-    "receipt": "docs/process/V2_NL011_CHROMIUM_REPAIR.md"
+    "dispatch": "ctx_7aae1944356c",
+    "message": "msg_f7b0bc9c6171",
+    "outcome": "增量 G-02 PASS",
+    "receipt": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R3.md"
   },
   "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
   "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",
   "nl011_active_window": {
     "terminal": null,
-    "evidence": "docs/process/V2_NL011_E1_RESULT_R4.json",
-    "stage": "R4_CLOSED_H5_REFUSED",
+    "evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
+    "stage": "NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",
     "authorization": "Consumed, no repeat"
   }
 }
