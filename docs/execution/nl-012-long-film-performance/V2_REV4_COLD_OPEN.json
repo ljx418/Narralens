@@ -1,0 +1,226 @@
+{
+  "base": "47aebd6e12293d67dcdfd37c499c92516648ed40",
+  "media_base": "d8e947570097594310af116c6fc47f868906413b",
+  "project": "project_038db1a3abd64ad7945d0d789eccec5a",
+  "snapshot": "20a0a81ec16b7840a934b29c2357033cbfedeb29b1fa766a06fbff8eeba919ee",
+  "revision": 4,
+  "media_sha256": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
+  "index_sha256": "4111b0d1f6ea1bbce675e541f59e0e7dc84182ba12bef83343db901ce4fe8a36",
+  "player_sha256": "a66daa95875f53b3c443b9a1b08ad25258133065ab35ff678ed4050c30c65488",
+  "player_checks": "Chromium 1920×1080，VTT 加载 448 条，30 个定位目标均在 0.04 秒内对齐。",
+  "diagnosis": "第 8 代首次读取工作副本最终校验失败，字幕响应 503。同窗期观察到探测缓存写入，无法单凭此确认唯一根因。新版本仅在工作副本最终校验失败、当前绑定有效且清理状态可信时重新取证一次。",
+  "review": "trial_review 独审 77c928b7 可本机查看。未验证长片修改保存。",
+  "cover": "个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
+  "scope": "字幕读取变化与测试。未更换导出文件，不将旧渲染任务登记为新任务。冷启动计时含脚本检测、PowerShell 启动解析，不含人工浏览器操作。关闭浏览器后第二次打开复用相同 Host。 包含历史来源清单和当前摘要更新。",
+  "cold": {
+    "46": {
+      "events_seconds": [
+        "32.47 ready",
+        "36.83 open 0",
+        "36.96 click",
+        "52.88 timeline",
+        "61.53 captions 503",
+        "67.88 missing cue",
+        "72.75 open 1",
+        "72.87 click",
+        "80.77 timeline",
+        "95.77 missing cue",
+        "105.99 stopped 0"
+      ],
+      "guard": {
+        "time": 1797375183.7249062,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1447559168
+      },
+      "sha256": "aeb45caed4dec1eb27502b8dc2913f5594c24dff576f5639ed555370099d733e"
+    },
+    "47": {
+      "events_seconds": [
+        "35.15 ready",
+        "39.63 open 0",
+        "39.81 click",
+        "57.35 timeline",
+        "82.06 captions 200",
+        "82.42 first cue",
+        "86.39 open 1",
+        "86.59 click",
+        "95.52 timeline",
+        "112.8 captions 200",
+        "113.01 first cue",
+        "121.37 stopped 0"
+      ],
+      "guard": {
+        "time": 1797375407.662456,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1499881472
+      },
+      "sha256": "fee76aa5859943996063dbfd1c551ba4dceb5a9ee16dc189fe605f501dbe4e52"
+    },
+    "48": {
+      "events_seconds": [
+        "24.11 ready",
+        "28.04 open 0",
+        "28.17 click",
+        "42.71 timeline",
+        "65.69 captions 200",
+        "65.78 first cue",
+        "69.89 open 1",
+        "70.0 click",
+        "77.89 timeline",
+        "94.23 captions 200",
+        "94.36 first cue",
+        "104.6 stopped 0"
+      ],
+      "guard": {
+        "time": 1797376644.8489094,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1462063104
+      },
+      "sha256": "1353db15e0ff444373abfcdfb3723b7be89c722c1576878fa0eb5c5f1c12d442"
+    }
+  },
+  "tests": {
+    "caption46": {
+      "sha256": "bdb000f72095f42ca509da0408b5b4b750b515a58617d4574a776c0572b04f8e",
+      "summary": [
+        "✓ tests/agent-driven/integration/created-selection-read-cost.test.ts (3 tests) 10431ms",
+        "Test Files  1 passed (1)",
+        "Tests  3 passed (3)",
+        "Duration  27.00s (transform 7.05s, setup 0ms, collect 14.03s, tests 10.43s, environment 0ms, prepare 1.68s)"
+      ],
+      "guard": {
+        "time": 1797375290.5973783,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 521027584
+      }
+    },
+    "read47": {
+      "sha256": "135906a9a264391fe3d7a89aedb7d45be05b3fe7976cd0adec08e70f89883ebf",
+      "summary": [
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts (94 tests | 3 failed) 625900ms",
+        "✓ tests/agent-driven/integration/created-selection-read-cost.test.ts (3 tests) 7665ms",
+        "✓ tests/agent-driven/integration/created-native-ack.test.ts (85 tests) 700ms",
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts:3488:4",
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts:3480:3",
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts:3501:21",
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts:3498:2",
+        "Test Files  1 failed | 2 passed (3)",
+        "Tests  3 failed | 179 passed (182)",
+        "Duration  650.02s (transform 7.00s, setup 0ms, collect 13.88s, tests 634.27s, environment 0ms, prepare 1.17s)"
+      ],
+      "guard": {
+        "time": 1797376075.5403724,
+        "event": "finished",
+        "exit_code": 1,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 666382336
+      }
+    },
+    "cover47": {
+      "sha256": "fe0e1f821f9c309977d569ea5a6e67a8c4c74599dfe94bcb81091b752e1320d9",
+      "summary": [
+        "✓ tests/agent-driven/integration/personal-cover-packaging.test.ts (8 tests) 285343ms",
+        "Test Files  1 passed (1)",
+        "Tests  8 passed (8)",
+        "Duration  297.12s (transform 5.23s, setup 0ms, collect 10.01s, tests 285.34s, environment 0ms, prepare 1.17s)"
+      ],
+      "guard": {
+        "time": 1797376427.5258317,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1320218624
+      }
+    },
+    "identity48": {
+      "sha256": "6afee361c771d799a283e6700458fc17d19de768c233472117033de720e4411e",
+      "summary": [
+        "✓ tests/agent-driven/integration/research-template-v2-source-identity.test.ts (32 tests) 32081ms",
+        "✓ tests/agent-driven/integration/research-template-v2-schema.test.ts (16 tests) 12896ms",
+        "✓ tests/agent-driven/media/offline-guard.test.ts (8 tests) 781ms",
+        "Test Files  3 passed (3)",
+        "Tests  56 passed (56)",
+        "Duration  54.28s (transform 1.73s, setup 0ms, collect 6.54s, tests 45.76s, environment 0ms, prepare 1.32s)"
+      ],
+      "guard": {
+        "time": 1797376414.5234342,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 680783872
+      }
+    },
+    "late48": {
+      "sha256": "b237ac95105fa5444ca7f28513276bb76c380131ca99f98c73755a31ec60322c",
+      "summary": [
+        "✓ tests/agent-driven/integration/created-native-source-reader.test.ts (94 tests | 92 skipped) 33679ms",
+        "Test Files  1 passed (1)",
+        "Tests  2 passed | 92 skipped (94)",
+        "Duration  47.73s (transform 6.44s, setup 0ms, collect 11.98s, tests 33.68s, environment 0ms, prepare 1.36s)"
+      ],
+      "guard": {
+        "time": 1797376496.6034698,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 575860736
+      }
+    },
+    "draw48": {
+      "sha256": "38fb0b24f906e781824dbe27968bc68dc6c6d830912161ee7741678aa77e1186",
+      "summary": [
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts (94 tests | 1 failed | 93 skipped) 10367ms",
+        "Test Files  1 failed (1)",
+        "Tests  1 failed | 93 skipped (94)",
+        "Duration  24.21s (transform 6.35s, setup 0ms, collect 11.79s, tests 10.37s, environment 0ms, prepare 1.35s)"
+      ],
+      "guard": {
+        "time": 1797376528.3108177,
+        "event": "finished",
+        "exit_code": 1,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 569405440
+      }
+    },
+    "browser48": {
+      "sha256": "ab6a5d0445f492d812fab21c781c5feca274b346e7f6adafd2d24e20e35284f7",
+      "summary": [
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts (94 tests | 2 failed | 91 skipped) 26591ms",
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts:3488:4",
+        "❯ tests/agent-driven/integration/created-native-source-reader.test.ts:3480:3",
+        "Test Files  1 failed (1)",
+        "Tests  2 failed | 1 passed | 91 skipped (94)",
+        "Duration  40.79s (transform 6.60s, setup 0ms, collect 12.16s, tests 26.59s, environment 0ms, prepare 1.34s)"
+      ],
+      "guard": {
+        "time": 1797376730.519938,
+        "event": "finished",
+        "exit_code": 1,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 566611968
+      }
+    },
+    "ts48": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [],
+      "guard": {
+        "time": 1797376676.5729094,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 1384570880
+      }
+    }
+  },
+  "version_notes": "46 为 d8e94757 后的修复前复现，47 为 77c928b7，48 为 47aebd6e。代码独审通过。77 文件重算一致，历史清单逐字节匹配 cc24e779 和 4973f6b7，56 项通过。未手改用户库。ts48 为 tsc --noEmit。",
+  "recheck": "首次 179/182。F05-c 和 Host 代次单独通过。K04-c 默认环境仍失败，绘制通道提前关闭。显式指定 PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright 后同线程复测三项。K04-c 仍提前断开，F05-c 收到 ROOT_BUSY，Host 代次通过。未重复整套。",
+  "next": "停止重复重跑。先对照既往 NL-010 同类失败，记录隔离绘制进程退出码、脱敏 stderr 及清理回执，再判断 ROOT_BUSY 是否继发。不放宽缓存校验。"
+}

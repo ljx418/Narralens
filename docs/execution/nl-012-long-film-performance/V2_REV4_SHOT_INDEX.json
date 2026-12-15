@@ -1,0 +1,1801 @@
+{
+  "base": "77c928b7ed8ed0045915910726b9d29ec7202bc6",
+  "delivery": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
+  "snapshot": "20a0a81ec16b7840a934b29c2357033cbfedeb29b1fa766a06fbff8eeba919ee",
+  "storyboard": "9a0f6d805ebb7c63dbd0ddf3a89f8cc4b60d4e319c7fa0769e31a42c85c45732",
+  "scope": "逐一核对 126 个登记回执、分镜资产 ID、快照文件 SHA、区间、来源表和审片摘要。标签是首用组，空值为过渡，不等价于人工确认独立机位。B1/B5 对照 V2_C2_REPLAY 的原源摘要和区间，未重新转码。",
+  "cuts": {
+    "B1": {
+      "uid": "UW-051",
+      "film_half_open": [
+        9488,
+        9567
+      ],
+      "source_range_inclusive": [
+        1196,
+        1274
+      ],
+      "fps_offset": 39.906533333,
+      "source_sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "prior_replay_sha256": "186576bab7245ffa0bd98dec50b07b630694737b07a58e39c3594617b549a919"
+    },
+    "B5": {
+      "uid": "UW-052",
+      "film_half_open": [
+        9870,
+        9940
+      ],
+      "source_range_inclusive": [
+        1099,
+        1168
+      ],
+      "fps_offset": 36.633333333,
+      "source_sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "prior_replay_sha256": "e83d2dc5bb7382612697a9d23091e4c8b0eea730f16fa35f8320d91504460daa"
+    }
+  },
+  "shots": [
+    {
+      "id": "shot-c01-p01-0",
+      "chapter": "c01",
+      "start": 0,
+      "end": 720,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "5",
+        "6",
+        "8"
+      ],
+      "sha256": "7144dbf5e06ca7fd021d65c721f901185b7898aa9b78669766ccbc9483b74b07"
+    },
+    {
+      "id": "shot-c01-p01-1",
+      "chapter": "c01",
+      "start": 720,
+      "end": 1005,
+      "group": "F0134",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "bed267a6e42f778544e2aeb06021a613e7ff92e7a881c8b550e833df90f6be8d"
+    },
+    {
+      "id": "shot-c01-p02",
+      "chapter": "c01",
+      "start": 1005,
+      "end": 1703,
+      "group": null,
+      "scene": "scene-c01-p02",
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "17",
+        "8"
+      ],
+      "sha256": "90493f693a8a3c17c9c779dc4d50e206bf9db93daa05c5133b8f3f37fe1e2ab4"
+    },
+    {
+      "id": "shot-c01-p03-0",
+      "chapter": "c01",
+      "start": 1703,
+      "end": 1794,
+      "group": "EX-33",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "4b7bf492facb03b34557de8cd8435ccaacf6690bfd9e9faf7493fa6e8107c054"
+    },
+    {
+      "id": "shot-c01-p03-1",
+      "chapter": "c01",
+      "start": 1794,
+      "end": 1943,
+      "group": "AX-05",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2",
+        "5"
+      ],
+      "sha256": "5556fc690ec1cc634c9d847f5813e3a96c81ffaad3fcbd594b4824734534e196"
+    },
+    {
+      "id": "shot-c01-p03-2",
+      "chapter": "c01",
+      "start": 1943,
+      "end": 2813,
+      "group": "UW-003",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "17",
+        "8"
+      ],
+      "sha256": "10224e444901d9405dd12fc233a210f7161b5a86d382b7b0b5e3faf4c003d9d4"
+    },
+    {
+      "id": "shot-c01-p04-0",
+      "chapter": "c01",
+      "start": 2813,
+      "end": 3538,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "4",
+        "6"
+      ],
+      "sha256": "f0e41b849c5814608a35dc83e1ec74597dd8d56864a268f55b037315c3e82515"
+    },
+    {
+      "id": "shot-c01-p04-1",
+      "chapter": "c01",
+      "start": 3538,
+      "end": 3680,
+      "group": "F0163",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "5"
+      ],
+      "sha256": "0b3edbaf9760f3c9a36db92584800cfcc8325d3719df0f011f96704c4e55bc9d"
+    },
+    {
+      "id": "shot-c01-p05-0",
+      "chapter": "c01",
+      "start": 3680,
+      "end": 3920,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "cf0131e015617cc56c8382a44fe47237e48e4964f6cd1aad853e7db9893bf181"
+    },
+    {
+      "id": "shot-c01-p05-1",
+      "chapter": "c01",
+      "start": 3920,
+      "end": 4040,
+      "group": "F0135",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "528c90b05c8755e8b2fcb45edd834893ece747031b3d355fbb97ce307f67056d"
+    },
+    {
+      "id": "shot-c01-p05-2",
+      "chapter": "c01",
+      "start": 4040,
+      "end": 4246,
+      "group": "AX-01",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4",
+        "5",
+        "6"
+      ],
+      "sha256": "48009b4ff64c2c5d522466578b8e2db13dd5a3ffee2c0e54b1c041f2902ec4be"
+    },
+    {
+      "id": "shot-c01-p05-3",
+      "chapter": "c01",
+      "start": 4246,
+      "end": 4471,
+      "group": "EX-00",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17",
+        "2",
+        "4"
+      ],
+      "sha256": "f5b2cf89356c726827ff6406658a4b639459b59a4f06653dd98787b8f9b6c1f7"
+    },
+    {
+      "id": "shot-c01-p06-0",
+      "chapter": "c01",
+      "start": 4471,
+      "end": 4531,
+      "group": "UW-048",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "f11170b1718b2daf88b6acd19940feeefb0532c845f360f14a876d555ca2a7a1"
+    },
+    {
+      "id": "shot-c01-p06-1",
+      "chapter": "c01",
+      "start": 4531,
+      "end": 4744,
+      "group": "UW-042",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "8"
+      ],
+      "sha256": "434624da2dd22a179e21f6dd8ea991ded961e9ed6f71daba319c926f77acc508"
+    },
+    {
+      "id": "shot-c01-p06-2",
+      "chapter": "c01",
+      "start": 4744,
+      "end": 4922,
+      "group": "AX-10",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17",
+        "6"
+      ],
+      "sha256": "54c377033bc6b0379e7bb00834f7bf4b96262142f3074e916e85fbbb3beab975"
+    },
+    {
+      "id": "shot-c01-p07-0",
+      "chapter": "c01",
+      "start": 4922,
+      "end": 4987,
+      "group": "TOKYO-00",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17"
+      ],
+      "sha256": "6c4d97623f03fe01718ccb3c74b7b3f8ec0c7b7208808fcb9a22505827ae9a08"
+    },
+    {
+      "id": "shot-c01-p07-1",
+      "chapter": "c01",
+      "start": 4987,
+      "end": 5147,
+      "group": "AX-16",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "17"
+      ],
+      "sha256": "d67d2357235b6e21b9bf1537dad98a304f3033e994a694678cad47dffa4c5af1"
+    },
+    {
+      "id": "shot-c01-p07-2",
+      "chapter": "c01",
+      "start": 5147,
+      "end": 5237,
+      "group": "TOKYO-03",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17"
+      ],
+      "sha256": "ec7917642227c9478a7ff1ac39a337c3a4e65b1ce44b7ddfaa0562cd3e2d4dc4"
+    },
+    {
+      "id": "shot-c02-p01-0",
+      "chapter": "c02",
+      "start": 5237,
+      "end": 5432,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "8ba802c89b13f3acb3bd5f67c0502fbf9e5e5fb04524a61f6b2e8c2d7688dc4c"
+    },
+    {
+      "id": "shot-c02-p01-1",
+      "chapter": "c02",
+      "start": 5432,
+      "end": 5631,
+      "group": "CLASS-MILL-08",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "15c62ba2ab28412c7cc4a9849eafcb25ee5e7e5a6ac41ca7cc87f87fd55b2bd9"
+    },
+    {
+      "id": "shot-c02-p01-2",
+      "chapter": "c02",
+      "start": 5631,
+      "end": 5714,
+      "group": "F0137",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "6"
+      ],
+      "sha256": "cfd7b69969e61ff49a9dd517473fc6f396a0b8b04d60511f6a2f2b2a1b9abd2c"
+    },
+    {
+      "id": "shot-c02-p01-3",
+      "chapter": "c02",
+      "start": 5714,
+      "end": 5785,
+      "group": "CLASS-MILL-09",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "4846d716f82c9f6b18d1bad4137b59607ad9cd5f77a26dc1e596d48174dca0b8"
+    },
+    {
+      "id": "shot-c02-p01-4",
+      "chapter": "c02",
+      "start": 5785,
+      "end": 5877,
+      "group": "CLASS-MILL-10",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "d4d34c76f8387c1ed70caaf2687fd67db4677fbdc08cc7f284152e7b2cf6ff30"
+    },
+    {
+      "id": "shot-c02-p01-5",
+      "chapter": "c02",
+      "start": 5877,
+      "end": 6180,
+      "group": "CLASS-MILL-11",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "1",
+        "2"
+      ],
+      "sha256": "93b64d57bbe176a71d496bd0465f0386e0bd0b42a52c3e36bd147c4ead3841f1"
+    },
+    {
+      "id": "shot-c02-p02-0",
+      "chapter": "c02",
+      "start": 6180,
+      "end": 6332,
+      "group": "EX-13",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "ec7505e9b50dc044cfbe0519d51b3304e545b23f3d03e8d4f46f3f345de7b458"
+    },
+    {
+      "id": "shot-c02-p02-1",
+      "chapter": "c02",
+      "start": 6332,
+      "end": 7092,
+      "group": "EX-14",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "2",
+        "6"
+      ],
+      "sha256": "7dcee072300ae7fdd1a18aef7519f42355973ce92c5a01c634f5f7ab7fbb8cbb"
+    },
+    {
+      "id": "shot-c02-p03-0",
+      "chapter": "c02",
+      "start": 7092,
+      "end": 7288,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "73f62d42d0d0d4ee87b9b2e821d19ca82c2cbbcb6ef57c3790a2b3c61cd8472f"
+    },
+    {
+      "id": "shot-c02-p03-1",
+      "chapter": "c02",
+      "start": 7288,
+      "end": 7475,
+      "group": "EX-15",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "3ab84500818a9874b990688660aeabc1de24de851cc5c5801e694ed8349172fb"
+    },
+    {
+      "id": "shot-c02-p03-2",
+      "chapter": "c02",
+      "start": 7475,
+      "end": 7622,
+      "group": "EX-20",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "2aeec93883452b510d42d2b8d9c1d67ddddf94b77b0847cf2067177b0dfafa6c"
+    },
+    {
+      "id": "shot-c02-p03-3",
+      "chapter": "c02",
+      "start": 7622,
+      "end": 8234,
+      "group": "F0141",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "2"
+      ],
+      "sha256": "1d39abe25c948318df7ce3b9b2f1d9281172d9c13ae9f083fc1bc933944cac88"
+    },
+    {
+      "id": "shot-c02-p04",
+      "chapter": "c02",
+      "start": 8234,
+      "end": 9087,
+      "group": null,
+      "scene": "scene-c02-p04",
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "5",
+        "9",
+        "Containerkraan"
+      ],
+      "sha256": "bfb944789126b73a5f67a23eb020fb6a5e0e28527a4736989cdce3a817663283"
+    },
+    {
+      "id": "shot-c02-p05-0",
+      "chapter": "c02",
+      "start": 9087,
+      "end": 9488,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1"
+      ],
+      "sha256": "e738cb8612d024c8b3d55543fd9142e7887d60d5a559f4c94b0894d252ec2bbe"
+    },
+    {
+      "id": "shot-c02-p05-1",
+      "chapter": "c02",
+      "start": 9488,
+      "end": 9567,
+      "group": "UW-051",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "9"
+      ],
+      "sha256": "e6dda82f1f6e099882cc60d38fa92e85c8a70a989f6db622d7e71a9204d45841"
+    },
+    {
+      "id": "shot-c02-p05-2",
+      "chapter": "c02",
+      "start": 9567,
+      "end": 9676,
+      "group": "F0160",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "5"
+      ],
+      "sha256": "4ba20f15681ddb6e31ebe9619547118a4d134ad852a19b14bfcee67c92cc0cfd"
+    },
+    {
+      "id": "shot-c02-p05-3",
+      "chapter": "c02",
+      "start": 9676,
+      "end": 9726,
+      "group": "F0161",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "5"
+      ],
+      "sha256": "8879ed118f1f44d1b11992a32218255ee5fd4f03011d5dd9f3bb6596ff7075a7"
+    },
+    {
+      "id": "shot-c02-p05-4",
+      "chapter": "c02",
+      "start": 9726,
+      "end": 9870,
+      "group": "F0162",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2",
+        "5"
+      ],
+      "sha256": "5af261f53d51080a4caaec3bd450e296c4ce6ff4080558b6d253ff8ea9ca06c6"
+    },
+    {
+      "id": "shot-c02-p05-5",
+      "chapter": "c02",
+      "start": 9870,
+      "end": 10060,
+      "group": "UW-052",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "10",
+        "6"
+      ],
+      "sha256": "108fbffac1ac1a162716b26078f626976112c5187a84595e77ae361b306f6ad9"
+    },
+    {
+      "id": "shot-c02-p06-0",
+      "chapter": "c02",
+      "start": 10060,
+      "end": 10578,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "2",
+        "5"
+      ],
+      "sha256": "52622dba94c12047c7a2b9c879e0188087fec7a96e72f1605c221332539fe99f"
+    },
+    {
+      "id": "shot-c02-p06-1",
+      "chapter": "c02",
+      "start": 10578,
+      "end": 11001,
+      "group": "NLPORT-00",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "10",
+        "2",
+        "5",
+        "Containerkraan"
+      ],
+      "sha256": "c3d9aa5fa779ccb9e4d7ac00afe34f12786aca6f67c7c8a25713df932fc2c5d1"
+    },
+    {
+      "id": "shot-c02-p07-0",
+      "chapter": "c02",
+      "start": 11001,
+      "end": 11460,
+      "group": "F0142",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "2"
+      ],
+      "sha256": "e1a38f1c9e4d34b6cb28e92a789bf62acf7ef5385c8c884944d4ea47ce5267c9"
+    },
+    {
+      "id": "shot-c02-p07-1",
+      "chapter": "c02",
+      "start": 11460,
+      "end": 11884,
+      "group": "BX-01",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2",
+        "20"
+      ],
+      "sha256": "2b5d56db5b35cadd8cfc6137326dc01e3e90c0e355cce304999eeef120187bc1"
+    },
+    {
+      "id": "shot-c03-p01-0",
+      "chapter": "c03",
+      "start": 11884,
+      "end": 12201,
+      "group": "EX-23",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "1c353790cb0f6af23d5026a292df81c0ea1fdf3e1aef4d5a451e6ea85e3cca02"
+    },
+    {
+      "id": "shot-c03-p01-1",
+      "chapter": "c03",
+      "start": 12201,
+      "end": 12364,
+      "group": "EX-02",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "cb2d4b97848ebbf604cd868ea8b916ce5473a56a37f30d4dfdbc3a80796bb3ee"
+    },
+    {
+      "id": "shot-c03-p01-2",
+      "chapter": "c03",
+      "start": 12364,
+      "end": 12903,
+      "group": "F0144",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "4"
+      ],
+      "sha256": "18cb305aa3d91f47c622716ade26d333a5c39dfa1711990d78a1358479cf8e9e"
+    },
+    {
+      "id": "shot-c03-p02-0",
+      "chapter": "c03",
+      "start": 12903,
+      "end": 13021,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "3b2bf62248a5a72f5c5efa89a87427e1713a15d02b58d68a31642ced6227f97a"
+    },
+    {
+      "id": "shot-c03-p02-1",
+      "chapter": "c03",
+      "start": 13021,
+      "end": 14044,
+      "group": "TOKYO-09",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "0",
+        "1",
+        "17",
+        "7",
+        "Container_ship"
+      ],
+      "sha256": "7242d5b6872dd27744fc8d48b6c5c5696437ecf20f8b76ff82221f67406cfbca"
+    },
+    {
+      "id": "shot-c03-p03-0",
+      "chapter": "c03",
+      "start": 14044,
+      "end": 14134,
+      "group": "CLASS-MILL-00",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "e2b0f7b8e1d1ce43fd7ca625a87db750cd0caf7b1629ff66097dfb2dbc2afcc1"
+    },
+    {
+      "id": "shot-c03-p03-1",
+      "chapter": "c03",
+      "start": 14134,
+      "end": 14273,
+      "group": "BX-04",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "20",
+        "4"
+      ],
+      "sha256": "5b8e4da60bfe69254b94ee6ded5a2358d2a3256b217ffdd6c0cf9d4c3f284a95"
+    },
+    {
+      "id": "shot-c03-p03-2",
+      "chapter": "c03",
+      "start": 14273,
+      "end": 14552,
+      "group": "CLASS-MILL-01",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "4"
+      ],
+      "sha256": "b305a62d02a3c08a9f1cc9820ab7b5aaf68ebad6955bd622258f675ba9419f97"
+    },
+    {
+      "id": "shot-c03-p03-3",
+      "chapter": "c03",
+      "start": 14552,
+      "end": 14980,
+      "group": "EX-29",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "2",
+        "4"
+      ],
+      "sha256": "30553a3949768d4a7b1bdca89671ff9c209ed47af7456b014ec6c3302e511c4d"
+    },
+    {
+      "id": "shot-c03-p03-4",
+      "chapter": "c03",
+      "start": 14980,
+      "end": 15191,
+      "group": "EX-05",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "1",
+        "4"
+      ],
+      "sha256": "025a1583bb9bd2faae5166d85b3425bbaef908ab573f762563e80c39c013fee2"
+    },
+    {
+      "id": "shot-c03-p04-0",
+      "chapter": "c03",
+      "start": 15191,
+      "end": 15373,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "dd1a67e08c2e05c6cee3b4664f1ebd7756a4b5664bcba8e4d04e68ffe4134fca"
+    },
+    {
+      "id": "shot-c03-p04-1",
+      "chapter": "c03",
+      "start": 15373,
+      "end": 15795,
+      "group": "EX-09",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17",
+        "4"
+      ],
+      "sha256": "7412b5e18af86b6aa50680a34a2701f98abe1e7068386139b793b3b2f79aa7e4"
+    },
+    {
+      "id": "shot-c03-p04-2",
+      "chapter": "c03",
+      "start": 15795,
+      "end": 15870,
+      "group": "CLASS-MILL-03",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "b49b61fe507a6afbc5c880b6feb831878c1c73db03c92fd2de08edbd2d50124c"
+    },
+    {
+      "id": "shot-c03-p04-3",
+      "chapter": "c03",
+      "start": 15870,
+      "end": 16077,
+      "group": "EX-26",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "4"
+      ],
+      "sha256": "d87a2cb711539dc11afd02e7829eb96e520b4e495cd567cde2956c851dcc64af"
+    },
+    {
+      "id": "shot-c03-p04-4",
+      "chapter": "c03",
+      "start": 16077,
+      "end": 16341,
+      "group": "EX-06",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4",
+        "Container_ship"
+      ],
+      "sha256": "d67ec904870f9cfbfd351aa9bcddca96b5b036204d8ec5ae368967fd9b653467"
+    },
+    {
+      "id": "shot-c03-p05",
+      "chapter": "c03",
+      "start": 16341,
+      "end": 17412,
+      "group": null,
+      "scene": "scene-c03-p05",
+      "notice": true,
+      "pages": [
+        "0",
+        "1",
+        "2",
+        "7"
+      ],
+      "sha256": "1a821637947dc4a1762d8fc8c4cbff00c79e09bb09f5fbb06872c431914b01c3"
+    },
+    {
+      "id": "shot-c03-p06-0",
+      "chapter": "c03",
+      "start": 17412,
+      "end": 17526,
+      "group": "F0145",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "f54a1221b486a398dfef39537c5e5e6ce30e4d5cb2b56805356993efdee6bf69"
+    },
+    {
+      "id": "shot-c03-p06-1",
+      "chapter": "c03",
+      "start": 17526,
+      "end": 17892,
+      "group": "UW-021",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "7caa65d17495551a476e97aecfa14b880db4601f6469699170a57b7d9f9ae85f"
+    },
+    {
+      "id": "shot-c03-p06-2",
+      "chapter": "c03",
+      "start": 17892,
+      "end": 18275,
+      "group": "EX-16",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "17",
+        "6"
+      ],
+      "sha256": "363b561987e51427d4bb4bf678b631b5f6016540fcdd63e2614c8d097d9644f0"
+    },
+    {
+      "id": "shot-c03-p07-0",
+      "chapter": "c03",
+      "start": 18275,
+      "end": 18338,
+      "group": "TOKYO-05",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17"
+      ],
+      "sha256": "126b458f7a61d8fa83a630118ca6f849355ebea87cd6051f20b03d474bdbc7df"
+    },
+    {
+      "id": "shot-c03-p07-1",
+      "chapter": "c03",
+      "start": 18338,
+      "end": 19154,
+      "group": "NLPORT-01",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "0",
+        "1",
+        "7",
+        "Container_ship"
+      ],
+      "sha256": "fe950781987a785f25385f213cd39a598e44b23982e099706c83a2fe71a72a1f"
+    },
+    {
+      "id": "shot-c03-p08-0",
+      "chapter": "c03",
+      "start": 19154,
+      "end": 19429,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "4",
+        "Container_ship"
+      ],
+      "sha256": "b575863550fe8ad2194b1820f9505446f2abd8ad170c77ad9610cd9e83158fea"
+    },
+    {
+      "id": "shot-c03-p08-1",
+      "chapter": "c03",
+      "start": 19429,
+      "end": 19519,
+      "group": "CLASS-MILL-18",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "b3c2a308d79c066c153ec543dd88c82659ee155d88cc6a9cd705be9ee5dc5719"
+    },
+    {
+      "id": "shot-c03-p08-2",
+      "chapter": "c03",
+      "start": 19519,
+      "end": 19778,
+      "group": "UW-049",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "7"
+      ],
+      "sha256": "4c87d03951fcdfdf5f8c551e8e7746640e1e5442b476b21d7bba5dd739dd23ed"
+    },
+    {
+      "id": "shot-c03-p08-3",
+      "chapter": "c03",
+      "start": 19778,
+      "end": 19871,
+      "group": "CLASS-MILL-04",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "b977393da1005fb519f46b33f73712165919aec78ad055776b50e6804574b5b2"
+    },
+    {
+      "id": "shot-c04-p01-0",
+      "chapter": "c04",
+      "start": 19871,
+      "end": 20111,
+      "group": "AX-00",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "4"
+      ],
+      "sha256": "d773599390155afe9ca337d6fdd325d1c59cb74787205d2f5ecf8e4eb81e8e26"
+    },
+    {
+      "id": "shot-c04-p01-1",
+      "chapter": "c04",
+      "start": 20111,
+      "end": 20281,
+      "group": "F0150",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "dad8a11dacb52b49d256cc5f4dd39ca42ab63bd284b3156c5a9154810b7d9fb9"
+    },
+    {
+      "id": "shot-c04-p01-2",
+      "chapter": "c04",
+      "start": 20281,
+      "end": 20750,
+      "group": "F0151",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "0",
+        "1",
+        "7"
+      ],
+      "sha256": "db219dd3e89d3f7f90f6e7e025fb424de331c796ad1fca7f298e59d80a874f19"
+    },
+    {
+      "id": "shot-c04-p02-0",
+      "chapter": "c04",
+      "start": 20750,
+      "end": 21230,
+      "group": "AX-06",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "7"
+      ],
+      "sha256": "85df8fde669822edfbbfc5db8e7aad0b43d1f041da7f11b457a9eb898b115489"
+    },
+    {
+      "id": "shot-c04-p02-1",
+      "chapter": "c04",
+      "start": 21230,
+      "end": 21578,
+      "group": "F0154",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0"
+      ],
+      "sha256": "47fee96d3785d7a049313e456de927974dbb051930961b9630b2c3ed44cd354f"
+    },
+    {
+      "id": "shot-c04-p02-2",
+      "chapter": "c04",
+      "start": 21578,
+      "end": 21683,
+      "group": "CLASS-MILL-06",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "d2b4ff134d86d65b782d6e628842e814d060b591ee69e8a816c88ff1c783069f"
+    },
+    {
+      "id": "shot-c04-p03-0",
+      "chapter": "c04",
+      "start": 21683,
+      "end": 21805,
+      "group": "AX-03",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "ebf4255613aea8dc59f8f541a91769494d7f2a4326fab6de02a8d77b77a6cb32"
+    },
+    {
+      "id": "shot-c04-p03-1",
+      "chapter": "c04",
+      "start": 21805,
+      "end": 22784,
+      "group": "PORT-SVC-14",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "0",
+        "1",
+        "2",
+        "20",
+        "7"
+      ],
+      "sha256": "aa36d9fa02aa946bd7230b852cad30f0bf9824019c24a5a9b3a7a68fe5d282d8"
+    },
+    {
+      "id": "shot-c04-p04",
+      "chapter": "c04",
+      "start": 22784,
+      "end": 23733,
+      "group": null,
+      "scene": "scene-c04-p04",
+      "notice": true,
+      "pages": [
+        "0",
+        "1",
+        "17",
+        "2",
+        "7"
+      ],
+      "sha256": "ab20b3d2097c336a25a5cb3fb72b50fa4e6a56a35cec58604ddfc39da33872e8"
+    },
+    {
+      "id": "shot-c04-p05-0",
+      "chapter": "c04",
+      "start": 23733,
+      "end": 23965,
+      "group": "AX-07",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "7"
+      ],
+      "sha256": "78833dd388b6b2cb92c757029833cf89d6135ae014b2346b7c4575a5f6231e68"
+    },
+    {
+      "id": "shot-c04-p05-1",
+      "chapter": "c04",
+      "start": 23965,
+      "end": 24633,
+      "group": "UW-050",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "0",
+        "7"
+      ],
+      "sha256": "8ed95f67573f2b26d8ae7a940b882ea334870dc45da5f4db9c6dee50cb5c7bbc"
+    },
+    {
+      "id": "shot-c04-p06-0",
+      "chapter": "c04",
+      "start": 24633,
+      "end": 24816,
+      "group": "AX-04",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "4",
+        "7"
+      ],
+      "sha256": "33a32633b82b31f56854e76be60ccfc5fa1b944171f80dda6754f5f80ce1115f"
+    },
+    {
+      "id": "shot-c04-p06-1",
+      "chapter": "c04",
+      "start": 24816,
+      "end": 24906,
+      "group": "CLASS-MILL-12",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "a3646d166780c3011c81777e61a2755ecf145e895709c4649ca7d5912000de4f"
+    },
+    {
+      "id": "shot-c04-p06-2",
+      "chapter": "c04",
+      "start": 24906,
+      "end": 25015,
+      "group": "PORT-SVC-10",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "20"
+      ],
+      "sha256": "bd7fe31ec7466577b692971c607e4ec95bade8db12ba7cd8bc0a13f4c8d90841"
+    },
+    {
+      "id": "shot-c04-p06-3",
+      "chapter": "c04",
+      "start": 25015,
+      "end": 25253,
+      "group": "CLASS-MILL-17",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "a5b0ba80f12932694f7ca75201ce7e9b2b14b6b70aa7ebd5001762f420108997"
+    },
+    {
+      "id": "shot-c04-p06-4",
+      "chapter": "c04",
+      "start": 25253,
+      "end": 25595,
+      "group": "AX-17",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "1",
+        "17",
+        "7"
+      ],
+      "sha256": "fd7726ad63d7622968b57714ccfe691cbd02653ef0043d56b874542fe8c33023"
+    },
+    {
+      "id": "shot-c05-p01-0",
+      "chapter": "c05",
+      "start": 25595,
+      "end": 26075,
+      "group": "F0165",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "11",
+        "3"
+      ],
+      "sha256": "901982e191c1b592cfd573c0410ba124289d68040ef4e59d08c9b74f3bf3f7d5"
+    },
+    {
+      "id": "shot-c05-p01-1",
+      "chapter": "c05",
+      "start": 26075,
+      "end": 26517,
+      "group": "F0166",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2",
+        "3"
+      ],
+      "sha256": "81d18e1fb0971e4362985a7b1a6701526560e0e1446a4fb465aab6d4393f89e2"
+    },
+    {
+      "id": "shot-c05-p02-0",
+      "chapter": "c05",
+      "start": 26517,
+      "end": 26815,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3"
+      ],
+      "sha256": "0579dde667d487b820c704ffa7a1dad9846ab0f8910a2a230be4df9873745625"
+    },
+    {
+      "id": "shot-c05-p02-1",
+      "chapter": "c05",
+      "start": 26815,
+      "end": 27124,
+      "group": "CLASS-MILL-19",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "11"
+      ],
+      "sha256": "a8798cd5fa002a5a8bbe88a4c091bb9ab7f23645445f8895f4d5657e2df00418"
+    },
+    {
+      "id": "shot-c05-p02-2",
+      "chapter": "c05",
+      "start": 27124,
+      "end": 27477,
+      "group": "CLASS-MILL-14",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "d6cf719a506ea8013dda57fcf4d942e4722736fb9f022cfec56586e384f5972f"
+    },
+    {
+      "id": "shot-c05-p03-0",
+      "chapter": "c05",
+      "start": 27477,
+      "end": 27717,
+      "group": "F0167",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3"
+      ],
+      "sha256": "70d309b68c6aa6c9b3c6edb2d6f947d69f88f8b80122d4dd5d961bce4c32549d"
+    },
+    {
+      "id": "shot-c05-p03-1",
+      "chapter": "c05",
+      "start": 27717,
+      "end": 27957,
+      "group": "AX-08",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3",
+        "6"
+      ],
+      "sha256": "9722e33576c96e13043e9420b1309db37740bc9cd4a14f35e7102face3479937"
+    },
+    {
+      "id": "shot-c05-p03-2",
+      "chapter": "c05",
+      "start": 27957,
+      "end": 28392,
+      "group": "F0168",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "1",
+        "3"
+      ],
+      "sha256": "2e6a6da76861f62e80dba74ce7dd67b8466d0c7aec7ed7cbe908300a24dbce6e"
+    },
+    {
+      "id": "shot-c05-p04",
+      "chapter": "c05",
+      "start": 28392,
+      "end": 29383,
+      "group": "F0169",
+      "scene": "scene-c05-p04",
+      "notice": false,
+      "pages": [
+        "0",
+        "1",
+        "3"
+      ],
+      "sha256": "8e07d7feabeb52b9becc38518084accacb0376f4dbea604252a5e084fee5e772"
+    },
+    {
+      "id": "shot-c05-p05-0",
+      "chapter": "c05",
+      "start": 29383,
+      "end": 29496,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3"
+      ],
+      "sha256": "8792ac0668fc5fc9a156a44c42b39f44ca1effa047099ca06194f93d9c455547"
+    },
+    {
+      "id": "shot-c05-p05-1",
+      "chapter": "c05",
+      "start": 29496,
+      "end": 29658,
+      "group": "F0139",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "6"
+      ],
+      "sha256": "392ec185731e733a52a00de92a55676a26f1eccbb420847e596651a4f467c560"
+    },
+    {
+      "id": "shot-c05-p05-2",
+      "chapter": "c05",
+      "start": 29658,
+      "end": 30192,
+      "group": "AX-09",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "0",
+        "3",
+        "6",
+        "Opening"
+      ],
+      "sha256": "da58fb4a9845c63951b45382732a9419eb6c4f424a83ca4c754c041f2934658d"
+    },
+    {
+      "id": "shot-c05-p06-0",
+      "chapter": "c05",
+      "start": 30192,
+      "end": 30246,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "12"
+      ],
+      "sha256": "db75a4cb9d9305dc6be794407b588f0dfc4aa7eca70388866515bbaeb1fbc84b"
+    },
+    {
+      "id": "shot-c05-p06-1",
+      "chapter": "c05",
+      "start": 30246,
+      "end": 30302,
+      "group": "F0173",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3"
+      ],
+      "sha256": "f3d56f2c38a57efd078e70ce9729a3b8622a2f3f0ff4ebfd45939e309a403714"
+    },
+    {
+      "id": "shot-c05-p06-2",
+      "chapter": "c05",
+      "start": 30302,
+      "end": 30432,
+      "group": "F0174",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3"
+      ],
+      "sha256": "b1a00fc30e81656fb8162ed3f3648c466dc3bc8b27f41631f3d7f53d6906995b"
+    },
+    {
+      "id": "shot-c05-p06-3",
+      "chapter": "c05",
+      "start": 30432,
+      "end": 30781,
+      "group": "BX-05",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "20",
+        "3"
+      ],
+      "sha256": "ff4393348eb6238611505ae10d94e6ee724e9be5b32e4dd41b06c60ee6179e31"
+    },
+    {
+      "id": "shot-c05-p06-4",
+      "chapter": "c05",
+      "start": 30781,
+      "end": 31006,
+      "group": "F0176",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "3"
+      ],
+      "sha256": "525d79de5d267cf1adca0c3595bdf0178b0fbfd83d1fa05bf81cdcf66a926b59"
+    },
+    {
+      "id": "shot-c05-p07-0",
+      "chapter": "c05",
+      "start": 31006,
+      "end": 31246,
+      "group": "NLPORT-02",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "11",
+        "3",
+        "Opening"
+      ],
+      "sha256": "ca36bb11f2679b71974a40151f040fd6588f696ae130c14bcff182397ea567cf"
+    },
+    {
+      "id": "shot-c05-p07-1",
+      "chapter": "c05",
+      "start": 31246,
+      "end": 31731,
+      "group": "F0215",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "12",
+        "2",
+        "3"
+      ],
+      "sha256": "aaa8325890089a6706219f98377c7814a8cc5079962e615e1026d1961a969150"
+    },
+    {
+      "id": "shot-c06-p01-0",
+      "chapter": "c06",
+      "start": 31731,
+      "end": 32048,
+      "group": "UW-043",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "13"
+      ],
+      "sha256": "9c455185c4f4c82cf36f66eb180c7a7b26eb796e68c00ad09649ec574bd95ffd"
+    },
+    {
+      "id": "shot-c06-p01-1",
+      "chapter": "c06",
+      "start": 32048,
+      "end": 32550,
+      "group": "UW-044",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "14"
+      ],
+      "sha256": "75756d911472d13d6228ad2ab53d72d3776b8db69b2f87d4c9bf223d0bb04170"
+    },
+    {
+      "id": "shot-c06-p01-2",
+      "chapter": "c06",
+      "start": 32550,
+      "end": 32718,
+      "group": "UW-045",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "15"
+      ],
+      "sha256": "5c2a120c1c0774a07076dc8a5a127f59d6eabb6c4dc996dddb7e585a4f7f7e64"
+    },
+    {
+      "id": "shot-c06-p02-0",
+      "chapter": "c06",
+      "start": 32718,
+      "end": 32751,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "Angela"
+      ],
+      "sha256": "b3bf461e2daef4571b0901519a44127733648c7ab7d18176656873962983e7b3"
+    },
+    {
+      "id": "shot-c06-p02-1",
+      "chapter": "c06",
+      "start": 32751,
+      "end": 32939,
+      "group": "NLPORT-03",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "Cargo_ship"
+      ],
+      "sha256": "94702dd62f9dcbf4ed008f5dac41815dfcd23b925d5ba8dffc72ba363344e3c3"
+    },
+    {
+      "id": "shot-c06-p02-2",
+      "chapter": "c06",
+      "start": 32939,
+      "end": 33039,
+      "group": "PORT-SVC-16",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "19"
+      ],
+      "sha256": "1fcf2d171cf049ba13721f440c92da5280e7010d977a8226e708b0042499ed70"
+    },
+    {
+      "id": "shot-c06-p02-3",
+      "chapter": "c06",
+      "start": 33039,
+      "end": 33574,
+      "group": "NLPORT-04",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "13",
+        "Leichtern",
+        "Opening"
+      ],
+      "sha256": "f101e775b1a07aa5f8d51d5c9ddf7ff8b07f2a919348e5eba0dfa66cfcd1363d"
+    },
+    {
+      "id": "shot-c06-p03-0",
+      "chapter": "c06",
+      "start": 33574,
+      "end": 34114,
+      "group": null,
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "14",
+        "Cargo_ship",
+        "Leichtern",
+        "Opening"
+      ],
+      "sha256": "b7a1ac419fab21b82943266c20826e40a04a17da4c83f468af74c7967947afcf"
+    },
+    {
+      "id": "shot-c06-p03-1",
+      "chapter": "c06",
+      "start": 34114,
+      "end": 34457,
+      "group": "NLPORT-05",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "15",
+        "Angela"
+      ],
+      "sha256": "dd1636b3287a6a8dc9128b101004fbb4f7899c88ff16a48132f432aa05eb4e38"
+    },
+    {
+      "id": "shot-c06-p04-0",
+      "chapter": "c06",
+      "start": 34457,
+      "end": 34901,
+      "group": "NLPORT-06",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "Angela",
+        "Cargo_ship",
+        "Opening"
+      ],
+      "sha256": "1685d59c2361472682b9a1f2e2fa22b18c16b199708d5c9e32e633c7f04e7e34"
+    },
+    {
+      "id": "shot-c06-p04-1",
+      "chapter": "c06",
+      "start": 34901,
+      "end": 35343,
+      "group": "TOKYO-17",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "17",
+        "19",
+        "Leichtern",
+        "Opening"
+      ],
+      "sha256": "87d85bdd829f7812e6e68cd330ec91dae92caf3fc1a7b8760b38942a49b97ada"
+    },
+    {
+      "id": "shot-c06-p05-0",
+      "chapter": "c06",
+      "start": 35343,
+      "end": 35464,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "Cargo_ship"
+      ],
+      "sha256": "1c1bdb6cdd2ce729d1dc4fa3e7efd2a98bd71550545174be6f89040e369de1fb"
+    },
+    {
+      "id": "shot-c06-p05-1",
+      "chapter": "c06",
+      "start": 35464,
+      "end": 36248,
+      "group": "NLPORT-07",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "16",
+        "6",
+        "Angela",
+        "Leichtern",
+        "Opening"
+      ],
+      "sha256": "a28a26d5f3bbbea5f4182b550298f5e1732ec88dba40303af0958cc047518c96"
+    },
+    {
+      "id": "shot-c06-p06-0",
+      "chapter": "c06",
+      "start": 36248,
+      "end": 36488,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6",
+        "Opening"
+      ],
+      "sha256": "b4d48f9271bda7bb6da08e1b6ffc944d090d59370fa733213f8493a858d260a8"
+    },
+    {
+      "id": "shot-c06-p06-1",
+      "chapter": "c06",
+      "start": 36488,
+      "end": 37201,
+      "group": "F0220",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "13",
+        "14",
+        "16",
+        "6"
+      ],
+      "sha256": "9fcdc604cc6ca82707eeaf3f77ed30726eac5dd19a4a04c6f95be17fe547d8ed"
+    },
+    {
+      "id": "shot-c06-p07-0",
+      "chapter": "c06",
+      "start": 37201,
+      "end": 37267,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "17"
+      ],
+      "sha256": "2149e4b2af319a65489c849d90c7c3c7a874514ade475c34ccd4084d88941d35"
+    },
+    {
+      "id": "shot-c06-p07-1",
+      "chapter": "c06",
+      "start": 37267,
+      "end": 37349,
+      "group": "CLASS-MILL-15",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "2"
+      ],
+      "sha256": "b32a08132ac37cb1192cf8991e55b6aee017af4da39067408fe7fd01832c2d88"
+    },
+    {
+      "id": "shot-c06-p07-2",
+      "chapter": "c06",
+      "start": 37349,
+      "end": 37441,
+      "group": "EX-17",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "4bb69258bf452dd58e8d88462f25fdc3036bbcfbfba7804adecd63c8b22da157"
+    },
+    {
+      "id": "shot-c06-p07-3",
+      "chapter": "c06",
+      "start": 37441,
+      "end": 37494,
+      "group": "AX-15",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "4"
+      ],
+      "sha256": "864863cb4967f3f80dcd89c3153399dc4ab68b4cef338ac8f3ee940ff23d2a15"
+    },
+    {
+      "id": "shot-c06-p07-4",
+      "chapter": "c06",
+      "start": 37494,
+      "end": 38196,
+      "group": "EX-07",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "15",
+        "16",
+        "4",
+        "6"
+      ],
+      "sha256": "3ba15d10b12a079569f24efabf407d57a33a896b07414f0aa60f98ee6a754c05"
+    },
+    {
+      "id": "shot-c06-p08-0",
+      "chapter": "c06",
+      "start": 38196,
+      "end": 38389,
+      "group": null,
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "19",
+        "2",
+        "6"
+      ],
+      "sha256": "2e93f45a83ae7c3e3488c98226ca9f9e105ee714632605be98dfbaa0dd33108f"
+    },
+    {
+      "id": "shot-c06-p08-1",
+      "chapter": "c06",
+      "start": 38389,
+      "end": 38487,
+      "group": "UW-046",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6"
+      ],
+      "sha256": "76de41abceeaaa174d2fbf90a4fd28ecd401421334ea618c893f53b46b10286d"
+    },
+    {
+      "id": "shot-c06-p08-2",
+      "chapter": "c06",
+      "start": 38487,
+      "end": 38714,
+      "group": "UW-047",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "6",
+        "Opening"
+      ],
+      "sha256": "6dfc411a3946052c840d31cc7985ffca950652891b7a8d4b6d0c1c77b8f9c1a2"
+    },
+    {
+      "id": "shot-c06-p08-3",
+      "chapter": "c06",
+      "start": 38714,
+      "end": 38813,
+      "group": "NLPORT-08",
+      "scene": null,
+      "notice": false,
+      "pages": [
+        "Opening"
+      ],
+      "sha256": "132c50cf418af2034b4d6c90ddb44d7e114ede54c4d987ceae46c65531e13f8e"
+    },
+    {
+      "id": "shot-c06-p08-4",
+      "chapter": "c06",
+      "start": 38813,
+      "end": 39095,
+      "group": "CUT-2",
+      "scene": null,
+      "notice": true,
+      "pages": [
+        "7",
+        "Angela",
+        "Cargo_ship"
+      ],
+      "sha256": "1f42f5e421593dbfdf88b62c3aa836a0cfde905a3d8feba42727374baa9afb99"
+    }
+  ]
+}

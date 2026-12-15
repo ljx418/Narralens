@@ -252,5 +252,22 @@
     "intake_sha256": "8678d0724f8c9d2d4f4908fa90be7007fe9f29ccc6944d74d69a17fd90780804",
     "panel_sha256": "29b057fa5f95bed2f3e364d9e58b18189c7a9305391c1b8a4ca0849475bcbc8a",
     "scope": "同版不同工程。下方 checks 是旧版逐文件回查，复测记录单列。"
+  },
+  "viewer_revision": {
+    "base": "47aebd6e12293d67dcdfd37c499c92516648ed40",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_REV4_COLD_OPEN.json",
+    "sha256": "73bb7a829cad573a31c26adf38b55007ebec5aafb20df15f3f004859659e07b4",
+    "files": {
+      "contracts/agent-driven-a.v2.source-manifest.b3c65b43.json": "f1cca0c9baf4393571dfa6eab6f68c00e75f1731fc4b1b08e4d3e3dd981b2546",
+      "contracts/agent-driven-a.v2.source-manifest.ee6cd04f.json": "a812415d13feddd9383d0f06c67be13b49a0796ea35107d9beb30b939bae4300",
+      "contracts/agent-driven-a.v2.source-manifest.json": "f843a38ec094fa77c031a2600d9ea4f7945caccf6863c320479e14601e4bb0e6",
+      "src/host/agent-driven/created-native-observation.ts": "8069ad37e1af25743ecde1ac0b91baa7189922f06c3b034302a33fdee2a1debb",
+      "src/host/agent-driven/created-native-source-reader.ts": "7a25226931472448f27a574f862fe7b873ea89b952729cd0d2db833262fcf71d",
+      "src/host/agent-driven/research-template-v2-identity.ts": "a5f4dc0439df6f3f3c0eb4c080faafe84ca6cc71f43728a76a1721a42526cdf4",
+      "tests/agent-driven/integration/created-selection-read-cost.test.ts": "a23b02cd53115bb8ce66ee24cf5b19f8f1495d021edf695367c1e785557c09b9",
+      "tests/agent-driven/integration/research-template-v2-schema.test.ts": "cf7e9a76663838cd0c833191e8d978232844696cba47e48f5831fcb1efee4984",
+      "tests/agent-driven/integration/research-template-v2-source-identity.test.ts": "fab5700cda53c98c21c62b68637eea6d476e1baf2cae8981a71a4a798901d65c"
+    },
+    "scope": "字幕读取变化与测试。未更换导出文件，不将旧渲染任务登记为新任务。冷启动计时含脚本检测、PowerShell 启动解析，不含人工浏览器操作。关闭浏览器后第二次打开复用相同 Host。 包含历史来源清单和当前摘要更新。"
   }
 }
