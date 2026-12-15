@@ -18,8 +18,8 @@ const dependencies = [
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构、公共合同、阶段计划及状态。集中集成与放行。'},
   {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 未派发',text:'NL-011 执行与恢复，后续接长片实测。'},
-  {name:'B',anchors:['C03','C04','C11'],state:'ClaudeCode · 按需，未派发',text:'NL-012 现有素材、权利、镜头覆盖。'},
-  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'等待候选达到可审条件',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，NL-011 激活候选待 MAIN 冻结。'},
+  {name:'B',anchors:['C03','C04','C11'],state:'ClaudeCode · 已送达 ctx_19c2a7d7e6da',text:'NL-012 现有素材、权利、镜头覆盖。'},
+  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'NL-011 已送达 ctx_2b6c724b581b',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，NL-011 已冻结，待独审结论。'},
   {name:'创作者',anchors:['C02','C12'],state:'V2 初验与最终验收均未开始',text:'决定关键内容与授权，验收完整产物及局部改动。'}
 ];
 let domain = '';

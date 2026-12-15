@@ -1,0 +1,30 @@
+{
+  "scope": "MAIN activation candidate only. NOT A-2, readiness or runtime authorization.",
+  "observed_at": "2026-12-15T15:45:13.637557+08:00",
+  "source": "0ed38512c8e1119d5f6b05cc3b694e6ffcc2db94",
+  "migration": "Narralens-agents/main-integration/ and Narralens/ resolve to repository root",
+  "original_manifest_sha256": "748c36ee04bb818e50b95ee75279bf2dd83ff40257ab3049ba104062e36082de",
+  "sha256": {
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/SOURCE_LOCK_ROOT_CONTRACT_R1.json": "506b036fa164b456712cb7b60a470a5d753ceb75b59a894664fd988a6246aa91",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/SOURCE_LOCK_TEMPLATE_R1.json": "f7c7ba59007ccd42eaac416fc699917cd9a16e2e6e2704dd18bbdefe1ce5cf12",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/V2_NL011_RUNTIME_WIRING_RECEIPT_R1.md": "8104f60f828677bb91642c7f0341469c68a9ac93b2ff9bf85d0677a543421bd1",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/entry_ledger_integration.test.mjs": "2f21be90a1de2a1d9f24462bef08cb9f7c86c7756decd5fe772643977a475d09",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/n_branch_gate.mjs": "f7e06d02959b395a2693ffb48f69210f944ffd581d5d979e2cc93c24cf63f8e9",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/n_branch_gate.test.mjs": "f1d14ed32d863b099bbb50c8e7ee7e5510e5e2a3406a5b179a4ed6f7a9beeb7b",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/source_check_entry.v2.mjs": "bd98b2dd5fb2eeefdc0f6ffb78b819c822dd5daf26114a65a40b513c02c78f4e",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/source_check_entry.v2.test.mjs": "f7965b5bbdd7d6ef155cee988439d0c6d4fb8d33c44139b12770fd6c368553cc",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/verify_source_lock.v2.mjs": "e1739496b56f3a8d01ded411c57c235265546b72d90b7cb879fc58b8ee9b4956",
+    "docs/process/V2_NL011_RUNTIME_WIRING_R1/verify_source_lock.v2.test.mjs": "ce6d8f11e7b47180c0f5542fec76216f1ba3b7de765945fb03749585b83a91fd",
+    "docs/execution/nl-011-queue-recovery/nl011-v2-freeze.ts": "372d103a02525ac455ebbe1bb4ba71868f1c62f44519ae901cab64ff848497d0",
+    "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-fix-identity.ts": "c61bfca5152c2b773b0a0db0011f7de78b5082f9239cf8319ad27d8c13be8b0d",
+    "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts": "b12789db067f55ad9c99c7089632521f428c5a08ffd1511efbf215e56c0e6664",
+    "docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-prepare.ts": "fd10c6a9b24458da8dc71cb1bf00d862013337e9136a02af7c496de00ae60fbe",
+    "docs/execution/nl-011-queue-recovery/nl011-v2-runtime-wiring.test.mjs": "a01c6dcda7f25b3e8e78bf00979fbf02583cdd05452f8add5d16fc7b9c4dc06e",
+    "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/activation_ledger_integration.test.mjs": "ffbd67592ce4c62d78b9b02b4e409e250b4a924a9710f0e7297a9f52e387cc0f",
+    "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/n_branch_gate.v3.mjs": "ab6d0996ad46a3fee8cce6e5c8d4d700a04e5434e1d6a0e5e4b33e2cce2a9ddd",
+    "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/n_branch_gate.v3.test.mjs": "49bbc84b6ab399460923ab03d8365aa251ae179a842fc2a9ffd1d9b0bf6c6fe3",
+    "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/SOURCE_LOCK_ROOT_CONTRACT_R1.json": "506b036fa164b456712cb7b60a470a5d753ceb75b59a894664fd988a6246aa91",
+    "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_CONTRACT_R1.json": "03ec9b14593ea7c8affff939bea2653d2f67944607685562b7a7607a4eafb3de",
+    "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md": "85549dc9105b0edded040b7f26a9092b6bac051a50f8d48c45a8bb72f4b99cbf"
+  }
+}

@@ -419,7 +419,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
+  "current_task": "收取 NL-011 独审和 NL-012 清点。按结论派 A 修订迁移候选，保留 R1 旧字节，复测 83/56/66、账本正反例与拒绝路径，再重冻 A-2。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -799,7 +799,7 @@
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "激活包 15 项核对与独审，A-2 重冻，逐项处置 12 个 OPEN，绑定真实 renderer 版本和 H5 判定的执行期接受与拒绝路径。",
+      "scope": "收取 NL-011 独审和 NL-012 清点。按结论派 A 修订迁移候选，保留 R1 旧字节，复测 83/56/66、账本正反例与拒绝路径，再重冻 A-2。 逐项处置 12 OPEN，验证 renderer tool.version 与 H5 消费。",
       "exit": "满足原有前置与授权后按合同执行 PLAN、冻结、EXECUTE、H5 和 Route B 恢复，分别留存真实回执。当前未放行。"
     },
     {
@@ -908,10 +908,10 @@
   "next_gate": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "Narralens 主目录统一源码、文档与依赖。Git 与 Orca 各核到一个主工作区，子 Agent 0。旧树已离线归档。",
-  "current_turn_scope": "工作树归并与迁移回归，未执行 H5、Route B 或长片。",
-  "updated_at": "2026-12-15T15:39:46+08:00",
-  "current_review": "迁移定向回归通过。NL-011 需按新源码重核激活清单与 A-2。",
+  "current_work": "MAIN 已冻结 0ed3851 的原清单 15 项与激活包 6 项，均匹配 Git。单树复跑 N-GATE 9/9，账本集成 1/5。独审与素材盘点已送达，等待结论。",
+  "current_turn_scope": "V2 激活候选复核与 NL-012 静态清点，未运行 H5、Route B 或长片。",
+  "updated_at": "2026-12-15T15:47:31+08:00",
+  "current_review": "账本测试仍从已移除的 main-integration 读文件，SRC-00 没有回执。checkout 83 项中 offline-guard.test.ts 和 m4a/harness.ts 两个摘要因 3e09f36 改动失配，二者均不在 CAND/PREP。需更新受审来源、模板及入口绑定，复测后重新独审。PREP 必须显式传入 NL011_VENDOR_ROOT 指向主目录 vendor/openfilm。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -947,15 +947,15 @@
         "C11"
       ],
       "status": "READINESS_OPEN / H5_NO_GO / ROUTE_B_NOT_RUN",
-      "observed_at": "2026-12-15 状态核对；激活回执 2026-12-14",
-      "observed": "正式入口激活票离线自验 N-GATE 9/9、账本集成 5/5、既有回归 39/39、冻结清单 15/15；票级完成不等于 NL-011 readiness 通过。",
-      "gap": "激活候选尚无 MAIN 冻结和未参与者独立复核；A-2 必须按最新 PREP 闭包重冻。readiness 仍缺真实 renderer 的 tool.version 身份证据与执行期 H5 verdict consumer 证据；readiness registry 仍有 12 项 OPEN。 单树迁移后按 3e09f36 开始核对路径与实际源码差异。",
+      "observed_at": "2026-12-15T15:47:31+08:00",
+      "observed": "MAIN 已冻结 0ed3851 的原清单 15 项与激活包 6 项，均匹配 Git。单树复跑 N-GATE 9/9，账本集成 1/5。独审与素材盘点已送达，等待结论。",
+      "gap": "账本测试仍从已移除的 main-integration 读文件，SRC-00 没有回执。checkout 83 项中 offline-guard.test.ts 和 m4a/harness.ts 两个摘要因 3e09f36 改动失配，二者均不在 CAND/PREP。需更新受审来源、模板及入口绑定，复测后重新独审。PREP 必须显式传入 NL011_VENDOR_ROOT 指向主目录 vendor/openfilm。 仍需处置 12 OPEN、renderer tool.version 与 H5 执行期消费。",
       "impact": "不得进入 H5、Route B、PLAN/runtime freeze/EXECUTE 或 Host 写操作；NL-012实际长片性能验证和NL-014封板依赖该门稳定。",
-      "owner": "MAIN 冻结与派审，A 负责 renderer 和执行期接线，尚未派发。",
+      "owner": "MAIN 负责冻结。独审 ctx_2b6c724b581b，素材 B ctx_19c2a7d7e6da。",
       "unblock": "同一激活包 MAIN 冻结 + 未参与者复核通过；A-2 新闭包冻结；真实运行收据绑定 renderer tool.version；执行期消费者有真实正/负路径证据；逐项处置剩余 OPEN 并按原门授权。",
       "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
       "evidence": "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
-      "independent_work": "可并行开展 NL-012 静态盘点。MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。"
+      "independent_work": "NL-012 清点现有素材、权利、B1/B5。"
     },
     {
       "id": "B-NL013",
