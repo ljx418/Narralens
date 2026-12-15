@@ -1,5 +1,5 @@
 {
-  "observed": "2026-12-16T01:17:44+08:00",
+  "observed": "2026-12-16T03:20:10+08:00",
   "base": "3c6ea09e",
   "project_id": "project_038db1a3abd64ad7945d0d789eccec5a",
   "run_id": "run-8a77375c-1ddb-4739-b44e-77638b4e7ac6",
@@ -938,7 +938,49 @@
       "paragraphs": 2,
       "narration_sha256": "2fe3b5cd40ddb680acdddad07a1b51b701b4cdcfda4aaa393be0ec83997696a5",
       "script_sha256": "def3eaa360c847d03d08057278e7c8145cbb48310091394f5e7e5c666e7dfa1e",
-      "storyboard_sha256": "26bee0dbf55eed1b00c41471ed24873d5ed3fac89a81af40023e529809b849e0"
+      "storyboard_sha256": "26bee0dbf55eed1b00c41471ed24873d5ed3fac89a81af40023e529809b849e0",
+      "download": [
+        {
+          "kind": "preview",
+          "file": "preview.mp4",
+          "bytes": 21847600,
+          "sha256": "af11f5d8b383300b5ba0faa1280715e7f4c1e2cb9df37151c7b957366c108db5",
+          "content_type": "video/mp4",
+          "http_status": 200
+        },
+        {
+          "kind": "narration",
+          "file": "narration.wav",
+          "bytes": 2724844,
+          "sha256": "2fe3b5cd40ddb680acdddad07a1b51b701b4cdcfda4aaa393be0ec83997696a5",
+          "content_type": "audio/wav",
+          "http_status": 200
+        },
+        {
+          "kind": "subtitles",
+          "file": "subtitles.vtt",
+          "bytes": 1494,
+          "sha256": "8d5c59b31b7d28fa4d25058f903277f1629ec9ab69098dd5d72b9f1fe1b64677",
+          "content_type": "text/vtt; charset=utf-8",
+          "http_status": 200
+        },
+        {
+          "kind": "shot_summary",
+          "file": "shot-summary.json",
+          "bytes": 3026,
+          "sha256": "6f34c3fc101e88c31f4f96eb5af0ea867c2a71ecf343e25d3c88f226f7ffe96c",
+          "content_type": "application/json; charset=utf-8",
+          "http_status": 200
+        },
+        {
+          "kind": "rights_quality",
+          "file": "rights-quality.json",
+          "bytes": 5322,
+          "sha256": "74acfe2982db48606c3b84305b68a4cd63a07c5ce486b81374326388fd52007e",
+          "content_type": "application/json; charset=utf-8",
+          "http_status": 200
+        }
+      ]
     },
     "first_chapter": {
       "frames": 5237,
@@ -948,7 +990,49 @@
       "paragraphs": 7,
       "narration_sha256": "4031ab5ce50fccb528ba99528417a0dbeb3554c6cfaf9a9cfd4573a58da65da5",
       "script_sha256": "e1965d9f2225c54799274b2e05d238345dea0dddb058cbd185565bbce88f4064",
-      "storyboard_sha256": "f945cb220e6bda1c27007eff94805ead568450c755660c05aa82dd9f04381647"
+      "storyboard_sha256": "f945cb220e6bda1c27007eff94805ead568450c755660c05aa82dd9f04381647",
+      "download": [
+        {
+          "kind": "preview",
+          "file": "preview.mp4",
+          "bytes": 78599296,
+          "sha256": "9d986200b53c8a5e1f021855868c5b0b43e78d058a0c649e55671f5c01bd6111",
+          "content_type": "video/mp4",
+          "http_status": 200
+        },
+        {
+          "kind": "narration",
+          "file": "narration.wav",
+          "bytes": 8379244,
+          "sha256": "4031ab5ce50fccb528ba99528417a0dbeb3554c6cfaf9a9cfd4573a58da65da5",
+          "content_type": "audio/wav",
+          "http_status": 200
+        },
+        {
+          "kind": "subtitles",
+          "file": "subtitles.vtt",
+          "bytes": 4421,
+          "sha256": "cb552d1386f5c3e7c1a6ce8125212edf4b28f7bc134981f23dd920e4e83a7cd6",
+          "content_type": "text/vtt; charset=utf-8",
+          "http_status": 200
+        },
+        {
+          "kind": "shot_summary",
+          "file": "shot-summary.json",
+          "bytes": 9697,
+          "sha256": "7e843def2e19b9ff883249ed3745d3e1efa5ba7d39ad405b77ea655c3458b307",
+          "content_type": "application/json; charset=utf-8",
+          "http_status": 200
+        },
+        {
+          "kind": "rights_quality",
+          "file": "rights-quality.json",
+          "bytes": 21687,
+          "sha256": "39491fbec07a0e866f75a652ed1ef921c5be654212801ad338501ab5974b3b6b",
+          "content_type": "application/json; charset=utf-8",
+          "http_status": 200
+        }
+      ]
     },
     "chapters": {
       "frames": 39095,
@@ -958,7 +1042,49 @@
       "paragraphs": 43,
       "narration_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
       "script_sha256": "4f44df363d30059ea0f8e2a53915c0daaa1ac91b90c4b724c0e379eae89b1173",
-      "storyboard_sha256": "9a0f6d805ebb7c63dbd0ddf3a89f8cc4b60d4e319c7fa0769e31a42c85c45732"
+      "storyboard_sha256": "9a0f6d805ebb7c63dbd0ddf3a89f8cc4b60d4e319c7fa0769e31a42c85c45732",
+      "download": [
+        {
+          "kind": "preview",
+          "file": "preview.mp4",
+          "bytes": 557916552,
+          "sha256": "8bfe3d1a71f1393234095f367e4a893df65199633e8cfd43c1a52419a939232e",
+          "content_type": "video/mp4",
+          "http_status": 200
+        },
+        {
+          "kind": "narration",
+          "file": "narration.wav",
+          "bytes": 62552044,
+          "sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+          "content_type": "audio/wav",
+          "http_status": 200
+        },
+        {
+          "kind": "subtitles",
+          "file": "subtitles.vtt",
+          "bytes": 32337,
+          "sha256": "78e1a081fce4d170fbe019ca1dd9a729d3b2c8c14d3bc5fa5cf0b6da75e3a687",
+          "content_type": "text/vtt; charset=utf-8",
+          "http_status": 200
+        },
+        {
+          "kind": "shot_summary",
+          "file": "shot-summary.json",
+          "bytes": 71551,
+          "sha256": "17c21f9971d0c908bb04f2efda92e61c9d1f2d7ab5c8b77650223f9ef6ac9cf8",
+          "content_type": "application/json; charset=utf-8",
+          "http_status": 200
+        },
+        {
+          "kind": "rights_quality",
+          "file": "rights-quality.json",
+          "bytes": 148819,
+          "sha256": "f53097050f8fbf158ec2b03ae06e363af5bba2e338fbde4f86d8e33e74277a73",
+          "content_type": "application/json; charset=utf-8",
+          "http_status": 200
+        }
+      ]
     }
   },
   "refs": {
@@ -1019,7 +1145,7 @@
     "actual-run-ui-authorization.json": "12d06f8c5c22dca2b7b02013bee668632545f1c0ecefa02a1ea0f9f4e5298743",
     "prepared-research-run.json": "bbe02d6c2281e0e4ce52321cc56c728d0748349dedf01f3f12e72ba878c0d6b4"
   },
-  "peak_rss_observed": 1660325888,
+  "peak_rss_observed": 2159239168,
   "human_accepted": false,
   "checks": {
     "sample-assembly-task-http.json": "5f177a0442374c2c6ef33326ca9dd32f20f13f1d258cc261624618cdc0650597",
@@ -1027,6 +1153,64 @@
     "sample-review-media/native-check.json": "74658479113b07c74243e9a587512b7c917f80d93f6f71017427b59e06c492b8",
     "sample-actual-ui-decision.json": "e6b6a1878245f31e0af77a2b11b8f809a10533ecc7ab4c70bb982d1d848f60cc",
     "sample-run-resume.json": "8ba711431c0294fdb4af1ab45bd67583f850f909aba99800c750b48eced930bf",
-    "first_chapter-assembly-task-http.json": "41858485a3ad80c8fbca49bc1876c34b24f4c07ef35c98054d0f31e5459f98c9"
-  }
+    "first_chapter-assembly-task-http.json": "41858485a3ad80c8fbca49bc1876c34b24f4c07ef35c98054d0f31e5459f98c9",
+    "first_chapter-review-package.json": "551ca0420b8dce772115791c37ef2cd2efa07ac88f3f25433870b18878103e68",
+    "first_chapter-review-media/native-check.json": "7ac73f3120e609f5b9bddf2fc2187536982f790f699361becd53b08f66907cc6",
+    "first_chapter-actual-ui-decision.json": "0beb2246614ceaa08eb342709d82adc9e019b48f3df411b06e268a390f367c16",
+    "first_chapter-run-resume.json": "b3ba2ec598bb4eac37ec76c5d007890fe85114b62f5166581f63d6f35707473c",
+    "chapters-assembly-task-http.json": "206df92fc8d021e95058d4d718478d0ec392185cfc40d347dd09b52b5cbe1870",
+    "chapters-review-package.json": "8347e47aaa4a2d0bb86ab929f94a94044ebfd3fcff678ed668aba1662d737c67",
+    "chapters-review-media/native-check.json": "b815bc7ed00c78a5904226f15777225cfdbe803a13d0764e3e33c1e17e469ec0",
+    "chapters-actual-ui-decision.json": "010472cd786e1644270229b67964bac663d491043396d0378e4c568ae5aaf41a",
+    "chapters-run-resume.json": "5e3e11104d226f5b5e8e72f3d8743fd67c6dcadf18edb0a2c705f2637b3aed6b"
+  },
+  "summary": "六章修订 4 已技术采用。样片、首章、全片分别完整解码 1703、5237、39095 帧，448 条单行字幕及三份旁白匹配。960×540 预览可看。",
+  "blocked": "C11 原生 1080p 导出两次超过 2048 MiB 进程树上限，峰值 2055.5、2059.2 MiB。第二次缩短编码预读仍失败，试改已撤回。两次无残留进程，Host 已停。",
+  "next": "暂停同因重试。优先分测 Host、Chromium、编码器峰值和快照驻留，保持 2 GiB 后再验证。备选单次隔离测试上限 2.5 GiB，须创作者明确选择。恢复先核对第二次任务、结算证明、快照和授权，禁止直接重发。",
+  "windows_preview": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\preview.mp4",
+  "adoption": {
+    "project_id": "project_038db1a3abd64ad7945d0d789eccec5a",
+    "transaction_id": "txn_5f10c8d577dc4556b742243cabbc6f42",
+    "project_revision": 4,
+    "snapshot_id": "20a0a81ec16b7840a934b29c2357033cbfedeb29b1fa766a06fbff8eeba919ee",
+    "source_digest": "2e090098c37e8f91a7583979dc4d960241a5916bdd6ff3bf6d45eddc4edf3562",
+    "replayed": false
+  },
+  "deliveries": [
+    {
+      "job": "job_6cf791792a4e43c4a50a72a905a89112",
+      "attempt": 1,
+      "guard": {
+        "time": 1797361450.3828855,
+        "event": "finished",
+        "exit_code": null,
+        "resource_stop": [
+          "OWNED_TREE_RSS_LIMIT"
+        ],
+        "sampled_peak_rss_bytes": 2155307008
+      },
+      "remaining_owned": [],
+      "guard_sha256": "ff9013034c990edf7eb4c7a223158b6f838797ebb95095414c833f3e30fbf160",
+      "minimum_free_bytes": 17910308864
+    },
+    {
+      "job": "job_6d47edf3136b419994369b613a7a15d8",
+      "attempt": 2,
+      "guard": {
+        "time": 1797362252.6401203,
+        "event": "finished",
+        "exit_code": null,
+        "resource_stop": [
+          "OWNED_TREE_RSS_LIMIT"
+        ],
+        "sampled_peak_rss_bytes": 2159239168
+      },
+      "remaining_owned": [],
+      "guard_sha256": "b01c4d93927e194b3b7728c0626a39204db0e3d4d4ca9e19982ec4cf16360fb2",
+      "minimum_free_bytes": 16896827392
+    }
+  ],
+  "trial_patch_sha256": "ac9c74b8d07035b428404a6313f140f0a7522d144f787a0c5131b917979e65a9",
+  "trial_reverted": true,
+  "observed_recovery": "第一轮进程已结算，重开同一快照。变更配置后默认参数重放 409，原精确参数重放同 Job。重新授权创建 attempt 2，仍触限。未交付。"
 }
