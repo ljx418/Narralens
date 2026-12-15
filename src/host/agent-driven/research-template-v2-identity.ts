@@ -273,7 +273,7 @@ export const V2_SOURCE_IDENTITY_SLOT = '0'.repeat(64);
  *
  * Regenerate it with `tsx tools/build-research-v2-source-identity.ts`.
  */
-export const V2_SOURCE_IDENTITY_DIGEST = 'ee6cd04f4d2c06874a8e6937e81b60364a06abdb066b23a262fdea4f231b8dd9';
+export const V2_SOURCE_IDENTITY_DIGEST = 'b3c65b4364c8d547ce9e6be51e57bb133f0d0025bb0d532d79f826c30d85f160';
 
 /* ------------------------------------------------------------------ the published identity set */
 

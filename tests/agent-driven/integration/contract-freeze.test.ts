@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { validateAgentDefinition, validateAgentRouteInput, agentRoutes } from '../../../src/contracts/agent-driven-validator.js';
 import { AGENT_ROUTE_IDS, exposedToolNames, routeByToolName } from '../../../src/mcp/registry-view.js';
 import { createHostApplicationPorts } from '../../../src/mcp/host-application-ports.js';
+import { readFile } from 'node:fs/promises';
+import { parseConversationBrief, prepareConversationBrief } from '../../../src/host/creative/conversation-brief-import.js';
 
 /**
  * The approved A runtime contracts.
@@ -61,6 +63,24 @@ const HISTORICAL_REGISTRY = 'docs/agent-driven-v1/cp-a0/registry.json';
 const HISTORICAL_REGISTRY_SHA256 = '05f29d947ec65398fee37851a583afc781adc87d6b7d382b1da45eb46f80dc4f';
 const RUNTIME_REGISTRY = 'contracts/agent-driven-a.registry.json';
 const RUNTIME_SCHEMA = 'contracts/agent-driven-a.schema.json';
+
+// NL-012: the research brief carries the whole local library (128 shots plus three staged
+// narration assets), so its local_asset_ids bound moves from 64 to 131. The short film brief
+// keeps 64. This is the ONE reviewed difference in the shared schema; the freeze below stays
+// complete for every other definition and for every other keyword of ResearchBrief.
+const RESEARCH_BRIEF_LOCAL_ASSET_IDS_MAX_ITEMS = 131;
+const RESEARCH_BRIEF_LOCAL_ASSET_IDS_FROZEN_MAX_ITEMS = 64;
+/** Put the runtime ResearchBrief back to its frozen bound so the general freeze compares
+ * the schema without this one reviewed difference. */
+function withFrozenResearchBriefBound(schema: SchemaFile): SchemaFile {
+  const copy = structuredClone(schema) as unknown as {
+    $defs: Record<string, { properties?: Record<string, { maxItems?: number }> }>;
+  };
+  const brief = copy.$defs['ResearchBrief'];
+  const local = brief?.properties?.['local_asset_ids'];
+  if (local) local.maxItems = RESEARCH_BRIEF_LOCAL_ASSET_IDS_FROZEN_MAX_ITEMS;
+  return copy as unknown as SchemaFile;
+}
 
 /**
  * The durable post-B2 expected schema (MAIN adjudication D-f).
@@ -291,7 +311,7 @@ describe('approved A runtime contracts', () => {
     // The approved candidate copy is never rewritten: it is pinned by its own digest.
     expect(sha256(readFileSync(APPROVED_SCHEMA_CANDIDATE))).toBe(APPROVED_SCHEMA_CANDIDATE_SHA256);
     const before = JSON.parse(readFileSync(APPROVED_SCHEMA_CANDIDATE, 'utf8')) as SchemaFile;
-    const after = JSON.parse(readFileSync(RUNTIME_SCHEMA, 'utf8')) as SchemaFile;
+    const after = withFrozenResearchBriefBound(JSON.parse(readFileSync(RUNTIME_SCHEMA, 'utf8')) as SchemaFile);
     // The durable expectation is a frozen file with its own digest (D-f), never the schema under test.
     readPostB2Fixture();
     const beforeNames = Object.keys(before.$defs);
@@ -321,7 +341,7 @@ describe('approved A runtime contracts', () => {
   });
   it('carries exactly the enumerated change in every definition the shared schema changed', () => {
     const before = JSON.parse(readFileSync(APPROVED_SCHEMA_CANDIDATE, 'utf8')) as SchemaFile;
-    const after = JSON.parse(readFileSync(RUNTIME_SCHEMA, 'utf8')) as SchemaFile;
+    const after = withFrozenResearchBriefBound(JSON.parse(readFileSync(RUNTIME_SCHEMA, 'utf8')) as SchemaFile);
     // The durable expectation is a frozen file with its own digest (D-f).
     const expected = readPostB2Fixture();
     const changed = beforeNames(before).filter((name) => !canonicalEquals(after.$defs[name], before.$defs[name])).sort();
@@ -440,6 +460,31 @@ describe('approved A runtime contracts', () => {
     expect(afterBoard.properties['subtitle_cues']).toEqual({
       type: 'array', items: { $ref: '#/$defs/SubtitleCue' }, maxItems: 512, minItems: 1,
     });
+  });
+  it('changes the research brief local_asset_ids bound only, and only to the reviewed number', () => {
+    const before = JSON.parse(readFileSync(APPROVED_SCHEMA_CANDIDATE, 'utf8')) as SchemaFile;
+    const after = JSON.parse(readFileSync(RUNTIME_SCHEMA, 'utf8')) as SchemaFile;
+    // The one reviewed difference, stated exactly.
+    expect(
+      after.$defs['ResearchBrief']!.properties!['local_asset_ids']!['maxItems'],
+      'the research brief local_asset_ids bound',
+    ).toBe(RESEARCH_BRIEF_LOCAL_ASSET_IDS_MAX_ITEMS);
+    expect(
+      before.$defs['ResearchBrief']!.properties!['local_asset_ids']!['maxItems'],
+      'the frozen research brief local_asset_ids bound',
+    ).toBe(RESEARCH_BRIEF_LOCAL_ASSET_IDS_FROZEN_MAX_ITEMS);
+    // Every other keyword of the research brief is the frozen baseline.
+    expectCanonical(
+      withFrozenResearchBriefBound(after).$defs['ResearchBrief'],
+      before.$defs['ResearchBrief'],
+      'the research brief definition outside the local_asset_ids bound',
+    );
+    // The short film brief is untouched: its bound and its whole definition are frozen.
+    expect(
+      after.$defs['ShortFilmBrief']!.properties!['local_asset_ids']!['maxItems'],
+      'the short film brief local_asset_ids bound',
+    ).toBe(RESEARCH_BRIEF_LOCAL_ASSET_IDS_FROZEN_MAX_ITEMS);
+    expectCanonical(after.$defs['ShortFilmBrief'], before.$defs['ShortFilmBrief'], 'the short film brief definition');
   });
   it('keeps the historical creative-cues definition strict (later research bounds are separately preserved)', () => {
     const after = JSON.parse(readFileSync(CREATIVE_CUES_SCHEMA, 'utf8')) as { $defs: Record<string, { properties: Record<string, unknown>; required: string[]; additionalProperties: boolean }> };
@@ -765,3 +810,36 @@ function expectResearchInputsDelta(before: SchemaNode, after: SchemaNode, partit
   expectExactKeywords(partition!, ['$ref'], 'the chapter partition reference wrapper');
   expect(partition!.$ref, 'the chapter partition reference target').toBe(`#/$defs/${RESEARCH_PARTITION_DEFINITION}`);
 }
+
+/**
+ * NL-012: the real production validator against the researched local library.
+ *
+ * The short film brief keeps its 64 bound; the research brief now carries the whole
+ * local library. These are real validateAgentDefinition calls against a real brief,
+ * not schema reads.
+ */
+describe('the research brief local asset bound', () => {
+  const localAssetIds = (count: number): string[] =>
+    Array.from({ length: count }, (_, index) => `asset-${String(index).padStart(4, '0')}`);
+
+  const source = '/mnt/c/workspace/videoworkline/Narralens/docs/execution/chat-to-video-v1/inputs/china-us-2040/original-brief.json';
+  const briefs = async (): Promise<{ research: unknown; short: unknown }> => {
+    const raw = parseConversationBrief(await readFile(source));
+    const research = prepareConversationBrief(raw, 'chaptered_research').intake_request!.brief as Record<string, unknown>;
+    const { intake_profile, conversation_content, conversation_digest, ...short } = research;
+    return { research, short: { ...short, duration_seconds: 120 } };
+  };
+
+  it('accepts 64 local assets and rejects 65 in the short film brief', async () => {
+    const { short } = await briefs();
+    expect(() => validateAgentDefinition('ShortFilmBrief', { ...short, local_asset_ids: localAssetIds(64) })).not.toThrow();
+    expect(() => validateAgentDefinition('ShortFilmBrief', { ...short, local_asset_ids: localAssetIds(65) })).toThrow();
+  });
+
+  it('accepts 129 and 131 local assets and rejects 132 in the research brief', async () => {
+    const { research } = await briefs();
+    expect(() => validateAgentDefinition('ResearchBrief', { ...research, local_asset_ids: localAssetIds(129) })).not.toThrow();
+    expect(() => validateAgentDefinition('ResearchBrief', { ...research, local_asset_ids: localAssetIds(131) })).not.toThrow();
+    expect(() => validateAgentDefinition('ResearchBrief', { ...research, local_asset_ids: localAssetIds(132) })).toThrow();
+  });
+});

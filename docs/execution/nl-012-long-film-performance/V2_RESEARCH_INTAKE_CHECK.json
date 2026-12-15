@@ -1,0 +1,127 @@
+{
+  "observed_at": "2026-12-16T00:43:49+08:00",
+  "base": "29f4edd7",
+  "scope": "OFFLINE_ONLY",
+  "statement": "研究片上限已改为 131，短片仍限 64。三阶段 126 视频与 3 音轨共 129 项离线核对通过，19 镜保留来源提示。未登记、未跑长片。",
+  "next_action": "独审容量及来源绑定，核实本地审片用途和隔离登记范围，再由 Host 分页登记并核对真实 ID。",
+  "runbook": "V2_ASSEMBLY_PATH.md",
+  "plan_sha256": "7d7d6b781fb613c7def397196babec260c221e87be4d90dbfd0ee2b9d3299ef5",
+  "schema_sha256": "fb4e67e4f73b78326bee0d7231d5a12724a42b00d6ebdac3a7bb5643f2a40747",
+  "counts": {
+    "records": 127,
+    "records_expected": 127,
+    "videos": 126,
+    "audio": 1,
+    "pending_review": 19,
+    "usda_original_pending": 16,
+    "license_versions_kept": 4
+  },
+  "total_with_prefixes": 129,
+  "stages": [
+    {
+      "stage": "sample",
+      "frames": 1703,
+      "audio_sha256": "2fe3b5cd40ddb680acdddad07a1b51b701b4cdcfda4aaa393be0ec83997696a5",
+      "shots": 3,
+      "cues": 19,
+      "scenes": 1
+    },
+    {
+      "stage": "first_chapter",
+      "frames": 5237,
+      "audio_sha256": "4031ab5ce50fccb528ba99528417a0dbeb3554c6cfaf9a9cfd4573a58da65da5",
+      "shots": 18,
+      "cues": 60,
+      "scenes": 1
+    },
+    {
+      "stage": "chapters",
+      "frames": 39095,
+      "audio_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+      "shots": 126,
+      "cues": 448,
+      "scenes": 5
+    }
+  ],
+  "checks": {
+    "cases": [
+      {
+        "case": "positive",
+        "passes": true
+      },
+      {
+        "case": "digest",
+        "codes": [
+          "MEDIA_MISMATCH"
+        ],
+        "passes": true
+      },
+      {
+        "case": "count",
+        "codes": [
+          "RECORD_COUNT"
+        ],
+        "passes": true
+      },
+      {
+        "case": "credit",
+        "codes": [
+          "NO_CREDIT"
+        ],
+        "passes": true
+      },
+      {
+        "case": "usda",
+        "codes": [
+          "USDA_ORIGINAL_NOT_MAPPED"
+        ],
+        "passes": true
+      },
+      {
+        "case": "audio",
+        "codes": [
+          "AUDIO_DIGEST_MISMATCH"
+        ],
+        "passes": true
+      },
+      {
+        "case": "commercial",
+        "codes": [
+          "UNSUPPORTED_RIGHTS"
+        ],
+        "passes": true
+      },
+      {
+        "case": "registration",
+        "codes": [
+          "NOT_CANDIDATE"
+        ],
+        "passes": true
+      },
+      {
+        "case": "tail",
+        "codes": [
+          "MEDIA_MISMATCH"
+        ],
+        "passes": true
+      }
+    ],
+    "all_passed": true,
+    "negative_cases": 8
+  },
+  "regression": "MAIN 74/74 contract-freeze, agent-schema-compilation, research-input-binding, mcp-registry. Both generator --check passed.",
+  "fixtures": {
+    "docs/execution/creative-cues-v1/before-schema.json": "b7722068591c7365518a6e23506df89d3950c906ddd8397d92f5d0775e374c74",
+    "docs/execution/creative-cues-v1/contracts.schema.json": "a880ea79ae09112ecac44c669492f5bb07ddfb182467776b8b007e4fdb360202",
+    "docs/execution/nl-004-native-integration/before-schema.json": "462f7212d3d66cd48c98a8f348be3c18623250bd1610835aa1d392fb3ef9c3f5",
+    "docs/execution/nl-004-native-integration/contracts.schema.json": "fa1a4d8762d2be02f0b0335241ee8d0e87d43b31ff092834b5ffce131f76b41f",
+    "docs/execution/nl-004-vector-adapter/contracts.schema.json": "ce377f2ca6a8d880d0d95bee188c28943896315554394f9e73ba9ba167b32e66",
+    "docs/execution/nl-004-vector-adapter/motion/contracts.schema.json": "b852c6a287e968ada235adabe12e6d6d1cd45505b8e586dc81fd4cb7b0ee7d1c",
+    "docs/execution/nl-004-vector-adapter/timing/contracts.schema.json": "6310d647d0c83fa321f2114f1a34cabdbef31089ef3da0ffc35d3a184102cb62",
+    "fixtures/nl013-b2/agent-driven-a-post-b2.schema.json": "2861165489877c3729ef790d02f11479e42bd4da4bcfa0e0bfc615a8a431236e"
+  },
+  "limits": [
+    "16 USDA and 4 version notices overlap on one shot. No clearance inferred.",
+    "103 provisional groups, 23 transitions. No Host registration, render, recovery or acceptance."
+  ]
+}

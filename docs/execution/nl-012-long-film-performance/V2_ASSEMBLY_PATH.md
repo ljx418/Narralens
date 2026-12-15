@@ -81,3 +81,21 @@ python3 "$p/build-v2-shot-plan.py" | python3 "$p/apply-port-replacements.py" > "
 独审 msg_a0e088e333d3 复现换源后的计划摘要，允许准备隔离登记。MAIN 复核四段 Opening 的切点和首中尾，见现行核对表 opening。新增旧源摘要拒绝检查，改名反例被拦截，正常输入仍逐字节一致。原独审按原位统计 USDA 六窗，计入复用后涉及 16 个镜头。
 
 [登记前核对](V2_IMPORT_PREFLIGHT.json) 保留来源署名及旁白历史授权边界。运行 `node_modules/.bin/tsx docs/execution/nl-012-long-film-performance/check-import-preflight.mts` 可复核 126 份候选文字通过 RegistrationRequest 格式校验，最长 785 字符，超长反例均拒绝。真实登记由 Host 的 AssetInventory.importAsset 经 UI 会话执行，候选标识有效期 15 分钟，每页最多 64 项。不得拿离线标识提交，不得将检查结果写作授权。
+
+### 三阶段离线入库准备
+
+[本次核对结果](V2_RESEARCH_INTAKE_CHECK.json) 使用换源后的计划。已准备本机派生缓存时运行以下命令，输出含本机路径，仅留本地。
+
+```bash
+set -eo pipefail
+p=docs/execution/nl-012-long-film-performance
+out=$(mktemp -d)
+python3 "$p/build-v2-shot-plan.py" | python3 "$p/apply-port-replacements.py" > "$out/plan.json"
+python3 "$p/prepare-research-prefixes.py"
+python3 "$p/prepare-local-import.py" --self-test
+python3 "$p/prepare-local-import.py" > "$out/inventory.json"
+node_modules/.bin/tsx "$p/prepare-research-stages.mts" "$out/plan.json" > "$out/stages.json"
+node_modules/.bin/tsx "$p/check-import-preflight.mts" "$out/inventory.json" "$out/stages.json" > "$out/declarations.json"
+```
+
+126 段视频与三份旁白共 129 项。ResearchBrief 可容纳 128 镜加三份音频，ShortFilmBrief 仍限 64。样片和首章复用全片前缀，图解按各自音轨及字幕摘要校验。仅供个人本地审片准备。真实登记时用 UI 颁发的候选标识，依据摘要关联返回的真实资产，替换分镜占位符，逐阶段核对后再装配。离线声明不证明权利、登记成功或独立机位数量。

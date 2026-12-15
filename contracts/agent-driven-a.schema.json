@@ -6039,7 +6039,7 @@
             "type": "string",
             "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
           },
-          "maxItems": 64
+          "maxItems": 131
         },
         "narration_asset_id": {
           "anyOf": [
