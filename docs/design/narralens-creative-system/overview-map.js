@@ -17,9 +17,9 @@ const dependencies = [
 ];
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构、公共合同、阶段计划及状态。集中集成与放行。'},
-  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 实施席已交接',text:'C11 识别已修，C09 仍需当前候选的真实 Chromium、FFmpeg 身份及产物回执，单独版本探针不能抵扣。'},
+  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 实施席已交接',text:'R6 三根核对一致。C09、C11 仍需同轮真实版本、预览与解码证据。'},
   {name:'B',anchors:['C03','C04','C11'],state:'ClaudeCode · B 已关，MAIN 接手抽检 15 段',text:'NL-012 · 65 镜选材排程，另有 2,547 帧待补。'},
-  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'R3 激活复核 ctx_7aae1944356c',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，第四窗口环境修订附条件通过。'},
+  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'R6 实根与恢复复核 ctx_247e89587c66',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，第四窗口环境修订附条件通过。'},
   {name:'创作者',anchors:['C02','C12'],state:'V2 初验与最终验收均未开始',text:'决定关键内容与授权，验收完整产物及局部改动。'}
 ];
 let domain = '';
