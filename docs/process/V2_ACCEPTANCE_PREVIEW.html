@@ -11,14 +11,18 @@ body{margin:0;background:#f3f6f7;color:#172e3a;font:17px/1.65 system-ui,sans-ser
 <p>当前可以试用已有功能。正式验收包待 NL-011 资格恢复和 NL-012 规模矩阵完成。本页按阶段链接历史证据，各结果尚未绑定到同一 V2 验收候选。</p>
 <p>Windows 启动入口：<code>C:\workSpace\videoWorkLine\Narralens\Narralens-Personal-V1.cmd</code>。对修改类操作，使用你同意修改的试用工程，记录打开时的工程版本。</p>
 <p>入口通过 PowerShell 调用 Ubuntu 24.04（WSL）中的 Narralens 服务。验收时应在 Windows 浏览器中打开工作台，保留实际检出的版本和对应构建。Windows 原生 FFmpeg 的执行是另一项兼容性验证。</p>
+<p class="note">历史核对页保留旧目录名。请只用上方主目录启动，历史隔离工程可能不在默认工作台中。以下媒体保存在本机，查看样片无需启动服务。</p>
 <article><h2>NL-008 · 复用路线与局部修改</h2>
 <p>打开已保存的方案，复用到已有试用项目，修改一个受控参数。预览影响范围，关闭重开，再导出。检查修改仍在、未选中的段落保持原状、导出可以播放。</p>
-<p>已有人工有意见通过。<a href="../execution/nl-008-workflow-reuse/review.html">操作与证据</a> · <a href="../execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json">人工回执</a></p></article>
+<p><a href="../execution/nl-008-workflow-reuse/review-media/经济周期-路线V2-全片.mp4">经济周期 · 路线 V2 全片</a> · 人工有意见通过。<a href="../execution/nl-008-workflow-reuse/review.html">操作与证据</a> · <a href="../execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json">人工回执</a></p></article>
 <article><h2>NL-009 · 双驱动与恢复</h2>
 <p>先查看历史场景中的交接、等待、失败、重试和恢复。正式实跑时只在指定试用环境演练一次可恢复中断，检查同一生产链重新交付，版本和状态可读回。</p>
-<p>技术已收口，人工结论留待集中验收。<a href="../execution/nl-009-driver-resilience/review.html">恢复证据</a> · <a href="../execution/nl-009-driver-resilience/ACCEPTANCE_READY.json">技术回执</a></p></article>
+<p><a href="../execution/nl-009-driver-resilience/isolated-delivery-media/Narralens-d_79b511df983f38fd44534465abf91a5f.mp4">恢复交付副本</a>与 NL-008 全片的 SHA-256 相同。恢复过程请核对尝试编号和事件记录。人工结论留待集中验收。<a href="../execution/nl-009-driver-resilience/review.html">恢复证据</a> · <a href="../execution/nl-009-driver-resilience/ACCEPTANCE_READY.json">技术回执</a></p></article>
 <article><h2>NL-010 · 服务与交付包装</h2>
 <p>打开既有交付样例，核查媒体、封面、字幕、权利清单和 QC 记录齐全，能找到对应修订。人工意见按现有计划集中登记。</p>
+<p><a href="../execution/nl-010-services-delivery/live-chain/delivery-media/browser-delivery.mp4">79 秒样片</a> · <a href="../execution/nl-010-services-delivery/live-chain/delivery-media/browser-delivery-note.md">交付说明</a> · <a href="../execution/nl-010-services-delivery/live-chain/MAIN_ARTIFACT_VERIFICATION.json">文件校验</a>。两份文件摘要已核对，样片早于 R4。</p>
+<p><a href="../execution/nl-010-services-delivery/NL010_TITLE_DELIVERY_HOST_E2E_EVIDENCE.md">标题交付</a> · <a href="../execution/nl-010-services-delivery/NL010_COVER_GATE_NEUTRAL_IMPLEMENTATION_EVIDENCE.md">封面实施</a> · <a href="../execution/nl-010-services-delivery/NL010_COVER_GATE_NEUTRAL_INDEPENDENT_REVIEW.md">封面独审</a> · <a href="../execution/nl-010-services-delivery/NL010_R4_SCOPE_FREEZE_R1.md">质检范围</a> · <a href="../execution/nl-010-services-delivery/NL010_QC_ASSET_COMFY_SCOPE_AUDIT.md">素材与 Comfy 审计</a></p>
+<details><summary>迁移后离线复核 · 37 项通过</summary><p>2026-12-15 在 d653276 上核对 R4 清单，33 个文件中 11 个摘要已变化。此次只复测附件 22 项、封面质检 4 项、素材预检 11 项。工作台、Host 和重新导出仍需同版本实测。</p><code>node node_modules/vitest/vitest.mjs run --maxWorkers=1 --minWorkers=1 tests/agent-driven/media/{creator-handoff-attachments,qc-cover-item,preflight}.test.ts</code>（WSL Bash）</details>
 <p>技术已关闭。<a href="../execution/nl-010-services-delivery/R4_SLICE_ACCEPTANCE.json">技术回执</a></p></article>
 <article class="open"><h2>NL-011 · 资格与 Route B</h2>
 <p>资格通过并获授权后，按冻结用例核对当期 renderer 身份、变异、恢复与 H5 执行期行为。期望每项操作都有原始回执并且结果与同一运行基线相符。当前 readiness 未通过，H5 未运行。</p>

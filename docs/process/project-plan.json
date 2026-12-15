@@ -908,10 +908,10 @@
   "next_gate": "ClaudeCode A 处理单树 R2 入口与摘要绑定。MAIN 收回执后核对正负路径、重冻候选并交未参与者复核。NL-012 等待补源范围确认。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。",
+  "current_work": "历史台账 47/103，差 56。剔除 3 个单帧并按 UID 全片只分配一次，最多 44 个候选，差至少 59。复用覆盖 27/43 段，单章分配覆盖 24/43 段。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T15:59:49+08:00",
-  "current_review": "NL-011 R1 独审未通过。21 项冻结字节相符，SRC-00 因两项摘要失配返回 1，N-GATE 正确阻止下游。",
+  "updated_at": "2026-12-15T16:04:02+08:00",
+  "current_review": "NL-011 R1 独审未通过。21 项冻结字节相符，SRC-00 因两项摘要失配返回 1，N-GATE 正确阻止下游。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
