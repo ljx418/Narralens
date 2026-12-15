@@ -1,0 +1,216 @@
+{
+  "owner": "Codex MAIN",
+  "head": "bad423fdfccadcb86747f0795f130b1586055faf",
+  "status": "NOT PASS",
+  "terminal_closed": true,
+  "repeat": false,
+  "authorizations": {
+    "docs/process/V2_NL011_A4_AUTH_R3.json": "300b0ba7ffe17ca302f17a7b2174b214f6241ead48a145d7ee36fd86c2241309",
+    "docs/process/V2_NL011_A4_RECEIPT_R3.json": "2197ae1f2f4bafb7592bf2bb4f803f7e72cf00b51e4bb1c45ed98b59e1edec3d",
+    "docs/process/V2_NL011_A5_AUTH_R3.json": "c564838ec0b02d1dca272bb495dec2615ee1192f97447331e2bc6d432a769e46",
+    "docs/process/V2_NL011_X_AUTH_R3.json": "906e0bf253a8daa8226b46b617c5d730cc6d714090749b1e7449bae3b46ddf9f"
+  },
+  "evid": "/home/administrator/.local/state/nl011-a1-20261215-1737",
+  "archive": {
+    "attribution.json": [
+      2137,
+      "609845d3324d2ffd4c1c5b320f59a44f123c64f514201049783cb17cb7b74e3b"
+    ],
+    "budget.json": [
+      59,
+      "45bb4fe911e01917652b18a664cd4431447282408208ea3e339ce3f16a591cde"
+    ],
+    "claim-observations.json": [
+      99006,
+      "7ee784e8158c0c34845ed130238df20067337fff2d2b59d883fce1d8fbc9c9f1"
+    ],
+    "composition.json": [
+      477,
+      "96e00421fc329668adbfac5b70a51c8750be453ff53816e45589b8fcc16b55ba"
+    ],
+    "contention.json": [
+      746,
+      "0690d29afb935d4d7354b29fb7385a245c4e14a1cc64b3bd804834b37b1d261c"
+    ],
+    "inputs.json": [
+      3052,
+      "72e90c4603ea7feb0dad57ccecd39051801d93611d8f686cb432c457fcfc35f1"
+    ],
+    "jobs-after.json": [
+      2543,
+      "04c596c0cea6e11889ec2c316345e34dd4104770fac015bb98de73f910be1d76"
+    ],
+    "jobs-before.json": [
+      585,
+      "3c085be07687451c02a3e3f835acc1cd8f92a0911704d5f087fb1ea6be180894"
+    ],
+    "materialization.json": [
+      2139,
+      "1f87e01bda79510273139839324bbd44316634870fa8f878a3f58c044fdb5965"
+    ],
+    "materialize.json": [
+      1999,
+      "e4b6aa16da3daebbc90eb18259ff639b63ed54577957102b61f41755206158b7"
+    ],
+    "negative-binding.json": [
+      1383,
+      "4dc22236c8226a3039be05a6dacb72b8073680cb3d4a4c820060788887d20abb"
+    ],
+    "negative-controls.json": [
+      489,
+      "3d9572a96d6a633ae56c3c13283377c34378d8d58506a634718d1b84be9f8282"
+    ],
+    "occupancy-samples.json": [
+      23292,
+      "6b3531226aef526a6ea86cb5524d8541c5982c7f3ec9a1f27c5ae2cd4fcf65ad"
+    ],
+    "optional.json": [
+      2,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "prerequisites.json": [
+      2,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "renderer-identity.json": [
+      2600,
+      "0906a2774f80498f6117bab9bd2acd637b6f7a697199cdf6ee9867496eff8376"
+    ],
+    "replay.json": [
+      715,
+      "3ccaa4f68179532dca8cdeb819ae0c9ecde48b8582b36d8e84f3f9bc6b3b2e73"
+    ],
+    "resource-ledger.json": [
+      633,
+      "0619fba3697964c1c10362dc99beb6400aea24c157527a1db0f9ba04ab2031b7"
+    ],
+    "summary.json": [
+      16777,
+      "730c3812681d5b70dcc3405f78cb197b4ef3480c44e706eff6c4de8f088025d7"
+    ],
+    "timeline.jsonl": [
+      6846,
+      "a45448313a0a7d5624df4837737110d08e22c42675c776ced63c3374ab0c7bef"
+    ]
+  },
+  "raw": {
+    "exit": 1,
+    "scope": "EVID triple + A5 write set and runtime exceptions below",
+    "files": {
+      "steps/E-1.stdout": "a9b75856d786b1b70f1160dbcdcc4e7995157e974d34587cd7cf46d5c06fb911",
+      "steps/E-1.stderr": "79ff9af73a502be1ad7dc9a36ddf966850f0fb71dbc6225e9a128737ed03d8cd",
+      "steps/E-1.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    }
+  },
+  "verdicts": {
+    "one_budget_row_of_capacity_one": true,
+    "real_peak_at_most_one": true,
+    "cross_producer_contention_observed": true,
+    "waiting_producers_cost_no_attempt_and_no_lease": true,
+    "real_producer_claims_refused_behind_the_live_holder": true,
+    "every_producer_job_is_new_and_claimed_once": false,
+    "every_producer_produced_its_output": false,
+    "the_task_and_preview_inputs_are_complete": false,
+    "the_preview_receipt_is_verified": false,
+    "the_materialization_is_ready_with_its_proxy_and_lineage": true,
+    "the_malformed_binding_was_refused": true,
+    "the_host_closed_in_time": true,
+    "classic_write_paths_still_refuse": true,
+    "no_trusted_secret_in_evidence": true,
+    "product_v2_403_boundary_stated": true,
+    "every_leg_reached_a_verdict": true,
+    "the_new_jobs_exclude_the_pre_existing_rows": true,
+    "the_contention_observation_came_back_whole": true,
+    "the_renderer_identity_is_bound_to_this_round": false
+  },
+  "outputs": [
+    {
+      "producer": "project_creation",
+      "output_present": true,
+      "detail": "2/2 created project(s) carry an origin record"
+    },
+    {
+      "producer": "created_task",
+      "output_present": true,
+      "detail": "1/1 task(s) produced a prepared source"
+    },
+    {
+      "producer": "created_preview",
+      "output_present": false,
+      "detail": "0/1 preview(s) produced a verified receipt"
+    },
+    {
+      "producer": "materialize",
+      "output_present": true,
+      "detail": "1/1 materialization(s) are not stale (ready_for_adoption)"
+    }
+  ],
+  "preview_job": "job_af90d5cff89f47cab47cc1c62d211dc0",
+  "receipt": {
+    "kind": "local.prepared-preview@1",
+    "error_code": "CAPABILITY_UNAVAILABLE",
+    "renderer_code": "RENDER_FAILED"
+  },
+  "renderer": {
+    "ok": false,
+    "status": "REFUSED",
+    "reasons": [
+      "native: the native renderer's identity could not be read: the round's preview receipt row was not in the ledger",
+      "native: the native renderer's identity came from no source, not from preview_receipt",
+      "native: the preview receipt names no job",
+      "native: the preview receipt names no source",
+      "native: the preview receipt names no run",
+      "native: the preview receipt names no project",
+      "native: the prepared preview's receipt carries no renderer identity"
+    ],
+    "legs": [
+      {
+        "leg": "proxy",
+        "status": "BOUND",
+        "reasons": []
+      },
+      {
+        "leg": "native",
+        "status": "REFUSED",
+        "reasons": [
+          "the native renderer's identity could not be read: the round's preview receipt row was not in the ledger",
+          "the native renderer's identity came from no source, not from preview_receipt",
+          "the preview receipt names no job",
+          "the preview receipt names no source",
+          "the preview receipt names no run",
+          "the preview receipt names no project",
+          "the prepared preview's receipt carries no renderer identity"
+        ]
+      }
+    ]
+  },
+  "sampling_bytes": {
+    "rss": 552247296,
+    "iso": 628571510,
+    "free": 9986297856,
+    "mem": 15946280960
+  },
+  "monitor_samples": 34,
+  "close": {
+    "triples": 139,
+    "env_differences": 0,
+    "original_root_differences": 0,
+    "scope_paths": 757,
+    "closure_paths": 28,
+    "sha256": "d435e52f2330798e5134c17fac13dfa0617e117cca78962d23a81098ead9fb29",
+    "exceptions": [
+      "projects-preview-workspaces",
+      "projects-preview-objects",
+      "host.sqlite.pre-personal-v1-9e3808fe-2976-4a26-a902-0a098d19aad2.sqlite",
+      "projects-tasks"
+    ],
+    "validator": "15f2f8d256ded34193c538f151643674f5a2ae9ea7b0bb34f91454707c4ad820"
+  },
+  "reviews": {
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/A6-01-summary.md": "af1a9467dd8b20a4d85815e18171445a9ef65a0efca6ca980ff38c1ec9540d0c",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/A6-02-concurrency.md": "9acae9af1f4399ce9eab01f665ceae1c6e86b7029743d0acdf03b09d49836512",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/A6-03-resources.md": "586801049cc754e29405e411ba8f100408093fb4e12286933995824487ad4167",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/A6-04-rights-media.md": "29aefaf9fa49a3c81ef30f0f703ea2b87be9a35f6b8a5b6ba26ebdfaa7abcd15",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/A6-05-decode-artifacts.md": "88a7dd9b877a12731402b8368345500c673426b1a3871ce587f745055bc6b8f1"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "owner": "Codex MAIN",
+  "head": "bad423fdfccadcb86747f0795f130b1586055faf",
+  "terminal": "term_0c9265de-baa0-4188-9448-01eb7d45bdbd",
+  "start": 1797329940.033752,
+  "end": 1797331740.033752,
+  "stage": "A-5 E-1 only",
+  "command": "run_step E-1 \"$CHECKOUT\" \"$ENV_BIN\" -i PATH=\"$PLAN_PATH\" HOME=\"$SAFE_HOME\" TMPDIR=\"$SAFE_TMP\" LC_ALL=C.UTF-8 TZ=UTC NL011_PREP_ROOT=\"$PREP\" NL011_V2_PORT=\"$DRV_PORT\" NL011_ACCEPTANCE_DEADLINE_MS=\"$PLAN_DEADLINE\" NL011_EVIDENCE_DIR=\"$PREP/evidence/v2-materialize\" NL011_ACCEPTANCE_EXECUTE=1 NARRALENS_ENABLE_RESEARCH_PROFILE=0 \"$NODE_BIN\" --import tsx \"$DRIVER\"",
+  "env": {
+    "CHECKOUT": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "PREP": "/tmp/nl011-iso-20261215-1737/prep",
+    "EVID": "/home/administrator/.local/state/nl011-a1-20261215-1737",
+    "DRV_PORT": "39419",
+    "CAND_PORT": "39423",
+    "PLAN_PATH": "/usr/bin",
+    "PLAN_DEADLINE": "900000",
+    "SAFE_HOME": "/tmp/nl011-iso-20261215-1737/home",
+    "SAFE_TMP": "/tmp/nl011-iso-20261215-1737/tmp",
+    "DRIVER": "/tmp/nl011-iso-20261215-1737/prep/repo/docs/execution/nl-011-queue-recovery/nl011-v2-materialize-host-driver.ts"
+  },
+  "writes": [
+    "PREP/runtime/{host.sqlite,host.sqlite-wal,host.sqlite-shm,snapshots,adoption-stage,derived,studio-runtime/generation-1,projects,native-workspaces,local-assets/source,local-assets/storage,driver,deliveries}",
+    "/tmp/nl011-iso-20261215-1737/prep/evidence/v2-materialize",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/E-1.driver-evidence",
+    "EVID/steps/E-1.{stdout,stderr,exit}",
+    "SAFE_HOME SAFE_TMP",
+    "/tmp/nl-v2-1545/e1.{monitor,log,rc}, archive5.json"
+  ],
+  "stop": "Once. No retries. Failure preserves raw evidence, X only. No production changes. No H5 pass implied.",
+  "budget": "900s, two CPU, no GPU, RSS 2 GiB, ISO 3 GiB, disk floor 3 GiB, RAM + swap floor 4 GiB. Only own process group/children. Only 39419 active, 39423 idle.",
+  "baseline": {
+    "time": 1797329940.0881593,
+    "rss": 21032960,
+    "iso": 616937180,
+    "free": 9999179776,
+    "mem": 16442621952
+  },
+  "pins": {
+    "docs/process/V2_NL011_A4_RECEIPT_R3.json": "2197ae1f2f4bafb7592bf2bb4f803f7e72cf00b51e4bb1c45ed98b59e1edec3d",
+    "docs/process/V2_NL011_A4_AUTH_R3.json": "300b0ba7ffe17ca302f17a7b2174b214f6241ead48a145d7ee36fd86c2241309",
+    "/tmp/nl-v2-1545/main5.py": "a4a8ea50f7ac198f60d4b4f21d708bb1f31718a33d560bc943fd1c79ecf3f1af",
+    "/tmp/nl-v2-1545/sign5.py": "0aadedea2fc7a2c65c2cff468d90b11bdaf331c5f17a513d1a4d789f6fe85d52",
+    "/tmp/nl-v2-1545/watch4.py": "ff6b65e8ed3b96b3327ef40de60abf1f937a879998d56bb1186650cda0e33dbb",
+    "/tmp/nl-v2-1545/freeze4.py": "41f584d893f69e49ddcbb9cddd7c36348982d505d31dd32b46e858ba4cc8c182",
+    "/tmp/nl-v2-1545/route3/a3entry.py": "a30b6ddc1a7e945a1fff3648ba781492747075c8e5d4a77df7c5f2bb328ec320",
+    "docs/process/V2_NL011_PLAN_DELTA.md": "864b9feb35f36bc985afab2bbf2533348e4f5ed35afbe2c7c9e60d999c387134"
+  }
+}

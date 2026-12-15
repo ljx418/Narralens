@@ -1,0 +1,31 @@
+{
+  "owner": "Codex MAIN",
+  "terminal": "term_0c9265de-baa0-4188-9448-01eb7d45bdbd",
+  "evid": "/home/administrator/.local/state/nl011-a1-20261215-1737",
+  "stage": "X only after failed E-1, no repeat",
+  "start": 1797329989.0982504,
+  "end": 1797331789.0982504,
+  "steps": "X-1a X-1b X-2 X-3 X-4a X-4b ENV-CLOSE-01..21. X-2 per WINDOW_DELTA; X-4 scoped per R2. Retain PREP. Each failure stops. No Host.",
+  "writes": [
+    "EVID/steps/X-*",
+    "EVID/environment/ENV-CLOSE-*",
+    "EVID/close-session.json",
+    "EVID/original-roots.{after,diff}.txt",
+    "EVID/X-4a",
+    "EVID/X-4b",
+    "PREP/evidence/{cleanup.json,original-roots.after.txt}",
+    "SAFE_HOME SAFE_TMP",
+    "temporary logs"
+  ],
+  "pins": {
+    "docs/process/V2_NL011_A5_AUTH_R3.json": "c564838ec0b02d1dca272bb495dec2615ee1192f97447331e2bc6d432a769e46",
+    "/tmp/nl-v2-1545/archive5.json": "0cb700db75296ea5cc71b7a56ef9055c1e239c5200cc05f50bfa92178f5227d6",
+    "/tmp/nl-v2-1545/closer3.py": "ade7dc3772826b5123df0eb610e9deeaa32de7006ef30bd4f0eadf8de122c844",
+    "/tmp/nl-v2-1545/a1r3.py": "18f64ba081494e8c95b1decb3ecba636824c668275419786b05b05bce3bda4ce",
+    "docs/process/V2_NL011_WINDOW_DELTA.md": "ba31adbe94917c982e3cddbba5cfef8e39efc9a64d829f4b01d7644bcc37fc8c",
+    "docs/process/V2_NL011_R2_GATE_MAPPING.md": "6e0dcb5db71c73701c91dd452027d484c6287a054b1d7ee32277b89dd93b0813",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/steps/E-1.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/steps/E-1.stderr": "79ff9af73a502be1ad7dc9a36ddf966850f0fb71dbc6225e9a128737ed03d8cd",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/steps/E-1.stdout": "a9b75856d786b1b70f1160dbcdcc4e7995157e974d34587cd7cf46d5c06fb911"
+  }
+}

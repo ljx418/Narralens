@@ -1,0 +1,28 @@
+{
+  "owner": "Codex MAIN",
+  "stage": "A-4",
+  "start": 1797329715.7190452,
+  "end": 1797331515.7190452,
+  "head": "bad423fdfccadcb86747f0795f130b1586055faf",
+  "terminal": "term_0c9265de-baa0-4188-9448-01eb7d45bdbd",
+  "ids": [
+    "F-3a",
+    "F-3b",
+    "F-3c",
+    "PLAN-FREEZE-POST"
+  ],
+  "review": "4b08593c6fe4f2e52ab629027aa1155ae630b6af9470bfc07a67bba30ec9fec5",
+  "unsigned": "b9a1535c760d15a0a1cdf0af18c68432acd80ce1793e129977c651608ed241f5",
+  "frozen": "1a6bda6d1894597cdad2ab7652a048bd955045e6e77030e6a91a39a4a1a4b45a",
+  "inline": "13dfa686d388c89dbc8f2b38c9d2ce6f20b6ba9e24b41c329f6c7eb77939ed6f",
+  "pins": {
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/R7-independent-review.md": "4b08593c6fe4f2e52ab629027aa1155ae630b6af9470bfc07a67bba30ec9fec5",
+    "/home/administrator/.local/state/nl011-a1-20261215-1737/reviews/R7-main-reconciliation.json": "422e94b157224e4b2a21283b4a3fdac8f96ab2e74991e5961be47e232f94c3e9",
+    "docs/process/V2_NL011_A4_REVIEW_R3.json": "d1de1289197212c4fc08c67221c0104b96b77ed44fe7d4f3ec3704be1d871ef1",
+    "/tmp/nl-v2-1545/freeze4.py": "41f584d893f69e49ddcbb9cddd7c36348982d505d31dd32b46e858ba4cc8c182",
+    "/tmp/nl-v2-1545/watch4.py": "ff6b65e8ed3b96b3327ef40de60abf1f937a879998d56bb1186650cda0e33dbb",
+    "docs/process/V2_NL011_A3_AUTH_R3.json": "eed4c2928f53abea5fb94907c6c3fa2c0e4d6df0a327077b0b39356bd12c4a68"
+  },
+  "resource": "参考 A-2 RSS 358539264、隔离 611117006 字节。单步串行，2 核，1800 秒总窗，每步至多 900 秒，RSS 2 GiB，ISO 3 GiB，可用盘最低 3 GiB，可用内存含交换最低 4 GiB。GPU 不用。39419、39423 仅观察，不开服务。",
+  "scope": "原窗口逐 ID 仅执行 R7 536–540 行，PLAN 按正式对照表分流。F-1、F-2 同候选通过。只写 EVID/steps 对应三联、EVID/acceptance-inputs-unsigned.json、PREP/acceptance-inputs.json 及同名 .freeze-tmp、EVID/route-b/PLAN-FREEZE-POST.driver-evidence/node.warnings 和临时监控收据。F-3b 只改独立冻结标记与审核 SHA，异常按 F-3a 备份恢复并停止。其余任一异常即停。不得启动 Host、E-1、H5 或触碰生产。"
+}

@@ -17,9 +17,9 @@ const dependencies = [
 ];
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构、公共合同、阶段计划及状态。集中集成与放行。'},
-  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 路线 B 离线交付',text:'真实 27 步已通过，F-2 对账完成。代理身份须与 T-11 对照。'},
+  {name:'A',anchors:['C01','C03','C07','C09','C11'],state:'ClaudeCode · 归档核对已结束',text:'C11 原生预览失败，C09 回执缺失。代理已与 T-11 对照。'},
   {name:'B',anchors:['C03','C04','C11'],state:'ClaudeCode · B 已关，MAIN 接手抽检 15 段',text:'NL-012 · 65 镜选材排程，另有 2,547 帧待补。'},
-  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'F-1 冻结前独审 ctx_ed49f2ef4344',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，第三窗口重开附条件通过。'},
+  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'F-1 已通过 · 环境差异独审 ctx_208c24a732dc',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，第三窗口重开附条件通过。'},
   {name:'创作者',anchors:['C02','C12'],state:'V2 初验与最终验收均未开始',text:'决定关键内容与授权，验收完整产物及局部改动。'}
 ];
 let domain = '';
