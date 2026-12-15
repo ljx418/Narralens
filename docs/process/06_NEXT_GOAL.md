@@ -8,7 +8,7 @@
 
 ## 当前恢复点
 
-[首批公开片源](../execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json) · [两段复原](../execution/nl-012-long-film-performance/V2_C2_REPLAY.json) · [第二批选窗](../execution/nl-012-long-film-performance/V2_WORKSHOP_GROCERY.json) · [统一复算](../execution/nl-012-long-film-performance/V2_UNIFIED_WINDOWS.json) · [第三批](../execution/nl-012-long-film-performance/V2_TOKYO_WINDOWS.json) · [第四批](../execution/nl-012-long-film-performance/V2_PORT_SERVICES.json) · [第五批及逐段空档](../execution/nl-012-long-film-performance/V2_CLASSROOM_MACHINING.json) · 第五批 20 窗选 15，新增 1,789 帧。76 个候选编号，相近机位暂扣 9 镜，按 67/103 估算，规划补 36 镜。未正式采用。已排 12,205 / 39,095 帧。43 段均有部分或完整候选，空档共 26,890 帧。按编号逐章差 6、2、6、5、1、7 镜，另备 9 个不同机位。优先找长连续动作、企业现场和贸易实景。复核全池相似性、权利与语义。缓存 ~/.cache/narralens-nl012-public 和 ~/.cache/narralens-nl012-c2。
+[首批公开片源](../execution/nl-012-long-film-performance/V2_PUBLIC_WINDOWS.json) · [两段复原](../execution/nl-012-long-film-performance/V2_C2_REPLAY.json) · [第二批选窗](../execution/nl-012-long-film-performance/V2_WORKSHOP_GROCERY.json) · [统一复算](../execution/nl-012-long-film-performance/V2_UNIFIED_WINDOWS.json) · [第三批](../execution/nl-012-long-film-performance/V2_TOKYO_WINDOWS.json) · [第四批](../execution/nl-012-long-film-performance/V2_PORT_SERVICES.json) · [第五批及逐段空档](../execution/nl-012-long-film-performance/V2_CLASSROOM_MACHINING.json) · [图解复算](../execution/nl-012-long-film-performance/V2_OVERLAY_GAPS.json) · [连续窗](../execution/nl-012-long-film-performance/V2_CONTINUITY.json) · 复核 32 处图解，延长 4 个原镜头共 542 帧。76 个候选编号，相近机位暂扣 9 镜，按 67/103 估算，规划补 36 镜。未正式采用。已排 12,747 / 39,095 帧。43 段均有候选，余 26,348 帧，其中 20,991 帧有图解，5,357 帧无图解。按编号逐章差 6、2、6、5、1、7 镜，另备 9 个不同机位。优先补无图解长空档，纽约航拍待核原授权，未计入。复核全池相似性、权利与语义。缓存 ~/.cache/narralens-nl012-public 和 ~/.cache/narralens-nl012-c2。
 
 [候选证据对照](V2_CANDIDATE_BINDING.json) · 4891af02 对照复用、工作台和封面四份回执，27 项文件摘要匹配。重试与再导出的快照不同，仍缺同片交付。模拟网关实测定位零授权、确认一次、拒绝无重发。真人实操待验。按同一工程记录路线、快照、恢复任务、封面与交付摘要。优先解决 NL-012 素材传输范围。
 
@@ -30,13 +30,13 @@
 
 [跨章拆窗复核](../execution/nl-012-long-film-performance/V2_CROSS_CHAPTER_OPTION.json)。早期跨章拆窗估计多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。历史基线为 38 镜、24 段部分覆盖。
 
-已排 12,205 / 39,095 帧。43 段均有部分或完整候选，空档共 26,890 帧。 [逐段安排](V2_ACCEPTANCE_PREVIEW.html)。
+已排 12,747 / 39,095 帧。43 段均有候选，余 26,348 帧，其中 20,991 帧有图解，5,357 帧无图解。 [逐段安排](V2_ACCEPTANCE_PREVIEW.html)。
 
 [NL-010 界面复测](../execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json) 已完成。NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。该轮未启动 Host。此后 60 秒诊断导出与工作台交付读取通过。 [本机预验入口](V2_ACCEPTANCE_PREVIEW.html)。下一次只补同候选运行证据。
 
 ## 下一批取材
 
-按编号逐章差 6、2、6、5、1、7 镜，另备 9 个不同机位。优先找长连续动作、企业现场和贸易实景。复核全池相似性、权利与语义。 以第五批 schedule 的 unallocated 配对素材，优先长空档。c04-p06 已有车间与医院，仍需普通企业与社区办事大厅。B1/B5 已按摘要复原。
+按编号逐章差 6、2、6、5、1、7 镜，另备 9 个不同机位。优先补无图解长空档，纽约航拍待核原授权，未计入。复核全池相似性、权利与语义。先看连续窗 uncovered_without_diagram 的 c03-p07、c01-p01、c02-p07。c04-p06 已有车间与医院，仍需普通企业与社区办事大厅。B1/B5 已按摘要复原。
 
 ## V2 功能初验长程 Goal
 

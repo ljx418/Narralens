@@ -1,0 +1,1518 @@
+{
+  "format": "narralens.nl012-v2-overlay-gaps@1",
+  "generated_at": "2026-12-15T15:07:46.119253+00:00",
+  "seat": "NL-012 B material seat (overlay versus bare gaps in the unallocated film frames)",
+  "scope": "The unallocated frames of the film, split by whether an explainer diagram overlays them or not. An overlay does not offset the background: a frame under a diagram is still an unallocated background frame and is counted as such, only labelled.",
+  "baseline": {
+    "repository_root": "/mnt/c/workSpace/videoWorkLine/Narralens",
+    "head": "4ef12465ab56a2d0636a04fa1370cc1082628c7d",
+    "inputs": {
+      "V2_CLASSROOM_MACHINING.json": {
+        "path": "docs/execution/nl-012-long-film-performance/V2_CLASSROOM_MACHINING.json",
+        "sha256": "58f1798f00da0c2c8f31cebc2023fb2fafb90dc5618679a90f11b76a7b9478be",
+        "bytes": 35116
+      },
+      "fullfilm-source-map.json": {
+        "path": "docs/execution/nl-005-full-film-continuation/fullfilm-source-map.json",
+        "sha256": "1997ba7a154634e7f5fcdf050fd263bdb2c5ec0141bfc17f57ef0c121fd48d2d",
+        "bytes": 301239
+      },
+      "chapters-storyboard.json": {
+        "path": "docs/execution/nl-005-full-film-continuation/art-rollout-run-01/formal/chapters-storyboard.json",
+        "sha256": "d1ae1ce6fee8404ad5c8d568bf2bd4decb1490666c5f11e74603e00a6d032b91",
+        "bytes": 491501
+      }
+    },
+    "film_total_frames": 39095,
+    "film_fps": 30,
+    "schedule_paragraphs": 43,
+    "classroom_combined": {
+      "shots": 76,
+      "windows": 79,
+      "frames": 12205,
+      "chapter_shots": [
+        8,
+        16,
+        15,
+        10,
+        15,
+        12
+      ],
+      "paragraph_frames": {
+        "c01-p01": 285,
+        "c01-p02": 218,
+        "c01-p03": 528,
+        "c01-p04": 142,
+        "c01-p05": 120,
+        "c01-p06": 273,
+        "c01-p07": 155,
+        "c02-p01": 530,
+        "c02-p02": 240,
+        "c02-p03": 190,
+        "c02-p04": 240,
+        "c02-p05": 389,
+        "c02-p06": 154,
+        "c02-p07": 240,
+        "c03-p01": 240,
+        "c03-p02": 63,
+        "c03-p03": 197,
+        "c03-p04": 75,
+        "c03-p05": 351,
+        "c03-p06": 611,
+        "c03-p07": 63,
+        "c03-p08": 390,
+        "c04-p01": 240,
+        "c04-p02": 317,
+        "c04-p03": 56,
+        "c04-p04": 240,
+        "c04-p05": 150,
+        "c04-p06": 251,
+        "c05-p01": 480,
+        "c05-p02": 492,
+        "c05-p03": 480,
+        "c05-p04": 480,
+        "c05-p05": 345,
+        "c05-p06": 426,
+        "c05-p07": 240,
+        "c06-p01": 987,
+        "c06-p02": 288,
+        "c06-p03": 185,
+        "c06-p04": 81,
+        "c06-p05": 165,
+        "c06-p06": 240,
+        "c06-p07": 82,
+        "c06-p08": 286
+      },
+      "empty": [],
+      "film_overlap": 0
+    }
+  },
+  "explainer_placement": {
+    "scenes_total": 32,
+    "scenes_placed_exactly": 32,
+    "scenes_unplaceable": [],
+    "placed_scenes": [
+      {
+        "scene_id": "scene-c01-p02",
+        "shot_id": "shot-c01-p02",
+        "paragraph": "c01-p02",
+        "start": 1005,
+        "end": 1703,
+        "frames": 698,
+        "estimated": false,
+        "paragraph_span": [
+          1005,
+          1703
+        ],
+        "shot_duration_frames": 698,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c01-p03",
+        "shot_id": "shot-c01-p03",
+        "paragraph": "c01-p03",
+        "start": 1703,
+        "end": 2813,
+        "frames": 1110,
+        "estimated": false,
+        "paragraph_span": [
+          1703,
+          2813
+        ],
+        "shot_duration_frames": 1110,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c01-p04",
+        "shot_id": "shot-c01-p04",
+        "paragraph": "c01-p04",
+        "start": 2813,
+        "end": 3680,
+        "frames": 867,
+        "estimated": false,
+        "paragraph_span": [
+          2813,
+          3680
+        ],
+        "shot_duration_frames": 867,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c01-p05",
+        "shot_id": "shot-c01-p05",
+        "paragraph": "c01-p05",
+        "start": 3680,
+        "end": 4471,
+        "frames": 791,
+        "estimated": false,
+        "paragraph_span": [
+          3680,
+          4471
+        ],
+        "shot_duration_frames": 791,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c02-p01",
+        "shot_id": "shot-c02-p01",
+        "paragraph": "c02-p01",
+        "start": 5237,
+        "end": 6180,
+        "frames": 943,
+        "estimated": false,
+        "paragraph_span": [
+          5237,
+          6180
+        ],
+        "shot_duration_frames": 943,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c02-p02",
+        "shot_id": "shot-c02-p02",
+        "paragraph": "c02-p02",
+        "start": 6180,
+        "end": 7092,
+        "frames": 912,
+        "estimated": false,
+        "paragraph_span": [
+          6180,
+          7092
+        ],
+        "shot_duration_frames": 912,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c02-p03",
+        "shot_id": "shot-c02-p03",
+        "paragraph": "c02-p03",
+        "start": 7092,
+        "end": 8234,
+        "frames": 1142,
+        "estimated": false,
+        "paragraph_span": [
+          7092,
+          8234
+        ],
+        "shot_duration_frames": 1142,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c02-p04",
+        "shot_id": "shot-c02-p04",
+        "paragraph": "c02-p04",
+        "start": 8234,
+        "end": 9087,
+        "frames": 853,
+        "estimated": false,
+        "paragraph_span": [
+          8234,
+          9087
+        ],
+        "shot_duration_frames": 853,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c02-p05",
+        "shot_id": "shot-c02-p05",
+        "paragraph": "c02-p05",
+        "start": 9087,
+        "end": 10060,
+        "frames": 973,
+        "estimated": false,
+        "paragraph_span": [
+          9087,
+          10060
+        ],
+        "shot_duration_frames": 973,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c02-p06",
+        "shot_id": "shot-c02-p06",
+        "paragraph": "c02-p06",
+        "start": 10060,
+        "end": 11001,
+        "frames": 941,
+        "estimated": false,
+        "paragraph_span": [
+          10060,
+          11001
+        ],
+        "shot_duration_frames": 941,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p01",
+        "shot_id": "shot-c03-p01",
+        "paragraph": "c03-p01",
+        "start": 11884,
+        "end": 12903,
+        "frames": 1019,
+        "estimated": false,
+        "paragraph_span": [
+          11884,
+          12903
+        ],
+        "shot_duration_frames": 1019,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p02",
+        "shot_id": "shot-c03-p02",
+        "paragraph": "c03-p02",
+        "start": 12903,
+        "end": 14044,
+        "frames": 1141,
+        "estimated": false,
+        "paragraph_span": [
+          12903,
+          14044
+        ],
+        "shot_duration_frames": 1141,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p03",
+        "shot_id": "shot-c03-p03",
+        "paragraph": "c03-p03",
+        "start": 14044,
+        "end": 15191,
+        "frames": 1147,
+        "estimated": false,
+        "paragraph_span": [
+          14044,
+          15191
+        ],
+        "shot_duration_frames": 1147,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p04",
+        "shot_id": "shot-c03-p04",
+        "paragraph": "c03-p04",
+        "start": 15191,
+        "end": 16341,
+        "frames": 1150,
+        "estimated": false,
+        "paragraph_span": [
+          15191,
+          16341
+        ],
+        "shot_duration_frames": 1150,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p05",
+        "shot_id": "shot-c03-p05",
+        "paragraph": "c03-p05",
+        "start": 16341,
+        "end": 17412,
+        "frames": 1071,
+        "estimated": false,
+        "paragraph_span": [
+          16341,
+          17412
+        ],
+        "shot_duration_frames": 1071,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p06",
+        "shot_id": "shot-c03-p06",
+        "paragraph": "c03-p06",
+        "start": 17412,
+        "end": 18275,
+        "frames": 863,
+        "estimated": false,
+        "paragraph_span": [
+          17412,
+          18275
+        ],
+        "shot_duration_frames": 863,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c03-p08",
+        "shot_id": "shot-c03-p08",
+        "paragraph": "c03-p08",
+        "start": 19154,
+        "end": 19871,
+        "frames": 717,
+        "estimated": false,
+        "paragraph_span": [
+          19154,
+          19871
+        ],
+        "shot_duration_frames": 717,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c04-p01",
+        "shot_id": "shot-c04-p01",
+        "paragraph": "c04-p01",
+        "start": 19871,
+        "end": 20750,
+        "frames": 879,
+        "estimated": false,
+        "paragraph_span": [
+          19871,
+          20750
+        ],
+        "shot_duration_frames": 879,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c04-p02",
+        "shot_id": "shot-c04-p02",
+        "paragraph": "c04-p02",
+        "start": 20750,
+        "end": 21683,
+        "frames": 933,
+        "estimated": false,
+        "paragraph_span": [
+          20750,
+          21683
+        ],
+        "shot_duration_frames": 933,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c04-p03",
+        "shot_id": "shot-c04-p03",
+        "paragraph": "c04-p03",
+        "start": 21683,
+        "end": 22784,
+        "frames": 1101,
+        "estimated": false,
+        "paragraph_span": [
+          21683,
+          22784
+        ],
+        "shot_duration_frames": 1101,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c04-p04",
+        "shot_id": "shot-c04-p04",
+        "paragraph": "c04-p04",
+        "start": 22784,
+        "end": 23733,
+        "frames": 949,
+        "estimated": false,
+        "paragraph_span": [
+          22784,
+          23733
+        ],
+        "shot_duration_frames": 949,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c04-p05",
+        "shot_id": "shot-c04-p05",
+        "paragraph": "c04-p05",
+        "start": 23733,
+        "end": 24633,
+        "frames": 900,
+        "estimated": false,
+        "paragraph_span": [
+          23733,
+          24633
+        ],
+        "shot_duration_frames": 900,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c05-p02",
+        "shot_id": "shot-c05-p02",
+        "paragraph": "c05-p02",
+        "start": 26517,
+        "end": 27477,
+        "frames": 960,
+        "estimated": false,
+        "paragraph_span": [
+          26517,
+          27477
+        ],
+        "shot_duration_frames": 960,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c05-p03",
+        "shot_id": "shot-c05-p03",
+        "paragraph": "c05-p03",
+        "start": 27477,
+        "end": 28392,
+        "frames": 915,
+        "estimated": false,
+        "paragraph_span": [
+          27477,
+          28392
+        ],
+        "shot_duration_frames": 915,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c05-p04",
+        "shot_id": "shot-c05-p04",
+        "paragraph": "c05-p04",
+        "start": 28392,
+        "end": 29383,
+        "frames": 991,
+        "estimated": false,
+        "paragraph_span": [
+          28392,
+          29383
+        ],
+        "shot_duration_frames": 991,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c05-p05",
+        "shot_id": "shot-c05-p05",
+        "paragraph": "c05-p05",
+        "start": 29383,
+        "end": 30192,
+        "frames": 809,
+        "estimated": false,
+        "paragraph_span": [
+          29383,
+          30192
+        ],
+        "shot_duration_frames": 809,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c05-p06",
+        "shot_id": "shot-c05-p06",
+        "paragraph": "c05-p06",
+        "start": 30192,
+        "end": 31006,
+        "frames": 814,
+        "estimated": false,
+        "paragraph_span": [
+          30192,
+          31006
+        ],
+        "shot_duration_frames": 814,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c06-p02",
+        "shot_id": "shot-c06-p02",
+        "paragraph": "c06-p02",
+        "start": 32718,
+        "end": 33574,
+        "frames": 856,
+        "estimated": false,
+        "paragraph_span": [
+          32718,
+          33574
+        ],
+        "shot_duration_frames": 856,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c06-p03",
+        "shot_id": "shot-c06-p03",
+        "paragraph": "c06-p03",
+        "start": 33574,
+        "end": 34457,
+        "frames": 883,
+        "estimated": false,
+        "paragraph_span": [
+          33574,
+          34457
+        ],
+        "shot_duration_frames": 883,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c06-p04",
+        "shot_id": "shot-c06-p04",
+        "paragraph": "c06-p04",
+        "start": 34457,
+        "end": 35343,
+        "frames": 886,
+        "estimated": false,
+        "paragraph_span": [
+          34457,
+          35343
+        ],
+        "shot_duration_frames": 886,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c06-p05",
+        "shot_id": "shot-c06-p05",
+        "paragraph": "c06-p05",
+        "start": 35343,
+        "end": 36248,
+        "frames": 905,
+        "estimated": false,
+        "paragraph_span": [
+          35343,
+          36248
+        ],
+        "shot_duration_frames": 905,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      },
+      {
+        "scene_id": "scene-c06-p07",
+        "shot_id": "shot-c06-p07",
+        "paragraph": "c06-p07",
+        "start": 37201,
+        "end": 38196,
+        "frames": 995,
+        "estimated": false,
+        "paragraph_span": [
+          37201,
+          38196
+        ],
+        "shot_duration_frames": 995,
+        "start_matches_paragraph_base": true,
+        "scene_covers_whole_paragraph": true
+      }
+    ],
+    "overlay_union": [
+      [
+        1005,
+        4471
+      ],
+      [
+        5237,
+        11001
+      ],
+      [
+        11884,
+        18275
+      ],
+      [
+        19154,
+        24633
+      ],
+      [
+        26517,
+        31006
+      ],
+      [
+        32718,
+        36248
+      ],
+      [
+        37201,
+        38196
+      ]
+    ],
+    "overlay_union_frames": 30114,
+    "note": "Every scene carries its own timing binding, so no range had to be estimated. The placement is checked against the schedule paragraph spans."
+  },
+  "unallocated_gaps": {
+    "segments": 84,
+    "frames": 26890,
+    "segments_under_an_overlay_diagram": {
+      "count": 68,
+      "frames": 21409,
+      "intervals": [
+        {
+          "paragraph": "c01-p02",
+          "start": 1005,
+          "end": 1485,
+          "frames": 480,
+          "source_gap": [
+            1005,
+            1485
+          ]
+        },
+        {
+          "paragraph": "c01-p03",
+          "start": 1703,
+          "end": 1943,
+          "frames": 240,
+          "source_gap": [
+            1703,
+            1943
+          ]
+        },
+        {
+          "paragraph": "c01-p03",
+          "start": 2183,
+          "end": 2525,
+          "frames": 342,
+          "source_gap": [
+            2183,
+            2525
+          ]
+        },
+        {
+          "paragraph": "c01-p04",
+          "start": 2813,
+          "end": 3533,
+          "frames": 720,
+          "source_gap": [
+            2813,
+            3533
+          ]
+        },
+        {
+          "paragraph": "c01-p04",
+          "start": 3675,
+          "end": 3680,
+          "frames": 5,
+          "source_gap": [
+            3675,
+            3680
+          ]
+        },
+        {
+          "paragraph": "c01-p05",
+          "start": 3680,
+          "end": 3920,
+          "frames": 240,
+          "source_gap": [
+            3680,
+            3920
+          ]
+        },
+        {
+          "paragraph": "c01-p05",
+          "start": 4040,
+          "end": 4471,
+          "frames": 431,
+          "source_gap": [
+            4040,
+            4471
+          ]
+        },
+        {
+          "paragraph": "c02-p01",
+          "start": 5237,
+          "end": 5432,
+          "frames": 195,
+          "source_gap": [
+            5237,
+            5432
+          ]
+        },
+        {
+          "paragraph": "c02-p01",
+          "start": 5682,
+          "end": 5714,
+          "frames": 32,
+          "source_gap": [
+            5682,
+            5714
+          ]
+        },
+        {
+          "paragraph": "c02-p01",
+          "start": 5994,
+          "end": 6180,
+          "frames": 186,
+          "source_gap": [
+            5994,
+            6180
+          ]
+        },
+        {
+          "paragraph": "c02-p02",
+          "start": 6180,
+          "end": 6660,
+          "frames": 480,
+          "source_gap": [
+            6180,
+            6660
+          ]
+        },
+        {
+          "paragraph": "c02-p02",
+          "start": 6900,
+          "end": 7092,
+          "frames": 192,
+          "source_gap": [
+            6900,
+            7092
+          ]
+        },
+        {
+          "paragraph": "c02-p03",
+          "start": 7092,
+          "end": 7622,
+          "frames": 530,
+          "source_gap": [
+            7092,
+            7622
+          ]
+        },
+        {
+          "paragraph": "c02-p03",
+          "start": 7812,
+          "end": 8234,
+          "frames": 422,
+          "source_gap": [
+            7812,
+            8234
+          ]
+        },
+        {
+          "paragraph": "c02-p04",
+          "start": 8234,
+          "end": 8714,
+          "frames": 480,
+          "source_gap": [
+            8234,
+            8714
+          ]
+        },
+        {
+          "paragraph": "c02-p04",
+          "start": 8954,
+          "end": 9087,
+          "frames": 133,
+          "source_gap": [
+            8954,
+            9087
+          ]
+        },
+        {
+          "paragraph": "c02-p05",
+          "start": 9087,
+          "end": 9488,
+          "frames": 401,
+          "source_gap": [
+            9087,
+            9488
+          ]
+        },
+        {
+          "paragraph": "c02-p05",
+          "start": 9807,
+          "end": 9870,
+          "frames": 63,
+          "source_gap": [
+            9807,
+            9870
+          ]
+        },
+        {
+          "paragraph": "c02-p05",
+          "start": 9940,
+          "end": 10060,
+          "frames": 120,
+          "source_gap": [
+            9940,
+            10060
+          ]
+        },
+        {
+          "paragraph": "c02-p06",
+          "start": 10060,
+          "end": 10578,
+          "frames": 518,
+          "source_gap": [
+            10060,
+            10578
+          ]
+        },
+        {
+          "paragraph": "c02-p06",
+          "start": 10732,
+          "end": 11001,
+          "frames": 269,
+          "source_gap": [
+            10732,
+            11001
+          ]
+        },
+        {
+          "paragraph": "c03-p01",
+          "start": 11884,
+          "end": 12364,
+          "frames": 480,
+          "source_gap": [
+            11884,
+            12364
+          ]
+        },
+        {
+          "paragraph": "c03-p01",
+          "start": 12604,
+          "end": 12903,
+          "frames": 299,
+          "source_gap": [
+            12604,
+            12903
+          ]
+        },
+        {
+          "paragraph": "c03-p02",
+          "start": 12903,
+          "end": 13021,
+          "frames": 118,
+          "source_gap": [
+            12903,
+            13021
+          ]
+        },
+        {
+          "paragraph": "c03-p02",
+          "start": 13084,
+          "end": 14044,
+          "frames": 960,
+          "source_gap": [
+            13084,
+            14044
+          ]
+        },
+        {
+          "paragraph": "c03-p03",
+          "start": 14134,
+          "end": 14273,
+          "frames": 139,
+          "source_gap": [
+            14134,
+            14273
+          ]
+        },
+        {
+          "paragraph": "c03-p03",
+          "start": 14380,
+          "end": 15191,
+          "frames": 811,
+          "source_gap": [
+            14380,
+            15191
+          ]
+        },
+        {
+          "paragraph": "c03-p04",
+          "start": 15191,
+          "end": 15795,
+          "frames": 604,
+          "source_gap": [
+            15191,
+            15795
+          ]
+        },
+        {
+          "paragraph": "c03-p04",
+          "start": 15870,
+          "end": 16341,
+          "frames": 471,
+          "source_gap": [
+            15870,
+            16341
+          ]
+        },
+        {
+          "paragraph": "c03-p05",
+          "start": 16341,
+          "end": 16581,
+          "frames": 240,
+          "source_gap": [
+            16341,
+            16581
+          ]
+        },
+        {
+          "paragraph": "c03-p05",
+          "start": 16821,
+          "end": 17301,
+          "frames": 480,
+          "source_gap": [
+            16821,
+            17301
+          ]
+        },
+        {
+          "paragraph": "c03-p06",
+          "start": 17892,
+          "end": 18132,
+          "frames": 240,
+          "source_gap": [
+            17892,
+            18132
+          ]
+        },
+        {
+          "paragraph": "c03-p06",
+          "start": 18263,
+          "end": 18275,
+          "frames": 12,
+          "source_gap": [
+            18263,
+            18275
+          ]
+        },
+        {
+          "paragraph": "c03-p08",
+          "start": 19154,
+          "end": 19428,
+          "frames": 274,
+          "source_gap": [
+            19154,
+            19428
+          ]
+        },
+        {
+          "paragraph": "c03-p08",
+          "start": 19725,
+          "end": 19777,
+          "frames": 52,
+          "source_gap": [
+            19725,
+            19777
+          ]
+        },
+        {
+          "paragraph": "c03-p08",
+          "start": 19870,
+          "end": 19871,
+          "frames": 1,
+          "source_gap": [
+            19870,
+            19871
+          ]
+        },
+        {
+          "paragraph": "c04-p01",
+          "start": 19871,
+          "end": 20111,
+          "frames": 240,
+          "source_gap": [
+            19871,
+            20111
+          ]
+        },
+        {
+          "paragraph": "c04-p01",
+          "start": 20351,
+          "end": 20750,
+          "frames": 399,
+          "source_gap": [
+            20351,
+            20750
+          ]
+        },
+        {
+          "paragraph": "c04-p02",
+          "start": 20750,
+          "end": 21230,
+          "frames": 480,
+          "source_gap": [
+            20750,
+            21230
+          ]
+        },
+        {
+          "paragraph": "c04-p02",
+          "start": 21470,
+          "end": 21578,
+          "frames": 108,
+          "source_gap": [
+            21470,
+            21578
+          ]
+        },
+        {
+          "paragraph": "c04-p02",
+          "start": 21655,
+          "end": 21683,
+          "frames": 28,
+          "source_gap": [
+            21655,
+            21683
+          ]
+        },
+        {
+          "paragraph": "c04-p03",
+          "start": 21683,
+          "end": 21805,
+          "frames": 122,
+          "source_gap": [
+            21683,
+            21805
+          ]
+        },
+        {
+          "paragraph": "c04-p03",
+          "start": 21861,
+          "end": 22784,
+          "frames": 923,
+          "source_gap": [
+            21861,
+            22784
+          ]
+        },
+        {
+          "paragraph": "c04-p04",
+          "start": 22784,
+          "end": 23264,
+          "frames": 480,
+          "source_gap": [
+            22784,
+            23264
+          ]
+        },
+        {
+          "paragraph": "c04-p04",
+          "start": 23504,
+          "end": 23733,
+          "frames": 229,
+          "source_gap": [
+            23504,
+            23733
+          ]
+        },
+        {
+          "paragraph": "c04-p05",
+          "start": 23733,
+          "end": 23965,
+          "frames": 232,
+          "source_gap": [
+            23733,
+            23965
+          ]
+        },
+        {
+          "paragraph": "c04-p05",
+          "start": 24115,
+          "end": 24633,
+          "frames": 518,
+          "source_gap": [
+            24115,
+            24633
+          ]
+        },
+        {
+          "paragraph": "c05-p02",
+          "start": 26517,
+          "end": 26815,
+          "frames": 298,
+          "source_gap": [
+            26517,
+            26815
+          ]
+        },
+        {
+          "paragraph": "c05-p02",
+          "start": 27307,
+          "end": 27477,
+          "frames": 170,
+          "source_gap": [
+            27307,
+            27477
+          ]
+        },
+        {
+          "paragraph": "c05-p03",
+          "start": 27717,
+          "end": 27957,
+          "frames": 240,
+          "source_gap": [
+            27717,
+            27957
+          ]
+        },
+        {
+          "paragraph": "c05-p03",
+          "start": 28197,
+          "end": 28392,
+          "frames": 195,
+          "source_gap": [
+            28197,
+            28392
+          ]
+        },
+        {
+          "paragraph": "c05-p04",
+          "start": 28872,
+          "end": 29383,
+          "frames": 511,
+          "source_gap": [
+            28872,
+            29383
+          ]
+        },
+        {
+          "paragraph": "c05-p05",
+          "start": 29383,
+          "end": 29496,
+          "frames": 113,
+          "source_gap": [
+            29383,
+            29496
+          ]
+        },
+        {
+          "paragraph": "c05-p05",
+          "start": 29623,
+          "end": 29863,
+          "frames": 240,
+          "source_gap": [
+            29623,
+            29863
+          ]
+        },
+        {
+          "paragraph": "c05-p05",
+          "start": 30081,
+          "end": 30192,
+          "frames": 111,
+          "source_gap": [
+            30081,
+            30192
+          ]
+        },
+        {
+          "paragraph": "c05-p06",
+          "start": 30192,
+          "end": 30246,
+          "frames": 54,
+          "source_gap": [
+            30192,
+            30246
+          ]
+        },
+        {
+          "paragraph": "c05-p06",
+          "start": 30432,
+          "end": 30672,
+          "frames": 240,
+          "source_gap": [
+            30432,
+            30672
+          ]
+        },
+        {
+          "paragraph": "c05-p06",
+          "start": 30912,
+          "end": 31006,
+          "frames": 94,
+          "source_gap": [
+            30912,
+            31006
+          ]
+        },
+        {
+          "paragraph": "c06-p02",
+          "start": 32718,
+          "end": 32751,
+          "frames": 33,
+          "source_gap": [
+            32718,
+            32751
+          ]
+        },
+        {
+          "paragraph": "c06-p02",
+          "start": 33039,
+          "end": 33574,
+          "frames": 535,
+          "source_gap": [
+            33039,
+            33574
+          ]
+        },
+        {
+          "paragraph": "c06-p03",
+          "start": 33574,
+          "end": 34114,
+          "frames": 540,
+          "source_gap": [
+            33574,
+            34114
+          ]
+        },
+        {
+          "paragraph": "c06-p03",
+          "start": 34299,
+          "end": 34457,
+          "frames": 158,
+          "source_gap": [
+            34299,
+            34457
+          ]
+        },
+        {
+          "paragraph": "c06-p04",
+          "start": 34457,
+          "end": 34901,
+          "frames": 444,
+          "source_gap": [
+            34457,
+            34901
+          ]
+        },
+        {
+          "paragraph": "c06-p04",
+          "start": 34982,
+          "end": 35343,
+          "frames": 361,
+          "source_gap": [
+            34982,
+            35343
+          ]
+        },
+        {
+          "paragraph": "c06-p05",
+          "start": 35343,
+          "end": 35464,
+          "frames": 121,
+          "source_gap": [
+            35343,
+            35464
+          ]
+        },
+        {
+          "paragraph": "c06-p05",
+          "start": 35629,
+          "end": 36248,
+          "frames": 619,
+          "source_gap": [
+            35629,
+            36248
+          ]
+        },
+        {
+          "paragraph": "c06-p07",
+          "start": 37201,
+          "end": 37267,
+          "frames": 66,
+          "source_gap": [
+            37201,
+            37267
+          ]
+        },
+        {
+          "paragraph": "c06-p07",
+          "start": 37349,
+          "end": 38196,
+          "frames": 847,
+          "source_gap": [
+            37349,
+            38196
+          ]
+        }
+      ]
+    },
+    "segments_without_any_diagram": {
+      "count": 16,
+      "frames": 5481,
+      "intervals": [
+        {
+          "paragraph": "c01-p01",
+          "start": 0,
+          "end": 720,
+          "frames": 720,
+          "source_gap": [
+            0,
+            720
+          ]
+        },
+        {
+          "paragraph": "c01-p06",
+          "start": 4744,
+          "end": 4922,
+          "frames": 178,
+          "source_gap": [
+            4744,
+            4922
+          ]
+        },
+        {
+          "paragraph": "c01-p07",
+          "start": 4987,
+          "end": 5147,
+          "frames": 160,
+          "source_gap": [
+            4987,
+            5147
+          ]
+        },
+        {
+          "paragraph": "c02-p07",
+          "start": 11241,
+          "end": 11884,
+          "frames": 643,
+          "source_gap": [
+            11241,
+            11884
+          ]
+        },
+        {
+          "paragraph": "c03-p07",
+          "start": 18338,
+          "end": 19154,
+          "frames": 816,
+          "source_gap": [
+            18338,
+            19154
+          ]
+        },
+        {
+          "paragraph": "c04-p06",
+          "start": 24633,
+          "end": 24816,
+          "frames": 183,
+          "source_gap": [
+            24633,
+            24816
+          ]
+        },
+        {
+          "paragraph": "c04-p06",
+          "start": 24953,
+          "end": 25015,
+          "frames": 62,
+          "source_gap": [
+            24953,
+            25015
+          ]
+        },
+        {
+          "paragraph": "c04-p06",
+          "start": 25129,
+          "end": 25595,
+          "frames": 466,
+          "source_gap": [
+            25129,
+            25595
+          ]
+        },
+        {
+          "paragraph": "c05-p01",
+          "start": 25835,
+          "end": 26075,
+          "frames": 240,
+          "source_gap": [
+            25835,
+            26075
+          ]
+        },
+        {
+          "paragraph": "c05-p01",
+          "start": 26315,
+          "end": 26517,
+          "frames": 202,
+          "source_gap": [
+            26315,
+            26517
+          ]
+        },
+        {
+          "paragraph": "c05-p07",
+          "start": 31006,
+          "end": 31246,
+          "frames": 240,
+          "source_gap": [
+            31006,
+            31246
+          ]
+        },
+        {
+          "paragraph": "c05-p07",
+          "start": 31486,
+          "end": 31731,
+          "frames": 245,
+          "source_gap": [
+            31486,
+            31731
+          ]
+        },
+        {
+          "paragraph": "c06-p06",
+          "start": 36248,
+          "end": 36488,
+          "frames": 240,
+          "source_gap": [
+            36248,
+            36488
+          ]
+        },
+        {
+          "paragraph": "c06-p06",
+          "start": 36728,
+          "end": 37201,
+          "frames": 473,
+          "source_gap": [
+            36728,
+            37201
+          ]
+        },
+        {
+          "paragraph": "c06-p08",
+          "start": 38196,
+          "end": 38389,
+          "frames": 193,
+          "source_gap": [
+            38196,
+            38389
+          ]
+        },
+        {
+          "paragraph": "c06-p08",
+          "start": 38675,
+          "end": 39095,
+          "frames": 420,
+          "source_gap": [
+            38675,
+            39095
+          ]
+        }
+      ]
+    }
+  },
+  "recompute_assertions": {
+    "unallocated_frames_sum_equals_26890": true,
+    "schedule_missing_frames_sum_equals_26890": true,
+    "overlay_plus_bare_equals_unallocated": true,
+    "every_segment_is_left_closed_right_open_and_non_empty": true,
+    "every_segment_lies_inside_its_paragraph_span": true,
+    "no_overlap_between_the_two_classes": true,
+    "paragraph_spans_tile_the_film": true,
+    "every_scene_start_matches_its_paragraph_base": true,
+    "scene_durations_never_exceed_their_shot": true
+  },
+  "limits": [
+    "This is a placement arithmetic over recorded lists: the schedule of unallocated windows, the film frame total and the storyboard scenes with their own timing bindings. No media was decoded, rendered or downloaded.",
+    "A frame is \"under a diagram\" because a scene is placed there; whether that diagram is actually visible in every one of those frames is a rendering fact that these lists do not carry.",
+    "The split does not allocate anything: the overlay frames remain unallocated background frames and do not reduce the missing count.",
+    "The paragraph spans and the storyboard placement must describe the same film; that is asserted above, and it held for every scene.",
+    "No project file was changed, nothing was derived or downloaded, and no git write was made."
+  ],
+  "files_written": [
+    "docs/execution/nl-012-long-film-performance/V2_OVERLAY_GAPS.json"
+  ]
+}

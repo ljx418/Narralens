@@ -1,0 +1,1519 @@
+{
+  "time": "2026-12-15T23:11:57+08:00",
+  "base": "04ef12465",
+  "previous": "V2_CLASSROOM_MACHINING.json",
+  "previous_sha256": "58f1798f00da0c2c8f31cebc2023fb2fafb90dc5618679a90f11b76a7b9478be",
+  "overlay": "V2_OVERLAY_GAPS.json",
+  "overlay_sha256": "33dafccff6854ea7c689b33ae067075354bc9a1cc967593e879db9bd7b97deeb",
+  "usage": "仅取窗候选，非工程时间线。全片 30 fps 左闭右开。画面空档允许图解或复用，图解与复用不能抵扣独立镜头数。",
+  "method": "8 个无切点扩窗抽检，保留购物与加工 4 窗。避开异地港区延伸至冲突语句、外文叠字。加工段止于观察项。沿用原源与署名。单线程 ffmpeg -ss 起秒 -i 输入 -an -vf fps=30,scale=320:-2,scdet=t=8 -frames:v 帧数 -f framehash -。无图解区间按未排帧减场景并集计算，不假定有图解就可省去衬底。",
+  "extensions": [
+    {
+      "uid": "UW-049",
+      "index": 0,
+      "source": "grocery",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "filter": "fps=30",
+      "paragraph": "c03-p08",
+      "original": [
+        19518,
+        19725
+      ],
+      "film": [
+        19518,
+        19777
+      ],
+      "source_seconds": [
+        13.0,
+        21.633333333333333
+      ],
+      "added": 52,
+      "framehash_sha256": "d6df8579dbd70713a12e2de2a8129b9ecf447e33e8b5f02faf256d875fe173db",
+      "alerts": ""
+    },
+    {
+      "uid": "UW-050",
+      "index": 1,
+      "source": "grocery",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "filter": "fps=30",
+      "paragraph": "c04-p05",
+      "original": [
+        23965,
+        24115
+      ],
+      "film": [
+        23965,
+        24311
+      ],
+      "source_seconds": [
+        97.0,
+        108.53333333333333
+      ],
+      "added": 196,
+      "framehash_sha256": "e9edfcacbe8e9794b6f1574548f05d2588b1984b56a9ff137ccc3596b5b8eb26",
+      "alerts": ""
+    },
+    {
+      "uid": "CLASS-MILL-14",
+      "index": 9,
+      "source": "nasa",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "filter": "fps=30",
+      "paragraph": "c05-p02",
+      "original": [
+        27124,
+        27307
+      ],
+      "film": [
+        27124,
+        27477
+      ],
+      "source_seconds": [
+        64.0,
+        75.76666666666667
+      ],
+      "added": 170,
+      "framehash_sha256": "e685487acae77a28298f3b9f24a0bd2d0af2e462d9a6bffce3f8b56d4575030b",
+      "alerts": ""
+    },
+    {
+      "uid": "CLASS-MILL-17",
+      "index": 10,
+      "source": "nasa",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "filter": "fps=30",
+      "paragraph": "c04-p06",
+      "original": [
+        25015,
+        25129
+      ],
+      "film": [
+        25015,
+        25253
+      ],
+      "source_seconds": [
+        27,
+        34.93333333333334
+      ],
+      "added": 124,
+      "alerts": "",
+      "fps": 29,
+      "frames": 238,
+      "unique_320": 230,
+      "sha256_framehash_320": "e5db77bfbde19623c421f887ecc3d49370c7ecb7f8b2f74af561594c33155878"
+    }
+  ],
+  "reserve": [
+    {
+      "source": "ny22",
+      "paragraph": "c01-p01",
+      "film": [
+        141,
+        363
+      ],
+      "source_seconds": [
+        104,
+        111.4
+      ],
+      "fps": "24000/1001",
+      "frames": 222,
+      "filter": "fps=30",
+      "unique_320": 178,
+      "sha256_framehash_320": "53e737b10bfa27fb3c954a16add0f3f0115c4830d4dc90223db7645afacce695",
+      "alerts": "",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/81/Aerial_views_of_Downtown_Manhattan%2C_New_York_City%2C_USA_in_the_morning_including_Freedom_Tower%2C_One_World_Trade%2C_Manhattan_Skyline.webm/Aerial_views_of_Downtown_Manhattan%2C_New_York_City%2C_USA_in_the_morning_including_Freedom_Tower%2C_One_World_Trade%2C_Manhattan_Skyline.webm.480p.vp9.webm",
+      "sha256": "ade82ef7fbd7ea629cfd774ce3e426c97c813a40bc4688e4a3aca4cd8e8f1f90",
+      "bytes": 22201288,
+      "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Downtown_Manhattan%2C_New_York_City%2C_USA_in_the_morning_including_Freedom_Tower%2C_One_World_Trade%2C_Manhattan_Skyline.webm",
+      "credit": "the Dronalist · Downtown Manhattan Moody Morning",
+      "license": "CC BY 3.0 https://creativecommons.org/licenses/by/3.0/",
+      "use": "仅预选。原上传授权待核，未计数。静音，截取，30fps。"
+    }
+  ],
+  "combined": {
+    "shots": 76,
+    "windows": 79,
+    "frames": 12747,
+    "chapter_shots": [
+      8,
+      16,
+      15,
+      10,
+      15,
+      12
+    ],
+    "paragraph_frames": {
+      "c01-p01": 285,
+      "c01-p02": 218,
+      "c01-p03": 528,
+      "c01-p04": 142,
+      "c01-p05": 120,
+      "c01-p06": 273,
+      "c01-p07": 155,
+      "c02-p01": 530,
+      "c02-p02": 240,
+      "c02-p03": 190,
+      "c02-p04": 240,
+      "c02-p05": 389,
+      "c02-p06": 154,
+      "c02-p07": 240,
+      "c03-p01": 240,
+      "c03-p02": 63,
+      "c03-p03": 197,
+      "c03-p04": 75,
+      "c03-p05": 351,
+      "c03-p06": 611,
+      "c03-p07": 63,
+      "c03-p08": 442,
+      "c04-p01": 240,
+      "c04-p02": 317,
+      "c04-p03": 56,
+      "c04-p04": 240,
+      "c04-p05": 346,
+      "c04-p06": 375,
+      "c05-p01": 480,
+      "c05-p02": 662,
+      "c05-p03": 480,
+      "c05-p04": 480,
+      "c05-p05": 345,
+      "c05-p06": 426,
+      "c05-p07": 240,
+      "c06-p01": 987,
+      "c06-p02": 288,
+      "c06-p03": 185,
+      "c06-p04": 81,
+      "c06-p05": 165,
+      "c06-p06": 240,
+      "c06-p07": 82,
+      "c06-p08": 286
+    },
+    "empty": [],
+    "film_overlap": 0,
+    "missing": 26348,
+    "under_diagrams": 20991,
+    "no_diagram": 5357
+  },
+  "uncovered_without_diagram": [
+    [
+      "c01-p01",
+      0,
+      720
+    ],
+    [
+      "c01-p06",
+      4744,
+      4922
+    ],
+    [
+      "c01-p07",
+      4987,
+      5147
+    ],
+    [
+      "c02-p07",
+      11241,
+      11884
+    ],
+    [
+      "c03-p07",
+      18338,
+      19154
+    ],
+    [
+      "c04-p06",
+      24633,
+      24816
+    ],
+    [
+      "c04-p06",
+      24953,
+      25015
+    ],
+    [
+      "c04-p06",
+      25253,
+      25595
+    ],
+    [
+      "c05-p01",
+      25835,
+      26075
+    ],
+    [
+      "c05-p01",
+      26315,
+      26517
+    ],
+    [
+      "c05-p07",
+      31006,
+      31246
+    ],
+    [
+      "c05-p07",
+      31486,
+      31731
+    ],
+    [
+      "c06-p06",
+      36248,
+      36488
+    ],
+    [
+      "c06-p06",
+      36728,
+      37201
+    ],
+    [
+      "c06-p08",
+      38196,
+      38389
+    ],
+    [
+      "c06-p08",
+      38675,
+      39095
+    ]
+  ],
+  "schedule": [
+    {
+      "paragraph": "c01-p01",
+      "span": [
+        0,
+        1005
+      ],
+      "windows_start_end_uid": [
+        [
+          720,
+          1005,
+          "F0134"
+        ]
+      ],
+      "unallocated": [
+        [
+          0,
+          720
+        ]
+      ],
+      "missing_frames": 720
+    },
+    {
+      "paragraph": "c01-p02",
+      "span": [
+        1005,
+        1703
+      ],
+      "windows_start_end_uid": [
+        [
+          1485,
+          1703,
+          "F0134"
+        ]
+      ],
+      "unallocated": [
+        [
+          1005,
+          1485
+        ]
+      ],
+      "missing_frames": 480
+    },
+    {
+      "paragraph": "c01-p03",
+      "span": [
+        1703,
+        2813
+      ],
+      "windows_start_end_uid": [
+        [
+          1943,
+          2183,
+          "F0083"
+        ],
+        [
+          2525,
+          2813,
+          "F0134"
+        ]
+      ],
+      "unallocated": [
+        [
+          1703,
+          1943
+        ],
+        [
+          2183,
+          2525
+        ]
+      ],
+      "missing_frames": 582
+    },
+    {
+      "paragraph": "c01-p04",
+      "span": [
+        2813,
+        3680
+      ],
+      "windows_start_end_uid": [
+        [
+          3533,
+          3675,
+          "F0163"
+        ]
+      ],
+      "unallocated": [
+        [
+          2813,
+          3533
+        ],
+        [
+          3675,
+          3680
+        ]
+      ],
+      "missing_frames": 725
+    },
+    {
+      "paragraph": "c01-p05",
+      "span": [
+        3680,
+        4471
+      ],
+      "windows_start_end_uid": [
+        [
+          3920,
+          4040,
+          "F0135"
+        ]
+      ],
+      "unallocated": [
+        [
+          3680,
+          3920
+        ],
+        [
+          4040,
+          4471
+        ]
+      ],
+      "missing_frames": 671
+    },
+    {
+      "paragraph": "c01-p06",
+      "span": [
+        4471,
+        4922
+      ],
+      "windows_start_end_uid": [
+        [
+          4471,
+          4531,
+          "UW-048"
+        ],
+        [
+          4531,
+          4744,
+          "UW-042"
+        ]
+      ],
+      "unallocated": [
+        [
+          4744,
+          4922
+        ]
+      ],
+      "missing_frames": 178
+    },
+    {
+      "paragraph": "c01-p07",
+      "span": [
+        4922,
+        5237
+      ],
+      "windows_start_end_uid": [
+        [
+          4922,
+          4987,
+          "TOKYO-00"
+        ],
+        [
+          5147,
+          5237,
+          "TOKYO-03"
+        ]
+      ],
+      "unallocated": [
+        [
+          4987,
+          5147
+        ]
+      ],
+      "missing_frames": 160
+    },
+    {
+      "paragraph": "c02-p01",
+      "span": [
+        5237,
+        6180
+      ],
+      "windows_start_end_uid": [
+        [
+          5432,
+          5631,
+          "CLASS-MILL-08"
+        ],
+        [
+          5631,
+          5682,
+          "F0137"
+        ],
+        [
+          5714,
+          5785,
+          "CLASS-MILL-09"
+        ],
+        [
+          5785,
+          5877,
+          "CLASS-MILL-10"
+        ],
+        [
+          5877,
+          5994,
+          "CLASS-MILL-11"
+        ]
+      ],
+      "unallocated": [
+        [
+          5237,
+          5432
+        ],
+        [
+          5682,
+          5714
+        ],
+        [
+          5994,
+          6180
+        ]
+      ],
+      "missing_frames": 413
+    },
+    {
+      "paragraph": "c02-p02",
+      "span": [
+        6180,
+        7092
+      ],
+      "windows_start_end_uid": [
+        [
+          6660,
+          6900,
+          "F0084"
+        ]
+      ],
+      "unallocated": [
+        [
+          6180,
+          6660
+        ],
+        [
+          6900,
+          7092
+        ]
+      ],
+      "missing_frames": 672
+    },
+    {
+      "paragraph": "c02-p03",
+      "span": [
+        7092,
+        8234
+      ],
+      "windows_start_end_uid": [
+        [
+          7622,
+          7812,
+          "F0141"
+        ]
+      ],
+      "unallocated": [
+        [
+          7092,
+          7622
+        ],
+        [
+          7812,
+          8234
+        ]
+      ],
+      "missing_frames": 952
+    },
+    {
+      "paragraph": "c02-p04",
+      "span": [
+        8234,
+        9087
+      ],
+      "windows_start_end_uid": [
+        [
+          8714,
+          8918,
+          "F0085"
+        ],
+        [
+          8918,
+          8954,
+          "F0086"
+        ]
+      ],
+      "unallocated": [
+        [
+          8234,
+          8714
+        ],
+        [
+          8954,
+          9087
+        ]
+      ],
+      "missing_frames": 613
+    },
+    {
+      "paragraph": "c02-p05",
+      "span": [
+        9087,
+        10060
+      ],
+      "windows_start_end_uid": [
+        [
+          9488,
+          9567,
+          "UW-051"
+        ],
+        [
+          9567,
+          9676,
+          "F0160"
+        ],
+        [
+          9676,
+          9726,
+          "F0161"
+        ],
+        [
+          9726,
+          9807,
+          "F0162"
+        ],
+        [
+          9870,
+          9940,
+          "UW-052"
+        ]
+      ],
+      "unallocated": [
+        [
+          9087,
+          9488
+        ],
+        [
+          9807,
+          9870
+        ],
+        [
+          9940,
+          10060
+        ]
+      ],
+      "missing_frames": 584
+    },
+    {
+      "paragraph": "c02-p06",
+      "span": [
+        10060,
+        11001
+      ],
+      "windows_start_end_uid": [
+        [
+          10578,
+          10732,
+          "PORT-SVC-05"
+        ]
+      ],
+      "unallocated": [
+        [
+          10060,
+          10578
+        ],
+        [
+          10732,
+          11001
+        ]
+      ],
+      "missing_frames": 787
+    },
+    {
+      "paragraph": "c02-p07",
+      "span": [
+        11001,
+        11884
+      ],
+      "windows_start_end_uid": [
+        [
+          11001,
+          11241,
+          "F0142"
+        ]
+      ],
+      "unallocated": [
+        [
+          11241,
+          11884
+        ]
+      ],
+      "missing_frames": 643
+    },
+    {
+      "paragraph": "c03-p01",
+      "span": [
+        11884,
+        12903
+      ],
+      "windows_start_end_uid": [
+        [
+          12364,
+          12604,
+          "F0144"
+        ]
+      ],
+      "unallocated": [
+        [
+          11884,
+          12364
+        ],
+        [
+          12604,
+          12903
+        ]
+      ],
+      "missing_frames": 779
+    },
+    {
+      "paragraph": "c03-p02",
+      "span": [
+        12903,
+        14044
+      ],
+      "windows_start_end_uid": [
+        [
+          13021,
+          13084,
+          "TOKYO-09"
+        ]
+      ],
+      "unallocated": [
+        [
+          12903,
+          13021
+        ],
+        [
+          13084,
+          14044
+        ]
+      ],
+      "missing_frames": 1078
+    },
+    {
+      "paragraph": "c03-p03",
+      "span": [
+        14044,
+        15191
+      ],
+      "windows_start_end_uid": [
+        [
+          14044,
+          14134,
+          "CLASS-MILL-00"
+        ],
+        [
+          14273,
+          14380,
+          "CLASS-MILL-01"
+        ]
+      ],
+      "unallocated": [
+        [
+          14134,
+          14273
+        ],
+        [
+          14380,
+          15191
+        ]
+      ],
+      "missing_frames": 950
+    },
+    {
+      "paragraph": "c03-p04",
+      "span": [
+        15191,
+        16341
+      ],
+      "windows_start_end_uid": [
+        [
+          15795,
+          15870,
+          "CLASS-MILL-03"
+        ]
+      ],
+      "unallocated": [
+        [
+          15191,
+          15795
+        ],
+        [
+          15870,
+          16341
+        ]
+      ],
+      "missing_frames": 1075
+    },
+    {
+      "paragraph": "c03-p05",
+      "span": [
+        16341,
+        17412
+      ],
+      "windows_start_end_uid": [
+        [
+          16581,
+          16821,
+          "F0087"
+        ],
+        [
+          17301,
+          17412,
+          "F0088"
+        ]
+      ],
+      "unallocated": [
+        [
+          16341,
+          16581
+        ],
+        [
+          16821,
+          17301
+        ]
+      ],
+      "missing_frames": 720
+    },
+    {
+      "paragraph": "c03-p06",
+      "span": [
+        17412,
+        18275
+      ],
+      "windows_start_end_uid": [
+        [
+          17412,
+          17526,
+          "F0145"
+        ],
+        [
+          17526,
+          17652,
+          "F0146"
+        ],
+        [
+          17652,
+          17892,
+          "F0147"
+        ],
+        [
+          18132,
+          18263,
+          "F0148"
+        ]
+      ],
+      "unallocated": [
+        [
+          17892,
+          18132
+        ],
+        [
+          18263,
+          18275
+        ]
+      ],
+      "missing_frames": 252
+    },
+    {
+      "paragraph": "c03-p07",
+      "span": [
+        18275,
+        19154
+      ],
+      "windows_start_end_uid": [
+        [
+          18275,
+          18338,
+          "TOKYO-05"
+        ]
+      ],
+      "unallocated": [
+        [
+          18338,
+          19154
+        ]
+      ],
+      "missing_frames": 816
+    },
+    {
+      "paragraph": "c03-p08",
+      "span": [
+        19154,
+        19871
+      ],
+      "windows_start_end_uid": [
+        [
+          19428,
+          19518,
+          "CLASS-MILL-18"
+        ],
+        [
+          19518,
+          19777,
+          "UW-049"
+        ],
+        [
+          19777,
+          19870,
+          "CLASS-MILL-04"
+        ]
+      ],
+      "unallocated": [
+        [
+          19154,
+          19428
+        ],
+        [
+          19870,
+          19871
+        ]
+      ],
+      "missing_frames": 275
+    },
+    {
+      "paragraph": "c04-p01",
+      "span": [
+        19871,
+        20750
+      ],
+      "windows_start_end_uid": [
+        [
+          20111,
+          20281,
+          "F0150"
+        ],
+        [
+          20281,
+          20351,
+          "F0151"
+        ]
+      ],
+      "unallocated": [
+        [
+          19871,
+          20111
+        ],
+        [
+          20351,
+          20750
+        ]
+      ],
+      "missing_frames": 639
+    },
+    {
+      "paragraph": "c04-p02",
+      "span": [
+        20750,
+        21683
+      ],
+      "windows_start_end_uid": [
+        [
+          21230,
+          21470,
+          "F0154"
+        ],
+        [
+          21578,
+          21655,
+          "CLASS-MILL-06"
+        ]
+      ],
+      "unallocated": [
+        [
+          20750,
+          21230
+        ],
+        [
+          21470,
+          21578
+        ],
+        [
+          21655,
+          21683
+        ]
+      ],
+      "missing_frames": 616
+    },
+    {
+      "paragraph": "c04-p03",
+      "span": [
+        21683,
+        22784
+      ],
+      "windows_start_end_uid": [
+        [
+          21805,
+          21861,
+          "PORT-SVC-14"
+        ]
+      ],
+      "unallocated": [
+        [
+          21683,
+          21805
+        ],
+        [
+          21861,
+          22784
+        ]
+      ],
+      "missing_frames": 1045
+    },
+    {
+      "paragraph": "c04-p04",
+      "span": [
+        22784,
+        23733
+      ],
+      "windows_start_end_uid": [
+        [
+          23264,
+          23504,
+          "F0089"
+        ]
+      ],
+      "unallocated": [
+        [
+          22784,
+          23264
+        ],
+        [
+          23504,
+          23733
+        ]
+      ],
+      "missing_frames": 709
+    },
+    {
+      "paragraph": "c04-p05",
+      "span": [
+        23733,
+        24633
+      ],
+      "windows_start_end_uid": [
+        [
+          23965,
+          24311,
+          "UW-050"
+        ]
+      ],
+      "unallocated": [
+        [
+          23733,
+          23965
+        ],
+        [
+          24311,
+          24633
+        ]
+      ],
+      "missing_frames": 554
+    },
+    {
+      "paragraph": "c04-p06",
+      "span": [
+        24633,
+        25595
+      ],
+      "windows_start_end_uid": [
+        [
+          24816,
+          24906,
+          "CLASS-MILL-12"
+        ],
+        [
+          24906,
+          24953,
+          "PORT-SVC-10"
+        ],
+        [
+          25015,
+          25253,
+          "CLASS-MILL-17"
+        ]
+      ],
+      "unallocated": [
+        [
+          24633,
+          24816
+        ],
+        [
+          24953,
+          25015
+        ],
+        [
+          25253,
+          25595
+        ]
+      ],
+      "missing_frames": 587
+    },
+    {
+      "paragraph": "c05-p01",
+      "span": [
+        25595,
+        26517
+      ],
+      "windows_start_end_uid": [
+        [
+          25595,
+          25835,
+          "F0165"
+        ],
+        [
+          26075,
+          26315,
+          "F0166"
+        ]
+      ],
+      "unallocated": [
+        [
+          25835,
+          26075
+        ],
+        [
+          26315,
+          26517
+        ]
+      ],
+      "missing_frames": 442
+    },
+    {
+      "paragraph": "c05-p02",
+      "span": [
+        26517,
+        27477
+      ],
+      "windows_start_end_uid": [
+        [
+          26815,
+          27124,
+          "CLASS-MILL-19"
+        ],
+        [
+          27124,
+          27477,
+          "CLASS-MILL-14"
+        ]
+      ],
+      "unallocated": [
+        [
+          26517,
+          26815
+        ]
+      ],
+      "missing_frames": 298
+    },
+    {
+      "paragraph": "c05-p03",
+      "span": [
+        27477,
+        28392
+      ],
+      "windows_start_end_uid": [
+        [
+          27477,
+          27717,
+          "F0167"
+        ],
+        [
+          27957,
+          28197,
+          "F0168"
+        ]
+      ],
+      "unallocated": [
+        [
+          27717,
+          27957
+        ],
+        [
+          28197,
+          28392
+        ]
+      ],
+      "missing_frames": 435
+    },
+    {
+      "paragraph": "c05-p04",
+      "span": [
+        28392,
+        29383
+      ],
+      "windows_start_end_uid": [
+        [
+          28392,
+          28632,
+          "F0169"
+        ],
+        [
+          28632,
+          28827,
+          "F0090"
+        ],
+        [
+          28827,
+          28872,
+          "F0091"
+        ]
+      ],
+      "unallocated": [
+        [
+          28872,
+          29383
+        ]
+      ],
+      "missing_frames": 511
+    },
+    {
+      "paragraph": "c05-p05",
+      "span": [
+        29383,
+        30192
+      ],
+      "windows_start_end_uid": [
+        [
+          29496,
+          29623,
+          "F0139"
+        ],
+        [
+          29863,
+          30081,
+          "F0139"
+        ]
+      ],
+      "unallocated": [
+        [
+          29383,
+          29496
+        ],
+        [
+          29623,
+          29863
+        ],
+        [
+          30081,
+          30192
+        ]
+      ],
+      "missing_frames": 464
+    },
+    {
+      "paragraph": "c05-p06",
+      "span": [
+        30192,
+        31006
+      ],
+      "windows_start_end_uid": [
+        [
+          30246,
+          30302,
+          "F0173"
+        ],
+        [
+          30302,
+          30432,
+          "F0174"
+        ],
+        [
+          30672,
+          30781,
+          "F0175"
+        ],
+        [
+          30781,
+          30912,
+          "F0176"
+        ]
+      ],
+      "unallocated": [
+        [
+          30192,
+          30246
+        ],
+        [
+          30432,
+          30672
+        ],
+        [
+          30912,
+          31006
+        ]
+      ],
+      "missing_frames": 388
+    },
+    {
+      "paragraph": "c05-p07",
+      "span": [
+        31006,
+        31731
+      ],
+      "windows_start_end_uid": [
+        [
+          31246,
+          31486,
+          "F0215"
+        ]
+      ],
+      "unallocated": [
+        [
+          31006,
+          31246
+        ],
+        [
+          31486,
+          31731
+        ]
+      ],
+      "missing_frames": 485
+    },
+    {
+      "paragraph": "c06-p01",
+      "span": [
+        31731,
+        32718
+      ],
+      "windows_start_end_uid": [
+        [
+          31731,
+          32048,
+          "UW-043"
+        ],
+        [
+          32048,
+          32550,
+          "UW-044"
+        ],
+        [
+          32550,
+          32718,
+          "UW-045"
+        ]
+      ],
+      "unallocated": [],
+      "missing_frames": 0
+    },
+    {
+      "paragraph": "c06-p02",
+      "span": [
+        32718,
+        33574
+      ],
+      "windows_start_end_uid": [
+        [
+          32751,
+          32939,
+          "PORT-SVC-00"
+        ],
+        [
+          32939,
+          33039,
+          "PORT-SVC-16"
+        ]
+      ],
+      "unallocated": [
+        [
+          32718,
+          32751
+        ],
+        [
+          33039,
+          33574
+        ]
+      ],
+      "missing_frames": 568
+    },
+    {
+      "paragraph": "c06-p03",
+      "span": [
+        33574,
+        34457
+      ],
+      "windows_start_end_uid": [
+        [
+          34114,
+          34299,
+          "PORT-SVC-02"
+        ]
+      ],
+      "unallocated": [
+        [
+          33574,
+          34114
+        ],
+        [
+          34299,
+          34457
+        ]
+      ],
+      "missing_frames": 698
+    },
+    {
+      "paragraph": "c06-p04",
+      "span": [
+        34457,
+        35343
+      ],
+      "windows_start_end_uid": [
+        [
+          34901,
+          34982,
+          "TOKYO-17"
+        ]
+      ],
+      "unallocated": [
+        [
+          34457,
+          34901
+        ],
+        [
+          34982,
+          35343
+        ]
+      ],
+      "missing_frames": 805
+    },
+    {
+      "paragraph": "c06-p05",
+      "span": [
+        35343,
+        36248
+      ],
+      "windows_start_end_uid": [
+        [
+          35464,
+          35629,
+          "PORT-SVC-03"
+        ]
+      ],
+      "unallocated": [
+        [
+          35343,
+          35464
+        ],
+        [
+          35629,
+          36248
+        ]
+      ],
+      "missing_frames": 740
+    },
+    {
+      "paragraph": "c06-p06",
+      "span": [
+        36248,
+        37201
+      ],
+      "windows_start_end_uid": [
+        [
+          36488,
+          36728,
+          "F0220"
+        ]
+      ],
+      "unallocated": [
+        [
+          36248,
+          36488
+        ],
+        [
+          36728,
+          37201
+        ]
+      ],
+      "missing_frames": 713
+    },
+    {
+      "paragraph": "c06-p07",
+      "span": [
+        37201,
+        38196
+      ],
+      "windows_start_end_uid": [
+        [
+          37267,
+          37349,
+          "CLASS-MILL-15"
+        ]
+      ],
+      "unallocated": [
+        [
+          37201,
+          37267
+        ],
+        [
+          37349,
+          38196
+        ]
+      ],
+      "missing_frames": 913
+    },
+    {
+      "paragraph": "c06-p08",
+      "span": [
+        38196,
+        39095
+      ],
+      "windows_start_end_uid": [
+        [
+          38389,
+          38487,
+          "UW-046"
+        ],
+        [
+          38487,
+          38675,
+          "UW-047"
+        ]
+      ],
+      "unallocated": [
+        [
+          38196,
+          38389
+        ],
+        [
+          38675,
+          39095
+        ]
+      ],
+      "missing_frames": 613
+    }
+  ]
+}
