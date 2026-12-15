@@ -291,3 +291,51 @@ describe("M-03 canonical identity is the realpath", () => {
     expect(ok.source_digest).toMatch(/^[a-f0-9]{64}$/u);
   });
 });
+
+describe("SourceDigestV1 bounded media hashing", () => {
+  it("EN-04 hashes a large media asset by streaming and never retains its bytes", async () => {
+    const root = await copyFixture();
+    const relative = "assets/large-media.mp4";
+    const size = 32 * 1024 * 1024;
+    const hash = createHash("sha256");
+    const chunk = Buffer.allocUnsafe(1024 * 1024);
+    for (let index = 0; index < size / chunk.length; index += 1) {
+      chunk.fill(index % 251);
+      hash.update(chunk);
+      await writeFile(resolve(root, relative), chunk, { flag: index === 0 ? "w" : "a" });
+    }
+    const expected = hash.digest("hex");
+    const before = process.memoryUsage().rss;
+    const result = await computeSourceDigest({ root, roots: ROOTS, engine: "openfilm",
+      engineUpstreamSha: OPENFILM_SHA,
+      declaredAssets: [{ path: relative, asset_id: "asset_large_media" }] });
+    const after = process.memoryUsage().rss;
+    // The digest and the actual size are exactly what reading the whole file would give.
+    const asset = result.manifest.assets.find((entry) => entry.path === relative);
+    expect(asset).toMatchObject({ sha256: expected, size, asset_id: "asset_large_media" });
+    expect(result.source_digest).toBe(digestOf(result.manifest));
+    // The media payload is not kept: the traversal costs a chunk, not the whole file.
+    expect(after - before, "the media bytes must not stay resident").toBeLessThan(size / 2);
+  });
+
+  it("EN-04 keeps the text of the closure readable and the manifest order unchanged", async () => {
+    const root = await copyFixture();
+    const result = await computeSourceDigest({ root, roots: ROOTS, engine: "openfilm",
+      engineUpstreamSha: OPENFILM_SHA });
+    // Text files still contribute their references and their own roles.
+    expect(result.manifest.files.map((file) => `${file.role}:${file.path}`)).toEqual([
+      "font:assets/font.woff2",
+      "subtitle:assets/narration.vtt",
+      "settings:assets/settings.json",
+      "css:assets/theme.css",
+      "css:assets/tokens.css",
+      "entry:film.html",
+      "scene:scenes/shot-01.html",
+      "scene:scenes/shot-02.html",
+      "scene:scenes/shot-03.html",
+    ]);
+    expect(result.manifest.assets.map((asset) => asset.path)).toEqual([
+      "assets/narration.m4a", "assets/poster.png", "assets/aaa-narration-alt.m4a",
+    ]);
+  });
+});

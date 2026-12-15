@@ -6,7 +6,7 @@
   "render_module": "packages/openfilm/src/render.mjs",
   "film_doc_module": "packages/openfilm/src/film-doc.mjs",
   "worker_path": "src/host/render/openfilm-render-worker.mjs",
-  "worker_sha256": "69ac9350d390ee0714250b850fb2ce7ab4263b65cb9e6862f823a2bd130db721",
+  "worker_sha256": "caef7fd06f9c2d0cf77fa1d89b1c3cb5f754a561039ebe6a458e8e16542bf6a5",
   "guard_wrapper_file": "openfilm-offline-wrapper.mjs",
   "guard_hooks_file": "openfilm-offline-hooks.mjs",
   "guard_module_sha256": {

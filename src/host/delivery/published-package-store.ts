@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { constants } from "node:fs";
+import { constants, createReadStream } from "node:fs";
 import { access, link, lstat, mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
 import type { DeliveryManifest } from "../../contracts/agent-driven-types.js";
@@ -180,9 +180,22 @@ function contained(root: string, path: string): boolean {
   return target === base || target.startsWith(`${base}${sep}`);
 }
 
+/**
+ * The digest of a file, read through a stream. The bytes are never held in one
+ * buffer: a published package can be over a gigabyte, and reading it whole would
+ * allocate all of it on every delivery read. A file that cannot be read has no
+ * digest, exactly as before.
+ */
 async function sha256File(path: string): Promise<string | null> {
   try {
-    return createHash("sha256").update(await readFile(path)).digest("hex");
+    const hash = createHash("sha256");
+    await new Promise<void>((resolve, reject) => {
+      const stream = createReadStream(path);
+      stream.on("data", (chunk: Buffer | string) => hash.update(chunk));
+      stream.on("error", reject);
+      stream.on("end", () => resolve());
+    });
+    return hash.digest("hex");
   } catch {
     return null;
   }

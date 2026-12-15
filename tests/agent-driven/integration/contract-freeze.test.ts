@@ -824,7 +824,7 @@ describe('the research brief local asset bound', () => {
     Array.from({ length: count }, (_, index) => `asset-${String(index).padStart(4, '0')}`);
 
   const source = '/mnt/c/workspace/videoworkline/Narralens/docs/execution/chat-to-video-v1/inputs/china-us-2040/original-brief.json';
-  const briefs = async (): Promise<{ research: unknown; short: unknown }> => {
+  const briefs = async (): Promise<{ research: Record<string, unknown>; short: Record<string, unknown> }> => {
     const raw = parseConversationBrief(await readFile(source));
     const research = prepareConversationBrief(raw, 'chaptered_research').intake_request!.brief as Record<string, unknown>;
     const { intake_profile, conversation_content, conversation_digest, ...short } = research;

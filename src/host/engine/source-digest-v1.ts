@@ -184,9 +184,19 @@ export function extractReferences(role: SourceFileRole, text: string): string[] 
 
 interface ResolvedFile {
   readonly relative: string;
-  readonly bytes: Buffer;
   readonly sha256: Sha256;
+  /** The number of bytes actually read from the file. */
+  readonly size: number;
+  /**
+   * The decoded text of a text file, and nothing for media. Media is hashed by
+   * streaming, so its bytes are never held: the cache keeps the digest and the
+   * size only, and the traversal never accumulates the media payload.
+   */
+  readonly text?: string;
 }
+
+/** The streaming chunk. Media is hashed through this buffer and never in one piece. */
+const HASH_CHUNK_BYTES = 1 << 20;
 
 /**
  * Resolve, realpath, then test containment — in that order (plan §5.4.2 step 7).
@@ -202,16 +212,31 @@ async function loadFile(rootAbsolute: string, resolved: string, label: string, c
   // The source may have been replaced outside the controlled writer. Open nonblocking
   // so a FIFO cannot occupy a worker forever before its type can be rejected.
   const handle = await open(canonical, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
-  let bytes: Buffer;
   try {
     if (!(await handle.stat()).isFile()) throw fail("SOURCE_REFERENCE_UNSUPPORTED", label, correlationId);
-    bytes = await handle.readFile();
+    const relative = canonical.slice(rootAbsolute.length + 1).split(sep).join("/");
+    if (ASSET_EXTENSIONS.has(extensionOf(relative))) {
+      // Media is hashed by streaming. The bytes pass through one fixed chunk and are
+      // never accumulated, so a 480 MB asset costs a chunk of memory, not 480 MB.
+      const hash = createHash("sha256");
+      const chunk = Buffer.allocUnsafe(HASH_CHUNK_BYTES);
+      let size = 0;
+      for (;;) {
+        const { bytesRead } = await handle.read(chunk, 0, chunk.length, null);
+        if (bytesRead === 0) break;
+        hash.update(chunk.subarray(0, bytesRead));
+        size += bytesRead;
+      }
+      return { relative, sha256: hash.digest("hex"), size };
+    }
+    const bytes = await handle.readFile();
+    return {
+      relative,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      size: bytes.length,
+      text: bytes.toString("utf8"),
+    };
   } finally { await handle.close(); }
-  return {
-    relative: canonical.slice(rootAbsolute.length + 1).split(sep).join("/"),
-    bytes,
-    sha256: createHash("sha256").update(bytes).digest("hex"),
-  };
 }
 
 function roleFor(extension: string, referencedByEntry: boolean, correlationId?: string): SourceFileRole {
@@ -284,16 +309,18 @@ export async function computeSourceDigest(input: SourceDigestInput, correlationI
     const isAsset = ASSET_EXTENSIONS.has(extension);
     if (isAsset) {
       assets.push({ path: loaded.relative, asset_id: declaredByPath.get(loaded.relative) ?? null,
-        sha256: loaded.sha256, size: loaded.bytes.length });
+        sha256: loaded.sha256, size: loaded.size });
       continue;
     }
 
     const role = roles.get(loaded.relative)
       ?? roleFor(extension, item.referrer === canonicalEntry, correlationId);
     roles.set(loaded.relative, role);
-    files.push({ path: loaded.relative, role, sha256: loaded.sha256, size: loaded.bytes.length });
+    files.push({ path: loaded.relative, role, sha256: loaded.sha256, size: loaded.size });
 
-    for (const reference of extractReferences(role, loaded.bytes.toString("utf8"))) {
+    const text = loaded.text;
+    if (text === undefined) throw fail("SOURCE_REFERENCE_UNSUPPORTED", item.relative, correlationId);
+    for (const reference of extractReferences(role, text)) {
       const withoutFragment = reference.split("#")[0] ?? "";
       if (withoutFragment === "") continue;
       if (withoutFragment.includes("?")) {
@@ -326,7 +353,7 @@ export async function computeSourceDigest(input: SourceDigestInput, correlationI
     const relative = normalizeRelative(asset.path, correlationId);
     const loaded = await read(relative, relative);
     if (assets.some((entry) => entry.path === loaded.relative)) continue;
-    assets.push({ path: loaded.relative, asset_id: asset.asset_id, sha256: loaded.sha256, size: loaded.bytes.length });
+    assets.push({ path: loaded.relative, asset_id: asset.asset_id, sha256: loaded.sha256, size: loaded.size });
   }
 
   files.sort((left, right) => compareUtf8(left.path, right.path));

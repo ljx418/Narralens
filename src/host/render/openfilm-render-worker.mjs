@@ -363,8 +363,12 @@ async function main() {
       const identity={version:1,source_digest:checkpointSource.digest,native_entry:nativeEntry,frame_count:request.frame_count,width,height,fps,
         options:{samples:options.samples,shutter:options.shutter,format:options.format},
         pin:{worker:pin.worker_sha256,modules:pin.loaded_module_sha256,guard:pin.guard_module_sha256},runtime:(()=>{try{return checkpoints.nativeRuntimeIdentity(upstreamRoot);}catch{throw Error('CHECKPOINT_RUNTIME_UNAVAILABLE');}})()};
-      const measure=(path,frames,silent)=>{
-        const probe=spawnSync('ffprobe',['-v','error','-err_detect','explode','-threads','1','-count_frames','-show_streams','-of','json',path],{encoding:'utf8',timeout:120000,maxBuffer:1048576,windowsHide:true});
+      // A measurement of the whole film decodes every frame of it, so its timeout has to
+      // follow the length of the film. The segment checks stay at the segment timeout.
+      const SEGMENT_MEASURE_TIMEOUT_MS=120000,MIN_MEASURE_TIMEOUT_MS=120000,MAX_MEASURE_TIMEOUT_MS=900000;
+      const measure=(path,frames,silent,timeoutMs=SEGMENT_MEASURE_TIMEOUT_MS)=>{
+        const probe=spawnSync('ffprobe',['-v','error','-err_detect','explode','-threads','1','-count_frames','-show_streams','-of','json',path],{encoding:'utf8',timeout:timeoutMs,maxBuffer:1048576,windowsHide:true});
+        if(probe.error?.code==='ETIMEDOUT')throw Error('CHECKPOINT_VIDEO_MEASURE_TIMEOUT');
         if(probe.error||probe.status!==0||probe.stderr.trim())throw Error('CHECKPOINT_VIDEO_DECODE_FAILED');
         const streams=JSON.parse(probe.stdout).streams,video=streams.filter(s=>s.codec_type==='video');
         if(video.length!==1||video[0].codec_name!=='h264'||video[0].width!==width||video[0].height!==height||video[0].r_frame_rate!=='30/1'||Number(video[0].nb_read_frames)!==frames||silent&&streams.some(s=>s.codec_type==='audio'))throw Error('CHECKPOINT_VIDEO_FACTS_DIFFER');
@@ -398,7 +402,11 @@ async function main() {
               const audio=resolve(work,'sound.m4a');await shared.mix(clips,request.frame_count/fps,audio,options.format.audio);
               await shared.ffmpeg(['-i',video,'-i',audio,'-map','0:v','-map','1:a','-c','copy',...tag,'-movflags','+faststart',outPath]).done;
             }else await shared.ffmpeg(['-i',video,'-c','copy',...tag,'-movflags','+faststart',outPath]).done;
-            measure(outPath,request.frame_count,false);
+            // The final measurement of the whole film is bounded by the film's own length
+            // at the actual frame rate, between one segment timeout and fifteen minutes.
+            const filmSeconds=request.frame_count/Math.max(1,fps);
+            const finalTimeout=Math.min(MAX_MEASURE_TIMEOUT_MS,Math.max(MIN_MEASURE_TIMEOUT_MS,Math.round(filmSeconds*1000)));
+            measure(outPath,request.frame_count,false,finalTimeout);
             return {out:outPath,lines:[`native checkpoint render: ${request.frame_count} frames; original upstream ranges and whole-film audio`]};
           }});
       }finally{rmSync(work,{recursive:true,force:true});lease.close();}
