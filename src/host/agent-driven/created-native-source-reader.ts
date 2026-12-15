@@ -41,6 +41,11 @@ const SOUND_EXTENSIONS=new Set(['mp3','m4a','wav','aac','ogg','oga','opus','flac
 export class NativeSourceReaderError extends Error {
  constructor(readonly code:string,message:string){super(message);this.name='NativeSourceReaderError';}
 }
+// Only a failed final membership check on the working tree may be re-read.
+// A lost lease or moved committed source uses the same public code but is terminal.
+export class WorkspaceMembershipChanged extends NativeSourceReaderError {
+ constructor(){super('NATIVE_SOURCE_CLOSURE_MOVED','The working copy changed while it was read');}
+}
 const refuse:(code:string,message:string)=>never=(code,message)=>{throw new NativeSourceReaderError(code,message);};
 
 /** The normalised fact of one probed media file.
@@ -970,7 +975,7 @@ export class CreatedNativeSourceReader implements NativeExpectedSourcePort {
   // The round is refused and a new one starts from the tree as it is now.
   if(sourceLease.assertCurrent()!==true)refuse('NATIVE_SOURCE_CLOSURE_MOVED','The committed source changed while it was read');
   if(workspaceLease.assertCurrent()!==true)refuse('NATIVE_SOURCE_CLOSURE_MOVED','The working copy changed while it was read');
-  if(workspaceClosure.verify()!==true)refuse('NATIVE_SOURCE_CLOSURE_MOVED','The working copy changed while it was read');
+  if(workspaceClosure.verify()!==true)throw new WorkspaceMembershipChanged();
 
   const verifyClosure=()=> sourceLease.assertCurrent()===true&&workspaceLease.assertCurrent()===true&&workspaceClosure.verify()===true;
 

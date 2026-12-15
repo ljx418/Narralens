@@ -1,6 +1,6 @@
 import {it,expect,vi} from 'vitest';
 import {join} from 'node:path';
-import {CreatedNativeSourceReader} from '../../../src/host/agent-driven/created-native-source-reader.js';
+import {CreatedNativeSourceReader,NativeSourceReaderError,WorkspaceMembershipChanged} from '../../../src/host/agent-driven/created-native-source-reader.js';
 import type {NativeExpectedSourceFacts} from '../../../src/host/m5/openfilm-native-expected.js';
 import {CreatedNativeObservation} from '../../../src/host/agent-driven/created-native-observation.js';
 import type {NativeObservationSessionBinding,NativeSelectionObservation} from '../../../src/host/m5/native-observation.js';
@@ -31,5 +31,31 @@ it('attempts every captions handle release even when the first release fails',as
   observation=new CreatedNativeObservation({host:f.host,creation:f.app.creation,authority:f.app.committedSnapshots,workspaces:f.app.nativeWorkspaces,privateRoot:join(f.root,'caption-cleanup-proof')});
   const binding={project_id:f.projectId,native_project_id:'native-cleanup',bridge_session_id:'cleanup',owner_session_ref:'fixture',instance_generation:1,revision:f.commit.revision,snapshot_id:f.commit.snapshot_id,source_digest:f.commit.source_digest,workspace:{workspace_ref:'fixture',revision:f.commit.revision,snapshot_id:f.commit.snapshot_id,source_digest:f.commit.source_digest},isCurrent:()=>true};
   await expect(observation.readCaptions(binding)).rejects.toThrow('NATIVE_CAPTIONS_CLEANUP_FAILED');expect(closed).toEqual([1,2]);
+ }finally{spy.mockRestore();await observation?.close();await f.close();}
+},60000);
+
+it('re-proves captions once on workspace churn, never across a stale binding or committed change',async()=>{
+ const f=await createdProjectFixture();let observation:CreatedNativeObservation|undefined;
+ const close=vi.fn();
+ const spy=vi.spyOn(CreatedNativeSourceReader.prototype,'readSource');
+ try{
+  observation=new CreatedNativeObservation({host:f.host,creation:f.app.creation,authority:f.app.committedSnapshots,workspaces:f.app.nativeWorkspaces,privateRoot:join(f.root,'caption-retry-proof')});
+  const binding={project_id:f.projectId,native_project_id:'native-cleanup',bridge_session_id:'cleanup',owner_session_ref:'fixture',instance_generation:1,revision:f.commit.revision,snapshot_id:f.commit.snapshot_id,source_digest:f.commit.source_digest,workspace:{workspace_ref:'fixture',revision:f.commit.revision,snapshot_id:f.commit.snapshot_id,source_digest:f.commit.source_digest},isCurrent:()=>true};
+  const moved=new WorkspaceMembershipChanged();
+  const facts={captions:{state:'present',value:{cues:['new']}},verifyClosure:()=>true,retained:[{close}]} as unknown as NativeExpectedSourceFacts;
+  spy.mockRejectedValueOnce(moved).mockResolvedValueOnce(facts);
+  await expect(observation.readCaptions(binding)).resolves.toEqual({cues:['new']});
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(spy).toHaveBeenCalledTimes(2);
+  spy.mockReset().mockRejectedValue(moved);
+  await expect(observation.readCaptions(binding)).rejects.toBe(moved);
+  expect(spy).toHaveBeenCalledTimes(2);
+  spy.mockClear();
+  await expect(observation.readCaptions({...binding,isCurrent:()=>false})).rejects.toBe(moved);
+  expect(spy).toHaveBeenCalledTimes(1);
+  const stale=new NativeSourceReaderError('NATIVE_SOURCE_CLOSURE_MOVED','committed source moved');
+  spy.mockReset().mockRejectedValue(stale);
+  await expect(observation.readCaptions(binding)).rejects.toBe(stale);
+  expect(spy).toHaveBeenCalledTimes(1);
  }finally{spy.mockRestore();await observation?.close();await f.close();}
 },60000);

@@ -3,7 +3,7 @@ import { NativeAckStore } from '../m5/native-ack-store.js';
 import { NativeObservationService,type NativeObservationSessionBinding,type NativeSelectionMappingPort } from '../m5/native-observation.js';
 import { OpenFilmNativeExpected, nativeExpectedApprovalFromPin, nativeExpectedLibraryLoader,
   type NativeExpectedLibrary } from '../m5/openfilm-native-expected.js';
-import { CreatedNativeSourceReader } from './created-native-source-reader.js';
+import { CreatedNativeSourceReader, WorkspaceMembershipChanged } from './created-native-source-reader.js';
 import type { CreatedNativeWorkspaceService } from './created-native-workspace.js';
 import type { CommittedSnapshotAuthority } from './committed-snapshot-authority.js';
 import type { ProjectCreationStore } from '../projects/project-creation-store.js';
@@ -42,7 +42,15 @@ export class CreatedNativeObservation {
     // Return the pinned captions consumer's independently proved result. Never proxy
     // upstream GET captions: its implicit ffprobe may write an ungoverned cache.
     const readCaptions=async(binding:NativeObservationSessionBinding)=>{
-      const facts=await (await reader()).readSource({binding:{...binding,selection_version:0}});
+      const source=await reader();
+      const input={binding:{...binding,selection_version:0}};
+      const facts=await source.readSource(input).catch((error:unknown)=>{
+        // Studio can finish writing probe cache entries during the first read.
+        // Discard the failed proof and acquire both trees anew, at most once.
+        if(!(error instanceof WorkspaceMembershipChanged)||source.diagnosticState.cleanup_uncertain||
+           this.#closed||binding.isCurrent()!==true)throw error;
+        return source.readSource(input);
+      });
       let primary:unknown;
       try{
         if(!facts.verifyClosure()||!binding.isCurrent())throw new Error('NATIVE_CAPTIONS_STALE');
