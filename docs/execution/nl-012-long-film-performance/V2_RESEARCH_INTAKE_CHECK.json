@@ -1,9 +1,9 @@
 {
-  "observed_at": "2026-12-16T00:43:49+08:00",
-  "base": "29f4edd7",
+  "observed_at": "2026-12-16T00:51:58+08:00",
+  "base": "29da91c2",
   "scope": "OFFLINE_ONLY",
   "statement": "研究片上限已改为 131，短片仍限 64。三阶段 126 视频与 3 音轨共 129 项离线核对通过，19 镜保留来源提示。未登记、未跑长片。",
-  "next_action": "独审容量及来源绑定，核实本地审片用途和隔离登记范围，再由 Host 分页登记并核对真实 ID。",
+  "next_action": "129 项当前为 107 项 unknown、22 项 restricted，均不能直接装配。先按本地审片用途逐源核实，保留 19 镜提示，再分三页核对 Host 真实 ID。",
   "runbook": "V2_ASSEMBLY_PATH.md",
   "plan_sha256": "7d7d6b781fb613c7def397196babec260c221e87be4d90dbfd0ee2b9d3299ef5",
   "schema_sha256": "fb4e67e4f73b78326bee0d7231d5a12724a42b00d6ebdac3a7bb5643f2a40747",
@@ -123,5 +123,22 @@
   "limits": [
     "16 USDA and 4 version notices overlap on one shot. No clearance inferred.",
     "103 provisional groups, 23 transitions. No Host registration, render, recovery or acceptance."
-  ]
+  ],
+  "independent_review": {
+    "message": "msg_8593740e3d11",
+    "base": "4973f6b7",
+    "scope": "容量、身份和阶段输入可复现。旧 URI 被拒。新修复由 MAIN 复算，未签长片。"
+  },
+  "reviewed_exception": "仅 ResearchBrief.local_asset_ids.maxItems 64 → 131。先断言 131 再按旧 64 对照历史。ShortFilmBrief 64。合同 19/19，local-assets-host 24/24（诊断素材）。",
+  "uri_check": {
+    "script_sha256": "7c37f141ec031d1d5f13996d0b7c9214abb02c772989ab6e2eae8f072c0963a9",
+    "query_urls_before": 126,
+    "query_urls_after": 0,
+    "bad_uri_rejected": true,
+    "longest_uri": 325,
+    "unique_hashes": 129,
+    "policy": "src/host/agent-driven/local-asset-registry.ts:303"
+  },
+  "assembly_gate": "src/host/render/native-draft-plan.ts:231 requires cleared even under personal_noncommercial. No automatic upgrade.",
+  "declaration_digest": "c5cbd23617d036bf7915660d01c08d3f7b85219098be906792a67b5803310c75"
 }
