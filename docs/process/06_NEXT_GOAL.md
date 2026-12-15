@@ -8,6 +8,8 @@
 
 ## 当前恢复点
 
+[跨章拆窗复核](../execution/nl-012-long-film-performance/V2_CROSS_CHAPTER_OPTION.json)。跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。
+
 [两段逐帧复核](../execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json)。B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 先找回原转码并重核，未授权不下载。
 
 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 [逐段安排](V2_ACCEPTANCE_PREVIEW.html)。c02-p06、c04-p05、c05-p02 可跨章复用。先补第六章的 7 个零覆盖段、第三章的 5 个零覆盖段及 c04-p03。

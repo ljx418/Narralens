@@ -1,0 +1,146 @@
+{
+  "status": "技术上可切的上限，仅作备选，不采用全部五窗。左闭右开，按历史 T4 帧坐标，不等于原片重解码结果。未变更分镜、权利或计数。",
+  "base": "V2_TAKE_PARAGRAPH_WINDOWS.json",
+  "base_sha256": "52212b6f47bf6d096c3b1dbbb30236c7405fafacbd3a4bce9c50b1969f888feb",
+  "replace_uids": [
+    "F0215",
+    "F0220"
+  ],
+  "windows": [
+    {
+      "uid": "F0215",
+      "paragraph": "c02-p06",
+      "source": [
+        0,
+        120
+      ],
+      "local": [
+        0,
+        120
+      ],
+      "asset": "asset_3842941202d1f78cea57b2ed1b1b0774a5c014ba319dafc47a4d49fe",
+      "sha256": "159426081065b8e4ce3bfa51f273534ae9157573fdbda41a2ee90d184bdb591f",
+      "author": "Quahadi Añtó 08:41, 13 April 2020 (UTC) /",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+      "fps": "30/1",
+      "frames": 942,
+      "review": "河岸栈桥叠影明显，无法解释三层判断，暂缓。",
+      "sampled_local_frames": [
+        0,
+        60,
+        119
+      ]
+    },
+    {
+      "uid": "F0215",
+      "paragraph": "c05-p07",
+      "source": [
+        120,
+        250
+      ],
+      "local": [
+        350,
+        480
+      ],
+      "asset": "asset_0173c937a4fbd5150f6e7b729d660545a6bb691963321a49bcac8769",
+      "sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "author": "Quahadi Añtó 08:41, 13 April 2020 (UTC) /",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+      "fps": "30/1",
+      "frames": 726,
+      "review": "水路意象可作过渡，但抽样可见叠影，暂缓。",
+      "sampled_local_frames": [
+        350,
+        415,
+        479
+      ]
+    },
+    {
+      "uid": "F0220",
+      "paragraph": "c05-p02",
+      "source": [
+        90,
+        198
+      ],
+      "local": [
+        240,
+        348
+      ],
+      "asset": "asset_f7a688b3332d6cd77cead0183b679c70f0aa988741a19a213ca9e1ae",
+      "sha256": "54ebef2ee0e8893c1ee9a368d84919516b247c8964ff8baa38fb4a0069ff0f48",
+      "author": "no_kids_for_dads /",
+      "license": "CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "fps": "30/1",
+      "frames": 961,
+      "review": "设备拣选与工厂更新示例贴合，动作主体部分出框，建议先看连续动作。",
+      "sampled_local_frames": [
+        240,
+        294,
+        347
+      ]
+    },
+    {
+      "uid": "F0220",
+      "paragraph": "c06-p06",
+      "source": [
+        198,
+        332
+      ],
+      "local": [
+        264,
+        398
+      ],
+      "asset": "asset_34bc3a4236a89627eb5fa34890c6696f1c8fb0f47e87c13b2f590c68",
+      "sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "author": "no_kids_for_dads /",
+      "license": "CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "fps": "30/1",
+      "frames": 954,
+      "review": "自动化仅能说明单项能力，保留现有分配。",
+      "sampled_local_frames": [
+        264,
+        331,
+        397
+      ]
+    },
+    {
+      "uid": "F0220",
+      "paragraph": "c04-p05",
+      "source": [
+        332,
+        466
+      ],
+      "local": [
+        346,
+        480
+      ],
+      "asset": "asset_d49514edc6b1f78bbf65d665efd091cfd755ea9173a2993068372ec3",
+      "sha256": "d86efd873d6cd959fd18e00e7544b0e2e53fb0c1502dd74abfd79fa1ef44ce72",
+      "author": "no_kids_for_dads /",
+      "license": "CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "fps": "30/1",
+      "frames": 901,
+      "review": "只适合工业部分，无法解释居民和财政分化，不宜铺满该段。",
+      "sampled_local_frames": [
+        346,
+        413,
+        479
+      ]
+    }
+  ],
+  "distinct_frames": 7253,
+  "distinct_candidates": 38,
+  "partially_covered": 27,
+  "sources": {
+    "docs/execution/nl-005-full-film-continuation/art-rollout-run-01/formal/chapters-storyboard.json": "d1ae1ce6fee8404ad5c8d568bf2bd4decb1490666c5f11e74603e00a6d032b91",
+    "docs/execution/chat-to-video-v1/inputs/china-us-2040/full-script-draft.json": "b0524ad98798de76393835a2c94c8e349664625c293fedcc512a7056420de175",
+    "docs/execution/nl-012-long-film-performance/evidence/shot_asset_inventory.json": "cf76a27ad36fc673b8599cb0c52e22f37c60a7e165d456140bdbad0a19d92099",
+    "docs/execution/nl-012-long-film-performance/evidence/t4_shot_ledger.json": "fedfce4885623cece99d1ae8b469d532cd7d30a40acf90a0c0c5c4e2c920fc10"
+  },
+  "recommendation": "保留原分配。F0215 两段均有叠影，F0220 应优先展示设备更新的 c05-p02。仅在重排后能保持 c06-p06 不缺画面时再换入。"
+}
