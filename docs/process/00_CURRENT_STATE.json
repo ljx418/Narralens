@@ -76,7 +76,7 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL011_READINESS_OPEN_NL012_COVERAGE_GAP",
-  "current_work_package": "MAIN 先核对 NL-011 激活包 15 项及实际源码差异，冻结后交未参与者复核。ClaudeCode A 处理运行资格，B 可并行清点 NL-012 已有素材。两线汇合后串行实测，再交 V2 初验。",
+  "current_work_package": "收取 NL-011 独审和 NL-012 清点。按结论派 A 修订迁移候选，保留 R1 旧字节，复测 83/56/66、账本正反例与拒绝路径，再重冻 A-2。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "current_review": "账本测试仍从已移除的 main-integration 读文件，SRC-00 没有回执。checkout 83 项中 offline-guard.test.ts 和 m4a/harness.ts 两个摘要因 3e09f36 改动失配，二者均不在 CAND/PREP。需更新受审来源、模板及入口绑定，复测后重新独审。PREP 必须显式传入 NL011_VENDOR_ROOT 指向主目录 vendor/openfilm。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "MAIN 已冻结 0ed3851 的原清单 15 项与激活包 6 项，均匹配 Git。单树复跑 N-GATE 9/9，账本集成 1/5。独审与素材盘点已送达，等待结论。",
+  "current_work": "MAIN 已冻结 0ed3851 的原清单 15 项与激活包 6 项，均匹配 Git。单树复跑 N-GATE 9/9，账本集成 1/5。独审与素材盘点已送达，等待结论。 主目录静态对账 81/83，CAND 与 PREP 所需的源文件分别符合 56/56、66/66。尚未生成实际运行根。12 个历史登记项已逐条分流，路径身份沿用既有关闭，两处源码归属已裁定。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -220,7 +220,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T15:47:31+08:00",
+  "updated_at": "2026-12-15T15:51:31+08:00",
   "current_turn_scope": "V2 激活候选复核与 NL-012 静态清点，未运行 H5、Route B 或长片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -294,5 +294,6 @@
       "tests": "verify.log 固定依赖 5 项通过。补迁 var/native-hydration-r2 后 recheck.log 两项原生读取通过。按 Host 实现更新能力列表断言后 startup.log 验证启动、复用、HTTP、MCP 与重启通过。",
       "next": "复核 NL-011 激活候选。独立清点 NL-012。"
     }
-  }
+  },
+  "nl011_disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
 }
