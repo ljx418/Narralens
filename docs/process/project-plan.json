@@ -271,7 +271,7 @@
       "delivery_node": "效率完善",
       "deliverable": "保留PROC0/R6等未验义务，按真实调用风险处理",
       "gate": "冻结完整SHA基线；明确tool.version与H5 PASS关系；候选冻结后独审通过，再完成真实资格/恢复矩阵验证",
-      "status": "NL011_E1_FAILED_READINESS_NOT_PASS_H5_NO_GO",
+      "status": "NL011_R4_A2_REVIEW_READINESS_NOT_PASS_H5_NO_GO",
       "historical_aliases": [
         "IT-P02",
         "IT-A06"
@@ -281,8 +281,8 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
-      "current_checkpoint": "docs/process/V2_NL011_E1_RESULT_R3.json",
-      "remaining": "第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。核实原生身份、五项预览交付和恢复，逐项更新 OPEN。",
+      "current_checkpoint": "docs/process/V2_NL011_A2_REAL_ROOTS_R4.json",
+      "remaining": "保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。核实原生身份、五项预览交付和恢复，逐项更新 OPEN。",
       "evidence": [
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/candidate-summary.json",
         "docs/execution/nl-014-consolidated-acceptance/NL011_H5_PREPARATION_READINESS_R8/R8_READINESS_DELTA.md",
@@ -311,10 +311,11 @@
         "docs/process/NL011_R5_R2_MAIN_FREEZE_AND_DISPOSITION_R1.md",
         "docs/process/NL011_R5_R2_INDEPENDENT_REVIEW_R1.md",
         "docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
-        "docs/process/V2_NL011_E1_RESULT_R3.json"
+        "docs/process/V2_NL011_E1_RESULT_R3.json",
+        "docs/process/V2_NL011_A2_REAL_ROOTS_R4.json"
       ],
-      "latest_status_record": "docs/process/V2_NL011_E1_RESULT_R3.json",
-      "current_status_override": "第三窗口路线 B 27 步、F-1 独审与冻结后 PLAN 19 行通过。E-1 返回 1，14/19 项成立。代理身份已绑定，原生预览 RENDER_FAILED，H5 拒绝。139 组三联已核，生产根无净变化，X-5 有四项隔离写入例外。"
+      "latest_status_record": "docs/process/V2_NL011_A2_REAL_ROOTS_R4.json",
+      "current_status_override": "第三窗口 E-1 预览失败，H5 拒绝。第四窗口环境修订独审附条件通过。A-1 采集 22 项环境值，A-2 通过 N-GATE，核实 11 份文件及 252 条证据。"
     },
     {
       "id": "NL-012",
@@ -420,7 +421,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_task": "保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -794,13 +795,13 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_work_package": "保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
       "owner": "MAIN / A",
       "components": "C01 C03 C07 C09 C11",
-      "scope": "第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。保留工具身份、执行期消费及恢复验证。",
+      "scope": "保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。保留工具身份、执行期消费及恢复验证。",
       "exit": "同候选双路工具身份与原生交付完整，H5 和关闭核对通过。"
     },
     {
@@ -906,13 +907,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "next_gate": "保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md; docs/process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "第三窗口路线 B 27 步、F-1 独审与冻结后 PLAN 19 行通过。E-1 返回 1，14/19 项成立。代理身份已绑定，原生预览 RENDER_FAILED，H5 拒绝。139 组三联已核，生产根无净变化，X-5 有四项隔离写入例外。 第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "第三窗口 E-1 预览失败，H5 拒绝。第四窗口环境修订独审附条件通过。A-1 采集 22 项环境值，A-2 通过 N-GATE，核实 11 份文件及 252 条证据。 保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "current_turn_scope": "NL-012 盘点与分配，NL-011 迁移复核。未执行真实窗口或长片。",
-  "updated_at": "2026-12-15T18:27:01+08:00",
-  "current_review": "第三窗口路线 B 27 步、F-1 独审与冻结后 PLAN 19 行通过。E-1 返回 1，14/19 项成立。代理身份已绑定，原生预览 RENDER_FAILED，H5 拒绝。139 组三联已核，生产根无净变化，X-5 有四项隔离写入例外。",
+  "updated_at": "2026-12-15T18:34:05+08:00",
+  "current_review": "第三窗口 E-1 预览失败，H5 拒绝。第四窗口环境修订独审附条件通过。A-1 采集 22 项环境值，A-2 通过 N-GATE，核实 11 份文件及 252 条证据。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -947,15 +948,15 @@
         "C09",
         "C11"
       ],
-      "status": "A4_PASS / E1_EXIT_1 / X5_EXCEPTION / H5_NOT_PASS",
-      "observed_at": "2026-12-15T18:27:01+08:00",
-      "observed": "第三窗口路线 B 27 步、F-1 独审与冻结后 PLAN 19 行通过。E-1 返回 1，14/19 项成立。代理身份已绑定，原生预览 RENDER_FAILED，H5 拒绝。139 组三联已核，生产根无净变化，X-5 有四项隔离写入例外。",
-      "gap": "C11 原生预览失败，C09 缺回执。隔离 HOME 缺无头浏览器。C03 有四个隔离写入位置未列明。",
+      "status": "R4_A2_REVIEW / R3_H5_NOT_PASS",
+      "observed_at": "2026-12-15T18:34:05+08:00",
+      "observed": "第三窗口 E-1 预览失败，H5 拒绝。第四窗口环境修订独审附条件通过。A-1 采集 22 项环境值，A-2 通过 N-GATE，核实 11 份文件及 252 条证据。",
+      "gap": "C11 原生预览仍缺成功回执。隔离缓存路径正反探针已通过，第四窗口尚未执行预览。",
       "impact": "无法核对原生版本、字幕和解码，NL-012 长片实测及 V2 初验等待。",
-      "owner": "MAIN / 独审 ctx_208c24a732dc",
-      "unblock": "第三窗口已关闭，禁止重跑。空 HOME 复现浏览器缺失，显式缓存探针通过。独审新窗口环境与四项写入范围，按结论另行授权。",
+      "owner": "MAIN / 独审 ctx_5cce64da5e04",
+      "unblock": "保留第四窗口，独审实根及路线 B 入口。通过后逐步验证 PLAN、恢复与冻结，另签单次执行。",
       "expected_answer": "交付清单：候选目录与逐文件 SHA；MAIN freeze receipt；独立 review receipt；A-2 闭包文件/ SHA 差异；renderer 实际 tool.version、来源命令与 stdout/stderr/exit；H5 verdict consumer 的代码路径、输入/输出及拒绝负例；12 项 OPEN 的逐项 disposition。未运行项明确 NOT_RUN。",
-      "evidence": "docs/process/V2_NL011_E1_RESULT_R3.json",
+      "evidence": "docs/process/V2_NL011_A2_REAL_ROOTS_R4.json",
       "independent_work": "历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。",
       "disposition": "docs/process/V2_NL011_EXECUTION_DEPENDENCIES_R1.md"
     },
