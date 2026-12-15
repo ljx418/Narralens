@@ -41,3 +41,24 @@ python3 "$p/plan-v2-backgrounds.py" --bindings "$p/V2_EXTENDED_WINDOWS.json" > /
 独审 ctx_8c5c6381feac（msg_8f91ad886567）对 b52696d7 仅确认离线排期可复现，未认可 103 镜或正式运行。旧权利表 79 窗，版本页覆盖 83 窗，后续使用相同来源的增量未逐窗关联。此次以 [完整映射](V2_WINDOW_PROVENANCE.json) 覆盖 118 个取窗和 182 个复用切片，按编号、摘要、起帧定位。117 个编号与文件组合中 F0139 使用两次，F0134 三个文件同上游。机位分组单独计算，115 个编号合并为 103 组。每组按第一次出场归章。
 
 在上文命令传入 [修订取窗](V2_RECONCILED_WINDOWS.json)。[排期](V2_RECONCILED_CHECK.json) 中 16,193 帧原位、22,902 帧复用。[重取首中尾](V2_RECONCILED_PROBE.json) 全部成功，原位三帧组合两两比较 6,903 组，无完全相同项。三组相近构图合并后由 BX-01、04、05 补入设备操作、公共服务和办公反馈示意。均不得当作旁白所述国家、事件的实地记录。未验证最终成片。仍需独立复核。
+
+## 原生镜头性能候选
+
+独审 msg_af266358a45c 仅认可 f200cfa2 的离线装配。后续 [核对表](V2_SHOT_PLAN_CHECK.json) 列出 39 个增量窗对应文件、同组 45 对首中尾差值、镜头边界和逐镜来源页索引。来源索引从零开始，指向 V2_WINDOW_PROVENANCE.json 的 pages。第 7、14、18 页分别影响 13、3、21 镜，合计去重 33 镜。待审提示不构成授权。不得沿用旧脚本中的商业授权默认值或旧工作树路径。
+
+从主目录 WSL 运行，需有本机六章基线、源缓存和对象库。初次可在最后一行追加 `--chapter c01`，随后去掉该参数复用首章并合并六章 PCM。先确认新日志路径没有被占用。
+
+```bash
+p=docs/execution/nl-012-long-film-performance
+cache="$HOME/.cache/narralens-nl012-v2-shots"
+mkdir -p "$cache"
+python3 "$p/build-v2-shot-plan.py" > "$cache/plan.json"
+node_modules/.bin/tsx "$p/check-v2-shot-plan.mts" "$cache/plan.json"
+python3 tools/run-resource-bounded.py --cache "$cache" --log "$cache/guard-$(date +%s).jsonl" --profile media-edit --allow-windows-paging --observe-cache-disk-only -- python3 "$p/prepare-v2-shots.py" --plan "$cache/plan.json" --cache "$cache"
+```
+
+每个机位组首次出现时切入，23 个过渡镜头不计入 103 组。分镜保留原 43 段和 448 条字幕。仅五场图解完整保留原镜时长，另 27 场跨新切点，未纳入性能候选。旧版素材及图解不变。22,902 帧复用中 3,033 帧有图解，19,869 帧无图解。该版本不评判画面优化。
+
+ClaudeCode 回执 msg_98a46270a18b 与 msg_96cda2447fc6 分别对应隔离预处理和入口核查。下一步先核对各源权利、署名、改动和旁白用途。经 local-assets.import 登记后用真实 ID 替换 pending 占位，核对 126 视频与一条等长旁白。planNativeDraft 要求字幕覆盖各段正文，图解绑定音轨及字幕摘要。只有 ProjectCoordinator 能写正式工程。不得重用 NL-011 R6。长片性能、导出和恢复尚未实测。
+
+按来源页排除后重新去重。若仅排除 [Cork 航拍](https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm)，剩 94 组，离 103 差 9 组。若三页全部排除，剩 88 组，差 15 组。以上为备选测算，不能将涉及的 33 镜全数扣作独立机位。两条 USDA 原始页的检查见 V2_SOURCE_PAGES.json。Cork 页面仍提示外站许可待核，先找原始许可或可替代素材。

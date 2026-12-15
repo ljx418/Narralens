@@ -1,0 +1,2840 @@
+{
+  "at": "2026-12-16T00:09:49+08:00",
+  "review": "msg_af266358a45c 对 f200cfa2 仅认可候选装配。以下为后续 MAIN 补证。",
+  "scope": "逐文件重算 SHA256，核对同名缓存元数据内的 url、page、sha256 与来源索引。未确认发布授权，不覆盖 Commons 待复核状态。",
+  "files": {
+    "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541": {
+      "file": "workshop.webm",
+      "metadata_sha256": "49423d8be7832a85729086854081742169dddd4f8bc99425a83d0dfa5a54cece",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8e/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm/2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm.480p.vp9.webm",
+      "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+      "page_revision": "1023505035",
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "pending": false,
+      "uids": [
+        "EX-33",
+        "AX-10",
+        "EX-13",
+        "EX-14",
+        "EX-15",
+        "EX-16",
+        "AX-08",
+        "AX-09",
+        "EX-17"
+      ]
+    },
+    "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852": {
+      "file": "nasa.webm",
+      "metadata_sha256": "a74d5ed561d32a00db4532252b627f94edd8655c1d49685be4beba062d68bb2a",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/09/Machining_NICER%E2%80%99s_Patches_%28SVS14610_-_Machine_Shop_B-roll_Part_2_Slow_Motion%29.webm/Machining_NICER%E2%80%99s_Patches_%28SVS14610_-_Machine_Shop_B-roll_Part_2_Slow_Motion%29.webm.480p.vp9.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Machining_NICER%E2%80%99s_Patches_(SVS14610_-_Machine_Shop_B-roll_Part_2_Slow_Motion).webm",
+      "page_revision": "1065550286",
+      "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Scott Wiessinger, University of Maryland College Park/Jeanette Kazmierczak, ADNET Systems, Inc./Aaron E. Lepsch",
+      "mark": "Public domain",
+      "pending": false,
+      "uids": [
+        "AX-05",
+        "EX-20",
+        "CUT-3"
+      ]
+    },
+    "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3": {
+      "file": "senior.webm",
+      "metadata_sha256": "9e50f46041adf775a55ee120279038b9d471e985e4ac59a888f9fa01f6718162",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/9/9e/2020%E5%B9%B412%E6%9C%881%E6%97%A5_%E7%A4%BE%E5%8C%BA%E9%87%8C%E7%9A%84%E6%99%BA%E8%83%BD%E6%89%8B%E6%9C%BA%E8%AF%BE%E5%A0%82%EF%BC%9A%E2%80%9C%E7%AD%89%E4%B8%80%E7%AD%89%E2%80%9D%E8%80%81%E5%B9%B4%E4%BA%BA%E8%B7%A8%E8%B6%8A%E2%80%9C%E6%95%B0%E5%AD%97%E9%B8%BF%E6%B2%9F%E2%80%9D.webm",
+      "page": "https://commons.wikimedia.org/wiki/File%3A2020%E5%B9%B412%E6%9C%881%E6%97%A5_%E7%A4%BE%E5%8C%BA%E9%87%8C%E7%9A%84%E6%99%BA%E8%83%BD%E6%89%8B%E6%9C%BA%E8%AF%BE%E5%A0%82%EF%BC%9A%E2%80%9C%E7%AD%89%E4%B8%80%E7%AD%89%E2%80%9D%E8%80%81%E5%B9%B4%E4%BA%BA%E8%B7%A8%E8%B6%8A%E2%80%9C%E6%95%B0%E5%AD%97%E9%B8%BF%E6%B2%9F%E2%80%9D.webm",
+      "page_revision": "1031598598",
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "pending": false,
+      "uids": [
+        "AX-01",
+        "EX-00",
+        "EX-23",
+        "EX-02",
+        "EX-29",
+        "EX-05",
+        "EX-26",
+        "EX-06",
+        "AX-00",
+        "AX-03",
+        "AX-04",
+        "AX-15",
+        "EX-07"
+      ]
+    },
+    "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd": {
+      "file": "tokyo.webm",
+      "metadata_sha256": "909bc3b425e2fada6116739b0e033da749bec8582e14a1f6826c3f0ad6e83e7f",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/79/First_nights_in_Tokyo.webm/First_nights_in_Tokyo.webm.480p.vp9.webm",
+      "page": "https://commons.wikimedia.org/wiki/File%3AFirst_nights_in_Tokyo.webm",
+      "page_revision": "1253560469",
+      "credit": "Guillaume J. Lauzier",
+      "mark": "CC BY 3.0",
+      "pending": false,
+      "uids": [
+        "AX-16",
+        "EX-09",
+        "AX-17"
+      ]
+    },
+    "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685": {
+      "file": "clinic.webm",
+      "metadata_sha256": "5d6a2c38ff2a7efef6aa5c4cfac1c06681efdafd6250722fe4d6227d0055c795",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+      "page_revision": "1302847086",
+      "credit": "agencianapse",
+      "mark": "CC BY 3.0",
+      "pending": false,
+      "uids": [
+        "BX-01",
+        "BX-04",
+        "BX-05"
+      ]
+    },
+    "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc": {
+      "file": "cork.webm",
+      "metadata_sha256": "64e09c690798b0f22306efcdca406bfdb87c7dcefae3c22b7933afee0ad7a3e8",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Aerial_views_of_a_container_terminal_at_the_Port_of_Cork%2C_Cork%2C_Ireland.webm/Aerial_views_of_a_container_terminal_at_the_Port_of_Cork%2C_Cork%2C_Ireland.webm.480p.vp9.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm",
+      "page_revision": "1034692779",
+      "credit": "FILMING CORK",
+      "mark": "CC BY 3.0",
+      "pending": true,
+      "uids": [
+        "CUT-0",
+        "AX-12",
+        "AX-13",
+        "AX-14",
+        "CUT-1"
+      ]
+    },
+    "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c": {
+      "file": "grocery.webm",
+      "metadata_sha256": "b3b230c812c1a1922b2e3b1ee9ef76919706fcfa28fb2c60634bef54afa0d24d",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Supermarket_Grocery_Products_%2813083756734%29.webm",
+      "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+      "page_revision": "1183718951",
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "pending": true,
+      "uids": [
+        "AX-06",
+        "AX-07",
+        "CUT-2"
+      ]
+    }
+  },
+  "pair_columns": [
+    "group",
+    "window_a",
+    "window_b",
+    "gray_mean_absolute_difference_first_middle_last"
+  ],
+  "within_groups": [
+    [
+      "F0134",
+      0,
+      1,
+      [
+        70.067,
+        64.992,
+        47.77
+      ]
+    ],
+    [
+      "F0134",
+      0,
+      5,
+      [
+        57.56,
+        62.738,
+        56.097
+      ]
+    ],
+    [
+      "F0134",
+      1,
+      5,
+      [
+        61.138,
+        25.168,
+        54.895
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      23,
+      [
+        19.251,
+        23.025,
+        18.813
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      27,
+      [
+        15.454,
+        29.476,
+        30.574
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      28,
+      [
+        28.476,
+        31.168,
+        30.005
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      51,
+      [
+        31.383,
+        29.96,
+        35.094
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      52,
+      [
+        30.636,
+        34.934,
+        34.401
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      71,
+      [
+        29.28,
+        39.425,
+        39.948
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      87,
+      [
+        40.788,
+        41.606,
+        41.654
+      ]
+    ],
+    [
+      "UW-003",
+      4,
+      88,
+      [
+        26.322,
+        27.657,
+        30.551
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      27,
+      [
+        19.233,
+        27.595,
+        25.764
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      28,
+      [
+        25.876,
+        30.681,
+        29.005
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      51,
+      [
+        32.33,
+        32.531,
+        34.714
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      52,
+      [
+        32.17,
+        31.135,
+        28.583
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      71,
+      [
+        31.014,
+        40.832,
+        40.358
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      87,
+      [
+        38.014,
+        40.669,
+        42.256
+      ]
+    ],
+    [
+      "UW-003",
+      23,
+      88,
+      [
+        23.991,
+        32.688,
+        26.334
+      ]
+    ],
+    [
+      "UW-003",
+      27,
+      28,
+      [
+        29.268,
+        20.295,
+        22.422
+      ]
+    ],
+    [
+      "UW-003",
+      27,
+      51,
+      [
+        26.975,
+        16.257,
+        31.42
+      ]
+    ],
+    [
+      "UW-003",
+      27,
+      52,
+      [
+        30.204,
+        24.035,
+        24.885
+      ]
+    ],
+    [
+      "UW-003",
+      27,
+      71,
+      [
+        26.231,
+        31.495,
+        35.901
+      ]
+    ],
+    [
+      "UW-003",
+      27,
+      87,
+      [
+        39.233,
+        32.649,
+        37.485
+      ]
+    ],
+    [
+      "UW-003",
+      27,
+      88,
+      [
+        28.561,
+        15.499,
+        19.103
+      ]
+    ],
+    [
+      "UW-003",
+      28,
+      51,
+      [
+        19.303,
+        19.706,
+        22.095
+      ]
+    ],
+    [
+      "UW-003",
+      28,
+      52,
+      [
+        19.918,
+        17.993,
+        21.908
+      ]
+    ],
+    [
+      "UW-003",
+      28,
+      71,
+      [
+        20.122,
+        31.961,
+        31.613
+      ]
+    ],
+    [
+      "UW-003",
+      28,
+      87,
+      [
+        33.917,
+        31.204,
+        31.343
+      ]
+    ],
+    [
+      "UW-003",
+      28,
+      88,
+      [
+        16.492,
+        19.288,
+        18.906
+      ]
+    ],
+    [
+      "UW-003",
+      51,
+      52,
+      [
+        23.309,
+        26.149,
+        19.515
+      ]
+    ],
+    [
+      "UW-003",
+      51,
+      71,
+      [
+        22.322,
+        29.576,
+        30.171
+      ]
+    ],
+    [
+      "UW-003",
+      51,
+      87,
+      [
+        27.996,
+        34.279,
+        31.096
+      ]
+    ],
+    [
+      "UW-003",
+      51,
+      88,
+      [
+        21.224,
+        20.166,
+        24.903
+      ]
+    ],
+    [
+      "UW-003",
+      52,
+      71,
+      [
+        12.925,
+        32.931,
+        35.23
+      ]
+    ],
+    [
+      "UW-003",
+      52,
+      87,
+      [
+        33.448,
+        29.878,
+        35.272
+      ]
+    ],
+    [
+      "UW-003",
+      52,
+      88,
+      [
+        26.118,
+        26.396,
+        25.121
+      ]
+    ],
+    [
+      "UW-003",
+      71,
+      87,
+      [
+        33.02,
+        15.617,
+        18.002
+      ]
+    ],
+    [
+      "UW-003",
+      71,
+      88,
+      [
+        25.419,
+        32.053,
+        31.067
+      ]
+    ],
+    [
+      "UW-003",
+      87,
+      88,
+      [
+        31.471,
+        34.598,
+        32.408
+      ]
+    ],
+    [
+      "CLASS-MILL-09",
+      18,
+      36,
+      [
+        25.698,
+        21.223,
+        25.556
+      ]
+    ],
+    [
+      "UW-021",
+      54,
+      55,
+      [
+        29.96,
+        15.673,
+        18.12
+      ]
+    ],
+    [
+      "UW-021",
+      54,
+      57,
+      [
+        29.211,
+        19.428,
+        18.493
+      ]
+    ],
+    [
+      "UW-021",
+      55,
+      57,
+      [
+        15.883,
+        12.238,
+        7.454
+      ]
+    ],
+    [
+      "F0139",
+      89,
+      91,
+      [
+        57.126,
+        42.027,
+        46.4
+      ]
+    ],
+    [
+      "F0174",
+      93,
+      95,
+      [
+        32.764,
+        24.912,
+        18.606
+      ]
+    ]
+  ],
+  "inputs": {
+    "build-v2-shot-plan.py": "9fe5f3dc2e363bed8e27328c05ab85ff17ec18f537ccbac4efa570d043e3143f",
+    "V2_RECONCILED_WINDOWS.json": "566915588186b9936cf06139db950c8dcabf47d9faf4a241c55270f81cc48f18",
+    "V2_WINDOW_PROVENANCE.json": "e8dbe5368157274ced94fe05db0ec441c783ec71872f7bef3d51ed98d3659693",
+    "check-v2-shot-plan.mts": "e0bc45348c61c6d42d0d9a9e4d76ea6d3244d636eab26c7cce35517152300c55",
+    "prepare-v2-shots.py": "25bd0bb1b5406d29db4d73deea70b865f3c4f3d9f9c36a6fdc44d68aca57cdac",
+    "prepare-background-assets.py": "3ff80b706119ddc5a79a73dfba744b203543d92ee04533082d174d5a1e5913fd"
+  },
+  "validation": "现有 Storyboard schema、checkExplainerScenes 与五场 compileExplainerScene 通过。129 镜和图解帧长错位反例均被拒。临时 ID 仅检查结构，不可登记或采用。",
+  "scenes": [
+    "scene-c01-p02",
+    "scene-c02-p04",
+    "scene-c03-p05",
+    "scene-c04-p04",
+    "scene-c05-p04"
+  ],
+  "shots": [
+    {
+      "paragraph_id": "shot-c01-p01-0",
+      "original_paragraph_id": "c01-p01",
+      "start_frame": 0,
+      "end_frame": 720,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c01-p01-1",
+      "original_paragraph_id": "c01-p01",
+      "start_frame": 720,
+      "end_frame": 1005,
+      "camera_group": "F0134"
+    },
+    {
+      "paragraph_id": "shot-c01-p02",
+      "original_paragraph_id": "c01-p02",
+      "start_frame": 1005,
+      "end_frame": 1703,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c01-p03-0",
+      "original_paragraph_id": "c01-p03",
+      "start_frame": 1703,
+      "end_frame": 1794,
+      "camera_group": "EX-33"
+    },
+    {
+      "paragraph_id": "shot-c01-p03-1",
+      "original_paragraph_id": "c01-p03",
+      "start_frame": 1794,
+      "end_frame": 1943,
+      "camera_group": "AX-05"
+    },
+    {
+      "paragraph_id": "shot-c01-p03-2",
+      "original_paragraph_id": "c01-p03",
+      "start_frame": 1943,
+      "end_frame": 2813,
+      "camera_group": "UW-003"
+    },
+    {
+      "paragraph_id": "shot-c01-p04-0",
+      "original_paragraph_id": "c01-p04",
+      "start_frame": 2813,
+      "end_frame": 3538,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c01-p04-1",
+      "original_paragraph_id": "c01-p04",
+      "start_frame": 3538,
+      "end_frame": 3680,
+      "camera_group": "F0163"
+    },
+    {
+      "paragraph_id": "shot-c01-p05-0",
+      "original_paragraph_id": "c01-p05",
+      "start_frame": 3680,
+      "end_frame": 3920,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c01-p05-1",
+      "original_paragraph_id": "c01-p05",
+      "start_frame": 3920,
+      "end_frame": 4040,
+      "camera_group": "F0135"
+    },
+    {
+      "paragraph_id": "shot-c01-p05-2",
+      "original_paragraph_id": "c01-p05",
+      "start_frame": 4040,
+      "end_frame": 4246,
+      "camera_group": "AX-01"
+    },
+    {
+      "paragraph_id": "shot-c01-p05-3",
+      "original_paragraph_id": "c01-p05",
+      "start_frame": 4246,
+      "end_frame": 4471,
+      "camera_group": "EX-00"
+    },
+    {
+      "paragraph_id": "shot-c01-p06-0",
+      "original_paragraph_id": "c01-p06",
+      "start_frame": 4471,
+      "end_frame": 4531,
+      "camera_group": "UW-048"
+    },
+    {
+      "paragraph_id": "shot-c01-p06-1",
+      "original_paragraph_id": "c01-p06",
+      "start_frame": 4531,
+      "end_frame": 4744,
+      "camera_group": "UW-042"
+    },
+    {
+      "paragraph_id": "shot-c01-p06-2",
+      "original_paragraph_id": "c01-p06",
+      "start_frame": 4744,
+      "end_frame": 4922,
+      "camera_group": "AX-10"
+    },
+    {
+      "paragraph_id": "shot-c01-p07-0",
+      "original_paragraph_id": "c01-p07",
+      "start_frame": 4922,
+      "end_frame": 4987,
+      "camera_group": "TOKYO-00"
+    },
+    {
+      "paragraph_id": "shot-c01-p07-1",
+      "original_paragraph_id": "c01-p07",
+      "start_frame": 4987,
+      "end_frame": 5147,
+      "camera_group": "AX-16"
+    },
+    {
+      "paragraph_id": "shot-c01-p07-2",
+      "original_paragraph_id": "c01-p07",
+      "start_frame": 5147,
+      "end_frame": 5237,
+      "camera_group": "TOKYO-03"
+    },
+    {
+      "paragraph_id": "shot-c02-p01-0",
+      "original_paragraph_id": "c02-p01",
+      "start_frame": 5237,
+      "end_frame": 5432,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c02-p01-1",
+      "original_paragraph_id": "c02-p01",
+      "start_frame": 5432,
+      "end_frame": 5631,
+      "camera_group": "CLASS-MILL-08"
+    },
+    {
+      "paragraph_id": "shot-c02-p01-2",
+      "original_paragraph_id": "c02-p01",
+      "start_frame": 5631,
+      "end_frame": 5714,
+      "camera_group": "F0137"
+    },
+    {
+      "paragraph_id": "shot-c02-p01-3",
+      "original_paragraph_id": "c02-p01",
+      "start_frame": 5714,
+      "end_frame": 5785,
+      "camera_group": "CLASS-MILL-09"
+    },
+    {
+      "paragraph_id": "shot-c02-p01-4",
+      "original_paragraph_id": "c02-p01",
+      "start_frame": 5785,
+      "end_frame": 5877,
+      "camera_group": "CLASS-MILL-10"
+    },
+    {
+      "paragraph_id": "shot-c02-p01-5",
+      "original_paragraph_id": "c02-p01",
+      "start_frame": 5877,
+      "end_frame": 6180,
+      "camera_group": "CLASS-MILL-11"
+    },
+    {
+      "paragraph_id": "shot-c02-p02-0",
+      "original_paragraph_id": "c02-p02",
+      "start_frame": 6180,
+      "end_frame": 6332,
+      "camera_group": "EX-13"
+    },
+    {
+      "paragraph_id": "shot-c02-p02-1",
+      "original_paragraph_id": "c02-p02",
+      "start_frame": 6332,
+      "end_frame": 7092,
+      "camera_group": "EX-14"
+    },
+    {
+      "paragraph_id": "shot-c02-p03-0",
+      "original_paragraph_id": "c02-p03",
+      "start_frame": 7092,
+      "end_frame": 7288,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c02-p03-1",
+      "original_paragraph_id": "c02-p03",
+      "start_frame": 7288,
+      "end_frame": 7475,
+      "camera_group": "EX-15"
+    },
+    {
+      "paragraph_id": "shot-c02-p03-2",
+      "original_paragraph_id": "c02-p03",
+      "start_frame": 7475,
+      "end_frame": 7622,
+      "camera_group": "EX-20"
+    },
+    {
+      "paragraph_id": "shot-c02-p03-3",
+      "original_paragraph_id": "c02-p03",
+      "start_frame": 7622,
+      "end_frame": 8234,
+      "camera_group": "F0141"
+    },
+    {
+      "paragraph_id": "shot-c02-p04",
+      "original_paragraph_id": "c02-p04",
+      "start_frame": 8234,
+      "end_frame": 9087,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c02-p05-0",
+      "original_paragraph_id": "c02-p05",
+      "start_frame": 9087,
+      "end_frame": 9488,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c02-p05-1",
+      "original_paragraph_id": "c02-p05",
+      "start_frame": 9488,
+      "end_frame": 9567,
+      "camera_group": "UW-051"
+    },
+    {
+      "paragraph_id": "shot-c02-p05-2",
+      "original_paragraph_id": "c02-p05",
+      "start_frame": 9567,
+      "end_frame": 9676,
+      "camera_group": "F0160"
+    },
+    {
+      "paragraph_id": "shot-c02-p05-3",
+      "original_paragraph_id": "c02-p05",
+      "start_frame": 9676,
+      "end_frame": 9726,
+      "camera_group": "F0161"
+    },
+    {
+      "paragraph_id": "shot-c02-p05-4",
+      "original_paragraph_id": "c02-p05",
+      "start_frame": 9726,
+      "end_frame": 9870,
+      "camera_group": "F0162"
+    },
+    {
+      "paragraph_id": "shot-c02-p05-5",
+      "original_paragraph_id": "c02-p05",
+      "start_frame": 9870,
+      "end_frame": 10060,
+      "camera_group": "UW-052"
+    },
+    {
+      "paragraph_id": "shot-c02-p06-0",
+      "original_paragraph_id": "c02-p06",
+      "start_frame": 10060,
+      "end_frame": 10578,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c02-p06-1",
+      "original_paragraph_id": "c02-p06",
+      "start_frame": 10578,
+      "end_frame": 11001,
+      "camera_group": "PORT-SVC-05"
+    },
+    {
+      "paragraph_id": "shot-c02-p07-0",
+      "original_paragraph_id": "c02-p07",
+      "start_frame": 11001,
+      "end_frame": 11460,
+      "camera_group": "F0142"
+    },
+    {
+      "paragraph_id": "shot-c02-p07-1",
+      "original_paragraph_id": "c02-p07",
+      "start_frame": 11460,
+      "end_frame": 11884,
+      "camera_group": "BX-01"
+    },
+    {
+      "paragraph_id": "shot-c03-p01-0",
+      "original_paragraph_id": "c03-p01",
+      "start_frame": 11884,
+      "end_frame": 12201,
+      "camera_group": "EX-23"
+    },
+    {
+      "paragraph_id": "shot-c03-p01-1",
+      "original_paragraph_id": "c03-p01",
+      "start_frame": 12201,
+      "end_frame": 12364,
+      "camera_group": "EX-02"
+    },
+    {
+      "paragraph_id": "shot-c03-p01-2",
+      "original_paragraph_id": "c03-p01",
+      "start_frame": 12364,
+      "end_frame": 12903,
+      "camera_group": "F0144"
+    },
+    {
+      "paragraph_id": "shot-c03-p02-0",
+      "original_paragraph_id": "c03-p02",
+      "start_frame": 12903,
+      "end_frame": 13021,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c03-p02-1",
+      "original_paragraph_id": "c03-p02",
+      "start_frame": 13021,
+      "end_frame": 14044,
+      "camera_group": "TOKYO-09"
+    },
+    {
+      "paragraph_id": "shot-c03-p03-0",
+      "original_paragraph_id": "c03-p03",
+      "start_frame": 14044,
+      "end_frame": 14134,
+      "camera_group": "CLASS-MILL-00"
+    },
+    {
+      "paragraph_id": "shot-c03-p03-1",
+      "original_paragraph_id": "c03-p03",
+      "start_frame": 14134,
+      "end_frame": 14273,
+      "camera_group": "BX-04"
+    },
+    {
+      "paragraph_id": "shot-c03-p03-2",
+      "original_paragraph_id": "c03-p03",
+      "start_frame": 14273,
+      "end_frame": 14552,
+      "camera_group": "CLASS-MILL-01"
+    },
+    {
+      "paragraph_id": "shot-c03-p03-3",
+      "original_paragraph_id": "c03-p03",
+      "start_frame": 14552,
+      "end_frame": 14980,
+      "camera_group": "EX-29"
+    },
+    {
+      "paragraph_id": "shot-c03-p03-4",
+      "original_paragraph_id": "c03-p03",
+      "start_frame": 14980,
+      "end_frame": 15191,
+      "camera_group": "EX-05"
+    },
+    {
+      "paragraph_id": "shot-c03-p04-0",
+      "original_paragraph_id": "c03-p04",
+      "start_frame": 15191,
+      "end_frame": 15373,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c03-p04-1",
+      "original_paragraph_id": "c03-p04",
+      "start_frame": 15373,
+      "end_frame": 15795,
+      "camera_group": "EX-09"
+    },
+    {
+      "paragraph_id": "shot-c03-p04-2",
+      "original_paragraph_id": "c03-p04",
+      "start_frame": 15795,
+      "end_frame": 15870,
+      "camera_group": "CLASS-MILL-03"
+    },
+    {
+      "paragraph_id": "shot-c03-p04-3",
+      "original_paragraph_id": "c03-p04",
+      "start_frame": 15870,
+      "end_frame": 16077,
+      "camera_group": "EX-26"
+    },
+    {
+      "paragraph_id": "shot-c03-p04-4",
+      "original_paragraph_id": "c03-p04",
+      "start_frame": 16077,
+      "end_frame": 16341,
+      "camera_group": "EX-06"
+    },
+    {
+      "paragraph_id": "shot-c03-p05",
+      "original_paragraph_id": "c03-p05",
+      "start_frame": 16341,
+      "end_frame": 17412,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c03-p06-0",
+      "original_paragraph_id": "c03-p06",
+      "start_frame": 17412,
+      "end_frame": 17526,
+      "camera_group": "F0145"
+    },
+    {
+      "paragraph_id": "shot-c03-p06-1",
+      "original_paragraph_id": "c03-p06",
+      "start_frame": 17526,
+      "end_frame": 17892,
+      "camera_group": "UW-021"
+    },
+    {
+      "paragraph_id": "shot-c03-p06-2",
+      "original_paragraph_id": "c03-p06",
+      "start_frame": 17892,
+      "end_frame": 18275,
+      "camera_group": "EX-16"
+    },
+    {
+      "paragraph_id": "shot-c03-p07-0",
+      "original_paragraph_id": "c03-p07",
+      "start_frame": 18275,
+      "end_frame": 18338,
+      "camera_group": "TOKYO-05"
+    },
+    {
+      "paragraph_id": "shot-c03-p07-1",
+      "original_paragraph_id": "c03-p07",
+      "start_frame": 18338,
+      "end_frame": 19154,
+      "camera_group": "CUT-0"
+    },
+    {
+      "paragraph_id": "shot-c03-p08-0",
+      "original_paragraph_id": "c03-p08",
+      "start_frame": 19154,
+      "end_frame": 19429,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c03-p08-1",
+      "original_paragraph_id": "c03-p08",
+      "start_frame": 19429,
+      "end_frame": 19519,
+      "camera_group": "CLASS-MILL-18"
+    },
+    {
+      "paragraph_id": "shot-c03-p08-2",
+      "original_paragraph_id": "c03-p08",
+      "start_frame": 19519,
+      "end_frame": 19778,
+      "camera_group": "UW-049"
+    },
+    {
+      "paragraph_id": "shot-c03-p08-3",
+      "original_paragraph_id": "c03-p08",
+      "start_frame": 19778,
+      "end_frame": 19871,
+      "camera_group": "CLASS-MILL-04"
+    },
+    {
+      "paragraph_id": "shot-c04-p01-0",
+      "original_paragraph_id": "c04-p01",
+      "start_frame": 19871,
+      "end_frame": 20111,
+      "camera_group": "AX-00"
+    },
+    {
+      "paragraph_id": "shot-c04-p01-1",
+      "original_paragraph_id": "c04-p01",
+      "start_frame": 20111,
+      "end_frame": 20281,
+      "camera_group": "F0150"
+    },
+    {
+      "paragraph_id": "shot-c04-p01-2",
+      "original_paragraph_id": "c04-p01",
+      "start_frame": 20281,
+      "end_frame": 20750,
+      "camera_group": "F0151"
+    },
+    {
+      "paragraph_id": "shot-c04-p02-0",
+      "original_paragraph_id": "c04-p02",
+      "start_frame": 20750,
+      "end_frame": 21230,
+      "camera_group": "AX-06"
+    },
+    {
+      "paragraph_id": "shot-c04-p02-1",
+      "original_paragraph_id": "c04-p02",
+      "start_frame": 21230,
+      "end_frame": 21578,
+      "camera_group": "F0154"
+    },
+    {
+      "paragraph_id": "shot-c04-p02-2",
+      "original_paragraph_id": "c04-p02",
+      "start_frame": 21578,
+      "end_frame": 21683,
+      "camera_group": "CLASS-MILL-06"
+    },
+    {
+      "paragraph_id": "shot-c04-p03-0",
+      "original_paragraph_id": "c04-p03",
+      "start_frame": 21683,
+      "end_frame": 21805,
+      "camera_group": "AX-03"
+    },
+    {
+      "paragraph_id": "shot-c04-p03-1",
+      "original_paragraph_id": "c04-p03",
+      "start_frame": 21805,
+      "end_frame": 22784,
+      "camera_group": "PORT-SVC-14"
+    },
+    {
+      "paragraph_id": "shot-c04-p04",
+      "original_paragraph_id": "c04-p04",
+      "start_frame": 22784,
+      "end_frame": 23733,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c04-p05-0",
+      "original_paragraph_id": "c04-p05",
+      "start_frame": 23733,
+      "end_frame": 23965,
+      "camera_group": "AX-07"
+    },
+    {
+      "paragraph_id": "shot-c04-p05-1",
+      "original_paragraph_id": "c04-p05",
+      "start_frame": 23965,
+      "end_frame": 24633,
+      "camera_group": "UW-050"
+    },
+    {
+      "paragraph_id": "shot-c04-p06-0",
+      "original_paragraph_id": "c04-p06",
+      "start_frame": 24633,
+      "end_frame": 24816,
+      "camera_group": "AX-04"
+    },
+    {
+      "paragraph_id": "shot-c04-p06-1",
+      "original_paragraph_id": "c04-p06",
+      "start_frame": 24816,
+      "end_frame": 24906,
+      "camera_group": "CLASS-MILL-12"
+    },
+    {
+      "paragraph_id": "shot-c04-p06-2",
+      "original_paragraph_id": "c04-p06",
+      "start_frame": 24906,
+      "end_frame": 25015,
+      "camera_group": "PORT-SVC-10"
+    },
+    {
+      "paragraph_id": "shot-c04-p06-3",
+      "original_paragraph_id": "c04-p06",
+      "start_frame": 25015,
+      "end_frame": 25253,
+      "camera_group": "CLASS-MILL-17"
+    },
+    {
+      "paragraph_id": "shot-c04-p06-4",
+      "original_paragraph_id": "c04-p06",
+      "start_frame": 25253,
+      "end_frame": 25595,
+      "camera_group": "AX-17"
+    },
+    {
+      "paragraph_id": "shot-c05-p01-0",
+      "original_paragraph_id": "c05-p01",
+      "start_frame": 25595,
+      "end_frame": 26075,
+      "camera_group": "F0165"
+    },
+    {
+      "paragraph_id": "shot-c05-p01-1",
+      "original_paragraph_id": "c05-p01",
+      "start_frame": 26075,
+      "end_frame": 26517,
+      "camera_group": "F0166"
+    },
+    {
+      "paragraph_id": "shot-c05-p02-0",
+      "original_paragraph_id": "c05-p02",
+      "start_frame": 26517,
+      "end_frame": 26815,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c05-p02-1",
+      "original_paragraph_id": "c05-p02",
+      "start_frame": 26815,
+      "end_frame": 27124,
+      "camera_group": "CLASS-MILL-19"
+    },
+    {
+      "paragraph_id": "shot-c05-p02-2",
+      "original_paragraph_id": "c05-p02",
+      "start_frame": 27124,
+      "end_frame": 27477,
+      "camera_group": "CLASS-MILL-14"
+    },
+    {
+      "paragraph_id": "shot-c05-p03-0",
+      "original_paragraph_id": "c05-p03",
+      "start_frame": 27477,
+      "end_frame": 27717,
+      "camera_group": "F0167"
+    },
+    {
+      "paragraph_id": "shot-c05-p03-1",
+      "original_paragraph_id": "c05-p03",
+      "start_frame": 27717,
+      "end_frame": 27957,
+      "camera_group": "AX-08"
+    },
+    {
+      "paragraph_id": "shot-c05-p03-2",
+      "original_paragraph_id": "c05-p03",
+      "start_frame": 27957,
+      "end_frame": 28392,
+      "camera_group": "F0168"
+    },
+    {
+      "paragraph_id": "shot-c05-p04",
+      "original_paragraph_id": "c05-p04",
+      "start_frame": 28392,
+      "end_frame": 29383,
+      "camera_group": "F0169"
+    },
+    {
+      "paragraph_id": "shot-c05-p05-0",
+      "original_paragraph_id": "c05-p05",
+      "start_frame": 29383,
+      "end_frame": 29496,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c05-p05-1",
+      "original_paragraph_id": "c05-p05",
+      "start_frame": 29496,
+      "end_frame": 29658,
+      "camera_group": "F0139"
+    },
+    {
+      "paragraph_id": "shot-c05-p05-2",
+      "original_paragraph_id": "c05-p05",
+      "start_frame": 29658,
+      "end_frame": 30192,
+      "camera_group": "AX-09"
+    },
+    {
+      "paragraph_id": "shot-c05-p06-0",
+      "original_paragraph_id": "c05-p06",
+      "start_frame": 30192,
+      "end_frame": 30246,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c05-p06-1",
+      "original_paragraph_id": "c05-p06",
+      "start_frame": 30246,
+      "end_frame": 30302,
+      "camera_group": "F0173"
+    },
+    {
+      "paragraph_id": "shot-c05-p06-2",
+      "original_paragraph_id": "c05-p06",
+      "start_frame": 30302,
+      "end_frame": 30432,
+      "camera_group": "F0174"
+    },
+    {
+      "paragraph_id": "shot-c05-p06-3",
+      "original_paragraph_id": "c05-p06",
+      "start_frame": 30432,
+      "end_frame": 30781,
+      "camera_group": "BX-05"
+    },
+    {
+      "paragraph_id": "shot-c05-p06-4",
+      "original_paragraph_id": "c05-p06",
+      "start_frame": 30781,
+      "end_frame": 31006,
+      "camera_group": "F0176"
+    },
+    {
+      "paragraph_id": "shot-c05-p07-0",
+      "original_paragraph_id": "c05-p07",
+      "start_frame": 31006,
+      "end_frame": 31246,
+      "camera_group": "AX-12"
+    },
+    {
+      "paragraph_id": "shot-c05-p07-1",
+      "original_paragraph_id": "c05-p07",
+      "start_frame": 31246,
+      "end_frame": 31731,
+      "camera_group": "F0215"
+    },
+    {
+      "paragraph_id": "shot-c06-p01-0",
+      "original_paragraph_id": "c06-p01",
+      "start_frame": 31731,
+      "end_frame": 32048,
+      "camera_group": "UW-043"
+    },
+    {
+      "paragraph_id": "shot-c06-p01-1",
+      "original_paragraph_id": "c06-p01",
+      "start_frame": 32048,
+      "end_frame": 32550,
+      "camera_group": "UW-044"
+    },
+    {
+      "paragraph_id": "shot-c06-p01-2",
+      "original_paragraph_id": "c06-p01",
+      "start_frame": 32550,
+      "end_frame": 32718,
+      "camera_group": "UW-045"
+    },
+    {
+      "paragraph_id": "shot-c06-p02-0",
+      "original_paragraph_id": "c06-p02",
+      "start_frame": 32718,
+      "end_frame": 32751,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c06-p02-1",
+      "original_paragraph_id": "c06-p02",
+      "start_frame": 32751,
+      "end_frame": 32939,
+      "camera_group": "PORT-SVC-00"
+    },
+    {
+      "paragraph_id": "shot-c06-p02-2",
+      "original_paragraph_id": "c06-p02",
+      "start_frame": 32939,
+      "end_frame": 33039,
+      "camera_group": "PORT-SVC-16"
+    },
+    {
+      "paragraph_id": "shot-c06-p02-3",
+      "original_paragraph_id": "c06-p02",
+      "start_frame": 33039,
+      "end_frame": 33574,
+      "camera_group": "AX-13"
+    },
+    {
+      "paragraph_id": "shot-c06-p03-0",
+      "original_paragraph_id": "c06-p03",
+      "start_frame": 33574,
+      "end_frame": 34114,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c06-p03-1",
+      "original_paragraph_id": "c06-p03",
+      "start_frame": 34114,
+      "end_frame": 34457,
+      "camera_group": "PORT-SVC-02"
+    },
+    {
+      "paragraph_id": "shot-c06-p04-0",
+      "original_paragraph_id": "c06-p04",
+      "start_frame": 34457,
+      "end_frame": 34901,
+      "camera_group": "AX-14"
+    },
+    {
+      "paragraph_id": "shot-c06-p04-1",
+      "original_paragraph_id": "c06-p04",
+      "start_frame": 34901,
+      "end_frame": 35343,
+      "camera_group": "TOKYO-17"
+    },
+    {
+      "paragraph_id": "shot-c06-p05-0",
+      "original_paragraph_id": "c06-p05",
+      "start_frame": 35343,
+      "end_frame": 35464,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c06-p05-1",
+      "original_paragraph_id": "c06-p05",
+      "start_frame": 35464,
+      "end_frame": 36248,
+      "camera_group": "PORT-SVC-03"
+    },
+    {
+      "paragraph_id": "shot-c06-p06-0",
+      "original_paragraph_id": "c06-p06",
+      "start_frame": 36248,
+      "end_frame": 36488,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c06-p06-1",
+      "original_paragraph_id": "c06-p06",
+      "start_frame": 36488,
+      "end_frame": 37201,
+      "camera_group": "F0220"
+    },
+    {
+      "paragraph_id": "shot-c06-p07-0",
+      "original_paragraph_id": "c06-p07",
+      "start_frame": 37201,
+      "end_frame": 37267,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c06-p07-1",
+      "original_paragraph_id": "c06-p07",
+      "start_frame": 37267,
+      "end_frame": 37349,
+      "camera_group": "CLASS-MILL-15"
+    },
+    {
+      "paragraph_id": "shot-c06-p07-2",
+      "original_paragraph_id": "c06-p07",
+      "start_frame": 37349,
+      "end_frame": 37441,
+      "camera_group": "EX-17"
+    },
+    {
+      "paragraph_id": "shot-c06-p07-3",
+      "original_paragraph_id": "c06-p07",
+      "start_frame": 37441,
+      "end_frame": 37494,
+      "camera_group": "AX-15"
+    },
+    {
+      "paragraph_id": "shot-c06-p07-4",
+      "original_paragraph_id": "c06-p07",
+      "start_frame": 37494,
+      "end_frame": 38196,
+      "camera_group": "EX-07"
+    },
+    {
+      "paragraph_id": "shot-c06-p08-0",
+      "original_paragraph_id": "c06-p08",
+      "start_frame": 38196,
+      "end_frame": 38389,
+      "camera_group": null
+    },
+    {
+      "paragraph_id": "shot-c06-p08-1",
+      "original_paragraph_id": "c06-p08",
+      "start_frame": 38389,
+      "end_frame": 38487,
+      "camera_group": "UW-046"
+    },
+    {
+      "paragraph_id": "shot-c06-p08-2",
+      "original_paragraph_id": "c06-p08",
+      "start_frame": 38487,
+      "end_frame": 38714,
+      "camera_group": "UW-047"
+    },
+    {
+      "paragraph_id": "shot-c06-p08-3",
+      "original_paragraph_id": "c06-p08",
+      "start_frame": 38714,
+      "end_frame": 38813,
+      "camera_group": "CUT-1"
+    },
+    {
+      "paragraph_id": "shot-c06-p08-4",
+      "original_paragraph_id": "c06-p08",
+      "start_frame": 38813,
+      "end_frame": 39095,
+      "camera_group": "CUT-2"
+    }
+  ],
+  "reuse_frames": {
+    "with_scene": 3033,
+    "without_scene": 19869
+  },
+  "derivatives": {
+    "checked": "2026-12-16T00:15:28+08:00",
+    "stage": "来源派生，未登记、未采用、未渲染成片",
+    "plan_sha256": "c3e88e6d9a59daa9615ac121568fed52c102a504e2bf19ba369abebba439f7a2",
+    "audio_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+    "pcm_samples": 31276000,
+    "pcm_matches": true,
+    "video": "1920x1080 30fps 每段末尾多一帧，仅用于解码余量",
+    "columns": [
+      "shot",
+      "sha256",
+      "bytes",
+      "frames"
+    ],
+    "videos": [
+      [
+        "shot-c01-p01-0",
+        "7144dbf5e06ca7fd021d65c721f901185b7898aa9b78669766ccbc9483b74b07",
+        8096446,
+        721
+      ],
+      [
+        "shot-c01-p01-1",
+        "bed267a6e42f778544e2aeb06021a613e7ff92e7a881c8b550e833df90f6be8d",
+        2815987,
+        286
+      ],
+      [
+        "shot-c01-p02",
+        "90493f693a8a3c17c9c779dc4d50e206bf9db93daa05c5133b8f3f37fe1e2ab4",
+        7545124,
+        699
+      ],
+      [
+        "shot-c01-p03-0",
+        "4b7bf492facb03b34557de8cd8435ccaacf6690bfd9e9faf7493fa6e8107c054",
+        1199273,
+        92
+      ],
+      [
+        "shot-c01-p03-1",
+        "5556fc690ec1cc634c9d847f5813e3a96c81ffaad3fcbd594b4824734534e196",
+        1988776,
+        150
+      ],
+      [
+        "shot-c01-p03-2",
+        "10224e444901d9405dd12fc233a210f7161b5a86d382b7b0b5e3faf4c003d9d4",
+        9343320,
+        871
+      ],
+      [
+        "shot-c01-p04-0",
+        "f0e41b849c5814608a35dc83e1ec74597dd8d56864a268f55b037315c3e82515",
+        8036873,
+        726
+      ],
+      [
+        "shot-c01-p04-1",
+        "0b3edbaf9760f3c9a36db92584800cfcc8325d3719df0f011f96704c4e55bc9d",
+        1628769,
+        143
+      ],
+      [
+        "shot-c01-p05-0",
+        "cf0131e015617cc56c8382a44fe47237e48e4964f6cd1aad853e7db9893bf181",
+        2446070,
+        241
+      ],
+      [
+        "shot-c01-p05-1",
+        "528c90b05c8755e8b2fcb45edd834893ece747031b3d355fbb97ce307f67056d",
+        1432424,
+        121
+      ],
+      [
+        "shot-c01-p05-2",
+        "48009b4ff64c2c5d522466578b8e2db13dd5a3ffee2c0e54b1c041f2902ec4be",
+        2832653,
+        207
+      ],
+      [
+        "shot-c01-p05-3",
+        "f5b2cf89356c726827ff6406658a4b639459b59a4f06653dd98787b8f9b6c1f7",
+        2945624,
+        226
+      ],
+      [
+        "shot-c01-p06-0",
+        "f11170b1718b2daf88b6acd19940feeefb0532c845f360f14a876d555ca2a7a1",
+        941674,
+        61
+      ],
+      [
+        "shot-c01-p06-1",
+        "434624da2dd22a179e21f6dd8ea991ded961e9ed6f71daba319c926f77acc508",
+        2216728,
+        214
+      ],
+      [
+        "shot-c01-p06-2",
+        "54c377033bc6b0379e7bb00834f7bf4b96262142f3074e916e85fbbb3beab975",
+        2768804,
+        179
+      ],
+      [
+        "shot-c01-p07-0",
+        "6c4d97623f03fe01718ccb3c74b7b3f8ec0c7b7208808fcb9a22505827ae9a08",
+        982120,
+        66
+      ],
+      [
+        "shot-c01-p07-1",
+        "d67d2357235b6e21b9bf1537dad98a304f3033e994a694678cad47dffa4c5af1",
+        2091314,
+        161
+      ],
+      [
+        "shot-c01-p07-2",
+        "ec7917642227c9478a7ff1ac39a337c3a4e65b1ce44b7ddfaa0562cd3e2d4dc4",
+        1188637,
+        91
+      ],
+      [
+        "shot-c02-p01-0",
+        "8ba802c89b13f3acb3bd5f67c0502fbf9e5e5fb04524a61f6b2e8c2d7688dc4c",
+        2002530,
+        196
+      ],
+      [
+        "shot-c02-p01-1",
+        "15c62ba2ab28412c7cc4a9849eafcb25ee5e7e5a6ac41ca7cc87f87fd55b2bd9",
+        1968336,
+        200
+      ],
+      [
+        "shot-c02-p01-2",
+        "cfd7b69969e61ff49a9dd517473fc6f396a0b8b04d60511f6a2f2b2a1b9abd2c",
+        1235269,
+        84
+      ],
+      [
+        "shot-c02-p01-3",
+        "4846d716f82c9f6b18d1bad4137b59607ad9cd5f77a26dc1e596d48174dca0b8",
+        885710,
+        72
+      ],
+      [
+        "shot-c02-p01-4",
+        "d4d34c76f8387c1ed70caaf2687fd67db4677fbdc08cc7f284152e7b2cf6ff30",
+        815807,
+        93
+      ],
+      [
+        "shot-c02-p01-5",
+        "93b64d57bbe176a71d496bd0465f0386e0bd0b42a52c3e36bd147c4ead3841f1",
+        3230244,
+        304
+      ],
+      [
+        "shot-c02-p02-0",
+        "ec7505e9b50dc044cfbe0519d51b3304e545b23f3d03e8d4f46f3f345de7b458",
+        2017169,
+        153
+      ],
+      [
+        "shot-c02-p02-1",
+        "7dcee072300ae7fdd1a18aef7519f42355973ce92c5a01c634f5f7ab7fbb8cbb",
+        7948424,
+        761
+      ],
+      [
+        "shot-c02-p03-0",
+        "73f62d42d0d0d4ee87b9b2e821d19ca82c2cbbcb6ef57c3790a2b3c61cd8472f",
+        2442379,
+        197
+      ],
+      [
+        "shot-c02-p03-1",
+        "3ab84500818a9874b990688660aeabc1de24de851cc5c5801e694ed8349172fb",
+        1997470,
+        188
+      ],
+      [
+        "shot-c02-p03-2",
+        "2aeec93883452b510d42d2b8d9c1d67ddddf94b77b0847cf2067177b0dfafa6c",
+        1521844,
+        148
+      ],
+      [
+        "shot-c02-p03-3",
+        "1d39abe25c948318df7ce3b9b2f1d9281172d9c13ae9f083fc1bc933944cac88",
+        6447402,
+        613
+      ],
+      [
+        "shot-c02-p04",
+        "9f0bd9ea873224fb8392cb9d21caaa42f26cb5adc6b1bfa26c5ada747e07ea1d",
+        9981835,
+        854
+      ],
+      [
+        "shot-c02-p05-0",
+        "e738cb8612d024c8b3d55543fd9142e7887d60d5a559f4c94b0894d252ec2bbe",
+        4195216,
+        402
+      ],
+      [
+        "shot-c02-p05-1",
+        "e6dda82f1f6e099882cc60d38fa92e85c8a70a989f6db622d7e71a9204d45841",
+        1095677,
+        80
+      ],
+      [
+        "shot-c02-p05-2",
+        "4ba20f15681ddb6e31ebe9619547118a4d134ad852a19b14bfcee67c92cc0cfd",
+        1351864,
+        110
+      ],
+      [
+        "shot-c02-p05-3",
+        "8879ed118f1f44d1b11992a32218255ee5fd4f03011d5dd9f3bb6596ff7075a7",
+        532862,
+        51
+      ],
+      [
+        "shot-c02-p05-4",
+        "5af261f53d51080a4caaec3bd450e296c4ce6ff4080558b6d253ff8ea9ca06c6",
+        1926452,
+        145
+      ],
+      [
+        "shot-c02-p05-5",
+        "108fbffac1ac1a162716b26078f626976112c5187a84595e77ae361b306f6ad9",
+        2461475,
+        191
+      ],
+      [
+        "shot-c02-p06-0",
+        "52622dba94c12047c7a2b9c879e0188087fec7a96e72f1605c221332539fe99f",
+        5917569,
+        519
+      ],
+      [
+        "shot-c02-p06-1",
+        "92a75f29c3b0d19a4067def91757481e9b62329563e2fbd9c7efcdd24dc46ebc",
+        4939729,
+        424
+      ],
+      [
+        "shot-c02-p07-0",
+        "e1a38f1c9e4d34b6cb28e92a789bf62acf7ef5385c8c884944d4ea47ce5267c9",
+        4558006,
+        460
+      ],
+      [
+        "shot-c02-p07-1",
+        "2b5d56db5b35cadd8cfc6137326dc01e3e90c0e355cce304999eeef120187bc1",
+        4612496,
+        425
+      ],
+      [
+        "shot-c03-p01-0",
+        "1c353790cb0f6af23d5026a292df81c0ea1fdf3e1aef4d5a451e6ea85e3cca02",
+        4071364,
+        318
+      ],
+      [
+        "shot-c03-p01-1",
+        "cb2d4b97848ebbf604cd868ea8b916ce5473a56a37f30d4dfdbc3a80796bb3ee",
+        1466597,
+        164
+      ],
+      [
+        "shot-c03-p01-2",
+        "18cb305aa3d91f47c622716ade26d333a5c39dfa1711990d78a1358479cf8e9e",
+        5529675,
+        540
+      ],
+      [
+        "shot-c03-p02-0",
+        "3b2bf62248a5a72f5c5efa89a87427e1713a15d02b58d68a31642ced6227f97a",
+        1415732,
+        119
+      ],
+      [
+        "shot-c03-p02-1",
+        "ad2d883702fbab51d6458669425b7d7638f5f0351cb21093e481f73108156c4d",
+        10824195,
+        1024
+      ],
+      [
+        "shot-c03-p03-0",
+        "e2b0f7b8e1d1ce43fd7ca625a87db750cd0caf7b1629ff66097dfb2dbc2afcc1",
+        1127096,
+        91
+      ],
+      [
+        "shot-c03-p03-1",
+        "5b8e4da60bfe69254b94ee6ded5a2358d2a3256b217ffdd6c0cf9d4c3f284a95",
+        1777410,
+        140
+      ],
+      [
+        "shot-c03-p03-2",
+        "b305a62d02a3c08a9f1cc9820ab7b5aaf68ebad6955bd622258f675ba9419f97",
+        3421926,
+        280
+      ],
+      [
+        "shot-c03-p03-3",
+        "30553a3949768d4a7b1bdca89671ff9c209ed47af7456b014ec6c3302e511c4d",
+        4645146,
+        429
+      ],
+      [
+        "shot-c03-p03-4",
+        "025a1583bb9bd2faae5166d85b3425bbaef908ab573f762563e80c39c013fee2",
+        2471403,
+        212
+      ],
+      [
+        "shot-c03-p04-0",
+        "dd1a67e08c2e05c6cee3b4664f1ebd7756a4b5664bcba8e4d04e68ffe4134fca",
+        1896790,
+        183
+      ],
+      [
+        "shot-c03-p04-1",
+        "7412b5e18af86b6aa50680a34a2701f98abe1e7068386139b793b3b2f79aa7e4",
+        5430400,
+        423
+      ],
+      [
+        "shot-c03-p04-2",
+        "b49b61fe507a6afbc5c880b6feb831878c1c73db03c92fd2de08edbd2d50124c",
+        961446,
+        76
+      ],
+      [
+        "shot-c03-p04-3",
+        "d87a2cb711539dc11afd02e7829eb96e520b4e495cd567cde2956c851dcc64af",
+        2376946,
+        208
+      ],
+      [
+        "shot-c03-p04-4",
+        "e0507152d9717b42306f9dfe55d83c4cbd1adfbdc8ab507e0a64a3d2d967ca2b",
+        2815005,
+        265
+      ],
+      [
+        "shot-c03-p05",
+        "1a821637947dc4a1762d8fc8c4cbff00c79e09bb09f5fbb06872c431914b01c3",
+        11591351,
+        1072
+      ],
+      [
+        "shot-c03-p06-0",
+        "f54a1221b486a398dfef39537c5e5e6ce30e4d5cb2b56805356993efdee6bf69",
+        1330772,
+        115
+      ],
+      [
+        "shot-c03-p06-1",
+        "7caa65d17495551a476e97aecfa14b880db4601f6469699170a57b7d9f9ae85f",
+        3746129,
+        367
+      ],
+      [
+        "shot-c03-p06-2",
+        "363b561987e51427d4bb4bf678b631b5f6016540fcdd63e2614c8d097d9644f0",
+        4810343,
+        384
+      ],
+      [
+        "shot-c03-p07-0",
+        "126b458f7a61d8fa83a630118ca6f849355ebea87cd6051f20b03d474bdbc7df",
+        964734,
+        64
+      ],
+      [
+        "shot-c03-p07-1",
+        "24336b3ba936da611fddd08f764bf8c889868c88046b9a3ff9f79c4995875876",
+        8424017,
+        817
+      ],
+      [
+        "shot-c03-p08-0",
+        "f7fbce6ab3a4c8d71d4192fe0b67326ccf297a9cb9c6019c1918c7f11c3d309f",
+        3391021,
+        276
+      ],
+      [
+        "shot-c03-p08-1",
+        "b3c2a308d79c066c153ec543dd88c82659ee155d88cc6a9cd705be9ee5dc5719",
+        1010448,
+        91
+      ],
+      [
+        "shot-c03-p08-2",
+        "4c87d03951fcdfdf5f8c551e8e7746640e1e5442b476b21d7bba5dd739dd23ed",
+        2595126,
+        260
+      ],
+      [
+        "shot-c03-p08-3",
+        "b977393da1005fb519f46b33f73712165919aec78ad055776b50e6804574b5b2",
+        1109903,
+        94
+      ],
+      [
+        "shot-c04-p01-0",
+        "d773599390155afe9ca337d6fdd325d1c59cb74787205d2f5ecf8e4eb81e8e26",
+        2872482,
+        241
+      ],
+      [
+        "shot-c04-p01-1",
+        "dad8a11dacb52b49d256cc5f4dd39ca42ab63bd284b3156c5a9154810b7d9fb9",
+        1754769,
+        171
+      ],
+      [
+        "shot-c04-p01-2",
+        "db219dd3e89d3f7f90f6e7e025fb424de331c796ad1fca7f298e59d80a874f19",
+        5157187,
+        470
+      ],
+      [
+        "shot-c04-p02-0",
+        "85df8fde669822edfbbfc5db8e7aad0b43d1f041da7f11b457a9eb898b115489",
+        5158948,
+        481
+      ],
+      [
+        "shot-c04-p02-1",
+        "47fee96d3785d7a049313e456de927974dbb051930961b9630b2c3ed44cd354f",
+        3622258,
+        349
+      ],
+      [
+        "shot-c04-p02-2",
+        "d2b4ff134d86d65b782d6e628842e814d060b591ee69e8a816c88ff1c783069f",
+        1468245,
+        106
+      ],
+      [
+        "shot-c04-p03-0",
+        "ebf4255613aea8dc59f8f541a91769494d7f2a4326fab6de02a8d77b77a6cb32",
+        1426595,
+        123
+      ],
+      [
+        "shot-c04-p03-1",
+        "aa36d9fa02aa946bd7230b852cad30f0bf9824019c24a5a9b3a7a68fe5d282d8",
+        10369265,
+        980
+      ],
+      [
+        "shot-c04-p04",
+        "ab20b3d2097c336a25a5cb3fb72b50fa4e6a56a35cec58604ddfc39da33872e8",
+        10375416,
+        950
+      ],
+      [
+        "shot-c04-p05-0",
+        "78833dd388b6b2cb92c757029833cf89d6135ae014b2346b7c4575a5f6231e68",
+        2657680,
+        233
+      ],
+      [
+        "shot-c04-p05-1",
+        "8ed95f67573f2b26d8ae7a940b882ea334870dc45da5f4db9c6dee50cb5c7bbc",
+        6615025,
+        669
+      ],
+      [
+        "shot-c04-p06-0",
+        "33a32633b82b31f56854e76be60ccfc5fa1b944171f80dda6754f5f80ce1115f",
+        2347144,
+        184
+      ],
+      [
+        "shot-c04-p06-1",
+        "a3646d166780c3011c81777e61a2755ecf145e895709c4649ca7d5912000de4f",
+        1067716,
+        91
+      ],
+      [
+        "shot-c04-p06-2",
+        "bd7fe31ec7466577b692971c607e4ec95bade8db12ba7cd8bc0a13f4c8d90841",
+        1556096,
+        110
+      ],
+      [
+        "shot-c04-p06-3",
+        "a5b0ba80f12932694f7ca75201ce7e9b2b14b6b70aa7ebd5001762f420108997",
+        2286453,
+        239
+      ],
+      [
+        "shot-c04-p06-4",
+        "fd7726ad63d7622968b57714ccfe691cbd02653ef0043d56b874542fe8c33023",
+        4140604,
+        343
+      ],
+      [
+        "shot-c05-p01-0",
+        "901982e191c1b592cfd573c0410ba124289d68040ef4e59d08c9b74f3bf3f7d5",
+        4837597,
+        481
+      ],
+      [
+        "shot-c05-p01-1",
+        "81d18e1fb0971e4362985a7b1a6701526560e0e1446a4fb465aab6d4393f89e2",
+        4328403,
+        443
+      ],
+      [
+        "shot-c05-p02-0",
+        "0579dde667d487b820c704ffa7a1dad9846ab0f8910a2a230be4df9873745625",
+        3203569,
+        299
+      ],
+      [
+        "shot-c05-p02-1",
+        "a8798cd5fa002a5a8bbe88a4c091bb9ab7f23645445f8895f4d5657e2df00418",
+        3009813,
+        310
+      ],
+      [
+        "shot-c05-p02-2",
+        "d6cf719a506ea8013dda57fcf4d942e4722736fb9f022cfec56586e384f5972f",
+        3250549,
+        354
+      ],
+      [
+        "shot-c05-p03-0",
+        "70d309b68c6aa6c9b3c6edb2d6f947d69f88f8b80122d4dd5d961bce4c32549d",
+        2444882,
+        241
+      ],
+      [
+        "shot-c05-p03-1",
+        "9722e33576c96e13043e9420b1309db37740bc9cd4a14f35e7102face3479937",
+        3208955,
+        241
+      ],
+      [
+        "shot-c05-p03-2",
+        "2e6a6da76861f62e80dba74ce7dd67b8466d0c7aec7ed7cbe908300a24dbce6e",
+        4448948,
+        436
+      ],
+      [
+        "shot-c05-p04",
+        "8e07d7feabeb52b9becc38518084accacb0376f4dbea604252a5e084fee5e772",
+        10482986,
+        992
+      ],
+      [
+        "shot-c05-p05-0",
+        "8792ac0668fc5fc9a156a44c42b39f44ca1effa047099ca06194f93d9c455547",
+        1299263,
+        114
+      ],
+      [
+        "shot-c05-p05-1",
+        "392ec185731e733a52a00de92a55676a26f1eccbb420847e596651a4f467c560",
+        2061371,
+        163
+      ],
+      [
+        "shot-c05-p05-2",
+        "f3f674cf14929c69ddeb8933eae1c481f6769d17525a118a1a8099ed35fda146",
+        6045059,
+        535
+      ],
+      [
+        "shot-c05-p06-0",
+        "db75a4cb9d9305dc6be794407b588f0dfc4aa7eca70388866515bbaeb1fbc84b",
+        889138,
+        55
+      ],
+      [
+        "shot-c05-p06-1",
+        "f3d56f2c38a57efd078e70ce9729a3b8622a2f3f0ff4ebfd45939e309a403714",
+        772032,
+        57
+      ],
+      [
+        "shot-c05-p06-2",
+        "b1a00fc30e81656fb8162ed3f3648c466dc3bc8b27f41631f3d7f53d6906995b",
+        1515149,
+        131
+      ],
+      [
+        "shot-c05-p06-3",
+        "ff4393348eb6238611505ae10d94e6ee724e9be5b32e4dd41b06c60ee6179e31",
+        4027687,
+        350
+      ],
+      [
+        "shot-c05-p06-4",
+        "525d79de5d267cf1adca0c3595bdf0178b0fbfd83d1fa05bf81cdcf66a926b59",
+        2628115,
+        226
+      ],
+      [
+        "shot-c05-p07-0",
+        "f34e9c64ba0dfb9667f64a309eb856689e80cb554ec9ee4d7253662688bb05ee",
+        3145992,
+        241
+      ],
+      [
+        "shot-c05-p07-1",
+        "aaa8325890089a6706219f98377c7814a8cc5079962e615e1026d1961a969150",
+        5222192,
+        486
+      ],
+      [
+        "shot-c06-p01-0",
+        "9c455185c4f4c82cf36f66eb180c7a7b26eb796e68c00ad09649ec574bd95ffd",
+        3082177,
+        318
+      ],
+      [
+        "shot-c06-p01-1",
+        "75756d911472d13d6228ad2ab53d72d3776b8db69b2f87d4c9bf223d0bb04170",
+        4616670,
+        503
+      ],
+      [
+        "shot-c06-p01-2",
+        "5c2a120c1c0774a07076dc8a5a127f59d6eabb6c4dc996dddb7e585a4f7f7e64",
+        1839666,
+        169
+      ],
+      [
+        "shot-c06-p02-0",
+        "d586759a3fe388fe767aa18e9b18759dbb5ba79ef659776f53ae6efb04ff3bc7",
+        681277,
+        34
+      ],
+      [
+        "shot-c06-p02-1",
+        "d4f32d597726795abfd020ca07d2e84fcef60c324b964b20b4c96ef1d2703491",
+        2002937,
+        189
+      ],
+      [
+        "shot-c06-p02-2",
+        "1fcf2d171cf049ba13721f440c92da5280e7010d977a8226e708b0042499ed70",
+        1201784,
+        101
+      ],
+      [
+        "shot-c06-p02-3",
+        "5fd3cc9d8eceadbf1599071ddfbb488c1a7aa032519f0565745a3837e1c12796",
+        6188050,
+        536
+      ],
+      [
+        "shot-c06-p03-0",
+        "2fe052940554670a51e76a9337aa236a62cdaf0a226dbb6718ec4974311fdf88",
+        6233058,
+        541
+      ],
+      [
+        "shot-c06-p03-1",
+        "bb6e9b74afb41fbce86a316a7f878dbe95971dbd63b7003aa76bc6d9bc12f1c2",
+        3726862,
+        344
+      ],
+      [
+        "shot-c06-p04-0",
+        "ca503a92b6919122443480addd9f649bb91fec05754d80095ec93773709d2c00",
+        4993705,
+        445
+      ],
+      [
+        "shot-c06-p04-1",
+        "2f3e535434d328540361f0ff192fd4a4d5225e7c855d4e347203941962c45e14",
+        5343145,
+        443
+      ],
+      [
+        "shot-c06-p05-0",
+        "3c54808d2be01d66218cf24ec2f663e0f8ea8d5c43cab9c18745516348f46b4a",
+        1440029,
+        122
+      ],
+      [
+        "shot-c06-p05-1",
+        "6276cecf83443d057862caabe8d4810877aef6c6ddc769e97c36546ea6d769ba",
+        8615015,
+        785
+      ],
+      [
+        "shot-c06-p06-0",
+        "548d80384e9cf4abda633f113b9ab27c95b8f6b71a7da728a08f166c565533cc",
+        2863358,
+        241
+      ],
+      [
+        "shot-c06-p06-1",
+        "9fcdc604cc6ca82707eeaf3f77ed30726eac5dd19a4a04c6f95be17fe547d8ed",
+        7447065,
+        714
+      ],
+      [
+        "shot-c06-p07-0",
+        "2149e4b2af319a65489c849d90c7c3c7a874514ade475c34ccd4084d88941d35",
+        989396,
+        67
+      ],
+      [
+        "shot-c06-p07-1",
+        "b32a08132ac37cb1192cf8991e55b6aee017af4da39067408fe7fd01832c2d88",
+        998064,
+        83
+      ],
+      [
+        "shot-c06-p07-2",
+        "4bb69258bf452dd58e8d88462f25fdc3036bbcfbfba7804adecd63c8b22da157",
+        1056329,
+        93
+      ],
+      [
+        "shot-c06-p07-3",
+        "864863cb4967f3f80dcd89c3153399dc4ab68b4cef338ac8f3ee940ff23d2a15",
+        740587,
+        54
+      ],
+      [
+        "shot-c06-p07-4",
+        "3ba15d10b12a079569f24efabf407d57a33a896b07414f0aa60f98ee6a754c05",
+        7780678,
+        703
+      ],
+      [
+        "shot-c06-p08-0",
+        "2e93f45a83ae7c3e3488c98226ca9f9e105ee714632605be98dfbaa0dd33108f",
+        2452392,
+        194
+      ],
+      [
+        "shot-c06-p08-1",
+        "76de41abceeaaa174d2fbf90a4fd28ecd401421334ea618c893f53b46b10286d",
+        1252671,
+        99
+      ],
+      [
+        "shot-c06-p08-2",
+        "657cd487f2246f229869a55d3316695a661f0f3b702be0a83e1fd2a442c1129f",
+        2753167,
+        228
+      ],
+      [
+        "shot-c06-p08-3",
+        "d1c96ff330d496e25dfc3fb7eaceb5c0c1d4a8c582461b951fe744d49fc5e852",
+        1265259,
+        100
+      ],
+      [
+        "shot-c06-p08-4",
+        "87b323cfcca5b5355a61b657629f0d532c7e983fae23620d81b4ee9e703cbda4",
+        3454299,
+        283
+      ]
+    ],
+    "guards": [
+      {
+        "log": "g28a.guard",
+        "sha256": "867e753c5d0270ecfccf8229e5f5de0daa7a442d4de19f8990fd8833ce889a35",
+        "elapsed": 35.66,
+        "time": 1797351046.7654414,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 127377408
+      },
+      {
+        "log": "g28b.guard",
+        "sha256": "95de48ef6c3e998bc0420a808952ce04ba259fc08ae8132176e441cb15a75d89",
+        "session_exit": 143,
+        "observed_max_rss": 146341888,
+        "note": "末段监控记录缺失，子进程写完全部回执后退出。另在守护下重读 126 份并复核，不认定完整资源峰值。"
+      },
+      {
+        "log": "g28c.guard",
+        "sha256": "fd3dfc8a5b823847a3c7972719f64965c6a341fc2660675edc9610342db5e8fe",
+        "elapsed": 4.41,
+        "time": 1797351322.9731445,
+        "event": "finished",
+        "exit_code": 0,
+        "resource_stop": [],
+        "sampled_peak_rss_bytes": 8065024
+      }
+    ]
+  },
+  "source_page_indices": {
+    "shot-c01-p01-0": [
+      0,
+      1,
+      5,
+      6,
+      8
+    ],
+    "shot-c01-p01-1": [
+      0
+    ],
+    "shot-c01-p02": [
+      0,
+      1,
+      8,
+      17
+    ],
+    "shot-c01-p03-0": [
+      6
+    ],
+    "shot-c01-p03-1": [
+      2,
+      5
+    ],
+    "shot-c01-p03-2": [
+      0,
+      1,
+      8,
+      17
+    ],
+    "shot-c01-p04-0": [
+      0,
+      1,
+      4,
+      6
+    ],
+    "shot-c01-p04-1": [
+      5
+    ],
+    "shot-c01-p05-0": [
+      0
+    ],
+    "shot-c01-p05-1": [
+      0
+    ],
+    "shot-c01-p05-2": [
+      4,
+      5,
+      6
+    ],
+    "shot-c01-p05-3": [
+      2,
+      4,
+      17
+    ],
+    "shot-c01-p06-0": [
+      6
+    ],
+    "shot-c01-p06-1": [
+      8
+    ],
+    "shot-c01-p06-2": [
+      6,
+      17
+    ],
+    "shot-c01-p07-0": [
+      17
+    ],
+    "shot-c01-p07-1": [
+      0,
+      17
+    ],
+    "shot-c01-p07-2": [
+      17
+    ],
+    "shot-c02-p01-0": [
+      2
+    ],
+    "shot-c02-p01-1": [
+      2
+    ],
+    "shot-c02-p01-2": [
+      0,
+      6
+    ],
+    "shot-c02-p01-3": [
+      2
+    ],
+    "shot-c02-p01-4": [
+      2
+    ],
+    "shot-c02-p01-5": [
+      1,
+      2
+    ],
+    "shot-c02-p02-0": [
+      6
+    ],
+    "shot-c02-p02-1": [
+      0,
+      1,
+      2,
+      6
+    ],
+    "shot-c02-p03-0": [
+      6
+    ],
+    "shot-c02-p03-1": [
+      6
+    ],
+    "shot-c02-p03-2": [
+      2
+    ],
+    "shot-c02-p03-3": [
+      0,
+      2
+    ],
+    "shot-c02-p04": [
+      0,
+      1,
+      5,
+      9,
+      18
+    ],
+    "shot-c02-p05-0": [
+      0,
+      1
+    ],
+    "shot-c02-p05-1": [
+      9
+    ],
+    "shot-c02-p05-2": [
+      5
+    ],
+    "shot-c02-p05-3": [
+      5
+    ],
+    "shot-c02-p05-4": [
+      2,
+      5
+    ],
+    "shot-c02-p05-5": [
+      6,
+      10
+    ],
+    "shot-c02-p06-0": [
+      0,
+      1,
+      2,
+      5
+    ],
+    "shot-c02-p06-1": [
+      2,
+      5,
+      10,
+      18
+    ],
+    "shot-c02-p07-0": [
+      0,
+      2
+    ],
+    "shot-c02-p07-1": [
+      2,
+      20
+    ],
+    "shot-c03-p01-0": [
+      4
+    ],
+    "shot-c03-p01-1": [
+      4
+    ],
+    "shot-c03-p01-2": [
+      0,
+      1,
+      4
+    ],
+    "shot-c03-p02-0": [
+      0
+    ],
+    "shot-c03-p02-1": [
+      0,
+      1,
+      7,
+      17,
+      18
+    ],
+    "shot-c03-p03-0": [
+      4
+    ],
+    "shot-c03-p03-1": [
+      4,
+      20
+    ],
+    "shot-c03-p03-2": [
+      0,
+      4
+    ],
+    "shot-c03-p03-3": [
+      0,
+      2,
+      4
+    ],
+    "shot-c03-p03-4": [
+      1,
+      4
+    ],
+    "shot-c03-p04-0": [
+      0
+    ],
+    "shot-c03-p04-1": [
+      4,
+      17
+    ],
+    "shot-c03-p04-2": [
+      4
+    ],
+    "shot-c03-p04-3": [
+      0,
+      4
+    ],
+    "shot-c03-p04-4": [
+      4,
+      18
+    ],
+    "shot-c03-p05": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "shot-c03-p06-0": [
+      0
+    ],
+    "shot-c03-p06-1": [
+      0
+    ],
+    "shot-c03-p06-2": [
+      0,
+      1,
+      6,
+      17
+    ],
+    "shot-c03-p07-0": [
+      17
+    ],
+    "shot-c03-p07-1": [
+      0,
+      1,
+      7,
+      18
+    ],
+    "shot-c03-p08-0": [
+      0,
+      4,
+      18
+    ],
+    "shot-c03-p08-1": [
+      2
+    ],
+    "shot-c03-p08-2": [
+      7
+    ],
+    "shot-c03-p08-3": [
+      4
+    ],
+    "shot-c04-p01-0": [
+      0,
+      4
+    ],
+    "shot-c04-p01-1": [
+      0
+    ],
+    "shot-c04-p01-2": [
+      0,
+      1,
+      7
+    ],
+    "shot-c04-p02-0": [
+      7
+    ],
+    "shot-c04-p02-1": [
+      0
+    ],
+    "shot-c04-p02-2": [
+      4
+    ],
+    "shot-c04-p03-0": [
+      4
+    ],
+    "shot-c04-p03-1": [
+      0,
+      1,
+      2,
+      7,
+      20
+    ],
+    "shot-c04-p04": [
+      0,
+      1,
+      2,
+      7,
+      17
+    ],
+    "shot-c04-p05-0": [
+      7
+    ],
+    "shot-c04-p05-1": [
+      0,
+      7
+    ],
+    "shot-c04-p06-0": [
+      4,
+      7
+    ],
+    "shot-c04-p06-1": [
+      2
+    ],
+    "shot-c04-p06-2": [
+      0,
+      20
+    ],
+    "shot-c04-p06-3": [
+      2
+    ],
+    "shot-c04-p06-4": [
+      1,
+      7,
+      17
+    ],
+    "shot-c05-p01-0": [
+      3,
+      11
+    ],
+    "shot-c05-p01-1": [
+      2,
+      3
+    ],
+    "shot-c05-p02-0": [
+      3
+    ],
+    "shot-c05-p02-1": [
+      11
+    ],
+    "shot-c05-p02-2": [
+      2
+    ],
+    "shot-c05-p03-0": [
+      3
+    ],
+    "shot-c05-p03-1": [
+      3,
+      6
+    ],
+    "shot-c05-p03-2": [
+      1,
+      3
+    ],
+    "shot-c05-p04": [
+      0,
+      1,
+      3
+    ],
+    "shot-c05-p05-0": [
+      3
+    ],
+    "shot-c05-p05-1": [
+      0,
+      6
+    ],
+    "shot-c05-p05-2": [
+      0,
+      3,
+      6,
+      18
+    ],
+    "shot-c05-p06-0": [
+      12
+    ],
+    "shot-c05-p06-1": [
+      3
+    ],
+    "shot-c05-p06-2": [
+      3
+    ],
+    "shot-c05-p06-3": [
+      3,
+      20
+    ],
+    "shot-c05-p06-4": [
+      3
+    ],
+    "shot-c05-p07-0": [
+      3,
+      11,
+      18
+    ],
+    "shot-c05-p07-1": [
+      2,
+      3,
+      12
+    ],
+    "shot-c06-p01-0": [
+      13
+    ],
+    "shot-c06-p01-1": [
+      14
+    ],
+    "shot-c06-p01-2": [
+      15
+    ],
+    "shot-c06-p02-0": [
+      18
+    ],
+    "shot-c06-p02-1": [
+      18
+    ],
+    "shot-c06-p02-2": [
+      19
+    ],
+    "shot-c06-p02-3": [
+      13,
+      18
+    ],
+    "shot-c06-p03-0": [
+      14,
+      18
+    ],
+    "shot-c06-p03-1": [
+      15,
+      18
+    ],
+    "shot-c06-p04-0": [
+      18
+    ],
+    "shot-c06-p04-1": [
+      17,
+      18,
+      19
+    ],
+    "shot-c06-p05-0": [
+      18
+    ],
+    "shot-c06-p05-1": [
+      6,
+      16,
+      18
+    ],
+    "shot-c06-p06-0": [
+      6,
+      18
+    ],
+    "shot-c06-p06-1": [
+      6,
+      13,
+      14,
+      16
+    ],
+    "shot-c06-p07-0": [
+      17
+    ],
+    "shot-c06-p07-1": [
+      2
+    ],
+    "shot-c06-p07-2": [
+      6
+    ],
+    "shot-c06-p07-3": [
+      4
+    ],
+    "shot-c06-p07-4": [
+      4,
+      6,
+      15,
+      16
+    ],
+    "shot-c06-p08-0": [
+      2,
+      6,
+      19
+    ],
+    "shot-c06-p08-1": [
+      6
+    ],
+    "shot-c06-p08-2": [
+      6,
+      18
+    ],
+    "shot-c06-p08-3": [
+      18
+    ],
+    "shot-c06-p08-4": [
+      7,
+      18
+    ]
+  },
+  "pending_notice_shots": {
+    "7": [
+      "shot-c03-p02-1",
+      "shot-c03-p05",
+      "shot-c03-p07-1",
+      "shot-c03-p08-2",
+      "shot-c04-p01-2",
+      "shot-c04-p02-0",
+      "shot-c04-p03-1",
+      "shot-c04-p04",
+      "shot-c04-p05-0",
+      "shot-c04-p05-1",
+      "shot-c04-p06-0",
+      "shot-c04-p06-4",
+      "shot-c06-p08-4"
+    ],
+    "14": [
+      "shot-c06-p01-1",
+      "shot-c06-p03-0",
+      "shot-c06-p06-1"
+    ],
+    "18": [
+      "shot-c02-p04",
+      "shot-c02-p06-1",
+      "shot-c03-p02-1",
+      "shot-c03-p04-4",
+      "shot-c03-p07-1",
+      "shot-c03-p08-0",
+      "shot-c05-p05-2",
+      "shot-c05-p07-0",
+      "shot-c06-p02-0",
+      "shot-c06-p02-1",
+      "shot-c06-p02-3",
+      "shot-c06-p03-0",
+      "shot-c06-p03-1",
+      "shot-c06-p04-0",
+      "shot-c06-p04-1",
+      "shot-c06-p05-0",
+      "shot-c06-p05-1",
+      "shot-c06-p06-0",
+      "shot-c06-p08-2",
+      "shot-c06-p08-3",
+      "shot-c06-p08-4"
+    ]
+  },
+  "cue_check": {
+    "paragraphs": 43,
+    "cues": 448,
+    "overlaps": 0,
+    "text_equal_ignoring_whitespace": true
+  }
+}
