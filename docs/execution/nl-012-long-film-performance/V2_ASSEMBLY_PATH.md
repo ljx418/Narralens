@@ -105,3 +105,17 @@ node_modules/.bin/tsx "$p/check-import-preflight.mts" "$out/inventory.json" "$ou
 本轮单独批准的合同差异仅为研究片本地素材上限 64 → 131。对照旧快照前先断言实际为 131。三阶段复算时，来源字段改用无查询串的文件页，署名逐项保留 oldid 精确链接。声明摘要按原序删除每条 path，保留其他字段，以 UTF-8、键排序、紧凑 JSON、中文不转义计算 SHA-256。
 
 登记和装配是两次不同检查。登记会保留 unknown 和 restricted，原生装配要求每项已确认适用，即使个人模板也只豁免商用条件。107 份 unknown、22 份 restricted 中包括三个本人旁白。先核实逐源用途，再决定登记，不能批量改为 cleared。首批 64、次批 64、末批 1，按实取候选和清单游标，恢复时先查已登记结果。
+
+### 三页登记与恢复核对
+
+[本地审片来源与镜头索引](V2_LOCAL_REVIEW_SOURCES.json) 将 126 镜归并到 26 个版本页。两条 USDA 原站有公有领域标记，Commons 待核，涉及 16 镜。莱茵河条目有两个版本说明，涉及 4 镜。交集 1 镜，共 19 镜。原有三份本人音轨与 NL-005 同片登记回执逐字节对应，许可仅为本人本地审片。原报告的 129 项状态均为候选初值，不能据此断言缺 129 份授权。没有向新库写入任何声明。
+
+接上节命令。前两条只读取文件，第三条输出待核清单。给定真实清单时追加 `--inventory "$out/inventory-all.json" --project-id "$project"`。先按 Host 游标取齐同项目所有页，合并 items 并保留末页的空 cursor_next。候选过期先重取，已核对的条目不重新登记。输出 review_queue 只提示尚缺项，执行状态针对装配。不得把历史 project_id 用作新工程身份。
+
+```bash
+python3 "$p/check-local-review.py" "$out/declarations.json" | cmp - "$p/V2_LOCAL_REVIEW_SOURCES.json"
+python3 "$p/prepare-registration-batch.py" --self-test
+python3 "$p/prepare-registration-batch.py" --declarations "$out/declarations.json" > "$out/batch.json"
+```
+
+MAIN 以现有 WAV 和历史请求重放，三份均匹配；同标签改状态均拒绝。脚本自测 11/11，候选 64、64、1，无文件缺失或名称碰撞。local-assets-host.test.ts 旧外层 143 未用于判定，单线程重跑 24/24，Vitest 与外层退出均为 0。测试只覆盖诊断工程，未执行本片真实登记。

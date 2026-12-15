@@ -1,0 +1,590 @@
+{
+  "scope": "六章本机非商业功能审片。素材裁切、静音、缩放、转帧，保留署名及相同方式共享要求。仅核对历史证据，未登记、采用或发布。",
+  "frozen_declarations": "c5cbd23617d036bf7915660d01c08d3f7b85219098be906792a67b5803310c75",
+  "prior_local_audio": {
+    "voice-sample": {
+      "sha256": "2fe3b5cd40ddb680acdddad07a1b51b701b4cdcfda4aaa393be0ec83997696a5",
+      "receipt": "registration-voice-sample.json",
+      "receipt_sha256": "2b15421163a8358a38f9855a0f55115009a2b109ef590aa487131b4f8e1b783b",
+      "scope": "User authorized local own-voice review; no publication or commercial permission inferred",
+      "frames": 1703
+    },
+    "voice-first_chapter": {
+      "sha256": "4031ab5ce50fccb528ba99528417a0dbeb3554c6cfaf9a9cfd4573a58da65da5",
+      "receipt": "registration-voice-first_chapter.json",
+      "receipt_sha256": "1c1adc123dd529e03d47c0f1a84cc33b1db102f4846ec644843380604e67af45",
+      "scope": "User authorized local own-voice review; no publication or commercial permission inferred",
+      "frames": 5237
+    },
+    "voice-chapters": {
+      "sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+      "receipt": "registration-voice-chapters.json",
+      "receipt_sha256": "9c8bdf389c150c6f840a4897b87b7509e99e31b4ef033e16eb2e78ea84aa988d",
+      "scope": "User authorized local own-voice review; no publication or commercial permission inferred",
+      "frames": 39095
+    }
+  },
+  "source_count": 26,
+  "flagged_shots": [
+    "shot-c03-p02-1",
+    "shot-c03-p05",
+    "shot-c03-p07-1",
+    "shot-c03-p08-2",
+    "shot-c04-p01-2",
+    "shot-c04-p02-0",
+    "shot-c04-p03-1",
+    "shot-c04-p04",
+    "shot-c04-p05-0",
+    "shot-c04-p05-1",
+    "shot-c04-p06-0",
+    "shot-c04-p06-4",
+    "shot-c06-p01-1",
+    "shot-c06-p02-3",
+    "shot-c06-p03-0",
+    "shot-c06-p04-1",
+    "shot-c06-p05-1",
+    "shot-c06-p06-1",
+    "shot-c06-p08-4"
+  ],
+  "sources": {
+    "0": {
+      "credit": "Brigitte Norman",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1030880552",
+      "html_sha256": "c62011567b902a331ac436bbe13f1c0e60b5e40cadd3cfe95c933de6d2545eb8",
+      "shots": [
+        "shot-c01-p01-0",
+        "shot-c01-p01-1",
+        "shot-c01-p02",
+        "shot-c01-p03-2",
+        "shot-c01-p04-0",
+        "shot-c01-p05-0",
+        "shot-c01-p05-1",
+        "shot-c01-p07-1",
+        "shot-c02-p01-2",
+        "shot-c02-p02-1",
+        "shot-c02-p03-3",
+        "shot-c02-p04",
+        "shot-c02-p05-0",
+        "shot-c02-p06-0",
+        "shot-c02-p07-0",
+        "shot-c03-p01-2",
+        "shot-c03-p02-0",
+        "shot-c03-p02-1",
+        "shot-c03-p03-2",
+        "shot-c03-p03-3",
+        "shot-c03-p04-0",
+        "shot-c03-p04-3",
+        "shot-c03-p05",
+        "shot-c03-p06-0",
+        "shot-c03-p06-1",
+        "shot-c03-p06-2",
+        "shot-c03-p07-1",
+        "shot-c03-p08-0",
+        "shot-c04-p01-0",
+        "shot-c04-p01-1",
+        "shot-c04-p01-2",
+        "shot-c04-p02-1",
+        "shot-c04-p03-1",
+        "shot-c04-p04",
+        "shot-c04-p05-1",
+        "shot-c04-p06-2",
+        "shot-c05-p04",
+        "shot-c05-p05-1",
+        "shot-c05-p05-2"
+      ]
+    },
+    "1": {
+      "credit": "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G.",
+      "mark": "CC BY 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/4.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1067943536",
+      "html_sha256": "74c9193a471e62667d515f26cf98fed38e3d791ed2898f34f42384198feb2359",
+      "shots": [
+        "shot-c01-p01-0",
+        "shot-c01-p02",
+        "shot-c01-p03-2",
+        "shot-c01-p04-0",
+        "shot-c02-p01-5",
+        "shot-c02-p02-1",
+        "shot-c02-p04",
+        "shot-c02-p05-0",
+        "shot-c02-p06-0",
+        "shot-c03-p01-2",
+        "shot-c03-p02-1",
+        "shot-c03-p03-4",
+        "shot-c03-p05",
+        "shot-c03-p06-2",
+        "shot-c03-p07-1",
+        "shot-c04-p01-2",
+        "shot-c04-p03-1",
+        "shot-c04-p04",
+        "shot-c04-p06-4",
+        "shot-c05-p03-2",
+        "shot-c05-p04"
+      ]
+    },
+    "5": {
+      "credit": "U.S. Army video by Sgt. 1st Class Tanisha Karn",
+      "mark": "Public domain",
+      "license_links": [],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1245071897",
+      "html_sha256": "4bcf6844b3ff19d7385e905c2229ffbca4a2143209f60ad4f2e9a3915a1853ff",
+      "shots": [
+        "shot-c01-p01-0",
+        "shot-c01-p03-1",
+        "shot-c01-p04-1",
+        "shot-c01-p05-2",
+        "shot-c02-p04",
+        "shot-c02-p05-2",
+        "shot-c02-p05-3",
+        "shot-c02-p05-4",
+        "shot-c02-p06-0",
+        "shot-c02-p06-1"
+      ]
+    },
+    "6": {
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1023505035",
+      "html_sha256": "39661760d6ef9a3ca4ec7fdd1a53020afc772f417aca64c0cd24005f31e99c5f",
+      "shots": [
+        "shot-c01-p01-0",
+        "shot-c01-p03-0",
+        "shot-c01-p04-0",
+        "shot-c01-p05-2",
+        "shot-c01-p06-0",
+        "shot-c01-p06-2",
+        "shot-c02-p01-2",
+        "shot-c02-p02-0",
+        "shot-c02-p02-1",
+        "shot-c02-p03-0",
+        "shot-c02-p03-1",
+        "shot-c02-p05-5",
+        "shot-c03-p06-2",
+        "shot-c05-p03-1",
+        "shot-c05-p05-1",
+        "shot-c05-p05-2",
+        "shot-c06-p05-1",
+        "shot-c06-p06-0",
+        "shot-c06-p06-1",
+        "shot-c06-p07-2",
+        "shot-c06-p07-4",
+        "shot-c06-p08-0",
+        "shot-c06-p08-1",
+        "shot-c06-p08-2"
+      ]
+    },
+    "8": {
+      "credit": "Asanagi",
+      "mark": "CC0",
+      "license_links": [
+        "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1129733074",
+      "html_sha256": "bd96f6a896ba08733f015fd5ca6f7305701835031579fba3c45bc60987d0bf5e",
+      "shots": [
+        "shot-c01-p01-0",
+        "shot-c01-p02",
+        "shot-c01-p03-2",
+        "shot-c01-p06-1"
+      ]
+    },
+    "17": {
+      "credit": "Guillaume J. Lauzier",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1253560469",
+      "html_sha256": "9f4fe32351af413dbc138b0a99393fd7c89e309564862093ce03e03bfebda385",
+      "shots": [
+        "shot-c01-p02",
+        "shot-c01-p03-2",
+        "shot-c01-p05-3",
+        "shot-c01-p06-2",
+        "shot-c01-p07-0",
+        "shot-c01-p07-1",
+        "shot-c01-p07-2",
+        "shot-c03-p02-1",
+        "shot-c03-p04-1",
+        "shot-c03-p06-2",
+        "shot-c03-p07-0",
+        "shot-c04-p04",
+        "shot-c04-p06-4",
+        "shot-c06-p04-1",
+        "shot-c06-p07-0"
+      ]
+    },
+    "2": {
+      "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Scott Wiessinger, University of Maryland College Park/Jeanette Kazmierczak, ADNET Systems, Inc./Aaron E. Lepsch",
+      "mark": "Public domain",
+      "license_links": [],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1065550286",
+      "html_sha256": "d4502c9a9f6781e9bb4251de8f4b2b9c2c691a29a28bdaab524585536b5b983a",
+      "shots": [
+        "shot-c01-p03-1",
+        "shot-c01-p05-3",
+        "shot-c02-p01-0",
+        "shot-c02-p01-1",
+        "shot-c02-p01-3",
+        "shot-c02-p01-4",
+        "shot-c02-p01-5",
+        "shot-c02-p02-1",
+        "shot-c02-p03-2",
+        "shot-c02-p03-3",
+        "shot-c02-p05-4",
+        "shot-c02-p06-0",
+        "shot-c02-p06-1",
+        "shot-c02-p07-0",
+        "shot-c02-p07-1",
+        "shot-c03-p03-3",
+        "shot-c03-p05",
+        "shot-c03-p08-1",
+        "shot-c04-p03-1",
+        "shot-c04-p04",
+        "shot-c04-p06-1",
+        "shot-c04-p06-3",
+        "shot-c05-p01-1",
+        "shot-c05-p02-2",
+        "shot-c05-p07-1",
+        "shot-c06-p07-1",
+        "shot-c06-p08-0"
+      ]
+    },
+    "4": {
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1031598598",
+      "html_sha256": "8b058b1ac1bd71fdf7b82bdf7b8cfb6b7f104f9a6912419508cb1a17a319c02f",
+      "shots": [
+        "shot-c01-p04-0",
+        "shot-c01-p05-2",
+        "shot-c01-p05-3",
+        "shot-c03-p01-0",
+        "shot-c03-p01-1",
+        "shot-c03-p01-2",
+        "shot-c03-p03-0",
+        "shot-c03-p03-1",
+        "shot-c03-p03-2",
+        "shot-c03-p03-3",
+        "shot-c03-p03-4",
+        "shot-c03-p04-1",
+        "shot-c03-p04-2",
+        "shot-c03-p04-3",
+        "shot-c03-p04-4",
+        "shot-c03-p08-0",
+        "shot-c03-p08-3",
+        "shot-c04-p01-0",
+        "shot-c04-p02-2",
+        "shot-c04-p03-0",
+        "shot-c04-p06-0",
+        "shot-c06-p07-3",
+        "shot-c06-p07-4"
+      ]
+    },
+    "9": {
+      "credit": "U.S. Army video by Staff Sgt. Raquel Birk",
+      "mark": "Public domain",
+      "license_links": [],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1248597344",
+      "html_sha256": "4a2aae38fdb5ccd15cf8125e226753a21f6b23c44ef9201443c8039d8dc6b042",
+      "shots": [
+        "shot-c02-p04",
+        "shot-c02-p05-1"
+      ]
+    },
+    "Containerkraan": {
+      "credit": "Riki1979",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=867814773",
+      "html_sha256": "70fd5e7035f0495f4dc4dc124762a8eb96682e7ce5010b9fcb260f8783d41869",
+      "shots": [
+        "shot-c02-p04",
+        "shot-c02-p06-1"
+      ]
+    },
+    "10": {
+      "credit": "U.S. Army 405TH-AFSB by [null Courtesy]",
+      "mark": "Public domain",
+      "license_links": [],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1245429884",
+      "html_sha256": "95c83f9df5afa68601d680ffe02a9d2fe0483e724d1d292905178a9b8d732a69",
+      "shots": [
+        "shot-c02-p05-5",
+        "shot-c02-p06-1"
+      ]
+    },
+    "20": {
+      "credit": "agencianapse",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1302847086",
+      "html_sha256": "654410db30ecf1e98fd8ccccd8ae555e7d29d808c5c3a0351b2c0c456d11a863",
+      "shots": [
+        "shot-c02-p07-1",
+        "shot-c03-p03-1",
+        "shot-c04-p03-1",
+        "shot-c04-p06-2",
+        "shot-c05-p06-3"
+      ]
+    },
+    "7": {
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "license_links": [],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1183718951",
+      "html_sha256": "0ce00ebd3473a57e0574a502daf48c27fd54e1c6aea2067dfcc130a94e61eea5",
+      "shots": [
+        "shot-c03-p02-1",
+        "shot-c03-p05",
+        "shot-c03-p07-1",
+        "shot-c03-p08-2",
+        "shot-c04-p01-2",
+        "shot-c04-p02-0",
+        "shot-c04-p03-1",
+        "shot-c04-p04",
+        "shot-c04-p05-0",
+        "shot-c04-p05-1",
+        "shot-c04-p06-0",
+        "shot-c04-p06-4",
+        "shot-c06-p08-4"
+      ],
+      "original": {
+        "url": "https://www.flickr.com/photos/usdagov/13083756734",
+        "html_sha256": "c81c079df93653d5045710a250c46720d1b7283b15f80daab75c9bcc031e3258",
+        "owner": "U.S. Department of Agriculture",
+        "mark": "https://creativecommons.org/publicdomain/mark/1.0/"
+      },
+      "notice": "原站有公有领域标记，Commons 待核"
+    },
+    "Container_ship": {
+      "credit": "Jan Ainali",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1132491667",
+      "html_sha256": "dad09d74c810547f3f567658fe04d6873ba036e46bd0ee22679230e7e1c3b6cc",
+      "shots": [
+        "shot-c03-p02-1",
+        "shot-c03-p04-4",
+        "shot-c03-p07-1",
+        "shot-c03-p08-0"
+      ]
+    },
+    "11": {
+      "credit": "EGU-Metall",
+      "mark": "CC BY-SA 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1220532031",
+      "html_sha256": "2879b6a055fcc98201543229966b37d93715d042c9365e575e2330fd2502528f",
+      "shots": [
+        "shot-c05-p01-0",
+        "shot-c05-p02-1",
+        "shot-c05-p07-0"
+      ]
+    },
+    "3": {
+      "credit": "Reagan Library",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1288704741",
+      "html_sha256": "52e1173ebd9744f1c254d09fd8e7bc8c1249d45ff34cb69704618d3b41865ce9",
+      "shots": [
+        "shot-c05-p01-0",
+        "shot-c05-p01-1",
+        "shot-c05-p02-0",
+        "shot-c05-p03-0",
+        "shot-c05-p03-1",
+        "shot-c05-p03-2",
+        "shot-c05-p04",
+        "shot-c05-p05-0",
+        "shot-c05-p05-2",
+        "shot-c05-p06-1",
+        "shot-c05-p06-2",
+        "shot-c05-p06-3",
+        "shot-c05-p06-4",
+        "shot-c05-p07-0",
+        "shot-c05-p07-1"
+      ]
+    },
+    "Opening": {
+      "credit": "Ministerie van Infrastructuur en Milieu",
+      "mark": "CC0",
+      "license_links": [
+        "https://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1218875025",
+      "html_sha256": "bd3b95744d2c6998e9805f6cc349952a99a034d18a1f7b06da95d5d391919671",
+      "shots": [
+        "shot-c05-p05-2",
+        "shot-c05-p07-0",
+        "shot-c06-p02-3",
+        "shot-c06-p03-0",
+        "shot-c06-p04-0",
+        "shot-c06-p04-1",
+        "shot-c06-p05-1",
+        "shot-c06-p06-0",
+        "shot-c06-p08-2",
+        "shot-c06-p08-3"
+      ]
+    },
+    "12": {
+      "credit": "Quahadi Añtó 08:41, 13 April 2020 (UTC)",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1247338492",
+      "html_sha256": "b8a3f506363e27aeebe107adba75a6eef192b1e3bfa1691ce69497acde4430e0",
+      "shots": [
+        "shot-c05-p06-0",
+        "shot-c05-p07-1"
+      ]
+    },
+    "13": {
+      "credit": "AlphaBeta135",
+      "mark": "CC BY 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/4.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1228740501",
+      "html_sha256": "f5bd0a3a077de91a9e665e6fc08ee1a879482617e8adc2bbb037636d40d9e479",
+      "shots": [
+        "shot-c06-p01-0",
+        "shot-c06-p02-3",
+        "shot-c06-p06-1"
+      ]
+    },
+    "14": {
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "license_links": [],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1235209367",
+      "html_sha256": "d55502edfd7ace46b21524c3318156d5ca956b021028c634949a352cbe12e5c4",
+      "shots": [
+        "shot-c06-p01-1",
+        "shot-c06-p03-0",
+        "shot-c06-p06-1"
+      ],
+      "original": {
+        "url": "https://www.flickr.com/photos/usdagov/50700620896",
+        "html_sha256": "929901b58db2f4c663badb4c3bea061563af0538e61058240a46b3211e13ef31",
+        "owner": "U.S. Department of Agriculture",
+        "mark": "https://creativecommons.org/publicdomain/mark/1.0/"
+      },
+      "notice": "原站有公有领域标记，Commons 待核"
+    },
+    "15": {
+      "credit": "Виктор Пинчук",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1185244860",
+      "html_sha256": "4a9d6416c0517c837d88855b714351450e7bd82e6a44ce5257148b1b44a15ab7",
+      "shots": [
+        "shot-c06-p01-2",
+        "shot-c06-p03-1",
+        "shot-c06-p07-4"
+      ]
+    },
+    "Angela": {
+      "credit": "Estormiz",
+      "mark": "CC0",
+      "license_links": [
+        "https://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1171819243",
+      "html_sha256": "47faf22a906251c0959501faff2e04a2705abbd9619b115a6ae0bb14f52dae7b",
+      "shots": [
+        "shot-c06-p02-0",
+        "shot-c06-p03-1",
+        "shot-c06-p04-0",
+        "shot-c06-p05-1",
+        "shot-c06-p08-4"
+      ]
+    },
+    "Cargo_ship": {
+      "credit": "RahimMngwaya",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1112152428",
+      "html_sha256": "0e1a25fa424ffa4366754f1799cc248c32d64d47a5906af1a5a1488c3d126529",
+      "shots": [
+        "shot-c06-p02-1",
+        "shot-c06-p03-0",
+        "shot-c06-p04-0",
+        "shot-c06-p05-0",
+        "shot-c06-p08-4"
+      ]
+    },
+    "19": {
+      "credit": "Work With Sounds / Sound recordist: Teemu Ahola. Video recordist: Leena Ahonen",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1313262119",
+      "html_sha256": "752c266a6a8b9f0551f882faba8e78162f74df7379edee0a8c0cc6c77ec03107",
+      "shots": [
+        "shot-c06-p02-2",
+        "shot-c06-p04-1",
+        "shot-c06-p08-0"
+      ]
+    },
+    "Leichtern": {
+      "credit": "Raimond Spekking",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1302127201",
+      "html_sha256": "1b5ea187c80475dd82dbaeb99f7dc2c39462a04e9c515fdc4b1ad897f75e02d1",
+      "shots": [
+        "shot-c06-p02-3",
+        "shot-c06-p03-0",
+        "shot-c06-p04-1",
+        "shot-c06-p05-1"
+      ],
+      "notice": "片尾、署名栏为 3.0，许可区作者声明为 4.0。保留两个口径，未据此签发登记。"
+    },
+    "16": {
+      "credit": "no_kids_for_dads",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1000066968",
+      "html_sha256": "772f192dbc27f1f371b7bd7db01b3ef8de5bc1d74fa19ff5a6d31d5225b81a14",
+      "shots": [
+        "shot-c06-p05-1",
+        "shot-c06-p06-1",
+        "shot-c06-p07-4"
+      ]
+    }
+  }
+}
