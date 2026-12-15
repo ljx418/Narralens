@@ -1,0 +1,282 @@
+{
+  "base": "0fa55c72",
+  "date": "2026-12-15",
+  "scope": "真实工作台四次读取同一隔离工程。等待审片、首次失败、重新授权重试、恢复。未模拟资源等待。测试通道批准，不代表人工签收。Host 健康仅启动时采样，过期显示未知。原生字幕读取有错误待核，不推定字幕可编辑。",
+  "command": "npm run build 后，export TMPDIR=$(mktemp -d) 及 PYTHONDONTWRITEBYTECODE=1 NARRALENS_ISOLATED_INTERRUPT=1 NARRALENS_ISOLATED_WORKBENCH_OBSERVE=1 NARRALENS_WORKBENCH_OBSERVE_CHROMIUM=$HOME/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell。按 V2_RENDER_INTERRUPTION.json 的资源命令执行，不重用任务。",
+  "build": [
+    "19fc1a36221dfb61134f1126c80095e81403761d56ac546f8520ba3fa8fbb6ee  dist/assets/index-CxSux2ET.js",
+    "0ba3e7a2576b30e803e2cefa2d242f0828ef23f62251eb4115b01a9fc63760a8  dist/assets/index-CxSux2ET.js.map",
+    "e7708b8412c73143d89d29e951da674fd0ba38ce89bbd25e78d8177f0ba575f1  dist/assets/index-DSjmfzHc.css",
+    "50b682ebdec6fb4a07dc80551f12783a92d570b7eb4b21f6e2aa4895137b0b8c  dist/index.html",
+    "e83d5d0d4ddf8bcf23951c657a41d51ef10926bc9dd413b810f182eea284d631  dist/m5/narralens-panel.css",
+    "40da18cdc1f9eaefba331e504ef904a2c873f20d6312f36135258c8e7472b78c  dist/m5/narralens-panel.js"
+  ],
+  "facts": {
+    "workbench_samples": [
+      {
+        "point": "waiting",
+        "host_run_state": "waiting_user",
+        "host_job_state": "succeeded",
+        "exit_code": 0,
+        "current_sample": "CURRENT",
+        "sample_ready": true,
+        "observed_facts": {
+          "state": "等待你的决定",
+          "step-reason": "完整粗剪已就绪，请审片",
+          "attempt": "1",
+          "recovery": "等待你的决定"
+        },
+        "assertions": {
+          "state": {
+            "expected": "waiting_user",
+            "observed": "等待你的决定",
+            "matched": true,
+            "reason": "exact_value"
+          }
+        },
+        "all_expectations_matched": true,
+        "panel_matches_host": true,
+        "clicks": [
+          "进入原生剪辑",
+          "打开系统面板（可继续剪辑）"
+        ],
+        "authorization_clicked": false,
+        "generation_clicked": false,
+        "error": null
+      },
+      {
+        "point": "failure",
+        "host_run_state": "running",
+        "host_job_state": "failed",
+        "exit_code": 0,
+        "current_sample": "CURRENT",
+        "sample_ready": true,
+        "observed_facts": {
+          "state": "进行中",
+          "step-reason": "RENDER_EXIT_FAILED",
+          "attempt": "1",
+          "recovery": "首次尝试失败，待处理"
+        },
+        "assertions": {
+          "state": {
+            "expected": "running",
+            "observed": "进行中",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "step-reason": {
+            "expected": "RENDER_EXIT_FAILED",
+            "observed": "RENDER_EXIT_FAILED",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "attempt": {
+            "expected": "1",
+            "observed": "1",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "recovery": {
+            "expected": "首次尝试失败，待处理",
+            "observed": "首次尝试失败，待处理",
+            "matched": true,
+            "reason": "exact_value"
+          }
+        },
+        "all_expectations_matched": true,
+        "panel_matches_host": true,
+        "clicks": [
+          "进入原生剪辑",
+          "打开系统面板（可继续剪辑）"
+        ],
+        "authorization_clicked": false,
+        "generation_clicked": false,
+        "error": null
+      },
+      {
+        "point": "retry_running",
+        "host_run_state": "running",
+        "host_job_state": "queued",
+        "exit_code": 0,
+        "current_sample": "CURRENT",
+        "sample_ready": true,
+        "observed_facts": {
+          "state": "进行中",
+          "step-reason": "attempt_2_running",
+          "attempt": "2",
+          "recovery": "重试进行中：第 2 次尝试，尚无结果"
+        },
+        "assertions": {
+          "state": {
+            "expected": "running",
+            "observed": "进行中",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "attempt": {
+            "expected": "2",
+            "observed": "2",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "recovery": {
+            "expected": "重试进行中：第 2 次尝试，尚无结果",
+            "observed": "重试进行中：第 2 次尝试，尚无结果",
+            "matched": true,
+            "reason": "exact_value"
+          }
+        },
+        "all_expectations_matched": true,
+        "panel_matches_host": true,
+        "clicks": [
+          "进入原生剪辑",
+          "打开系统面板（可继续剪辑）"
+        ],
+        "authorization_clicked": false,
+        "generation_clicked": false,
+        "error": null
+      },
+      {
+        "point": "recovery",
+        "host_run_state": "completed",
+        "host_job_state": "succeeded",
+        "exit_code": 0,
+        "current_sample": "CURRENT",
+        "sample_ready": true,
+        "observed_facts": {
+          "state": "已完成",
+          "step-reason": "attempt_2_succeeded",
+          "attempt": "2",
+          "recovery": "恢复完成：第 2 次尝试已成功"
+        },
+        "assertions": {
+          "state": {
+            "expected": "completed",
+            "observed": "已完成",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "attempt": {
+            "expected": "2",
+            "observed": "2",
+            "matched": true,
+            "reason": "exact_value"
+          },
+          "recovery": {
+            "expected": "恢复完成：第 2 次尝试已成功",
+            "observed": "恢复完成：第 2 次尝试已成功",
+            "matched": true,
+            "reason": "exact_value"
+          }
+        },
+        "all_expectations_matched": true,
+        "panel_matches_host": true,
+        "clicks": [
+          "进入原生剪辑",
+          "打开系统面板（可继续剪辑）"
+        ],
+        "authorization_clicked": false,
+        "generation_clicked": false,
+        "error": null
+      }
+    ],
+    "review_impact_refreshed": true,
+    "render_job_id": "job_8401c8421f6348a2ae83fa245ad907d0",
+    "render_snapshot_id": "4d8e84c84f84cf2bdd4006ec0f9d4140ab29c2ea45c7fb1706bc29c5724bfa63",
+    "render_project_id": "project_88812e5f23e3469c9bdb35b91e4b641a",
+    "render_attempt": 1,
+    "worker": {
+      "pid": 1063683,
+      "pgid": 1063683,
+      "sid": 1063683,
+      "start_ticks": 3375358,
+      "lease_owner": "created_worker_4a458ee26b40475baaf52be35ae757e1",
+      "cmdline": "/usr/bin/node --require /mnt/c/workSpace/videoWorkLine/Narralens/src/host/render/render-start-permit.cjs /mnt/c/workSpace/videoWorkLine/Narralens/src/host/render/openfilm-render-worker.mjs /tmp/nl-v2-real-n8Wggv/narralens-created-workspace-QQ5qmB/projects-deliveries/staging/attempt1-cd10df79-dc1b-4c99-acac-5af29622790d/render-request.json /tmp/nl-v2-real-n8Wggv/narralens-created-workspace-QQ5qmB/projects-deliveries/staging/attempt1-cd10df79-dc1b-4c99-acac-5af29622790d/render-response.json "
+    },
+    "worker_group_members": 1,
+    "worker_parent_chain": [
+      1063683,
+      1049968,
+      1049968
+    ],
+    "render_request_path": "/tmp/nl-v2-real-n8Wggv/narralens-created-workspace-QQ5qmB/projects-deliveries/staging/attempt1-cd10df79-dc1b-4c99-acac-5af29622790d/render-request.json",
+    "render_request": {
+      "kind": "narralens.native_render_request@1.0",
+      "staging_root": "/tmp/nl-v2-real-n8Wggv/narralens-created-workspace-QQ5qmB/projects-deliveries/staging/attempt1-cd10df79-dc1b-4c99-acac-5af29622790d",
+      "project_root": "/tmp/nl-v2-real-n8Wggv/narralens-created-workspace-QQ5qmB/projects-deliveries/staging/attempt1-cd10df79-dc1b-4c99-acac-5af29622790d/project"
+    },
+    "worker_job_project_id": "project_88812e5f23e3469c9bdb35b91e4b641a",
+    "before_the_signal": {
+      "pid": 1063683,
+      "pgid": 1063683,
+      "sid": 1063683,
+      "start_ticks": 3375358,
+      "job_state": "running",
+      "snapshot_id": "4d8e84c84f84cf2bdd4006ec0f9d4140ab29c2ea45c7fb1706bc29c5724bfa63"
+    },
+    "interruption": {
+      "at": "2026-12-15T13:56:37.288Z",
+      "target_pid": 1063683,
+      "observed_pgid": 1063683,
+      "observed_group_members": 1,
+      "signal": "SIGKILL",
+      "scope": "the single dedicated worker pid",
+      "process_gone": true
+    },
+    "failure_read_back": {
+      "state": "failed",
+      "terminal_reason": null
+    },
+    "settlement_proof": null,
+    "group_after_the_interruption": {
+      "members_left": 0,
+      "members": []
+    },
+    "replay": {
+      "job_id": "job_8401c8421f6348a2ae83fa245ad907d0",
+      "same_job": true
+    },
+    "run_actions_after_the_failure": [
+      "retry_failed_step"
+    ],
+    "run_state_after_the_failure": "running",
+    "failure_reason": "RENDER_EXIT_FAILED",
+    "retry_grant": {
+      "authorization_id": "grant-25a8edc3-4f66-4ba0-af63-55bc16419276",
+      "channel": "trusted_ui"
+    },
+    "retry": {
+      "job_id": "job_b588076e960a43909e72e10d52a18dfc",
+      "new_job": true,
+      "attempt": 2,
+      "idempotency_key": "render-retry"
+    },
+    "retry_state": "succeeded",
+    "delivery": {
+      "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
+      "bytes": 1560289,
+      "snapshot": "4d8e84c84f84cf2bdd4006ec0f9d4140ab29c2ea45c7fb1706bc29c5724bfa63",
+      "job": "job_b588076e960a43909e72e10d52a18dfc",
+      "qc": "passed"
+    },
+    "cold_readback": {
+      "sha256": "cd3130adffdfebdf6836916c764b7c1fc174c8ff06bc035abfcb5fac62157f8c",
+      "bytes": 1560289,
+      "snapshot": "4d8e84c84f84cf2bdd4006ec0f9d4140ab29c2ea45c7fb1706bc29c5724bfa63",
+      "job": "job_b588076e960a43909e72e10d52a18dfc",
+      "qc": "passed"
+    },
+    "new_render_after_reopen": false
+  },
+  "sha256": {
+    "tests/agent-driven/integration/v2-render-interruption.test.ts": "d3cebf2e9b83e29538f38f85119177c7ce9ce80298b114f6dca2fbf5503f199c",
+    "tests/agent-driven/integration/helpers/workbench-panel-observation.py": "5e8ea0cfd2cd3966501fc7f68ae2da1b726a55a9d9d600c68392cebe72c0c3ff",
+    "docs/execution/nl-009-driver-resilience/observe-system-panel.py": "2d239b8af5a4add11113530dfad8d4967d37dbaa23af574ad9ada5f5573a4d84",
+    "docs/execution/nl-009-driver-resilience/V2_PANEL.txt": "25d5f383b5e0a9b782f4e64d756ccd77760078127486156bdcc196ff15c24290",
+    "docs/execution/nl-009-driver-resilience/V2_PANEL.jsonl": "149822fa62d63d14204d4b0207146acefb7f19240a020107a9ac1c301c1eec8e",
+    "docs/execution/nl-009-driver-resilience/V2_PANEL_waiting.png": "ed81d78301bd1d920df2ac858a003ecc6e7050b7846431d235ee03d0eb74d23e",
+    "docs/execution/nl-009-driver-resilience/V2_PANEL_failure.png": "491187856a86998aceff14fc780c9341da65acfe8a63db356966a15d4c24e518",
+    "docs/execution/nl-009-driver-resilience/V2_PANEL_retry_running.png": "738ea9b7de310a7e438c4c01f04f0d195e521be4a83fd392e5fac93df5298660",
+    "docs/execution/nl-009-driver-resilience/V2_PANEL_recovery.png": "7464486025a5cc415b84e9c79a753587bd89356aafa3893e27dc28a50970ef5d"
+  }
+}

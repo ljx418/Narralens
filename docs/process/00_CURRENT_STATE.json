@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_task": "优先补齐 NL-012 缺少的 65 镜及 B1/B5 来源，核对传输授权后再取材。按同一候选绑定 V2 证据。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
@@ -14,7 +14,7 @@
   "implementation_head": "0f72ffa0676be482e1d107042008b5922c33fe40",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "next_gate": "优先补齐 NL-012 缺少的 65 镜及 B1/B5 来源，核对传输授权后再取材。按同一候选绑定 V2 证据。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,7 +76,7 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL011_R6_H5_LIMITED_NL012_COVERAGE_GAP",
-  "current_work_package": "采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
+  "current_work_package": "优先补齐 NL-012 缺少的 65 镜及 B1/B5 来源，核对传输授权后再取材。按同一候选绑定 V2 证据。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。现行工作台组件复测 122/122。24 份本地视频解码通过，候选 7,107 帧无完全重复。隔离渲染中断后，原键重放返回原任务，重新授权后第二次尝试通过。重建 Host 后同一制品摘要一致。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。 采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 [NL-010 界面复测](../execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json) 已完成。NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
+  "current_work": "同一隔离任务的工作台等待审片、首次失败、重试运行、恢复完成均已实测，交付 QC 通过，重建 Host 后媒体摘要一致。同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。现行工作台组件复测 122/122。24 份本地视频解码通过，候选 7,107 帧无完全重复。隔离渲染中断后，原键重放返回原任务，重新授权后第二次尝试通过。重建 Host 后同一制品摘要一致。封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。 优先补齐 NL-012 缺少的 65 镜及 B1/B5 来源，核对传输授权后再取材。按同一候选绑定 V2 证据。NL-012 MAIN 已抽检 15 段，#097、#110 入点叠影。现稿缺历史类比过渡，不补入第二章。仍缺 65 镜。按现有配额排入 65 镜后，第二、五章还需用延长或复用补 578、1,969 帧。 历史台账 47 镜。去除单帧后上限 44 镜，至少缺 59 镜。抽帧后暂缓 6 个短窗，按 38 个候选安排补源 65 镜，段落覆盖仍为 24/43。 [NL-010 界面复测](../execution/nl-010-services-delivery/V2_COVER_UI_CHECK.json) 已完成。NL-010 已恢复 5 份历史报告，R4 清单 22/33 仍一致，交付附件、封面质检与预检离线复测 37/37 通过。未重新运行 Host 或导出。 按原段落及已分配章节取交集，38 个候选对应 7,107 / 39,095 帧，24 段部分覆盖、19 段无交集。 B1 与 B5 共 149 帧本地时间戳连续。本地 Git 16,212 个文件对象和迁移前备份 15,803 个文件对象均无匹配大小，下一步只查原始媒体或授权来源。B1 来源登记 29.97003 fps，B5 为 30 fps。两段留存抽帧均在申报位置最相似，但 B5 邻帧差异极小。 跨章拆窗可多覆盖 3 段，但栈桥有叠影，机械臂仅贴合工厂示例。维持 38 镜、24 段部分覆盖。 19 段缺独立画面，其中 6 段也无图解，优先补 c06-p01、p08，c03-p07，c04-p06，c01-p06、p07。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T21:34:36+08:00",
-  "current_turn_scope": "同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。采集同版真实工作台的等待、失败、重试与恢复，并绑定交付证据。补源须先确认传输范围。",
+  "updated_at": "2026-12-15T22:03:06+08:00",
+  "current_turn_scope": "同一隔离任务的工作台等待审片、首次失败、重试运行、恢复完成均已实测，交付 QC 通过，重建 Host 后媒体摘要一致。优先补齐 NL-012 缺少的 65 镜及 B1/B5 来源，核对传输授权后再取材。按同一候选绑定 V2 证据。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -244,9 +244,9 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。",
-    "source": "fc9d042",
-    "freeze": "docs/execution/nl-008-workflow-reuse/V2_ROUTE_REEXPORT.json",
+    "observation": "同一隔离任务的工作台等待审片、首次失败、重试运行、恢复完成均已实测，交付 QC 通过，重建 Host 后媒体摘要一致。",
+    "source": "0fa55c72",
+    "freeze": "docs/execution/nl-009-driver-resilience/V2_PANEL.json",
     "run": "run_3ebef0e3f36e",
     "receipts": {
       "r": {
@@ -520,13 +520,15 @@
       "ctx_430cdd646753",
       "ctx_5d727e1803b8",
       "ctx_cb69e06e1d76",
-      "ctx_75ce537413ba"
+      "ctx_75ce537413ba",
+      "ctx_57a61ae0d410",
+      "ctx_20c9c199f8a2"
     ],
     "active_dispatch": null,
     "task": null,
     "terminal": null,
-    "implementation_base": "fc9d042",
-    "observed_at": "2026-12-15T21:34:36+08:00",
+    "implementation_base": "0fa55c72",
+    "observed_at": "2026-12-15T22:03:06+08:00",
     "material_dispatch": null,
     "material_stop": {
       "dispatch": "ctx_7bfe88010070",
@@ -586,10 +588,10 @@
   "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
   "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md",
   "previous_task_receipt": {
-    "dispatch": "ctx_cb69e06e1d76",
-    "message": "msg_c784340da290",
-    "outcome": "静态交接。MAIN 修正测试后实跑。",
-    "receipt": "docs/execution/nl-008-workflow-reuse/V2_ROUTE_REEXPORT.json"
+    "dispatch": "ctx_57a61ae0d410",
+    "message": "msg_431477991ccf",
+    "outcome": "静态交接。MAIN 按现行工作台合同集成实跑。",
+    "receipt": "docs/execution/nl-009-driver-resilience/V2_PANEL.json"
   },
   "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
   "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",

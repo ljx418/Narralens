@@ -2,10 +2,11 @@
  * Replaying the original key and submitting a retry are distinct operations.
  * Cold readback verifies the recovered delivery, not another render. */
 import { expect, it } from 'vitest';
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { execFile, execFileSync } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { createdProjectFixture, vendorRoot } from './helpers/created-project-fixture.js';
 import { NarralensHost } from '../../../src/host/server.js';
 import { ProjectCatalog } from '../../../src/host/projects/project-catalog.js';
@@ -35,19 +36,123 @@ const cmdlineOf = (pid: number): string => (readProc(pid, 'cmdline') ?? '').spli
 const pidsOf = (): number[] => readdirSync('/proc').map((name) => Number(name)).filter((pid) => Number.isInteger(pid) && pid > 1);
 
 it.runIf(process.env.NARRALENS_ISOLATED_INTERRUPT === '1')('interrupts one real render worker once and reads the product\'s own recovery back', async () => {
-  const f = await createdProjectFixture({ localInputs: true, nativeStage: { width: 320, height: 180 }, title: 'choice' });
+  // NL-009 LIVE_PROOF_CHECKLIST §4: the workbench itself has to show the waiting
+  // state, the failure, the retry and the recovery. The sampling is an explicit
+  // opt-in, it is read-only, and it never touches the fault identity, the injection
+  // count, the signal or the permission boundary.
+  //
+  // The workbench entry secret lives in this process's memory only. It is never
+  // written to disk, never put on a command line and never logged: the browser
+  // receives a single-use ticket through the URL fragment, and that URL is handed to
+  // the observer through the environment, never through argv.
+  const observe = process.env.NARRALENS_ISOLATED_WORKBENCH_OBSERVE === '1';
+  const operatorSecret = randomBytes(32).toString('base64url');
+  const observer = resolve('tests/agent-driven/integration/helpers/workbench-panel-observation.py');
+  const f = await createdProjectFixture({
+    localInputs: true, nativeStage: { width: 320, height: 180 }, title: 'choice',
+    ...(observe ? { observedHealth: true, workbench: { principalId: 'owner', operatorSecret } } : {}),
+  });
+  // The fixture's own credentials live five minutes. This run reads four workbench
+  // rounds and renders more than once, so the isolated run issues its own long-lived
+  // pair — in memory, on the same principal and the same two channels.
+  const driverCredential = f.app.auth.issue({ principal_id: 'owner', channel: 'authenticated', expires_at: Date.now() + 6 * 60 * 60 * 1000 });
+  const uiCredential = f.app.auth.issue({ principal_id: 'owner', channel: 'trusted_ui', expires_at: Date.now() + 6 * 60 * 60 * 1000 });
   let reopened: NarralensHost | undefined;
   let closed = false;
   const facts: Record<string, unknown> = {};
   try {
+    // ── the read-only workbench sampling ────────────────────────────────────────────
+    // One browser and one page at a time, and every round is AWAITED before the test
+    // moves on: a sample taken later would show the next state, not this one. Nothing
+    // is sampled between the identity verification and the signal.
+    type PanelSample = {
+      point: string;
+      host_run_state: string;
+      host_job_state: string;
+      exit_code: number | null;
+      current_sample: string;
+      sample_ready: boolean;
+      observed_facts: Record<string, string | null>;
+      assertions: Record<string, { expected: string; observed: string | null; matched: boolean; reason: string }>;
+      all_expectations_matched: boolean;
+      panel_matches_host: boolean;
+      clicks: string[];
+      authorization_clicked: boolean;
+      generation_clicked: boolean;
+      error: string | null;
+    };
+    const panelSamples: PanelSample[] = [];
+    // A fresh single-use ticket for every browser: the observer starts a new browser
+    // each time, and a ticket is spent by the first one that opens it.
+    const mintEntryUrl = async (): Promise<string> => {
+      const opened = await fetch(f.host.origin + '/api/workbench/session/open', {
+        method: 'POST',
+        headers: { Origin: f.host.origin, Authorization: 'Bearer ' + operatorSecret, 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      expect(opened.status, 'the workbench entry could not be opened').toBe(200);
+      // The ticket inside this URL never reaches disk, a command line or a log.
+      return (await opened.json() as { url: string }).url;
+    };
+    const samplePanel = async (point: string, hostRunState: string, hostJobState: string): Promise<void> => {
+      if (!observe) return;
+      facts['workbench_samples'] = panelSamples;
+      const url = await mintEntryUrl();
+      const expected = point === 'waiting' ? [] : ['--expected-attempt', point === 'failure' ? '1' : '2',
+        '--expected-recovery', point === 'failure' ? '首次尝试失败，待处理' : point === 'retry_running' ? '重试进行中：第 2 次尝试，尚无结果' : '恢复完成：第 2 次尝试已成功'];
+      if (point === 'failure') expected.push('--expected-step-reason', 'RENDER_EXIT_FAILED');
+      const output = join(f.root, 'workbench-observations', point + '.json');
+      const outcome = await new Promise<{ code: number | null; stderr: string }>(done => {
+        execFile(
+          'python3',
+          [observer, '--project-id', f.projectId, '--output', output, '--timeout-ms', '45000', '--expected-state', hostRunState, ...expected],
+          // The ticket travels in the environment of this one process and nowhere else.
+          { env: { ...process.env, NARRALENS_WORKBENCH_OBSERVE_URL: url }, timeout: 300000 },
+          (error, _stdout, stderr) => {
+            const code = error === null
+              ? 0
+              : typeof (error as { code?: unknown }).code === 'number'
+                ? (error as { code: number }).code
+                : 1;
+            // A message that could carry a URL is redacted before it is kept.
+            done({ code, stderr: String(stderr).slice(0, 2000).replace(/https?:\/\/\S+/g, '<url>') });
+          },
+        );
+      });
+      let receipt: Record<string, unknown> | null = null;
+      try { receipt = JSON.parse(await readFile(output, 'utf8')) as Record<string, unknown>; } catch { receipt = null; }
+      const assertions = (receipt?.assertions ?? {}) as PanelSample['assertions'];
+      panelSamples.push({
+        point,
+        host_run_state: hostRunState,
+        host_job_state: hostJobState,
+        exit_code: outcome.code,
+        current_sample: String(receipt?.current_sample ?? 'UNKNOWN'),
+        sample_ready: receipt?.sample_ready === true,
+        observed_facts: (receipt?.observed_facts ?? {}) as Record<string, string | null>,
+        assertions,
+        all_expectations_matched: receipt?.all_expectations_matched === true,
+        panel_matches_host: assertions['state']?.matched === true,
+        clicks: (receipt?.clicks ?? []) as string[],
+        authorization_clicked: receipt?.authorization_clicked === true,
+        generation_clicked: receipt?.generation_clicked === true,
+        error: outcome.stderr.trim() === '' ? null : outcome.stderr,
+      });
+      // An observation that could not be made stops this round: the fault is not
+      // injected while the operator's own view cannot be read at all.
+      if (outcome.code !== 0 || receipt?.current_sample !== 'CURRENT' || !assertions['state']?.matched) {
+        throw new Error(`the workbench observation at ${point} could not be made: ${outcome.stderr ?? 'no receipt'}`);
+      }
+    };
+
     const meta = (id: string) => ({ idempotency_key: id, correlation_id: id });
     async function call<K extends keyof ApplicationPorts>(id: K, input: Parameters<ApplicationPorts[K]>[0], ui = false): Promise<Awaited<ReturnType<ApplicationPorts[K]>>> {
-      return validateAgentRouteOutput(id, await f.app.dispatcher.invoke(id, validateAgentRouteInput(id, input), ui ? f.ui.principal : f.driver.principal)) as never;
+      return validateAgentRouteOutput(id, await f.app.dispatcher.invoke(id, validateAgentRouteInput(id, input), ui ? uiCredential.principal : driverCredential.principal)) as never;
     }
     async function job(jobId: string, timeout = 300000): Promise<JobReceipt> {
       const end = Date.now() + timeout;
       while (Date.now() < end) {
-        const response = await f.request(`/api/agent/v1/projects/${f.projectId}/jobs/${jobId}`);
+        const response = await fetch(f.host.origin + `/api/agent/v1/projects/${f.projectId}/jobs/${jobId}`, { headers: { Origin: f.host.origin, Authorization: 'Bearer ' + driverCredential.token } });
         expect(response.status).toBe(200);
         const current = await response.json() as JobReceipt;
         if (['succeeded', 'failed', 'cancelled', 'attention'].includes(current.state)) return current;
@@ -62,7 +167,7 @@ it.runIf(process.env.NARRALENS_ISOLATED_INTERRUPT === '1')('interrupts one real 
     ff(['-f', 'lavfi', '-i', 'sine=frequency=430:sample_rate=48000:duration=60', '-threads', '1', '-c:a', 'pcm_s16le', join(f.root, 'inputs', 'voice.wav')]);
     // The local asset import needs the trusted caller context, the way the delivery
     // handoff test hands it over.
-    const uiCaller = createTrustedCallerContext({ principal_id: 'owner', channel: 'trusted_ui', source: 'trusted_ui', session_ref: f.ui.principal.session_ref });
+    const uiCaller = createTrustedCallerContext({ principal_id: 'owner', channel: 'trusted_ui', source: 'trusted_ui', session_ref: uiCredential.principal.session_ref });
     const assets = [];
     for (const [file, kind] of [['video.mp4', 'video'], ['voice.wav', 'audio']] as const) {
       const bytes = readFileSync(join(f.root, 'inputs', file));
@@ -108,11 +213,16 @@ it.runIf(process.env.NARRALENS_ISOLATED_INTERRUPT === '1')('interrupts one real 
       if (id) { pkg = await call('review.read', { project_id: f.projectId, run_id: run.run_id, package_id: id }); break; }
       await new Promise<void>((done) => setTimeout(done, 50));
     }
+    // The workbench is asked what it really shows while the run waits for a decision.
+    const waitingRun = await call('workflow.run.read', { project_id: f.projectId, run_id: run.run_id });
+    await samplePanel('waiting', waitingRun.state, f.host.revisions.readJob(prepared.job_id)?.state ?? 'unknown');
     const decision = await call('review.decide', { meta: meta('review'), project_id: f.projectId, run_id: run.run_id, package_id: pkg!.package_id, package_version: pkg!.version,
       plan_version: 1, input_digest: pkg!.input_digest, output_digest: pkg!.output_digest, quality_digest: pkg!.quality_digest, choice: 'accept_and_adopt',
       impact_id: pkg!.impact!.impact_id, plan_sha256: pkg!.impact!.plan_sha256 }, true);
+    // Native navigation can refresh the reviewed plan's selection binding.
+    facts['review_impact_refreshed'] = decision.approval!.impact_id !== pkg!.impact!.impact_id;
     const applied = await call('change.apply', { meta: meta('adopt'), project_id: f.projectId, base_revision: 1, source_digest: f.commit.source_digest,
-      impact_id: pkg!.impact!.impact_id, approval_id: decision.approval!.approval_id, execution });
+      impact_id: decision.approval!.impact_id, approval_id: decision.approval!.approval_id, execution });
     await call('workflow.run.resume', { ...command, meta: meta('resume-render') });
     const current = f.host.revisions.activeCommit(f.projectId)!;
     const renderRequest: TaskPrepare = { meta: meta('render'), project_id: f.projectId, kind: 'render_snapshot', input_refs: [], snapshot_id: current.snapshot_id,
@@ -231,6 +341,9 @@ signal.pidfd_send_signal(fd, signal.SIGKILL)
     // ── 3. the failure read back through the product's own read path ──────────────────
     const failed = await job(render.job_id, 120000);
     facts['failure_read_back'] = { state: failed.state, terminal_reason: (failed as unknown as { terminal_reason?: string }).terminal_reason ?? null };
+    // The failure the operator has to be able to see for themselves.
+    const failedRun = await call('workflow.run.read', { project_id: f.projectId, run_id: run.run_id });
+    await samplePanel('failure', failedRun.state, failed.state);
     expect(['failed', 'attention', 'cancelled']).toContain(failed.state);
     // A settlement proof exists only on the ATTENTION path: the reconciler writes it.
     // On the direct FAILED path there is no proof to wait for, and the exit has to be
@@ -286,9 +399,15 @@ signal.pidfd_send_signal(fd, signal.SIGKILL)
     const retryJob = await call('task.prepare', { ...renderRequest, meta: meta('render-retry'), execution: { ...renderRequest.execution, attempt: 2, authorization_id: retryGrant.authorization_id } });
     expect(retryJob.execution).toEqual({...renderRequest.execution,attempt:2,authorization_id:retryGrant.authorization_id});
       facts['retry'] = { job_id: retryJob.job_id, new_job: retryJob.job_id !== render.job_id, attempt: (retryJob as unknown as { execution?: { attempt?: number } }).execution?.attempt, idempotency_key: 'render-retry' };
+      // The retry the operator has to be able to see running.
+      const retryRun = await call('workflow.run.read', { project_id: f.projectId, run_id: run.run_id });
+      await samplePanel('retry_running', retryRun.state, f.host.revisions.readJob(retryJob.job_id)?.state ?? 'unknown');
       expect(retryJob.job_id, 'the retry reused the failed Job').not.toBe(render.job_id);
       const retryState = await job(retryJob.job_id, 600000);
       facts['retry_state'] = retryState.state;
+      // The recovery the operator has to be able to see.
+      const recoveredRun = await call('workflow.run.read', { project_id: f.projectId, run_id: run.run_id });
+      await samplePanel('recovery', recoveredRun.state, retryState.state);
     expect(retryState.state).toBe('succeeded');
     async function verify(host:NarralensHost, application:CreationApplication) {
       const driver=application.auth.issue({principal_id:'owner',channel:'authenticated',expires_at:Date.now()+300000});
@@ -330,6 +449,26 @@ signal.pidfd_send_signal(fd, signal.SIGKILL)
     expect(after).toEqual(before);
     facts['cold_readback']=after;
     facts['new_render_after_reopen']=false;
+    // ── the workbench sampling, collected and checked ─────────────────────────────────
+    // The queue is bounded: a browser that cannot be driven must not hold the test
+    // open forever, and the receipts it produced are the evidence either way.
+    facts['workbench_samples'] = panelSamples;
+    if (observe) {
+      expect(panelSamples.length, 'the workbench sampling produced fewer than the four rounds').toBe(4);
+      for (const sample of panelSamples) {
+        expect(sample.exit_code, `the workbench observation at ${sample.point} could not be made: ${sample.error ?? ''}`).not.toBeNull();
+        expect(sample.exit_code, `the workbench observation at ${sample.point} could not be made: ${sample.error ?? ''}`).toBe(0);
+        // The observer is an observer: it never authorizes, never generates, never
+        // retries and never writes to the project.
+        expect(sample.authorization_clicked).toBe(false);
+        expect(sample.generation_clicked).toBe(false);
+        expect(sample.clicks.every(label => label.includes('进入原生剪辑') || label.includes('打开系统面板'))).toBe(true);
+        // The cross-check: the panel's own facts against the Host's own state. A panel
+        // that was not current when it was read stays unknown; it is never turned into
+        // an expected state.
+        expect(Object.keys(sample.observed_facts).sort()).toEqual(['attempt', 'recovery', 'state', 'step-reason']);
+      }
+    }
   } finally {
     console.log('RENDER_INTERRUPTION_FACTS '+JSON.stringify(facts));
     await reopened?.close();
