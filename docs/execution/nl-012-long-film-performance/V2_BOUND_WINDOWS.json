@@ -1,0 +1,1229 @@
+{
+  "scope": "仅本地候选。39 文件 SHA256 匹配。按 offset_seconds 输入侧 -ss，按 crop 裁切再 fps=30，抽 0、N//2、N-1 帧并 scale=64:36 输出 gray 原始帧，83 窗全部匹配。UW-044 原件提前结束告警，改用重封装文件重测匹配。未执行正式工程。",
+  "inputs": {
+    "V2_CACHED_TAKES.json": "8c60109194d8c715e8b981f5e4e74b8551a6f05761cac0a28ebb3cc04ed96c44",
+    "V2_UNIFIED_WINDOWS.json": "9375d7a15566664119f26d8430cb6559d91ddaf3757dd1c25bf0a5e853717c3d",
+    "V2_CONTINUITY.json": "441d130f6a1ac13d3996be6c1a0b6048ee97964e6f4d67eef278c76e70085634",
+    "V2_TOKYO_WINDOWS.json": "371056c9a4426731a14ff65e868a33f2d4795cf85fcedb6b41e127183d00fa39",
+    "V2_PORT_SERVICES.json": "ac49f910c3484a8e4a66fb6906abbfcccf05ed53bbd294a1ba7e5ca739dbf04a",
+    "V2_CLASSROOM_MACHINING.json": "58f1798f00da0c2c8f31cebc2023fb2fafb90dc5618679a90f11b76a7b9478be"
+  },
+  "files": 39,
+  "frames": 13406,
+  "crops": {
+    "None": 72,
+    "[76, 72, 704, 396]": 2,
+    "[80, 68, 480, 270]": 5,
+    "[40, 60, 640, 360]": 2,
+    "[42, 0, 768, 432]": 1,
+    "[106, 72, 640, 360]": 1
+  },
+  "windows": [
+    {
+      "uid": "F0134",
+      "paragraph": "c01-p01",
+      "span": [
+        720,
+        1005
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88.mp4",
+      "sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+      "offset_seconds": 24.0,
+      "crop": null,
+      "sample_sha256": "06ebb33fd45818968181a4f1cd7c2bb6b475bf59bc2e9c19b6d0e9fac2956d5a"
+    },
+    {
+      "uid": "F0134",
+      "paragraph": "c01-p02",
+      "span": [
+        1485,
+        1703
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e.mp4",
+      "sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "f8621581d50d3e66c579442341c3524e3af1e0a4c2c852a1db11e7f688cbf214"
+    },
+    {
+      "uid": "F0083",
+      "paragraph": "c01-p03",
+      "span": [
+        1943,
+        2183
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "9d24ef41e6dde0f41a3044e6b1d4cf086beb79faaaa379286e877770ec514c60"
+    },
+    {
+      "uid": "F0134",
+      "paragraph": "c01-p03",
+      "span": [
+        2525,
+        2813
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702.mp4",
+      "sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "offset_seconds": 27.4,
+      "crop": null,
+      "sample_sha256": "b555577f3877732e6876f2bfc09c4c34a96f18bb58cfdd47f8bbd2304c0390b4"
+    },
+    {
+      "uid": "F0163",
+      "paragraph": "c01-p04",
+      "span": [
+        3533,
+        3675
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0.mp4",
+      "sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+      "offset_seconds": 24.0,
+      "crop": null,
+      "sample_sha256": "5d98a52d57a90c8516bc744320f1c13f09b624bce1177e8ce09530c7b3484dcc"
+    },
+    {
+      "uid": "F0135",
+      "paragraph": "c01-p05",
+      "span": [
+        3920,
+        4040
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37.mp4",
+      "sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "37bd1add239e6999cbf23b91fa80bfc87320d9237f5ade916a6b3d53cad0559f"
+    },
+    {
+      "uid": "UW-048",
+      "paragraph": "c01-p06",
+      "span": [
+        4471,
+        4531
+      ],
+      "path": "~/.cache/narralens-nl012-public/workshop.webm",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "offset_seconds": 179.0,
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "sample_sha256": "b37f24213f414da832c1c6d312fb9d47bc49ac5ce72cbeda3f43a13661ea7dc7"
+    },
+    {
+      "uid": "UW-042",
+      "paragraph": "c01-p06",
+      "span": [
+        4531,
+        4744
+      ],
+      "path": "~/.cache/narralens-nl012-public/3.webm",
+      "sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+      "offset_seconds": 5.0,
+      "crop": null,
+      "sample_sha256": "365281441779a67383af8b06f001907d0f1c1b7744cd91e626d217771dd87fcb"
+    },
+    {
+      "uid": "TOKYO-00",
+      "paragraph": "c01-p07",
+      "span": [
+        4922,
+        4987
+      ],
+      "path": "~/.cache/narralens-nl012-public/tokyo.webm",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "offset_seconds": 34.15,
+      "crop": null,
+      "sample_sha256": "4f968b09014b2f38067b0c05ab58afe0c26c3676e28a9eee97c979c46b517544"
+    },
+    {
+      "uid": "TOKYO-03",
+      "paragraph": "c01-p07",
+      "span": [
+        5147,
+        5237
+      ],
+      "path": "~/.cache/narralens-nl012-public/tokyo.webm",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "offset_seconds": 281.85,
+      "crop": null,
+      "sample_sha256": "27d6e622c47d4ef277fc9bc79300d97c80872ae9bb6bda806a173464a1c8392e"
+    },
+    {
+      "uid": "CLASS-MILL-08",
+      "paragraph": "c02-p01",
+      "span": [
+        5432,
+        5631
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 115.0,
+      "crop": null,
+      "sample_sha256": "6bcb307f9e77f936569afa853a434200a82a72abffffbe4252d77cd44a608bdd"
+    },
+    {
+      "uid": "F0137",
+      "paragraph": "c02-p01",
+      "span": [
+        5631,
+        5682
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240.mp4",
+      "sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+      "offset_seconds": 13.133333333,
+      "crop": null,
+      "sample_sha256": "46e923b0736a4c0e7cbb328b7e512c24df814d67d40eee7428d751a9cff81a49"
+    },
+    {
+      "uid": "CLASS-MILL-09",
+      "paragraph": "c02-p01",
+      "span": [
+        5714,
+        5785
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 41.0,
+      "crop": null,
+      "sample_sha256": "ee950c354d2002ea646e2bbda3e86287153d7cd048c9784ad2da8cf4e99f9936"
+    },
+    {
+      "uid": "CLASS-MILL-10",
+      "paragraph": "c02-p01",
+      "span": [
+        5785,
+        5877
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 94.0,
+      "crop": null,
+      "sample_sha256": "ec22173a369157f425736aff2ed14c9f6119c0c3d82978058108f4b41f0783e0"
+    },
+    {
+      "uid": "CLASS-MILL-11",
+      "paragraph": "c02-p01",
+      "span": [
+        5877,
+        5994
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 103.0,
+      "crop": null,
+      "sample_sha256": "5bcca613955fee0107844c860948e2d99d9a69f5eda5614588e7ab18e12e9c72"
+    },
+    {
+      "uid": "F0084",
+      "paragraph": "c02-p02",
+      "span": [
+        6660,
+        6900
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0.mp4",
+      "sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "8ac9e1d642619519a73928a8d8e6dfde4df8cadbbff08d8778a1e27d50879a8f"
+    },
+    {
+      "uid": "F0141",
+      "paragraph": "c02-p03",
+      "span": [
+        7622,
+        7812
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788.mp4",
+      "sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+      "offset_seconds": 17.666666667,
+      "crop": null,
+      "sample_sha256": "457f9313eb9f03e63c0a01ccfbf907ed62c5de131a52ac7d406e8f8fbf0cd6f8"
+    },
+    {
+      "uid": "F0085",
+      "paragraph": "c02-p04",
+      "span": [
+        8714,
+        8918
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "6193d61473461089fb7b9638d7dd0c981b796606023f2da30119ffef4e55afe3"
+    },
+    {
+      "uid": "F0086",
+      "paragraph": "c02-p04",
+      "span": [
+        8918,
+        8954
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a.mp4",
+      "sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "offset_seconds": 22.8,
+      "crop": null,
+      "sample_sha256": "c2837d64f499725c2872e040dbde2f6954077f2df1981caa9796470813deef36"
+    },
+    {
+      "uid": "UW-051",
+      "paragraph": "c02-p05",
+      "span": [
+        9488,
+        9567
+      ],
+      "path": "~/.cache/narralens-nl012-c2/B1.webm",
+      "sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "offset_seconds": 39.906533333,
+      "crop": null,
+      "sample_sha256": "98fc325cdd7eb69b7e356dd1112e896180d720dcf77f37fb9a2fae1629a59c92"
+    },
+    {
+      "uid": "F0160",
+      "paragraph": "c02-p05",
+      "span": [
+        9567,
+        9676
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "a29f297fe4a955d62ec76a22c0de0e53970922e85f92f395354ff6942d0b17f7"
+    },
+    {
+      "uid": "F0161",
+      "paragraph": "c02-p05",
+      "span": [
+        9676,
+        9726
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "offset_seconds": 19.633333333,
+      "crop": null,
+      "sample_sha256": "7761457ce4ba002bb01b1b241e82610798b6b6ba3669e232e1cbc564bf1b8288"
+    },
+    {
+      "uid": "F0162",
+      "paragraph": "c02-p05",
+      "span": [
+        9726,
+        9807
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4.mp4",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "offset_seconds": 21.3,
+      "crop": null,
+      "sample_sha256": "e11f2761bfb5acc338b01fbc22cd73f7528ace380620133f6a29b1b196056216"
+    },
+    {
+      "uid": "UW-052",
+      "paragraph": "c02-p05",
+      "span": [
+        9870,
+        9940
+      ],
+      "path": "~/.cache/narralens-nl012-c2/B5.webm",
+      "sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "offset_seconds": 36.633333333,
+      "crop": null,
+      "sample_sha256": "65f16f1242ef97f9ae357b7b94422bd0b3249918e97b841eedbbcad0f9772fec"
+    },
+    {
+      "uid": "PORT-SVC-05",
+      "paragraph": "c02-p06",
+      "span": [
+        10578,
+        10732
+      ],
+      "path": "~/.cache/narralens-nl012-public/cork.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "offset_seconds": 104.0,
+      "crop": null,
+      "sample_sha256": "b17e103219ae5e278cbac79db3b6ea14285b7c8ddce97691eae29a0195bb4ea7"
+    },
+    {
+      "uid": "F0142",
+      "paragraph": "c02-p07",
+      "span": [
+        11001,
+        11241
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e.mp4",
+      "sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+      "offset_seconds": 0.0,
+      "crop": null,
+      "sample_sha256": "1c33ebb3287f89fc131b05ca3743845c23922331614ae31cad0b17e79248b0ee"
+    },
+    {
+      "uid": "CUT-3",
+      "paragraph": "c02-p07",
+      "span": [
+        11297,
+        11460
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 50.0,
+      "crop": null,
+      "sample_sha256": "9c1110f35b5fcf080889058c54826be5fc83ff42ba35c09eeb2fd47934e0ef14"
+    },
+    {
+      "uid": "F0144",
+      "paragraph": "c03-p01",
+      "span": [
+        12364,
+        12604
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0.mp4",
+      "sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "8524e9213e6870836a640c17b926ca12395fb0571535c627ba375063747f2167"
+    },
+    {
+      "uid": "TOKYO-09",
+      "paragraph": "c03-p02",
+      "span": [
+        13021,
+        13084
+      ],
+      "path": "~/.cache/narralens-nl012-public/tokyo.webm",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "offset_seconds": 274.0,
+      "crop": null,
+      "sample_sha256": "279c721b57c74fe49c5d772049a6b9f4fef5ce5aae6acfeb31c23a29dbe76650"
+    },
+    {
+      "uid": "CLASS-MILL-00",
+      "paragraph": "c03-p03",
+      "span": [
+        14044,
+        14134
+      ],
+      "path": "~/.cache/narralens-nl012-public/senior.webm",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "offset_seconds": 17.28,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "sample_sha256": "2e9892df46d6d248e9e75f1c1d6fe6496d29d34140a775c99b2dbbfe4736fe6b"
+    },
+    {
+      "uid": "CLASS-MILL-01",
+      "paragraph": "c03-p03",
+      "span": [
+        14273,
+        14380
+      ],
+      "path": "~/.cache/narralens-nl012-public/senior.webm",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "offset_seconds": 22.3,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "sample_sha256": "46ffc02506a01bb76a39c68050d3b806757f0ef10d55058258ca1d5f00dee6c9"
+    },
+    {
+      "uid": "CLASS-MILL-03",
+      "paragraph": "c03-p04",
+      "span": [
+        15795,
+        15870
+      ],
+      "path": "~/.cache/narralens-nl012-public/senior.webm",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "offset_seconds": 51.32,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "sample_sha256": "6299c1813dbbb08f8ed7344744741649d0f0fdecd2b3d1733540b689e9f972a7"
+    },
+    {
+      "uid": "F0087",
+      "paragraph": "c03-p05",
+      "span": [
+        16581,
+        16821
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "0fa7fc62249205e4f9e4c588985b623bb9f6662f13c11bfedfa39741bbf06676"
+    },
+    {
+      "uid": "F0088",
+      "paragraph": "c03-p05",
+      "span": [
+        17301,
+        17412
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d.mp4",
+      "sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "offset_seconds": 32.0,
+      "crop": null,
+      "sample_sha256": "73ece66477e9a6fa7a80bc184ab19e280838cc3dcdb277e0bfd3f134c3112930"
+    },
+    {
+      "uid": "F0145",
+      "paragraph": "c03-p06",
+      "span": [
+        17412,
+        17526
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "offset_seconds": 0.0,
+      "crop": null,
+      "sample_sha256": "22007e24319c050b893cd50f4e3a7006388cfff43f6037a3b0e6f19f37265439"
+    },
+    {
+      "uid": "F0146",
+      "paragraph": "c03-p06",
+      "span": [
+        17526,
+        17652
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "offset_seconds": 3.8,
+      "crop": null,
+      "sample_sha256": "c17ad5fa504d683b45045fb34210f96ba374e41ca18b61014677d68ded988483"
+    },
+    {
+      "uid": "F0147",
+      "paragraph": "c03-p06",
+      "span": [
+        17652,
+        17892
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "01bc8f7d863495b77141e5919af0bbc9fff43e87bc6f64e119e76d44b9e210cd"
+    },
+    {
+      "uid": "F0148",
+      "paragraph": "c03-p06",
+      "span": [
+        18132,
+        18263
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073.mp4",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "offset_seconds": 24.0,
+      "crop": null,
+      "sample_sha256": "ddbebff8764b260d14b35e6e11f1ae187ee820e401424a7420148d31307d30c6"
+    },
+    {
+      "uid": "TOKYO-05",
+      "paragraph": "c03-p07",
+      "span": [
+        18275,
+        18338
+      ],
+      "path": "~/.cache/narralens-nl012-public/tokyo.webm",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "offset_seconds": 296.7,
+      "crop": null,
+      "sample_sha256": "4f81f80b82946d95952fd18488703f18da3adf87759ad03845602440b3bd6869"
+    },
+    {
+      "uid": "CUT-0",
+      "paragraph": "c03-p07",
+      "span": [
+        18338,
+        18651
+      ],
+      "path": "~/.cache/narralens-nl012-public/cork.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "offset_seconds": 67.0,
+      "crop": null,
+      "sample_sha256": "6ca0f26de90c3b294446cdf4d89ee0a3e7d23739bf4995aaccae7f35c53e9979"
+    },
+    {
+      "uid": "CLASS-MILL-18",
+      "paragraph": "c03-p08",
+      "span": [
+        19428,
+        19518
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 18.4,
+      "crop": null,
+      "sample_sha256": "5c4b6c9a0ad09c3be2f7b3c20682f57831428a4cfa0e181c9bead289600c651f"
+    },
+    {
+      "uid": "UW-049",
+      "paragraph": "c03-p08",
+      "span": [
+        19518,
+        19777
+      ],
+      "path": "~/.cache/narralens-nl012-public/grocery.webm",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "offset_seconds": 13.0,
+      "crop": null,
+      "sample_sha256": "e1f9c4ce2b8982ad696cae6409d6d4ec9352167d8a638b5ab88e7e3808af9550"
+    },
+    {
+      "uid": "CLASS-MILL-04",
+      "paragraph": "c03-p08",
+      "span": [
+        19777,
+        19870
+      ],
+      "path": "~/.cache/narralens-nl012-public/senior.webm",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "offset_seconds": 90.25,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "sample_sha256": "31c35b8e53a42191fe63b1208624cedacd1c209f8af60a61b24b1a1b6f9d4621"
+    },
+    {
+      "uid": "F0150",
+      "paragraph": "c04-p01",
+      "span": [
+        20111,
+        20281
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "dbd6497cd49cc033465ccfb9d17507f23d314b4994102297306375402434bb82"
+    },
+    {
+      "uid": "F0151",
+      "paragraph": "c04-p01",
+      "span": [
+        20281,
+        20351
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86.mp4",
+      "sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "offset_seconds": 13.666666667,
+      "crop": null,
+      "sample_sha256": "f507b29e7a445f7e8b1998140cd66b3614b7a6009163b69e3ca8dda2ab209b8d"
+    },
+    {
+      "uid": "F0154",
+      "paragraph": "c04-p02",
+      "span": [
+        21230,
+        21470
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786.mp4",
+      "sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "20d6ab16b75f7dd044f0f47277731859257ca11c8e33d4ed963440b6de6592a7"
+    },
+    {
+      "uid": "CLASS-MILL-06",
+      "paragraph": "c04-p02",
+      "span": [
+        21578,
+        21655
+      ],
+      "path": "~/.cache/narralens-nl012-public/senior.webm",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "offset_seconds": 59.25,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "sample_sha256": "7697f03e6b0e3aad38d5ded5c5bed997d5f57f1b227df15688a38f5acb39b126"
+    },
+    {
+      "uid": "PORT-SVC-14",
+      "paragraph": "c04-p03",
+      "span": [
+        21805,
+        21861
+      ],
+      "path": "~/.cache/narralens-nl012-public/clinic.webm",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "offset_seconds": 152.5,
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "sample_sha256": "a4e8055474f796b7327a871bdf1715707bf1d4a2df7182f0f20b0c05539ef16b"
+    },
+    {
+      "uid": "F0089",
+      "paragraph": "c04-p04",
+      "span": [
+        23264,
+        23504
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c.mp4",
+      "sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "ea166e5dd79c73ab214a4ca828e01e0b3b22c65dd0f63bb5db2939aa29cf03c3"
+    },
+    {
+      "uid": "UW-050",
+      "paragraph": "c04-p05",
+      "span": [
+        23965,
+        24311
+      ],
+      "path": "~/.cache/narralens-nl012-public/grocery.webm",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "offset_seconds": 97.0,
+      "crop": null,
+      "sample_sha256": "dc27eb98a8b038fc26b20be2c3a215ef5c374c568859a2608bb24565be98ee33"
+    },
+    {
+      "uid": "CLASS-MILL-12",
+      "paragraph": "c04-p06",
+      "span": [
+        24816,
+        24906
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 6.0,
+      "crop": null,
+      "sample_sha256": "53c7010345f983a25a8b5d45e2cf62ec4dcf65e36e9cbb803d487d37a9307880"
+    },
+    {
+      "uid": "PORT-SVC-10",
+      "paragraph": "c04-p06",
+      "span": [
+        24906,
+        24953
+      ],
+      "path": "~/.cache/narralens-nl012-public/clinic.webm",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "offset_seconds": 109.7,
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "sample_sha256": "de907b67063550b0be0267459933eef020a6bcd4c5b15d4cba35a7d5fadf63af"
+    },
+    {
+      "uid": "CLASS-MILL-17",
+      "paragraph": "c04-p06",
+      "span": [
+        25015,
+        25253
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 27.0,
+      "crop": null,
+      "sample_sha256": "75a5a7004d23abc2dbff0ee617a59e903b3430a1c6988e270737d1688a51389a"
+    },
+    {
+      "uid": "F0165",
+      "paragraph": "c05-p01",
+      "span": [
+        25595,
+        25835
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "offset_seconds": 0.0,
+      "crop": null,
+      "sample_sha256": "bde886458e457faa382426681968e219aaf934c5eba02c3d381d6d6000d7f17c"
+    },
+    {
+      "uid": "F0166",
+      "paragraph": "c05-p01",
+      "span": [
+        26075,
+        26315
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a.mp4",
+      "sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "775d3acb95c0cc797f4accfdbd27f17efe15473ed608e757a02911b06c9d7198"
+    },
+    {
+      "uid": "CLASS-MILL-19",
+      "paragraph": "c05-p02",
+      "span": [
+        26815,
+        27124
+      ],
+      "path": "~/.cache/narralens-nl012-public/cnc.webm",
+      "sha256": "f3834fcb5fcd93d0f359620117ee00a7791f155abcf568f9f7ef5cbe9811d9eb",
+      "offset_seconds": 106.0,
+      "crop": [
+        42,
+        0,
+        768,
+        432
+      ],
+      "sample_sha256": "4bc06bbda82144b107ba3e2d371608d99376036bb049089475a2b2bfe7dbe29a"
+    },
+    {
+      "uid": "CLASS-MILL-14",
+      "paragraph": "c05-p02",
+      "span": [
+        27124,
+        27477
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 64.0,
+      "crop": null,
+      "sample_sha256": "1e4daddfc2b64c46c9ace8344b3bc7ae7b0aa2864f8190cb5908a97b552108df"
+    },
+    {
+      "uid": "F0167",
+      "paragraph": "c05-p03",
+      "span": [
+        27477,
+        27717
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "offset_seconds": 0.0,
+      "crop": null,
+      "sample_sha256": "a02606af310e1ffc74345b234ed2284e903004f6c74f0dd9836116398a54b17c"
+    },
+    {
+      "uid": "F0168",
+      "paragraph": "c05-p03",
+      "span": [
+        27957,
+        28197
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078.mp4",
+      "sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "4bada01ddd8ce029af2d9e71fc008c0d9fc5ca6c681a976df11dc71b40df2775"
+    },
+    {
+      "uid": "F0169",
+      "paragraph": "c05-p04",
+      "span": [
+        28392,
+        28632
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "offset_seconds": 0.0,
+      "crop": null,
+      "sample_sha256": "a6bc81ba12d6081039f83bf80d1af7a1a2a7baabdcf2714d966f56efbaa7024f"
+    },
+    {
+      "uid": "F0090",
+      "paragraph": "c05-p04",
+      "span": [
+        28632,
+        28827
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "ac6d826c279743795b670ae4815de084f4dfc4a6b05b18a8909a3e608b167cbc"
+    },
+    {
+      "uid": "F0091",
+      "paragraph": "c05-p04",
+      "span": [
+        28827,
+        28872
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c.mp4",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "offset_seconds": 14.5,
+      "crop": null,
+      "sample_sha256": "e13c86bc89a5d3f050e3873b930c6f1b37b04980679ab1775c3356cccdd48cff"
+    },
+    {
+      "uid": "F0139",
+      "paragraph": "c05-p05",
+      "span": [
+        29496,
+        29623
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "offset_seconds": 3.766666667,
+      "crop": null,
+      "sample_sha256": "7bea755d5ae27788935b5026a958dc7afd7aec4f638daf44497841917bf28e85"
+    },
+    {
+      "uid": "F0139",
+      "paragraph": "c05-p05",
+      "span": [
+        29863,
+        30081
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061.mp4",
+      "sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "937073c9008f997ed0606f874284009e642686dac331c839a6c5e71d7f76611a"
+    },
+    {
+      "uid": "F0173",
+      "paragraph": "c05-p06",
+      "span": [
+        30246,
+        30302
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "offset_seconds": 1.8,
+      "crop": null,
+      "sample_sha256": "6ab4315e5de7539933656bfb490647a14fdd1427a2acb055358f9a74a09fedc5"
+    },
+    {
+      "uid": "F0174",
+      "paragraph": "c05-p06",
+      "span": [
+        30302,
+        30432
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "offset_seconds": 3.666666667,
+      "crop": null,
+      "sample_sha256": "0a33cfcb6a3421cd55078b8d70e1f07e1a1d057ef38acd106ab5f75cab79bb9e"
+    },
+    {
+      "uid": "F0175",
+      "paragraph": "c05-p06",
+      "span": [
+        30672,
+        30781
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "6279e740e95233f509d467a58bed0d3b5afda1ce48293c89f7b938d66f952141"
+    },
+    {
+      "uid": "F0176",
+      "paragraph": "c05-p06",
+      "span": [
+        30781,
+        30912
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a.mp4",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "offset_seconds": 19.633333333,
+      "crop": null,
+      "sample_sha256": "c4ec5112b2a24577314196c059cca74b9801a1495f84222b84dd95c09f49de3b"
+    },
+    {
+      "uid": "F0215",
+      "paragraph": "c05-p07",
+      "span": [
+        31246,
+        31486
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0.mp4",
+      "sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "1dd01836a5ccd1fa5958bd2902088cb46267933a2958d2928409119950b9ada2"
+    },
+    {
+      "uid": "UW-043",
+      "paragraph": "c06-p01",
+      "span": [
+        31731,
+        32048
+      ],
+      "path": "~/.cache/narralens-nl012-public/1.webm",
+      "sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+      "offset_seconds": 0.5,
+      "crop": null,
+      "sample_sha256": "07c0fdec54121d31af56fc1bc0b51652c6089180303b29e38bef2dfda5fb8b72"
+    },
+    {
+      "uid": "UW-044",
+      "paragraph": "c06-p01",
+      "span": [
+        32048,
+        32550
+      ],
+      "path": "~/.cache/narralens-nl012-public/port-review.webm",
+      "sha256": "7098e3266614d143628c1a525637010a77947f4088f7330fb055a1b032676857",
+      "offset_seconds": 5.005,
+      "crop": null,
+      "sample_sha256": "7ff4e54ef409285247f18365b9cc213a588b486ac55998e50f3a85241155ebba"
+    },
+    {
+      "uid": "UW-045",
+      "paragraph": "c06-p01",
+      "span": [
+        32550,
+        32718
+      ],
+      "path": "~/.cache/narralens-nl012-public/2.webm",
+      "sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+      "offset_seconds": 0.207,
+      "crop": null,
+      "sample_sha256": "4354b758a9ba3e1eca8a6492a505a8acd62fa9f472bffbe293e0ce17a8a9ebc5"
+    },
+    {
+      "uid": "PORT-SVC-00",
+      "paragraph": "c06-p02",
+      "span": [
+        32751,
+        32939
+      ],
+      "path": "~/.cache/narralens-nl012-public/cork.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "offset_seconds": 2.0,
+      "crop": null,
+      "sample_sha256": "089be9032c25239905cc5b91ddbad37b42a3ce0ceec85eed91d503c343db1325"
+    },
+    {
+      "uid": "PORT-SVC-16",
+      "paragraph": "c06-p02",
+      "span": [
+        32939,
+        33039
+      ],
+      "path": "~/.cache/narralens-nl012-public/rauma.webm",
+      "sha256": "07deaaca774db2d63c4f5af7214a7549773bffdc5ee8ada01100359bc4fa3f4f",
+      "offset_seconds": 132.0,
+      "crop": null,
+      "sample_sha256": "d9540286e686434e151acd2d0f3a5cdf42280c978a8d15bb5fb5409fda769d9d"
+    },
+    {
+      "uid": "PORT-SVC-02",
+      "paragraph": "c06-p03",
+      "span": [
+        34114,
+        34299
+      ],
+      "path": "~/.cache/narralens-nl012-public/cork.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "offset_seconds": 16.0,
+      "crop": null,
+      "sample_sha256": "573452d88c1bfeff17b70638cab50faa6a790e67c8f0cdf416782c073c2533db"
+    },
+    {
+      "uid": "TOKYO-17",
+      "paragraph": "c06-p04",
+      "span": [
+        34901,
+        34982
+      ],
+      "path": "~/.cache/narralens-nl012-public/tokyo.webm",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "offset_seconds": 114.8,
+      "crop": null,
+      "sample_sha256": "c5733f8ecf9665f97bcc3a60096533e0f56ee2f36c22f4028301b52656375c0d"
+    },
+    {
+      "uid": "PORT-SVC-03",
+      "paragraph": "c06-p05",
+      "span": [
+        35464,
+        35629
+      ],
+      "path": "~/.cache/narralens-nl012-public/cork.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "offset_seconds": 42.0,
+      "crop": null,
+      "sample_sha256": "9d3fb074c9f4c80231473c416fb07c5b8918280b9df4b48a065c645a5035bd8b"
+    },
+    {
+      "uid": "F0220",
+      "paragraph": "c06-p06",
+      "span": [
+        36488,
+        36728
+      ],
+      "path": "~/.local/state/narralens-v1-personal-film-001/local-assets/objects/4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb.mp4",
+      "sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "offset_seconds": 8.0,
+      "crop": null,
+      "sample_sha256": "a29a54a8beea50c170ae87c54d5906357f7f4ce420ea74158394082ea8069250"
+    },
+    {
+      "uid": "CLASS-MILL-15",
+      "paragraph": "c06-p07",
+      "span": [
+        37267,
+        37349
+      ],
+      "path": "~/.cache/narralens-nl012-public/nasa.webm",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "offset_seconds": 83.2,
+      "crop": null,
+      "sample_sha256": "d4fb819fce8bbb9a953495007df9fae47cd84d93b6bd78a5a72d2faadaa421a9"
+    },
+    {
+      "uid": "UW-046",
+      "paragraph": "c06-p08",
+      "span": [
+        38389,
+        38487
+      ],
+      "path": "~/.cache/narralens-nl012-public/workshop.webm",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "offset_seconds": 183.0,
+      "crop": [
+        106,
+        72,
+        640,
+        360
+      ],
+      "sample_sha256": "ca05636dcd51eb0e53d5fc460cd32c9f6f123879726d0efcc2bb827be4ca3783"
+    },
+    {
+      "uid": "UW-047",
+      "paragraph": "c06-p08",
+      "span": [
+        38487,
+        38675
+      ],
+      "path": "~/.cache/narralens-nl012-public/workshop.webm",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "offset_seconds": 137.0,
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "sample_sha256": "020bb48aaefb5bbbd8a7ae35ff7d9666899c57fcb616ef97e3aa5800a2015c34"
+    },
+    {
+      "uid": "CUT-1",
+      "paragraph": "c06-p08",
+      "span": [
+        38714,
+        38813
+      ],
+      "path": "~/.cache/narralens-nl012-public/cork.webm",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "offset_seconds": 79.0,
+      "crop": null,
+      "sample_sha256": "21aef251a8578f9fb708f64e7b54a03fd21569b35c8da1b2ab717fcc7d131ff8"
+    },
+    {
+      "uid": "CUT-2",
+      "paragraph": "c06-p08",
+      "span": [
+        38813,
+        38897
+      ],
+      "path": "~/.cache/narralens-nl012-public/grocery.webm",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "offset_seconds": 79.0,
+      "crop": null,
+      "sample_sha256": "054bfa7534d372a420d096bcdb8e05564757e9e61e87c9b0a6e8346ab530b54e"
+    }
+  ],
+  "base": "f6a24e51",
+  "time": "2026-12-15T23:32:00+08:00",
+  "reacquired_for_comparison": {
+    "orig_0": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Industrial_production_in_a_chocolate_factory.webm",
+      "sha256": "18df0fceed8ca408d30f94e45f8d4558d7f9142f71e2d5a61e810eb6befa62c1",
+      "bytes": 14875792,
+      "page": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 640,
+            "height": 360,
+            "r_frame_rate": "30000/1001"
+          }
+        ],
+        "format": {
+          "duration": "145.767000"
+        }
+      },
+      "cuts": [
+        38.3,
+        40.0333,
+        52.2667,
+        104.567,
+        111.333,
+        116.367
+      ]
+    },
+    "orig_1": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Baxter_full.webm",
+      "sha256": "4480a883ddcd9ef91c8302f63ab86fad4e667950f06243415ac0927380fbbe78",
+      "bytes": 18124521,
+      "page": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "25/1"
+          }
+        ],
+        "format": {
+          "duration": "112.513000"
+        }
+      },
+      "cuts": []
+    },
+    "orig_12": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Shipyard%2C_Tolkamer_0020.webm",
+      "sha256": "ec9296960e6cd36558ff1146b609b89b0d1c7d02e07232575b56ec889719e87e",
+      "bytes": 8696431,
+      "page": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 3840,
+            "height": 2160,
+            "r_frame_rate": "89/3"
+          }
+        ],
+        "format": {
+          "duration": "24.681000"
+        }
+      },
+      "cuts": []
+    }
+  },
+  "comparison_note": "原片单线程 fps=30,scale=320:-2,scdet=t=8。机械臂和船厂未检出明显切换，生产线检出六处，仅作抽查线索，不按源时长追加镜数。"
+}

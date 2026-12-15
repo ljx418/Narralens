@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-012 · 合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。补查完整切点、来源与语义。",
+  "current_task": "NL-012 · 合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。先补第三章 8 镜及无图解空档，按实际取窗和来源页核对切点与语义。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
@@ -14,7 +14,7 @@
   "implementation_head": "0f72ffa0676be482e1d107042008b5922c33fe40",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "NL-012 · 合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。补查完整切点、来源与语义。",
+  "next_gate": "NL-012 · 合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。先补第三章 8 镜及无图解空档，按实际取窗和来源页核对切点与语义。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,7 +76,7 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL011_R6_H5_LIMITED_NL012_COVERAGE_GAP",
-  "current_work_package": "NL-012 · 合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。补查完整切点、来源与语义。",
+  "current_work_package": "NL-012 · 合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。先补第三章 8 镜及无图解空档，按实际取窗和来源页核对切点与语义。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "复用既有片源补 4 镜，83 窗跨编号比较 3,399 组，首中尾三帧完全相同 0 组。80 个候选编号，相近机位暂扣 9 镜，按 71/103 估算，规划补 32 镜。未正式采用。已排 13,406 / 39,095 帧。43 段均有候选，余 25,689 帧，其中 20,991 帧有图解，4,698 帧无图解。隔离复用和恢复快照不同，保留同片实测。前 79 窗中 64 个编号对应 67 窗需补证，按 17 个来源页核查。另 4 窗沿用原来源，均未正式采用。",
+  "current_work": "复用既有片源补 4 镜，83 窗跨编号比较 3,399 组，首中尾三帧完全相同 0 组。80 个候选编号，相近机位暂扣 9 镜，按 71/103 估算，规划补 32 镜。未正式采用。已排 13,406 / 39,095 帧。43 段均有候选，余 25,689 帧，其中 20,991 帧有图解，4,698 帧无图解。隔离复用和恢复快照不同，保留同片实测。已核查 21 个来源页，39 个文件对应 83 窗的首中尾全部复现。未正式采用。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-15T23:23:24+08:00",
-  "current_turn_scope": "复用既有片源补 4 镜，83 窗跨编号比较 3,399 组，首中尾三帧完全相同 0 组。80 个候选编号，相近机位暂扣 9 镜，按 71/103 估算，规划补 32 镜。未正式采用。合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。补查完整切点、来源与语义。前 79 窗中 64 个编号对应 67 窗需补证，按 17 个来源页核查。另 4 窗沿用原来源，均未正式采用。",
+  "updated_at": "2026-12-15T23:32:00+08:00",
+  "current_turn_scope": "复用既有片源补 4 镜，83 窗跨编号比较 3,399 组，首中尾三帧完全相同 0 组。80 个候选编号，相近机位暂扣 9 镜，按 71/103 估算，规划补 32 镜。未正式采用。合并相近机位按首次出现归章，逐章补 6、4、8、6、3、5 镜。优先补无图解长空档，纽约航拍待核原授权，未计入。先补第三章 8 镜及无图解空档，按实际取窗和来源页核对切点与语义。已核查 21 个来源页，39 个文件对应 83 窗的首中尾全部复现。未正式采用。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -244,9 +244,9 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "复用既有片源补 4 镜，83 窗跨编号比较 3,399 组，首中尾三帧完全相同 0 组。",
-    "source": "a01ba3b5",
-    "freeze": "docs/execution/nl-012-long-film-performance/V2_CACHED_TAKES.json",
+    "observation": "已核查 21 个来源页，39 个文件对应 83 窗的首中尾全部复现。未正式采用。",
+    "source": "f6a24e51",
+    "freeze": "docs/execution/nl-012-long-film-performance/V2_BOUND_WINDOWS.json",
     "run": "run_3ebef0e3f36e",
     "receipts": {
       "r": {
@@ -532,13 +532,14 @@
       "ctx_0899ecacef33",
       "ctx_50109ad3d4d8",
       "ctx_1756e213607b",
-      "ctx_28a296aca768"
+      "ctx_28a296aca768",
+      "ctx_48cabdee72ce"
     ],
     "active_dispatch": null,
     "task": null,
     "terminal": null,
-    "implementation_base": "a01ba3b5",
-    "observed_at": "2026-12-15T23:23:24+08:00",
+    "implementation_base": "f6a24e51",
+    "observed_at": "2026-12-15T23:32:00+08:00",
     "material_dispatch": null,
     "material_stop": {
       "dispatch": "ctx_7bfe88010070",
@@ -598,10 +599,10 @@
   "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
   "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md",
   "previous_task_receipt": {
-    "dispatch": "ctx_28a296aca768",
-    "message": "msg_08d9f0dfa13d",
-    "outcome": "前 79 窗中 64 个编号对应 67 窗需补证，按 17 个来源页核查。另 4 窗沿用原来源，均未正式采用。",
-    "receipt": "docs/execution/nl-012-long-film-performance/V2_RIGHTS_ROLLUP.json"
+    "dispatch": "ctx_48cabdee72ce",
+    "message": "msg_5169a21cac37",
+    "outcome": "ClaudeCode 定位装配脚本，MAIN 更正对象库、时基与最终渲染路径。",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_ASSEMBLY_PATH.md"
   },
   "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
   "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",

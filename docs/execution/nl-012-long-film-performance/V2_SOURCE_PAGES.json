@@ -1,0 +1,507 @@
+{
+  "base": "f6a24e51",
+  "observed": "2026-12-15T23:26:36+08:00",
+  "inputs": {
+    "V2_RIGHTS_ROLLUP.json": "96b7d377e682fa657fcc3554553a9f1997fab5a4b8b411f3fec6477a3cd55fc9",
+    "V2_CACHED_TAKES.json": "8c60109194d8c715e8b981f5e4e74b8551a6f05761cac0a28ebb3cc04ed96c44"
+  },
+  "scope": "按原清单 URL 与 Commons canonical 解码后逐项匹配，读取版本、署名、许可标记与原始来源链接。83 个排入窗，80 个编号，21 页。17 个缺项页和 4 个原有完整页均重新读取。历史快照不覆盖。",
+  "limits": "页面标记仅作来源线索。公有领域条目保留标记及版本页，不虚构许可合同。USDA 两项独立检查 Flickr 标记，未改变 Commons 审核状态。保留完整署名、截取、裁切、静音、转帧说明及相同方式共享要求。原始字节缺失、内容适配、独立机位及采用决定另核。未授权发布。",
+  "pages": [
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "revision": "1030880552",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1030880552",
+      "html_sha256": "c62011567b902a331ac436bbe13f1c0e60b5e40cadd3cfe95c933de6d2545eb8",
+      "credit": "Brigitte Norman",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=Dus7E9dn9z8",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=Dus7E9dn9z8"
+      ],
+      "bot_only_notice": true,
+      "pending_review_notice": false,
+      "uids": [
+        "F0134",
+        "F0135",
+        "F0137",
+        "F0139",
+        "F0141",
+        "F0142",
+        "F0144",
+        "F0145",
+        "F0146",
+        "F0147",
+        "F0148",
+        "F0150",
+        "F0151",
+        "F0154"
+      ],
+      "placements": 17,
+      "frames": 3068
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "revision": "1067943536",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1067943536",
+      "html_sha256": "74c9193a471e62667d515f26cf98fed38e3d791ed2898f34f42384198feb2359",
+      "credit": "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G.",
+      "mark": "CC BY 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/4.0"
+      ],
+      "upstream_links": [
+        "https://doi.org/10.5518/110"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "F0083",
+        "F0084",
+        "F0085",
+        "F0086",
+        "F0087",
+        "F0088",
+        "F0089",
+        "F0090",
+        "F0091"
+      ],
+      "placements": 9,
+      "frames": 1551
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Machining_NICER%E2%80%99s_Patches_(SVS14610_-_Machine_Shop_B-roll_Part_2_Slow_Motion).webm",
+      "revision": "1065550286",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1065550286",
+      "html_sha256": "d4502c9a9f6781e9bb4251de8f4b2b9c2c691a29a28bdaab524585536b5b983a",
+      "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Scott Wiessinger, University of Maryland College Park/Jeanette Kazmierczak, ADNET Systems, Inc./Aaron E. Lepsch",
+      "mark": "Public domain",
+      "license_links": [],
+      "upstream_links": [
+        "https://svs.gsfc.nasa.gov/14610"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "CLASS-MILL-08",
+        "CLASS-MILL-09",
+        "CLASS-MILL-10",
+        "CLASS-MILL-11",
+        "CLASS-MILL-12",
+        "CLASS-MILL-14",
+        "CLASS-MILL-15",
+        "CLASS-MILL-17",
+        "CLASS-MILL-18",
+        "CUT-3"
+      ],
+      "placements": 10,
+      "frames": 1495
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "revision": "1288704741",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1288704741",
+      "html_sha256": "52e1173ebd9744f1c254d09fd8e7bc8c1249d45ff34cb69704618d3b41865ce9",
+      "credit": "Reagan Library",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=0piA1PShJMo",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=0piA1PShJMo"
+      ],
+      "bot_only_notice": true,
+      "pending_review_notice": false,
+      "uids": [
+        "F0165",
+        "F0166",
+        "F0167",
+        "F0168",
+        "F0169",
+        "F0173",
+        "F0174",
+        "F0175",
+        "F0176"
+      ],
+      "placements": 9,
+      "frames": 1626
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3A2020%E5%B9%B412%E6%9C%881%E6%97%A5_%E7%A4%BE%E5%8C%BA%E9%87%8C%E7%9A%84%E6%99%BA%E8%83%BD%E6%89%8B%E6%9C%BA%E8%AF%BE%E5%A0%82%EF%BC%9A%E2%80%9C%E7%AD%89%E4%B8%80%E7%AD%89%E2%80%9D%E8%80%81%E5%B9%B4%E4%BA%BA%E8%B7%A8%E8%B6%8A%E2%80%9C%E6%95%B0%E5%AD%97%E9%B8%BF%E6%B2%9F%E2%80%9D.webm",
+      "revision": "1031598598",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1031598598",
+      "html_sha256": "8b058b1ac1bd71fdf7b82bdf7b8cfb6b7f104f9a6912419508cb1a17a319c02f",
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=7gVOnvuk0iA",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=7gVOnvuk0iA"
+      ],
+      "bot_only_notice": true,
+      "pending_review_notice": false,
+      "uids": [
+        "CLASS-MILL-00",
+        "CLASS-MILL-01",
+        "CLASS-MILL-03",
+        "CLASS-MILL-04",
+        "CLASS-MILL-06"
+      ],
+      "placements": 5,
+      "frames": 442
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+      "revision": "1245071897",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1245071897",
+      "html_sha256": "4bcf6844b3ff19d7385e905c2229ffbca4a2143209f60ad4f2e9a3915a1853ff",
+      "credit": "U.S. Army video by Sgt. 1st Class Tanisha Karn",
+      "mark": "Public domain",
+      "license_links": [],
+      "upstream_links": [
+        "https://www.dvidshub.net/video/997759"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "F0160",
+        "F0161",
+        "F0162",
+        "F0163"
+      ],
+      "placements": 4,
+      "frames": 382
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+      "revision": "1023505035",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1023505035",
+      "html_sha256": "39661760d6ef9a3ca4ec7fdd1a53020afc772f417aca64c0cd24005f31e99c5f",
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=dOGRhtjyr-Y",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=dOGRhtjyr-Y"
+      ],
+      "bot_only_notice": true,
+      "pending_review_notice": false,
+      "uids": [
+        "UW-046",
+        "UW-047",
+        "UW-048"
+      ],
+      "placements": 3,
+      "frames": 346
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+      "revision": "1183718951",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1183718951",
+      "html_sha256": "0ce00ebd3473a57e0574a502daf48c27fd54e1c6aea2067dfcc130a94e61eea5",
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "license_links": [],
+      "upstream_links": [
+        "https://www.flickr.com/photos/usdagov/13083756734"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": true,
+      "uids": [
+        "CUT-2",
+        "UW-049",
+        "UW-050"
+      ],
+      "placements": 3,
+      "frames": 689,
+      "original": {
+        "url": "https://www.flickr.com/photos/usdagov/13083756734",
+        "html_sha256": "c81c079df93653d5045710a250c46720d1b7283b15f80daab75c9bcc031e3258",
+        "owner": "U.S. Department of Agriculture",
+        "mark": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AShibuya_crossing_time-lapse_2019-01-05.webm",
+      "revision": "1129733074",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1129733074",
+      "html_sha256": "bd96f6a896ba08733f015fd5ca6f7305701835031579fba3c45bc60987d0bf5e",
+      "credit": "Asanagi",
+      "mark": "CC0",
+      "license_links": [
+        "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      ],
+      "upstream_links": [],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "UW-042"
+      ],
+      "placements": 1,
+      "frames": 213
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Broll-_US,_Kenya_maintenance_teams_conduct_vehicle_recovery,_sustainment_training_during_Justified_Accord_2026_(998691).webm",
+      "revision": "1248597344",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1248597344",
+      "html_sha256": "4a2aae38fdb5ccd15cf8125e226753a21f6b23c44ef9201443c8039d8dc6b042",
+      "credit": "U.S. Army video by Staff Sgt. Raquel Birk",
+      "mark": "Public domain",
+      "license_links": [],
+      "upstream_links": [
+        "https://www.dvidshub.net/video/998691"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "UW-051"
+      ],
+      "placements": 1,
+      "frames": 79
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Secretary_of_the_Army_tours_Powidz_APS-2_worksite_in_Poland_on_first_visit_to_Europe_(958544).webm",
+      "revision": "1245429884",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1245429884",
+      "html_sha256": "95c83f9df5afa68601d680ffe02a9d2fe0483e724d1d292905178a9b8d732a69",
+      "credit": "U.S. Army 405TH-AFSB by [null Courtesy]",
+      "mark": "Public domain",
+      "license_links": [],
+      "upstream_links": [
+        "https://www.dvidshub.net/video/958544"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "UW-052"
+      ],
+      "placements": 1,
+      "frames": 70
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AEGU-Metall_CNC-Fr%C3%A4sen_Aluminium.webm",
+      "revision": "1220532031",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1220532031",
+      "html_sha256": "2879b6a055fcc98201543229966b37d93715d042c9365e575e2330fd2502528f",
+      "credit": "EGU-Metall",
+      "mark": "CC BY-SA 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/3.0"
+      ],
+      "upstream_links": [],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "CLASS-MILL-19"
+      ],
+      "placements": 1,
+      "frames": 309
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+      "revision": "1247338492",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1247338492",
+      "html_sha256": "b8a3f506363e27aeebe107adba75a6eef192b1e3bfa1691ce69497acde4430e0",
+      "credit": "Quahadi Añtó 08:41, 13 April 2020 (UTC)",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0"
+      ],
+      "upstream_links": [],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "F0215"
+      ],
+      "placements": 1,
+      "frames": 240
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3ACongested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+      "revision": "1228740501",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1228740501",
+      "html_sha256": "f5bd0a3a077de91a9e665e6fc08ee1a879482617e8adc2bbb037636d40d9e479",
+      "credit": "AlphaBeta135",
+      "mark": "CC BY 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/4.0"
+      ],
+      "upstream_links": [],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "UW-043"
+      ],
+      "placements": 1,
+      "frames": 317
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0052-CLIP.webm",
+      "revision": "1235209367",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1235209367",
+      "html_sha256": "d55502edfd7ace46b21524c3318156d5ca956b021028c634949a352cbe12e5c4",
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "license_links": [],
+      "upstream_links": [
+        "https://www.flickr.com/photos/usdagov/50700620896"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": true,
+      "uids": [
+        "UW-044"
+      ],
+      "placements": 1,
+      "frames": 502,
+      "original": {
+        "url": "https://www.flickr.com/photos/usdagov/50700620896",
+        "html_sha256": "929901b58db2f4c663badb4c3bea061563af0538e61058240a46b3211e13ef31",
+        "owner": "U.S. Department of Agriculture",
+        "mark": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AVegetable_Market_%28Amman%29.webm",
+      "revision": "1185244860",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1185244860",
+      "html_sha256": "4a9d6416c0517c837d88855b714351450e7bd82e6a44ce5257148b1b44a15ab7",
+      "credit": "Виктор Пинчук",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0"
+      ],
+      "upstream_links": [],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "UW-045"
+      ],
+      "placements": 1,
+      "frames": 168
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "revision": "1000066968",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1000066968",
+      "html_sha256": "772f192dbc27f1f371b7bd7db01b3ef8de5bc1d74fa19ff5a6d31d5225b81a14",
+      "credit": "no_kids_for_dads",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=PTOX66T6zS0",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=PTOX66T6zS0"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "F0220"
+      ],
+      "placements": 1,
+      "frames": 240
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AFirst_nights_in_Tokyo.webm",
+      "revision": "1253560469",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1253560469",
+      "html_sha256": "9f4fe32351af413dbc138b0a99393fd7c89e309564862093ce03e03bfebda385",
+      "credit": "Guillaume J. Lauzier",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "TOKYO-00",
+        "TOKYO-03",
+        "TOKYO-05",
+        "TOKYO-09",
+        "TOKYO-17"
+      ],
+      "placements": 5,
+      "frames": 362
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm",
+      "revision": "1034692779",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1034692779",
+      "html_sha256": "c524ad2bfa788a31cf6bc00fcf79e01be511ff41b4fb8878dc4a53e21d14a8cf",
+      "credit": "FILMING CORK",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=vaOQ52TqWUg",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=vaOQ52TqWUg"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": true,
+      "uids": [
+        "CUT-0",
+        "CUT-1",
+        "PORT-SVC-00",
+        "PORT-SVC-02",
+        "PORT-SVC-03",
+        "PORT-SVC-05"
+      ],
+      "placements": 6,
+      "frames": 1104
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Container_reach_stacker,_Port_of_Rauma.webm",
+      "revision": "1313262119",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1313262119",
+      "html_sha256": "752c266a6a8b9f0551f882faba8e78162f74df7379edee0a8c0cc6c77ec03107",
+      "credit": "Work With Sounds / Sound recordist: Teemu Ahola. Video recordist: Leena Ahonen",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=4pxwj5LCBkc"
+      ],
+      "bot_only_notice": false,
+      "pending_review_notice": false,
+      "uids": [
+        "PORT-SVC-16"
+      ],
+      "placements": 1,
+      "frames": 100
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+      "revision": "1302847086",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1302847086",
+      "html_sha256": "654410db30ecf1e98fd8ccccd8ae555e7d29d808c5c3a0351b2c0c456d11a863",
+      "credit": "agencianapse",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "upstream_links": [
+        "https://www.youtube.com/watch?v=7j-83Nydb00",
+        "https://web.archive.org/web/*/https://www.youtube.com/watch?v=7j-83Nydb00"
+      ],
+      "bot_only_notice": true,
+      "pending_review_notice": false,
+      "uids": [
+        "PORT-SVC-10",
+        "PORT-SVC-14"
+      ],
+      "placements": 2,
+      "frames": 103
+    }
+  ]
+}
