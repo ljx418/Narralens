@@ -1,0 +1,3529 @@
+{
+  "time": "2026-12-16T00:01:18+08:00",
+  "inputs": {
+    "V2_SOURCE_PAGES.json": "c13902a2599f2ab3ceefa97c7b55bed9b22e5aac23ec0ff2e996cf701d9b56d4",
+    "V2_ADDITIONAL_WINDOWS.json": "5c5428487bd279b90b123d9178159272457aa0ba744a074cd7e83fd3939b42a3",
+    "V2_RECONCILED_WINDOWS.json": "566915588186b9936cf06139db950c8dcabf47d9faf4a241c55270f81cc48f18",
+    "V2_RECONCILED_CHECK.json": "4db3bfa917316dacc3a6b8f84cc1dcf6cd04bd39487cf2ced98d3320fa7b4ac2",
+    "V2_POOL_SCREEN.json": "af8e7f943e695a66c7f29a6b2d9bcb75c8996d652b8532c146efe7fff5383fae"
+  },
+  "scope": "仅本地候选。pages 取自既有版本页记录，沿用原许可与限制，不授予发布权。追加窗与来源文件逐摘要匹配，未借旧文件证明新片源。全部静音、裁切或截取、转 30 fps。page_index 与分组成员从 0 起。复用列为全片起帧、帧长、实际源偏移秒。",
+  "pages": [
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Industrial_production_in_a_chocolate_factory.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1030880552",
+      "revision": "1030880552",
+      "credit": "Brigitte Norman",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": true
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1067943536",
+      "revision": "1067943536",
+      "credit": "Alomari, Muhannad and Hogg, David C. and Cohn, Anthony G.",
+      "mark": "CC BY 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/4.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Machining_NICER%E2%80%99s_Patches_(SVS14610_-_Machine_Shop_B-roll_Part_2_Slow_Motion).webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1065550286",
+      "revision": "1065550286",
+      "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Scott Wiessinger, University of Maryland College Park/Jeanette Kazmierczak, ADNET Systems, Inc./Aaron E. Lepsch",
+      "mark": "Public domain",
+      "license_links": [],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:President_Reagan_and_Mikhail_Gorbachev_at_the_Soviet_Mission_in_Geneva_on_November_19,_1985.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1288704741",
+      "revision": "1288704741",
+      "credit": "Reagan Library",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": true
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3A2020%E5%B9%B412%E6%9C%881%E6%97%A5_%E7%A4%BE%E5%8C%BA%E9%87%8C%E7%9A%84%E6%99%BA%E8%83%BD%E6%89%8B%E6%9C%BA%E8%AF%BE%E5%A0%82%EF%BC%9A%E2%80%9C%E7%AD%89%E4%B8%80%E7%AD%89%E2%80%9D%E8%80%81%E5%B9%B4%E4%BA%BA%E8%B7%A8%E8%B6%8A%E2%80%9C%E6%95%B0%E5%AD%97%E9%B8%BF%E6%B2%9F%E2%80%9D.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1031598598",
+      "revision": "1031598598",
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": true
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:PMCS_the_Patrol_Vehicle_(997759).webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1245071897",
+      "revision": "1245071897",
+      "credit": "U.S. Army video by Sgt. 1st Class Tanisha Karn",
+      "mark": "Public domain",
+      "license_links": [],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3A2021%E5%B9%B42%E6%9C%8821%E6%97%A5_%E2%80%9C%E5%8F%91%E6%98%8E%E8%BE%BE%E4%BA%BA%E2%80%9D%E7%9A%84%E9%80%A0%E6%A2%A6%E5%B7%A5%E5%8E%82%EF%BC%9A%E7%94%A8%E2%80%9C%E5%8C%A0%E5%BF%83%E2%80%9D%E5%AE%88%E6%8A%A4%E2%80%9C%E7%AB%A5%E5%BF%83%E2%80%9D.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1023505035",
+      "revision": "1023505035",
+      "credit": "中国新闻网",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": true
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Supermarket_Grocery_Products_(13083756734).webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1183718951",
+      "revision": "1183718951",
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "license_links": [],
+      "pending_review_notice": true,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AShibuya_crossing_time-lapse_2019-01-05.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1129733074",
+      "revision": "1129733074",
+      "credit": "Asanagi",
+      "mark": "CC0",
+      "license_links": [
+        "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Broll-_US,_Kenya_maintenance_teams_conduct_vehicle_recovery,_sustainment_training_during_Justified_Accord_2026_(998691).webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1248597344",
+      "revision": "1248597344",
+      "credit": "U.S. Army video by Staff Sgt. Raquel Birk",
+      "mark": "Public domain",
+      "license_links": [],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Secretary_of_the_Army_tours_Powidz_APS-2_worksite_in_Poland_on_first_visit_to_Europe_(958544).webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1245429884",
+      "revision": "1245429884",
+      "credit": "U.S. Army 405TH-AFSB by [null Courtesy]",
+      "mark": "Public domain",
+      "license_links": [],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AEGU-Metall_CNC-Fr%C3%A4sen_Aluminium.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1220532031",
+      "revision": "1220532031",
+      "credit": "EGU-Metall",
+      "mark": "CC BY-SA 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Shipyard,_Tolkamer_0020.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1247338492",
+      "revision": "1247338492",
+      "credit": "Quahadi Añtó 08:41, 13 April 2020 (UTC)",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3ACongested_traffic_on_the_Dan_Ryan_Expy_%2810x_timelapse%29_-_April_2026.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1228740501",
+      "revision": "1228740501",
+      "credit": "AlphaBeta135",
+      "mark": "CC BY 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/4.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3A20201119-TFAA-LSC-0052-CLIP.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1235209367",
+      "revision": "1235209367",
+      "credit": "USDAgov",
+      "mark": "Public domain",
+      "license_links": [],
+      "pending_review_notice": true,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AVegetable_Market_%28Amman%29.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1185244860",
+      "revision": "1185244860",
+      "credit": "Виктор Пинчук",
+      "mark": "CC BY-SA 4.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by-sa/4.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1000066968",
+      "revision": "1000066968",
+      "credit": "no_kids_for_dads",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File%3AFirst_nights_in_Tokyo.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1253560469",
+      "revision": "1253560469",
+      "credit": "Guillaume J. Lauzier",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1034692779",
+      "revision": "1034692779",
+      "credit": "FILMING CORK",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": true,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Container_reach_stacker,_Port_of_Rauma.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1313262119",
+      "revision": "1313262119",
+      "credit": "Work With Sounds / Sound recordist: Teemu Ahola. Video recordist: Leena Ahonen",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": false
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:Hospital_do_C%C3%A2ncer_de_Londrina_-_V%C3%ADdeo_Institucional.webm",
+      "permalink": "https://commons.wikimedia.org/w/index.php?oldid=1302847086",
+      "revision": "1302847086",
+      "credit": "agencianapse",
+      "mark": "CC BY 3.0",
+      "license_links": [
+        "https://creativecommons.org/licenses/by/3.0"
+      ],
+      "pending_review_notice": false,
+      "bot_only_notice": true
+    }
+  ],
+  "windows": [
+    {
+      "uid": "F0134",
+      "sha256": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+      "page_index": 0,
+      "group": "F0134",
+      "paragraph": "c01-p01",
+      "span": [
+        720,
+        1005
+      ],
+      "crop": null,
+      "offset": 24.0,
+      "reused_at": [
+        [
+          2904,
+          240,
+          24.0
+        ],
+        [
+          3680,
+          240,
+          24.0
+        ],
+        [
+          5051,
+          96,
+          24.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0134",
+      "sha256": "58ae901872b994f4a3c4bc2c28da0385f547adb6abc52e07c6cadbce9fe2952e",
+      "page_index": 0,
+      "group": "F0134",
+      "paragraph": "c01-p02",
+      "span": [
+        1485,
+        1703
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": []
+    },
+    {
+      "uid": "EX-33",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "EX-33",
+      "paragraph": "c01-p03",
+      "span": [
+        1703,
+        1794
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 75.4,
+      "reused_at": [
+        [
+          657,
+          63,
+          75.4
+        ],
+        [
+          2813,
+          91,
+          75.4
+        ],
+        [
+          4170,
+          76,
+          75.4
+        ],
+        [
+          4801,
+          60,
+          75.4
+        ]
+      ]
+    },
+    {
+      "uid": "AX-05",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "AX-05",
+      "paragraph": "c01-p03",
+      "span": [
+        1794,
+        1848
+      ],
+      "crop": null,
+      "offset": 3.3,
+      "reused_at": [
+        [
+          4420,
+          51,
+          3.3
+        ]
+      ]
+    },
+    {
+      "uid": "F0083",
+      "sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c01-p03",
+      "span": [
+        1943,
+        2183
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          0,
+          240,
+          8.0
+        ],
+        [
+          1095,
+          240,
+          8.0
+        ],
+        [
+          3144,
+          240,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0134",
+      "sha256": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+      "page_index": 0,
+      "group": "F0134",
+      "paragraph": "c01-p03",
+      "span": [
+        2525,
+        2813
+      ],
+      "crop": null,
+      "offset": 27.4,
+      "reused_at": []
+    },
+    {
+      "uid": "F0163",
+      "sha256": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+      "page_index": 5,
+      "group": "F0163",
+      "paragraph": "c01-p04",
+      "span": [
+        3538,
+        3680
+      ],
+      "crop": null,
+      "offset": 24.0,
+      "reused_at": [
+        [
+          453,
+          142,
+          24.0
+        ],
+        [
+          1848,
+          95,
+          24.0
+        ],
+        [
+          4094,
+          76,
+          24.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0135",
+      "sha256": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+      "page_index": 0,
+      "group": "F0135",
+      "paragraph": "c01-p05",
+      "span": [
+        3920,
+        4040
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          595,
+          62,
+          8.0
+        ],
+        [
+          2183,
+          120,
+          8.0
+        ],
+        [
+          3384,
+          77,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-01",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "AX-01",
+      "paragraph": "c01-p05",
+      "span": [
+        4040,
+        4094
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 62.3,
+      "reused_at": []
+    },
+    {
+      "uid": "EX-00",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-00",
+      "paragraph": "c01-p05",
+      "span": [
+        4246,
+        4330
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 54.3,
+      "reused_at": [
+        [
+          3461,
+          77,
+          54.3
+        ]
+      ]
+    },
+    {
+      "uid": "UW-048",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "UW-048",
+      "paragraph": "c01-p06",
+      "span": [
+        4471,
+        4531
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 179.0,
+      "reused_at": []
+    },
+    {
+      "uid": "UW-042",
+      "sha256": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+      "page_index": 8,
+      "group": "UW-042",
+      "paragraph": "c01-p06",
+      "span": [
+        4531,
+        4744
+      ],
+      "crop": null,
+      "offset": 5.0,
+      "reused_at": [
+        [
+          240,
+          213,
+          5.0
+        ],
+        [
+          1335,
+          150,
+          5.0
+        ],
+        [
+          2393,
+          132,
+          5.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-10",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "AX-10",
+      "paragraph": "c01-p06",
+      "span": [
+        4744,
+        4801
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 80.8,
+      "reused_at": []
+    },
+    {
+      "uid": "TOKYO-00",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "TOKYO-00",
+      "paragraph": "c01-p07",
+      "span": [
+        4922,
+        4987
+      ],
+      "crop": null,
+      "offset": 34.15,
+      "reused_at": []
+    },
+    {
+      "uid": "AX-16",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "AX-16",
+      "paragraph": "c01-p07",
+      "span": [
+        4987,
+        5051
+      ],
+      "crop": null,
+      "offset": 72.777,
+      "reused_at": [
+        [
+          4861,
+          61,
+          72.777
+        ]
+      ]
+    },
+    {
+      "uid": "TOKYO-03",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "TOKYO-03",
+      "paragraph": "c01-p07",
+      "span": [
+        5147,
+        5237
+      ],
+      "crop": null,
+      "offset": 281.85,
+      "reused_at": [
+        [
+          1005,
+          90,
+          281.85
+        ],
+        [
+          2303,
+          90,
+          281.85
+        ],
+        [
+          4330,
+          90,
+          281.85
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-08",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-08",
+      "paragraph": "c02-p01",
+      "span": [
+        5432,
+        5631
+      ],
+      "crop": null,
+      "offset": 115.0,
+      "reused_at": [
+        [
+          6900,
+          192,
+          115.0
+        ],
+        [
+          8021,
+          106,
+          115.0
+        ],
+        [
+          11498,
+          199,
+          115.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0137",
+      "sha256": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+      "page_index": 0,
+      "group": "F0137",
+      "paragraph": "c02-p01",
+      "span": [
+        5631,
+        5682
+      ],
+      "crop": null,
+      "offset": 13.133333333,
+      "reused_at": []
+    },
+    {
+      "uid": "CLASS-MILL-09",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-09",
+      "paragraph": "c02-p01",
+      "span": [
+        5714,
+        5785
+      ],
+      "crop": null,
+      "offset": 41.0,
+      "reused_at": [
+        [
+          7580,
+          42,
+          41.0
+        ],
+        [
+          9807,
+          63,
+          41.0
+        ],
+        [
+          11814,
+          70,
+          41.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-10",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-10",
+      "paragraph": "c02-p01",
+      "span": [
+        5785,
+        5877
+      ],
+      "crop": null,
+      "offset": 94.0,
+      "reused_at": [
+        [
+          7929,
+          92,
+          94.0
+        ],
+        [
+          11241,
+          56,
+          94.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-11",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-11",
+      "paragraph": "c02-p01",
+      "span": [
+        5877,
+        5994
+      ],
+      "crop": null,
+      "offset": 103.0,
+      "reused_at": [
+        [
+          7812,
+          117,
+          103.0
+        ],
+        [
+          10454,
+          62,
+          103.0
+        ],
+        [
+          11697,
+          117,
+          103.0
+        ]
+      ]
+    },
+    {
+      "uid": "EX-13",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "EX-13",
+      "paragraph": "c02-p02",
+      "span": [
+        6180,
+        6298
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 129.85,
+      "reused_at": [
+        [
+          5682,
+          32,
+          129.85
+        ],
+        [
+          7182,
+          106,
+          129.85
+        ]
+      ]
+    },
+    {
+      "uid": "EX-14",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "EX-14",
+      "paragraph": "c02-p02",
+      "span": [
+        6332,
+        6422
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 144.4,
+      "reused_at": [
+        [
+          7092,
+          90,
+          144.4
+        ]
+      ]
+    },
+    {
+      "uid": "F0084",
+      "sha256": "4a45391334d28ec685915b92a65ca7f342ba544cc1da4f0578eeceaeae3a4ee0",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c02-p02",
+      "span": [
+        6660,
+        6900
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          5994,
+          186,
+          16.0
+        ],
+        [
+          8954,
+          133,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "EX-15",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "EX-15",
+      "paragraph": "c02-p03",
+      "span": [
+        7288,
+        7475
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 3.67,
+      "reused_at": [
+        [
+          6298,
+          34,
+          3.67
+        ],
+        [
+          9940,
+          120,
+          4.803333333
+        ]
+      ]
+    },
+    {
+      "uid": "EX-20",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "EX-20",
+      "paragraph": "c02-p03",
+      "span": [
+        7475,
+        7580
+      ],
+      "crop": null,
+      "offset": 88.3,
+      "reused_at": [
+        [
+          5334,
+          98,
+          88.3
+        ],
+        [
+          10841,
+          105,
+          88.3
+        ]
+      ]
+    },
+    {
+      "uid": "F0141",
+      "sha256": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+      "page_index": 0,
+      "group": "F0141",
+      "paragraph": "c02-p03",
+      "span": [
+        7622,
+        7812
+      ],
+      "crop": null,
+      "offset": 17.666666667,
+      "reused_at": [
+        [
+          8234,
+          190,
+          17.666666667
+        ],
+        [
+          10264,
+          190,
+          17.666666667
+        ]
+      ]
+    },
+    {
+      "uid": "F0085",
+      "sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c02-p04",
+      "span": [
+        8714,
+        8918
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          9087,
+          204,
+          16.0
+        ],
+        [
+          10060,
+          204,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0086",
+      "sha256": "e4a1c1431a39f73d7af322e7a00a4d74c7d696a07abb5177f68ce05775ac001a",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c02-p04",
+      "span": [
+        8918,
+        8954
+      ],
+      "crop": null,
+      "offset": 22.8,
+      "reused_at": []
+    },
+    {
+      "uid": "UW-051",
+      "sha256": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+      "page_index": 9,
+      "group": "UW-051",
+      "paragraph": "c02-p05",
+      "span": [
+        9488,
+        9567
+      ],
+      "crop": null,
+      "offset": 39.906533333,
+      "reused_at": [
+        [
+          8646,
+          68,
+          39.906533333
+        ]
+      ]
+    },
+    {
+      "uid": "F0160",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "page_index": 5,
+      "group": "F0160",
+      "paragraph": "c02-p05",
+      "span": [
+        9567,
+        9676
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          8578,
+          68,
+          16.0
+        ],
+        [
+          10732,
+          109,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0161",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "page_index": 5,
+      "group": "F0161",
+      "paragraph": "c02-p05",
+      "span": [
+        9676,
+        9726
+      ],
+      "crop": null,
+      "offset": 19.633333333,
+      "reused_at": []
+    },
+    {
+      "uid": "F0162",
+      "sha256": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+      "page_index": 5,
+      "group": "F0162",
+      "paragraph": "c02-p05",
+      "span": [
+        9726,
+        9807
+      ],
+      "crop": null,
+      "offset": 21.3,
+      "reused_at": [
+        [
+          10516,
+          62,
+          21.3
+        ]
+      ]
+    },
+    {
+      "uid": "UW-052",
+      "sha256": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+      "page_index": 10,
+      "group": "UW-052",
+      "paragraph": "c02-p05",
+      "span": [
+        9870,
+        9940
+      ],
+      "crop": null,
+      "offset": 36.633333333,
+      "reused_at": [
+        [
+          10946,
+          55,
+          36.633333333
+        ]
+      ]
+    },
+    {
+      "uid": "PORT-SVC-05",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "PORT-SVC-05",
+      "paragraph": "c02-p06",
+      "span": [
+        10578,
+        10732
+      ],
+      "crop": null,
+      "offset": 104.0,
+      "reused_at": [
+        [
+          8424,
+          154,
+          104.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0142",
+      "sha256": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+      "page_index": 0,
+      "group": "F0142",
+      "paragraph": "c02-p07",
+      "span": [
+        11001,
+        11241
+      ],
+      "crop": null,
+      "offset": 0.0,
+      "reused_at": [
+        [
+          6422,
+          238,
+          0.0
+        ],
+        [
+          9291,
+          197,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "CUT-3",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-09",
+      "paragraph": "c02-p07",
+      "span": [
+        11297,
+        11460
+      ],
+      "crop": null,
+      "offset": 50.0,
+      "reused_at": [
+        [
+          5237,
+          97,
+          50.0
+        ],
+        [
+          8127,
+          107,
+          50.0
+        ]
+      ]
+    },
+    {
+      "uid": "BX-01",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "page_index": 20,
+      "group": "BX-01",
+      "paragraph": "c02-p07",
+      "span": [
+        11460,
+        11498
+      ],
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "offset": 81.45,
+      "reused_at": []
+    },
+    {
+      "uid": "EX-23",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-23",
+      "paragraph": "c03-p01",
+      "span": [
+        11884,
+        11930
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 5.22,
+      "reused_at": [
+        [
+          14506,
+          46,
+          5.22
+        ]
+      ]
+    },
+    {
+      "uid": "EX-02",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-02",
+      "paragraph": "c03-p01",
+      "span": [
+        12201,
+        12285
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 99.53,
+      "reused_at": [
+        [
+          14226,
+          47,
+          99.53
+        ]
+      ]
+    },
+    {
+      "uid": "F0144",
+      "sha256": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+      "page_index": 0,
+      "group": "F0144",
+      "paragraph": "c03-p01",
+      "span": [
+        12364,
+        12604
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          12903,
+          118,
+          16.0
+        ],
+        [
+          14844,
+          136,
+          16.0
+        ],
+        [
+          17151,
+          150,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "TOKYO-09",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "TOKYO-09",
+      "paragraph": "c03-p02",
+      "span": [
+        13021,
+        13084
+      ],
+      "crop": null,
+      "offset": 274.0,
+      "reused_at": [
+        [
+          15735,
+          60,
+          274.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-00",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "CLASS-MILL-00",
+      "paragraph": "c03-p03",
+      "span": [
+        14044,
+        14134
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 17.28,
+      "reused_at": [
+        [
+          12130,
+          71,
+          17.28
+        ],
+        [
+          15552,
+          90,
+          17.28
+        ]
+      ]
+    },
+    {
+      "uid": "BX-04",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "page_index": 20,
+      "group": "BX-04",
+      "paragraph": "c03-p03",
+      "span": [
+        14134,
+        14179
+      ],
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "offset": 36.2,
+      "reused_at": []
+    },
+    {
+      "uid": "CLASS-MILL-01",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "CLASS-MILL-01",
+      "paragraph": "c03-p03",
+      "span": [
+        14273,
+        14380
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 22.3,
+      "reused_at": [
+        [
+          11930,
+          107,
+          22.3
+        ],
+        [
+          15445,
+          107,
+          22.3
+        ]
+      ]
+    },
+    {
+      "uid": "EX-29",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-29",
+      "paragraph": "c03-p03",
+      "span": [
+        14552,
+        14640
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 140.54,
+      "reused_at": [
+        [
+          12285,
+          79,
+          140.54
+        ]
+      ]
+    },
+    {
+      "uid": "EX-05",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-05",
+      "paragraph": "c03-p03",
+      "span": [
+        14980,
+        15042
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 120.28,
+      "reused_at": [
+        [
+          12844,
+          59,
+          120.28
+        ]
+      ]
+    },
+    {
+      "uid": "EX-09",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "EX-09",
+      "paragraph": "c03-p04",
+      "span": [
+        15373,
+        15445
+      ],
+      "crop": null,
+      "offset": 195.15,
+      "reused_at": [
+        [
+          18089,
+          55,
+          195.15
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-03",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "CLASS-MILL-03",
+      "paragraph": "c03-p04",
+      "span": [
+        15795,
+        15870
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 51.32,
+      "reused_at": [
+        [
+          19360,
+          69,
+          51.32
+        ]
+      ]
+    },
+    {
+      "uid": "EX-26",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-26",
+      "paragraph": "c03-p04",
+      "span": [
+        15870,
+        15950
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 26.22,
+      "reused_at": []
+    },
+    {
+      "uid": "EX-06",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-06",
+      "paragraph": "c03-p04",
+      "span": [
+        16077,
+        16154
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 144.28,
+      "reused_at": []
+    },
+    {
+      "uid": "F0087",
+      "sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c03-p05",
+      "span": [
+        16581,
+        16821
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          12604,
+          240,
+          8.0
+        ],
+        [
+          15042,
+          149,
+          8.0
+        ],
+        [
+          18651,
+          240,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0088",
+      "sha256": "bffd26326b936beabceae13b4cecb1ca1a7c3c9edde98101bbc8d57838140f9d",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c03-p05",
+      "span": [
+        17301,
+        17412
+      ],
+      "crop": null,
+      "offset": 32.0,
+      "reused_at": [
+        [
+          13935,
+          109,
+          32.0
+        ],
+        [
+          17978,
+          111,
+          32.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0145",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "page_index": 0,
+      "group": "F0145",
+      "paragraph": "c03-p06",
+      "span": [
+        17412,
+        17526
+      ],
+      "crop": null,
+      "offset": 0.0,
+      "reused_at": [
+        [
+          14640,
+          114,
+          0.0
+        ],
+        [
+          16947,
+          114,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0146",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "page_index": 0,
+      "group": "UW-021",
+      "paragraph": "c03-p06",
+      "span": [
+        17526,
+        17652
+      ],
+      "crop": null,
+      "offset": 3.8,
+      "reused_at": [
+        [
+          14380,
+          126,
+          3.8
+        ],
+        [
+          16821,
+          126,
+          3.8
+        ]
+      ]
+    },
+    {
+      "uid": "F0147",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "page_index": 0,
+      "group": "UW-021",
+      "paragraph": "c03-p06",
+      "span": [
+        17652,
+        17892
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          13084,
+          240,
+          8.0
+        ],
+        [
+          15191,
+          182,
+          8.0
+        ],
+        [
+          18891,
+          131,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "EX-16",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "EX-16",
+      "paragraph": "c03-p06",
+      "span": [
+        17892,
+        17978
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 72.1,
+      "reused_at": []
+    },
+    {
+      "uid": "F0148",
+      "sha256": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+      "page_index": 0,
+      "group": "UW-021",
+      "paragraph": "c03-p06",
+      "span": [
+        18144,
+        18275
+      ],
+      "crop": null,
+      "offset": 24.0,
+      "reused_at": [
+        [
+          13804,
+          131,
+          24.0
+        ],
+        [
+          15950,
+          127,
+          24.0
+        ],
+        [
+          19291,
+          69,
+          24.0
+        ]
+      ]
+    },
+    {
+      "uid": "TOKYO-05",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "TOKYO-05",
+      "paragraph": "c03-p07",
+      "span": [
+        18275,
+        18338
+      ],
+      "crop": null,
+      "offset": 296.7,
+      "reused_at": []
+    },
+    {
+      "uid": "CUT-0",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "CUT-0",
+      "paragraph": "c03-p07",
+      "span": [
+        18338,
+        18651
+      ],
+      "crop": null,
+      "offset": 67.0,
+      "reused_at": [
+        [
+          13324,
+          240,
+          67.0
+        ],
+        [
+          16154,
+          187,
+          67.0
+        ],
+        [
+          19154,
+          137,
+          67.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-18",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-18",
+      "paragraph": "c03-p08",
+      "span": [
+        19429,
+        19519
+      ],
+      "crop": null,
+      "offset": 18.4,
+      "reused_at": [
+        [
+          14754,
+          90,
+          18.4
+        ],
+        [
+          17061,
+          90,
+          18.4
+        ]
+      ]
+    },
+    {
+      "uid": "UW-049",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "page_index": 7,
+      "group": "UW-049",
+      "paragraph": "c03-p08",
+      "span": [
+        19519,
+        19778
+      ],
+      "crop": null,
+      "offset": 13.0,
+      "reused_at": [
+        [
+          13564,
+          240,
+          13.0
+        ],
+        [
+          16341,
+          240,
+          13.0
+        ],
+        [
+          19022,
+          132,
+          13.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-04",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "CLASS-MILL-04",
+      "paragraph": "c03-p08",
+      "span": [
+        19778,
+        19871
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 90.25,
+      "reused_at": [
+        [
+          12037,
+          93,
+          90.25
+        ],
+        [
+          14179,
+          47,
+          90.25
+        ],
+        [
+          15642,
+          93,
+          90.25
+        ]
+      ]
+    },
+    {
+      "uid": "AX-00",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "AX-00",
+      "paragraph": "c04-p01",
+      "span": [
+        19871,
+        19931
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 9.7,
+      "reused_at": [
+        [
+          21655,
+          28,
+          9.7
+        ]
+      ]
+    },
+    {
+      "uid": "F0150",
+      "sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "page_index": 0,
+      "group": "F0150",
+      "paragraph": "c04-p01",
+      "span": [
+        20111,
+        20281
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          21470,
+          108,
+          8.0
+        ],
+        [
+          23022,
+          170,
+          8.0
+        ],
+        [
+          24551,
+          82,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0151",
+      "sha256": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+      "page_index": 0,
+      "group": "F0151",
+      "paragraph": "c04-p01",
+      "span": [
+        20281,
+        20351
+      ],
+      "crop": null,
+      "offset": 13.666666667,
+      "reused_at": [
+        [
+          23684,
+          49,
+          13.666666667
+        ],
+        [
+          24953,
+          62,
+          13.666666667
+        ]
+      ]
+    },
+    {
+      "uid": "AX-06",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "page_index": 7,
+      "group": "AX-06",
+      "paragraph": "c04-p02",
+      "span": [
+        20750,
+        20882
+      ],
+      "crop": null,
+      "offset": 5,
+      "reused_at": [
+        [
+          22099,
+          132,
+          5.0
+        ],
+        [
+          23504,
+          132,
+          5.0
+        ],
+        [
+          23853,
+          112,
+          5.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0154",
+      "sha256": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+      "page_index": 0,
+      "group": "F0154",
+      "paragraph": "c04-p02",
+      "span": [
+        21230,
+        21470
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          19931,
+          180,
+          16.0
+        ],
+        [
+          22321,
+          240,
+          16.0
+        ],
+        [
+          24311,
+          240,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-06",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "CLASS-MILL-06",
+      "paragraph": "c04-p02",
+      "span": [
+        21578,
+        21655
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 59.25,
+      "reused_at": [
+        [
+          21732,
+          73,
+          59.25
+        ],
+        [
+          24748,
+          68,
+          59.25
+        ]
+      ]
+    },
+    {
+      "uid": "AX-03",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "AX-03",
+      "paragraph": "c04-p03",
+      "span": [
+        21683,
+        21732
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 133.6,
+      "reused_at": []
+    },
+    {
+      "uid": "PORT-SVC-14",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "page_index": 20,
+      "group": "PORT-SVC-14",
+      "paragraph": "c04-p03",
+      "span": [
+        21805,
+        21861
+      ],
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "offset": 152.5,
+      "reused_at": []
+    },
+    {
+      "uid": "F0089",
+      "sha256": "02b83b7ebe90eacc6258219820535603e010e4bd89ad46cc0ebe21e92300a25c",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c04-p04",
+      "span": [
+        23264,
+        23504
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          20351,
+          240,
+          16.0
+        ],
+        [
+          22561,
+          223,
+          16.0
+        ],
+        [
+          25331,
+          132,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-07",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "page_index": 7,
+      "group": "AX-07",
+      "paragraph": "c04-p05",
+      "span": [
+        23733,
+        23853
+      ],
+      "crop": null,
+      "offset": 34,
+      "reused_at": [
+        [
+          20882,
+          120,
+          34.0
+        ],
+        [
+          24681,
+          67,
+          34.0
+        ]
+      ]
+    },
+    {
+      "uid": "UW-050",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "page_index": 7,
+      "group": "UW-050",
+      "paragraph": "c04-p05",
+      "span": [
+        23965,
+        24311
+      ],
+      "crop": null,
+      "offset": 97.0,
+      "reused_at": [
+        [
+          20591,
+          159,
+          97.0
+        ],
+        [
+          21002,
+          228,
+          97.0
+        ],
+        [
+          25463,
+          132,
+          97.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-04",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "AX-04",
+      "paragraph": "c04-p06",
+      "span": [
+        24633,
+        24681
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 173,
+      "reused_at": []
+    },
+    {
+      "uid": "CLASS-MILL-12",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-12",
+      "paragraph": "c04-p06",
+      "span": [
+        24816,
+        24906
+      ],
+      "crop": null,
+      "offset": 6.0,
+      "reused_at": [
+        [
+          22231,
+          90,
+          6.0
+        ],
+        [
+          23636,
+          48,
+          6.0
+        ]
+      ]
+    },
+    {
+      "uid": "PORT-SVC-10",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "page_index": 20,
+      "group": "PORT-SVC-10",
+      "paragraph": "c04-p06",
+      "span": [
+        24906,
+        24953
+      ],
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "offset": 109.7,
+      "reused_at": []
+    },
+    {
+      "uid": "CLASS-MILL-17",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-17",
+      "paragraph": "c04-p06",
+      "span": [
+        25015,
+        25253
+      ],
+      "crop": null,
+      "offset": 27.0,
+      "reused_at": [
+        [
+          21861,
+          238,
+          27.0
+        ],
+        [
+          22784,
+          238,
+          27.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-17",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "AX-17",
+      "paragraph": "c04-p06",
+      "span": [
+        25253,
+        25331
+      ],
+      "crop": null,
+      "offset": 197.902,
+      "reused_at": [
+        [
+          23192,
+          72,
+          197.902
+        ]
+      ]
+    },
+    {
+      "uid": "F0165",
+      "sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "page_index": 3,
+      "group": "F0165",
+      "paragraph": "c05-p01",
+      "span": [
+        25595,
+        25835
+      ],
+      "crop": null,
+      "offset": 0.0,
+      "reused_at": [
+        [
+          26517,
+          240,
+          0.0
+        ],
+        [
+          30479,
+          193,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0166",
+      "sha256": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+      "page_index": 3,
+      "group": "F0166",
+      "paragraph": "c05-p01",
+      "span": [
+        26075,
+        26315
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          26757,
+          58,
+          16.0
+        ],
+        [
+          30912,
+          94,
+          17.933333333
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-19",
+      "sha256": "f3834fcb5fcd93d0f359620117ee00a7791f155abcf568f9f7ef5cbe9811d9eb",
+      "page_index": 11,
+      "group": "CLASS-MILL-19",
+      "paragraph": "c05-p02",
+      "span": [
+        26815,
+        27124
+      ],
+      "crop": [
+        42,
+        0,
+        768,
+        432
+      ],
+      "offset": 106.0,
+      "reused_at": [
+        [
+          25835,
+          240,
+          106.0
+        ],
+        [
+          31186,
+          60,
+          114.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-14",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-14",
+      "paragraph": "c05-p02",
+      "span": [
+        27124,
+        27477
+      ],
+      "crop": null,
+      "offset": 64.0,
+      "reused_at": [
+        [
+          26315,
+          202,
+          64.0
+        ],
+        [
+          31486,
+          122,
+          70.733333333
+        ]
+      ]
+    },
+    {
+      "uid": "F0167",
+      "sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "page_index": 3,
+      "group": "F0167",
+      "paragraph": "c05-p03",
+      "span": [
+        27477,
+        27717
+      ],
+      "crop": null,
+      "offset": 0.0,
+      "reused_at": [
+        [
+          28872,
+          240,
+          0.0
+        ],
+        [
+          31608,
+          123,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-08",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "AX-08",
+      "paragraph": "c05-p03",
+      "span": [
+        27717,
+        27823
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 27,
+      "reused_at": [
+        [
+          29623,
+          35,
+          27.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0168",
+      "sha256": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+      "page_index": 3,
+      "group": "F0168",
+      "paragraph": "c05-p03",
+      "span": [
+        27957,
+        28197
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          29112,
+          135,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0169",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "page_index": 3,
+      "group": "F0169",
+      "paragraph": "c05-p04",
+      "span": [
+        28392,
+        28632
+      ],
+      "crop": null,
+      "offset": 0.0,
+      "reused_at": [
+        [
+          27890,
+          67,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0090",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c05-p04",
+      "span": [
+        28632,
+        28827
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          28197,
+          195,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0091",
+      "sha256": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+      "page_index": 1,
+      "group": "UW-003",
+      "paragraph": "c05-p04",
+      "span": [
+        28827,
+        28872
+      ],
+      "crop": null,
+      "offset": 14.5,
+      "reused_at": []
+    },
+    {
+      "uid": "F0139",
+      "sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "page_index": 0,
+      "group": "F0139",
+      "paragraph": "c05-p05",
+      "span": [
+        29496,
+        29623
+      ],
+      "crop": null,
+      "offset": 3.766666667,
+      "reused_at": []
+    },
+    {
+      "uid": "AX-09",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "AX-09",
+      "paragraph": "c05-p05",
+      "span": [
+        29658,
+        29748
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 65.4,
+      "reused_at": [
+        [
+          27823,
+          67,
+          65.4
+        ]
+      ]
+    },
+    {
+      "uid": "F0139",
+      "sha256": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+      "page_index": 0,
+      "group": "F0139",
+      "paragraph": "c05-p05",
+      "span": [
+        29863,
+        30081
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          29247,
+          136,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0173",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "page_index": 3,
+      "group": "F0173",
+      "paragraph": "c05-p06",
+      "span": [
+        30246,
+        30302
+      ],
+      "crop": null,
+      "offset": 1.8,
+      "reused_at": []
+    },
+    {
+      "uid": "F0174",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "page_index": 3,
+      "group": "F0174",
+      "paragraph": "c05-p06",
+      "span": [
+        30302,
+        30432
+      ],
+      "crop": null,
+      "offset": 3.666666667,
+      "reused_at": [
+        [
+          29383,
+          113,
+          3.666666667
+        ]
+      ]
+    },
+    {
+      "uid": "BX-05",
+      "sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "page_index": 20,
+      "group": "BX-05",
+      "paragraph": "c05-p06",
+      "span": [
+        30432,
+        30479
+      ],
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "offset": 96.92,
+      "reused_at": []
+    },
+    {
+      "uid": "F0175",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "page_index": 3,
+      "group": "F0174",
+      "paragraph": "c05-p06",
+      "span": [
+        30672,
+        30781
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          31126,
+          60,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0176",
+      "sha256": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+      "page_index": 3,
+      "group": "F0176",
+      "paragraph": "c05-p06",
+      "span": [
+        30781,
+        30912
+      ],
+      "crop": null,
+      "offset": 19.633333333,
+      "reused_at": [
+        [
+          29748,
+          115,
+          19.633333333
+        ]
+      ]
+    },
+    {
+      "uid": "AX-12",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "AX-12",
+      "paragraph": "c05-p07",
+      "span": [
+        31006,
+        31126
+      ],
+      "crop": null,
+      "offset": 61,
+      "reused_at": [
+        [
+          30081,
+          111,
+          61.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0215",
+      "sha256": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+      "page_index": 12,
+      "group": "F0215",
+      "paragraph": "c05-p07",
+      "span": [
+        31246,
+        31486
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          30192,
+          54,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "UW-043",
+      "sha256": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+      "page_index": 13,
+      "group": "UW-043",
+      "paragraph": "c06-p01",
+      "span": [
+        31731,
+        32048
+      ],
+      "crop": null,
+      "offset": 0.5,
+      "reused_at": [
+        [
+          33351,
+          223,
+          0.5
+        ],
+        [
+          36820,
+          240,
+          0.5
+        ]
+      ]
+    },
+    {
+      "uid": "UW-044",
+      "sha256": "7098e3266614d143628c1a525637010a77947f4088f7330fb055a1b032676857",
+      "page_index": 14,
+      "group": "UW-044",
+      "paragraph": "c06-p01",
+      "span": [
+        32048,
+        32550
+      ],
+      "crop": null,
+      "offset": 5.005,
+      "reused_at": [
+        [
+          34026,
+          88,
+          5.005
+        ],
+        [
+          37060,
+          141,
+          7.938333333
+        ]
+      ]
+    },
+    {
+      "uid": "UW-045",
+      "sha256": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+      "page_index": 15,
+      "group": "UW-045",
+      "paragraph": "c06-p01",
+      "span": [
+        32550,
+        32718
+      ],
+      "crop": null,
+      "offset": 0.207,
+      "reused_at": [
+        [
+          34299,
+          158,
+          0.207
+        ],
+        [
+          38098,
+          98,
+          0.207
+        ]
+      ]
+    },
+    {
+      "uid": "PORT-SVC-00",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "PORT-SVC-00",
+      "paragraph": "c06-p02",
+      "span": [
+        32751,
+        32939
+      ],
+      "crop": null,
+      "offset": 2.0,
+      "reused_at": [
+        [
+          33574,
+          188,
+          2.0
+        ],
+        [
+          34541,
+          188,
+          2.0
+        ],
+        [
+          35343,
+          121,
+          2.0
+        ],
+        [
+          38897,
+          99,
+          2.0
+        ]
+      ]
+    },
+    {
+      "uid": "PORT-SVC-16",
+      "sha256": "07deaaca774db2d63c4f5af7214a7549773bffdc5ee8ada01100359bc4fa3f4f",
+      "page_index": 19,
+      "group": "PORT-SVC-16",
+      "paragraph": "c06-p02",
+      "span": [
+        32939,
+        33039
+      ],
+      "crop": null,
+      "offset": 132.0,
+      "reused_at": [
+        [
+          35246,
+          97,
+          132.0
+        ],
+        [
+          38288,
+          50,
+          132.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-13",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "AX-13",
+      "paragraph": "c06-p02",
+      "span": [
+        33039,
+        33087
+      ],
+      "crop": null,
+      "offset": 124.2,
+      "reused_at": [
+        [
+          38675,
+          39,
+          124.2
+        ]
+      ]
+    },
+    {
+      "uid": "PORT-SVC-02",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "PORT-SVC-02",
+      "paragraph": "c06-p03",
+      "span": [
+        34114,
+        34299
+      ],
+      "crop": null,
+      "offset": 16.0,
+      "reused_at": [
+        [
+          32718,
+          33,
+          16.0
+        ],
+        [
+          34729,
+          172,
+          16.0
+        ],
+        [
+          35629,
+          185,
+          16.0
+        ],
+        [
+          38996,
+          99,
+          16.0
+        ]
+      ]
+    },
+    {
+      "uid": "AX-14",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "AX-14",
+      "paragraph": "c06-p04",
+      "span": [
+        34457,
+        34541
+      ],
+      "crop": null,
+      "offset": 126.6,
+      "reused_at": [
+        [
+          36436,
+          52,
+          126.6
+        ]
+      ]
+    },
+    {
+      "uid": "TOKYO-17",
+      "sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "page_index": 17,
+      "group": "TOKYO-17",
+      "paragraph": "c06-p04",
+      "span": [
+        34901,
+        34982
+      ],
+      "crop": null,
+      "offset": 114.8,
+      "reused_at": [
+        [
+          37201,
+          66,
+          114.8
+        ]
+      ]
+    },
+    {
+      "uid": "PORT-SVC-03",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "PORT-SVC-03",
+      "paragraph": "c06-p05",
+      "span": [
+        35464,
+        35629
+      ],
+      "crop": null,
+      "offset": 42.0,
+      "reused_at": [
+        [
+          33087,
+          165,
+          42.0
+        ],
+        [
+          33762,
+          165,
+          42.0
+        ],
+        [
+          34982,
+          165,
+          42.0
+        ]
+      ]
+    },
+    {
+      "uid": "F0220",
+      "sha256": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+      "page_index": 16,
+      "group": "F0220",
+      "paragraph": "c06-p06",
+      "span": [
+        36488,
+        36728
+      ],
+      "crop": null,
+      "offset": 8.0,
+      "reused_at": [
+        [
+          35913,
+          240,
+          8.0
+        ],
+        [
+          37858,
+          240,
+          8.0
+        ]
+      ]
+    },
+    {
+      "uid": "CLASS-MILL-15",
+      "sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "page_index": 2,
+      "group": "CLASS-MILL-15",
+      "paragraph": "c06-p07",
+      "span": [
+        37267,
+        37349
+      ],
+      "crop": null,
+      "offset": 83.2,
+      "reused_at": [
+        [
+          38338,
+          51,
+          83.2
+        ]
+      ]
+    },
+    {
+      "uid": "EX-17",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "EX-17",
+      "paragraph": "c06-p07",
+      "span": [
+        37349,
+        37441
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 46.5,
+      "reused_at": [
+        [
+          36728,
+          92,
+          46.5
+        ],
+        [
+          38196,
+          92,
+          46.5
+        ]
+      ]
+    },
+    {
+      "uid": "AX-15",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "AX-15",
+      "paragraph": "c06-p07",
+      "span": [
+        37441,
+        37494
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 94,
+      "reused_at": []
+    },
+    {
+      "uid": "EX-07",
+      "sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "page_index": 4,
+      "group": "EX-07",
+      "paragraph": "c06-p07",
+      "span": [
+        37494,
+        37572
+      ],
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "offset": 178.55,
+      "reused_at": []
+    },
+    {
+      "uid": "UW-046",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "UW-046",
+      "paragraph": "c06-p08",
+      "span": [
+        38389,
+        38487
+      ],
+      "crop": [
+        106,
+        72,
+        640,
+        360
+      ],
+      "offset": 183.0,
+      "reused_at": [
+        [
+          36153,
+          95,
+          183.0
+        ],
+        [
+          37760,
+          98,
+          183.0
+        ]
+      ]
+    },
+    {
+      "uid": "UW-047",
+      "sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "page_index": 6,
+      "group": "UW-047",
+      "paragraph": "c06-p08",
+      "span": [
+        38487,
+        38675
+      ],
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "offset": 137.0,
+      "reused_at": [
+        [
+          36248,
+          188,
+          137.0
+        ],
+        [
+          37572,
+          188,
+          137.0
+        ]
+      ]
+    },
+    {
+      "uid": "CUT-1",
+      "sha256": "8c68364e0c823ec38fd3f4fda76c40881c2e61769be551a79c9b40d4d937e3bc",
+      "page_index": 18,
+      "group": "CUT-1",
+      "paragraph": "c06-p08",
+      "span": [
+        38714,
+        38813
+      ],
+      "crop": null,
+      "offset": 79.0,
+      "reused_at": [
+        [
+          33252,
+          99,
+          79.0
+        ],
+        [
+          33927,
+          99,
+          79.0
+        ],
+        [
+          35147,
+          99,
+          79.0
+        ],
+        [
+          35814,
+          99,
+          79.0
+        ]
+      ]
+    },
+    {
+      "uid": "CUT-2",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+      "page_index": 7,
+      "group": "CUT-2",
+      "paragraph": "c06-p08",
+      "span": [
+        38813,
+        38897
+      ],
+      "crop": null,
+      "offset": 79.0,
+      "reused_at": []
+    }
+  ],
+  "grouping": "片段按 UID、文件 SHA256 与排期起帧定位，机位另计。F0134 三文件同上游，F0139 同文件两窗，分别只计一次。沿用 V2_POOL_SCREEN 两组，再合并同一生产线连续视角 F0146 与 F0147/F0148、相同机床夹板 CLASS-MILL-09 与 CUT-3、连续会议取景 F0174 与 F0175。按首次出现归章，保留复核权。",
+  "groups": {
+    "F0134": [
+      0,
+      1,
+      5
+    ],
+    "EX-33": [
+      2
+    ],
+    "AX-05": [
+      3
+    ],
+    "UW-003": [
+      4,
+      23,
+      27,
+      28,
+      51,
+      52,
+      71,
+      87,
+      88
+    ],
+    "F0163": [
+      6
+    ],
+    "F0135": [
+      7
+    ],
+    "AX-01": [
+      8
+    ],
+    "EX-00": [
+      9
+    ],
+    "UW-048": [
+      10
+    ],
+    "UW-042": [
+      11
+    ],
+    "AX-10": [
+      12
+    ],
+    "TOKYO-00": [
+      13
+    ],
+    "AX-16": [
+      14
+    ],
+    "TOKYO-03": [
+      15
+    ],
+    "CLASS-MILL-08": [
+      16
+    ],
+    "F0137": [
+      17
+    ],
+    "CLASS-MILL-09": [
+      18,
+      36
+    ],
+    "CLASS-MILL-10": [
+      19
+    ],
+    "CLASS-MILL-11": [
+      20
+    ],
+    "EX-13": [
+      21
+    ],
+    "EX-14": [
+      22
+    ],
+    "EX-15": [
+      24
+    ],
+    "EX-20": [
+      25
+    ],
+    "F0141": [
+      26
+    ],
+    "UW-051": [
+      29
+    ],
+    "F0160": [
+      30
+    ],
+    "F0161": [
+      31
+    ],
+    "F0162": [
+      32
+    ],
+    "UW-052": [
+      33
+    ],
+    "PORT-SVC-05": [
+      34
+    ],
+    "F0142": [
+      35
+    ],
+    "BX-01": [
+      37
+    ],
+    "EX-23": [
+      38
+    ],
+    "EX-02": [
+      39
+    ],
+    "F0144": [
+      40
+    ],
+    "TOKYO-09": [
+      41
+    ],
+    "CLASS-MILL-00": [
+      42
+    ],
+    "BX-04": [
+      43
+    ],
+    "CLASS-MILL-01": [
+      44
+    ],
+    "EX-29": [
+      45
+    ],
+    "EX-05": [
+      46
+    ],
+    "EX-09": [
+      47
+    ],
+    "CLASS-MILL-03": [
+      48
+    ],
+    "EX-26": [
+      49
+    ],
+    "EX-06": [
+      50
+    ],
+    "F0145": [
+      53
+    ],
+    "UW-021": [
+      54,
+      55,
+      57
+    ],
+    "EX-16": [
+      56
+    ],
+    "TOKYO-05": [
+      58
+    ],
+    "CUT-0": [
+      59
+    ],
+    "CLASS-MILL-18": [
+      60
+    ],
+    "UW-049": [
+      61
+    ],
+    "CLASS-MILL-04": [
+      62
+    ],
+    "AX-00": [
+      63
+    ],
+    "F0150": [
+      64
+    ],
+    "F0151": [
+      65
+    ],
+    "AX-06": [
+      66
+    ],
+    "F0154": [
+      67
+    ],
+    "CLASS-MILL-06": [
+      68
+    ],
+    "AX-03": [
+      69
+    ],
+    "PORT-SVC-14": [
+      70
+    ],
+    "AX-07": [
+      72
+    ],
+    "UW-050": [
+      73
+    ],
+    "AX-04": [
+      74
+    ],
+    "CLASS-MILL-12": [
+      75
+    ],
+    "PORT-SVC-10": [
+      76
+    ],
+    "CLASS-MILL-17": [
+      77
+    ],
+    "AX-17": [
+      78
+    ],
+    "F0165": [
+      79
+    ],
+    "F0166": [
+      80
+    ],
+    "CLASS-MILL-19": [
+      81
+    ],
+    "CLASS-MILL-14": [
+      82
+    ],
+    "F0167": [
+      83
+    ],
+    "AX-08": [
+      84
+    ],
+    "F0168": [
+      85
+    ],
+    "F0169": [
+      86
+    ],
+    "F0139": [
+      89,
+      91
+    ],
+    "AX-09": [
+      90
+    ],
+    "F0173": [
+      92
+    ],
+    "F0174": [
+      93,
+      95
+    ],
+    "BX-05": [
+      94
+    ],
+    "F0176": [
+      96
+    ],
+    "AX-12": [
+      97
+    ],
+    "F0215": [
+      98
+    ],
+    "UW-043": [
+      99
+    ],
+    "UW-044": [
+      100
+    ],
+    "UW-045": [
+      101
+    ],
+    "PORT-SVC-00": [
+      102
+    ],
+    "PORT-SVC-16": [
+      103
+    ],
+    "AX-13": [
+      104
+    ],
+    "PORT-SVC-02": [
+      105
+    ],
+    "AX-14": [
+      106
+    ],
+    "TOKYO-17": [
+      107
+    ],
+    "PORT-SVC-03": [
+      108
+    ],
+    "F0220": [
+      109
+    ],
+    "CLASS-MILL-15": [
+      110
+    ],
+    "EX-17": [
+      111
+    ],
+    "AX-15": [
+      112
+    ],
+    "EX-07": [
+      113
+    ],
+    "UW-046": [
+      114
+    ],
+    "UW-047": [
+      115
+    ],
+    "CUT-1": [
+      116
+    ],
+    "CUT-2": [
+      117
+    ]
+  },
+  "by_chapter": {
+    "c01": 14,
+    "c02": 18,
+    "c03": 21,
+    "c04": 15,
+    "c05": 16,
+    "c06": 19
+  },
+  "comparison": "同 V2_MEDIA_PROBE 抽样规则，三帧灰度逐像素绝对差取均值。仅作近似排查，不能证明独立性。列为均差、窗序号、窗序号。",
+  "pairs": 6903,
+  "exact": 0,
+  "nearest_across_groups": [
+    [
+      28.963,
+      25,
+      50
+    ],
+    [
+      29.907,
+      19,
+      25
+    ],
+    [
+      30.258,
+      15,
+      25
+    ],
+    [
+      30.99,
+      25,
+      47
+    ],
+    [
+      31.162,
+      9,
+      25
+    ],
+    [
+      31.706,
+      19,
+      47
+    ],
+    [
+      32.069,
+      9,
+      50
+    ],
+    [
+      32.386,
+      45,
+      110
+    ],
+    [
+      32.858,
+      53,
+      54
+    ],
+    [
+      33.148,
+      14,
+      25
+    ],
+    [
+      33.305,
+      16,
+      57
+    ],
+    [
+      33.48,
+      107,
+      110
+    ],
+    [
+      33.644,
+      57,
+      112
+    ],
+    [
+      33.746,
+      12,
+      54
+    ],
+    [
+      33.852,
+      12,
+      55
+    ],
+    [
+      33.882,
+      12,
+      57
+    ],
+    [
+      34.021,
+      16,
+      55
+    ],
+    [
+      34.048,
+      25,
+      105
+    ],
+    [
+      34.2,
+      21,
+      54
+    ],
+    [
+      34.406,
+      19,
+      113
+    ]
+  ]
+}
