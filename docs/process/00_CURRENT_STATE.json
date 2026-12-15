@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-012 · 合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。两条 USDA 原站标记与 Commons 待核、莱茵河双版本共涉及 19 镜。确认隔离审片范围后逐源绑定，证据不足则换源。新工程登记前先读全量清单。Wikimedia 连续 429，暂停该路径，优先本地获准素材。",
+  "current_task": "NL-012 · 合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。沿用 run-8a77375c-1ddb-4739-b44e-77638b4e7ac6，先读原 Job 和审片包，再按样片、首章、六章串行推进。19 镜保留来源提示，仅本机非商业功能审片。Wikimedia 连续 429，暂停该路径，优先本地获准素材。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
   "current_implementation_checkpoint": "docs/execution/nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2/ (preserved NOT_PASS); MAIN audit docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
@@ -14,7 +14,7 @@
   "implementation_head": "0f72ffa0676be482e1d107042008b5922c33fe40",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "NL-012 · 合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。两条 USDA 原站标记与 Commons 待核、莱茵河双版本共涉及 19 镜。确认隔离审片范围后逐源绑定，证据不足则换源。新工程登记前先读全量清单。Wikimedia 连续 429，暂停该路径，优先本地获准素材。",
+  "next_gate": "NL-012 · 合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。沿用 run-8a77375c-1ddb-4739-b44e-77638b4e7ac6，先读原 Job 和审片包，再按样片、首章、六章串行推进。19 镜保留来源提示，仅本机非商业功能审片。Wikimedia 连续 429，暂停该路径，优先本地获准素材。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,7 +76,7 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL011_R6_H5_LIMITED_NL012_COVERAGE_GAP",
-  "current_work_package": "NL-012 · 合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。两条 USDA 原站标记与 Commons 待核、莱茵河双版本共涉及 19 镜。确认隔离审片范围后逐源绑定，证据不足则换源。新工程登记前先读全量清单。Wikimedia 连续 429，暂停该路径，优先本地获准素材。",
+  "current_work_package": "NL-012 · 合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。沿用 run-8a77375c-1ddb-4739-b44e-77638b4e7ac6，先读原 Job 和审片包，再按样片、首章、六章串行推进。19 镜保留来源提示，仅本机非商业功能审片。Wikimedia 连续 429，暂停该路径，优先本地获准素材。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "合并三组近似画面并补三窗，累计 118 窗。115 个候选编号，相近机位暂扣 12 镜，按 103/103 估算，独审 f200cfa2 仅认可离线装配。已核验 126 份背景与六章音轨，103 组候选机位加 23 个过渡镜头。独审复现 0cde86dd，允许隔离登记准备。已补四段同源切点及六组对照。独审复现容量与三阶段输入。29da91c2 修复来源地址，129 项已复算。ClaudeCode 正独审 a4a917ff。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。研究片上限已改为 131，短片仍限 64。三阶段 126 视频与 3 音轨共 129 项离线核对通过，19 镜保留来源提示。未登记、未跑长片。已用六份来源的九段画面替换 Cork，21 镜重新预处理，105 镜复用。两条 USDA 源涉及 16 镜，已留 Flickr 原页标记，Commons 仍待核。未正式采用。43 段共 39,095 帧，首用 16,193 帧、复用 22,902 帧，性能候选保留五处完整图解，复用中 3,033 帧有图解，19,869 帧无图解。隔离复用和恢复快照不同，保留同片实测。MAIN 核对 39 文件、300 切片首中尾、六章旁白及 448 条字幕。182 段复用不计新镜，59 对同源相邻待复查。",
+  "current_work": "合并三组近似画面并补三窗，累计 118 窗。115 个候选编号，相近机位暂扣 12 镜，按 103/103 估算，独审 f200cfa2 仅认可离线装配。已核验 126 份背景与六章音轨，103 组候选机位加 23 个过渡镜头。独审复现 0cde86dd，允许隔离登记准备。已补四段同源切点及六组对照。独审复现容量与三阶段输入。29da91c2 修复来源地址，129 项已复算。独审 a4a917ff 已返回。隔离工作台登记 126 段视频、3 份旁白，三页读回 129/129 匹配。六份脚本与分镜回执已核对。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。研究片上限已改为 131，短片仍限 64。三阶段 126 视频与 3 音轨共 129 项离线核对通过，19 镜保留来源提示。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。已用六份来源的九段画面替换 Cork，21 镜重新预处理，105 镜复用。两条 USDA 源涉及 16 镜，已留 Flickr 原页标记，Commons 仍待核。未正式采用。43 段共 39,095 帧，首用 16,193 帧、复用 22,902 帧，性能候选保留五处完整图解，复用中 3,033 帧有图解，19,869 帧无图解。隔离复用和恢复快照不同，保留同片实测。MAIN 核对 39 文件、300 切片首中尾、六章旁白及 448 条字幕。182 段复用不计新镜，59 对同源相邻待复查。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-16T00:59:56+08:00",
-  "current_turn_scope": "合并三组近似画面并补三窗，累计 118 窗。115 个候选编号，相近机位暂扣 12 镜，按 103/103 估算，独审 f200cfa2 仅认可离线装配。已核验 126 份背景与六章音轨，103 组候选机位加 23 个过渡镜头。独审复现 0cde86dd，允许隔离登记准备。已补四段同源切点及六组对照。独审复现容量与三阶段输入。29da91c2 修复来源地址，129 项已复算。ClaudeCode 正独审 a4a917ff。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。研究片上限已改为 131，短片仍限 64。三阶段 126 视频与 3 音轨共 129 项离线核对通过，19 镜保留来源提示。未登记、未跑长片。已用六份来源的九段画面替换 Cork，21 镜重新预处理，105 镜复用。两条 USDA 源涉及 16 镜，已留 Flickr 原页标记，Commons 仍待核。未正式采用。合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。两条 USDA 原站标记与 Commons 待核、莱茵河双版本共涉及 19 镜。确认隔离审片范围后逐源绑定，证据不足则换源。新工程登记前先读全量清单。Wikimedia 连续 429，暂停该路径，优先本地获准素材。MAIN 核对 39 文件、300 切片首中尾、六章旁白及 448 条字幕。182 段复用不计新镜，59 对同源相邻待复查。",
+  "updated_at": "2026-12-16T01:17:44+08:00",
+  "current_turn_scope": "合并三组近似画面并补三窗，累计 118 窗。115 个候选编号，相近机位暂扣 12 镜，按 103/103 估算，独审 f200cfa2 仅认可离线装配。已核验 126 份背景与六章音轨，103 组候选机位加 23 个过渡镜头。独审复现 0cde86dd，允许隔离登记准备。已补四段同源切点及六组对照。独审复现容量与三阶段输入。29da91c2 修复来源地址，129 项已复算。独审 a4a917ff 已返回。隔离工作台登记 126 段视频、3 份旁白，三页读回 129/129 匹配。六份脚本与分镜回执已核对。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。研究片上限已改为 131，短片仍限 64。三阶段 126 视频与 3 音轨共 129 项离线核对通过，19 镜保留来源提示。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。已用六份来源的九段画面替换 Cork，21 镜重新预处理，105 镜复用。两条 USDA 源涉及 16 镜，已留 Flickr 原页标记，Commons 仍待核。未正式采用。合并相近机位按首次出现归章，六章暂计 14、18、21、15、16、19 镜。复用不计新镜，纽约航拍待核原授权，未计入。沿用 run-8a77375c-1ddb-4739-b44e-77638b4e7ac6，先读原 Job 和审片包，再按样片、首章、六章串行推进。19 镜保留来源提示，仅本机非商业功能审片。Wikimedia 连续 429，暂停该路径，优先本地获准素材。MAIN 核对 39 文件、300 切片首中尾、六章旁白及 448 条字幕。182 段复用不计新镜，59 对同源相邻待复查。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -244,9 +244,9 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "ClaudeCode 正独审 a4a917ff。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。",
-    "source": "a4a917ff",
-    "freeze": "docs/execution/nl-012-long-film-performance/V2_LOCAL_REVIEW_SOURCES.json",
+    "observation": "独审 a4a917ff 已返回。隔离工作台登记 126 段视频、3 份旁白，三页读回 129/129 匹配。六份脚本与分镜回执已核对。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。",
+    "source": "3c6ea09e",
+    "freeze": "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json",
     "run": "run_3ebef0e3f36e",
     "receipts": {
       "r": {
@@ -644,6 +644,30 @@
         "terminal": "term_44e6c0b4a4a011dbf2edbde25b7cb3ec",
         "workspace": "90974dd7-625f-46bf-a442-37f7cbadac25::C:\\workSpace\\videoWorkLine",
         "next": "Orca wakes you when workers report; end your turn when you're done."
+      },
+      "ui35": {
+        "delivery": "reopened",
+        "followUpOf": "ctx_33f61a17002b",
+        "dispatchId": "ctx_2491c0d6efbb",
+        "taskId": "task_da4724bfa1b5",
+        "runId": "run_3ebef0e3f36e",
+        "state": "ready",
+        "agent": "claude",
+        "terminal": "term_d4a652639d48c60498be5c207145fa75",
+        "workspace": "90974dd7-625f-46bf-a442-37f7cbadac25::C:\\workSpace\\videoWorkLine",
+        "next": "Orca wakes you when workers report; end your turn when you're done."
+      },
+      "prepare36": {
+        "delivery": "reopened",
+        "followUpOf": "ctx_2491c0d6efbb",
+        "dispatchId": "ctx_81bd6d0f4f0e",
+        "taskId": "task_4a0baa228eac",
+        "runId": "run_3ebef0e3f36e",
+        "state": "ready",
+        "agent": "claude",
+        "terminal": "term_ee9d61eb1961f930fac51c983457ed7d",
+        "workspace": "90974dd7-625f-46bf-a442-37f7cbadac25::C:\\workSpace\\videoWorkLine",
+        "next": "Orca wakes you when workers report; end your turn when you're done."
       }
     },
     "completed": [
@@ -702,13 +726,16 @@
       "ctx_62118730509c",
       "ctx_f28a4391127a",
       "ctx_c5af3437e199",
-      "ctx_33f61a17002b"
+      "ctx_33f61a17002b",
+      "ctx_04e108794aba",
+      "ctx_2491c0d6efbb",
+      "ctx_81bd6d0f4f0e"
     ],
-    "active_dispatch": "ctx_04e108794aba",
-    "task": "task_c487e69c13be",
-    "terminal": "term_44e6c0b4a4a011dbf2edbde25b7cb3ec",
-    "implementation_base": "a4a917ff",
-    "observed_at": "2026-12-16T00:59:56+08:00",
+    "active_dispatch": null,
+    "task": null,
+    "terminal": null,
+    "implementation_base": "3c6ea09e",
+    "observed_at": "2026-12-16T01:17:44+08:00",
     "material_dispatch": null,
     "material_stop": {
       "dispatch": "ctx_7bfe88010070",
@@ -729,11 +756,12 @@
     }
   },
   "current_task_receipt": {
-    "dispatch": "ctx_33f61a17002b",
-    "message": "msg_d3208a92500a",
-    "first_message": "msg_f9df16ce498b",
-    "outcome": "ClaudeCode 正独审 a4a917ff。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。",
-    "receipt": "docs/execution/nl-012-long-film-performance/V2_LOCAL_REVIEW_SOURCES.json"
+    "dispatch": "ctx_81bd6d0f4f0e",
+    "message": "msg_d46728ac5a38",
+    "source_review": "msg_9ab6d1696c1c",
+    "registration": "msg_6840eb8ae905",
+    "outcome": "独审 a4a917ff 已返回。隔离工作台登记 126 段视频、3 份旁白，三页读回 129/129 匹配。六份脚本与分镜回执已核对。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json"
   },
   "current_blocker_register": "docs/process/project-plan.json#current_blocker_register",
   "workspace_cleanup": {
@@ -767,12 +795,11 @@
   "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
   "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md",
   "previous_task_receipt": {
-    "dispatch": "ctx_5d727e1803b8",
-    "message": "msg_8e6af2b4275b",
-    "implementation": "ctx_430cdd646753",
-    "implementation_message": "msg_ba25fb9fee45",
-    "outcome": "0f72ffa 受控重试与冷重开读回，38 镜绑定已核。未重渲染。",
-    "receipt": "docs/process/V2_NL011_R6_DISPOSITION.md"
+    "dispatch": "ctx_33f61a17002b",
+    "message": "msg_d3208a92500a",
+    "first_message": "msg_f9df16ce498b",
+    "outcome": "独审 a4a917ff 已返回。隔离工作台登记 126 段视频、3 份旁白，三页读回 129/129 匹配。六份脚本与分镜回执已核对。样片 1703 帧、19 条单行字幕及旁白通过，已到修订 2，首章运行中。129 项离线分三页 64/64/1，三份本人旁白历史回执已匹配，登记测试 24/24 退出 0。126 镜对应 26 个来源。",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_LOCAL_REVIEW_SOURCES.json"
   },
   "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
   "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",

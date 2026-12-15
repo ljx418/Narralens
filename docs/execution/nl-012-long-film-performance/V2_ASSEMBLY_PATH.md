@@ -119,3 +119,15 @@ python3 "$p/prepare-registration-batch.py" --declarations "$out/declarations.jso
 ```
 
 MAIN 以现有 WAV 和历史请求重放，三份均匹配；同标签改状态均拒绝。脚本自测 11/11，候选 64、64、1，无文件缺失或名称碰撞。local-assets-host.test.ts 旧外层 143 未用于判定，单线程重跑 24/24，Vitest 与外层退出均为 0。测试只覆盖诊断工程，未执行本片真实登记。
+
+## 隔离工程实测
+
+[登记与运行证据](V2_ISOLATED_INTAKE.json) 记录本机非商业审片，保留原冻结表与来源提示。工作台先登记 1 项，再送含该项的 110 项，跳过已存记录，新增 109 项。核对两条 USDA 原页及莱茵河作者声明后，再登记 19 项。最终清单按 64、64、1 读回。署名、版本提示、授权范围均随工程保留。未批准发布。
+
+复查时只读同一工程。通过 Host 的 asset-inventory 取完整清单，按前节命令核对。登记工具 register-reviewed-ui.py 的 --static-check 仅核对候选，实际提交前再次读取 Host。出现未确认的提交记录时先核对原请求，禁止重发。独立审查的 a4a917ff 仅覆盖登记前准备。
+
+```bash
+python3 "$p/prepare-stage-inputs.py" --stages "$out/stages.json" --reconciled "$out/reconciled.json" > "$out/bound.json"
+```
+
+用 MATCHED 的 declaration_key 连接真实 asset_id 与暂存材料摘要。用 voice-阶段名匹配音轨，拒绝错音轨及漏项。offline_reference_preview 仅预览摘要。实际 artifact.put 返回的六个引用才用于 workflow.run.prepare。三阶段按 sample、first_chapter、chapters 顺序在同一工程运行。逐项比对审片包五份下载、全帧解码、音轨摘要、单行 VTT，再经工作台与 Coordinator 内部技术采用。不能替代人工初验。
