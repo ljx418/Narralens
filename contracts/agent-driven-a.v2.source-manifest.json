@@ -126,7 +126,7 @@
     {
       "path": "src/host/agent-driven/research-template-v2-identity.ts",
       "role": "implementation",
-      "sha256": "49369e262fa39c0050424defbee41caa70cf71bab3c72ba6039893886fb09a72"
+      "sha256": "49ab486340986fc3aa866120cc3a9cb2f2c123dfae62319e8f07db2c34bda268"
     },
     {
       "path": "src/host/agent-driven/research-template-v2-schema.ts",
@@ -256,7 +256,7 @@
     {
       "path": "src/host/engine/source-digest-v1.ts",
       "role": "implementation",
-      "sha256": "d32dfc433865865749efd5e5f44f00eceff27b93d7607603c5eb9233708c599d"
+      "sha256": "759ee1607c1b6550de8dfe319d300d36134c485ace21cdd355d2fb0e424ed269"
     },
     {
       "path": "src/host/impact/impact-canonical.ts",
@@ -394,5 +394,5 @@
       "sha256": "4727d1227d54d38414d9c2b5e9c5bedd23bcb6d7548c4896df15bf8a1a4b8575"
     }
   ],
-  "identity_sha256": "b3c65b4364c8d547ce9e6be51e57bb133f0d0025bb0d532d79f826c30d85f160"
+  "identity_sha256": "bbc2e278527d2588b9e141a50b97eda0ded5bbebb53018ab839922beb7751b48"
 }

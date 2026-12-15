@@ -273,7 +273,7 @@ export const V2_SOURCE_IDENTITY_SLOT = '0'.repeat(64);
  *
  * Regenerate it with `tsx tools/build-research-v2-source-identity.ts`.
  */
-export const V2_SOURCE_IDENTITY_DIGEST = 'b3c65b4364c8d547ce9e6be51e57bb133f0d0025bb0d532d79f826c30d85f160';
+export const V2_SOURCE_IDENTITY_DIGEST = 'bbc2e278527d2588b9e141a50b97eda0ded5bbebb53018ab839922beb7751b48';
 
 /* ------------------------------------------------------------------ the published identity set */
 
@@ -427,14 +427,14 @@ export const V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256 =
  * and its body is recomputed, so the entry exists only when the manifest describes
  * the identity it publishes.
  */
-function publishedCurrentV2SourceIdentity(reader: V2SourceReader): V2PublishedSourceIdentity {
-  const text = reader.read(V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH);
+function publishedCurrentV2SourceIdentity(reader: V2SourceReader, path: string, bytesSha: string, expectedDigest: string): V2PublishedSourceIdentity {
+  const text = reader.read(path);
   if (text === null) throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_ABSENT');
-  if (sha256Hex(text) !== V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256) {
+  if (sha256Hex(text) !== bytesSha) {
     throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_DRIFT');
   }
   const manifest = parseV2SourceManifest(text);
-  if (manifest.identity_sha256 !== V2_PUBLISHED_CURRENT_IDENTITY_DIGEST) {
+  if (manifest.identity_sha256 !== expectedDigest) {
     throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_DRIFT');
   }
   const body: V2SourceManifestBody = {
@@ -443,7 +443,7 @@ function publishedCurrentV2SourceIdentity(reader: V2SourceReader): V2PublishedSo
     closure: manifest.closure,
     files: manifest.files,
   };
-  if (v2SourceManifestBodyDigest(body) !== V2_PUBLISHED_CURRENT_IDENTITY_DIGEST) {
+  if (v2SourceManifestBodyDigest(body) !== expectedDigest) {
     throw new Error('V2_PUBLISHED_CURRENT_IDENTITY_DRIFT');
   }
   return { digest: manifest.identity_sha256, manifest };
@@ -493,7 +493,20 @@ export function publishedHistoricalV2SourceIdentities(
   }
   const identities: readonly V2PublishedSourceIdentity[] = [
     { digest: manifest.identity_sha256, manifest },
-    publishedCurrentV2SourceIdentity(reader),
+    publishedCurrentV2SourceIdentity(
+      reader, V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_PATH,
+      V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_SHA256, V2_PUBLISHED_CURRENT_IDENTITY_DIGEST,
+    ),
+    publishedCurrentV2SourceIdentity(
+      reader, 'contracts/agent-driven-a.v2.source-manifest.ee6cd04f.json',
+      'a812415d13feddd9383d0f06c67be13b49a0796ea35107d9beb30b939bae4300',
+      'ee6cd04f4d2c06874a8e6937e81b60364a06abdb066b23a262fdea4f231b8dd9',
+    ),
+    publishedCurrentV2SourceIdentity(
+      reader, 'contracts/agent-driven-a.v2.source-manifest.b3c65b43.json',
+      'f1cca0c9baf4393571dfa6eab6f68c00e75f1731fc4b1b08e4d3e3dd981b2546',
+      'b3c65b4364c8d547ce9e6be51e57bb133f0d0025bb0d532d79f826c30d85f160',
+    ),
   ];
   if (reader === fileSystemV2SourceReader) publishedHistoricalIdentities = identities;
   return identities;

@@ -676,9 +676,7 @@ it('refuses a receipt that names an identity nobody published', () => {
 
 it('publishes the historical identities with the manifests that were reviewed, and only those', () => {
   const published = publishedHistoricalV2SourceIdentities();
-  // Two historical identities are published: the one that was reviewed before, and the
-  // one this release was published with.
-  expect(published).toHaveLength(2);
+  expect(published).toHaveLength(4);
   expect(published[0]!.digest).toBe(V2_PUBLISHED_HISTORICAL_IDENTITY_DIGEST);
   expect(published[0]!.digest).toBe(
     'aaab316f7308064ab94d3534c185fcd90881550852033236951b10dea35be4e5',
@@ -687,6 +685,8 @@ it('publishes the historical identities with the manifests that were reviewed, a
   expect(published[1]!.digest).toBe(
     '3e337a93e6613ef5ac1bdf63ef50c870231e847c69bed168c47393c2051c05c4',
   );
+  expect(published[2]!.digest).toBe('ee6cd04f4d2c06874a8e6937e81b60364a06abdb066b23a262fdea4f231b8dd9');
+  expect(published[3]!.digest).toBe('b3c65b4364c8d547ce9e6be51e57bb133f0d0025bb0d532d79f826c30d85f160');
   // The manifests are not trusted: each is recomputed, and it has to hash to the digest
   // the entry publishes.
   for (const entry of published) {
@@ -720,11 +720,13 @@ it('a receipt written by the release this tree moved on from still verifies', ()
     store.compose((db) => enableResearchTemplateV2Schema(db, ':memory:'));
     // A receipt that names the identity of the release that was published before this
     // one is a receipt of a published implementation, not of an unknown one.
-    stampReceiptIdentity(store, V2_PUBLISHED_CURRENT_IDENTITY_DIGEST);
-    const checks = store.compose((db) =>
-      researchTemplateV2SchemaChecks(db, agentSchemaMigrationSource(), agentSchemaReceiptDdl()),
-    );
-    expect(checks.v2_migration).toBe(true);
+    for (const { digest } of publishedHistoricalV2SourceIdentities()) {
+      stampReceiptIdentity(store, digest);
+      const checks = store.compose((db) =>
+        researchTemplateV2SchemaChecks(db, agentSchemaMigrationSource(), agentSchemaReceiptDdl()),
+      );
+      expect(checks.v2_migration).toBe(true);
+    }
     // The same receipt, with an identity nobody published, is refused.
     stampReceiptIdentity(store, 'f'.repeat(64));
     const unknown = store.compose((db) =>

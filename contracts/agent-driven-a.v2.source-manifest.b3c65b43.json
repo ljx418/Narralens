@@ -1,0 +1,398 @@
+{
+  "format": "narralens.research-v2.source-manifest@1",
+  "version": 4,
+  "closure": {
+    "semantics": "runtime-import-closure-plus-named-superset",
+    "retained_superset_members": [
+      "src/contracts/agent-driven-types.ts"
+    ]
+  },
+  "files": [
+    {
+      "path": "contracts/agent-driven-a.v2.migration.sql",
+      "role": "sql",
+      "sha256": "f4c91f839f5200aed9deb9c128bdc174e0e57ed0e50d4f9ddc7cacd1f50ce12d"
+    },
+    {
+      "path": "contracts/agent-driven-a.registry.json",
+      "role": "implementation",
+      "sha256": "52b9c82622063a5a11662c189f4da0fa3653ab4bb866f2b3a9a7816ed07b37d6"
+    },
+    {
+      "path": "contracts/agent-driven-a.schema.json",
+      "role": "implementation",
+      "sha256": "fb4e67e4f73b78326bee0d7231d5a12724a42b00d6ebdac3a7bb5643f2a40747"
+    },
+    {
+      "path": "src/contracts/agent-driven-types.ts",
+      "role": "implementation",
+      "sha256": "6ddb1ba251c4014822170f0b0d2981d7afb50617e38061ce6e8f81fa1528dfc5"
+    },
+    {
+      "path": "src/contracts/agent-driven-validator.ts",
+      "role": "implementation",
+      "sha256": "f11a68bad982b7914e73f396ce48e99195ffc8fa88e842f137ffabf31900ea73"
+    },
+    {
+      "path": "src/contracts/prepared-preview.ts",
+      "role": "implementation",
+      "sha256": "8a6be7708af53f034e9a4fc2ae253389364f16e75bb434b63b8f4f495f84f238"
+    },
+    {
+      "path": "src/contracts/title-candidate-contract.ts",
+      "role": "implementation",
+      "sha256": "a1ce5969acfb4985c1351a0030952c7fca0b1b1eec92c0c73d4515eb51c6802a"
+    },
+    {
+      "path": "src/host/adoption/adoption-store.ts",
+      "role": "implementation",
+      "sha256": "69d14cb3f35677add972a05e1cf6d62417fa4356acc967238305af89660ce474"
+    },
+    {
+      "path": "src/host/agent-driven/agent-schema-definition.ts",
+      "role": "implementation",
+      "sha256": "f79a768fd617ed0459b0949613408f07227106acfc2dbf2eb79d63b534e58391"
+    },
+    {
+      "path": "src/host/agent-driven/agent-schema.ts",
+      "role": "implementation",
+      "sha256": "ed12afe8e3d9e8db82c897821ad6015070225df3205f33e531bded633a7a6821"
+    },
+    {
+      "path": "src/host/agent-driven/created-publication-identity-store.ts",
+      "role": "implementation",
+      "sha256": "9bfaa65813117a25189c5b5f6156146ed75ed7f3b53c3023bcf10c117b713601"
+    },
+    {
+      "path": "src/host/agent-driven/created-publication-recovery-files.ts",
+      "role": "implementation",
+      "sha256": "3fb41e83611f6e2e8557f4229e714786f584ca01c162cdb378ffb08b6cd4b330"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-adoption-store.ts",
+      "role": "implementation",
+      "sha256": "ff2c6a0ce18b38169071a4c27c38359ec18d79bd95ce2f52d9c78bacd3df3a01"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-impact-store.ts",
+      "role": "implementation",
+      "sha256": "f1cb2d87b21dd5177c2ea29e214a0d89c46868eaa5a255cd6debe4cf4f72a3b1"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-ports.ts",
+      "role": "implementation",
+      "sha256": "ce5ecee5dd2d46e1f333d4337209fd1ae01ca011eb04ea9f0040e22296af12e0"
+    },
+    {
+      "path": "src/host/agent-driven/created-source-publisher.ts",
+      "role": "implementation",
+      "sha256": "66ccdbe83b1d6530727e7165f8cc2f4de9fe42e74a7eed6e709a3ab7a012d0fa"
+    },
+    {
+      "path": "src/host/agent-driven/created-task-store.ts",
+      "role": "implementation",
+      "sha256": "0973e1cb13faf76d014a767b6e5baf10445c3f40e79b7e55ffd5abbd544fdc72"
+    },
+    {
+      "path": "src/host/agent-driven/local-media-probe.ts",
+      "role": "implementation",
+      "sha256": "f2b0c7492161c5e6c564bc5a9d2b21b206e603e74010bebf1ccb17b27560cd68"
+    },
+    {
+      "path": "src/host/agent-driven/personal-template-schema.ts",
+      "role": "implementation",
+      "sha256": "c4f4a1dff223f38f5fa14508455227559223f0bd2d340e30045cd51fbf976951"
+    },
+    {
+      "path": "src/host/agent-driven/personal-use-policy.ts",
+      "role": "implementation",
+      "sha256": "1b1c0eb4c62570baba080b18dd0f6cd01e0dfc64574e601acdb35ef04dc165f9"
+    },
+    {
+      "path": "src/host/agent-driven/product-sqlite-repository.ts",
+      "role": "implementation",
+      "sha256": "d2233cae1669f42f3236cb793c7f4a2864bb9d2fc467be2bb56531cef09f9226"
+    },
+    {
+      "path": "src/host/agent-driven/publication-cleanup.ts",
+      "role": "implementation",
+      "sha256": "efeed36eba48c99501c3f0f3ebfe843604b756227a9e21f95ba7daebd96daecb"
+    },
+    {
+      "path": "src/host/agent-driven/research-template-schema.ts",
+      "role": "implementation",
+      "sha256": "c55e4eb038afd493a94aae602433e98b4797c169c9a8c2b4f692e8ab445b497c"
+    },
+    {
+      "path": "src/host/agent-driven/research-template-v2-identity.ts",
+      "role": "implementation",
+      "sha256": "49369e262fa39c0050424defbee41caa70cf71bab3c72ba6039893886fb09a72"
+    },
+    {
+      "path": "src/host/agent-driven/research-template-v2-schema.ts",
+      "role": "implementation",
+      "sha256": "7ef90b5558a5ccc0409caaa0c696aa300b1a4e7f962a70dacba045f79008934d"
+    },
+    {
+      "path": "src/host/agent-driven/retained-source-tree.ts",
+      "role": "implementation",
+      "sha256": "19e60f86e776738d4a42e47c0575aafda2e43f103046861cfd34fc4cad6b8a26"
+    },
+    {
+      "path": "src/host/api-error.ts",
+      "role": "implementation",
+      "sha256": "dcf09281e9e4de6c879cc0ab7f9cdd33c183443e2fcdf17aaf92bb3ca4a72df1"
+    },
+    {
+      "path": "src/host/assets/media-validator.ts",
+      "role": "implementation",
+      "sha256": "160bb196b4222b982be645c5b1093ba0c55c03738f0ad041f1449bdda47ea8a1"
+    },
+    {
+      "path": "src/host/creative/chapter-identity.ts",
+      "role": "implementation",
+      "sha256": "c96646f3844f7526fa7fcaa953fc35d8737900fd71c36d2bb9eb567eba61198e"
+    },
+    {
+      "path": "src/host/creative/creative-closure.ts",
+      "role": "implementation",
+      "sha256": "d55c1a06ef542eaf1d1d1bf697231676d6f9e1819f312b4ddaf9329a3467b800"
+    },
+    {
+      "path": "src/host/creative/creative-service.ts",
+      "role": "implementation",
+      "sha256": "a2b755756adbf52cbecdd86a65f3f3c9cecf3c553aa55cbb3d2ddcf244bea9e5"
+    },
+    {
+      "path": "src/host/creative/digest.ts",
+      "role": "implementation",
+      "sha256": "0a67cb54d1e7b5edf22a26dc8d23eb411da856d872f1f00ca3a8027375214e3d"
+    },
+    {
+      "path": "src/host/creative/execution-guard.ts",
+      "role": "implementation",
+      "sha256": "088f0ef19f3518d964c239ead63e90144303e500f9633e7469dcbfab9f85924a"
+    },
+    {
+      "path": "src/host/creative/execution-profile.ts",
+      "role": "implementation",
+      "sha256": "24199502f872b5aba3fb2c5631fdac73debe7f95f4b4cdea29c08afacf7a5bd2"
+    },
+    {
+      "path": "src/host/creative/explainer-semantic-roles.ts",
+      "role": "implementation",
+      "sha256": "f40ca82c210d9eae80ff46f744cb67e7f6cd1b71ab88d2bddfc861bc2d79c163"
+    },
+    {
+      "path": "src/host/creative/fixed-workflow-service.ts",
+      "role": "implementation",
+      "sha256": "0e6efd9eafb6201d7a9ad710272ba45023c618193cf2e8291c68b29206282671"
+    },
+    {
+      "path": "src/host/creative/product-facts.ts",
+      "role": "implementation",
+      "sha256": "de93e00c5478c17a20af4bb2ed1dafd654faa794b4b28d61e65a866df7913a64"
+    },
+    {
+      "path": "src/host/creative/product-repository.ts",
+      "role": "implementation",
+      "sha256": "3643a0562db50167c70631db6d02cc04a111fcedfae6a1ef0695115c57f97a80"
+    },
+    {
+      "path": "src/host/creative/research-execution-budget.ts",
+      "role": "implementation",
+      "sha256": "ec03aa2d9d050aaa3ca05bb529654e56a915b2da5fee9d396a69315d751b685d"
+    },
+    {
+      "path": "src/host/creative/research-inputs.ts",
+      "role": "implementation",
+      "sha256": "979cc8a4b45efaccb62b97fee7bf19b146c255ce881b0e474a7dba95b4e56044"
+    },
+    {
+      "path": "src/host/creative/research-plan-v2.ts",
+      "role": "implementation",
+      "sha256": "6ee409326b1d04e44e1a71da4d8ce2e8a842798a48c0dc2f7d0c8a460fe3c2f6"
+    },
+    {
+      "path": "src/host/creative/review-scope.ts",
+      "role": "implementation",
+      "sha256": "3d52eb0be6b4bd82402239ea326d60296e99f92eaeeb83f619bc1c78600432dd"
+    },
+    {
+      "path": "src/host/creative/time.ts",
+      "role": "implementation",
+      "sha256": "ac16fa3074d5cd0dd223abf3446ecc5be96ce9342f3a0d2aa75e842cc6b97e9f"
+    },
+    {
+      "path": "src/host/creative/title-authority.ts",
+      "role": "implementation",
+      "sha256": "f77fff2aaa700dfa65a9e53aa2ebf01bcfb0e7044676b70cdc2f8e60fd384320"
+    },
+    {
+      "path": "src/host/creative/trusted-context.ts",
+      "role": "implementation",
+      "sha256": "7d899a4c7cdd9138a98f4e49ac2100a2d4d260d10ef888cad40a4aa4d4d67245"
+    },
+    {
+      "path": "src/host/creative/trusted-grant.ts",
+      "role": "implementation",
+      "sha256": "ef0f1255db36e2deea81afbb9e8608e288e5e49c0404525b9cb8ea95ff446167"
+    },
+    {
+      "path": "src/host/creative/workflow-route-binding.ts",
+      "role": "implementation",
+      "sha256": "a12850ee9c3afff203106d98c69d9e3983eb8d0d4f364a6746179dab9c19078d"
+    },
+    {
+      "path": "src/host/creative/workflow-route-storyboard.ts",
+      "role": "implementation",
+      "sha256": "ff055592eceaa1ba66f87a55df1a7c1cfca836c049b78ee6db47900866ef9cda"
+    },
+    {
+      "path": "src/host/engine/engine-binding-store.ts",
+      "role": "implementation",
+      "sha256": "99dee875d8268e1c596dfab47ccfa520eb202a2f1e9be4093f9c07928b3d862d"
+    },
+    {
+      "path": "src/host/engine/source-digest-v1.ts",
+      "role": "implementation",
+      "sha256": "d32dfc433865865749efd5e5f44f00eceff27b93d7607603c5eb9233708c599d"
+    },
+    {
+      "path": "src/host/impact/impact-canonical.ts",
+      "role": "implementation",
+      "sha256": "d1ce88a5ecd705946fd25da8ced7876074f60e7912c5f16df1fe958d50195a81"
+    },
+    {
+      "path": "src/host/impact/impact-store.ts",
+      "role": "implementation",
+      "sha256": "8570c74ee04e16b489b188217a653cfcc0f5184a0272f3ab98d159161bef517b"
+    },
+    {
+      "path": "src/host/job-defaults.ts",
+      "role": "implementation",
+      "sha256": "a97f1f4fb31b3743aa1016c2c2ac6b1200ff0e8d84e98451b9d63041d94b8582"
+    },
+    {
+      "path": "src/host/media-admission.ts",
+      "role": "implementation",
+      "sha256": "499e75d1c94aecfacddeb826a1b13f68806793436c1b39347d21658f9856cefc"
+    },
+    {
+      "path": "src/host/media/cover-candidate-media.ts",
+      "role": "implementation",
+      "sha256": "adebe2e350e8ef4dd19e2bf25a4d88cc92044f9fb48b8b7435605399253e15f5"
+    },
+    {
+      "path": "src/host/media/project-cover-candidate.ts",
+      "role": "implementation",
+      "sha256": "a7c789abcfa185ef71f0a93c2386c0dd986a2ea322f254f11343147cdd448abd"
+    },
+    {
+      "path": "src/host/media/project-cover-private-read.ts",
+      "role": "implementation",
+      "sha256": "404ffc6eca0df4820814885850f4b5a308b93875156bc4f7db07cfee488b4869"
+    },
+    {
+      "path": "src/host/media/project-cover-producer-authority.ts",
+      "role": "implementation",
+      "sha256": "3a1e9810209522d5d5894b2754fb0c7a18d4b3d3b79ed81a775e7044f8fbf549"
+    },
+    {
+      "path": "src/host/media/project-cover-production.ts",
+      "role": "implementation",
+      "sha256": "86d2095469293bdd328798a34bd5eaf2adac88c53216fb1815e4d276f10a99d2"
+    },
+    {
+      "path": "src/host/media/project-cover-roots.ts",
+      "role": "implementation",
+      "sha256": "17d098e0214e1264486b0a2130e054db9d9b7add28f8893eb5f6e9a5a2966e57"
+    },
+    {
+      "path": "src/host/projects/job-kind-migration.ts",
+      "role": "implementation",
+      "sha256": "e0f5e6c8aeaf13ddd3dafbbedbf777db3e81c60524754b68cde11e0dde0f66f0"
+    },
+    {
+      "path": "src/host/projects/migration-store.ts",
+      "role": "implementation",
+      "sha256": "772e12a56f6f21c889c4bdb3f0cfdbb26ba3e335ab5a7838cc43854844c4d590"
+    },
+    {
+      "path": "src/host/projects/operation-idempotency-store.ts",
+      "role": "implementation",
+      "sha256": "d7ac446fdd7007c023f86d15c98a385447c10e79788e8f9188d83b9b59dba24d"
+    },
+    {
+      "path": "src/host/projects/project-creation-store.ts",
+      "role": "implementation",
+      "sha256": "a69023b9d2e31d337706dc2393f113361614de0691b1f13f6cab3577ba80e19e"
+    },
+    {
+      "path": "src/host/projects/revision-store.ts",
+      "role": "implementation",
+      "sha256": "7963daef5316fd381f139168672bde8d370f3770b3da26db71d6f83f62b48fae"
+    },
+    {
+      "path": "src/host/projects/sealed-backup-authority.ts",
+      "role": "implementation",
+      "sha256": "9c60abb5568db7a92d104160cd21a85fb7a119c8c18ed560ada8fd923c38808b"
+    },
+    {
+      "path": "src/host/projects/snapshot-store.ts",
+      "role": "implementation",
+      "sha256": "2ad01b1340e80c3fef5f65922bc1a5c884f85d34dc9d2f5998a11f3de808cc32"
+    },
+    {
+      "path": "src/host/projects/sqlite-startup-seam.ts",
+      "role": "implementation",
+      "sha256": "b418a2f5a2c19958c8c48a7debd77aa486c5b94cd14ade7dfb16b64c90eb6a5a"
+    },
+    {
+      "path": "src/host/proposal-comparison-receipt.ts",
+      "role": "implementation",
+      "sha256": "a260a08e8a1a6a000d7e62a905248e04fe56683414a374a53dd815bd1cc26ee7"
+    },
+    {
+      "path": "src/host/render/datamagic-ranked-recipe.ts",
+      "role": "implementation",
+      "sha256": "e461d45cf9828ac6044ea991240b92636bc530dab03bbcf30dc8a7f8078ee34b"
+    },
+    {
+      "path": "src/host/render/explainer-causal-label.ts",
+      "role": "implementation",
+      "sha256": "86750781cc4a43f1c2185080f1648f6e4cfb554231f9ca4c311b28860f8e29c3"
+    },
+    {
+      "path": "src/host/render/explainer-chain-authoring.ts",
+      "role": "implementation",
+      "sha256": "8d62674d84737e96ccb369e851a97521e35f486c3af8149e51d3fab81b538acd"
+    },
+    {
+      "path": "src/host/render/explainer-scene-compiler.ts",
+      "role": "implementation",
+      "sha256": "5f999ae87b8ea491c27be248aaf7bb9bc4a2aba255b1085adfe485d2201e9f10"
+    },
+    {
+      "path": "src/host/render/explainer-source-adapter.ts",
+      "role": "implementation",
+      "sha256": "87bc801e55d23d4b4c49d4d7d9b17a0b93d4b6fac7cf7118337c9eacf3f5e260"
+    },
+    {
+      "path": "src/host/render/media-process-policy.mjs",
+      "role": "implementation",
+      "sha256": "27bd2684541dc51378b1e28925468181227aec77926f367ebc7cad7b25aa607d"
+    },
+    {
+      "path": "src/host/render/recipes/datamagic/runtime.generated.ts",
+      "role": "implementation",
+      "sha256": "39bd13f42a956875b7ebf355423a7f69bd6181c56eebd156f0389ab49ca0b42a"
+    },
+    {
+      "path": "src/host/render/snapshot-copy.ts",
+      "role": "implementation",
+      "sha256": "4727d1227d54d38414d9c2b5e9c5bedd23bcb6d7548c4896df15bf8a1a4b8575"
+    }
+  ],
+  "identity_sha256": "b3c65b4364c8d547ce9e6be51e57bb133f0d0025bb0d532d79f826c30d85f160"
+}

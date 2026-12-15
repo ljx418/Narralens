@@ -1050,3 +1050,13 @@ it('publishes the identity this release moved on from, from an immutable copy th
   expect(isPublishedV2SourceIdentity(V2_SOURCE_IDENTITY_DIGEST)).toBe(true);
   expect(isPublishedV2SourceIdentity('f'.repeat(64))).toBe(false);
 });
+
+it.each(['ee6cd04f', 'b3c65b43'])('refuses missing or altered release manifest %s', (prefix) => {
+  const path = `contracts/agent-driven-a.v2.source-manifest.${prefix}.json`;
+  expect(() => publishedHistoricalV2SourceIdentities(readerOver({
+    [path]: () => null,
+  }))).toThrow(/V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_ABSENT/);
+  expect(() => publishedHistoricalV2SourceIdentities(readerOver({
+    [path]: (text) => text + ' ',
+  }))).toThrow(/V2_PUBLISHED_CURRENT_IDENTITY_MANIFEST_DRIFT/);
+});
