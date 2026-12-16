@@ -1,0 +1,3021 @@
+{
+  "base": "8afb5fbea6e6642de0688ba01733ce4b0f8bc916",
+  "at": "2026-12-16T08:07:13+08:00",
+  "scope": "六章修订 4，本地非商业审片。47 为历史下界，不能累加。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。先从本地已登记来源补查独立机位，按 100 组缺 8，按 103 组缺 11。",
+  "index_sha256": "4111b0d1f6ea1bbce675e541f59e0e7dc84182ba12bef83343db901ce4fe8a36",
+  "replay_sha256": "37ef50a1e617d2e5699ca92ebd4436a1ce218a9f8bc0dce641b4238f7dff442c",
+  "method": "30 fps，每个首用段第一切片在 1/8 至 7/8 取七帧，共 721 帧。5253 对逐一比较，64 位 DCT 哈希距离 ≤10 且分区颜色余弦 ≥0.93 提示复查。同源时间交叠容差 1 ms。无命中不能证明独立。索引从 0 起。",
+  "opencv": "5.0.0",
+  "review": {
+    "owners": [
+      "MAIN",
+      "trial_review"
+    ],
+    "merged": [
+      [
+        68,
+        69,
+        72
+      ],
+      [
+        23,
+        30
+      ],
+      [
+        2,
+        64
+      ]
+    ],
+    "holds": [
+      [
+        72,
+        74,
+        75
+      ],
+      [
+        5,
+        76
+      ],
+      [
+        73,
+        100
+      ],
+      [
+        41,
+        67
+      ],
+      [
+        34,
+        45
+      ],
+      [
+        4,
+        27
+      ]
+    ],
+    "excluded_non_heads": 12,
+    "transitions": 23,
+    "maximum": 99,
+    "planning": 92,
+    "notice_segments": {
+      "USDA": 16,
+      "Leichtern": 4,
+      "both": 1,
+      "union": 19,
+      "with_anchor": 16
+    },
+    "note": "来源提示按整段归并，不能直接扣为机位。争议组按各行首项保留，其余暂缓。"
+  },
+  "local": {
+    "page": "镜头核对.html",
+    "sha256": "5224a1e66a6ac2dc1b58f68fb74571f665792f3d0d1716f01d7bbd6f1c6b2115",
+    "unchanged_player": "a66daa95875f53b3c443b9a1b08ad25258133065ab35ff678ed4050c30c65488",
+    "cues": 448,
+    "seek_buttons": 50,
+    "extra_buttons": 20,
+    "unique_extra_segments": 19,
+    "seek_tolerance_seconds": 0.04
+  },
+  "screen": {
+    "rows": [
+      {
+        "group": "F0134",
+        "uid": "F0134",
+        "shot": "shot-c01-p01-1",
+        "src": "fb269524f1cbc8a9e25d1ac1a0470286ffd54addfdd3fe7d50c9a393c41bbb88",
+        "offset": 24.0,
+        "frames": 285,
+        "start": 720,
+        "notice": false,
+        "samples": [
+          35,
+          71,
+          106,
+          142,
+          177,
+          213,
+          248
+        ],
+        "hashes": [
+          "ed256ff60c9140e9",
+          "ed2d4ff4099249e8",
+          "e929c6fd1b9068e4",
+          "fa2ac6ec1da5189c",
+          "fa0ac4fd1eb118cc",
+          "fa2ac6ed0f81199c",
+          "faa98480b24eed7a"
+        ]
+      },
+      {
+        "group": "EX-33",
+        "uid": "EX-33",
+        "shot": "shot-c01-p03-0",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 75.4,
+        "frames": 91,
+        "start": 1703,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          45,
+          56,
+          67,
+          78
+        ],
+        "hashes": [
+          "ff71800c9edcc4c3",
+          "ff70800e96dcc4c7",
+          "ff72800e96dcc4c5",
+          "ff708082d6dcc4c7",
+          "fdf00286d6c4c4cf",
+          "fdf00286dec0c6c7",
+          "fee001859cd6d2c7"
+        ]
+      },
+      {
+        "group": "AX-05",
+        "uid": "AX-05",
+        "shot": "shot-c01-p03-1",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 3.3,
+        "frames": 54,
+        "start": 1794,
+        "notice": false,
+        "samples": [
+          6,
+          13,
+          19,
+          26,
+          33,
+          39,
+          46
+        ],
+        "hashes": [
+          "dce03c4e2dc6934d",
+          "dcf01c4e25c6936d",
+          "dcf01c4e25e6936c",
+          "dcf01c4e25e6936c",
+          "def21c4e2562936c",
+          "def21e4e25629368",
+          "def21e4e25629368"
+        ]
+      },
+      {
+        "group": "UW-003",
+        "uid": "F0083",
+        "shot": "shot-c01-p03-2",
+        "src": "8dacf6894c053293b2fc4ab093a732115613823c6019b2effb2e59785182a702",
+        "offset": 8.0,
+        "frames": 240,
+        "start": 1943,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "9a25e328f6c835da",
+          "9a25e328f6c925f8",
+          "9a35c329b6db047a",
+          "9a25e329f6c905f8",
+          "9a21f32c36cf354a",
+          "9a25e328b6c9355e",
+          "9e25f329b2c97138"
+        ]
+      },
+      {
+        "group": "F0163",
+        "uid": "F0163",
+        "shot": "shot-c01-p04-1",
+        "src": "af07c2147cf3c59364c892fed5b7f917e491a78d4c27f430353c7c1fa5145ef0",
+        "offset": 24.0,
+        "frames": 142,
+        "start": 3538,
+        "notice": false,
+        "samples": [
+          17,
+          35,
+          52,
+          70,
+          88,
+          105,
+          123
+        ],
+        "hashes": [
+          "e90e56c53ec13e62",
+          "95ad4ed326c8db24",
+          "9b864ad924e5c99b",
+          "99a596de1666ec0c",
+          "9989a2db9916666d",
+          "9985624b66e69dd2",
+          "98b1b6483167bdb2"
+        ]
+      },
+      {
+        "group": "F0135",
+        "uid": "F0135",
+        "shot": "shot-c01-p05-1",
+        "src": "d90a307410ed9e557873849a2290b85710dfe5a28948a3e71bf3ba3d8b37fb37",
+        "offset": 8.0,
+        "frames": 120,
+        "start": 3920,
+        "notice": false,
+        "samples": [
+          14,
+          29,
+          44,
+          59,
+          74,
+          89,
+          104
+        ],
+        "hashes": [
+          "8b3b93d1384da78c",
+          "9b7b9bc13867248c",
+          "9b7b9bc93847248c",
+          "9b7b9bc91867248c",
+          "9b7b9bc9186724a4",
+          "997b9bd9186626a4",
+          "897b99d91c6526e4"
+        ]
+      },
+      {
+        "group": "AX-01",
+        "uid": "AX-01",
+        "shot": "shot-c01-p05-2",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 62.3,
+        "frames": 54,
+        "start": 4040,
+        "notice": false,
+        "samples": [
+          6,
+          13,
+          19,
+          26,
+          33,
+          39,
+          46
+        ],
+        "hashes": [
+          "ead5c82f042f66d1",
+          "ead5d82f042f66c1",
+          "ead5d82f060f66c1",
+          "ead5982f062f66c1",
+          "ead5982f062f34d1",
+          "ead79a2f022f26d0",
+          "ead79a2f022f26c1"
+        ]
+      },
+      {
+        "group": "EX-00",
+        "uid": "EX-00",
+        "shot": "shot-c01-p05-3",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 54.3,
+        "frames": 84,
+        "start": 4246,
+        "notice": false,
+        "samples": [
+          10,
+          20,
+          31,
+          41,
+          51,
+          62,
+          72
+        ],
+        "hashes": [
+          "a955a763b1c4baa4",
+          "a955a763b1c4baa4",
+          "bddda362b0cc5a44",
+          "bdd5874274cc5865",
+          "bdd5874254cc5365",
+          "b9d5a74250cc7365",
+          "a9d7a762b0cc3a45"
+        ]
+      },
+      {
+        "group": "UW-048",
+        "uid": "UW-048",
+        "shot": "shot-c01-p06-0",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 179.0,
+        "frames": 60,
+        "start": 4471,
+        "notice": false,
+        "samples": [
+          7,
+          14,
+          22,
+          29,
+          36,
+          44,
+          51
+        ],
+        "hashes": [
+          "8d74ea262335f15a",
+          "8c74ea26a335f15a",
+          "8c70eb32a115df4e",
+          "845ee92bb115fb06",
+          "8458e86335b3db9a",
+          "9658ec233593d99a",
+          "965a6c2335b3d19a"
+        ]
+      },
+      {
+        "group": "UW-042",
+        "uid": "UW-042",
+        "shot": "shot-c01-p06-1",
+        "src": "dfbf1637bbe87dcefacdcde7e9f9585b4e7f24d0588be70e4d76c64e1f87762b",
+        "offset": 5.0,
+        "frames": 213,
+        "start": 4531,
+        "notice": false,
+        "samples": [
+          26,
+          53,
+          79,
+          106,
+          132,
+          159,
+          185
+        ],
+        "hashes": [
+          "d8c8fdfe361814c1",
+          "d8d8bdfe361814c1",
+          "d8dabcfe361814c2",
+          "c9cbc9fa724085c7",
+          "c9cbe9fe364007c1",
+          "d8d8fcfe361814d0",
+          "d89af9fe32181453"
+        ]
+      },
+      {
+        "group": "AX-10",
+        "uid": "AX-10",
+        "shot": "shot-c01-p06-2",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 80.8,
+        "frames": 57,
+        "start": 4744,
+        "notice": false,
+        "samples": [
+          7,
+          14,
+          21,
+          28,
+          35,
+          42,
+          49
+        ],
+        "hashes": [
+          "ecc5d48eaf3a02e2",
+          "ecc5c49eaf2a82e2",
+          "e4c4c49eaf3b82e2",
+          "e4c4d48eaf3b82e2",
+          "e4c4c49eaf3b82e2",
+          "e4c4d48eaf3b82e2",
+          "e4c5c48eaf2b82f2"
+        ]
+      },
+      {
+        "group": "TOKYO-00",
+        "uid": "TOKYO-00",
+        "shot": "shot-c01-p07-0",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 34.15,
+        "frames": 65,
+        "start": 4922,
+        "notice": false,
+        "samples": [
+          8,
+          16,
+          24,
+          32,
+          40,
+          48,
+          56
+        ],
+        "hashes": [
+          "8cccce9f1f283ca1",
+          "8cccce1f1f2e3c21",
+          "8cccce1f1d3e7025",
+          "8cccde1d1d7a34a1",
+          "8cccde1f1d7a24a1",
+          "8cccda1f353e7421",
+          "8cccde1f1d3e3421"
+        ]
+      },
+      {
+        "group": "AX-16",
+        "uid": "AX-16",
+        "shot": "shot-c01-p07-1",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 72.777,
+        "frames": 64,
+        "start": 4987,
+        "notice": false,
+        "samples": [
+          7,
+          15,
+          23,
+          31,
+          39,
+          47,
+          55
+        ],
+        "hashes": [
+          "9c9b1d6d7043e21e",
+          "dc9b1d6d7043630e",
+          "dc9b3f4c7043e20e",
+          "dc931d6d7043e24e",
+          "dc933d4d7043e60e",
+          "d8923c697047e33e",
+          "9c933c71704b674e"
+        ]
+      },
+      {
+        "group": "TOKYO-03",
+        "uid": "TOKYO-03",
+        "shot": "shot-c01-p07-2",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 281.85,
+        "frames": 90,
+        "start": 5147,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          44,
+          55,
+          66,
+          77
+        ],
+        "hashes": [
+          "d2346696f23e9712",
+          "9236b096f23e9792",
+          "d2306696e03f9793",
+          "d2306696f23cb792",
+          "d2302696f23cb793",
+          "d2306696f02eb793",
+          "d2306696f03eb792"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-08",
+        "uid": "CLASS-MILL-08",
+        "shot": "shot-c02-p01-1",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 115.0,
+        "frames": 199,
+        "start": 5432,
+        "notice": false,
+        "samples": [
+          24,
+          49,
+          74,
+          99,
+          123,
+          148,
+          173
+        ],
+        "hashes": [
+          "b4af467438d4e323",
+          "b4af467438d4e323",
+          "b4af46743856e323",
+          "b4ab467438d6e323",
+          "b4af46743856e323",
+          "b4ab467438d6e323",
+          "b4ab467438d6e323"
+        ]
+      },
+      {
+        "group": "F0137",
+        "uid": "F0137",
+        "shot": "shot-c02-p01-2",
+        "src": "da5e5c280aea980abc8c17a54901e6e29fe1cf3e7df0d81f83e522164dfee240",
+        "offset": 13.133333333,
+        "frames": 51,
+        "start": 5631,
+        "notice": false,
+        "samples": [
+          6,
+          12,
+          18,
+          25,
+          31,
+          37,
+          43
+        ],
+        "hashes": [
+          "d53c6623c066ccbb",
+          "d53c6623c466ccba",
+          "d53c6623c466ccba",
+          "d5386c238066ecfe",
+          "f5386c238066ecde",
+          "f53968278126ecce",
+          "d5386d238027eccf"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-09",
+        "uid": "CLASS-MILL-09",
+        "shot": "shot-c02-p01-3",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 41.0,
+        "frames": 71,
+        "start": 5714,
+        "notice": false,
+        "samples": [
+          8,
+          17,
+          26,
+          35,
+          43,
+          52,
+          61
+        ],
+        "hashes": [
+          "c4ee0dd249e1d369",
+          "c4ee0dd249e1d369",
+          "c4ee0dd249e1d369",
+          "c4ee0dd249e1d369",
+          "c4ee0dd249e1d369",
+          "c4ee0dd249e1d369",
+          "c4ee0dd249e1d369"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-10",
+        "uid": "CLASS-MILL-10",
+        "shot": "shot-c02-p01-4",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 94.0,
+        "frames": 92,
+        "start": 5785,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          34,
+          45,
+          56,
+          68,
+          79
+        ],
+        "hashes": [
+          "c167665b9d06139d",
+          "c167665b9d06139d",
+          "c167665b9d06139d",
+          "c367664b9d06139d",
+          "c167664bdd84139d",
+          "c163664bdd84139f",
+          "c163664bdd84139f"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-11",
+        "uid": "CLASS-MILL-11",
+        "shot": "shot-c02-p01-5",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 103.0,
+        "frames": 117,
+        "start": 5877,
+        "notice": false,
+        "samples": [
+          14,
+          29,
+          43,
+          58,
+          72,
+          87,
+          101
+        ],
+        "hashes": [
+          "c2de33c9e45730d2",
+          "c2de32cbec472992",
+          "c2deb60becc56990",
+          "c6deb403ecc16b34",
+          "c2ccb413acd969b6",
+          "ceceb413acf44964",
+          "cecab4130ab4cb6d"
+        ]
+      },
+      {
+        "group": "EX-13",
+        "uid": "EX-13",
+        "shot": "shot-c02-p02-0",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 129.85,
+        "frames": 118,
+        "start": 6180,
+        "notice": false,
+        "samples": [
+          14,
+          29,
+          43,
+          58,
+          73,
+          87,
+          102
+        ],
+        "hashes": [
+          "bcb4141ed2f9a5a4",
+          "bcb4141ed2f9a5a4",
+          "bcb4141ed2f9a5a4",
+          "bcb4141ed2f9a5a4",
+          "bcb4141ed2f9a5a4",
+          "bcb4141ed2f9a5a4",
+          "bcb4141ed2f9a5a4"
+        ]
+      },
+      {
+        "group": "EX-14",
+        "uid": "EX-14",
+        "shot": "shot-c02-p02-1",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 144.4,
+        "frames": 90,
+        "start": 6332,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          44,
+          55,
+          66,
+          77
+        ],
+        "hashes": [
+          "acdd9391223678ec",
+          "a4dcb79d4b3211f0",
+          "a4fca79c493259f0",
+          "a4fcb79c499a7860",
+          "a46cb7102b99d8e7",
+          "ac6d95599bd06615",
+          "acec955bbbd22601"
+        ]
+      },
+      {
+        "group": "EX-15",
+        "uid": "EX-15",
+        "shot": "shot-c02-p03-1",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 3.67,
+        "frames": 187,
+        "start": 7288,
+        "notice": false,
+        "samples": [
+          23,
+          46,
+          69,
+          93,
+          116,
+          139,
+          162
+        ],
+        "hashes": [
+          "db16ec39c390c26b",
+          "d916aca9d2126f2d",
+          "c8462ca1732d7dda",
+          "cc17ac59259cdba8",
+          "cc13bc5986dfa924",
+          "8a33bc4987d924db",
+          "88379ca39330d6dd"
+        ]
+      },
+      {
+        "group": "EX-20",
+        "uid": "EX-20",
+        "shot": "shot-c02-p03-2",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 88.3,
+        "frames": 105,
+        "start": 7475,
+        "notice": false,
+        "samples": [
+          13,
+          26,
+          39,
+          52,
+          65,
+          78,
+          91
+        ],
+        "hashes": [
+          "de6321868fc7a331",
+          "df6321868fc3ab21",
+          "df6361868bc32b31",
+          "de6361868beb2931",
+          "de6361868bc3ab31",
+          "de6361878bd92931",
+          "de2361868bf93931"
+        ]
+      },
+      {
+        "group": "F0141",
+        "uid": "F0141",
+        "shot": "shot-c02-p03-3",
+        "src": "3f47332f5c93b2041a84136e5a0f4bf2b1626b0eb6560678e5d48b953cae3788",
+        "offset": 17.666666667,
+        "frames": 190,
+        "start": 7622,
+        "notice": false,
+        "samples": [
+          23,
+          47,
+          70,
+          94,
+          118,
+          141,
+          165
+        ],
+        "hashes": [
+          "b6d2ed30095ccd6a",
+          "b6d2a9280d78cd6b",
+          "b6d3484d4dc79392",
+          "a652495dd6b7206d",
+          "ac923bb4a6a19ab6",
+          "a9bda9add6f94200",
+          "a2e8e8f1650f17f0"
+        ]
+      },
+      {
+        "group": "UW-051",
+        "uid": "UW-051",
+        "shot": "shot-c02-p05-1",
+        "src": "dfae2380172c90f7dd7074f8e76e599d1bf4abf90c4e57bbee0e770f1aba765b",
+        "offset": 39.906533333,
+        "frames": 79,
+        "start": 9488,
+        "notice": false,
+        "samples": [
+          9,
+          19,
+          29,
+          39,
+          48,
+          58,
+          68
+        ],
+        "hashes": [
+          "89d1c28ad5e0ec7e",
+          "89d1c28ad1e8fc7c",
+          "89d1c2aad1e87c7c",
+          "89c1c2aad5f87c6c",
+          "89d1c2aad5f8786c",
+          "89d1c2aad4f87c6c",
+          "89d1c6a2d4f87c6c"
+        ]
+      },
+      {
+        "group": "F0160",
+        "uid": "F0160",
+        "shot": "shot-c02-p05-2",
+        "src": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+        "offset": 16.0,
+        "frames": 109,
+        "start": 9567,
+        "notice": false,
+        "samples": [
+          13,
+          27,
+          40,
+          54,
+          67,
+          81,
+          94
+        ],
+        "hashes": [
+          "9485cbd8c93f23a9",
+          "9485c9d8ed3f2178",
+          "9484c9d8ed3f217c",
+          "9484c9d8ed3f217c",
+          "9484c9d8ed3f217c",
+          "9484c9d8ed2f617c",
+          "9484cbd8ed2f217c"
+        ]
+      },
+      {
+        "group": "F0161",
+        "uid": "F0161",
+        "shot": "shot-c02-p05-3",
+        "src": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+        "offset": 19.633333333,
+        "frames": 50,
+        "start": 9676,
+        "notice": false,
+        "samples": [
+          6,
+          12,
+          18,
+          24,
+          30,
+          36,
+          42
+        ],
+        "hashes": [
+          "cceccc3326333365",
+          "cceccc3327333265",
+          "cceccc332733634c",
+          "cceccc33273361cc",
+          "cceccc332773614c",
+          "cceccc332773614c",
+          "cceccc332733634c"
+        ]
+      },
+      {
+        "group": "F0162",
+        "uid": "F0162",
+        "shot": "shot-c02-p05-4",
+        "src": "8c4cd6db7737380bab82563285b1cb374383e7a9169d955bb8afde171c38c0a4",
+        "offset": 21.3,
+        "frames": 81,
+        "start": 9726,
+        "notice": false,
+        "samples": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "hashes": [
+          "fb0cf5e904fe00c6",
+          "eb0cf5e900fe02c7",
+          "eb0cf5e904fe00c7",
+          "eb0cf5e900fe08c7",
+          "ea0ef1cd01fa1cc3",
+          "fb0cf12710db4caa",
+          "fa05d1aa12fa499b"
+        ]
+      },
+      {
+        "group": "UW-052",
+        "uid": "UW-052",
+        "shot": "shot-c02-p05-5",
+        "src": "0982b5d1175e91487923c0c5ced9c251736ed4c8de0c4f221a341b5f59fefc7d",
+        "offset": 36.633333333,
+        "frames": 70,
+        "start": 9870,
+        "notice": false,
+        "samples": [
+          8,
+          17,
+          25,
+          34,
+          43,
+          51,
+          60
+        ],
+        "hashes": [
+          "9766c795194b6199",
+          "9664c797196f6191",
+          "9625c7b7317d6111",
+          "9627cdb637594115",
+          "906fc0b4077969bd",
+          "9766c7940479699d",
+          "9664cfb7047941d9"
+        ]
+      },
+      {
+        "group": "NLPORT-00",
+        "uid": "NLPORT-00",
+        "shot": "shot-c02-p06-1",
+        "src": "108054364b0bbd186dbcfbd6c2732ac883af5bda8fbd74378d9d0054e54d717a",
+        "offset": 29,
+        "frames": 154,
+        "start": 10578,
+        "notice": false,
+        "samples": [
+          19,
+          38,
+          57,
+          76,
+          95,
+          114,
+          133
+        ],
+        "hashes": [
+          "9867987247f0da65",
+          "986798f247f0d266",
+          "9866987247f0d26f",
+          "9867986267d05e6d",
+          "98669867f19b2d98",
+          "c8c69867b90fad4a",
+          "d8c69867b80f9f12"
+        ]
+      },
+      {
+        "group": "F0142",
+        "uid": "F0142",
+        "shot": "shot-c02-p07-0",
+        "src": "86aa0745d681e06dcbccf62254c598668494ebeab5154953945e1f0a9a3a9e4e",
+        "offset": 0.0,
+        "frames": 240,
+        "start": 11001,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "a3e3c16b2c3cc3d1",
+          "a2e2c96b2c3ce3d1",
+          "8cc68ef2683137ce",
+          "b490f41bdd555a29",
+          "f999996c9dd0894a",
+          "9bf719e1fb0c0119",
+          "d6b415e9beccf008"
+        ]
+      },
+      {
+        "group": "BX-01",
+        "uid": "BX-01",
+        "shot": "shot-c02-p07-1",
+        "src": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "offset": 81.45,
+        "frames": 38,
+        "start": 11460,
+        "notice": false,
+        "samples": [
+          4,
+          9,
+          13,
+          18,
+          23,
+          27,
+          32
+        ],
+        "hashes": [
+          "98fa1778e81ca59c",
+          "98fa1778e81ca59c",
+          "98fa1778e01da59c",
+          "98fa1758e81da59c",
+          "98fa9758e81d259c",
+          "98fa9758e81d259c",
+          "98fa9758e81d2d94"
+        ]
+      },
+      {
+        "group": "EX-23",
+        "uid": "EX-23",
+        "shot": "shot-c03-p01-0",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 5.22,
+        "frames": 46,
+        "start": 11884,
+        "notice": false,
+        "samples": [
+          5,
+          11,
+          16,
+          22,
+          28,
+          33,
+          39
+        ],
+        "hashes": [
+          "f7abb0a8a8ea0e38",
+          "f6a3b0b8a8eb2a38",
+          "fea1d0b8b8a90e3c",
+          "eca0d1babfa78034",
+          "e8a0d9b6b7a68c54",
+          "ecb1da37b2a68454",
+          "edb0fa3383a38c16"
+        ]
+      },
+      {
+        "group": "EX-02",
+        "uid": "EX-02",
+        "shot": "shot-c03-p01-1",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 99.53,
+        "frames": 84,
+        "start": 12201,
+        "notice": false,
+        "samples": [
+          10,
+          20,
+          31,
+          41,
+          51,
+          62,
+          72
+        ],
+        "hashes": [
+          "b08c1ef26c96cd9c",
+          "b08c1ef26e92cd9c",
+          "b08c1ef26e92cd9c",
+          "b08c1ef26e92cd9c",
+          "b08c1ff26692cd8e",
+          "b08c1ff26692cd9c",
+          "b08c1ff26692cd9c"
+        ]
+      },
+      {
+        "group": "F0144",
+        "uid": "F0144",
+        "shot": "shot-c03-p01-2",
+        "src": "e33d734c5c02e002af90e15d8a20f7d7d8971f19fa1955f6d94a161605c50ee0",
+        "offset": 16.0,
+        "frames": 240,
+        "start": 12364,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "d2d69415276f6ba0",
+          "9589ea4e4c555f15",
+          "94d56b5a7464252f",
+          "82d6557b6a2c25b9",
+          "8a9c456b2a2db5b3",
+          "b61b692aaea583d2",
+          "ac105babab94957a"
+        ]
+      },
+      {
+        "group": "TOKYO-09",
+        "uid": "TOKYO-09",
+        "shot": "shot-c03-p02-1",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 274.0,
+        "frames": 63,
+        "start": 13021,
+        "notice": true,
+        "samples": [
+          7,
+          15,
+          23,
+          31,
+          38,
+          46,
+          54
+        ],
+        "hashes": [
+          "8bc46cdad4898bb6",
+          "8bc47cdad4898376",
+          "83d47cdad6898366",
+          "83c57cfa548b8366",
+          "92447afa4c9986f6",
+          "8a457aea449b86b7",
+          "82c57aea4d9a85a7"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-00",
+        "uid": "CLASS-MILL-00",
+        "shot": "shot-c03-p03-0",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 17.28,
+        "frames": 90,
+        "start": 14044,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          44,
+          55,
+          66,
+          77
+        ],
+        "hashes": [
+          "8f87987a46388f63",
+          "8da39c7e43388d63",
+          "80a2de5f437e8d61",
+          "84a0cf5f615f8569",
+          "84b0cf4f691f8479",
+          "d4b0cf4d690f847c",
+          "d6b0cb4d690dc47c"
+        ]
+      },
+      {
+        "group": "BX-04",
+        "uid": "BX-04",
+        "shot": "shot-c03-p03-1",
+        "src": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "offset": 36.2,
+        "frames": 45,
+        "start": 14134,
+        "notice": false,
+        "samples": [
+          5,
+          11,
+          16,
+          22,
+          27,
+          33,
+          38
+        ],
+        "hashes": [
+          "91c5ee3e734d49a0",
+          "91c9ee3e634b59a0",
+          "91c8fc3ce74b53a0",
+          "938ad8bce25a9ba1",
+          "b28ad8b8e65a9aa5",
+          "b68fd1b1e4509aa5",
+          "b69fd1a1c4d094ab"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-01",
+        "uid": "CLASS-MILL-01",
+        "shot": "shot-c03-p03-2",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 22.3,
+        "frames": 107,
+        "start": 14273,
+        "notice": false,
+        "samples": [
+          13,
+          26,
+          39,
+          53,
+          66,
+          79,
+          92
+        ],
+        "hashes": [
+          "fe010778e83f17a2",
+          "ff0103fce03b55a2",
+          "ff010278f52b1f51",
+          "ff010278f53b5742",
+          "ff01027cf12b57c2",
+          "ff010a74e92f57c0",
+          "ff0402f8f53f5340"
+        ]
+      },
+      {
+        "group": "EX-29",
+        "uid": "EX-29",
+        "shot": "shot-c03-p03-3",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 140.54,
+        "frames": 88,
+        "start": 14552,
+        "notice": false,
+        "samples": [
+          10,
+          21,
+          32,
+          43,
+          54,
+          65,
+          76
+        ],
+        "hashes": [
+          "ecf9312e0d8f8711",
+          "ecf9310f0d8f8711",
+          "ecf9310d0d8f0739",
+          "ecf9318d8d8e0339",
+          "ecf9318d8d8e0731",
+          "ecf9318d8d8e0731",
+          "e8b9318d8f8e0739"
+        ]
+      },
+      {
+        "group": "EX-05",
+        "uid": "EX-05",
+        "shot": "shot-c03-p03-4",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 120.28,
+        "frames": 62,
+        "start": 14980,
+        "notice": false,
+        "samples": [
+          7,
+          15,
+          22,
+          30,
+          38,
+          45,
+          53
+        ],
+        "hashes": [
+          "b5629a3587b5249e",
+          "b5629a3587b5249e",
+          "b5629a34a7b5249e",
+          "b5629a35a7b5248e",
+          "b5629a31a7b5249e",
+          "b5629a31a7b525ac",
+          "b5629a35a79525ac"
+        ]
+      },
+      {
+        "group": "EX-09",
+        "uid": "EX-09",
+        "shot": "shot-c03-p04-1",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 195.15,
+        "frames": 72,
+        "start": 15373,
+        "notice": false,
+        "samples": [
+          8,
+          17,
+          26,
+          35,
+          44,
+          53,
+          62
+        ],
+        "hashes": [
+          "85306a279dea49e7",
+          "c5306a269dea49ee",
+          "c5306a269dea49e7",
+          "c5306a269dee41e7",
+          "c5304a269dee49e7",
+          "c530caa699ee41e7",
+          "c530ca269dee41e7"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-03",
+        "uid": "CLASS-MILL-03",
+        "shot": "shot-c03-p04-2",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 51.32,
+        "frames": 75,
+        "start": 15795,
+        "notice": false,
+        "samples": [
+          9,
+          18,
+          27,
+          37,
+          46,
+          55,
+          64
+        ],
+        "hashes": [
+          "a797b6e4a5ae810a",
+          "a795b6e4a5ee810a",
+          "a795a6e6a5e6850a",
+          "a797a6c4a5f6812a",
+          "a797a6c4a5f6850a",
+          "a797a6c6a5ae850a",
+          "a797a6c6a5ae850a"
+        ]
+      },
+      {
+        "group": "EX-26",
+        "uid": "EX-26",
+        "shot": "shot-c03-p04-3",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 26.22,
+        "frames": 80,
+        "start": 15870,
+        "notice": false,
+        "samples": [
+          9,
+          19,
+          29,
+          39,
+          49,
+          59,
+          69
+        ],
+        "hashes": [
+          "cc8833373487def0",
+          "cc8839733206dff8",
+          "ce881b7b04cedc39",
+          "da081bff2465fc30",
+          "ca883b7f246cfc30",
+          "d9893b762427f8b0",
+          "d9891b7c2427beb0"
+        ]
+      },
+      {
+        "group": "EX-06",
+        "uid": "EX-06",
+        "shot": "shot-c03-p04-4",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 144.28,
+        "frames": 77,
+        "start": 16077,
+        "notice": false,
+        "samples": [
+          9,
+          19,
+          28,
+          38,
+          47,
+          57,
+          66
+        ],
+        "hashes": [
+          "98ea6d7d4ec460f0",
+          "98ea6d7f4cc460e2",
+          "9ceb6d7d44c460aa",
+          "9aeb6d7544c4e0aa",
+          "9aeb6c7d46e46089",
+          "9aeb6d7546c460a9",
+          "9aeb65754ec460e1"
+        ]
+      },
+      {
+        "group": "F0145",
+        "uid": "F0145",
+        "shot": "shot-c03-p06-0",
+        "src": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+        "offset": 0.0,
+        "frames": 114,
+        "start": 17412,
+        "notice": false,
+        "samples": [
+          14,
+          28,
+          42,
+          56,
+          70,
+          84,
+          98
+        ],
+        "hashes": [
+          "ad00fab2b8bd147a",
+          "ad00faa6b8bd147a",
+          "a900fab6b8bc547a",
+          "ad00fabab8bc546a",
+          "ad00f2babcbc546a",
+          "ad00f2bab8bc546e",
+          "ad00f2bbb8bc546c"
+        ]
+      },
+      {
+        "group": "UW-021",
+        "uid": "F0146",
+        "shot": "shot-c03-p06-1",
+        "src": "79eda4bdbb99504447b0a7d0a7e2cc4bbd4a77e77ef642d69007dfd3f6b5c073",
+        "offset": 3.8,
+        "frames": 126,
+        "start": 17526,
+        "notice": false,
+        "samples": [
+          15,
+          31,
+          46,
+          62,
+          78,
+          93,
+          109
+        ],
+        "hashes": [
+          "abe5cd0a0a8d3ccb",
+          "abe5cd080a8d3dcb",
+          "abe5cd080a8d3dcb",
+          "abe5cd084a8c3bcb",
+          "abe5cd080a8df9ca",
+          "abe5cd0a0a0df3ca",
+          "abe5c9084a8df9c9"
+        ]
+      },
+      {
+        "group": "EX-16",
+        "uid": "EX-16",
+        "shot": "shot-c03-p06-2",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 72.1,
+        "frames": 86,
+        "start": 17892,
+        "notice": false,
+        "samples": [
+          10,
+          21,
+          31,
+          42,
+          53,
+          63,
+          74
+        ],
+        "hashes": [
+          "f9058969f6723991",
+          "f9058969e67239d1",
+          "f9058b68f67219d1",
+          "d9058a6cf67619d1",
+          "f905896de6723a52",
+          "dd058d6ca6723af0",
+          "dd058d6ce6322af1"
+        ]
+      },
+      {
+        "group": "TOKYO-05",
+        "uid": "TOKYO-05",
+        "shot": "shot-c03-p07-0",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 296.7,
+        "frames": 63,
+        "start": 18275,
+        "notice": false,
+        "samples": [
+          7,
+          15,
+          23,
+          31,
+          38,
+          46,
+          54
+        ],
+        "hashes": [
+          "f89c86d319b459aa",
+          "f89ec6d109b50bac",
+          "f89ec6d9353c0aa4",
+          "f89ec6d9244826f5",
+          "f986c3592cce26d1",
+          "f986c3362c4ea54b",
+          "fa86c324cee2d558"
+        ]
+      },
+      {
+        "group": "NLPORT-01",
+        "uid": "NLPORT-01",
+        "shot": "shot-c03-p07-1",
+        "src": "b14e7f14b30d2cbcdffef416add8ce914faa046395968617d22c556b9a6ba89e",
+        "offset": 10,
+        "frames": 313,
+        "start": 18338,
+        "notice": true,
+        "samples": [
+          39,
+          78,
+          117,
+          156,
+          195,
+          234,
+          273
+        ],
+        "hashes": [
+          "bad2952d28e9d316",
+          "f7d1802e6aead415",
+          "f4d0838f7c62d217",
+          "f6d1852e7ac29515",
+          "f2d2853d71c38a3c",
+          "fac2813d6ec3923c",
+          "f2c7893c6ac3952c"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-18",
+        "uid": "CLASS-MILL-18",
+        "shot": "shot-c03-p08-1",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 18.4,
+        "frames": 90,
+        "start": 19429,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          44,
+          55,
+          66,
+          77
+        ],
+        "hashes": [
+          "edd9023cf8307cd8",
+          "edd91278847878f8",
+          "edcb30e1987878b8",
+          "edd91278d83078f8",
+          "edd91278d83078f8",
+          "edd91078d87078f8",
+          "edd91078d87078f8"
+        ]
+      },
+      {
+        "group": "UW-049",
+        "uid": "UW-049",
+        "shot": "shot-c03-p08-2",
+        "src": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+        "offset": 13.0,
+        "frames": 259,
+        "start": 19519,
+        "notice": true,
+        "samples": [
+          32,
+          64,
+          96,
+          129,
+          161,
+          193,
+          225
+        ],
+        "hashes": [
+          "d03a636ec3d8c791",
+          "c066634ec7d88f9c",
+          "d066624ec7dc879c",
+          "d066624ec7dc879c",
+          "d066624ec7dc879c",
+          "f06a634ec3dc8794",
+          "bb147863e0c7f09c"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-04",
+        "uid": "CLASS-MILL-04",
+        "shot": "shot-c03-p08-3",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 90.25,
+        "frames": 93,
+        "start": 19778,
+        "notice": false,
+        "samples": [
+          11,
+          23,
+          34,
+          46,
+          57,
+          69,
+          80
+        ],
+        "hashes": [
+          "c8e0c9f2443d2f8f",
+          "c8c1c2f2443d2f9f",
+          "c8c3c2f245392d9f",
+          "c2c3c2e605793d9d",
+          "d3c3c2e40d7b3998",
+          "d3c7c6e40d723998",
+          "d3c7c6e50f723818"
+        ]
+      },
+      {
+        "group": "AX-00",
+        "uid": "AX-00",
+        "shot": "shot-c04-p01-0",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 9.7,
+        "frames": 60,
+        "start": 19871,
+        "notice": false,
+        "samples": [
+          7,
+          14,
+          22,
+          29,
+          36,
+          44,
+          51
+        ],
+        "hashes": [
+          "ccc8b85a98b9d993",
+          "ccc8b85a98b9d993",
+          "ccd8b85a98b99993",
+          "ccd8b25a98bd9893",
+          "ccccb25a9cbc9893",
+          "ccccb25a9cbc9893",
+          "c4ccb25a9cbc98b3"
+        ]
+      },
+      {
+        "group": "F0150",
+        "uid": "F0150",
+        "shot": "shot-c04-p01-1",
+        "src": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+        "offset": 8.0,
+        "frames": 170,
+        "start": 20111,
+        "notice": false,
+        "samples": [
+          21,
+          42,
+          63,
+          84,
+          105,
+          126,
+          147
+        ],
+        "hashes": [
+          "9b864549d8dae663",
+          "8b87454dc8dac667",
+          "8b97054cc8dace67",
+          "8b97454cc8dac667",
+          "8b97454cc8dbc663",
+          "8b97454cc8dac667",
+          "8b97054dc8dac667"
+        ]
+      },
+      {
+        "group": "F0151",
+        "uid": "F0151",
+        "shot": "shot-c04-p01-2",
+        "src": "908bd141a4946833d33f103699a723ac6d514d1330fb0f6e2b8b97b8ece3db86",
+        "offset": 13.666666667,
+        "frames": 70,
+        "start": 20281,
+        "notice": true,
+        "samples": [
+          8,
+          17,
+          25,
+          34,
+          43,
+          51,
+          60
+        ],
+        "hashes": [
+          "f485e58c8d74caa3",
+          "f485e58c8d74cb23",
+          "f485e5a48f74c323",
+          "f4c7e4a48774c323",
+          "f787b4848774cb11",
+          "f585a58f95630335",
+          "e5858d8f730a3dc8"
+        ]
+      },
+      {
+        "group": "AX-06",
+        "uid": "AX-06",
+        "shot": "shot-c04-p02-0",
+        "src": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+        "offset": 5.0,
+        "frames": 132,
+        "start": 20750,
+        "notice": true,
+        "samples": [
+          16,
+          32,
+          49,
+          65,
+          81,
+          98,
+          114
+        ],
+        "hashes": [
+          "b05476995fb11c9a",
+          "b05476995fb11c9a",
+          "b05476995fb11c9a",
+          "b054769d5eb11c9a",
+          "b05476995fb11c9a",
+          "b05476995fb11c9a",
+          "b05476995fb11c93"
+        ]
+      },
+      {
+        "group": "F0154",
+        "uid": "F0154",
+        "shot": "shot-c04-p02-1",
+        "src": "c5bb3812e36f6a84e9d2be3f942e506a27241ff9fdbcc09165a7c323f66f9786",
+        "offset": 16.0,
+        "frames": 240,
+        "start": 21230,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "f88788d153d71cf0",
+          "ccb3d98a98a53ce8",
+          "99e6938dabecc284",
+          "99e6939dd5c8c28a",
+          "dcb7c189938ce1c9",
+          "ceb9d184dcc6d8c8",
+          "c7dcd187d1b1f110"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-06",
+        "uid": "CLASS-MILL-06",
+        "shot": "shot-c04-p02-2",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 59.25,
+        "frames": 77,
+        "start": 21578,
+        "notice": false,
+        "samples": [
+          9,
+          19,
+          28,
+          38,
+          47,
+          57,
+          66
+        ],
+        "hashes": [
+          "e3e3ea7a009c78c6",
+          "e7e2ca7b009c78c6",
+          "e7e2ca7b009c39c6",
+          "e7e2ca7b009c78c6",
+          "e7e2ca7b009c78c6",
+          "e7e2ca7b009e38c6",
+          "e3e2ca7b009e3cc6"
+        ]
+      },
+      {
+        "group": "AX-03",
+        "uid": "AX-03",
+        "shot": "shot-c04-p03-0",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 133.6,
+        "frames": 49,
+        "start": 21683,
+        "notice": false,
+        "samples": [
+          6,
+          12,
+          18,
+          24,
+          30,
+          36,
+          42
+        ],
+        "hashes": [
+          "fab8f96d7c641600",
+          "fab8f96d7c641600",
+          "fab8f96d7c641600",
+          "fab8f96d7c641600",
+          "f2b8f96d7c641e00",
+          "f2b8f96d7c641e00",
+          "f2b8f96d7c641e00"
+        ]
+      },
+      {
+        "group": "PORT-SVC-14",
+        "uid": "PORT-SVC-14",
+        "shot": "shot-c04-p03-1",
+        "src": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "offset": 152.5,
+        "frames": 56,
+        "start": 21805,
+        "notice": true,
+        "samples": [
+          6,
+          13,
+          20,
+          27,
+          34,
+          41,
+          48
+        ],
+        "hashes": [
+          "a3a696fc8c054d4f",
+          "a3a796f08c0d4d4f",
+          "e3a796f09c054d0f",
+          "e3a69ef09c054f0e",
+          "e3a69ef09c054f0e",
+          "a3a69ef01c474d4e",
+          "a3b29ed01cc719ce"
+        ]
+      },
+      {
+        "group": "AX-07",
+        "uid": "AX-07",
+        "shot": "shot-c04-p05-0",
+        "src": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+        "offset": 34.0,
+        "frames": 120,
+        "start": 23733,
+        "notice": true,
+        "samples": [
+          14,
+          29,
+          44,
+          59,
+          74,
+          89,
+          104
+        ],
+        "hashes": [
+          "f9c94cbe2129b13a",
+          "f9cb4cbe2109b13a",
+          "f9cb4cbe2109b13a",
+          "f9c94cbe2129b13a",
+          "f9c94cbe2129b13a",
+          "f9c94cbe2129b13a",
+          "f9cb5cbe2129b038"
+        ]
+      },
+      {
+        "group": "UW-050",
+        "uid": "UW-050",
+        "shot": "shot-c04-p05-1",
+        "src": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+        "offset": 97.0,
+        "frames": 346,
+        "start": 23965,
+        "notice": true,
+        "samples": [
+          43,
+          86,
+          129,
+          172,
+          215,
+          258,
+          301
+        ],
+        "hashes": [
+          "91fc1d3264e9ce0b",
+          "91fc1d3264e9ce0b",
+          "91fc1d3264e9ce0b",
+          "91fc1d3264e9ce0b",
+          "b1ec1d3264e9ce0b",
+          "b1ec1d3264e9ce0b",
+          "b1ec1d3264e9ce0b"
+        ]
+      },
+      {
+        "group": "AX-04",
+        "uid": "AX-04",
+        "shot": "shot-c04-p06-0",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 173.0,
+        "frames": 48,
+        "start": 24633,
+        "notice": true,
+        "samples": [
+          5,
+          11,
+          17,
+          23,
+          29,
+          35,
+          41
+        ],
+        "hashes": [
+          "85703e90dc8e67c7",
+          "85703e90dc8e67c7",
+          "85703e91ccce6787",
+          "85723e91ccce6687",
+          "85723e91ccce6687",
+          "85723e91ccce6687",
+          "85723e91ccce6687"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-12",
+        "uid": "CLASS-MILL-12",
+        "shot": "shot-c04-p06-1",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 6.0,
+        "frames": 90,
+        "start": 24816,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          44,
+          55,
+          66,
+          77
+        ],
+        "hashes": [
+          "95a35a8c58e5ad35",
+          "95a35a8c48e5af35",
+          "95a35e8c48a5af35",
+          "95a35e8c48e5ae35",
+          "95a34e8c58e58e37",
+          "95a34e8c58e4ae37",
+          "95a34e8c5ce4cf32"
+        ]
+      },
+      {
+        "group": "PORT-SVC-10",
+        "uid": "PORT-SVC-10",
+        "shot": "shot-c04-p06-2",
+        "src": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "offset": 109.7,
+        "frames": 47,
+        "start": 24906,
+        "notice": false,
+        "samples": [
+          5,
+          11,
+          17,
+          23,
+          28,
+          34,
+          40
+        ],
+        "hashes": [
+          "caaa8b496776922b",
+          "caab8b496776822b",
+          "caaa8b496776922b",
+          "8aaa8b4967769a2b",
+          "8aaa8b4967769a2b",
+          "8aaa8b496777922b",
+          "8aaa8b4967769a2b"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-17",
+        "uid": "CLASS-MILL-17",
+        "shot": "shot-c04-p06-3",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 27.0,
+        "frames": 238,
+        "start": 25015,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          88,
+          118,
+          148,
+          177,
+          207
+        ],
+        "hashes": [
+          "8525a5765c8d3f43",
+          "8024b47e5e8d3fc3",
+          "8125b57a5e9d33c2",
+          "8129a9745c9d2bcf",
+          "8129ab345c9d2be7",
+          "8121ab365c9d2bee",
+          "8121ab365c9d2bee"
+        ]
+      },
+      {
+        "group": "AX-17",
+        "uid": "AX-17",
+        "shot": "shot-c04-p06-4",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 197.902,
+        "frames": 78,
+        "start": 25253,
+        "notice": true,
+        "samples": [
+          9,
+          19,
+          28,
+          38,
+          48,
+          57,
+          67
+        ],
+        "hashes": [
+          "d09f4a587eba7380",
+          "d0bd4b587cba3780",
+          "d09d4a5a7cba67a0",
+          "d09d48596efa3386",
+          "d09d48587efa37a0",
+          "d0bf48587cbab780",
+          "d0be49587ebae380"
+        ]
+      },
+      {
+        "group": "F0165",
+        "uid": "F0165",
+        "shot": "shot-c05-p01-0",
+        "src": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+        "offset": 0.0,
+        "frames": 240,
+        "start": 25595,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "f09996858dbb426b",
+          "f09b9695859dc64a",
+          "e09b96958d87ce4a",
+          "f089979686c4ce6b",
+          "f08d9393968c6d69",
+          "f8a681d1c7874e6c",
+          "f8a483938f4e4e74"
+        ]
+      },
+      {
+        "group": "F0166",
+        "uid": "F0166",
+        "shot": "shot-c05-p01-1",
+        "src": "d6dfeafed4f7359fcc192daa31e0120b4f75d5d0891c5d28618f4e0be398288a",
+        "offset": 16.0,
+        "frames": 240,
+        "start": 26075,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "f8a4819197a76e66",
+          "f8a4819197c7c66e",
+          "faa6909191a7c766",
+          "fea6b098919587a3",
+          "f8a682919995c7c7",
+          "fcb393929c98d898",
+          "f09793dbc9cc42c4"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-19",
+        "uid": "CLASS-MILL-19",
+        "shot": "shot-c05-p02-1",
+        "src": "f3834fcb5fcd93d0f359620117ee00a7791f155abcf568f9f7ef5cbe9811d9eb",
+        "offset": 106.0,
+        "frames": 309,
+        "start": 26815,
+        "notice": false,
+        "samples": [
+          38,
+          77,
+          115,
+          154,
+          192,
+          231,
+          269
+        ],
+        "hashes": [
+          "b8fafa5eb0924921",
+          "b2fafa5eb0104935",
+          "b8fafa5eb0054929",
+          "b8fafa5eb0904925",
+          "b6f2f94ca610cc33",
+          "b2f2d94cb072cc35",
+          "b6e6cc0e3131c973"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-14",
+        "uid": "CLASS-MILL-14",
+        "shot": "shot-c05-p02-2",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 64.0,
+        "frames": 353,
+        "start": 27124,
+        "notice": false,
+        "samples": [
+          44,
+          88,
+          132,
+          176,
+          220,
+          264,
+          308
+        ],
+        "hashes": [
+          "939a3e9ccc2369cc",
+          "93983e94cc2769cd",
+          "93903e94cc276bcd",
+          "92983e94cc277bcc",
+          "92983e94cc237bec",
+          "92903e9cce336bcc",
+          "93903e9cce236bcc"
+        ]
+      },
+      {
+        "group": "F0167",
+        "uid": "F0167",
+        "shot": "shot-c05-p03-0",
+        "src": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+        "offset": 0.0,
+        "frames": 240,
+        "start": 27477,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "f897969989c94b4c",
+          "f0b6869983994bd9",
+          "f4898b9393938ace",
+          "af9094b8a989e35b",
+          "ef90b0d0d3c7066b",
+          "ae9cf0d287866571",
+          "9fb0f88d8d834e61"
+        ]
+      },
+      {
+        "group": "AX-08",
+        "uid": "AX-08",
+        "shot": "shot-c05-p03-1",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 27.0,
+        "frames": 106,
+        "start": 27717,
+        "notice": false,
+        "samples": [
+          13,
+          26,
+          39,
+          52,
+          65,
+          78,
+          91
+        ],
+        "hashes": [
+          "cc0ec56bb744b887",
+          "cc0ac5ebb744b887",
+          "cc0ecd6bb744e087",
+          "cc0ec56bb746b906",
+          "cc0ec16bb746b10f",
+          "cc0ec5ebb746b086",
+          "cc0ec56bb746b10d"
+        ]
+      },
+      {
+        "group": "F0168",
+        "uid": "F0168",
+        "shot": "shot-c05-p03-2",
+        "src": "fd580f8ec8204d0e32c8cbe5b397ee82e4604dc3063cc091f0a2829a6ce89078",
+        "offset": 16.0,
+        "frames": 240,
+        "start": 27957,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "bb85c306bc08cdcf",
+          "f0c3839c9c4c6f69",
+          "f8c3c78c8c4ece91",
+          "a5c0811fe7c29e9b",
+          "89f6ae0b51d69683",
+          "f0898b98cd79cd98",
+          "fe8086381d5b71b3"
+        ]
+      },
+      {
+        "group": "F0169",
+        "uid": "F0169",
+        "shot": "shot-c05-p04",
+        "src": "1be8277a01a4cab50922314bffa0cf2fc15fa49fb3c0041769861f8a4ad3106c",
+        "offset": 0.0,
+        "frames": 240,
+        "start": 28392,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "a3dcd88339cf9838",
+          "a7da5901333373cc",
+          "afb8010b34b4f5cd",
+          "acd85b0fc6e4d838",
+          "acd00927493e3f37",
+          "a0891fdac1fa53c6",
+          "a0835ee2926677b6"
+        ]
+      },
+      {
+        "group": "F0139",
+        "uid": "F0139",
+        "shot": "shot-c05-p05-1",
+        "src": "530c8a3026a4833599d0edb40b22f52765f32360fc79d914d23388a9c21e3061",
+        "offset": 3.766666667,
+        "frames": 127,
+        "start": 29496,
+        "notice": false,
+        "samples": [
+          15,
+          31,
+          47,
+          63,
+          78,
+          94,
+          110
+        ],
+        "hashes": [
+          "943494f4d4f4b4f1",
+          "943595f191f5b4e0",
+          "a525a7e381e58567",
+          "812fafee82a58746",
+          "8b2eaeee82af0646",
+          "8a2e8efe8aee0e44",
+          "8a2e8efc8ece0e4c"
+        ]
+      },
+      {
+        "group": "AX-09",
+        "uid": "AX-09",
+        "shot": "shot-c05-p05-2",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 65.4,
+        "frames": 90,
+        "start": 29658,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          33,
+          44,
+          55,
+          66,
+          77
+        ],
+        "hashes": [
+          "f47ddf1e34f08402",
+          "e4f1fd1c35e10c2c",
+          "e8f0f01475e70d2d",
+          "e2e0f139edcf0928",
+          "e2e0f13ded1e3848",
+          "e2e0b13fec1e3942",
+          "e2e0b13eec1c39c6"
+        ]
+      },
+      {
+        "group": "F0173",
+        "uid": "F0173",
+        "shot": "shot-c05-p06-1",
+        "src": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+        "offset": 1.8,
+        "frames": 56,
+        "start": 30246,
+        "notice": false,
+        "samples": [
+          6,
+          13,
+          20,
+          27,
+          34,
+          41,
+          48
+        ],
+        "hashes": [
+          "e01e8fc1c0cd8fcb",
+          "e01e87c1c1cf8fca",
+          "e01e87c3c9cf8e8a",
+          "e01e87c3c8cede8a",
+          "e01e87c3cade9e90",
+          "e01e83c3dede9c30",
+          "e01e83c1de9e9f30"
+        ]
+      },
+      {
+        "group": "F0174",
+        "uid": "F0174",
+        "shot": "shot-c05-p06-2",
+        "src": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+        "offset": 3.666666667,
+        "frames": 130,
+        "start": 30302,
+        "notice": false,
+        "samples": [
+          16,
+          32,
+          48,
+          64,
+          80,
+          96,
+          112
+        ],
+        "hashes": [
+          "aca0191e2c5f4e9f",
+          "b1a45b782c5e193d",
+          "b8b053072751f9ec",
+          "b9f053272751d8d8",
+          "b8b852472753d99c",
+          "b9b85a462f4bd09c",
+          "b9b854462fc1d8cd"
+        ]
+      },
+      {
+        "group": "BX-05",
+        "uid": "BX-05",
+        "shot": "shot-c05-p06-3",
+        "src": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "offset": 96.92,
+        "frames": 47,
+        "start": 30432,
+        "notice": false,
+        "samples": [
+          5,
+          11,
+          17,
+          23,
+          28,
+          34,
+          40
+        ],
+        "hashes": [
+          "f87419e38d768916",
+          "f87a1cf38d32ac12",
+          "f87a16f9c43aac82",
+          "fc7a16f9443aac82",
+          "fc7816f9443aae82",
+          "fc7813b944baaa83",
+          "fc7813a846baaa8b"
+        ]
+      },
+      {
+        "group": "F0176",
+        "uid": "F0176",
+        "shot": "shot-c05-p06-4",
+        "src": "040bfab941c7f599081c4b976735c52bbd688cf568675aa7460ef12a5aff6e3a",
+        "offset": 19.633333333,
+        "frames": 131,
+        "start": 30781,
+        "notice": false,
+        "samples": [
+          16,
+          32,
+          48,
+          65,
+          81,
+          97,
+          113
+        ],
+        "hashes": [
+          "c9d3f3f879884702",
+          "c9c1b8387e55d1b1",
+          "c9e1b8ae190cd976",
+          "8cc6f32878d1e745",
+          "9a8bcd5d46e6c4c4",
+          "fbb9b1b4a4f47400",
+          "f1db86271ee00f1c"
+        ]
+      },
+      {
+        "group": "NLPORT-02",
+        "uid": "NLPORT-02",
+        "shot": "shot-c05-p07-0",
+        "src": "20ffd3ccba24e16e16e3414d775859d3bf555249b2e958a60ad383f0666ae323",
+        "offset": 95.6,
+        "frames": 120,
+        "start": 31006,
+        "notice": false,
+        "samples": [
+          14,
+          29,
+          44,
+          59,
+          74,
+          89,
+          104
+        ],
+        "hashes": [
+          "c3a4bc6bc4c0bbd4",
+          "cb94b42bc4d43bd4",
+          "cbb4b40bcedd2990",
+          "cf9cb02bcef43130",
+          "cfba9071ced63109",
+          "cda2b3554aea710d",
+          "cda0b3554caa7535"
+        ]
+      },
+      {
+        "group": "F0215",
+        "uid": "F0215",
+        "shot": "shot-c05-p07-1",
+        "src": "b4d8ba93cea2246a1414ea5cf0185f5d5edf8e4076e97aceb8928155aa59f1c0",
+        "offset": 8.0,
+        "frames": 240,
+        "start": 31246,
+        "notice": false,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "c59936254adb233d",
+          "c492952d2f2dfac4",
+          "cd94b53b2a0b76c1",
+          "d9b5b3324a0e35d2",
+          "d3aba2275d1c25c6",
+          "d5eaa56f2299228d",
+          "95f5aaea3592270a"
+        ]
+      },
+      {
+        "group": "UW-043",
+        "uid": "UW-043",
+        "shot": "shot-c06-p01-0",
+        "src": "44dfca7f781a4d74d5da0c2114376ac4c94080e59f9eb73c245779488b9e8229",
+        "offset": 0.5,
+        "frames": 317,
+        "start": 31731,
+        "notice": false,
+        "samples": [
+          39,
+          79,
+          118,
+          158,
+          197,
+          237,
+          276
+        ],
+        "hashes": [
+          "c0f5a23f40a295fe",
+          "c4b9a71e544295f6",
+          "d0eba29f554285b5",
+          "c8b5e2af504a95bc",
+          "c6f9a61f5800c79e",
+          "c5aba41e406394ff",
+          "d2a5b29d483487fc"
+        ]
+      },
+      {
+        "group": "UW-044",
+        "uid": "UW-044",
+        "shot": "shot-c06-p01-1",
+        "src": "7098e3266614d143628c1a525637010a77947f4088f7330fb055a1b032676857",
+        "offset": 5.005,
+        "frames": 502,
+        "start": 32048,
+        "notice": true,
+        "samples": [
+          62,
+          125,
+          187,
+          250,
+          313,
+          375,
+          438
+        ],
+        "hashes": [
+          "91845c736e9476e6",
+          "91845c7b2e9476e6",
+          "91845c7bac9476e6",
+          "91845c7bac9476e6",
+          "91845d3bac9476e6",
+          "9184553bac9576e6",
+          "9184543bacb776e4"
+        ]
+      },
+      {
+        "group": "UW-045",
+        "uid": "UW-045",
+        "shot": "shot-c06-p01-2",
+        "src": "e4a9b4b85a5507247947c5786d60986ea408c4072999e79325f8ecf1428147ed",
+        "offset": 0.207,
+        "frames": 168,
+        "start": 32550,
+        "notice": false,
+        "samples": [
+          20,
+          41,
+          62,
+          83,
+          104,
+          125,
+          146
+        ],
+        "hashes": [
+          "d256f8cc4ab1b346",
+          "d278d86a30b263fc",
+          "dafada223092679c",
+          "d2f0dc6330b66e98",
+          "dafaca22b0435d9c",
+          "d2f2da30b04f5d98",
+          "d6f0d065b15e5899"
+        ]
+      },
+      {
+        "group": "NLPORT-03",
+        "uid": "NLPORT-03",
+        "shot": "shot-c06-p02-1",
+        "src": "f4e1d77152bc3cae028663dd859ed1a4274787b71083ed93dfbf065185677b44",
+        "offset": 0,
+        "frames": 188,
+        "start": 32751,
+        "notice": false,
+        "samples": [
+          23,
+          46,
+          70,
+          93,
+          116,
+          140,
+          163
+        ],
+        "hashes": [
+          "8ef18b156a92e51d",
+          "8ef18b156a92e51d",
+          "8ef18b156a92659d",
+          "86f10f156a92e59d",
+          "86f10b156e8ae59d",
+          "8ef10b156e82e99d",
+          "8ef10f156a86e19d"
+        ]
+      },
+      {
+        "group": "PORT-SVC-16",
+        "uid": "PORT-SVC-16",
+        "shot": "shot-c06-p02-2",
+        "src": "07deaaca774db2d63c4f5af7214a7549773bffdc5ee8ada01100359bc4fa3f4f",
+        "offset": 132.0,
+        "frames": 100,
+        "start": 32939,
+        "notice": false,
+        "samples": [
+          12,
+          24,
+          37,
+          49,
+          61,
+          74,
+          86
+        ],
+        "hashes": [
+          "eea6b0398fc71858",
+          "eea6b0398fc71858",
+          "eea6b0398fc71858",
+          "eea6b0398f471c58",
+          "eea2b0398dc71d58",
+          "e6b2b03985471f5c",
+          "e6b3b018c1470f5f"
+        ]
+      },
+      {
+        "group": "NLPORT-04",
+        "uid": "NLPORT-04",
+        "shot": "shot-c06-p02-3",
+        "src": "20ffd3ccba24e16e16e3414d775859d3bf555249b2e958a60ad383f0666ae323",
+        "offset": 110.4,
+        "frames": 48,
+        "start": 33039,
+        "notice": true,
+        "samples": [
+          5,
+          11,
+          17,
+          23,
+          29,
+          35,
+          41
+        ],
+        "hashes": [
+          "fe81837f70811fa4",
+          "ff80817f70801ff2",
+          "ff80817f68811ff0",
+          "ff80817f60813ff0",
+          "ff80817f60811ff1",
+          "fe80837e40813ff3",
+          "fc80837e60831ff3"
+        ]
+      },
+      {
+        "group": "NLPORT-05",
+        "uid": "NLPORT-05",
+        "shot": "shot-c06-p03-1",
+        "src": "3c66176cf31ecedbb1ff7059033ac7c19975e1ddb54ad29cfcbef19daa44803c",
+        "offset": 3,
+        "frames": 185,
+        "start": 34114,
+        "notice": false,
+        "samples": [
+          23,
+          46,
+          69,
+          92,
+          115,
+          138,
+          161
+        ],
+        "hashes": [
+          "e4fe1b0ce41a4ce5",
+          "ecfe134de41219e4",
+          "e4ff1b0de41208e7",
+          "e6f11964e61b4ce1",
+          "e4f31964e41b0ce7",
+          "e4f11b6ce41348e7",
+          "ecb11b6ce41a5ce2"
+        ]
+      },
+      {
+        "group": "NLPORT-06",
+        "uid": "NLPORT-06",
+        "shot": "shot-c06-p04-0",
+        "src": "20ffd3ccba24e16e16e3414d775859d3bf555249b2e958a60ad383f0666ae323",
+        "offset": 106.75,
+        "frames": 84,
+        "start": 34457,
+        "notice": false,
+        "samples": [
+          10,
+          20,
+          31,
+          41,
+          51,
+          62,
+          72
+        ],
+        "hashes": [
+          "841a6cda2cd3e795",
+          "9c2cf8a14553be6a",
+          "8c7de2075aada1d4",
+          "8cf9839fb8a55a22",
+          "9cf187bca1470b74",
+          "8cf187bca15e2d54",
+          "8cf287b8e14b3d64"
+        ]
+      },
+      {
+        "group": "TOKYO-17",
+        "uid": "TOKYO-17",
+        "shot": "shot-c06-p04-1",
+        "src": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "offset": 114.8,
+        "frames": 81,
+        "start": 34901,
+        "notice": true,
+        "samples": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "hashes": [
+          "d3639c7887165745",
+          "d1651a728e3c556b",
+          "c0661e778c39672e",
+          "cb2318758e3d72aa",
+          "db0798748c3953ea",
+          "d34f9c708635612f",
+          "f1611e7087b5f168"
+        ]
+      },
+      {
+        "group": "NLPORT-07",
+        "uid": "NLPORT-07",
+        "shot": "shot-c06-p05-1",
+        "src": "975963cfb5c24191f2b75d7c37e64e37d8b616d83b5dd8c4b98adfea4dc35506",
+        "offset": 43,
+        "frames": 165,
+        "start": 35464,
+        "notice": true,
+        "samples": [
+          20,
+          41,
+          61,
+          82,
+          102,
+          123,
+          143
+        ],
+        "hashes": [
+          "ac5cd22bef271e10",
+          "ac5cd22bef231f10",
+          "ac5cd22bef231f10",
+          "ac5c522bef271e14",
+          "ac5cd223ef631f10",
+          "ad58d222ee675b12",
+          "a959d222ca677f12"
+        ]
+      },
+      {
+        "group": "F0220",
+        "uid": "F0220",
+        "shot": "shot-c06-p06-1",
+        "src": "4e173106a21b21e2cd0bc98b4c018cf94c1253bddd3d11b5ff2b2cfd3b689cbb",
+        "offset": 8.0,
+        "frames": 240,
+        "start": 36488,
+        "notice": true,
+        "samples": [
+          29,
+          59,
+          89,
+          119,
+          149,
+          179,
+          209
+        ],
+        "hashes": [
+          "e065e78f444ad11f",
+          "e06cc78f4548dc9d",
+          "ed2dc70f7578d010",
+          "e86cc7af5d7cd000",
+          "e86cefaf4540d01e",
+          "e06cc58f4d5cdc98",
+          "e06cefad4d4ed018"
+        ]
+      },
+      {
+        "group": "CLASS-MILL-15",
+        "uid": "CLASS-MILL-15",
+        "shot": "shot-c06-p07-1",
+        "src": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+        "offset": 83.2,
+        "frames": 82,
+        "start": 37267,
+        "notice": false,
+        "samples": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "hashes": [
+          "fcc7338c0c33a1ad",
+          "fcc7338c0c33a1ad",
+          "fcc7378c0c32a1ad",
+          "fcc7338c0c32a3ad",
+          "fcc7338c0c32a3ad",
+          "fcc7338c8c3223ad",
+          "fccf338c8c3223a5"
+        ]
+      },
+      {
+        "group": "EX-17",
+        "uid": "EX-17",
+        "shot": "shot-c06-p07-2",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 46.5,
+        "frames": 92,
+        "start": 37349,
+        "notice": false,
+        "samples": [
+          11,
+          22,
+          34,
+          45,
+          56,
+          68,
+          79
+        ],
+        "hashes": [
+          "bc9b43435426bb1b",
+          "bc9b43435426bb1b",
+          "bc9b53435426b91b",
+          "bc9b53415427b91b",
+          "bc9b53615423b91b",
+          "bc9b53615423b91b",
+          "bc9b43635426bb0b"
+        ]
+      },
+      {
+        "group": "AX-15",
+        "uid": "AX-15",
+        "shot": "shot-c06-p07-3",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 94.0,
+        "frames": 53,
+        "start": 37441,
+        "notice": false,
+        "samples": [
+          6,
+          13,
+          19,
+          26,
+          32,
+          39,
+          45
+        ],
+        "hashes": [
+          "eee699310b85e2b8",
+          "eee499310ba5e2b8",
+          "eee499310ba5e2b8",
+          "eee49931298be6a8",
+          "e7e4993109a3c6ba",
+          "e6e4993109a7ceb2",
+          "eee699310983e6b8"
+        ]
+      },
+      {
+        "group": "EX-07",
+        "uid": "EX-07",
+        "shot": "shot-c06-p07-4",
+        "src": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+        "offset": 178.55,
+        "frames": 78,
+        "start": 37494,
+        "notice": false,
+        "samples": [
+          9,
+          19,
+          28,
+          38,
+          48,
+          57,
+          67
+        ],
+        "hashes": [
+          "c78333273c6c9c71",
+          "c6c333273c6c9c71",
+          "c78333273ccc98f8",
+          "c68333673ccc98f1",
+          "c6873363b84c9c79",
+          "c6873163bc4c9c79",
+          "c7c2b163b84c9cb5"
+        ]
+      },
+      {
+        "group": "UW-046",
+        "uid": "UW-046",
+        "shot": "shot-c06-p08-1",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 183.0,
+        "frames": 98,
+        "start": 38389,
+        "notice": false,
+        "samples": [
+          12,
+          24,
+          36,
+          48,
+          60,
+          72,
+          84
+        ],
+        "hashes": [
+          "8cf196d6e361251e",
+          "8e7196f7e161049e",
+          "8a702b6fe7c5052e",
+          "a94a292dd7d2682f",
+          "a5692524d2db7d25",
+          "b66436b2c94936b6",
+          "936639d8c64631b7"
+        ]
+      },
+      {
+        "group": "UW-047",
+        "uid": "UW-047",
+        "shot": "shot-c06-p08-2",
+        "src": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+        "offset": 137.0,
+        "frames": 188,
+        "start": 38487,
+        "notice": false,
+        "samples": [
+          23,
+          46,
+          70,
+          93,
+          116,
+          140,
+          163
+        ],
+        "hashes": [
+          "e127cf6b9534886a",
+          "e127cf639734304b",
+          "e127ce689734386b",
+          "e123ce7897341a6b",
+          "f121ce689730dacb",
+          "e727cb688731186b",
+          "e727cb629731184b"
+        ]
+      },
+      {
+        "group": "NLPORT-08",
+        "uid": "NLPORT-08",
+        "shot": "shot-c06-p08-3",
+        "src": "20ffd3ccba24e16e16e3414d775859d3bf555249b2e958a60ad383f0666ae323",
+        "offset": 113.24,
+        "frames": 99,
+        "start": 38714,
+        "notice": false,
+        "samples": [
+          12,
+          24,
+          36,
+          49,
+          61,
+          73,
+          85
+        ],
+        "hashes": [
+          "b3e1e337803784b6",
+          "b3e1e73780178596",
+          "b3e3a6278097859e",
+          "b3c3a686819785de",
+          "b3c3a68291978cde",
+          "b7c3a68281978cde",
+          "b7c3ae0281978cde"
+        ]
+      },
+      {
+        "group": "CUT-2",
+        "uid": "CUT-2",
+        "shot": "shot-c06-p08-4",
+        "src": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c",
+        "offset": 79.0,
+        "frames": 84,
+        "start": 38813,
+        "notice": true,
+        "samples": [
+          10,
+          20,
+          31,
+          41,
+          51,
+          62,
+          72
+        ],
+        "hashes": [
+          "b1987cf24b71d80e",
+          "b1987cf24b71d80e",
+          "b1987cf24b71d80e",
+          "b1987cf24b71d80e",
+          "b1987cf24b71d80e",
+          "b1987cf24b71d80e",
+          "b1987cf24b71d80e"
+        ]
+      }
+    ],
+    "overlaps": [],
+    "pairs": [
+      [
+        68,
+        69,
+        2,
+        [
+          8,
+          0.9921,
+          179,
+          59
+        ]
+      ]
+    ]
+  },
+  "reserve_screen": {
+    "sample_count": 143,
+    "source_names": [
+      "clinic",
+      "cnc",
+      "rauma",
+      "senior",
+      "tokyo",
+      "workshop"
+    ],
+    "method": "7 个已用源的空档每 8 秒采一帧，取前后各 2 秒未与 300 个切片重叠的位置。22 个片段再每半秒看一帧。多有叠化、原片文字或连续机位。",
+    "follow_up_samples": 22,
+    "counted": 0,
+    "leads": [
+      {
+        "source_sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "page": 20,
+        "center_seconds": 11,
+        "focus": "医护交流，避开起始叠化，仅作老龄化背景"
+      },
+      {
+        "source_sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+        "page": 20,
+        "center_seconds": 139,
+        "focus": "候诊室，裁去叠化后需复查时长"
+      },
+      {
+        "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "page": 17,
+        "center_seconds": 91,
+        "focus": "城市夜景，核实与现有东京段落角度差异"
+      },
+      {
+        "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+        "page": 17,
+        "center_seconds": 291,
+        "focus": "建筑立面，城市环境，排查字幕或标牌干扰"
+      }
+    ]
+  }
+}

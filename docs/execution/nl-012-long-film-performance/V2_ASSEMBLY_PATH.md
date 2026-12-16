@@ -61,7 +61,7 @@ python3 tools/run-resource-bounded.py --cache "$cache" --log "$cache/guard-$(dat
 
 ClaudeCode 回执 msg_98a46270a18b 与 msg_96cda2447fc6 分别对应隔离预处理和入口核查。下一步先核对各源权利、署名、改动和旁白用途。经 local-assets.import 登记后用真实 ID 替换 pending 占位，核对 126 视频与一条等长旁白。planNativeDraft 要求字幕覆盖各段正文，图解绑定音轨及字幕摘要。只有 ProjectCoordinator 能写正式工程。不得重用 NL-011 R6。长片性能、导出和恢复尚未实测。
 
-按来源页排除后重新去重。若仅排除 [Cork 航拍](https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm)，剩 94 组，离 103 差 9 组。若三页全部排除，剩 88 组，差 15 组。以上为备选测算，不能将涉及的 33 镜全数扣作独立机位。两条 USDA 原始页的检查见 V2_SOURCE_PAGES.json。Cork 页面仍提示外站许可待核，先找原始许可或可替代素材。
+以下为换源前历史测算，勿套用到修订 4。按来源页排除后重新去重。若仅排除 [Cork 航拍](https://commons.wikimedia.org/wiki/File:Aerial_views_of_a_container_terminal_at_the_Port_of_Cork,_Cork,_Ireland.webm)，剩 94 组，离 103 差 9 组。若三页全部排除，剩 88 组，差 15 组。以上为备选测算，不能将涉及的 33 镜全数扣作独立机位。两条 USDA 原始页的检查见 V2_SOURCE_PAGES.json。Cork 页面仍提示外站许可待核，先找原始许可或可替代素材。
 
 ## 替换 Cork 后的当前输入
 
@@ -134,12 +134,21 @@ python3 "$p/prepare-stage-inputs.py" --stages "$out/stages.json" --reconciled "$
 
 ## 六章修订 4 与初验
 
-六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。研究片按 NL-010 不适用封面。 [交付与资源](V2_ISOLATED_INTAKE.json) · [独审边界](V2_TRIAL_REVIEW.json)
+六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。研究片按 NL-010 不适用封面。 [交付与资源](V2_ISOLATED_INTAKE.json) · [独审边界](V2_TRIAL_REVIEW.json)
 
 前两次触限均已结算，撤回编码试改。127 个文件 498956254 字节的同输入摘要基准，摘要一致，独立进程峰值 570768 → 117324 KiB。第三次通过内存门，完整视频检测耗时 141.774 秒超旧限 120 秒。按时长延展至最多 900 秒，保留全量检查，第四次通过。进程树 RSS 为采样值，缓存只计 projects-tasks，磁盘余量为全卷，计时按首末 Job 观察。
 
 先按初验页核对成片与原生工程。保留修订 4，不重发已完成任务。后续另建受控修改与再导出操作。
 
-[重开实测与隔离回归](V2_REV4_COLD_OPEN.json) · 47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。先核对 103 个首用组的独立性与 19 处来源提示，另核试用副本授权。保留修订 4，长片修改与再导出仅在获准副本上验证。
+[重开实测与隔离回归](V2_REV4_COLD_OPEN.json) · 47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。从本地已登记来源补查独立机位，按 100 组缺 8，按 103 组缺 11。保留修订 4，长片修改与再导出仅在获准副本上验证。
 
 [缓存修复与验证](V2_CACHE_SETTLEMENT.json) · 0a337909 修复生产代码，85c74c5e 仅调整两个测试的等待时间。
+
+## 修订 4 独立机位复查
+
+[复查记录](V2_TAKE_AUDIT.json) · 103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。从本地已登记来源补查独立机位，按 100 组缺 8，按 103 组缺 11。家用审片目录的镜头核对.html 保留原 30 个定位，新增 20 个按钮覆盖 19 个不同争议段，索引 72 跨两行。只读快照复查时将 snapshot 设为快照哈希目录。
+
+```bash
+p=docs/execution/nl-012-long-film-performance
+python3 "$p/build-v2-shot-plan.py" | python3 "$p/apply-port-replacements.py" | python3 "$p/check-rev4-takes.py" "$snapshot"
+```

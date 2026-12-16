@@ -348,14 +348,15 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
-      "remaining": "初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。首开与重开已测，仍需同机多轮性能对照。",
+      "remaining": "初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。首开与重开已测，仍需同机多轮性能对照。",
       "evidence": [
         "docs/execution/nl-012-long-film-performance/V2_B1_B5_ARCHIVE_LOOKUP.json",
         "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json",
         "docs/execution/nl-012-long-film-performance/V2_TRIAL_REVIEW.json",
         "docs/execution/nl-012-long-film-performance/V2_REV4_COLD_OPEN.json",
         "docs/execution/nl-012-long-film-performance/V2_REV4_SHOT_INDEX.json",
-        "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json"
+        "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json",
+        "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json"
       ]
     },
     {
@@ -443,7 +444,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
+  "current_task": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -796,7 +797,7 @@
     "next_gate": "使用本机初验页审片与查看工程。保留修订 4 和原任务，另用经授权的试用副本验证单参修改、保存、重开与新任务再导出。",
     "current_turn_scope": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。",
     "parallel_dispatch_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
-    "status_override": "初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。"
+    "status_override": "初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。"
   },
   "history_plan": "docs/design/nl-004-realignment/history/docs/process/project-plan.json",
   "historical_requirement_catalog": "docs/design/nl-004-realignment/history/docs/01_PRD.md",
@@ -817,7 +818,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
+  "current_work_package": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
   "remaining_work_packages": [
     {
       "name": "NL-011",
@@ -830,7 +831,7 @@
       "name": "NL-012",
       "owner": "MAIN",
       "components": "C03 C09 C11 C12",
-      "scope": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。使用本机初验页审片与查看工程。保留修订 4 和原任务，另用经授权的试用副本验证单参修改、保存、重开与新任务再导出。",
+      "scope": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。使用本机初验页审片与查看工程。保留修订 4 和原任务，另用经授权的试用副本验证单参修改、保存、重开与新任务再导出。",
       "exit": "NL-011 通过后串行验证 100+ 独立镜头，记录耗时、内存、磁盘峰值、中断恢复和重导出。"
     },
     {
@@ -856,8 +857,8 @@
     }
   ],
   "current_priority": {
-    "primary": "NL-011",
-    "parallel": "NL-012 素材清点",
+    "primary": "NL-012 长片试用与独立镜头",
+    "parallel": "NL-008～011 同版回归证据核对",
     "later": "NL-013、NL-014"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
@@ -930,12 +931,12 @@
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
   "next_gate": "NL-012 · 使用本机初验页审片与查看工程。保留修订 4 和原任务，另用经授权的试用副本验证单参修改、保存、重开与新任务再导出。",
-  "current_checkpoint": "docs/process/V2_NL011_R6_DISPOSITION.md",
+  "current_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
-  "current_turn_scope": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
-  "updated_at": "2026-12-16T07:57:49+08:00",
-  "current_review": "修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。",
+  "current_work": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
+  "current_turn_scope": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
+  "updated_at": "2026-12-16T08:12:07+08:00",
+  "current_review": "修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。镜头核对页 50 个跳转已测。本地另筛 143 个位置，复看 22 段，4 条线索未计入。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1003,7 +1004,7 @@
     },
     {
       "id": "B-NL012",
-      "title": "初验已开放，长片再导出和镜头计数待核",
+      "title": "初验开放，百镜不足，长片修改重导未测",
       "anchors": [
         "C03",
         "C04",
@@ -1013,14 +1014,14 @@
         "C12"
       ],
       "status": "LOCAL_TRIAL_READY / FORMAL_OPEN",
-      "observed_at": "2026-12-16T07:57:49+08:00",
-      "observed": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。",
-      "gap": "初验可开始。103 组暂计，19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
+      "observed_at": "2026-12-16T08:07:59+08:00",
+      "observed": "六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。镜头核对页 50 个跳转已测。本地另筛 143 个位置，复看 22 段，4 条线索未计入。",
+      "gap": "初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "MAIN",
-      "unblock": "先核对 103 个首用组的独立性与 19 处来源提示，另核试用副本授权。保留修订 4，长片修改与再导出仅在获准副本上验证。",
-      "expected_answer": "记录查看结果、时间码和操作异常，无需放宽资源上限。",
-      "evidence": "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json",
+      "unblock": "从本地已登记来源补查独立机位，按 100 组缺 8，按 103 组缺 11。保留修订 4，长片修改与再导出仅在获准副本上验证。",
+      "expected_answer": "初验可记录时间码与操作异常。长片单参保存与再导出需独立副本，不覆盖修订 4。",
+      "evidence": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
       "independent_work": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\Narralens-六章-1080p.mp4"
     },
     {

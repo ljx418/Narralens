@@ -275,5 +275,11 @@
     "receipt": "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json",
     "sha256": "baa64c8de06bc6b41e49bec05aba1d2cf26480e3effeda901987a4e063dcaa9c",
     "scope": "隔离缓存回归，不重算旧版成片，不表示长片修改重导或人工通过。"
+  },
+  "take_audit": {
+    "base": "8afb5fbea6e6642de0688ba01733ce4b0f8bc916",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
+    "sha256": "43dcd8b1d78349d0e3d7aa9ceb5f9585d097c102d17abaa43bcb24560c943f52",
+    "scope": "103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。"
   }
 }
