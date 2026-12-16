@@ -1,6 +1,6 @@
 {
   "base": "156caabce916c2d13e6526403f2ec71cac6de43a",
-  "at": "2026-12-16T08:53:49+08:00",
+  "at": "2026-12-16T12:22:37+08:00",
   "scope": "仅限本机试用副本。原修订 4 保留。技术采用不代表人工验收。",
   "project_id": "project_1f6d682fe68a4afeab0d4a8f2cfeafd0",
   "run": "run-e28e7f65-86df-4089-9d56-89fbb51e6551",
@@ -3322,6 +3322,25 @@
         "no human listening or final quality signature"
       ],
       "snapshot": "221a22b543334ba403033e4c14d7df6872fdffca23b1471b3c8bfdb995358b18"
+    },
+    "chapters": {
+      "status": "ACTUAL_NATIVE_REVIEW_FULL_DECODE_TEXT_AND_AUDIO_HASH_PASS",
+      "stage": "chapters",
+      "actual_decoded_frames": 39095,
+      "width": 960,
+      "height": 540,
+      "fps": "30/1",
+      "audio_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+      "raw_voice_source_unchanged": true,
+      "subtitle_cues": 448,
+      "subtitle_text_exact": true,
+      "single_line_cues": true,
+      "limits": [
+        "review resolution, not formal 1080 export",
+        "ASR segment interpolation is not precise word alignment",
+        "no human listening or final quality signature"
+      ],
+      "snapshot": "b6a22969311ce522e9d5da2abfed4640282112361c1ea2c44b289f48f5f2bb13"
     }
   },
   "human_accepted": false,
@@ -3334,11 +3353,166 @@
     "first_chapter-review-package.json": "acf94a8e53dcb9d41a2737365c8467a713fb949c448de6f6c4a7984a5f4221c4",
     "local-review-129.json": "64dfb67e3ac1484f6e1495af5d9520c28f6cfe680b2b28c79f5bf4fc45888510",
     "run-cold.json": "88821448f31bbe9d89b4e16d3947026b07fa9b0778e24651494d7fe353c195ec",
+    "chapters-coordinator-apply.json": "8b81d440c3d67b5c0c725531fd7262e57c39135448630487642ea34931dd4028",
     "context-cold.json": "515c0f4b993525d0b27ba8ccf81128d434194f11b55220eedc2d9476d14da3ac",
     "chapters-storyboard-put.json": "2916e4f994a429d62d93e8c3f57fe364374e62435eb5cbf61468c2c366c14db0",
     "sample-coordinator-apply.json": "661e335e2edc1cd1499414c7b8edffb89a05871e1476fe0a56b07d1da44fd632",
     "first_chapter-assembly-task-http.json": "4ae24199fb89bea04108a627a7769b89c31d17c94cd821d5d57a628f6550b0bf",
     "sample-assembly-task-http.json": "fcdb2ca98fb344d64b158cb4fd79acf61a9440ce80a83adf8825c1ea722dac00",
+    "chapters-review-package.json": "7ca966920a5421133f9be9b2c165913c25877565b05b97cfc6c8ac5fd1f0be88",
     "chapters-before-put.json": "fc8283cdbbd47cc9edecc30fd8cf532b139bdcf8fe63c19709b8166bdfbeab5b"
-  }
+  },
+  "delivery": {
+    "snapshot": "b6a22969311ce522e9d5da2abfed4640282112361c1ea2c44b289f48f5f2bb13",
+    "job_id": "job_588c9c6a7c7c48b08b6991e50ad8a0f2",
+    "source_digest": "2d2fef20cdf0893f6914b6923a5314b94b9014fc94d0959d8062f8c5356477c7",
+    "spec": {
+      "audio_codec": "aac",
+      "config_digest": "8c0f53c8f47e87114e357d498969973d83c0ec661b4a61b13006578224bdb607",
+      "container": "mp4",
+      "engine_id": "openfilm",
+      "engine_version": "e70d9d93c7bebe3d634ff2caa6f7a738cdde59d3",
+      "fps_denominator": 1,
+      "fps_numerator": 30,
+      "height": 1080,
+      "video_codec": "h264",
+      "width": 1920
+    },
+    "qc": "passed",
+    "media_sha256": "4dc49cd3505ba7021c2af74530709427e34e3accd32cd9ce4d3d551d2be0f8db",
+    "bytes": 1142346835,
+    "full_decode": {
+      "id": "d_bc4a7c29ad4acf976676f9360245aede_full_decode",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version": 1
+    },
+    "at": "2026-12-16T03:59:40.892Z"
+  },
+  "assets": "实测快照 126 个视频文件逐个 SHA-256 对应登记表及权利表。19 段提示均保留，B1/B5 历史争议帧不补计。",
+  "pixels": {
+    "at_seconds": 551,
+    "crop": "16×16 at 90% width, 13% height, median RGB",
+    "preview": [
+      [
+        28.0,
+        50.0,
+        54.0
+      ],
+      [
+        34.0,
+        51.0,
+        84.0
+      ]
+    ],
+    "hd": [
+      [
+        28.0,
+        50.0,
+        54.0
+      ],
+      [
+        34.0,
+        51.0,
+        84.0
+      ]
+    ]
+  },
+  "review": "trial_review 核对工程、快照、登记与交付一致。原工程未覆盖。单参测试在副本分镜 v1→v2，非人工点击改色。独立机位仍为候选。",
+  "candidate": "7c220b54f48906b2c9a2a056b92732e00503f89c",
+  "src_tree": "dc78875a8d0ecb6ea79894c9bd7eab7c53a07687",
+  "player": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\独立试用\\初验.html",
+  "files": {
+    "delivery.json": "6cf620a637cac29ff9f0e07f4440696b2b8d4bec7e667fb9ebaf84a0393e5d05",
+    "native-check.json": "ebdd2a821b48b3c1301fd833e916cd22039b1c42b5e039ed0cadb0dc6bca590d",
+    "rights-quality.json": "73a2f464962ff9bc7d43ce3021c398aae2fef6d81e0533159778de3dce83187e",
+    "shot-summary.json": "9e2fef3e9c46632abfe634062f6ad6f3d6f499dfec99f635b43eaffa5e145dcc",
+    "Start.cmd": "03949b10ee4227367faf1f9a2a97bfa7a99e47d72806a22edc594028376ec2e4",
+    "Stop.cmd": "b67f2cb5d13163faddbbcc2a6fbcfceda1f8e62f7a9d19c35bd5406c8c9ceaa5",
+    "subtitles.vtt": "78e1a081fce4d170fbe019ca1dd9a729d3b2c8c14d3bc5fa5cf0b6da75e3a687",
+    "初验.html": "14ed6e7d3987bfe833179fd073a93af11ab5e4429ac1ade34e7e5ec1321fbf5f",
+    "六章改色.mp4": "4dc49cd3505ba7021c2af74530709427e34e3accd32cd9ce4d3d551d2be0f8db"
+  },
+  "cold": [
+    "24.84 ready",
+    "completed [] active 2026-12-16T08:35:47.000Z",
+    "succeeded None {'id': 'd_bc4a7c29ad4acf976676f9360245aede_media', 'sha256': '4dc49cd3505ba7021c2af74530709427e34e3accd32cd9ce4d3d551d2be0f8db', '",
+    "29.39 open 0",
+    "29.67 click",
+    "44.65 timeline",
+    "68.07 captions 200",
+    "68.24 first cue",
+    "72.67 open 1",
+    "72.8 click",
+    "80.7 timeline",
+    "97.09 captions 200",
+    "97.17 first cue",
+    "107.28 stopped 0"
+  ],
+  "windows": "Start.cmd / Stop.cmd 本机实跑，跳过打开默认浏览器。独立 Chromium 两次进入原生剪辑。",
+  "nav": [
+    "[1303.166667, 1920, 1080, 448]",
+    "38/38 seek targets OK"
+  ],
+  "recovery": "装配收到 SIGTERM，代次 4 自动接回原任务。首次导出缺 1228 shell，第二次缺完整 Chromium，补齐后 nativeRuntimeIdentity 和真实截图通过，14 个分段 SHA 核对，原运行同快照第三次交付。",
+  "attempts": [
+    {
+      "job": "job_8b7bdb45b9b546188f78f69f4c99b1c6",
+      "state": "failed",
+      "observed_seconds": 3240,
+      "log_sha256": "f826c1554775d8b2cc78e3298a26b9ec3b8279be8f394e73fc379b806b0f558d"
+    },
+    {
+      "job": "job_c04a1488c4e843eea1034fdad9755264",
+      "state": "failed",
+      "observed_seconds": 60,
+      "log_sha256": "8060f01218d7af2cfa14d81d484dbe1c3ae34975fdad972a97171fb464546a68"
+    },
+    {
+      "job": "job_588c9c6a7c7c48b08b6991e50ad8a0f2",
+      "state": "succeeded",
+      "observed_seconds": 2342,
+      "log_sha256": "9271d9ddfffa3d54ae9d0e2301c8a6fa2b942f0fad6fc7dbb2f95836f40e797e"
+    }
+  ],
+  "resources": {
+    "scope": "代次 4 Host 树采样，含全片预览和导出。磁盘为同卷观察，含其他进程写入。",
+    "peak_rss_bytes": 2134470656,
+    "min_disk_free": 3183816704,
+    "max_task_cache": 593166355,
+    "guard_sha256": "98ac1642506f0d04cfabd1dfd14695eeb4907d8b5b43151222f147ffba0a4026"
+  },
+  "regression": {
+    "ui91": {
+      "sha256": "697307e3d28d8d44805f88a794338c3012812ed220584264c5a28876aae33ce2",
+      "summary": [
+        "✓ tests/agent-driven/product/observation-ui.test.tsx (107 tests) 3336ms",
+        "✓ tests/agent-driven/product/cover-candidate-decision-ui.test.tsx (27 tests) 607ms",
+        "✓ tests/agent-driven/product/cover-packaging-request-ui.test.tsx (10 tests) 101ms",
+        "✓ tests/agent-driven/product/delivery-card-handoff.test.tsx (4 tests) 40ms",
+        "✓ tests/agent-driven/product/nl009-system-run-status.test.tsx (15 tests) 38ms",
+        "Tests  163 passed (163)",
+        "Duration  25.37s (transform 1.14s, setup 0ms, collect 10.73s, tests 4.12s, environment 8.12s, prepare 1.49s)"
+      ],
+      "peak_rss": 643256320
+    },
+    "routes91": {
+      "sha256": "7b6f518b61fd5efccd9692d9b419c9cb3bc974ba36cc25f7785c022caec7b797",
+      "summary": [
+        "✓ tests/agent-driven/integration/v2-route-reexport.test.ts (1 test) 655150ms",
+        "Tests  1 passed (1)",
+        "Duration  668.22s (transform 5.62s, setup 0ms, collect 11.12s, tests 655.15s, environment 0ms, prepare 1.29s)"
+      ],
+      "peak_rss": 1366138880
+    },
+    "panel91": {
+      "sha256": "2eda1964d895b174001488bcf3da854c20e63ff36c39deea3e68abc96ad8a579",
+      "summary": [
+        "✓ tests/agent-driven/integration/v2-render-interruption.test.ts (1 test) 260945ms",
+        "Tests  1 passed (1)",
+        "Duration  272.38s (transform 5.17s, setup 0ms, collect 9.68s, tests 260.95s, environment 0ms, prepare 1.15s)"
+      ],
+      "peak_rss": 1993162752
+    }
+  },
+  "limits": "仅本机非商业。短片验证路线与中断，界面测试覆盖封面，研究片不接受封面。单次长片不证明跨机、跨题材稳定性能。NL-014 另签。"
 }

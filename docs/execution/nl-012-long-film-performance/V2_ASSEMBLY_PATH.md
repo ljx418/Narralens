@@ -152,3 +152,14 @@ python3 "$p/prepare-stage-inputs.py" --stages "$out/stages.json" --reconciled "$
 p=docs/execution/nl-012-long-film-performance
 python3 "$p/build-v2-shot-plan.py" | python3 "$p/apply-port-replacements.py" | python3 "$p/check-rev4-takes.py" "$snapshot"
 ```
+
+## 独立试用副本
+
+[本轮证据](V2_TRIAL_CHANGE.json) · [人工入口](../../process/V2_ACCEPTANCE_PREVIEW.html)。原片和副本项目 ID 不同，均为修订 4。副本内的分镜 v1 → v2 仅修改第三章底色。12 段素材替换在两版分镜之前完成。
+
+长片开始前，在 Host 相同环境下核对 OpenFilm 所需的完整 Chromium 及 headless shell。只测截图会遗漏断点身份依赖。失败时先修正匹配版本，再检查原任务、快照、授权及 retry_failed_step。不要清除断点或重放已成功的操作。
+
+```bash
+node --input-type=module -e "import {nativeRuntimeIdentity} from './src/host/render/native-render-checkpoints.mjs'; nativeRuntimeIdentity('vendor/openfilm')"
+node -e "require('./vendor/openfilm/packages/openfilm/node_modules/playwright-core').chromium.launch().then(async b=>{try{await(await b.newPage()).screenshot()}finally{await b.close()}})"
+```

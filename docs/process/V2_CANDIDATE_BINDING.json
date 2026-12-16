@@ -283,9 +283,11 @@
     "scope": "103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。"
   },
   "trial_change": {
-    "base": "156caabce916c2d13e6526403f2ec71cac6de43a",
+    "base": "7c220b54f48906b2c9a2a056b92732e00503f89c",
     "receipt": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
-    "sha256": "669e2d375b9850796fab46bd1400b970fc60de324d4912be0ea8189699bb8ea8",
-    "scope": "仅限本机试用副本。原修订 4 保留。技术采用不代表人工验收。"
+    "sha256": "ad1cd49e1b9c49309b58b3d68ffeb743636964808e6ca56fcf309718c2aa3654",
+    "scope": "当前候选 NL-008 路线、009 中断、010 界面、011 工作台与 012 六章。不同工程。R6 不重放。",
+    "src_tree": "dc78875a8d0ecb6ea79894c9bd7eab7c53a07687",
+    "panel": "29b057fa5f95bed2f3e364d9e58b18189c7a9305391c1b8a4ca0849475bcbc8a"
   }
 }
