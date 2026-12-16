@@ -7,11 +7,11 @@
   "source_writer": null,
   "current_task": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。",
   "canonical_plan": "docs/process/project-plan.json",
-  "current_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
-  "current_implementation_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
+  "current_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
+  "current_implementation_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
   "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
   "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens",
-  "implementation_head": "8afb5fbea6e6642de0688ba01733ce4b0f8bc916",
+  "implementation_head": "156caabce916c2d13e6526403f2ec71cac6de43a",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
   "next_gate": "NL-012 · 使用本机初验页审片与查看工程。保留修订 4 和原任务，另用经授权的试用副本验证单参修改、保存、重开与新任务再导出。",
@@ -78,7 +78,7 @@
   "current_stage": "V2_NL012_LOCAL_TRIAL_READY_FORMAL_OPEN",
   "current_work_package": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
-  "current_review": "修订 4 首开与重开字幕均返回 200。六章、5 处图解和 19 处来源提示共 30 个跳转已实测。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。镜头核对页 50 个跳转已测。本地另筛 143 个位置，复看 22 段，4 条线索未计入。",
+  "current_review": "试用副本核对 129 项，12 段替换中 1 段存疑，按 92＋11＝103 组复核。第三章底色单参保存并冷读一致。样片 1703 帧、首章 5237 帧解码通过。六章预览进行中。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-16T08:12:07+08:00",
+  "updated_at": "2026-12-16T08:53:49+08:00",
   "current_turn_scope": "NL-012 · 六章修订 4 已导出 1080p，39095 帧，448 条单行字幕，Host 质检通过。冷重开后下载摘要一致。初验可开始。103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。长片新任务再导出及人工签收未完成。个人短片支持独立封面审核，研究片按 NL-010 合同拒绝。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -244,8 +244,8 @@
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
   "current_authoring_dispatch": {
-    "observation": "103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。",
-    "source": "8afb5fbe",
+    "observation": "试用副本核对 129 项，12 段替换中 1 段存疑，按 92＋11＝103 组复核。第三章底色单参保存并冷读一致。样片 1703 帧、首章 5237 帧解码通过。六章预览进行中。",
+    "source": "156caabc",
     "freeze": "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json",
     "run": "run_3ebef0e3f36e",
     "receipts": {
@@ -786,8 +786,8 @@
     "active_dispatch": null,
     "task": null,
     "terminal": null,
-    "implementation_base": "8afb5fbe",
-    "observed_at": "2026-12-16T08:07:59+08:00",
+    "implementation_base": "156caabc",
+    "observed_at": "2026-12-16T08:53:49+08:00",
     "material_dispatch": null,
     "material_stop": {
       "dispatch": "ctx_7bfe88010070",
@@ -810,9 +810,9 @@
   "current_task_receipt": {
     "owner": "MAIN",
     "reviewer": "trial_review",
-    "receipt": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
-    "outcome": "103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。",
-    "scope": "独立抽看机位，MAIN 复算并验证本地镜头核对页。"
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
+    "outcome": "试用副本核对 129 项，12 段替换中 1 段存疑，按 92＋11＝103 组复核。第三章底色单参保存并冷读一致。样片 1703 帧、首章 5237 帧解码通过。六章预览进行中。",
+    "scope": "独审仅抽看机位。"
   },
   "current_blocker_register": "docs/process/project-plan.json#current_blocker_register",
   "workspace_cleanup": {
@@ -848,9 +848,9 @@
   "previous_task_receipt": {
     "owner": "MAIN",
     "reviewer": "trial_review",
-    "receipt": "docs/execution/nl-012-long-film-performance/V2_CACHE_SETTLEMENT.json",
-    "outcome": "缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。",
-    "cli": "ClaudeCode CLI 诊断达到轮数上限，MAIN 完成，实施席已结束。"
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_TAKE_AUDIT.json",
+    "outcome": "103 个首用组扣除 4 组连续机位后至多 99 组，另保留 7 组争议，按 92 组排期。19 镜保留来源提示。",
+    "scope": "独立抽看机位，MAIN 复算并验证本地镜头核对页。"
   },
   "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
   "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",

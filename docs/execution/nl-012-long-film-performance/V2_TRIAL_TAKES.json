@@ -1,0 +1,210 @@
+{
+  "base": "156caabce916c2d13e6526403f2ec71cac6de43a",
+  "at": "2026-12-16T08:23:44+08:00",
+  "snapshot": "20a0a81ec16b7840a934b29c2357033cbfedeb29b1fa766a06fbff8eeba919ee",
+  "inputs": {
+    "V2_REV4_SHOT_INDEX.json": "4111b0d1f6ea1bbce675e541f59e0e7dc84182ba12bef83343db901ce4fe8a36",
+    "V2_TAKE_AUDIT.json": "43dcd8b1d78349d0e3d7aa9ceb5f9585d097c102d17abaa43bcb24560c943f52",
+    "V2_SOURCE_PAGES.json": "c13902a2599f2ab3ceefa97c7b55bed9b22e5aac23ec0ff2e996cf701d9b56d4",
+    "V2_PORT_REPLACEMENTS.json": "f858fa4ff4a73e4ebb84c9c9ff62cfd096f4da971afa3d67b73708926aafad41"
+  },
+  "scope": "本地审片候选，非登记、采用或发布。只作示意，不能证明特定国家、时间或因果。page 引用 V2_SOURCE_PAGES 的零起序号。sample_sha256 为裁切后 fps=30,scale=192:108 的连续 BGR24 字节。",
+  "windows": [
+    {
+      "index": 6,
+      "uid": "TRIAL-006",
+      "source_key": "v2-workshop",
+      "seconds": 169.16,
+      "frames": 67,
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "sample_sha256": "50e6f6e171eaa2227c841e157c488619f72f0710774b9f73a4c3de6374bf807d",
+      "page": 6,
+      "replaces": "EX-33",
+      "purpose": "原型试车，说明实物生产"
+    },
+    {
+      "index": 8,
+      "uid": "TRIAL-008",
+      "source_key": "v2-tokyo",
+      "seconds": 289.2,
+      "frames": 90,
+      "crop": null,
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "sample_sha256": "429b82cd7699f8888c285a3abc162533d3751edc54c6571ea3daf7123b3561e1",
+      "page": 17,
+      "replaces": "F0134",
+      "purpose": "城市建筑立面，时间转场"
+    },
+    {
+      "index": 18,
+      "uid": "TRIAL-018",
+      "source_key": "v2-nasa",
+      "seconds": 11.8,
+      "frames": 97,
+      "crop": null,
+      "source_sha256": "24bbeba867090ca155aad7d40beba78d5866786074f953c2f3010597cb9e0852",
+      "sample_sha256": "1a5688acc62c67a554b48dbac059d7ae52b3b9d8db1d0945ad5bef6d523a648b",
+      "page": 2,
+      "replaces": "CUT-3",
+      "purpose": "加工设备与操作员，技术应用示意"
+    },
+    {
+      "index": 44,
+      "uid": "TRIAL-044",
+      "source_key": "v2-senior",
+      "seconds": 7.2,
+      "frames": 60,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "source_sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "sample_sha256": "825c5325d540b404faec68c8b20bcb9f2cc73b35156cab7edf2c886404ba3053",
+      "page": 4,
+      "replaces": "F0144",
+      "purpose": "不同年龄的人群，人口结构引入"
+    },
+    {
+      "index": 51,
+      "uid": "TRIAL-051",
+      "source_key": "v2-senior",
+      "seconds": 149.35,
+      "frames": 71,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "source_sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "sample_sha256": "574dee8286beb84a88a591f21a1b9582779c8b3566f21f83639344ff8f87a8b5",
+      "page": 4,
+      "replaces": "F0147",
+      "purpose": "课堂全景，老年学习"
+    },
+    {
+      "index": 62,
+      "uid": "TRIAL-062",
+      "source_key": "v2-clinic",
+      "seconds": 139,
+      "frames": 44,
+      "crop": [
+        40,
+        60,
+        640,
+        360
+      ],
+      "source_sha256": "f2831b0deae6fe36702ffac6b229b22f92d30170d413c48f17c8e7fc1b9da685",
+      "sample_sha256": "54fa7021cb1a57ca4d18821e0549d0ad21d26452734d84f4dbe374d690d98220",
+      "page": 20,
+      "replaces": "NLPORT-01",
+      "purpose": "候诊区，日常公共服务"
+    },
+    {
+      "index": 91,
+      "uid": "TRIAL-091",
+      "source_key": "v2-senior",
+      "seconds": 105.36,
+      "frames": 77,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "source_sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "sample_sha256": "a7f66a40eb4fdf303c2a6d780b70ee01d46729782842e37a12407ee03c60c3e6",
+      "page": 4,
+      "replaces": "F0174",
+      "purpose": "手写记录，提出核对问题"
+    },
+    {
+      "index": 94,
+      "uid": "TRIAL-094",
+      "source_key": "v2-senior",
+      "seconds": 116.3,
+      "frames": 54,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "source_sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "sample_sha256": "d3879072675032e5ba4a0680d32617352f5e3dae0bb5ba3e623bb0919d0e2ead",
+      "page": 4,
+      "replaces": "F0215",
+      "purpose": "纸面与手机，检查信号"
+    },
+    {
+      "index": 112,
+      "uid": "TRIAL-112",
+      "source_key": "v2-tokyo",
+      "seconds": 52.76,
+      "frames": 49,
+      "crop": null,
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "sample_sha256": "981cb61800b1991df7b1436f04e253a702ca42100090be089c50ef5e71901aa1",
+      "page": 17,
+      "replaces": "NLPORT-03",
+      "purpose": "跨水桥梁，联系与传导示意"
+    },
+    {
+      "index": 116,
+      "uid": "TRIAL-116",
+      "source_key": "v2-senior",
+      "seconds": 168.25,
+      "frames": 66,
+      "crop": [
+        80,
+        68,
+        480,
+        270
+      ],
+      "source_sha256": "87a8e8da4cb4470a890b309f5d5194cd633bb35215f182fd0dfc9db9c32978c3",
+      "sample_sha256": "2c4ad73ab990376a3b359876c868f4a3bdd6b0a1aac7be0b19110b4bcd465a43",
+      "page": 4,
+      "replaces": "TOKYO-17",
+      "purpose": "学习与技能，工时生产率引入"
+    },
+    {
+      "index": 121,
+      "uid": "TRIAL-121",
+      "source_key": "v2-tokyo",
+      "seconds": 305,
+      "frames": 92,
+      "crop": null,
+      "source_sha256": "b22cf69aceab433b51050063314e9f982ad111d4972c149d23ae22485f6707dd",
+      "sample_sha256": "f99c904ffa04d9de18cf8bc1f1ca7f879d3d584808ebb7cfee33121911105527",
+      "page": 17,
+      "replaces": "EX-17",
+      "purpose": "城市室内外，片尾收束"
+    },
+    {
+      "index": 26,
+      "uid": "TRIAL-026",
+      "source_key": "v2-workshop",
+      "seconds": 175.01,
+      "frames": 37,
+      "crop": [
+        76,
+        72,
+        704,
+        396
+      ],
+      "source_sha256": "aa940003e2396c66f31bc684dcf83bd3647c67bf7ca8f1f8f003ca09c3da9541",
+      "sample_sha256": "f9db7707c0021b90fa74132935dde6a778a03c2ba35d2fad3b91dd4ec1eda419",
+      "page": 6,
+      "replaces": "EX-14",
+      "purpose": "工作台设备细节，制造过程"
+    }
+  ]
+}
