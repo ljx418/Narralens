@@ -1,5 +1,5 @@
 const root = document.querySelector('#architecture');
-const {context, modules, stages, blockers, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+const {context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
 const svg = root.querySelector('#map-base svg');
 const view = root.querySelector('#map-local');
 const detail = root.querySelector('#map-detail');
@@ -15,12 +15,18 @@ const dependencies = [
   ['C08','C09','修订 / 快照'],['C08','C10','受控工程写入',true],['C10','C11','已提交快照',true],
   ['C11','C12','媒体 / 交付证据',true],['C09','C12','工作台读回',true]
 ];
+const packages = work.map(item => ({...item, anchors:item.components.split(' ')}));
+for (const stage of stages) {
+  const planned = packages.filter(item => item.stages.includes(stage.id));
+  stage.anchors = [...new Set([...stage.anchors, ...planned.flatMap(item => item.anchors)])];
+}
+const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
 const roles = [
-  {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'47aebd6e 重开实测首句字幕约 38 秒，再入约 24 秒。缓存回归已通过。读取 182 项、进程控制 127 项、Python 76 项，含真实绘制和过期拒绝。成片保留 d8e94757。旧面板构建摘要不同，恢复、改色使用隔离短样本，不能替代长片修改。'},
-  {name:'A',anchors:['C01','C03','C06','C07','C08','C09','C10','C11','C12'],state:'ClaudeCode · 已结束，MAIN 完成复测',text:'同工程复用两版路线、改色、重建 Host 读回旧片及同快照新任务再导出均通过隔离实测。四态同轮实测通过。模拟网关定位零授权，确认一次，拒绝无重发。长片候选待独审。'},
-  {name:'B',anchors:['C03','C04','C09','C11','C12'],state:'本地长片已交付，素材席已结束',text:'六章独立试用副本已交付，1080p、39095 帧、448 条单行字幕。第三章分镜改色、保存、冷读、导出、重开通过。原片 92 组，副本另补 12 段，扣除 1 段争议后暂计 103 组。19 段来源提示保留。'},
-  {name:'独审',anchors:['C01','C03','C07','C08','C11','C12'],state:'已复核副本快照、改色与导出',text:'仅审冻结候选；当前 NL-013 R2 不满足全门 PASS 前置，原 G-02 已通过，第四窗口环境修订附条件通过。'},
-  {name:'创作者',anchors:['C02','C12'],state:'初验入口开放，待反馈',text:'决定关键内容与授权，验收完整产物及局部改动。'}
+  {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
+  {name:'A',anchors:assignments('A'),state:'计划席 · ClaudeCode CLI',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'B',anchors:['C03','C04'],state:'按需 · 素材清点',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'独审',anchors:assignments('独审'),state:'冻结后替换实施席',text:'未参与实施者核对交付、反例与未运行项。'},
+  {name:'创作者',anchors:['C02','C12'],state:'初验入口开放',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';
 let component = '';
@@ -55,10 +61,10 @@ function matching(items, ids) {
 }
 
 function badges(group, x, y, ids, overview = false) {
-  const blocked = matching(blockers, ids);
+  const blocked = matching(blockers, ids).filter(item => item.status !== 'TRIAL_BOUND / R6_SCOPE_ONLY');
   const owners = matching(roles, ids).filter(role => role.name !== 'MAIN');
   const activeStage = stages.find(stage => stage.id === select.value);
-  const changes = activeStage ? matching([activeStage], ids) : matching(stages, ids);
+  const changes = matching(activeStage ? [activeStage] : stages, ids);
   const entries = [
     [blocked.length ? [...new Set(blocked.map(item => item.id.replace(/^B-/,'')))].join('/') + ' 阻塞' : '无登记阻塞', 'block'],
     [activeStage ? (changes.length ? activeStage.id + ' 涉及' : '阶段无变更') : changes.length + ' 阶段涉及', 'stage'],
@@ -99,7 +105,17 @@ function inspect(label, ids, current) {
       html('p', from + ' → ' + to + ' · ' + contract + (target ? '（目标关系）' : '（现有边界）'), detail);
     }
   }
-  html('h4','阻塞位置',detail);
+  html('h4','计划与出门条件',detail);
+  const related = matching(packages,ids).filter(item => !select.value || item.stages.includes(select.value));
+  if (!related.length) html('p','此筛选下无计划改动。',detail);
+  for (const item of related) {
+    const row = html('details','',detail);
+    html('summary',item.name + ' · ' + item.owner,row);
+    html('p',item.stages.join(' / ') + ' ｜ ' + item.components,row);
+    html('p',item.scope,row);
+    html('p','验收 · ' + item.exit,row);
+  }
+  html('h4','阻塞位置与使用限制',detail);
   const affected = matching(blockers,ids);
   if (!affected.length) html('p','本节点没有登记中的阻塞。',detail);
   for (const item of affected) {
@@ -188,6 +204,7 @@ function localGraph() {
     svgElement('rect',{x,y,width:219,height:31,rx:6},group);
     svgElement('text',{x:x+9,y:y+20},group,item.label);
     badges(group,x,y+34,[id]);
+    svgElement('rect',{x,y,width:219,height:66,style:'fill:transparent;stroke:none!important;pointer-events:all'},group);
     group.classList.toggle('map-muted',Boolean(stage && !stage.anchors.includes(id)));
     wire(group,id,item.label,[id],() => {
       const parent = ids.includes(id) ? domain : Object.keys(scope).find(key => scope[key].includes(id));

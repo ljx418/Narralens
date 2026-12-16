@@ -1,11 +1,11 @@
 {
   "format": "narralens.process-state@2",
   "phase": "V2_FUNCTIONAL_TRIAL_FIRST",
-  "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
+  "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-012 · 六章独立试用副本已交付，1080p、39095 帧、448 条单行字幕。第三章分镜改色、保存、冷读、导出、重开通过。原片 92 组，副本另补 12 段，扣除 1 段争议后暂计 103 组。19 段来源提示保留。",
+  "current_task": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
   "current_implementation_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "NL-012 · 请在独立试用目录集中核对播放、09:11 底色、字幕和重开。独立机位与使用范围待复核，稳定性能和 NL-014 集中签收另计。",
+  "next_gate": "同时间码前后帧、字幕开关和重开录像。默认单行单层，无遮挡。低清曝光按帧复算并解释残留，禁止仅放大。 保留 V2 试用反馈入口，无需等待小阶段签收。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,8 +76,8 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_NL012_LOCAL_TRIAL_READY_FORMAL_OPEN",
-  "current_work_package": "NL-012 · 六章独立试用副本已交付，1080p、39095 帧、448 条单行字幕。第三章分镜改色、保存、冷读、导出、重开通过。原片 92 组，副本另补 12 段，扣除 1 段争议后暂计 103 组。19 段来源提示保留。",
-  "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
+  "current_work_package": "P0 播放与画质",
+  "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_review": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-012 · 六章独立试用副本已交付，1080p、39095 帧、448 条单行字幕。第三章分镜改色、保存、冷读、导出、重开通过。原片 92 组，副本另补 12 段，扣除 1 段争议后暂计 103 组。19 段来源提示保留。",
+  "current_work": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -116,7 +116,7 @@
     "source": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json",
     "scope": "NL-008 首轮集中人工验收"
   },
-  "current_scope_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。先做 V2 功能初验，NL-014 保留全范围集中验收，之后集中优化视频、风格、图例与章节。",
+  "current_scope_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_source_freeze": "docs/execution/nl-005-full-film-continuation/source-candidate-10.json",
   "nl006_delivery": {
     "state": "NL006_HUMAN_ACCEPTED_WITH_NOTES",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-16T12:23:33+08:00",
-  "current_turn_scope": "NL-012 · 六章独立试用副本已交付，1080p、39095 帧、448 条单行字幕。第三章分镜改色、保存、冷读、导出、重开通过。原片 92 组，副本另补 12 段，扣除 1 段争议后暂计 103 组。19 段来源提示保留。",
+  "updated_at": "2026-12-16T22:33:45+08:00",
+  "current_turn_scope": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,

@@ -89,3 +89,17 @@
 系统级主拓扑不能替代模块与合同细化。组件 ID C01–C12、输入/输出、状态、唯一 owner、关键模块合同和 NL 依赖见 [09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md](09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md)。Draw.io 第 7 页把这些模块放入层次和真实交互边；第 8 页将 NL-011/013/014 阻塞定位到架构合同，并把 MAIN、ClaudeCode、独立复核与用户的计划/实现职责连接到相应实体。
 
 上述交付采用扩充后的 `architecture-delivery-map` Skill 规则。工作窗口未有 Orca 派发/接受回执时必须标 `unknown/unassigned`；历史 code map/checkout 有变化时，派发前重新核验路径和 source-before SHA。颜色只作冗余状态编码，所有实现/计划状态均须有文字和证据路径。
+
+## 创作质量增量设计 · 2026-12-16
+
+以下是待实施的接口职责。保留现有十二个组件，沿用 Brief、候选、场景源、revision 和交付记录。按镜头关联旁白、声明来源、素材时间码、图层和导出帧，避免新建状态库。
+
+| 位置与复用实体 | 输入和预期变化 | 拒绝或恢复 |
+|---|---|---|
+| C02→C03→C04 · Brief、OpenMontage proposal adapter | 从用户原话、章节问题和短句得到镜头目的，返回带入出点、分辨率、权利和备选理由的候选 | 低清、水印、错配逐项提示，缺授权保留空缺，禁止自动采用 |
+| C04→C05→C06 · 声音适配器、narralens-explainer、ExplainerSceneCompiler | 实际语音时点驱动字幕和揭示。先查 DataMagic、ztd-charts、Archify、Excalidraw 已核验能力。比较图绑定数据，机制图绑定关系，概念图保留绘制源，素材展示保留出处 | 只用已验证 ComfyUI 工作流做插画。缺数据退回解释草稿，事实文字和数轴由确定性图层绘制。换音后重算受影响时间段 |
+| C12→C03 · M5Panel、ClipEditRequestPanel、FeedbackAnchorPanel | 帧定位后将反馈绑定到镜头与修订。先比较候选，再展示改动范围。目标 StyleProfile 保存口吻、节奏、色彩、禁用项和适用范围 | NL-013 先核 S-02…05 来源，重建矩阵并按 S-01…09 独审。通过前不启用受限正式写入，候选可独立对照 |
+| C07→C08→C09/C10 · native-mutation-registry、ProjectCoordinator、OpenFilm | 校验操作支持、锁与基线，沿用 journal 和 revision。仅编译变化图层及相关时序，标记受影响的相邻转场 | 未支持的操作明确拒绝。过期候选重新计算差异，失败读回上一有效版本，重试不重复采用 |
+| C10→C11→C12 · NativeRenderer、交付播放器 | 同快照交付媒体和 VTT。输出记录标明烧录状态，有烧录时默认关闭外挂，无烧录时仅启用一条所选字幕 | 状态不明先抽帧比对。素材内嵌字幕需换源或调整选段。保留 VTT 文件，局部预览与整片导出分开验 |
+
+先用同一副本验证最小变化，再以不同章节检验复用。局部重渲染和完整风格读写均须有真实执行证据后才能宣称可用。
