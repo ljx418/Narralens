@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-16T22:33:45+08:00",
+  "updated_at": "2026-12-16T22:51:17+08:00",
   "current_turn_scope": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -866,5 +866,9 @@
     "sha256": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
     "project": "project_038db1a3abd64ad7945d0d789eccec5a",
     "scope": "仅限隔离工程本地非商业功能审片，不代表人工通过或对外发布授权。"
+  },
+  "overview_delivery": {
+    "view": "docs/design/narralens-creative-system/development-overview.html#visual-lab",
+    "scope": "创作链路增量视图、四类交互样稿与本地文件时间码对照。生产片未更新。"
   }
 }

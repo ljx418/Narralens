@@ -34,6 +34,44 @@ let selected = '';
 let lastComponent = '';
 let lastDomain = '';
 
+const deltas = {
+ creator:['reuse','保留用户原话和未决问题','新对话验证立场、语气和选题迁移'],
+ entry:['reuse','Brief 导入与工具发现','保留来源和未核实项，避免推断变成用户结论'],
+ host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
+ creative:['upgrade','已有任务与候选方案','串联个人口吻、段落转折、镜头目的和素材备选'],
+ providers:['fix','原片有低清选段，1080p 输出仍可能模糊','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
+ skilllib:['upgrade','六章试片使用比较和手绘两类配方','按解释意图选择数据、机制、概念或实景，补第六章'],
+ compiler:['upgrade','已有图层与逐步揭示编译','换音后对齐提示、揭示和阅读停留，局改保留其他图层'],
+ coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
+ stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
+ openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
+ renderer:['fix','六章副本已导出，反馈双字幕、低清','对比源、裸片和播放页，验证默认只有一层字幕'],
+ workbench:['upgrade','改色与重开已在副本验证','按帧定位、并排比选、逐镜撤销和再次导出']
+};
+const legend = svg.querySelector('[data-legend]');
+legend.replaceChildren();
+for(const [i,[name,fill]] of [['优先整改','#ce6b2e'],['待增强','#138575'],['复用底座','#7894af']].entries()){
+  svgElement('rect',{x:38+i*134,y:584,width:15,height:15,rx:4,fill},legend);
+  svgElement('text',{x:62+i*134,y:597,'font-size':14,fill:'#34495e'},legend,name);
+}
+let route = [];
+function focusRoute(value){
+  route = value ? value.split(',') : [];
+  for(const el of root.querySelectorAll('[data-route]')) el.setAttribute('aria-pressed',String(el.dataset.route===value));
+  for(const node of svg.querySelectorAll('[data-node-id]')){
+    const id=node.dataset.nodeId;
+    node.dataset.level=deltas[id][0];
+    node.classList.toggle('route-dim',route.length>0 && !route.includes(id));
+  }
+}
+focusRoute('');
+for(const el of root.querySelectorAll('[data-route]')) el.onclick=()=>{
+  select.value='';
+  navigate('');
+  focusRoute(el.dataset.route);
+  if(route.length) svg.querySelector('[data-node-id="'+route[0]+'"]').onclick();
+};
+
 function html(tag, value, parent) {
   const element = document.createElement(tag);
   element.textContent = value;
@@ -66,7 +104,7 @@ function badges(group, x, y, ids, overview = false) {
   const activeStage = stages.find(stage => stage.id === select.value);
   const changes = matching(activeStage ? [activeStage] : stages, ids);
   const entries = [
-    [blocked.length ? [...new Set(blocked.map(item => item.id.replace(/^B-/,'')))].join('/') + ' 阻塞' : '无登记阻塞', 'block'],
+    [blocked.length ? [...new Set(blocked.map(item => item.id.replace(/^B-NL/,'')))].join('/') + ' 待核' : '无登记阻塞', 'block'],
     [activeStage ? (changes.length ? activeStage.id + ' 涉及' : '阶段无变更') : changes.length + ' 阶段涉及', 'stage'],
     [['MAIN', ...owners.map(role => role.name)].join(' / '), 'role']
   ];
@@ -83,6 +121,7 @@ function badges(group, x, y, ids, overview = false) {
 
 function inspect(label, ids, current) {
   detail.replaceChildren();
+  detail.scrollTop = 0;
   html('p', '节点详情', detail).className = 'map-kicker';
   html('h3', label, detail);
   if (!current) html('p', '单击查看详情，双击节点进入下一层。键盘使用 Enter，触屏可使用下方按钮。', detail);
@@ -104,6 +143,17 @@ function inspect(label, ids, current) {
     for (const [from,to,contract,target] of neighbours) {
       html('p', from + ' → ' + to + ' · ' + contract + (target ? '（目标关系）' : '（现有边界）'), detail);
     }
+  }
+  if (!domain) {
+    const focus = current ? [current] : ['renderer','providers','skilllib'];
+    for (const key of focus) {
+      const [,actual,target] = deltas[key];
+      html('h4',context[key].label,detail);
+      html('p','现状 · '+actual,detail);
+      html('p','目标 · '+target,detail).className='delta';
+    }
+    const demo=html('a','对照四类图解设计 ↓',detail);
+    demo.href='#visual-lab';
   }
   html('h4','计划与出门条件',detail);
   const related = matching(packages,ids).filter(item => !select.value || item.stages.includes(select.value));
@@ -251,6 +301,7 @@ function render() {
 }
 
 function navigate(key,id='') {
+  focusRoute('');
   lastComponent = component;
   lastDomain = domain;
   domain = key;
@@ -270,6 +321,7 @@ function navigate(key,id='') {
 }
 
 function restore() {
+  focusRoute('');
   const params = new URLSearchParams(location.hash.startsWith('#map?') ? location.hash.slice(5) : '');
   domain = Object.hasOwn(scope,params.get('module')) ? params.get('module') : '';
   component = domain && scope[domain].includes(params.get('part')) ? params.get('part') : '';
@@ -282,7 +334,120 @@ for (const stage of stages) html('option',stage.id + ' · ' + stage.change,selec
 select.addEventListener('change',() => navigate(domain,component));
 window.addEventListener('popstate',restore);
 window.addEventListener('hashchange',restore);
-root.querySelector('#map-stamp').textContent = stamp;
+root.querySelector('#map-stamp').textContent = '总览更新 ' + stamp.slice(0,16).replace('T',' ') + ' · 只读快照';
 
 svg.setAttribute('role','group');
 restore();
+
+// Offline design comparison. Local media is never uploaded or adopted.
+const lab = document.querySelector('#lab-svg'), media = document.querySelector('#lab-video');
+const samples = [
+ ['数据比较',42.8,'00:42.8','全球制造业增加值，谁占得更多？','百分之三十二，美国约百分之十五。','试片口径为 2024 年 UNIDO 估计，分母是全球制造业增加值。沿用原片数值，未在本页独立核验。','C05 → C06','compiler','C06','先给同一刻度，再突出约 17 个百分点的差距。'],
+ ['因果机制',550.867,'09:10.9','工时少了，总产出就会下降吗？','同时每小时产出提高，结果会怎样？','把总工时与每小时产出分开。两者相乘决定总产出，方向取决于变化幅度。','C03 → C05','skilllib','C05','先揭示两个反向变化，再给出判断条件。'],
+ ['概念示意',954.4,'15:54.4','坏消息，能被听见吗？','坏消息能不能被听见。','用信号中断表现反馈受阻。这是组织情景的视觉比喻，不是实测数据。','C04 → C06','providers','C04','用矢量示意方向。尚未调用 AI 生图或写入工程。'],
+ ['素材展示',1143.3,'19:03.3','同样叫风险，影响路径一样吗？','不能因为两处都叫“风险”，','第六章补图设想。将运输受阻和成本变化分开呈现，画面是原创分镜占位。','C03 → C04','creative','C03','先对照两组素材，再说明差异。实际选段需附来源和时间码。']
+];
+let activeSample=0, localURL='';
+const mint='#65dfbf', cream='#f6cb82', dim='#adc4d0';
+function drawSample(n){
+  activeSample=n;
+  const [name,time,clock,title,cue,note,path,key,part,goal]=samples[n];
+  media.pause(); media.hidden=true; lab.style.display='block';
+  lab.replaceChildren(); lab.setAttribute('aria-label',title);
+  const notes=document.querySelector('#lab-notes');
+  notes.replaceChildren();
+  for(const [tag,body] of [['试片定位 · '+clock,cue],['画面表达',note],['目标变化',goal]]){
+    html('b',tag,notes);html('p',body,notes);
+  }
+  const jump=html('a',path+' · 查看部件与计划 ↑',notes);
+  jump.href='#map?module='+key+'&part='+part;
+  jump.onclick=e=>{e.preventDefault(); navigate(key,part);root.scrollIntoView();};
+  const group=i=>svgElement('g',{'data-step':i},lab);
+  const textAt=(g,x,y,t,size=23,fill='#f4f6f2',weight=500)=>svgElement('text',{x,y,style:'font-size:'+size+'px;font-weight:'+weight+';fill:'+fill},g,t);
+  const box=(g,x,y,width,height,fill,rx=9)=>svgElement('rect',{x,y,width,height,fill,rx},g);
+  const line=(g,d,stroke,width=4)=>svgElement('path',{d,stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},g);
+  const a=group(1),b=group(2),c=group(3);
+  textAt(a,54,58,'0'+(n+1)+'   /   '+name+'     ·     设计预览',19,mint);
+  textAt(a,810,58,clock,19,dim);
+  textAt(a,54,118,title,36,'white',700);
+  if(n===0){
+    textAt(a,56,171,'2024 年估计     /     占全球制造业增加值',20,dim);
+    for(const [i,v] of [32,15].entries()){
+      const g=i?b:a,y=207+i*93;
+      textAt(g,56,y+36,i?'美国':'中国',27);
+      box(g,157,y,640,52,'#304957');
+      box(g,157,y,v*20,52,i?'#94adbc':mint);
+      textAt(g,175+v*20,y+37,'约 '+v+'%',29,i?'white':mint,700);
+    }
+    line(c,'M457 365v15h340v-15',cream,2);
+    textAt(c,522,419,'相差约 17 个百分点',24,cream,650);
+  } else if(n===1){
+    for(const [i,t] of ['总工时','每小时产出','总产出'].entries()){
+      const g=[a,b,c][i],x=56+i*308;
+      box(g,x,187,222,152,'#284754');
+      textAt(g,x+28,235,t,25);
+      textAt(g,x+28,305,['↓ 减少','↑ 提高','？ 待判断'][i],32,[cream,mint,'white'][i],700);
+      if(i) textAt(g,x-58,276,i===1?'×':'=',36,dim);
+    }
+    textAt(c,56,407,'看效率提升能否抵消总工时的减少',26,mint);
+  } else if(n===2){
+    for(let i=0;i<3;i++){
+      const x=108+i*35;
+      line(a,'M'+x+' '+(287-i*30)+'v'+(46+i*30),mint,19);
+    }
+    line(a,'M90 214l48 43 54 -66',mint);
+    line(b,'M233 267h72l16 -32 22 64 17 -32h74',cream,5);
+    box(b,453,177,48,185,'#835648');
+    for(let y=196;y<345;y+=24) line(b,'M462 '+y+'l20 11',cream,3);
+    line(c,'M530 267h139',dim,2).setAttribute('stroke-dasharray','5 12');
+    svgElement('circle',{cx:762,cy:267,r:74,fill:'#294756',stroke:dim},c);
+    textAt(c,744,289,'?',63,cream);
+    textAt(a,87,414,'一线反馈',25);textAt(b,425,414,'传递受阻',25,cream);textAt(c,695,414,'决策层',25);
+  } else {
+    for(let i=0;i<2;i++){
+      const g=i?b:a,x=54+i*444;
+      box(g,x,158,408,198,'#2a4855');
+      textAt(g,x+20,196,i?'成本变化':'运输受阻',22);
+      if(!i){
+        line(g,'M110 282h284l-38 42H146Z',mint,5);
+        for(let j=0;j<4;j++) box(g,152+j*52,246,45,30,j===2?cream:mint,3);
+        line(g,'M90 337q22 -13 44 0t44 0t44 0t44 0t44 0t44 0t44 0',dim,3);
+      }else{
+        for(let j=0;j<3;j++)for(let k=0;k<=j;k++)svgElement('ellipse',{cx:603+j*93,cy:317-26*k,rx:36,ry:12,fill:j===2?cream:dim,stroke:'#193542'},g);
+        line(g,'M568 259l100 -22 125 -22 -24 -7 M793 215l-17 16',cream,3);
+      }
+    }
+    textAt(c,55,413,'分别追问：哪一段受影响，谁承担成本？',26,mint);
+  }
+  line(a,'M54 452H906','#48616b',1);
+  textAt(a,54,499,cue,26,'white',600);
+  const controls=document.querySelector('#lab-steps');
+  controls.replaceChildren();
+  const show=i=>{
+    media.pause();media.hidden=true;lab.style.display='block';
+    for(const g of lab.children)g.classList.toggle('later',Number(g.dataset.step)>i);
+    [...controls.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i-1)));
+  };
+  ['① 建立问题','② 揭示关系','③ 完整画面'].forEach((t,i)=>button(t,controls,()=>show(i+1)));
+  if(localURL)button('定位原片',controls,()=>{
+    media.currentTime=time;media.hidden=false;lab.style.display='none';
+    [...controls.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===3)));
+  });
+  show(3);
+  [...document.querySelector('#lab-types').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));
+}
+samples.forEach(([name],i)=>button(name,document.querySelector('#lab-types'),()=>drawSample(i)));
+document.querySelector('#lab-file').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(localURL) URL.revokeObjectURL(localURL);
+  localURL=URL.createObjectURL(file);
+  const msg=document.querySelector('#lab-message');
+  media.onloadedmetadata=()=>{
+    msg.textContent='已载入，按试片时间码定位。';
+    drawSample(activeSample);
+    document.querySelector('#lab-steps button:last-child').click();
+  };
+  media.onerror=()=>{msg.textContent='浏览器无法解码，请用本地播放器按时间码对照。';};
+  media.src=localURL;
+};
+drawSample(0);

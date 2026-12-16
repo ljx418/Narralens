@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Narralens · 创作质量架构",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1150,
+      630
+    ],
+    "views": [
+      {
+        "id": "production-path",
+        "label": "生产主链",
+        "focus": [
+          "creator",
+          "entry",
+          "host",
+          "creative",
+          "compiler",
+          "coordinator",
+          "stores",
+          "openfilm",
+          "renderer"
+        ],
+        "note": "从聊天包到可编辑工程与正式导出的唯一生产链。"
+      },
+      {
+        "id": "visual-recipes",
+        "label": "视觉配方",
+        "focus": [
+          "creative",
+          "providers",
+          "skilllib",
+          "compiler",
+          "coordinator",
+          "openfilm",
+          "renderer"
+        ],
+        "note": "外部方法先变成受控配方，再编译到 OpenFilm 原生场景。"
+      },
+      {
+        "id": "creator-control",
+        "label": "工作台与控制",
+        "focus": [
+          "creator",
+          "entry",
+          "host",
+          "coordinator",
+          "stores",
+          "workbench"
+        ],
+        "note": "工作台观察同一 Host 状态；修改经受控服务，不绕过 Coordinator。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "creator",
+      "type": "external",
+      "label": "聊天与创作者",
+      "sublabel": "用户原话 · 立场 · 章节问题",
+      "tag": "保留输入",
+      "pos": [
+        38,
+        54
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "entry",
+      "type": "backend",
+      "label": "对话导入",
+      "sublabel": "Skill / MCP → Brief",
+      "tag": "已有入口",
+      "pos": [
+        313,
+        54
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "host",
+      "type": "backend",
+      "label": "创作调度",
+      "sublabel": "Host · 候选与任务",
+      "tag": "复用底座",
+      "pos": [
+        588,
+        54
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "creative",
+      "type": "backend",
+      "label": "脚本与智能分镜",
+      "sublabel": "口吻 · 镜头目的 · 多方案",
+      "tag": "待增强",
+      "pos": [
+        863,
+        54
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "external",
+      "label": "素材与配音",
+      "sublabel": "选段 · 权利 · 语音时点",
+      "tag": "待改善选材",
+      "pos": [
+        38,
+        234
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "skilllib",
+      "type": "backend",
+      "label": "视觉配方",
+      "sublabel": "数据 · 机制 · 概念 · 实景",
+      "tag": "部分实现",
+      "pos": [
+        313,
+        234
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "compiler",
+      "type": "backend",
+      "label": "图解场景编译",
+      "sublabel": "旁白时点 → 可编辑图层",
+      "tag": "待完善联动",
+      "pos": [
+        588,
+        234
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "coordinator",
+      "type": "security",
+      "label": "受控采用",
+      "sublabel": "ProjectCoordinator",
+      "tag": "已有写入口",
+      "pos": [
+        863,
+        234
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "stores",
+      "type": "database",
+      "label": "修订与恢复",
+      "sublabel": "Job · 快照 · 变更记录",
+      "tag": "沿用现有存储",
+      "pos": [
+        863,
+        414
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "openfilm",
+      "type": "database",
+      "label": "可编辑工程",
+      "sublabel": "OpenFilm · 唯一时间线",
+      "tag": "已有工程",
+      "pos": [
+        588,
+        414
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "renderer",
+      "type": "backend",
+      "label": "导出与画质检查",
+      "sublabel": "NativeRenderer · 字幕",
+      "tag": "优先修复",
+      "pos": [
+        313,
+        414
+      ],
+      "size": [
+        232,
+        80
+      ]
+    },
+    {
+      "id": "workbench",
+      "type": "frontend",
+      "label": "逐镜精修与审片",
+      "sublabel": "比较 · 撤销 · 重开",
+      "tag": "部分实现",
+      "pos": [
+        38,
+        414
+      ],
+      "size": [
+        232,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "brief-handoff",
+      "from": "creator",
+      "to": "entry",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "mcp-tools",
+      "from": "entry",
+      "to": "host",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "create-tasks",
+      "from": "host",
+      "to": "creative",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "prepare-assets",
+      "from": "providers",
+      "to": "host",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "via": [
+        [
+          154,
+          183
+        ],
+        [
+          704,
+          183
+        ]
+      ]
+    },
+    {
+      "id": "recipe-choice",
+      "from": "skilllib",
+      "to": "compiler",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "scene-plan",
+      "from": "creative",
+      "to": "compiler",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [
+        [
+          979,
+          207
+        ],
+        [
+          704,
+          207
+        ]
+      ]
+    },
+    {
+      "id": "prepared-draft",
+      "from": "compiler",
+      "to": "coordinator",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "commit-record",
+      "from": "coordinator",
+      "to": "stores",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "publish-source",
+      "from": "coordinator",
+      "to": "openfilm",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [
+        [
+          979,
+          368
+        ],
+        [
+          704,
+          368
+        ]
+      ]
+    },
+    {
+      "id": "render-snapshot",
+      "from": "openfilm",
+      "to": "renderer",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "delivery-record",
+      "from": "renderer",
+      "to": "stores",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          429,
+          556
+        ],
+        [
+          979,
+          556
+        ]
+      ]
+    },
+    {
+      "id": "workbench-read",
+      "from": "creative",
+      "to": "workbench",
+      "fromSide": "right",
+      "toSide": "bottom",
+      "variant": "dashed",
+      "via": [
+        [
+          1120,
+          94
+        ],
+        [
+          1120,
+          579
+        ],
+        [
+          154,
+          579
+        ]
+      ]
+    }
+  ]
+}

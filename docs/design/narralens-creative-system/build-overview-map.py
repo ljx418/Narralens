@@ -33,11 +33,14 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 def generate(page):
-    topology = read(BASE / "architecture-overview.json")
+    topology = read(BASE / "architecture-creative.json")
     parts = read(BASE / "architecture-components.json")
     plan = read(PROCESS / "project-plan.json")
     checkpoint = read(PROCESS / "00_CURRENT_STATE.json")
-    raw_svg = re.search(r"<svg\b.*?</svg>", (BASE / "architecture-overview.html").read_text(encoding="utf-8"), re.S).group()
+    raw_svg = re.search(r"<svg\b.*?</svg>", (BASE / "architecture-creative.html").read_text(encoding="utf-8"), re.S).group()
+    baseline = read(BASE / "architecture-overview.json")
+    if {c["id"]:(c["pos"],c["size"]) for c in baseline["components"]} != {c["id"]:(c["pos"],c["size"]) for c in topology["components"]}:
+        raise ValueError("创作视图节点与系统基线不一致")
     original_topology = read(BASE / "architecture.json")
     def relationships(spec):
         return {(edge["id"], edge["from"], edge["to"], edge.get("variant")) for edge in spec["connections"]}
