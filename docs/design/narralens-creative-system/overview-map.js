@@ -23,8 +23,8 @@ for (const stage of stages) {
 const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
-  {name:'A',anchors:assignments('A'),state:'计划席 · ClaudeCode CLI',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'B',anchors:['C03','C04'],state:'按需 · 素材清点',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'A',anchors:assignments('A'),state:'计划席 · Codex',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'B',anchors:['C03','C04'],state:'Codex · 按需清点',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
   {name:'独审',anchors:assignments('独审'),state:'冻结后替换实施席',text:'未参与实施者核对交付、反例与未运行项。'},
   {name:'创作者',anchors:['C02','C12'],state:'初验入口开放',text:'提供新题材及关键授权，集中验收。'}
 ];

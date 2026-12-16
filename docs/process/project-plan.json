@@ -1052,7 +1052,7 @@
       "observed": "MAIN 审计候选 R2：S-02 FAIL、S-03 FAIL、S-04 OPEN、S-05 FAIL；候选自报的 S-09 不能接受。84 项清单之外有 8 个 pyc；冻结时间 12:00Z 晚于 MAIN 复核时钟 10:38Z。",
       "gap": "语义缺口：§5.2 成功边仅使 6/10 节点可达而 §10 声称 10/10；H-END/H-STOP 未分类；STOP_RECORD 有两个未解析 producer；16/16 Host 边没有来源支持的 guard；7 个 authority 中 5 个无对应 stop edge，所有 action/effective/expiry 时间 UNKNOWN；P-02/P-03/P-04 重叠，P-01/P-02/P-02D/P-03/P-05 有未分类输入，P-02/P-03 多 failure exit。",
       "impact": "阻塞 NL-013 后继功能及 NL-014 全范围验收。V2 仅在有实际依赖证据时暂停对应操作。",
-      "owner": "MAIN 维护内部来源和产品合同，ClaudeCode 实施，未参与者独审。",
+      "owner": "MAIN 维护内部来源和产品合同，Codex 实施，未参与者独审。",
       "unblock": "每个来源争议要么由权威维护者发布新版本+新 SHA+逐 occurrence 对照，要么由有权项目所有者给出有依据、限定范围的明确语义裁决；无证据事实保持 UNKNOWN。之后新隔离候选一次性闭合 S-01…S-09、准确目录 SHA 闭包和真实冻结时钟，MAIN 冻结后再独审。",
       "expected_answer": "按 docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md 的逐项答案表提交：source occurrence/行号；裁决值或保留 UNKNOWN；理由与适用范围；权威来源路径及新 SHA；边/终态/producer/authority/guard/输入分区的完整行表；互斥、穷尽、未知态和唯一 fail-closed 出口；负例 witness。不得只回复“同意继续”或用图名/节点名推断。",
       "evidence": "docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md",
