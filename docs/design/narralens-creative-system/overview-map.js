@@ -1,5 +1,5 @@
 const root = document.querySelector('#architecture');
-const {context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+const {scenes, context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
 const svg = root.querySelector('#map-base svg');
 const view = root.querySelector('#map-local');
 const detail = root.querySelector('#map-detail');
@@ -23,9 +23,9 @@ for (const stage of stages) {
 const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
-  {name:'A',anchors:assignments('A'),state:'计划席 · Codex',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'B',anchors:['C03','C04'],state:'Codex · 按需清点',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
-  {name:'独审',anchors:assignments('独审'),state:'冻结后替换实施席',text:'未参与实施者核对交付、反例与未运行项。'},
+  {name:'A',anchors:assignments('A'),state:'本轮由 MAIN 兼任',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'B',anchors:['C03','C04'],state:'material 已交付',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'独审',anchors:assignments('独审'),state:'trial_review 已结束，仅 PRD 与机位',text:'未参与实施者核对交付、反例与未运行项。'},
   {name:'创作者',anchors:['C02','C12'],state:'初验入口开放',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';
@@ -39,13 +39,13 @@ const deltas = {
  entry:['reuse','Brief 导入与工具发现','保留来源和未核实项，避免推断变成用户结论'],
  host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
  creative:['upgrade','已有任务与候选方案','串联个人口吻、段落转折、镜头目的和素材备选'],
- providers:['fix','原片有低清选段，1080p 输出仍可能模糊','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
- skilllib:['upgrade','六章试片使用比较和手绘两类配方','按解释意图选择数据、机制、概念或实景，补第六章'],
- compiler:['upgrade','已有图层与逐步揭示编译','换音后对齐提示、揭示和阅读停留，局改保留其他图层'],
+ providers:['fix','62 镜重建，低清曝光仍占 18.68%','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
+ skilllib:['upgrade','六章 14 处图解，含 2 处新增人口数据图','按解释意图选择数据、机制、概念或实景，核对字号与读图时间'],
+ compiler:['upgrade','已按原声时间编译至独立工程修订 4','换音后对齐提示、揭示和阅读停留，局改保留其他图层'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
- renderer:['fix','六章副本已导出，反馈双字幕、低清','对比源、裸片和播放页，验证默认只有一层字幕'],
+ renderer:['fix','20 个检查点恢复导出，39,095 帧解码通过','单层页 38 点已核，仍需验证单次稳定性'],
  workbench:['upgrade','改色与重开已在副本验证','按帧定位、并排比选、逐镜撤销和再次导出']
 };
 const legend = svg.querySelector('[data-legend]');
@@ -347,10 +347,11 @@ const samples = [
  ['概念示意',954.4,'15:54.4','坏消息，能被听见吗？','坏消息能不能被听见。','用信号中断表现反馈受阻。这是组织情景的视觉比喻，不是实测数据。','C04 → C06','providers','C04','用矢量示意方向。尚未调用 AI 生图或写入工程。'],
  ['素材展示',1143.3,'19:03.3','同样叫风险，影响路径一样吗？','不能因为两处都叫“风险”，','第六章补图设想。将运输受阻和成本变化分开呈现，画面是原创分镜占位。','C03 → C04','creative','C03','先对照两组素材，再说明差异。实际选段需附来源和时间码。']
 ];
-let activeSample=0, localURL='';
+let pendingMark=null, activeSample=0, localURL='';
 const mint='#65dfbf', cream='#f6cb82', dim='#adc4d0';
 function drawSample(n){
   activeSample=n;
+  document.querySelectorAll('#film-marks button').forEach(b=>b.setAttribute('aria-pressed','false'));
   const [name,time,clock,title,cue,note,path,key,part,goal]=samples[n];
   media.pause(); media.hidden=true; lab.style.display='block';
   lab.replaceChildren(); lab.setAttribute('aria-label',title);
@@ -429,7 +430,7 @@ function drawSample(n){
     [...controls.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i-1)));
   };
   ['① 建立问题','② 揭示关系','③ 完整画面'].forEach((t,i)=>button(t,controls,()=>show(i+1)));
-  if(localURL)button('定位原片',controls,()=>{
+  if(localURL)button('定位所选影片',controls,()=>{
     media.currentTime=time;media.hidden=false;lab.style.display='none';
     [...controls.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===3)));
   });
@@ -445,9 +446,27 @@ document.querySelector('#lab-file').onchange=e=>{
   media.onloadedmetadata=()=>{
     msg.textContent='已载入，按试片时间码定位。';
     drawSample(activeSample);
-    document.querySelector('#lab-steps button:last-child').click();
+    (pendingMark || document.querySelector('#lab-steps button:last-child')).click();pendingMark=null;
   };
   media.onerror=()=>{msg.textContent='浏览器无法解码，请用本地播放器按时间码对照。';};
   media.src=localURL;
 };
 drawSample(0);
+
+const sceneNames=['制造份额','出货量','工业追赶','产出拆解','年龄切面','抚养比','条件曲线','工资传导','家庭负担','历史路径','反馈受阻','调整决策','风险比较','多重冲击'];
+scenes.forEach(({start},i)=>{
+  const time=Math.floor(start/30);
+  const clock=[Math.floor(time/60),time%60].map(x=>String(x).padStart(2,'0')).join(':');
+  const row=document.querySelector('#film-marks');
+  const mark=button(clock+' '+sceneNames[i],row,()=>{
+    if(!localURL){ pendingMark=mark; document.querySelector('#lab-file').click(); return; }
+    media.pause();
+    lab.style.display='none';
+    media.hidden=false;
+    media.currentTime=start/30;
+    [...row.children].forEach(b=>b.setAttribute('aria-pressed',String(b===mark)));
+    document.querySelectorAll('#lab-steps button').forEach(b=>b.setAttribute('aria-pressed','false'));
+    document.querySelector('#lab-message').textContent='第 '+start+' 帧 · '+sceneNames[i]+'，按播放查看揭示';
+  });
+  mark.dataset.start=start;
+});

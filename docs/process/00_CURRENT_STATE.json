@@ -5,16 +5,16 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
+  "current_task": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
   "canonical_plan": "docs/process/project-plan.json",
-  "current_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
-  "current_implementation_checkpoint": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
+  "current_checkpoint": "docs/execution/nl-012-long-film-performance/quality/receipt.json",
+  "current_implementation_checkpoint": "docs/execution/nl-012-long-film-performance/quality/receipt.json",
   "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
   "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens",
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "同时间码前后帧、字幕开关和重开录像。默认单行单层，无遮挡。低清曝光按帧复算并解释残留，禁止仅放大。 保留 V2 试用反馈入口，无需等待小阶段签收。",
+  "next_gate": "集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,10 +75,10 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V2_NL012_LOCAL_TRIAL_READY_FORMAL_OPEN",
-  "current_work_package": "P0 播放与画质",
+  "current_stage": "V2_NL012_QUALITY_TRIAL_FORMAL_OPEN",
+  "current_work_package": "六章集中初验与新题准备",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
+  "current_review": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
+  "current_work": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -142,7 +142,7 @@
     "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
   },
   "formal_current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
-  "current_evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
+  "current_evidence": "docs/execution/nl-012-long-film-performance/quality/README.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "cross_worktree_reconciliation": "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
   "latest_nl011_review": {
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-16T23:10:09+08:00",
-  "current_turn_scope": "NL-004 / NL-005 / NL-012 · 先处理双字幕、有效清晰度与镜头错配。方案已重排，尚未修改成片。",
+  "updated_at": "2026-12-17T04:00:29+08:00",
+  "current_turn_scope": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -243,7 +243,70 @@
   },
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "historical_review_windows": "NL-011 R13 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL011_R13_MUTATION_REPAIR_INDEPENDENT_REVIEW_R1.md；NL-011 R11 readiness 独审：docs/execution/nl-014-consolidated-acceptance/NL011_H5_R11_INDEPENDENT_REVIEW_R1.md；NL-013 R8 计划独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_R8_INDEPENDENT_REVIEW_CODEX_R1.md；NL-013 R2 起草前矩阵独审：docs/execution/nl-014-consolidated-acceptance/NL013_B2_MATRIX_ABC_R2_INDEPENDENT_REVIEW_R1.md；NL-013 R6R1 窄项独审：docs/execution/nl-014-consolidated-acceptance/NL013_R6R1_INDEPENDENT_REVIEW_R1.md；MAIN 来源拓扑裁定：docs/process/NL013_MAIN_R6_TOPOLOGY_RECONCILIATION_R1.md。",
-  "current_authoring_dispatch": {
+  "current_blocker_register": "docs/process/project-plan.json#current_blocker_register",
+  "workspace_cleanup": {
+    "observed_at": "2026-12-15T15:12:45+08:00",
+    "receipt_ids": [
+      "1e699320-f1b0-4c48-8edf-cee35940eead",
+      "a17177fb-cf1d-4a67-89ba-fea0e09e0740"
+    ],
+    "result": "Orca 文档区 2、集成区 16 个已完成 Agent 已清理。关闭旧终端标签 3 + 23，停止运行进程 0。复查三个子空间均 0 Agent。保留主控。",
+    "backup": "Narralens-migration-backups/governance-2026-12-15T15-12-45.zip",
+    "migration": {
+      "observed_at": "2026-12-15T15:39:46+08:00",
+      "result": "Narralens 主目录统一源码、文档与依赖。Git 与 Orca 各核到一个主工作区，子 Agent 0。旧树已离线归档。",
+      "backup": "Narralens-migration-backups/unify-20261215",
+      "tests": "verify.log 固定依赖 5 项通过。补迁 var/native-hydration-r2 后 recheck.log 两项原生读取通过。按 Host 实现更新能力列表断言后 startup.log 验证启动、复用、HTTP、MCP 与重启通过。",
+      "next": "复核 NL-011 激活候选。独立清点 NL-012。"
+    }
+  },
+  "nl011_disposition": "docs/process/V2_NL011_R6_DISPOSITION.md",
+  "nl012_inventory": {
+    "inputs_verified": 16,
+    "ledger_rows_verified": 47,
+    "inventory": "docs/execution/nl-012-long-film-performance/V2_TAKE_INVENTORY_R1.json",
+    "allocation": "docs/execution/nl-012-long-film-performance/V2_TAKE_ALLOCATION_R1.json",
+    "candidate_only": true,
+    "preview": "docs/process/V2_ACCEPTANCE_PREVIEW.html"
+  },
+  "nl011_activation_review": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md",
+  "nl012_cut_review": "docs/execution/nl-012-long-film-performance/V2_TAKE_CUT_REVIEW.json",
+  "nl011_activation_freeze_r2": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
+  "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
+  "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md",
+  "previous_task_receipt": {
+    "owner": "MAIN",
+    "reviewer": "trial_review",
+    "receipt": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
+    "outcome": "试用副本核对 129 项，12 段替换中 1 段存疑，按 92＋11＝103 组复核。第三章底色单参保存并冷读一致。样片 1703 帧、首章 5237 帧解码通过。六章预览进行中。",
+    "scope": "独审仅抽看机位。"
+  },
+  "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
+  "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",
+  "nl011_active_window": {
+    "terminal": null,
+    "evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
+    "stage": "NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",
+    "authorization": "Consumed, no repeat"
+  },
+  "v2_trial_output": {
+    "file": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\Narralens-六章-1080p.mp4",
+    "revision": 4,
+    "sha256": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
+    "project": "project_038db1a3abd64ad7945d0d789eccec5a",
+    "scope": "仅限隔离工程本地非商业功能审片，不代表人工通过或对外发布授权。"
+  },
+  "overview_delivery": {
+    "view": "docs/design/narralens-creative-system/development-overview.html#visual-lab",
+    "scope": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。"
+  },
+  "next_run": {
+    "executor": "Codex",
+    "goal": "docs/process/06_NEXT_GOAL.md",
+    "status": "六章回归已交付，等待集中反馈及新题输入",
+    "review": "非阻塞项集中决策，未运行不记通过"
+  },
+  "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
     "source": "7c220b54",
     "freeze": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
@@ -807,74 +870,23 @@
       "next": "Orca wakes you when workers report; end your turn when you're done."
     }
   },
-  "current_task_receipt": {
+  "previous_trial_receipt": {
     "owner": "MAIN",
     "reviewer": "trial_review",
     "receipt": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
     "outcome": "六章独立试用副本已交付，1080p、39095 帧、448 条单行字幕。第三章分镜改色、保存、冷读、导出、重开通过。原片 92 组，副本另补 12 段，扣除 1 段争议后暂计 103 组。19 段来源提示保留。",
     "scope": "仅本机非商业。短片验证路线与中断，界面测试覆盖封面，研究片不接受封面。单次长片不证明跨机、跨题材稳定性能。NL-014 另签。"
   },
-  "current_blocker_register": "docs/process/project-plan.json#current_blocker_register",
-  "workspace_cleanup": {
-    "observed_at": "2026-12-15T15:12:45+08:00",
-    "receipt_ids": [
-      "1e699320-f1b0-4c48-8edf-cee35940eead",
-      "a17177fb-cf1d-4a67-89ba-fea0e09e0740"
-    ],
-    "result": "Orca 文档区 2、集成区 16 个已完成 Agent 已清理。关闭旧终端标签 3 + 23，停止运行进程 0。复查三个子空间均 0 Agent。保留主控。",
-    "backup": "Narralens-migration-backups/governance-2026-12-15T15-12-45.zip",
-    "migration": {
-      "observed_at": "2026-12-15T15:39:46+08:00",
-      "result": "Narralens 主目录统一源码、文档与依赖。Git 与 Orca 各核到一个主工作区，子 Agent 0。旧树已离线归档。",
-      "backup": "Narralens-migration-backups/unify-20261215",
-      "tests": "verify.log 固定依赖 5 项通过。补迁 var/native-hydration-r2 后 recheck.log 两项原生读取通过。按 Host 实现更新能力列表断言后 startup.log 验证启动、复用、HTTP、MCP 与重启通过。",
-      "next": "复核 NL-011 激活候选。独立清点 NL-012。"
-    }
+  "current_authoring_dispatch": {
+    "active": false,
+    "executor": "Codex MAIN",
+    "observation": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。"
   },
-  "nl011_disposition": "docs/process/V2_NL011_R6_DISPOSITION.md",
-  "nl012_inventory": {
-    "inputs_verified": 16,
-    "ledger_rows_verified": 47,
-    "inventory": "docs/execution/nl-012-long-film-performance/V2_TAKE_INVENTORY_R1.json",
-    "allocation": "docs/execution/nl-012-long-film-performance/V2_TAKE_ALLOCATION_R1.json",
-    "candidate_only": true,
-    "preview": "docs/process/V2_ACCEPTANCE_PREVIEW.html"
-  },
-  "nl011_activation_review": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R1.md",
-  "nl012_cut_review": "docs/execution/nl-012-long-film-performance/V2_TAKE_CUT_REVIEW.json",
-  "nl011_activation_freeze_r2": "docs/process/V2_NL011_MAIN_FREEZE_R2.json",
-  "nl012_windows": "docs/execution/nl-012-long-film-performance/V2_TAKE_PARAGRAPH_WINDOWS.json",
-  "nl011_review_r2": "docs/process/V2_NL011_ACTIVATION_INDEPENDENT_REVIEW_R2.md",
-  "previous_task_receipt": {
+  "current_task_receipt": {
     "owner": "MAIN",
-    "reviewer": "trial_review",
-    "receipt": "docs/execution/nl-012-long-film-performance/V2_TRIAL_CHANGE.json",
-    "outcome": "试用副本核对 129 项，12 段替换中 1 段存疑，按 92＋11＝103 组复核。第三章底色单参保存并冷读一致。样片 1703 帧、首章 5237 帧解码通过。六章预览进行中。",
-    "scope": "独审仅抽看机位。"
-  },
-  "nl012_historical_review": "docs/execution/nl-012-long-film-performance/V2_T5_WINDOWS.json",
-  "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",
-  "nl011_active_window": {
-    "terminal": null,
-    "evidence": "docs/process/V2_NL011_R6_DISPOSITION.md",
-    "stage": "NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",
-    "authorization": "Consumed, no repeat"
-  },
-  "v2_trial_output": {
-    "file": "C:\\Users\\Administrator\\Downloads\\Narralens-V2-NL012-20261216\\Narralens-六章-1080p.mp4",
-    "revision": 4,
-    "sha256": "a15312e113adbbf3cf707bcef1b46b54b181dd1d8572aca655683e7bb78e9db8",
-    "project": "project_038db1a3abd64ad7945d0d789eccec5a",
-    "scope": "仅限隔离工程本地非商业功能审片，不代表人工通过或对外发布授权。"
-  },
-  "overview_delivery": {
-    "view": "docs/design/narralens-creative-system/development-overview.html#visual-lab",
-    "scope": "创作链路增量视图、四类交互样稿与本地文件时间码对照。生产片未更新。"
-  },
-  "next_run": {
-    "executor": "Codex",
-    "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "已批准，待启动",
-    "review": "非阻塞项集中决策，未运行不记通过"
+    "reviewer": "trial_review（仅 PRD 与机位）",
+    "outcome": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。",
+    "evidence": "docs/execution/nl-012-long-film-performance/quality/receipt.json",
+    "windows": "C:\\Users\\Administrator\\Downloads\\Narralens-Quality-1216\\集中审片.html"
   }
 }

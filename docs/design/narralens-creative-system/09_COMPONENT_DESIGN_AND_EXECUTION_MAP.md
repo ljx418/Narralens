@@ -48,7 +48,7 @@
 |---|---|---|---|---|
 | B-NL011 | C01/C03/C07/C09/C11 | 激活票离线自验 N-GATE 9/9、账本 5/5、既有回归39/39、冻结清单15/15；不等于阶段通过。 | 候选缺 MAIN 冻结及未参与者独审；A-2 要按最新 PREP 闭包重冻；真实 renderer `tool.version` 与执行期 H5 verdict consumer 证据缺失；readiness registry 仍有12项 OPEN。 | 当前不得运行 H5/Route B/PLAN/runtime freeze/EXECUTE/Host。须同包冻结/独审、补真实身份和 consumer 正负路径证据、逐项处置 OPEN；owner 与回执字段见总览详情和 [NL-011 激活回执](V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md)。 |
 | B-NL013 | C03/C07/C08 | R2 MAIN 审计：S-02/S-03/S-05 FAIL，S-04 OPEN；8个 pyc 漏 SHA 清单，冻结时间晚于审计时钟。 | §5.2仅6/10成功节点可达而§10称10/10；H-END/H-STOP未分类；STOP_RECORD双 producer；16/16边无来源 guard；7 authority中5项缺stop edge且授权时间全 UNKNOWN；P分区重叠/漏分类/多失败出口。 | 禁止矩阵冻结/独审、NL-013后继计划、T-A2/Host写入。须逐项来源修订或有限有权裁决；缺证保留UNKNOWN；新候选完整验证S-01…S-09并正确封包后再复核。答案表见 [NL-013答复规格](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md)。 |
-| B-NL012 | C03/C04/C11 | 可证镜头下界47/103；B1/B5无上游逐帧核验；100+镜性能/恢复矩阵未运行。 | 数量差56个；素材来源/rights/段落覆盖仍需逐镜绑定；缺真实资源峰值、故障恢复和再导出记录。 | NL-012出门条件未满足；它不是 NL-013语义裁决替代项。须按获准范围逐帧补证并在授权资源窗口实际跑性能/恢复矩阵。 |
+| B-NL012 | C03/C04/C09/C10/C11/C12 | 六章恢复导出，暂计 102 组 | 复核独立性、来源与性能 | MAIN |
 | B-NL014 | C11/C12 | 验收包过期；`human_acceptance=false`。 | 缺同 revision 工程/视频/VTT/rights/冷重开/修改再导出证据与 Windows 操作说明。 | 用户当前不能做有效的集中功能验收；技术门稳定、包刷新并经未参与者复核后才交用户签收。 |
 
 阻塞权威来源、观察日期、完整期望答复、成本选项见 [NL-013 阻塞决策包](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md) 与 `project-plan.json#current_blocker_register`。NL-011、NL-012、NL-014 的当前证据链接在总览阻塞详情中。
@@ -59,3 +59,9 @@
 [实时查阅总览快照](development-overview.html#agents) · [唯一分工规范](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)
 
 MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。
+
+## 2026-12-17 六章副本实测
+
+C03/C04 的 quality-materials/candidate.py 生成选段，quality/shot-options.py 输出只读备选。C05/C06 的 quality/author-scenes.mts 将揭示时点绑定到原声，经 ExplainerSceneCompiler 编译。C07/C08 通过 Host 与 ProjectCoordinator 采用到隔离副本。C09/C10 保存修订 4 及检查点，C11 NativeRenderer 恢复原任务，C12 由本地审片页核对两版。独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。
+
+[证据边界](../../execution/nl-012-long-film-performance/quality/README.md) · 集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。 本轮未开放 NL-013 写入。

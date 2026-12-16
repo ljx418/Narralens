@@ -1,0 +1,218 @@
+{
+  "baseline": "ab59dac1",
+  "scope": "Local technical trial only",
+  "human_acceptance": false,
+  "project": "project_b85c502cba6c43579f72f4c13228b098",
+  "snapshot": "1e6ecae4c80dc2914d87822eb085ed44b13a2807f02fbe4f27009ff8f1b809d3",
+  "sha256": "4045e86c803d8d9c6d8c8ab609dadedd80a9b84bd34b262532176ae8eff68596",
+  "streams": [
+    {
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "30/1",
+      "duration": "1303.166667",
+      "nb_frames": "39095"
+    },
+    {
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "duration": "1303.166000",
+      "nb_frames": "61087"
+    }
+  ],
+  "vtt_sha256": "78e1a081fce4d170fbe019ca1dd9a729d3b2c8c14d3bc5fa5cf0b6da75e3a687",
+  "cues": 448,
+  "shots": 126,
+  "scenes": [
+    {
+      "id": "scene-c01-p02",
+      "start": 1005,
+      "frames": 698,
+      "steps": 5
+    },
+    {
+      "id": "quality-c02-p03-3",
+      "start": 7622,
+      "frames": 612,
+      "steps": 5
+    },
+    {
+      "id": "scene-c02-p04",
+      "start": 8234,
+      "frames": 853,
+      "steps": 8
+    },
+    {
+      "id": "quality-c03-p01-2",
+      "start": 12364,
+      "frames": 539,
+      "steps": 6
+    },
+    {
+      "id": "quality-c03-p02-1",
+      "start": 13021,
+      "frames": 1023,
+      "steps": 7
+    },
+    {
+      "id": "quality-c03-p03-3",
+      "start": 14552,
+      "frames": 428,
+      "steps": 4
+    },
+    {
+      "id": "scene-c03-p05",
+      "start": 16341,
+      "frames": 1071,
+      "steps": 4
+    },
+    {
+      "id": "quality-c04-p02-0",
+      "start": 20750,
+      "frames": 480,
+      "steps": 6
+    },
+    {
+      "id": "scene-c04-p04",
+      "start": 22784,
+      "frames": 949,
+      "steps": 8
+    },
+    {
+      "id": "quality-c05-p01-1",
+      "start": 26075,
+      "frames": 442,
+      "steps": 5
+    },
+    {
+      "id": "scene-c05-p04",
+      "start": 28392,
+      "frames": 991,
+      "steps": 9
+    },
+    {
+      "id": "quality-c05-p05-2",
+      "start": 29658,
+      "frames": 534,
+      "steps": 6
+    },
+    {
+      "id": "quality-c06-p03-1",
+      "start": 34114,
+      "frames": 343,
+      "steps": 5
+    },
+    {
+      "id": "quality-c06-p05-1",
+      "start": 35464,
+      "frames": 784,
+      "steps": 7
+    }
+  ],
+  "inventory": 129,
+  "changed_shots": 62,
+  "exposure_frames": {
+    "before": {
+      "1080": 14293,
+      "541": 13036
+    },
+    "candidate": {
+      "1080": 7304,
+      "541": 6799
+    }
+  },
+  "preview": [
+    {
+      "status": "ACTUAL_NATIVE_REVIEW_FULL_DECODE_TEXT_AND_AUDIO_HASH_PASS",
+      "stage": "sample",
+      "actual_decoded_frames": 1703,
+      "width": 960,
+      "height": 540,
+      "fps": "30/1",
+      "audio_sha256": "2fe3b5cd40ddb680acdddad07a1b51b701b4cdcfda4aaa393be0ec83997696a5",
+      "raw_voice_source_unchanged": true,
+      "subtitle_cues": 19,
+      "subtitle_text_exact": true,
+      "single_line_cues": true,
+      "limits": [
+        "review resolution, not formal 1080 export",
+        "ASR segment interpolation is not precise word alignment",
+        "no human listening or final quality signature"
+      ]
+    },
+    {
+      "status": "ACTUAL_NATIVE_REVIEW_FULL_DECODE_TEXT_AND_AUDIO_HASH_PASS",
+      "stage": "first_chapter",
+      "actual_decoded_frames": 5237,
+      "width": 960,
+      "height": 540,
+      "fps": "30/1",
+      "audio_sha256": "4031ab5ce50fccb528ba99528417a0dbeb3554c6cfaf9a9cfd4573a58da65da5",
+      "raw_voice_source_unchanged": true,
+      "subtitle_cues": 60,
+      "subtitle_text_exact": true,
+      "single_line_cues": true,
+      "limits": [
+        "review resolution, not formal 1080 export",
+        "ASR segment interpolation is not precise word alignment",
+        "no human listening or final quality signature"
+      ]
+    },
+    {
+      "status": "ACTUAL_NATIVE_REVIEW_FULL_DECODE_TEXT_AND_AUDIO_HASH_PASS",
+      "stage": "chapters",
+      "actual_decoded_frames": 39095,
+      "width": 960,
+      "height": 540,
+      "fps": "30/1",
+      "audio_sha256": "dff10b5782c27619f0c9a221c1543c7b0eb053c77cb4c7161b0456480841787c",
+      "raw_voice_source_unchanged": true,
+      "subtitle_cues": 448,
+      "subtitle_text_exact": true,
+      "single_line_cues": true,
+      "limits": [
+        "review resolution, not formal 1080 export",
+        "ASR segment interpolation is not precise word alignment",
+        "no human listening or final quality signature"
+      ]
+    }
+  ],
+  "guard": [
+    {
+      "seconds": 580,
+      "peak_rss_bytes": 504406016,
+      "stops": [
+        "SIGNAL_SIGTERM"
+      ]
+    },
+    {
+      "seconds": 13798,
+      "peak_rss_bytes": 2155229184,
+      "stops": [
+        "OWNED_TREE_RSS_LIMIT"
+      ]
+    },
+    {
+      "seconds": 1450,
+      "peak_rss_bytes": 1936674816,
+      "stops": []
+    }
+  ],
+  "lowest_observed_bytes": {
+    "cache_disk_free": 3721502720,
+    "c_free": 156240580608,
+    "windows_available": 1926512640,
+    "wsl_available": 9459032064
+  },
+  "export_observed_seconds": 7289,
+  "attempts": [
+    "attention",
+    "succeeded"
+  ],
+  "tokens": {
+    "production": "UNKNOWN",
+    "development": "UNKNOWN",
+    "verification": "UNKNOWN"
+  }
+}

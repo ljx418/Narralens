@@ -18,7 +18,7 @@ def run(args,log):
         f.write(json.dumps(args,ensure_ascii=False)+'\n');f.flush()
         subprocess.run(args,stdout=f,stderr=f,check=True,timeout=600)
 
-def main(plan_path=None,cache=None,select=None,receipt_path=None):
+def main(plan_path=None,cache=None,select=None,receipt_path=None, *, quality=False, shots=None):
     # Optional parameters exist so other seats can reuse this exact pipeline
     # against a different plan and an isolated cache. Defaults reproduce the
     # original behaviour byte for byte.
@@ -29,10 +29,12 @@ def main(plan_path=None,cache=None,select=None,receipt_path=None):
     receipts=[]
     for p in plan['paragraphs']:
         if select and p['chapter_id']!=select:continue
+        if shots is not None and p['paragraph_id'] not in shots:continue
         pid=p['paragraph_id'];work=cache_dir/'prepare'/pid;work.mkdir(parents=True,exist_ok=True)
         out=assets/(pid+'.mp4');receipt=assets/(pid+'.json')
         inputs={'version':1,'paragraph':p,'width':1920,'height':1080,'fps':30,'extra_tail_frames':1,
                 'graphics':False,'subtitles':False,'audio':False}
+        if quality:inputs["encoding"]="veryfast-crf19-4800k-v1"
         identity=hashlib.sha256(json.dumps(inputs,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         if receipt.exists():
             prior=json.loads(receipt.read_text());assert prior['input_digest']==identity and prior['sha256']==sha(out)
@@ -48,8 +50,8 @@ def main(plan_path=None,cache=None,select=None,receipt_path=None):
             filters+='scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,setpts=PTS-STARTPTS'
             if extra:filters+=',tpad=stop_mode=clone:stop_duration=0.1'
             run(['ffmpeg','-nostdin','-v','error','-threads','1','-ss',str(cut['source_offset_seconds']),'-i',cut['source_path'],
-                '-vf',filters,'-frames:v',str(cut['duration_frames']+extra),'-an','-c:v','libx264','-preset','ultrafast',
-                '-crf','24','-maxrate','2000k','-bufsize','4000k','-g','60','-pix_fmt','yuv420p','-threads','1','-filter_threads','1',str(piece)],log)
+                '-vf',filters,'-frames:v',str(cut['duration_frames']+extra),'-an','-c:v','libx264','-preset','veryfast' if quality else 'ultrafast',
+                '-crf','19' if quality else '24','-maxrate','4800k' if quality else '2000k','-bufsize','9600k' if quality else '4000k','-g','60','-pix_fmt','yuv420p','-threads','1','-filter_threads','1',str(piece)],log)
             pieces.append(piece)
         listing=work/'concat.txt';listing.write_text(''.join(f"file '{p}'\n" for p in pieces))
         run(['ffmpeg','-nostdin','-v','error','-threads','1','-f','concat','-safe','0','-i',str(listing),'-map','0:v:0',
@@ -68,7 +70,7 @@ def main(plan_path=None,cache=None,select=None,receipt_path=None):
     summary.write_text(json.dumps({'status':'SOURCE_DERIVATIVES_NOT_REGISTERED_OR_ADOPTED',
         'receipts':receipts,'no_voice_regenerated':True,'no_final_render':True},ensure_ascii=False,indent=2)+'\n')
     # PCM concatenation preserves every selected sample; no speed transform or TTS.
-    if not select:
+    if not select and shots is None:
         master=cache_dir/'full-narration.wav';record=cache_dir/'full-narration.json'
         hashes=[c['audio_sha256'] for c in plan['chapters']]
         if record.exists():

@@ -24,7 +24,7 @@ CHANGES = [
     ("C01 C03 C09 C12", "多驱动接力、状态读回与恢复"),
     ("C01 C04 C07 C08 C11 C12", "服务能力、素材与交付包装"),
     ("C01 C03 C07 C09 C11", "R6 限定验证，恢复已在隔离环境实测"),
-    ("C03 C04 C11", "V2 通用长片、100+ 镜及性能证据"),
+    ("C03 C04 C05 C06 C07 C08 C09 C10 C11 C12", "修订 4 · 六章 126 镜、14 图解与恢复导出"),
     ("C03 C04 C05 C06 C07 C08 C09 C10 C11 C12", "矩阵门及后续风格、局改和反馈"),
     ("C11 C12", "整片证据汇总及集中验收"),
 ]
@@ -74,10 +74,12 @@ def generate(page):
         if set(work["stages"]) - tasks.keys() or set(work["components"].split()) - modules.keys():
             raise ValueError("工作包阶段或组件不存在 " + work["name"])
         work = {**work, "name": work["name"] + " · " + " / ".join(work["stages"])}
+        work["scope"] = work["progress"] + " " + work["scope"]
         cells = "".join(f"<td>{escape(work[key])}</td>" for key in ("name", "components", "scope", "owner", "exit"))
         rows.append(f"<tr>{cells}</tr>")
     page = page.split(start)[0] + start + "\n".join(rows) + end + page.split(end)[1]
-    data = json.dumps({"context":context,"modules":modules,"stages":stages,
+    scenes = read(REPO / "docs/execution/nl-012-long-film-performance/quality/receipt.json")["scenes"]
+    data = json.dumps({"scenes":scenes,"context":context,"modules":modules,"stages":stages,
                        "work":plan["remaining_work_packages"],
                        "blockers":plan.get("current_blocker_register",[]),
                        "stamp":checkpoint["updated_at"] + " · 计划 " + plan["updated_at"]}, ensure_ascii=False).replace("<", "\\u003c")

@@ -1,0 +1,56 @@
+{
+  "old": {
+    "tracks": [
+      "showing"
+    ],
+    "frames": [
+      [
+        30,
+        "5b26ead3ae61534e0e3bb6e2cff24588c735950e0c299a76675c6ceb2f1f76a3"
+      ],
+      [
+        16530,
+        "32c5ba5a01b309f96cdf80c8728c4d588aa58ea03caebb527f7e06025fd70076"
+      ],
+      [
+        34299,
+        "533df714acf5fcfb78285b1aeff82e97fe0603271329489bf33b6810d7e91e04"
+      ]
+    ]
+  },
+  "new": {
+    "tracks": [],
+    "frames": [
+      [
+        30,
+        "8b6b528be6d37f9f3f54feab87cd54059e58327420a8b0ca56e8eaa86763d29c"
+      ],
+      [
+        16530,
+        "cdf0638b4e84b5d35f9385747c938d067e1836e6bfdec2ad45298c92622d5c30"
+      ],
+      [
+        34299,
+        "3add29524cf667f32587db18a0b1cba11cfaa113b225fe811de4fd70a548fe6e"
+      ]
+    ],
+    "navigation": 38
+  },
+  "raw": {
+    "tracks": [],
+    "frames": [
+      [
+        30,
+        "8b6b528be6d37f9f3f54feab87cd54059e58327420a8b0ca56e8eaa86763d29c"
+      ],
+      [
+        16530,
+        "cdf0638b4e84b5d35f9385747c938d067e1836e6bfdec2ad45298c92622d5c30"
+      ],
+      [
+        34299,
+        "3add29524cf667f32587db18a0b1cba11cfaa113b225fe811de4fd70a548fe6e"
+      ]
+    ]
+  }
+}

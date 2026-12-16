@@ -1,6 +1,8 @@
-# Narralens 唯一现行分工机制 · 2026-12-16
+# Narralens 唯一现行分工机制 · 2026-12-17
 
 [项目计划](project-plan.json) 的 tasks、remaining_work_packages、current_blocker_register 分别维护范围、当前顺序和阻塞。[状态](00_CURRENT_STATE.json) 记录实际会话与回执。历史票据只作证据。
+
+本轮 Codex MAIN 兼 A，负责原生场景、导出与集成。material 负责候选素材，trial_review 仅核对 PRD 和机位，两席均已结束。长任务在独立持久终端中单实例运行，保留 2 GiB 进程组保护。中断后确认旧进程退出，先核对已登记摘要和检查点，仅续缺项或同快照失败步骤。
 
 MAIN 常驻。默认复用一个 Codex 实施窗口。仅在任务独立时加一个素材窗口。独审替换已结束的实施席，最多两个子窗口。
 
