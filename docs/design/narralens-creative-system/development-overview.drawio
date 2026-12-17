@@ -252,10 +252,10 @@
         <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF1;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="MAIN / Codex&#xa;总计划、合同、集成、放行" vertex="1">
           <mxGeometry height="112" width="185" x="40" y="350" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEFE8;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="A · Codex 默认 MAIN 兼任，交接后独占源码" vertex="1">
+        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEFE8;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="A · MiniMax M4 开发、修复与自测" vertex="1">
           <mxGeometry height="112" width="185" x="710" y="680" as="geometry" />
         </mxCell>
-        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="未参与 Codex&#xa;候选 freeze 后独立复核" vertex="1">
+        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="未参与实施者&#xa;候选 freeze 后独立复核" vertex="1">
           <mxGeometry height="112" width="185" x="40" y="132" as="geometry" />
         </mxCell>
         <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5E6D5;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="创作者 · NL-014 原范围与 NL-021 实拍审片" vertex="1">
@@ -509,7 +509,7 @@
         <mxCell id="A-MAIN" value="A-MAIN｜主控 Codex（长期角色） 规划/合同：NL路线、PRD、架构与验收；维护 current-state；集成和阶段放行。 写入：共享计划/主状态单写者；把任务映射到 C01-C12。当前会话：本轮 /root。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1620" y="155" width="750" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="A-WRITER" value="Codex A · MAIN 默认兼任。独占适配、选段、装配代码。B 并行核素材，未派发。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="A-WRITER" value="A · MiniMax M4 独占适配、选段、装配代码。B · DeepSeek 按需核对。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1620" y="295" width="750" height="120" as="geometry" />
         </mxCell>
         <mxCell id="A-REVIEW" value="独审 · 冻结后接替空席，核对切点、原声、恢复和运行证据，不自签。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">

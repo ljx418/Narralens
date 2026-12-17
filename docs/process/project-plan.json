@@ -989,7 +989,7 @@
       "scope": "逐句记录镜头目的、时间码、候选取舍、授权与备用来源。保护锁定段。 对照片段逐镜记录哪些信息由实拍证明、哪些仅为示意。优先相关且清晰的授权原片。",
       "owner": "A / B / MAIN",
       "exit": "跨章抽查能说明画面与旁白关系。模拟素材缺失，显示缺口且可换回原镜。",
-      "progress": "六章 126 镜中 43 处替换，低于 1080 的背景从 18.68% 降至 6.80%。增加复用，待全片复查。",
+      "progress": "126 镜中 44 处替换。低清背景 6.89%，30 秒内重复 21 次。",
       "wave": "V3 · 逐章"
     },
     {
@@ -1042,7 +1042,7 @@
       ],
       "components": "C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
       "owner": "MAIN / A",
-      "progress": "原声试排已导出，离线独审通过。五处转场、14 处图解已抽查。待换镜、补录与通看。",
+      "progress": "四镜已换，全片解码与抽查通过。独审仅核清单，仍待补录、通看与完整独审。",
       "scope": "按六章逐句核对观点、镜头、图解和声画。复用合格段，变更处重新校时，通看五处章间过渡。",
       "exit": "完整可播放新版本、逐章差异及保留理由、字幕与素材清单、问题时间码。不得以短样或模拟图替交。"
     },
@@ -1260,9 +1260,9 @@
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
-  "current_turn_scope": "六章原声候选已导出并独审，未正式采用",
-  "updated_at": "2026-12-17T16:17:00+08:00",
-  "current_review": "六章 70e07279 离线审片包独审通过，117 项摘要通过。原声试排、454 条字幕、14 处图解。重导音轨一致，视频有 3 帧 SSIM 低于 0.99。受限矩阵未放行，NL-014 未签收，V4 未启动。",
+  "current_turn_scope": "四镜重剪版已导出，原声试排，独审仅核包，未正式采用",
+  "updated_at": "2026-12-17T18:26:51+08:00",
+  "current_review": "a6219ff4 四镜整改已看实帧。119 项清单通过。跨版由 MAIN 复算，独审仅复核摘要。未实读、受限矩阵未放行、NL-014 未签收。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1322,7 +1322,7 @@
       "observed": "D-01…07 已整理，复现旧矩阵 102 个未分类输入及 3 个冲突。七项历史授权时间未知。",
       "gap": "语义缺口：§5.2 成功边仅使 6/10 节点可达而 §10 声称 10/10；H-END/H-STOP 未分类；STOP_RECORD 有两个未解析 producer；16/16 Host 边没有来源支持的 guard；7 个 authority 中 5 个无对应 stop edge，所有 action/effective/expiry 时间 UNKNOWN；P-02/P-03/P-04 重叠，P-01/P-02/P-02D/P-03/P-05 有未分类输入，P-02/P-03 多 failure exit。",
       "impact": "阻塞 NL-013 后继功能及 NL-014 全范围验收。V2 仅在有实际依赖证据时暂停对应操作。",
-      "owner": "MAIN 维护内部来源和产品合同，Codex 实施，未参与者独审。",
+      "owner": "MAIN 维护内部来源和产品合同，MiniMax Code M4 实施，DeepSeek-Flash 按需核对，未参与者独审。",
       "unblock": "每个来源争议要么由权威维护者发布新版本+新 SHA+逐 occurrence 对照，要么由有权项目所有者给出有依据、限定范围的明确语义裁决；无证据事实保持 UNKNOWN。之后新隔离候选一次性闭合 S-01…S-09、准确目录 SHA 闭包和真实冻结时钟，MAIN 冻结后再独审。",
       "expected_answer": "按 docs/process/NL013_BLOCKER_DECISION_PACKET_R1.md 的逐项答案表提交：source occurrence/行号；裁决值或保留 UNKNOWN；理由与适用范围；权威来源路径及新 SHA；边/终态/producer/authority/guard/输入分区的完整行表；互斥、穷尽、未知态和唯一 fail-closed 出口；负例 witness。不得只回复“同意继续”或用图名/节点名推断。",
       "evidence": "docs/process/NL013_SOURCE_REVISION.md",
@@ -1517,21 +1517,22 @@
     ]
   ],
   "v3_candidate": {
-    "digest": "70e072796d2d6020ab5f23fd21d38fbaa4ba7d5e5bcfaa68486c72437593ca18",
+    "digest": "a6219ff454c8aa52d4540041d90c1b49e69003fb8aadd68d1003837e5700478f",
     "evidence": "docs/execution/nl-013-six-chapter/README.md",
     "adopted": false,
     "voice": "revision_4",
-    "next": "换掉第三章末教室及两处回跳，取得实读后校时。并行修订矩阵来源，按 06 补正式操作与原范围证据。",
+    "next": "实读后逐句校时，压低重复量，完成矩阵、原范围复核与集中验收。",
     "cues": 454,
     "layout_overflow": 0,
     "windows_source_files": 105,
-    "windows_source": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-70e07279",
-    "status": "OFFLINE_REVIEW_ONLY",
+    "windows_source": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-a6219ff4",
+    "status": "OFFLINE_RECUT_REVIEW_ONLY",
     "offline_color_reopen_undo": "SOURCE_ONLY_VERIFIED",
     "source_revision": "docs/process/NL013_SOURCE_REVISION.md",
     "minimum_verified_checkpoint_frames": 39095,
-    "media_sha256": "89064b4154ab02664c5f0f6085d257729b877fa84bcf4df87c6c772ce22f52c2",
+    "media_sha256": "0c7373ac412ffcdc3452b6966c236a69a7c7d82ba889eecea9f391975ab628e6",
     "review_index": "六章审片.html",
-    "independent_review": "OFFLINE_PACKAGE_ONLY_117_PASS"
+    "independent_review": "119_FILES_OK_CROSS_VERSION_SUMMARY_ONLY",
+    "previous": "70e07279"
   }
 }

@@ -25,9 +25,9 @@ document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.s
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
   {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
-  {name:'A',anchors:assignments('A'),state:'启动后默认由 MAIN 兼任',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'B',anchors:assignments('B'),state:'计划席 · 未派发',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
-  {name:'独审',anchors:assignments('独审'),state:'待冻结 · 未派发',text:'未参与实施者核对交付、反例与未运行项。'},
+  {name:'A',anchors:assignments('A'),state:'MiniMax Code · M4',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'B',anchors:assignments('B'),state:'DeepSeek-Flash · 按需',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'独审',anchors:assignments('独审'),state:'按冻结版本单独派发',text:'未参与实施者核对交付、反例与未运行项。'},
   {name:'创作者',anchors:['C02','C12'],state:'六章初验通过',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';

@@ -11,6 +11,6 @@ for(const f of d.files)assert.equal(createHash('sha256').update(readFileSync(joi
 assert((await verifyRenderPin(vendor)).ok);
 const stage=join(root,process.argv[3]||'first');assert.equal(resolve(stage,'..'),root);
 mkdirSync(stage,{mode:0o700});
-const engine=new NativeRenderer({upstream_root:vendor,checkpoint_root:join(root+'-segments'),checkpoint_segment_frames:1200,on_stderr:s=>process.stderr.write(s)});
+const engine=new NativeRenderer({upstream_root:vendor,checkpoint_root:resolve(process.argv[4] || root+'-segments'),checkpoint_segment_frames:1200,on_stderr:s=>process.stderr.write(s)});
 const result=await engine.render({project_root:d.root,native_entry:'film.html',frame_count:d.frame_count,out_path:join(stage,'review.mp4'),staging_root:root,upstream_root:vendor,width:1920,height:1080,fps:30,timeout_ms:18000000,signal:undefined});
 writeFileSync(join(stage,'render.json'),JSON.stringify(result,null,2));

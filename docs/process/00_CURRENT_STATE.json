@@ -78,7 +78,7 @@
   "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
   "current_work_package": "V3 · 六章逐章精修与全片交付",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "六章 70e07279 离线审片包独审通过，117 项摘要通过。原声试排、454 条字幕、14 处图解。重导音轨一致，视频有 3 帧 SSIM 低于 0.99。受限矩阵未放行，NL-014 未签收，V4 未启动。",
+  "current_review": "a6219ff4 四镜整改已看实帧。119 项清单通过。跨版由 MAIN 复算，独审仅复核摘要。未实读、受限矩阵未放行、NL-014 未签收。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-17T16:17:00+08:00",
-  "current_turn_scope": "六章原声候选已导出并独审，未正式采用",
+  "updated_at": "2026-12-17T18:26:51+08:00",
+  "current_turn_scope": "四镜重剪版已导出，原声试排，独审仅核包，未正式采用",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -301,7 +301,7 @@
     "scope": "六章修订 4 基线、V3 精修、NL-014 交接条件和 V4 架构预览"
   },
   "next_run": {
-    "executor": "Codex",
+    "executor": "MiniMax Code · MiniMax-M4 开发，DeepSeek-Flash 按需核对，Codex MAIN 规划与验收",
     "goal": "docs/process/06_NEXT_GOAL.md",
     "status": "仅执行 V3。NL-014 未签收，禁止提前启动 V4。",
     "review": "非阻塞项集中决策，未运行不记通过"
@@ -879,8 +879,109 @@
   },
   "current_authoring_dispatch": {
     "active": false,
-    "executor": "Codex MAIN",
-    "observation": "Narralens 方案已更新，开发待启动。声音跨项目进度见 voice_dispatch。"
+    "executor": "MiniMax Code",
+    "observation": "A 交付差异，MAIN 集成。B 复算分章曝光和重复量。独审确认清单，错计素材且越界写临时日志，跨版仅复核汇总。",
+    "results": [
+      {
+        "run": "exec_turn_mxrdpp2p_89ujen",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 2237,
+          "outputTokens": 7637,
+          "cacheReadTokens": 416,
+          "totalTokens": 10290
+        },
+        "result": "PATCH_INTEGRATED"
+      },
+      {
+        "run": "exec_turn_mxrdn2bf_8t3nhf",
+        "model": "DeepSeek-Flash",
+        "usage": {
+          "inputTokens": 27393,
+          "outputTokens": 3183,
+          "cacheReadTokens": 97792,
+          "totalTokens": 128368
+        },
+        "result": "STATS_VERIFIED"
+      },
+      {
+        "run": "exec_turn_mxrdkxje_so7xwl",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 724,
+          "outputTokens": 379,
+          "totalTokens": 1103
+        },
+        "result": "NO_EXECUTION"
+      },
+      {
+        "run": "exec_turn_mxrdky0y_cecbge",
+        "model": "DeepSeek-Flash",
+        "usage": {
+          "inputTokens": 217,
+          "outputTokens": 574,
+          "cacheReadTokens": 256,
+          "totalTokens": 1047
+        },
+        "result": "NO_EXECUTION"
+      },
+      {
+        "run": "exec_turn_mxrdlt2r_r1b27u",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 1458,
+          "outputTokens": 1236,
+          "cacheReadTokens": 512,
+          "totalTokens": 3206
+        },
+        "result": "NO_EXECUTION"
+      },
+      {
+        "run": "exec_turn_mxrdlt9t_kchkh7",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 1929,
+          "outputTokens": 328,
+          "cacheReadTokens": 128,
+          "totalTokens": 2385
+        },
+        "result": "NO_EXECUTION"
+      },
+      {
+        "run": "exec_turn_mxrdjpgy_znlok7",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 19677,
+          "outputTokens": 22,
+          "cacheReadTokens": 3240,
+          "totalTokens": 22939
+        },
+        "result": "DISCOVERY_ONLY"
+      },
+      {
+        "run": "exec_turn_mxrevkzr_hr7zg9",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 20366,
+          "outputTokens": 5101,
+          "cacheReadTokens": 94204,
+          "totalTokens": 119671
+        },
+        "result": "MANIFEST_ONLY"
+      },
+      {
+        "run": "exec_turn_mxrez0h4_j0wymo",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 354,
+          "outputTokens": 463,
+          "cacheReadTokens": 420,
+          "totalTokens": 1237
+        },
+        "result": "SUMMARY_ONLY"
+      }
+    ],
+    "interrupted": "M4 standard 进程退出 143，无用量回执，计 UNKNOWN。未接触成片。"
   },
   "current_task_receipt": {
     "owner": "MAIN",
@@ -928,21 +1029,22 @@
     "skill": "skills/narralens/SKILL.md"
   },
   "v3_candidate": {
-    "digest": "70e072796d2d6020ab5f23fd21d38fbaa4ba7d5e5bcfaa68486c72437593ca18",
+    "digest": "a6219ff454c8aa52d4540041d90c1b49e69003fb8aadd68d1003837e5700478f",
     "evidence": "docs/execution/nl-013-six-chapter/README.md",
     "adopted": false,
     "voice": "revision_4",
-    "next": "换掉第三章末教室及两处回跳，取得实读后校时。并行修订矩阵来源，按 06 补正式操作与原范围证据。",
+    "next": "实读后逐句校时，压低重复量，完成矩阵、原范围复核与集中验收。",
     "cues": 454,
     "layout_overflow": 0,
     "windows_source_files": 105,
-    "windows_source": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-70e07279",
-    "status": "OFFLINE_REVIEW_ONLY",
+    "windows_source": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-a6219ff4",
+    "status": "OFFLINE_RECUT_REVIEW_ONLY",
     "offline_color_reopen_undo": "SOURCE_ONLY_VERIFIED",
     "source_revision": "docs/process/NL013_SOURCE_REVISION.md",
     "minimum_verified_checkpoint_frames": 39095,
-    "media_sha256": "89064b4154ab02664c5f0f6085d257729b877fa84bcf4df87c6c772ce22f52c2",
+    "media_sha256": "0c7373ac412ffcdc3452b6966c236a69a7c7d82ba889eecea9f391975ab628e6",
     "review_index": "六章审片.html",
-    "independent_review": "OFFLINE_PACKAGE_ONLY_117_PASS"
+    "independent_review": "119_FILES_OK_CROSS_VERSION_SUMMARY_ONLY",
+    "previous": "70e07279"
   }
 }

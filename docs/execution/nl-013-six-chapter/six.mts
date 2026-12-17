@@ -9,7 +9,8 @@ import {validateAgentDefinition} from '../../../src/contracts/agent-driven-valid
 import {NativeRenderer} from '../../../src/host/render/native-renderer.ts';
 import {verifyRenderPin} from '../../../src/host/render/upstream-pin.ts';
 const sha=(x:string|Buffer)=>createHash('sha256').update(x).digest('hex');
-const [input,target]=process.argv.slice(2);
+const [input,target,mode='review']=process.argv.slice(2);
+assert(['review','recut'].includes(mode));
 const src=realpathSync(input),root=resolve(target),copy=join(root,'source'),vendor=resolve('vendor/openfilm');
 assert.equal(src.split('/').at(-2),'1e6ecae4c80dc2914d87822eb085ed44b13a2807f02fbe4f27009ff8f1b809d3');
 assert(!root.startsWith(src));mkdirSync(root,{mode:0o700});
@@ -65,6 +66,9 @@ for(const [i,prefix] of [[362,'我们就把这个最容易'],[277,'不是非得�
 for(const e of scenes)e.timing_binding.subtitle_cues_sha256=sha(canonicalDraftJson(cues));
 // Keys are 1-based shot numbers. Reuse only registered, cleared ranges, from their original start.
 const swaps={1:57,4:68,5:59,13:115,15:106,16:65,19:2,20:44,22:10,23:58,24:59,25:38,27:69,28:71,29:93,39:103,40:70,43:30,47:14,52:76,54:102,60:6,61:109,64:68,67:44,73:14,79:76,81:59,86:69,87:30,92:10,95:97,100:102,104:38,107:76,113:106,117:58,118:93,119:68,120:10,123:102,124:69,125:65};
+// Preserve the frozen offline review by default. Recut uses one
+// registered take per substitution, with original audio and timing unchanged.
+if(mode==='recut'){Object.assign(swaps,{66:43,78:102,95:84});Reflect.deleteProperty(swaps,'79');}
 const originals=structuredClone(board.shots);
 const used=new Set([plan.narration_asset_id]);
 for(const [k,shot] of board.shots.entries()){

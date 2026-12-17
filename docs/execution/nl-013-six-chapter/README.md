@@ -70,3 +70,11 @@ bash "$v/render.sh" "$y/new" first
 - 复现用 `python3 "$v/review.py" "$y/new" "$package"`（首导阶段名 full），再用 `python3 "$v/restore.py" "$y/new" "$package" "$y/cold"` 和 `bash "$v/render.sh" "$y/cold" clean`。使用新的本地测试目录，勿写冻结包。冷开对象是 OpenFilm 源文件，正式工程历史与受限写入仍未测试。前文未完成项以本节为准。
 
 独审 frozen_review 对上述清单执行 sha256sum -c，117 项无漏列或多列。454 条 VTT 对照原稿 6023 字一致，无重叠，38 处间隔为 1–6 帧。215 个入口在片内，模拟双向切换通过。MAIN 实测 Chromium 1440、390 宽度及第三章 396.133 秒切换。84 项权利记录均禁止商用。独审仅通过离线审片包，不覆盖重导、正式 Host 或 NL-014。
+
+## 四镜重剪 · a6219ff4 · 当前离线候选
+
+审片页 `C:\Users\Administrator\Downloads\Narralens-V3-a6219ff4\六章审片.html` 默认重剪版。成片 SHA-256 为 0c7373ac412ffcdc3452b6966c236a69a7c7d82ba889eecea9f391975ab628e6。使用修订 4 输入，six.mts 在目标目录后追加 recut，再跑 compare、layout、figures、proof。用 check-recut.py 传入上版冻结包和新工作目录。渲染时用 restore.py 从本次 Windows 包恢复到独立空目录，render.sh 第三参数为 WSL 私有检查点路径。verify.sh 核对工作目录，full 指向对应导出目录。review.py 仅用于未冻结目录。
+
+第 66、78、79、95 镜换为老年人、车流、车间和会场。四镜抽查帧 19812、24716、24840、30221。其余 122 镜及 14 图、语音源与 VTT 未换。30 秒内重复从 23 降至 21，最短间隔从 110 增到 349 帧，总重复仍 148。低清背景增加 33 帧至 2693 帧。首图离线改色后复开只变 003.html，撤销后恢复 a6219ff4。全片解码成功，五处转场与 14 图抽帧，215 个定位点、浏览器暂停切换通过。旧声未补录。无正式采用、原工程撤销、新题、独立封面或 NL-014 签收。
+
+MiniMax Code 独审 exec_turn_mxrevkzr_hr7zg9 对清单 0038814898f79163649622efda4166dcffe2b1e98f2c057777f21c5ec9815af4 核对 119 项。其将素材计入成片的结论作废，报告包外写入 /tmp/nl_chk.log，跨包读取受阻。MAIN 对照两个 comparison.json、字幕摘要和单个交付 MP4，补审只看汇总。未通过完整独审。模型回执见执行快照 current_authoring_dispatch，不能用部分运行账单代表全片成本。

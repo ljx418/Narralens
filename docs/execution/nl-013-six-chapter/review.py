@@ -3,6 +3,7 @@ from pathlib import Path
 import json,sys,html,hashlib,shutil
 from collections import defaultdict
 root,dest=map(Path,sys.argv[1:3])
+if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
 def read(name):return json.loads((dest/name).read_text())
 def sha(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -10,10 +11,12 @@ def timecode(t):return f'{t//1800:02}:{t//30%60:02}'
 def jump(t,name):return f'<button data-frame="{t}"><time>{timecode(t)}</time>{html.escape(name)}</button>'
 draft=json.loads((root/'draft.json').read_text())
 j=read('comparison.json')
+recut=j['digest'].startswith('a6219ff4')
 assert j['digest']==draft['plan_digest']==read('changes.json')['candidate']
 for f in draft['files']:assert sha(dest/'OpenFilm'/f['relative_path'])==f['sha256']
 original=read('原版交付.json')
-assert sha(dest.parent/'Narralens-Quality-1216/六章图解.mp4')==original['artifact_ref']['sha256']
+source=dest.parent/'Narralens-Quality-1216/六章图解.mp4'
+if source.exists():assert sha(source)==original['artifact_ref']['sha256']
 out=root/'full'
 ready=(out/'video.sha256').exists()
 if ready:
@@ -42,8 +45,8 @@ for i,(title,_,focus,visual) in enumerate(chapters):
  total=sum(u['length'] for u in low)
  body+=f'<section><h2>{jump(a,title)}</h2><p>{html.escape(focus+visual)}</p>'
  if i:body+=jump(a-90,'从章间过渡前 3 秒播放')
- for frame,issue in [(19856,"教室镜头与就业养老关联较弱"),(24816,"蔬菜特写短间隔重复"),(30302,"会场镜头短间隔重复")]:
-  if a<=frame<b:body+=jump(frame-180,"从问题前 6 秒看 · "+issue)
+ for frame,issue in ([(19778,"老年人与就业"),(24633,"通勤与工人"),(30192,"历史会场衔接")] if recut else [(19856,"教室镜头与就业养老关联较弱"),(24816,"蔬菜特写短间隔重复"),(30302,"会场镜头短间隔重复")]):
+  if a<=frame<b:body+=jump(frame-180,("从换镜前 6 秒看 · " if recut else "从问题前 6 秒看 · ")+issue)
  for label,h in zip(names,holds):
   if a<=h['start']<b:body+=jump(h['start'],f"{label} · 终态 {h['hold_frames']/30:.1f} 秒")
  repeats=[]
@@ -58,8 +61,8 @@ page="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="view
 <title>叙镜 · 六章同码对照</title><style>
 *{box-sizing:border-box}body{background:#101c25;color:#eff4ed;font:16px/1.65 system-ui;margin:0;padding:3vw}main{display:grid;grid-template-columns:2fr minmax(320px,1fr);gap:3vw}article{align-self:start;position:sticky;top:2vh}video{display:block;width:100%;aspect-ratio:16/9;background:black}h1{font-size:clamp(22px,2vw,38px);margin:6px 0 18px}small,time,a{color:#86ddc4}p{color:#bdd1dd;margin:.5rem 0}section{padding:12px 0 22px;border-top:1px solid #395160}button{font:inherit;text-align:left;background:#1d3242;color:inherit;border:1px solid transparent;padding:7px 12px;margin:3px 3px 3px 0;border-radius:5px;cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#86ddc4}button:disabled{opacity:.48;cursor:default}time{font-variant-numeric:tabular-nums;margin-right:12px}summary{cursor:pointer;color:#ffcf8b;margin-top:12px}h2{margin:0}h2 button{background:none;padding:0}a{margin-right:15px}#note{color:#ffcf8b}@media(max-width:800px){main{display:block}article{position:static}section{scroll-margin-top:10px}}
 </style><main><article><small>NARRALENS　/　V3　·　本地审片</small><h1>中美长期国力竞争</h1>
-<video id="player" controls playsinline preload="metadata" src="../Narralens-Quality-1216/六章图解.mp4"></video>
-<button id="base" aria-pressed="true">修订 4</button><button id="cut" aria-pressed="false" DISABLED>同码切换至精修试排</button>
+<video id="player" controls playsinline preload="metadata" src="SRC"></video>
+<button id="base" aria-pressed="BASEPRESSED" NOOLD>修订 4</button><button id="cut" aria-pressed="CUTPRESSED" DISABLED>同码切换至精修试排</button>
 <p id="note">STATUS</p><p>原声试排，补录稿尚未入片。画面已烧录字幕，外置 VTT 只供核对。低清统计包含被遮住的背景，重复按原片摘要和入点计算。</p>
 <a href="六章对照.md">原稿与补录稿</a><a href="proof.jpg">14 张图解</a><a href="OpenFilm/rights.json">素材权利</a><a href="核对字幕.vtt">字幕</a>
 <p><small>候选 ID · IDENTITY　/　仅供本人本地非商业核对</small></p></article><aside>BODY</aside></main>
@@ -73,18 +76,21 @@ function seek(t,play){
  if(play)video.play().catch(()=>{note.textContent='请点播放器继续。'});
 }
 function swap(candidate){
- const t=video.readyState?video.currentTime:wanted;
- const playing=!video.paused;
+ const t=video.readyState?video.currentTime:wanted,playing=!video.paused;
+ wanted=t;
+ video.onloadedmetadata=()=>{video.currentTime=t;if(playing)video.play().catch(()=>{note.textContent='请点播放器继续。'});};
  video.pause();video.src=candidate?'六章精修试排.mp4':'../Narralens-Quality-1216/六章图解.mp4';
  old.setAttribute('aria-pressed',!candidate);cut.setAttribute('aria-pressed',candidate);
  note.textContent=candidate?'正在查看精修候选 · 未签收':'正在查看修订 4';
- video.onloadedmetadata=()=>seek(wanted,playing);wanted=t;
 }
-old.onclick=()=>swap(false);cut.onclick=()=>swap(true);
+old.onclick=()=>{if(old.disabled){note.textContent='原版文件缺失，无法切换。';return}swap(false)};cut.onclick=()=>swap(true);
 video.onerror=()=>note.textContent='无法播放，请检查媒体文件及浏览器 H.264 支持。';
 video.onloadedmetadata=()=>seek(wanted,false);
 document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{seek(Number(btn.dataset.frame)/30,true);if(innerWidth<=800)video.scrollIntoView()});
 </script></html>"""
-page=page.replace('DISABLED','' if ready else 'disabled').replace('STATUS','当前为修订 4，切换时保留播放位置。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。').replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
+status='当前为精修候选（默认），切换时保留播放位置与暂停状态。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。'
+if not source.exists():status='原版文件缺失，已禁用原版切换。'+status
+page=page.replace('NOOLD','' if source.exists() else 'disabled title="原版文件缺失"').replace('BASEPRESSED','false' if ready else 'true').replace('CUTPRESSED','true' if ready else 'false').replace('SRC','六章精修试排.mp4' if ready else '../Narralens-Quality-1216/六章图解.mp4').replace('DISABLED','' if ready else 'disabled').replace('STATUS',status).replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
+if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
 (dest/'六章审片.html').write_text(page)
 print('ready',ready,'positions',body.count('data-frame='),'repeated',sum(len(v)-1 for v in prior.values()))
