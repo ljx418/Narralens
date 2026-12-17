@@ -112,3 +112,8 @@ review.py 为 50240f97 生成「原范围核对.json」，以当前 REQUIREMENT_
 ### 50240f97 断点与核对
 - 首导在 14,400 帧后因内存保护退出。复用同一快照 11 段，单独重导 [6000,7200)。续跑首帧与素材第 123 帧的灰度误差从 31.27 降至 1.59。前 12 段中 9 段未检出回跳，3 段有图层遮挡须看画面。第 8234 帧的切换仍需核实。整片和独审另计。
 - [来源复核](来源复核.md) 记录复算范围。运行 witness_check.py 并传入 source_check.py 输出的 JSON，再运行 witness_test.py 并依次传入 witness_check.py 路径和同一 JSON。105 条历史反例精确匹配，15 项自检及 10 项异常输入测试通过。NO_PASS_UNPROVEN_SEMANTICS 仍为未通过。
+
+### 核对与续跑
+- 运行 matrix_trace.py 对 R2 清单、固定 schema、业务命令和时间证据做离线核对。清单 SHA 为 94a8e40cf57ffce337474365042c1919f29dbffd8aa71952af4298083792657f，84 项文件一致。旧表格式通过，8 项回执均来自 validation，未证明业务命令三联路径。269 项时间缺口保留未知。自测 9 项，重复输出一致，预期退出 1。不可作为新表通过依据。
+- stream_audit.py --selftest 只查解析，实片需传包目录、--expect-mp4 和 --expect-digest。使用含 comparison.json 和 MP4 摘要清单的只读核对目录，报告写到目录外。三秒黑屏静音样本检出黑屏、冻结、静音各一次，坏媒体退出非零。不能由扫描结果代签。
+- 再次出现 WSL_MEMORY_RESERVE 后，先确认进程退出和剩余子进程为空。保留同一快照 29 段，等待 MemAvailable 与 SwapFree 合计恢复到 6 GiB，单锁单次续跑。重用原 source 和缓存，使用新的空输出目录。保留运行中 4 GiB 余量和 2 GiB 进程组限制，不循环重启。
