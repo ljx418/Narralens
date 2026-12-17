@@ -12,6 +12,7 @@ with sync_playwright() as p:
  assert len(pages)==14
  for i,f in enumerate(pages):
   page.goto(f.as_uri())
+  page.evaluate("window.film.ready")
   page.evaluate("window.film.frame(100)")
   sheet.paste(Image.open(io.BytesIO(page.screenshot())),(i%2*480,i//2*270))
  b.close()

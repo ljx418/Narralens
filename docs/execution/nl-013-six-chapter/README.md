@@ -82,3 +82,11 @@ MiniMax Code 独审 exec_turn_mxrevkzr_hr7zg9 对清单 0038814898f79163649622ef
 ### NL-013 离线分区核对
 
 在此目录运行 `python3 -B partition.py` 和 `python3 -B source_check.py /tmp/nl013-review.json`。前者检查新规范的 15 个节点，含 P-01 十件输入各自的三值变化。后者按旧摘要重现 105 个历史反例，核对兜底边、W 示例及目标。历史字段未重绑，不能据此判断每个旧反例在新事件中的业务结果。绑定有效性须由上游逐项证明。两个脚本均不触发 Host，也不能签发授权。
+
+## 50240f97 · 第二章和第五章图解候选
+
+从原修订 4 用 `six.mts` 的 `explain` 模式生成新私有副本。相对 a6219ff4，仅改 030、094 场景及计划、图解源。第二章 04:14:02 分开展示交付规模和技术环节。第五章 16:28:18 比较发现偏差后的两种拨款决定。图形是说明性示意，不能代替行业数据。配音继续沿用旧声。
+
+在仓库根目录依次运行本目录下的 compare.py、figures.py、layout.py、reveal_check.py、seek_check.py 和 notices.py，参数均为副本根目录。check-pair.py 先传 a6219ff4 的 Windows 包，再传新副本。edit-check.mts 分四个进程执行 edit、reopen、undo、verify。新副本中 105 个文件逐个对照，14 图的 262 个时间点在 Chromium 1920×1080 下正反跳转像素一致。高亮结束才开始计算最终停留。该验证只覆盖编译场景。临时低分辨率截图与完整输出有栅格差异，不使用它判断像素一致。
+
+原片 19 镜带来源提示。新副本 29 镜关联这些素材，按实际裁切区间计 25 镜、5527 帧。见包内 notices.json。USDA 页面标记与 Leichtern 版本问题仍未消除。仅供本人非商业审片。使用 package.py 生成独立目录，restore.py 从 Windows 包冷读到空目录，再经 render.sh、verify.sh、review.py。当前导出结果以执行快照为准。

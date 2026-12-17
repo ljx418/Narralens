@@ -1002,7 +1002,7 @@
       "scope": "先用实数做描线与单位图，标明时间、单位、分母及来源。手绘与流水线同稿对照。按语义接入剩余六类，正式编译只走白名单。",
       "owner": "A / MAIN",
       "exit": "跨章样片覆盖四类表达。核对数据、单位、分母和来源，改一处标签后重开，其他图层不变。",
-      "progress": "已核对 14 处结束画面、404 条年龄切面、三组抚养比和 75 个情景点。最短停留 3.27 秒，待核成片。",
+      "progress": "第二章区分交付与技术，第五章演示反馈。14 图 262 个时点正反跳转一致，待核整片。",
       "wave": "V3 · 逐章"
     },
     {
@@ -1017,7 +1017,7 @@
       "scope": "按变更段复查低清、字幕和水印，保留旧六章；先换授权高清片段，未改段抽验。",
       "owner": "A / B / MAIN",
       "exit": "默认单行单层，核对前后帧、遮挡和来源。计算低清曝光，明确遗留，不以放大代替换源。",
-      "progress": "已修复播放器重复轨。候选低清曝光 6.89%，原 19 镜来源提示待复核。",
+      "progress": "候选低清曝光 6.89%。29 镜关联提示，裁切后 25 镜实际使用，限本地审片。",
       "wave": "V3 · 合流"
     },
     {
@@ -1262,7 +1262,7 @@
   "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
   "current_turn_scope": "四镜重剪版已导出，原声试排，独审仅核包，未正式采用",
   "updated_at": "2026-12-17T18:26:51+08:00",
-  "current_review": "a6219ff4 四镜整改已看实帧。119 项清单通过。跨版由 MAIN 复算，独审仅复核摘要。未实读、受限矩阵未放行、NL-014 未签收。",
+  "current_review": "50240f97 两张新图已冷读，串行导出已启动，待整片验证。可播放版仍为 a6219ff4。旧声试排，受限写入和 NL-014 未放行。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1534,5 +1534,19 @@
     "review_index": "六章审片.html",
     "independent_review": "119_FILES_OK_CROSS_VERSION_SUMMARY_ONLY",
     "previous": "70e07279"
+  },
+  "explain_pair_trial": {
+    "digest": "50240f975363ced9436065b341cf34358e5a7ea94e6570fdf26414cee69440f8",
+    "changed_shots": [
+      30,
+      94
+    ],
+    "source_files": 105,
+    "seek_points": 262,
+    "cues": 454,
+    "notice_shots": 25,
+    "notice_frames": 5527,
+    "export": "STARTED_UNVERIFIED",
+    "path": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-50240f97"
   }
 }

@@ -78,7 +78,7 @@
   "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
   "current_work_package": "V3 · 六章逐章精修与全片交付",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "a6219ff4 四镜整改已看实帧。119 项清单通过。跨版由 MAIN 复算，独审仅复核摘要。未实读、受限矩阵未放行、NL-014 未签收。",
+  "current_review": "50240f97 两张新图已冷读，串行导出已启动，待整片验证。可播放版仍为 a6219ff4。旧声试排，受限写入和 NL-014 未放行。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -997,8 +997,8 @@
       "terminal": "term_2b930863-45c1-4b22-92aa-44838c2e5e3c",
       "title": "MiniMax Code · A · NL-013",
       "model": "MiniMax-M4",
-      "task": "graph_check.py",
-      "receipt": "可见 M4 已完成并待命。MAIN 补登记角色双向对照，复跑退出 0，12 项差异包含预期跨图项。",
+      "task": "reveal_check.py + explain-pair.mts",
+      "receipt": "M4 原窗口交付并待命，MAIN 调整两图文字、时序与检查。未签收。",
       "usage": "UNKNOWN",
       "sha256": "e330028ff468d56e4b796d7014ddd8d8179d4e53df670b5147745a0ad3afbbcf"
     }
@@ -1066,5 +1066,19 @@
     "review_index": "六章审片.html",
     "independent_review": "119_FILES_OK_CROSS_VERSION_SUMMARY_ONLY",
     "previous": "70e07279"
+  },
+  "explain_pair_trial": {
+    "digest": "50240f975363ced9436065b341cf34358e5a7ea94e6570fdf26414cee69440f8",
+    "changed_shots": [
+      30,
+      94
+    ],
+    "source_files": 105,
+    "seek_points": 262,
+    "cues": 454,
+    "notice_shots": 25,
+    "notice_frames": 5527,
+    "export": "STARTED_UNVERIFIED",
+    "path": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-50240f97"
   }
 }

@@ -11,7 +11,7 @@ def timecode(t):return f'{t//1800:02}:{t//30%60:02}'
 def jump(t,name):return f'<button data-frame="{t}"><time>{timecode(t)}</time>{html.escape(name)}</button>'
 draft=json.loads((root/'draft.json').read_text())
 j=read('comparison.json')
-recut=j['digest'].startswith('a6219ff4')
+recut=read('changes.json')['swaps'].get('66')==43
 assert j['digest']==draft['plan_digest']==read('changes.json')['candidate']
 for f in draft['files']:assert sha(dest/'OpenFilm'/f['relative_path'])==f['sha256']
 original=read('原版交付.json')
