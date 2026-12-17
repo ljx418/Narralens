@@ -131,7 +131,9 @@ document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{seek(Num
 </script></html>"""
 status='当前为精修候选（默认），切换时保留播放位置与暂停状态。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。'
 if ready and j['digest'].startswith('50240f97') and (dest/'首导异常.md').is_file():
- status='首导已发现 03:20 单帧回跳，局部修复待核。'+status
+ check=read('续跑边界.json') if (dest/'续跑边界.json').is_file() else {}
+ fixed=check.get('candidate')==j['digest'] and any(r['frame']==6000 and r['status']=='NO_RESET_DETECTED' and r['source_frame']==123 for r in check.get('rows',[]))
+ status=('03:20 续跑分段首帧已复核，请对照整片。' if fixed else '首导已发现 03:20 单帧回跳，局部修复待核。')+status
 if not source.exists():status='原版文件缺失，已禁用原版切换。'+status
 meta=dict(frames=frame,anchors=anchors,starts=times[:-1],plan=j['digest'],candidate=digest if ready else None,original=original['artifact_ref']['sha256'])
 page=page.replace('REVIEWMETA',json.dumps(meta).replace('<',r'\u003c'))
@@ -140,6 +142,8 @@ if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒�
 if j['digest'].startswith('50240f97'):
  from trial_scope import scope
  page=page.replace('<a href="六章对照.md">','<a href="原范围核对.json">需求与缺项</a><a href="六章对照.md">')
+if (dest/'来源复核.md').is_file():
+ page=page.replace('<a href="六章对照.md">','<a href="来源复核.md">来源复核</a><a href="六章对照.md">')
 (dest/'六章审片.html').write_text(page)
 if j['digest'].startswith('50240f97'):
  (dest/'原范围核对.json').write_text(json.dumps(scope(dest),ensure_ascii=False,indent=2))

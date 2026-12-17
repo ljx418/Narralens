@@ -21,6 +21,8 @@ assert delivery['snapshot_id']=='1e6ecae4c80dc2914d87822eb085ed44b13a2807f02fbe4
 assert delivery['project_id']==draft['project_id']
 assert digest(old/'六章图解.mp4')==delivery['artifact_ref']['sha256']
 dest.mkdir(exist_ok=True)
+if comparison['digest'].startswith('50240f97'):
+ copy(Path(__file__).with_name('来源复核.md'),dest/'来源复核.md')
 for file in draft['files']:
  rel=file['relative_path']
  assert '..' not in Path(rel).parts and not Path(rel).is_absolute()
