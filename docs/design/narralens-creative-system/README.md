@@ -1,18 +1,23 @@
-> 2026-12-17 · 六章功能初验已通过，创作质量迭代已批准。执行顺序见 [主计划](../../process/project-plan.json)，职责见 [分工机制](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)。旧票仅作历史证据，NL-013 受限写入与 NL-014 集中验收单独核对。
+> NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。 [路线](05_IMPLEMENTATION_ROADMAP.md)
+
 
 # Narralens 创作系统顶层设计资产包
 
 **状态：** 用户已批准以 `docs/review-drafts/nl-creative-top-level-design-alignment/review.html` 的五项推荐选择为统一设计方向；本资产包将该方向展开为可追踪的 PRD、架构、体验、视觉、实施、验收与 Agent 规则。它定义未来开发基线，不替代当前 NL 阶段状态与既有技术门，也不自动授权未批准的 Host 写入、下载、GPU、H5、付费或用户验收。
 
-**设计版本：** `NARRALENS-DESIGN-2026-12-17-R3`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-021`，不新增并行编号序列。
+**设计版本：** `NARRALENS-DESIGN-2026-12-17-R3`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-029`，不新增并行编号序列。
 
-## 当前 · V3 六章精修与集中验收
+## 归档 · V3 六章精修与集中验收
 
-六章修订 4 功能初验通过。按 [启动 Goal](../../process/06_NEXT_GOAL.md) 做六章精修并集中验收，NL-014 关闭前不进入 V4。[声音接力](DRAQIVA-VOICE-HANDOFF.md) 与 [风格复用](VISUAL-STYLE-REUSE.md) 并行。总览按 C04 与 C05/C06 展示实际缺口。
+六章修订 4 功能初验通过。NL-014 功能有意见通过，旧 Goal 已停。[声音接力](DRAQIVA-VOICE-HANDOFF.md) 与 [风格复用](VISUAL-STYLE-REUSE.md) 并行。总览按 C04 与 C05/C06 展示实际缺口。
 
-## 待 NL-014 关闭 · V4 · OpenMontage 素材驱动自动剪辑
+## 待启动 · V4 · OpenMontage 素材驱动自动剪辑
 
 [代码复用与组件契约](OPENMONTAGE.md) · [业务操作 Skill](../../../skills/narralens/SKILL.md) · [NL-015 至 NL-021](05_IMPLEMENTATION_ROADMAP.md)。仅完成规划与清单读取。
+
+## V5 · NL-022 至 NL-029
+
+[作品质量持续迭代](05_IMPLEMENTATION_ROADMAP.md) · [创作目标与审片入口](development-overview.html#quality-v5)
 
 ## 本包文件
 

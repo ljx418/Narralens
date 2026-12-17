@@ -138,12 +138,12 @@ function inspect(label, ids, current) {
     navigate(parent,current);
   });
   if (select.value === 'NL-013' || select.value === 'NL-014') {
-    html('h4',select.value==='NL-013'?'V3 · 精修当前六章':'V3 · 整片签收',detail);
+    html('h4',select.value==='NL-013'?'V3 · 精修当前六章':'V3 · 功能有意见通过',detail);
     html('a','逐章时间码与验收重点',detail).href='#chapters';
   }
-  if (select.value >= 'NL-015') {
+  if (select.value >= 'NL-022') { html('h4','V5 · 作品质量迭代',detail); html('a','分项对照与验收',detail).href='05_IMPLEMENTATION_ROADMAP.md'; } else if (select.value >= 'NL-015') {
     const stage=stages.find(t=>t.id===select.value);
-    html('h4','后续设计 · 等待 NL-014 关闭',detail);
+    html('h4','V4 · 待启动',detail);
     html('p','V4 目标 · '+stage.status+' · '+stage.anchors.join(' / '),detail);
     html('a','OpenMontage 上游与组件合同',detail).href='OPENMONTAGE.md';
   }
@@ -184,8 +184,8 @@ function inspect(label, ids, current) {
     const demo=html('a','对照四类图解设计 ↓',detail);
     demo.href='#visual-lab';
   }
-  html('h4',select.value ? '计划与出门条件' : '当前实施 · V3',detail);
-  const related = matching(packages,ids).filter(item => select.value ? item.stages.includes(select.value) : !item.wave.startsWith('V4'));
+  html('h4',select.value ? '计划与出门条件' : '下一阶段 · V4',detail);
+  const related = matching(packages,ids).filter(item => select.value ? item.stages.includes(select.value) : item.wave.startsWith('V4'));
   if (!related.length) html('p','此筛选下无计划改动。',detail);
   for (const item of related) {
     const row = html('details','',detail);

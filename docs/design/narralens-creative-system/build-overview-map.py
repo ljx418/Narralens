@@ -61,7 +61,7 @@ def generate(page):
     tasks = {t["id"]: t for t in plan["tasks"]}
     stages = [{"id": key, "status": tasks[key]["status"], "anchors": ids.split(), "change": change}
               for number, (ids, change) in enumerate(CHANGES, 1) for key in [f"NL-{number:03}"]]
-    extra = [t for t in tasks.values() if t["version"] == "V4"]
+    extra = [t for t in tasks.values() if t["version"] in ("V4","V5")]
     if list(tasks) != [f"NL-{i:03}" for i in range(1, plan["task_count"]+1)] or len(stages)+len(extra)!=len(tasks):
         raise ValueError("路线阶段编号或映射不完整")
     if tasks["NL-015"]["dependencies"] != ["NL-014"] or plan["current_release"] != "V3" or checkpoint["current_stage"] != plan["current_stage"]:
@@ -96,10 +96,10 @@ def generate(page):
             raise ValueError(key + " 部件或执行包不匹配")
         stages.append(dict(id=key,status=item["status"],anchors=anchors,change=item["title"]))
         status = "规划中" if item["status"] == "PLANNED" else "待 NL-014 签收" if item["status"]=="DEFERRED_UNTIL_NL014" else escape(item["status"])
-        cards.append(f'<tr data-version="V4"><td><a href="#map?stage={key}">{key}</a><br>V4</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
+        cards.append(f'<tr data-version="{item["version"]}"><td><a href="#map?stage={key}">{key}</a><br>{item["version"]}</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
     page = page.split("<!-- V4:START -->")[0]+"<!-- V4:START -->"+"\n".join(cards)+"<!-- V4:END -->"+page.split("<!-- V4:END -->")[1]
     # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.
-    gate_status = {11:"NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",13:"R2_CANDIDATE_NOT_PASS_MAIN_AUDITED",14:"PACKET_STALE_NOT_READY"}
+    gate_status = {11:"NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",13:"R2_CANDIDATE_NOT_PASS_MAIN_AUDITED",14:"ACCEPTED_WITH_NOTES_FUNCTIONAL_ONLY"}
     for number, status in gate_status.items():
         if status not in stages[number-1]["status"]:
             raise ValueError(f"NL-{number:03} 已变化，请核对图上的阻塞和 Agent 回执")
@@ -113,8 +113,8 @@ def generate(page):
         work = {**work, "name": work["wave"] + " · " + work["name"] + " · " + " / ".join(work["stages"])}
         work["scope"] = work["progress"] + " " + work["scope"]
         cells = "".join(f"<td>{escape(work[key])}</td>" for key in ("name", "components", "scope", "owner", "exit"))
-        version = "V4" if work["wave"].startswith("V4") else "V3"
-        rows.append(f'<tr data-wave="{version}"'+(' hidden' if version=="V4" else '')+'>'+cells+'</tr>')
+        version = work["wave"][:2]
+        rows.append(f'<tr data-wave="{version}"'+(' hidden' if version!="V4" else '')+'>'+cells+'</tr>')
     page = page.split(start)[0] + start + "\n".join(rows) + end + page.split(end)[1]
     scenes = read(REPO / "docs/execution/nl-012-long-film-performance/quality/receipt.json")["scenes"]
     # The external owner is a boundary of C04, not an additional local service.

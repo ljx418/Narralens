@@ -1,11 +1,11 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V3_SIX_CHAPTER_REFINEMENT",
+  "phase": "V3_FUNCTIONAL_ACCEPTANCE_PAUSED",
   "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
+  "current_task": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。",
+  "next_gate": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,10 +75,10 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
-  "current_work_package": "V3 · 六章逐章精修与全片交付",
+  "current_stage": "V3_FUNCTIONAL_ACCEPTANCE_PAUSED",
+  "current_work_package": "V4 · NL-015 待启动",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "50240f97-r2 旧声试排已冻结，144 个文件核对通过。39,095 帧，1080p，30 fps，21 分 43 秒。43 段、126 镜、14 图、454 条字幕。5 处章间和 14 处图解已抽查。五处低运动均在图解中，一处约一秒停顿来自旧音。第 6000 帧未见回跳，第 8234 帧偏移待复核。第三章低清占 13.41%，第六章短间隔重复 6 次。105 份源文件冷读，局改撤销后复用 33 段重导，MP4 逐字节一致。46 条中 15 条有局部证据。独审确认两版片尾 8 点反馈正确。新声、正式工程与授权新题未齐。受限写入和 NL-014 未放行。 8 段备选补录与 35 段保留已对照旧片帧位。7 组本片文本解析及 29 项客户端测试通过，未提交合成。 新候选 e9c12fef 另换 16 镜，96 件源文件冷读，局改重开撤销已核，旧片发现切镜单帧近黑，未校时版停在 2400 帧后。新时钟副本 d671a7bb 正在串行重导。140 段时钟采样已核，实片待验。",
+  "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
+  "current_work": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-17T18:26:51+08:00",
-  "current_turn_scope": "四镜重剪版已导出，原声试排，独审仅核包，未正式采用",
+  "updated_at": "2026-12-17T23:04:56+08:00",
+  "current_turn_scope": "仅规划，不派发、不渲染",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -303,7 +303,7 @@
   "next_run": {
     "executor": "MiniMax Code · MiniMax-M4 开发，脚本批量核对，Codex MAIN 规划与验收",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "仅执行 V3。NL-014 未签收，禁止提前启动 V4。",
+    "status": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
     "review": "非阻塞项集中决策，未运行不记通过"
   },
   "previous_trial_dispatch": {

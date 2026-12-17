@@ -2,7 +2,7 @@
   "format": "narralens.unified-project-plan@2",
   "project": "Narralens",
   "canonical_task_namespace": "NL-###",
-  "task_count": 21,
+  "task_count": 29,
   "tasks": [
     {
       "id": "NL-001",
@@ -434,8 +434,8 @@
       "title": "完整产品范围总验收",
       "delivery_node": "完整产品",
       "deliverable": "历史P0/P1/NFR与体验目录完整实证",
-      "gate": "NL010至NL013技术门、限制及Windows交付包集中复核后由用户一次验收；用户未签收前不得封板",
-      "status": "NL014_PACKET_STALE_NOT_READY_NL011_AND_NL013_OPEN",
+      "gate": "本次功能范围以创作者裁决为准，原全量要求单独保留。",
+      "status": "ACCEPTED_WITH_NOTES_FUNCTIONAL_ONLY",
       "historical_aliases": [
         "IT-C03"
       ],
@@ -443,12 +443,13 @@
         "NL-013"
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
-      "human_trial": "CONSOLIDATED_REVIEW_BEFORE_SIGNOFF",
-      "remaining": "集中验收包当前仍过期。待 NL-011 readiness 与 NL-013 完整矩阵门达到可复核稳定状态后，再刷新代码/媒体/VTT/rights/工程重开和再次导出证据、逐场景用户操作与预期、Windows 路径及限制，并完成未参与者复核。NL-011/H5 或 NL-013 矩阵未通过时不得以 NL-014 文档刷新替代阶段门。human_acceptance=false；不代签。",
+      "human_trial": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
+      "remaining": "原范围未证项保留。质量转 V5。",
       "evidence": [
         "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md"
       ],
-      "latest_status_record": "docs/process/06_NEXT_GOAL.md"
+      "latest_status_record": "docs/process/06_NEXT_GOAL.md",
+      "historical_gate_status": "NL014_PACKET_STALE_NOT_READY_NL011_AND_NL013_OPEN"
     },
     {
       "id": "NL-015",
@@ -458,7 +459,7 @@
       "delivery_node": "上游管线与工具适配",
       "deliverable": "固定 9327439d，按任务选择上游管线。列出每个 stage 的复用、替代、跳过原因，实调本地切镜与采帧。",
       "gate": "六条管线映射可回放，至少两项上游工具返回真实时码或帧。断网、未知步骤及版本漂移不触发外发或合成。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-014"
@@ -476,7 +477,7 @@
       "delivery_node": "原料理解与片段索引",
       "deliverable": "目录去重、探测方向和帧率、切镜采帧、原声转写，标出人物动作、清晰度、权利与不确定区间。",
       "gate": "原片哈希不变，重复、损坏、静音、竖屏有明确结果。抽查首中尾时码能定位，重跑复用未变片段。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-015"
@@ -493,7 +494,7 @@
       "delivery_node": "素材驱动故事与选段",
       "deliverable": "从片段反推故事，按原话、动作和节奏选段，给出备选与取舍，锁定必留，排除禁用。",
       "gate": "两种候选可对照，每镜可追源。缺镜列空缺，保留否定、因果和人物身份，拒绝越界与无授权引用。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-016"
@@ -510,7 +511,7 @@
       "delivery_node": "原声混剪与原生装配",
       "deliverable": "映射非零入出点、变帧率、现场声、配乐避让、旁白及单行字幕至现有工程，保留可逆片段。",
       "gate": "同一原片两处不连续取段，与源对帧。原声与旁白切换无重音或双字幕，局改、撤销、冷重开、重导不漂移。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-017"
@@ -527,7 +528,7 @@
       "delivery_node": "三类混剪与风格迁移",
       "deliverable": "先真人口播，再旅行和美食。参考片只提取节奏和构图。图解、封面和可选配音沿用创作质量线。",
       "gate": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-018"
@@ -544,7 +545,7 @@
       "delivery_node": "跨终端自动剪辑 Skill",
       "deliverable": "将目录与一句目标映射至已发现的 Host 能力，预检、执行、恢复、局改、交付。沿用现有 MCP 入口。",
       "gate": "新终端只读 Skill 和交接包完成一次接续与一次换镜，不重复创建作业，未知能力返回可恢复缺口。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-018"
@@ -561,7 +562,7 @@
       "delivery_node": "集中交付与跨题验收",
       "deliverable": "不同 Agent 按同一规约独立复现，核对三片、旧聊天制片回归、工程、权利、成本和恢复。",
       "gate": "三类实片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
-      "status": "DEFERRED_UNTIL_NL014",
+      "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-019",
@@ -570,10 +571,149 @@
       "remaining": "待真实原料和运行回执。",
       "owner": "MAIN / 独审 / 创作者",
       "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12"
+    },
+    {
+      "id": "NL-022",
+      "order": 22,
+      "title": "样片与风格方向",
+      "version": "V5",
+      "delivery_node": "样片与风格方向",
+      "deliverable": "从知识、口播、旅行、美食各保留一段有授权的原片与旧剪。记录受众、希望记住的一句话、参考片的构图与节奏、不能接受的反例。",
+      "gate": "能在同一时间码比较原版与候选，指出改善点和丢失的信息。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-021"
+      ],
+      "remaining": "未启动",
+      "owner": "MAIN / 创作者",
+      "components": "C01 C02 C03 C05 C12"
+    },
+    {
+      "id": "NL-023",
+      "order": 23,
+      "title": "文案、旁白与章节",
+      "version": "V5",
+      "delivery_node": "文案、旁白与章节",
+      "deliverable": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。",
+      "gate": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-022"
+      ],
+      "remaining": "未启动",
+      "owner": "MiniMax M4 / MAIN",
+      "components": "C02 C03 C04 C12"
+    },
+    {
+      "id": "NL-024",
+      "order": 24,
+      "title": "选材、剪辑节奏与转场",
+      "version": "V5",
+      "delivery_node": "选材、剪辑节奏与转场",
+      "deliverable": "按动作、情绪与信息转折选入出点。口播留气口，旅行交代空间，美食保留关键反应。先试硬切与声音先入后出，再按需加转场。",
+      "gate": "同段对比能指出为何在此切换，无断义、闪黑、错地暗示和抢话，局改保留其他镜头。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-023"
+      ],
+      "remaining": "未启动",
+      "owner": "MiniMax M4 / MAIN",
+      "components": "C03 C04 C06 C08 C11"
+    },
+    {
+      "id": "NL-025",
+      "order": 25,
+      "title": "图解美术与数据动效",
+      "version": "V5",
+      "delivery_node": "图解美术与数据动效",
+      "deliverable": "从旁白问题选关系图、数据图或实拍。统一字阶、颜色、留白和动效节奏。从八种配方按需选用，只随数据或推理推进，末态留读。",
+      "gate": "静音能指出比较对象和差异，听声能跟上揭示。单位、来源、比例可查，换数据仍可编辑。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-023"
+      ],
+      "remaining": "未启动",
+      "owner": "MiniMax M4 / MAIN",
+      "components": "C03 C05 C06 C11"
+    },
+    {
+      "id": "NL-026",
+      "order": 26,
+      "title": "图片生成与整体风格",
+      "version": "V5",
+      "delivery_node": "图片生成与整体风格",
+      "deliverable": "先做同题风格帧，选择纪实、手绘或概念插画方向。以构图、光色和主体连续性衔接实拍，记录模型与参数，事实文字由可编辑图层生成。",
+      "gate": "连看相邻镜头无突兀跳风格，示意和实证可区分。生成失败可替换为实拍或简图。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-022"
+      ],
+      "remaining": "未启动",
+      "owner": "MiniMax M4 / MAIN",
+      "components": "C04 C05 C06 C12"
+    },
+    {
+      "id": "NL-027",
+      "order": 27,
+      "title": "配音、配乐与现场声",
+      "version": "V5",
+      "delivery_node": "配音、配乐与现场声",
+      "deliverable": "Draqiva 用同稿对读选语气、停连与节奏。配乐按情绪与叙事起落，讲话时压低，关键现场声保留。未授权或服务不可用时沿用原声。",
+      "gate": "耳机和手机可听清关键词，音乐不抢话，停顿自然，音源用途可追溯。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-023"
+      ],
+      "remaining": "未启动",
+      "owner": "MiniMax M4 / MAIN",
+      "components": "C03 C04 C06 C11"
+    },
+    {
+      "id": "NL-028",
+      "order": 28,
+      "title": "声画、字幕与成片联调",
+      "version": "V5",
+      "delivery_node": "声画、字幕与成片联调",
+      "deliverable": "以实际录音重定位镜头、图解和单行字幕，逐句核专名、数字、断句。小屏看重点，长片听章间，检查局改前后边界。",
+      "gate": "导出后无双字幕、明显错时和遮挡，重开后能只改指定段，交付可播放版本。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-024",
+        "NL-025",
+        "NL-026",
+        "NL-027"
+      ],
+      "remaining": "未启动",
+      "owner": "MiniMax M4 / MAIN",
+      "components": "C06 C07 C08 C10 C11 C12"
+    },
+    {
+      "id": "NL-029",
+      "order": 29,
+      "title": "跨题复用与持续迭代",
+      "version": "V5",
+      "delivery_node": "跨题复用与持续迭代",
+      "deliverable": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
+      "gate": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
+      "status": "PLANNED",
+      "historical_aliases": [],
+      "dependencies": [
+        "NL-028"
+      ],
+      "remaining": "未启动",
+      "owner": "MAIN / 创作者",
+      "components": "C01 C02 C05 C09 C12"
     }
   ],
   "current_release": "V3",
-  "current_task": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
+  "current_task": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -897,8 +1037,8 @@
         "NL-013",
         "NL-014"
       ],
-      "state": "ACTIVE_REFINEMENT_NOT_ACCEPTED",
-      "title": "当前六章精修与集中验收"
+      "state": "ACCEPTED_WITH_NOTES_FUNCTIONAL_ONLY",
+      "title": "制片功能通过，质量后置"
     },
     "V4": {
       "tasks": [
@@ -910,9 +1050,24 @@
         "NL-020",
         "NL-021"
       ],
-      "state": "WAITING_FOR_NL014",
+      "state": "PLANNED_NOT_STARTED",
       "title": "OpenMontage 素材驱动自动剪辑",
-      "entry": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。"
+      "entry": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。"
+    },
+    "V5": {
+      "tasks": [
+        "NL-022",
+        "NL-023",
+        "NL-024",
+        "NL-025",
+        "NL-026",
+        "NL-027",
+        "NL-028",
+        "NL-029"
+      ],
+      "state": "PLANNED_AFTER_NL021",
+      "title": "作品质量持续迭代",
+      "entry": "NL-021 后按真实作品选题，不要求每片执行全部专项。"
     }
   },
   "estimate": {
@@ -923,7 +1078,7 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
+  "current_stage": "V3_FUNCTIONAL_ACCEPTANCE_PAUSED",
   "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
@@ -962,141 +1117,8 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "V3 · 六章逐章精修与全片交付",
+  "current_work_package": "V4 · NL-015 待启动",
   "remaining_work_packages": [
-    {
-      "name": "P0 文案与声音",
-      "stages": [
-        "NL-004",
-        "NL-013"
-      ],
-      "components": "C02 C03 C04 C06 C09 C12",
-      "scope": "按原话定章节问题，拆正文和朗读稿。Narralens 贯通 delivery、请求摘要及恢复。Draqiva 独占合成与测量。先同稿单变量，再换第二句。",
-      "owner": "A / MAIN / Draqiva",
-      "exit": "确认语速及停顿变化，情绪和句尾需盲听；缺实音标未运行。旧摘要兼容，同版恢复不重发，换音后字幕与图解重新对齐。",
-      "progress": "Draqiva 已接单，服务端异常探针仍有 2 项失败。8 段补录候选、7 组文本解析、29 项客户端测试已核，实音未运行。",
-      "wave": "V3 · 校准"
-    },
-    {
-      "name": "P0 分镜与选材",
-      "stages": [
-        "NL-003",
-        "NL-004",
-        "NL-008",
-        "NL-013"
-      ],
-      "components": "C02 C03 C04 C09 C12",
-      "scope": "逐句记录镜头目的、时间码、候选取舍、授权与备用来源。保护锁定段。 对照片段逐镜记录哪些信息由实拍证明、哪些仅为示意。优先相关且清晰的授权原片。",
-      "owner": "A / B / MAIN",
-      "exit": "跨章抽查能说明画面与旁白关系。模拟素材缺失，显示缺口且可换回原镜。",
-      "progress": "e9c12fef 相对 r2 改 16 镜，第三、六章短间隔同入点重复各降到 0，全片 21 → 10。",
-      "wave": "V3 · 逐章"
-    },
-    {
-      "name": "P0 图解与动效",
-      "stages": [
-        "NL-004",
-        "NL-013"
-      ],
-      "components": "C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
-      "scope": "先用实数做描线与单位图，标明时间、单位、分母及来源。手绘与流水线同稿对照。按语义接入剩余六类，正式编译只走白名单。",
-      "owner": "A / MAIN",
-      "exit": "跨章样片覆盖四类表达。核对数据、单位、分母和来源，改一处标签后重开，其他图层不变。",
-      "progress": "14 图已取帧，262 个时点正反跳转一致。两处小屏标签和场景切换时钟待优化。",
-      "wave": "V3 · 逐章"
-    },
-    {
-      "name": "P0 播放与画质",
-      "stages": [
-        "NL-004",
-        "NL-005",
-        "NL-012",
-        "NL-013"
-      ],
-      "components": "C04 C06 C10 C11 C12",
-      "scope": "按变更段复查低清、字幕和水印，保留旧六章；先换授权高清片段，未改段抽验。",
-      "owner": "A / B / MAIN",
-      "exit": "默认单行单层，核对前后帧、遮挡和来源。计算低清曝光，明确遗留，不以放大代替换源。",
-      "progress": "低清背景 2085 帧（5.33%）。旧片四处单帧近黑，校时副本 103 处边界判定差异归零，待实片复查。",
-      "wave": "V3 · 合流"
-    },
-    {
-      "name": "P0 逐镜精修",
-      "stages": [
-        "NL-008",
-        "NL-013"
-      ],
-      "components": "C03 C07 C08 C09 C10 C11 C12",
-      "scope": "同一镜头比较 3–6 个可行方案，检查锁定和差异，再采用、撤销、恢复。受限操作展示原因。",
-      "owner": "A / MAIN",
-      "exit": "从反馈定位到帧，局改后重开再导出。对照未改段及历史版本，拒绝路径无写入。",
-      "progress": "副本只改 003.html，重开后撤销恢复原摘要。正式工程三锁与历史链待验。",
-      "wave": "V3 · 合流"
-    },
-    {
-      "wave": "V3 · 整片",
-      "name": "六章合版与播放复查",
-      "stages": [
-        "NL-013",
-        "NL-014"
-      ],
-      "components": "C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
-      "owner": "MAIN / A",
-      "progress": "六章完成全解码，5 处低运动与 1 处原声停顿已复查。离线包独审通过，待补录与通看。",
-      "scope": "按六章逐句核对观点、镜头、图解和声画。复用合格段，变更处重新校时，通看五处章间过渡。",
-      "exit": "完整可播放新版本、逐章差异及保留理由、字幕与素材清单、问题时间码。不得以短样或模拟图替交。"
-    },
-    {
-      "name": "P1 标题封面",
-      "stages": [
-        "NL-010",
-        "NL-014"
-      ],
-      "components": "C03 C04 C07 C08 C11 C12",
-      "scope": "新题材准备 8 个标题和 4 张封面，独立审核并保留源文件。旧研究片维持关闭。",
-      "owner": "A / MAIN",
-      "exit": "可单换封面并读回选版，核对媒体、字幕、来源和授权清单。未批准不发布。",
-      "progress": "独立包装测试通过，研究片不做封面，新题待输入。",
-      "wave": "V3 · 补证"
-    },
-    {
-      "name": "P1 性能与成本",
-      "stages": [
-        "NL-009",
-        "NL-011",
-        "NL-012"
-      ],
-      "components": "C01 C03 C04 C07 C09 C11 C12",
-      "scope": "复核独立 take、权利和帧证据。授权范围内验证长片导出与服务中断恢复。区分制片与研发成本。",
-      "owner": "A / B / MAIN",
-      "exit": "100+ 独立镜头有可核对依据，记录峰值、耗时、重试和实际 token。恢复无重复采用，缺测项显式保留。",
-      "progress": "29 段恢复，补齐 4 段。离线重导复用 33 段，文件一致。已记录进程合计 126.17 分钟，单片 Token 未知。",
-      "wave": "V3 · 全程"
-    },
-    {
-      "name": "新对话迁移验证",
-      "stages": [
-        "NL-014"
-      ],
-      "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
-      "scope": "原 PRD 的跨题材验证单列，有授权新包才做。缺失时报告待验与影响，不能用研究片替签，也不阻断六章制作。",
-      "owner": "MAIN / A / 独审 / 创作者",
-      "exit": "同候选 Windows 入口可操作，交付前后版本、实测和未运行项。独审后集中人验，旧试片不可替签。",
-      "progress": "缺已授权的新对话，六章回归不抵扣跨题验收。",
-      "wave": "V3 · 补证"
-    },
-    {
-      "wave": "V3 · 签收",
-      "name": "NL-014 集中审片",
-      "stages": [
-        "NL-014"
-      ],
-      "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
-      "owner": "MAIN / 独审 / 创作者",
-      "progress": "50240f97-r2 已完成离线独审和片尾定位复验。正式范围未齐，未签收。",
-      "scope": "绑定同一工程修订、成片、权利与字幕，复核原技术门、跨题缺项、冷重开及重导。",
-      "exit": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。"
-    },
     {
       "name": "上游管线与工具适配",
       "stages": [
@@ -1107,7 +1129,7 @@
       "owner": "MAIN / A",
       "exit": "六条管线映射可回放，至少两项上游工具返回真实时码或帧。断网、未知步骤及版本漂移不触发外发或合成。",
       "progress": "六条 YAML 已只读加载，未执行剪辑。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
     },
     {
       "name": "原料理解与片段索引",
@@ -1119,7 +1141,7 @@
       "owner": "A / B",
       "exit": "原片哈希不变，重复、损坏、静音、竖屏有明确结果。抽查首中尾时码能定位，重跑复用未变片段。",
       "progress": "已有整镜登记，缺源内定位。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
     },
     {
       "name": "素材驱动故事与选段",
@@ -1131,7 +1153,7 @@
       "owner": "MAIN / A",
       "exit": "两种候选可对照，每镜可追源。缺镜列空缺，保留否定、因果和人物身份，拒绝越界与无授权引用。",
       "progress": "提案与比较已接入，未贯通片段。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
     },
     {
       "name": "原声混剪与原生装配",
@@ -1143,7 +1165,7 @@
       "owner": "A / MAIN",
       "exit": "同一原片两处不连续取段，与源对帧。原声与旁白切换无重音或双字幕，局改、撤销、冷重开、重导不漂移。",
       "progress": "默认从零取片，有旁白时静音。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
     },
     {
       "name": "三类混剪与风格迁移",
@@ -1155,7 +1177,7 @@
       "owner": "A / B / MAIN",
       "exit": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
       "progress": "缺三类实拍回归。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
     },
     {
       "name": "跨终端自动剪辑 Skill",
@@ -1167,7 +1189,7 @@
       "owner": "MAIN / A",
       "exit": "新终端只读 Skill 和交接包完成一次接续与一次换镜，不重复创建作业，未知能力返回可恢复缺口。",
       "progress": "已写操作规约，未完成端到端执行。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
     },
     {
       "name": "集中交付与跨题验收",
@@ -1179,13 +1201,109 @@
       "owner": "MAIN / 独审 / 创作者",
       "exit": "三类实片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
       "progress": "待真实原料和运行回执。",
-      "wave": "V4 · 待 V3 签收"
+      "wave": "V4 · 待启动"
+    },
+    {
+      "name": "样片与风格方向",
+      "stages": [
+        "NL-022"
+      ],
+      "components": "C01 C02 C03 C05 C12",
+      "scope": "从知识、口播、旅行、美食各保留一段有授权的原片与旧剪。记录受众、希望记住的一句话、参考片的构图与节奏、不能接受的反例。",
+      "owner": "MAIN / 创作者",
+      "exit": "能在同一时间码比较原版与候选，指出改善点和丢失的信息。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "文案、旁白与章节",
+      "stages": [
+        "NL-023"
+      ],
+      "components": "C02 C03 C04 C12",
+      "scope": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。",
+      "owner": "MiniMax M4 / MAIN",
+      "exit": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "选材、剪辑节奏与转场",
+      "stages": [
+        "NL-024"
+      ],
+      "components": "C03 C04 C06 C08 C11",
+      "scope": "按动作、情绪与信息转折选入出点。口播留气口，旅行交代空间，美食保留关键反应。先试硬切与声音先入后出，再按需加转场。",
+      "owner": "MiniMax M4 / MAIN",
+      "exit": "同段对比能指出为何在此切换，无断义、闪黑、错地暗示和抢话，局改保留其他镜头。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "图解美术与数据动效",
+      "stages": [
+        "NL-025"
+      ],
+      "components": "C03 C05 C06 C11",
+      "scope": "从旁白问题选关系图、数据图或实拍。统一字阶、颜色、留白和动效节奏。从八种配方按需选用，只随数据或推理推进，末态留读。",
+      "owner": "MiniMax M4 / MAIN",
+      "exit": "静音能指出比较对象和差异，听声能跟上揭示。单位、来源、比例可查，换数据仍可编辑。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "图片生成与整体风格",
+      "stages": [
+        "NL-026"
+      ],
+      "components": "C04 C05 C06 C12",
+      "scope": "先做同题风格帧，选择纪实、手绘或概念插画方向。以构图、光色和主体连续性衔接实拍，记录模型与参数，事实文字由可编辑图层生成。",
+      "owner": "MiniMax M4 / MAIN",
+      "exit": "连看相邻镜头无突兀跳风格，示意和实证可区分。生成失败可替换为实拍或简图。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "配音、配乐与现场声",
+      "stages": [
+        "NL-027"
+      ],
+      "components": "C03 C04 C06 C11",
+      "scope": "Draqiva 用同稿对读选语气、停连与节奏。配乐按情绪与叙事起落，讲话时压低，关键现场声保留。未授权或服务不可用时沿用原声。",
+      "owner": "MiniMax M4 / MAIN",
+      "exit": "耳机和手机可听清关键词，音乐不抢话，停顿自然，音源用途可追溯。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "声画、字幕与成片联调",
+      "stages": [
+        "NL-028"
+      ],
+      "components": "C06 C07 C08 C10 C11 C12",
+      "scope": "以实际录音重定位镜头、图解和单行字幕，逐句核专名、数字、断句。小屏看重点，长片听章间，检查局改前后边界。",
+      "owner": "MiniMax M4 / MAIN",
+      "exit": "导出后无双字幕、明显错时和遮挡，重开后能只改指定段，交付可播放版本。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
+    },
+    {
+      "name": "跨题复用与持续迭代",
+      "stages": [
+        "NL-029"
+      ],
+      "components": "C01 C02 C05 C09 C12",
+      "scope": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
+      "owner": "MAIN / 创作者",
+      "exit": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
+      "progress": "未启动。",
+      "wave": "V5 · 质量"
     }
   ],
   "current_priority": {
-    "primary": "当前六章精修整片",
-    "parallel": "核源、声音试读、图解与矩阵纠偏",
-    "later": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。"
+    "primary": "V4 先贯通原料剪辑",
+    "parallel": "只修阻断出片或破坏原意的问题",
+    "later": "V5 按作品进行质量迭代"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
   "accepted_benchmark_output": {
@@ -1256,13 +1374,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。",
+  "next_gate": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
-  "current_turn_scope": "四镜重剪版已导出，原声试排，独审仅核包，未正式采用",
-  "updated_at": "2026-12-17T18:26:51+08:00",
-  "current_review": "50240f97-r2 旧声试排已冻结，144 个文件核对通过。39,095 帧，1080p，30 fps，21 分 43 秒。43 段、126 镜、14 图、454 条字幕。5 处章间和 14 处图解已抽查。五处低运动均在图解中，一处约一秒停顿来自旧音。第 6000 帧未见回跳，第 8234 帧偏移待复核。第三章低清占 13.41%，第六章短间隔重复 6 次。105 份源文件冷读，局改撤销后复用 33 段重导，MP4 逐字节一致。46 条中 15 条有局部证据。独审确认两版片尾 8 点反馈正确。新声、正式工程与授权新题未齐。受限写入和 NL-014 未放行。 8 段备选补录与 35 段保留已对照旧片帧位。7 组本片文本解析及 29 项客户端测试通过，未提交合成。 新候选 e9c12fef 另换 16 镜，96 件源文件冷读，局改重开撤销已核，旧片发现切镜单帧近黑，未校时版停在 2400 帧后。新时钟副本 d671a7bb 正在串行重导。140 段时钟采样已核，实片待验。",
+  "current_work": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
+  "current_turn_scope": "仅规划，不派发、不渲染",
+  "updated_at": "2026-12-17T23:04:56+08:00",
+  "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1352,21 +1470,21 @@
     },
     {
       "id": "B-NL014",
-      "title": "集中人工验收包过期且未签收",
+      "title": "功能通过，历史验收包缺证",
       "anchors": [
         "C11",
         "C12"
       ],
-      "status": "PACKET_STALE / HUMAN_ACCEPTANCE_FALSE",
+      "status": "DEFERRED_EVIDENCE",
       "observed_at": "2026-12-15 主状态快照",
       "observed": "当前没有绑定 NL-011/013 最新候选的可操作验收包；用户尚未进行 NL-014 集中人工验收。",
       "gap": "需重建同版本证据索引：成片/工程/字幕VTT/音频/素材权利/候选 revision SHA；工程冷重开与修改后再次导出的实测记录；Windows启动入口、逐场景操作步骤、预期结果、失败限制及清晰回看片段。",
-      "impact": "旧包不能用于最终签收。V2 初验独立准备并登记。",
-      "owner": "MAIN负责打包、版本绑定与技术复核；用户只在包可操作且未参与者复核通过后一次性签收。",
-      "unblock": "NL-011/013技术门稳定；NL-012按当前明确范围完成或将仍未运行项列为明确限制；生成新包并由未参与者核对路径/哈希/步骤；之后交用户一次性验收。",
-      "expected_answer": "不需要用户此刻提供意见。交付时包内必须有 Windows 路径、版本号/SHA、启动命令、场景编号、逐步操作、预期/实测结果、证据链接、未运行项和限制；用户回执按接受/有条件接受/退回及具体场景填写。",
+      "impact": "只限制原范围全量验收声明，不阻断 V4。",
+      "owner": "MAIN 按受影响场景处理",
+      "unblock": "新题、封面与恢复随实际使用补证，不重开旧片。",
+      "expected_answer": "功能已有裁决，无须重复签收。",
       "evidence": "docs/process/project-plan.json",
-      "independent_work": "可先维护可复用验收步骤模板，但不能把 stale packet 标成可审。"
+      "independent_work": "V4 接口与原料剪辑"
     }
   ],
   "agent_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
@@ -1552,5 +1670,140 @@
     "reused_segments": 33,
     "human_acceptance": false,
     "path": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-50240f97-r2"
-  }
+  },
+  "v3_archived_packages": [
+    {
+      "name": "P0 文案与声音",
+      "stages": [
+        "NL-004",
+        "NL-013"
+      ],
+      "components": "C02 C03 C04 C06 C09 C12",
+      "scope": "按原话定章节问题，拆正文和朗读稿。Narralens 贯通 delivery、请求摘要及恢复。Draqiva 独占合成与测量。先同稿单变量，再换第二句。",
+      "owner": "A / MAIN / Draqiva",
+      "exit": "确认语速及停顿变化，情绪和句尾需盲听；缺实音标未运行。旧摘要兼容，同版恢复不重发，换音后字幕与图解重新对齐。",
+      "progress": "Draqiva 已接单，服务端异常探针仍有 2 项失败。8 段补录候选、7 组文本解析、29 项客户端测试已核，实音未运行。",
+      "wave": "V3 · 校准"
+    },
+    {
+      "name": "P0 分镜与选材",
+      "stages": [
+        "NL-003",
+        "NL-004",
+        "NL-008",
+        "NL-013"
+      ],
+      "components": "C02 C03 C04 C09 C12",
+      "scope": "逐句记录镜头目的、时间码、候选取舍、授权与备用来源。保护锁定段。 对照片段逐镜记录哪些信息由实拍证明、哪些仅为示意。优先相关且清晰的授权原片。",
+      "owner": "A / B / MAIN",
+      "exit": "跨章抽查能说明画面与旁白关系。模拟素材缺失，显示缺口且可换回原镜。",
+      "progress": "e9c12fef 相对 r2 改 16 镜，第三、六章短间隔同入点重复各降到 0，全片 21 → 10。",
+      "wave": "V3 · 逐章"
+    },
+    {
+      "name": "P0 图解与动效",
+      "stages": [
+        "NL-004",
+        "NL-013"
+      ],
+      "components": "C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
+      "scope": "先用实数做描线与单位图，标明时间、单位、分母及来源。手绘与流水线同稿对照。按语义接入剩余六类，正式编译只走白名单。",
+      "owner": "A / MAIN",
+      "exit": "跨章样片覆盖四类表达。核对数据、单位、分母和来源，改一处标签后重开，其他图层不变。",
+      "progress": "14 图已取帧，262 个时点正反跳转一致。两处小屏标签和场景切换时钟待优化。",
+      "wave": "V3 · 逐章"
+    },
+    {
+      "name": "P0 播放与画质",
+      "stages": [
+        "NL-004",
+        "NL-005",
+        "NL-012",
+        "NL-013"
+      ],
+      "components": "C04 C06 C10 C11 C12",
+      "scope": "按变更段复查低清、字幕和水印，保留旧六章；先换授权高清片段，未改段抽验。",
+      "owner": "A / B / MAIN",
+      "exit": "默认单行单层，核对前后帧、遮挡和来源。计算低清曝光，明确遗留，不以放大代替换源。",
+      "progress": "低清背景 2085 帧（5.33%）。旧片四处单帧近黑，校时副本 103 处边界判定差异归零，待实片复查。",
+      "wave": "V3 · 合流"
+    },
+    {
+      "name": "P0 逐镜精修",
+      "stages": [
+        "NL-008",
+        "NL-013"
+      ],
+      "components": "C03 C07 C08 C09 C10 C11 C12",
+      "scope": "同一镜头比较 3–6 个可行方案，检查锁定和差异，再采用、撤销、恢复。受限操作展示原因。",
+      "owner": "A / MAIN",
+      "exit": "从反馈定位到帧，局改后重开再导出。对照未改段及历史版本，拒绝路径无写入。",
+      "progress": "副本只改 003.html，重开后撤销恢复原摘要。正式工程三锁与历史链待验。",
+      "wave": "V3 · 合流"
+    },
+    {
+      "wave": "V3 · 整片",
+      "name": "六章合版与播放复查",
+      "stages": [
+        "NL-013",
+        "NL-014"
+      ],
+      "components": "C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
+      "owner": "MAIN / A",
+      "progress": "六章完成全解码，5 处低运动与 1 处原声停顿已复查。离线包独审通过，待补录与通看。",
+      "scope": "按六章逐句核对观点、镜头、图解和声画。复用合格段，变更处重新校时，通看五处章间过渡。",
+      "exit": "完整可播放新版本、逐章差异及保留理由、字幕与素材清单、问题时间码。不得以短样或模拟图替交。"
+    },
+    {
+      "name": "P1 标题封面",
+      "stages": [
+        "NL-010",
+        "NL-014"
+      ],
+      "components": "C03 C04 C07 C08 C11 C12",
+      "scope": "新题材准备 8 个标题和 4 张封面，独立审核并保留源文件。旧研究片维持关闭。",
+      "owner": "A / MAIN",
+      "exit": "可单换封面并读回选版，核对媒体、字幕、来源和授权清单。未批准不发布。",
+      "progress": "独立包装测试通过，研究片不做封面，新题待输入。",
+      "wave": "V3 · 补证"
+    },
+    {
+      "name": "P1 性能与成本",
+      "stages": [
+        "NL-009",
+        "NL-011",
+        "NL-012"
+      ],
+      "components": "C01 C03 C04 C07 C09 C11 C12",
+      "scope": "复核独立 take、权利和帧证据。授权范围内验证长片导出与服务中断恢复。区分制片与研发成本。",
+      "owner": "A / B / MAIN",
+      "exit": "100+ 独立镜头有可核对依据，记录峰值、耗时、重试和实际 token。恢复无重复采用，缺测项显式保留。",
+      "progress": "29 段恢复，补齐 4 段。离线重导复用 33 段，文件一致。已记录进程合计 126.17 分钟，单片 Token 未知。",
+      "wave": "V3 · 全程"
+    },
+    {
+      "name": "新对话迁移验证",
+      "stages": [
+        "NL-014"
+      ],
+      "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
+      "scope": "原 PRD 的跨题材验证单列，有授权新包才做。缺失时报告待验与影响，不能用研究片替签，也不阻断六章制作。",
+      "owner": "MAIN / A / 独审 / 创作者",
+      "exit": "同候选 Windows 入口可操作，交付前后版本、实测和未运行项。独审后集中人验，旧试片不可替签。",
+      "progress": "缺已授权的新对话，六章回归不抵扣跨题验收。",
+      "wave": "V3 · 补证"
+    },
+    {
+      "wave": "V3 · 签收",
+      "name": "NL-014 集中审片",
+      "stages": [
+        "NL-014"
+      ],
+      "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
+      "owner": "MAIN / 独审 / 创作者",
+      "progress": "50240f97-r2 已完成离线独审和片尾定位复验。正式范围未齐，未签收。",
+      "scope": "绑定同一工程修订、成片、权利与字幕，复核原技术门、跨题缺项、冷重开及重导。",
+      "exit": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。"
+    }
+  ]
 }
