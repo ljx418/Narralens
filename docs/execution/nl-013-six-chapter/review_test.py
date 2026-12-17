@@ -16,7 +16,12 @@ with sync_playwright() as runtime:
         for width in (1440,390):
             page.set_viewport_size({'width':width,'height':900})
             assert page.evaluate('document.documentElement.scrollWidth')<=width
-    assert page.locator('[data-frame]').count()==215+int(json.loads((dest/'comparison.json').read_text())['digest'].startswith('50240f97'))
+    cut=json.loads((dest/'comparison.json').read_text())
+    if cut['digest'].startswith('e9c12fef'):
+        assert page.locator('details:has(>summary:text("相对上次试排")) button').count()==16
+        assert page.locator('[data-frame]').count()==6+5+14+3+1+16+30+155
+    else:
+        assert page.locator('[data-frame]').count()==215+int(cut['digest'].startswith('50240f97'))
     ready = page.locator('#cut').is_enabled()
     assert ready==(dest/'六章精修试排.mp4').exists()
     page.wait_for_function('video.readyState>=1')

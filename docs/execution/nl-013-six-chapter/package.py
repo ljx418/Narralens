@@ -21,7 +21,11 @@ assert delivery['snapshot_id']=='1e6ecae4c80dc2914d87822eb085ed44b13a2807f02fbe4
 assert delivery['project_id']==draft['project_id']
 assert digest(old/'六章图解.mp4')==delivery['artifact_ref']['sha256']
 dest.mkdir(exist_ok=True)
-if comparison['digest'].startswith('50240f97'):
+footage=comparison['digest']=='e9c12fef482ea17badc7eb3c668402b94eb2d6bcb88f6f4c93f06f03054e7d70'
+if footage:
+ copy(root/'clock.json',dest/'clock.json')
+ assert digest(root/'source/film.html')==read(root/'clock.json')['after']
+if footage or comparison['digest'].startswith('50240f97'):
  copy(Path(__file__).with_name('来源复核.md'),dest/'来源复核.md')
 for file in draft['files']:
  rel=file['relative_path']
@@ -31,7 +35,7 @@ copy(root/'source'/draft['subtitles'][0]['path'],dest/'核对字幕.vtt')
 for name in ['comparison.json','figures.json','layout.json','changes.json','proof.jpg']:copy(root/name,dest/name)
 for name in ['reveals.json','seek-check.json','notices.json','undo.jsonl','proof-30.png','proof-94.png']:
  if (root/name).is_file():copy(root/name,dest/name)
-copy(Path(__file__).with_name('voice.md'),dest/'补录稿.md')
+copy(Path(__file__).with_name('voice-next.md' if footage else 'voice.md'),dest/'补录稿.md')
 copy(old/'delivery.json',dest/'原版交付.json')
 script=read(dest/'OpenFilm/draft-plan.json')['script']['paragraphs']
 edits=read(root/'changes.json')['swaps']

@@ -32,7 +32,7 @@ if ready:
  assert sha(film)==digest
 else:
  assert not (dest/'六章精修试排.mp4').exists()
-show_chapters=any((dest/f).exists() for f in ('reveals.json','seek-check.json','章节核对.html')) or j['digest'].startswith('50240f97')
+show_chapters=any((dest/f).exists() for f in ('reveals.json','seek-check.json','章节核对.html')) or j['digest'].startswith(('50240f97','e9c12fef'))
 if show_chapters:build(dest)
 anchors=[]
 total_frames=0
@@ -45,6 +45,25 @@ holds=read('figures.json')['holds']
 names=['全球制造业增加值','出货量与技术','交付与维护','总工时与产出','四国年龄结构','老年抚养比','生产率情景','效率与工资','装备的长期支出','历史比较','资源退出','纠错渠道','冲击幅度','风险联动']
 times=[0]+j['transitions']+[j['frame_count']]
 assert len(holds)==len(names)==14 and len(chapters)==6
+footage=j['digest'].startswith('e9c12fef')
+notes={
+ 11884:'公路车流只能引出人口问题，不能代表人口趋势',
+ 12903:'街景引入年龄结构，不能凭行人推断年龄',
+ 14273:'人群切到包装箱，核对与抚养比的衔接',
+ 17412:'纸箱与表格算例的联系偏弱',
+ 17526:'设备运行能否解释技术扩散',
+ 19154:'先进工厂转向收入分配',
+ 19429:'机床特写是否停留过久',
+ 19519:'商品货架只说明消费场景，未呈现就业与养老',
+ 31006:'从内部调整转向外部贸易',
+ 33039:'航道与装卸作业仅示意运输，不是冲突现场',
+ 33574:'机械臂不能定位边境事件，注意是否误读',
+ 34457:'港口远景与贸易冲击的关系',
+ 34901:'运输转设备，核对人员流动是否缺画面',
+ 35343:'机床特写能否承接风险联动图',
+ 36488:'工业能力与维护成本能否区分',
+ 38196:'人群回扣家庭，不代表具体国家'
+}
 body=''
 prior=defaultdict(list)
 for i,(title,_,focus,visual) in enumerate(chapters):
@@ -54,19 +73,23 @@ for i,(title,_,focus,visual) in enumerate(chapters):
  total=sum(u['length'] for u in low)
  body+=f'<section><h2>{jump(a,title)}</h2><p>{html.escape(focus+visual)}</p>'
  if show_chapters:body+=f'<a href="章节核对.html#c{i+1}" target="_blank" rel="noopener">逐句来源与用镜 ↗</a>'
- if i==1 and j['digest'].startswith('50240f97'):
+ if i==1 and j['digest'].startswith(('50240f97','e9c12fef')):
   body+=jump(5910,'03:20 · 分段首帧回跳复核（前 3 秒）')
  if i:body+=jump(a-90,'从章间过渡前 3 秒播放')
  for frame,issue in ([(19778,"老年人与就业"),(24633,"通勤与工人"),(30192,"历史会场衔接")] if recut else [(19856,"教室镜头与就业养老关联较弱"),(24816,"蔬菜特写短间隔重复"),(30302,"会场镜头短间隔重复")]):
   if a<=frame<b:body+=jump(frame-180,("从换镜前 6 秒看 · " if recut else "从问题前 6 秒看 · ")+issue)
+ if footage:
+  links=[jump(f,n) for f,n in notes.items() if a<=f<b]
+  if links:body+='<details><summary>相对上次试排的换镜 · '+str(len(links))+' 处</summary>'+''.join(links)+'</details>'
  for label,h in zip(names,holds):
   if a<=h['start']<b:body+=jump(h['start'],f"{label} · 终态 {h['hold_frames']/30:.1f} 秒")
- repeats=[]
+ repeats=[];short=0
  for u in slices:
   key=(u['source'],u['offset'])
   if prior[key]:repeats.append(jump(u['start'],f"同源同入点 · 上次 {timecode(prior[key][-1])}"))
+  if prior[key] and u['start']-prior[key][-1]<900:short+=1
   prior[key].append(u['start'])
- body+=f'<details><summary>低清背景 {total/30:.1f} 秒 · {len(repeats)} 次重复入点</summary>'
+ body+=f'<details><summary>低清背景 {total/30:.1f} 秒 · 全程复用 {len(repeats)} 次，其中 30 秒内 {short} 次</summary>'
  for u in low:body+=jump(u['start'],f"{u['uid']} · 有效高度 {u['height']:.0f} · {u['length']/30:.1f} 秒")
  body+=''.join(repeats)+'</details></section>'
 page="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -131,7 +154,7 @@ video.onloadedmetadata=()=>seek(wanted,false);
 document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{seek(Number(btn.dataset.frame)/30,true);if(innerWidth<=800)video.scrollIntoView()});
 </script></html>"""
 status='当前为精修候选（默认），切换时保留播放位置与暂停状态。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。'
-if ready and j['digest'].startswith('50240f97') and (dest/'首导异常.md').is_file():
+if ready and j['digest'].startswith(('50240f97','e9c12fef')) and (dest/'首导异常.md').is_file():
  check=read('续跑边界.json') if (dest/'续跑边界.json').is_file() else {}
  fixed=check.get('candidate')==j['digest'] and any(r['frame']==6000 and r['status']=='NO_RESET_DETECTED' and r['source_frame']==123 for r in check.get('rows',[]))
  status=('03:20 续跑分段首帧已复核，请对照整片。' if fixed else '首导已发现 03:20 单帧回跳，局部修复待核。')+status
@@ -140,7 +163,7 @@ meta=dict(frames=j['frame_count'],anchors=anchors,starts=times[:-1],plan=j['dige
 page=page.replace('REVIEWMETA',json.dumps(meta).replace('<',r'\u003c'))
 page=page.replace('NOOLD','' if source.exists() else 'disabled title="原版文件缺失"').replace('BASEPRESSED','false' if ready else 'true').replace('CUTPRESSED','true' if ready else 'false').replace('SRC','六章精修试排.mp4' if ready else '../Narralens-Quality-1216/六章图解.mp4').replace('DISABLED','' if ready else 'disabled').replace('STATUS',status).replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
 if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
-if j['digest'].startswith('50240f97'):
+if j['digest'].startswith(('50240f97','e9c12fef')):
  from trial_scope import scope
  page=page.replace('<a href="六章对照.md">','<a href="原范围核对.json">需求与缺项</a><a href="六章对照.md">')
 if (dest/'低清与复用.md').is_file():
@@ -155,6 +178,6 @@ for filename,label in [('整片复核.md','整片复核'),('图解停留.jpg','�
  if (dest/filename).is_file():
   page=page.replace('<a href="六章对照.md">',f'<a href="{filename}">{label}</a><a href="六章对照.md">')
 (dest/'六章审片.html').write_text(page)
-if j['digest'].startswith('50240f97'):
+if j['digest'].startswith(('50240f97','e9c12fef')):
  (dest/'原范围核对.json').write_text(json.dumps(scope(dest),ensure_ascii=False,indent=2))
 print('ready',ready,'positions',body.count('data-frame='),'repeated',sum(len(v)-1 for v in prior.values()))

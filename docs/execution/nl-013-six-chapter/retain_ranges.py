@@ -6,7 +6,10 @@ from boundary_check import sha
 
 def retain(root, dest, exit_file):
     dest.mkdir(mode=0o700,exist_ok=True)
-    key='0a92aaaab1f8707b266bd5f585eb8503293d5da1aee1699a529c375862e2f746'
+    keys = {'0a92aaaab1f8707b266bd5f585eb8503293d5da1aee1699a529c375862e2f746',
+            '96c862643ef0c8108aad696c09be6c449d78f513a9e25a0c415261b16328eb51',
+            '742654b6fce7d0bd53c5e1da14c124ec96364b8c21979a9fca73c396e49fa1f5'}
+    key, = [p.name for p in root.iterdir() if p.name in keys]
     source=root/key
     group=dest/key
     group.mkdir(mode=0o700,exist_ok=True)

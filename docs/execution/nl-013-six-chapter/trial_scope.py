@@ -7,6 +7,12 @@ import sys
 BASE = Path(__file__).resolve().parents[1]/'nl-014-consolidated-acceptance'
 INTAKE = 'd0e9f6065a9bde157bebd941613785759067d6407c3cbaf588c2f271dbe1a37f'
 EARLY = '81b34f858bece3d73a48e7a8dbdcd6c325ff235711de3eba7605d886872ce1cb'
+VERSIONS = {
+    '50240f975363ced9436065b341cf34358e5a7ea94e6570fdf26414cee69440f8':
+        dict(swaps=44, low=2693, linked=29, used=25, frames=5527),
+    'e9c12fef482ea17badc7eb3c668402b94eb2d6bcb88f6f4c93f06f03054e7d70':
+        dict(swaps=57, low=2085, linked=29, used=23, frames=5495),
+}
 
 
 def require(check, label):
@@ -39,10 +45,11 @@ def scope(package):
     cut = load(package/'comparison.json')
     reveals = load(package/'reveals.json')
     swaps = load(package/'changes.json')
-    require(key=='50240f975363ced9436065b341cf34358e5a7ea94e6570fdf26414cee69440f8','仅用于 50240f97')
+    require(key in VERSIONS,'未知计划摘要')
+    spec=VERSIONS[key]
     require(key==cut['digest']==reveals['digest']==swaps['candidate'],'候选摘要漂移')
     shots = plan['storyboard']['shots']
-    require(len(shots)==len(cut['timeline'])==126 and len(swaps['swaps'])==44,'镜头数')
+    require(len(shots)==len(cut['timeline'])==126 and len(swaps['swaps'])==spec['swaps'],'镜头数')
     require(sum(s['duration_frames'] for s in shots)==cut['frame_count']==39095,'时长')
     for i,(s,t) in enumerate(zip(shots,cut['timeline']),1):
         donor = swaps['swaps'].get(str(i),i)
@@ -62,26 +69,32 @@ def scope(package):
     layout = load(package/'layout.json')
     require(len(layout)==len(plan['storyboard']['subtitle_cues'])==454 and all(
             x['lines']==1 and not x['overflow'] for x in layout),'字幕布局')
-    require(sum(u['length'] for u in cut['usage'] if u['height']<1080)==2693,'低清帧数')
+    require(sum(u['length'] for u in cut['usage'] if u['height']<1080)==spec['low'],'低清帧数')
     notices = load(package/'notices.json')
-    require((notices['linked'],notices['used'],notices['frames'])==(29,25,5527),'裁切提示')
+    require((notices['linked'],notices['used'],notices['frames'])==(spec['linked'],spec['used'],spec['frames']),'裁切提示')
     delta = {
         'P0-02': ('原声稿逐段对应分镜，补录稿待实读。',['章节核对.html','六章对照.md']),
         'P0-03': ('454 条单行布局。未证明语音同步。',['layout.json','核对字幕.vtt']),
         'P0-04': ('沿用 OpenFilm，未验专业精修全部交互。',['OpenFilm/draft-plan.json']),
-        'P0-05': ('44 镜换源。仅离线修改 003 场景并撤销。',['changes.json','undo.jsonl']),
+        'P0-05': (f"{spec['swaps']} 镜换源。仅离线修改 003 场景并撤销。",['changes.json','undo.jsonl']),
         'P0-07': ('换镜后入点不变。未验三锁交互。',['comparison.json']),
-        'P0-08': ('29 镜涉及提示来源，裁切后 25 镜共 5527 帧。仅本地非商业。',['notices.json','OpenFilm/rights.json']),
+        'P0-08': (f"{spec['linked']} 镜涉及提示来源，裁切后 {spec['used']} 镜共 {spec['frames']} 帧。仅本地非商业。",['notices.json','OpenFilm/rights.json']),
         'P0-09': ('记录了镜头差异，未正式采用。',['六章对照.md','changes.json']),
         'P0-10': ('候选副本撤销恢复原摘要。未验正式历史或并发。',['undo.jsonl']),
         'P0-11': ('仅副本重开。正式工程重导须另证。',['undo.jsonl']),
-        'P0-13': ('14 图、262 个跳转点。低清背景 2693 帧。未证明整片质量。',['seek-check.json','reveals.json','comparison.json']),
+        'P0-13': (f"14 图、262 个跳转点。低清背景 {spec['low']} 帧。未证明整片质量。",['seek-check.json','reveals.json','comparison.json']),
         'NFR-02': ('保留原版交付记录。未验崩溃恢复。',['原版交付.json']),
         'NFR-05': ('126 镜、39095 帧。规模不证明性能。',['comparison.json']),
         'P1-01': ('六章长片与指定 10–15 分钟用例分列。',['comparison.json']),
         'P1-03': ('旧声试排。未验新声和 ASR。',['补录稿.md','核对字幕.vtt']),
         'P1-05': ('本地时间码意见下载。未验正式工程评论。',['六章审片.html']),
     }
+    if key.startswith('e9c12fef'):
+        require(digest(package/'clock.json')=='a6fef44a41a9d69091873fc9995955b6203fd54ca5d28e91702aab84a352f56c','时钟报告')
+        clock=load(package/'clock.json')
+        require(clock['plan']==key and not clock['remaining'] and
+                digest(package/'OpenFilm/film.html')==clock['after'],'时钟入口')
+        delta['P0-04'][1].extend(['OpenFilm/film.html','clock.json'])
     evidence = {}
     for r in rows:
         k = r['id']
