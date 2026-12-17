@@ -78,7 +78,7 @@
   "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
   "current_work_package": "V3 · 六章逐章精修与全片交付",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "修订 4 初验通过。56.77 秒内部校准后，六章离线候选已组装，43 镜换用既有素材，14 处图解已查看结束帧。待全片核验。Draqiva 未实读，S-02 至 S-05 未关闭。V4 未启动。",
+  "current_review": "修订 4 初验通过。43 处替换、14 处图解与 454 条单行排版已核对，六章候选待整片核验。Draqiva 未实读，S-02 至 S-05 未关闭，V4 未启动。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-17T12:18:08+08:00",
+  "updated_at": "2026-12-17T12:28:50+08:00",
   "current_turn_scope": "精修候选已组装，等待原生渲染核验，未正式采用",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -928,10 +928,15 @@
     "skill": "skills/narralens/SKILL.md"
   },
   "v3_candidate": {
-    "digest": "48161c08c4780291d05a1ab9f98a8e1e668146b7012afbe0ed3b44f1dfe3a5c8",
+    "digest": "70e072796d2d6020ab5f23fd21d38fbaa4ba7d5e5bcfaa68486c72437593ca18",
     "evidence": "docs/execution/nl-013-six-chapter/README.md",
     "adopted": false,
     "voice": "revision_4",
-    "next": "核验原生导出、转场、素材复用及冷重开，按 06 补齐原范围证据。"
+    "next": "核验原生导出、转场、素材复用及冷重开，按 06 补齐原范围证据。",
+    "cues": 454,
+    "layout_overflow": 0,
+    "windows_source_files": 105,
+    "windows_source": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-70e07279",
+    "status": "SOURCE_CHECKED_AWAITING_FULL_OUTPUT"
   }
 }

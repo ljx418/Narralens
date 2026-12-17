@@ -55,9 +55,16 @@ for(const [a,b] of [[4,5],[7,8]]){
  const frame=u.start_frame+Math.round((u.end_frame-u.start_frame)*boundary/u.text.length);
  u.text=all.slice(0,boundary);v.text=all.slice(boundary);u.end_frame=v.start_frame=frame;
 }
+// Split only measured overflows. Preserve all characters and outer timing.
+for(const [i,prefix] of [[362,'我们就把这个最容易'],[277,'不是非得选“全面成功”'],[145,'把总人口直接乘一个'],[136,'在嘴边的“生产率”，'],[8,'也不能因为美国技术强，'],[5,'那它在AI和芯片上的优势，']] as const){
+ const c=cues[i];assert(c.text.startsWith(prefix));
+ const split=c.start_frame+Math.round((c.end_frame-c.start_frame)*prefix.length/c.text.length);
+ assert(Math.min(c.end_frame-split,split-c.start_frame)>=30);
+ cues.splice(i,1,{...c,text:prefix,end_frame:split},{...c,cue_id:c.cue_id+'-b',text:c.text.slice(prefix.length),start_frame:split});
+}
 for(const e of scenes)e.timing_binding.subtitle_cues_sha256=sha(canonicalDraftJson(cues));
 // Keys are 1-based shot numbers. Reuse only registered, cleared ranges, from their original start.
-const swaps={1:57,4:68,5:85,13:115,15:106,16:65,19:2,20:44,22:10,23:58,24:59,25:38,27:69,28:71,29:93,39:103,40:70,43:30,47:14,52:76,54:102,60:6,61:109,64:68,67:44,73:14,79:76,81:59,86:69,87:30,92:10,95:97,100:102,104:38,107:76,113:106,117:58,118:93,119:68,120:10,123:102,124:85,125:65};
+const swaps={1:57,4:68,5:59,13:115,15:106,16:65,19:2,20:44,22:10,23:58,24:59,25:38,27:69,28:71,29:93,39:103,40:70,43:30,47:14,52:76,54:102,60:6,61:109,64:68,67:44,73:14,79:76,81:59,86:69,87:30,92:10,95:97,100:102,104:38,107:76,113:106,117:58,118:93,119:68,120:10,123:102,124:69,125:65};
 const originals=structuredClone(board.shots);
 const used=new Set([plan.narration_asset_id]);
 for(const [k,shot] of board.shots.entries()){
