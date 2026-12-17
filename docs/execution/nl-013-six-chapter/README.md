@@ -90,3 +90,7 @@ MiniMax Code 独审 exec_turn_mxrevkzr_hr7zg9 对清单 0038814898f79163649622ef
 在仓库根目录依次运行本目录下的 compare.py、figures.py、layout.py、reveal_check.py、seek_check.py 和 notices.py，参数均为副本根目录。check-pair.py 先传 a6219ff4 的 Windows 包，再传新副本。edit-check.mts 分四个进程执行 edit、reopen、undo、verify。新副本中 105 个文件逐个对照，14 图的 262 个时间点在 Chromium 1920×1080 下正反跳转像素一致。高亮结束才开始计算最终停留。该验证只覆盖编译场景。临时低分辨率截图与完整输出有栅格差异，不使用它判断像素一致。
 
 原片 19 镜带来源提示。新副本 29 镜关联这些素材，按实际裁切区间计 25 镜、5527 帧。见包内 notices.json。USDA 页面标记与 Leichtern 版本问题仍未消除。仅供本人非商业审片。使用 package.py 生成独立目录，restore.py 从 Windows 包冷读到空目录，再经 render.sh、verify.sh、review.py。当前导出结果以执行快照为准。
+
+### 审片定位和反馈
+
+将 reveal_check.py 的标准输出保存为副本的 reveals.json，保留 seek_check.py 的 seek-check.json。先跑 package.py 再跑 review.py。章节核对页按原脚本、实际候选镜头、授权说明和冷读场景摘要关联，旧版无这两份证据时保留原审片入口。审片页的「暂停并定位」绑定当前版本视频摘要、章、帧、镜头，填写后点「加入记录」，离开前下载 JSON。仅存本地，不自动采用或签收。使用 python3 -B docs/execution/nl-013-six-chapter/review_test.py 加 Windows 包在 WSL 的目录验证，输出 False 表示只测了原版。新版导出后需再次运行并确认两版切换。冻结目录禁止重建。

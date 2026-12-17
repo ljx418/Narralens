@@ -1,6 +1,7 @@
 """Offline review index for ONE source-checked candidate, never a formal delivery receipt."""
 from pathlib import Path
 import json,sys,html,hashlib,shutil
+from chapters import build
 from collections import defaultdict
 root,dest=map(Path,sys.argv[1:3])
 if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
@@ -31,6 +32,13 @@ if ready:
  assert sha(film)==digest
 else:
  assert not (dest/'六章精修试排.mp4').exists()
+show_chapters=any((dest/f).exists() for f in ('reveals.json','seek-check.json','章节核对.html')) or j['digest'].startswith('50240f97')
+if show_chapters:build(dest)
+anchors=[]
+frame=0
+for shot in read('OpenFilm/draft-plan.json')['storyboard']['shots']:
+ anchors.append([frame,shot['shot_id']])
+ frame+=shot['duration_frames']
 chapters=json.loads(Path('docs/process/project-plan.json').read_text())['chapter_review']
 holds=read('figures.json')['holds']
 names=['全球制造业增加值','出货量与技术','交付与维护','总工时与产出','四国年龄结构','老年抚养比','生产率情景','效率与工资','装备的长期支出','历史比较','资源退出','纠错渠道','冲击幅度','风险联动']
@@ -44,6 +52,7 @@ for i,(title,_,focus,visual) in enumerate(chapters):
  low=[u for u in slices if u['height']<1080]
  total=sum(u['length'] for u in low)
  body+=f'<section><h2>{jump(a,title)}</h2><p>{html.escape(focus+visual)}</p>'
+ if show_chapters:body+=f'<a href="章节核对.html#c{i+1}" target="_blank" rel="noopener">逐句来源与用镜 ↗</a>'
  if i:body+=jump(a-90,'从章间过渡前 3 秒播放')
  for frame,issue in ([(19778,"老年人与就业"),(24633,"通勤与工人"),(30192,"历史会场衔接")] if recut else [(19856,"教室镜头与就业养老关联较弱"),(24816,"蔬菜特写短间隔重复"),(30302,"会场镜头短间隔重复")]):
   if a<=frame<b:body+=jump(frame-180,("从换镜前 6 秒看 · " if recut else "从问题前 6 秒看 · ")+issue)
@@ -65,9 +74,39 @@ page="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="view
 <button id="base" aria-pressed="BASEPRESSED" NOOLD>修订 4</button><button id="cut" aria-pressed="CUTPRESSED" DISABLED>同码切换至精修试排</button>
 <p id="note">STATUS</p><p>原声试排，补录稿尚未入片。画面已烧录字幕，外置 VTT 只供核对。低清统计包含被遮住的背景，重复按原片摘要和入点计算。</p>
 <a href="六章对照.md">原稿与补录稿</a><a href="proof.jpg">14 张图解</a><a href="OpenFilm/rights.json">素材权利</a><a href="核对字幕.vtt">字幕</a>
+<details><summary>在当前帧记意见 · 仅本地下载</summary>
+<button id="mark">暂停并定位</button><output id="where"></output>
+<textarea aria-label="审片意见" style="width:100%;font:inherit" rows="2" placeholder="希望保留什么，哪里需要调整？"></textarea>
+<button id="save" disabled>加入记录</button><button id="export" disabled>下载意见</button><small id="count">刷新或离开前请下载。意见不代表验收。</small></details>
 <p><small>候选 ID · IDENTITY　/　仅供本人本地非商业核对</small></p></article><aside>BODY</aside></main>
 <script>
 const video=document.querySelector('video'),old=document.querySelector('#base'),cut=document.querySelector('#cut'),note=document.querySelector('#note');
+const meta=REVIEWMETA, notes=[], field=document.querySelector('textarea'), save=document.querySelector('#save'), download=document.querySelector('#export');
+let anchor=null;
+document.querySelector('#mark').onclick=()=>{
+ if(video.readyState<1 || video.error)return;
+ video.pause();
+ const frame=Math.min(meta.frames-1,Math.floor(video.currentTime*30+0.00001));
+ const chapter=meta.starts.filter(f=>f<=frame).length;
+ const shot=meta.anchors.filter(([f])=>f<=frame).pop()[1];
+ const version=cut.getAttribute('aria-pressed')==='true'?'candidate':'original';
+ const tc=[Math.floor(frame/1800),Math.floor(frame/30)%60,frame%30].map(x=>String(x).padStart(2,'0')).join(':');
+ anchor={version,sha256:meta[version],frame,tc,chapter,shot};
+ document.querySelector('#where').textContent=(version==='candidate'?'试排':'修订 4')+' · '+tc+' · '+shot;
+ save.disabled=false;field.focus();
+};
+save.onclick=()=>{
+ if(!anchor || !field.value.trim())return;
+ notes.push({...anchor,comment:field.value.trim()});
+ field.value='';save.disabled=true;download.disabled=false;
+ document.querySelector('#count').textContent=notes.length+' 条，离开前请下载。意见不代表验收。';
+};
+download.onclick=()=>{
+ const payload={scope:'local_review_comments_only',candidate_plan:meta.plan,fps:30,notes};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+ a.download='六章意见-'+meta.plan.slice(0,8)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
 let wanted=0;
 function seek(t,play){
  wanted=t;
@@ -90,6 +129,8 @@ document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{seek(Num
 </script></html>"""
 status='当前为精修候选（默认），切换时保留播放位置与暂停状态。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。'
 if not source.exists():status='原版文件缺失，已禁用原版切换。'+status
+meta=dict(frames=frame,anchors=anchors,starts=times[:-1],plan=j['digest'],candidate=digest if ready else None,original=original['artifact_ref']['sha256'])
+page=page.replace('REVIEWMETA',json.dumps(meta).replace('<',r'\u003c'))
 page=page.replace('NOOLD','' if source.exists() else 'disabled title="原版文件缺失"').replace('BASEPRESSED','false' if ready else 'true').replace('CUTPRESSED','true' if ready else 'false').replace('SRC','六章精修试排.mp4' if ready else '../Narralens-Quality-1216/六章图解.mp4').replace('DISABLED','' if ready else 'disabled').replace('STATUS',status).replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
 if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
 (dest/'六章审片.html').write_text(page)
