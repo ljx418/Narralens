@@ -979,9 +979,28 @@
           "totalTokens": 1237
         },
         "result": "SUMMARY_ONLY"
+      },
+      {
+        "run": "exec_turn_mxrf3bs1_cdxo1p",
+        "model": "MiniMax-M4",
+        "usage": {
+          "inputTokens": 2150,
+          "outputTokens": 14965,
+          "totalTokens": 17115
+        },
+        "result": "OFFLINE_PARTITION_INTEGRATED",
+        "note": "MAIN 修正绑定前置与反例预期。4785303 组三值组合和 496 例自测通过，仅规范模型。"
       }
     ],
-    "interrupted": "M4 standard 进程退出 143，无用量回执，计 UNKNOWN。未接触成片。"
+    "interrupted": "M4 standard 进程退出 143，无用量回执，计 UNKNOWN。未接触成片。",
+    "orca_seat": {
+      "terminal": "term_2b930863-45c1-4b22-92aa-44838c2e5e3c",
+      "title": "MiniMax Code · A · NL-013",
+      "model": "MiniMax-M4",
+      "task": "graph_check.py",
+      "receipt": "屏幕确认开始执行",
+      "usage": "UNKNOWN"
+    }
   },
   "current_task_receipt": {
     "owner": "MAIN",

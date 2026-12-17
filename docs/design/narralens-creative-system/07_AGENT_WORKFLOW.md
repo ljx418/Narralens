@@ -6,7 +6,7 @@
 
 ## 执行与验收
 
-Codex MAIN 定义工作包、架构边界和子阶段验收，处理纠偏与总验。MiniMax Code 以 MiniMax-M4 为开发席，DeepSeek-Flash 为按需只读统计席。先跑已有脚本，只交接差异和异常。具体回执与降级规则见 [分工 13](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)。
+Codex MAIN 定义工作包、架构边界和子阶段验收，处理纠偏与总验。在 Orca 当前工作区复用一个可见实施页。MiniMax Code 以 MiniMax-M4 为开发席，DeepSeek-Flash 为按需只读统计席。先跑已有脚本，只交接差异和异常。具体回执与降级规则见 [分工 13](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)。
 
 ## V4 交接
 

@@ -1,5 +1,6 @@
 """Read-only source reconciliation. No Host execution, writes only a local evidence file."""
 from pathlib import Path
+from partition import RULES, FALLBACK, W_TARGETS, decide
 import hashlib,itertools,json,sys
 base=Path(__file__).resolve().parents[1]
 r=base/'nl-014-consolidated-acceptance/NL013_MATRIX_FULL_REBUILD_CANDIDATE_R1_20261213_R2'
@@ -11,9 +12,16 @@ for f in m['files']:
  if f['role']=='AUTHORITATIVE_SOURCE':assert sha(r/f['path'])==f['sha256']
 nodes={n['node_id']:n for n in m['nodes'] if n['graph_id']=='HOST_WRITE_DAG_SOURCE'}
 host=[]
-available={'AR-48'}
+available=set()
+external_links={'AR-48':('ND-48',['W-01']),'AR-50':('ND-50',['W-07','W-08'])}
+for artifact,(producer,targets) in external_links.items():
+ a=next(a for a in m['artifacts'] if a['artifact_id']==artifact)
+ assert a['producers']==[dict(graph_id='R8_CANDIDATE_DAG',node_id=producer)]
+ assert artifact in next(n['output_artifacts'] for n in m['nodes'] if n['node_id']==producer)
 for i in range(1,9):
  k=f'W-{i:02}';n=nodes[k];target=f'W-{i+1:02}' if i<8 else 'W-END'
+ for artifact,(_,targets) in external_links.items():
+  if k in targets:available.add(artifact)
  assert set(n['precondition_artifacts'])<=available
  available.update(n['output_artifacts'])
  assert n['output_artifacts'][0] in nodes[target]['precondition_artifacts']
@@ -22,6 +30,10 @@ for i in range(1,9):
  for ok in (True,False):
   cases=[v for v in itertools.product([True,False,None],repeat=5) if all(v)==ok]
   host.append(dict(edge=f"NL013-W-{'S' if ok else 'F'}{i:02}",origin=k,target=target if ok else 'W-STOP',count=len(cases),example=cases[0],source=n['source_occurrence'],rule=row))
+for h in host:
+ k=h['origin']
+ assert W_TARGETS[h['edge']]==h['target']
+ assert decide(k,dict(zip(RULES[k],h['example'])))==h['edge']
 assert {h['target'] for h in host}|{'W-01'}==set(nodes)
 historical={t:[e['from_node'] for e in m['edges'] if e['to_node']==t] for t in ['H-END','H-STOP']}
 assert historical=={'H-END':['H-09'],'H-STOP':[f'H-{i:02}' for i in range(1,10)]}
@@ -49,9 +61,12 @@ for t in m['decision_tables']:
  rebuilt=ns['build_decision_table'](k,guards,pre)
  assert all(rebuilt[x]==t[x] for x in ['rows','overlap_count','unclassified_count','evaluated_assignments']),k
  fallback=next(x for x in spec.read_text().splitlines() if x.startswith('|'+k+'|')).split('|')[-2]
+ assert FALLBACK[k]==fallback
+ # Historical witnesses do not carry a validated new binding.
+ assert decide(k,dict.fromkeys(RULES[k],True))==fallback
  for c in rebuilt['overlaps']+rebuilt['unclassified']:
   counter.append(dict(**c,proposed_stop=fallback))
 assert len(counter)==105
-out=dict(status='SOURCE_REVIEW_ONLY',revision=sha(spec),host=host,history=historical,artifacts=origins,authorities=auth,counterexamples=counter)
+out=dict(status='SOURCE_REVIEW_ONLY',revision=sha(spec),external_links=external_links,host=host,history=historical,artifacts=origins,authorities=auth,counterexamples=counter)
 Path(sys.argv[1]).write_text(json.dumps(out,ensure_ascii=False,indent=2))
 print(len(host),len(origins),len(auth),len(counter),out['revision'])
