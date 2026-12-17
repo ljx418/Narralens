@@ -53,6 +53,8 @@ for i,(title,_,focus,visual) in enumerate(chapters):
  total=sum(u['length'] for u in low)
  body+=f'<section><h2>{jump(a,title)}</h2><p>{html.escape(focus+visual)}</p>'
  if show_chapters:body+=f'<a href="章节核对.html#c{i+1}" target="_blank" rel="noopener">逐句来源与用镜 ↗</a>'
+ if i==1 and j['digest'].startswith('50240f97'):
+  body+=jump(5910,'03:20 · 分段首帧回跳复核（前 3 秒）')
  if i:body+=jump(a-90,'从章间过渡前 3 秒播放')
  for frame,issue in ([(19778,"老年人与就业"),(24633,"通勤与工人"),(30192,"历史会场衔接")] if recut else [(19856,"教室镜头与就业养老关联较弱"),(24816,"蔬菜特写短间隔重复"),(30302,"会场镜头短间隔重复")]):
   if a<=frame<b:body+=jump(frame-180,("从换镜前 6 秒看 · " if recut else "从问题前 6 秒看 · ")+issue)
@@ -128,6 +130,8 @@ video.onloadedmetadata=()=>seek(wanted,false);
 document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{seek(Number(btn.dataset.frame)/30,true);if(innerWidth<=800)video.scrollIntoView()});
 </script></html>"""
 status='当前为精修候选（默认），切换时保留播放位置与暂停状态。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。'
+if ready and j['digest'].startswith('50240f97') and (dest/'首导异常.md').is_file():
+ status='首导已发现 03:20 单帧回跳，局部修复待核。'+status
 if not source.exists():status='原版文件缺失，已禁用原版切换。'+status
 meta=dict(frames=frame,anchors=anchors,starts=times[:-1],plan=j['digest'],candidate=digest if ready else None,original=original['artifact_ref']['sha256'])
 page=page.replace('REVIEWMETA',json.dumps(meta).replace('<',r'\u003c'))
