@@ -452,7 +452,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+  "current_task": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -795,17 +795,17 @@
     "作品精修和更广服务、工作流编排能力按后续计划推进。"
   ],
   "execution": {
-    "mode": "V2_TRIAL_OPEN_QUALITY_FIRST",
+    "mode": "V2_TRIAL_ACCEPTED_CREATIVE_QUALITY",
     "implementation_released": true,
     "source_writer": "MAIN_CODEX_NO_ACTIVE_WRITER",
     "worktree": "/mnt/c/workspace/videoworkline/Narralens",
     "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
     "current_plan": "docs/process/project-plan.json",
-    "checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
-    "next_gate": "先做同稿双读法与两类真实数据动效的语义同步，保留原片。新题验证授权、局改与整片。",
-    "current_turn_scope": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+    "checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
+    "next_gate": "完成同段可回退对照与第二句复验。实音待回执，素材与图解独立推进。",
+    "current_turn_scope": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
     "parallel_dispatch_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
-    "status_override": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。"
+    "status_override": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。"
   },
   "history_plan": "docs/design/nl-004-realignment/history/docs/process/project-plan.json",
   "historical_requirement_catalog": "docs/design/nl-004-realignment/history/docs/01_PRD.md",
@@ -826,20 +826,20 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "创作质量持续迭代",
+  "current_work_package": "口播与图解同段联调",
   "remaining_work_packages": [
     {
-      "name": "P0 播放与画质",
+      "name": "P0 文案与声音",
       "stages": [
         "NL-004",
-        "NL-005",
-        "NL-012"
+        "NL-013"
       ],
-      "components": "C04 C06 C10 C11 C12",
-      "scope": "保留试用原片。对比播放器与裸 MP4，分清烧录、外挂、素材自带字幕。定位低清、水印、错配镜头，优先替换授权原片。",
-      "owner": "A / B / MAIN",
-      "exit": "同时间码前后帧、字幕开关和重开录像。默认单行单层，无遮挡。低清曝光按帧复算并解释残留，禁止仅放大。",
-      "progress": "已修复播放器重复轨，仍有 18.68% 低清曝光与 19 镜来源提示。"
+      "components": "C02 C03 C04 C06 C09 C12",
+      "scope": "按原话定章节问题，拆正文和朗读稿。Narralens 贯通 delivery、请求摘要及恢复。Draqiva 独占合成与测量。先同稿单变量，再换第二句。",
+      "owner": "A / MAIN / Draqiva",
+      "exit": "确认语速及停顿变化，情绪和句尾需盲听；缺实音标未运行。旧摘要兼容，同版恢复不重发，换音后字幕与图解重新对齐。",
+      "progress": "已定位候选入口与重试摘要缺失参数。先做同稿试读，验证停顿与情绪。",
+      "wave": "起点"
     },
     {
       "name": "P0 分镜与选材",
@@ -852,7 +852,8 @@
       "scope": "逐句记录镜头目的、时间码、候选取舍、授权与备用来源。保护锁定段。 对照片段逐镜记录哪些信息由实拍证明、哪些仅为示意。优先相关且清晰的授权原片。",
       "owner": "A / B / MAIN",
       "exit": "跨章抽查能说明画面与旁白关系。模拟素材缺失，显示缺口且可换回原镜。",
-      "progress": "477 个字幕与镜头交集中 158 个有整镜备选，尚缺语义实看。"
+      "progress": "477 个字幕与镜头交集中 158 个有整镜备选，尚缺语义实看。",
+      "wave": "并行"
     },
     {
       "name": "P0 图解与动效",
@@ -860,23 +861,26 @@
         "NL-004",
         "NL-013"
       ],
-      "components": "C04 C05 C06 C07 C10 C11",
-      "scope": "先选解释问题，再选数据比较、机制、概念或素材展示。复用已核验配方，随旁白揭示。 先验证描线和单位图，按数据含义选型。手绘人物与流水线风格先同稿短段对照。",
+      "components": "C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
+      "scope": "先用实数做描线与单位图，标明时间、单位、分母及来源。手绘与流水线同稿对照。按语义接入剩余六类，正式编译只走白名单。",
       "owner": "A / MAIN",
       "exit": "跨章样片覆盖四类表达。核对数据、单位、分母和来源，改一处标签后重开，其他图层不变。",
-      "progress": "六章功能初验通过。八类动效已输出 48 秒独立候选，待实数与旁白首次合编。"
+      "progress": "六章功能初验通过。八类动效已输出 48 秒独立候选，待实数与旁白首次合编。",
+      "wave": "并行"
     },
     {
-      "name": "P0 文案与声音",
+      "name": "P0 播放与画质",
       "stages": [
         "NL-004",
-        "NL-013"
+        "NL-005",
+        "NL-012"
       ],
-      "components": "C02 C03 C04 C05 C06 C12",
-      "scope": "从用户原话提炼立场、章节承接和短句重音，保留未核实标记。分离口吻偏好与受限风格写入。",
-      "owner": "A / MAIN",
-      "exit": "同段对照试听、逐句校字幕。无虚构经历，替换配音后重新对齐并验证字幕与图解时点。",
-      "progress": "已定位候选入口与重试摘要缺失参数。先做同稿试读，验证停顿与情绪。"
+      "components": "C04 C06 C10 C11 C12",
+      "scope": "按变更段复查低清、字幕和水印，保留旧六章；先换授权高清片段，未改段抽验。",
+      "owner": "A / B / MAIN",
+      "exit": "默认单行单层，核对前后帧、遮挡和来源。计算低清曝光，明确遗留，不以放大代替换源。",
+      "progress": "已修复播放器重复轨，仍有 18.68% 低清曝光与 19 镜来源提示。",
+      "wave": "合流"
     },
     {
       "name": "P0 逐镜精修",
@@ -888,7 +892,8 @@
       "scope": "同一镜头比较 3–6 个可行方案，检查锁定和差异，再采用、撤销、恢复。受限操作展示原因。",
       "owner": "A / MAIN",
       "exit": "从反馈定位到帧，局改后重开再导出。对照未改段及历史版本，拒绝路径无写入。",
-      "progress": "副本改色与重开通过，逐镜锁定、撤销链未全测。"
+      "progress": "副本改色与重开通过，逐镜锁定、撤销链未全测。",
+      "wave": "合流"
     },
     {
       "name": "P1 标题封面",
@@ -900,7 +905,8 @@
       "scope": "新题材准备 8 个标题和 4 张封面，独立审核并保留源文件。旧研究片维持关闭。",
       "owner": "A / MAIN",
       "exit": "可单换封面并读回选版，核对媒体、字幕、来源和授权清单。未批准不发布。",
-      "progress": "独立包装测试通过，研究片不做封面，新题待输入。"
+      "progress": "独立包装测试通过，研究片不做封面，新题待输入。",
+      "wave": "新题"
     },
     {
       "name": "P1 性能与成本",
@@ -913,7 +919,8 @@
       "scope": "复核独立 take、权利和帧证据。授权范围内验证长片导出与服务中断恢复。区分制片与研发成本。",
       "owner": "A / B / MAIN",
       "exit": "100+ 独立镜头有可核对依据，记录峰值、耗时、重试和实际 token。恢复无重复采用，缺测项显式保留。",
-      "progress": "20 个检查点恢复成功，单次稳定性待测，Token 未分账。"
+      "progress": "20 个检查点恢复成功，单次稳定性待测，Token 未分账。",
+      "wave": "全程"
     },
     {
       "name": "P0 新对话整片验收",
@@ -924,13 +931,14 @@
       "scope": "以全新真实聊天包完成导入、章节、整片、局改、重开和再次交付。逐条核对原 PRD 与集中验收表。",
       "owner": "MAIN / A / 独审 / 创作者",
       "exit": "同候选 Windows 入口可操作，交付前后版本、实测和未运行项。独审后集中人验，旧试片不可替签。",
-      "progress": "缺已授权的新对话，六章回归不抵扣跨题验收。"
+      "progress": "缺已授权的新对话，六章回归不抵扣跨题验收。",
+      "wave": "集中验收"
     }
   ],
   "current_priority": {
-    "primary": "原话、镜头和解释意图同步",
-    "parallel": "本地试读及动效候选",
-    "later": "按 remaining_work_packages 顺序推进。末项是整体验收目标。"
+    "primary": "同稿双读法、真实数据描线与单位图",
+    "parallel": "授权素材核对、手绘与流水线候选、Draqiva 服务端验证",
+    "later": "合流校时与局改后用新题验证整片"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
   "accepted_benchmark_output": {
@@ -1001,12 +1009,12 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "先做同稿双读法与两类真实数据动效的语义同步，保留原片。新题验证授权、局改与整片。",
-  "current_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
+  "next_gate": "完成同段可回退对照与第二句复验。实音待回执，素材与图解独立推进。",
+  "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
-  "current_turn_scope": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
-  "updated_at": "2026-12-17T09:20:26+08:00",
+  "current_work": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
+  "current_turn_scope": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
+  "updated_at": "2026-12-17T11:05:40+08:00",
   "current_review": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
@@ -1051,7 +1059,7 @@
       "unblock": "保留隔离边界，后续仅检查复现的回归。",
       "expected_answer": "MAIN 绑定同版本、素材、任务、交付和验收入口。无需用户重复审片。",
       "evidence": "docs/process/V2_CANDIDATE_BINDING.json",
-      "independent_work": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+      "independent_work": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
       "disposition": "docs/process/V2_NL011_R6_DISPOSITION.md"
     },
     {
@@ -1115,5 +1123,36 @@
     }
   ],
   "agent_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
-  "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json"
+  "nl012_frame_check": "docs/execution/nl-012-long-film-performance/V2_B1_B5_FRAME_CHECK.json",
+  "quality_dependencies": [
+    {
+      "anchors": [
+        "C03",
+        "C04",
+        "C09"
+      ],
+      "name": "声线与读法",
+      "gap": "服务实音待回交，候选重建尚未带全读法参数。",
+      "action": "A 先测默认摘要、改读法与恢复。Draqiva 核对同稿 WAV 和实际控制。"
+    },
+    {
+      "anchors": [
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "name": "动效入片",
+      "gap": "八图只验证独立样片，正式场景白名单尚未适配。",
+      "action": "先验证两类真实数据，按词界取帧并测试单镜编辑；其余保留候选。"
+    },
+    {
+      "anchors": [
+        "C02",
+        "C12"
+      ],
+      "name": "跨题验证",
+      "gap": "缺新授权聊天包，仅影响新题整片。",
+      "action": "用六章局部做对照，保留旧片与新题分开的签收记录。"
+    }
+  ]
 }

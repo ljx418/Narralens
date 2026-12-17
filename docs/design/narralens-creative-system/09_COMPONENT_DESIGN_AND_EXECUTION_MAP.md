@@ -8,7 +8,7 @@
 
 **历史源码观察基线**：`Narralens-agents/main-integration`，HEAD `fe665c32c491d2acc526fa4f05d334e58e436841`。 本仓库总控内嵌的 Archify 部件图则以当前 checkout HEAD `5bfd7ac68990ea59b5ecb89daeaab958ed5a17a8` 为路径基线；该工作树非干净，因此本图未审查全部未提交差异，也不证明其行为。两者是不同工作树，不得拼接成同一份 HEAD。当前 checkout 中找不到的 MCP bridge、解释场景编译器、统一 Visual Skill-Lib 等节点在 Archify 图上标为规划/待证。该工作树当前有未提交文件；实现路径表使用只读代码地图 `docs/design/nl-004-realignment/CURRENT_CODE_MAP.md`（观察于 2026-12-03）及其绑定提交，不把目录中同名文件推定为当前已部署运行。新的实现票必须再次记录准确 source-before。
 
-**当前门状态权威**：`docs/process/project-plan.json`、`docs/process/00_CURRENT_STATE.json` 和各 NL 原始回执。本页不另建状态机。阻塞状态以 2026-12-15 的 `project-plan.json#current_blocker_register` 与当前回执为准；Agent 会话只有当前 dispatch/receipt 才显示为运行态。历史快照保留在原始回执中，不沿用作活动状态。
+**当前门状态权威**：`docs/process/project-plan.json`、`docs/process/00_CURRENT_STATE.json` 和各 NL 原始回执。本页不另建状态机。阻塞状态以最新的 `project-plan.json#current_blocker_register` 与当前回执为准；Agent 会话只有当前 dispatch/receipt 才显示为运行态。历史快照保留在原始回执中，不沿用作活动状态。
 
 状态图例：**已实现**=来源代码证明有实现；**部分/条件**=仅部分接线、opt-in 或需运行证据；**需补齐**=已规划但未形成统一代码合同；**阻塞**=当前阶段门不允许后继动作；**延后**=当前路线不实施。
 
@@ -40,13 +40,13 @@
 | Render/delivery contract | C10 → C11 → C09 | 只渲染 committed snapshot；媒体、字幕、音频、时间基准、权利和 delivery hash 属于同一 revision | 冷重开工程、局部修改、再次导出；不变章节 hash 保持 |
 | Workbench observation/action | C03/C08/C09 → C12; C12 → C01/C08 | C12 是读模型；“启动/预热/重试/采用”均调用受控 Host 命令并显示真实回执，不能由前端伪造运行态 | 故障/等待/成功对用户可区分；状态、impact 和最终修订读回一致 |
 
-## 4 阻塞在架构中的实际位置 · 2026-12-15
+## 4 历史门记录 · 当前状态见项目总览与主计划
 
 阻塞是覆盖在节点/契约上的交付门，不是另一个产品微服务。总览从 `project-plan.json#current_blocker_register` 读取下列记录；点击 L0/L1/L2 节点可查看 observed、精确 gap、impact、owner、期望答复和 unblock event。NL-013 的 D-01…D-07 完整答案字段及成本见 [决策答复规格](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md)。
 
 | Blocker ID | 架构落点 | 已观察事实 | 精确阻塞内容 | 影响与解阻条件 |
 |---|---|---|---|---|
-| B-NL011 | C01/C03/C07/C09/C11 | 激活票离线自验 N-GATE 9/9、账本 5/5、既有回归39/39、冻结清单15/15；不等于阶段通过。 | 候选缺 MAIN 冻结及未参与者独审；A-2 要按最新 PREP 闭包重冻；真实 renderer `tool.version` 与执行期 H5 verdict consumer 证据缺失；readiness registry 仍有12项 OPEN。 | 当前不得运行 H5/Route B/PLAN/runtime freeze/EXECUTE/Host。须同包冻结/独审、补真实身份和 consumer 正负路径证据、逐项处置 OPEN；owner 与回执字段见总览详情和 [NL-011 激活回执](V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md)。 |
+| B-NL011 | C01/C03/C07/C09/C11 | 激活票离线自验 N-GATE 9/9、账本 5/5、既有回归39/39、冻结清单15/15；不等于阶段通过。 | 候选缺 MAIN 冻结及未参与者独审；A-2 要按最新 PREP 闭包重冻；真实 renderer `tool.version` 与执行期 H5 verdict consumer 证据缺失；readiness registry 仍有12项 OPEN。 | 当前不得运行 H5/Route B/PLAN/runtime freeze/EXECUTE/Host。须同包冻结/独审、补真实身份和 consumer 正负路径证据、逐项处置 OPEN；owner 与回执字段见总览详情和 [NL-011 激活回执](../../process/V2_NL011_RUNTIME_ACTIVATION_R1/V2_NL011_RUNTIME_ACTIVATION_RECEIPT_R1.md)。 |
 | B-NL013 | C03/C07/C08 | R2 MAIN 审计：S-02/S-03/S-05 FAIL，S-04 OPEN；8个 pyc 漏 SHA 清单，冻结时间晚于审计时钟。 | §5.2仅6/10成功节点可达而§10称10/10；H-END/H-STOP未分类；STOP_RECORD双 producer；16/16边无来源 guard；7 authority中5项缺stop edge且授权时间全 UNKNOWN；P分区重叠/漏分类/多失败出口。 | 禁止矩阵冻结/独审、NL-013后继计划、T-A2/Host写入。须逐项来源修订或有限有权裁决；缺证保留UNKNOWN；新候选完整验证S-01…S-09并正确封包后再复核。答案表见 [NL-013答复规格](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md)。 |
 | B-NL012 | C03/C04/C09/C10/C11/C12 | 六章恢复导出，暂计 102 组 | 复核独立性、来源与性能 | MAIN |
 | B-NL014 | C11/C12 | 验收包过期；`human_acceptance=false`。 | 缺同 revision 工程/视频/VTT/rights/冷重开/修改再导出证据与 Windows 操作说明。 | 用户当前不能做有效的集中功能验收；技术门稳定、包刷新并经未参与者复核后才交用户签收。 |
@@ -65,3 +65,7 @@ MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，�
 C03/C04 的 quality-materials/candidate.py 生成选段，quality/shot-options.py 输出只读备选。C05/C06 的 quality/author-scenes.mts 将揭示时点绑定到原声，经 ExplainerSceneCompiler 编译。C07/C08 通过 Host 与 ProjectCoordinator 采用到隔离副本。C09/C10 保存修订 4 及检查点，C11 NativeRenderer 恢复原任务，C12 由本地审片页核对两版。独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。
 
 [证据边界](../../execution/nl-012-long-film-performance/quality/README.md) · 集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。 本轮未开放 NL-013 写入。
+
+## 当前增量 · 2026-12-17
+
+C03/C04/C09 的接缝为 narration-candidate.ts → draqiva-narration.ts → 本地 Draqiva → narration-ledger.ts。C05/C06 的接缝为 motion/build.py 独立配方 → 受控编译适配（拟增）→ explainer-scene-compiler.ts。两条线在实音对齐后交给 C07，不改变 C08 唯一写入权。完整输入、回退和状态见 [增量架构](02_TARGET_ARCHITECTURE.md)。[总览](development-overview.html) 的组件详情从主计划关联依赖，窗口信息来自执行快照。

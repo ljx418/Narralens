@@ -109,3 +109,19 @@
 C03/C04 的 quality-materials/candidate.py 生成选段，quality/shot-options.py 输出只读备选。C05/C06 的 quality/author-scenes.mts 将揭示时点绑定到原声，经 ExplainerSceneCompiler 编译。C07/C08 通过 Host 与 ProjectCoordinator 采用到隔离副本。C09/C10 保存修订 4 及检查点，C11 NativeRenderer 恢复原任务，C12 由本地审片页核对两版。独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。
 
 [证据边界](../../execution/nl-012-long-film-performance/quality/README.md) · 集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。 本轮未开放 NL-013 写入。
+
+## 初验后目标架构 · 从一句旁白到可改镜头
+
+本次沿用 C01–C12。下面的“拟增”均为设计职责，源码基线为 205915cd。实测范围以 [验收计划](06_ACCEPTANCE_PLAN.md) 和主计划为准。
+
+| 边界与现有实现 | 拟增行为与交付物 | 失败与回退 |
+|---|---|---|
+| C01→C02→C03 · conversation-brief-import.ts、creative-service.ts、固定工作流 | 每章一个具体问题。逐意群绑定原话、主张、证据和不确定性。正文、朗读文本、读法意图分离，旁白与镜头共享稳定段落标识 | 缺来源回到假设或提问，不创造个人经历。改稿保留旧候选 |
+| C03→C04→C09 · src/host/media/narration-candidate.ts、draqiva-narration.ts、narration-ledger.ts | 统一发送与 narrationRequestDigest 的规范化输入。冻结音色、用途、朗读文本、格式、delivery 与服务版本。沿用既有账本关联请求摘要和返回 WAV 摘要 | 老记录默认摘要逐字节兼容。新读法独立候选。超时查原任务再恢复，禁止盲重发。认证失败只做模拟 |
+| C04 外部边界 · Draqiva app/api.py、app/text.py、app/tasks.py | 仅本地已授权音色。服务方返回任务 ID、版本、WAV、测量与失败原因。Narralens 选音后重算词句时点，字幕只取正文。细节见 [两端交接](DRAQIVA-VOICE-HANDOFF.md) | 无音高硬控承诺。无新音时沿用已批准原声验证布局，标未听评。禁止拿模拟音频作真回执 |
+| C03→C04→C06 · local-asset-registry.ts、quality/shot-options.py | 先按来源、授权、整镜时长和锁过滤，再比较语义、有效清晰度和邻镜重复。记录起止帧及选择原因，区分实证与示意 | 无整镜可用时保留原镜与缺口。不得把同类画面标成事件实拍 |
+| C05→C06 · narralens-explainer/motion、datamagic-ranked-recipe.ts、explainer-scene-compiler.ts | 作者层八图仅独立候选。按解释目标先接描线与单位图，再按需要接排名、变形、气泡、流图、玫瑰、蜂群。以受控配方读取数据摘要、分母、单位、时间、事件及揭示点，保留可编辑层。其余比较继续走 DataMagic 或 ztd | 已有合同不能承载的行为先在独立副本验证，扩展前补旧版回读。禁止导入任意脚本、模拟数值或生成图中的事实标签 |
+| C06→C07→C08→C09/C10 · native-draft-assembler.ts、prepared-draft-verifier.ts、project-coordinator.ts | 每镜核对场景、权利、锁、基线和影响区间。只采用选定候选，复用 revision、journal、OpenFilm | 过期基线、受限操作或锁冲突拒绝写入。其他候选与读回可继续 |
+| C10→C11→C12 · native-renderer.ts、M5Panel.tsx | 从提交快照出片。对照页绑定媒体、字幕、来源、版本，反馈精确到帧 | 重开读回同版。服务重启后续原检查点。禁止用另一个项目的重导替代同一版本证明 |
+
+**变化传播**　改读法时，先对齐所选实音，再更新受影响段落、字幕、镜头长度与图解揭示点，检查后续绝对帧偏移。改标签或强调色只重编相应图层并检查相邻转场，音频摘要应不变。换素材重算裁切、时长和权利。改事实重核关联文稿、读音和图表。保持唯一 OpenFilm 时间线，词界是输入证据，非额外播放时钟。局部预览与正式整片再导出分别留证。

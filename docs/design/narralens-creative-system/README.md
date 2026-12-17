@@ -1,10 +1,14 @@
-> 2026-12-16 执行口径以 [现行计划](../../process/project-plan.json) 和 [分工机制](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 为准。以下旧排期、派发和待裁决描述仅供追溯。MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。
+> 2026-12-17 · 六章功能初验已通过，创作质量迭代已批准。执行顺序见 [主计划](../../process/project-plan.json)，职责见 [分工机制](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)。旧票仅作历史证据，NL-013 受限写入与 NL-014 集中验收单独核对。
 
 # Narralens 创作系统顶层设计资产包
 
 **状态：** 用户已批准以 `docs/review-drafts/nl-creative-top-level-design-alignment/review.html` 的五项推荐选择为统一设计方向；本资产包将该方向展开为可追踪的 PRD、架构、体验、视觉、实施、验收与 Agent 规则。它定义未来开发基线，不替代当前 NL 阶段状态与既有技术门，也不自动授权未批准的 Host 写入、下载、GPU、H5、付费或用户验收。
 
-**设计版本：** `NARRALENS-DESIGN-2026-12-13-R1`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-014`，不新增并行编号序列。
+**设计版本：** `NARRALENS-DESIGN-2026-12-17-R2`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-014`，不新增并行编号序列。
+
+## 初验后的启动入口
+
+六章修订 4 功能初验通过。按 [启动 Goal](../../process/06_NEXT_GOAL.md) 做同段质量对照。[声音接力](DRAQIVA-VOICE-HANDOFF.md) 与 [风格复用](VISUAL-STYLE-REUSE.md) 并行。总览按 C04 与 C05/C06 展示实际缺口。
 
 ## 本包文件
 
@@ -44,7 +48,7 @@
 - NL-010 技术关闭不重开。封面画面质量进入集中验收质量项；未有新的授权票前不执行封面重制。
 - Agent 完成日常低价值制作与核验；用户集中审查完整视频、封面及少量代表性片段，不能由 Agent 代签审美或最终人工验收。
 
-## 当前基线快照（2026-12-15）
+## 历史基线快照（2026-12-15）
 
 以 `project-plan.json` 当前任务条目及 `00_CURRENT_STATE.json` 为准：NL-001…003 已有个人 V1 链路证据；NL-004 为 `ACCEPTED_WITH_NOTES`、视觉提升仍计划中；NL-005…009 已记录用户/技术有意见接受；NL-010 技术关闭且人验延期；NL-011 激活票已离线交付但 readiness OPEN、H5 NO-GO；NL-012 47/103且性能未运行；NL-013 全矩阵 R2 NOT_PASS；NL-014 验收包过期、`human_acceptance=false`。逐项缺口与期望答复见 [NL-013阻塞决策包](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md)。更多精确证据见 [05 实施路线](05_IMPLEMENTATION_ROADMAP.md)。
 

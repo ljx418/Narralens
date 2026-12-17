@@ -1,5 +1,5 @@
 const root = document.querySelector('#architecture');
-const {scenes, context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+const {voice, gaps, scenes, context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
 const svg = root.querySelector('#map-base svg');
 const view = root.querySelector('#map-local');
 const detail = root.querySelector('#map-detail');
@@ -10,8 +10,8 @@ const ns = 'http://www.w3.org/2000/svg';
 const scope = {creator:['C02','C12'],entry:['C01','C02'],host:['C03','C07','C08'],creative:['C02','C03','C06'],providers:['C04'],skilllib:['C05','C06'],compiler:['C05','C06','C07'],coordinator:['C07','C08','C09','C10'],stores:['C03','C09'],openfilm:['C08','C10'],renderer:['C09','C10','C11'],workbench:['C03','C11','C12']};
 const dependencies = [
   ['C01','C02','工具请求 / Brief',true],['C02','C03','校验后的 Brief',true],
-  ['C03','C04','素材任务',true],['C03','C05','解释意图',true],['C04','C06','候选素材',true],
-  ['C05','C06','视觉配方',true],['C06','C07','候选工程',true],['C07','C08','采用检查'],
+  ['C03','C04','素材与读法',true],['C03','C05','解释意图',true],['C04','C06','候选素材',true],
+  ['C04','C09','合成回执',true],['C05','C06','视觉配方',true],['C06','C07','候选工程',true],['C07','C08','采用检查'],
   ['C08','C09','修订 / 快照'],['C08','C10','受控工程写入',true],['C10','C11','已提交快照',true],
   ['C11','C12','媒体 / 交付证据',true],['C09','C12','工作台读回',true]
 ];
@@ -21,11 +21,13 @@ for (const stage of stages) {
   stage.anchors = [...new Set([...stage.anchors, ...planned.flatMap(item => item.anchors)])];
 }
 const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
+document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.status+' · '+voice.message;
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
-  {name:'A',anchors:assignments('A'),state:'本轮由 MAIN 兼任',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'B',anchors:['C03','C04'],state:'material 已交付',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
-  {name:'独审',anchors:assignments('独审'),state:'trial_review 已结束，仅 PRD 与机位',text:'未参与实施者核对交付、反例与未运行项。'},
+  {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
+  {name:'A',anchors:assignments('A'),state:'启动后默认由 MAIN 兼任',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'B',anchors:['C03','C04'],state:'计划席 · 未派发',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'独审',anchors:assignments('独审'),state:'待冻结 · 未派发',text:'未参与实施者核对交付、反例与未运行项。'},
   {name:'创作者',anchors:['C02','C12'],state:'六章初验通过',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';
@@ -101,21 +103,26 @@ function matching(items, ids) {
 function badges(group, x, y, ids, overview = false) {
   const blocked = matching(blockers, ids).filter(item => item.status !== 'TRIAL_BOUND / R6_SCOPE_ONLY');
   const owners = matching(roles, ids).filter(role => role.name !== 'MAIN');
+  const pending=matching(gaps,ids);
   const activeStage = stages.find(stage => stage.id === select.value);
   const changes = matching(activeStage ? [activeStage] : stages, ids);
   const entries = [
-    [blocked.length ? [...new Set(blocked.map(item => item.id.replace(/^B-NL/,'')))].join('/') + ' 待核' : '无登记阻塞', 'block'],
+    [blocked.length ? [...new Set(blocked.map(item => item.id.replace(/^B-NL/,'')))].join('/') + ' 待核' : pending.length ? '联调待核' : '无登记阻塞', 'block'],
     [activeStage ? (changes.length ? activeStage.id + ' 涉及' : '阶段无变更') : changes.length + ' 阶段涉及', 'stage'],
     [['MAIN', ...owners.map(role => role.name)].join(' / '), 'role']
   ];
-  if (overview && !blocked.length) entries.shift();
+  if (overview && !blocked.length && !pending.length) entries.shift();
   const overlay = svgElement('g', {'class':'map-badges','aria-hidden':'true'}, group);
   entries.forEach(([label, kind], index) => {
-    const bx = x + (overview ? (kind === 'stage' && blocked.length ? 100 : 0) : index % 2 * 76);
+    const bx = x + (overview ? (kind === 'stage' && (blocked.length || pending.length) ? 100 : 0) : index % 2 * 76);
     const by = y + (overview ? (kind === 'role' ? 20 : 0) : Math.floor(index / 2) * 17);
     const width = overview ? (kind === 'role' ? 196 : kind === 'stage' ? 99 : 94) : index === 2 ? 149 : 74;
     svgElement('rect', {x:bx,y:by,width,height:15,rx:4,class:'badge-' + kind}, overlay);
-    svgElement('text', {x:bx+5,y:by+11}, overlay, label);
+    const caption = svgElement('text', {x:bx+5,y:by+11}, overlay, label);
+    if (caption.getComputedTextLength()>width-9) {
+      caption.setAttribute('textLength',width-9);
+      caption.setAttribute('lengthAdjust','spacingAndGlyphs');
+    }
   });
 }
 
@@ -130,6 +137,17 @@ function inspect(label, ids, current) {
     const parent = scope[domain].includes(current) ? domain : Object.keys(scope).find(key => scope[key].includes(current));
     navigate(parent,current);
   });
+  if (ids.includes(voice.component)) {
+    html('h4','C04 · Draqiva 主干',detail);
+    html('p',voice.status+' · '+voice.message,detail);
+    html('p','预计回交文件 · '+voice.handoff,detail);
+    html('a','查看试读与回交规格',detail).href='DRAQIVA-VOICE-HANDOFF.md';
+  }
+  for (const gap of matching(gaps,ids)) {
+    html('h4',gap.name+' · '+gap.anchors.join(' / '),detail);
+    html('p',gap.gap,detail);
+    html('p',gap.action,detail).className='delta';
+  }
   if (component) {
     const item = modules[component];
     html('p', item.sublabel + ' ｜ ' + item.tag, detail);
@@ -162,12 +180,13 @@ function inspect(label, ids, current) {
     const row = html('details','',detail);
     html('summary',item.name + ' · ' + item.owner,row);
     html('p',item.stages.join(' / ') + ' ｜ ' + item.components,row);
+    html('p',item.wave+' · '+item.progress,row);
     html('p',item.scope,row);
     html('p','验收 · ' + item.exit,row);
   }
   html('h4','阻塞位置与使用限制',detail);
   const affected = matching(blockers,ids);
-  if (!affected.length) html('p','本节点没有登记中的阻塞。',detail);
+  if (!affected.length) html('p','本节点无额外阶段阻塞。',detail);
   for (const item of affected) {
     const line = html('p','',detail);
     const link = html('a',item.id + ' · ' + item.title,line);

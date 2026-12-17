@@ -73,13 +73,18 @@ def generate(page):
     for work in plan["remaining_work_packages"]:
         if set(work["stages"]) - tasks.keys() or set(work["components"].split()) - modules.keys():
             raise ValueError("工作包阶段或组件不存在 " + work["name"])
-        work = {**work, "name": work["name"] + " · " + " / ".join(work["stages"])}
+        work = {**work, "name": work["wave"] + " · " + work["name"] + " · " + " / ".join(work["stages"])}
         work["scope"] = work["progress"] + " " + work["scope"]
         cells = "".join(f"<td>{escape(work[key])}</td>" for key in ("name", "components", "scope", "owner", "exit"))
         rows.append(f"<tr>{cells}</tr>")
     page = page.split(start)[0] + start + "\n".join(rows) + end + page.split(end)[1]
     scenes = read(REPO / "docs/execution/nl-012-long-film-performance/quality/receipt.json")["scenes"]
-    data = json.dumps({"scenes":scenes,"context":context,"modules":modules,"stages":stages,
+    # The external owner is a boundary of C04, not an additional local service.
+    voice = checkpoint["voice_dispatch"]
+    gaps = plan["quality_dependencies"]
+    if voice["component"] not in modules or any(not set(g["anchors"]) <= modules.keys() for g in gaps):
+        raise ValueError("联调任务须定位至现有部件")
+    data = json.dumps({"voice":voice,"gaps":gaps,"scenes":scenes,"context":context,"modules":modules,"stages":stages,
                        "work":plan["remaining_work_packages"],
                        "blockers":plan.get("current_blocker_register",[]),
                        "stamp":checkpoint["updated_at"] + " · 计划 " + plan["updated_at"]}, ensure_ascii=False).replace("<", "\\u003c")

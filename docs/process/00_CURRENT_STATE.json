@@ -1,20 +1,20 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V2_FUNCTIONAL_TRIAL_FIRST",
+  "phase": "V2_CREATIVE_QUALITY",
   "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+  "current_task": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
   "canonical_plan": "docs/process/project-plan.json",
-  "current_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
+  "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
   "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
   "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens",
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "先做同稿双读法与两类真实数据动效的语义同步，保留原片。新题验证授权、局改与整片。",
+  "next_gate": "完成同段可回退对照与第二句复验。实音待回执，素材与图解独立推进。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,7 +76,7 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V2_FUNCTIONAL_TRIAL_PASSED_QUALITY_OPEN",
-  "current_work_package": "创作质量持续迭代",
+  "current_work_package": "口播与图解同段联调",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_review": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+  "current_work": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-17T09:20:26+08:00",
-  "current_turn_scope": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+  "updated_at": "2026-12-17T11:05:40+08:00",
+  "current_turn_scope": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -298,12 +298,12 @@
   },
   "overview_delivery": {
     "view": "docs/design/narralens-creative-system/development-overview.html#visual-lab",
-    "scope": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。"
+    "scope": "同段联调、Draqiva 投递回执与三处依赖映射到组件。"
   },
   "next_run": {
     "executor": "Codex",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "先做同稿双读法与两类真实数据动效的语义同步，保留原片。新题验证授权、局改与整片。",
+    "status": "方案已批准，按 06_NEXT_GOAL.md 启动 Codex 实施。",
     "review": "非阻塞项集中决策，未运行不记通过"
   },
   "previous_trial_dispatch": {
@@ -880,7 +880,7 @@
   "current_authoring_dispatch": {
     "active": false,
     "executor": "Codex MAIN",
-    "observation": "Codex MAIN 实施八图，stylescan 与 voicecheck 分别完成视觉和声音研究，均已结束。"
+    "observation": "Narralens 方案已更新，开发待启动。声音跨项目进度见 voice_dispatch。"
   },
   "current_task_receipt": {
     "owner": "MAIN",
@@ -894,5 +894,16 @@
     "outcome": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。",
     "evidence": "docs/execution/nl-012-long-film-performance/quality/receipt.json",
     "windows": "C:\\Users\\Administrator\\Downloads\\Narralens-Quality-1216\\集中审片.html"
+  },
+  "voice_dispatch": {
+    "stage": "NL-004",
+    "component": "C04",
+    "owner": "Draqiva 主干 Codex",
+    "workspace": "4e47be37-61bf-4c27-bbe9-62eb0d1426b0",
+    "terminal": "term_fd1181b1-f1e4-4828-914b-737fe92b65e5",
+    "message": "msg_397566224053",
+    "status": "已投递，待接单回执",
+    "handoff": "Draqiva/docs/narralens-voice/HANDOFF.md",
+    "observed_at": "2026-12-17T11:05:40+08:00"
   }
 }

@@ -5,3 +5,9 @@
 先核对实际工作树及未提交差异，保护用户改动。保留原有写入白名单、资源限制和验证合同。正式工程只经 ProjectCoordinator 写入，复用 OpenFilm 与 NativeRenderer。待审材料给出 Windows 路径。
 
 [开发总览](development-overview.html) · [验证要求](../../process/04_VALIDATION_AND_HANDOFF_SPEC.md) · [资源预算](../../process/15_RESOURCE_BUDGET_SPEC.md)
+
+## 初验后协作入口
+
+[唯一执行分工](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) · [声音交接](DRAQIVA-VOICE-HANDOFF.md) · [跨项目投递状态](../../process/00_CURRENT_STATE.json) · [按组件查看工作位置](development-overview.html#architecture)
+
+点“旁白联调”，双击服务节点查看 C04。计划责任、实际接单和人工听评分开显示。Narralens 只管理本侧实施席；Draqiva 主干自主调度服务端，不改变其唱声计划。
