@@ -1,5 +1,9 @@
 # 09 · 组件模块、阻塞落点与 Agent 实施映射
 
+## 当前执行范围 · V3
+
+以《中美长期国力竞争》六章修订 4 为对照，完成 NL-013 逐章精修及 NL-014 整片验收。短样仅供内部校准。下方 V4 为已批准的后续设计，NL-014 关闭前不启动。见 [执行次序](05_IMPLEMENTATION_ROADMAP.md)。
+
 ## V4 目标增量
 
 沿用 C01–C12。新增的上游桥接、片段证据、选段提案与混音映射位于原组件内部。参见 [模块合同](OPENMONTAGE.md) 与 [NL 对应表](05_IMPLEMENTATION_ROADMAP.md)。原有代码快照仅证明基线，不表示已运行新路径。
@@ -68,7 +72,7 @@ MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，�
 
 C03/C04 的 quality-materials/candidate.py 生成选段，quality/shot-options.py 输出只读备选。C05/C06 的 quality/author-scenes.mts 将揭示时点绑定到原声，经 ExplainerSceneCompiler 编译。C07/C08 通过 Host 与 ProjectCoordinator 采用到隔离副本。C09/C10 保存修订 4 及检查点，C11 NativeRenderer 恢复原任务，C12 由本地审片页核对两版。独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。
 
-[证据边界](../../execution/nl-012-long-film-performance/quality/README.md) · 集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。 本轮未开放 NL-013 写入。
+[证据边界](../../execution/nl-012-long-film-performance/quality/README.md) · 逐章对照修订 4，在 NL-014 合并反馈。授权新题独立补证。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。 本轮未开放 NL-013 写入。
 
 ## 当前增量 · 2026-12-17
 

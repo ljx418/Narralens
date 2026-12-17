@@ -21,7 +21,7 @@ for (const stage of stages) {
   stage.anchors = [...new Set([...stage.anchors, ...planned.flatMap(item => item.anchors)])];
 }
 const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
-document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.status+' · '+voice.message;
+document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.status;
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
   {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
@@ -37,13 +37,13 @@ let lastComponent = '';
 let lastDomain = '';
 
 const deltas = {
- creator:['reuse','保留用户原话和未决问题','新对话验证立场、语气和选题迁移'],
- entry:['reuse','Brief 导入与工具发现','V4 业务 Skill 接收原料目录与意图，读回前次运行'],
+ creator:['reuse','保留用户原话和未决问题','先审六章精修整片，新题验证单列'],
+ entry:['reuse','Brief 导入与工具发现','V3 保留原话与来源。V4 再接素材目录和跨端续剪。'],
  host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
- creative:['upgrade','已有任务与候选方案','V4 复用 OpenMontage 选段和分镜，将原话、转折与素材证据绑定'],
+ creative:['upgrade','已有任务与候选方案','V3 按章节修订原话与选镜依据。V4 再接 OpenMontage 选段。'],
  providers:['fix','低清曝光 18.68%，分段读法尚未接通','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
  skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','按解释意图选择数据、机制、概念或实景，实数合编、字号与读图时间'],
- compiler:['upgrade','已按原声时间编译至独立工程修订 4','V4 采用非零源入点与独立原声，换音后同步字幕与图解'],
+ compiler:['upgrade','已按原声时间编译至独立工程修订 4','V3 按声音校准字幕与图解。V4 再接非零入点与独立原声。'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
@@ -68,10 +68,10 @@ function focusRoute(value){
 }
 focusRoute('');
 for(const el of root.querySelectorAll('[data-route]')) el.onclick=()=>{
-  select.value='';
+  select.value=el.dataset.stage || '';
   navigate('');
   focusRoute(el.dataset.route);
-  if(route.length) svg.querySelector('[data-node-id="'+route[0]+'"]').onclick();
+  if(route.length && !el.dataset.stage) svg.querySelector('[data-node-id="'+route[0]+'"]').onclick();
 };
 
 function html(tag, value, parent) {
@@ -103,7 +103,7 @@ function matching(items, ids) {
 function badges(group, x, y, ids, overview = false) {
   const blocked = matching(blockers, ids).filter(item => item.status !== 'TRIAL_BOUND / R6_SCOPE_ONLY');
   const owners = matching(roles, ids).filter(role => role.name !== 'MAIN');
-  const pending=matching(gaps,ids);
+  const pending=matching(gaps,ids).filter(g=>g.name.startsWith('NL-0') ? select.value>='NL-015' : select.value<'NL-015');
   const activeStage = stages.find(stage => stage.id === select.value);
   const changes = matching(activeStage ? [activeStage] : stages, ids);
   const entries = [
@@ -137,9 +137,13 @@ function inspect(label, ids, current) {
     const parent = scope[domain].includes(current) ? domain : Object.keys(scope).find(key => scope[key].includes(current));
     navigate(parent,current);
   });
+  if (select.value === 'NL-013' || select.value === 'NL-014') {
+    html('h4',select.value==='NL-013'?'V3 · 精修当前六章':'V3 · 整片签收',detail);
+    html('a','逐章时间码与验收重点',detail).href='#chapters';
+  }
   if (select.value >= 'NL-015') {
     const stage=stages.find(t=>t.id===select.value);
-    html('h4',stage.id+' · '+stage.change,detail);
+    html('h4','后续设计 · 等待 NL-014 关闭',detail);
     html('p','V4 目标 · '+stage.status+' · '+stage.anchors.join(' / '),detail);
     html('a','OpenMontage 上游与组件合同',detail).href='OPENMONTAGE.md';
   }
@@ -150,6 +154,7 @@ function inspect(label, ids, current) {
     html('a','查看试读与回交规格',detail).href='DRAQIVA-VOICE-HANDOFF.md';
   }
   for (const gap of matching(gaps,ids)) {
+    if (gap.name.startsWith('NL-0') !== (select.value>='NL-015')) continue;
     html('h4',gap.name+' · '+gap.anchors.join(' / '),detail);
     html('p',gap.gap,detail);
     html('p',gap.action,detail).className='delta';
@@ -179,8 +184,8 @@ function inspect(label, ids, current) {
     const demo=html('a','对照四类图解设计 ↓',detail);
     demo.href='#visual-lab';
   }
-  html('h4','计划与出门条件',detail);
-  const related = matching(packages,ids).filter(item => !select.value || item.stages.includes(select.value));
+  html('h4',select.value ? '计划与出门条件' : '当前实施 · V3',detail);
+  const related = matching(packages,ids).filter(item => select.value ? item.stages.includes(select.value) : !item.wave.startsWith('V4'));
   if (!related.length) html('p','此筛选下无计划改动。',detail);
   for (const item of related) {
     const row = html('details','',detail);
@@ -355,9 +360,15 @@ function restore() {
   selected = '';
   render();
   if (location.hash.startsWith('#map?')) root.scrollIntoView();
+  const anchor=document.getElementById(location.hash.slice(1));
+  if(anchor?.tagName==='DETAILS') anchor.open=true;
 }
 
-for (const stage of stages) html('option',stage.id + ' · ' + stage.change,select).value = stage.id;
+for (const filter of document.querySelectorAll('[data-package]')) filter.onclick=()=>{
+  for(const b of document.querySelectorAll('[data-package]')) b.setAttribute('aria-pressed',String(b===filter));
+  for(const row of document.querySelectorAll('[data-wave]')) row.hidden=row.dataset.wave!==filter.dataset.package;
+};
+for (const stage of stages) html('option' ,stage.id + ' · ' + stage.change,select).value = stage.id;
 select.addEventListener('change',() => navigate(domain,component));
 window.addEventListener('popstate',restore);
 window.addEventListener('hashchange',restore);

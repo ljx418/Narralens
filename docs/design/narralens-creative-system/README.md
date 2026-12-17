@@ -6,13 +6,13 @@
 
 **设计版本：** `NARRALENS-DESIGN-2026-12-17-R3`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-021`，不新增并行编号序列。
 
-## V4 · OpenMontage 素材驱动自动剪辑
+## 当前 · V3 六章精修与集中验收
+
+六章修订 4 功能初验通过。按 [启动 Goal](../../process/06_NEXT_GOAL.md) 做六章精修并集中验收，NL-014 关闭前不进入 V4。[声音接力](DRAQIVA-VOICE-HANDOFF.md) 与 [风格复用](VISUAL-STYLE-REUSE.md) 并行。总览按 C04 与 C05/C06 展示实际缺口。
+
+## 待 NL-014 关闭 · V4 · OpenMontage 素材驱动自动剪辑
 
 [代码复用与组件契约](OPENMONTAGE.md) · [业务操作 Skill](../../../skills/narralens/SKILL.md) · [NL-015 至 NL-021](05_IMPLEMENTATION_ROADMAP.md)。仅完成规划与清单读取。
-
-## 初验后的启动入口
-
-六章修订 4 功能初验通过。按 [启动 Goal](../../process/06_NEXT_GOAL.md) 做同段质量对照。[声音接力](DRAQIVA-VOICE-HANDOFF.md) 与 [风格复用](VISUAL-STYLE-REUSE.md) 并行。总览按 C04 与 C05/C06 展示实际缺口。
 
 ## 本包文件
 

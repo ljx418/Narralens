@@ -64,6 +64,29 @@ def generate(page):
     extra = [t for t in tasks.values() if t["version"] == "V4"]
     if list(tasks) != [f"NL-{i:03}" for i in range(1, plan["task_count"]+1)] or len(stages)+len(extra)!=len(tasks):
         raise ValueError("路线阶段编号或映射不完整")
+    if tasks["NL-015"]["dependencies"] != ["NL-014"] or plan["current_release"] != "V3" or checkpoint["current_stage"] != plan["current_stage"]:
+        raise ValueError("切换阶段前请核对 NL-014 的实际签收与页面阶段说明")
+    if len(plan["chapter_review"]) != 6 or len(plan["impact_rows"]) != 5:
+        raise ValueError("六章或架构影响缺项")
+    def region(page, name, body):
+        left, right = f"<!-- {name}:START -->", f"<!-- {name}:END -->"
+        if page.count(left)!=1 or page.count(right)!=1:
+            raise ValueError(name)
+        return page.split(left)[0]+left+body+right+page.split(right)[1]
+    chapters = []
+    for i, row in enumerate(plan["chapter_review"],1):
+        title, times, script, visual = map(escape,row)
+        chapters.append(f'<tr><td><b>0{i}　{title}</b><br><a href="#visual-lab">{times}</a></td><td>{script}</td><td>{visual}</td></tr>')
+    page=region(page,"CHAPTERS","\n".join(chapters))
+    impacts=[]
+    for ids, title, now, later, n, domain, part in plan["impact_rows"]:
+        if domain not in context or part not in modules or "NL-"+n not in tasks:
+            raise ValueError(part)
+        link = f'#map?module={domain}&amp;part={part}&amp;stage=NL-'
+        active = "014" if part=="C01" else "013"
+        impacts.append(f'<tr><td><b>{escape(title)}</b><br>{ids}</td><td><a href="{link}{active}">{escape(now)} ↗</a></td><td><a href="{link}{n}">{escape(later)} ↗</a></td></tr>')
+    page=region(page,"IMPACTS","\n".join(impacts))
+    page=region(page,"EXIT",escape(plan["next_gate"]))
     cards = []
     for item in extra:
         key = item["id"]
@@ -72,7 +95,7 @@ def generate(page):
         if not linked or not set(anchors) <= modules.keys() or linked[0]["components"] != item["components"]:
             raise ValueError(key + " 部件或执行包不匹配")
         stages.append(dict(id=key,status=item["status"],anchors=anchors,change=item["title"]))
-        status = "规划中" if item["status"] == "PLANNED" else escape(item["status"])
+        status = "规划中" if item["status"] == "PLANNED" else "待 NL-014 签收" if item["status"]=="DEFERRED_UNTIL_NL014" else escape(item["status"])
         cards.append(f'<tr data-version="V4"><td><a href="#map?stage={key}">{key}</a><br>V4</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
     page = page.split("<!-- V4:START -->")[0]+"<!-- V4:START -->"+"\n".join(cards)+"<!-- V4:END -->"+page.split("<!-- V4:END -->")[1]
     # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.
@@ -90,7 +113,8 @@ def generate(page):
         work = {**work, "name": work["wave"] + " · " + work["name"] + " · " + " / ".join(work["stages"])}
         work["scope"] = work["progress"] + " " + work["scope"]
         cells = "".join(f"<td>{escape(work[key])}</td>" for key in ("name", "components", "scope", "owner", "exit"))
-        rows.append(f"<tr>{cells}</tr>")
+        version = "V4" if work["wave"].startswith("V4") else "V3"
+        rows.append(f'<tr data-wave="{version}"'+(' hidden' if version=="V4" else '')+'>'+cells+'</tr>')
     page = page.split(start)[0] + start + "\n".join(rows) + end + page.split(end)[1]
     scenes = read(REPO / "docs/execution/nl-012-long-film-performance/quality/receipt.json")["scenes"]
     # The external owner is a boundary of C04, not an additional local service.

@@ -1,11 +1,11 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V2_CREATIVE_QUALITY",
+  "phase": "V3_SIX_CHAPTER_REFINEMENT",
   "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
+  "current_task": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "NL-004/005 交付 45–90 秒同段对照后转 NL-015。缺实音标未运行，不阻塞隔离验证。",
+  "next_gate": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,8 +75,8 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V2_FUNCTIONAL_TRIAL_PASSED_QUALITY_OPEN",
-  "current_work_package": "口播与图解同段联调",
+  "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
+  "current_work_package": "V3 · 六章逐章精修与全片交付",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_review": "六章初验通过，八图为 48 秒独立模拟样片。Draqiva 已接单，两项异常探针失败，未实读。V4 仅规划和清单加载。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
+  "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-17T11:32:33+08:00",
-  "current_turn_scope": "V4 素材驱动自动剪辑设计，未派发运行",
+  "updated_at": "2026-12-17T11:52:21+08:00",
+  "current_turn_scope": "已批准设计并调整顺序，尚未产出精修新版",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -298,12 +298,12 @@
   },
   "overview_delivery": {
     "view": "docs/design/narralens-creative-system/development-overview.html#architecture",
-    "scope": "同段对照、Draqiva 实际回执及 V4 七项设计映射"
+    "scope": "六章修订 4 基线、V3 精修、NL-014 交接条件和 V4 架构预览"
   },
   "next_run": {
     "executor": "Codex",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "方案已批准，按 06_NEXT_GOAL.md 启动 Codex 实施。",
+    "status": "仅执行 V3。NL-014 未签收，禁止提前启动 V4。",
     "review": "非阻塞项集中决策，未运行不记通过"
   },
   "previous_trial_dispatch": {
