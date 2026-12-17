@@ -1,0 +1,16 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {NativeRenderer} from '../../../src/host/render/native-renderer.ts';
+import {verifyRenderPin} from '../../../src/host/render/upstream-pin.ts';
+const root=resolve(process.argv[2]),vendor=resolve('vendor/openfilm');
+const d=JSON.parse(readFileSync(join(root,'draft.json'),'utf8'));
+assert.equal(d.root,join(root,'source'));assert.equal(d.frame_count,39095);
+for(const f of d.files)assert.equal(createHash('sha256').update(readFileSync(join(d.root,f.relative_path))).digest('hex'),f.sha256);
+assert((await verifyRenderPin(vendor)).ok);
+const stage=join(root,process.argv[3]||'first');assert.equal(resolve(stage,'..'),root);
+mkdirSync(stage,{mode:0o700});
+const engine=new NativeRenderer({upstream_root:vendor,checkpoint_root:join(root+'-segments'),checkpoint_segment_frames:1200,on_stderr:s=>process.stderr.write(s)});
+const result=await engine.render({project_root:d.root,native_entry:'film.html',frame_count:d.frame_count,out_path:join(stage,'review.mp4'),staging_root:root,upstream_root:vendor,width:1920,height:1080,fps:30,timeout_ms:18000000,signal:undefined});
+writeFileSync(join(stage,'render.json'),JSON.stringify(result,null,2));
