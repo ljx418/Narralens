@@ -1042,7 +1042,7 @@
       ],
       "components": "C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
       "owner": "MAIN / A",
-      "progress": "修订 4 为初验基线，精修版未导出。",
+      "progress": "原声试排已导出，离线独审通过。五处转场、14 处图解已抽查。待换镜、补录与通看。",
       "scope": "按六章逐句核对观点、镜头、图解和声画。复用合格段，变更处重新校时，通看五处章间过渡。",
       "exit": "完整可播放新版本、逐章差异及保留理由、字幕与素材清单、问题时间码。不得以短样或模拟图替交。"
     },
@@ -1260,9 +1260,9 @@
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
-  "current_turn_scope": "精修候选已组装，等待原生渲染核验，未正式采用",
-  "updated_at": "2026-12-17T12:37:41+08:00",
-  "current_review": "六章候选完成 454 条字幕排版与离线改色、撤销、重开核对。整片仍待导出核验。D-01…07 已提出来源修订，未通过整矩阵独审。未实读，V4 未启动。",
+  "current_turn_scope": "六章原声候选已导出并独审，未正式采用",
+  "updated_at": "2026-12-17T16:17:00+08:00",
+  "current_review": "六章 70e07279 离线审片包独审通过，117 项摘要通过。原声试排、454 条字幕、14 处图解。重导音轨一致，视频有 3 帧 SSIM 低于 0.99。受限矩阵未放行，NL-014 未签收，V4 未启动。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1521,14 +1521,17 @@
     "evidence": "docs/execution/nl-013-six-chapter/README.md",
     "adopted": false,
     "voice": "revision_4",
-    "next": "核验原生导出、转场、素材复用及冷重开，按 06 补齐原范围证据。",
+    "next": "换掉第三章末教室及两处回跳，取得实读后校时。并行修订矩阵来源，按 06 补正式操作与原范围证据。",
     "cues": 454,
     "layout_overflow": 0,
     "windows_source_files": 105,
     "windows_source": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-70e07279",
-    "status": "SOURCE_CHECKED_AWAITING_FULL_OUTPUT",
+    "status": "OFFLINE_REVIEW_ONLY",
     "offline_color_reopen_undo": "SOURCE_ONLY_VERIFIED",
     "source_revision": "docs/process/NL013_SOURCE_REVISION.md",
-    "minimum_verified_checkpoint_frames": 3600
+    "minimum_verified_checkpoint_frames": 39095,
+    "media_sha256": "89064b4154ab02664c5f0f6085d257729b877fa84bcf4df87c6c772ce22f52c2",
+    "review_index": "六章审片.html",
+    "independent_review": "OFFLINE_PACKAGE_ONLY_117_PASS"
   }
 }

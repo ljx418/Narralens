@@ -1,0 +1,90 @@
+"""Offline review index for ONE source-checked candidate, never a formal delivery receipt."""
+from pathlib import Path
+import json,sys,html,hashlib,shutil
+from collections import defaultdict
+root,dest=map(Path,sys.argv[1:3])
+def read(name):return json.loads((dest/name).read_text())
+def sha(p):
+ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def timecode(t):return f'{t//1800:02}:{t//30%60:02}'
+def jump(t,name):return f'<button data-frame="{t}"><time>{timecode(t)}</time>{html.escape(name)}</button>'
+draft=json.loads((root/'draft.json').read_text())
+j=read('comparison.json')
+assert j['digest']==draft['plan_digest']==read('changes.json')['candidate']
+for f in draft['files']:assert sha(dest/'OpenFilm'/f['relative_path'])==f['sha256']
+original=read('原版交付.json')
+assert sha(dest.parent/'Narralens-Quality-1216/六章图解.mp4')==original['artifact_ref']['sha256']
+out=root/'full'
+ready=(out/'video.sha256').exists()
+if ready:
+ digest=(out/'video.sha256').read_text().split()[0]
+ assert sha(out/'review.mp4')==digest
+ film=dest/'六章精修试排.mp4'
+ if not film.exists():
+  temp=film.with_suffix('.partial')
+  shutil.copyfile(out/'review.mp4',temp)
+  assert sha(temp)==digest
+  temp.rename(film)
+ assert sha(film)==digest
+else:
+ assert not (dest/'六章精修试排.mp4').exists()
+chapters=json.loads(Path('docs/process/project-plan.json').read_text())['chapter_review']
+holds=read('figures.json')['holds']
+names=['全球制造业增加值','出货量与技术','交付与维护','总工时与产出','四国年龄结构','老年抚养比','生产率情景','效率与工资','装备的长期支出','历史比较','资源退出','纠错渠道','冲击幅度','风险联动']
+times=[0]+j['transitions']+[j['frame_count']]
+assert len(holds)==len(names)==14 and len(chapters)==6
+body=''
+prior=defaultdict(list)
+for i,(title,_,focus,visual) in enumerate(chapters):
+ a,b=times[i:i+2]
+ slices=[u for u in j['usage'] if a<=u['start']<b]
+ low=[u for u in slices if u['height']<1080]
+ total=sum(u['length'] for u in low)
+ body+=f'<section><h2>{jump(a,title)}</h2><p>{html.escape(focus+visual)}</p>'
+ if i:body+=jump(a-90,'从章间过渡前 3 秒播放')
+ for frame,issue in [(19856,"教室镜头与就业养老关联较弱"),(24816,"蔬菜特写短间隔重复"),(30302,"会场镜头短间隔重复")]:
+  if a<=frame<b:body+=jump(frame-180,"从问题前 6 秒看 · "+issue)
+ for label,h in zip(names,holds):
+  if a<=h['start']<b:body+=jump(h['start'],f"{label} · 终态 {h['hold_frames']/30:.1f} 秒")
+ repeats=[]
+ for u in slices:
+  key=(u['source'],u['offset'])
+  if prior[key]:repeats.append(jump(u['start'],f"同源同入点 · 上次 {timecode(prior[key][-1])}"))
+  prior[key].append(u['start'])
+ body+=f'<details><summary>低清背景 {total/30:.1f} 秒 · {len(repeats)} 次重复入点</summary>'
+ for u in low:body+=jump(u['start'],f"{u['uid']} · 有效高度 {u['height']:.0f} · {u['length']/30:.1f} 秒")
+ body+=''.join(repeats)+'</details></section>'
+page="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叙镜 · 六章同码对照</title><style>
+*{box-sizing:border-box}body{background:#101c25;color:#eff4ed;font:16px/1.65 system-ui;margin:0;padding:3vw}main{display:grid;grid-template-columns:2fr minmax(320px,1fr);gap:3vw}article{align-self:start;position:sticky;top:2vh}video{display:block;width:100%;aspect-ratio:16/9;background:black}h1{font-size:clamp(22px,2vw,38px);margin:6px 0 18px}small,time,a{color:#86ddc4}p{color:#bdd1dd;margin:.5rem 0}section{padding:12px 0 22px;border-top:1px solid #395160}button{font:inherit;text-align:left;background:#1d3242;color:inherit;border:1px solid transparent;padding:7px 12px;margin:3px 3px 3px 0;border-radius:5px;cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#86ddc4}button:disabled{opacity:.48;cursor:default}time{font-variant-numeric:tabular-nums;margin-right:12px}summary{cursor:pointer;color:#ffcf8b;margin-top:12px}h2{margin:0}h2 button{background:none;padding:0}a{margin-right:15px}#note{color:#ffcf8b}@media(max-width:800px){main{display:block}article{position:static}section{scroll-margin-top:10px}}
+</style><main><article><small>NARRALENS　/　V3　·　本地审片</small><h1>中美长期国力竞争</h1>
+<video id="player" controls playsinline preload="metadata" src="../Narralens-Quality-1216/六章图解.mp4"></video>
+<button id="base" aria-pressed="true">修订 4</button><button id="cut" aria-pressed="false" DISABLED>同码切换至精修试排</button>
+<p id="note">STATUS</p><p>原声试排，补录稿尚未入片。画面已烧录字幕，外置 VTT 只供核对。低清统计包含被遮住的背景，重复按原片摘要和入点计算。</p>
+<a href="六章对照.md">原稿与补录稿</a><a href="proof.jpg">14 张图解</a><a href="OpenFilm/rights.json">素材权利</a><a href="核对字幕.vtt">字幕</a>
+<p><small>候选 ID · IDENTITY　/　仅供本人本地非商业核对</small></p></article><aside>BODY</aside></main>
+<script>
+const video=document.querySelector('video'),old=document.querySelector('#base'),cut=document.querySelector('#cut'),note=document.querySelector('#note');
+let wanted=0;
+function seek(t,play){
+ wanted=t;
+ if(video.readyState<1)return;
+ video.currentTime=t;
+ if(play)video.play().catch(()=>{note.textContent='请点播放器继续。'});
+}
+function swap(candidate){
+ const t=video.readyState?video.currentTime:wanted;
+ const playing=!video.paused;
+ video.pause();video.src=candidate?'六章精修试排.mp4':'../Narralens-Quality-1216/六章图解.mp4';
+ old.setAttribute('aria-pressed',!candidate);cut.setAttribute('aria-pressed',candidate);
+ note.textContent=candidate?'正在查看精修候选 · 未签收':'正在查看修订 4';
+ video.onloadedmetadata=()=>seek(wanted,playing);wanted=t;
+}
+old.onclick=()=>swap(false);cut.onclick=()=>swap(true);
+video.onerror=()=>note.textContent='无法播放，请检查媒体文件及浏览器 H.264 支持。';
+video.onloadedmetadata=()=>seek(wanted,false);
+document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{seek(Number(btn.dataset.frame)/30,true);if(innerWidth<=800)video.scrollIntoView()});
+</script></html>"""
+page=page.replace('DISABLED','' if ready else 'disabled').replace('STATUS','当前为修订 4，切换时保留播放位置。' if ready else '当前为修订 4。精修片待全片校验，右侧可按同一时间码定位原片。').replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
+(dest/'六章审片.html').write_text(page)
+print('ready',ready,'positions',body.count('data-frame='),'repeated',sum(len(v)-1 for v in prior.values()))
