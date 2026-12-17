@@ -538,3 +538,38 @@ it('records the exact submitted bytes and never signs a human voice acceptance',
   expect(receipt.human_voice_quality_accepted).toBe(false);
   expect(receipt.synthesis_completed).toBe(true);
 });
+
+it('refuses an authorized voice whose published scope is blank, before any POST', async () => {
+  const state = newState(), root = await workspace(), base = await startFixture(state);
+  const profile = newState().profile as Record<string, unknown>;
+  // The flag says authorized, but nothing is published as the scope: a blank scope
+  // is not a scope, so the voice is never used and the text never leaves the Host.
+  const blanks: [string, string][] = [
+    ['', 'NARRATION_RESPONSE_INVALID'],        // an absent scope is not a usable response field
+    ['   ', 'NARRATION_VOICE_NOT_AUTHORIZED'], // a blank scope is not an authorisation
+    ['\t\n ', 'NARRATION_VOICE_NOT_AUTHORIZED'],
+  ];
+  for (const [index, [scope, code]] of blanks.entries()) {
+    state.profile = { ...profile, authorization_status: 'authorized', authorization_scope: scope };
+    const refused = await refusal(synthesizeDraqivaNarration(input(base, root, `attempt-${index}`, `work-unit-${index}`)));
+    expect(refused.code).toBe(code);
+    await expectNoAsset(root, `attempt-${index}`);
+  }
+  expect(state.posts).toEqual([]);
+});
+
+it('refuses a download of equal length whose PCM differs by one byte while the service result is unchanged', async () => {
+  const state = newState(), root = await workspace(), base = await startFixture(state);
+  state.statuses = ['COMPLETED'];
+  const original = state.audio;
+  const mutated = new Uint8Array(original);
+  mutated[44 + 512] ^= 0x01; // one PCM sample byte; header, length and frame count untouched
+  expect(mutated.byteLength).toBe(original.byteLength);
+  // The service keeps describing the original artifact; only the served bytes moved.
+  state.resultAudio = original;
+  state.audio = mutated;
+  const refused = await refusal(synthesizeDraqivaNarration(input(base, root, 'attempt-1', 'work-unit-1')));
+  expect(refused.code).toBe('NARRATION_AUDIO_MISMATCH');
+  await expectNoAsset(root, 'attempt-1');
+  expect(state.posts).toHaveLength(1);
+});
