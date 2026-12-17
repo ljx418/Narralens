@@ -384,7 +384,7 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "DEFERRED_TO_NL014_FINAL_CONSOLIDATED_REVIEW",
-      "remaining": "P/W 离线三值分区自测通过，仍须对照原始字段与反例复核 D-01…07，重建并检查 S-01…09、目录和时钟。保持受限写入隔离。",
+      "remaining": "P/W 离线分区自测通过。W 单入口可达 6/10 → 10/10，AR-50 缺 W-07 和 W-08 消费记录。仍须对照原始字段与反例复核 D-01…07，重建并检查 S-01…09、目录和时钟。保持受限写入隔离。",
       "current_checkpoint": "docs/process/NL013_MATRIX_FULL_REBUILD_MAIN_AUDIT_R2.md",
       "main_triage": {
         "file": "docs/process/NL013_MATRIX_SEMANTIC_GAP_MAIN_TRIAGE_R1.md",

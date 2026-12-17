@@ -998,8 +998,9 @@
       "title": "MiniMax Code · A · NL-013",
       "model": "MiniMax-M4",
       "task": "graph_check.py",
-      "receipt": "屏幕确认开始执行",
-      "usage": "UNKNOWN"
+      "receipt": "可见 M4 已完成并待命。MAIN 补登记角色双向对照，复跑退出 0，12 项差异包含预期跨图项。",
+      "usage": "UNKNOWN",
+      "sha256": "e330028ff468d56e4b796d7014ddd8d8179d4e53df670b5147745a0ad3afbbcf"
     }
   },
   "current_task_receipt": {
