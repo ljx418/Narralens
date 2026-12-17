@@ -32,3 +32,5 @@ python3 scripts/render.py examples/flow.json /tmp/explainer-flow
 项目调用前读取当前 `docs/process/15_RESOURCE_BUDGET_SPEC.md`。此脚本无浏览器、无模型；Comfy生成须另外检查实际节点、权重、资源与队列，只提交一个有记录的任务。使用本机 comfy-reference-assets 时先读其 SKILL；不要静默下载模型或调用远程计费节点。
 
 手绘/Comfy的用途、图解字段与镜头规则见 [references/production.md](references/production.md)。
+
+跨期数据动效优先查 [可运行的八种候选](motion/README.md)。区分固定排名揭示和跨期排序。只让数据变化或新的解释意图引发动作，末尾留出读数时间。另见 [中文风格与镜头配方](../../../docs/design/narralens-creative-system/VISUAL-STYLE-REUSE.md) 和 [配音交接](../../../docs/design/narralens-creative-system/DRAQIVA-VOICE-HANDOFF.md)。

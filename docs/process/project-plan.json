@@ -97,7 +97,12 @@
       "visual_backend_correction": "docs/execution/nl-004-open-source-visuals/README.md",
       "skill_lib_plan": "docs/execution/nl-004-skill-lib/PLAN.md",
       "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
-      "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md"
+      "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
+      "quality_evidence": [
+        ".agents/skills/narralens-explainer/motion/README.md",
+        "docs/design/narralens-creative-system/DRAQIVA-VOICE-HANDOFF.md",
+        "docs/design/narralens-creative-system/VISUAL-STYLE-REUSE.md"
+      ]
     },
     {
       "id": "NL-005",
@@ -348,7 +353,7 @@
       ],
       "dependency_note": "顺序为交付/集成次序；声音意图/内容候选/只读复审可隔离并行，最终验收仍按实际前置；V2/V3仅占位，开工前细化",
       "human_trial": "V2_FUNCTIONAL_TRIAL_THEN_NL014_FINAL",
-      "remaining": "集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。",
+      "remaining": "六章功能初验通过。独立机位、来源和性能仍待核实。",
       "evidence": [
         "docs/execution/nl-012-long-film-performance/V2_B1_B5_ARCHIVE_LOOKUP.json",
         "docs/execution/nl-012-long-film-performance/V2_ISOLATED_INTAKE.json",
@@ -447,7 +452,7 @@
     }
   ],
   "current_release": "V2",
-  "current_task": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
+  "current_task": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -782,8 +787,8 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V2_NL012_QUALITY_TRIAL_FORMAL_OPEN",
-  "current_evidence": "docs/execution/nl-012-long-film-performance/quality/README.md",
+  "current_stage": "V2_FUNCTIONAL_TRIAL_PASSED_QUALITY_OPEN",
+  "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
     "逐项人工操作记录以用户实际提供的信息为准。",
@@ -796,11 +801,11 @@
     "worktree": "/mnt/c/workspace/videoworkline/Narralens",
     "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
     "current_plan": "docs/process/project-plan.json",
-    "checkpoint": "docs/execution/nl-012-long-film-performance/quality/receipt.json",
-    "next_gate": "集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。",
-    "current_turn_scope": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
+    "checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
+    "next_gate": "先做同稿双读法与两类真实数据动效的语义同步，保留原片。新题验证授权、局改与整片。",
+    "current_turn_scope": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
     "parallel_dispatch_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
-    "status_override": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。"
+    "status_override": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。"
   },
   "history_plan": "docs/design/nl-004-realignment/history/docs/process/project-plan.json",
   "historical_requirement_catalog": "docs/design/nl-004-realignment/history/docs/01_PRD.md",
@@ -821,7 +826,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "六章集中初验与新题准备",
+  "current_work_package": "创作质量持续迭代",
   "remaining_work_packages": [
     {
       "name": "P0 播放与画质",
@@ -844,7 +849,7 @@
         "NL-008"
       ],
       "components": "C02 C03 C04 C09 C12",
-      "scope": "逐句记录镜头目的、时间码、候选取舍、授权与备用来源。保护锁定段。",
+      "scope": "逐句记录镜头目的、时间码、候选取舍、授权与备用来源。保护锁定段。 对照片段逐镜记录哪些信息由实拍证明、哪些仅为示意。优先相关且清晰的授权原片。",
       "owner": "A / B / MAIN",
       "exit": "跨章抽查能说明画面与旁白关系。模拟素材缺失，显示缺口且可换回原镜。",
       "progress": "477 个字幕与镜头交集中 158 个有整镜备选，尚缺语义实看。"
@@ -856,10 +861,10 @@
         "NL-013"
       ],
       "components": "C04 C05 C06 C07 C10 C11",
-      "scope": "先选解释问题，再选数据比较、机制、概念或素材展示。复用已核验配方，随旁白揭示。",
+      "scope": "先选解释问题，再选数据比较、机制、概念或素材展示。复用已核验配方，随旁白揭示。 先验证描线和单位图，按数据含义选型。手绘人物与流水线风格先同稿短段对照。",
       "owner": "A / MAIN",
       "exit": "跨章样片覆盖四类表达。核对数据、单位、分母和来源，改一处标签后重开，其他图层不变。",
-      "progress": "全片已有 14 处，待放大部分小字与验证生图。"
+      "progress": "六章功能初验通过。八类动效已输出 48 秒独立候选，待实数与旁白首次合编。"
     },
     {
       "name": "P0 文案与声音",
@@ -871,7 +876,7 @@
       "scope": "从用户原话提炼立场、章节承接和短句重音，保留未核实标记。分离口吻偏好与受限风格写入。",
       "owner": "A / MAIN",
       "exit": "同段对照试听、逐句校字幕。无虚构经历，替换配音后重新对齐并验证字幕与图解时点。",
-      "progress": "沿用原声，六章转折为纸稿，换音待验证。"
+      "progress": "已定位候选入口与重试摘要缺失参数。先做同稿试读，验证停顿与情绪。"
     },
     {
       "name": "P0 逐镜精修",
@@ -923,8 +928,8 @@
     }
   ],
   "current_priority": {
-    "primary": "六章集中初验",
-    "parallel": "核对来源与新题输入",
+    "primary": "原话、镜头和解释意图同步",
+    "parallel": "本地试读及动效候选",
     "later": "按 remaining_work_packages 顺序推进。末项是整体验收目标。"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
@@ -996,13 +1001,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。",
-  "current_checkpoint": "docs/execution/nl-012-long-film-performance/quality/receipt.json",
+  "next_gate": "先做同稿双读法与两类真实数据动效的语义同步，保留原片。新题验证授权、局改与整片。",
+  "current_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
-  "current_turn_scope": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
-  "updated_at": "2026-12-17T04:00:29+08:00",
-  "current_review": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。",
+  "current_work": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+  "current_turn_scope": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
+  "updated_at": "2026-12-17T09:20:26+08:00",
+  "current_review": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1046,7 +1051,7 @@
       "unblock": "保留隔离边界，后续仅检查复现的回归。",
       "expected_answer": "MAIN 绑定同版本、素材、任务、交付和验收入口。无需用户重复审片。",
       "evidence": "docs/process/V2_CANDIDATE_BINDING.json",
-      "independent_work": "NL-004 / NL-005 / NL-012 · 六章图解版已交付，待集中初验与新题输入。",
+      "independent_work": "NL-004 / NL-005 · 六章功能初验通过，持续打磨口播、素材、图文与动效。",
       "disposition": "docs/process/V2_NL011_R6_DISPOSITION.md"
     },
     {
@@ -1070,7 +1075,7 @@
     },
     {
       "id": "B-NL012",
-      "title": "已出片，独立机位与稳定性能待核",
+      "title": "六章功能初验通过，独立机位与性能仍待核实",
       "anchors": [
         "C03",
         "C04",
@@ -1079,14 +1084,14 @@
         "C11",
         "C12"
       ],
-      "status": "LOCAL_TRIAL_READY / FORMAL_OPEN",
-      "observed_at": "2026-12-17T04:00:29+08:00",
+      "status": "LOCAL_TRIAL_ACCEPTED / FORMAL_OPEN",
+      "observed_at": "2026-12-17T09:20:26+08:00",
       "observed": "独立工程修订 4，1080p、39,095 帧、448 条单行字幕、14 处图解。62 镜重建，低清曝光上界由 14,293 降至 7,304 帧。恢复导出成功。对照页 26 点、单层页 38 点通过。",
       "gap": "暂计 102 组，19 镜来源提示。低清曝光仍占 18.68%，一次触发资源保护。",
       "impact": "NL-012规模/性能出门条件未满足；完整长片负载能力不能对用户承诺。它不是 NL-013语义裁决的替代工作，也不授权额外素材下载、GPU或重型渲染。",
       "owner": "MAIN",
-      "unblock": "集中反馈时间码与预期，补授权新题 Brief。核实独立机位、残留低清与来源，验证换音、锁定撤销、跨题包装及稳定性能。",
-      "expected_answer": "请给出必换镜头时间码、图解可读性和可接受等待时间。",
+      "unblock": "六章功能初验通过。独立机位、来源和性能仍待核实。",
+      "expected_answer": "后续新题核对素材质量，旧题无需重复初验。",
       "evidence": "docs/execution/nl-012-long-film-performance/quality/README.md",
       "independent_work": "按素材摘要与时间区间复核机位。"
     },

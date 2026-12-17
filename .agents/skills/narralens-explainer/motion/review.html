@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>叙镜 · 动效审看</title>
+<style>body{max-width:1080px;margin:auto;background:#081720;color:#ecf7f5;font:16px/1.65 system-ui;padding:2vw}video{display:block;width:100%;max-height:64vh;margin:16px 0}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px}button{background:#182f3a;color:#b5e7dd;border:1px solid #45606c;border-radius:8px;cursor:pointer;font:inherit;padding:9px}button.active,button:hover{background:#73e7d2;color:#102330}a{color:#ffca8b}p{color:#cad9dc}</style>
+<h1>八种图表怎样跟着数据动</h1><p>48 秒 · 模拟数据 · 无声 · 每镜 6 秒，最后约 1.6 秒留给读数。选择任一镜头从头播放。</p>
+<video src="八类数据动效.mp4" controls playsinline></video><nav></nav><h2></h2>
+<a href="OpenFilm/dataset.json">查看演示数据</a>　<a href="VISUAL-STYLE-REUSE.md">视觉研究</a>　<a href="DRAQIVA-VOICE-HANDOFF.md">声音交接</a>
+<script>
+const video=document.querySelector('video'),nav=document.querySelector('nav'),notes=['名次没变时，横条应只变长短。','颜色和分母有没有保持一致？','能否看出各渠道复购人数和比例的区别？','看气泡的面积，同时留意利润的走向。','看河流厚度判断淡旺季。','按半径读数，面积会放大差异。','均值线能否概括最密集的那一段？','事件标注应在线走到该月后出现。']
+;['排名','环转柱','单位图','气泡','流图','玫瑰图','蜂群','描线'].forEach((s,i)=>{const b=document.createElement('button');b.textContent=6*i+'s · '+s;b.onclick=()=>{video.currentTime=i*6;video.play()};nav.append(b)})
+function mark(){const i=Math.min(7,Math.floor(video.currentTime/6));[...nav.children].forEach((b,j)=>b.classList.toggle('active',j===i));document.querySelector('h2').textContent=notes[i]}
+video.ontimeupdate=mark;mark()
+</script></html>

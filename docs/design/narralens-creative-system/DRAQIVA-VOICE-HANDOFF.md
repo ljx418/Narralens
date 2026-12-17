@@ -1,0 +1,59 @@
+# 给 Draqiva 与 Narralens 两端 Codex 的配音交接
+
+2026-12-17 · 设计与静态核查。未安装或运行候选工具，未提交合成、上传音频或完成听评。下列试验和工时是建议，未派工。
+
+**先打通本地短句试读。** Narralens 负责确定哪句话要怎么读、管理版本和选片。Draqiva 负责用已授权音色合成并提供可核验的音频。首轮沿用现有 CosyVoice3 和本地 ComfyUI，不加模型。请 Draqiva 侧先验证下列请求在实际工作流里的表现，回传各项差异和局限。Narralens 侧可并行做模拟响应测试。
+
+## 现有接口与一条试读
+
+服务根目录为 `C:\workspace\videoworkline\Draqiva`，相对 Narralens 为 `../Draqiva`。先读两侧 AGENTS.md。服务证据见 `app/api.py`、`app/domain.py`、`app/text.py::prepare`、`app/tasks.py::submit`、`contracts/voiceover_request.schema.json`。本任务只涉及旁白，勿改唱声生产路线。
+
+1. 核对已启动服务。Narralens 的 `src/host/agent-driven/narration-startup-configuration.ts` 读取 `NARRALENS_NARRATION_` 前缀下的 `BASE_URL`、`VOICE_ID`、`AUTHORIZATION_PURPOSE`、`MODEL_REVISION`，并检查 `NARRALENS_LOCAL_ASSETS_ROOT`。用字面回环 HTTP 地址，如 `http://127.0.0.1:8090`。确认 ComfyUI 也在本地，服务会将参考音频交给它。不要代启停共享服务。
+2. GET `/health`、`/health/comfyui`、`/api/v1/voices/{voice_id}`。核对模型修订、工作流版本及摘要、参考文本及摘要、`authorization_status=authorized` 和去首尾空白后与用途完全一致的 `authorization_scope`。未通过就停在模拟测试。
+3. 由现有适配器提交 POST `/api/v1/voiceover/generate`，示例中的音色 ID 是占位符，需换成已授权配置。
+
+```json
+{
+  "voice_id": "AUTHORIZED_VOICE_ID",
+  "script": {"format":"light_markup","content":"你听见了吗？[pause=350ms]最后那一下，来自门外。"},
+  "delivery": {"style":"documentary","emotion":"calm","speed":"normal","pause_policy":"strict","extra_instruction":"问句尾音轻抬，最后两个字压低收住。"},
+  "output": {"format":"wav"}
+}
+```
+
+4. HTTP 202 后保存 task_id、prompt_id。轮询 GET `/api/v1/tasks/{task_id}`，FAILED 保留原因，COMPLETED 后取同址的 `/result` 和 `/audio`。核对两项 ID、下载路径、WAV 类型、字节数、SHA-256、PCM 参数及实测时长。提交结果不明时查原账本，禁止盲重发。合成成功时 `human_voice_quality_accepted` 仍为 false。
+
+| 目的 | 服务实际处理 | 编导用法 |
+|---|---|---|
+| 风格与情绪 | style ≤160，预置 professional_narration、documentary。emotion ≤60，预置 engaging、calm、warm、serious、excited。其余字符串作提示 | 每次请求共用一组，情绪转折处分段，先听是否保持同一人声 |
+| 节奏 | speed 的 slow、normal、fast 映射 0.9、1.0、1.1。pause_policy 的 natural、strict、minimal 映射行间隔 0.15、0、0.05 秒 | 固定停顿先试 strict。行间隔不能消除模型自身换气，按成品波形对齐字幕 |
+| 停顿 | script.content 长度 1–6000。plain_text 不接收停顿控制，light_markup 支持 1–10000 ms 的 [pause=350ms]，按换行及标记拆段 | 传送前检查非法标记、空稿及模型控制符。外来方括号标签会被转全角，可能读出，先移除 |
+| 音调与重音 | extra_instruction ≤500，服务逐行加入普通话、风格、情绪和补充提示。无 pitch、F0、半音、逐字重音或 seed 请求字段，额外字段被拒 | 写“重读门外，尾音下落”等听觉目标。实测音高与听感另记，不能承诺精确升降调 |
+
+## Narralens 需要补的链路
+
+- `src/host/media/draqiva-narration.ts` 的合成入口已有 script_format 和 delivery，但 `narration-candidate.ts` 调用只传正文与绑定等信息。`narrationRequestDigest` 也固定按 plain_text 和默认 delivery 重建。仅改发送端会让恢复逻辑误判冲突。
+- 建议每段冻结正文、朗读文本、格式、完整 delivery、音色绑定、片段 ID 和试读版本。字幕保留正文。候选入口、不可变记录、发送及摘要重建共享同一规范化序列化，旧记录缺省值保持字节兼容。已批准的新读法单独分配稳定工作单元，同版重试复用原单元。保留 ledger 的授权复查和冲突拒绝。
+- 在 `tests/agent-driven/media/` 的 draqiva-narration、narration-adapter-ledger、narration-authorization-window 以及 `integration/narration-candidate-gateway.test.ts` 补测默认摘要不变、改情绪摘要改变、重启恢复不重复 POST、停顿越界、用途不符、错配音频拒收。仅选定版本经 ProjectCoordinator 入正式工程，复用 OpenFilm 和 NativeRenderer。回退时恢复旧默认读法及原候选，不覆盖历史。
+
+## 试读验收与回交
+
+用同一授权音色、参考摘要、模型和工作流。先用示例正文，基线取 documentary、calm、normal、strict、350 ms、空补充提示。每组只变一项，分别换成 serious、slow、700 ms、示例中的音调提示。服务从随机 task_id 派生 seed，不能假定同种子。若方向不稳定，每组再取两次独立样本，报告离散程度。依 Draqiva 共享 GPU 锁串行执行。
+
+- **技术检查** 逐句核对漏读、错字、标记朗读、爆音和截尾。记录总时长、去停顿语速、问句后实际静音和末词有声段基频走势。慢速应比基线慢，长停顿应更长。音高按同一句同字比较，保留普通话声调，测不准标未知。
+- **听评** 隐藏版本、匹配试听响度，分别听单句与拼接上下文。请听者标出感知情绪、重音、问句走向、音色漂移和偏好。再用“原来，最早亮灯的那栋楼，今天没有人。”复验。听不出差异则记录该控制未证实，回退基线。用户确认前保持待听评。
+- **回交** 给出本地 Windows 试听路径、请求及参考摘要、版本、任务与提示 ID、服务侧 workflow_version.json 中的 seed、WAV 摘要、实测表、听评原话与选用原因。失败项附原因和可恢复点。不要附原始参考音频或凭据。
+
+## 五个公开仓库的取舍
+
+按 GitHub HEAD 提交号记录。链接指向核查文件。许可仅说明相应源码，模型、样音、服务额度和声音授权需分开核对。
+
+| 候选与源码 | 许可及依赖 | 可借鉴部分与边界 |
+|---|---|---|
+| [aligh98/tts-director](https://github.com/aligh98/tts-director/tree/d97af42bc26fcf22302eb785dc5577a47699bb52/scripts) | MIT，Python 3.9+，tag_lint.py 用标准库及同仓 reading.py。ab.py 需要 ElevenLabs 密钥并能调用远端转写 | 首选参考口语改写、读音词表、标签预算、稿件摘要和 A/B 方法。重写中文检查，禁用远端脚本，不透传 ElevenLabs 标签 |
+| [beatra-ai/ai-voiceover-generator-skill](https://github.com/beatra-ai/ai-voiceover-generator-skill/tree/27c430d0285632eeef9870d43689901930b45916/skills/voiceover-narration-studio) | MIT-0，Python 3.10+、Skill 宿主、Beatra 账号和内置 MCP 客户端 | 借用长稿拆分、选声复用及交付清单。服务操作依赖云端，当前不接入 |
+| [elevenlabs/cli](https://github.com/elevenlabs/cli/tree/837b345064689186383af6eb0d15397183cd7fb7) | MIT，Rust 工程，Cargo.toml 含 clap、reqwest，可装发行版。服务调用需 API 密钥或联合身份 | 参考鉴权和命令行输出。无本地 CosyVoice3 推理能力，不用其参数替代本地接口 |
+| [beatra-ai/ai-voice-cloning-skill](https://github.com/beatra-ai/ai-voice-cloning-skill/tree/644e7d408bb6ca6123acbbd2a5c9d1f624f46ffd/skills/voice-cloning-studio) | MIT-0，Python 3.10+、Skill 宿主、Beatra 账号。mcp_client.py 上传后调用 beatra.voices.clone | 只参考授权、样音质检、命名和短句确认。沿用已有 voice_id，不上传或克隆 |
+| [dairymatrix-collab/voiceover-skill](https://github.com/dairymatrix-collab/voiceover-skill/tree/e6b919ca0a6d71a8b0794ff1b66dff51d8d8f745) | 同名候选按本地 Python 项目识别。顶层未见 LICENSE，不复制源码。requirements-skill.txt 含 numpy、soundfile，可选 Kokoro 或 Qwen3-TTS VoiceDesign 另需环境与权重 | 借鉴 resource_guard.py、audio_quality.py 的资源检查及 WAV 独立验证，复用本项目已有探测器 |
+
+**建议预算** 一名熟悉现有工程的开发者，假设音色和本地服务已就绪。Draqiva 请求与停顿回归 0.5 人日，Narralens 参数贯通和账本兼容 1–2 人日，中文检查、试读证据和回归 1–1.5 人日，共 2.5–4 人日。另计排队与用户听评。精确音高控制需要独立验证模型或处理链，首轮不估为已支持功能。

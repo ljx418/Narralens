@@ -26,7 +26,7 @@ const roles = [
   {name:'A',anchors:assignments('A'),state:'本轮由 MAIN 兼任',text:'连续复现、修复与回归，按工作包限定写入。'},
   {name:'B',anchors:['C03','C04'],state:'material 已交付',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
   {name:'独审',anchors:assignments('独审'),state:'trial_review 已结束，仅 PRD 与机位',text:'未参与实施者核对交付、反例与未运行项。'},
-  {name:'创作者',anchors:['C02','C12'],state:'初验入口开放',text:'提供新题材及关键授权，集中验收。'}
+  {name:'创作者',anchors:['C02','C12'],state:'六章初验通过',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';
 let component = '';
@@ -39,8 +39,8 @@ const deltas = {
  entry:['reuse','Brief 导入与工具发现','保留来源和未核实项，避免推断变成用户结论'],
  host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
  creative:['upgrade','已有任务与候选方案','串联个人口吻、段落转折、镜头目的和素材备选'],
- providers:['fix','62 镜重建，低清曝光仍占 18.68%','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
- skilllib:['upgrade','六章 14 处图解，含 2 处新增人口数据图','按解释意图选择数据、机制、概念或实景，核对字号与读图时间'],
+ providers:['fix','低清曝光 18.68%，分段读法尚未接通','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
+ skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','按解释意图选择数据、机制、概念或实景，实数合编、字号与读图时间'],
  compiler:['upgrade','已按原声时间编译至独立工程修订 4','换音后对齐提示、揭示和阅读停留，局改保留其他图层'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],

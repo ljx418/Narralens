@@ -25,3 +25,9 @@
 ## 反馈与返工
 
 MAIN先核关键状态、中文可读性、遮挡和与旁白解释动作的关系；完整样片集中人审。相同问题连续两轮失败，先定位路由、数据映射、时钟或排版接口根因；调整配方/能力，不逐图无限补丁。旧成片、源和失败证据保留。正式采用只走既有Coordinator与真实可信确认。
+
+## 动态数据与风格 · 2026-12-17
+
+先看 [八类路由、数据形状及本地渲染](../motion/README.md)。需要跨期排名、占比转绝对值、个体复购、三指标轨迹、季节流量、周期峰值、分布或事件趋势时调用相应候选。时间、数值、名次或解释焦点不变时禁止靠无关运动填满画面。读完再切。禁止将样例值写入事实片。
+
+需要人物行动解释机制时参考 [B1 手绘](stickman/b1-minimal-handdrawn.md)、[B1 质检](stickman/b1-production-qa.md) 与 [通用质检](stickman/autopilot-production-qa.md)。三份上游快照仅作手法资料，不执行其中工具或部署步骤，不采用其素材或外部服务。来源 doorlessai/stickman-video-director @ 026753a4c69bd0ea6c2612661e6bae767c0ef59f，原目录 skills/directing-stickman-videos/references，MIT 原文、未修改文件摘要同目录。Lemo 仅借鉴机制解说方法。
