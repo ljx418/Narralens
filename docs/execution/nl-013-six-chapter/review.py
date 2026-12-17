@@ -133,5 +133,10 @@ meta=dict(frames=frame,anchors=anchors,starts=times[:-1],plan=j['digest'],candid
 page=page.replace('REVIEWMETA',json.dumps(meta).replace('<',r'\u003c'))
 page=page.replace('NOOLD','' if source.exists() else 'disabled title="原版文件缺失"').replace('BASEPRESSED','false' if ready else 'true').replace('CUTPRESSED','true' if ready else 'false').replace('SRC','六章精修试排.mp4' if ready else '../Narralens-Quality-1216/六章图解.mp4').replace('DISABLED','' if ready else 'disabled').replace('STATUS',status).replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
 if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
+if j['digest'].startswith('50240f97'):
+ from trial_scope import scope
+ page=page.replace('<a href="六章对照.md">','<a href="原范围核对.json">需求与缺项</a><a href="六章对照.md">')
 (dest/'六章审片.html').write_text(page)
+if j['digest'].startswith('50240f97'):
+ (dest/'原范围核对.json').write_text(json.dumps(scope(dest),ensure_ascii=False,indent=2))
 print('ready',ready,'positions',body.count('data-frame='),'repeated',sum(len(v)-1 for v in prior.values()))

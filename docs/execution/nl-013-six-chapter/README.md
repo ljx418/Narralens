@@ -94,3 +94,9 @@ MiniMax Code 独审 exec_turn_mxrevkzr_hr7zg9 对清单 0038814898f79163649622ef
 ### 审片定位和反馈
 
 将 reveal_check.py 的标准输出保存为副本的 reveals.json，保留 seek_check.py 的 seek-check.json。先跑 package.py 再跑 review.py。章节核对页按原脚本、实际候选镜头、授权说明和冷读场景摘要关联，旧版无这两份证据时保留原审片入口。审片页的「暂停并定位」绑定当前版本视频摘要、章、帧、镜头，填写后点「加入记录」，离开前下载 JSON。仅存本地，不自动采用或签收。使用 python3 -B docs/execution/nl-013-six-chapter/review_test.py 加 Windows 包在 WSL 的目录验证，输出 False 表示只测了原版。新版导出后需再次运行并确认两版切换。冻结目录禁止重建。
+
+### 同一候选的原范围核对
+
+review.py 为 50240f97 生成「原范围核对.json」，以当前 REQUIREMENT_INTAKE 与旧 EVIDENCE_RECONCILIATION_EARLY 的实际文件摘要为准。P0-05、P0-10、NFR-06 的版本范围扩大，旧状态不继承。40 条原需求和 6 条 P1 中，15 条有关联文件，31 条本次未增加证据。关联只表明能查阅所列局部结果。新题、独立封面、正式工程和实音仍需另验。
+
+运行 python3 -B docs/execution/nl-013-six-chapter/trial_scope_test.py 加包目录。测试仅将小型证据复制到临时位置，分别变更撤销序列、字幕行数、计划帧率、图解跳转、镜头入点及场景字节，六项均应拒绝。

@@ -1262,7 +1262,7 @@
   "current_work": "NL-013 → NL-014 · 精修中美研究片六章，闭环后再做 V4",
   "current_turn_scope": "四镜重剪版已导出，原声试排，独审仅核包，未正式采用",
   "updated_at": "2026-12-17T18:26:51+08:00",
-  "current_review": "50240f97 两张新图已冷读，串行导出已确认前 4800 帧。章节核对已关联 43 段、126 镜、14 图、454 条字幕。仅原版定位与意见下载已测，待整片验证。可播放版仍为 a6219ff4。旧声试排，受限写入和 NL-014 未放行。",
+  "current_review": "50240f97 两张新图已冷读，串行导出已确认前 8400 帧。章节核对已关联 43 段、126 镜、14 图、454 条字幕。原范围 46 条中 15 条有本轮局部证据。第二章 030 分段抽查 6 帧，仅原版定位与意见下载已测，待整片验证。可播放版仍为 a6219ff4。旧声试排，受限写入和 NL-014 未放行。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
