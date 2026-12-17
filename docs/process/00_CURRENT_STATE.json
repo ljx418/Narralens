@@ -78,7 +78,7 @@
   "current_stage": "V3_SIX_CHAPTER_REFINEMENT",
   "current_work_package": "V3 · 六章逐章精修与全片交付",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "50240f97 两张新图已冷读，串行导出已启动，待整片验证。可播放版仍为 a6219ff4。旧声试排，受限写入和 NL-014 未放行。",
+  "current_review": "50240f97 两张新图已冷读，串行导出已确认首两个检查点，待整片验证。可播放版仍为 a6219ff4。旧声试排，受限写入和 NL-014 未放行。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -301,7 +301,7 @@
     "scope": "六章修订 4 基线、V3 精修、NL-014 交接条件和 V4 架构预览"
   },
   "next_run": {
-    "executor": "MiniMax Code · MiniMax-M4 开发，DeepSeek-Flash 按需核对，Codex MAIN 规划与验收",
+    "executor": "MiniMax Code · MiniMax-M4 开发，脚本批量核对，Codex MAIN 规划与验收",
     "goal": "docs/process/06_NEXT_GOAL.md",
     "status": "仅执行 V3。NL-014 未签收，禁止提前启动 V4。",
     "review": "非阻塞项集中决策，未运行不记通过"
@@ -995,10 +995,10 @@
     "interrupted": "M4 standard 进程退出 143，无用量回执，计 UNKNOWN。未接触成片。",
     "orca_seat": {
       "terminal": "term_2b930863-45c1-4b22-92aa-44838c2e5e3c",
-      "title": "MiniMax Code · A · NL-013",
+      "title": "MiniMax Code · M4 · Narralens 执行 A",
       "model": "MiniMax-M4",
-      "task": "reveal_check.py + explain-pair.mts",
-      "receipt": "M4 原窗口交付并待命，MAIN 调整两图文字、时序与检查。未签收。",
+      "task": "reveal_check.py + explain-pair.mts + authority_check.py + coverage.py",
+      "receipt": "M4 原窗口交付两图和授权离线核对，已切换展示，coverage.py 待媒体读取选项。旧清单与现行摘要不同。未签收。",
       "usage": "UNKNOWN",
       "sha256": "e330028ff468d56e4b796d7014ddd8d8179d4e53df670b5147745a0ad3afbbcf"
     }
