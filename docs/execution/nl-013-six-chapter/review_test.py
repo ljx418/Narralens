@@ -37,6 +37,28 @@ with sync_playwright() as runtime:
     assert data['scope']=='local_review_comments_only'
     assert [n['version'] for n in data['notes']]==(['candidate','original'] if ready else ['original'])
     assert all(n['chapter']==3 and n['shot'].startswith('shot-c03-') and len(n['sha256'])==64 for n in data['notes'])
+    checks=[]
+    shots=json.loads((dest/'OpenFilm/draft-plan.json').read_text())['storyboard']['shots']
+    for version in (['original','candidate'] if ready else ['original']):
+        if version=='candidate':
+            page.locator('#cut').click()
+            page.wait_for_function("video.readyState>=1 && !video.seeking && video.src.includes(encodeURIComponent('六章精修试排'))")
+        for frame,chapter in [(30192,5),(31730,5),(31731,6),(39094,6)]:
+            page.evaluate('t=>{video.pause();video.currentTime=t}',(frame+0.25)/30)
+            page.wait_for_function('!video.seeking && video.readyState>=1')
+            page.locator('#mark').click()
+            page.locator('textarea').fill('片尾定位')
+            page.locator('#save').click()
+            end=0
+            for shot in shots:
+                end+=shot['duration_frames']
+                if frame<end:break
+            checks.append((version,frame,chapter,shot['shot_id']))
+    with page.expect_download() as info:
+        page.locator('#export').click()
+    notes=json.loads(info.value.path().read_text())['notes'][len(data['notes']):]
+    assert [(n['version'],n['frame'],n['chapter'],n['shot']) for n in notes]==checks,notes
+    print('tail feedback OK',len(checks))
     assert not errors,errors
     print('review links, viewport, seek and download OK',ready,len(data['notes']))
     browser.close()

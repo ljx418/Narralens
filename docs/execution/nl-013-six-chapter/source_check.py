@@ -13,23 +13,39 @@ for f in m['files']:
 nodes={n['node_id']:n for n in m['nodes'] if n['graph_id']=='HOST_WRITE_DAG_SOURCE'}
 host=[]
 available=set()
-external_links={'AR-48':('ND-48',['W-01']),'AR-50':('ND-50',['W-07','W-08'])}
+external_links={'AR-48':('ND-48',['W-01'])}
 for artifact,(producer,targets) in external_links.items():
  a=next(a for a in m['artifacts'] if a['artifact_id']==artifact)
  assert a['producers']==[dict(graph_id='R8_CANDIDATE_DAG',node_id=producer)]
  assert artifact in next(n['output_artifacts'] for n in m['nodes'] if n['node_id']==producer)
+# FILE-06 §5.3 is a second occurrence, not an implicit transfer from ND-50.
+file06=r/'inputs/NL013_B2_MATRIX_B_DAG_CLAIM_MAP_R2.md'
+assert sha(file06)=='fdb503fbd157ecb6963fcaedcc35c1fc6024d25bb8204eef79fa51b1a1b7e0c9'
+lines=file06.read_text().splitlines()
+binding=[]
+for producer,consumers,refs in [('ND-50',['ND-51','ND-52'],[258,259,260]),('W-06',['W-07','W-08'],[559])]:
+ text=' '.join(lines[i-1] for i in refs)
+ assert all(x in text for x in [producer,*consumers,'AR-50'])
+ binding.append(dict(artifact='AR-50',producer=producer,consumers=consumers,
+                     lines=refs,file_sha256=sha(file06),runtime_receipt=None))
+assert 'AR-W06' in lines[544] and 'EXT-HW-4' in lines[557]
 for i in range(1,9):
  k=f'W-{i:02}';n=nodes[k];target=f'W-{i+1:02}' if i<8 else 'W-END'
  for artifact,(_,targets) in external_links.items():
   if k in targets:available.add(artifact)
- assert set(n['precondition_artifacts'])<=available
+ required=set(n['precondition_artifacts'])
+ if k in binding[1]['consumers']:
+  assert 'AR-W06' in required
+  required.add('AR-50')
+ assert required<=available
+ if k==binding[1]['producer']:available.add('AR-50')
  available.update(n['output_artifacts'])
  assert n['output_artifacts'][0] in nodes[target]['precondition_artifacts']
  row=next(x for x in spec.read_text().splitlines() if x.startswith(f'|{539+i} {k}|'))
  assert row.endswith(f'|S{i:02} → {target}|F{i:02}|')
  for ok in (True,False):
   cases=[v for v in itertools.product([True,False,None],repeat=5) if all(v)==ok]
-  host.append(dict(edge=f"NL013-W-{'S' if ok else 'F'}{i:02}",origin=k,target=target if ok else 'W-STOP',count=len(cases),example=cases[0],source=n['source_occurrence'],rule=row))
+  host.append(dict(edge=f"NL013-W-{'S' if ok else 'F'}{i:02}",origin=k,target=target if ok else 'W-STOP',required_on_success=sorted(required),count=len(cases),example=cases[0],source=n['source_occurrence'],rule=row))
 for h in host:
  k=h['origin']
  assert W_TARGETS[h['edge']]==h['target']
@@ -67,6 +83,6 @@ for t in m['decision_tables']:
  for c in rebuilt['overlaps']+rebuilt['unclassified']:
   counter.append(dict(**c,proposed_stop=fallback))
 assert len(counter)==105
-out=dict(status='SOURCE_REVIEW_ONLY',revision=sha(spec),external_links=external_links,host=host,history=historical,artifacts=origins,authorities=auth,counterexamples=counter)
+out=dict(status='SOURCE_REVIEW_ONLY',revision=sha(spec),external_links=external_links,ar50_source_occurrences=binding,host=host,history=historical,artifacts=origins,authorities=auth,counterexamples=counter)
 Path(sys.argv[1]).write_text(json.dumps(out,ensure_ascii=False,indent=2))
 print(len(host),len(origins),len(auth),len(counter),out['revision'])

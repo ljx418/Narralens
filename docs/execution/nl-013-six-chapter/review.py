@@ -35,10 +35,11 @@ else:
 show_chapters=any((dest/f).exists() for f in ('reveals.json','seek-check.json','章节核对.html')) or j['digest'].startswith('50240f97')
 if show_chapters:build(dest)
 anchors=[]
-frame=0
+total_frames=0
 for shot in read('OpenFilm/draft-plan.json')['storyboard']['shots']:
- anchors.append([frame,shot['shot_id']])
- frame+=shot['duration_frames']
+ anchors.append([total_frames,shot['shot_id']])
+ total_frames+=shot['duration_frames']
+assert total_frames==j['frame_count']
 chapters=json.loads(Path('docs/process/project-plan.json').read_text())['chapter_review']
 holds=read('figures.json')['holds']
 names=['全球制造业增加值','出货量与技术','交付与维护','总工时与产出','四国年龄结构','老年抚养比','生产率情景','效率与工资','装备的长期支出','历史比较','资源退出','纠错渠道','冲击幅度','风险联动']
@@ -135,7 +136,7 @@ if ready and j['digest'].startswith('50240f97') and (dest/'首导异常.md').is_
  fixed=check.get('candidate')==j['digest'] and any(r['frame']==6000 and r['status']=='NO_RESET_DETECTED' and r['source_frame']==123 for r in check.get('rows',[]))
  status=('03:20 续跑分段首帧已复核，请对照整片。' if fixed else '首导已发现 03:20 单帧回跳，局部修复待核。')+status
 if not source.exists():status='原版文件缺失，已禁用原版切换。'+status
-meta=dict(frames=frame,anchors=anchors,starts=times[:-1],plan=j['digest'],candidate=digest if ready else None,original=original['artifact_ref']['sha256'])
+meta=dict(frames=j['frame_count'],anchors=anchors,starts=times[:-1],plan=j['digest'],candidate=digest if ready else None,original=original['artifact_ref']['sha256'])
 page=page.replace('REVIEWMETA',json.dumps(meta).replace('<',r'\u003c'))
 page=page.replace('NOOLD','' if source.exists() else 'disabled title="原版文件缺失"').replace('BASEPRESSED','false' if ready else 'true').replace('CUTPRESSED','true' if ready else 'false').replace('SRC','六章精修试排.mp4' if ready else '../Narralens-Quality-1216/六章图解.mp4').replace('DISABLED','' if ready else 'disabled').replace('STATUS',status).replace('IDENTITY',j['digest'][:12]).replace('BODY',body)
 if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒绝写入')
@@ -150,6 +151,9 @@ if (dest/'分段复核.md').is_file():
  page=page.replace('<a href="六章对照.md">','<a href="分段复核.md">分段复核</a><a href="六章对照.md">')
 if (dest/'来源复核.md').is_file():
  page=page.replace('<a href="六章对照.md">','<a href="来源复核.md">来源复核</a><a href="六章对照.md">')
+for filename,label in [('整片复核.md','整片复核'),('图解停留.jpg','图解停留'),('遮挡边界.jpg','分段边界'),('离线重导.txt','重导记录')]:
+ if (dest/filename).is_file():
+  page=page.replace('<a href="六章对照.md">',f'<a href="{filename}">{label}</a><a href="六章对照.md">')
 (dest/'六章审片.html').write_text(page)
 if j['digest'].startswith('50240f97'):
  (dest/'原范围核对.json').write_text(json.dumps(scope(dest),ensure_ascii=False,indent=2))
