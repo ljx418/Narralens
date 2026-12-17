@@ -9,7 +9,7 @@ const ns = 'http://www.w3.org/2000/svg';
 
 const scope = {creator:['C02','C12'],entry:['C01','C02'],host:['C03','C07','C08'],creative:['C02','C03','C06'],providers:['C04'],skilllib:['C05','C06'],compiler:['C05','C06','C07'],coordinator:['C07','C08','C09','C10'],stores:['C03','C09'],openfilm:['C08','C10'],renderer:['C09','C10','C11'],workbench:['C03','C11','C12']};
 const dependencies = [
-  ['C01','C02','工具请求 / Brief',true],['C02','C03','校验后的 Brief',true],
+  ['C03','C02','V4 片段证据回交',true],['C02','C06','V4 已选源区间与声音意图',true],['C01','C02','工具请求 / Brief',true],['C02','C03','校验后的 Brief',true],
   ['C03','C04','素材与读法',true],['C03','C05','解释意图',true],['C04','C06','候选素材',true],
   ['C04','C09','合成回执',true],['C05','C06','视觉配方',true],['C06','C07','候选工程',true],['C07','C08','采用检查'],
   ['C08','C09','修订 / 快照'],['C08','C10','受控工程写入',true],['C10','C11','已提交快照',true],
@@ -26,7 +26,7 @@ const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'常驻职责',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
   {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
   {name:'A',anchors:assignments('A'),state:'启动后默认由 MAIN 兼任',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'B',anchors:['C03','C04'],state:'计划席 · 未派发',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'B',anchors:assignments('B'),state:'计划席 · 未派发',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
   {name:'独审',anchors:assignments('独审'),state:'待冻结 · 未派发',text:'未参与实施者核对交付、反例与未运行项。'},
   {name:'创作者',anchors:['C02','C12'],state:'六章初验通过',text:'提供新题材及关键授权，集中验收。'}
 ];
@@ -38,12 +38,12 @@ let lastDomain = '';
 
 const deltas = {
  creator:['reuse','保留用户原话和未决问题','新对话验证立场、语气和选题迁移'],
- entry:['reuse','Brief 导入与工具发现','保留来源和未核实项，避免推断变成用户结论'],
+ entry:['reuse','Brief 导入与工具发现','V4 业务 Skill 接收原料目录与意图，读回前次运行'],
  host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
- creative:['upgrade','已有任务与候选方案','串联个人口吻、段落转折、镜头目的和素材备选'],
+ creative:['upgrade','已有任务与候选方案','V4 复用 OpenMontage 选段和分镜，将原话、转折与素材证据绑定'],
  providers:['fix','低清曝光 18.68%，分段读法尚未接通','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
  skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','按解释意图选择数据、机制、概念或实景，实数合编、字号与读图时间'],
- compiler:['upgrade','已按原声时间编译至独立工程修订 4','换音后对齐提示、揭示和阅读停留，局改保留其他图层'],
+ compiler:['upgrade','已按原声时间编译至独立工程修订 4','V4 采用非零源入点与独立原声，换音后同步字幕与图解'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
@@ -137,6 +137,12 @@ function inspect(label, ids, current) {
     const parent = scope[domain].includes(current) ? domain : Object.keys(scope).find(key => scope[key].includes(current));
     navigate(parent,current);
   });
+  if (select.value >= 'NL-015') {
+    const stage=stages.find(t=>t.id===select.value);
+    html('h4',stage.id+' · '+stage.change,detail);
+    html('p','V4 目标 · '+stage.status+' · '+stage.anchors.join(' / '),detail);
+    html('a','OpenMontage 上游与组件合同',detail).href='OPENMONTAGE.md';
+  }
   if (ids.includes(voice.component)) {
     html('h4','C04 · Draqiva 主干',detail);
     html('p',voice.status+' · '+voice.message,detail);
@@ -178,6 +184,7 @@ function inspect(label, ids, current) {
   if (!related.length) html('p','此筛选下无计划改动。',detail);
   for (const item of related) {
     const row = html('details','',detail);
+    if(select.value) row.open=true;
     html('summary',item.name + ' · ' + item.owner,row);
     html('p',item.stages.join(' / ') + ' ｜ ' + item.components,row);
     html('p',item.wave+' · '+item.progress,row);
@@ -347,6 +354,7 @@ function restore() {
   select.value = stages.some(stage => stage.id === params.get('stage')) ? params.get('stage') : '';
   selected = '';
   render();
+  if (location.hash.startsWith('#map?')) root.scrollIntoView();
 }
 
 for (const stage of stages) html('option',stage.id + ' · ' + stage.change,select).value = stage.id;

@@ -1,6 +1,6 @@
 ---
 name: narralens
-description: Prepare Narralens video outlines, narration and shot briefs, and drive its local Host through its MCP server — read project context, workflow, jobs, health and delivery facts, and run the fixed short-film workflow. Use when a task involves a Narralens project, a film run, a job, a review package or a delivery, and whenever a narralens_* tool is available.
+description: Plan local footage edits for travel, talking-head or food videos with source audio. Prepare Narralens video outlines, narration and shot briefs, and drive its local Host through its MCP server — read project context, workflow, jobs, health and delivery facts, and run the fixed short-film workflow. Use when a task involves a Narralens project, a film run, a job, a review package or a delivery, and whenever a narralens_* tool is available.
 ---
 
 # Narralens
@@ -13,6 +13,8 @@ source-only preparation commands in `skills/narralens-lib/lib/personal-v1.md`;
 these do not authorize a project commit or a human decision.
 
 ## 先选工作模式
+
+已有旅游、口播、吃播或其他本地录像需要选段、混剪、保留原声、换镜或跨终端续剪时，先读[原料自动剪辑操作手册](../narralens-lib/lib/footage-edit.md)。V4 路线须先发现，未提供能力时仅交候选建议与缺口。
 
 纯语料研究、大纲/旁白/镜头和声音文本意图属于离线内容准备，直接使用末尾创作模块，不需要启动Host或音频服务。只有实际读取/采用工程或运行工作流时才进入下方MCP流程。
 当前研究文档根为 `C:\workSpace\videoWorkLine\Narralens\docs\execution\v1-creative-quality`（WSL `/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-creative-quality`）；换机先核实际路径。缺少研究根时，方法卡MD仍可用于写稿，但不能声称读取过缺失的原始证据。创作输出可用可读Markdown和可选意图JSON，不强制一个尚未存在的运行API schema。

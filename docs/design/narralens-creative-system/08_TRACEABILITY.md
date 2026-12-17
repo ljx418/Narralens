@@ -1,6 +1,17 @@
 # 08 · 需求—架构—阶段—验收追踪
 
-此表把新设计目标映射到现有 NL 编号，不创建新编号。NL 状态来自 `docs/process/project-plan.json`，详见 [05_IMPLEMENTATION_ROADMAP.md](05_IMPLEMENTATION_ROADMAP.md)。架构实现状态引用阶段源文件和真实实现入口；变更候选必须在执行票中绑定当前源 SHA。
+## V4 需求映射
+
+| 创作者动作 | 实施及验收编号 | 证据 |
+|---|---|---|
+| 给目录，查看可用原料 | NL-015、NL-016 | 管线清单、真实工具输出、源哈希与片段索引 |
+| 看候选，换镜保声 | NL-017、NL-018 | 选段理由、入出点对照、工程修订与重导 |
+| 选口播、旅游或美食 | NL-019 | 三片、声画抽查与禁用项检查 |
+| 换终端接力并验收 | NL-020、NL-021 | Skill、恢复回执、旧路线回归和人工裁决 |
+
+组件与验收细项见 [05](05_IMPLEMENTATION_ROADMAP.md)，下表为此前范围。
+
+此前目标保留原 NL 编号，V4 从 NL-015 顺延。NL 状态来自 `docs/process/project-plan.json`，详见 [05_IMPLEMENTATION_ROADMAP.md](05_IMPLEMENTATION_ROADMAP.md)。架构实现状态引用阶段源文件和真实实现入口；变更候选必须在执行票中绑定当前源 SHA。
 
 具体 C01–C12 的代码路径、模块合同、阻塞节点与 Agent 写入 scope 见 [09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md](09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md)；该文档不创建第二份 NL 状态源。
 

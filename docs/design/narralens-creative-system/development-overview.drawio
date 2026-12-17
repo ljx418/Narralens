@@ -49,7 +49,14 @@
         <mxCell id="16" value="目标：Agent 执行授权内的制作任务，创作者看得见实际进度并集中判断内容与成片。图示为目标拓扑，不能用来证明所有节点已经通过。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#5C6670;" vertex="1" parent="1">
           <mxGeometry x="40" y="650" width="1400" height="60" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="v4-0" value="V4 规划 · NL-015 · C01 / C03｜Agent 读目录与意图，加载上游管线" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="30" y="740" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-1" value="V4 规划 · NL-016–017 · C04 / C02｜切镜转写，按来源选段" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="420" y="740" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link1" parent="1" edge="1" source="v4-0" target="v4-1" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-2" value="V4 规划 · NL-018–019 · C06–11｜原声混剪，三类原生工程" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="810" y="740" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link2" parent="1" edge="1" source="v4-1" target="v4-2" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-3" value="V4 规划 · NL-020–021 · C01 / C12｜换端续剪，集中交付" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="1200" y="740" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link3" parent="1" edge="1" source="v4-2" target="v4-3" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
   <diagram id="02" name="02 当前架构与目标差异">
@@ -81,7 +88,14 @@
         <mxCell id="10" value="状态来源：代码地图（观察 2026-12-03）+ process 当前快照；派发前必须按当时源码 HEAD 重新核实。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#5C6670;" vertex="1" parent="1">
           <mxGeometry x="40" y="540" width="1450" height="70" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="v4-0" value="V4 规划 · NL-015 · C01 / C03｜Agent 读目录与意图，加载上游管线" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="30" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-1" value="V4 规划 · NL-016–017 · C04 / C02｜切镜转写，按来源选段" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="420" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link1" parent="1" edge="1" source="v4-0" target="v4-1" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-2" value="V4 规划 · NL-018–019 · C06–11｜原声混剪，三类原生工程" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="810" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link2" parent="1" edge="1" source="v4-1" target="v4-2" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-3" value="V4 规划 · NL-020–021 · C01 / C12｜换端续剪，集中交付" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="1200" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link3" parent="1" edge="1" source="v4-2" target="v4-3" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
   <diagram id="03" name="03 创作者交互与生产流程">
@@ -131,7 +145,14 @@
         <mxCell id="16" value="用户通常只在关键观点/授权/高风险决策和 NL-014 全片审查时介入。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#5C6670;" vertex="1" parent="1">
           <mxGeometry x="40" y="540" width="1450" height="70" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="v4-0" value="V4 规划 · NL-015 · C01 / C03｜Agent 读目录与意图，加载上游管线" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="30" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-1" value="V4 规划 · NL-016–017 · C04 / C02｜切镜转写，按来源选段" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="420" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link1" parent="1" edge="1" source="v4-0" target="v4-1" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-2" value="V4 规划 · NL-018–019 · C06–11｜原声混剪，三类原生工程" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="810" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link2" parent="1" edge="1" source="v4-1" target="v4-2" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-3" value="V4 规划 · NL-020–021 · C01 / C12｜换端续剪，集中交付" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="1200" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link3" parent="1" edge="1" source="v4-2" target="v4-3" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
   <diagram id="04" name="04 视觉 Skill-Lib 与封面">
@@ -189,10 +210,10 @@
         <mxCell id="2" value="NL-001…010&#xa;个人链路与已完成阶段&#xa;保留真实回执和有意见接受" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEFE8;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" vertex="1" parent="1">
           <mxGeometry x="40" y="350" width="185" height="112" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="NL-011&#xa;Readiness NOT PASS&#xa;H5 NO-GO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" vertex="1" parent="1">
+        <mxCell id="3" value="NL-011 | R6 限定接受，恢复已验证，不扩权" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" vertex="1" parent="1">
           <mxGeometry x="260" y="350" width="185" height="112" as="geometry" />
         </mxCell>
-        <mxCell id="4" value="NL-012&#xa;100+ 镜 / 性能 → V2&#xa;当前 NOT RUN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3EAF0;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" vertex="1" parent="1">
+        <mxCell id="4" value="NL-012 | 六章 126 镜初验通过，通用性能待验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3EAF0;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" vertex="1" parent="1">
           <mxGeometry x="480" y="350" width="185" height="112" as="geometry" />
         </mxCell>
         <mxCell id="5" value="NL-013&#xa;矩阵 R2 NOT PASS&#xa;先根因/来源处置，再重建" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" vertex="1" parent="1">
@@ -213,7 +234,14 @@
         <mxCell id="11" value="硬门：文档完成 ≠ 功能通过；技术复核 ≠ 用户艺术验收；只有 NL-014 集中人工签收可关闭用户验收。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#5C6670;" vertex="1" parent="1">
           <mxGeometry x="40" y="540" width="1450" height="70" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="v4-0" value="V4 规划 · NL-015 · C01 / C03｜Agent 读目录与意图，加载上游管线" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="30" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-1" value="V4 规划 · NL-016–017 · C04 / C02｜切镜转写，按来源选段" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="420" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link1" parent="1" edge="1" source="v4-0" target="v4-1" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-2" value="V4 规划 · NL-018–019 · C06–11｜原声混剪，三类原生工程" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="810" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link2" parent="1" edge="1" source="v4-1" target="v4-2" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-3" value="V4 规划 · NL-020–021 · C01 / C12｜换端续剪，集中交付" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="1200" y="650" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link3" parent="1" edge="1" source="v4-2" target="v4-3" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
   <diagram id="06" name="06 Agent 分工与工作治理">
@@ -224,16 +252,16 @@
         <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF1;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="MAIN / Codex&#xa;总计划、合同、集成、放行" vertex="1">
           <mxGeometry height="112" width="185" x="40" y="350" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEFE8;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="ClaudeCode CLI&#xa;默认 1 个长期 writer&#xa;实现 + 自验 + 证据" vertex="1">
+        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEFE8;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="A · Codex 默认 MAIN 兼任，交接后独占源码" vertex="1">
           <mxGeometry height="112" width="185" x="710" y="680" as="geometry" />
         </mxCell>
         <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="未参与 Codex&#xa;候选 freeze 后独立复核" vertex="1">
           <mxGeometry height="112" width="185" x="40" y="132" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5E6D5;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="用户&#xa;内容/授权决策&#xa;NL-014 集中人验" vertex="1">
+        <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5E6D5;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="创作者 · NL-014 原范围与 NL-021 实拍审片" vertex="1">
           <mxGeometry height="112" width="185" x="190" y="568" as="geometry" />
         </mxCell>
-        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="并行/保护规则&#xa;最多 2 writer + 1 reviewer&#xa;429 停止 · 共享资源串行" vertex="1">
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#60727D;fontColor=#1F2930;fontSize=14;spacing=10;arcSize=12;" value="同树最多两个子席，共享写入和重渲染串行" vertex="1">
           <mxGeometry height="112" width="185" x="500" y="450" as="geometry" />
         </mxCell>
         <mxCell id="7" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#60727D;fontColor=#43515B;fontSize=12;" target="3" value="冻结票与路径">
@@ -254,7 +282,7 @@
         <mxCell id="12" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#60727D;fontColor=#43515B;fontSize=12;dashed=1;" target="2" value="约束所有工作线">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="14" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#5C6670;" value="一个文件一个 writer；没有独立边界就不并行。Orca 信任/派发状态必须以真实回执为准。" vertex="1">
+        <mxCell id="14" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#5C6670;" value="B 只核原料。冻结后独审替换空席。Draqiva 负责服务侧，未实读。" vertex="1">
           <mxGeometry height="70" width="1450" x="120" y="770" as="geometry" />
         </mxCell>
       </root>
@@ -346,7 +374,14 @@
         <mxCell id="n-contract" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#5C6670;" value="硬边界：候选 → verifier → ProjectCoordinator → OpenFilm → NativeRenderer。C12 只观察并发受控命令；Skill-Lib、Comfy 和外部 Agent 都没有正式写权。细化字段、数据合同和现状限制见 09_COMPONENT_DESIGN_AND_EXECUTION_MAP.md。" vertex="1">
           <mxGeometry height="85" width="1480" x="40" y="700" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="v4-0" value="V4 规划 · NL-015 · C01 / C03｜Agent 读目录与意图，加载上游管线" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="30" y="810" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-1" value="V4 规划 · NL-016–017 · C04 / C02｜切镜转写，按来源选段" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="420" y="810" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link1" parent="1" edge="1" source="v4-0" target="v4-1" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-2" value="V4 规划 · NL-018–019 · C06–11｜原声混剪，三类原生工程" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="810" y="810" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link2" parent="1" edge="1" source="v4-1" target="v4-2" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="v4-3" value="V4 规划 · NL-020–021 · C01 / C12｜换端续剪，集中交付" style="rounded=1;whiteSpace=wrap;fillColor=#e5f6f2;strokeColor=#148571;fontSize=15;" parent="1" vertex="1"><mxGeometry x="1200" y="810" width="345" height="86" as="geometry"/></mxCell>
+<mxCell id="v4-link3" parent="1" edge="1" source="v4-2" target="v4-3" style="endArrow=block;strokeColor=#148571;dashed=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root>
     </mxGraphModel>
   </diagram>
   <diagram id="08" name="08 一图总控：架构×阻塞×Agent×开发验收计划">
@@ -357,7 +392,7 @@
         <mxCell id="i-title" value="Narralens 一图总控｜组件拓扑 × 阻塞落点 × Agent 写入权 × 开发/验收计划" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontColor=#18252D;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="18" width="2300" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="i-stamp" value="状态基线：2026-12-13 18:43（00_CURRENT_STATE.json + project-plan.json）；紫色虚线=Agent 责任映射；红色虚线=阻塞；蓝色实线=产品数据/控制流。06_NEXT_GOAL 较早 dispatch 与新主状态不一致，显示为“待核对”，不标成当前活跃。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#5C6670;" vertex="1" parent="1">
+        <mxCell id="i-stamp" value="2026-12-17 · 六章初验通过，质量迭代中。V4 为目标，责任席未派发。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#5C6670;" vertex="1" parent="1">
           <mxGeometry x="40" y="62" width="2300" height="34" as="geometry" />
         </mxCell>
         <mxCell id="i-arch-head" value="L2 组件拓扑（12 个稳定组件，按真实实现与目标增量标状态）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#1F2930;fontStyle=1;" vertex="1" parent="1">
@@ -438,7 +473,7 @@
         <mxCell id="flow-C11-C12" value="media + QC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#5684A0;fontColor=#43515B;fontSize=9;" edge="1" parent="1" source="C11" target="C12">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="B011" value="B-NL011｜readiness 未过 12 个 OPEN；tool.version 身份/消费规则未闭；Route B 未运行。H5 NO-GO / NOT RUN / 未授权。 影响：C01、C03、C07。解阻：完整 R5 冻结+独审；H5 仍需既有授权。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="B011" value="B-NL011 · R6 限定接受，恢复实测不扩大授权。C01/C03/C07/C09/C11。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1240" y="155" width="350" height="145" as="geometry" />
         </mxCell>
         <mxCell id="B013" value="B-NL013｜当前矩阵 R2 NOT PASS S-02/03/05 FAIL，S-04 OPEN；8 个 pyc 漏列、冻结时间晚于复核钟。R7/full-rebuild 证据有版本/SHA不一致。 影响：C03/C07/C08；不得独审当前失败候选、不得进后继功能计划/T-A2/Host。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
@@ -474,13 +509,13 @@
         <mxCell id="A-MAIN" value="A-MAIN｜主控 Codex（长期角色） 规划/合同：NL路线、PRD、架构与验收；维护 current-state；集成和阶段放行。 写入：共享计划/主状态单写者；把任务映射到 C01-C12。当前会话：本轮 /root。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1620" y="155" width="750" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="A-WRITER" value="A-WRITER｜ClaudeCode CLI（长期实施席） 只对获批冻结票写专属实现路径；自验并提交原始证据；429 停。 当前票状态：06_NEXT_GOAL 有较早 dispatch；主状态随后记录 R2 NOT PASS/等待来源处置。最新 Orca 回执未核，故 active=UNKNOWN。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="A-WRITER" value="Codex A · MAIN 默认兼任。独占适配、选段、装配代码。B 并行核素材，未派发。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1620" y="295" width="750" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="A-REVIEW" value="A-REVIEW｜未参与者只读复核 只复核冻结 SHA，不替作者修包。当前：NL011 receipt 盘点完成；NL013 只读盘点指出候选无有效全门冻结；另一次无法读取、无结论。均非 NL013 PASS。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="A-REVIEW" value="独审 · 冻结后接替空席，核对切点、原声、恢复和运行证据，不自签。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1620" y="435" width="750" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="A-CREATOR" value="A-CREATOR｜创作者/用户 只在重大内容/外部权限决策处介入；NL-014 集中验完整片、代表图解/封面、局改与再导出。当前人验未开始。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="A-CREATOR" value="创作者 · 提供已授权原料，NL-014 和 NL-021 分别集中验收。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F2;strokeColor=#73638E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1620" y="575" width="750" height="120" as="geometry" />
         </mxCell>
         <mxCell id="role-A-MAIN-B011" value="维护 readiness 主计划" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#73638E;fontColor=#43515B;fontSize=9;dashed=1;" edge="1" parent="1" source="A-MAIN" target="B011">
@@ -501,22 +536,22 @@
         <mxCell id="plan-head" value="详细开发方案｜任务→组件→唯一写入者/计划文件→验收门（底栏顺序执行；阻塞仅停受影响票）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#1F2930;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="55" y="700" width="2300" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="plan-1" value="P1 · NL-011 readiness 收口 锚点：C01/C03/C07 · 状态：NOT PASS MAIN：重建 R5 来源闭包、tool.version 规则、Route B 命令/原始回执槽；维护 06_NEXT_GOAL/current-state。 Writer：只有冻结专属票后写隔离候选；当前会话状态待 Orca 回执核对。 验收：候选 SHA 冻结+未参与者独审；H5 另按授权执行，文档 PASS 不代替 H5。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="plan-1" value="NL-004/005 · C02–06 同段对照。MAIN 统筹，Draqiva 未实读，两异常待修。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="55" y="740" width="445" height="315" as="geometry" />
         </mxCell>
-        <mxCell id="plan-2" value="P2 · NL-013 根因/来源处置与矩阵门 锚点：C03/C07/C08 · 状态：R2 NOT PASS MAIN：先解决权威来源/语义裁决；冻结新票与输入 SHA。Writer：单一 owner 重建新候选，逐项 S-01…S-09、清单/时钟/原始输出。 计划写面：06_NEXT_GOAL、独立候选路径；原 R1/R2/R7 保持不变。 验收：当前字节全门 PASS→MAIN 冻结→未参与者 exact-SHA 独审；否则留在门前，不起后继功能票。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="plan-2" value="NL-015/016 · C01/03/04/09。A 复用六管线，B 核源，实测切镜采帧和索引恢复。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7E0DC;strokeColor=#AF5046;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="520" y="740" width="445" height="315" as="geometry" />
         </mxCell>
-        <mxCell id="plan-3" value="P3 · NL-013 风格/局改/反馈功能 锚点：C04-C08、C10-C12 · 当前禁止开工 前置：P2 全门及独审完成。MAIN：先冻结 StyleProfile、typed override、feedback anchor、局部重算影响合同和票；Writer：一次一个互不重叠实现范围。 验收：端到端创建/版本/引用风格；单镜修改显示 impact；反馈锚点在重排后定位/孤立；原生重开、局部再导出且无关镜不变。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="plan-3" value="NL-017/018 · C02/06–11。A 原生混剪，验证非零入点、保声换画、重开重导。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="985" y="740" width="445" height="315" as="geometry" />
         </mxCell>
-        <mxCell id="plan-4" value="P4 · NL-014 集中验收包 锚点：C11/C12 + 全链路 · stale / NOT READY MAIN：刷新整片、字幕/VTT、rights、revision/hash、Windows 可达路径与每个场景步骤；唯一 writer 按限定文档票修复包。 独立复核：核同一冻结包、技术证据和状态边界。 验收：复核无阻断后邀请用户一次性审片；用户验内容/章节/素材/旁白/字幕/图解/风格/封面/局改/重开/再导出。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="plan-4" value="NL-019/020 · C01–06/09/11/12。MAIN 负责操作 Skill，三类样本与换端接续。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7EDCF;strokeColor=#B3943E;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1450" y="740" width="445" height="315" as="geometry" />
         </mxCell>
-        <mxCell id="plan-5" value="P5 · NL-012 通用规模与性能 锚点：C03/C11 · V2 延后 / NOT RUN 保留 47 镜下界、候选 take、下载计划与未执行事实；不能改写成 PASS。 启动前：独立说明素材来源/权利、字节量、资源占用和授权；运行中限制磁盘/内存/渲染并记录中止条件。 验收：批准范围的 100+ 镜性能矩阵和恢复证据；不阻塞当前六章内容质量与 NL-014。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7E9EC;strokeColor=#79838C;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="plan-5" value="NL-021 · 全链。未参与者复查三片、旧路线和跨端回执。创作者集中裁决。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7E9EC;strokeColor=#79838C;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="1915" y="740" width="445" height="315" as="geometry" />
         </mxCell>
-        <mxCell id="guardrails" value="执行硬约束｜NL 编号只用 NL-001…NL-014；MAIN + 1 writer 为默认，最多两条互不重叠 writer 线；writer 不改公共合同/主状态；候选未冻结不送独审；失败捕获保留；ClaudeCode 429 停；Orca 派发失败不重试；不自动触发 H5、Host/T-A2、网络下载、GPU/长片渲染、付费或外传。阶段设计图不授予权限。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F2EA;strokeColor=#9C9588;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
+        <mxCell id="guardrails" value="NL-001…NL-021 · V4 仅为阶段名。NL-013 受限写入和 NL-014 原范围仍独立。上游只产候选，ProjectCoordinator 唯一正式写入。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F2EA;strokeColor=#9C9588;fontColor=#1F2930;fontSize=11;spacing=6;arcSize=8;" vertex="1" parent="1">
           <mxGeometry x="55" y="1080" width="2290" height="110" as="geometry" />
         </mxCell>
       </root>

@@ -1,5 +1,11 @@
 # 02 · 当前实现与目标架构
 
+## V4 · 双入口、共用工程
+
+已有聊天 Brief → C02。新增原料目录 → C01 Skill → C03 选择上游定义 → C04 片段证据 → C02 故事与提案 → C06 原生装配 → C07 候选检查 → C08 ProjectCoordinator → C10 OpenFilm → C11 NativeRenderer → C12 审片。C09 沿用 Job、revision 与 journal。C05 按需要供图。新增关系均为目标。具体 Python 工具、TS 适配层、选段契约及失败恢复见 [OpenMontage 复用设计](OPENMONTAGE.md)。
+
+优先调用固定上游代码，再按原定义裁剪阶段，其次复用 Skill。只有明确的兼容、授权、质量或资源缺口才写薄适配或替代模块，记录被替代函数、复现输入、成本和回退路径。禁止平行项目状态和上游最终合成。
+
 ## 1 架构主张
 
 **外部 Agent 决定“讲什么、怎样讲”；Narralens Host 提供本机视频工作能力；OpenFilm 原生工程是唯一成片时间线；ProjectCoordinator 是唯一正式工程写入口；NativeRenderer 是唯一正式渲染出口。** Skill-Lib 负责方法与配方路由，不拥有工程状态、Job 生命周期或最终媒体。

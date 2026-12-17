@@ -61,6 +61,20 @@ def generate(page):
     tasks = {t["id"]: t for t in plan["tasks"]}
     stages = [{"id": key, "status": tasks[key]["status"], "anchors": ids.split(), "change": change}
               for number, (ids, change) in enumerate(CHANGES, 1) for key in [f"NL-{number:03}"]]
+    extra = [t for t in tasks.values() if t["version"] == "V4"]
+    if list(tasks) != [f"NL-{i:03}" for i in range(1, plan["task_count"]+1)] or len(stages)+len(extra)!=len(tasks):
+        raise ValueError("路线阶段编号或映射不完整")
+    cards = []
+    for item in extra:
+        key = item["id"]
+        anchors = item["components"].split()
+        linked = [w for w in plan["remaining_work_packages"] if key in w["stages"]]
+        if not linked or not set(anchors) <= modules.keys() or linked[0]["components"] != item["components"]:
+            raise ValueError(key + " 部件或执行包不匹配")
+        stages.append(dict(id=key,status=item["status"],anchors=anchors,change=item["title"]))
+        status = "规划中" if item["status"] == "PLANNED" else escape(item["status"])
+        cards.append(f'<tr data-version="V4"><td><a href="#map?stage={key}">{key}</a><br>V4</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
+    page = page.split("<!-- V4:START -->")[0]+"<!-- V4:START -->"+"\n".join(cards)+"<!-- V4:END -->"+page.split("<!-- V4:END -->")[1]
     # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.
     gate_status = {11:"NL011_R6_H5_LIMITED_SERVICE_RECOVERY_PENDING",13:"R2_CANDIDATE_NOT_PASS_MAIN_AUDITED",14:"PACKET_STALE_NOT_READY"}
     for number, status in gate_status.items():

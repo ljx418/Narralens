@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "完成同段可回退对照与第二句复验。实音待回执，素材与图解独立推进。",
+  "next_gate": "NL-004/005 交付 45–90 秒同段对照后转 NL-015。缺实音标未运行，不阻塞隔离验证。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V2_FUNCTIONAL_TRIAL_PASSED_QUALITY_OPEN",
   "current_work_package": "口播与图解同段联调",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
+  "current_review": "六章初验通过，八图为 48 秒独立模拟样片。Draqiva 已接单，两项异常探针失败，未实读。V4 仅规划和清单加载。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,8 +232,8 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-17T11:05:40+08:00",
-  "current_turn_scope": "NL-004 / NL-005 · 以真实段落联调文案、读法、选材与数据动效。",
+  "updated_at": "2026-12-17T11:32:33+08:00",
+  "current_turn_scope": "V4 素材驱动自动剪辑设计，未派发运行",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -297,8 +297,8 @@
     "scope": "仅限隔离工程本地非商业功能审片，不代表人工通过或对外发布授权。"
   },
   "overview_delivery": {
-    "view": "docs/design/narralens-creative-system/development-overview.html#visual-lab",
-    "scope": "同段联调、Draqiva 投递回执与三处依赖映射到组件。"
+    "view": "docs/design/narralens-creative-system/development-overview.html#architecture",
+    "scope": "同段对照、Draqiva 实际回执及 V4 七项设计映射"
   },
   "next_run": {
     "executor": "Codex",
@@ -902,8 +902,29 @@
     "workspace": "4e47be37-61bf-4c27-bbe9-62eb0d1426b0",
     "terminal": "term_fd1181b1-f1e4-4828-914b-737fe92b65e5",
     "message": "msg_397566224053",
-    "status": "已投递，待接单回执",
+    "status": "已接单 · 模拟 16 正例、28 拒绝符合预期，2 项失败，未实读",
     "handoff": "Draqiva/docs/narralens-voice/HANDOFF.md",
-    "observed_at": "2026-12-17T11:05:40+08:00"
+    "observed_at": "2026-12-17T11:32:33+08:00",
+    "replies": [
+      "msg_e9333eb4f876",
+      "msg_9d7f124b1763",
+      "msg_fb224631d2f7"
+    ]
+  },
+  "v4_design": {
+    "baseline": "37b5fd44",
+    "stage": "V4",
+    "tasks": [
+      "NL-015",
+      "NL-016",
+      "NL-017",
+      "NL-018",
+      "NL-019",
+      "NL-020",
+      "NL-021"
+    ],
+    "dispatch": "未派发",
+    "evidence": "docs/design/narralens-creative-system/OPENMONTAGE.md",
+    "skill": "skills/narralens/SKILL.md"
   }
 }

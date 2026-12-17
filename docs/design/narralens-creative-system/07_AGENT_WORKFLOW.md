@@ -1,5 +1,9 @@
 # Narralens · 07_AGENT_WORKFLOW
 
+## V4 交接
+
+遵循 [现行分工](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)。[业务 Skill](../../../skills/narralens/SKILL.md) 是跨终端交付入口。开发席负责补能力，制片 Agent 只能消费已暴露能力。没有执行回执的计划席均未派发。
+
 唯一现行入口为 [开发计划](../../process/project-plan.json) 的 remaining_work_packages、[Agent 分工](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 及 [执行快照](../../process/00_CURRENT_STATE.json)。按顺序读取，旧票及历史阶段目录不用于派发。
 
 先核对实际工作树及未提交差异，保护用户改动。保留原有写入白名单、资源限制和验证合同。正式工程只经 ProjectCoordinator 写入，复用 OpenFilm 与 NativeRenderer。待审材料给出 Windows 路径。

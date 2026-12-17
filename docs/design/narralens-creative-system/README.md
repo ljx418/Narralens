@@ -4,7 +4,11 @@
 
 **状态：** 用户已批准以 `docs/review-drafts/nl-creative-top-level-design-alignment/review.html` 的五项推荐选择为统一设计方向；本资产包将该方向展开为可追踪的 PRD、架构、体验、视觉、实施、验收与 Agent 规则。它定义未来开发基线，不替代当前 NL 阶段状态与既有技术门，也不自动授权未批准的 Host 写入、下载、GPU、H5、付费或用户验收。
 
-**设计版本：** `NARRALENS-DESIGN-2026-12-17-R2`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-014`，不新增并行编号序列。
+**设计版本：** `NARRALENS-DESIGN-2026-12-17-R3`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-021`，不新增并行编号序列。
+
+## V4 · OpenMontage 素材驱动自动剪辑
+
+[代码复用与组件契约](OPENMONTAGE.md) · [业务操作 Skill](../../../skills/narralens/SKILL.md) · [NL-015 至 NL-021](05_IMPLEMENTATION_ROADMAP.md)。仅完成规划与清单读取。
 
 ## 初验后的启动入口
 
@@ -34,7 +38,7 @@
 
 1. 本包是**未来目标体验、目标架构、视觉规则、NL 交付定义和验收方案**的统一设计来源。遇到旧文档中的目标描述与本包冲突时，后续派发应引用本包，并把需要废止/保留的旧段落记入追踪矩阵，不靠口头记忆。
 2. **实时阶段状态、实际提交、测试/独审回执与用户批准**仍以 `docs/process/project-plan.json`、`docs/process/00_CURRENT_STATE.json`、阶段原始证据及用户实际签收为准。这个 HTML 不创建第二份任务数据库；状态卡是带观察日期的只读快照。
-3. NL-011 readiness、NL-013 矩阵与 NL-014 集中验收仍按其原有技术门推进。文档设计完成不把 NOT PASS 变成 PASS，不改变 H5、Host、T-A2、媒体任务、人工审片权限。当前总览状态更新时间为 2026-12-15；真实阶段状态见 `docs/process/project-plan.json#current_blocker_register` 与各原始回执。
+3. NL-011 readiness、NL-013 矩阵与 NL-014 集中验收仍按其原有技术门推进。文档设计完成不把 NOT PASS 变成 PASS，不改变 H5、Host、T-A2、媒体任务、人工审片权限。当前总览状态更新时间为 2026-12-17；真实阶段状态见 `docs/process/project-plan.json#current_blocker_register` 与各原始回执。
 4. NL-012 通用 100+ 独立镜头和性能矩阵保留在 V2；NL-005 所选六章片的事实、章节、素材贴合、旁白、字幕、图解/动效、局部修改和重新导出仍按用户已批准的当前版本义务处理。
 5. 本包不删旧候选、失败捕获、审查、PRD 历史或现有提交，不重命名 NL 编号。所有追溯链接指向原始阶段证据。
 6. 视图分层：Archify 图是系统主拓扑；Draw.io Archify 部件图嵌入总控 HTML；节点标签定位阻塞与 Agent 责任。Draw.io 第 7 页提供 L2 组件细节，第 8 页将组件拓扑、阻塞覆盖、Agent 责任和开发/验收路线合并在一图内。模块状态和当前 Agent 回执只是一份有日期观察快照，不能覆盖 checkpoint。
@@ -48,9 +52,9 @@
 - NL-010 技术关闭不重开。封面画面质量进入集中验收质量项；未有新的授权票前不执行封面重制。
 - Agent 完成日常低价值制作与核验；用户集中审查完整视频、封面及少量代表性片段，不能由 Agent 代签审美或最终人工验收。
 
-## 历史基线快照（2026-12-15）
+## 历史基线快照（2026-12-17）
 
-以 `project-plan.json` 当前任务条目及 `00_CURRENT_STATE.json` 为准：NL-001…003 已有个人 V1 链路证据；NL-004 为 `ACCEPTED_WITH_NOTES`、视觉提升仍计划中；NL-005…009 已记录用户/技术有意见接受；NL-010 技术关闭且人验延期；NL-011 激活票已离线交付但 readiness OPEN、H5 NO-GO；NL-012 47/103且性能未运行；NL-013 全矩阵 R2 NOT_PASS；NL-014 验收包过期、`human_acceptance=false`。逐项缺口与期望答复见 [NL-013阻塞决策包](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md)。更多精确证据见 [05 实施路线](05_IMPLEMENTATION_ROADMAP.md)。
+以 `project-plan.json` 当前任务条目及 `00_CURRENT_STATE.json` 为准：NL-001…003 已有个人 V1 链路证据；NL-004 为 `ACCEPTED_WITH_NOTES`、视觉提升仍计划中；NL-005…009 已记录用户/技术有意见接受；NL-010 技术关闭且人验延期；NL-011 激活票已离线交付但 readiness OPEN、H5 NO-GO；NL-012 六章修订 4 初验通过，通用性能仍待证；NL-013 全矩阵 R2 NOT_PASS；NL-014 验收包过期、`human_acceptance=false`。逐项缺口与期望答复见 [NL-013阻塞决策包](../../process/NL013_BLOCKER_DECISION_PACKET_R1.md)。更多精确证据见 [05 实施路线](05_IMPLEMENTATION_ROADMAP.md)。
 
 > 这是冻结后的目标设计包，不是独立代码审查结论；实现派发前，MAIN 仍需按当时真实 HEAD、实现工作树和原始证据做 source-before。若架构现状或阶段状态发生变化，只更新执行状态源和生成的概览快照，不悄悄改写已冻结目标规格。
 
