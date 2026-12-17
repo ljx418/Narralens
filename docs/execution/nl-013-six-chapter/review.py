@@ -142,6 +142,8 @@ if (dest/'SHA256SUMS').exists():sys.exit('冻结包 SHA256SUMS 已存在，拒�
 if j['digest'].startswith('50240f97'):
  from trial_scope import scope
  page=page.replace('<a href="六章对照.md">','<a href="原范围核对.json">需求与缺项</a><a href="六章对照.md">')
+if (dest/'成本说明.md').is_file():
+ page=page.replace('<a href="六章对照.md">','<a href="成本说明.md">成本与用量</a><a href="六章对照.md">')
 if (dest/'分段复核.md').is_file():
  page=page.replace('<a href="六章对照.md">','<a href="分段复核.md">分段复核</a><a href="六章对照.md">')
 if (dest/'来源复核.md').is_file():
