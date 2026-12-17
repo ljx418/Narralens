@@ -51,3 +51,11 @@ bash "$v/render.sh" "$y/new" first
 图解核对覆盖 UNIDO 百格、四国 404 条逐岁宽度、三组老年抚养比及 75 个情景坐标。14 处最短终态停留 98 帧。校验基于已存来源，未重取线上数据。Windows 暂存目录 Narralens-V3-70e07279 内 105 个工程文件逐个对照 SHA-256，原片摘要也已复核。复现使用 `python3 "$v/package.py" "$y/new" /mnt/c/Users/Administrator/Downloads/Narralens-V3-70e07279`，此步骤仅准备审片材料，不签发成片。
 
 首个新检查点 [0,1200) SHA-256 `f704e60a3ed5e52a99e0488e205682e4c7f1fd2913e7ba2d8dd32f88e36decd4`。复看 00:13 与 00:15，原折行问句已分别单行显示。该证据只覆盖这两帧，不能替代整片核对。
+
+### 来源复读与离线修改
+
+运行 `python3 -B "$v/source_check.py" "$y/source-review.json"` 核对[来源修订](../../process/NL013_SOURCE_REVISION.md)。12 项上游文件摘要匹配。8 个动作各检查 243 组三值组合。83 个原始产物 ID 中 STOP_RECORD 按图拆分后有 84 个来源位置。七项旧授权无可信时点。复用固定摘要的旧矩阵枚举器，仅解除内存中的显示上限，重现 102 个未分类输入和 3 个冲突。P-01 沿用对称约简，不能据此宣称完整重建通过。复核数据只写本地，不重放 R6。
+
+在本轮 70e07279 副本外的独立目录运行 `for a in edit reopen undo verify; do node --import tsx "$v/edit-check.mts" "$y/new" "$a" || break; done`。首章美国份额强调色从 #ffcc77 改成 #ffac74。新进程编译 14 张图，仅 003.html 变化，修改后计划摘要 `6131459fb13f8810c3bdacf7727901d252b945c5f49252583c473b938a43e00d`。撤销并新进程复验恢复 70e07279，图解源清单与原件逐字节一致。该实验没有触发正式工作台 History、Host 写入或媒体重导。
+
+首 3 个原生检查点共 3,600 帧。00:53 实帧可读 32%、约 15% 和单行字幕。被替代的离线 48161c08 试排媒体及缓存已清理，保留失败排版记录。原工程与修订 4 未动。
