@@ -459,7 +459,7 @@
       "delivery_node": "上游管线与工具适配",
       "deliverable": "固定 9327439d，按任务选择上游管线。列出每个 stage 的复用、替代、跳过原因，实调本地切镜与采帧。",
       "gate": "六条管线映射可回放，至少两项上游工具返回真实时码或帧。断网、未知步骤及版本漂移不触发外发或合成。",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "historical_aliases": [],
       "dependencies": [
         "NL-014"
@@ -467,7 +467,7 @@
       "remaining": "六条 YAML 已只读加载，未执行剪辑。",
       "owner": "MAIN / A",
       "components": "C01 C03 C04",
-      "dependency_note": "NL-013 完成受限项复核，NL-014 同版整片、工程及原范围证据独审后，创作者明确通过或有意见通过并确认后置项，方可启动 NL-015。"
+      "dependency_note": "创作者已按功能有意见通过 NL-014 并批准总控交接。旧 NL-013 受限项仍隔离，不授权重放。"
     },
     {
       "id": "NL-016",
@@ -712,8 +712,8 @@
       "components": "C01 C02 C05 C09 C12"
     }
   ],
-  "current_release": "V3",
-  "current_task": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
+  "current_release": "V4",
+  "current_task": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -1078,7 +1078,7 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V3_FUNCTIONAL_ACCEPTANCE_PAUSED",
+  "current_stage": "V4_NL015",
   "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
@@ -1086,9 +1086,9 @@
     "作品精修和更广服务、工作流编排能力按后续计划推进。"
   ],
   "execution": {
-    "mode": "V2_TRIAL_ACCEPTED_CREATIVE_QUALITY",
+    "mode": "V4_MINIMAX_MAIN",
     "implementation_released": true,
-    "source_writer": "MAIN_CODEX_NO_ACTIVE_WRITER",
+    "source_writer": null,
     "worktree": "/mnt/c/workspace/videoworkline/Narralens",
     "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
     "current_plan": "docs/process/project-plan.json",
@@ -1117,7 +1117,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "V4 · NL-015 待启动",
+  "current_work_package": "NL-015 · 上游管线与工具适配",
   "remaining_work_packages": [
     {
       "name": "上游管线与工具适配",
@@ -1129,7 +1129,7 @@
       "owner": "MAIN / A",
       "exit": "六条管线映射可回放，至少两项上游工具返回真实时码或帧。断网、未知步骤及版本漂移不触发外发或合成。",
       "progress": "六条 YAML 已只读加载，未执行剪辑。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "原料理解与片段索引",
@@ -1141,7 +1141,7 @@
       "owner": "A / B",
       "exit": "原片哈希不变，重复、损坏、静音、竖屏有明确结果。抽查首中尾时码能定位，重跑复用未变片段。",
       "progress": "已有整镜登记，缺源内定位。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "素材驱动故事与选段",
@@ -1153,7 +1153,7 @@
       "owner": "MAIN / A",
       "exit": "两种候选可对照，每镜可追源。缺镜列空缺，保留否定、因果和人物身份，拒绝越界与无授权引用。",
       "progress": "提案与比较已接入，未贯通片段。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "原声混剪与原生装配",
@@ -1165,7 +1165,7 @@
       "owner": "A / MAIN",
       "exit": "同一原片两处不连续取段，与源对帧。原声与旁白切换无重音或双字幕，局改、撤销、冷重开、重导不漂移。",
       "progress": "默认从零取片，有旁白时静音。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "三类混剪与风格迁移",
@@ -1177,7 +1177,7 @@
       "owner": "A / B / MAIN",
       "exit": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
       "progress": "缺三类实拍回归。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "跨终端自动剪辑 Skill",
@@ -1189,7 +1189,7 @@
       "owner": "MAIN / A",
       "exit": "新终端只读 Skill 和交接包完成一次接续与一次换镜，不重复创建作业，未知能力返回可恢复缺口。",
       "progress": "已写操作规约，未完成端到端执行。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "集中交付与跨题验收",
@@ -1201,7 +1201,7 @@
       "owner": "MAIN / 独审 / 创作者",
       "exit": "三类实片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
       "progress": "待真实原料和运行回执。",
-      "wave": "V4 · 待启动"
+      "wave": "V4 · 管线"
     },
     {
       "name": "样片与风格方向",
@@ -1377,9 +1377,9 @@
   "next_gate": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-014 功能有意见通过。旧 Goal 已暂停，V4 待启动，V5 持续提升作品质量。",
-  "current_turn_scope": "仅规划，不派发、不渲染",
-  "updated_at": "2026-12-17T23:04:56+08:00",
+  "current_work": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
+  "current_turn_scope": "V4 按依赖推进，原片和受限操作隔离。",
+  "updated_at": "2026-12-18T13:55:01+08:00",
   "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {

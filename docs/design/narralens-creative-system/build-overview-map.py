@@ -64,7 +64,7 @@ def generate(page):
     extra = [t for t in tasks.values() if t["version"] in ("V4","V5")]
     if list(tasks) != [f"NL-{i:03}" for i in range(1, plan["task_count"]+1)] or len(stages)+len(extra)!=len(tasks):
         raise ValueError("路线阶段编号或映射不完整")
-    if tasks["NL-015"]["dependencies"] != ["NL-014"] or plan["current_release"] != "V3" or checkpoint["current_stage"] != plan["current_stage"]:
+    if tasks["NL-015"]["dependencies"] != ["NL-014"] or plan["current_release"] != "V4" or not plan["current_stage"].startswith("V4_") or checkpoint["current_stage"] != plan["current_stage"]:
         raise ValueError("切换阶段前请核对 NL-014 的实际签收与页面阶段说明")
     if len(plan["chapter_review"]) != 6 or len(plan["impact_rows"]) != 5:
         raise ValueError("六章或架构影响缺项")
@@ -95,7 +95,7 @@ def generate(page):
         if not linked or not set(anchors) <= modules.keys() or linked[0]["components"] != item["components"]:
             raise ValueError(key + " 部件或执行包不匹配")
         stages.append(dict(id=key,status=item["status"],anchors=anchors,change=item["title"]))
-        status = "规划中" if item["status"] == "PLANNED" else "待 NL-014 签收" if item["status"]=="DEFERRED_UNTIL_NL014" else escape(item["status"])
+        status = "进行中" if item["status"] == "IN_PROGRESS" else "规划中" if item["status"] == "PLANNED" else "待 NL-014 签收" if item["status"]=="DEFERRED_UNTIL_NL014" else escape(item["status"])
         cards.append(f'<tr data-version="{item["version"]}"><td><a href="#map?stage={key}">{key}</a><br>{item["version"]}</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
     page = page.split("<!-- V4:START -->")[0]+"<!-- V4:START -->"+"\n".join(cards)+"<!-- V4:END -->"+page.split("<!-- V4:END -->")[1]
     # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.

@@ -5,3 +5,5 @@
 先核对实际工作树及未提交差异，保护用户改动。保留原有写入白名单、资源限制和验证合同。正式工程只经 ProjectCoordinator 写入，复用 OpenFilm 与 NativeRenderer。待审材料给出 Windows 路径。
 
 [开发总览](docs/design/narralens-creative-system/development-overview.html) · [验证要求](docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md) · [资源预算](docs/process/15_RESOURCE_BUDGET_SPEC.md)
+
+日常总控为 MiniMax Code M4，Codex 按节点复核。总控按 [续接任务](docs/process/06_NEXT_GOAL.md) 组织实施，子席仅执行分派范围。
