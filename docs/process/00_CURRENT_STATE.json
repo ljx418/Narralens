@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
+  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "按题材逐个接收口播、旅行、美食原料。先用一组已授权素材完成选段、换镜与重导，再由新终端复现。NL-021 分列候选与正式工程结果。旧 V3 Goal 暂停，禁止重放 R6。",
+  "next_gate": "先小宇烧烤，再大阪旅行。指定目录可独立制片，LVW 匿名清单并行联调。NL-021 核对两片、跨终端换镜与重导，分列候选与正式工程。旧 V3 Goal 暂停，禁止重放 R6。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,7 +76,7 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V4_NL019",
-  "current_work_package": "NL-019 · 三类混剪与风格迁移（待真实授权原料）",
+  "current_work_package": "NL-019 · 美食与旅行混剪（口播后补）",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
+  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-20T17:50:53+08:00",
+  "updated_at": "2026-12-20T20:08:18+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -331,7 +331,7 @@
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
+    "status": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
     "review": "非阻塞项集中决策，未运行不记通过"
   },
   "previous_trial_dispatch": {
@@ -1127,5 +1127,12 @@
     "previous_owner": "MiniMax Code M4",
     "returned_at": "2026-12-20T17:50:53+08:00",
     "assignment": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。"
+  },
+  "lvw_handoff": {
+    "sent": "msg_1e6d8100eafd",
+    "ack": "msg_5294e80c6de8",
+    "scope": "lvw.asset-selection/0.1-draft 匿名样例已收，复跑 check_fixture.py 通过 1 正 10 负。生产导出、解析和对端导入未验证。保持 M1 限制。",
+    "received": "msg_b067aab22913",
+    "response": "msg_1dcf4a3c97b3"
   }
 }

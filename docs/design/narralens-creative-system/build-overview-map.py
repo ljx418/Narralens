@@ -94,6 +94,7 @@ def generate(page):
         "NL017_IMPLEMENTED_MAIN_ACCEPTED": "选段已验",
         "NL018_SOURCE_LEVEL_VERIFIED_FORMAL_WRITE_BLOCKED": "候选已验 · 正式写入受阻",
         "BLOCKED_PENDING_REAL_MATERIAL": "待授权实片",
+        "MATERIAL_PREFLIGHT_PENDING": "待本地预检",
         "NL020_READONLY_SKILL_AND_PREFLIGHT_ACCEPTED_E2E_NOT_RUN": "只读已验 · 接续未跑",
         "PLANNED": "规划中", "IN_PROGRESS": "进行中", "DEFERRED_UNTIL_NL014": "待 NL-014 签收",
     }

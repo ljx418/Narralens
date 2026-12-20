@@ -561,16 +561,16 @@
       "id": "NL-019",
       "order": 19,
       "version": "V4",
-      "title": "三类混剪与风格迁移",
-      "delivery_node": "三类混剪与风格迁移",
-      "deliverable": "先真人口播，再旅行和美食。参考片只提取节奏和构图。图解、封面和可选配音沿用创作质量线。",
-      "gate": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
-      "status": "BLOCKED_PENDING_REAL_MATERIAL",
+      "title": "美食与旅行混剪（口播后补）",
+      "delivery_node": "美食与旅行混剪（口播后补）",
+      "deliverable": "从指定目录只读选段，先美食再旅行。复用本地识别与原声，参考片只提取节奏和构图。另用匿名选集验证 LVW 接口。",
+      "gate": "两题材各交一条本地候选与选段表。美食保留关键动作和原声，旅行有行程与节奏依据。口播独立后补。",
+      "status": "MATERIAL_PREFLIGHT_PENDING",
       "historical_aliases": [],
       "dependencies": [
         "NL-018"
       ],
-      "remaining": "缺三类实拍回归。",
+      "remaining": "目录已指定，待核可读性、源时码与使用范围，实剪未验。",
       "owner": "A / MAIN / UX",
       "components": "C02 C03 C04 C05 C06 C11 C12"
     },
@@ -608,15 +608,15 @@
       "version": "V4",
       "title": "集中交付与跨题验收",
       "delivery_node": "集中交付与跨题验收",
-      "deliverable": "不同 Agent 按同一规约独立复现，核对三片、旧聊天制片回归、工程、权利、成本和恢复。",
-      "gate": "三类实片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
+      "deliverable": "不同 Agent 按同一规约独立复现，核对两片、旧聊天制片回归、工程、权利、成本和恢复。",
+      "gate": "美食与旅行两片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
       "status": "PLANNED",
       "historical_aliases": [],
       "dependencies": [
         "NL-019",
         "NL-020"
       ],
-      "remaining": "待真实原料和运行回执。",
+      "remaining": "待双题材候选及跨端回执，正式工程限制单列。",
       "owner": "MAIN / 独审 / 创作者 / UX",
       "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12"
     },
@@ -761,7 +761,7 @@
     }
   ],
   "current_release": "V4",
-  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
+  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -1098,9 +1098,9 @@
         "NL-020",
         "NL-021"
       ],
-      "state": "PLANNED_NOT_STARTED",
+      "state": "IN_PROGRESS",
       "title": "OpenMontage 素材驱动自动剪辑",
-      "entry": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。"
+      "entry": "先小宇烧烤，再大阪旅行。指定目录可独立制片，LVW 匿名清单并行联调。NL-021 核对两片、跨终端换镜与重导，分列候选与正式工程。旧 V3 Goal 暂停，禁止重放 R6。"
     },
     "V5": {
       "tasks": [
@@ -1165,7 +1165,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-019 · 三类混剪与风格迁移（待真实授权原料）",
+  "current_work_package": "NL-019 · 美食与旅行混剪（口播后补）",
   "remaining_work_packages": [
     {
       "name": "上游管线与工具适配",
@@ -1216,15 +1216,15 @@
       "wave": "V4 · 管线"
     },
     {
-      "name": "三类混剪与风格迁移",
+      "name": "美食与旅行混剪（口播后补）",
       "stages": [
         "NL-019"
       ],
       "components": "C02 C03 C04 C05 C06 C11 C12",
-      "scope": "先真人口播，再旅行和美食。参考片只提取节奏和构图。图解、封面和可选配音沿用创作质量线。",
+      "scope": "从指定目录只读选段，先美食再旅行。复用本地识别与原声，参考片只提取节奏和构图。另用匿名选集验证 LVW 接口。",
       "owner": "A / MAIN / UX",
-      "exit": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
-      "progress": "待创作者提供已授权口播、旅行、美食实片；管线与选段能力已在 NL-015 至 NL-018 验证，缺真实原料不派发。",
+      "exit": "两题材各交一条本地候选与选段表。美食保留关键动作和原声，旅行有行程与节奏依据。口播独立后补。",
+      "progress": "目录已指定，待核可读性、源时码与使用范围，实剪未验。",
       "wave": "V4 · 管线"
     },
     {
@@ -1245,10 +1245,10 @@
         "NL-021"
       ],
       "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
-      "scope": "不同 Agent 按同一规约独立复现，核对三片、旧聊天制片回归、工程、权利、成本和恢复。",
+      "scope": "不同 Agent 按同一规约独立复现，核对两片、旧聊天制片回归、工程、权利、成本和恢复。",
       "owner": "MAIN / 独审 / 创作者 / UX",
-      "exit": "三类实片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
-      "progress": "待真实原料和运行回执。",
+      "exit": "美食与旅行两片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
+      "progress": "待双题材候选及跨端回执，正式工程限制单列。",
       "wave": "V4 · 管线"
     },
     {
@@ -1422,12 +1422,12 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "按题材逐个接收口播、旅行、美食原料。先用一组已授权素材完成选段、换镜与重导，再由新终端复现。NL-021 分列候选与正式工程结果。旧 V3 Goal 暂停，禁止重放 R6。",
+  "next_gate": "先小宇烧烤，再大阪旅行。指定目录可独立制片，LVW 匿名清单并行联调。NL-021 核对两片、跨终端换镜与重导，分列候选与正式工程。旧 V3 Goal 暂停，禁止重放 R6。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
+  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
   "current_turn_scope": "V4 按依赖推进，原片和受限操作隔离。",
-  "updated_at": "2026-12-20T17:50:53+08:00",
+  "updated_at": "2026-12-20T20:08:18+08:00",
   "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
@@ -1555,7 +1555,7 @@
       "unblock": "正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。",
       "expected_answer": "创作者已裁决：暂不放行正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 复核后置，先推进 NL-020。正式写入、冷重开与跨端恢复留 NL-021 前补。",
       "evidence": "var/main-transfer/NL-018/B/receipt.md",
-      "independent_work": "NL-020 能力发现、预检与操作 Skill；NL-019 待真实口播、旅行、美食原料。",
+      "independent_work": "NL-020 只读预检与操作 Skill，NL-019 两组指定目录候选剪辑。",
       "disposition": "var/main-transfer/NL-018/codex-review/README.md",
       "user_decision": "2026-12-18 创作者裁决：暂不放行；V4 以源码级粗剪交付；Codex 复核后置。",
       "codex_review_conclusion": "2026-12-18 Codex 只读复核同意按创作者裁决推进源码级候选交付，先继续 NL-020；正式工程集成仍未通过；未经授权不做正式采用。三个条件（trusted_ui、合同表达、目录权限）相互独立，单独确认 UI 不解锁其余两项。",
@@ -1610,8 +1610,8 @@
         "C12"
       ],
       "name": "NL-019 / NL-021 · 实拍样本",
-      "gap": "本轮未指定三类授权原片，无法签收真实混剪。",
-      "action": "创作者提供目录、用途、必留与禁用范围。A 核对清单后逐类解锁，夹具只验工程。"
+      "gap": "两组目录已指定，真实选段、换镜与重导待验。口播后补。",
+      "action": "A 只读预检，MAIN 核源与验收。LVW 匿名清单单独验证，不阻塞目录入口。"
     },
     {
       "anchors": [
@@ -1703,7 +1703,7 @@
       "C11–12",
       "交付与工作台",
       "六章整片对照、修改和重导",
-      "三类样片、跨终端恢复与旧路线回归",
+      "双题材样片、跨终端恢复与旧路线回归",
       "021",
       "workbench",
       "C12"
