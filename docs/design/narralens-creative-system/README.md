@@ -1,4 +1,4 @@
-> NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。 [路线](05_IMPLEMENTATION_ROADMAP.md)
+> NL-014 功能有意见通过，旧 Goal 保持暂停。Codex 已接回 V4 总控。V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。V5 在 NL-021 后集中提升作品质量。 [路线](05_IMPLEMENTATION_ROADMAP.md)
 
 
 # Narralens 创作系统顶层设计资产包

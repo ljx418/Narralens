@@ -459,12 +459,20 @@
       "delivery_node": "上游管线与工具适配",
       "deliverable": "固定 9327439d，按任务选择上游管线。列出每个 stage 的复用、替代、跳过原因，实调本地切镜与采帧。",
       "gate": "六条管线映射可回放，至少两项上游工具返回真实时码或帧。断网、未知步骤及版本漂移不触发外发或合成。",
-      "status": "IN_PROGRESS",
+      "status": "NL015_IMPLEMENTED_MAIN_ACCEPTED",
       "historical_aliases": [],
       "dependencies": [
         "NL-014"
       ],
-      "remaining": "六条 YAML 已只读加载，未执行剪辑。",
+      "remaining": "无。PySceneDetect 分支、audio_energy、transcriber、silence_cutter、video_trimmer 等未运行，见回执未运行项。",
+      "evidence": "var/main-transfer/NL-015/receipt.md",
+      "source_files": [
+        "src/adapters/openmontage/pipeline-bridge.ts",
+        "src/adapters/openmontage/pipeline-stage-policy.ts",
+        "src/adapters/openmontage/upstream-readonly-reader.ts",
+        "tests/adapters/openmontage/pipeline-bridge.test.ts"
+      ],
+      "acceptance": "MAIN 实物验收：18 项用例通过；scene_detect 真实时码 0.0–10.0s、frame_sampler 7 帧、audio_probe 10.0s；vendor 仍为 9327439d 且工作树干净；样本 sha256 前后一致；tsc 仅剩 HEAD 既有错误（tests/agent-driven/media/draqiva-narration.test.ts:566）。",
       "owner": "MAIN / A",
       "components": "C01 C03 C04",
       "dependency_note": "创作者已按功能有意见通过 NL-014 并批准总控交接。旧 NL-013 受限项仍隔离，不授权重放。"
@@ -477,13 +485,22 @@
       "delivery_node": "原料理解与片段索引",
       "deliverable": "目录去重、探测方向和帧率、切镜采帧、原声转写，标出人物动作、清晰度、权利与不确定区间。",
       "gate": "原片哈希不变，重复、损坏、静音、竖屏有明确结果。抽查首中尾时码能定位，重跑复用未变片段。",
-      "status": "PLANNED",
+      "status": "NL016_IMPLEMENTED_MAIN_ACCEPTED",
       "historical_aliases": [],
       "dependencies": [
         "NL-015"
       ],
-      "remaining": "已有整镜登记，缺源内定位。",
-      "owner": "A / B",
+      "remaining": "真实口播原料未提供：转写、人物动作、清晰度未在真实人声上验证；权利字段 UNKNOWN。Host 租约在 /mnt/c 被 CHECKPOINT_DIRECTORY_UNVERIFIED 拒绝，本次用同语义 flock 后备并登记 HOST_LEASE_UNAVAILABLE。",
+      "evidence": "var/main-transfer/NL-016/receipt.md",
+      "source_files": [
+        "src/host/assets/segment-index.ts",
+        "src/host/assets/segment-index-tools.ts",
+        "src/host/assets/segment-index-cache.ts",
+        "src/host/assets/segment-index-lock.ts",
+        "tests/host/assets/segment-index.test.ts"
+      ],
+      "acceptance": "MAIN 实物验收：11 文件去重为 10 源、9 片段、18 关键帧；重复/损坏/静音/无音轨/竖屏各有结论；36 项独立抽查全过；run-7/run-8 全量复用且索引字节一致；真实原片摘要未变；vendor 仍 9327439d 且干净；15 项用例 MAIN 复跑通过。",
+      "owner": "A",
       "components": "C02 C03 C04 C09"
     },
     {
@@ -494,12 +511,20 @@
       "delivery_node": "素材驱动故事与选段",
       "deliverable": "从片段反推故事，按原话、动作和节奏选段，给出备选与取舍，锁定必留，排除禁用。",
       "gate": "两种候选可对照，每镜可追源。缺镜列空缺，保留否定、因果和人物身份，拒绝越界与无授权引用。",
-      "status": "PLANNED",
+      "status": "NL017_IMPLEMENTED_MAIN_ACCEPTED",
       "historical_aliases": [],
       "dependencies": [
         "NL-016"
       ],
-      "remaining": "提案与比较已接入，未贯通片段。",
+      "remaining": "真实口播原料未提供：否定/因果/人物身份保护只在 SYNTHETIC_TRANSCRIPT 夹具验证；真实转写路径只验证了缺证据即拒绝；权利仍为 UNKNOWN，实测授权绑定任务书摘要而非机器可读权利记录。",
+      "evidence": "var/main-transfer/NL-017/receipt.md",
+      "source_files": [
+        "src/host/creative/edit-proposal.ts",
+        "src/host/creative/edit-proposal-transcript.ts",
+        "src/host/creative/edit-proposal-comparison.ts",
+        "tests/host/creative/edit-proposal.test.ts"
+      ],
+      "acceptance": "MAIN 实物验收：compact 2 镜与 full 4 镜两种候选，9 镜经索引与 ffprobe 独立追源；8 个负例全部拒绝；候选不承载播放时钟；比较复用既有 ProposalComparisonAdapter（两候选被既有契约拒绝已如实留证，另加备选方案生成对照）；26 项用例 MAIN 复跑通过；索引与 5 个原片摘要未变；vendor 仍 9327439d 且干净。",
       "owner": "MAIN / A",
       "components": "C02 C03 C04 C05 C12"
     },
@@ -511,12 +536,24 @@
       "delivery_node": "原声混剪与原生装配",
       "deliverable": "映射非零入出点、变帧率、现场声、配乐避让、旁白及单行字幕至现有工程，保留可逆片段。",
       "gate": "同一原片两处不连续取段，与源对帧。原声与旁白切换无重音或双字幕，局改、撤销、冷重开、重导不漂移。",
-      "status": "PLANNED",
+      "status": "NL018_SOURCE_LEVEL_VERIFIED_FORMAL_WRITE_BLOCKED",
       "historical_aliases": [],
       "dependencies": [
         "NL-017"
       ],
-      "remaining": "默认从零取片，有旁白时静音。",
+      "remaining": "正式工程写入（ProjectCoordinator）与冷重开未执行：需 trusted_ui 业务确认，且 contracts 与 PreparedDraftVerifier 无法表达非零入出点与逐镜电平。真实口播原声、真实转写、逐镜原声/旁白切换未验证。",
+      "evidence": "var/main-transfer/NL-018/B/receipt.md",
+      "source_files": [
+        "src/host/render/native-source-range-plan.ts",
+        "src/host/render/native-source-pts.ts",
+        "src/host/render/native-source-range-assembly.ts",
+        "tests/host/render/native-source-range-plan.test.ts",
+        "tests/host/render/native-source-range-assembly.test.ts"
+      ],
+      "acceptance": "MAIN 实物验收：子包 A 计划层与子包 B 源码级装配均通过。B 实测 22 项 0 失败；同一原片两处不连续取段导出 240 帧，与源对帧最佳偏移 0 帧；局改后未改段 87 帧逐字节一致、余 33 帧噪声级差；撤销与重导导出字节与原版一致（a529ab378412…）；声音与字幕仅在 DERIVED_FIXTURE 验证。既有 native-draft 回归 26 项 MAIN 复跑通过；vendor 两子模块干净；未写入任何正式工程。",
+      "codex_review_materials": "var/main-transfer/NL-018/codex-review/README.md",
+      "followup_result": "子包 C（2026-12-18，retry1 成功；首次派发因模型服务 500 未执行、无写入）已修复 Codex 指出的缺陷：字幕改为按镜路由，预切片写派生旁并按区间重映射，写盘前逐条核对条数、文本与毫秒时间回算到输出帧等于计划锚点；新增 native-source-range-vtt.ts 与 6 项用例、3 个拒绝码。MAIN 复跑 58 项回归通过。遗留待裁决：派生 VTT 带上游 NOTE 声明（含 as cut by hand in OpenFilm Studio 字样）而转写为机器生成；native-trim 源旁转写仍受上游重切分影响；同一源画面片段与独立声音引用片段并存时可能出现两层字幕（未验证）。",
+      "codex_review": "Codex 2026-12-18 只读复核（消息 msg_84ef05493a45，候选范围）：同意按创作者裁决推进源码级候选交付；直取片段→候选源树→NativeRenderer 接口在已测范围内通过，正式工程集成仍未通过；独立复算基版/撤销/重导 SHA256 相同、局改不同；现有合同不能原生表达非零起点与逐镜电平，低成本替代仅限候选（派生从零开始片段 + 预混单轨，牺牲工程内逐镜可编辑性）；trusted_ui、合同表达与目录权限是三个独立条件；不得靠省略 draft-plan 绕过正式验证。指出缺陷：native-source-range-assembly.ts 295–317、349–361 预切片只校验 preslice_id，字幕却查原片并按原片路径写 VTT，需限制该组合或补预切片旁 VTT 时间重映射与非零起点反例。",
       "owner": "A / MAIN",
       "components": "C03 C04 C06 C07 C08 C09 C10 C11"
     },
@@ -528,13 +565,13 @@
       "delivery_node": "三类混剪与风格迁移",
       "deliverable": "先真人口播，再旅行和美食。参考片只提取节奏和构图。图解、封面和可选配音沿用创作质量线。",
       "gate": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
-      "status": "PLANNED",
+      "status": "BLOCKED_PENDING_REAL_MATERIAL",
       "historical_aliases": [],
       "dependencies": [
         "NL-018"
       ],
       "remaining": "缺三类实拍回归。",
-      "owner": "A / B / MAIN",
+      "owner": "A / MAIN / UX",
       "components": "C02 C03 C04 C05 C06 C11 C12"
     },
     {
@@ -545,13 +582,24 @@
       "delivery_node": "跨终端自动剪辑 Skill",
       "deliverable": "将目录与一句目标映射至已发现的 Host 能力，预检、执行、恢复、局改、交付。沿用现有 MCP 入口。",
       "gate": "新终端只读 Skill 和交接包完成一次接续与一次换镜，不重复创建作业，未知能力返回可恢复缺口。",
-      "status": "PLANNED",
+      "status": "NL020_READONLY_SKILL_AND_PREFLIGHT_ACCEPTED_E2E_NOT_RUN",
       "historical_aliases": [],
       "dependencies": [
         "NL-018"
       ],
-      "remaining": "已写操作规约，未完成端到端执行。",
-      "owner": "MAIN / A",
+      "remaining": "端到端接续与换镜、正式作业创建、正式工程写入与冷重开未运行（B-NL018）；Host 未连接（4173 无监听，登记 HOST_LIVENESS_NOT_PROBED）；全部取证素材为标注 TEST_FIXTURE 的合成文本，非可播放媒体。",
+      "evidence": "var/main-transfer/NL-020/receipt.md",
+      "source_files": [
+        "skills/narralens/auto-edit/capability-discovery.ts",
+        "skills/narralens/auto-edit/preflight.ts",
+        "skills/narralens/auto-edit/evidence-scenarios.ts",
+        "skills/narralens/auto-edit/bin/auto-edit-evidence.ts",
+        "skills/narralens/auto-edit/operating-manual.md",
+        "skills/narralens/SKILL.md",
+        "tests/nl020/auto-edit-preflight.test.ts"
+      ],
+      "acceptance": "MAIN 实物验收：真实读出 93 项能力与 26 条缺口；13 个取证场景 0 失败（正例 proceed；未知能力、trusted 路由、权利 UNKNOWN、越界路径、写入越界、正式写入全部拒绝；缺工具与部分授权降级；重复请求只恢复不创建作业）；28 项用例通过；24 个只读输入摘要前后一致；tsc 与基线逐字一致；vendor 两子模块干净；未改 src/**、contracts/**、docs/process/**。",
+      "owner": "MAIN / A / UX",
       "components": "C01 C02 C03 C09 C11 C12"
     },
     {
@@ -569,7 +617,7 @@
         "NL-020"
       ],
       "remaining": "待真实原料和运行回执。",
-      "owner": "MAIN / 独审 / 创作者",
+      "owner": "MAIN / 独审 / 创作者 / UX",
       "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12"
     },
     {
@@ -586,7 +634,7 @@
         "NL-021"
       ],
       "remaining": "未启动",
-      "owner": "MAIN / 创作者",
+      "owner": "MAIN / 创作者 / UX",
       "components": "C01 C02 C03 C05 C12"
     },
     {
@@ -603,7 +651,7 @@
         "NL-022"
       ],
       "remaining": "未启动",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "components": "C02 C03 C04 C12"
     },
     {
@@ -620,7 +668,7 @@
         "NL-023"
       ],
       "remaining": "未启动",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "components": "C03 C04 C06 C08 C11"
     },
     {
@@ -637,7 +685,7 @@
         "NL-023"
       ],
       "remaining": "未启动",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN / UX",
       "components": "C03 C05 C06 C11"
     },
     {
@@ -654,7 +702,7 @@
         "NL-022"
       ],
       "remaining": "未启动",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "components": "C04 C05 C06 C12"
     },
     {
@@ -671,7 +719,7 @@
         "NL-023"
       ],
       "remaining": "未启动",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "components": "C03 C04 C06 C11"
     },
     {
@@ -691,7 +739,7 @@
         "NL-027"
       ],
       "remaining": "未启动",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN / UX",
       "components": "C06 C07 C08 C10 C11 C12"
     },
     {
@@ -708,12 +756,12 @@
         "NL-028"
       ],
       "remaining": "未启动",
-      "owner": "MAIN / 创作者",
+      "owner": "MAIN / 创作者 / UX",
       "components": "C01 C02 C05 C09 C12"
     }
   ],
   "current_release": "V4",
-  "current_task": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
+  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -1078,7 +1126,7 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V4_NL015",
+  "current_stage": "V4_NL019",
   "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
@@ -1086,7 +1134,7 @@
     "作品精修和更广服务、工作流编排能力按后续计划推进。"
   ],
   "execution": {
-    "mode": "V4_MINIMAX_MAIN",
+    "mode": "V4_CODEX_MAIN",
     "implementation_released": true,
     "source_writer": null,
     "worktree": "/mnt/c/workspace/videoworkline/Narralens",
@@ -1117,7 +1165,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-015 · 上游管线与工具适配",
+  "current_work_package": "NL-019 · 三类混剪与风格迁移（待真实授权原料）",
   "remaining_work_packages": [
     {
       "name": "上游管线与工具适配",
@@ -1128,7 +1176,7 @@
       "scope": "固定 9327439d，按任务选择上游管线。列出每个 stage 的复用、替代、跳过原因，实调本地切镜与采帧。",
       "owner": "MAIN / A",
       "exit": "六条管线映射可回放，至少两项上游工具返回真实时码或帧。断网、未知步骤及版本漂移不触发外发或合成。",
-      "progress": "六条 YAML 已只读加载，未执行剪辑。",
+      "progress": "NL-015 已验收：C03 PipelineBridge 只读固定 9327439d，六条管线 stage 映射可回放，scene_detect/frame_sampler/audio_probe 实调返回真实时码与帧。",
       "wave": "V4 · 管线"
     },
     {
@@ -1138,9 +1186,9 @@
       ],
       "components": "C02 C03 C04 C09",
       "scope": "目录去重、探测方向和帧率、切镜采帧、原声转写，标出人物动作、清晰度、权利与不确定区间。",
-      "owner": "A / B",
+      "owner": "A",
       "exit": "原片哈希不变，重复、损坏、静音、竖屏有明确结果。抽查首中尾时码能定位，重跑复用未变片段。",
-      "progress": "已有整镜登记，缺源内定位。",
+      "progress": "NL-016 已验收：C04 SegmentIndex 只读建索引，去重、探测、切镜采帧、离线转写与缓存复用实测通过；真实口播原料待提供。",
       "wave": "V4 · 管线"
     },
     {
@@ -1152,7 +1200,7 @@
       "scope": "从片段反推故事，按原话、动作和节奏选段，给出备选与取舍，锁定必留，排除禁用。",
       "owner": "MAIN / A",
       "exit": "两种候选可对照，每镜可追源。缺镜列空缺，保留否定、因果和人物身份，拒绝越界与无授权引用。",
-      "progress": "提案与比较已接入，未贯通片段。",
+      "progress": "NL-017 已验收：C02 EditProposal 产出两种可对照候选，每镜可追源，越界/禁用/无授权引用全部拒绝；保护规则待真实口播转写验证。",
       "wave": "V4 · 管线"
     },
     {
@@ -1164,7 +1212,7 @@
       "scope": "映射非零入出点、变帧率、现场声、配乐避让、旁白及单行字幕至现有工程，保留可逆片段。",
       "owner": "A / MAIN",
       "exit": "同一原片两处不连续取段，与源对帧。原声与旁白切换无重音或双字幕，局改、撤销、冷重开、重导不漂移。",
-      "progress": "默认从零取片，有旁白时静音。",
+      "progress": "源码级取段、导出、局改及撤销已实测，预切片字幕已重映射。装配路径冲突已加回归。正式工程与冷重开仍受 B-NL018 限制。",
       "wave": "V4 · 管线"
     },
     {
@@ -1174,9 +1222,9 @@
       ],
       "components": "C02 C03 C04 C05 C06 C11 C12",
       "scope": "先真人口播，再旅行和美食。参考片只提取节奏和构图。图解、封面和可选配音沿用创作质量线。",
-      "owner": "A / B / MAIN",
+      "owner": "A / MAIN / UX",
       "exit": "各交一条有授权实片与选段表。口播无断义，旅行有地点和节奏依据，探店保留关键原声和反应。",
-      "progress": "缺三类实拍回归。",
+      "progress": "待创作者提供已授权口播、旅行、美食实片；管线与选段能力已在 NL-015 至 NL-018 验证，缺真实原料不派发。",
       "wave": "V4 · 管线"
     },
     {
@@ -1186,9 +1234,9 @@
       ],
       "components": "C01 C02 C03 C09 C11 C12",
       "scope": "将目录与一句目标映射至已发现的 Host 能力，预检、执行、恢复、局改、交付。沿用现有 MCP 入口。",
-      "owner": "MAIN / A",
+      "owner": "MAIN / A / UX",
       "exit": "新终端只读 Skill 和交接包完成一次接续与一次换镜，不重复创建作业，未知能力返回可恢复缺口。",
-      "progress": "已写操作规约，未完成端到端执行。",
+      "progress": "NL-020 只读部分已验收：能力发现、预检、恢复一致性与操作 Skill 落地并实测；端到端接续与换镜受 B-NL018 阻塞，未运行。",
       "wave": "V4 · 管线"
     },
     {
@@ -1198,7 +1246,7 @@
       ],
       "components": "C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12",
       "scope": "不同 Agent 按同一规约独立复现，核对三片、旧聊天制片回归、工程、权利、成本和恢复。",
-      "owner": "MAIN / 独审 / 创作者",
+      "owner": "MAIN / 独审 / 创作者 / UX",
       "exit": "三类实片可播放，跨端恢复及原路线回归通过，提交 Windows 集中审片包。未运行逐项列明，创作者裁决后关闭。",
       "progress": "待真实原料和运行回执。",
       "wave": "V4 · 管线"
@@ -1210,7 +1258,7 @@
       ],
       "components": "C01 C02 C03 C05 C12",
       "scope": "从知识、口播、旅行、美食各保留一段有授权的原片与旧剪。记录受众、希望记住的一句话、参考片的构图与节奏、不能接受的反例。",
-      "owner": "MAIN / 创作者",
+      "owner": "MAIN / 创作者 / UX",
       "exit": "能在同一时间码比较原版与候选，指出改善点和丢失的信息。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1222,7 +1270,7 @@
       ],
       "components": "C02 C03 C04 C12",
       "scope": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "exit": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1234,7 +1282,7 @@
       ],
       "components": "C03 C04 C06 C08 C11",
       "scope": "按动作、情绪与信息转折选入出点。口播留气口，旅行交代空间，美食保留关键反应。先试硬切与声音先入后出，再按需加转场。",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "exit": "同段对比能指出为何在此切换，无断义、闪黑、错地暗示和抢话，局改保留其他镜头。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1246,7 +1294,7 @@
       ],
       "components": "C03 C05 C06 C11",
       "scope": "从旁白问题选关系图、数据图或实拍。统一字阶、颜色、留白和动效节奏。从八种配方按需选用，只随数据或推理推进，末态留读。",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN / UX",
       "exit": "静音能指出比较对象和差异，听声能跟上揭示。单位、来源、比例可查，换数据仍可编辑。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1258,7 +1306,7 @@
       ],
       "components": "C04 C05 C06 C12",
       "scope": "先做同题风格帧，选择纪实、手绘或概念插画方向。以构图、光色和主体连续性衔接实拍，记录模型与参数，事实文字由可编辑图层生成。",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "exit": "连看相邻镜头无突兀跳风格，示意和实证可区分。生成失败可替换为实拍或简图。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1270,7 +1318,7 @@
       ],
       "components": "C03 C04 C06 C11",
       "scope": "Draqiva 用同稿对读选语气、停连与节奏。配乐按情绪与叙事起落，讲话时压低，关键现场声保留。未授权或服务不可用时沿用原声。",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN",
       "exit": "耳机和手机可听清关键词，音乐不抢话，停顿自然，音源用途可追溯。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1282,7 +1330,7 @@
       ],
       "components": "C06 C07 C08 C10 C11 C12",
       "scope": "以实际录音重定位镜头、图解和单行字幕，逐句核专名、数字、断句。小屏看重点，长片听章间，检查局改前后边界。",
-      "owner": "MiniMax M4 / MAIN",
+      "owner": "A / MAIN / UX",
       "exit": "导出后无双字幕、明显错时和遮挡，重开后能只改指定段，交付可播放版本。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1294,7 +1342,7 @@
       ],
       "components": "C01 C02 C05 C09 C12",
       "scope": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
-      "owner": "MAIN / 创作者",
+      "owner": "MAIN / 创作者 / UX",
       "exit": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
       "progress": "未启动。",
       "wave": "V5 · 质量"
@@ -1374,12 +1422,12 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。",
+  "next_gate": "按题材逐个接收口播、旅行、美食原料。先用一组已授权素材完成选段、换镜与重导，再由新终端复现。NL-021 分列候选与正式工程结果。旧 V3 Goal 暂停，禁止重放 R6。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
+  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
   "current_turn_scope": "V4 按依赖推进，原片和受限操作隔离。",
-  "updated_at": "2026-12-18T13:55:01+08:00",
+  "updated_at": "2026-12-20T17:50:53+08:00",
   "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
@@ -1485,6 +1533,33 @@
       "expected_answer": "功能已有裁决，无须重复签收。",
       "evidence": "docs/process/project-plan.json",
       "independent_work": "V4 接口与原料剪辑"
+    },
+    {
+      "id": "B-NL018",
+      "title": "正式工程写入与冷重开受阻：trusted_ui 确认与合同表达力",
+      "anchors": [
+        "C03",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "status": "BLOCKED / SOURCE_LEVEL_VERIFIED",
+      "observed_at": "2026-12-20T17:50:53+08:00",
+      "observed": "NL-018 源码级装配、导出、局改、撤销与重导均实测通过（22 项 0 失败，与源对帧偏移 0 帧，撤销与重导字节一致）。经 ProjectCoordinator 的正式工程写入与冷重开未执行。",
+      "gap": "治理：intake 确认、本地素材权利登记、Run 授权与变更批准均要求 trusted_ui 可信业务确认，实施席与 MAIN 不得代答。合同与校验器：StoryboardShot 无入出点与逐镜声音字段，TaskPrepare 只有 assemble_draft/render_snapshot，既有装配器只发出 #t=0,<时长> 且有旁白时全部 muted，PreparedDraftVerifier 要求片段与从零取片一致且 volume 为 0 或缺省。另：本机 /mnt/c 为 9p/drvfs，目录恒 0777，既有 native-draft-io 父目录权限检查与 Host 租约均被拒。",
+      "impact": "NL-018 冷重开与正式修订级追溯未满足；NL-020 端到端接续与换镜、NL-021 跨端恢复与集中审片包在裁决前不能声称通过。不阻断 NL-015/016/017、NL-018 源码级结论与 NL-020 能力发现与预检实现。",
+      "owner": "创作者决定授权，Codex 复核合同与集成，MiniMax 实施",
+      "unblock": "正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。",
+      "expected_answer": "创作者已裁决：暂不放行正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 复核后置，先推进 NL-020。正式写入、冷重开与跨端恢复留 NL-021 前补。",
+      "evidence": "var/main-transfer/NL-018/B/receipt.md",
+      "independent_work": "NL-020 能力发现、预检与操作 Skill；NL-019 待真实口播、旅行、美食原料。",
+      "disposition": "var/main-transfer/NL-018/codex-review/README.md",
+      "user_decision": "2026-12-18 创作者裁决：暂不放行；V4 以源码级粗剪交付；Codex 复核后置。",
+      "codex_review_conclusion": "2026-12-18 Codex 只读复核同意按创作者裁决推进源码级候选交付，先继续 NL-020；正式工程集成仍未通过；未经授权不做正式采用。三个条件（trusted_ui、合同表达、目录权限）相互独立，单独确认 UI 不解锁其余两项。",
+      "followup": "NL-018 子包 C 已完成（预切片旁 VTT 时间重映射 + 非零起点反例 + 字幕与计划逐条核对），见 var/main-transfer/NL-018/C/receipt.md。正式写入与冷重开仍阻塞。"
     }
   ],
   "agent_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
@@ -1521,23 +1596,13 @@
     },
     {
       "anchors": [
-        "C01",
-        "C03",
-        "C04"
-      ],
-      "name": "NL-015 · 工具实调待验证",
-      "gap": "仅加载清单，无法证明切镜和采帧可用。",
-      "action": "A 交付固定 SHA、输入摘要、工具输出与禁用阶段测试。缺实拍可先用本地测试夹具。"
-    },
-    {
-      "anchors": [
         "C04",
         "C06",
         "C11"
       ],
       "name": "NL-018 · 现场声与入点",
-      "gap": "native-draft-assembler.ts 默认从零取片，有旁白则静音。",
-      "action": "A 用两段非零入点和原声对照验证。未通过前只出候选。"
+      "gap": "候选取段与字幕已验。逐镜原声和旁白切换缺真实素材，正式装配仍从零取片。",
+      "action": "在授权实片中核对非零入点与原声，正式工程受 B-NL018 限制。"
     },
     {
       "anchors": [
@@ -1546,7 +1611,17 @@
       ],
       "name": "NL-019 / NL-021 · 实拍样本",
       "gap": "本轮未指定三类授权原片，无法签收真实混剪。",
-      "action": "创作者提供目录、用途、必留与禁用范围。B 核对清单后逐类解锁，夹具只验工程。"
+      "action": "创作者提供目录、用途、必留与禁用范围。A 核对清单后逐类解锁，夹具只验工程。"
+    },
+    {
+      "anchors": [
+        "C01",
+        "C09",
+        "C12"
+      ],
+      "name": "NL-020 · 跨端接续",
+      "gap": "能力发现与只读预检已验，实际换镜与恢复尚未运行。",
+      "action": "先复现候选换镜和重导，正式作业另行核验。"
     }
   ],
   "chapter_review": [

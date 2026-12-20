@@ -1,11 +1,11 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V4_NL015",
-  "authorization": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
+  "phase": "V4_NL019",
+  "authorization": "V4 限候选。正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。 原片保护、禁止重放 R6 与 V3 停止决定继续有效。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
+  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "下一步从 NL-015 接通口播原料到可编辑粗剪，再扩旅行、美食。NL-021 后进入 V5。受限写入单独隔离，禁止重放 R6。",
+  "next_gate": "按题材逐个接收口播、旅行、美食原料。先用一组已授权素材完成选段、换镜与重导，再由新终端复现。NL-021 分列候选与正式工程结果。旧 V3 Goal 暂停，禁止重放 R6。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,8 +75,8 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V4_NL015",
-  "current_work_package": "NL-015 · 上游管线与工具适配",
+  "current_stage": "V4_NL019",
+  "current_work_package": "NL-019 · 三类混剪与风格迁移（待真实授权原料）",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
+  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,35 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-18T13:55:01+08:00",
+  "updated_at": "2026-12-20T17:50:53+08:00",
+  "main_transfer": {
+    "role": "MiniMax Code M4 · MAIN",
+    "accepted_at": "2026-12-18T14:20:00+08:00",
+    "head": "4e6bab22bbc469bf0f4479a950516e2c5d74a122",
+    "working_tree": "NL-015 四个、NL-016 五个、NL-017 四个新增源文件未提交（src/adapters/openmontage/*、src/host/assets/segment-index*、src/host/creative/edit-proposal*、tests/adapters/openmontage/*、tests/host/assets/*、tests/host/creative/*）；docs/process 与 development-overview.html 为 MAIN 本次同步。",
+    "upstream_pin": "vendor/OpenMontage 9327439db69021ab4b0e2776729bf3b58fdb5a87（干净）",
+    "completed": [
+      "NL-015 · var/main-transfer/NL-015/receipt.md",
+      "NL-016 · var/main-transfer/NL-016/receipt.md",
+      "NL-017 · var/main-transfer/NL-017/receipt.md",
+      "NL-018 子包 A（计划层）· var/main-transfer/NL-018/A/receipt.md",
+      "NL-018 子包 B（源码级装配与导出，正式写入阻塞）· var/main-transfer/NL-018/B/receipt.md",
+      "NL-020（只读能力发现、预检与操作 Skill；端到端未运行）· var/main-transfer/NL-020/receipt.md",
+      "NL-018 子包 C（预切片旁 VTT 重映射与字幕一致性）· var/main-transfer/NL-018/C/receipt.md"
+    ],
+    "codex_review": {
+      "scope": "NL-018 接口与集成（B-NL018）",
+      "asked_at": "2026-12-18T16:50:00+08:00",
+      "ask": "var/main-transfer/NL-018/codex-review/ASK_CODEX.md",
+      "message_id": "msg_84ef05493a45",
+      "conclusion": "同意按创作者裁决推进源码级候选交付，先继续 NL-020；接口在已测范围内通过，正式工程集成仍未通过；未经授权不做正式采用；三个条件（trusted_ui、合同表达、目录权限）相互独立；不得靠省略 draft-plan 绕过正式验证。",
+      "defect_found": "native-source-range-assembly.ts 295–317、349–361：预切片只要求 preslice_id，字幕却查原片并按原片路径写 VTT。",
+      "status": "候选范围复核意见，非门槛通过",
+      "followup_done": "指出的预切片与字幕组合缺陷已由 NL-018 子包 C 修复并经 MAIN 复跑回归；正式工程集成仍未通过。"
+    },
+    "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
+    "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
+  },
   "current_turn_scope": "V4 按依赖推进，原片和受限操作隔离。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -301,9 +329,9 @@
     "scope": "六章修订 4 基线、V3 精修、NL-014 交接条件和 V4 架构预览"
   },
   "next_run": {
-    "executor": "MiniMax Code M4 MAIN 与可见子席，Codex 按节点复核",
+    "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "NL-014 功能有意见通过，旧 Goal 保持暂停。MiniMax Code 总控接管 V4，从 NL-015 开始。V5 在 NL-021 后集中提升作品质量。",
+    "status": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 等待授权实片。",
     "review": "非阻塞项集中决策，未运行不记通过"
   },
   "previous_trial_dispatch": {
@@ -1093,8 +1121,11 @@
     "path": "C:\\Users\\Administrator\\Downloads\\Narralens-V3-50240f97-r2"
   },
   "main_handoff": {
-    "owner": "MiniMax Code / MiniMax-M4",
+    "owner": "Codex MAIN",
     "probe": "8bb170bb · Orca 子席只读返回 NL-015 标题、门槛与 HEAD，退出 0，子席已关闭。项目外回执触发确认，正式回执改用 var/main-transfer。",
-    "probe_child": "term_06d9c9bc-4824-4a98-8cd0-89074536f87a"
+    "probe_child": "term_06d9c9bc-4824-4a98-8cd0-89074536f87a",
+    "previous_owner": "MiniMax Code M4",
+    "returned_at": "2026-12-20T17:50:53+08:00",
+    "assignment": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。"
   }
 }

@@ -563,7 +563,10 @@ it('refuses a download of equal length whose PCM differs by one byte while the s
   state.statuses = ['COMPLETED'];
   const original = state.audio;
   const mutated = new Uint8Array(original);
-  mutated[44 + 512] ^= 0x01; // one PCM sample byte; header, length and frame count untouched
+  const offset = 44 + 512;
+  const sampleByte = mutated[offset];
+  if (sampleByte === undefined) throw new Error('Missing PCM sample in test fixture');
+  mutated[offset] = sampleByte ^ 0x01; // one PCM sample byte; header, length and frame count untouched
   expect(mutated.byteLength).toBe(original.byteLength);
   // The service keeps describing the original artifact; only the served bytes moved.
   state.resultAudio = original;

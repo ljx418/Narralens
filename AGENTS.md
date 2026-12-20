@@ -6,4 +6,4 @@
 
 [开发总览](docs/design/narralens-creative-system/development-overview.html) · [验证要求](docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md) · [资源预算](docs/process/15_RESOURCE_BUDGET_SPEC.md)
 
-日常总控为 MiniMax Code M4，Codex 按节点复核。总控按 [续接任务](docs/process/06_NEXT_GOAL.md) 组织实施，子席仅执行分派范围。
+Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。总控按 [续接任务](docs/process/06_NEXT_GOAL.md) 组织实施，子席仅执行分派范围。

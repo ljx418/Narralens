@@ -88,14 +88,26 @@ def generate(page):
     page=region(page,"IMPACTS","\n".join(impacts))
     page=region(page,"EXIT",escape(plan["next_gate"]))
     cards = []
+    labels = {
+        "NL015_IMPLEMENTED_MAIN_ACCEPTED": "上游适配已验",
+        "NL016_IMPLEMENTED_MAIN_ACCEPTED": "索引已验",
+        "NL017_IMPLEMENTED_MAIN_ACCEPTED": "选段已验",
+        "NL018_SOURCE_LEVEL_VERIFIED_FORMAL_WRITE_BLOCKED": "候选已验 · 正式写入受阻",
+        "BLOCKED_PENDING_REAL_MATERIAL": "待授权实片",
+        "NL020_READONLY_SKILL_AND_PREFLIGHT_ACCEPTED_E2E_NOT_RUN": "只读已验 · 接续未跑",
+        "PLANNED": "规划中", "IN_PROGRESS": "进行中", "DEFERRED_UNTIL_NL014": "待 NL-014 签收",
+    }
     for item in extra:
         key = item["id"]
         anchors = item["components"].split()
         linked = [w for w in plan["remaining_work_packages"] if key in w["stages"]]
         if not linked or not set(anchors) <= modules.keys() or linked[0]["components"] != item["components"]:
             raise ValueError(key + " 部件或执行包不匹配")
-        stages.append(dict(id=key,status=item["status"],anchors=anchors,change=item["title"]))
-        status = "进行中" if item["status"] == "IN_PROGRESS" else "规划中" if item["status"] == "PLANNED" else "待 NL-014 签收" if item["status"]=="DEFERRED_UNTIL_NL014" else escape(item["status"])
+        state = item["status"]
+        label = labels.get(state, state)
+        stages.append(dict(id=key,status=label,anchors=anchors,change=item["title"]))
+        color = "green" if state.endswith("_MAIN_ACCEPTED") else "gold" if state != "PLANNED" else ""
+        status = f'<span class="flag {color}">{escape(label)}</span>'
         cards.append(f'<tr data-version="{item["version"]}"><td><a href="#map?stage={key}">{key}</a><br>{item["version"]}</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
     page = page.split("<!-- V4:START -->")[0]+"<!-- V4:START -->"+"\n".join(cards)+"<!-- V4:END -->"+page.split("<!-- V4:END -->")[1]
     # Fixed summaries of these gate receipts must be reconciled before publishing new gate states.

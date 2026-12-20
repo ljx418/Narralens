@@ -16,6 +16,25 @@ these do not authorize a project commit or a human decision.
 
 已有旅游、口播、吃播或其他本地录像需要选段、混剪、保留原声、换镜或跨终端续剪时，先读[原料自动剪辑操作手册](../narralens-lib/lib/footage-edit.md)。V4 路线须先发现，未提供能力时仅交候选建议与缺口。
 
+## 跨终端自动剪辑（NL-020）
+
+把「原料目录 + 一句目标」映射到已发现的 Host 能力时，按 [跨终端自动剪辑操作规约](auto-edit/operating-manual.md)
+执行五步：预检 → 执行 → 恢复 → 局改 → 交付。该规约与上面的设计版手册不冲突：设计版说明流程与字段，
+本规约给出可执行的判定与只读脚本。两者都不得替代 Host 校验。
+
+只读能力发现与预检（不连接 Host、不写工程、不创建作业、不触网、不付费）：
+
+```bash
+npx tsx skills/narralens/auto-edit/bin/auto-edit-evidence.ts --repo-root . --out var/main-transfer/NL-020/evidence
+```
+
+- `auto-edit/capability-discovery.ts`：从冻结注册表视图与 NL-015 PipelineBridge 读出真实能力清单、入口、版本与证据；
+- `auto-edit/preflight.ts`：目录可读、素材权利、工具可用性、参数合法性、写入范围、重复请求与恢复一致性判定。
+
+未知能力、缺项、权限或权利缺口一律返回可恢复缺口并 fail closed；中断后必须先读回项目、修订与作业，
+一致才恢复；同一请求再次到达只恢复既有作业，不重复创建。正式工程写入与冷重开受 B-NL018 阻塞，
+本规约不代答任何 trusted_ui 或权限菜单。
+
 纯语料研究、大纲/旁白/镜头和声音文本意图属于离线内容准备，直接使用末尾创作模块，不需要启动Host或音频服务。只有实际读取/采用工程或运行工作流时才进入下方MCP流程。
 当前研究文档根为 `C:\workSpace\videoWorkLine\Narralens\docs\execution\v1-creative-quality`（WSL `/mnt/c/workspace/videoworkline/Narralens/docs/execution/v1-creative-quality`）；换机先核实际路径。缺少研究根时，方法卡MD仍可用于写稿，但不能声称读取过缺失的原始证据。创作输出可用可读Markdown和可选意图JSON，不强制一个尚未存在的运行API schema。
 

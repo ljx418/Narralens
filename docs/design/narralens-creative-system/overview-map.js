@@ -23,10 +23,10 @@ for (const stage of stages) {
 const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
 document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.status;
 const roles = [
-  {name:'MAIN',anchors:Object.keys(modules),state:'MiniMax M4 总控',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
+  {name:'MAIN',anchors:Object.keys(modules),state:'Codex 总控',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
   {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
   {name:'A',anchors:assignments('A'),state:'MiniMax Code · M4',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'B',anchors:assignments('B'),state:'M4 · 按需',text:'核对授权素材、独立机位和时间码，不写共享源码。'},
+  {name:'UX',anchors:['C01','C11','C12'],state:'Antigravity · 按需',text:'审查原料入口、预检反馈、换镜与审片交互。'},
   {name:'独审',anchors:assignments('独审'),state:'按冻结版本单独派发',text:'未参与实施者核对交付、反例与未运行项。'},
   {name:'创作者',anchors:['C02','C12'],state:'六章初验通过',text:'提供新题材及关键授权，集中验收。'}
 ];
@@ -37,13 +37,13 @@ let lastComponent = '';
 let lastDomain = '';
 
 const deltas = {
- creator:['reuse','保留用户原话和未决问题','先审六章精修整片，新题验证单列'],
- entry:['reuse','Brief 导入与工具发现','V3 保留原话与来源。V4 再接素材目录和跨端续剪。'],
+ creator:['reuse','保留用户原话和未决问题','六章功能已签收，待授权口播、旅行、美食原料'],
+ entry:['reuse','Brief 导入与工具发现','目录预检可用，跨端续剪待验。'],
  host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
- creative:['upgrade','已有任务与候选方案','V3 按章节修订原话与选镜依据。V4 再接 OpenMontage 选段。'],
+ creative:['upgrade','已有任务与候选方案','已验证选段候选，待实片核对语义与节奏。'],
  providers:['fix','候选低清曝光 6.89%，分段读法尚未接通','按实际分辨率、权利与内容贴合度换源，核对独立镜头'],
  skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','按解释意图选择数据、机制、概念或实景，实数合编、字号与读图时间'],
- compiler:['upgrade','已按原声时间编译至独立工程修订 4','V3 按声音校准字幕与图解。V4 再接非零入点与独立原声。'],
+ compiler:['upgrade','已按原声时间编译至独立工程修订 4','候选支持非零入点与预切片字幕，正式采用受 B-NL018 限制。'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
@@ -154,7 +154,7 @@ function inspect(label, ids, current) {
     html('a','查看试读与回交规格',detail).href='DRAQIVA-VOICE-HANDOFF.md';
   }
   for (const gap of matching(gaps,ids)) {
-    if (gap.name.startsWith('NL-0') !== (select.value>='NL-015')) continue;
+    if (gap.name.startsWith('NL-0') ? !gap.name.includes(select.value) : select.value >= 'NL-015') continue;
     html('h4',gap.name+' · '+gap.anchors.join(' / '),detail);
     html('p',gap.gap,detail);
     html('p',gap.action,detail).className='delta';
@@ -184,7 +184,7 @@ function inspect(label, ids, current) {
     const demo=html('a','对照四类图解设计 ↓',detail);
     demo.href='#visual-lab';
   }
-  html('h4',select.value ? '计划与出门条件' : '下一阶段 · V4',detail);
+  html('h4',select.value ? '计划与出门条件' : '当前阶段 · V4',detail);
   const related = matching(packages,ids).filter(item => select.value ? item.stages.includes(select.value) : item.wave.startsWith('V4'));
   if (!related.length) html('p','此筛选下无计划改动。',detail);
   for (const item of related) {
@@ -202,7 +202,7 @@ function inspect(label, ids, current) {
   for (const item of affected) {
     const line = html('p','',detail);
     const link = html('a',item.id + ' · ' + item.title,line);
-    link.href = '../../' + item.evidence.replace(/^docs\//,'');
+    link.href = '../../../' + item.evidence;
     html('p','状态：' + item.status + ' ｜ 观察：' + item.observed_at,detail);
     html('p','已观察：' + item.observed,detail);
     html('p','精确缺口：' + item.gap,detail);
