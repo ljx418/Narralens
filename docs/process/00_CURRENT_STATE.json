@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。",
+  "current_task": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "先审本机 var/main-transfer/NL-019/review.html，记录版本与时间码，按反馈局改。正式工程、旧聊天回归、口播与 LVW 实片导入单列。保持 V3 暂停，不重放 R6，不启动 V5。",
+  "next_gate": "审片入口 var/main-transfer/NL-019/director.html。按版本和时间码收真实反馈。NL-019 补上游同源对照，NL-020 补手法逐项验收和三模式，NL-021 补独立导出与盲评。B-NL018 未放行，禁止重放 R6。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V4_NL021_REVIEW",
-  "current_work_package": "NL-021 · 双题材集中审片",
+  "current_work_package": "NL-021 · 双片集中审片，NL-019/020 仍有未验项",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
+  "current_review": "等待用户审片，非 V4 通过。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。",
+  "current_work": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-20T21:12:33+08:00",
+  "updated_at": "2026-12-21T01:42:24+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "V4 按依赖推进，原片和受限操作隔离。",
+  "current_turn_scope": "V4 限 Codex CLI 本机候选，先美食后旅行。V5 NL-027 联调 Draqiva 原创配乐。V6 再扩展其他客户端。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -331,8 +331,10 @@
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。",
-    "review": "非阻塞项集中决策，未运行不记通过"
+    "status": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
+    "review": "非阻塞项集中决策，未运行不记通过",
+    "scope": "V4 限 Codex CLI 本机候选，先美食后旅行。V5 NL-027 联调 Draqiva 原创配乐。V6 再扩展其他客户端。",
+    "dispatch_note": "M4 已交节奏诊断与 16 项测试，Antigravity 已交同位比较及意见隔离建议。独审 CPU 换镜成功，沙箱导出未完成，MAIN 重导。无在途派发。"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1079,9 +1081,15 @@
       "NL-020",
       "NL-021"
     ],
-    "dispatch": "MiniMax M4 接口失败，Codex MAIN 接管。独立操作终端已交付并关闭。",
+    "dispatch": "M4 已交节奏诊断与 16 项测试，Antigravity 已交同位比较及意见隔离建议。独审 CPU 换镜成功，沙箱导出未完成，MAIN 重导。无在途派发。",
     "evidence": "docs/design/narralens-creative-system/OPENMONTAGE.md",
-    "skill": "skills/narralens/SKILL.md"
+    "skill": "skills/narralens/SKILL.md",
+    "direction": "docs/design/narralens-creative-system/V4_DIRECTION.md",
+    "parity": "NOT_RUN",
+    "playbooks": "固定检出 5 份读取与结构校验通过，不代表成片对标。",
+    "editing_techniques": "PLANNED_NOT_RUN",
+    "reaction": "skills/narralens/auto-edit/reaction.html · 模拟语音两轮浏览器导入导出及本机 ASR 非空，未验真人语音和自动改剪。",
+    "materials": "WSL Ubuntu-24.04 + Codex CLI 临时配置，SDK stdio 正反例通过，未实测真实模型对话和桌面 ChatGPT。"
   },
   "v3_candidate": {
     "digest": "a6219ff454c8aa52d4540041d90c1b49e69003fb8aadd68d1003837e5700478f",
@@ -1140,6 +1148,23 @@
     "scope": "仅目录盘点与各三条元数据，不代表解码或剪辑通过。"
   },
   "nl021_candidate": {
+    "review": "var/main-transfer/NL-019/director.html",
+    "food": "food-r2-film",
+    "travel": "travel-d1",
+    "evidence": [
+      "handoff.txt",
+      "audit-director.json",
+      "audit-replay.json",
+      "fx-audit.json",
+      "desk.json",
+      "../NL-021/replay/cpu.md"
+    ],
+    "scope": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
+    "agents": "M4 已交节奏诊断与 16 项测试，Antigravity 已交同位比较及意见隔离建议。独审 CPU 换镜成功，沙箱导出未完成，MAIN 重导。无在途派发。",
+    "decision": "PENDING",
+    "token_counts": null
+  },
+  "nl021_previous": {
     "review": "var/main-transfer/NL-019/review.html",
     "evidence": [
       "independent.md",

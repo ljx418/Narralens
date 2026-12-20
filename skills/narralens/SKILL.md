@@ -1,6 +1,6 @@
 ---
 name: narralens
-description: Plan local footage edits for travel, talking-head or food videos with source audio. Prepare Narralens video outlines, narration and shot briefs, and drive its local Host through its MCP server — read project context, workflow, jobs, health and delivery facts, and run the fixed short-film workflow. Use when a task involves a Narralens project, a film run, a job, a review package or a delivery, and whenever a narralens_* tool is available.
+description: Guide multi-round footage reactions, voice or text feedback, and local edits across genres. Prepare Narralens video outlines, narration and shot briefs, and drive its local Host through its MCP server — read project context, workflow, jobs, health and delivery facts, and run the fixed short-film workflow. Use when a task involves a Narralens project, a film run, a job, a review package or a delivery, and whenever a narralens_* tool is available.
 ---
 
 # Narralens
@@ -13,6 +13,10 @@ source-only preparation commands in `skills/narralens-lib/lib/personal-v1.md`;
 these do not authorize a project commit or a human decision.
 
 ## 先选工作模式
+
+优先直接聊天。用户询问有什么素材、可以讲哪些故事、指定上个方案或补充剪辑意见时，先读[对话编导入口](auto-edit/conversation.md)。独立只读缓存工具 material_candidates 不连接生产 Host。无需先填表或上传文件。
+
+收到素材 Reaction、共创包、语音意见或多轮改剪请求，先读[协同创作规约](auto-edit/reaction.md)。[本机共创页](auto-edit/reaction.html) 可标注原片和候选，不自动提交工程。
 
 已有旅游、口播、吃播或其他本地录像需要选段、混剪、保留原声、换镜或跨终端续剪时，先读[原料自动剪辑操作手册](../narralens-lib/lib/footage-edit.md)。V4 路线须先发现，未提供能力时仅交候选建议与缺口。
 

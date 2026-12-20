@@ -1,19 +1,19 @@
-> NL-014 功能有意见通过，旧 Goal 保持暂停。Codex 已接回 V4 总控。V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。V5 在 NL-021 后集中提升作品质量。 [路线](05_IMPLEMENTATION_ROADMAP.md)
+> NL-014 功能有意见通过，旧 Goal 保持暂停。Codex 已接回 V4 总控。V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。V5 在 NL-021 后集中提升作品质量。 [路线](05_IMPLEMENTATION_ROADMAP.md)
 
 
 # Narralens 创作系统顶层设计资产包
 
 **状态：** 用户已批准以 `docs/review-drafts/nl-creative-top-level-design-alignment/review.html` 的五项推荐选择为统一设计方向；本资产包将该方向展开为可追踪的 PRD、架构、体验、视觉、实施、验收与 Agent 规则。它定义未来开发基线，不替代当前 NL 阶段状态与既有技术门，也不自动授权未批准的 Host 写入、下载、GPU、H5、付费或用户验收。
 
-**设计版本：** `NARRALENS-DESIGN-2026-12-17-R3`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-029`，不新增并行编号序列。
+**设计版本：** `NARRALENS-DESIGN-2026-12-21-R4`　**项目任务编号：** 继续使用唯一的 `NL-001…NL-029`，不新增并行编号序列。
 
 ## 归档 · V3 六章精修与集中验收
 
 六章修订 4 功能初验通过。NL-014 功能有意见通过，旧 Goal 已停。[声音接力](DRAQIVA-VOICE-HANDOFF.md) 与 [风格复用](VISUAL-STYLE-REUSE.md) 并行。总览按 C04 与 C05/C06 展示实际缺口。
 
-## 待启动 · V4 · OpenMontage 素材驱动自动剪辑
+## 进行中 · V4 · 编导与风格化剪辑
 
-[代码复用与组件契约](OPENMONTAGE.md) · [业务操作 Skill](../../../skills/narralens/SKILL.md) · [NL-015 至 NL-021](05_IMPLEMENTATION_ROADMAP.md)。仅完成规划与清单读取。
+[代码复用与组件契约](OPENMONTAGE.md) · [业务操作 Skill](../../../skills/narralens/SKILL.md) · [NL-015 至 NL-021](05_IMPLEMENTATION_ROADMAP.md)。[多方案与参考创作](V4_DIRECTION.md) · [OpenMontage 出门条件](06_ACCEPTANCE_PLAN.md#parity)。
 
 ## V5 · NL-022 至 NL-029
 

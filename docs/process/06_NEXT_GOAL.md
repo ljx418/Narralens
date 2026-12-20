@@ -1,20 +1,15 @@
-# Narralens · 06_NEXT_GOAL
+# Narralens · V4 双片协同创作 Goal
 
-唯一现行入口为 [开发计划](project-plan.json) 的 remaining_work_packages、[Agent 分工](13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 及 [执行快照](00_CURRENT_STATE.json)。按顺序读取，旧票及历史阶段目录不用于派发。
+**当前停点**　审片入口 var/main-transfer/NL-019/director.html。按版本和时间码收真实反馈。NL-019 补上游同源对照，NL-020 补手法逐项验收和三模式，NL-021 补独立导出与盲评。B-NL018 未放行，禁止重放 R6。 不重做已有粗剪。下文为本轮范围，只续未完成项。
 
-先核对实际工作树及未提交差异，保护用户改动。保留原有写入白名单、资源限制和验证合同。正式工程只经 ProjectCoordinator 写入，复用 OpenFilm 与 NativeRenderer。待审材料给出 Windows 路径。
+进入 /mnt/c/workspace/videoworkline/Narralens。读 AGENTS.md、docs/process/project-plan.json 的 remaining_work_packages、13_PARALLEL_CREATIVE_DELIVERY_SPEC.md、00_CURRENT_STATE.json、设计包 V4_DIRECTION.md、05、06、UX_CONVERSATION.md 和 skills/narralens/auto-edit 下的 conversation.md、reaction.md。检查未提交改动、工位、回执、缓存、原片可读性和恢复点，保护原片、旧工程及历史候选。NL-014 已功能结项，不恢复旧 Goal。
 
-[开发总览](../design/narralens-creative-system/development-overview.html) · [验证要求](04_VALIDATION_AND_HANDOFF_SPEC.md) · [资源预算](15_RESOURCE_BUDGET_SPEC.md)
+Codex MAIN 主控、创作指导、差异审查、总验收。复用 Orca 可见 MiniMax Code M4 实现和局测，Antigravity 负责交互设计与体验复核。最多两名子席，独审接替空席。M4 不可用时 MAIN 接关键路径。单写，重推理和渲染串行。按产物和回执监督。其他客户端接入留 V6，V4 仅用本机 Codex CLI。Windows 看片器可选。
 
-## Codex MAIN 续接 · NL-019 至 NL-021
-
-Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。
-
-V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。 先审本机 var/main-transfer/NL-019/review.html，记录版本与时间码，按反馈局改。正式工程、旧聊天回归、口播与 LVW 实片导入单列。保持 V3 暂停，不重放 R6，不启动 V5。
-
-正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。
-按 13 分工，先查在途窗口。缺实片时只做独立可验证的候选续接工作，不重复渲染夹具。按素材目录、目标、授权范围、原声及字幕要求交接，给出选段依据和 Windows 路径。不得将只读预检算作跨端实剪，不代答人验，不提前启动 V5。
-
-## NL-021 集中审片
-
-美食首版与换镜版对比第 3 镜，旅行检查过渡和语义。意见按版本、成片时间、现象、期望归档。只复验受影响镜头，连续两轮无改善记录替代与成本。原片仅限本地，禁止上传。候选重导不等于正式工程写入。
+1. NL-019 先做美食。只在本机读取 var/main-transfer/NL-019/metadata-sample.json 指定的两组已授权目录，复用 NL-019 索引与只读 MCP。核实缺样、重复、附图流及音轨。LVW 按已有授权执行，未放行时不向其他项目分发私人内容。优先本地识别与 Navia。不得将原片、帧、音频、私人转写或敏感信息发给云端模型。区分采样推断、实看和用户确认。
+2. 先给有源时间码的选段和风格提案。素材充分时每题 3–6 案，至少两维实质差异，说明创作目的、结构、声音、节奏和缺口。支持自定义和案例参考。非必要偏好采用可撤销默认假设，不替用户虚构经历或批准。先出可播放美食粗剪，然后完善美食并制作旅行。目标 60–120 秒和 3–5 分钟，以有效镜头为准。口播后补。
+3. 同期核固定版 OpenMontage 源码、许可和原生案例，冻结同源对照条件。实证上游决策进入 EditProposal 并改变成片。原生、适配、替代和未运行分别列证。需外发或缺模型时隔离该项，继续用现有链出候选。禁止凭替代结果声称达到基线。
+4. NL-020 落实自动、策划确认、深度共创。自然语言或本地语音反馈按镜头时间码绑定。验证两轮续改、冲突与锁定、换镜、撤销、重开、重导及未改段一致性。无真人反馈可用明确标记的演练，不能冒充人工确认。五类手法按需用，未用的在同源副本验证。核混帧率、无声、采样率、清晰度、单行字幕和声音。保留现场声，音乐限已有授权。原创配乐交 V5 NL-027，不阻塞出片。
+5. 复用 SegmentIndex、EditProposal、原生装配、OpenFilm、NativeRenderer 与原作业修订链。B-NL018 未放行仅候选。禁止绕过 ProjectCoordinator、trusted_ui、租约和权限，禁止重放 R6。候选恢复与正式冷重开分记。
+6. NL-021 由未参与实现的 Codex CLI 新会话仅依 Skill 与回执恢复候选并换镜重导。对照 OpenMontage 功能、编辑、恢复、资源与盲评，跨题回归按计划执行。缺证据列待验，不擅自关闭门槛。双片可看就提供入口，无需等完所有复测。集中审片包具备后交用户裁决。
+7. 同根因两轮无改善停该路径并换方案。独立工作继续。仅遇无绕行功能阻塞、不可逆重大决策、授权不足、资源耗尽或到达集中审片停下。任何停点先同步主计划、快照、总览、工位与下一步。交付统一 HTML 和 Windows 绝对路径、双片、可改候选、源时码、脚本、音轨与字幕、反馈差异、换镜版、成本及未运行项。Token 不可得记未知。审查源码，按授权同步必要改动，不提交私有产物、不清理用户文件。V4 本轮不实施 V5、V6。

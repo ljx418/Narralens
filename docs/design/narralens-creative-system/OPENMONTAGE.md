@@ -1,6 +1,6 @@
 # V4 · OpenMontage 接入边界与可复现证据
 
-设计基线 37b5fd44。V4 使用主计划的 NL-015…021。V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。 跨端恢复未验。使用现有子模块 vendor/OpenMontage，固定 9327439db69021ab4b0e2776729bf3b58fdb5a87。该检出 LICENSE 为 GNU AGPL v3 文本。保留来源、许可和修改记录，分发或对外服务前核对适用义务、模型与素材许可。不要默认可整库无条件复制。
+设计基线 37b5fd44。V4 使用主计划的 NL-015…021。V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。 正式工程恢复未验。使用现有子模块 vendor/OpenMontage，固定 9327439db69021ab4b0e2776729bf3b58fdb5a87。该检出 LICENSE 为 GNU AGPL v3 文本。保留来源、许可和修改记录，分发或对外服务前核对适用义务、模型与素材许可。不要默认可整库无条件复制。
 
 ## 实测边界
 
@@ -47,3 +47,9 @@ NL-015 从 YAML 按明确名单读 stage 与关联 Skill。idea/research/proposa
 选段示例仅说明字段语义。源时间基为 1/1000 时，[12500,16800) 代表 4.3 秒。同一素材可以多次取段。source_audio 为 keep、duck 或 mute，独立声音引用可保持原声换画。旁白不得隐式覆盖 keep。字幕从最终选段重映射，严禁对已有烧录字幕再烧一层。缓存键至少覆盖源摘要、管线及工具版本、区间、选项与读法。沿用 Host 去重和锁，不自建数据库。
 
 验收按 [05](05_IMPLEMENTATION_ROADMAP.md) 和 [06](06_ACCEPTANCE_PLAN.md)。单镜失败恢复到对应源片与候选，旧聊天入口及旧工程继续可用。
+
+## 2026-12-21 · NL-019 至 NL-021 对接取舍
+
+- [OpenMontage 固定版本](https://github.com/calesthio/OpenMontage/tree/9327439db69021ab4b0e2776729bf3b58fdb5a87) 优先读 pipeline_defs 的阶段、检查点、重试与预算，保留本地策略白名单。复用 styles/playbook_loader.py 读风格、校验字段与可读性，再映射至 C05。实测 list_playbooks 后逐一 load_playbook 和 validate_playbook，5 份通过。六条阶段映射及五份配置可读只证明接口可用。screen-demo 等新增定义仍需单独验证。禁用上游发布、外发和第二套生产合成。
+- [ChatCut 官方插件快照](https://github.com/ChatCut-Inc/agent-plugin/tree/17cdf798377a131d770d30da076b628960776144) 根 LICENSE 为 Apache-2.0。参考其 [基础 Skill](https://github.com/ChatCut-Inc/agent-plugin/blob/17cdf798377a131d770d30da076b628960776144/cursor/skills/chatcut-plugin-basics/SKILL.md) 的按需询问、区分素材与剪辑实例，以及对话式局改、参考片引导、读回验证。适配到本机 Skill 和 MCP，先查能力再执行。未安装插件，不假设桌面引擎开源，不连接托管 MCP。三种协作模式为 Narralens 设计。引入具体文件前核对该版本通知及依赖。
+- 上游的可复用规则先验证再移植。以 [对标协议](06_ACCEPTANCE_PLAN.md#parity) 判定实际交付，单独记录官方原生结果、适配结果与本地替代结果。

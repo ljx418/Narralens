@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file: blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>叙镜 · 素材共创室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151618;color:#efede9;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;--lime:#cef57b;--dim:#b3b5bb;--line:#393b40}
+header,main,footer{width:min(1500px,94%);margin:auto}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid var(--line)}header strong{font-size:22px;letter-spacing:-1px}header i{display:inline-block;background:var(--lime);width:8px;height:19px;transform:skew(-17deg);margin-right:15px;box-shadow:10px 0 var(--lime)}
+.spacer{flex:1}button,select,input,textarea{font:inherit;border:1px solid #494b50;border-radius:6px;background:#212327;color:inherit;padding:8px 12px;max-width:100%;min-width:0}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--lime)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid var(--lime)}.cta{background:var(--lime);color:#1a2511;font-weight:650;border-color:transparent}
+small,footer,.hint{font-size:13px;color:var(--dim)}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(338px,31%);gap:30px;padding-top:24px}section,aside{min-width:0}
+#media{flex:1}#stage{background:#090a0b;position:relative;margin:14px 0 0;aspect-ratio:16/9}video{width:100%;height:100%;display:block}
+#blank{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at bottom,#26312a,#0d0f10 68%);padding:12px}#blank b{font-size:clamp(17px,2vw,27px);font-weight:500;margin-bottom:7px}
+[hidden]{display:none!important}#track{position:relative;margin:18px 4px;height:20px;background:repeating-linear-gradient(90deg,#494b50 0 1px,transparent 1px 2%);cursor:crosshair}
+#playhead,#range,.tick{position:absolute;height:100%;background:var(--lime);width:2px;pointer-events:none}#range{opacity:.24;width:0}.tick{background:#fc9972;width:4px;top:6px;height:9px}#clock,time{font:15px ui-monospace,monospace;color:var(--lime)}#clock{font-size:20px}
+aside{border-left:1px solid var(--line);padding-left:24px}h2{margin:0;font-size:19px}#target{color:var(--lime);margin:16px 0;font-variant-numeric:tabular-nums}textarea{display:block;width:100%;resize:vertical;margin:12px 0;min-height:104px}
+#rec{color:#ffad96}#rec.live{background:#8c3024;color:white}#status{min-height:27px;margin:9px 0;color:#f6d295;overflow-wrap:anywhere}
+#log{max-height:430px;overflow:auto}article{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}article p{white-space:pre-wrap;margin:6px 0}article button{padding:3px 7px;font-size:13px}audio{width:100%;height:36px;margin-top:6px}
+.guide{border-top:1px solid var(--line);padding:18px 0;margin-top:20px}.guide b{color:var(--lime)}.guide p{margin:6px 0}footer{padding:18px 0 36px;border-top:1px solid var(--line);margin-top:24px}
+@media(max-width:930px){main{grid-template-columns:1fr;gap:12px}aside{border:0;padding:0}.guide{padding:10px 0}header{gap:7px}button,select{padding:7px 9px}}
+</style>
+<header><strong><i></i>Narralens</strong>　素材共创室 <span class="spacer"></span><small>本地工作　·　手动保存</small>
+<button id="load">继续上次</button><input type="file" id="package" accept=".json" hidden>
+<button class="cta" id="save">导出共创包 ↓</button></header>
+<main><section>
+<div class="row"><select id="media" aria-label="当前素材"></select><button id="pick">＋ 添加视频</button><input hidden type="file" id="file" accept="video/*" multiple></div>
+<div id="stage"><video controls playsinline preload="metadata"></video><div id="blank"><b>先看一遍，随时说出你的想法</b><small>选择本机视频，或拖入素材和最新剪辑版</small></div></div>
+<div id="track" title="点击跳转，橙色为意见位置"><div id="range"></div><div id="playhead"></div></div>
+<div class="row"><span id="clock">00:00.000</span><span class="spacer"></span><button id="start">标起点</button><button id="end">标终点</button><button id="reset">用当前点</button></div>
+<div class="guide"><b>编导提示</b><p id="prompt"></p><small>按意见类型提示，尚未分析画面。可先讲感受，再决定怎么剪。</small></div>
+</section>
+<aside><div class="row"><h2 id="round"></h2><span class="spacer"></span><button id="next">开始下一轮 →</button></div>
+<div id="target"></div>
+<div class="row"><select id="scope" aria-label="意见范围"><option>时间定位</option><option>整条素材</option><option>全片方向</option></select>
+<select id="kind" aria-label="意见类型"><option>真实感受</option><option>补充故事</option><option>必须保留</option><option>禁止使用</option><option>调整节奏</option><option>风格参考</option><option>替换画面</option><option>声音与字幕</option><option>动效与贴图</option><option>上版追问</option></select></div>
+<textarea id="text" aria-label="文字意见" placeholder="比如：这里的笑声很重要，声音留下。画面换成烤串的特写，别加音乐。"></textarea>
+<div class="row"><button id="rec">● 录语音</button><button id="discard" hidden>弃用录音</button><span class="spacer"></span><button class="cta" id="add">记下意见</button></div>
+<audio id="preview" hidden controls></audio><div id="status" role="status"></div>
+<div class="row"><h2>意见记录</h2><small id="count"></small></div><div id="log"></div>
+</aside></main>
+<footer>录音时暂停画面，定位到开录前的时间。录完可回听，点「记下意见」后再导出。共创包含文字、录音和素材标识，不含视频。请将下载的 JSON 留在本机，把路径交给 Agent。重开时先导入共创包，再添加同一原片。新增版本请使用不同文件名。未导出的记录仅在本页内存中。</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), video=document.querySelector('video');
+const catalog=/*LOCAL_CATALOG*/[];
+const fmt=t=>{const n=Math.round(t*1000);return String(Math.floor(n/60000)).padStart(2,'0')+':'+String(Math.floor(n/1000)%60).padStart(2,'0')+'.'+String(n%1000).padStart(3,'0')};
+const questions=['你希望观众在这里也有同样的感受吗？是哪一个声音或动作让你有这种感觉？','拍下这段之前发生了什么？哪些记忆可以写进旁白？','需要保留原话、现场声，还是画面也必须不变？','要排除这一镜、某个人物，还是连同期声也不能用？','从哪一刻开始走神？要缩短，还是提前给出结果？','喜欢参考片的哪一点？可以只借节奏，保留自己的声音。','换画时要保留现在的声音吗？有没有更合适的素材？','哪一句没听清？希望保留环境声还是让对白更突出？','动效要把注意力引向哪里？哪里希望保持干净？','上轮哪项改动没达到预期？是否要撤销或保留另一部分？'];
+let data={format:'narralens.reaction@1',session:crypto.randomUUID(),round:1,notes:[]};
+let begin=null,end=null,voice=null,dirty=false,busy=false,recorder=null,reply=null,pinned=null;
+const current=()=>catalog[$('media').selectedIndex], message=s=>$('status').textContent=s;
+function anchor(){
+ const scope=$('scope').value;
+ return {scope,media:scope==='全片方向'?null:current()?.id,from:scope==='时间定位'?(begin??video.currentTime):null,to:scope==='时间定位'?end:null};
+}
+function paint(){
+ const a=pinned||anchor(),d=video.duration||1;
+ $('clock').textContent=fmt(video.currentTime);
+ $('target').textContent=(a.scope==='时间定位'?fmt(a.from)+(a.to===null?'　·　单点':' — '+fmt(a.to)):a.scope)+(reply?'　·　续评 #'+reply:'');
+ $('playhead').style.left=100*video.currentTime/d+'%';
+ $('range').style.left=100*(a.from||0)/d+'%';$('range').style.width=a.to?100*(a.to-a.from)/d+'%':'0';
+ $('prompt').textContent=questions[$('kind').selectedIndex];
+}
+function list(){
+ $('round').textContent='第 '+data.round+' 轮';$('count').textContent=data.notes.length+' 条';
+ $('log').replaceChildren();document.querySelectorAll('.tick').forEach(x=>x.remove());
+ data.notes.forEach((n,i)=>{
+ const item=document.createElement('article'),title=document.createElement('small'),body=document.createElement('p');
+ title.textContent='#'+(i+1)+' · 第 '+n.round+' 轮 · '+n.kind+(n.reply?' ↳ #'+n.reply:'');
+ body.textContent=n.text;item.append(title,body);
+ if(n.voice){const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=n.voice;item.append(a)}
+ const jump=document.createElement('button'),follow=document.createElement('button');
+ jump.textContent=(n.media||'全片方向')+(n.from===null?'':' · '+fmt(n.from)+(n.to===null?'':'–'+fmt(n.to)));
+ jump.disabled=!n.media;
+ jump.onclick=()=>{if(!canMove())return;const j=catalog.findIndex(m=>m.id===n.media);if(j<0)return message('请先重新添加对应的本机视频。');
+ $('media').selectedIndex=j;openMedia();begin=n.from;end=n.to;$('scope').value=n.scope;video.currentTime=begin||0;paint()};
+ follow.textContent='续评';follow.onclick=()=>{if(!canMove())return;reply=i+1;$('kind').value='上版追问';paint();$('text').focus()};
+ item.append(jump,' ',follow);$('log').prepend(item);
+ if(n.media===current()?.id&&n.from!==null&&video.duration){let mark=document.createElement('span');mark.className='tick';mark.style.left=100*n.from/video.duration+'%';$('track').append(mark)}
+ });paint()
+}
+function canMove(){if(busy||voice||$('text').value.trim()){message('先记下当前意见，或清空未提交的内容。');return false}return true}
+function clearRange(){begin=end=reply=null;pinned=null;paint()}
+function openMedia(){
+ video.pause();clearRange();$('blank').hidden=!!current();
+ if(current()){video.src=current().src;$('scope').value='时间定位'}else $('scope').value='全片方向';
+ $('media').disabled=!current();list();
+}
+function fill(j){$('media').replaceChildren(...catalog.map(x=>new Option(x.name,x.id)));$('media').selectedIndex=j;openMedia()}
+function files(fs){
+ if(!canMove())return;
+ let j=catalog.length;
+ for(const f of fs){
+ if(!f.type.startsWith('video/'))continue;
+ const id=f.name+' · '+f.size+' · '+f.lastModified;
+ if(!catalog.some(x=>x.id===id))catalog.push({name:f.name,id,src:URL.createObjectURL(f)})
+ }
+ if(catalog.length>j)fill(j);else message('没有新的可识别视频。')
+}
+$('media').onchange=openMedia;$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{files(e.target.files);e.target.value=''};
+window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();files(e.dataTransfer.files)};
+video.ontimeupdate=paint;video.onloadedmetadata=list;video.onerror=()=>message('视频读取失败，请添加浏览器可播放的本地视频。');
+$('track').onclick=e=>{if(video.duration)video.currentTime=video.duration*(e.clientX-e.currentTarget.getBoundingClientRect().left)/e.currentTarget.clientWidth};
+$('start').onclick=()=>{begin=video.currentTime;end=null;$('scope').selectedIndex=0;paint()};
+$('end').onclick=()=>{if(begin===null||video.currentTime<=begin)return message('请先标起点，再前进到结束位置。');end=video.currentTime;paint()};
+$('reset').onclick=()=>{$('scope').selectedIndex=0;clearRange()};$('kind').onchange=paint;$('scope').onchange=paint;
+$('text').onfocus=()=>{video.pause()};$('text').oninput=()=>{if(!voice&&!busy){pinned=$('text').value?(pinned||anchor()):null;lock()}};
+function lock(){
+ for(const k of ['pick','media','next','load','scope','start','end','reset'])$(k).disabled=busy||!!voice||!!$('text').value.trim()||(k==='media'&&!current());
+ $('add').disabled=$('save').disabled=busy;
+ $('rec').className=busy?'live':'';$('rec').textContent=busy?'■ 停止录音':'● 录语音';$('rec').disabled=!!voice;
+}
+function discard(){
+ voice=null;pinned=null;$('preview').removeAttribute('src');$('preview').hidden=$('discard').hidden=true;lock();paint()
+}
+$('discard').onclick=discard;
+$('rec').onclick=async()=>{
+ if(busy){if(recorder?.state==='recording')recorder.stop();return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return message('当前浏览器不支持录音，可改用文字。');
+ video.pause();pinned??=anchor();busy=true;lock();message('请允许本地麦克风访问。');
+ let stream;
+ function fail(){stream?.getTracks().forEach(t=>t.stop());busy=false;recorder=null;discard();message('录音不可用，请检查麦克风权限或输入文字。')}
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const chunks=[],r=recorder=new MediaRecorder(stream);
+ r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ r.onerror=fail;
+ r.onstop=()=>{
+ stream.getTracks().forEach(t=>t.stop());if(r!==recorder)return;
+ if(!chunks.length)return fail();
+ const reader=new FileReader();reader.onerror=fail;reader.onload=()=>{voice=reader.result;$('preview').src=voice;$('preview').hidden=$('discard').hidden=false;busy=false;recorder=null;lock();message('可回听录音，点击「记下意见」保存到本轮。')};
+ reader.readAsDataURL(new Blob(chunks,{type:r.mimeType.split(';')[0]}))
+ };
+ r.start();message('录音中 · 点击停止，单条最多 90 秒。');setTimeout(()=>{if(r.state==='recording')r.stop()},90000)
+ }catch{fail()}
+};
+$('add').onclick=()=>{
+ const text=$('text').value.trim(),a=pinned||anchor();
+ if(!voice&&!text)return message('请先说话或写下意见。');
+ if(a.scope!=='全片方向'&&(!a.media||!Number.isFinite(video.duration)))return message('请先添加可播放的视频或选择全片方向。');
+ data.notes.push({...a,text,voice,reply,round:data.round,kind:$('kind').value});
+ dirty=true;$('text').value='';discard();clearRange();list();message('已记下。离开前请导出共创包。')
+};
+$('next').onclick=()=>{if(!canMove())return;if(!data.notes.some(n=>n.round===data.round))return message('本轮还没有意见。');data.round++;dirty=true;clearRange();list();message('可以添加新版视频，点击旧意见的「续评」关联前一轮。')};
+$('save').onclick=()=>{
+ if(!canMove())return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Narralens-'+data.session.slice(0,8)+'-R'+data.round+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);dirty=false;message('已请求下载，请确认文件已保存。')
+};
+$('load').onclick=()=>{if(canMove()&&(!dirty||confirm('导入会替换未导出的意见，继续吗？')))$('package').click()};
+$('package').onchange=async e=>{
+ try{
+ const x=JSON.parse(await e.target.files[0].text());
+ const int=n=>Number.isSafeInteger(n)&&n>0,sec=n=>Number.isFinite(n)&&n>=0;
+ if(x.format!=='narralens.reaction@1'||!int(x.round)||typeof x.session!=='string'||!Array.isArray(x.notes)||!x.notes.every((n,i)=>int(n.round)&&n.round<=x.round&&typeof n.text==='string'&&typeof n.kind==='string'&&[...$('scope').options].some(o=>o.value===n.scope)&&(n.media===null||typeof n.media==='string')&&(n.from===null||sec(n.from))&&(n.to===null||(sec(n.from)&&sec(n.to)&&n.to>n.from))&&(n.reply===null||(int(n.reply)&&n.reply<=i))&&(n.voice===null||/^data:audio\/[\w.+-]+;base64,[a-zA-Z0-9+/=]+$/.test(n.voice))))throw Error();
+ data=x;dirty=false;clearRange();list();message('已恢复意见。视频需在本机单独打开。')
+ }catch{message('文件格式有误，原记录已保留。')}finally{e.target.value=''}
+};
+window.onbeforeunload=e=>{if(dirty||busy||voice||$('text').value){e.preventDefault();e.returnValue=true}};
+fill(catalog.length?0:-1)
+</script></html>

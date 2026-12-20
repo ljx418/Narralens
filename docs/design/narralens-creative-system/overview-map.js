@@ -9,7 +9,7 @@ const ns = 'http://www.w3.org/2000/svg';
 
 const scope = {creator:['C02','C12'],entry:['C01','C02'],host:['C03','C07','C08'],creative:['C02','C03','C06'],providers:['C04'],skilllib:['C05','C06'],compiler:['C05','C06','C07'],coordinator:['C07','C08','C09','C10'],stores:['C03','C09'],openfilm:['C08','C10'],renderer:['C09','C10','C11'],workbench:['C03','C11','C12']};
 const dependencies = [
-  ['C03','C02','V4 片段证据回交',true],['C02','C06','V4 已选源区间与声音意图',true],['C01','C02','工具请求 / Brief',true],['C02','C03','校验后的 Brief',true],
+  ['C03','C02','片段证据与拟议编导约束',true],['C02','C06','V4 已选源区间与声音意图',true],['C01','C02','工具请求 / Brief',true],['C02','C03','校验后的 Brief',true],
   ['C03','C04','素材与读法',true],['C03','C05','解释意图',true],['C04','C06','候选素材',true],
   ['C04','C09','合成回执',true],['C05','C06','视觉配方',true],['C06','C07','候选工程',true],['C07','C08','采用检查'],
   ['C08','C09','修订 / 快照'],['C08','C10','受控工程写入',true],['C10','C11','已提交快照',true],
@@ -25,10 +25,10 @@ document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.s
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'Codex 总控',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
   {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
-  {name:'A',anchors:assignments('A'),state:'M4 连接失败 · MAIN 接管',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'UX',anchors:['C01','C11','C12'],state:'Antigravity · 按需',text:'审查原料入口、预检反馈、换镜与审片交互。'},
-  {name:'独审',anchors:assignments('独审'),state:'换镜复验完成 · 已关闭',text:'未参与实施者核对交付、反例与未运行项。'},
-  {name:'创作者',anchors:['C02','C12'],state:'双题材待审',text:'提供新题材及关键授权，集中验收。'}
+  {name:'A',anchors:assignments('A'),state:'M4 · 本轮未派发',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'UX',anchors:['C01','C11','C12'],state:'Antigravity · 对话设计已交',text:'审查原料入口、预检反馈、换镜与审片交互。'},
+  {name:'独审',anchors:assignments('独审'),state:'上轮换镜完成 · 新对标未派发',text:'未参与实施者核对交付、反例与未运行项。'},
+  {name:'创作者',anchors:['C02','C12'],state:'集中签收待对标',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';
 let component = '';
@@ -38,17 +38,17 @@ let lastDomain = '';
 
 const deltas = {
  creator:['reuse','保留用户原话和未决问题','六章功能已签收，美食与旅行素材已指定'],
- entry:['reuse','Brief 导入与工具发现','候选跨端换镜通过，正式作业未验。'],
- host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
- creative:['upgrade','已有任务与候选方案','已验证选段候选，待实片核对语义与节奏。'],
+ entry:['reuse','Brief 导入与工具发现','Codex CLI 临时只读 MCP 已测，正式作业未验。'],
+ host:['reuse','沿用 Host 任务与回执','追踪 OpenMontage 原生生产调用和替代差异'],
+ creative:['upgrade','单源选段已核，完整导演链待验','拟增多案去重、意图与锁定大纲，沿用 EditProposal。'],
  providers:['fix','候选低清曝光 6.89%，分段读法尚未接通','指定目录直读，LVW 选集待联调，按分辨率、权利与内容贴合度换源'],
- skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','按解释意图选择数据、机制、概念或实景，实数合编、字号与读图时间'],
- compiler:['upgrade','已按原声时间编译至独立工程修订 4','候选支持非零入点与预切片字幕，正式采用受 B-NL018 限制。'],
+ skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','拟将自定义、案例与上游风格配置合并，按段落映射至剪辑动作'],
+ compiler:['upgrade','已按原声时间编译至独立工程修订 4','五手法组合已有样例，逐项控制待验。正式采用受 B-NL018 限制。'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
- renderer:['fix','双片按清单直拼，原生逐帧试跑停止','正式 NativeRenderer 全片仍待验证'],
- workbench:['upgrade','本机三版审片、镜头定位及意见下载已验','按帧定位、并排比选、逐镜撤销和再次导出']
+ renderer:['fix','全片 OpenFilm 快拼，原生 90 帧双样通过','正式 NativeRenderer 全片仍待验证'],
+ workbench:['upgrade','看片器为可选辅助，设计已交','同位切换与打点已验，真实意见回写待验']
 };
 const legend = svg.querySelector('[data-legend]');
 legend.replaceChildren();
@@ -144,6 +144,8 @@ function inspect(label, ids, current) {
   if (select.value >= 'NL-022') { html('h4','V5 · 作品质量迭代',detail); html('a','分项对照与验收',detail).href='05_IMPLEMENTATION_ROADMAP.md'; } else if (select.value >= 'NL-015') {
     const stage=stages.find(t=>t.id===select.value);
     html('h4','V4 · 管线',detail);
+    if(select.value>='NL-019')html('a','五项剪辑手法与分期 ↓',detail).href='#craft';
+    if(select.value>='NL-019')html('a','多方案与对标门槛 ↓',detail).href='#direction';
     html('p','V4 目标 · '+stage.status+' · '+stage.anchors.join(' / '),detail);
     html('a','OpenMontage 上游与组件合同',detail).href='OPENMONTAGE.md';
   }

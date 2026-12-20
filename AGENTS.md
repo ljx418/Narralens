@@ -7,3 +7,5 @@
 [开发总览](docs/design/narralens-creative-system/development-overview.html) · [验证要求](docs/process/04_VALIDATION_AND_HANDOFF_SPEC.md) · [资源预算](docs/process/15_RESOURCE_BUDGET_SPEC.md)
 
 Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。总控按 [续接任务](docs/process/06_NEXT_GOAL.md) 组织实施，子席仅执行分派范围。
+
+当用户直接询问本机授权素材、创作方向或按聊天意见改剪时，优先按 [Narralens Skill](skills/narralens/SKILL.md) 和 [对话编导入口](skills/narralens/auto-edit/conversation.md) 操作。素材共创页只作辅助。不得向远程模型提供私人媒体与转写。

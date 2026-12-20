@@ -111,3 +111,15 @@ ffprobe -v error -show_entries stream=codec_type,nb_frames,duration "$V/food-v2-
 ```
 
 同长替换第 3 镜，核对 252–353 帧（含首尾），首版与换镜版各 2829 帧。保留其余 18 个片段的字节摘要、顺序和输出帧。用解码对比记录未修改画面偏差，重新编码不保证 MP4 字节相同。若中断且替换清单已存在，先核对清单，选择全新输出目录仅重导。此流程不写正式工程，不创建作业，不能代替 trusted_ui 批准和正式冷重开。原生预览含单行剪辑旁注，不要再加载同内容字幕轨。
+
+### NL-021 · 同一终端类型的新会话复跑
+
+在上述本地候选范围内，从 food-grid/manifest.json 和对应 food-grid-film/export.mp4 恢复。只使用本机已复核的 revise.py 的 revise 函数，参数依次为父目录、新目录、从 1 开始的镜号、操作。演练“第 4 镜换到更早的室内视角，保持原声”，使用 room。演练“第 7 镜缓推至 107%”，使用 motion。操作仅适用于这版冻结的 19 镜，输出目录必须全新。先查输入、版本、原声锁、候选用途和 SHA-256，任何错配停止。
+
+```bash
+V=var/main-transfer/NL-019
+(cd "$V" && python3 -B -c "from revise import revise; revise('food-grid','food-cpu',4,'room')")
+bash "$V/render" food-cpu food-cpu-film
+```
+
+在第 4 镜前后核对成片 336 至 437 帧（含两端），期望全片 2811 帧，AAC 包摘要与父版相同。核对其他 18 条记录完全相同。撤销时选回父目录并恢复原候选，不覆盖任何修订。输出路径填入本地审片记录，不回传媒体和私人语音。该演练不等于用户作出了修改决定。
