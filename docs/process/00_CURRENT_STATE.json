@@ -1,11 +1,11 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V4_NL019",
+  "phase": "V4_NL021_REVIEW",
   "authorization": "V4 限候选。正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。 原片保护、禁止重放 R6 与 V3 停止决定继续有效。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
+  "current_task": "V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "先小宇烧烤，再大阪旅行。指定目录可独立制片，LVW 匿名清单并行联调。NL-021 核对两片、跨终端换镜与重导，分列候选与正式工程。旧 V3 Goal 暂停，禁止重放 R6。",
+  "next_gate": "先审本机 var/main-transfer/NL-019/review.html，记录版本与时间码，按反馈局改。正式工程、旧聊天回归、口播与 LVW 实片导入单列。保持 V3 暂停，不重放 R6，不启动 V5。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,8 +75,8 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V4_NL019",
-  "current_work_package": "NL-019 · 美食与旅行混剪（口播后补）",
+  "current_stage": "V4_NL021_REVIEW",
+  "current_work_package": "NL-021 · 双题材集中审片",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "current_review": "用户原话“我认为NL14可以判定通过”。按已具备视频制作功能结项，创作品质后置。校时版只完成首个 1200 帧分段后停止，未出整片，未验收。保留原片与 r2。新声、跨题、封面、正式恢复和历史证据缺口未转为通过。",
   "formal_intake": {
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
+  "current_work": "V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-20T20:08:18+08:00",
+  "updated_at": "2026-12-20T21:12:33+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -331,7 +331,7 @@
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "V4 已完成上游映射、片段索引与选段的模块验证。NL-018 为候选粗剪，NL-020 仅只读预检通过。NL-019 已指定美食与旅行素材，待本地预检，口播后补。",
+    "status": "V4 双题材候选待集中审片。美食 19 镜 94.3 秒，旅行 33 镜 188 秒。独立终端已换镜重导，正式工程仍受 B-NL018 限制。",
     "review": "非阻塞项集中决策，未运行不记通过"
   },
   "previous_trial_dispatch": {
@@ -1079,7 +1079,7 @@
       "NL-020",
       "NL-021"
     ],
-    "dispatch": "未派发",
+    "dispatch": "MiniMax M4 接口失败，Codex MAIN 接管。独立操作终端已交付并关闭。",
     "evidence": "docs/design/narralens-creative-system/OPENMONTAGE.md",
     "skill": "skills/narralens/SKILL.md"
   },
@@ -1134,5 +1134,20 @@
     "scope": "lvw.asset-selection/0.1-draft 匿名样例已收，复跑 check_fixture.py 通过 1 正 10 负。生产导出、解析和对端导入未验证。保持 M1 限制。",
     "received": "msg_b067aab22913",
     "response": "msg_1dcf4a3c97b3"
+  },
+  "nl019_metadata_sample": {
+    "receipt": "var/main-transfer/NL-019/metadata-sample.json",
+    "scope": "仅目录盘点与各三条元数据，不代表解码或剪辑通过。"
+  },
+  "nl021_candidate": {
+    "review": "var/main-transfer/NL-019/review.html",
+    "evidence": [
+      "independent.md",
+      "costs.json",
+      "food-v1.qc.json",
+      "travel-v1.qc.json",
+      "food-v2.qc.json"
+    ],
+    "scope": "本地硬切候选。未签收，未完成 NativeRenderer 全片及正式冷重开。"
   }
 }

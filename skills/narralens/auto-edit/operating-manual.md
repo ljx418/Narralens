@@ -98,3 +98,16 @@ npx tsx skills/narralens/auto-edit/bin/auto-edit-evidence.ts --repo-root . --out
 - 正式工程写入、正式作业创建：未运行，且本包不得代答 trusted_ui。
 - 真实原料：未提供；本包全部取证素材是标注 TEST_FIXTURE 的合成小文件。
 - Host 存活：能力发现不连接 Host，一律 `not_probed`。
+
+### NL-019 本地候选接续（独立于正式 Host）
+
+仅适用于创作者已授权本机试剪、已经交付规范化片段和替换镜头的候选包。操作员在 Narralens 根目录执行。禁止发送媒体、原文转写或截图到远端。原片、首版和正式工程均只读。以下示例使用本轮交接包，使用 Python 3.11+ 和 ffprobe。WSL 工作目录须与清单的路径大小写一致，可用 cd /mnt/c/workspace/videoworkline/Narralens。要求交接目录含本地 export.ts 和 render 脚本。缺包或目录已存在先报告，禁止清除旧版重试。
+
+```bash
+V=var/main-transfer/NL-019
+python3 scripts/nl019-retake.py "$V/food-edit/manifest.json" "$V/spare/room.json" 3 "$V/food-alt-new"
+bash "$V/render" food-alt-new food-v2-new
+ffprobe -v error -show_entries stream=codec_type,nb_frames,duration "$V/food-v2-new/export.mp4"
+```
+
+同长替换第 3 镜，核对 252–353 帧（含首尾），首版与换镜版各 2829 帧。保留其余 18 个片段的字节摘要、顺序和输出帧。用解码对比记录未修改画面偏差，重新编码不保证 MP4 字节相同。若中断且替换清单已存在，先核对清单，选择全新输出目录仅重导。此流程不写正式工程，不创建作业，不能代替 trusted_ui 批准和正式冷重开。原生预览含单行剪辑旁注，不要再加载同内容字幕轨。

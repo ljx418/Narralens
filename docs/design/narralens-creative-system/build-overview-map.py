@@ -89,6 +89,9 @@ def generate(page):
     page=region(page,"EXIT",escape(plan["next_gate"]))
     cards = []
     labels = {
+        "NL019_LOCAL_CANDIDATES": "两片待审",
+        "NL020_LOCAL_RETAKE": "候选换镜已验",
+        "NL021_REVIEW_PENDING": "待集中审片",
         "NL015_IMPLEMENTED_MAIN_ACCEPTED": "上游适配已验",
         "NL016_IMPLEMENTED_MAIN_ACCEPTED": "索引已验",
         "NL017_IMPLEMENTED_MAIN_ACCEPTED": "选段已验",

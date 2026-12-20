@@ -25,10 +25,10 @@ document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.s
 const roles = [
   {name:'MAIN',anchors:Object.keys(modules),state:'Codex 总控',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
   {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
-  {name:'A',anchors:assignments('A'),state:'MiniMax Code · M4',text:'连续复现、修复与回归，按工作包限定写入。'},
+  {name:'A',anchors:assignments('A'),state:'M4 连接失败 · MAIN 接管',text:'连续复现、修复与回归，按工作包限定写入。'},
   {name:'UX',anchors:['C01','C11','C12'],state:'Antigravity · 按需',text:'审查原料入口、预检反馈、换镜与审片交互。'},
-  {name:'独审',anchors:assignments('独审'),state:'按冻结版本单独派发',text:'未参与实施者核对交付、反例与未运行项。'},
-  {name:'创作者',anchors:['C02','C12'],state:'六章初验通过',text:'提供新题材及关键授权，集中验收。'}
+  {name:'独审',anchors:assignments('独审'),state:'换镜复验完成 · 已关闭',text:'未参与实施者核对交付、反例与未运行项。'},
+  {name:'创作者',anchors:['C02','C12'],state:'双题材待审',text:'提供新题材及关键授权，集中验收。'}
 ];
 let domain = '';
 let component = '';
@@ -38,7 +38,7 @@ let lastDomain = '';
 
 const deltas = {
  creator:['reuse','保留用户原话和未决问题','六章功能已签收，美食与旅行素材已指定'],
- entry:['reuse','Brief 导入与工具发现','目录预检可用，跨端续剪待验。'],
+ entry:['reuse','Brief 导入与工具发现','候选跨端换镜通过，正式作业未验。'],
  host:['reuse','沿用 Host 任务与回执','让镜头目的和候选取舍可追溯'],
  creative:['upgrade','已有任务与候选方案','已验证选段候选，待实片核对语义与节奏。'],
  providers:['fix','候选低清曝光 6.89%，分段读法尚未接通','指定目录直读，LVW 选集待联调，按分辨率、权利与内容贴合度换源'],
@@ -47,8 +47,8 @@ const deltas = {
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
- renderer:['fix','20 个检查点恢复导出，39,095 帧解码通过','单层页 38 点已核，仍需验证单次稳定性'],
- workbench:['upgrade','改色与重开已在副本验证','按帧定位、并排比选、逐镜撤销和再次导出']
+ renderer:['fix','双片按清单直拼，原生逐帧试跑停止','正式 NativeRenderer 全片仍待验证'],
+ workbench:['upgrade','本机三版审片、镜头定位及意见下载已验','按帧定位、并排比选、逐镜撤销和再次导出']
 };
 const legend = svg.querySelector('[data-legend]');
 legend.replaceChildren();
