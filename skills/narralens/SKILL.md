@@ -14,6 +14,9 @@ these do not authorize a project commit or a human decision.
 
 ## 先选工作模式
 
+进入提案前先按[剪前选材](auto-edit/conversation.md)核对意图、机器建议、人工保留与排除、照片用途。仅采用通过的可用区间。
+NL-022 在本机复核二次诊断、照片用途、必留和静音，按对话编导的「从取舍到候选」创建独立副本。集中审片入口为 var/main-transfer/NL-022/acceptance.html。
+
 优先直接聊天。用户询问有什么素材、可以讲哪些故事、指定上个方案或补充剪辑意见时，先读[对话编导入口](auto-edit/conversation.md)。独立只读缓存工具 material_candidates 不连接生产 Host。无需先填表或上传文件。
 
 收到素材 Reaction、共创包、语音意见或多轮改剪请求，先读[协同创作规约](auto-edit/reaction.md)。[本机共创页](auto-edit/reaction.html) 可标注原片和候选，不自动提交工程。

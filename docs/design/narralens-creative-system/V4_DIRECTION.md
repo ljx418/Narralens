@@ -1,5 +1,7 @@
 # V4 编导与风格化剪辑设计　｜　2026-12-21
 
+**NL-022 剪前选材**　双片工程验收后新增剪前筛选，后续从筛过的区间和照片提出方向。 [操作说明](../../../skills/narralens/auto-edit/conversation.md)
+
 [研发总览](development-overview.html#direction) · [主计划](../../process/project-plan.json) · [对标协议](06_ACCEPTANCE_PLAN.md#parity)
 
 ## 体验与交付

@@ -1,5 +1,5 @@
 const root = document.querySelector('#architecture');
-const {voice, gaps, scenes, context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+const {overview,release,voice, gaps, scenes, context, modules, stages, blockers, work, stamp} = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
 const svg = root.querySelector('#map-base svg');
 const view = root.querySelector('#map-local');
 const detail = root.querySelector('#map-detail');
@@ -20,15 +20,9 @@ for (const stage of stages) {
   const planned = packages.filter(item => item.stages.includes(stage.id));
   stage.anchors = [...new Set([...stage.anchors, ...planned.flatMap(item => item.anchors)])];
 }
-const assignments = name => [...new Set(packages.filter(item => item.owner.split(' / ').includes(name)).flatMap(item => item.anchors))];
-document.querySelector('#voice-status').textContent = voice.owner+' · '+voice.status;
-const roles = [
-  {name:'MAIN',anchors:Object.keys(modules),state:'Codex 总控',text:'维护架构和计划，复核同时间码的画面、冻结候选及集成。'},
-  {name:'Draqiva',anchors:[voice.component],state:voice.status,text:'服务侧试读、测量与兼容性验证。'},
-  {name:'A',anchors:assignments('A'),state:'M4 · 本轮未派发',text:'连续复现、修复与回归，按工作包限定写入。'},
-  {name:'UX',anchors:['C01','C11','C12'],state:'Antigravity · 对话设计已交',text:'审查原料入口、预检反馈、换镜与审片交互。'},
-  {name:'独审',anchors:assignments('独审'),state:'上轮换镜完成 · 新对标未派发',text:'未参与实施者核对交付、反例与未运行项。'},
-  {name:'创作者',anchors:['C02','C12'],state:'集中签收待对标',text:'提供新题材及关键授权，集中验收。'}
+document.querySelector('#voice-status').textContent = '声音联调见 C04 · 原创配乐规划在 NL-027';
+const roles = [...overview.roles,
+  {name:'Draqiva',anchors:[voice.component],state:'历史回执',text:voice.status}
 ];
 let domain = '';
 let component = '';
@@ -37,18 +31,18 @@ let lastComponent = '';
 let lastDomain = '';
 
 const deltas = {
- creator:['reuse','保留用户原话和未决问题','六章功能已签收，美食与旅行素材已指定'],
- entry:['reuse','Brief 导入与工具发现','Codex CLI 临时只读 MCP 已测，正式作业未验。'],
+ creator:['reuse','保留用户原话和未决问题','双片工程已签收，本轮待集中审片'],
+ entry:['reuse','Brief 导入与工具发现','可查询筛后视频和照片，区间与静音进入导出预检。'],
  host:['reuse','沿用 Host 任务与回执','追踪 OpenMontage 原生生产调用和替代差异'],
  creative:['upgrade','单源选段已核，完整导演链待验','拟增多案去重、意图与锁定大纲，沿用 EditProposal。'],
- providers:['fix','候选低清曝光 6.89%，分段读法尚未接通','指定目录直读，LVW 选集待联调，按分辨率、权利与内容贴合度换源'],
+ providers:['fix','已抽样视频和照片，MPO 仅读主图','指定目录直读，LVW 选集待联调，按分辨率、权利与内容贴合度换源'],
  skilllib:['upgrade','六章 14 处已初验，八类动效为独立候选','拟将自定义、案例与上游风格配置合并，按段落映射至剪辑动作'],
- compiler:['upgrade','已按原声时间编译至独立工程修订 4','五手法组合已有样例，逐项控制待验。正式采用受 B-NL018 限制。'],
+ compiler:['upgrade','候选已用画中画、全幅和缓推','五手法组合已有样例，逐项控制待验。正式采用受 B-NL018 限制。'],
  coordinator:['reuse','正式采用由 ProjectCoordinator 负责','保持锁与修订检查，受限风格写入仍需矩阵复核'],
  stores:['reuse','复用修订记录与隔离恢复证据','核对同版本成本和恢复，禁止重放 R6'],
  openfilm:['reuse','OpenFilm 保存唯一工程时间线','保留图解源与图层，验改色、撤销、冷重开'],
- renderer:['fix','全片 OpenFilm 快拼，原生 90 帧双样通过','正式 NativeRenderer 全片仍待验证'],
- workbench:['upgrade','看片器为可选辅助，设计已交','同位切换与打点已验，真实意见回写待验']
+ renderer:['fix','四片 OpenFilm 快拼已解码，局改后撤销重导一致','正式 NativeRenderer 全片仍待验证'],
+ workbench:['upgrade','已支持本地选材、下载变更和隔离导入','同位切换与打点已验，真实意见回写待验']
 };
 const legend = svg.querySelector('[data-legend]');
 legend.replaceChildren();
@@ -141,7 +135,9 @@ function inspect(label, ids, current) {
     html('h4',select.value==='NL-013'?'V3 · 精修当前六章':'V3 · 功能有意见通过',detail);
     html('a','逐章时间码与验收重点',detail).href='#chapters';
   }
-  if (select.value >= 'NL-022') { html('h4','V5 · 作品质量迭代',detail); html('a','分项对照与验收',detail).href='05_IMPLEMENTATION_ROADMAP.md'; } else if (select.value >= 'NL-015') {
+  if (select.value >= 'NL-022') { html('h4',select.value+' · '+stages.find(t=>t.id===select.value).status,detail);
+    if(select.value===overview.scope) html('a','本阶段交付与缺口 ↓',detail).href='#intake';
+     html('a','分项对照与验收',detail).href='05_IMPLEMENTATION_ROADMAP.md'; } else if (select.value >= 'NL-015') {
     const stage=stages.find(t=>t.id===select.value);
     html('h4','V4 · 管线',detail);
     if(select.value>='NL-019')html('a','五项剪辑手法与分期 ↓',detail).href='#craft';
@@ -150,7 +146,7 @@ function inspect(label, ids, current) {
     html('a','OpenMontage 上游与组件合同',detail).href='OPENMONTAGE.md';
   }
   if (ids.includes(voice.component)) {
-    html('h4','C04 · Draqiva 主干',detail);
+    html('h4','C04 · Draqiva 历史回执',detail);
     html('p',voice.status+' · '+voice.message,detail);
     html('p','预计回交文件 · '+voice.handoff,detail);
     html('a','查看试读与回交规格',detail).href='DRAQIVA-VOICE-HANDOFF.md';
@@ -186,8 +182,8 @@ function inspect(label, ids, current) {
     const demo=html('a','对照四类图解设计 ↓',detail);
     demo.href='#visual-lab';
   }
-  html('h4',select.value ? '计划与出门条件' : '当前阶段 · V4',detail);
-  const related = matching(packages,ids).filter(item => select.value ? item.stages.includes(select.value) : item.wave.startsWith('V4'));
+  html('h4',select.value ? '计划与出门条件' : '当前阶段 · '+release,detail);
+  const related = matching(packages,ids).filter(item => select.value ? item.stages.includes(select.value) : item.wave.startsWith(release));
   if (!related.length) html('p','此筛选下无计划改动。',detail);
   for (const item of related) {
     const row = html('details','',detail);

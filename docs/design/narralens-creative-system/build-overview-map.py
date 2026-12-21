@@ -64,7 +64,7 @@ def generate(page):
     extra = [t for t in tasks.values() if t["version"] in ("V4","V5")]
     if list(tasks) != [f"NL-{i:03}" for i in range(1, plan["task_count"]+1)] or len(stages)+len(extra)!=len(tasks):
         raise ValueError("路线阶段编号或映射不完整")
-    if tasks["NL-015"]["dependencies"] != ["NL-014"] or plan["current_release"] != "V4" or not plan["current_stage"].startswith("V4_") or checkpoint["current_stage"] != plan["current_stage"]:
+    if tasks["NL-015"]["dependencies"] != ["NL-014"] or plan["current_release"] not in ("V4","V5") or not plan["current_stage"].startswith(plan["current_release"]+"_") or (plan["current_release"]=="V5" and tasks["NL-021"]["status"]!="NL021_USER_ENGINEERING_ACCEPTED") or checkpoint["current_stage"] != plan["current_stage"]:
         raise ValueError("切换阶段前请核对 NL-014 的实际签收与页面阶段说明")
     if len(plan["chapter_review"]) != 6 or len(plan["impact_rows"]) != 5:
         raise ValueError("六章或架构影响缺项")
@@ -73,6 +73,61 @@ def generate(page):
         if page.count(left)!=1 or page.count(right)!=1:
             raise ValueError(name)
         return page.split(left)[0]+left+body+right+page.split(right)[1]
+    overview = checkpoint["overview_delivery"]
+    from datetime import datetime
+    stage = overview["scope"]
+    event = overview["event"]
+    observed = datetime.fromisoformat(overview["checked_at"])
+    if (event not in ("启动前","停止前") or observed.tzinfo is None
+            or stage not in tasks or tasks[stage]["version"] != plan["current_release"]
+            or any(plan[key] != checkpoint[key] for key in ("current_release","current_work_package","current_task","current_review","next_gate"))
+            or any(observed < datetime.fromisoformat(obj["updated_at"]) for obj in (plan,checkpoint))):
+        raise ValueError("启停记录、主计划与执行快照未同步")
+    stamp = observed.strftime("%Y-%m-%d %H:%M:%S %z")
+    seats = overview["roles"]
+    if not seats or any(not r["anchors"] or not set(r["anchors"]) <= modules.keys() for r in seats):
+        raise ValueError("工位缺少部件映射")
+    def stage_link(code):
+        return f'<a href="#map?stage={code}">{code} ↗</a>'
+    page = region(page,"ASIDE_TIME",stamp)
+    page = region(page,"STRIP",f'<strong>{stage}</strong>　{event}核对')
+    page = region(page,"FOOT",f'叙镜 · {stage} · {event}核对 {stamp} · 本页只读，工程权限以正式合同为准。')
+    page = region(page,"NOW",f"""
+<p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
+<p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
+<p><a href="#intake">查看实测与后续取舍 ↓</a>　<a href="../../../var/main-transfer/NL-022/review.html">本机选材页</a>　<a href="../../../var/main-transfer/NL-022/photo-test/export.mp4">早期试剪 · 5 秒</a>　<a href="../../../var/main-transfer/NL-022/acceptance.html">进入集中审片室</a>　<a href="../../../var/main-transfer/NL-022/production.html">创作方案与证据</a>　<a href="../../../var/main-transfer/NL-019/director.html">已验双片</a></p>""")
+    page = region(page,"STATUS",f"""<h2>{stage} · {event}核对</h2>
+<p>{escape(plan['current_review'])} {escape(overview['pending'])}</p>
+<p>{escape(overview['constraint'])}</p>
+<p><a href="../../process/project-plan.json">主计划</a> · <a href="../../process/00_CURRENT_STATE.json">执行快照</a> · <a href="../../process/06_NEXT_GOAL.md">续接计划</a> · {stamp}</p>""")
+    desk = checkpoint["nl022_intake"]
+    rows = []
+    for row in plan["intake_delivery"]:
+        ids = row["components"].split()
+        if not set(ids) <= set(tasks["NL-022"]["components"].split()):
+            raise ValueError("NL-022 工作未映射")
+        links = " ".join(f'<a href="#map?module={row["domain"]}&amp;part={i}&amp;stage=NL-022">{i}</a>' for i in ids)
+        rows.append(f'<tr><td><b>{escape(row["title"])}</b><br>{links}</td><td>{escape(row["actual"])}</td><td>{escape(row["next"])}</td><td>{escape(row["owner"])}</td></tr>')
+    page = region(page,"INTAKE",f"""<section class="section" id="intake"><h2>NL-022　剪前选材与风格样片</h2>
+<p>本机分层抽样，14 条内部覆盖不完整。点击组件编号查看它在架构图中的位置。</p>
+<div class="four">
+<article class="panel">视频可选<h3>{desk['video_pass']} / {desk['video_inputs']}</h3>其中 {desk['video_trim_suggestions']} 条建议裁尾</article>
+<article class="panel">照片可选<h3>{desk['photo_pass']} / {desk['photo_inputs']}</h3>{desk['photo_same_stem_review']} 张同名待核</article>
+<article class="panel">人工改选<h3>{desk['manual_changes']} 条</h3>隔离测试不计入用户意见</article>
+<article class="panel">四条候选<h3>{desk['candidate_frames']} 帧</h3>全片解码 · 保留底声</article></div>
+<div class="tablewrap"><table><thead><tr><th>任务与架构</th><th>已核实</th><th>下一步与验收</th><th>分工</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<p>{escape(desk['tests'])} <a href="../../../skills/narralens/auto-edit/conversation.md">操作说明</a> · <a href="#agents">派发状态</a></p>
+<p>{escape(overview['pending'])}</p></section>""")
+    roster = ''.join(f'<p><b>{escape(r["name"])} · {escape(r["state"])}</b>　{escape(r["text"])}<br><small>{" · ".join(r["anchors"])}</small></p>' for r in seats)
+    page = region(page,"ROSTER",f'<details class="section map-reference" id="agents"><summary>Agent 分工与回执 · {event}</summary>{roster}<a href="../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md#overview-sync">启停检查与工位规则</a></details>')
+    blocks = []
+    for item in sorted(plan["current_blocker_register"],key=lambda r:r['id'],reverse=True):
+        if not set(item["anchors"]) <= modules.keys():
+            raise ValueError("未定位阻塞项")
+        info = ''.join(f'<p><b>{label}</b>　{escape(item[k])}</p>' for k,label in
+            [('observed','观察'),('gap','缺口'),('impact','影响'),('owner','责任方'),('unblock','解除条件'),('expected_answer','需要的回执'),('independent_work','可独立推进')] if item.get(k))
+        blocks.append(f'<details><summary>{escape(item["id"]+" · "+item["title"])}</summary><p>{escape(item["observed_at"])} · {" / ".join(item["anchors"])} · <a href="../../../{escape(item["evidence"])}">证据</a></p>{info}</details>')
+    page = region(page,"BLOCKS",'<details class="section map-reference" id="blockers"><summary>受限路径与历史未验项</summary><p>'+escape(overview["constraint"])+'</p>'+''.join(blocks)+'</details>')
     chapters = []
     for i, row in enumerate(plan["chapter_review"],1):
         title, times, script, visual = map(escape,row)
@@ -92,8 +147,10 @@ def generate(page):
         "NL019_DIRECTION_PENDING": "编导待开发",
         "NL020_MODES_PENDING": "换镜已验 · 模式待开发",
         "NL021_PARITY_PENDING": "待同条件对标",
-        "NL019_LOCAL_CANDIDATES": "两片待审",
+        "NL019_LOCAL_CANDIDATES": "双片已交付",
         "NL020_LOCAL_RETAKE": "候选换镜已验",
+        "NL021_USER_ENGINEERING_ACCEPTED": "双片工程验收通过",
+        "NL022_CANDIDATES_READY": "四片候选 · 待集中审片",
         "NL021_REVIEW_PENDING": "待集中审片",
         "NL015_IMPLEMENTED_MAIN_ACCEPTED": "上游适配已验",
         "NL016_IMPLEMENTED_MAIN_ACCEPTED": "索引已验",
@@ -113,7 +170,7 @@ def generate(page):
         state = item["status"]
         label = labels.get(state, state)
         stages.append(dict(id=key,status=label,anchors=anchors,change=item["title"]))
-        color = "green" if state.endswith("_MAIN_ACCEPTED") else "gold" if state != "PLANNED" else ""
+        color = "green" if state.endswith("_MAIN_ACCEPTED") or state=="NL021_USER_ENGINEERING_ACCEPTED" else "gold" if state != "PLANNED" else ""
         status = f'<span class="flag {color}">{escape(label)}</span>'
         cards.append(f'<tr data-version="{item["version"]}"><td><a href="#map?stage={key}">{key}</a><br>{item["version"]}</td><td>{escape(item["title"])}</td><td>{status}</td><td>{escape(item["gate"])}</td></tr>')
     page = page.split("<!-- V4:START -->")[0]+"<!-- V4:START -->"+"\n".join(cards)+"<!-- V4:END -->"+page.split("<!-- V4:END -->")[1]
@@ -133,7 +190,7 @@ def generate(page):
         work["scope"] = work["progress"] + " " + work["scope"]
         cells = "".join(f"<td>{escape(work[key])}</td>" for key in ("name", "components", "scope", "owner", "exit"))
         version = work["wave"][:2]
-        rows.append(f'<tr data-wave="{version}"'+(' hidden' if version!="V4" else '')+'>'+cells+'</tr>')
+        rows.append(f'<tr data-wave="{version}"'+(' hidden' if version!=plan["current_release"] else '')+'>'+cells+'</tr>')
     page = page.split(start)[0] + start + "\n".join(rows) + end + page.split(end)[1]
     scenes = read(REPO / "docs/execution/nl-012-long-film-performance/quality/receipt.json")["scenes"]
     # The external owner is a boundary of C04, not an additional local service.
@@ -141,7 +198,7 @@ def generate(page):
     gaps = plan["quality_dependencies"]
     if voice["component"] not in modules or any(not set(g["anchors"]) <= modules.keys() for g in gaps):
         raise ValueError("联调任务须定位至现有部件")
-    data = json.dumps({"voice":voice,"gaps":gaps,"scenes":scenes,"context":context,"modules":modules,"stages":stages,
+    data = json.dumps({"overview":overview,"release":plan["current_release"],"voice":voice,"gaps":gaps,"scenes":scenes,"context":context,"modules":modules,"stages":stages,
                        "work":plan["remaining_work_packages"],
                        "blockers":plan.get("current_blocker_register",[]),
                        "stamp":checkpoint["updated_at"] + " · 计划 " + plan["updated_at"]}, ensure_ascii=False).replace("<", "\\u003c")

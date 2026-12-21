@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>叙镜 · 剪前选材</title>
+<style>
+body{background:#f5f3ee;color:#193336;margin:4% 6%;font:16px/1.7 system-ui}h1{margin:0;font-size:34px}nav,article{background:white;border-radius:14px;padding:16px}nav{position:sticky;top:0;z-index:1;box-shadow:0 4px 20px #2333}button,a,select,input{border:1px solid #bdd1cb;padding:8px;font:inherit;border-radius:7px;color:#115e58;background:white;margin:3px}button,a{cursor:pointer}button:hover,button.active,#save{background:#125850;color:white}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,465px),1fr));gap:16px;margin-top:24px}img{width:100%;height:195px;background:#152627;object-fit:contain}input{width:98px}strong{color:#a24211;float:right}p{max-width:80ch}small{display:block;color:#536461}
+
+article{min-width:0} small{overflow-wrap:anywhere}input[type=checkbox]{width:auto}button,select{font-size:14px}
+video{display:block;width:100%;max-height:55vh;background:black}nav{max-height:30vh;overflow:auto}dialog{width:min(880px,90vw);border:0;border-radius:16px}dialog img{height:auto;max-height:50vh}dialog::backdrop{background:#081717c9}
+</style>
+<h1>剪前选材</h1><p>先挑素材，再定故事。视频展示头、中、尾抽帧，裁切时间以原片秒数为准。抽样可能漏过晃动或误判夜景。同名照片请核对后取舍。待核与排除项不会进入候选。</p>
+<a href="acceptance.html">返回审片室</a> · <a href="photo-test/export.mp4">查看照片试剪 · 画中画与全幅</a>
+<p>可直接在聊天中说编号和意见，或在下方调整并下载变更交给本地助手。导入后刷新生效，下载前刷新会丢失更改。原片与已验收影片始终保留。</p>
+<nav><select id="group"><option value="">全部题材</option><option value="food">美食</option><option value="travel">旅行</option></select>
+<select id="mode"><option value="videoReview">待核视频</option><option value="review">所有待核</option><option value="trim">建议裁切</option><option value="risk">二次检测提示</option><option value="photo">照片</option><option value="exclude">已排除</option><option value="changed">本次修改</option><option value="">全部</option></select>
+<button id="all">勾选当前列表</button><button id="restore">批量完整保留</button><button id="drop">批量排除</button><button id="undo">撤销上一步</button><button id="save">下载变更</button><br><span id="count"></span></nav>
+<main></main>
+<dialog><button id="close">返回</button><b id="caption"></b><div id="viewer"></div></dialog>
+<script>
+const data=__DATA__, $=s=>document.querySelector(s),checked=new Set(),stack=[]
+let edits={},visible=[]
+const names={AUDIO_ABSENT:"无音轨",DEFERRED:'本轮未测',BUDGET_TRUNCATED:'覆盖不完整',AUDIO_UNMEASURED:'未检测声音',EXIF_ROTATED:'方向已校正',SAME_NAME_PAIR:'同名配对',SIMILAR:'相似候选',NEAR_DUPLICATE:'疑似重复',CROSS_TYPE_SIMILAR:'图与视频相似',DUPLICATE_SOURCE:'重复来源',DUPLICATE_THUMBNAIL:'预览相同',SHAKE_RISK:'疑似抖动',OCCLUSION_RISK:'疑似遮挡',FREEZE:'静止',SILENCE:'静音',CLIPPING:'削波',CLEAN:'初筛未见异常',PAIR:'同名待核',LOW_EVIDENCE:'抽样不足',ALL_BAD:'抽样均异常',TOO_SHORT:'短片',UNAVAILABLE:'不可用',MANUAL_KEEP:'人工保留',MANUAL_EXCLUDE:'人工排除',MANUAL_TRIM:'人工裁切',AUDIO_SILENT:'疑似静音',AUDIO_CLIPPING:'疑似削波',AUDIO_PARTIAL:'声音仅部分检测',INTERNAL_SHAKE:'抖动风险',INTERNAL_FREEZE:'画面静止',INTERNAL_OCCLUSION:'疑似遮挡'}
+function label(r){return names[r]||r.replace('HEAD_','开头').replace('MID_','中段').replace('TAIL_','结尾').replace('INTERNAL_','内部').replace('BLACK','黑场').replace('WHITE','过曝').replace('BLUR','疑似模糊')}
+function node(p,tag,text,attrs={}){const n=document.createElement(tag);n.textContent=text;Object.assign(n,attrs);p.append(n);return n}
+function btn(p,t,f){return node(p,'button',t,{onclick:f})}
+function choose(p,options,value){const el=node(p,'select','');for(const [v,t] of Object.entries(options))node(el,'option',t,{value:v});el.value=value||'';return el}
+function apply(changes){
+ if(!Object.keys(changes).length)return
+ stack.push(structuredClone(edits))
+ for(const [ref,v] of Object.entries(changes))if(v)edits[ref]={sample:data[ref].sample,...v};else delete edits[ref]
+ render()
+}
+function preview(ref,time=0){
+ const v=$('#viewer'),x=data[ref]; v.replaceChildren();$('#caption').textContent=ref
+ if(x.image)node(v,'img','',{src:ref+'.jpg'})
+ else{
+ const movie=node(v,'video','',{src:x.url,controls:true,preload:'metadata'})
+ movie.onloadedmetadata=()=>movie.currentTime=time
+ movie.onerror=()=>node(v,'p','浏览器不支持此编码，请使用本机播放器打开原件。')
+ for(const r of ['入','出'])btn(v,'将当前时刻设为'+r,()=>{
+ const inputs=document.getElementById(ref).querySelectorAll('input[type=number]')
+ inputs[r==='入'?0:1].value=movie.currentTime.toFixed(3)
+ })
+ }
+ for(const id of x.quality.related||[])if(data[id]){node(v,'p','关联候选 '+id);node(v,'img','',{src:id+'.jpg'})}
+ $('dialog').showModal()
+}
+$('dialog').onclose=()=>$('#viewer').replaceChildren()
+$('#close').onclick=()=>$('dialog').close()
+function counts(){$('#count').textContent='显示 '+visible.length+' 项 · 已勾 '+checked.size+' · 变更 '+Object.keys(edits).length+' 项。设置后点击保留或区间按钮确认。'}
+function render(){
+ const main=$('main');main.replaceChildren();checked.clear();visible=[]
+ const m=$('#mode').value
+ for(const [ref,x] of Object.entries(data)){
+ const q=x.quality, d=edits[ref]||{},status=d.action==='exclude'?'exclude':d.action&&d.action!=='reset'?'keep':x.status
+ if(!ref.startsWith($('#group').value)||(m&&!(m==='videoReview'?(!x.image&&status==='review'):m==='changed'?ref in edits:m==='photo'?x.image:m==='risk'?q.flags?.length:m==='trim'?(!x.image&&!x.override&&(x.start>0||x.end<x.duration)):m===status)))continue
+ const c=node(main,'article','',{id:ref})
+ if(x.usage?.length)node(c,'small','已入片 · '+x.usage.join(' / '))
+ node(c,'strong',({review:'待复核',keep:'可选',exclude:'排除'})[status])
+ if(x.sample){visible.push(ref);const tick=node(c,'input','',{type:'checkbox'});tick.onchange=()=>{if(tick.checked)checked.add(ref);else checked.delete(ref);counts()}}
+ node(c,'b',ref+(x.image?' · 照片':' · 视频'))
+ node(c,'small',[...x.reasons,...(q.flags||[])].map(label).join(' · ')+(q.confidence?'　置信 '+q.confidence:''))
+ if(!x.sample)continue
+ node(c,'img','',{src:ref+'.jpg',loading:'lazy'})
+ if(x.url)node(c,'a','原件',{href:x.url,target:'_blank',rel:'noopener'})
+ btn(c,'预览与关联',()=>preview(ref))
+ for(const item of q.intervals||[])btn(c,label(item.reason)+' '+item.start+'–'+item.end+'s',()=>preview(ref,item.start))
+ const opts=node(c,'div','')
+ const req=node(opts,'input','',{type:'checkbox',checked:d.required??x.required??false});node(opts,'span','必留 ')
+ let purpose,style,mute,start,end
+ if(x.image){
+ purpose=choose(opts,{'':'用途待定',补充细节:'补充细节',场景停顿:'场景停顿',记忆定格:'记忆定格',交代地点:'交代地点',收束:'收束'},d.purpose??x.purpose)
+ style=choose(opts,{'':'自动构图',full:'全幅',pip:'画中画',push:'缓推'},d.style??x.style)
+ }else{
+ mute=node(opts,'input','',{type:'checkbox',checked:d.mute??x.mute??false});node(opts,'span','静音')
+ const line=node(c,'div','入')
+ start=node(line,'input','',{type:'number',step:'any',value:d.start??x.start});node(line,'span','出')
+ end=node(line,'input','',{type:'number',step:'any',value:d.end??x.end});node(line,'span',' / '+x.duration+' 秒')
+ }
+ for(const [action,name] of Object.entries({keep:'完整保留',trim:'仅保留区间',exclude:'排除',reset:'恢复机器建议',undo:'取消本条'})){
+ if(x.image&&action==='trim')continue
+ const b=btn(c,name,()=>{
+ const v={action}
+ if(action==='trim'){
+ if(!(start.valueAsNumber>=0&&end.valueAsNumber>start.valueAsNumber&&end.valueAsNumber<=x.duration))return alert('请检查入点、出点与总时长')
+ Object.assign(v,{start:start.valueAsNumber,end:end.valueAsNumber})
+ }
+ if(['keep','trim'].includes(action))Object.assign(v,{required:req.checked},x.image?{purpose:purpose.value,style:style.value}:{mute:mute.checked})
+ if(action==='exclude'&&req.checked)return alert('请先取消必留')
+ apply({[ref]:action==='undo'?null:v})
+ })
+ b.classList.toggle('active',d.action===action)
+ }
+ }
+ counts()
+}
+$('#group').onchange=$('#mode').onchange=render
+$('#all').onclick=()=>{const on=checked.size!==visible.length;for(const id of visible){document.getElementById(id).querySelector('input').checked=on;if(on)checked.add(id);else checked.delete(id)}counts()}
+function batch(action){
+ const updates={}
+ for(const ref of checked){
+ const x=edits[ref]||data[ref]
+ if(x.required||document.getElementById(ref).querySelectorAll('input')[1].checked)return alert('批量操作包含必留项，请单独处理')
+ const card=document.getElementById(ref)
+ const [purpose,style]=card.querySelectorAll('select')
+ updates[ref]=action==='exclude'?{action}:data[ref].image?
+   {action,purpose:purpose.value,style:style.value}:{action,mute:card.querySelectorAll('input')[2].checked}
+ }
+ apply(updates)
+}
+$('#restore').onclick=()=>batch('keep');$('#drop').onclick=()=>batch('exclude')
+$('#undo').onclick=()=>{if(stack.length){edits=stack.pop();render()}}
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(edits)],{type:'application/json'}));a.download='selection-decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+render()
+</script></html>

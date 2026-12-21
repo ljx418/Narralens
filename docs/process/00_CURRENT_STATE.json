@@ -1,11 +1,11 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V4_NL021_REVIEW",
+  "phase": "V5_NL022_REVIEW",
   "authorization": "V4 限候选。正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。 原片保护、禁止重放 R6 与 V3 停止决定继续有效。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
+  "current_task": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "审片入口 var/main-transfer/NL-019/director.html。按版本和时间码收真实反馈。NL-019 补上游同源对照，NL-020 补手法逐项验收和三模式，NL-021 补独立导出与盲评。B-NL018 未放行，禁止重放 R6。",
+  "next_gate": "收集版本、时间码、照片用途与现场声取舍。仅对反馈涉及镜头出新修订，知识片和真实口播另补授权样本。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,10 +75,10 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V4_NL021_REVIEW",
-  "current_work_package": "NL-021 · 双片集中审片，NL-019/020 仍有未验项",
+  "current_stage": "V5_NL022_REVIEW",
+  "current_work_package": "NL-022 · 剪前筛选、照片混剪与集中审片",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "等待用户审片，非 V4 通过。",
+  "current_review": "V4 双片工程验收保留。NL-022 技术核对完成，尚未人工签收。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
+  "current_work": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-21T01:42:24+08:00",
+  "updated_at": "2026-12-21T09:40:08+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "V4 限 Codex CLI 本机候选，先美食后旅行。V5 NL-027 联调 Draqiva 原创配乐。V6 再扩展其他客户端。",
+  "current_turn_scope": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -325,16 +325,84 @@
     "scope": "仅限隔离工程本地非商业功能审片，不代表人工通过或对外发布授权。"
   },
   "overview_delivery": {
-    "view": "docs/design/narralens-creative-system/development-overview.html#architecture",
-    "scope": "六章修订 4 基线、V3 精修、NL-014 交接条件和 V4 架构预览"
+    "view": "docs/design/narralens-creative-system/development-overview.html#home",
+    "scope": "NL-022",
+    "event": "停止前",
+    "checked_at": "2026-12-21T09:40:08+08:00",
+    "reason": "本轮到达一次集中审片节点。",
+    "constraint": "B-NL018 仅限制正式工程写入与冷重开。可独立制作源码级候选。",
+    "pending": "真实人工选材和审片尚未执行。正式冷重开、独立重导、上游同源对标、知识与口播验证未补。",
+    "roles": [
+      {
+        "name": "MAIN",
+        "anchors": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "state": "Codex · 已交付",
+        "text": "制作四片，核对局改和恢复，完成页面联调。"
+      },
+      {
+        "name": "A",
+        "anchors": [
+          "C01",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "state": "MiniMax M4 · 已交付",
+        "text": "二次诊断与测试，退出码 0。"
+      },
+      {
+        "name": "UX",
+        "anchors": [
+          "C01",
+          "C11",
+          "C12"
+        ],
+        "state": "Antigravity · 已交付",
+        "text": "交付同位审片模板和筛选交互建议。"
+      },
+      {
+        "name": "独审",
+        "anchors": [
+          "C06",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "state": "本轮未派发",
+        "text": "独立导出未验证。"
+      },
+      {
+        "name": "创作者",
+        "anchors": [
+          "C02",
+          "C12"
+        ],
+        "state": "待集中审片",
+        "text": "核对照片、节奏与原声并导出意见。"
+      }
+    ]
   },
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
     "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
+    "status": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
     "review": "非阻塞项集中决策，未运行不记通过",
-    "scope": "V4 限 Codex CLI 本机候选，先美食后旅行。V5 NL-027 联调 Draqiva 原创配乐。V6 再扩展其他客户端。",
-    "dispatch_note": "M4 已交节奏诊断与 16 项测试，Antigravity 已交同位比较及意见隔离建议。独审 CPU 换镜成功，沙箱导出未完成，MAIN 重导。无在途派发。"
+    "scope": "收集版本、时间码、照片用途与现场声取舍。仅对反馈涉及镜头出新修订，知识片和真实口播另补授权样本。",
+    "dispatch_note": "M4 已交质量诊断与单测，Antigravity 已交审片模板和选材建议，MAIN 完成制作、复核与集成，无在途派发。"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1042,9 +1110,9 @@
   },
   "current_task_receipt": {
     "owner": "MAIN",
-    "outcome": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
-    "evidence": ".agents/skills/narralens-explainer/motion/README.md",
-    "windows": "C:\\Users\\Administrator\\Downloads\\Narralens-Motion-1217\\审看.html"
+    "outcome": "研发总览全量核对与启停流程固化。保留现有候选。",
+    "evidence": "docs/design/narralens-creative-system/development-overview.html#home",
+    "validation": "浏览器 1440 / 390，29 阶段与 10 个部件入口、版本切换、回执和阻塞。已验证启动前生成与过期快照拦截。"
   },
   "six_chapter_receipt": {
     "owner": "MAIN",
@@ -1159,9 +1227,9 @@
       "desk.json",
       "../NL-021/replay/cpu.md"
     ],
-    "scope": "V4 双片候选待审。美食 93.7 秒、旅行 186.2 秒，均已完整解码。两轮局改为演练，独审核验并换镜、主控重导。原生手法试验 3 秒，上游同条件对标未完成。",
+    "scope": "V4 美食 93.7 秒、旅行 186.2 秒已获用户工程化验收，顺序与内容基本满足诉求。NL-022 已交四条候选，待集中审片。原版保留。",
     "agents": "M4 已交节奏诊断与 16 项测试，Antigravity 已交同位比较及意见隔离建议。独审 CPU 换镜成功，沙箱导出未完成，MAIN 重导。无在途派发。",
-    "decision": "PENDING",
+    "decision": "USER_ENGINEERING_ACCEPTED",
     "token_counts": null
   },
   "nl021_previous": {
@@ -1174,5 +1242,34 @@
       "food-v2.qc.json"
     ],
     "scope": "本地硬切候选。未签收，未完成 NativeRenderer 全片及正式冷重开。"
+  },
+  "nl022_intake": {
+    "review": "var/main-transfer/NL-022/review.html",
+    "test": "var/main-transfer/NL-022/photo-test/export.mp4",
+    "scope": "258 项已抽检，14 条内部采样不完整。四片解码 10692 帧，10 次照片呈现。模拟第八镜局改，音轨不变，恢复重导整片摘要一致。",
+    "agents": "M4 已交质量诊断与单测，Antigravity 已交审片模板和选材建议，MAIN 完成制作、复核与集成，无在途派发。",
+    "token_counts": null,
+    "video_inputs": 150,
+    "video_pass": 146,
+    "video_trim_suggestions": 5,
+    "photo_inputs": 108,
+    "photo_pass": 32,
+    "photo_same_stem_review": 76,
+    "manual_changes": 0,
+    "render_frames": 150,
+    "render_seconds_of_media": 5,
+    "peak_rss_bytes": 1217892352,
+    "tests": "选材与诊断 36 项通过。Chromium 实测新版 100 秒对应原版 101.4 秒，导出意见、批量排除并撤销。",
+    "acceptance": "var/main-transfer/NL-022/acceptance.html",
+    "candidate_frames": 10692,
+    "quality_partial": 14,
+    "human_approved": false
+  },
+  "current_release": "V5",
+  "historical_pre_nl022_receipt": {
+    "owner": "MAIN",
+    "outcome": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
+    "evidence": ".agents/skills/narralens-explainer/motion/README.md",
+    "windows": "C:\\Users\\Administrator\\Downloads\\Narralens-Motion-1217\\审看.html"
   }
 }

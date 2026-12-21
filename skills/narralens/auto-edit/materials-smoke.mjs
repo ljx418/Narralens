@@ -19,9 +19,15 @@ try {
     assert(purpose);
     const match=await query({collection,purpose});
     for(const hit of JSON.parse(match.content[0].text).out[0].candidates){
+      assert(hit.start_s<=hit.at_s && hit.at_s<hit.end_s);
       assert(hit.hints.includes(purpose));
-      assert.deepEqual(Object.keys(hit),['ref','at_s','duration_s','audio','hints']);
+      assert.deepEqual(Object.keys(hit),['ref','at_s','duration_s','start_s','end_s','audio','required','mute','hints']);
     }
   }
-  for(const a of [{collection:'../'},{limit:100},{path:'x'}])assert((await query(a)).isError);
+  const photos=await query({kind:'image'});
+  for(const group of JSON.parse(photos.content[0].text).out){
+    console.log(group.collection,group.photo_count);
+    for(const hit of group.candidates)assert.deepEqual(Object.keys(hit),['ref','kind','audio','required','style','purpose']);
+  }
+  for(const a of [{kind:'other'},{collection:'../'},{limit:100},{path:'x'}])assert((await query(a)).isError);
 } finally {await client.close()}

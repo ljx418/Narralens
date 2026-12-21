@@ -9,3 +9,7 @@
 Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。总控按 [续接任务](docs/process/06_NEXT_GOAL.md) 组织实施，子席仅执行分派范围。
 
 当用户直接询问本机授权素材、创作方向或按聊天意见改剪时，优先按 [Narralens Skill](skills/narralens/SKILL.md) 和 [对话编导入口](skills/narralens/auto-edit/conversation.md) 操作。素材共创页只作辅助。不得向远程模型提供私人媒体与转写。
+
+## 研发总览必须在启动前和停止前完整更新
+
+Codex MAIN 每次准备启动、恢复开发时，在派发或写业务代码前执行一次完整同步。每次结束、暂停、阻塞、移交、等待人工决策或资源耗尽前再执行一次。按 [启停检查](docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md#overview-sync) 核对全页并生成、校验 development-overview.html。意外中断在下次恢复时先补核。禁止仅修改日期、沿用过期派发状态或把未验项目写成通过。

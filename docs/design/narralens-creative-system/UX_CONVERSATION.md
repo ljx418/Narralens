@@ -1,5 +1,7 @@
 # Narralens V4 对话优先协同创作前端设计
 
+**NL-022 剪前选材**　先问必留和禁用，再列待核例外。口述原片编号和入出点或从本机选材页导入。照片另问用途。 [操作说明](../../../skills/narralens/auto-edit/conversation.md)
+
 > 依据：[V4 编导与风格化剪辑设计](V4_DIRECTION.md) · 参考实现：[素材共创室](../../../skills/narralens/auto-edit/reaction.html) · [交接规约](../../../skills/narralens/auto-edit/reaction.md)
 > 定位：以本地 Codex CLI 对话为主舞台、Windows 轻量伴随看片器为副舞台的多轮协同创作体验；面向协议而非特定界面壳层，后续可无缝替换其他 Agent。
 
