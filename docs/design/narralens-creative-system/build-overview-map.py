@@ -92,9 +92,21 @@ def generate(page):
     page = region(page,"ASIDE_TIME",stamp)
     page = region(page,"STRIP",f'<strong>{stage}</strong>　{event}核对')
     page = region(page,"FOOT",f'叙镜 · {stage} · {event}核对 {stamp} · 本页只读，工程权限以正式合同为准。')
+    links = [
+        ("LVW 主干","media-ref / v2-library","选集未激活 → 本地筛选","providers","C04","024"),
+        ("Navia 主干","normalize_srt · 相对毫秒","合成用例通过 → 不猜对白","providers","C04","023"),
+        ("Draqiva 主干","deliver() · WAV + 摘要","器乐已试混 · 配音模拟 → 现场声","providers","C04","027"),
+        ("ComfyUI 所有者","白名单工作流 → 资产","实例未核通 → 实拍 / SVG","providers","C04","026"),
+        ("OpenMontage · MAIN","verify_scene_pacing / scoring","仅节奏诊断 · 上游全链未验","creative","C03","024"),
+        ("D3 · MAIN","shape / path → SVG","八图示例换数 · 正片另用单位图","skilllib","C05","025")]
+    ports = ''.join(f'<a style="padding:12px;border:1px solid #9cbbb9;border-radius:10px;background:white;overflow-wrap:anywhere" href="#map?module={domain}&amp;part={part}&amp;stage=NL-{n}"><strong>{owner} · {part} ↗</strong><br>{contract}<br><small>NL-{n} · {result}</small></a>' for owner,contract,result,domain,part,n in links)
     page = region(page,"NOW",f"""
 <p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
 <p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
+<p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
+<div id="services-v5"><h3>项目群 · 点击接口进入部件图</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px">{ports}</div>
+<p style="padding:12px;background:#143945;color:white;border-radius:9px;text-align:center">↓ 提供方证据与本机输入　·　Narralens MAIN 选材与编导　→　OpenFilm 候选　→　审片与反馈</p>
+<p>工位状态见<a href="#agents">回执</a>。连接含未联调路径，服务合同与降级见各节点。正式写入隔离。</p></div>
 <p><a href="#intake">NL-022 工程记录 ↓</a>　<a href="../../../var/main-transfer/NL-022/review.html">本机选材页</a>　<a href="../../../var/main-transfer/NL-022/photo-test/export.mp4">早期试剪 · 5 秒</a>　<a href="../../../var/main-transfer/NL-022/acceptance.html">回看 NL-022 四片</a>　<a href="../../../var/main-transfer/NL-022/production.html">创作方案与证据</a>　<a href="../../../var/main-transfer/NL-019/director.html">已验双片</a></p>""")
     page = region(page,"STATUS",f"""<h2>{stage} · {event}核对</h2>
 <p>{escape(plan['current_review'])} {escape(overview['pending'])}</p>

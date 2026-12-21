@@ -2,7 +2,11 @@
 
 [主计划](project-plan.json) 定范围与编号，[快照](00_CURRENT_STATE.json) 记录当前工作、回执与阻塞。[续接入口](06_NEXT_GOAL.md) 供新会话使用。
 
-## NL-023 当前分工
+## V5 整阶段协作
+
+MAIN 负责计划、架构与消费验收。A 主力实现，UX 设计审片，独审接替空席。LVW、Navia、Draqiva 现有主干分别负责素材、语音证据和声音，不跨库写入。按 [协同合同](V5_VIDEO_WORKLINE_GOAL.md) 第 4 节核对回执与服务边界。
+
+## NL-023 首轮记录
 
 M4 已交 voice_patch.py 与单测。MAIN 负责章节编排、镜位约束和局改核对。本轮未派 UX 或独审。V5 工程推进期间保留体验问题，NL-029 完成后由创作者实际使用，UX 复核中断点，M4 局改，MAIN 核对回归和逐项结论。不得把工程签收自动转为体验通过。
 
@@ -98,3 +102,6 @@ MAIN 负责原生对照条件、复用裁决与最终验收。A 优先交真实�
 ## 后续职责
 
 V5 NL-027 由 MAIN 核能力与授权，Draqiva 主干负责本仓创作交付，A 只改 Narralens 接入和混音，UX 核试听与撤销。未派发。V6 延后其他客户端接入，不限制 V4 的研发工位。
+
+### NL-029 交接
+M4 交付声音桥和局测，Antigravity 交只读 UX 复核，空席交给独立复现。MAIN 负责接入、作品、审查和同步。Navia 静态说明与消费端合成用例、Draqiva 两份回执、LVW 待确认分开登记。后续按真实差异重核工位，不按旧 ID 复派。详见 [本轮证据](../design/narralens-creative-system/V5_DELIVERY.md)。

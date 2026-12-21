@@ -1,20 +1,20 @@
 {
   "format": "narralens.process-state@2",
-  "phase": "V5_NL023",
+  "phase": "V5_NL029",
   "authorization": "V4 限候选。正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。 原片保护、禁止重放 R6 与 V3 停止决定继续有效。",
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
+  "current_task": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
-  "current_implementation_checkpoint": ".agents/skills/narralens-explainer/motion/README.md",
+  "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
   "current_tool_sources": "docs/execution/nl-004-vector-adapter/sample-sources/composition.json",
   "implementation_worktree": "/mnt/c/workspace/videoworkline/Narralens",
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "口语稿需有可追溯依据，改句后只更新相关段落。实读与听感保留待验，下一步衔接 NL-024 节奏选段。",
+  "next_gate": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -75,10 +75,10 @@
   "visual_quality_plan": "docs/execution/nl-004-visual-grammar/PLAN.md",
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
-  "current_stage": "V5_NL023",
-  "current_work_package": "NL-023 · 文案、旁白与章节",
+  "current_stage": "V5_NL029",
+  "current_work_package": "NL-029 · 三题材候选复现",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
+  "current_review": "大阪 174.7 秒、烧烤 85.2 秒、静音知识片 30 秒。未签交互、选材、创作引导或艺术质量。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
+  "current_work": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-21T09:57:49+08:00",
+  "updated_at": "2026-12-21T10:46:48+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
+  "current_turn_scope": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -326,12 +326,12 @@
   },
   "overview_delivery": {
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
-    "scope": "NL-023",
+    "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-21T09:57:49+08:00",
-    "reason": "原四片与可恢复候选保持不变。",
+    "checked_at": "2026-12-21T10:46:48+08:00",
+    "reason": "独立换镜、两轮局改、撤销重导已核。",
     "constraint": "B-NL018 仅限制正式工程写入与冷重开。可独立制作源码级候选。",
-    "pending": "NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
+    "pending": "LVW 未激活，Navia 未转写，配音仅模拟，ComfyUI 未跑。正式工程和口播未验。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,33 +341,35 @@
           "C04",
           "C12"
         ],
-        "state": "已核对",
-        "text": "编导与候选范围复核"
+        "state": "已交候选",
+        "text": "三片、验收包和联调"
       },
       {
         "name": "A",
         "anchors": [
-          "C02",
-          "C03"
+          "C03",
+          "C05",
+          "C06",
+          "C11"
         ],
-        "state": "已交付",
-        "text": "草案检查及局改测试"
+        "state": "已交",
+        "text": "M4 声桥与 11 测试"
       },
       {
         "name": "UX",
         "anchors": [
           "C12"
         ],
-        "state": "未派发",
-        "text": "本轮无独立界面改造"
+        "state": "已交",
+        "text": "Antigravity 三题交互审查"
       },
       {
         "name": "独审",
         "anchors": [
-          "C03"
+          "C11"
         ],
-        "state": "未派发",
-        "text": "未安排额外工位"
+        "state": "已复现",
+        "text": "3/4 镜换位与单句试稿"
       },
       {
         "name": "创作者",
@@ -375,17 +377,17 @@
           "C12"
         ],
         "state": "体验待验",
-        "text": "V5 后按真实创作过程逐轮验收"
+        "text": "使用体验与艺术质量"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
-    "goal": "docs/process/06_NEXT_GOAL.md",
-    "status": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
-    "review": "NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
-    "scope": "口语稿需有可追溯依据，改句后只更新相关段落。实读与听感保留待验，下一步衔接 NL-024 节奏选段。",
-    "dispatch_note": "MAIN 核对编导草案，M4 负责局改校验。"
+    "goal": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
+    "status": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+    "review": "大阪 174.7 秒、烧烤 85.2 秒、静音知识片 30 秒。未签交互、选材、创作引导或艺术质量。",
+    "scope": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
+    "dispatch_note": "按缺口接续，复核工位，不重复启动历史作业。"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",

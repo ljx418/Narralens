@@ -1,7 +1,7 @@
 // OpenFilm page recipes. Pure seek: geometry depends only on the supplied time and data.
 function install(key,d){
   const svg=document.querySelector('svg'),colors=['#69e4cc','#ffba74','#a6b8ff','#f58d9a'],white='#f6f5e9',gray='#adc4cd',ink='#0d202b'
-  const {brands,months,sales,orders,channels,bubble,years}=d
+  const {brands,months,sales=[],orders,channels,bubble,years}=d
   const totals=sales.map(r=>r.reduce((a,b)=>a+b)),last=sales.at(-1),peak=Math.max(...totals)
   const clamp=x=>Math.max(0,Math.min(1,x)),mix=(x,y,t)=>x+(y-x)*t
   const ease=t=>t*t*(3-2*t),fmt=x=>Number(x.toFixed(1))
@@ -35,6 +35,26 @@ function install(key,d){
   }
   const x=i=>100+i*96
   const charts={
+    selection(p){
+      const {title,groups,caption,page}=d
+      const n=groups[0][1]+groups[1][1], cols=Math.ceil(Math.sqrt(2*n)), step=Math.min(720/cols,350/Math.ceil(n/cols))
+      header('剪辑室    /    0'+page,title,'每个点代表一份素材')
+      for(let i=0;i<n;i++){
+        const j=i<groups[0][1]?0:1, u=ease(clamp(2*p-i/n))
+        const x=82+i%cols*step,y=239+Math.floor(i/cols)*step
+        dot(x,y,step*.32,'#304956')
+        dot(x,y,step*.32*u,colors[j])
+      }
+      groups.forEach(([label,value],j)=>{
+        const u=ease(clamp((p-.32*j)*1.8))
+        txt(870,238+180*j,label,31,gray)
+        txt(870,322+180*j,value,80,colors[j],'start',700).setAttribute('opacity',u)
+        bar(870,346+180*j,320,7,'#304956')
+        bar(870,346+180*j,320*value/n*u,7,colors[j])
+      })
+      rule(60,605,1220,605)
+      txt(640,672,caption,34,white,'middle',700)
+    },
     race(p){
       header('01    排名变化','谁在领跑？','月销售额 · 万元')
       const [i,u]=clock(p,12),max=Math.max(...sales.flat())

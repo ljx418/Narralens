@@ -1,5 +1,7 @@
 # 02 · 当前实现与目标架构
 
+**V5 本轮交付 · 2026-12-21**　C04 的 Draqiva deliver 只传已核验器乐字节。C03 读筛后约束，C05/C06 将照片、镜位与声音桥编入候选。C11 复用 OpenFilm，C12 对照版本。正式写入仍由 C07 约束。 [证据与限制](V5_DELIVERY.md)
+
 **NL-022 剪前选材**　C03 本地抽样 → C01 选材反馈 → C02 只读查询 → C06 原生候选。selection.json 是可重建的选材约束，不持有工程状态。正式写入仍经 ProjectCoordinator。 [操作说明](../../../skills/narralens/auto-edit/conversation.md)
 
 quality_pass.py 生成提示。select_media.py 产生约束，materials.mjs 与 style_cut.py 分别在检索和导出时读取。照片图层参数保留于 edit.json，变化镜头预合成后由 export-candidate.ts 走原生源区间装配和 OpenFilm 快拼。照片在快速版中不能直接作为独立工程图层拖动。C12 通过 review_package.py 组合本机审片页。

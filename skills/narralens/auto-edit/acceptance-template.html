@@ -391,7 +391,7 @@ const data=__PACKAGE__;
 const $=id=>document.getElementById(id);
 const leftVideo=$('leftVideo'), rightVideo=$('rightVideo');
 
-const TAGS=['审片意见','节奏/时长','声音/原声','换画面','照片/画中画','偏左版','偏右版','问题/缺陷'];
+const TAGS=['审片意见','节奏/时长','声音/原声','换画面','照片/画中画','偏左版','偏右版','图解/数据','字幕/遮挡','配乐/混音','问题/缺陷'];
 const state={
   films:Array.isArray(data?.films)?data.films:[],
   links:Array.isArray(data?.links)?data.links:[],
@@ -417,9 +417,10 @@ function topicOf(film){
   const id=String(film?.id||'').toLowerCase();
   if(id.startsWith('travel'))return 'travel';
   if(id.startsWith('food'))return 'food';
-  return 'other';
+  if(/^(knowledge|explainer)/.test(id))return 'knowledge';
+  return id.split('-')[0]||'other';
 }
-function topicLabel(t){return t==='travel'?'旅行':t==='food'?'美食':'其他'}
+function topicLabel(t){return t==='travel'?'旅行':t==='food'?'美食':t==='knowledge'?'知识':'其他'}
 function shortSha(s){return s?String(s).slice(0,8):'无摘要'}
 function fmt(sec){
   if(!Number.isFinite(sec)||sec<0)return '00:00.000';
@@ -1094,6 +1095,9 @@ function addNote(quickText,quickTag){
 }
 
 function jumpToNote(note){
+  if(note.filmSha && note.filmSha!==filmById(note.filmId)?.sha){
+    setStatus('版本摘要不符，保留意见，请手动核对原版时间码。');return;
+  }
   if(note.filmId&&filmById(note.filmId)&&state.leftId!==note.filmId){
     state.leftId=note.filmId;
     populateSelectors();
@@ -1282,6 +1286,11 @@ $('syncAbsoluteBtn').onclick=()=>setSyncMode('absolute');
 $('veilSwitchAbsBtn').onclick=()=>setSyncMode('absolute');
 $('veilSingleBtn').onclick=()=>setCompareMode(false);
 
+if(state.films.some(f=>topicOf(f)==='knowledge')){
+  const btn=document.createElement('button');
+  btn.type='button';btn.dataset.topic='knowledge';btn.textContent='知识';
+  $('topicGroup').append(btn);
+}
 $('topicGroup').querySelectorAll('button').forEach(btn=>{
   btn.onclick=()=>{
     state.topicFilter=btn.dataset.topic||'all';
@@ -1292,6 +1301,7 @@ $('topicGroup').querySelectorAll('button').forEach(btn=>{
     if(matching.length&&!matching.some(f=>f.id===state.leftId)){
       state.leftId=matching[0].id;
       if(matching.length>1)state.rightId=matching[1].id;
+      else {state.rightId=matching[0].id;setCompareMode(false);}
       populateSelectors();
       loadVideoSource(leftVideo,getLeftFilm(),false);
       loadVideoSource(rightVideo,getRightFilm(),false);

@@ -20,7 +20,7 @@ for (const stage of stages) {
   const planned = packages.filter(item => item.stages.includes(stage.id));
   stage.anchors = [...new Set([...stage.anchors, ...planned.flatMap(item => item.anchors)])];
 }
-document.querySelector('#voice-status').textContent = '声音联调见 C04 · 原创配乐规划在 NL-027';
+document.querySelector('#voice-status').textContent = '声音联调见 C04 · NL-027 已试混 CPU 器乐，实读未跑';
 const roles = [...overview.roles,
   {name:'Draqiva',anchors:[voice.component],state:'历史回执',text:voice.status}
 ];
@@ -137,6 +137,7 @@ function inspect(label, ids, current) {
   }
   if (select.value >= 'NL-022') { html('h4',select.value+' · '+stages.find(t=>t.id===select.value).status,detail);
     if(select.value==='NL-022') html('a','选材工程与体验缺口 ↓',detail).href='#intake';
+    if(select.value>='NL-023') html('a','项目群接口与实际调用 ↓',detail).href='#services-v5';
     if(select.value==='NL-023') html('a','旁白草案与局部修改 ↓',detail).href='#chapter-intent';
      html('a','分项对照与验收',detail).href='05_IMPLEMENTATION_ROADMAP.md'; } else if (select.value >= 'NL-015') {
     const stage=stages.find(t=>t.id===select.value);

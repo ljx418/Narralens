@@ -124,7 +124,7 @@ def build(cut,folder):
         c=base[s['slot']-1];p=preslice(c,s,folder/f'{i+1:02d}.mp4',rows)
         t=round(c['start']+s['offset']/30,6)
         clips.append(dict(c,path=str(p),sha256=sha(p),frames=s['frames'],start=t,end=round(t+s['frames']/30,6),
-                          output_frame=at,base=c['output_frame']+s['offset'],photo=s.get('photo'),mute=s['mute']))
+                          output_frame=at,base=c['output_frame']+s['offset'],photo=s.get('photo'),mute=s['mute'],bridge=s.get('bridge')))
         at+=s['frames']
     write(folder/'manifest.json',dict(clips=clips))
     payload=dict(shots=[dict(id=f'S{i}',duration=c['frames']/30) for i,c in enumerate(clips)],target_duration=at/30)

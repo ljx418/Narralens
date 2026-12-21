@@ -654,12 +654,12 @@
       "delivery_node": "文案、旁白与章节",
       "deliverable": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。强化章节悬念、转折与跨章回扣。",
       "gate": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。重排后章节仍有明确目的。",
-      "status": "IN_PROGRESS",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-022"
       ],
-      "remaining": "口语稿需有可追溯依据，改句后只更新相关段落。实读与听感保留待验，下一步衔接 NL-024 节奏选段。",
+      "remaining": "实读未验",
       "owner": "A / MAIN",
       "components": "C02 C03 C04 C12"
     },
@@ -671,12 +671,12 @@
       "delivery_node": "选材、剪辑节奏与转场",
       "deliverable": "按动作、情绪与信息转折选入出点。口播留气口，旅行交代空间，美食保留关键反应。先试硬切与声音先入后出，再按需加转场。加入遮挡转场、曲线运镜、主体跟随及动态分屏。",
       "gate": "同段对比能指出为何在此切换，无断义、闪黑、错地暗示和抢话，局改保留其他镜头。跟踪失效可恢复静态构图，无跳位。",
-      "status": "PLANNED",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-023"
       ],
-      "remaining": "未启动",
+      "remaining": "字幕及声音人工抽核",
       "owner": "A / MAIN",
       "components": "C03 C04 C05 C06 C08 C11 C12"
     },
@@ -688,12 +688,12 @@
       "delivery_node": "图解美术与数据动效",
       "deliverable": "从旁白问题选关系图、数据图或实拍。统一字阶、颜色、留白和动效节奏。从八种配方按需选用，只随数据或推理推进，末态留读。动态贴图与数据揭示按意图联动。",
       "gate": "静音能指出比较对象和差异，听声能跟上揭示。单位、来源、比例可查，换数据仍可编辑。关掉装饰仍能读懂核心信息。",
-      "status": "PLANNED",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-023"
       ],
-      "remaining": "未启动",
+      "remaining": "新声同步与正式工程未验",
       "owner": "A / MAIN / UX",
       "components": "C03 C05 C06 C11"
     },
@@ -705,12 +705,12 @@
       "delivery_node": "图片生成与整体风格",
       "deliverable": "先做同题风格帧，选择纪实、手绘或概念插画方向。以构图、光色和主体连续性衔接实拍，记录模型与参数，事实文字由可编辑图层生成。生成自有风格贴图包，保留素材权利与来源。",
       "gate": "连看相邻镜头无突兀跳风格，示意和实证可区分。生成失败可替换为实拍或简图。跨镜贴图风格统一且可替换。",
-      "status": "PLANNED",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-022"
       ],
-      "remaining": "未启动",
+      "remaining": "ComfyUI 白名单与真实生成",
       "owner": "A / MAIN",
       "components": "C04 C05 C06 C12"
     },
@@ -722,12 +722,12 @@
       "delivery_node": "配音、Draqiva 原创配乐与现场声",
       "deliverable": "Draqiva 同稿对读并按章节时码、情绪、节拍、禁入及原声保护区创作器乐配乐。先核实可用能力，支持受控文件交接。Narralens 校验用途与音频摘要，试听后按段混音、避让对白、保留音桥。失败沿用原声。",
       "gate": "同段对照原声与两版配乐，耳机及手机听清关键词和现场声。换一段配乐能撤销，画面、字幕及段外声音不变。用途或摘要错误拒收，回退不算联调通过。",
-      "status": "PLANNED",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-023"
       ],
-      "remaining": "未启动",
+      "remaining": "授权实读和听感未验",
       "owner": "A / MAIN",
       "components": "C03 C04 C06 C11"
     },
@@ -739,7 +739,7 @@
       "delivery_node": "声画、字幕与成片联调",
       "deliverable": "以实际录音重定位镜头、图解和单行字幕，逐句核专名、数字、断句。小屏看重点，长片听章间，检查局改前后边界。核横竖画幅重排、贴图避让与章节导航。",
       "gate": "导出后无双字幕、明显错时和遮挡，重开后能只改指定段，交付可播放版本。章间定位准确，副画面与字幕不冲突。",
-      "status": "PLANNED",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-024",
@@ -747,7 +747,7 @@
         "NL-026",
         "NL-027"
       ],
-      "remaining": "未启动",
+      "remaining": "完整 NativeRenderer 与正式重开未验",
       "owner": "A / MAIN / UX",
       "components": "C06 C07 C08 C10 C11 C12"
     },
@@ -759,18 +759,18 @@
       "delivery_node": "跨题复用与持续迭代",
       "deliverable": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
       "gate": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
-      "status": "PLANNED",
+      "status": "候选已交 · 部分验证",
       "historical_aliases": [],
       "dependencies": [
         "NL-028"
       ],
-      "remaining": "未启动",
+      "remaining": "创作者体验及跨题偏好未签",
       "owner": "MAIN / 创作者 / UX",
       "components": "C01 C02 C05 C09 C12"
     }
   ],
   "current_release": "V5",
-  "current_task": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
+  "current_task": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -1141,8 +1141,8 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V5_NL023",
-  "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
+  "current_stage": "V5_NL029",
+  "current_evidence": "docs/design/narralens-creative-system/V5_DELIVERY.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
     "逐项人工操作记录以用户实际提供的信息为准。",
@@ -1180,7 +1180,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-023 · 文案、旁白与章节",
+  "current_work_package": "NL-029 · 三题材候选复现",
   "remaining_work_packages": [
     {
       "name": "上游管线与工具适配",
@@ -1287,7 +1287,7 @@
       "scope": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。强化章节悬念、转折与跨章回扣。",
       "owner": "A / MAIN",
       "exit": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。重排后章节仍有明确目的。",
-      "progress": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
+      "progress": "三题材文本与镜位，独立试改一句。实读未验。",
       "wave": "V5 · 质量"
     },
     {
@@ -1299,7 +1299,7 @@
       "scope": "按动作、情绪与信息转折选入出点。口播留气口，旅行交代空间，美食保留关键反应。先试硬切与声音先入后出，再按需加转场。加入遮挡转场、曲线运镜、主体跟随及动态分屏。",
       "owner": "A / MAIN",
       "exit": "同段对比能指出为何在此切换，无断义、闪黑、错地暗示和抢话，局改保留其他镜头。跟踪失效可恢复静态构图，无跳位。",
-      "progress": "未启动",
+      "progress": "52 镜筛后取段与环境声桥。字幕及声音人工抽核。",
       "wave": "V5 · 质量"
     },
     {
@@ -1311,7 +1311,7 @@
       "scope": "从旁白问题选关系图、数据图或实拍。统一字阶、颜色、留白和动效节奏。从八种配方按需选用，只随数据或推理推进，末态留读。动态贴图与数据揭示按意图联动。",
       "owner": "A / MAIN / UX",
       "exit": "静音能指出比较对象和差异，听声能跟上揭示。单位、来源、比例可查，换数据仍可编辑。关掉装饰仍能读懂核心信息。",
-      "progress": "未启动",
+      "progress": "八图示例换数，知识片使用实测点阵。新声同步与正式工程未验。",
       "wave": "V5 · 质量"
     },
     {
@@ -1323,7 +1323,7 @@
       "scope": "先做同题风格帧，选择纪实、手绘或概念插画方向。以构图、光色和主体连续性衔接实拍，记录模型与参数，事实文字由可编辑图层生成。生成自有风格贴图包，保留素材权利与来源。",
       "owner": "A / MAIN",
       "exit": "连看相邻镜头无突兀跳风格，示意和实证可区分。生成失败可替换为实拍或简图。跨镜贴图风格统一且可替换。",
-      "progress": "未启动",
+      "progress": "冷暖画面对照，实拍降级。ComfyUI 白名单与真实生成。",
       "wave": "V5 · 质量"
     },
     {
@@ -1335,7 +1335,7 @@
       "scope": "Draqiva 同稿对读并按章节时码、情绪、节拍、禁入及原声保护区创作器乐配乐。先核实可用能力，支持受控文件交接。Narralens 校验用途与音频摘要，试听后按段混音、避让对白、保留音桥。失败沿用原声。",
       "owner": "A / MAIN",
       "exit": "同段对照原声与两版配乐，耳机及手机听清关键词和现场声。换一段配乐能撤销，画面、字幕及段外声音不变。用途或摘要错误拒收，回退不算联调通过。",
-      "progress": "未启动",
+      "progress": "CPU 器乐已试混，配音模拟。授权实读和听感未验。",
       "wave": "V5 · 质量"
     },
     {
@@ -1347,7 +1347,7 @@
       "scope": "以实际录音重定位镜头、图解和单行字幕，逐句核专名、数字、断句。小屏看重点，长片听章间，检查局改前后边界。核横竖画幅重排、贴图避让与章节导航。",
       "owner": "A / MAIN / UX",
       "exit": "导出后无双字幕、明显错时和遮挡，重开后能只改指定段，交付可播放版本。章间定位准确，副画面与字幕不冲突。",
-      "progress": "未启动",
+      "progress": "三片解码及两轮局改撤销。完整 NativeRenderer 与正式重开未验。",
       "wave": "V5 · 质量"
     },
     {
@@ -1359,13 +1359,13 @@
       "scope": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
       "owner": "MAIN / 创作者 / UX",
       "exit": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
-      "progress": "未启动。",
+      "progress": "独立换镜复现，12 版本可查。创作者体验及跨题偏好未签。",
       "wave": "V5 · 质量"
     }
   ],
   "current_priority": {
-    "primary": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
-    "parallel": "隔离复现上游并验证真实调用，不占用出片关键路径",
+    "primary": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+    "parallel": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
     "later": "V5 作品质量与 Draqiva 配乐，V6 多客户端"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
@@ -1437,13 +1437,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "口语稿需有可追溯依据，改句后只更新相关段落。实读与听感保留待验，下一步衔接 NL-024 节奏选段。",
+  "next_gate": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
-  "current_turn_scope": "V4 限 Codex CLI 本机候选，先美食后旅行。V5 NL-027 联调 Draqiva 原创配乐。V6 再扩展其他客户端。",
-  "updated_at": "2026-12-21T09:57:49+08:00",
-  "current_review": "NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
+  "current_work": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+  "current_turn_scope": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+  "updated_at": "2026-12-21T10:46:48+08:00",
+  "current_review": "大阪 174.7 秒、烧烤 85.2 秒、静音知识片 30 秒。未签交互、选材、创作引导或艺术质量。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1575,6 +1575,25 @@
       "user_decision": "2026-12-18 创作者裁决：暂不放行；V4 以源码级粗剪交付；Codex 复核后置。",
       "codex_review_conclusion": "2026-12-18 Codex 只读复核同意按创作者裁决推进源码级候选交付，先继续 NL-020；正式工程集成仍未通过；未经授权不做正式采用。三个条件（trusted_ui、合同表达、目录权限）相互独立，单独确认 UI 不解锁其余两项。",
       "followup": "NL-018 子包 C 已完成（预切片旁 VTT 时间重映射 + 非零起点反例 + 字幕与计划逐条核对），见 var/main-transfer/NL-018/C/receipt.md。正式写入与冷重开仍阻塞。"
+    },
+    {
+      "id": "B-NL027",
+      "title": "服务实测缺口 · 候选可审",
+      "anchors": [
+        "C04",
+        "C06",
+        "C11"
+      ],
+      "status": "PARTIAL",
+      "observed_at": "2026-12-21T10:46:48+08:00",
+      "observed": "LVW 未激活，Navia 未转写，配音仅模拟，ComfyUI 未跑。正式工程和口播未验。",
+      "gap": "缺正式激活、实际模型与带用途音频。",
+      "impact": "无法验收真实配音、生成图与自动语义选材。",
+      "owner": "LVW、Navia、Draqiva、工作流所有者",
+      "unblock": "分别返回有效版本、试点范围、授权结果和可重放调用。",
+      "expected_answer": "版本 / 范围 / 命令 / 回执 / 摘要 / 失败回退",
+      "independent_work": "现场声和 SVG 版本可审。",
+      "evidence": "docs/design/narralens-creative-system/V5_DELIVERY.md"
     }
   ],
   "agent_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
@@ -1587,8 +1606,8 @@
         "C09"
       ],
       "name": "声线与读法",
-      "gap": "8090/8188 未监听，无实音。模拟 16 正例、28 预期拒绝符合预期，但空白用途仍返回 202，归档替换后返回 200 且摘要错。",
-      "action": "A 精确匹配非空授权用途、校验下载字节 SHA-256，失败隔离。Draqiva 回交异常零提交、错误归档拒收及实读证据。可先做原声版。"
+      "gap": "提供方模拟已修复空用途与归档漂移，未有授权实读。",
+      "action": "核授权、实音字节和回转。"
     },
     {
       "anchors": [
@@ -1692,8 +1711,8 @@
         "C11"
       ],
       "name": "V5 · NL-027 原创配乐",
-      "gap": "Draqiva 有音乐作品。定长器乐、交接合同与混音尚未联验。",
-      "action": "MAIN 核合同，Draqiva 交音频与来源，A 验收候选、混音及撤销。V4 可用原声。"
+      "gap": "CPU 器乐进入大阪对照。未验证通用生成和听感。",
+      "action": "比较 city 与原声，独立判断是否保留。"
     }
   ],
   "chapter_review": [
@@ -2012,5 +2031,62 @@
       "创作意图与心流引导"
     ],
     "method": "真实任务观察→定位中断或误选→局改→同任务复测→创作者逐项裁决"
+  },
+  "overview_delivery": {
+    "view": "docs/design/narralens-creative-system/development-overview.html#home",
+    "scope": "NL-029",
+    "event": "停止前",
+    "checked_at": "2026-12-21T10:46:48+08:00",
+    "reason": "独立换镜、两轮局改、撤销重导已核。",
+    "constraint": "B-NL018 仅限制正式工程写入与冷重开。可独立制作源码级候选。",
+    "pending": "LVW 未激活，Navia 未转写，配音仅模拟，ComfyUI 未跑。正式工程和口播未验。",
+    "roles": [
+      {
+        "name": "MAIN",
+        "anchors": [
+          "C02",
+          "C03",
+          "C04",
+          "C12"
+        ],
+        "state": "已交候选",
+        "text": "三片、验收包和联调"
+      },
+      {
+        "name": "A",
+        "anchors": [
+          "C03",
+          "C05",
+          "C06",
+          "C11"
+        ],
+        "state": "已交",
+        "text": "M4 声桥与 11 测试"
+      },
+      {
+        "name": "UX",
+        "anchors": [
+          "C12"
+        ],
+        "state": "已交",
+        "text": "Antigravity 三题交互审查"
+      },
+      {
+        "name": "独审",
+        "anchors": [
+          "C11"
+        ],
+        "state": "已复现",
+        "text": "3/4 镜换位与单句试稿"
+      },
+      {
+        "name": "创作者",
+        "anchors": [
+          "C12"
+        ],
+        "state": "体验待验",
+        "text": "使用体验与艺术质量"
+      }
+    ]
   }
 }

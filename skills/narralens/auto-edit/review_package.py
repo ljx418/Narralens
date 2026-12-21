@@ -10,18 +10,18 @@ VERSIONS = {
     'travel-original':'大阪 · V4 原版', 'food-original':'烧烤 · V4 原版',
     'travel-reaction':'大阪 B · 第八镜改全幅', 'travel-restored':'大阪 B · 撤销重导'}
 ROOT = OUT.parents[2]
-def url(p):
-    return os.path.relpath(p, OUT).replace(os.sep,'/')
+def url(p,root=OUT):
+    return os.path.relpath(p, root).replace(os.sep,'/')
 
-def link(p):
+def link(p,root=OUT):
     assert p.is_file(), p.name
     win = 'C:/workSpace/videoWorkLine/Narralens/' + p.relative_to(ROOT).as_posix()
-    return f'<a href="{url(p)}">{escape(win.replace("/",chr(92)))}</a>'
+    return f'<a href="{url(p,root)}">{escape(win.replace("/",chr(92)))}</a>'
 
-def collect(k,title,writer):
+def collect(k,title,writer,studio=STUDIO,root=OUT):
     group=k.split('-')[0]
     old=k.endswith('-original')
-    folder=SRC/BASE[group] if old else STUDIO/k
+    folder=SRC/BASE[group] if old else studio/k
     movie=SRC/('travel-d1' if group=='travel' else 'food-r2-film')/'export.mp4' if old else folder/'openfilm/export.mp4'
     clips=read(folder/'manifest.json')['clips']
     audio=read(SRC/(group+'-director')/'manifest.json')['clips']
@@ -54,8 +54,8 @@ def collect(k,title,writer):
             a=read(audit)
             assert a['frames']==sum(c['frames'] for c in clips) and abs(a['seconds']-a['audio_duration'])<.05
             metrics+=f" · 解码 {a['decode_s']} 秒 · {len(a['photos'])} 处照片 · 黑帧索引 {a['black']} · 音频峰值 {a['peak']}"
-    info=f'<h3>{title} · {sum(c["frames"] for c in clips)/30:.1f} 秒</h3>{metrics}<br>'+'<br>'.join(map(link,files))
-    return dict(id=k,title=title,url=url(movie),sha=sha(movie),shots=shots),info
+    info=f'<h3>{title} · {sum(c["frames"] for c in clips)/30:.1f} 秒</h3>{metrics}<br>'+'<br>'.join(link(f,root) for f in files)
+    return dict(id=k,title=title,url=url(movie,root),sha=sha(movie),shots=shots),info
 
 def main():
     films=[]; details=[]

@@ -194,3 +194,7 @@ Do not invoke deferred PROC0 tools or call a failed historical cache gate passed
 研究参考UP/文稿方法时按需读 `../narralens-lib/lib/creator-reference.md`；写大纲/旁白时读 `../narralens-lib/lib/personal-outline.md`；设计贴题镜头/配音短句时读 `../narralens-lib/lib/visual-and-voice-intent.md`。当前只准备声音意图，后续服务手册未到，不自动调用旧narrate命令替代新声音，也不把它设为写稿前置。这些模块为原创草案，尚未经过指定UP语料和用户新题校准；Host操作仍遵守上述MCP边界。
 
 写个性化大纲时先按需读取 `../narralens-lib/lib/outline-composer.md`，再选 `../narralens-lib/lib/narrative-method-cards.md` 中适用方法。它们是有小样依据的原创方法卡，不是人格/声音克隆，也不表示用户已认可新稿。
+
+### V5 local candidate handoff
+
+Use [the operating manual](auto-edit/operating-manual.md#v5-三题材候选恢复nl-029) for source-only recovery. Read [conversation](auto-edit/conversation.md) and [reaction](auto-edit/reaction.md). Discover and screen before proposing an edit. Revisit exclusions, must-keeps and source windows when intent changes. Keep explicit choices separate from inferred style, examples and reversible defaults. Check chapter and voice intent against shot slots. Export a fresh candidate, review time-coded notes against the matching film digest, edit locally, undo and compare unchanged segments. A trial note never creates a permanent preference. Use approved local transcription only. No cross-project media transfer or formal writes from this route.

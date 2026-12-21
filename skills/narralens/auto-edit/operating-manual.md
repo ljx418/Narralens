@@ -123,3 +123,11 @@ bash "$V/render" food-cpu food-cpu-film
 ```
 
 在第 4 镜前后核对成片 336 至 437 帧（含两端），期望全片 2811 帧，AAC 包摘要与父版相同。核对其他 18 条记录完全相同。撤销时选回父目录并恢复原候选，不覆盖任何修订。输出路径填入本地审片记录，不回传媒体和私人语音。该演练不等于用户作出了修改决定。
+
+### V5 三题材候选恢复（NL-029）
+
+从仓库根设置 `A=skills/narralens/auto-edit; V=var/main-transfer/NL-029`。保持本机授权与 J 盘路径。只在本地核对 selection、历史 manifest、edit 和代理摘要。不要将文件内容发给模型。先检查存量、禁用、必留、来源漂移。对话改镜时确认版本与镜号，未指定风格用可撤销默认值。时间按源区间左闭右开，成片每秒 30 帧。仅对环境声试用 bridge=J/L，跨切点复用相邻镜 0.2 秒，疑似对白时去掉并重听。正式工程仍隔离。
+
+- 生成新版用 `bash "$V/guard" food-new python3 -B "$A/v5_cut.py" food-new`。旅行改用 travel-new。guard 是本机资源守卫包装，参见 15 规范。不得复用输出目录。
+- 独立恢复用 food-v5/edit.json 深副本。按 slot 交换完整镜，保持音桥随镜并复核新边界。单句试稿从 var/main-transfer/NL-023/food-table-r1/voice-intent.json 深复制，用 voice_patch.patch(draft, utterance_id, spoken_text, emphasis) 并另存新版本。无授权新声时只改试稿，勿声称已入声。执行 `bash "$V/guard" food-repro python3 -B "$A/v5_cut.py" food-repro --edit "$V/food-repro-edit.json"`。原 manifest 与新版按 slot 比 sha256，ffprobe 核输出时间与包，变动范围外应相同。撤销时用旧 edit 重导到另一新目录。回执只列镜号、统计和未验项。
+- 知识图解用 `python3 -B "$A/selection_story.py" var/main-transfer/NL-022/selection.json "$V/knowledge-new"`。核对新数据与文案再按 motion/README.md 调用 OpenFilm render。图解直出和实拍快速装配均为候选，不能证明正式重开。
