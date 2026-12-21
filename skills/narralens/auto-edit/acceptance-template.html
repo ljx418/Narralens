@@ -188,6 +188,12 @@ a:hover{text-decoration:underline}
   .shell{width:96vw;padding-top:10px}
   .mapping-grid{grid-template-columns:minmax(0,1fr)}
 }
+.portrait .video-wrap{aspect-ratio:auto;height:clamp(340px,54vh,750px)}
+#leadNow{color:var(--lime);font-weight:600;padding:8px 0}
+#cuts{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:6px 0}
+#cuts div{display:flex;min-width:0;gap:2px;overflow-x:auto}
+#cuts button{min-width:24px;overflow:hidden;padding:2px 0;font:11px var(--mono);background:#26443e}
+#cuts div+div button{background:#233b54}
 </style>
 </head>
 <body>
@@ -420,7 +426,7 @@ function topicOf(film){
   if(/^(knowledge|explainer)/.test(id))return 'knowledge';
   return id.split('-')[0]||'other';
 }
-function topicLabel(t){return t==='travel'?'旅行':t==='food'?'美食':t==='knowledge'?'知识':'其他'}
+function topicLabel(t){return t==="pet"?"萌宠": t==='travel'?'旅行':t==='food'?'美食':t==='knowledge'?'知识':'其他'}
 function shortSha(s){return s?String(s).slice(0,8):'无摘要'}
 function fmt(sec){
   if(!Number.isFinite(sec)||sec<0)return '00:00.000';
@@ -681,6 +687,19 @@ function loadVideoSource(videoEl,film,keepTime){
 
 function updatePaneMeta(){
   const L=getLeftFilm(), R=getRightFilm();
+  for(const [film,video] of [[L,leftVideo],[R,rightVideo]])video.closest('.pane').classList.toggle('portrait',topicOf(film)==='pet');
+  if(data.pairs){
+    const cuts=$('cuts');cuts.replaceChildren();
+    for(const f of [L,R]){
+      if(!f)continue;
+      const row=document.createElement('div');cuts.append(row);
+      f.shots.forEach((s,i)=>{
+        const b=document.createElement('button');b.textContent=i+1;b.style.flex=s.duration+' 1 0';
+        b.title=f.title+' · '+fmt(s.at);b.onclick=()=>seekLeft(s.at);row.append(b);
+      });
+    }
+    for(const b of document.querySelectorAll('[data-pair]'))b.classList.toggle('active',b.dataset.pair===L?.id+'|'+R?.id);
+  }
   $('leftTopicBadge').textContent=L?'题材：'+topicLabel(topicOf(L))+' · ID '+L.id:'未加载版本';
   $('leftSha').textContent=L?'SHA '+shortSha(L.sha):'';
   $('leftShotStat').textContent=L?((L.shots?.length||0)+' 镜'):'';
@@ -840,6 +859,11 @@ function updateLiveUI(forceRightSeek){
   const tR=Number.isFinite(rightVideo.currentTime)?rightVideo.currentTime:0;
   const dR=filmDuration(R,rightVideo);
 
+  if(data.pairs && $('leadNow')){
+    const right=!rightVideo.muted&&state.compareMode, film=right?R:L;
+    const caption=film?.lead?.filter(x=>x[0]<=(right?tR:tL)).pop()?.[1];
+    $('leadNow').textContent=leftVideo.muted&&!right?'已静音':(right?'右版':'左版')+' · '+(film?.title||'')+' ｜ '+(caption||'');
+  }
   $('leftClock').textContent=fmt(tL)+' / '+fmt(dL);
   $('rightClock').textContent=fmt(tR)+' / '+fmt(dR);
   $('playToggleBtn').textContent=leftVideo.paused?'▶ 播放':'⏸ 暂停';
@@ -1291,6 +1315,12 @@ $('syncAbsoluteBtn').onclick=()=>setSyncMode('absolute');
 $('veilSwitchAbsBtn').onclick=()=>setSyncMode('absolute');
 $('veilSingleBtn').onclick=()=>setCompareMode(false);
 
+if(data.pairs){
+  const pet=document.createElement('button');pet.dataset.topic='pet';pet.textContent='萌宠';$('topicGroup').append(pet);
+  const lead=document.createElement('div');lead.id='leadNow';
+  const cuts=document.createElement('div');cuts.id='cuts';
+  $('playersGrid').before(lead,cuts);
+}
 if(state.films.some(f=>topicOf(f)==='knowledge')){
   const btn=document.createElement('button');
   btn.type='button';btn.dataset.topic='knowledge';btn.textContent='知识';
@@ -1372,6 +1402,7 @@ function listenTo(video){
   leftVideo.muted=video!==leftVideo;
   rightVideo.muted=video!==rightVideo;
   updateMuteButtons();
+  if(data.pairs)requestAnimationFrame(()=>updateLiveUI(false));
 }
 for(const [video,other,button] of [[leftVideo,rightVideo,'leftMuteBtn'],[rightVideo,leftVideo,'rightMuteBtn']]){
   $(button).onclick=()=>listenTo(video.muted?video:null);
@@ -1561,13 +1592,13 @@ function init(){
   if(data.flow){
     const modes=document.createElement('div');
     modes.className='seg';modes.style.flexWrap='wrap';
-    const pairs=[['看节奏 · 同一段器乐','travel-walk','travel-pulse',0],['听声音 · 同一画面','travel-walk','travel-natural',0]];
+    const pairs=data.pairs||[['看节奏 · 同一段器乐','travel-walk','travel-pulse',0],['听声音 · 同一画面','travel-walk','travel-natural',0]];
     if(filmById('travel-stroll'))pairs.unshift(['听完整片 · 8 秒起','travel-stroll','travel-main',8]);
-    for(const [title,left,id,start] of pairs){
-      const btn=document.createElement('button');btn.textContent=title;
+    for(const [title,left,id,start,hint] of pairs){
+      const btn=document.createElement('button');btn.textContent=title;btn.dataset.pair=left+"|"+id;
       btn.onclick=()=>{
         const play=!leftVideo.paused;
-        const keep=state.leftId===left&&leftVideo.currentTime<26.9&&leftVideo.currentTime>=start;
+        const keep=!data.pairs&&state.leftId===left&&leftVideo.currentTime<26.9&&leftVideo.currentTime>=start;
         state.topicFilter='all';
         $('topicGroup').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.topic==='all'));
         state.leftId=left;state.rightId=id;state.rangeStart=state.rangeEnd=null;
@@ -1580,7 +1611,7 @@ function init(){
         setSyncMode('absolute');setCompareMode(true);listenTo(leftVideo);
         updatePaneMeta();renderShotStrip();updateLiveUI(true);
         if(play)leftVideo.play().catch(()=>setStatus('点击播放继续'));
-        setStatus(id==='travel-main'?'左版器乐 5–31 秒，右版纯现场声。':id==='travel-natural'?'左为器乐，右为现场声。点击听右版。':'声音固定，比较镜头停留时间。');
+        if(hint)setStatus(hint);else setStatus(id==='travel-main'?'左版器乐 5–31 秒，右版纯现场声。':id==='travel-natural'?'左为器乐，右为现场声。点击听右版。':'声音固定，比较镜头停留时间。');
       };
       modes.append(btn);
     }

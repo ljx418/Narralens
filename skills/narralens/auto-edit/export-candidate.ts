@@ -6,7 +6,8 @@ import {createHash} from 'node:crypto'
 async function main(){
  const [input,out]=process.argv.slice(2),root=resolve(out,'film'),vendor=resolve('vendor/openfilm')
  const {FILM_SUBTITLE_DEFAULT}=await import(join(vendor,'packages/openfilm/studio/server/film-subtitle.mjs'))
- const clips=JSON.parse(readFileSync(input,'utf8')).clips
+ const {clips,width=1920,height=1080}=JSON.parse(readFileSync(input,'utf8'))
+ if(![[1920,1080],[720,1280]].some(([w,h])=>w===width&&h===height))throw Error("candidate dimensions")
  mkdirSync(out);mkdirSync(join(root,'assets/video'),{recursive:true})
  let n=0;const bindings:any[]=[]
  const shots=clips.map((c:any,i:number)=>{
@@ -18,7 +19,7 @@ async function main(){
  return {shot_id:id,preslice_id:null,read:{source_sha256:sha},picture:{id,kind:'video',time:[0,c.frames/30],at_seconds:at/30,volume:1}}
  })
  const fact_json=JSON.stringify({schema:'nl019-local-preview',shots})
- const plan:any={shots,output:{total_frames:n,width:1920,height:1080,fps_num:30,fps_den:1},sound_layers:[],preslices:[],subtitle_cues:[],fact_json,digest:createHash('sha256').update(fact_json).digest('hex')}
+ const plan:any={shots,output:{total_frames:n,width,height,fps_num:30,fps_den:1},sound_layers:[],preslices:[],subtitle_cues:[],fact_json,digest:createHash('sha256').update(fact_json).digest('hex')}
  const film=assembleNativeSourceRange({plan,bindings,subtitle_style:{...FILM_SUBTITLE_DEFAULT,on:false}})
  if(!film.ok)throw Error(JSON.stringify(film.rejections))
  for(const f of film.files){const p=join(root,f.relative_path);mkdirSync(dirname(p),{recursive:true});writeFileSync(p,f.text)}

@@ -134,3 +134,44 @@ bash "$V/render" food-cpu food-cpu-film
 
 ### NL-029 首轮共创独立复现
 仓库根设置 A=skills/narralens/auto-edit，F=var/main-transfer/NL-029/flow-r1。只在本机使用，不打印索引。读取 $F/food/edit.json 的副本，将 slot 9 的 mute 设为 true，其他不变，在 $F/independent-edit.json 独占写入。用 bash "$F/guard" independent python3 -B "$A/flow_cut.py" "$F" independent --edit "$F/independent-edit.json"。输出目录不得已存在。对照 food 与 independent 的 openfilm/export.mp4 视频包摘要一致，核对第九源镜内部避开首尾 0.2 秒的解码 RMS 与相邻镜。用原 edit 另名恢复，旧源不动。记录时间、改动范围、未测项。阶段演练不代表用户要求静音。
+
+### NL-029 · 音乐驱动的本机候选
+
+在仓库根设置 A=skills/narralens/auto-edit，E=var/main-transfer/NL-029/pet-r1，G=var/main-transfer/NL-029/pet-goal.md（本机用途凭据）。先查已有交付，不覆盖文件。U 为本机获准歌曲，H 取交接摘要，不从临时输入自行授权。独立复现只改输出目录，不修改手册和其他文件。仅传脱敏汇总，禁止将原始文件、帧、索引、音频或转写给模型。
+
+复现落点变更时，保持同一音乐，指定第 9 镜重新匹配另一条原料的局部峰（同一目标重拍）。在 Bash 中运行
+
+    bash "$E/guard" swap python3 -B "$A/music_edit.py" "$E" swap "$G" --edit "$E/full/edit.json" --replace 9
+    bash "$E/guard" undo python3 -B "$A/music_edit.py" "$E" undo "$G" --edit "$E/full/edit.json"
+    for k in swap undo; do bash "$E/guard" "song-$k" python3 -B "$A/music_audio.py" "$E/$k" "$U" "$H" || break; done
+
+按 edit.json 的 output_frame 和 frames 逐镜比较 full、swap、undo 下 music.mp4 的 ffprobe 包 data_hash（-show_packets -show_data_hash sha256）。只第九镜可变化，撤销后全部一致，三版音频包一致。任一失败保留输出，用新目录接续，核对应授权、索引、源范围、镜位。不可清空不确定标记。未确认环境声时只用画面代理，不推断对白。
+
+<a id="music-first"></a>
+### 换原料或歌曲
+
+仅适用于有明确本机剪辑授权的独立输入目录和音乐。先由 MAIN 按 13 同步。设 ROOT 为授权目录，G 为可核用途文件，U 为歌曲，H 为交接摘要，E 为全新本机忽略目录，A 同上。不要把变量指向私人文件以外的远程链接。默认 720×1280、30 fps，中置保留原幅，横画面上下模糊填充。确认命令行版本和 Python 依赖同本轮。运行前选择完整乐句起点 P（本轮 13，从零计，须至少有四个完整四小节乐句）。实际段落不足时缩短提案，不循环补时。
+
+    set -e
+    export OPENBLAS_NUM_THREADS=1
+    test "$(sha256sum "$U" | cut -d' ' -f1)" = "$H"
+    mkdir "$E"
+    run_heavy() {
+      local label="$1"
+      shift
+      python3 tools/run-resource-bounded.py --profile heavy --allow-windows-paging --observe-cache-disk-only --cache var/main-transfer/NL-019/cache --log "$E/$label.resources" -- "$@" >"$E/$label.log" 2>&1
+    }
+    run_heavy beats python3 vendor/OpenMontage/.agents/skills/music-to-video/scripts/analyze-beatgrid.py "$U" -o "$E/audiomap.json"
+    run_heavy index node_modules/.bin/tsx "$A/beat-index.ts" "$E" scan "$ROOT"
+    run_heavy scan python3 -B "$A/music_scan.py" "$E"
+    run_heavy proxy node_modules/.bin/tsx "$A/beat-index.ts" "$E" proxy "$E/picture"
+
+在本机看 scan.json 的 selection（start、end 秒，左闭右开），保留原筛选与人工更改副本。确认输入路径在授权根下、摘要与许可匹配。不得用未经核实的转写删除对白。本分支仅剪无声画面，若要求保留现场声，回到原生有声流程，不自动沿用。确认歌曲首尾、密度、节拍漂移和照片取舍。只在本机处理素材和凭据。
+
+    for k in action hold full; do
+      run_heavy "$k" python3 -B "$A/music_edit.py" "$E" "$k" "$G" --kind "$k" --phrase "$P"
+      run_heavy "audio-$k" python3 -B "$A/music_audio.py" "$E/$k" "$U" "$H"
+    done
+    run_heavy quality python3 -B "$A/music_qc.py" "$E" "$U"
+
+相同内容换歌仍需重新对齐时钟，不能只替换最终音频。更换落点时 --replace N 命令也传相同的 --phrase。导出以 music.mp4 为准，openfilm/export.mp4 是无声画面中间件。music_review.py 仅用于本机有完整换镜、大阪和美食对照的交付包。运行 python3 -B "$A/music_review.py" "$E" 重建页面。使用授权声音进行同画面对照，记录目标和实际分窗响度差，听感与自动校验分开。未交付对应题材授权时不借用其他歌曲。

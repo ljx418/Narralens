@@ -175,3 +175,7 @@ C03 从当前修订导出配乐需求，含片段 ID、帧率、起止帧（左�
 C04 先核 Draqiva 的实际能力。creative-space/README.md 和 docs/DRAQIVA_11_SCORE_DIRECT_ACCEPTANCE.md 有歌曲制作证据，contracts/openapi.json 中的 voiceover/generate 仅作配音依据。定长纯器乐接口尚待联验。先用本机文件与回执，再按已验证接口适配。回执关联需求版本、候选 ID、来源、授权用途、音频文件、实际时长、采样率、声道和 SHA-256。可选分轨。按修订与请求去重，过期、缺授权、摘要不符或时长不合约的候选隔离，只重试失败段。
 
 C06 只将选定音频编排成 OpenFilm 候选，处理淡入淡出、对白压低、原声避让和章间音桥。C11 导出同画面对照。保留旧混音与来源，正式采用仍经 ProjectCoordinator。NL-028 复核整片同步。
+
+### NL-029 音乐驱动补充
+
+C03 从绝对拍点及局部运动选源区间，C06 叠加唯一主声源包络，C11 复用 OpenFilm 候选，C12 同位切换。

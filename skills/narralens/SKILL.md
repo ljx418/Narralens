@@ -198,3 +198,5 @@ Do not invoke deferred PROC0 tools or call a failed historical cache gate passed
 ### V5 local candidate handoff
 
 Use [the operating manual](auto-edit/operating-manual.md#v5-三题材候选恢复nl-029) for source-only recovery. Read [conversation](auto-edit/conversation.md) and [reaction](auto-edit/reaction.md). Discover and screen before proposing an edit. Revisit exclusions, must-keeps and source windows when intent changes. Keep explicit choices separate from inferred style, examples and reversible defaults. Check chapter and voice intent against shot slots. Export a fresh candidate, review time-coded notes against the matching film digest, edit locally, undo and compare unchanged segments. A trial note never creates a permanent preference. Use approved local transcription only. No cross-project media transfer or formal writes from this route.
+
+For music-driven local edits, follow [the beat and lead-source workflow](auto-edit/operating-manual.md#music-first). Verify source and song grants separately. Never treat a mixed song as stems. Distinguish optical-motion estimates from identified actions and test a single audible lead per segment.

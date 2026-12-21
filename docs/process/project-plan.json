@@ -759,18 +759,18 @@
       "delivery_node": "跨题复用与持续迭代",
       "deliverable": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
       "gate": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
-      "status": "首轮共创已交 · 体验待验",
+      "status": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
       "historical_aliases": [],
       "dependencies": [
         "NL-028"
       ],
-      "remaining": "创作者同位试听并提出一条自然语言修改。按指定时间窗局改，复测选材、恢复与观看感受。",
+      "remaining": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。",
       "owner": "MAIN / 创作者 / UX",
       "components": "C01 C02 C05 C09 C12"
     }
   ],
   "current_release": "V5",
-  "current_task": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。",
+  "current_task": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -1180,7 +1180,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-029 · 首轮创作协同",
+  "current_work_package": "NL-029 · 音乐与主声源",
   "remaining_work_packages": [
     {
       "name": "上游管线与工具适配",
@@ -1359,14 +1359,14 @@
       "scope": "把创作者选中的处理方式写回风格配置、镜头规则与业务 Skill。用另一题材检验迁移，保留失败反例与一键回退路径。",
       "owner": "MAIN / 创作者 / UX",
       "exit": "另一 Agent 可复现选定风格。比较手改次数、耗时和可得的单片成本，记录保留或退回理由。后续按真实作品持续迭代。",
-      "progress": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。创作者同位试听并提出一条自然语言修改。按指定时间窗局改，复测选材、恢复与观看感受。",
+      "progress": "双剪法与 36.1 秒自动初剪已交。11 个运动落点，10 个有近邻瞬态。独立换镜与撤销通过。大阪器乐接管可试听，美食只测校准脉冲，缺对应授权器乐。审看动作与乐句、试听现场声交接，标出首处抢声或失拍。",
       "wave": "V5 · 质量"
     }
   ],
   "current_priority": {
-    "primary": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。",
-    "parallel": "上游能力按需补证，正式工程继续隔离。",
-    "later": "真实使用逐轮裁决，V6 延后。"
+    "primary": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
+    "parallel": "音乐对齐、声音避让与跨题复用。",
+    "later": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。"
   },
   "historical_execution_snapshot": "docs/execution/nl-005-full-film-continuation/before/docs/process/project-plan.json",
   "accepted_benchmark_output": {
@@ -1437,13 +1437,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "创作者同位试听并提出一条自然语言修改。按指定时间窗局改，复测选材、恢复与观看感受。",
+  "next_gate": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。",
-  "current_turn_scope": "V5 本机共创候选交接，保留历史 13 版。",
-  "updated_at": "2026-12-21T11:25:43+08:00",
-  "current_review": "创作者已选方向，完整片与听感待评。人工筛选、引导、剪辑、配音、节奏和艺术质量未签收。",
+  "current_work": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
+  "current_turn_scope": "双剪法与 36.1 秒自动初剪已交。11 个运动落点，10 个有近邻瞬态。独立换镜与撤销通过。大阪器乐接管可试听，美食只测校准脉冲，缺对应授权器乐。",
+  "updated_at": "2026-12-21T12:35:01+08:00",
+  "current_review": "首轮工程基本认可。音乐可辨度、节奏与真实共创体验待评。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -2036,10 +2036,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-21T11:25:43+08:00",
-    "reason": "方向已确认。原声与器乐同画面对照可审，独立静音和恢复已复测。",
-    "constraint": "B-NL018 隔离正式写入及冷重开。本轮交付可恢复候选。",
-    "pending": "实际改片意见与筛选体验待收。LVW 选集、Navia 真实转写、ComfyUI 生成、Draqiva 新实读未验。",
+    "checked_at": "2026-12-21T12:35:01+08:00",
+    "reason": "双剪法与 36.1 秒自动初剪已交。11 个运动落点，10 个有近邻瞬态。独立换镜与撤销通过。大阪器乐接管可试听，美食只测校准脉冲，缺对应授权器乐。",
+    "constraint": "正式写入受 B-NL018 隔离。指定混音仅限本机萌宠试剪，未获分轨。",
+    "pending": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。 新解说无用途回执不采用。",
     "roles": [
       {
         "name": "MAIN",
@@ -2049,7 +2049,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "编导、照片时间校验、静音修复和候选验收"
+        "text": "编导、拍点适配、候选导出、验收"
       },
       {
         "name": "A",
@@ -2060,7 +2060,7 @@
           "C11"
         ],
         "state": "已交",
-        "text": "M4 选材约束与 21 项测试"
+        "text": "MiniMax M4 分段主声源与十项合成测试"
       },
       {
         "name": "UX",
@@ -2068,23 +2068,23 @@
           "C12"
         ],
         "state": "已交",
-        "text": "Antigravity 同位试听与切换复核"
+        "text": "Antigravity 只读建议，双排切点及主声源提示已接入"
       },
       {
         "name": "独审",
         "anchors": [
           "C11"
         ],
-        "state": "复测通过",
-        "text": "独立恢复、静音与撤销，735 个视频包一致"
+        "state": "通过",
+        "text": "第九镜换源、撤销与音频包复核"
       },
       {
         "name": "创作者",
         "anchors": [
           "C12"
         ],
-        "state": "方向已选",
-        "text": "听感、节奏与体验待验"
+        "state": "待体验",
+        "text": "裁决动作、器乐辨识度和原声交接"
       }
     ]
   }
