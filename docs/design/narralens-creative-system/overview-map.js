@@ -31,7 +31,7 @@ let lastComponent = '';
 let lastDomain = '';
 
 const deltas = {
- creator:['reuse','保留用户原话和未决问题','双片工程已签收，本轮待集中审片'],
+ creator:['reuse','保留用户原话和未决问题','双片工程已签收，NL-022 工程已验，体验后评'],
  entry:['reuse','Brief 导入与工具发现','可查询筛后视频和照片，区间与静音进入导出预检。'],
  host:['reuse','沿用 Host 任务与回执','追踪 OpenMontage 原生生产调用和替代差异'],
  creative:['upgrade','单源选段已核，完整导演链待验','拟增多案去重、意图与锁定大纲，沿用 EditProposal。'],
@@ -136,7 +136,8 @@ function inspect(label, ids, current) {
     html('a','逐章时间码与验收重点',detail).href='#chapters';
   }
   if (select.value >= 'NL-022') { html('h4',select.value+' · '+stages.find(t=>t.id===select.value).status,detail);
-    if(select.value===overview.scope) html('a','本阶段交付与缺口 ↓',detail).href='#intake';
+    if(select.value==='NL-022') html('a','选材工程与体验缺口 ↓',detail).href='#intake';
+    if(select.value==='NL-023') html('a','旁白草案与局部修改 ↓',detail).href='#chapter-intent';
      html('a','分项对照与验收',detail).href='05_IMPLEMENTATION_ROADMAP.md'; } else if (select.value >= 'NL-015') {
     const stage=stages.find(t=>t.id===select.value);
     html('h4','V4 · 管线',detail);

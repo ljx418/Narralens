@@ -637,12 +637,12 @@
       "delivery_node": "样片与风格方向",
       "deliverable": "在创作意图确认中加入机器初筛、人工选段、照片用途和排除清单。从知识、口播、旅行、美食各保留一段有授权的原片与旧剪。记录受众、希望记住的一句话、参考片的构图与节奏、不能接受的反例。",
       "gate": "实剪不越界，改选和撤销可重放。旅行两种风格、美食一个样段、完整旅行候选能同位对照，交付选段表、声音说明和未验清单。跨题素材缺口单列。",
-      "status": "NL022_CANDIDATES_READY",
+      "status": "NL022_ENGINEERING_ACCEPTED",
       "historical_aliases": [],
       "dependencies": [
         "NL-021"
       ],
-      "remaining": "收集版本、时间码、照片用途与现场声取舍。仅对反馈涉及镜头出新修订，知识片和真实口播另补授权样本。",
+      "remaining": "NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
       "owner": "MAIN / A / UX / 创作者",
       "components": "C01 C02 C03 C04 C05 C06 C10 C11 C12"
     },
@@ -654,12 +654,12 @@
       "delivery_node": "文案、旁白与章节",
       "deliverable": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。强化章节悬念、转折与跨章回扣。",
       "gate": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。重排后章节仍有明确目的。",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "historical_aliases": [],
       "dependencies": [
         "NL-022"
       ],
-      "remaining": "未启动",
+      "remaining": "口语稿需有可追溯依据，改句后只更新相关段落。实读与听感保留待验，下一步衔接 NL-024 节奏选段。",
       "owner": "A / MAIN",
       "components": "C02 C03 C04 C12"
     },
@@ -770,7 +770,7 @@
     }
   ],
   "current_release": "V5",
-  "current_task": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
+  "current_task": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
   "current_authority": "docs/process/project-plan.json",
   "numbering_policy": "全项目唯一递增序列，版本仅属性；不重用/重置编号。旧IT/M/Wave/PROC编号仅历史检索，不用于新派工。合同/测试/证据/数据库原ID不改写。",
   "historical_task_mapping": {
@@ -1122,7 +1122,7 @@
         "NL-028",
         "NL-029"
       ],
-      "state": "NL022_REVIEW_ONLY",
+      "state": "NL023_IN_PROGRESS",
       "title": "作品质量持续迭代",
       "entry": "NL-021 后以真实反馈做同段对照。按创作者明确许可复用跨片偏好，持续提升剧作、选材、图解、动效和声音。 NL-027 接入 Draqiva 创作配乐，NL-028 核成片。"
     },
@@ -1141,7 +1141,7 @@
     ]
   },
   "historical_gates_unchanged": true,
-  "current_stage": "V5_NL022_REVIEW",
+  "current_stage": "V5_NL023",
   "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
   "current_limits": [
     "个人本地工作流范围已验收。两版供本地审片。",
@@ -1180,7 +1180,7 @@
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
   "full_outline": "docs/process/project-plan.json#tasks",
-  "current_work_package": "NL-022 · 剪前筛选、照片混剪与集中审片",
+  "current_work_package": "NL-023 · 文案、旁白与章节",
   "remaining_work_packages": [
     {
       "name": "上游管线与工具适配",
@@ -1263,7 +1263,7 @@
       "scope": "独立 Codex CLI 新会话从共创包恢复导演决策，核查复用链和逐条意见结果。冻结版本与输入。美食、旅行、旧聊天知识片及未预设题材同条件复测。分列上游原生、适配、替代、未运行和正式工程。对五类剪辑手法逐项验证时间、锁定、安全区与权限。",
       "owner": "MAIN / 独审 / 创作者 / UX",
       "exit": "双方同题同约束，功能、恢复、编辑、资源及盲评逐项不退化。双片与 Codex CLI 新会话恢复证据齐全，旧路线回归，创作者集中签收。五项有逐帧和新会话复验证据。同条件可比项不低于 OpenMontage。三条主线分别裁决，不能互相抵分。",
-      "progress": "V4 美食 93.7 秒、旅行 186.2 秒已获用户工程化验收，顺序与内容基本满足诉求。NL-022 已交四条候选，待集中审片。原版保留。先核意图和必留、禁用项，再看筛选例外和照片用途。上游同源对标、三模式、手法逐项验证、独立导出与盲评仍待补。B-NL018 未放行，禁止重放 R6。",
+      "progress": "V4 美食 93.7 秒、旅行 186.2 秒已获用户工程化验收，顺序与内容基本满足诉求。NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。先核意图和必留、禁用项，再看筛选例外和照片用途。上游同源对标、三模式、手法逐项验证、独立导出与盲评仍待补。B-NL018 未放行，禁止重放 R6。",
       "wave": "V4 · 管线"
     },
     {
@@ -1275,7 +1275,7 @@
       "scope": "先筛视频及照片，按意图确认必留、禁用、可用区间和照片用途。比较同源剪法。知识片和口播有授权样本后补跨题验证。",
       "owner": "MAIN / A / UX / 创作者",
       "exit": "实剪不越界，改选和撤销可重放。旅行两种风格、美食一个样段、完整旅行候选能同位对照，交付选段表、声音说明和未验清单。跨题素材缺口单列。",
-      "progress": "258 项已抽检，14 条内部采样不完整。四片解码 10692 帧，10 次照片呈现。模拟第八镜局改，音轨不变，恢复重导整片摘要一致。",
+      "progress": "258 项已抽检，14 条内部采样不完整。四片解码 10692 帧，10 次照片呈现。模拟第八镜局改，音轨不变，恢复重导整片摘要一致。NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
       "wave": "V5 · 质量"
     },
     {
@@ -1287,7 +1287,7 @@
       "scope": "按问题、证据、转折、回扣改口语稿。保留个人观点和不确定性，删除套话，按意群标重音、语气与呼吸。强化章节悬念、转折与跨章回扣。",
       "owner": "A / MAIN",
       "exit": "听完能复述主张和依据，各章承接自然，改句后只重排受影响段。重排后章节仍有明确目的。",
-      "progress": "未启动",
+      "progress": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
       "wave": "V5 · 质量"
     },
     {
@@ -1364,7 +1364,7 @@
     }
   ],
   "current_priority": {
-    "primary": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
+    "primary": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
     "parallel": "隔离复现上游并验证真实调用，不占用出片关键路径",
     "later": "V5 作品质量与 Draqiva 配乐，V6 多客户端"
   },
@@ -1437,13 +1437,13 @@
     ],
     "quality_improvement_status": "PLANNED_AFTER_FUNCTIONAL_SCOPE"
   },
-  "next_gate": "收集版本、时间码、照片用途与现场声取舍。仅对反馈涉及镜头出新修订，知识片和真实口播另补授权样本。",
+  "next_gate": "口语稿需有可追溯依据，改句后只更新相关段落。实读与听感保留待验，下一步衔接 NL-024 节奏选段。",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
-  "current_work": "NL-022 已交大阪漫游 68.6 秒、回忆速写 53.5 秒、小宇烧烤 49.5 秒、完整大阪 184.8 秒。均为本机候选，待集中审片。",
+  "current_work": "NL-023 · 文案、旁白与章节。已验证章节与旁白草案的单句替换及撤销，未合成新声。",
   "current_turn_scope": "V4 限 Codex CLI 本机候选，先美食后旅行。V5 NL-027 联调 Draqiva 原创配乐。V6 再扩展其他客户端。",
-  "updated_at": "2026-12-21T09:40:08+08:00",
-  "current_review": "V4 双片工程验收保留。NL-022 技术核对完成，尚未人工签收。",
+  "updated_at": "2026-12-21T09:57:49+08:00",
+  "current_review": "NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
   "latest_status_source": "docs/process/project-plan.json#current_blocker_register",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
@@ -1570,7 +1570,7 @@
       "unblock": "正式路径须同时满足可信 UI 业务确认、经授权的合同时码与电平表达及校验、Host 租约和目录权限。单项确认不能解锁，当前只允许候选。",
       "expected_answer": "创作者已裁决：暂不放行正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 复核后置，先推进 NL-020。正式写入、冷重开与跨端恢复留 NL-021 前补。",
       "evidence": "var/main-transfer/NL-018/B/receipt.md",
-      "independent_work": "V4 美食 93.7 秒、旅行 186.2 秒已获用户工程化验收，顺序与内容基本满足诉求。NL-022 已交四条候选，待集中审片。原版保留。",
+      "independent_work": "V4 美食 93.7 秒、旅行 186.2 秒已获用户工程化验收，顺序与内容基本满足诉求。NL-022 工程验收通过。实际交互、剪前筛选体验与创作心流引导未签收，V5 完成后逐轮验收和优化。",
       "disposition": "var/main-transfer/NL-018/codex-review/README.md",
       "user_decision": "2026-12-18 创作者裁决：暂不放行；V4 以源码级粗剪交付；Codex 复核后置。",
       "codex_review_conclusion": "2026-12-18 Codex 只读复核同意按创作者裁决推进源码级候选交付，先继续 NL-020；正式工程集成仍未通过；未经授权不做正式采用。三个条件（trusted_ui、合同表达、目录权限）相互独立，单独确认 UI 不解锁其余两项。",
@@ -1998,9 +1998,19 @@
       "title": "集中审片",
       "domain": "workbench",
       "components": "C12",
-      "actual": "八版本同位对比、时间码反馈导出实测。",
-      "next": "导出 JSON 或聊天反馈。",
+      "actual": "四片工程已验收，交互体验未验。",
+      "next": "V5 完成后按真实任务逐轮优化。",
       "owner": "Antigravity 已交 / MAIN 复核"
     }
-  ]
+  ],
+  "post_v5_experience_review": {
+    "after": "NL-029",
+    "status": "NOT_REVIEWED",
+    "scope": [
+      "实际交互",
+      "剪前素材取舍",
+      "创作意图与心流引导"
+    ],
+    "method": "真实任务观察→定位中断或误选→局改→同任务复测→创作者逐项裁决"
+  }
 }

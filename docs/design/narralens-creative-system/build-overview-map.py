@@ -95,7 +95,7 @@ def generate(page):
     page = region(page,"NOW",f"""
 <p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
 <p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
-<p><a href="#intake">查看实测与后续取舍 ↓</a>　<a href="../../../var/main-transfer/NL-022/review.html">本机选材页</a>　<a href="../../../var/main-transfer/NL-022/photo-test/export.mp4">早期试剪 · 5 秒</a>　<a href="../../../var/main-transfer/NL-022/acceptance.html">进入集中审片室</a>　<a href="../../../var/main-transfer/NL-022/production.html">创作方案与证据</a>　<a href="../../../var/main-transfer/NL-019/director.html">已验双片</a></p>""")
+<p><a href="#intake">NL-022 工程记录 ↓</a>　<a href="../../../var/main-transfer/NL-022/review.html">本机选材页</a>　<a href="../../../var/main-transfer/NL-022/photo-test/export.mp4">早期试剪 · 5 秒</a>　<a href="../../../var/main-transfer/NL-022/acceptance.html">回看 NL-022 四片</a>　<a href="../../../var/main-transfer/NL-022/production.html">创作方案与证据</a>　<a href="../../../var/main-transfer/NL-019/director.html">已验双片</a></p>""")
     page = region(page,"STATUS",f"""<h2>{stage} · {event}核对</h2>
 <p>{escape(plan['current_review'])} {escape(overview['pending'])}</p>
 <p>{escape(overview['constraint'])}</p>
@@ -108,7 +108,10 @@ def generate(page):
             raise ValueError("NL-022 工作未映射")
         links = " ".join(f'<a href="#map?module={row["domain"]}&amp;part={i}&amp;stage=NL-022">{i}</a>' for i in ids)
         rows.append(f'<tr><td><b>{escape(row["title"])}</b><br>{links}</td><td>{escape(row["actual"])}</td><td>{escape(row["next"])}</td><td>{escape(row["owner"])}</td></tr>')
-    page = region(page,"INTAKE",f"""<section class="section" id="intake"><h2>NL-022　剪前选材与风格样片</h2>
+    page = region(page,"INTAKE",f"""<section class="section" id="chapter-intent"><h2>NL-023　文案、旁白与章节</h2>
+<p>{escape(tasks["NL-023"]["deliverable"])}</p><p>{escape(next(w["progress"] for w in plan["remaining_work_packages"] if "NL-023" in w["stages"]))}</p>
+<p>本机文字草案　<a href="../../../var/main-transfer/NL-023/travel-full-r1/voice-intent.json">大阪</a> · <a href="../../../var/main-transfer/NL-023/food-table-r1/voice-intent.json">烧烤</a> · <a href="06_ACCEPTANCE_PLAN.md">V5 后体验验收</a></p></section>
+<section class="section" id="intake"><h2>NL-022　工程已验 · 体验待验</h2>
 <p>本机分层抽样，14 条内部覆盖不完整。点击组件编号查看它在架构图中的位置。</p>
 <div class="four">
 <article class="panel">视频可选<h3>{desk['video_pass']} / {desk['video_inputs']}</h3>其中 {desk['video_trim_suggestions']} 条建议裁尾</article>
@@ -150,7 +153,7 @@ def generate(page):
         "NL019_LOCAL_CANDIDATES": "双片已交付",
         "NL020_LOCAL_RETAKE": "候选换镜已验",
         "NL021_USER_ENGINEERING_ACCEPTED": "双片工程验收通过",
-        "NL022_CANDIDATES_READY": "四片候选 · 待集中审片",
+        "NL022_ENGINEERING_ACCEPTED": "工程通过 · 体验待验",
         "NL021_REVIEW_PENDING": "待集中审片",
         "NL015_IMPLEMENTED_MAIN_ACCEPTED": "上游适配已验",
         "NL016_IMPLEMENTED_MAIN_ACCEPTED": "索引已验",

@@ -27,3 +27,9 @@
 3. 通过选材页或聊天确认变更。保留项可加 required，视频可加 mute，照片可加 purpose 与 style（full、push、pip）。区间单位秒，单条只支持一个连续区间。静音只作用于指定镜头。冲突先改提案，不得静默放宽筛选。导出意见后交本机 CLI 导入，不能直接写工程。
 4. 复制 studio 下对应版本的 edit.json 到新草案。slot 从 1 起对应已验版本镜位，offset、frames 与照片 at、frames 均为 30 fps 整数帧，照片时间相对镜头。保留、裁切或改序只在已有代理范围内，新增镜头需先经授权选段与代理制作。照片不可压已有字卡。设置 origin 和用途。按 15 资源守卫运行 `python3 -B skills/narralens/auto-edit/style_cut.py travel-next --edit <本地草案>`。使用本地 NVENC、FFmpeg、OpenMontage 节奏诊断和 OpenFilm 快拼，传入全新目录名。拒绝时核对原因，禁止绕过选择。
 5. 同位比较基于原版秒与素材号。反馈须核对版本摘要、镜号和声音范围，按 reaction.md 记录。撤销用原 edit.json 另建目录重导，比较视频包、音频及未改段。review_package.py 为本轮固定版本清单，新增版本需同步 VERSIONS 与选材页使用映射。候选不能替代正式冷重开。
+
+### NL-023 · 章节与语句
+
+以 NL-022 已验候选为只读底片。先选择旁白能补充信息的地方，留白镜位保留原声。参考本机 NL-023 下的 outline.json，每章标明问题、目的和末镜序号，每句指向一处镜位，记录重音、语气、速度、呼吸和画面作用。先核实证据，禁止把拟写对白冒充现场引语。
+
+在仓库根运行 `python3 -B skills/narralens/auto-edit/chapter_draft.py <本地大纲.json> <全新版本目录名>`。底片 manifest 摘要变更时先核对新镜位。voice_patch.patch 只操作未合成的内容副本，按 utterance_id 改句和重音，另存时更新 script_version，原版保留供撤销。音频尚未生成时不得推断字幕时码、音色或实读。听感与操作体验由创作者确认。
