@@ -103,7 +103,7 @@ def generate(page):
     page = region(page,"NOW",f"""
 <p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
 <p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
-<p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
+<p><a href="../../../var/main-transfer/NL-029/flow-r1/acceptance.html">首轮共创 · 打开完整片与同位试听 ↗</a>　器乐窗口 5–31 秒，体验待评。</p><p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
 <div id="services-v5"><h3>项目群 · 点击接口进入部件图</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px">{ports}</div>
 <p style="padding:12px;background:#143945;color:white;border-radius:9px;text-align:center">↓ 提供方证据与本机输入　·　Narralens MAIN 选材与编导　→　OpenFilm 候选　→　审片与反馈</p>
 <p>工位状态见<a href="#agents">回执</a>。连接含未联调路径，服务合同与降级见各节点。正式写入隔离。</p></div>

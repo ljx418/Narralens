@@ -776,6 +776,10 @@ function syncRightToLeft(forceSeek){
   const tL=Number.isFinite(leftVideo.currentTime)?leftVideo.currentTime:0;
   const res=computeRightMapping(tL);
   state.lastMapResult=res;
+  if((!res.mapped||res.clamped)&&!rightVideo.muted){
+    listenTo(leftVideo);
+    setStatus('右版无可播放的对应声音，已切回左版。');
+  }
 
   const veil=$('unmappedVeil');
   const hudState=$('rightHudState');
@@ -980,6 +984,7 @@ function setCompareMode(on){
   $('swapBtn').disabled=!state.compareMode||state.films.length<2;
   if(!state.compareMode){
     rightVideo.pause();
+    if(!rightVideo.muted)listenTo(leftVideo);
   }
   updateLiveUI(true);
 }
@@ -993,9 +998,9 @@ function setSyncMode(mode){
 
 function updateMuteButtons(){
   const lBtn=$('leftMuteBtn'), rBtn=$('rightMuteBtn');
-  lBtn.textContent=leftVideo.muted?'左静音':'声音开';
+  lBtn.textContent=leftVideo.muted?'听左版':'左版发声 · 静音';
   lBtn.classList.toggle('muted',leftVideo.muted);
-  rBtn.textContent=rightVideo.muted?'右静音':'右声音开';
+  rBtn.textContent=rightVideo.muted?'听右版':'右版发声 · 静音';
   rBtn.classList.toggle('muted',rightVideo.muted);
 }
 
@@ -1314,11 +1319,25 @@ $('topicGroup').querySelectorAll('button').forEach(btn=>{
   };
 });
 
+function resumePair(time,playing){
+  const id=state.leftId;
+  function restore(){
+    if(state.leftId!==id)return;
+    seekLeft(time<leftVideo.duration?time:0);
+    if(playing)leftVideo.play().catch(()=>setStatus('点击播放继续'));
+  }
+  if(leftVideo.readyState>=1)restore();
+  else leftVideo.addEventListener('loadedmetadata',restore,{once:true});
+}
+
 $('leftSelect').onchange=e=>{
+  const keep=topicOf(getLeftFilm())===topicOf(filmById(e.target.value));
+  const time=leftVideo.currentTime,playing=!leftVideo.paused;
   state.leftId=e.target.value;
   state.rangeStart=state.rangeEnd=null;
   state.lastRenderedShotIdx=-1;
   loadVideoSource(leftVideo,getLeftFilm(),false);
+  if(keep)resumePair(time,playing);
   updatePaneMeta();
   renderShotStrip();
   updateLiveUI(true);
@@ -1333,6 +1352,7 @@ $('rightSelect').onchange=e=>{
 
 $('swapBtn').onclick=()=>{
   if(!state.compareMode||!state.leftId||!state.rightId)return;
+  const time=state.lastMapResult?.mapped?state.lastMapResult.time:0, playing=!leftVideo.paused;
   const tmp=state.leftId;
   state.leftId=state.rightId;
   state.rightId=tmp;
@@ -1344,11 +1364,23 @@ $('swapBtn').onclick=()=>{
   updatePaneMeta();
   renderShotStrip();
   updateLiveUI(true);
+  resumePair(time,playing);
   setStatus('已交换左右版本。');
 };
 
-$('leftMuteBtn').onclick=()=>{leftVideo.muted=!leftVideo.muted;updateMuteButtons();};
-$('rightMuteBtn').onclick=()=>{rightVideo.muted=!rightVideo.muted;updateMuteButtons();};
+function listenTo(video){
+  leftVideo.muted=video!==leftVideo;
+  rightVideo.muted=video!==rightVideo;
+  updateMuteButtons();
+}
+for(const [video,other,button] of [[leftVideo,rightVideo,'leftMuteBtn'],[rightVideo,leftVideo,'rightMuteBtn']]){
+  $(button).onclick=()=>listenTo(video.muted?video:null);
+  video.addEventListener('volumechange',()=>{
+    if(!video.muted&&!other.muted)other.muted=true;
+    updateMuteButtons();
+  });
+}
+
 
 $('playToggleBtn').onclick=togglePlay;
 $('stepBackBtn').onclick=()=>seekLeft((leftVideo.currentTime||0)-1);
@@ -1419,7 +1451,7 @@ rightVideo.addEventListener('play',()=>{
 });
 rightVideo.addEventListener('pause',()=>{
   if(state.syncing)return;
-  if(!leftVideo.paused&&state.lastMapResult.mapped&&!state.lastMapResult.clamped){
+  if(rightVideo.readyState>=2&&rightVideo.paused&&!rightVideo.ended&&!leftVideo.paused&&state.lastMapResult.mapped&&!state.lastMapResult.clamped){
     leftVideo.pause();
   }
 });
@@ -1526,6 +1558,34 @@ window.onbeforeunload=e=>{
 // Bootstrap
 function init(){
   renderLinksAndBrief();
+  if(data.flow){
+    const modes=document.createElement('div');
+    modes.className='seg';modes.style.flexWrap='wrap';
+    const pairs=[['看节奏 · 同一段器乐','travel-walk','travel-pulse',0],['听声音 · 同一画面','travel-walk','travel-natural',0]];
+    if(filmById('travel-stroll'))pairs.unshift(['听完整片 · 8 秒起','travel-stroll','travel-main',8]);
+    for(const [title,left,id,start] of pairs){
+      const btn=document.createElement('button');btn.textContent=title;
+      btn.onclick=()=>{
+        const play=!leftVideo.paused;
+        const keep=state.leftId===left&&leftVideo.currentTime<26.9&&leftVideo.currentTime>=start;
+        state.topicFilter='all';
+        $('topicGroup').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.topic==='all'));
+        state.leftId=left;state.rightId=id;state.rangeStart=state.rangeEnd=null;
+        if(!keep){
+          loadVideoSource(leftVideo,getLeftFilm(),false);
+          const cue=()=>{if(state.leftId===left)seekLeft(start);};
+          if(leftVideo.readyState>=1)cue();else leftVideo.addEventListener('loadedmetadata',cue,{once:true});
+        }
+        populateSelectors();loadVideoSource(rightVideo,getRightFilm(),false);
+        setSyncMode('absolute');setCompareMode(true);listenTo(leftVideo);
+        updatePaneMeta();renderShotStrip();updateLiveUI(true);
+        if(play)leftVideo.play().catch(()=>setStatus('点击播放继续'));
+        setStatus(id==='travel-main'?'左版器乐 5–31 秒，右版纯现场声。':id==='travel-natural'?'左为器乐，右为现场声。点击听右版。':'声音固定，比较镜头停留时间。');
+      };
+      modes.append(btn);
+    }
+    $('topicGroup').after(modes);
+  }
   renderTagButtons();
   rightVideo.muted=true;
   leftVideo.muted=false;
@@ -1541,6 +1601,7 @@ function init(){
 
   loadVideoSource(leftVideo,getLeftFilm(),false);
   if(state.compareMode)loadVideoSource(rightVideo,getRightFilm(),false);
+  if(data.flow)setSyncMode("absolute");
   updatePaneMeta();
   renderShotStrip();
   renderNotes();

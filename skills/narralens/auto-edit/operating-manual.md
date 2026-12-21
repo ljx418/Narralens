@@ -131,3 +131,6 @@ bash "$V/render" food-cpu food-cpu-film
 - 生成新版用 `bash "$V/guard" food-new python3 -B "$A/v5_cut.py" food-new`。旅行改用 travel-new。guard 是本机资源守卫包装，参见 15 规范。不得复用输出目录。
 - 独立恢复用 food-v5/edit.json 深副本。按 slot 交换完整镜，保持音桥随镜并复核新边界。单句试稿从 var/main-transfer/NL-023/food-table-r1/voice-intent.json 深复制，用 voice_patch.patch(draft, utterance_id, spoken_text, emphasis) 并另存新版本。无授权新声时只改试稿，勿声称已入声。执行 `bash "$V/guard" food-repro python3 -B "$A/v5_cut.py" food-repro --edit "$V/food-repro-edit.json"`。原 manifest 与新版按 slot 比 sha256，ffprobe 核输出时间与包，变动范围外应相同。撤销时用旧 edit 重导到另一新目录。回执只列镜号、统计和未验项。
 - 知识图解用 `python3 -B "$A/selection_story.py" var/main-transfer/NL-022/selection.json "$V/knowledge-new"`。核对新数据与文案再按 motion/README.md 调用 OpenFilm render。图解直出和实拍快速装配均为候选，不能证明正式重开。
+
+### NL-029 首轮共创独立复现
+仓库根设置 A=skills/narralens/auto-edit，F=var/main-transfer/NL-029/flow-r1。只在本机使用，不打印索引。读取 $F/food/edit.json 的副本，将 slot 9 的 mute 设为 true，其他不变，在 $F/independent-edit.json 独占写入。用 bash "$F/guard" independent python3 -B "$A/flow_cut.py" "$F" independent --edit "$F/independent-edit.json"。输出目录不得已存在。对照 food 与 independent 的 openfilm/export.mp4 视频包摘要一致，核对第九源镜内部避开首尾 0.2 秒的解码 RMS 与相邻镜。用原 edit 另名恢复，旧源不动。记录时间、改动范围、未测项。阶段演练不代表用户要求静音。

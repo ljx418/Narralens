@@ -87,7 +87,14 @@ def validate(cut,selection):
 
 def preslice(c,s,dest,rows):
     n=s['frames']; photo=s.get('photo')
-    if not photo and not s['mute'] and n==c['frames'] and not s['offset']:return Path(c['path'])
+    if not photo and n==c['frames'] and not s['offset']:
+        if not s['mute']:return Path(c['path'])
+        # Audio-only changes must not re-encode or trim the video packets.
+        subprocess.run(['ffmpeg','-nostdin','-n','-v','error','-i',c['path'],
+                        '-map','0:v:0','-map','0:a:0','-c:v','copy','-af','volume=0',
+                        '-c:a','aac','-b:a','192k','-map_metadata','-1','-write_tmcd','0',str(dest)],
+                       check=True,timeout=100)
+        return dest
     cmd=['ffmpeg','-nostdin','-v','error','-filter_complex_threads','1','-threads','2','-ss',str(s['offset']/30),'-i',c['path']]
     if photo:
         imfile=Path(rows[int(photo['ref'].split('-')[1])]['path'])

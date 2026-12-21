@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+  "current_task": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
+  "next_gate": "创作者同位试听并提出一条自然语言修改。按指定时间窗局改，复测选材、恢复与观看感受。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V5_NL029",
-  "current_work_package": "NL-029 · 三题材候选复现",
+  "current_work_package": "NL-029 · 首轮创作协同",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "大阪 174.7 秒、烧烤 85.2 秒、静音知识片 30 秒。未签交互、选材、创作引导或艺术质量。",
+  "current_review": "创作者已选方向，完整片与听感待评。人工筛选、引导、剪辑、配音、节奏和艺术质量未签收。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+  "current_work": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-21T10:46:48+08:00",
+  "updated_at": "2026-12-21T11:25:43+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
+  "current_turn_scope": "V5 本机共创候选交接，保留历史 13 版。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -328,21 +328,20 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-21T10:46:48+08:00",
-    "reason": "独立换镜、两轮局改、撤销重导已核。",
-    "constraint": "B-NL018 仅限制正式工程写入与冷重开。可独立制作源码级候选。",
-    "pending": "LVW 未激活，Navia 未转写，配音仅模拟，ComfyUI 未跑。正式工程和口播未验。",
+    "checked_at": "2026-12-21T11:25:43+08:00",
+    "reason": "方向已确认。原声与器乐同画面对照可审，独立静音和恢复已复测。",
+    "constraint": "B-NL018 隔离正式写入及冷重开。本轮交付可恢复候选。",
+    "pending": "实际改片意见与筛选体验待收。LVW 选集、Navia 真实转写、ComfyUI 生成、Draqiva 新实读未验。",
     "roles": [
       {
         "name": "MAIN",
         "anchors": [
           "C02",
           "C03",
-          "C04",
           "C12"
         ],
-        "state": "已交候选",
-        "text": "三片、验收包和联调"
+        "state": "已交",
+        "text": "编导、照片时间校验、静音修复和候选验收"
       },
       {
         "name": "A",
@@ -353,7 +352,7 @@
           "C11"
         ],
         "state": "已交",
-        "text": "M4 声桥与 11 测试"
+        "text": "M4 选材约束与 21 项测试"
       },
       {
         "name": "UX",
@@ -361,33 +360,33 @@
           "C12"
         ],
         "state": "已交",
-        "text": "Antigravity 三题交互审查"
+        "text": "Antigravity 同位试听与切换复核"
       },
       {
         "name": "独审",
         "anchors": [
           "C11"
         ],
-        "state": "已复现",
-        "text": "3/4 镜换位与单句试稿"
+        "state": "复测通过",
+        "text": "独立恢复、静音与撤销，735 个视频包一致"
       },
       {
         "name": "创作者",
         "anchors": [
           "C12"
         ],
-        "state": "体验待验",
-        "text": "使用体验与艺术质量"
+        "state": "方向已选",
+        "text": "听感、节奏与体验待验"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
-    "goal": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
-    "status": "NL-029 已交三题材本机候选与独立复现。V5 仍有服务和正式工程缺口。",
-    "review": "大阪 174.7 秒、烧烤 85.2 秒、静音知识片 30 秒。未签交互、选材、创作引导或艺术质量。",
-    "scope": "先审候选，按服务回执补实读、选集、视觉与转写，再用真实任务迭代体验。",
-    "dispatch_note": "按缺口接续，复核工位，不重复启动历史作业。"
+    "goal": "创作者同位试听并提出一条自然语言修改。按指定时间窗局改，复测选材、恢复与观看感受。",
+    "status": "NL-029 · 首轮共创已交审。两条同源试剪、179.4 秒双声版和 24.5 秒跨题段可播放。",
+    "review": "创作者已选方向，完整片与听感待评。人工筛选、引导、剪辑、配音、节奏和艺术质量未签收。",
+    "scope": "创作者同位试听并提出一条自然语言修改。按指定时间窗局改，复测选材、恢复与观看感受。",
+    "dispatch_note": "本轮工位已交。下次按反馈复核工位和范围，不重做整片。"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
