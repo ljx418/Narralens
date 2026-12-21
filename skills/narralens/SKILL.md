@@ -200,3 +200,9 @@ Do not invoke deferred PROC0 tools or call a failed historical cache gate passed
 Use [the operating manual](auto-edit/operating-manual.md#v5-三题材候选恢复nl-029) for source-only recovery. Read [conversation](auto-edit/conversation.md) and [reaction](auto-edit/reaction.md). Discover and screen before proposing an edit. Revisit exclusions, must-keeps and source windows when intent changes. Keep explicit choices separate from inferred style, examples and reversible defaults. Check chapter and voice intent against shot slots. Export a fresh candidate, review time-coded notes against the matching film digest, edit locally, undo and compare unchanged segments. A trial note never creates a permanent preference. Use approved local transcription only. No cross-project media transfer or formal writes from this route.
 
 For music-driven local edits, follow [the beat and lead-source workflow](auto-edit/operating-manual.md#music-first). Verify source and song grants separately. Never treat a mixed song as stems. Distinguish optical-motion estimates from identified actions and test a single audible lead per segment.
+
+### 中文演唱 MV 同位审核
+
+沿用脚本模式。先核本机声音用途和分轨摘要，以原伴奏时钟记录主唱替换区、淡化和未变区。慢句、密集词、结尾分别等响度听辨。识别整窗无效时同时记录带上下文结果。独立图先核同一角色再试动，保存首帧、生成回执与镜头选用表。首帧像素、动态原生像素和交付规格分开报告。
+
+在仓库根执行 `python3 skills/narralens/auto-edit/mv_qc.py "$MV" "$PROXY" > "$OUT/decoded.json"`，变量分别指向已授权本机候选、轻量版和独立输出目录。核对帧数、时差、响度、黑帧、冻结、异常静音和解码错误。返回成功只表示解码成功，仍需查看各项诊断。换镜或换唱句时只改副本，复用未变媒体，撤销后比较解码摘要。禁止提交含本机文件名的报告。
