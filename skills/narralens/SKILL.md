@@ -201,8 +201,12 @@ Use [the operating manual](auto-edit/operating-manual.md#v5-三题材候选恢�
 
 For music-driven local edits, follow [the beat and lead-source workflow](auto-edit/operating-manual.md#music-first). Verify source and song grants separately. Never treat a mixed song as stems. Distinguish optical-motion estimates from identified actions and test a single audible lead per segment.
 
+### 脚本驱动短片
+
+按[模式说明](../../docs/design/narralens-creative-system/SCRIPT_DIRECTED.md)先拆镜，区分剧情、原词译意和改编。优先用已授权素材试节奏。确认角色图与构图后才逐镜验证本机图生视频。不得把分镜结构通过或实拍卡点当成生成成功。
+
 ### 中文演唱 MV 同位审核
 
-沿用脚本模式。先核本机声音用途和分轨摘要，以原伴奏时钟记录主唱替换区、淡化和未变区。慢句、密集词、结尾分别等响度听辨。识别整窗无效时同时记录带上下文结果。独立图先核同一角色再试动，保存首帧、生成回执与镜头选用表。首帧像素、动态原生像素和交付规格分开报告。
+沿用[脚本模式](../../docs/design/narralens-creative-system/SCRIPT_DIRECTED.md)。先核本机声音用途和分轨摘要，以原伴奏时钟记录主唱替换区、淡化和未变区。慢句、密集词、结尾分别等响度听辨。识别整窗无效时同时记录带上下文结果。独立图先核同一角色再试动，保存首帧、生成回执与镜头选用表。首帧像素、动态原生像素和交付规格分开报告。
 
 在仓库根执行 `python3 skills/narralens/auto-edit/mv_qc.py "$MV" "$PROXY" > "$OUT/decoded.json"`，变量分别指向已授权本机候选、轻量版和独立输出目录。核对帧数、时差、响度、黑帧、冻结、异常静音和解码错误。返回成功只表示解码成功，仍需查看各项诊断。换镜或换唱句时只改副本，复用未变媒体，撤销后比较解码摘要。禁止提交含本机文件名的报告。

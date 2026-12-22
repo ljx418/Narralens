@@ -7,7 +7,7 @@ async function main(){
  const [input,out]=process.argv.slice(2),root=resolve(out,'film'),vendor=resolve('vendor/openfilm')
  const {FILM_SUBTITLE_DEFAULT}=await import(join(vendor,'packages/openfilm/studio/server/film-subtitle.mjs'))
  const {clips,width=1920,height=1080}=JSON.parse(readFileSync(input,'utf8'))
- if(![[1920,1080],[720,1280]].some(([w,h])=>w===width&&h===height))throw Error("candidate dimensions")
+ if(![[1920,1080],[720,1280],[1080,1920]].some(([w,h])=>w===width&&h===height))throw Error("candidate dimensions")
  mkdirSync(out);mkdirSync(join(root,'assets/video'),{recursive:true})
  let n=0;const bindings:any[]=[]
  const shots=clips.map((c:any,i:number)=>{
@@ -31,7 +31,7 @@ async function main(){
  const list=resolve(out,'takes.ffconcat')
  writeFileSync(list,bindings.map((b,i)=>"file 'film/"+b.tree_path+"'\nduration "+(clips[i].frames/30)+"\n").join(''))
  const args=bindings.flatMap(b=>['-threads','1','-i',join(root,b.tree_path)])
- const filter=clips.some((c:any)=>c.bridge) ? execFileSync('python3',['-B','-c',
+ const filter=clips.every((c:any)=>c.mute && c.silentSource===true) ? `anullsrc=r=48000:cl=stereo,atrim=end_sample=${n*1600},asetpts=PTS-STARTPTS[mix]` : clips.some((c:any)=>c.bridge) ? execFileSync('python3',['-B','-c',
    'from sound_bridge import audio_filter;import sys,json;c=json.load(sys.stdin);print(audio_filter(c,{i:x["bridge"] for i,x in enumerate(c,1) if x.get("bridge")}))'],
    {cwd:resolve('skills/narralens/auto-edit'), input:JSON.stringify(clips),encoding:'utf8'}).trim() : clips.map((c,i)=>'['+(i+1)+':a]apad,atrim=end_sample='+c.frames*1600+',asetpts=PTS-STARTPTS[a'+i+']').join(';')+';'+clips.map((_,i)=>'[a'+i+']').join('')+'concat=n='+clips.length+':v=0:a=1[mix]'
  await ffmpeg(['-filter_complex_threads','1','-f','concat','-safe','1','-i',list,...args,'-filter_complex',filter,'-map','0:v:0','-map','[mix]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',resolve(out,'export.mp4')],{timeoutMs:180000}).done

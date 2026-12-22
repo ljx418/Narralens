@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
+  "current_task": "NL-029 · 脚本驱动短片与音乐参考 · R8 歌声与独立首帧交接",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。",
+  "next_gate": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V5_NL029",
-  "current_work_package": "NL-029 · 音乐与主声源",
+  "current_work_package": "NL-029 · 脚本驱动短片",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "首轮工程基本认可。音乐可辨度、节奏与真实共创体验待评。",
+  "current_review": "旧版画面整体认可。R8 发音、动态和情绪待创作者裁决。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
+  "current_work": "NL-029 · 脚本驱动短片与音乐参考 · R8 歌声与独立首帧交接",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-21T12:35:01+08:00",
+  "updated_at": "2026-12-21T21:55:49+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "双剪法与 36.1 秒自动初剪已交。11 个运动落点，10 个有近邻瞬态。独立换镜与撤销通过。大阪器乐接管可试听，美食只测校准脉冲，缺对应授权器乐。",
+  "current_turn_scope": "NL-029 · script-cat-r8/acceptance.html。C04 保留缩句稿与三段时钟。C05 本机 H3 七张独立首帧、六条 704×1248 动态，采用十处 13.6 秒。C06 Draqiva 四处同词替换，短片保留旧结尾。C11 共 55 镜，局部撤销已核。C12 等响盲听和同位审片。M4 已交检测，UX 只读建议。Navia 未联调，本机转写不代签。无授权可编辑声库，未新补唱、未证实人耳可懂度。旧基线保留。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-21T12:35:01+08:00",
-    "reason": "双剪法与 36.1 秒自动初剪已交。11 个运动落点，10 个有近邻瞬态。独立换镜与撤销通过。大阪器乐接管可试听，美食只测校准脉冲，缺对应授权器乐。",
-    "constraint": "正式写入受 B-NL018 隔离。指定混音仅限本机萌宠试剪，未获分轨。",
-    "pending": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。 新解说无用途回执不采用。",
+    "checked_at": "2026-12-21T21:55:49+08:00",
+    "reason": "NL-029 · script-cat-r8/acceptance.html。C04 保留缩句稿与三段时钟。C05 本机 H3 七张独立首帧、六条 704×1248 动态，采用十处 13.6 秒。C06 Draqiva 四处同词替换，短片保留旧结尾。C11 共 55 镜，局部撤销已核。C12 等响盲听和同位审片。M4 已交检测，UX 只读建议。Navia 未联调，本机转写不代签。无授权可编辑声库，未新补唱、未证实人耳可懂度。旧基线保留。",
+    "constraint": "正式写入受 B-NL018 隔离。本机只读参考，未核工作流不提交，不外发。",
+    "pending": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。 新解说无用途回执不采用。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "编导、拍点适配、候选导出、验收"
+        "text": "MAIN 统筹声音、动态画面与同位审片"
       },
       {
         "name": "A",
@@ -352,7 +352,7 @@
           "C11"
         ],
         "state": "已交",
-        "text": "MiniMax M4 分段主声源与十项合成测试"
+        "text": "M4 已交解码检测，Draqiva 已交四句替换、混音与恢复。"
       },
       {
         "name": "UX",
@@ -360,32 +360,32 @@
           "C12"
         ],
         "state": "已交",
-        "text": "Antigravity 只读建议，双排切点及主声源提示已接入"
+        "text": "Antigravity 已交盲听设计建议，未核私人素材"
       },
       {
         "name": "独审",
         "anchors": [
           "C11"
         ],
-        "state": "通过",
-        "text": "第九镜换源、撤销与音频包复核"
+        "state": "未派发",
+        "text": "仅候选复测"
       },
       {
         "name": "创作者",
         "anchors": [
           "C12"
         ],
-        "state": "待体验",
-        "text": "裁决动作、器乐辨识度和原声交接"
+        "state": "待审本轮",
+        "text": "吞字与律动待审"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
-    "goal": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。",
-    "status": "NL-029 · 音乐驱动剪辑和分段主声源 · 集中交审",
-    "review": "首轮工程基本认可。音乐可辨度、节奏与真实共创体验待评。",
-    "scope": "审看动作与乐句、试听现场声交接，标出首处抢声或失拍。",
+    "goal": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。",
+    "status": "NL-029 · 脚本驱动短片与音乐参考 · R8 歌声与独立首帧交接",
+    "review": "旧版画面整体认可。R8 发音、动态和情绪待创作者裁决。",
+    "scope": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。",
     "dispatch_note": "按本轮 13 核实工位，保护历史交付。"
   },
   "previous_trial_dispatch": {

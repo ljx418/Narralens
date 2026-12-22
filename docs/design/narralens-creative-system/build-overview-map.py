@@ -103,7 +103,11 @@ def generate(page):
     page = region(page,"NOW",f"""
 <p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
 <p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
-<p><a href="../../../var/main-transfer/NL-029/pet-r1/acceptance.html">音乐驱动剪辑 · 打开本机审片室 ↗</a>　自动初剪、同曲两版与大阪交接。美食缺可用配乐，仅有校准对照。</p><p><a href="../../../var/main-transfer/NL-029/flow-r1/acceptance.html">首轮共创 · 打开完整片与同位试听 ↗</a>　器乐窗口 5–31 秒，体验待评。</p><p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r8/acceptance.html">NL-029 · 中文演唱与独立首帧 R8 试映 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r7/acceptance.html">NL-029 · 音质对标与高细节画面对照 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r6/acceptance.html">NL-029 · 原伴奏与猫咪主唱 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r5/acceptance.html">NL-029 · 高清重剪与中文盲听 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r4/acceptance.html">NL-029 · 原伴奏中文再唱与快剪 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/script-cat-r3/acceptance.html">NL-029 · 写实剧情样片 76 秒 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/script-cat-r2/acceptance.html">NL-029 · 中文整曲与单镜试唱 ↗</a></p><p><a href="SCRIPT_DIRECTED.md">脚本驱动短片 · 分镜与本机生成边界</a></p><p><a href="../../../var/main-transfer/NL-029/osaka-yue-r1/acceptance.html">大阪原唱 · 720p 与 480p 对照 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/osaka-song-r1/acceptance.html">大阪歌曲混剪 · 本机试听与旧版对照 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/pet-r1/acceptance.html">音乐驱动剪辑 · 打开本机审片室 ↗</a>　自动初剪、同曲两版与大阪交接。美食缺可用配乐，仅有校准对照。</p><p><a href="../../../var/main-transfer/NL-029/flow-r1/acceptance.html">首轮共创 · 打开完整片与同位试听 ↗</a>　器乐窗口 5–31 秒，体验待评。</p><p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
 <div id="services-v5"><h3>项目群 · 点击接口进入部件图</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px">{ports}</div>
 <p style="padding:12px;background:#143945;color:white;border-radius:9px;text-align:center">↓ 提供方证据与本机输入　·　Narralens MAIN 选材与编导　→　OpenFilm 候选　→　审片与反馈</p>
 <p>工位状态见<a href="#agents">回执</a>。连接含未联调路径，服务合同与降级见各节点。正式写入隔离。</p></div>
