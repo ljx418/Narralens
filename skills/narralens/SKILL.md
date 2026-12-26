@@ -5,6 +5,8 @@ description: Guide multi-round footage reactions, voice or text feedback, and lo
 
 # Narralens
 
+观点短片可用[灯箱与回形针](auto-edit/quality-direction.md)。先看行动和证据能否接上，再选配方。
+
 任意授权目录用 [单人操作手册](auto-edit/operating-manual.md#solo) 的 direct.py folder。当前 Agent 整理意图和选集，可带 HTML 或直接试排。作者无需操作命令。
 
 

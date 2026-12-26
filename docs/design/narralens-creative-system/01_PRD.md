@@ -1,4 +1,5 @@
 # 01 · Narralens 创作系统 PRD
+**当前优先**　以真实作品的观看价值、辨识度和情绪为验收对象。保留个人观点平台定位，暂停流程试用。
 
 **研发与使用分开**　Codex MAIN、MiniMax Code M4 和 Antigravity 只在研发时分工。实际创作由作者与任一能读 [Narralens Skill](../../../skills/narralens/SKILL.md)、调用本机工具的单个 Agent 完成。它按需切换编导、美术、剪辑、复核视角，不启动其他 Agent，不需要 Orca 或指定模型。换终端只交接本机文件、修订和已确认选择。正式 Host 操作仍需既有 MCP、授权与可信界面。
 
