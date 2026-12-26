@@ -1,5 +1,7 @@
 # 对话编导入口 · 单个 Agent
 
+用户谈气质、配色、插画、剪辑速度或参考片时，读[个人创作风格](quality-direction.md#style)，把原话转成这部片的可撤销候选。
+
 任意授权目录用 [单人操作手册](operating-manual.md#solo) 的 direct.py folder。当前 Agent 整理意图和选集，可带 HTML 或直接试排。作者无需操作命令。
 
 

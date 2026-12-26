@@ -87,6 +87,9 @@ def review(folder, left, right):
 
 
 def main():
+    if sys.argv[1:2]==['style']:
+        from visual_style import command
+        return command(CANDIDATES)
     if sys.argv[1:2]==['folder']:
         import time
         cmd=[sys.executable,'-B',str(HERE/'folder_cut.py'),*sys.argv[2:]]
