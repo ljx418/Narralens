@@ -49,3 +49,17 @@ window.film = styleScene(ctx, candidate.settings, 16, drawScene)
 ```
 
 加 --proof 会在输出文件旁写入同名 .scene 目录，内含可交 OpenFilm 的 index.html 与红伞示意源。浏览器直接打开时显示首帧。实际作品替换 style-umbrella.js。其他本机实作参见 var/main-transfer/NL-029/styles-r1/scene.js 与五个候选。新构图超出四种时由 Agent 扩写当前场景回调并先给出短段，未实现的要求明确标注。真实镜头只按构图和节奏意图选材，不能保证任意实拍一键转换画风。
+
+## 从试剪到持续风格
+
+当前 Agent 将对话翻译成具体决定，保留原话。用户说“少量音乐”时先缩短覆盖，分别比较同画不同声与同声不同画。反馈仅影响已指明的范围。每次输出到新路径，查看 history、parent.file 和 parent.sha256，对照父文件摘要后接续。撤销选父版，恢复选子版。未具名示意沿用 candidate。personal 和 account 均绑定账号，series 绑定栏目。三者只允许明确的 creator 加 --confirmed。禁止把模拟对话、默认值或临时作品整体提升为长期偏好。新的持久档案从明确选择重新建立。授权与角色资产另核，不靠风格取得使用权。
+
+```sh
+python3 -B "$A/direct.py" style studio "$W/w.json" --base paper --path walks/one --note '以街声开头' --origin creator --sound '现场先行'
+python3 -B "$A/direct.py" style studio "$W/ch.json" --parent "$W/w.json" --scope chapter --path walks/one/1 --note '先别放音乐' --origin constraint --sound '原声'
+python3 -B "$A/direct.py" style studio "$W/shot.json" --parent "$W/ch.json" --scope shot --path walks/one/1/2 --origin simulation --note '让画面自己说话' --character off --motion '撤掉第二次纸边'
+```
+
+按栏目、作品、章节、镜头顺序给 --path。--story、--light、--camera、--illustration、--chart、--motion、--type、--humor、--character、--title、--cover 是导演意图。Agent 按镜位落实到选集、画层和混音，记录采用或弃用。硬限制按字段锁定，语义冲突仍需当前 Agent 复核。
+
+实拍配方见 style-field.js。使用 1280×720 透明画布，profile 取有 direction.title 的作品配置，补入 kicker、lines 和 motif（city 或 fire）。本地字体就绪后，每四秒一张，调用 fieldPlate(ctx,profile,序号,段内秒数)，封面另传第五参 true。用 OpenFilm alpha 导出透明 MOV，按片中局部时间叠入，色板、构图、字样与插图共用。与全底场景 style-scene.js 分开使用。先确定源区间及 30fps 切点，再由 lead_mix.mix 实测主次。短段独立编码，未改段复制，按轨逐包比较。示例工作区 style-evolution-r1 内 cut.py、design、plates.py、art、sound.py、finish.py、check.py 为本机复核依据，换题须换授权、选集、声音与时窗，不在原交付目录重跑。

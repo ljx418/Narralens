@@ -4,6 +4,7 @@ description: Guide multi-round footage reactions, voice or text feedback, and lo
 ---
 
 # Narralens
+实拍风格续改按[范围与恢复](auto-edit/quality-direction.md#从试剪到持续风格)。先固定一个变量做短段，再按采用范围接回原片，避免把单次试剪变成账号偏好。
 
 按主题选择或混搭[个人创作风格](auto-edit/quality-direction.md#style)。先复述要保留与要改变的效果，再做同稿短段。只在作者明确指定时沿用。
 
