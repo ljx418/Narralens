@@ -95,19 +95,47 @@ def generate(page):
     links = [
         ("LVW 主干","media-ref / v2-library","选集未激活 → 本地筛选","providers","C04","024"),
         ("Navia 主干","normalize_srt · 相对毫秒","合成用例通过 → 不猜对白","providers","C04","023"),
-        ("Draqiva 主干","deliver() · WAV + 摘要","器乐已试混 · 配音模拟 → 现场声","providers","C04","027"),
-        ("ComfyUI 所有者","白名单工作流 → 资产","实例未核通 → 实拍 / SVG","providers","C04","026"),
+        ("Draqiva 主干","deliver() · WAV + 摘要","器乐已试混 · 知识实读待验","providers","C04","027"),
+        ("ComfyUI 所有者","白名单工作流 → 资产","H3 历史镜头已用 · 本题待复验","providers","C04","026"),
         ("OpenMontage · MAIN","verify_scene_pacing / scoring","仅节奏诊断 · 上游全链未验","creative","C03","024"),
         ("D3 · MAIN","shape / path → SVG","八图示例换数 · 正片另用单位图","skilllib","C05","025")]
     ports = ''.join(f'<a style="padding:12px;border:1px solid #9cbbb9;border-radius:10px;background:white;overflow-wrap:anywhere" href="#map?module={domain}&amp;part={part}&amp;stage=NL-{n}"><strong>{owner} · {part} ↗</strong><br>{contract}<br><small>NL-{n} · {result}</small></a>' for owner,contract,result,domain,part,n in links)
     page = region(page,"NOW",f"""
 <p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
 <p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
+<p><a href="01_PRD.md">从我的观点出发</a> · <a href="05_IMPLEMENTATION_ROADMAP.md">年底六个任务包</a> · <a href="V5_EXPERIENCE_REVIEW.md">作者逐步验收</a></p>
+<p><strong>日常创作 · 只需一个 Agent</strong>　<a href="../../../skills/narralens/auto-edit/operating-manual.md#solo">本机导演台</a>　<a href="../../../var/main-transfer/NL-029/viewpoint-r2/acceptance.html">大阪与烧烤同位审片</a>　<a href="../../../var/main-transfer/NL-029/viewpoint-r2/details.html">封面、来源与恢复</a>。工位表仅指开发人员。新选段沿用两组授权根。<a href="../../../var/main-transfer/NL-029/viewpoint-r1/acceptance.html">上一版</a>。</p>
+<p><a href="../../../skills/narralens/auto-edit/chat-summary.md">对话研究与 HTML 交接</a> → 大纲脚本 → 授权素材、幽默与栏目形象 → 粗剪 → 精修或补拍 → 封面与整片复核 → 归档再创作</p>
+<p><a href="V5_ART_REVIEW.md">视觉复盘与开源复用</a> · <a href="../../../var/main-transfer/NL-029/atlas.html">旧图表对照（画风已退回）</a> · <a href="../../process/06_NEXT_GOAL.md">下一轮提示词</a> · <a href="../../../var/main-transfer/NL-029/acceptance.html">三题材工程候选</a> · <a href="../../../var/main-transfer/NL-029/flow-r1/acceptance.html">大阪 5–31 秒同位试听</a></p>
+<p>{escape(overview['pending'])}</p>
+<details><summary>历史演唱与 MV 对照 · 暂停制作</summary>
+<p><a href="../../../../Draqiva/experiments/draqiva-11-relyric-007/review.html">Draqiva · 007 声线与自然度 · 甲乙盲听与 006 对照 ↗</a></p>
+<p><a href="../../../../Draqiva/experiments/draqiva-11-relyric-006/review.html">Draqiva · 006 完整歌曲与快句同位试听 ↗</a></p>
+<p><a href="../../../../Draqiva/experiments/draqiva-11-relyric-005/review.html">Draqiva · 005 词谱控制三窗复验 · 未放行全曲 ↗</a></p>
+<p><a href="../../../../Draqiva/experiments/draqiva-11-relyric-004/review.html">Draqiva · 004 中文版同曲重填全曲与后期对照 ↗</a></p>
+<p><a href="../../../../Draqiva/experiments/draqiva-11-relyric-003/review.html">Draqiva · R25 留白与换词对照 · 电音查源 ↗</a></p>
+<p><a href="../../../../Draqiva/experiments/draqiva-11-relyric-002/review.html">Draqiva · YingMusic 002 与 R25 整曲同位听评 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r25/acceptance.html">NL-029 · R25 猫咪全曲 MV · 高清与轻量版 ↗</a></p>
+<p><a href="../../../../Draqiva/experiments/nl029-cat-full-r25/review.html">NL-029 · R25 整曲候选与 R24 同位听评 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r24/review.html">NL-029 · R24 九句补唱 · SoulX 同窗短测 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r23/review.html">NL-029 · R23 用户新词 · 整曲与局改对照 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r22/review.html">NL-029 · R22 猫咪挑主人 · 中文导唱新词 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r21/review.html">NL-029 · R21 整曲与演唱诊断 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r20/review.html">NL-029 · R20 原词律动与局部补唱 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r19/review.html">NL-029 · R19 三段逐句时码对照 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r18/review.html">NL-029 · R18 逐句时码与局部补唱对照 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r17/review.html">NL-029 · R17 主歌四版等响试听 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r16/review.html">NL-029 · R16 双语对照重填词与完整歌曲 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r15/review.html">NL-029 · R15 重新填词与整曲试听 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r14/listen.html">NL-029 · R14 招募通告整曲与快句复听 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r12/review.html">NL-029 · R12 快句局部重唱与同位对照 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r11/review.html">NL-029 · R11 中文导唱与快段对照 ↗</a> · <a href="../../../var/main-transfer/NL-029/script-cat-r10/review.html">R10 原唱引导 ↗</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r9/review.html">NL-029 · R9 中文整曲与快句补唱试听 ↗</a></p>
 <p><a href="../../../var/main-transfer/NL-029/script-cat-r8/acceptance.html">NL-029 · 中文演唱与独立首帧 R8 试映 ↗</a></p>
 <p><a href="../../../var/main-transfer/NL-029/script-cat-r7/acceptance.html">NL-029 · 音质对标与高细节画面对照 ↗</a></p>
 <p><a href="../../../var/main-transfer/NL-029/script-cat-r6/acceptance.html">NL-029 · 原伴奏与猫咪主唱 ↗</a></p>
 <p><a href="../../../var/main-transfer/NL-029/script-cat-r5/acceptance.html">NL-029 · 高清重剪与中文盲听 ↗</a></p>
-<p><a href="../../../var/main-transfer/NL-029/script-cat-r4/acceptance.html">NL-029 · 原伴奏中文再唱与快剪 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/script-cat-r3/acceptance.html">NL-029 · 写实剧情样片 76 秒 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/script-cat-r2/acceptance.html">NL-029 · 中文整曲与单镜试唱 ↗</a></p><p><a href="SCRIPT_DIRECTED.md">脚本驱动短片 · 分镜与本机生成边界</a></p><p><a href="../../../var/main-transfer/NL-029/osaka-yue-r1/acceptance.html">大阪原唱 · 720p 与 480p 对照 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/osaka-song-r1/acceptance.html">大阪歌曲混剪 · 本机试听与旧版对照 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/pet-r1/acceptance.html">音乐驱动剪辑 · 打开本机审片室 ↗</a>　自动初剪、同曲两版与大阪交接。美食缺可用配乐，仅有校准对照。</p><p><a href="../../../var/main-transfer/NL-029/flow-r1/acceptance.html">首轮共创 · 打开完整片与同位试听 ↗</a>　器乐窗口 5–31 秒，体验待评。</p><p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
+<p><a href="../../../var/main-transfer/NL-029/script-cat-r4/acceptance.html">NL-029 · 原伴奏中文再唱与快剪 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/script-cat-r3/acceptance.html">NL-029 · 写实剧情样片 76 秒 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/script-cat-r2/acceptance.html">NL-029 · 中文整曲与单镜试唱 ↗</a></p></details><p><a href="SCRIPT_DIRECTED.md">脚本驱动短片 · 分镜与本机生成边界</a></p><p><a href="../../../var/main-transfer/NL-029/osaka-yue-r1/acceptance.html">大阪原唱 · 720p 与 480p 对照 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/osaka-song-r1/acceptance.html">大阪歌曲混剪 · 本机试听与旧版对照 ↗</a></p><p><a href="../../../var/main-transfer/NL-029/pet-r1/acceptance.html">音乐驱动剪辑 · 打开本机审片室 ↗</a>　自动初剪、同曲两版与大阪交接。美食缺可用配乐，仅有校准对照。</p><p><a href="../../../var/main-transfer/NL-029/flow-r1/acceptance.html">首轮共创 · 打开完整片与同位试听 ↗</a>　器乐窗口 5–31 秒，体验待评。</p><p><a href="../../../var/main-transfer/NL-029/acceptance.html">打开三题材审片室 ↗</a>　<a href="V5_DELIVERY.md">工程证据</a>　<a href="#services-v5">项目群协同 ↓</a></p>
 <div id="services-v5"><h3>项目群 · 点击接口进入部件图</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px">{ports}</div>
 <p style="padding:12px;background:#143945;color:white;border-radius:9px;text-align:center">↓ 提供方证据与本机输入　·　Narralens MAIN 选材与编导　→　OpenFilm 候选　→　审片与反馈</p>
 <p>工位状态见<a href="#agents">回执</a>。连接含未联调路径，服务合同与降级见各节点。正式写入隔离。</p></div>

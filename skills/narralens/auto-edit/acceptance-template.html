@@ -421,6 +421,7 @@ const state={
 
 function topicOf(film){
   const id=String(film?.id||'').toLowerCase();
+  if(film?.collection)return film.collection;
   if(id.startsWith('travel'))return 'travel';
   if(id.startsWith('food'))return 'food';
   if(/^(knowledge|explainer)/.test(id))return 'knowledge';
@@ -828,6 +829,12 @@ function syncRightToLeft(forceSeek){
   }
 
   const drift=Math.abs((rightVideo.currentTime||0)-res.time);
+  if(!rightVideo.muted||forceSeek||drift<0.025||drift>0.28){
+    rightVideo.playbackRate=leftVideo.playbackRate;
+  }else if(!leftVideo.paused){
+    const correction=Math.min(0.2,drift*1.8)*Math.sign(res.time-rightVideo.currentTime);
+    rightVideo.playbackRate=leftVideo.playbackRate*(1+correction);
+  }
   if(forceSeek||drift>0.28){
     if(rightVideo.readyState>=1){
       state.syncing=true;
@@ -1316,14 +1323,14 @@ $('veilSwitchAbsBtn').onclick=()=>setSyncMode('absolute');
 $('veilSingleBtn').onclick=()=>setCompareMode(false);
 
 if(data.pairs){
-  const pet=document.createElement('button');pet.dataset.topic='pet';pet.textContent='萌宠';$('topicGroup').append(pet);
   const lead=document.createElement('div');lead.id='leadNow';
   const cuts=document.createElement('div');cuts.id='cuts';
   $('playersGrid').before(lead,cuts);
 }
-if(state.films.some(f=>topicOf(f)==='knowledge')){
+$('topicGroup').querySelectorAll('[data-topic]:not([data-topic="all"])').forEach(b=>b.remove());
+for(const topic of new Set(state.films.map(topicOf))){
   const btn=document.createElement('button');
-  btn.type='button';btn.dataset.topic='knowledge';btn.textContent='知识';
+  btn.type='button';btn.dataset.topic=topic;btn.textContent=topicLabel(topic)==='其他'?topic:topicLabel(topic);
   $('topicGroup').append(btn);
 }
 $('topicGroup').querySelectorAll('button').forEach(btn=>{
@@ -1401,6 +1408,7 @@ $('swapBtn').onclick=()=>{
 function listenTo(video){
   leftVideo.muted=video!==leftVideo;
   rightVideo.muted=video!==rightVideo;
+  rightVideo.playbackRate=leftVideo.playbackRate;
   updateMuteButtons();
   if(data.pairs)requestAnimationFrame(()=>updateLiveUI(false));
 }

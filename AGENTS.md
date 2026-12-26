@@ -1,5 +1,7 @@
 # Narralens · AGENTS
 
+先区分开发和使用。下述开发分工、派发与总览同步只适用于研发。日常创作由当前单个 Agent 读 [Skill](skills/narralens/SKILL.md) 后独立执行，无需另开会话、同步研发文档或等待开发者。
+
 唯一现行入口为 [开发计划](docs/process/project-plan.json) 的 remaining_work_packages、[Agent 分工](docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) 及 [执行快照](docs/process/00_CURRENT_STATE.json)。按顺序读取，旧票及历史阶段目录不用于派发。
 
 先核对实际工作树及未提交差异，保护用户改动。保留原有写入白名单、资源限制和验证合同。正式工程只经 ProjectCoordinator 写入，复用 OpenFilm 与 NativeRenderer。待审材料给出 Windows 路径。

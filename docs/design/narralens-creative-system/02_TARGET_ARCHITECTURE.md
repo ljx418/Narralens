@@ -1,5 +1,15 @@
 # 02 · 当前实现与目标架构
 
+**单人试用**　C04 由 direct.py folder 读本地授权、增量目录和取舍记录，按素材标识关联 C03 的研究镜号。C11 用 SegmentIndex、EditProposal 校验静音画面代理区间，OpenFilm 候选保留获准同期声。C12 用同一修订交接。未核转写时不承诺对白完整。来源工具生成检索入口和离线比对，不自动获取外站视频。
+
+**研发与使用分开**　Codex MAIN、MiniMax Code M4 和 Antigravity 只在研发时分工。实际创作由作者与任一能读 [Narralens Skill](../../../skills/narralens/SKILL.md)、调用本机工具的单个 Agent 完成。它按需切换编导、美术、剪辑、复核视角，不启动其他 Agent，不需要 Orca 或指定模型。换终端只交接本机文件、修订和已确认选择。正式 Host 操作仍需既有 MCP、授权与可信界面。
+
+## V5 · 观点与作品的关联
+
+沿用 ConversationVideoBrief 的 intent、user_voice、materials、decisions、constraints 和 draft。原话、推断和可撤销建议分开。按章节 ID 串联 PersonalOutline、选段、镜头、VoiceIntent、EditProposal、成片、封面和反馈。用现有候选清单记录引用与版本，先查已有实现，缺项才补。机器可读回不等于已获正式写入许可。 网页交接沿用 NL-001/002 内容准备能力。index.html 内嵌 narralens-brief 和 narralens-production 两块 application/json，分别对应原有严格 JSON 和制作附件。附件只给本机编导使用，不能冒充 Host 新字段、权限或指令。具体读法见[前期 Skill](../../../skills/narralens/auto-edit/chat-summary.md)。
+
+改观点先标出失效的脚本、证据、镜头、标题和封面，作者保留项继续锁定。改镜只重算关联区间和取自该镜的封面。改一句配音按新实长更新字幕与对应动作。仅改标题或封面时视频包不变。复用现有候选恢复和修订机制，未放行工程保留候选交接，不建立另一套状态。 只从数据块读取，拒绝重复、过大、危险路径、失效引用和同版内容冲突。不得执行网页或自动访问其中的链接。附件按章节序号与稳定镜号映射，章节换序时重核归属。保存实际接收字节摘要与修订，重复导入复用。旧 JSON 直接沿用。账号身份仅随已明确选择的栏目绑定。
+
 **V5 本轮交付 · 2026-12-21**　C04 的 Draqiva deliver 只传已核验器乐字节。C03 读筛后约束，C05/C06 将照片、镜位与声音桥编入候选。C11 复用 OpenFilm，C12 对照版本。正式写入仍由 C07 约束。 [证据与限制](V5_DELIVERY.md)
 
 **NL-022 剪前选材**　C03 本地抽样 → C01 选材反馈 → C02 只读查询 → C06 原生候选。selection.json 是可重建的选材约束，不持有工程状态。正式写入仍经 ProjectCoordinator。 [操作说明](../../../skills/narralens/auto-edit/conversation.md)

@@ -1,5 +1,11 @@
 # Narralens · 07_AGENT_WORKFLOW
 
+**研发与使用分开**　Codex MAIN、MiniMax Code M4 和 Antigravity 只在研发时分工。实际创作由作者与任一能读 [Narralens Skill](../../../skills/narralens/SKILL.md)、调用本机工具的单个 Agent 完成。它按需切换编导、美术、剪辑、复核视角，不启动其他 Agent，不需要 Orca 或指定模型。换终端只交接本机文件、修订和已确认选择。正式 Host 操作仍需既有 MCP、授权与可信界面。
+
+## 当前执行权
+
+[13 分工](../../process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md)优先。Antigravity 负责艺术指导、粗剪评议、补拍和封面方案。M4 承担主实现与回归。Codex MAIN 组织、审核和验收，不代签作者偏好。 ChatGPT 仅做前期研究和创作草案，Antigravity 做节奏、反应与角色，M4 实施交接和本机制作。MAIN 核作者决定、来源和回退。
+
 **V5 本轮交付 · 2026-12-21**　M4 已交声音桥，UX 已交只读评审，独立席接替复现烧烤。各服务由所属主干维护。MAIN 汇总与终验。 [证据与限制](V5_DELIVERY.md)
 
 ## 当前裁决 · 2026-12-21

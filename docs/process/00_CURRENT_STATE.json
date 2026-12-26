@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "NL-029 · 脚本驱动短片与音乐参考 · R8 歌声与独立首帧交接",
+  "current_task": "V5 · 从个人观点到成片与封面 · 单 Agent 本机候选试用可审",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。",
+  "next_gate": "交作者试用，首问意图。缺全新授权题、独立 Agent 接力、获准外部视频真实引用和新版视觉复核。图表美术退回，正式写入隔离。十二节点未签。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V5_NL029",
-  "current_work_package": "NL-029 · 脚本驱动短片",
+  "current_work_package": "V5 · 从个人观点到成片与封面",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "旧版画面整体认可。R8 发音、动态和情绪待创作者裁决。",
+  "current_review": "viewpoint-r2 大阪 73 秒、烧烤 35 秒，独立封面、第三镜换镜与静音、撤销重导已实测。新目录图影音 4 秒干净进程重导一致。保留 r1 和既有工程结论。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "NL-029 · 脚本驱动短片与音乐参考 · R8 歌声与独立首帧交接",
+  "current_work": "V5 · 从个人观点到成片与封面 · 单 Agent 本机候选试用可审",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -116,7 +116,7 @@
     "source": "docs/execution/nl-008-workflow-reuse/HUMAN_REVIEW_RECEIPT.json",
     "scope": "NL-008 首轮集中人工验收"
   },
-  "current_scope_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
+  "current_scope_approval": "保留原编号、六包与十二步。已补多轮对话、网络线索、可选反应和分账号身份。",
   "current_source_freeze": "docs/execution/nl-005-full-film-continuation/source-candidate-10.json",
   "nl006_delivery": {
     "state": "NL006_HUMAN_ACCEPTED_WITH_NOTES",
@@ -142,7 +142,7 @@
     "accepted_at_recorded": "2026-12-07T08:41:56+00:00"
   },
   "formal_current_review": "封面与交付界面模拟测试 41/41。两库副本迁移重开通过。租约与重复请求 5/5，60 秒诊断导出通过。R6 的 H5 限定结论不转签。",
-  "current_evidence": ".agents/skills/narralens-explainer/motion/README.md",
+  "current_evidence": "docs/design/narralens-creative-system/05_IMPLEMENTATION_ROADMAP.md",
   "current_documentation_gap": "旧阶段资料仅供追溯，当前计划及分工从统一入口读取。",
   "cross_worktree_reconciliation": "docs/process/18_CROSS_WORKTREE_STATUS_RECONCILIATION_20261213.md",
   "latest_nl011_review": {
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-21T21:55:49+08:00",
+  "updated_at": "2026-12-26T14:26:37+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "NL-029 · script-cat-r8/acceptance.html。C04 保留缩句稿与三段时钟。C05 本机 H3 七张独立首帧、六条 704×1248 动态，采用十处 13.6 秒。C06 Draqiva 四处同词替换，短片保留旧结尾。C11 共 55 镜，局部撤销已核。C12 等响盲听和同位审片。M4 已交检测，UX 只读建议。Navia 未联调，本机转写不代签。无授权可编辑声库，未新补唱、未证实人耳可懂度。旧基线保留。",
+  "current_turn_scope": "C02/C03 对话和研究镜号，C04 目录筛选与来源，C05/C06 封面与分段主声，C11/C12 画面区间和 OpenFilm 本地候选、同位反馈。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-21T21:55:49+08:00",
-    "reason": "NL-029 · script-cat-r8/acceptance.html。C04 保留缩句稿与三段时钟。C05 本机 H3 七张独立首帧、六条 704×1248 动态，采用十处 13.6 秒。C06 Draqiva 四处同词替换，短片保留旧结尾。C11 共 55 镜，局部撤销已核。C12 等响盲听和同位审片。M4 已交检测，UX 只读建议。Navia 未联调，本机转写不代签。无授权可编辑声库，未新补唱、未证实人耳可懂度。旧基线保留。",
-    "constraint": "正式写入受 B-NL018 隔离。本机只读参考，未核工作流不提交，不外发。",
-    "pending": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。 新解说无用途回执不采用。",
+    "checked_at": "2026-12-26T14:26:37+08:00",
+    "reason": "viewpoint-r2 大阪 73 秒、烧烤 35 秒，独立封面、第三镜换镜与静音、撤销重导已实测。新目录图影音 4 秒干净进程重导一致。保留 r1 和既有工程结论。",
+    "constraint": "只做本地候选，B-NL018 隔离，未核权仅线索，不外发。",
+    "pending": "交作者试用，首问意图。缺全新授权题、独立 Agent 接力、获准外部视频真实引用和新版视觉复核。图表美术退回，正式写入隔离。十二节点未签。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "MAIN 统筹声音、动态画面与同位审片"
+        "text": "MAIN 导演台、制作、审片复测"
       },
       {
         "name": "A",
@@ -352,41 +352,43 @@
           "C11"
         ],
         "state": "已交",
-        "text": "M4 已交解码检测，Draqiva 已交四句替换、混音与恢复。"
+        "text": "M4 来源工具，MAIN 跑过 67 项，工位额外命令待权限"
       },
       {
         "name": "UX",
         "anchors": [
+          "C03",
+          "C05",
           "C12"
         ],
-        "state": "已交",
-        "text": "Antigravity 已交盲听设计建议，未核私人素材"
+        "state": "待验",
+        "text": "Antigravity 沿用上轮建议，本轮编排未回执"
       },
       {
         "name": "独审",
         "anchors": [
           "C11"
         ],
-        "state": "未派发",
-        "text": "仅候选复测"
+        "state": "自测",
+        "text": "干净终端复现，不计独审"
       },
       {
         "name": "创作者",
         "anchors": [
           "C12"
         ],
-        "state": "待审本轮",
-        "text": "吞字与律动待审"
+        "state": "未验",
+        "text": "作者十二节点保留"
       }
     ]
   },
   "next_run": {
-    "executor": "Codex MAIN 主导架构、计划、派发、代码验收与集成。MiniMax Code M4 负责具体实现及局部验证。Antigravity 按需负责前端体验与交互设计。",
-    "goal": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。",
-    "status": "NL-029 · 脚本驱动短片与音乐参考 · R8 歌声与独立首帧交接",
-    "review": "旧版画面整体认可。R8 发音、动态和情绪待创作者裁决。",
-    "scope": "先听 12–16、31–44、70–75 秒，核同一角色与动作。若关键字仍吞字，由 Draqiva 核有授权中文歌声库或真人补唱，保留本次混音。",
-    "dispatch_note": "按本轮 13 核实工位，保护历史交付。"
+    "executor": "Codex MAIN",
+    "goal": "交作者试用，首问意图。缺全新授权题、独立 Agent 接力、获准外部视频真实引用和新版视觉复核。图表美术退回，正式写入隔离。十二节点未签。",
+    "status": "V5 · 从个人观点到成片与封面 · 单 Agent 本机候选试用可审",
+    "review": "viewpoint-r2 大阪 73 秒、烧烤 35 秒，独立封面、第三镜换镜与静音、撤销重导已实测。新目录图影音 4 秒干净进程重导一致。保留 r1 和既有工程结论。",
+    "scope": "C02/C03 对话和研究镜号，C04 目录筛选与来源，C05/C06 封面与分段主声，C11/C12 画面区间和 OpenFilm 本地候选、同位反馈。",
+    "dispatch_note": "已交 MAIN 导演台、制作、审片复测 · 已交 M4 来源工具，MAIN 跑过 67 项，工位额外命令待权限 · 待验 Antigravity 沿用上轮建议，本轮编排未回执 · 自测 干净终端复现，不计独审 · 未验 作者十二节点保留"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1093,10 +1095,9 @@
     }
   },
   "current_task_receipt": {
-    "owner": "MAIN",
-    "outcome": "研发总览全量核对与启停流程固化。保留现有候选。",
-    "evidence": "docs/design/narralens-creative-system/development-overview.html#home",
-    "validation": "浏览器 1440 / 390，29 阶段与 10 个部件入口、版本切换、回执和阻塞。已验证启动前生成与过期快照拦截。"
+    "owner": "Codex MAIN",
+    "outcome": "前期 Skill、示例及计划已更新。示例 brief 离线准备成功。未运行网页 ChatGPT 实测、正式工程导入、双站取片或虚拟角色生产。",
+    "evidence": "skills/narralens/auto-edit/chat-summary.md"
   },
   "six_chapter_receipt": {
     "owner": "MAIN",
@@ -1258,5 +1259,35 @@
     "outcome": "创作者确认六章初验通过，保留创作质量意见。八种动效仅完成独立 OpenFilm 48 秒模拟样片，Draqiva 已做静态核查，未合成。",
     "evidence": ".agents/skills/narralens-explainer/motion/README.md",
     "windows": "C:\\Users\\Administrator\\Downloads\\Narralens-Motion-1217\\审看.html"
+  },
+  "historical_m4_handoff": {
+    "owner": "MiniMax Code M4 · 临时唯一 MAIN",
+    "authorized_by": "用户 2026-12-22 明确授权自 Codex 临时接管，用户要求归还时交还",
+    "terminal": "term_3f43443d-cd0c-4a9d-a2a1-79554ce660ca",
+    "workspace": "videoWorkLine 父层，Narralens 主目录不变",
+    "head": "79f074436756c6db525836283ed4b9671952f35e",
+    "routing": "Draqiva 主干 007 回执改发本终端：发出 msg_5c3198fa17c6，收到 msg_89701e6c420d、msg_d45563eaba21",
+    "codex": "按用户指示停写，本轮未收到 Codex 并行写入",
+    "evidence": "var/main-transfer/NL-029/draqiva-007-main-verify/REPORT.md",
+    "recorded_at": "2026-12-22T21:53:29+08:00",
+    "decisions_20261223": {
+      "singing_line": "创作者决定暂时搁置，006/007 保留为基线与回退",
+      "route": "音素谱路线登记为备选优化方案，不占主线；自然翻唱路线判断与成本见 project-plan.json 的 nl029_backup_options",
+      "plan_revision": "已授权：接缝门、轮次上限 2、听感签收与技术复核分离，并修正 roadmap 与 estimate",
+      "b_nl018": "先只看解阻条件与成本，不动手",
+      "v5_a_package": "失联工位交回 Draqiva 主干自行处理",
+      "channel": "临时 MAIN 与 Draqiva 主干的 Orca 面板在 2026-12-23 08:46 恢复后均失效，通知改由跨项目调度记录传递"
+    }
+  },
+  "main_owner": "Codex MAIN",
+  "personal_trial": {
+    "entry": "var/main-transfer/NL-029/viewpoint-r2/acceptance.html",
+    "skill": "skills/narralens/SKILL.md",
+    "director": "skills/narralens/auto-edit/direct.py",
+    "scope": "C02/C03 对话和研究镜号，C04 目录筛选与来源，C05/C06 封面与分段主声，C11/C12 画面区间和 OpenFilm 本地候选、同位反馈。",
+    "verification": "viewpoint-r2 大阪 73 秒、烧烤 35 秒，独立封面、第三镜换镜与静音、撤销重导已实测。新目录图影音 4 秒干净进程重导一致。保留 r1 和既有工程结论。",
+    "pending": "交作者试用，首问意图。缺全新授权题、独立 Agent 接力、获准外部视频真实引用和新版视觉复核。图表美术退回，正式写入隔离。十二节点未签。",
+    "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
+    "previous": "var/main-transfer/NL-029/viewpoint-r1/acceptance.html"
   }
 }

@@ -1,5 +1,9 @@
 # 09 · 组件模块、阻塞落点与 Agent 实施映射
 
+## 当前实施入口
+
+C02/C03 从对话摘要到个人大纲，C04/C05 处理素材与表达，C06/C11 装配、声音、导出与封面，C12 反馈和恢复。具体入口与交付见[分日任务包](05_IMPLEMENTATION_ROADMAP.md)。 沿用现有合同及 OpenMontage 网络限制，允许手动交接或已准来源。
+
 **V5 本轮交付 · 2026-12-21**　C03/C06 见 v5_cut.py，C04 接入 city_mix.py，C05 见 motion.js，C11 见 export-candidate.ts，C12 见 v5_review.py。变更不引入正式时间线。 [证据与限制](V5_DELIVERY.md)
 
 ## 当前裁决 · 2026-12-21

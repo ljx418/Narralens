@@ -1,3 +1,10 @@
+**12 月 26 日更新**　[作者观点与首片任务](05_IMPLEMENTATION_ROADMAP.md)优先。早期方案留作对照，独立风格试验按需采用。
+**本轮执行**　viewpoint-r2 大阪 73 秒、烧烤 35 秒，独立封面、第三镜换镜与静音、撤销重导已实测。新目录图影音 4 秒干净进程重导一致。保留 r1 和既有工程结论。 C02/C03 对话和研究镜号，C04 目录筛选与来源，C05/C06 封面与分段主声，C11/C12 画面区间和 OpenFilm 本地候选、同位反馈。
+
+**2026-12-23 · 视觉评审**　图表美术已退回。[新的对照方法及复用核账](V5_ART_REVIEW.md)优先于历史试验。
+
+**2026-12-23 · 当前计划**　现有三片为工程候选。体验未签，演唱与 MV 搁置。下文按发生时的服务状态和工位追溯。 [分项计划、成本与人工步骤](V5_EXPERIENCE_REVIEW.md) · [下一轮](../../process/06_NEXT_GOAL.md)
+
 # V5 三题材本机候选 · 2026-12-21
 
 [审片室](../../../var/main-transfer/NL-029/acceptance.html) · [文件与耗时](../../../var/main-transfer/NL-029/production.html) · [末帧](../../../var/main-transfer/NL-029/atlas.html) · [操作手册](../../../skills/narralens/auto-edit/operating-manual.md)。本机私有附件不随 Git 分发。公共协调资料在 videoWorkLine/docs/cross-project/video-production/01 至 06。
