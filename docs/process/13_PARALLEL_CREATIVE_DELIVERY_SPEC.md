@@ -1,5 +1,5 @@
 # Narralens 唯一现行分工机制 · 2026-12-26
-**本轮执行**　已交 MAIN 执导、实现及工程核验 · 待授权 M4 等待权限，未参与本轮 · 已派发 Antigravity 仅排队，未获复核回执 · 暂停 跨端复现暂停 · 未验 作品集中审阅待裁决
+**本轮执行**　已交 MAIN 实施与浏览器验证 · 未参与 M4 两席仍待权限 · 已交 Antigravity 方案及页面源码两轮评审，未实操 · 暂停 跨端复现 · 未验 真实创作体验
 
 **研发与使用分开**　Codex MAIN、MiniMax Code M4 和 Antigravity 只在研发时分工。实际创作由作者与任一能读 [Narralens Skill](../../skills/narralens/SKILL.md)、调用本机工具的单个 Agent 完成。它按需切换编导、美术、剪辑、复核视角，不启动其他 Agent，不需要 Orca 或指定模型。换终端只交接本机文件、修订和已确认选择。正式 Host 操作仍需既有 MCP、授权与可信界面。
 

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' file:; img-src 'self' file:; media-src 'self' file: blob: data:"
+  />
+  <title>回看手记 · Narralens</title>
+  <style>
+    body.sharing aside,
+    body.sharing #tag,
+    body.sharing #gallery h2,
+    body.sharing #current {
+      visibility: hidden;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f4ed;
+      color: #213c38;
+      font: 15px/1.6 system-ui;
+    }
+    header,
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    header {
+      padding: 14px 3vw;
+      border-bottom: 1px solid #c9cfc6;
+      background: #fffdf6;
+    }
+    header b {
+      font: 700 24px serif;
+      margin-right: auto;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) minmax(294px, 25vw);
+      gap: 24px;
+      padding: 24px 3vw;
+    }
+    summary,
+    button,
+    select {
+      cursor: pointer;
+    }
+    button,
+    select,
+    textarea,
+    input {
+      font: inherit;
+      color: inherit;
+      max-width: 100%;
+      border-radius: 7px;
+      border: 1px solid #b7c4b9;
+      background: #fffef9;
+      padding: 7px 11px;
+    }
+    button:hover,
+    button[aria-current="true"] {
+      border-color: #16644f;
+      background: #d9e9de;
+    }
+    .solid,
+    .solid:hover {
+      background: #195647;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    small,
+    output {
+      color: #536961;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 10px 0;
+    }
+    summary {
+      font-weight: 600;
+      padding: 10px 0;
+    }
+    details {
+      border-top: 1px solid #ced6ce;
+      margin: 12px 0;
+    }
+    #rail {
+      margin: 0;
+      max-height: 85vh;
+      overflow: auto;
+    }
+    #gallery button {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 6px;
+    }
+    #gallery img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      background: #172626;
+      border-radius: 4px;
+    }
+    #stage {
+      aspect-ratio: 16/10;
+      background: #102423;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    #stage > * {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+    }
+    #stage:fullscreen {
+      aspect-ratio: auto;
+    }
+    #stage:fullscreen > * {
+      max-height: 100vh;
+    }
+    section,
+    aside {
+      min-width: 0;
+    }
+    textarea {
+      width: 100%;
+      resize: vertical;
+    }
+    article {
+      padding: 12px;
+      background: white;
+      border-radius: 9px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    article audio,
+    article video {
+      width: 100%;
+      max-height: 240px;
+    }
+    article button,
+    article select {
+      padding: 5px 7px;
+      font-size: 14px;
+    }
+    article p {
+      white-space: pre-wrap;
+    }
+    #recording {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      padding: 9px 3vw;
+      background: #762d25;
+      color: white;
+    }
+    #recording button {
+      color: #762d25;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #status {
+      display: block;
+      overflow-wrap: anywhere;
+      padding: 8px 0;
+    }
+    label {
+      display: block;
+      margin: 8px 0;
+    }
+    @media (max-width: 950px) {
+      main {
+        display: block;
+        padding: 12px;
+      }
+      #rail {
+        max-height: 36vh;
+      }
+      #gallery {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      #gallery h2 {
+        grid-column: 1/-1;
+      }
+      #gallery button {
+        padding: 4px;
+        font-size: 12px;
+      }
+      header b {
+        font-size: 20px;
+      }
+      #compose {
+        position: sticky;
+        bottom: 0;
+        background: #f6f4ed;
+        padding: 6px 0;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+      }
+      #compose {
+        order: 3;
+      }
+      #notes {
+        max-height: 35vh;
+        overflow: auto;
+      }
+      button,
+      select {
+        padding: 6px 9px;
+      }
+    }
+  </style>
+  <header>
+    <b>回看手记</b><small id="context"></small><span id="saved"></span>
+  </header>
+  <div id="recording" hidden>
+    <span id="timer"></span> <button id="pause">暂停录制</button>
+    <button id="stop">停止并保存</button>
+  </div>
+  <main>
+    <details id="rail" open>
+      <summary>事件相册</summary>
+      <div id="gallery"></div>
+    </details>
+    <section>
+      <div class="row">
+        <strong id="current"></strong><small id="at"></small>
+      </div>
+      <div id="stage">
+        <video id="clip" playsinline controls></video
+        ><img hidden id="photo" alt="当前照片" />
+      </div>
+      <div class="row">
+        <button id="prev">上一条</button
+        ><button class="solid" id="play">连续看</button
+        ><button id="next">下一条</button><button id="back">回看前 5 秒</button
+        ><button id="full">放大</button
+        ><select id="speed" aria-label="播放速度">
+          <option>1</option>
+          <option>0.5</option>
+          <option>1.5</option>
+          <option>2</option>
+        </select>
+        倍
+      </div>
+      <output id="status" role="status"
+        >想起什么就说。录音和录屏只保存在此浏览器，默认仅供理解。</output
+      >
+      <details>
+        <summary>整理事件与前后文</summary>
+        <input
+          id="tag"
+          aria-label="事件名称"
+          placeholder="给这一组起个名字"
+        /><button id="rename">重命名</button>
+        <div class="row">
+          <button id="split">从这里拆开</button
+          ><button id="merge">并入上一组</button>
+        </div>
+        <p>
+          只显示获准区间。时间相隔不超过 15
+          分钟的同一时钟素材暂归一组，时间未知单列。照片连看停留 4 秒。
+        </p>
+      </details>
+      <details>
+        <summary>录屏评论与外部录制</summary>
+        <p>
+          只选相册标签页或相册窗口。默认不录系统声。屏幕可能包含私人笔记，录制前请检查。
+        </p>
+        <label><input type="checkbox" id="mic" checked /> 同录麦克风评论</label>
+        <button id="screen">选择窗口并录屏</button>
+        <label
+          >导入本机录音或录屏
+          <input type="file" id="external" accept="audio/*,video/*"
+        /></label>
+        <small
+          >外录先保留为未对齐。回放到对应位置暂停，选好相册画面后手动关联。</small
+        >
+      </details>
+      <details>
+        <summary>接续与本机交接</summary>
+        <button id="download">备份手记</button>
+        <button id="handoff">导出选段指令</button>
+        <label
+          >恢复本册备份 <input type="file" id="restore" accept=".json"
+        /></label>
+        <small
+          >备份含私人原文及录制，仅本机使用。选段指令只含引用、时间与取舍。撤回后请替换旧交接，已导出的副本需另行删除。</small
+        >
+      </details>
+    </section>
+    <aside>
+      <div class="row">
+        <b id="round"></b><button id="another">下一轮</button
+        ><button id="undo">撤销</button><button id="redo">恢复</button>
+      </div>
+      <div id="compose">
+        <textarea
+          id="text"
+          rows="3"
+          placeholder="想起了什么？可以边看边说，也可以只写一句。"
+          aria-label="我的回忆"
+        ></textarea>
+        <div class="row">
+          <select id="target" aria-label="指向">
+            <option value="here">当前画面</option>
+            <option value="last">刚才那条</option>
+            <option value="global">画面之外</option></select
+          ><button id="add" class="solid">记下</button
+          ><button id="voice">● 录音</button>
+        </div>
+        <small id="reply"></small>
+      </div>
+      <div id="notes"></div>
+      <details>
+        <summary>停看后整理线索</summary>
+        <p id="idea"></p>
+        <small
+          >选择主线、细节或禁用只改变素材取舍。笔记和录音不会自动变成成片内容。</small
+        >
+      </details>
+    </aside>
+  </main>
+  <script src="data.js"></script>
+  <script src="album.js"></script>
+</html>

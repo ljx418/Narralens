@@ -1,5 +1,25 @@
 # 素材 Reaction 与多轮协同创作
 
+<a id="album"></a>
+## 实拍回看手记
+
+单个本机 Agent 在仓库根执行。按 operating-manual.md 核授权，新建独立 W 和 grant.json。D 是 skills/narralens/auto-edit/direct.py，NOTES 指本机最新 selection.json。命令由 Agent 代办。
+
+```bash
+D=skills/narralens/auto-edit/direct.py
+python3 "$D" album route --mode travel --section context=knowledge
+python3 "$D" folder "$W" scan
+python3 "$D" album build --work "$W" --album journal --mode travel
+# 打开 W/journal/album.html。需要生成选段时交接一次
+python3 "$D" album plan --work "$W" --album journal --notes "$NOTES" --name take1
+```
+
+travel、food、life、walk 可建相册。knowledge、talking、script、music 由对话编导直达各自入口。相邻拍摄时间只作分组提示。相册支持拆合、连播、原声、照片停留及多轮回复。只录明确选择的相册标签页或窗口，麦克风单独许可，系统声关闭。拒权时改文字或外录。回听时按记录定位，刚才可能指上一镜。外录无锚先留待核，暂停在对应画面和外录位置后手动关联。浏览器本地存储可能被清理，长录制分段备份。私人备份不能外发。仅本机按需用 reaction.py 私人备份路径 --asr 复听辅助，当前仅处理每条前 92 秒，后段手动回听。未识别、屏录、情绪线索均待核。
+
+笔记默认不选材。可点选建议或直接标记取舍。主线优先，细节随后，禁用覆盖同源选择。视频定位默认前 1.5 秒后 2.5 秒，受源窗和索引精度约束。选段指令不含原文、声音或录屏。任何改写、引用、采用录音或画面须另核对应许可。撤回后重新交接，用新名字生成。current-会话摘要.json 标出受影响方案，全部撤回也要交接，旧离线副本需单独处理。不得只读过期文件继续制作。
+
+需要核实画面提案时给 plan 加 --picture-proposal，仅对每源一个区间的视频生成裁切静音代理及 SegmentIndex、EditProposal。照片与同期声意图保留在目录候选。不得用代理代替对白核对。无明确主线则先保留笔记。以下为旧版逐条反应入口。
+
 适用于「一起看原片」「按我的语音重新剪」「保留上次决定，再改这一段」等请求。先读上级 SKILL.md。无需正式工程即可在本机准备策划与变更建议。此文件不授予 Host 新权限。
 
 ## 收件

@@ -56,6 +56,14 @@ def main():
                 or (end is not None and (start is None or end <= start))):
             parser.error(f"invalid anchor #{i}")
         entry.update(id=i, audio_status="none")
+        if row.get("revoked") or row.get("removed"):
+            notes.append(dict(id=i, audio_status="withdrawn"))
+            continue
+        for key in ("trace", "anchors", "uses", "decision"):
+            if key in row:
+                entry[key] = row[key]
+        if row.get("screen"):
+            entry["audio_status"] = "pending"
         if row["voice"]:
             entry["audio_status"] = "pending"
             if args.asr:

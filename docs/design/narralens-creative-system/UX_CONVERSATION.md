@@ -1,4 +1,5 @@
 **12 月 26 日更新**　[作者观点与首片任务](05_IMPLEMENTATION_ROADMAP.md)优先。早期方案留作对照，独立风格试验按需采用。
+**当前优先**　[按表达目的分流](03_EXPERIENCE_SPEC.md#field)。实拍默认聊天和本地相册可往返，录音、录屏均可选，知识表达无须走实拍交互。以下旧版固定多案、追问和直出不默认触发。
 
 **研发与使用分开**　Codex MAIN、MiniMax Code M4 和 Antigravity 只在研发时分工。实际创作由作者与任一能读 [Narralens Skill](../../../skills/narralens/SKILL.md)、调用本机工具的单个 Agent 完成。它按需切换编导、美术、剪辑、复核视角，不启动其他 Agent，不需要 Orca 或指定模型。换终端只交接本机文件、修订和已确认选择。正式 Host 操作仍需既有 MCP、授权与可信界面。
 

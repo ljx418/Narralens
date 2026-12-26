@@ -4,6 +4,8 @@ description: Guide multi-round footage reactions, voice or text feedback, and lo
 ---
 
 # Narralens
+
+先听委托，按[表达目的](auto-edit/conversation.md#purpose)选择编导方法。实拍可用[回看手记](auto-edit/reaction.md#album)收集见闻。观点、口播、脚本和音乐直接走各自方法。以下通用步骤按需取用。
 实拍风格续改按[范围与恢复](auto-edit/quality-direction.md#从试剪到持续风格)。先固定一个变量做短段，再按采用范围接回原片，避免把单次试剪变成账号偏好。
 
 按主题选择或混搭[个人创作风格](auto-edit/quality-direction.md#style)。先复述要保留与要改变的效果，再做同稿短段。只在作者明确指定时沿用。

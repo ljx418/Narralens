@@ -9,6 +9,8 @@
 
 作者只需告诉你要表达什么、素材和可用范围。你读当前项目的 Skill，独立完成创作，无需特定 Agent 账号、Orca 或研发工位。先判断能做什么。
 
+先按[目的分流](conversation.md#purpose)。需唤起回忆时，从下文目录授权与扫描转到[本机相册](reaction.md#album)，有足够取舍才回到选段。下文提案与出片步骤按委托取用。
+
 - 只能聊天时，按 chat-summary.md 讨论受众、立场、异议和证据，交可带走的研究包。不要向云端上传私人材料。
 - 能调用本地 shell 时，进入仓库根。先用 `python3 -B skills/narralens/auto-edit/direct.py --help`。需要本机 Python 依赖、Node/tsx、FFmpeg、OpenFilm 和 OpenMontage；重裁片还要现有 NVENC。不要要求用户编辑 JSON。没有包时按 conversation.md 直接用已授权素材试排。
 - 需要操作正式 Host 时才使用下文 MCP 预检。无权限保留本地候选和可恢复文件。任何创作指令都不能替代可信界面确认。

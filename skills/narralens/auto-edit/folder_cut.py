@@ -196,6 +196,11 @@ def propose(w,brief,topic,sections,omit=()):
 
 
 def check(w,edit):
+    if 'reaction_session' in edit:
+        key=edit['reaction_session']
+        require(re.fullmatch('[a-f0-9]{64}',key),'album identity')
+        require(read(w/('current-'+key+'.json'))['digest']==edit['reaction_digest'],
+                'superseded reaction, review the current selection')
     g,root,rows=catalog(w)
     require(edit['grant']==sha(w/'grant.json') and edit['discovery']==sha(w/'discovery.json')
             and g['account']==edit['account'],'stale selection or account')
