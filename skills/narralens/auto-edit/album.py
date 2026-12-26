@@ -38,12 +38,7 @@ def captured(path, photo):
         return None
 
 
-def identity(w):
-    return fc.sha(w/'grant.json')+fc.sha(w/'discovery.json')
-
-
-def session(w, kind, series):
-    return hashlib.sha256((identity(w)+'/'+kind+'/'+series).encode()).hexdigest()
+session = fc.album_session
 
 
 def build(w, dest, kind):

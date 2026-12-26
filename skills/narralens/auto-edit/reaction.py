@@ -4,39 +4,65 @@ import base64
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 
 
-def transcribe(uri):
+MODEL_FILES = {
+    "llama-funasr-sensevoice": "c41a53b0156f5c6c01a4390aee601831890d2fffe272d34499e1589e64c30edd",
+    "sensevoice-small-q8.gguf": "4ae45c94422de949b387e2e0fb10d7e14e4c42c69db30c3444ecc7d4b844b7c5",
+    "fsmn-vad.gguf": "1270f2559c495f4e7b6e739541151027d360761a3fda43fc147034f5719f5479",
+}
+
+
+def recording(uri):
     head, raw = uri.split(",", 1)
     formats = {"audio/webm": "matroska", "audio/ogg": "ogg", "audio/mp4": "mov"}
     if not head.startswith("data:") or not head.endswith(";base64"):
         raise ValueError("unexpected encoding")
-    fmt = formats[head[5:-7]]
-    home = Path.home() / ".navia"
-    binary = home / "v3-asr-provider-runtime-extract-v1/llama-funasr-sensevoice"
-    matches = sorted((home / "v3-asr-sensevoice-baseline").glob("*/models/funasr-sensevoice-small-q8"))
-    if not binary.is_file() or len(matches) != 1:
-        raise ValueError("local provider missing or ambiguous")
+    formats.update({"audio/wav":"wav", "audio/x-wav":"wav", "audio/mpeg":"mp3",
+                    "audio/x-m4a":"mov", "video/mp4":"mov", "video/quicktime":"mov",
+                    "video/webm":"matroska", "video/ogg":"ogg"})
+    fmt = formats[head[5:-7].split(";")[0]]
+    return fmt, base64.b64decode(raw, validate=True)
+
+
+def transcribe(uri):
+    fmt, data = recording(uri)
+    home = Path(os.environ.get("NARRALENS_SENSEVOICE_DIR",
+                               Path.home()/".local/share/videoWorkLine/models/sensevoice-q8-v1"))
+    binary = home / "llama-funasr-sensevoice"
+    for name, expected in MODEL_FILES.items():
+        path = home / name
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("local ASR unavailable")
+        with path.open("rb") as handle:
+            digest = hashlib.sha256()
+            for part in iter(lambda: handle.read(1048576), b""):
+                digest.update(part)
+        if digest.hexdigest() != expected:
+            raise ValueError("unexpected local ASR version")
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "comment.wav"
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "pipe",
-                        "-f", fmt, "-i", "pipe:0", "-t", "92", "-vn", "-ac", "1",
-                        "-ar", "16000", wav], input=base64.b64decode(raw, validate=True),
-                       check=True, timeout=45, stderr=subprocess.DEVNULL)
-        output = subprocess.check_output([binary, "-m", matches[0] / "sensevoice-small-q8.gguf",
-                                          "-a", wav, "--vad", matches[0] / "fsmn-vad.gguf",
+        source = Path(td) / "input"
+        source.write_bytes(data)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+                        "-f", fmt, "-i", source, "-vn", "-ac", "1",
+                        "-ar", "16000", wav],
+                       check=True, timeout=300, stderr=subprocess.DEVNULL)
+        output = subprocess.check_output([binary, "-m", home / "sensevoice-small-q8.gguf",
+                                          "-a", wav, "--vad", home / "fsmn-vad.gguf",
                                           "--backend", "cpu", "--srt"],
-                                         timeout=180, stderr=subprocess.DEVNULL)
+                                         timeout=1200, stderr=subprocess.DEVNULL)
     return output.decode("utf-8").strip()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
-    parser.add_argument("--asr", action="store_true", help="Use local Navia CPU only")
+    parser.add_argument("--asr", action="store_true", help="Use offline SenseVoice CPU only")
     args = parser.parse_args()
     raw = args.package.read_bytes()
     doc = json.loads(raw)

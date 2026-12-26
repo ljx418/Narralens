@@ -3,7 +3,6 @@ import argparse
 from pathlib import Path
 import subprocess
 import hashlib
-import sys
 from style_cut import BASE, SRC, OUT, read, write, build, validate
 
 def shots(topic, spec):
@@ -31,8 +30,7 @@ def preview(folder,name):
     validate(cut,read(OUT/'selection.json'))
     path=folder/name
     build(cut,path)
-    sys.path.insert(0,str(Path('../Draqiva').resolve(strict=True)))
-    from tools.narralens_instrumental.render import deliver
+    from legacy_cue import deliver
     meta,data=deliver()
     if not data or meta['sha256']!=hashlib.sha256(data).hexdigest():raise ValueError('music unavailable')
     write(path/'sound.json',dict(receipt=meta,start=8,end=35,mode='picture comparison only'))

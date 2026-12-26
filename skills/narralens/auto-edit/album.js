@@ -211,6 +211,15 @@ function add(a, text, more = {}) {
   $("reply").textContent = "";
   change(() => doc.notes.push(n));
 }
+function retire(i) {
+  heard.delete(i + 1);
+  for (const c of doc.notes)
+    if (c.derived === i + 1) {
+      c.revoked = true;
+      c.uses = [];
+      c.decision = "note";
+    }
+}
 function bind(n, a) {
   n.media = a.media;
   n.from = a.from;
@@ -230,6 +239,118 @@ function position(log, t) {
         : Math.min(m.last / 30, a.from + (a.playing ? (t - a.at) * a.rate : 0)),
   };
 }
+const cueNames = {
+  expectation: "期待或等待",
+  contrast: "可能的反差",
+  taste: "味觉",
+  memory: "回忆",
+  question: "问题",
+  emotion_hint: "情绪线索",
+};
+const actionNames = {
+  silent: "保留并静音",
+  anchor: "留作主线",
+  detail: "作为补充",
+  exclude: "禁用源片",
+};
+let heard = new Map();
+async function signature(uri) {
+  const bytes = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(uri),
+  );
+  return Array.from(new Uint8Array(bytes), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+$("speech").onchange = async (e) => {
+  try {
+    const files = await Promise.all(
+      [...e.target.files].map(async (f) => JSON.parse(await f.text())),
+    );
+    const t = files.find((x) => x.format === "narralens.transcript@1");
+    const f = files.find((x) => x.format === "narralens.feedback@1");
+    if (
+      !t ||
+      !f ||
+      t.package !== f.package ||
+      ![t, f].every(
+        (x) => x.account === album.account && x.session === album.session,
+      )
+    )
+      throw Error();
+    const next = new Map();
+    for (const r of t.records) {
+      const n = doc.notes[r.note - 1];
+      if (
+        !n ||
+        n.removed ||
+        n.revoked ||
+        (await signature(n.voice || n.screen)) !== r.sha256
+      )
+        throw Error();
+      const rows = r.segments.map((s) => {
+        const h = f.items.find(
+          (x) =>
+            x.id === s.id &&
+            x.note === r.note &&
+            x.start === s.start &&
+            x.end === s.end,
+        );
+        if (!h || !Array.isArray(h.cues)) throw Error();
+        return { s, h };
+      });
+      next.set(r.note, { rows, uri: n.voice || n.screen });
+    }
+    heard = next;
+    paint();
+    message("已载入本机识别。回听后再决定取舍，未授权任何原话入片。");
+  } catch {
+    message(
+      "请同时选择同一轮的 transcript.json 与 feedback.json，核对原录制及撤回状态。",
+    );
+  }
+  e.target.value = "";
+};
+function showSpeech(card, n, i, player) {
+  const record = heard.get(i + 1);
+  if (!record || record.uri !== (n.voice || n.screen) || n.revoked) return;
+  if (!record.rows.length) el(card, "small", "未识别到可靠文字，请回听。");
+  for (const { s, h } of record.rows) {
+    const line = el(card, "div", "");
+    el(line, "p", "待核 · " + s.text);
+    el(line, "button", (s.start / 1000).toFixed(1) + " 秒 · 回听", () => {
+      player.currentTime = s.start / 1000;
+      player.play().catch(() => message("请手动播放"));
+    });
+    const a = h.source;
+    const src = a && items.find((x) => x.id === a.media);
+    el(
+      line,
+      "small",
+      h.cues
+        .map((c) => cueNames[c])
+        .filter(Boolean)
+        .join(" · "),
+    );
+    if (!src) {
+      el(line, "small", "请核对这句话指的是哪一段。");
+      continue;
+    }
+    el(line, "button", "查看对应画面", () => jump(a));
+    if (!Object.hasOwn(actionNames, h.action)) continue;
+    el(line, "button", "采用建议 · " + actionNames[h.action], () => {
+      if (doc.notes[i] !== n || n.revoked) return;
+      reply = i + 1;
+      add(a, actionNames[h.action], {
+        decision: h.action,
+        kind: "听后取舍",
+        derived: i + 1,
+      });
+    });
+  }
+}
+
 function paint() {
   gallery();
   $("round").textContent = "第 " + doc.round + " 轮";
@@ -268,6 +389,7 @@ function paint() {
     if (n.voice || n.screen) {
       const player = el(card, n.screen ? "video" : "audio", "");
       player.controls = true;
+      showSpeech(card, n, i, player);
       player.src = n.screen || n.voice;
       player.onplay = () => {
         v.pause();
@@ -283,6 +405,7 @@ function paint() {
         const point = anchor(),
           t = player.currentTime;
         change(() => {
+          retire(i);
           bind(n, point);
           (n.anchors ??= []).push({ ...point, at: t });
         });
@@ -340,6 +463,7 @@ function paint() {
         a.value = n.text;
         el(card, "button", "保存更正", () =>
           change(() => {
+            retire(i);
             n.text = a.value;
             n.uses = [];
             n.decision = "note";
@@ -370,6 +494,7 @@ function paint() {
       }
       el(row, "button", "撤回", () => {
         change(() => {
+          retire(i);
           n.revoked = true;
           n.uses = [];
           n.decision = "note";
@@ -380,7 +505,8 @@ function paint() {
     el(row, "button", "删除", () => {
       if (confirm("从当前手记删除这条记录及录制？旧备份仍需单独清理。"))
         change(
-          () =>
+          () => (
+            retire(i),
             (doc.notes[i] = {
               removed: true,
               round: n.round,
@@ -394,7 +520,8 @@ function paint() {
               reply: null,
               decision: "note",
               uses: [],
-            }),
+            })
+          ),
           true,
         );
     });
@@ -685,6 +812,7 @@ $("restore").onchange = async (e) => {
     ) {
       for (const n of x.notes) n.uses = [];
       change(() => {
+        heard.clear();
         doc = x;
         reply = null;
       }, true);

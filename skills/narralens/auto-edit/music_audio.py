@@ -27,8 +27,7 @@ def song(folder,path,digest):
     export(folder/'openfilm/export.mp4',folder/'music.mp4',samples,dict(lead='music',start=edit['start'],duration=seconds,sha=digest,filter=filters,ambient='muted: no transcript or verified event'))
 
 def city(root,output,gap):
-    sys.path.insert(0,str(Path('../Draqiva').resolve()))
-    from tools.narralens_instrumental.render import deliver
+    from legacy_cue import deliver
     meta,data=deliver()
     movie=root/'main/openfilm/export.mp4'
     seconds=sum(s['frames'] for s in read(root/'main/edit.json')['shots'])/30

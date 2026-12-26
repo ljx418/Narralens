@@ -1,10 +1,10 @@
 """Optional local comparison only. Consume the verified Draqiva bytes, not a mutable path."""
-import hashlib, json, subprocess, sys, time
+import hashlib, json, subprocess, time
 from pathlib import Path
 from v5_cut import REVIEW
 
 def mix(flow=None):
-    from tools.narralens_instrumental.render import deliver
+    from legacy_cue import deliver
     start=time.monotonic()
     receipt,data=deliver()
     if not data or hashlib.sha256(data).hexdigest()!=receipt['sha256']:
@@ -26,7 +26,6 @@ def mix(flow=None):
                     '-movflags','+faststart',str(target)],input=data,check=True)
     target.with_suffix('.json').write_text(json.dumps(dict(receipt=receipt,filter=graph,seconds=time.monotonic()-start)))
 if __name__=='__main__':
-    sys.path.insert(0,str(Path('../Draqiva').resolve(strict=True)))
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--flow',type=Path)

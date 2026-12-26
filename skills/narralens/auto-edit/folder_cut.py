@@ -30,11 +30,27 @@ def require(ok, why):
         raise ValueError(why)
 
 
+def album_session(w, mode, series):
+    identity = sha(w/'grant.json') + sha(w/'discovery.json')
+    return hashlib.sha256((identity+'/'+mode+'/'+series).encode()).hexdigest()
+
+
 def grant(w):
     g = read(w/'grant.json')
     require(g.get('scope') == 'local-preview' and g.get('evidence','').strip()
             and re.fullmatch('[a-z][a-z0-9_]{0,39}',g['account'])
             and type(g['audio']) is bool, 'scope, account, audio or evidence')
+    if 'reaction_parent' in g:
+        link=g['reaction_parent']
+        parent=w.parent.parent
+        key=link['session']
+        require(re.fullmatch('[a-f0-9]{64}',key) and re.fullmatch('[a-z0-9_-]+',link['series']),
+                'bad parent')
+        series=link['series']
+        mode=read(parent/series/'album.json')['route']['default']['mode']
+        require(album_session(parent,mode,series)==key and sha(w.parent/'receipt.json')==g['evidence']
+                and read(parent/('voice-'+key+'.json'))['digest']==link['digest'],
+                'recording approval expired')
     root = Path(g['root']).resolve(strict=True)
     require(root.is_dir() and not w.is_relative_to(root), 'use a separate source directory')
     return g,root
@@ -74,11 +90,15 @@ def scan(w):
     key=sha(w/'grant.json')+(sha(w/'prior.json') if (w/"prior.json").exists() else '')
     saved=old.get('items',{}) if old.get('key')==key else {}
     rows={};hits=0
+    if 'reaction_parent' in g:
+        approved={i['file']:i['sha256'] for i in read(w.parent/'receipt.json')['origins']}
     for path in sorted(root.rglob('*')):
         ext=path.suffix.lower()
         if ext not in VIDEO|PHOTO|AUDIO or path.is_symlink() or not path.resolve().is_relative_to(root) or not path.is_file():
             continue
         rel=str(path.relative_to(root))
+        if 'reaction_parent' in g:
+            require(approved.get(rel)==sha(path),'unapproved recording')
         ref=hashlib.sha256(rel.encode()).hexdigest()[:20]
         stamp=[path.stat().st_size,path.stat().st_mtime_ns]
         if saved.get(ref,{}).get('stamp')==stamp:
@@ -195,6 +215,19 @@ def propose(w,brief,topic,sections,omit=()):
                 discovery=sha(w/'discovery.json'),intent=brief,shots=shots)
 
 
+def recording_track(w,track):
+    name=track['recording']
+    require(re.fullmatch('[a-z0-9_-]+',name),'recording folder')
+    folder=(w/name/'candidate').resolve(strict=True)
+    require(folder.parent.parent==w.resolve(),'foreign recording')
+    g,root,rows=catalog(folder)
+    require(g.get('reaction_parent') and g['account']==grant(w)[0]['account']
+            and g['audio'] and grant(w)[0]['audio'],'voice approval')
+    row=rows[track['ref']]
+    require(row['kind']=='audio' and not row.get('mute') and row['status']=='keep','inactive voice')
+    return g,root,rows
+
+
 def check(w,edit):
     if 'reaction_session' in edit:
         key=edit['reaction_session']
@@ -205,6 +238,8 @@ def check(w,edit):
     require(edit['grant']==sha(w/'grant.json') and edit['discovery']==sha(w/'discovery.json')
             and g['account']==edit['account'],'stale selection or account')
     require(re.fullmatch('[a-z][a-z0-9_]{0,39}',edit['collection']) and edit['shots'],'collection or empty')
+    if 'recording' in edit.get('soundtrack',{}):
+        recording_track(w,edit['soundtrack'])
     used={};paths={}
     for s in edit['shots']:
         ref=s['ref'];r=rows[ref];first=s['offset'];n=s['frames']
@@ -380,8 +415,8 @@ def query(w,terms):
 
 def local_audio(w,edit,source,destination):
     from lead_mix import mix
-    g,root,rows=catalog(w)
     track=edit['soundtrack']
+    g,root,rows=recording_track(w,track) if 'recording' in track else catalog(w)
     row=rows[track['ref']]
     require(g['audio'] and row['kind']=='audio' and not row.get('mute'),'audio permission')
     path=(root/row['rel']).resolve(strict=True)
@@ -395,7 +430,16 @@ def local_audio(w,edit,source,destination):
         return np.frombuffer(data,dtype='<f4').reshape(-1,2)[:total*1600]
     bed=pcm(path,track['offset'])
     require(len(bed)==total*1600,'short track')
-    result,report=mix(pcm(source,0),bed,track['segments'])
+    voice='recording' in track or 'reaction_parent' in g
+    segments=track['segments']
+    if voice:
+        # Historical two-slot mixes called the secondary input music.
+        require(all(s['lead'] in ('voice','real','music') for s in segments),'choose voice or real')
+        segments=[dict(s,lead='music' if s['lead']=='voice' else s['lead']) for s in segments]
+    result,report=mix(pcm(source,0),bed,segments)
+    if voice:
+        report['roles']={'music':'authorized reaction voice','real':'location'}
+        report['requested']=track['segments']
     sp.run(['ffmpeg','-v','error','-n','-i',source,'-f','f32le','-ar','48000','-ac','2','-i','pipe:0',
             '-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',destination],
            input=(result*.87).astype('<f4').tobytes(),check=True)

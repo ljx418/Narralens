@@ -87,6 +87,9 @@ def review(folder, left, right):
 
 
 def main():
+    if sys.argv[1:2]==['voice']:
+        import voice_review
+        return voice_review.command(CANDIDATES,sys.argv[2:])
     if sys.argv[1:2]==['album']:
         from album import command
         return command(CANDIDATES,sys.argv[2:])

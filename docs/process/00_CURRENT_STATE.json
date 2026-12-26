@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V5 · 按表达目的选择创作管线 · 回看手记已交脱敏工程验证",
+  "current_task": "V5 · 本机语音理解与共创采纳 · 工程验证交付",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "下次先用非私人材料核 Windows 真机选窗、长录恢复和口述回指。无可靠转写留待核。真实作品等作者发起，旧片、跨席复现与十二节点保持暂停。",
+  "next_gate": "下一轮按作者实际委托启动美食、吃播、旅行或观点创作。记录每条管线首个中断与绕行成本，完成一轮真实创作后按影响补 V5。十二节点、旧片复验及演唱继续暂停。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -76,9 +76,9 @@
   "open_source_visual_plan": "docs/execution/nl-004-open-source-plan/PLAN.md",
   "open_source_audit": "docs/execution/nl-004-open-source-plan/upstream-lock.json",
   "current_stage": "V5_NL029",
-  "current_work_package": "V5 · 按表达目的选择创作管线",
+  "current_work_package": "V5 · 本机语音理解与共创采纳",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "album-r1 已交。模拟设备连录跨片回指、外录手动关联、同源换主线保留细节及恢复通过。画面提案仅静音代理，语义与真人体验未验。",
+  "current_review": "共享只读权重，Narralens 自带适配。断网并隐藏同级项目后合成语音三段识别、听后选段、录屏分轨及评论入片通过。语义限规则，真人未验。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V5 · 按表达目的选择创作管线 · 回看手记已交脱敏工程验证",
+  "current_work": "V5 · 本机语音理解与共创采纳 · 工程验证交付",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-27T00:38:01+08:00",
+  "updated_at": "2026-12-27T01:05:42+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "C02 多轮意见与用途，C04 事件相册，C03 按委托选叙事，C05–06 图解和声音按需，C11–12 画面提案、撤回与恢复。",
+  "current_turn_scope": "C02 语义线索与反馈，C04 相册授权，C03 提案，C06 口述音轨，C11–12 来源与撤销。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-27T00:38:01+08:00",
-    "reason": "album-r1 已交。模拟设备连录跨片回指、外录手动关联、同源换主线保留细节及恢复通过。画面提案仅静音代理，语义与真人体验未验。",
+    "checked_at": "2026-12-27T01:05:42+08:00",
+    "reason": "共享只读权重，Narralens 自带适配。断网并隐藏同级项目后合成语音三段识别、听后选段、录屏分轨及评论入片通过。语义限规则，真人未验。",
     "constraint": "只做本地候选，B-NL018 隔离，未核权仅线索，不外发。",
-    "pending": "下次先用非私人材料核 Windows 真机选窗、长录恢复和口述回指。无可靠转写留待核。真实作品等作者发起，旧片、跨席复现与十二节点保持暂停。",
+    "pending": "下一轮按作者实际委托启动美食、吃播、旅行或观点创作。记录每条管线首个中断与绕行成本，完成一轮真实创作后按影响补 V5。十二节点、旧片复验及演唱继续暂停。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "MAIN 实施与浏览器验证"
+        "text": "MAIN 管线核对及验证"
       },
       {
         "name": "A",
@@ -352,7 +352,7 @@
           "C11"
         ],
         "state": "未参与",
-        "text": "M4 两席仍待权限"
+        "text": "M4 无新回执"
       },
       {
         "name": "UX",
@@ -361,8 +361,8 @@
           "C05",
           "C12"
         ],
-        "state": "已交",
-        "text": "Antigravity 方案及页面源码两轮评审，未实操"
+        "state": "未参与",
+        "text": "沿用相册设计"
       },
       {
         "name": "独审",
@@ -384,11 +384,11 @@
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "下次先用非私人材料核 Windows 真机选窗、长录恢复和口述回指。无可靠转写留待核。真实作品等作者发起，旧片、跨席复现与十二节点保持暂停。",
-    "status": "V5 · 按表达目的选择创作管线 · 回看手记已交脱敏工程验证",
-    "review": "album-r1 已交。模拟设备连录跨片回指、外录手动关联、同源换主线保留细节及恢复通过。画面提案仅静音代理，语义与真人体验未验。",
-    "scope": "C02 多轮意见与用途，C04 事件相册，C03 按委托选叙事，C05–06 图解和声音按需，C11–12 画面提案、撤回与恢复。",
-    "dispatch_note": "已交 MAIN 实施与浏览器验证 · 未参与 M4 两席仍待权限 · 已交 Antigravity 方案及页面源码两轮评审，未实操 · 暂停 跨端复现 · 未验 真实创作体验"
+    "goal": "下一轮按作者实际委托启动美食、吃播、旅行或观点创作。记录每条管线首个中断与绕行成本，完成一轮真实创作后按影响补 V5。十二节点、旧片复验及演唱继续暂停。",
+    "status": "V5 · 本机语音理解与共创采纳 · 工程验证交付",
+    "review": "共享只读权重，Narralens 自带适配。断网并隐藏同级项目后合成语音三段识别、听后选段、录屏分轨及评论入片通过。语义限规则，真人未验。",
+    "scope": "C02 语义线索与反馈，C04 相册授权，C03 提案，C06 口述音轨，C11–12 来源与撤销。",
+    "dispatch_note": "已交 MAIN 管线核对及验证 · 未参与 M4 无新回执 · 未参与 沿用相册设计 · 暂停 跨端复现 · 未验 真实创作体验"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1281,14 +1281,14 @@
   },
   "main_owner": "Codex MAIN",
   "personal_trial": {
-    "entry": "var/main-transfer/NL-029/album-r1/acceptance.html",
+    "entry": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "skill": "skills/narralens/SKILL.md",
     "director": "skills/narralens/auto-edit/direct.py",
-    "scope": "C02 多轮意见与用途，C04 事件相册，C03 按委托选叙事，C05–06 图解和声音按需，C11–12 画面提案、撤回与恢复。",
-    "verification": "album-r1 已交。模拟设备连录跨片回指、外录手动关联、同源换主线保留细节及恢复通过。画面提案仅静音代理，语义与真人体验未验。",
-    "pending": "下次先用非私人材料核 Windows 真机选窗、长录恢复和口述回指。无可靠转写留待核。真实作品等作者发起，旧片、跨席复现与十二节点保持暂停。",
+    "scope": "C02 语义线索与反馈，C04 相册授权，C03 提案，C06 口述音轨，C11–12 来源与撤销。",
+    "verification": "共享只读权重，Narralens 自带适配。断网并隐藏同级项目后合成语音三段识别、听后选段、录屏分轨及评论入片通过。语义限规则，真人未验。",
+    "pending": "下一轮按作者实际委托启动美食、吃播、旅行或观点创作。记录每条管线首个中断与绕行成本，完成一轮真实创作后按影响补 V5。十二节点、旧片复验及演唱继续暂停。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
-    "previous": "var/main-transfer/NL-029/style-evolution-r1/acceptance.html",
+    "previous": "var/main-transfer/NL-029/album-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
   }
 }
