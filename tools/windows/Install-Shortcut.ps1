@@ -23,6 +23,6 @@ $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = Join-Path $repo 'Narralens.cmd'
 $shortcut.WorkingDirectory = $repo
 $shortcut.IconLocation = "$iconPath,0"
-$shortcut.Description = 'Narralens - Start M5 local experience and warm services'
+$shortcut.Description = 'Narralens - Open local creative studio'
 $shortcut.Save()
 Write-Host "Created: $shortcutPath"

@@ -1,0 +1,324 @@
+"""One local window over existing candidate files. No formal project writes."""
+import argparse
+import json
+import math
+import mimetypes
+import re
+import sys
+import secrets
+import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from album import session, refresh, propose
+from voice_review import analyse, verify
+import folder_cut as fc
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2] / 'var/main-transfer/NL-029'
+HOME = ROOT/'studio'
+LOCK = threading.RLock()
+ASR = threading.Lock()
+
+
+def project(key):
+    fc.require(re.fullmatch('[a-f0-9]{12}',key),'project')
+    p = HOME/key
+    fc.require(not p.is_symlink() and (p/'project.json').is_file(),'project')
+    return p
+
+
+def local(name):
+    path = (ROOT/name).resolve(strict=True)
+    fc.require(path.is_relative_to(ROOT) and not path.is_relative_to(HOME),'candidate path')
+    return path
+
+
+def info(p):
+    data = fc.read(p/'project.json')
+    films = data.pop('versions',[])
+    data['films'] = [dict(title=x['title'],url=f"film/{p.name}/{i}") for i,x in enumerate(films)]
+    data['album'] = bool(data.pop('book',None))
+    return data
+
+
+def book(p):
+    path = local(fc.read(p/'project.json')['book'])
+    a = fc.read(path/'album.json')
+    w = path.parent
+    g,_,_=fc.catalog(w)
+    fc.require(a['series']==path.name and a['account']==g['account'] and
+               session(w,a['route']['default']['mode'],path.name)==a['session'],'rescan')
+    return path,a
+
+
+def register(key,folder,movie,title):
+    p=project(key)
+    data=fc.read(p/'project.json')
+    if folder:
+        path=local(folder.resolve())
+        a=fc.read(path/'album.json')
+        verify(path.parent,path.name,dict(a,format='narralens.reaction@1'))
+        fc.require(not data.get('book') and a['route']['default']['mode']==data['mode'],'different album or mode')
+        data['book']=str(path.relative_to(ROOT))
+    if movie:
+        path=local(movie.resolve())
+        fc.require(path.suffix.lower()=='.mp4' and title and path.stat().st_size,'movie')
+        data.setdefault('versions',[]).append(dict(title=title,path=str(path.relative_to(ROOT)),sha=fc.sha(path)))
+    fc.write(p/'project.json',data)
+
+
+def save_notes(p,doc):
+    path,a=book(p)
+    w=path.parent
+    verify(w,path.name,doc)
+    fc.require(isinstance(doc['notes'],list) and type(doc['round']) is int,'notes')
+    f=p/'notes.json'
+    if f.exists():
+        old=fc.read(f)['notes']
+        if any(n.get('revoked') or n.get('removed') or not set(n.get('uses',[])).issuperset(
+                old[i].get('uses',[]) if i<len(old) else []) for i,n in enumerate(doc['notes'])) or len(old)>len(doc['notes']):
+            pointer=w/('voice-'+doc['session']+'.json')
+            if pointer.exists():
+                prior=fc.read(pointer)
+                fc.write(pointer,dict(digest='withdrawn',superseded=list(set(prior.get('superseded',[])+[prior['digest']]))))
+            (p/'speech.json').unlink(missing_ok=True)
+            for r in p.glob('speech-*'):
+                if re.fullmatch('speech-[a-f0-9]{12}',r.name) and not r.is_symlink():
+                    for file in ['transcript.json','feedback.json']:(r/file).unlink(missing_ok=True)
+    fc.write(p/'notes-next.json',doc)
+    (p/'notes-next.json').replace(f)
+    state=refresh(w,a,doc)
+    # Only the decision and source handle leave the private note file.
+    try:
+        chosen=propose(w,a,doc)
+        chosen.update(state)
+    except (ValueError, KeyError, TypeError):
+        chosen=dict(state="awaiting_selection",**state)
+    fc.write(p/'selection.json',chosen)
+    return dict(saved=True)
+
+
+def speech(p,retry=False):
+    path,a=book(p)
+    with ASR:
+        with LOCK:
+            # A different local candidate directory for each analysis. No stage is published until complete.
+            rev=p/('speech-'+secrets.token_hex(6))
+            digest=fc.sha(p/'notes.json')
+            cached=speech_data(p)
+            if cached and not retry:return cached
+        result=analyse(path.parent,path.name,p/'notes.json',rev)
+        with LOCK:
+            fc.require(fc.sha(p/'notes.json')==digest,'notes changed')
+            fc.write(p/'speech.json',dict(digest=digest,folder=rev.name))
+            return speech_data(p)
+
+
+def speech_data(p):
+    if not (p/'speech.json').exists():return []
+    status=fc.read(p/'speech.json')
+    fc.require(re.fullmatch('speech-[0-9a-f]{12}',status['folder']),'revision')
+    if status['digest']!=fc.sha(p/'notes.json'):
+        # Reuse unchanged recordings when only written notes/decisions have changed.
+        import hashlib
+        current=fc.read(p/'notes.json')['notes']
+        before=fc.read(p/status['folder']/'transcript.json')['records']
+        if [(n['note'],n['sha256']) for n in before] != [
+            (i, hashlib.sha256((n.get('voice') or n.get('screen')).encode()).hexdigest())
+            for i,n in enumerate(current,1) if not n.get('revoked') and not n.get('removed')
+            and (n.get('voice') or n.get('screen'))]:return []
+    return [fc.read(p/status['folder']/file) for file in ('transcript.json','feedback.json')]
+
+
+def choose_folder():
+    # Native dialog only. No client-supplied filesystem paths or PowerShell code.
+    code = """Add-Type -AssemblyName System.Windows.Forms
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$d=New-Object Windows.Forms.FolderBrowserDialog
+$d.Description='Narralens - Select local footage for this project'
+$d.ShowNewFolderButton=$false
+if ($d.ShowDialog() -eq 'OK') { [Console]::WriteLine($d.SelectedPath) }
+$d.Dispose()"""
+    value=subprocess.check_output(['powershell.exe','-NoProfile','-STA','-Command',code],
+                                  timeout=300).decode('utf8').strip()
+    if not value:return None
+    fc.require(re.match(r'^[a-zA-Z]:\\.+',value),'local folder only')
+    return Path(subprocess.check_output(['wslpath','-u',value],text=True).strip()).resolve(strict=True)
+
+
+def attach(key,sound):
+    import album
+    p=project(key)
+    data=info(p)
+    fc.require(not data['album'] and data['mode'] in album.FIELD and type(sound) is bool,'already attached')
+    source=choose_folder()
+    if not source:return dict(cancelled=True)
+    fc.require(source.is_dir() and not source.is_relative_to(HOME) and not HOME.is_relative_to(source),
+               'use an independent source directory')
+    w=ROOT/('footage-'+key+'-'+secrets.token_hex(3))
+    w.mkdir()
+    fc.write(w/'grant.json',dict(scope='local-preview',account='local_'+key,root=str(source),
+                                audio=sound,evidence='local studio folder selection'))
+    with ASR:
+        subprocess.run([sys.executable,'-B',HERE/'direct.py','folder',w,'scan'],cwd=HERE.parents[2],
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+        album.build(w,w/'album',data['mode'])
+    with LOCK:register(key,w/'album',None,None)
+    return info(p)
+
+
+def action(name,x):
+    if name=='create':
+        title=x['title'].strip()
+        fc.require(0<len(title)<=120 and x['mode'] in ['food','travel','life','walk','knowledge'],'creation')
+        p=HOME/secrets.token_hex(6)
+        p.mkdir()
+        fc.write(p/'project.json',dict(id=p.name,title=title,brief=str(x.get('brief','')),mode=x['mode'],comments=[],position=0))
+        fc.write(HOME/'recent.json',dict(last=p.name))
+        return info(p)
+    p=project(x['id'])
+    data=fc.read(p/'project.json')
+    if name=='pick':
+        fc.write(HOME/'recent.json',dict(last=p.name))
+    elif name=='brief':
+        data['brief']=str(x['brief'])
+        fc.write(p/'project.json',data)
+    elif name=='comment':
+        fc.require(x['film'] in [v['url'] for v in info(p)['films']] and
+                   math.isfinite(x['at']) and x['at']>=0 and x['text'].strip(),'comment')
+        data['comments'].append(dict(film=x['film'],at=x['at'],text=x['text']))
+        data['position']=x['at']
+        fc.write(p/'project.json',data)
+    else:raise ValueError()
+    return info(p)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args): pass
+
+    def send(self,body,mime='application/json',status=200,extra=None):
+        self.send_response(status)
+        self.send_header('Content-Type',mime)
+        self.send_header('Content-Length',str(len(body)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Content-Security-Policy',"default-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data:")
+        for k,v in (extra or {}).items(): self.send_header(k,v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def file(self,path):
+        size=path.stat().st_size
+        r=self.headers.get('Range')
+        parts=re.fullmatch(r'bytes=(\d+)-(\d*)',r or '')
+        start=int(parts[1]) if parts else 0
+        end=min(size,int(parts[2])+1) if parts and parts[2] else size
+        if not 0<=start<end:return self.send(b'',status=416)
+        with path.open('rb') as f:
+            self.send_response(206 if parts else 200)
+            self.send_header('Content-Type',mimetypes.guess_type(path)[0] or 'application/octet-stream')
+            self.send_header('Accept-Ranges','bytes')
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length',str(end-start))
+            if parts:self.send_header('Content-Range',f'bytes {start}-{end-1}/{size}')
+            self.end_headers()
+            f.seek(start)
+            while start<end:
+                chunk=f.read(min(262144,end-start))
+                if not chunk:break
+                self.wfile.write(chunk)
+                start+=len(chunk)
+
+    def handle_request(self):
+        prefix=self.server.prefix
+        uri=urlsplit(self.path).path
+        host='127.0.0.1:'+str(self.server.server_port)
+        if self.headers.get('Host')!=host or not uri.startswith(prefix):
+            return self.send(b'{}',status=404)
+        route=uri[len(prefix):]
+        post=self.command=='POST'
+        if post:
+            fc.require(self.headers.get('Origin')=='http://'+host and
+                       self.headers.get_content_type()=='application/json','origin')
+            length=int(self.headers['Content-Length'])
+            fc.require(0<length<=256*1024*1024,'body')
+            x=json.loads(self.rfile.read(length))
+        if route=='attach' and post:
+            result=attach(x['id'],x['sound'])
+        elif route.startswith('album/') and route.endswith('/listen') and post:
+            result=speech(project(route.split('/')[1]),x.get('retry') is True)
+        elif not post and route.startswith('film/'):
+            _,key,index=route.split('/')
+            item=fc.read(project(key)/'project.json')['versions'][int(index)]
+            path=local(item['path'])
+            fc.require(fc.sha(path)==item['sha'],'changed movie')
+            return self.file(path)
+        else:
+            media=None
+            with LOCK:
+                if not route and not post:return self.send((HERE/'studio.html').read_bytes(),'text/html; charset=utf-8')
+                if route=='state' and not post:
+                    result=dict(projects=[info(project(p.parent.name)) for p in HOME.glob('*/project.json')],
+                                last=fc.read(HOME/'recent.json')['last'] if (HOME/'recent.json').exists() else '')
+                elif route.startswith('album/'):
+                    _,key,name=route.split('/')
+                    p=project(key)
+                    path,a=book(p)
+                    if post:
+                        fc.require(name=='notes','notes')
+                        result=save_notes(p,x)
+                    elif name=='data.js':
+                        obj=json.dumps(a,ensure_ascii=True)
+                        return self.send(('const album='+obj+';window.studio=true;').encode(),'application/javascript')
+                    elif name in ('album.js','album.html'):
+                        return self.send((HERE/name).read_bytes(),('application/javascript' if name.endswith('js') else 'text/html')+'; charset=utf-8')
+                    elif name=='notes':
+                        result=dict(doc=fc.read(p/'notes.json') if (p/'notes.json').exists() else None,files=speech_data(p))
+                    else:
+                        fc.require(re.fullmatch('[0-9a-f]+-[0-9]+[.](mp4|jpg)',name) and
+                                   any(name in (m['url'],m['poster']) for m in a['media']) and not (path/name).is_symlink(),'media')
+                        media=path/name
+                elif post:result=action(route,x)
+                else:raise ValueError()
+            if media:return self.file(media)
+        self.send(json.dumps(result).encode())
+
+    def do_GET(self):
+        try:self.handle_request()
+        except (BrokenPipeError,ConnectionResetError):pass
+        except Exception:self.send(b'{"error":"unavailable"}',status=400)
+    do_POST=do_GET
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--bind')
+    parser.add_argument('--album',type=Path)
+    parser.add_argument('--movie',type=Path)
+    parser.add_argument('--title')
+    parser.add_argument('--check',action='store_true')
+    parser.add_argument('--browser',action='store_true')
+    args=parser.parse_args()
+    HOME.mkdir(exist_ok=True,parents=True)
+    if args.check:
+        assert (HERE/'studio.html').is_file()
+        print('Narralens studio ready')
+        return
+    if args.bind:
+        register(args.bind,args.album,args.movie,args.title)
+        return
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    server.prefix='/'+secrets.token_urlsafe(32)+'/'
+    url=f'http://127.0.0.1:{server.server_port}'+server.prefix
+    if args.browser:
+        subprocess.run(['powershell.exe','-NoProfile','-Command',f"Start-Process '{url}'"],check=True)
+        print('Narralens · Local studio. Keep this window open.',flush=True)
+    else:print(url,flush=True)
+    server.serve_forever()
+
+
+if __name__=='__main__':main()

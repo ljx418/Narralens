@@ -35,6 +35,7 @@ function message(s) {
   $("status").textContent = s;
 }
 function save() {
+  if(window.studio)return storeStudio();
   if (!db) {
     $("saved").textContent = "临时会话 · 请备份";
     return;
@@ -268,6 +269,12 @@ $("speech").onchange = async (e) => {
     const files = await Promise.all(
       [...e.target.files].map(async (f) => JSON.parse(await f.text())),
     );
+    await importSpeech(files);
+  }catch{message('无法读取识别结果。')}
+  e.target.value="";
+};
+async function importSpeech(files){
+  try{
     const t = files.find((x) => x.format === "narralens.transcript@1");
     const f = files.find((x) => x.format === "narralens.feedback@1");
     if (
@@ -310,8 +317,7 @@ $("speech").onchange = async (e) => {
       "请同时选择同一轮的 transcript.json 与 feedback.json，核对原录制及撤回状态。",
     );
   }
-  e.target.value = "";
-};
+}
 function showSpeech(card, n, i, player) {
   const record = heard.get(i + 1);
   if (!record || record.uri !== (n.voice || n.screen) || n.revoked) return;
@@ -867,4 +873,58 @@ window.onbeforeunload = (e) => {
     e.returnValue = "";
   }
 };
-init();
+let syncQueue=Promise.resolve();
+async function localCall(name,data){
+ const r=await fetch(name,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+ if(!r.ok)throw Error('local');
+ return r.json();
+}
+function storeStudio(){
+ const version=++revision;
+ const snapshot=structuredClone(doc);
+ snapshot.cursor=anchor();
+ const digest=snapshot.notes.map(n=>[n.voice||n.screen,n.revoked,n.removed]);
+ $("saved").textContent="正在保存…";
+ syncQueue=syncQueue.catch(()=>{}).then(async()=>{
+  await localCall('notes',snapshot);
+  if(version===revision)$('saved').textContent='已保存到本机';
+ }).catch(()=>{$('saved').textContent='保存失败，请备份';});
+ const pending=digest.some(([u,revoked,removed],i)=>u&&!revoked&&!removed&&heard.get(i+1)?.uri!==u);
+ if(pending) syncQueue.then(()=>{if(version===revision)listenStudio(version);});
+}
+async function listenStudio(version,retry=false){
+ message('正在本机识别，仍可继续回看。');
+ try{
+  const files=await localCall('listen',{retry});
+  if(version!==revision)return;
+  await importSpeech(files);
+  if(!files[0].records.some(r=>r.segments.length))message('未识别到可核对的话。原录音已保留，可重试或改写文字。');
+ }catch{if(version===revision)message('识别暂不可用，请回听或稍后重试。');}
+}
+async function restoreStudio(){
+ $('context').parentElement.querySelector('b').hidden=true;
+ $('speech').closest('details').querySelector('summary').textContent='高级 · 备份与恢复';
+ $('speech').parentElement.hidden=true;
+ $('handoff').hidden=true;
+ const button=el($('voice').parentElement,'button','重试识别',()=>listenStudio(revision,true));
+ button.id='retrySpeech';
+ try{
+  const x=await localCall('notes');
+  if(x.doc)doc=x.doc;
+  boot();
+  if(doc.cursor)jump(doc.cursor);
+  $('saved').textContent='本机自动保存';
+  if(x.files?.length)await importSpeech(x.files);
+  else if(doc.notes.some(n=>!n.removed&&!n.revoked&&(n.voice||n.screen)))listenStudio(revision);
+ }catch{message('无法打开已存手记，请刷新后重试。');}
+}
+
+if(window.studio)restoreStudio();else init();
+
+if (window.studio) {
+  window.recordingActive = () => busy;
+  window.studioPause = () => {
+    continuous = false;
+    document.querySelectorAll("video,audio").forEach(x => x.pause());
+  };
+}

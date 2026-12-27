@@ -1,5 +1,14 @@
 # Narralens · 跨终端自动剪辑操作规约（NL-020）
 
+<a id="studio"></a>
+## 工作台接续
+
+Windows 桌面 Narralens 启动仓库根 `Narralens.cmd`，打开仅本机可访问的随机会话。用同一个页面继续上次或新建。实拍选择本机目录，现场声另选。观点直接保存构思。候选只用于本机，正式工程授权流程不变。
+
+本机 Agent 收到 12 位十六进制作品编号后，在 `var/main-transfer/NL-029/studio/<编号>/project.json` 读取 mode、brief、comments、versions。book 相对 NL-029，指向相册，其父目录含授权和发现记录。相册手记 notes.json 和 speech.json 指向的识别结果仅限本机理解。采用须另核用途、摘要和撤回状态。selection.json 是手记派生的选段建议，awaiting_selection 时先处理意见。按下文既有候选流程制作，按版本与秒定位反馈，保留旧片。
+
+验证后由 Agent 在仓库根运行 `python3 skills/narralens/auto-edit/studio.py --bind <编号> --movie <NL-029内实际MP4路径> --title 第一版`，每次登记使用独立文件。回到原作品刷新看片。兼容接入现成同题材相册可用 `--bind <编号> --album <相册目录>`，仅限该作品独占的工作副本。禁止直接挂历史证据目录。
+
 从 [主 Skill](../SKILL.md) 进入。日常创作仅需一个能读取文件、调用本机命令的 Agent。下文五步与 MCP 限定针对正式 Host。离线候选走下节。
 本规约把「原料目录 + 一句目标」映射到**已发现的** Host 能力，固定五步：预检 → 执行 → 恢复 → 局改 → 交付。
 本规约只描述操作与判定，不替代 Host 校验：Host 会重查你发的一切，过期基线一律被拒。

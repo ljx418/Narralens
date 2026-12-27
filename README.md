@@ -1,6 +1,6 @@
 # Narralens · 叙镜
 
-将聊天 AI 返回的结构化内容转成可修改、可重开的旁白视频。个人 V1 已有意见通过，V2 功能初验仍在准备。
+日常创作双击 Windows 桌面 **Narralens**。同一个本机网页里继续作品、回看实拍、写构思、看片和记录修订。保留启动窗口，结束时关闭它。网页只连接本机，剪辑由你使用的本机 Agent 接续。
 
 ## 工作目录
 
@@ -12,6 +12,6 @@ pnpm install --frozen-lockfile
 bash tools/launch-experience.sh --check
 ```
 
-Windows 个人入口为 `Narralens-Personal-V1.cmd`。固定上游版本见 Git 子模块。原生工程读取还需本机的 `var/native-hydration-r2` 构建与清单。已有素材、交付物和私有证据需单独恢复，克隆源码不会下载这些文件。
+默认启动脚本 `Narralens.cmd` 使用 WSL Ubuntu-24.04。既有工程兼容启动参数为 `--host`（Personal V1）和 `--m5`。固定上游版本见 Git 子模块。原生工程读取还需本机的 `var/native-hydration-r2` 构建与清单。已有素材、交付物和私有证据需单独恢复，克隆源码不会下载这些文件。
 
 [开发总览](docs/design/narralens-creative-system/development-overview.html) · [现行计划](docs/process/project-plan.json) · [分工](docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md) · [恢复步骤](docs/process/06_NEXT_GOAL.md)
