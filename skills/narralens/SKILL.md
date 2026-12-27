@@ -5,6 +5,8 @@ description: Guide multi-round footage reactions, voice or text feedback, and lo
 
 # Narralens
 
+当前导演台把讨论、分镜变更和成片分开。组合修改先看差异，再采用并确认导出。观点稿逐句核对引用与数字。中断从作品原目录恢复，撤权后保护原片并停用受影响的旧版本。
+
 日常只指向桌面 Narralens。新作品优先从系统选择的作品目录进入，用导演台内的 @、分镜与确认导出。按住说话先校对，连续反应默认私密。只有旧版收到作品编号时按[工作台接续](auto-edit/operating-manual.md#studio)读取获准的本机记录、接续剪辑并登记可看片的候选。不要让作者找验证页、手动填路径或处理 JSON。
 
 语音手记、吃播回忆、录屏讲述或将回看录音用于剪辑时，先读[本机语音与采用](auto-edit/voice.md)。所有识别和语义线索都留在本机，缺模型只降级。

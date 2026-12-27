@@ -14,6 +14,7 @@ class Workspace(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
+        self.root = root
         self.home = root / 'home'
         self.parent = root / 'parent'
         self.parent.mkdir()
@@ -182,6 +183,50 @@ class Workspace(unittest.TestCase):
             ws.set_default(self.home, self.parent / 'missing')
         ws.set_default(self.home, self.parent)
         self.assertEqual(ws.default(self.home), self.parent)
+
+    def test_links_and_junctions_above_the_folder_are_rejected(self):
+        real = self.root / 'real'
+        real.mkdir()
+        link = self.root / 'link'
+        os.symlink(real, link)
+        with self.assertRaises(ValueError):
+            ws.create(self.home, '作品', link)
+        with self.assertRaises(ValueError):
+            ws.set_default(self.home, link)
+        folder = link / 'inner'
+        folder.mkdir()
+        with self.assertRaises(ValueError):
+            ws.open_folder(self.home, folder)
+        self.assertEqual(os.listdir(real), ['inner'])
+        outer, inner = self.make()
+        with patch.object(ws, '_reparse', return_value=True):
+            with self.assertRaises(ValueError):
+                ws.resolve(self.home, self.key_of(inner))
+
+    def test_nested_workspaces_are_rejected(self):
+        outer, inner = self.make()
+        with self.assertRaises(ValueError):
+            ws.create(self.home, '内层', outer)
+        self.assertEqual(os.listdir(outer), ['.narralens'])
+        (outer / 'sub').mkdir()
+        with self.assertRaises(ValueError):
+            ws.open_folder(self.home, outer / 'sub')
+        self.assertEqual(os.listdir(outer / 'sub'), [])
+        self.assertEqual(ws.resolve(self.home, self.key_of(inner)), inner)
+
+    def test_registry_rejects_nested_or_duplicate_folders(self):
+        outer, inner = self.make()
+        key = self.key_of(inner)
+        reg = {'format': ws.REGISTRY_FORMAT, 'default': None, 'workspaces': {
+            key: {'path': str(outer), 'title': 'x'},
+            'b' * 12: {'path': str(outer / 'sub'), 'title': 'y'}}}
+        (self.home / 'workspaces.json').write_text(json.dumps(reg), 'utf-8')
+        with self.assertRaises(ValueError):
+            ws.entries(self.home)
+        reg['workspaces']['b' * 12]['path'] = str(outer)
+        (self.home / 'workspaces.json').write_text(json.dumps(reg), 'utf-8')
+        with self.assertRaises(ValueError):
+            ws.entries(self.home)
 
     def test_registry_corruption_is_rejected(self):
         self.home.mkdir()

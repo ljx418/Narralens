@@ -41,7 +41,8 @@ def local(name):
 def info(p):
     data = fc.read(p/'project.json')
     if p.name=='.narralens':
-        data.update(managed=True,refs=director.references(p,data))
+        data.setdefault("pending",None)
+        data.update(managed=True,refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
         data.pop('history',None)
         data.pop('future',None)
     films = data.pop('versions',[])
@@ -197,6 +198,7 @@ def action(name,x):
     if name=='pick':
         fc.write(HOME/'recent.json',dict(last=data['id']))
     elif name=='brief':
+        if data.get('brief')!=x['brief']:data.pop('pending',None)
         data['brief']=str(x['brief'])
         fc.write(p/'project.json',data)
     elif name=='comment':
@@ -232,13 +234,27 @@ $d.Dispose()"""
     return path
 
 
+def linked(key):
+    reg=HOME/(key+'.links.json')
+    if not reg.exists():return []
+    grants=fc.read(reg)
+    files=grants.get('files',[])
+    return [dict(index=i,label=Path(path).name,online=Path(path).exists(),
+                 file=i in files or Path(path).is_file())
+            for i,path in enumerate(grants['links']) if i and path]
+
+
 def desk(action_name,x):
     if action_name=='cancel':return director.cancel(x['id'])
     pick=None
     if action_name in ('open','link','default','file','relink'):
-        pick=choose_file() if action_name=='file' else choose_folder()
+        file=action_name=='file'
+        if action_name=='relink':
+            project(x['id'])
+            file=next(i['file'] for i in linked(x['id']) if i['index']==x['index'])
+        pick=choose_file() if file else choose_folder()
         if not pick:return dict(message='已取消')
-        if action_name!='file':sources.rootdir(pick)
+        if not file:sources.rootdir(pick)
     with LOCK:
         if action_name=='default':
             ws.set_default(HOME,pick)
@@ -273,13 +289,13 @@ def desk(action_name,x):
             return dict(message='已打开作品目录')
         if action_name in ('new','open') and (data.get('source') or not pick or data['mode']=='knowledge'):
             return dict(project=info(p))
-        if action_name=='voice':
-            import reaction,voice_review
-            start=time.monotonic()
-            with ASR:
-                parts=list(voice_review.parse(reaction.transcribe(x['uri'])))
-            return dict(transcript=' '.join(t for _,_,t in parts),segments=parts,seconds=time.monotonic()-start,
-                        message='已识别，请核对再发送' if parts else '未识别，请重试')
+    if action_name=='voice':
+        import reaction,voice_review
+        start=time.monotonic()
+        with ASR:
+            parts=list(voice_review.parse(reaction.transcribe(x['uri'])))
+        return dict(transcript=' '.join(t for _,_,t in parts),segments=parts,seconds=time.monotonic()-start,
+                    message='已识别，请核对再发送' if parts else '未识别，请重试')
     with (p/'write.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         data=fc.read(p/'project.json')
@@ -289,16 +305,22 @@ def desk(action_name,x):
             reg=HOME/(key+'.links.json')
             links=fc.read(reg)['links'] if reg.exists() else ['']
             if action_name=='collect':sources.collect(p,data)
-            if action_name=='unlink':links=['']
+            if action_name=='unlink':
+                if 'index' in x:
+                    ix=x['index']
+                    fc.require(type(ix) is int and 0<ix<len(links),'index')
+                    links.pop(ix)
+                else:links=['']
             if action_name in ('link','file') and str(pick) not in links:links.append(str(pick))
             if action_name=='relink':
                 ix=int(x['index'])
                 fc.require(0<ix<len(links),'index')
                 links[ix]=str(pick)
-                data['relink']=True
+                data['relink']=ix
             data['previousSource']=data.get('source')
             with ASR,LOCK:
                 for k in ['comments','position','brief']:data[k]=fc.read(p/'project.json')[k]
+                data.pop('pending',None)
                 sources.index(HOME,p,data,links,x.get('sound') is True)
             result=dict(message='已整理素材' if data['book'] else '暂无通过初筛的画面')
         elif action_name=='selection':
@@ -313,11 +335,17 @@ def desk(action_name,x):
             director.save_plan(data,plan)
             result=dict(message='已按相册取舍建立分镜')
         elif action_name=='chat':
-            result=director.chat(p,data,x)
+            result=director.propose(p,data,x)
+        elif action_name in ('apply','discard'):
+            result=director.confirm(p,data,x,action_name)
         elif action_name in ('undo','redo'):
             result=director.change(data,action_name)
+            data.pop('pending',None)
         elif action_name=='render':
-            with ASR:result=director.export(p,data,x)
+            fc.require(not data.get('pending'),'pending')
+            fc.require(ASR.acquire(blocking=False),'busy')
+            try:result=director.produce(p,data,x)
+            finally:ASR.release()
         else:raise ValueError()
         with LOCK:
             latest=fc.read(p/'project.json')
@@ -383,6 +411,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((HERE/route).read_bytes(),'application/javascript')
         if route.startswith('desk/') and post:
             result=desk(route[5:],x)
+            if route=='desk/new' and result.get('project',{}).get('mode')=='knowledge':
+                director.warm_idea()
         elif route=='attach' and post:
             result=attach(x['id'],x['sound'])
         elif route.startswith('album/') and route.endswith('/listen') and post:
@@ -425,6 +455,10 @@ class Handler(BaseHTTPRequestHandler):
                         fc.require(re.fullmatch('[0-9a-f]+-[0-9]+[.](mp4|jpg)',name) and
                                    any(name in (m['url'],m['poster']) for m in a['media']) and not (path/name).is_symlink(),'media')
                         media=path/name
+                elif post and route=='brief' and (base:=project(x['id'])).name=='.narralens':
+                    with (base/'write.lock').open('a') as lock:
+                        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                        result=action(route,x)
                 elif post:result=action(route,x)
                 else:raise ValueError()
             if media:return self.file(media)
@@ -437,7 +471,8 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
+            messages={'changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
+                      'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
                       'range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请用 @ 选择刚才的素材。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',
                       'no response':'本机模型未响应，仍可标记和使用播放指令。','changed source':'原片变化，请重新整理或重连。'}

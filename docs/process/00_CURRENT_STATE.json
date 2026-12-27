@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V5 · 作品文件夹与对话导演台 · 工位就绪，待启动",
+  "current_task": "V5 · 作品文件夹与对话导演台 · 首用候选已交，待一次真实创作",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "仅在 Orca 可见工位派发。先修外链、撤权与中断恢复，再优化语音指代、首字和观点证据。14B、GPU、真人设备及体验未验，十二节点暂停。",
+  "next_gate": "仅从桌面开始一次真实创作，按实际中断点接续。冷启动慢、模型数量误写仍需复核。真人设备、大型工程及体验未验，十二节点暂停。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 作品文件夹与对话导演台",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "07d6dac3 已交脱敏实拍候选与观点静帧。上一轮 M4 第二包触及步数上限，MAIN 接续。设计师曾经 CLI 回传，今后仅用 Orca 可见席。",
+  "current_review": "desk-trial-r2 已验单源重连回滚、Win 联接拒绝、组合预览、中断重试、同位换版、模拟语音及 4B/14B 本机推理。脱敏实拍 15→14 秒，观点 12 秒已更正首句。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V5 · 作品文件夹与对话导演台 · 工位就绪，待启动",
+  "current_work": "V5 · 作品文件夹与对话导演台 · 首用候选已交，待一次真实创作",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-27T13:06:39+08:00",
+  "updated_at": "2026-12-27T13:31:04+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "C02 本机模型和语音、C04 重新连接、C03 引用及分镜、C11–12 导出和中断恢复。",
+  "current_turn_scope": "C02 Pi 只读与语音草稿、C04 摘要重连和撤权、C03 差异预览与证据、C11–12 受控导出及恢复。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-27T13:06:39+08:00",
-    "reason": "07d6dac3 已交脱敏实拍候选与观点静帧。上一轮 M4 第二包触及步数上限，MAIN 接续。设计师曾经 CLI 回传，今后仅用 Orca 可见席。",
+    "checked_at": "2026-12-27T13:31:04+08:00",
+    "reason": "desk-trial-r2 已验单源重连回滚、Win 联接拒绝、组合预览、中断重试、同位换版、模拟语音及 4B/14B 本机推理。脱敏实拍 15→14 秒，观点 12 秒已更正首句。",
     "constraint": "只做本地候选，B-NL018 隔离，未核权仅线索，不外发。",
-    "pending": "仅在 Orca 可见工位派发。先修外链、撤权与中断恢复，再优化语音指代、首字和观点证据。14B、GPU、真人设备及体验未验，十二节点暂停。",
+    "pending": "仅从桌面开始一次真实创作，按实际中断点接续。冷启动慢、模型数量误写仍需复核。真人设备、大型工程及体验未验，十二节点暂停。",
     "roles": [
       {
         "name": "MAIN",
@@ -340,8 +340,8 @@
           "C03",
           "C12"
         ],
-        "state": "待启动",
-        "text": "MAIN 计划与权限复核"
+        "state": "已交",
+        "text": "MAIN 模型、剪辑集成与实物复核"
       },
       {
         "name": "A",
@@ -351,8 +351,8 @@
           "C06",
           "C11"
         ],
-        "state": "待派发",
-        "text": "M4 工程开发，已核 main 分支 M4 待命"
+        "state": "已交",
+        "text": "M4 作品登记、外链、恢复与测试"
       },
       {
         "name": "UX",
@@ -361,8 +361,8 @@
           "C05",
           "C12"
         ],
-        "state": "待派发",
-        "text": "Antigravity 交互与艺术设计，父层待命"
+        "state": "已交",
+        "text": "Antigravity 交互设计与导演台前端"
       },
       {
         "name": "独审",
@@ -378,17 +378,17 @@
           "C12"
         ],
         "state": "未验",
-        "text": "真实作者体验"
+        "text": "作者真实创作"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "仅在 Orca 可见工位派发。先修外链、撤权与中断恢复，再优化语音指代、首字和观点证据。14B、GPU、真人设备及体验未验，十二节点暂停。",
-    "status": "V5 · 作品文件夹与对话导演台 · 工位就绪，待启动",
-    "review": "07d6dac3 已交脱敏实拍候选与观点静帧。上一轮 M4 第二包触及步数上限，MAIN 接续。设计师曾经 CLI 回传，今后仅用 Orca 可见席。",
-    "scope": "C02 本机模型和语音、C04 重新连接、C03 引用及分镜、C11–12 导出和中断恢复。",
-    "dispatch_note": "待启动 MAIN 计划与权限复核 · 待派发 M4 工程开发，已核 main 分支 M4 待命 · 待派发 Antigravity 交互与艺术设计，父层待命 · 暂停 独立复现 · 未验 真实作者体验"
+    "goal": "仅从桌面开始一次真实创作，按实际中断点接续。冷启动慢、模型数量误写仍需复核。真人设备、大型工程及体验未验，十二节点暂停。",
+    "status": "V5 · 作品文件夹与对话导演台 · 首用候选已交，待一次真实创作",
+    "review": "desk-trial-r2 已验单源重连回滚、Win 联接拒绝、组合预览、中断重试、同位换版、模拟语音及 4B/14B 本机推理。脱敏实拍 15→14 秒，观点 12 秒已更正首句。",
+    "scope": "C02 Pi 只读与语音草稿、C04 摘要重连和撤权、C03 差异预览与证据、C11–12 受控导出及恢复。",
+    "dispatch_note": "已交 MAIN 模型、剪辑集成与实物复核 · 已交 M4 作品登记、外链、恢复与测试 · 已交 Antigravity 交互设计与导演台前端 · 暂停 独立复现 · 未验 作者真实创作"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1284,9 +1284,9 @@
     "entry": "Narralens.cmd",
     "skill": "skills/narralens/SKILL.md",
     "director": "skills/narralens/auto-edit/direct.py",
-    "scope": "C02 本机模型和语音、C04 重新连接、C03 引用及分镜、C11–12 导出和中断恢复。",
-    "verification": "07d6dac3 已交脱敏实拍候选与观点静帧。上一轮 M4 第二包触及步数上限，MAIN 接续。设计师曾经 CLI 回传，今后仅用 Orca 可见席。",
-    "pending": "仅在 Orca 可见工位派发。先修外链、撤权与中断恢复，再优化语音指代、首字和观点证据。14B、GPU、真人设备及体验未验，十二节点暂停。",
+    "scope": "C02 Pi 只读与语音草稿、C04 摘要重连和撤权、C03 差异预览与证据、C11–12 受控导出及恢复。",
+    "verification": "desk-trial-r2 已验单源重连回滚、Win 联接拒绝、组合预览、中断重试、同位换版、模拟语音及 4B/14B 本机推理。脱敏实拍 15→14 秒，观点 12 秒已更正首句。",
+    "pending": "仅从桌面开始一次真实创作，按实际中断点接续。冷启动慢、模型数量误写仍需复核。真人设备、大型工程及体验未验，十二节点暂停。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"

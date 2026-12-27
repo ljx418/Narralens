@@ -33,7 +33,8 @@ async function reply(req){
         emit([{type:'toolCall',name:tool.name,id:'context',arguments:{}}],'toolUse')
       }else{
         const session=new LlamaChatSession({chatWrapper:new QwenChatWrapper({thoughts:'discourage'}),contextSequence:context.getSequence(),systemPrompt:ctx.systemPrompt})
-        const prompt='创作背景 '+req.brief+'\n最近对话 '+JSON.stringify(req.history)+'\n当前选择 '+ctx.messages.at(-1).content[0].text+'\n用户说 '+req.text+'\n'+(req.idea?'写三句有递进关系的中文视频大纲，开场提问、反例、个人判断。每行一句，不要编号或标签，每句不超过30字。':'给一句具体建议和一个追问，中文80字以内。')
+        const focus=({food:'美食或吃播，区分试吃感受、咀嚼现场声和制作细节。',travel:'旅行从见闻与空间关系展开。',walk:'纯漫游保留现场呼吸，不强加冲突。',talking:'口播注意实读和停顿。',script:'脚本围绕人物和场景。',music:'音乐剪辑须有获准音源和实测拍点。'})[req.mode]||''
+        const prompt=focus+'创作背景 '+req.brief+'\n最近对话 '+JSON.stringify(req.history)+'\n当前选择 '+ctx.messages.at(-1).content[0].text+'\n用户说 '+req.text+'\n'+(req.idea?'写三句有递进关系的中文视频大纲，开场提问、反例、个人判断。每行一句，不要编号或标签，每句不超过30字。':'给一句具体建议和一个追问，中文80字以内。')
         session.prompt(prompt,{maxTokens:220,temperature:0.35,onTextChunk:()=>{first??=Date.now()-start}})
           .then(t=>{answer=t.trim();emit([{type:'text',text:answer}],'stop')})
           .catch(()=>emit([],'error','inference failed'))
@@ -43,7 +44,7 @@ async function reply(req){
   try{
     await agent.prompt(req.text)
     if(!calls || !answer)throw Error('no result')
-    return {answer,model:model.id,license:engine.fileInfo.metadata.general.license,calls,first,ms:Date.now()-start}
+    return {gpu:llama.gpu,layers:engine.gpuLayers,answer,model:model.id,license:engine.fileInfo.metadata.general.license,calls,first,ms:Date.now()-start}
   }finally{await context.dispose()}
 }
 for await (const line of createInterface({input:process.stdin})){

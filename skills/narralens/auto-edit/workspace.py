@@ -46,18 +46,34 @@ def _reparse(st):
     return bool(flags & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400))
 
 
+def _no_links(path):
+    """Reject symlinks and Windows junctions on every component up to path."""
+    for part in [*reversed(Path(path).parents), Path(path)]:
+        try:
+            st = os.lstat(part)
+        except OSError:
+            raise ValueError(f'{part} is not available') from None
+        if stat.S_ISLNK(st.st_mode) or _reparse(st):
+            raise ValueError(f'{part} is a link')
+
+
 def _plain(path, want):
     """Reject missing paths, symlinks, Windows junctions and reparse points."""
-    try:
-        st = os.lstat(path)
-    except OSError:
-        raise ValueError(f'{path} is not available') from None
-    if stat.S_ISLNK(st.st_mode) or _reparse(st):
-        raise ValueError(f'{path} is a link')
+    path = Path(path)
+    _no_links(path)
+    st = os.lstat(path)
     mode = stat.S_ISDIR(st.st_mode) if want == 'dir' else stat.S_ISREG(st.st_mode)
     if not mode:
         raise ValueError(f'{path} is not a {want}')
     return path
+
+
+def _nested(outer):
+    """A work folder may not live inside another work folder."""
+    for part in Path(outer).parents:
+        inner = part / INNER
+        if inner.is_symlink() or inner.exists():
+            raise ValueError(f'{outer} is inside another workspace')
 
 
 def _dir(path):
@@ -84,6 +100,11 @@ def _load(home):
         if not isinstance(entry, dict) or not isinstance(entry.get('title'), str):
             raise ValueError('workspaces.json entry')
         out['workspaces'][key] = {'path': str(_checked(entry.get('path'))), 'title': entry['title']}
+    listed = [(key, Path(e['path'])) for key, e in out['workspaces'].items()]
+    for key, path in listed:
+        for other, elsewhere in listed:
+            if other != key and (path == elsewhere or path.is_relative_to(elsewhere)):
+                raise ValueError('workspaces.json nests or duplicates a folder')
     return out
 
 
@@ -171,8 +192,10 @@ def _my_videos():
 def create(home, title, parent=None):
     """Create a new unique work folder and return its inner .narralens path."""
     reg = _load(home)
-    base = _dir(_checked(str(parent))) if parent is not None else default(home)
-    outer = _mkdir_unique(base, _slug(title))
+    base = _plain(_checked(str(parent)), 'dir') if parent is not None else default(home)
+    name = _slug(title)
+    _nested(base / name)
+    outer = _mkdir_unique(base, name)
     inner = outer / INNER
     key = _new_id(reg)
     try:
@@ -193,6 +216,7 @@ def create(home, title, parent=None):
 def open_folder(home, folder):
     """Initialise an existing folder, or reconnect one that already has an id."""
     outer = _plain(_checked(str(folder)), 'dir')
+    _nested(outer)
     reg = _load(home)
     inner = outer / INNER
     file = inner / IDENTITY
@@ -230,6 +254,7 @@ def resolve(home, key):
     if entry is None:
         raise ValueError('unknown workspace')
     outer = _plain(_checked(entry['path']), 'dir')
+    _nested(outer)
     inner = outer / INNER
     if _identity(inner)['id'] != key:
         raise ValueError('identity does not match')
@@ -251,7 +276,7 @@ def remove(home, key):
 
 
 def set_default(home, parent):
-    path = _dir(_checked(str(parent)))
+    path = _plain(_checked(str(parent)), 'dir')
     reg = _load(home)
     reg['default'] = str(path)
     _save(home, reg)

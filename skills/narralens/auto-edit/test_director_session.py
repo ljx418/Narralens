@@ -1,0 +1,113 @@
+"""Editing proposals never publish private material or commit themselves."""
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import studio_director as dr
+
+
+class Session(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.p=Path(tmp.name)
+        shots=[dict(id=f'{i}-0',label='重复文件名',start=0,end=7,mute=False) for i in range(3)]
+        self.d=dict(id='demo',mode='travel',brief='',revision='base',plan=shots)
+        refs=patch.object(dr,'references',return_value=shots)
+        refs.start()
+        self.addCleanup(refs.stop)
+
+    def say(self,text,**args):
+        return dr.propose(self.p,self.d,dict(text=text,preview=True,**args))
+
+    def test_multi(self):
+        for mode in ['food','walk','travel','life']:
+            self.d['mode']=mode
+            self.say('第二镜静音，然后第一镜剪短一秒')
+            self.assertFalse(self.d['plan'][1]['mute'])
+            x=self.d['pending']
+            self.assertEqual(len(x['changes']),2)
+            dr.confirm(self.p,self.d,x,'apply')
+            self.assertTrue(self.d['plan'][1]['mute'])
+            self.assertEqual(self.d['plan'][0]['end'],6)
+            dr.change(self.d,'undo')
+            self.assertEqual(self.d['plan'][0]['end'],7)
+            dr.change(self.d,'redo')
+            self.assertTrue(self.d['plan'][1]['mute'])
+            dr.change(self.d,'undo')
+
+    def test_draft_and_stale(self):
+        self.say('第二镜静音')
+        x=self.d['pending']
+        (self.p/'notes.json').write_text('{"notes":[]}')
+        with self.assertRaises(ValueError):dr.confirm(self.p,self.d,x,'apply')
+        self.say('我收回刚才的话')
+        self.assertNotIn('pending',self.d)
+        self.assertEqual(self.d['revision'],'base')
+
+    def test_no_partial(self):
+        for cmd in ['第二镜静音，第一镜缩短九秒','第二镜静音，然后随便改','刚才那段静音']:
+            with self.assertRaises(ValueError):self.say(cmd)
+            self.assertNotIn('pending',self.d)
+            self.assertFalse(self.d['plan'][1]['mute'])
+
+    def test_anchor(self):
+        a=dict(id='1-0',previous='0-0',at=6)
+        self.assertEqual(self.say('再往前五秒',anchor=a)['jump']['start'],1)
+        self.say('刚才那段静音',anchor=a)
+        self.assertTrue(self.d['pending']['plan'][0]['mute'])
+
+    def test_idea(self):
+        self.d.update(mode='knowledge',brief='问题\n来源',plan=[])
+        with patch.object(dr,'ask',return_value=dict(answer='开场\n原句\n收束')),patch.object(
+                dr,'references',return_value=[dict(id='b1',label='论据线索 · 来源')]):
+            self.say('三句大纲',refs=[dict(id='b1')])
+        dr.confirm(self.p,self.d,self.d['pending'],'apply')
+        self.assertEqual(self.d['plan'][1]['label'],'依据 · 来源')
+        self.d['brief']='修订'
+        with self.assertRaises(ValueError):dr.produce(self.p,self.d,self.d)
+
+    def test_orphan(self):
+        dr.fc.write(self.p/'render-status.json',dict(state='running'))
+        self.assertEqual(dr.status(self.p)['state'],'interrupted')
+
+    def test_correct_claim(self):
+        self.d.update(mode='knowledge',brief='快剪\n从15秒到14秒',plan=[])
+        with patch.object(dr,'ask',return_value=dict(answer='删减两秒\n原句\n收束')),patch.object(
+                dr,'references',return_value=[dict(id='b1',label='论据线索 · 从15秒到14秒')]):
+            self.say('三句大纲',refs=[dict(id='b1')])
+        dr.confirm(self.p,self.d,self.d['pending'],'apply')
+        self.assertEqual(self.d['plan'][0]['label'],'快剪')
+        self.say('第一句改成少剪一秒，好看了吗？')
+        self.assertEqual(self.d['pending']['plan'][0]['label'],'少剪一秒，好看了吗？')
+        self.assertEqual(self.d['pending']['plan'][1:],self.d['plan'][1:])
+
+    def test_eating_memory(self):
+        self.d['mode']='food'
+        self.say('这段去掉原声，我们等了好久，终于吃到了。',anchor=dict(id='0-0'))
+        self.assertTrue(self.d['pending']['plan'][0]['mute'])
+        self.assertFalse(self.d['pending']['plan'][1]['mute'])
+
+    def test_duplicate_needs_live_export(self):
+        folder=self.p/dr.EXPORT
+        folder.mkdir()
+        base=folder/'0123456789'
+        base.with_suffix('.mp4').write_bytes(b'bytes')
+        base.with_suffix('.jpg').write_bytes(b'cover')
+        self.d.update(revision=base.name,versions=[dict(revision=base.name,
+            path=dr.EXPORT+'/'+base.name+'.mp4',cover=dr.EXPORT+'/'+base.name+'.jpg',
+            sha=dr.fc.sha(base.with_suffix('.mp4')))])
+        self.assertEqual(dr.produce(self.p/'.narralens',self.d,self.d)['message'],'此版已导出')
+        base.with_suffix('.mp4').write_bytes(b'changed')
+        with self.assertRaises(ValueError):dr.produce(self.p/'.narralens',self.d,self.d)
+
+    def test_interrupt_before_launch(self):
+        self.d.update(revision='0123456789')
+        def stop(p,d,x):
+            dr.cancel(d['id'])
+            self.assertIn(d['id'],dr.CANCELLING)
+            raise ValueError('cancel')
+        with patch.object(dr,'export',side_effect=stop),self.assertRaisesRegex(ValueError,'interrupted'):
+            dr.produce(self.p,self.d,self.d)
+        self.assertEqual(dr.status(self.p)['state'],'interrupted')
+        self.assertNotIn(self.d['id'],dr.EXPORTING)

@@ -1,5 +1,5 @@
 """Director commands: read context, propose reversible ranges, export via folder_cut."""
-import json, os, re, secrets, shutil, subprocess as sp, sys, threading, time, select
+import copy, hashlib, json, os, re, secrets, shutil, subprocess as sp, sys, threading, time, select
 from pathlib import Path
 import folder_cut as fc
 from studio_sources import relative, plain, EXPORT
@@ -11,35 +11,121 @@ ACTIVE={}
 MODEL=threading.Lock()
 
 
+CANCELLING=set()
+RUNNING=set()
+EXPORTING=set()
+
+
+def status(p):
+    receipt=p/'render-status.json'
+    if not receipt.exists():return dict(state='idle',message='')
+    task=fc.read(receipt)
+    if task['state']=='running' and p not in RUNNING:
+        with (p/'write.lock').open('a') as lock:
+            import fcntl
+            try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:return task
+            return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
+    return task
+
+
+def produce(p,d,x):
+    key=d['id']
+    fc.require(x.get('revision') and x['revision']==d.get('revision'),'stale')
+    if d['mode']=='knowledge':
+        fc.require(all(s.get('evidence',evidence(d))==evidence(d) for s in d['plan']),'evidence')
+    for v in d.get('versions',[]):
+        if v.get('revision')==x['revision']:
+            rel=EXPORT+'/'+x['revision']
+            fc.require(v['path']==rel+'.mp4' and v['cover']==rel+'.jpg','collision')
+            fc.require(fc.sha(relative(p.parent,v['path']))==v['sha'] and
+                       relative(p.parent,v['cover']).is_file(),'changed movie')
+            return dict(message='此版已导出')
+    receipt=p/'render-status.json'
+    RUNNING.add(p)
+    EXPORTING.add(key)
+    CANCELLING.discard(key)
+    try:
+        fc.write(receipt,dict(state='running',message='正在制作候选，可中断。'))
+        result=export(p,d,x)
+        fc.write(receipt,dict(state='done',message=result['message']))
+        return result
+    except Exception:
+        stopped=key in CANCELLING
+        fc.write(receipt,dict(state='interrupted' if stopped else 'failed',
+                              message='保留分镜，可重试。' if stopped else '未登记成片，请核对来源与权限后重试。'))
+        if stopped:raise ValueError('interrupted') from None
+        raise
+    finally:
+        CANCELLING.discard(key)
+        RUNNING.discard(p)
+        EXPORTING.discard(key)
+
+
 def cancel(key):
     job=ACTIVE.get(key)
+    if key in EXPORTING:CANCELLING.add(key)
     if job:
         if job is PROCESS:job.terminate()
         else:
             import signal
-            os.killpg(job.pid,signal.SIGTERM)
-    return {'message':'已请求中断' if job else '没有在运行的任务'}
+            try:os.killpg(job.pid,signal.SIGTERM)
+            except ProcessLookupError:pass
+    return {'message':'已请求中断' if job or key in EXPORTING else '没有在运行的任务'}
+
+
+def model_env():
+    env=os.environ.copy()
+    if env.get('NARRALENS_GPU')=='cuda':
+        import site
+        base=Path(site.getusersitepackages())/'nvidia'
+        paths=[base/'cublas/lib',base/'cuda_runtime/lib',Path('/usr/lib/wsl/lib'),
+               HERE/'director/node_modules/@node-llama-cpp/linux-x64-cuda/bins/linux-x64-cuda']
+        env['LD_LIBRARY_PATH']=':'.join([str(p) for p in paths if p.is_dir()]+
+                                        [x for x in env.get('LD_LIBRARY_PATH','').split(':') if x])
+    return env
+
+
+def prepare_model():
+    """Start the product's read-only inference pipe. No input until an explicit question."""
+    global PROCESS
+    if PROCESS and PROCESS.poll() is None:return False
+    PROCESS=sp.Popen(['node','agent.mjs'],cwd=HERE/'director',stdin=sp.PIPE,stdout=sp.PIPE,
+                     stderr=sp.DEVNULL,env=model_env())
+    return True
+
+
+def warm_idea():
+    # Opening an empty outline permits local loading while the author writes.
+    if RUNNING or os.environ.get('NARRALENS_GPU') or not MODEL.acquire(blocking=False):return
+    try:
+        prepare_model()
+    except OSError:
+        pass  # Model availability never gates opening a folder.
+    finally:
+        MODEL.release()
 
 
 def ask(data,text,scope):
-    global PROCESS
     with MODEL:
         key=data['id']
-        if not PROCESS or PROCESS.poll() is not None:
-            PROCESS=sp.Popen(['node','agent.mjs'],cwd=HERE/'director',stdin=sp.PIPE,stdout=sp.PIPE,
-                             stderr=sp.DEVNULL)
+        start=time.monotonic()
+        cold=prepare_model()
         agent=PROCESS
         ACTIVE[key]=agent
         try:
-            req=dict(text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
+            req=dict(mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
                      brief=data['brief'][:500],history=[[v['user'][:120],v['answer'][:160]] for v in data.get('dialog',[])[-3:]])
             agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
             agent.stdin.flush()
             if not select.select([agent.stdout],[],[],150)[0]:
                 agent.kill()
                 raise ValueError('timeout')
-            result=json.loads(agent.stdout.readline())
+            line=agent.stdout.readline()
+            fc.require(line,'no response')
+            result=json.loads(line)
             fc.require(result.get('answer'),'no response')
+            result.update(cold=cold,wall_ms=round(1000*(time.monotonic()-start)))
             return result
         finally:
             ACTIVE.pop(key,None)
@@ -89,6 +175,96 @@ def change(d,action):
     return dict(message='已恢复分镜，旧版成片仍保留')
 
 
+def evidence(d):
+    return hashlib.sha256(d.get('brief','').encode()).hexdigest()
+
+
+def describe(before,after):
+    changes=[]
+    for i in range(max(len(before),len(after))):
+        a=before[i] if i<len(before) else None
+        b=after[i] if i<len(after) else None
+        if a==b:continue
+        def describe_one(r):
+            if not r:return '空'
+            return f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('静音' if r['mute'] else '原声')
+        changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
+    return changes
+
+
+def confirm(p,d,x,action):
+    pending=d.get('pending')
+    fc.require(pending and pending['token']==x.get('token'),'stale')
+    if action=='apply':
+        fc.require(d['revision']==pending['base'] and evidence(d)==pending['brief'],'stale')
+        fc.require(pending['notes']==notes_key(p),'stale')
+        save_plan(d,pending['plan'])
+    d.pop('pending')
+    return dict(message='已应用，可撤销' if action=='apply' else '已放弃，原分镜保留')
+
+
+def notes_key(p):
+    f=p/'notes.json'
+    return fc.sha(f) if f.exists() else ''
+
+
+def propose(p,d,x):
+    work=copy.deepcopy(d)
+    text=x['text'].strip().rstrip('。！')
+    if text in ('撤销','恢复','我收回刚才的话'):
+        if d.pop('pending',None):
+            return dict(message='已撤回待确认的改动')
+        result=chat(p,d,x)
+        d.pop('pending',None)
+        return result
+    if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
+        raise ValueError('pending')
+    # Compose only explicit editing clauses. A failed clause leaves the original intact.
+    if d['mode']=='knowledge':
+        line=re.fullmatch(r'第([一二三四五六1-6])[镜节句]改(?:为|成)[：: ]?(.{1,48})',text)
+        if line:
+            i=int(line[1].translate(str.maketrans('一二三四五六','123456')))-1
+            fc.require(i<len(work['plan']),'unknown shot')
+            plan=copy.deepcopy(work['plan'])
+            plan[i]['label']=line[2].strip()
+            fc.require(plan[i]['label'],'text')
+            save_plan(work,plan)
+            work.setdefault('dialog',[]).append(dict(user=text,answer='请核对原文和修改。',refs=[],engine='local-command'))
+            return stage(p,d,work,x,dict(message='逐句修改'))
+    chunks=[s.strip() for s in re.split(r'(?:然后|接着|[，,；、]|再把)',text) if s.strip()]
+    multi=(d['mode']!='knowledge' and 1<len(chunks)<=8 and
+           all(re.search('静音|恢复原声|剪短|缩短|作为开头|换序|去掉原声|排除',s) for s in chunks)
+           and not re.search('不要|别|[?？]|是不是|不确定',text))
+    if len(chunks)>1 and not multi and re.fullmatch('(?:这段|当前|刚才那段)?(?:去掉原声|静音)',chunks[0]) and not any(
+            re.search('剪|静音|原声|排除|取消|不|别|[?？]|换序|保留|去掉',part) for part in chunks[1:]):
+        chunks=[text]  # command followed by a local memory; preserve full utterance
+    if d['mode']!='knowledge' and len(chunks)>1 and not multi and any(
+            re.search('静音|恢复原声|剪短|缩短|换序|排除',part) for part in chunks):
+        raise ValueError('ambiguous')
+    if multi:
+        for s in chunks:
+            request=dict(x,text=s)
+            if re.search('第[一二三四五六七八九0-9]+镜',s):request['refs']=[]
+            result=chat(p,work,request)
+        work['dialog']=d.get('dialog',[])+[dict(user=text,answer='组合调整已拟好，请核对逐镜差异。',
+                    refs=x.get('refs',[]),anchor=x.get('anchor'),engine='local-command')]
+    else:
+        result=chat(p,work,x)
+    return stage(p,d,work,x,result)
+
+
+def stage(p,d,work,x,result):
+    if work.get('revision')!=d.get('revision') and x.get('preview') is True:
+        changes=describe(d.get('plan',[]),work['plan'])
+        if not changes:return dict(message='分镜未改变')
+        d['pending']=dict(plan=work['plan'],changes=changes,token=secrets.token_hex(12),
+                          base=d.get('revision',''),brief=evidence(d),notes=notes_key(p))
+        d['dialog']=work.get('dialog',[])
+        return dict(message=result['message']+' · 预览待确认')
+    d.update(work)
+    return result
+
+
 def chat(p,d,x):
     text=x['text'].strip().rstrip('。！')
     fc.require(len(text)<=4000,'text')
@@ -102,7 +278,7 @@ def chat(p,d,x):
     if not chosen and re.search('上一条|刚才那|前一段',text):
         target=anchor.get('previous')
         fc.require(target in by,'ambiguous')
-    num=re.search('第([0-9]+)镜',text)
+    num=re.search('第([0-9]+)镜',text.translate(str.maketrans('一二三四五六七八九','123456789')))
     if not chosen and num:
         i=int(num[1])-1
         fc.require(0<=i<len(d.get('plan',[])),'unknown shot')
@@ -151,7 +327,11 @@ def chat(p,d,x):
             fc.require(ids<=set(r['id'] for r in old),'shot not selected')
             for r in plan:
                 if r['id'] in ids:
-                    if '短' in text:r['end']=max(r['start']+.3,r['end']-1)
+                    if '短' in text:
+                        amount=re.search(r'短(?:了)?([0-9.]+)秒',text.translate(str.maketrans('一二三四五六七八九','123456789')))
+                        delta=float(amount[1]) if amount else 1
+                        fc.require(delta>0 and r['end']-delta>=r['start']+.3,'range')
+                        r['end']=round(r['end']-delta,3)
                     else:r['mute']='恢复原声' not in text or by[r['id']]['mute']
         elif '开头' in text:plan=selected+rest
         elif '加入' in text or '加到' in text:plan=rest+selected
@@ -159,14 +339,24 @@ def chat(p,d,x):
         fc.require(plan,'empty')
         plan=[dict(r,mute=True) if r['id'] in silent else r for r in plan]
         save_plan(d,plan)
-        answer=f'本机分镜建议已更新，共 {len(plan)} 镜。点击分镜回看，确认后导出。'
+        answer=f'本机分镜建议共 {len(plan)} 镜，请检查取舍。'
     else:
         provenance=ask(d,text,[r['label'] for r in picks])
         answer=provenance.pop('answer')
         if d['mode']=='knowledge':
             lines=[re.sub(r'^[\d.、\s*-]+','',s).strip() for s in answer.splitlines() if s.strip()]
             if 2<=len(lines)<=6:
-                save_plan(d,[dict(id='idea'+str(i),label=line,start=0,end=4,mute=True) for i,line in enumerate(lines)])
+                cited=[r['label'].split(' · ',1)[-1] for r in picks if re.fullmatch('b[0-9]+',r['id'])]
+                if cited:
+                    # Restrict unsupported quantities in model copy; no automatic fact verdict.
+                    quantities=r'[零一二两三四五六七八九十百千0-9.]+(?:秒|分|次|人|%|倍|镜)'
+                    for i,line in enumerate(lines):
+                        if any(q not in d['brief'] for q in re.findall(quantities,line)):
+                            lines[i]=d['brief'].splitlines()[0][:40] if not i else '这句话还需要核实'
+                    lines[1]='依据 · '+cited[0]
+                    answer='建议稿，数字和判断请核实。\n'+'\n'.join(lines)
+                save_plan(d,[dict(id='idea'+str(i),label=line,start=0,end=4,mute=True,
+                                  evidence=evidence(d),references=[c['id'] for c in picks]) for i,line in enumerate(lines)])
     d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,anchor=anchor,engine=provenance or 'local-command'))
     return dict(message='本机模型' if provenance else '本机指令')
 
@@ -179,6 +369,7 @@ def export(p,d,x):
         return dict(message='此版已导出')
     fc.require(re.fullmatch('[a-f0-9]{10}',rev),'revision')
     if d['mode']=='knowledge':
+        fc.require(all(s.get('evidence',evidence(d))==evidence(d) for s in d['plan']),'evidence')
         from idea_frames import draw
         w=p/('idea-'+secrets.token_hex(4))
         w.mkdir()
@@ -215,13 +406,15 @@ def export(p,d,x):
     target=w/('cut-'+secrets.token_hex(5))
     src=target.with_suffix('.json')
     fc.write(src,edit)
-    cmd=[sys.executable,'tools/run-resource-bounded.py','--profile','heavy','--allow-windows-paging',
+    cmd=[sys.executable,'tools/run-resource-bounded.py','--profile','review-encode','--allow-windows-paging',
          '--observe-cache-disk-only','--cache','var/main-transfer/NL-019/cache','--log',str(target)+'.resources',
          '--',sys.executable,'-B',HERE/'studio_director.py',w,src,target]
     with target.with_suffix('.log').open('xb') as log:
+        fc.require(key not in CANCELLING,'interrupted')
         proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True)
         ACTIVE[key]=proc
-        try:fc.require(proc.wait()==0,'export')
+        if key in CANCELLING:cancel(key)
+        try:fc.require(proc.wait()==0 and key not in CANCELLING,'export')
         finally:ACTIVE.pop(key,None)
     movie=target/'openfilm/export.mp4'
     cover=target/'cover-wide/cover.jpg'
@@ -229,13 +422,22 @@ def export(p,d,x):
     folder.mkdir(exist_ok=True)
     plain(folder)
     files=[]
-    for origin in (movie,cover):
+    fc.require(movie.stat().st_size and cover.stat().st_size,'export')
+    fc.check(w,edit)
+    fc.require(key not in CANCELLING,'interrupted')
+    EXPORTING.discard(key)  # publishing is no longer interruptible
+    for origin in (cover,movie):
         dest=folder/(rev+origin.suffix)
         if dest.exists():fc.require(fc.sha(dest)==fc.sha(origin),'collision')
         else:
-            with dest.open('xb') as out,origin.open('rb') as stream:shutil.copyfileobj(stream,out)
+            tmp=folder/('.'+secrets.token_hex(10)+'.part')
+            try:
+                with tmp.open('xb') as out,origin.open('rb') as stream:shutil.copyfileobj(stream,out)
+                fc.require(fc.sha(tmp)==fc.sha(origin),'incomplete')
+                os.link(tmp,dest)
+            finally:tmp.unlink(missing_ok=True)
         files.append(str(dest.relative_to(p.parent)))
-    d.setdefault('versions',[]).append(dict(title='试剪 '+rev,path=files[0],cover=files[1],sha=fc.sha(movie),revision=rev,
+    d.setdefault('versions',[]).append(dict(title='试剪 '+rev,path=files[1],cover=files[0],sha=fc.sha(movie),revision=rev,
                                            source=str(target.relative_to(p))))
     return dict(message='成片和封面已保存到叙镜导出')
 
@@ -256,4 +458,4 @@ if __name__=='__main__':
         roots(w,grant)
     fc.run(w,fc.read(src),dest)
     doc=fc.read(base/'project.json')
-    cover(dest,doc['title'][:10],doc['mode'],0)
+    cover(dest,doc['title'][:10],doc['mode'],0,offline_svg=True)

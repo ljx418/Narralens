@@ -243,7 +243,31 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 .files{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px auto;font-size:14px}
 .files select{color:var(--green);padding:8px;background:transparent;border:1px solid var(--line-2)}
 .toast{z-index:11000}
-@media(max-width:900px){body.director-open main{padding-bottom:65vh}}
+#folderActions{position:relative;flex:none}
+#folderActions summary{list-style:none;padding:6px 12px;border:1px solid var(--line-2);border-radius:3px;color:var(--green);font-size:13px;letter-spacing:.08em;cursor:pointer;background:var(--paper-2);white-space:nowrap}
+#folderActions summary::-webkit-details-marker{display:none}
+#folderActions summary.has-offline{border-color:var(--brick);color:var(--brick);background:#fdf3f2}
+.folder-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(440px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:12px 14px;background:var(--paper-2);border:1px solid var(--line-2);border-radius:6px;box-shadow:var(--shadow)}
+.folder-pop .files{margin:0}
+.desk-links{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.desk-links-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--sage)}
+.desk-link-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--paper);border:1px solid var(--line);border-radius:4px;font-size:12.5px}
+.desk-link-row.is-offline{border-color:rgba(140,59,46,.45);background:#fdf5f4}
+.desk-link-type{font-size:11px;padding:1px 5px;border-radius:3px;background:var(--paper-3);color:var(--green)}
+.desk-link-name{flex:1;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-link-state{font-size:11px;padding:1px 6px;border-radius:999px;background:#e5efe8;color:var(--green)}
+.desk-link-state.is-off{background:#f7e4e2;color:var(--brick)}
+@media(max-width:900px){
+  .masthead{position:static}
+  .masthead .wrap{height:44px;gap:10px}
+  .brand-text em{display:none}
+  .topbar{top:0}
+  .topbar .wrap{min-height:44px;gap:8px;padding:5px 0}
+  .panel{padding:12px 0 40px}
+  .folder-pop{position:fixed;left:12px;right:12px;top:92px;width:auto;max-height:60vh}
+  body.director-open main{padding-bottom:46vh}
+  body.director-open.director-tall main{padding-bottom:80vh}
+}
 </style>
 </head>
 <body>
@@ -336,16 +360,18 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           <span class="t" id="projTitle"></span>
           <span class="m" id="projMeta"></span>
         </div>
-        <details id="folderActions"><summary>作品目录</summary>
+        <details id="folderActions"><summary id="folderSummary">作品目录</summary>
+          <div class="folder-pop">
+          <div id="deskLinks" class="desk-links" hidden></div>
           <div class="files"><button class="ghost" data-desk="reveal">在资源管理器中显示</button>
           <button class="ghost" data-desk="file">引用外部文件</button>
           <button class="ghost" data-desk="link">引用外部目录</button>
           <button class="ghost" data-desk="relink">重连目录</button>
           <button class="ghost" data-desk="selection">按相册取舍试剪</button>
           <button class="ghost" data-desk="collect">收集外部副本</button>
-          <button class="ghost" data-desk="unlink">解除外链</button>
+          <button class="ghost" data-desk="unlink">解除全部外链</button>
           <label><input id="allowSound" type="checkbox"> 允许本片使用现场声</label>
-          <button class="ghost" data-desk="scan">按此授权重新整理</button></div></details>
+          <button class="ghost" data-desk="scan">按此授权重新整理</button></div></div></details>
         <div class="tabs" role="tablist" aria-label="作品内视图">
           <button type="button" class="tab" role="tab" id="tabReview" data-tab="review" aria-controls="panelReview" aria-selected="true">回看</button>
           <button type="button" class="tab" role="tab" id="tabBrief" data-tab="brief" aria-controls="panelBrief" aria-selected="false">构思</button>
@@ -566,6 +592,40 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     return out;
   }
 
+  function normLinks(list) {
+    var out = [];
+    asArray(list).forEach(function (item, i) {
+      if (!item || typeof item !== 'object') { return; }
+      var idx = Number(item.index);
+      out.push({
+        index: Number.isFinite(idx) && idx > 0 ? idx : i + 1,
+        label: typeof item.label === 'string' && item.label ? item.label : '外部来源 ' + (i + 1),
+        online: item.online !== false,
+        file: Boolean(item.file)
+      });
+    });
+    return out;
+  }
+
+  function normPending(raw) {
+    if (!raw || typeof raw !== 'object' || typeof raw.token !== 'string' || !raw.token) { return null; }
+    return {
+      token: raw.token,
+      plan: asArray(raw.plan),
+      changes: asArray(raw.changes).map(function (s) { return String(s); })
+    };
+  }
+
+  function normTask(raw) {
+    if (!raw || typeof raw !== 'object' || typeof raw.state !== 'string') {
+      return { state: 'idle', message: '' };
+    }
+    return {
+      state: raw.state,
+      message: typeof raw.message === 'string' ? raw.message : ''
+    };
+  }
+
   function normProject(raw) {
     if (!raw || typeof raw !== 'object') { return null; }
     var id = typeof raw.id === 'string' ? raw.id : (typeof raw.id === 'number' ? String(raw.id) : '');
@@ -589,7 +649,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       films: films,
       brief: typeof raw.brief === 'string' ? raw.brief : '',
       comments: normComments(raw.comments),
-      position: Number(raw.position) || 0
+      position: Number(raw.position) || 0,
+      audio: Boolean(raw.audio),
+      links: normLinks(raw.links),
+      pending: normPending(raw.pending),
+      task: normTask(raw.task)
     };
   }
 
@@ -631,6 +695,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     if (typeof raw.brief === 'string') { old.brief = p.brief; }
     if (Array.isArray(raw.comments)) { old.comments = p.comments; }
     if (typeof raw.position === 'number') { old.position = p.position; }
+    if ('audio' in raw) { old.audio = p.audio; }
+    if ('links' in raw) { old.links = p.links; }
+    if ('pending' in raw) { old.pending = p.pending; }
+    if ('task' in raw) { old.task = p.task; }
     return old;
   }
 
@@ -860,12 +928,57 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     renderHome();
   }
 
+  function renderFolderLinks(proj) {
+    var summary = $('folderSummary');
+    var box = $('deskLinks');
+    var links = asArray(proj.links);
+    var offline = links.filter(function (lk) { return !lk.online; }).length;
+    if (summary) {
+      summary.textContent = offline ? ('作品目录 · ' + offline + '断') : (links.length ? ('作品目录 (' + links.length + ')') : '作品目录');
+      summary.classList.toggle('has-offline', offline > 0);
+    }
+    if (!box) { return; }
+    clear(box);
+    if (!links.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var hd = el('div', 'desk-links-hd');
+    hd.appendChild(el('span', null, '外部来源 (' + links.length + (offline ? ' · ' + offline + ' 断链' : ' · 全部在线') + ')'));
+    hd.appendChild(el('span', null, '现场声：' + (proj.audio ? '已允许' : '未允许')));
+    box.appendChild(hd);
+    links.forEach(function (lk) {
+      var row = el('div', 'desk-link-row' + (lk.online ? '' : ' is-offline'));
+      row.appendChild(el('span', 'desk-link-type', lk.file ? '文件' : '目录'));
+      var name = el('span', 'desk-link-name', lk.label);
+      name.title = lk.label;
+      row.appendChild(name);
+      row.appendChild(el('span', 'desk-link-state' + (lk.online ? '' : ' is-off'), lk.online ? '已连' : '断链'));
+      var btnRelink = el('button', 'ghost ghost-sm', '重连');
+      btnRelink.type = 'button';
+      btnRelink.addEventListener('click', function () {
+        setBusy(btnRelink, true, '重连中');
+        desktop('relink', { index: lk.index }).then(function () { setBusy(btnRelink, false); });
+      });
+      var btnUnlink = el('button', 'ghost ghost-sm', '撤权');
+      btnUnlink.type = 'button';
+      btnUnlink.addEventListener('click', function () {
+        setBusy(btnUnlink, true, '撤权中');
+        desktop('unlink', { index: lk.index }).then(function () { setBusy(btnUnlink, false); });
+      });
+      row.append(btnRelink, btnUnlink);
+      box.appendChild(row);
+    });
+  }
+
   function renderProject() {
     var proj = currentProject();
     if (!proj) { closeProject(); return; }
     els.tabReview.hidden = proj.mode === 'knowledge';
     $('folderActions').hidden=!proj.managed;
     $('allowSound').checked=!!proj.audio;
+    renderFolderLinks(proj);
     window.dirUI(proj.managed?{...proj,mode:modeLabel(proj.mode)}:null);
     els.projTitle.textContent = proj.title;
     els.projMeta.textContent = metaLine(proj);
@@ -1532,50 +1645,86 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       tab==='watch' && currentProject()?.films.length?{id:'v'+filmIndex,at:els.player.currentTime}:null,
     jump:visit,
     quiet:()=>{els.player.pause();els.reviewFrame.contentWindow?.studioPause?.()},
+    refresh:()=>{
+      if(syncing)return Promise.resolve(false);
+      syncing=true;
+      return loadState(false).then(ok=>{syncing=false;return ok},()=>{syncing=false;return false});
+    },
     async request(action,payload){
       const id=currentId;
       if(!id)return {};
+      const body={...(payload||{})};
+      const projNow=currentProject();
+      if(action==='render' && projNow?.pending?.token){
+        throw Error('有待确认改动，请先采用或放弃差异后再导出');
+      }
       if(['scan','file','link','unlink','relink','collect','selection'].includes(action)){
         if(!canLeave())throw Error('请先停止录制');
-        if(action==='collect'&&!confirm('将当前外部素材复制到作品内？原片与外链保留。'))return {};
-        if(action==='unlink'&&!confirm('解除所有外部引用并重建相册？现有成片保留。'))return {};
-        payload.sound=!!currentProject().audio;
-        if(action==='scan')payload.sound=document.getElementById('allowSound').checked;
+        if(action==='collect'&&!confirm('将当前外部素材复制到作品内？原片与外链保留。'))return {cancelled:true};
+        if(action==='unlink'){
+          if(body.index!=null){
+            const lk=asArray(projNow?.links).find(x=>x.index===Number(body.index));
+            const kind=lk?.file?'文件':'目录';
+            const label=lk?.label?('「'+lk.label+'」'):('第 '+body.index+' 项');
+            if(!confirm('撤权并解除外部'+kind+label+'？原片与现有成片保留，相册将重新整理。'))return {cancelled:true};
+          }else if(!confirm('解除所有外部引用并重建相册？现有成片保留。'))return {cancelled:true};
+        }
+        body.sound=!!projNow?.audio;
+        if(action==='scan')body.sound=document.getElementById('allowSound').checked;
       }
-      const r=await api('desk/'+action,{...payload,id});
+      const r=await api('desk/'+action,{...body,id});
       if(id!==currentId)return {};
       if(r.project){
         const prev=currentProject().source;
         absorb(r.project);
+        if((action==='apply'||action==='discard')&&!('pending' in r.project)){
+          currentProject().pending=null;
+        }
         if(prev!==r.project.source){
           els.reviewFrame.removeAttribute('data-src');
           els.reviewFrame.removeAttribute('src');
         }
-        if(action==='render'){els.reviewFrame.contentWindow?.studioPause?.();tab='watch';filmIndex=r.project.films.length-1}
+        if(action==='render'&&(!r.project.task||r.project.task.state==='done'||r.project.task.state==='idle')){
+          els.reviewFrame.contentWindow?.studioPause?.();
+          if(r.project.films?.length){tab='watch';filmIndex=r.project.films.length-1}
+        }
         renderProject();
+      }else if(action==='apply'||action==='discard'){
+        await loadState(false);
       }
       if(r.jump)visit(r.jump,r.pause);
       return r;
     }
   };
-  async function desktop(action){
+  async function desktop(action,extra){
     try{
       if(action==='open'||action==='default'){
         const res=await api('desk/'+action,{mode:$('openMode').value,sound:$('openAudio').checked});
         if(res.project){absorb(res.project);openProject(res.project.id)}
         if(res.message)toast(res.message);
       }else{
-        const options={};
-        if(action==='relink'){
-          const answer=prompt('要重连第几个外部来源？按添加顺序从 1 开始。','1');
-          if(!answer)return;
-          options.index=Number(answer);
+        const options={...(extra||{})};
+        if(action==='relink'&&options.index==null){
+          const links=asArray(currentProject()?.links);
+          if(links.length===1){
+            options.index=links[0].index;
+          }else{
+            const firstOff=links.find(x=>!x.online);
+            const defIdx=String(firstOff?firstOff.index:1);
+            const answer=prompt('要重连第几个外部来源？按添加顺序从 1 开始。',defIdx);
+            if(!answer)return;
+            options.index=Number(answer);
+          }
         }
         const result=await window.dirHost.request(action,options);
-        if(result.message)toast(result.message);
+        if(result&&!result.cancelled&&result.message)toast(result.message);
       }
     }catch(e){toast(e.message,true)}
   }
+  document.addEventListener('click',function(ev){
+    var fa=$('folderActions');
+    if(fa&&fa.open&&!fa.contains(ev.target))fa.open=false;
+  });
   document.querySelectorAll('[data-desk]').forEach(b=>b.onclick=async()=>{
     setBusy(b,true,'处理中…');
     try{await desktop(b.dataset.desk)}finally{setBusy(b,false)}
