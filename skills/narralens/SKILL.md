@@ -5,7 +5,7 @@ description: Guide multi-round footage reactions, voice or text feedback, and lo
 
 # Narralens
 
-日常只指向桌面 Narralens。收到作品编号时按[工作台接续](auto-edit/operating-manual.md#studio)读取获准的本机记录、接续剪辑并登记可看片的候选。不要让作者找验证页、手动填路径或处理 JSON。
+日常只指向桌面 Narralens。新作品优先从系统选择的作品目录进入，用导演台内的 @、分镜与确认导出。按住说话先校对，连续反应默认私密。只有旧版收到作品编号时按[工作台接续](auto-edit/operating-manual.md#studio)读取获准的本机记录、接续剪辑并登记可看片的候选。不要让作者找验证页、手动填路径或处理 JSON。
 
 语音手记、吃播回忆、录屏讲述或将回看录音用于剪辑时，先读[本机语音与采用](auto-edit/voice.md)。所有识别和语义线索都留在本机，缺模型只降级。
 

@@ -100,7 +100,12 @@ function jump(a) {
   if (i < 0) return;
   select(i, false, (a.from ?? 0) - items[i].first / 30);
 }
+let clipEnd=null;
+v.addEventListener('timeupdate',()=>{
+ if(clipEnd!==null && v.currentTime>=clipEnd){clipEnd=null;continuous=false;v.pause()}
+});
 function select(i, go = false, offset = 0) {
+  clipEnd=null;
   if (i < 0 || i >= items.length) {
     continuous = false;
     return;
@@ -926,5 +931,16 @@ if (window.studio) {
   window.studioPause = () => {
     continuous = false;
     document.querySelectorAll("video,audio").forEach(x => x.pause());
+  };
+}
+
+if (window.studio) {
+  window.directorAnchor = () => ({id:current().id, at:anchor().from??0, previous:last?.media});
+  window.directorJump = (ref,pause) => {
+    const i=items.findIndex(m=>m.id===ref.id);
+    if(i<0)return;
+    if(pause){window.studioPause();return}
+    select(i,true,Math.max(0,(ref.start??0)-items[i].first/30));
+    if(!items[i].photo && ref.end<items[i].last/30)clipEnd=ref.end-items[i].first/30;
   };
 }

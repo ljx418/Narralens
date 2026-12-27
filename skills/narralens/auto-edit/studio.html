@@ -240,6 +240,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important}
 }
+.files{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px auto;font-size:14px}
+.files select{color:var(--green);padding:8px;background:transparent;border:1px solid var(--line-2)}
+.toast{z-index:11000}
+@media(max-width:900px){body.director-open main{padding-bottom:65vh}}
 </style>
 </head>
 <body>
@@ -262,6 +266,12 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         <button type="button" class="ghost ghost-sm" id="btnRetry">重试</button>
       </div>
 
+      <section class="files">
+        <button class="primary" data-desk="open">打开作品文件夹</button>
+        <select id="openMode" aria-label="首次打开素材目录的题材"><option value="life">生活</option><option value="travel">旅行</option><option value="food">美食与吃播</option><option value="walk">纯漫游</option></select>
+        <label><input type="checkbox" id="openAudio"> 允许本片使用现场声</label>
+        <button class="ghost" data-desk="default">设置新建位置</button>
+      </section>
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">序 · 叙镜</p>
@@ -326,6 +336,16 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           <span class="t" id="projTitle"></span>
           <span class="m" id="projMeta"></span>
         </div>
+        <details id="folderActions"><summary>作品目录</summary>
+          <div class="files"><button class="ghost" data-desk="reveal">在资源管理器中显示</button>
+          <button class="ghost" data-desk="file">引用外部文件</button>
+          <button class="ghost" data-desk="link">引用外部目录</button>
+          <button class="ghost" data-desk="relink">重连目录</button>
+          <button class="ghost" data-desk="selection">按相册取舍试剪</button>
+          <button class="ghost" data-desk="collect">收集外部副本</button>
+          <button class="ghost" data-desk="unlink">解除外链</button>
+          <label><input id="allowSound" type="checkbox"> 允许本片使用现场声</label>
+          <button class="ghost" data-desk="scan">按此授权重新整理</button></div></details>
         <div class="tabs" role="tablist" aria-label="作品内视图">
           <button type="button" class="tab" role="tab" id="tabReview" data-tab="review" aria-controls="panelReview" aria-selected="true">回看</button>
           <button type="button" class="tab" role="tab" id="tabBrief" data-tab="brief" aria-controls="panelBrief" aria-selected="false">构思</button>
@@ -433,6 +453,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px;text-align:center">需要启用脚本才能使用工作台。</p></noscript>
 
+<script src="director-ui.js"></script>
 <script>
 (function () {
   'use strict';
@@ -561,7 +582,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       });
     });
     return {
-      id: id,
+      ...raw, id: id,
       title: typeof raw.title === 'string' && raw.title ? raw.title : '未命名作品',
       mode: typeof raw.mode === 'string' ? raw.mode : '',
       album: raw.album === true,
@@ -602,6 +623,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       state.projects.unshift(p);
       return p;
     }
+    Object.assign(old,raw);
     if (typeof raw.title === 'string' && raw.title) { old.title = p.title; }
     if (typeof raw.mode === 'string' && raw.mode) { old.mode = p.mode; }
     if (typeof raw.album === 'boolean') { old.album = p.album; }
@@ -651,7 +673,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         }
         if (!res.ok) {
           console.warn('[studio] ' + path + ' -> ' + res.status + ' ' + text.slice(0, 200));
-          throw new Error(res.status === 404 ? '没有找到这部作品' : '这一步没能完成，请稍后再试');
+          throw new Error(data?.message || (res.status === 404 ? '没有找到这部作品' : '这一步没能完成，请稍后再试'));
         }
         if (!data || typeof data !== 'object') {
           console.warn('[studio] ' + path + ' -> 回应内容无法识别');
@@ -759,6 +781,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       item.appendChild(el('span', 'work-tail', '打开'));
       item.addEventListener('click', function () { openProject(proj.id); });
       els.projectList.appendChild(item);
+      if(proj.managed){
+        const remove=el('button','ghost ghost-sm','移出列表');
+        remove.onclick=async()=>{if(confirm('只移出最近列表，所有文件保留。')){await api('desk/remove',{id:proj.id});await loadState(true)}};
+        els.projectList.appendChild(remove);
+      }
     });
   }
 
@@ -787,8 +814,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       toast('没有找到这部作品', true);
       return;
     }
+    if(proj.offline){desktop('open');return}
     currentId = id;
-    filmIndex = 0;
+    filmIndex = proj.managed ? Math.max(0,proj.films.length-1) : 0;
     pendingSeek = null;
     tab = preferredTab || defaultTab(proj);
     setView('project');
@@ -812,6 +840,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   }
 
   function canLeave() {
+    if(window.dirRecording?.()){toast('请先结束录制');return false}
     if (attaching) { toast('请先完成文件夹选择和相册整理'); return false; }
     const album = els.reviewFrame.contentWindow;
     if (album?.recordingActive?.()) { toast('请先结束录制'); return false; }
@@ -825,6 +854,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     els.reviewFrame.removeAttribute('data-src');
     els.reviewFrame.removeAttribute('src');
     els.commentText.value = '';
+    window.dirUI(null);
     currentId = '';
     setView('home');
     renderHome();
@@ -834,6 +864,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var proj = currentProject();
     if (!proj) { closeProject(); return; }
     els.tabReview.hidden = proj.mode === 'knowledge';
+    $('folderActions').hidden=!proj.managed;
+    $('allowSound').checked=!!proj.audio;
+    window.dirUI(proj.managed?{...proj,mode:modeLabel(proj.mode)}:null);
     els.projTitle.textContent = proj.title;
     els.projMeta.textContent = metaLine(proj);
     applyTab();
@@ -894,6 +927,16 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function renderGrant(container, proj, kind) {
     clear(container);
     const box = el('div', 'grant');
+    if(proj.managed){
+      container.appendChild(box);
+      box.appendChild(el('h3','grant-title',kind==='watch'?'在导演台确认分镜后，这里会出现试剪。':'从素材开始'));
+      if(kind==='review'){
+        const add=el('button','primary','选择外部素材文件夹');
+        add.onclick=()=>desktop('link');
+        box.append(el('p','grant-desc','也可将素材放入作品目录后，选择「作品目录 → 重新整理」。'),add);
+      }
+      return;
+    }
     container.appendChild(box);
     if (kind === 'review') {
       box.appendChild(el('h3', 'grant-title', '一起看看拍下了什么'));
@@ -1072,7 +1115,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   function renderWatch(proj) {
     var films = proj.films;
-    document.getElementById('revisionCopy').hidden = !films.length;
+    document.getElementById('revisionCopy').hidden = proj.managed || !films.length;
     if (!films.length) {
       els.watchBody.hidden = true;
       els.watchEmpty.hidden = false;
@@ -1287,7 +1330,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       return;
     }
     setBusy(els.fSubmit, true, '创建中');
-    api('create', { title: title, mode: mode, brief: brief }).then(function (data) {
+    api('desk/new', { title: title, mode: mode, brief: brief }).then(function (data) {
       var p = createdProject(data, title);
       closeSheet();
       if (!p) {
@@ -1472,6 +1515,72 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       }
     } catch { toast('连接中断，请检查本机启动窗口',true); }
   }, 8000);
+  function visit(ref,pause=false) {
+    if(!ref || !canLeave())return;
+    if(/^v\d+$/.test(ref.id)){
+      tab='watch';applyTab();selectFilm(+ref.id.slice(1),ref.start||0);return;
+    }
+    if(!ref.poster && !ref.id.includes('-')){tab='brief';applyTab();return}
+    tab='review';applyTab();
+    const frame=els.reviewFrame;
+    const play=()=>frame.contentWindow.directorJump?.(ref,pause);
+    if(frame.contentWindow.directorJump)play();
+    else frame.addEventListener('load',play,{once:true});
+  }
+  window.dirHost={
+    anchor:()=>tab==='review'?els.reviewFrame.contentWindow.directorAnchor?.():
+      tab==='watch' && currentProject()?.films.length?{id:'v'+filmIndex,at:els.player.currentTime}:null,
+    jump:visit,
+    quiet:()=>{els.player.pause();els.reviewFrame.contentWindow?.studioPause?.()},
+    async request(action,payload){
+      const id=currentId;
+      if(!id)return {};
+      if(['scan','file','link','unlink','relink','collect','selection'].includes(action)){
+        if(!canLeave())throw Error('请先停止录制');
+        if(action==='collect'&&!confirm('将当前外部素材复制到作品内？原片与外链保留。'))return {};
+        if(action==='unlink'&&!confirm('解除所有外部引用并重建相册？现有成片保留。'))return {};
+        payload.sound=!!currentProject().audio;
+        if(action==='scan')payload.sound=document.getElementById('allowSound').checked;
+      }
+      const r=await api('desk/'+action,{...payload,id});
+      if(id!==currentId)return {};
+      if(r.project){
+        const prev=currentProject().source;
+        absorb(r.project);
+        if(prev!==r.project.source){
+          els.reviewFrame.removeAttribute('data-src');
+          els.reviewFrame.removeAttribute('src');
+        }
+        if(action==='render'){els.reviewFrame.contentWindow?.studioPause?.();tab='watch';filmIndex=r.project.films.length-1}
+        renderProject();
+      }
+      if(r.jump)visit(r.jump,r.pause);
+      return r;
+    }
+  };
+  async function desktop(action){
+    try{
+      if(action==='open'||action==='default'){
+        const res=await api('desk/'+action,{mode:$('openMode').value,sound:$('openAudio').checked});
+        if(res.project){absorb(res.project);openProject(res.project.id)}
+        if(res.message)toast(res.message);
+      }else{
+        const options={};
+        if(action==='relink'){
+          const answer=prompt('要重连第几个外部来源？按添加顺序从 1 开始。','1');
+          if(!answer)return;
+          options.index=Number(answer);
+        }
+        const result=await window.dirHost.request(action,options);
+        if(result.message)toast(result.message);
+      }
+    }catch(e){toast(e.message,true)}
+  }
+  document.querySelectorAll('[data-desk]').forEach(b=>b.onclick=async()=>{
+    setBusy(b,true,'处理中…');
+    try{await desktop(b.dataset.desk)}finally{setBusy(b,false)}
+  });
+
   buildModes();
   bind();
   loadState(true);

@@ -51,6 +51,9 @@ def grant(w):
         require(album_session(parent,mode,series)==key and sha(w.parent/'receipt.json')==g['evidence']
                 and read(parent/('voice-'+key+'.json'))['digest']==link['digest'],
                 'recording approval expired')
+    if 'owner' in g:
+        from studio_sources import roots
+        return g,roots(w,g)[0].parent
     root = Path(g['root']).resolve(strict=True)
     require(root.is_dir() and not w.is_relative_to(root), 'use a separate source directory')
     return g,root
@@ -228,6 +231,15 @@ def recording_track(w,track):
     return g,root,rows
 
 
+def resolve_source(w,g,root,row):
+    if 'owner' in g:
+        from studio_sources import source
+        return source(w,g,row)
+    path=(root/row['rel']).resolve(strict=True)
+    require(path.is_relative_to(root),'outside source')
+    return path
+
+
 def check(w,edit):
     if 'reaction_session' in edit:
         key=edit['reaction_session']
@@ -248,8 +260,8 @@ def check(w,edit):
         require(type(s['mute']) is bool and (s['mute'] or (not r.get('mute') and g['audio'])),'protected audio')
         require(not any(first<y and first+n>x for x,y in used.get(r['sample'],[])),'duplicate interval')
         used.setdefault(r['sample'],[]).append((first,first+n))
-        p=(root/r['rel']).resolve(strict=True)
-        require(p.is_relative_to(root) and [p.stat().st_size,p.stat().st_mtime_ns]==r['stamp']
+        p=resolve_source(w,g,root,r)
+        require([p.stat().st_size,p.stat().st_mtime_ns]==r['stamp']
                 and fingerprint(p)==r['sample'],'changed media')
         paths[ref]=p
     require(all(k in paths for k,x in rows.items() if x.get('required')),'required missing')

@@ -1,5 +1,6 @@
 """One local window over existing candidate files. No formal project writes."""
-import argparse
+import argparse, os, time, fcntl
+import workspace as ws, studio_sources as sources, studio_director as director
 import json
 import math
 import mimetypes
@@ -18,13 +19,14 @@ import folder_cut as fc
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2] / 'var/main-transfer/NL-029'
-HOME = ROOT/'studio'
+HOME = Path(os.environ.get('NARRALENS_REGISTRY',ROOT/'studio'))
 LOCK = threading.RLock()
 ASR = threading.Lock()
 
 
 def project(key):
     fc.require(re.fullmatch('[a-f0-9]{12}',key),'project')
+    if key in ws.entries(HOME):return sources.checked(ws.resolve(HOME,key))
     p = HOME/key
     fc.require(not p.is_symlink() and (p/'project.json').is_file(),'project')
     return p
@@ -38,16 +40,25 @@ def local(name):
 
 def info(p):
     data = fc.read(p/'project.json')
+    if p.name=='.narralens':
+        data.update(managed=True,refs=director.references(p,data))
+        data.pop('history',None)
+        data.pop('future',None)
     films = data.pop('versions',[])
-    data['films'] = [dict(title=x['title'],url=f"film/{p.name}/{i}") for i,x in enumerate(films)]
+    data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
     data['album'] = bool(data.pop('book',None))
     return data
 
 
 def book(p):
-    path = local(fc.read(p/'project.json')['book'])
+    name=fc.read(p/'project.json')['book']
+    path=sources.relative(p,name) if p.name=='.narralens' else local(name)
     a = fc.read(path/'album.json')
     w = path.parent
+    if p.name=='.narralens':
+        grant=fc.read(sources.plain(w/'grant.json'))
+        fc.require(grant.get('owner')==fc.read(p/'identity.json')['id'],'scope')
+        sources.roots(w,grant)
     g,_,_=fc.catalog(w)
     fc.require(a['series']==path.name and a['account']==g['account'] and
                session(w,a['route']['default']['mode'],path.name)==a['session'],'rescan')
@@ -57,6 +68,7 @@ def book(p):
 def register(key,folder,movie,title):
     p=project(key)
     data=fc.read(p/'project.json')
+    fc.require(p.name!='.narralens','legacy only')
     if folder:
         path=local(folder.resolve())
         a=fc.read(path/'album.json')
@@ -146,13 +158,14 @@ $d.Dispose()"""
                                   timeout=300).decode('utf8').strip()
     if not value:return None
     fc.require(re.match(r'^[a-zA-Z]:\\.+',value),'local folder only')
-    return Path(subprocess.check_output(['wslpath','-u',value],text=True).strip()).resolve(strict=True)
+    return sources.rootdir(Path(subprocess.check_output(['wslpath','-u',value],text=True).strip()))
 
 
 def attach(key,sound):
     import album
     p=project(key)
     data=info(p)
+    fc.require(p.name!='.narralens','legacy only')
     fc.require(not data['album'] and data['mode'] in album.FIELD and type(sound) is bool,'already attached')
     source=choose_folder()
     if not source:return dict(cancelled=True)
@@ -182,7 +195,7 @@ def action(name,x):
     p=project(x['id'])
     data=fc.read(p/'project.json')
     if name=='pick':
-        fc.write(HOME/'recent.json',dict(last=p.name))
+        fc.write(HOME/'recent.json',dict(last=data['id']))
     elif name=='brief':
         data['brief']=str(x['brief'])
         fc.write(p/'project.json',data)
@@ -194,6 +207,125 @@ def action(name,x):
         fc.write(p/'project.json',data)
     else:raise ValueError()
     return info(p)
+
+
+def recent():
+    result=[]
+    for key in [*ws.entries(HOME),*(p.parent.name for p in HOME.glob('*/project.json'))]:
+        try:result.append(info(project(key)))
+        except (OSError,KeyError,ValueError):
+            result.append(dict(id=key,title='作品离线 · 请重新打开原文件夹',offline=True,managed=True))
+    return result
+
+
+def choose_file():
+    code="""Add-Type -AssemblyName System.Windows.Forms
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$d=New-Object Windows.Forms.OpenFileDialog
+if ($d.ShowDialog() -eq 'OK') { [Console]::WriteLine($d.FileName) }
+$d.Dispose()"""
+    value=subprocess.check_output(['powershell.exe','-NoProfile','-STA','-Command',code],timeout=300).decode().strip()
+    if not value:return None
+    fc.require(re.match(r'^[a-zA-Z]:\\.+',value),'local')
+    path=sources.plain(Path(subprocess.check_output(['wslpath','-u',value],text=True).strip()))
+    fc.require(path.suffix.lower() in fc.VIDEO|fc.PHOTO|fc.AUDIO and '.narralens' not in path.parts,'file')
+    return path
+
+
+def desk(action_name,x):
+    if action_name=='cancel':return director.cancel(x['id'])
+    pick=None
+    if action_name in ('open','link','default','file','relink'):
+        pick=choose_file() if action_name=='file' else choose_folder()
+        if not pick:return dict(message='已取消')
+        if action_name!='file':sources.rootdir(pick)
+    with LOCK:
+        if action_name=='default':
+            ws.set_default(HOME,pick)
+            return dict(message='新建位置已修改')
+        if action_name in ('new','open'):
+            mode=x.get('mode','life')
+            fc.require(mode in ('food','walk','life','travel','knowledge','talking','script','music'),'mode')
+            if pick:
+                fc.require(not (pick/'.narralens').exists() or (pick/'.narralens/identity.json').is_file(),'unknown metadata')
+                p=ws.open_folder(HOME,pick)
+            else:
+                parent=ws.default(HOME)
+                parent.mkdir(parents=True,exist_ok=True)
+                p=ws.create(HOME,x['title'].strip(),sources.rootdir(parent))
+            sources.checked(p)
+            identity=fc.read(p/'identity.json')
+            key=identity['id']
+            if not (p/'project.json').exists():
+                fc.write(p/'project.json',dict(id=key,title=identity['title'],brief=x.get('brief',''),mode=mode,
+                                                comments=[],dialog=[],position=0,plan=[],revision=''))
+            fc.write(HOME/'recent.json',dict(last=key))
+        else:
+            key=x['id']
+            if action_name=='remove':
+                ws.remove(HOME,key)
+                return dict(message='已移出列表，文件保留')
+            p=sources.checked(ws.resolve(HOME,key))
+        data=fc.read(p/'project.json')
+        fc.require(data['id']==key,'identity')
+        if action_name=='reveal':
+            subprocess.Popen(['explorer.exe',subprocess.check_output(['wslpath','-w',p.parent],text=True).strip()])
+            return dict(message='已打开作品目录')
+        if action_name in ('new','open') and (data.get('source') or not pick or data['mode']=='knowledge'):
+            return dict(project=info(p))
+        if action_name=='voice':
+            import reaction,voice_review
+            start=time.monotonic()
+            with ASR:
+                parts=list(voice_review.parse(reaction.transcribe(x['uri'])))
+            return dict(transcript=' '.join(t for _,_,t in parts),segments=parts,seconds=time.monotonic()-start,
+                        message='已识别，请核对再发送' if parts else '未识别，请重试')
+    with (p/'write.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        data=fc.read(p/'project.json')
+        result={}
+        initial_brief=data['brief']
+        if action_name in ('open','scan','file','link','unlink','relink','collect'):
+            reg=HOME/(key+'.links.json')
+            links=fc.read(reg)['links'] if reg.exists() else ['']
+            if action_name=='collect':sources.collect(p,data)
+            if action_name=='unlink':links=['']
+            if action_name in ('link','file') and str(pick) not in links:links.append(str(pick))
+            if action_name=='relink':
+                ix=int(x['index'])
+                fc.require(0<ix<len(links),'index')
+                links[ix]=str(pick)
+                data['relink']=True
+            data['previousSource']=data.get('source')
+            with ASR,LOCK:
+                for k in ['comments','position','brief']:data[k]=fc.read(p/'project.json')[k]
+                sources.index(HOME,p,data,links,x.get('sound') is True)
+            result=dict(message='已整理素材' if data['book'] else '暂无通过初筛的画面')
+        elif action_name=='selection':
+            selection=fc.read(p/'selection.json')
+            fc.require(selection.get('shots') and selection['discovery']==fc.sha(book(p)[0].parent/'discovery.json'),'select source')
+            plan=[]
+            for shot in selection['shots']:
+                a=shot['offset']/30
+                b=a+shot['frames']/30
+                match=next(r for r in director.references(p,data) if r['id'].startswith(shot['ref']+'-') and r['start']<=a and b<=r['end']+1e-7)
+                plan.append(dict(match,start=a,end=b,mute=shot['mute'] or match['mute']))
+            director.save_plan(data,plan)
+            result=dict(message='已按相册取舍建立分镜')
+        elif action_name=='chat':
+            result=director.chat(p,data,x)
+        elif action_name in ('undo','redo'):
+            result=director.change(data,action_name)
+        elif action_name=='render':
+            with ASR:result=director.export(p,data,x)
+        else:raise ValueError()
+        with LOCK:
+            latest=fc.read(p/'project.json')
+            for field in ['comments','position']:data[field]=latest[field]
+            if data['brief']==initial_brief:data['brief']=latest['brief']
+            else:fc.require(latest['brief']==initial_brief,'stale')
+            fc.write(p/'project.json',data)
+            return dict(project=info(p),**result)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -247,14 +379,21 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers['Content-Length'])
             fc.require(0<length<=256*1024*1024,'body')
             x=json.loads(self.rfile.read(length))
-        if route=='attach' and post:
+        if not post and route=='director-ui.js':
+            return self.send((HERE/route).read_bytes(),'application/javascript')
+        if route.startswith('desk/') and post:
+            result=desk(route[5:],x)
+        elif route=='attach' and post:
             result=attach(x['id'],x['sound'])
         elif route.startswith('album/') and route.endswith('/listen') and post:
             result=speech(project(route.split('/')[1]),x.get('retry') is True)
         elif not post and route.startswith('film/'):
             _,key,index=route.split('/')
             item=fc.read(project(key)/'project.json')['versions'][int(index)]
-            path=local(item['path'])
+            p=project(key)
+            if p.name=='.narralens':
+                fc.require(re.fullmatch(sources.EXPORT+r'/[0-9a-f]{10}\.mp4',item['path']),'export only')
+            path=sources.relative(p.parent,item['path']) if p.name=='.narralens' else local(item['path'])
             fc.require(fc.sha(path)==item['sha'],'changed movie')
             return self.file(path)
         else:
@@ -262,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 if not route and not post:return self.send((HERE/'studio.html').read_bytes(),'text/html; charset=utf-8')
                 if route=='state' and not post:
-                    result=dict(projects=[info(project(p.parent.name)) for p in HOME.glob('*/project.json')],
+                    result=dict(projects=recent(),
                                 last=fc.read(HOME/'recent.json')['last'] if (HOME/'recent.json').exists() else '')
                 elif route.startswith('album/'):
                     _,key,name=route.split('/')
@@ -270,7 +409,11 @@ class Handler(BaseHTTPRequestHandler):
                     path,a=book(p)
                     if post:
                         fc.require(name=='notes','notes')
-                        result=save_notes(p,x)
+                        if p.name=='.narralens':
+                            with (p/'write.lock').open('a') as lock:
+                                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                                result=save_notes(p,x)
+                        else:result=save_notes(p,x)
                     elif name=='data.js':
                         obj=json.dumps(a,ensure_ascii=True)
                         return self.send(('const album='+obj+';window.studio=true;').encode(),'application/javascript')
@@ -290,7 +433,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:self.handle_request()
         except (BrokenPipeError,ConnectionResetError):pass
-        except Exception:self.send(b'{"error":"unavailable"}',status=400)
+        except Exception as error:
+            if os.getenv('NARRALENS_TEST_DEBUG'):
+                import traceback
+                traceback.print_exc()
+            messages={'offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
+                      'range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请用 @ 选择刚才的素材。',
+                      'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',
+                      'no response':'本机模型未响应，仍可标记和使用播放指令。','changed source':'原片变化，请重新整理或重连。'}
+            self.send(json.dumps(dict(error='unavailable',message=messages.get(str(error)))).encode(),status=400)
     do_POST=do_GET
 
 

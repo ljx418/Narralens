@@ -49,8 +49,8 @@ def build(w, dest, kind):
     for ref,row in rows.items():
         if row['status']!='keep' or row['kind'] not in ('photo','video'):
             continue
-        src=(root/row['rel']).resolve(strict=True)
-        fc.require(src.is_relative_to(root) and fc.fingerprint(src)==row['sample']
+        src=fc.resolve_source(w,g,root,row)
+        fc.require(fc.fingerprint(src)==row['sample']
                    and row['stamp']==[src.stat().st_size,src.stat().st_mtime_ns],'source changed')
         photo=row['kind']=='photo'
         date=captured(src,photo)

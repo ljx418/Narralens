@@ -1,0 +1,53 @@
+// One model, independent context per request. Pi can only return a bounded proposal.
+import {Agent} from '@earendil-works/pi-agent-core'
+import {createAssistantMessageEventStream} from '@earendil-works/pi-ai'
+import {getLlama,LlamaChatSession,QwenChatWrapper} from 'node-llama-cpp'
+import {createInterface} from 'node:readline'
+import {basename} from 'node:path'
+import {Type} from 'typebox'
+const path=process.env.NARRALENS_GGUF || '/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/Qwen3.5-4B-Q4_K_M.gguf'
+const llama=await getLlama({build:'never',gpu:process.env.NARRALENS_GPU==='cuda'?'cuda':false,logLevel:'error'})
+const engine=await llama.loadModel({modelPath:path})
+const model={id:basename(path),provider:'local',api:'local',contextWindow:4096,maxTokens:280,input:['text'],reasoning:false}
+const usage={input:0,output:0,cacheRead:0,cacheWrite:0,totalTokens:0,cost:{input:0,output:0,total:0,cacheRead:0,cacheWrite:0}}
+async function reply(req){
+  const start=Date.now()
+  const context=await engine.createContext({contextSize:4096,threads:6})
+  let answer='',first=null,calls=0,detail
+  const tool={name:'review_context',label:'核对范围',description:'Read only current selection',
+    parameters:Type.Object({}),execute:async()=>{
+      calls++
+      return {content:[{type:'text',text:JSON.stringify(req.scope)}],details:{}}
+    }}
+  const agent=new Agent({initialState:{model,tools:[tool],systemPrompt:'你是中文视频编导。只提建议，不能声称看过画面或已执行操作。不要编造经历或数据。'},
+    streamFn:(_,ctx)=>{
+      const stream=createAssistantMessageEventStream()
+      const emit=(content,stopReason,errorMessage)=>{
+        const m={role:'assistant',api:'local',provider:'local',model:model.id,content,usage,timestamp:Date.now(),stopReason,errorMessage}
+        stream.push({type:'start',partial:m})
+        stream.push(errorMessage?{type:'error',reason:'error',error:m}:{type:'done',reason:stopReason,message:m})
+        stream.end(m)
+      }
+      if(!calls && ctx.messages.at(-1)?.role!=='toolResult'){
+        // Deterministic read before inference. No model-authored side effects.
+        emit([{type:'toolCall',name:tool.name,id:'context',arguments:{}}],'toolUse')
+      }else{
+        const session=new LlamaChatSession({chatWrapper:new QwenChatWrapper({thoughts:'discourage'}),contextSequence:context.getSequence(),systemPrompt:ctx.systemPrompt})
+        const prompt='创作背景 '+req.brief+'\n最近对话 '+JSON.stringify(req.history)+'\n当前选择 '+ctx.messages.at(-1).content[0].text+'\n用户说 '+req.text+'\n'+(req.idea?'写三句有递进关系的中文视频大纲，开场提问、反例、个人判断。每行一句，不要编号或标签，每句不超过30字。':'给一句具体建议和一个追问，中文80字以内。')
+        session.prompt(prompt,{maxTokens:220,temperature:0.35,onTextChunk:()=>{first??=Date.now()-start}})
+          .then(t=>{answer=t.trim();emit([{type:'text',text:answer}],'stop')})
+          .catch(()=>emit([],'error','inference failed'))
+      }
+      return stream
+    }})
+  try{
+    await agent.prompt(req.text)
+    if(!calls || !answer)throw Error('no result')
+    return {answer,model:model.id,license:engine.fileInfo.metadata.general.license,calls,first,ms:Date.now()-start}
+  }finally{await context.dispose()}
+}
+for await (const line of createInterface({input:process.stdin})){
+  try{console.log(JSON.stringify(await reply(JSON.parse(line))))}
+  catch(e){console.log(JSON.stringify({error:e.name}))}
+}
+await llama.dispose()
