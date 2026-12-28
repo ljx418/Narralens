@@ -725,6 +725,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       comments: normComments(raw.comments),
       position: Number(raw.position) || 0,
       audio: Boolean(raw.audio),
+      progressive: raw.progressive === true,
       links: normLinks(raw.links),
       pending: normPending(raw.pending),
       task: normTask(raw.task)
@@ -770,9 +771,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     if (Array.isArray(raw.comments)) { old.comments = p.comments; }
     if (typeof raw.position === 'number') { old.position = p.position; }
     if ('audio' in raw) { old.audio = p.audio; }
+    if ('progressive' in raw) { old.progressive = p.progressive; }
     if ('links' in raw) { old.links = p.links; }
     if ('pending' in raw) { old.pending = p.pending; }
     if ('task' in raw) { old.task = p.task; }
+    if (Array.isArray(raw.refs)) { old.refs = raw.refs; }
     return old;
   }
 
@@ -1260,8 +1263,113 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     return true;
   }
 
+  var queueState = {
+    projectId: '',
+    timer: null,
+    inFlight: false,
+    lastData: null
+  };
+
+  function stopQueuePoll() {
+    if (queueState.timer) {
+      clearInterval(queueState.timer);
+      queueState.timer = null;
+    }
+    queueState.projectId = '';
+    queueState.lastData = null;
+    queueState.inFlight = false;
+  }
+
+  function hasUnfinishedQueue(q) {
+    if (!q || typeof q !== 'object') { return false; }
+    if (q.active || q.paused) { return true; }
+    return asArray(q.items).some(function (x) {
+      return x && (x.state === 'queued' || x.state === 'working');
+    });
+  }
+
+  function applyQueueToHost(projId, q) {
+    if (!q || typeof q !== 'object' || projId !== currentId) { return; }
+    queueState.projectId = projId;
+    queueState.lastData = q;
+    var proj = findProject(projId);
+    if (proj && Array.isArray(q.refs)) {
+      proj.refs = q.refs;
+      if (typeof window.dirUIRefs === 'function') {
+        window.dirUIRefs(projId, q.refs, q);
+      }
+    }
+    try {
+      els.reviewFrame.contentWindow?.albumApplyQueue?.(q);
+    } catch (err) {}
+    if (!hasUnfinishedQueue(q) && queueState.timer) {
+      clearInterval(queueState.timer);
+      queueState.timer = null;
+    }
+  }
+
+  function pollQueue(projId) {
+    if (!projId || projId !== currentId || queueState.inFlight) { return Promise.resolve(null); }
+    queueState.inFlight = true;
+    return fetch('queue/' + encodeURIComponent(projId), {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) { throw new Error('queue ' + res.status); }
+      return res.json();
+    }).then(function (q) {
+      queueState.inFlight = false;
+      if (projId !== currentId) { return null; }
+      applyQueueToHost(projId, q);
+      return q;
+    }, function () {
+      queueState.inFlight = false;
+      return null;
+    });
+  }
+
+  function ensureQueuePoll(proj) {
+    if (!proj || !proj.album || !proj.progressive) {
+      if (queueState.projectId && (!proj || proj.id !== queueState.projectId || !proj.progressive)) {
+        stopQueuePoll();
+      }
+      return;
+    }
+    if (queueState.projectId !== proj.id) {
+      stopQueuePoll();
+      queueState.projectId = proj.id;
+    }
+    if (!queueState.timer) {
+      queueState.timer = setInterval(function () {
+        if (document.hidden || currentId !== proj.id) { return; }
+        var curProj = currentProject();
+        if (!curProj || !curProj.progressive) { stopQueuePoll(); return; }
+        pollQueue(proj.id);
+      }, 1000);
+    }
+    pollQueue(proj.id);
+  }
+
+  window.studioQueueAction = async function (op, item, at) {
+    var projId = currentId;
+    if (!projId) { return null; }
+    var body = { id: projId, op: op };
+    if (item !== undefined && item !== null && item !== '') { body.item = item; }
+    if (at !== undefined && at !== null && Number.isFinite(Number(at))) { body.at = Number(at); }
+    var q = await api('desk/queue', body);
+    if (projId !== currentId) { return null; }
+    applyQueueToHost(projId, q);
+    var proj = currentProject();
+    if (proj && proj.progressive && hasUnfinishedQueue(q) && !queueState.timer) {
+      ensureQueuePoll(proj);
+    }
+    return q;
+  };
+
   function closeProject() {
     if (!canLeave()) return;
+    stopQueuePoll();
     stopPlayer();
     els.reviewFrame.removeAttribute('data-src');
     els.reviewFrame.removeAttribute('src');
@@ -1327,6 +1435,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     els.projTitle.textContent = proj.title;
     els.projMeta.textContent = metaLine(proj);
     applyTab();
+    ensureQueuePoll(proj);
   }
 
   function applyTab() {
@@ -1968,9 +2077,17 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       }
     });
 
+    els.reviewFrame.addEventListener('load', function () {
+      if (queueState.projectId === currentId && queueState.lastData) {
+        try { els.reviewFrame.contentWindow?.albumApplyQueue?.(queueState.lastData); } catch (err) {}
+      }
+    });
+
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {
         pollImportStatus(false);
+        var curProj = currentProject();
+        if (curProj && curProj.album && curProj.progressive) { pollQueue(curProj.id); }
         if (currentId) { syncQuiet(); }
       }
     });

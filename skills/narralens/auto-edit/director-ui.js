@@ -218,8 +218,10 @@ body.director-open{padding-right:360px}
 
   const bodyWrap = el('div', 'nl-body');
   bodyWrap.append(taskBar, linksBox, planBox, pendingBox, revBar, logEl);
-  foot.append(pop, voiceDraftBox, disambigBox, sugRow, ancRow, picksEl, ta, actRow);
-  panel.append(hd, stBar, bodyWrap, foot);
+  foot.append(voiceDraftBox, disambigBox, sugRow, ancRow, picksEl, ta, actRow);
+  panel.append(hd, stBar, bodyWrap, pop, foot);
+  const placePicker = () => { pop.style.bottom = innerWidth > 900 ? foot.offsetHeight + "px" : ""; };
+  new ResizeObserver(placePicker).observe(foot);
   document.body.append(panel, tab);
 
   function hasPending() { return Boolean(cur?.pending && cur.pending.token); }
@@ -605,7 +607,10 @@ body.director-open{padding-right:360px}
   }
 
   function renderPicker() {
+    const prevScroll = popList.scrollTop;
     const q = popSearch.value.trim().toLowerCase();
+    const qMap = new Map((Array.isArray(cur?._queueItems) ? cur._queueItems : []).map((x) => [x.id, x]));
+    const stMap = { queued: '排队', working: '准备中', short: '短预览', failed: '失败', cancelled: '已取消', offline: '离线' };
     const refs = (Array.isArray(cur?.refs) ? cur.refs : []).filter((r) => !q || `${r.label || ''} ${r.id || ''}`.toLowerCase().includes(q));
     (cur.plan || []).filter((shot) => !String(shot.id || '').startsWith('idea')).forEach((shot, i) => {
       const label = '第' + (i + 1) + '镜 · ' + (shot.label || shot.id);
@@ -619,6 +624,10 @@ body.director-open{padding-right:360px}
       const src = safePoster(r.poster);
       if (src) { const img = el('img'); img.src = src; img.alt = ''; row.appendChild(img); }
       const info = el('span', 'nl-grow', r.label || r.id);
+      const qItem = qMap.get(r.id);
+      const stTag = qItem && qItem.state && qItem.state !== 'ready' && stMap[qItem.state]
+        ? el('span', 'nl-mute', stMap[qItem.state])
+        : null;
       const tm = el('span', 'nl-tm', `${fmt(r.start)}-${fmt(r.end)}`);
       const jp = mkBtn('跳', '', (e) => { e.stopPropagation(); host().jump && host().jump(r); });
       const toggle = () => {
@@ -631,15 +640,18 @@ body.director-open{padding-right:360px}
       };
       cb.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
       row.addEventListener('click', toggle);
-      row.prepend(cb); row.append(info, tm, jp);
+      row.prepend(cb);
+      if (stTag) row.append(info, stTag, tm, jp);
+      else row.append(info, tm, jp);
       popList.appendChild(row);
     });
+    popList.scrollTop = prevScroll;
   }
 
   function setPicker(open, focusSearch) {
     pickerOpen = open;
     pop.classList.toggle('nl-hide', !open);
-    if (open) { renderPicker(); if (focusSearch) popSearch.focus(); }
+    if (open) { placePicker(); renderPicker(); if (focusSearch) popSearch.focus(); }
   }
 
   function decodeVoice(uri) {
@@ -883,6 +895,13 @@ body.director-open{padding-right:360px}
   document.addEventListener('click', (e) => { if (pickerOpen && !foot.contains(e.target) && !pop.contains(e.target)) setPicker(false); });
 
   window.dirRecording = () => wantRec;
+  window.dirUIRefs = function (projectId, refs, queueSnapshot) {
+    if (!cur || cur.id !== projectId) return;
+    if (Array.isArray(refs)) cur.refs = refs;
+    if (queueSnapshot && Array.isArray(queueSnapshot.items)) cur._queueItems = queueSnapshot.items;
+    renderAnchor();
+    if (pickerOpen) renderPicker();
+  };
   window.dirUI = function (project) {
     if (!project) {
       if (cur?.id != null) drafts.set(cur.id, draft);

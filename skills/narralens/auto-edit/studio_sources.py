@@ -197,6 +197,9 @@ def index(home,p,data,links,sound,progress=None):
         old_dir=relative(p,old_name)
         fc.require(old_dir.is_dir(),'previous source')
         old=fc.read(plain(old_dir/'discovery.json'))['items']
+        if fc.read(plain(old_dir/'grant.json')).get('progressive'):
+            from progressive import enrich
+            enrich(old_dir,old)
     reg=home/(key+'.links.json')
     previous=None
     if reg.exists():
@@ -208,6 +211,7 @@ def index(home,p,data,links,sound,progress=None):
         fc.require(previous is not None and old_dir is not None
                    and old_dir.name=='source-'+str(json.loads(previous).get('epoch')),'link expired')
     old_links=json.loads(previous)['links'] if previous is not None else None
+    known={r['digest']:ref for ref,r in old.items() if r.get('digest')}
     new_index={_norm(x):i for i,x in enumerate(links) if x}
 
     def remap(old_origin):
@@ -238,7 +242,7 @@ def index(home,p,data,links,sound,progress=None):
         _report(progress,'probe',done,total)
         suffix=path.suffix.lower()
         h=fc.sha(path)
-        ref=h[:20]
+        ref=known.get(h,h[:20])
         found[i][ref]=h
         if ref in rows:
             done+=1
@@ -294,6 +298,7 @@ def index(home,p,data,links,sound,progress=None):
                         progress=(lambda phase,d,t,percent=None: _report(progress,'proxy',d,t,percent) if phase=='proxy' else None)
                         if progress is not None else None)
             book=str((w/'album').relative_to(p))
+        work.pop('progressive',None)
         work.update(book=book,source=w.name,audio=sound)
         work.pop('relink',None)
         # Preserve references by digest, including items pending reconnection.

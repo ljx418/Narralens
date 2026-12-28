@@ -31,6 +31,49 @@ let db,
   stack = [],
   future = [],
   revision = 0;
+const STATE_LABELS = {
+  queued: "排队中",
+  working: "准备中",
+  ready: "已就绪",
+  short: "短预览",
+  failed: "失败",
+  cancelled: "已取消",
+  offline: "离线",
+};
+let progQueue = null,
+  queueShowAll = false,
+  galleryCards = [],
+  gallerySig = "",
+  stageMediaUrl = "",
+  stageMediaState = "",
+  stageMediaOffset = 0,
+  pendingJumpSourceAt = null,
+  upgradeReadyForPos = -1,
+  previewRequested = new Set();
+
+function mediaOffset(m) {
+  const n = Number(m?.offset);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function isItemPlayable(m) {
+  return Boolean(m && typeof m.url === "string" && m.url.trim());
+}
+function isProgressiveMode() {
+  return Boolean(album?.progressive || progQueue);
+}
+function stateLabelOf(m) {
+  if (!m || !m.state) return "";
+  if (m.state === "working" && m.percent !== null && m.percent !== undefined && Number.isFinite(Number(m.percent))) {
+    return "准备中 · 当前文件 " + Math.round(Number(m.percent)) + "%";
+  }
+  return STATE_LABELS[m.state] || m.state;
+}
+function stateToneClass(state) {
+  if (state === "working") return " is-work";
+  if (state === "short" || state === "queued") return " is-short";
+  if (state === "failed" || state === "cancelled" || state === "offline") return " is-err";
+  return "";
+}
 function message(s) {
   $("status").textContent = s;
 }
@@ -76,9 +119,15 @@ function historyMove(src, dest) {
 const current = () => items[pos];
 function anchor() {
   const m = current();
+  if (!m) return { media: null, from: null };
+  if (m.photo) return { media: m.id, from: null };
+  const baseStart = (Number(m.first) || 0) / 30;
+  const baseEnd = (Number(m.last) || 0) / 30;
+  const off = stageMediaUrl ? stageMediaOffset : mediaOffset(m);
+  const playSec = stageMediaUrl && Number.isFinite(v.currentTime) ? v.currentTime : 0;
   return {
     media: m.id,
-    from: m.photo ? null : Math.min(m.last / 30, m.first / 30 + v.currentTime),
+    from: Math.min(baseEnd, baseStart + off + playSec),
   };
 }
 function time() {
@@ -98,13 +147,95 @@ function mark(event) {
 function jump(a) {
   let i = items.findIndex((m) => m.id === a.media);
   if (i < 0) return;
-  select(i, false, (a.from ?? 0) - items[i].first / 30);
+  const m = items[i];
+  const srcAt = a.from ?? m.first / 30;
+  select(i, false, srcAt - m.first / 30 - mediaOffset(m), srcAt);
 }
 let clipEnd=null;
 v.addEventListener('timeupdate',()=>{
  if(clipEnd!==null && v.currentTime>=clipEnd){clipEnd=null;continuous=false;v.pause()}
 });
-function select(i, go = false, offset = 0) {
+function updateStageMetaUI(m) {
+  const badge = $("stageBadge"), priBtn = $("stagePriorityBtn"), upBan = $("upgradeBanner");
+  if (!badge || !priBtn || !upBan) return;
+  if (!isProgressiveMode() || !m || !m.state || m.state === "ready") {
+    badge.hidden = true;
+    priBtn.hidden = true;
+  } else {
+    badge.hidden = false;
+    badge.className = "prog-pill" + stateToneClass(m.state);
+    badge.textContent =
+      m.state === "short"
+        ? "短预览" + (mediaOffset(m) > 0 ? " · 偏移 +" + mediaOffset(m).toFixed(1) + "s" : "")
+        : stateLabelOf(m);
+    priBtn.hidden = m.state !== "short";
+  }
+  upBan.hidden = upgradeReadyForPos !== pos;
+}
+function renderStageEmpty(m) {
+  const box = $("stageEmpty");
+  if (!box) return;
+  box.hidden = false;
+  const ttl = $("stageEmptyTitle"), desc = $("stageEmptyDesc"), acts = $("stageEmptyActions");
+  const lbl = stateLabelOf(m) || "准备中";
+  ttl.textContent = "第 " + (pos + 1) + " 条 · " + lbl;
+  const parts = [];
+  if (m.state === "queued") parts.push("已加入短预览优先队列，就绪后自动播放；也可先看其他素材。");
+  else if (m.state === "working") parts.push("后台正在生成预览" + (m.engine ? "（" + m.engine + "）" : "") + "，原片只读不改动。");
+  else if (m.state === "failed") parts.push("此素材预处理失败，可单条重试，不影响其他素材。");
+  else if (m.state === "cancelled") parts.push("此素材任务已取消，可随时重新加入队列。");
+  else if (m.state === "offline") parts.push("外部源文件当前离线，请先在作品目录重连。");
+  else parts.push("等待素材就绪，期间可继续写笔记或切看其他条。");
+  desc.textContent = parts.join(" ");
+  acts.replaceChildren();
+  if (m.state === "queued" || m.state === "working") {
+    el(acts, "button", "优先短预览", () => queueAction("preview", m.id, pendingJumpSourceAt ?? m.first / 30));
+    el(acts, "button", "优先完整版", () => queueAction("priority", m.id));
+  } else if (m.state === "failed" || m.state === "cancelled") {
+    const b = el(acts, "button", "重试此条", () => queueAction("retry", m.id));
+    b.className = "solid";
+  }
+  if (progQueue?.paused && m.state !== "offline") {
+    el(acts, "button", "继续队列", () => queueAction("resume"));
+  }
+}
+function mountCurrentMedia(m, go, offsetSec) {
+  const box = $("stageEmpty");
+  stageMediaUrl = m.url || "";
+  stageMediaState = m.state || "ready";
+  stageMediaOffset = mediaOffset(m);
+  upgradeReadyForPos = -1;
+  if (!isItemPlayable(m)) {
+    v.hidden = true;
+    $("photo").hidden = true;
+    v.removeAttribute("src");
+    v.load();
+    renderStageEmpty(m);
+    updateStageMetaUI(m);
+    return;
+  }
+  if (box) box.hidden = true;
+  v.hidden = m.photo;
+  $("photo").hidden = !m.photo;
+  v.removeAttribute("src");
+  v.load();
+  if (m.photo) {
+    $("photo").src = m.url;
+  } else {
+    v.src = m.url;
+    const seek = Math.max(0, Number(offsetSec) || 0);
+    try { v.currentTime = seek; } catch {}
+    v.playbackRate = +$("speed").value;
+    if (go) {
+      v.play().catch(() => {
+        continuous = false;
+        message("点播放继续");
+      });
+    }
+  }
+  updateStageMetaUI(m);
+}
+function select(i, go = false, offset = 0, sourceAt = null) {
   clipEnd=null;
   if (i < 0 || i >= items.length) {
     continuous = false;
@@ -117,38 +248,38 @@ function select(i, go = false, offset = 0) {
   elapsed = 0;
   since = clock();
   const m = current();
-  v.hidden = m.photo;
-  $("photo").hidden = !m.photo;
-  v.removeAttribute("src");
-  v.load();
-  if (m.photo) $("photo").src = m.url;
-  else {
-    v.src = m.url;
-    v.currentTime = Math.max(0, offset);
-    v.playbackRate = +$("speed").value;
-    if (go)
-      v.play().catch(() => {
-        continuous = false;
-        message("点播放继续");
-      });
+  pendingJumpSourceAt = sourceAt !== null ? sourceAt : (m.first / 30 + Math.max(0, Number(offset) || 0));
+  mountCurrentMedia(m, go, offset);
+  if (!isItemPlayable(m) && isProgressiveMode() && (m.state === "queued" || m.state === "working")) {
+    const key = m.id + "@" + Math.round((pendingJumpSourceAt || 0) * 10);
+    if (!previewRequested.has(key)) {
+      previewRequested.add(key);
+      queueAction("preview", m.id, pendingJumpSourceAt);
+    }
   }
   mark("switch");
-  gallery();
+  updateGalleryActive();
   tick();
 }
 function tick() {
   let m = current();
-  $("at").textContent = m.photo
-    ? "照片 · " +
-      (elapsed + (continuous ? clock() - since : 0)).toFixed(1) +
-      " s"
-    : "原片 " +
-      anchor().from.toFixed(1) +
-      " / " +
-      (m.last / 30).toFixed(1) +
-      " s";
+  if (!m) return;
+  if (!isItemPlayable(m)) {
+    $("at").textContent = (m.photo ? "照片" : "原片 " + (m.first / 30).toFixed(1) + " / " + (m.last / 30).toFixed(1) + " s") + " · " + (stateLabelOf(m) || "准备中");
+  } else {
+    $("at").textContent = m.photo
+      ? "照片 · " +
+        (elapsed + (continuous ? clock() - since : 0)).toFixed(1) +
+        " s"
+      : "原片 " +
+        anchor().from.toFixed(1) +
+        " / " +
+        (m.last / 30).toFixed(1) +
+        " s" +
+        (stageMediaState === "short" ? " · 短预览" : "");
+  }
   $("play").textContent = continuous ? "暂停" : "连续看";
-  if (m.photo && continuous && elapsed + clock() - since >= 4) {
+  if (m.photo && isItemPlayable(m) && continuous && elapsed + clock() - since >= 4) {
     elapsed = 4;
     select(pos + 1, true);
   }
@@ -168,7 +299,59 @@ function el(p, tag, text, fn) {
   p.append(x);
   return x;
 }
+function patchGalleryCard(i) {
+  const slot = galleryCards[i], m = items[i];
+  if (!slot || !m) return;
+  slot.btn.setAttribute("aria-current", i === pos);
+  if (m.poster) {
+    if (slot.img.dataset.src !== m.poster) {
+      slot.img.dataset.src = m.poster;
+      slot.img.src = m.poster;
+    }
+    slot.img.hidden = false;
+    slot.blank.hidden = true;
+  } else {
+    slot.img.hidden = true;
+    slot.blank.hidden = false;
+    slot.blank.textContent = stateLabelOf(m) || (m.photo ? "照片准备中" : "预览准备中");
+  }
+  const metaText =
+    i +
+    1 +
+    "　" +
+    (m.photo
+      ? "照片"
+      : ((m.last - m.first) / 30).toFixed(1) +
+        " s" +
+        (m.sound ? " · 原声" : ""));
+  if (slot.meta.textContent !== metaText) slot.meta.textContent = metaText;
+  if (isProgressiveMode() && m.state && m.state !== "ready") {
+    slot.badge.hidden = false;
+    slot.badge.className = "card-badge" + stateToneClass(m.state);
+    slot.badge.textContent = stateLabelOf(m);
+  } else {
+    slot.badge.hidden = true;
+  }
+}
+function updateGalleryActive() {
+  const m = current();
+  if (m) {
+    const group = doc.groups[pos], label = doc.names[group] || "事件 " + group;
+    $("current").textContent = label + "　" + (pos + 1) + " / " + items.length;
+  }
+  for (let i = 0; i < galleryCards.length; i++) {
+    galleryCards[i].btn.setAttribute("aria-current", i === pos);
+  }
+}
 function gallery() {
+  const sig = JSON.stringify([doc.groups, doc.names, items.length]);
+  if (galleryCards.length === items.length && sig === gallerySig) {
+    updateGalleryActive();
+    for (let i = 0; i < items.length; i++) patchGalleryCard(i);
+    return;
+  }
+  gallerySig = sig;
+  galleryCards = [];
   const g = $("gallery");
   g.replaceChildren();
   items.forEach((m, i) => {
@@ -182,20 +365,16 @@ function gallery() {
       select(i, continuous);
       if (innerWidth < 950) $("rail").open = false;
     });
-    b.setAttribute("aria-current", i === pos);
-    el(b, "img", "").src = m.poster;
-    el(
-      b,
-      "span",
-      i +
-        1 +
-        "　" +
-        (m.photo
-          ? "照片"
-          : ((m.last - m.first) / 30).toFixed(1) +
-            " s" +
-            (m.sound ? " · 原声" : "")),
-    );
+    const thumb = el(b, "div", "");
+    thumb.className = "card-thumb";
+    const img = el(thumb, "img", "");
+    const blank = el(thumb, "div", "");
+    blank.className = "card-blank";
+    const meta = el(b, "span", "");
+    const badge = el(b, "span", "");
+    badge.className = "card-badge";
+    galleryCards.push({ btn: b, img, blank, meta, badge });
+    patchGalleryCard(i);
   });
 }
 function add(a, text, more = {}) {
@@ -568,7 +747,13 @@ $("prev").onclick = () => select(pos - 1, continuous);
 $("next").onclick = () => select(pos + 1, continuous);
 $("speed").onchange = () => (v.playbackRate = +$("speed").value);
 $("play").onclick = () => {
-  if (current().photo) {
+  const m = current();
+  if (!m) return;
+  if (!isItemPlayable(m)) {
+    if (isProgressiveMode()) queueAction("preview", m.id, pendingJumpSourceAt ?? m.first / 30);
+    return message("当前条正在准备预览，请稍候或先看其他条");
+  }
+  if (m.photo) {
     if (continuous) elapsed += clock() - since;
     else {
       since = clock();
@@ -580,7 +765,7 @@ $("play").onclick = () => {
   else v.pause();
 };
 $("back").onclick = () => {
-  if (!current().photo) v.currentTime = Math.max(0, v.currentTime - 5);
+  if (!current().photo && isItemPlayable(current())) v.currentTime = Math.max(0, v.currentTime - 5);
 };
 $("full").onclick = () => {
   if (!rec) $("stage").requestFullscreen?.();
@@ -926,6 +1111,179 @@ async function restoreStudio(){
 
 if(window.studio)restoreStudio();else init();
 
+async function queueAction(op, itemId, atSec) {
+  try {
+    if (window.parent && window.parent !== window && typeof window.parent.studioQueueAction === "function") {
+      const q = await window.parent.studioQueueAction(op, itemId, atSec);
+      if (q) applyQueueSnapshot(q);
+      return q;
+    }
+    const projId = album?.project || album?.id;
+    if (!projId) return null;
+    const payload = { id: projId, op };
+    if (itemId != null && itemId !== "") payload.item = itemId;
+    if (atSec != null && Number.isFinite(Number(atSec))) payload.at = Number(atSec);
+    const r = await fetch("../../desk/queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) throw Error("queue");
+    const q = await r.json();
+    applyQueueSnapshot(q);
+    return q;
+  } catch {
+    message("队列操作暂不可用，请稍后重试。");
+    return null;
+  }
+}
+
+function renderQueuePanel() {
+  const box = $("queueBox");
+  if (!box) return;
+  if (!progQueue) {
+    box.hidden = true;
+    return;
+  }
+  const list = items;
+  let ready = 0, working = 0, shortN = 0, queued = 0, failed = 0, cancelled = 0, offline = 0;
+  for (const m of list) {
+    if (m.state === "ready" || (!m.state && isItemPlayable(m))) ready++;
+    else if (m.state === "working") working++;
+    else if (m.state === "short") shortN++;
+    else if (m.state === "queued") queued++;
+    else if (m.state === "failed") failed++;
+    else if (m.state === "cancelled") cancelled++;
+    else if (m.state === "offline") offline++;
+  }
+  const unfinished = working + shortN + queued + failed + cancelled + offline;
+  if (!progQueue.active && !progQueue.paused && unfinished === 0 && !box.open) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const parts = ["后台准备：已就绪 " + ready + "/" + list.length];
+  if (progQueue.verifying) parts.push("正在校验 " + progQueue.verifying + " 条原片，可回看和标记");
+  if (working) parts.push("进行中 " + working);
+  if (shortN) parts.push("短预览 " + shortN);
+  if (queued) parts.push("排队 " + queued);
+  if (failed) parts.push("失败 " + failed);
+  if (progQueue.paused) parts.push("已暂停");
+  $("queueSummaryText").textContent = parts.join(" · ");
+  $("queueFill").style.width = (list.length ? Math.round((ready / list.length) * 100) : 0) + "%";
+  const tBtn = $("queueToggleAll");
+  tBtn.textContent = progQueue.paused ? "继续全部" : "暂停全部";
+  tBtn.hidden = !progQueue.paused && !queued && !working && !shortN;
+  $("queueMeta").textContent = "逐条可优先、暂停、取消或重试；原片只读，播放与草稿不受打断。";
+  $("queueFilterBtn").textContent = queueShowAll ? "只看未完成" : "显示全部 (" + list.length + ")";
+
+  const qList = $("queueList");
+  qList.replaceChildren();
+  const shown = [];
+  list.forEach((m, i) => {
+    const isDone = m.state === "ready" || (!m.state && isItemPlayable(m));
+    if (!queueShowAll && isDone) return;
+    shown.push({ m, i });
+  });
+  if (!shown.length) {
+    el(qList, "small", "全部素材已就绪。");
+    return;
+  }
+  shown.forEach(({ m, i }) => {
+    const row = el(qList, "div", "");
+    row.className = "q-row" + (m.state === "failed" || m.state === "offline" ? " is-err" : "");
+    const name = el(row, "span", "#" + (i + 1) + " " + (m.label || m.id));
+    name.className = "q-name";
+    const st = el(row, "span", stateLabelOf(m) + (m.engine ? " · " + m.engine : ""));
+    st.className = "prog-pill" + stateToneClass(m.state);
+    if (m.state === "queued") {
+      el(row, "button", "短预览", () => { select(i, true); });
+      el(row, "button", "优先", () => queueAction("priority", m.id));
+      el(row, "button", "取消", () => queueAction("cancel", m.id));
+    } else if (m.state === "working") {
+      el(row, "button", progQueue.paused ? "继续" : "暂停", () => queueAction(progQueue.paused ? "resume" : "pause", m.id));
+      el(row, "button", "取消", () => queueAction("cancel", m.id));
+    } else if (m.state === "short") {
+      el(row, "button", "查看", () => select(i, false));
+      el(row, "button", "优先完整", () => queueAction("priority", m.id));
+      el(row, "button", "取消", () => queueAction("cancel", m.id));
+    } else if (m.state === "failed" || m.state === "cancelled") {
+      el(row, "button", "重试", () => queueAction("retry", m.id));
+    } else if (m.state === "ready") {
+      el(row, "button", "查看", () => select(i, false));
+    }
+    qList.append(row);
+  });
+}
+
+function applyQueueSnapshot(q) {
+  if (!q || typeof q !== "object" || !Array.isArray(q.items)) return;
+  progQueue = q;
+  const n = Math.min(items.length, q.items.length);
+  for (let i = 0; i < n; i++) {
+    const inc = q.items[i];
+    if (!inc || typeof inc !== "object") continue;
+    const target = items[i];
+    const prevUrl = target.url || "";
+    const prevState = target.state || "";
+    Object.assign(target, inc);
+    patchGalleryCard(i);
+
+    if (i === pos) {
+      const nowUrl = target.url || "";
+      const nowState = target.state || "";
+      if (!stageMediaUrl && nowUrl) {
+        // Was waiting on unready media -> auto-mount without losing intended sourceAt
+        const desiredSrc = pendingJumpSourceAt !== null ? pendingJumpSourceAt : (target.first / 30);
+        const localSeek = Math.max(0, desiredSrc - target.first / 30 - mediaOffset(target));
+        mountCurrentMedia(target, continuous || nowState === "short", localSeek);
+        message(nowState === "short" ? "短预览已就绪，后台仍在补全完整版。" : "当前素材已就绪。");
+      } else if (stageMediaUrl && nowUrl && stageMediaUrl !== nowUrl && nowState === "ready") {
+        // Upgraded from short preview to full proxy -> NEVER interrupt active playback!
+        if (v.paused && v.currentTime < 0.05 && !rec && !target.photo) {
+          const desiredSrc = target.first / 30 + stageMediaOffset;
+          mountCurrentMedia(target, false, Math.max(0, desiredSrc - target.first / 30));
+        } else {
+          upgradeReadyForPos = pos;
+          updateStageMetaUI(target);
+        }
+      } else if (!stageMediaUrl && !nowUrl && prevState !== nowState) {
+        renderStageEmpty(target);
+        updateStageMetaUI(target);
+      } else if (prevState !== nowState || prevUrl !== nowUrl) {
+        updateStageMetaUI(target);
+      }
+    }
+  }
+  renderQueuePanel();
+  tick();
+}
+
+$("queueToggleAll")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!progQueue) return;
+  queueAction(progQueue.paused ? "resume" : "pause");
+});
+$("queueFilterBtn")?.addEventListener("click", () => {
+  queueShowAll = !queueShowAll;
+  renderQueuePanel();
+});
+$("stagePriorityBtn")?.addEventListener("click", () => {
+  const m = current();
+  if (m) queueAction("priority", m.id);
+});
+$("upgradeBtn")?.addEventListener("click", () => {
+  const m = current();
+  if (!m || !isItemPlayable(m)) return;
+  const srcAt = anchor().from ?? m.first / 30;
+  const wasPlaying = !v.paused;
+  mountCurrentMedia(m, wasPlaying, Math.max(0, srcAt - m.first / 30 - mediaOffset(m)));
+  message("已切换到完整预览（" + srcAt.toFixed(1) + " s）。");
+});
+
+window.albumApplyQueue = applyQueueSnapshot;
+
 if (window.studio) {
   window.recordingActive = () => busy;
   window.studioPause = () => {
@@ -940,7 +1298,9 @@ if (window.studio) {
     const i=items.findIndex(m=>m.id===ref.id);
     if(i<0)return;
     if(pause){window.studioPause();return}
-    select(i,true,Math.max(0,(ref.start??0)-items[i].first/30));
-    if(!items[i].photo && ref.end<items[i].last/30)clipEnd=ref.end-items[i].first/30;
+    const m = items[i];
+    const startSrc = ref.start ?? (m.first / 30);
+    select(i,true,Math.max(0,startSrc-m.first/30-mediaOffset(m)),startSrc);
+    if(!m.photo && ref.end!=null && ref.end<m.last/30)clipEnd=Math.max(0,ref.end-m.first/30-mediaOffset(m));
   };
 }

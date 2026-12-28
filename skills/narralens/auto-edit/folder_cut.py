@@ -134,6 +134,9 @@ def catalog(w):
     g,root=grant(w)
     cache=read(w/'discovery.json')
     require(cache['key']==sha(w/'grant.json')+(sha(w/'prior.json') if (w/'prior.json').exists() else ''),'rescan required')
+    if g.get('progressive'):
+        from progressive import enrich
+        enrich(w,cache['items'])
     for ref,rule in cache.get('rules',{}).items():
         row=cache['items'][ref]
         row.update(rule)

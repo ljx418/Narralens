@@ -50,10 +50,12 @@ def produce(p,d,x):
         result=export(p,d,x)
         fc.write(receipt,dict(state='done',message=result['message']))
         return result
-    except Exception:
+    except Exception as exc:
         stopped=key in CANCELLING
         fc.write(receipt,dict(state='interrupted' if stopped else 'failed',
-                              message='保留分镜，可重试。' if stopped else '未登记成片，请核对来源与权限后重试。'))
+                              message='保留分镜，可重试。' if stopped else
+                              '本机内存不足，分镜已保留，内存释放后可重试。' if str(exc)=='memory busy' else
+                              '未登记成片，请核对来源与权限后重试。'))
         if stopped:raise ValueError('interrupted') from None
         raise
     finally:
@@ -76,6 +78,8 @@ def cancel(key):
 
 def model_env():
     env=os.environ.copy()
+    if Path('/dev/dxg').exists() and (HERE/'director/node_modules/@node-llama-cpp/linux-x64-cuda').is_dir():
+        env.setdefault('NARRALENS_GPU','cuda')
     if env.get('NARRALENS_GPU')=='cuda':
         import site
         base=Path(site.getusersitepackages())/'nvidia'
@@ -97,7 +101,7 @@ def prepare_model():
 
 def warm_idea():
     # Opening an empty outline permits local loading while the author writes.
-    if RUNNING or os.environ.get('NARRALENS_GPU') or not MODEL.acquire(blocking=False):return
+    if RUNNING or not MODEL.acquire(blocking=False):return
     try:
         prepare_model()
     except OSError:
@@ -137,6 +141,7 @@ def references(p,d):
         book=relative(p,d['book'])
         rows=fc.read(book.parent/'discovery.json')['items']
         for m in fc.read(book/'album.json')['media']:
+            if m.get('last',0)<=m['first'] or m.get('state') in ('failed','offline','cancelled'):continue
             r=rows[m['ref']]
             refs.append(dict(id=m['id'],label=('外部 · ' if r['origin'] else '')+r['rel'],
                              start=m['first']/30,end=m['last']/30,mute=not m['sound'],
@@ -396,6 +401,8 @@ def export(p,d,x):
         for r in d['plan']:
             fc.require(r['id'] in media,'stale')
             m=media[r['id']]
+            if grant.get('progressive'):
+                fc.require(m.get('state')=='ready' and fc.catalog(w)[2][m['ref']].get('digest'),'verifying')
             fc.require(m['ref'] not in blocked and (r['mute'] or m['sound'] and r['id'] not in silent),'excluded')
             a,b=round(r['start']*30),round(r['end']*30)
             fc.require(m['first']<=a<b<=m['last'],'outside')
@@ -414,7 +421,13 @@ def export(p,d,x):
         proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True)
         ACTIVE[key]=proc
         if key in CANCELLING:cancel(key)
-        try:fc.require(proc.wait()==0 and key not in CANCELLING,'export')
+        try:
+            code=proc.wait()
+            if code and key not in CANCELLING:
+                with target.with_suffix('.log').open('rb') as report:
+                    if b'WSL_MEMORY_RESERVE' in report.read(4096):
+                        raise ValueError('memory busy')
+            fc.require(code==0 and key not in CANCELLING,'export')
         finally:ACTIVE.pop(key,None)
     movie=target/'openfilm/export.mp4'
     cover=target/'cover-wide/cover.jpg'

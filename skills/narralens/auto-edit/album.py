@@ -194,7 +194,8 @@ def propose(w, album, notes):
     fc.require(shots and any(s['reason'].split()[-1]!='detail' for s in shots),'no main event')
     edit=dict(collection=mode, account=g['account'], grant=fc.sha(w/'grant.json'),
               discovery=fc.sha(w/'discovery.json'),intent=ROUTES[mode],shots=shots)
-    fc.check(w,edit)
+    # A note yields a proposal only. Production still calls check() against the original.
+    if not album.get('progressive'):fc.check(w,edit)
     return edit
 
 

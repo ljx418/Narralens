@@ -1,4 +1,5 @@
 """One local window over existing candidate files. No formal project writes."""
+import progressive
 import argparse, os, time, fcntl, hashlib
 import workspace as ws, studio_sources as sources, studio_director as director
 import json
@@ -115,6 +116,7 @@ def local(name):
 def info(p):
     data = fc.read(p/'project.json')
     if p.name=='.narralens':
+
         data.setdefault("pending",None)
         data.update(managed=True,refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
         data.pop('history',None)
@@ -266,6 +268,9 @@ def action(name,x):
     p=project(x['id'])
     data=fc.read(p/'project.json')
     if name=='pick':
+        if data.get('progressive'):
+            progressive.worker(p,data)
+            if HOME==ROOT/'studio':director.warm_idea()
         fc.write(HOME/'recent.json',dict(last=data['id']))
     elif name=='brief':
         if data.get('brief')!=x['brief']:data.pop('pending',None)
@@ -314,7 +319,19 @@ def linked(key):
             for i,path in enumerate(grants['links']) if i and path]
 
 
+def queue_status(key,x=None):
+    p=project(key)
+    data=fc.read(p/'project.json')
+    fc.require(data['id']==key and p.name=='.narralens','scope')
+    w=progressive.worker(p,data)
+    sources.roots(w.w,w.g)
+    if x:w.command(x)
+    return dict(w.snapshot(),refs=director.references(p,data))
+
+
 def desk(action_name,x):
+    if action_name=='queue':
+        return queue_status(x['id'],x)
     if action_name=='cancel':return director.cancel(x['id'])
     pick=None
     if action_name in ('open','link','default','file','relink'):
@@ -350,6 +367,7 @@ def desk(action_name,x):
         else:
             key=x['id']
             if action_name=='remove':
+                progressive.stop_workspace(key)
                 ws.remove(HOME,key)
                 return dict(message='已移出列表，文件保留')
             p=sources.checked(ws.resolve(HOME,key))
@@ -389,6 +407,15 @@ def desk(action_name,x):
                 links[ix]=str(pick)
                 data['relink']=ix
             data['previousSource']=data.get('source')
+            if (action_name=='open' and not data.get('source')
+                and not reg.exists() and progressive.register(HOME,p,data,x.get('sound') is True)):
+                progressive.worker(p,data)
+                return dict(project=info(p),message='作品已打开，素材在后台逐条准备')
+            if data.get('progressive'):
+                fc.require(not progressive.worker(p,data).snapshot()['active'],'busy')
+                if action_name=='scan' and progressive.register(HOME,p,data,x.get('sound') is True,rescan=True):
+                    progressive.worker(p,data)
+                    return dict(project=info(p),message='已刷新，未变预览继续使用')
             with ASR,LOCK:
                 for k in ['comments','position','brief']:data[k]=fc.read(p/'project.json')[k]
                 data.pop('pending',None)
@@ -485,6 +512,8 @@ class Handler(BaseHTTPRequestHandler):
             result=dict(projects=recent(),last=fc.read(HOME/'recent.json')['last']
                         if (HOME/'recent.json').exists() else '')
             return self.send(json.dumps(result).encode())
+        if not post and route.startswith('queue/'):
+            return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
             return self.send(json.dumps(import_status()).encode())
         if not post and route=='director-ui.js':
@@ -528,9 +557,17 @@ class Handler(BaseHTTPRequestHandler):
                     elif name=='notes':
                         result=dict(doc=fc.read(p/'notes.json') if (p/'notes.json').exists() else None,files=speech_data(p))
                     else:
-                        fc.require(re.fullmatch('[0-9a-f]+-[0-9]+[.](mp4|jpg)',name) and
+                        direct=next((m for m in a['media'] if m.get('engine')=='direct'
+                                     and name==m.get('url')),None)
+                        if direct:
+                            w=path.parent
+                            g,_,rows=fc.catalog(w)
+                            fc.require(g.get('progressive') and name==direct['ref']+'-0.mp4','scope')
+                            media=progressive.direct_path(w,rows[direct['ref']])
+                        else:
+                            fc.require(re.fullmatch('[0-9a-f]+-[0-9]+[.](mp4|jpg)',name) and
                                    any(name in (m['url'],m['poster']) for m in a['media']) and not (path/name).is_symlink(),'media')
-                        media=path/name
+                            media=sources.relative(path,name)
                 elif post and route=='brief' and (base:=project(x['id'])).name=='.narralens':
                     with (base/'write.lock').open('a') as lock:
                         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -547,7 +584,7 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
+            messages={'memory busy':'本机内存不足，分镜已保留，内存释放后可重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
                       'range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请用 @ 选择刚才的素材。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',

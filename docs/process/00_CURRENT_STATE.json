@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V5 · 作品文件夹与对话导演台 · 首次导入与桌面体验修订已交",
+  "current_task": "V5 · 作品文件夹与对话导演台 · 吃播渐进回看已可用",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "沿用原任务，待相册就绪后看首次回看与开始剪辑的中断点。旧任务只显示计数与写入量，不重复扫描，不代授现场声。十二节点暂停。",
+  "next_gate": "桌面 Narralens 继续上次，记录首条真实吃播灵感。原声按作品授权。下轮优先优化模型冷启、长片未就绪区间跳转及旧项目外链等待。十二节点继续暂停。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 作品文件夹与对话导演台",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "Windows 原快捷方式已备份切换，应用窗口现场读到旧任务计数，未中断转码。带引号路径自测、宽窄屏重开、61 秒有声代理全解码与 97 项回归通过。原任务整批完成及作者体验待验。",
+  "current_review": "原有五条素材均能回看。隔离首次发现 0.047 秒，短预览 4.51 秒。浏览器两次重开 1.10 / 1.45 秒。脱敏样例验证分镜撤销恢复和导出。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V5 · 作品文件夹与对话导演台 · 首次导入与桌面体验修订已交",
+  "current_work": "V5 · 作品文件夹与对话导演台 · 吃播渐进回看已可用",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-28T14:52:07+08:00",
+  "updated_at": "2026-12-28T15:29:58+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -261,7 +261,7 @@
     "recovery_point": "NL-018 子包 B 已收尾：源码级结论与证据在 var/main-transfer/NL-018/B/，正式工程写入与冷重开未执行，未创建需清理的正式工程；Codex 复核材料在 var/main-transfer/NL-018/codex-review/（待复核）。裁决后可直接复用 assembleNativeSourceRange 与既有渲染调用形状。重新派发前先读各包 var/main-transfer/NL-0xx/{handle,exit,result,receipt.md}。源码未提交，续作前先核对 git status。NL-016 索引可由 var/main-transfer/NL-016/run-index.ts 重放，NL-017 候选可由 var/main-transfer/NL-017/run-proposal.ts 重放。",
     "open_gap": "创作者 2026-12-18 裁决：暂不放行 ProjectCoordinator 正式工程写入与冷重开，V4 以源码级粗剪交付；合同与校验器修订未授权；Codex 对 NL-018 接口与集成的复核后置。真实授权口播、旅行、美食原料同批待提供。Host 租约与既有 native-draft-io 父目录权限检查在 /mnt/c（9p/drvfs，恒 0777）均被拒。索引权利字段全为 UNKNOWN，NL-021 权利闭包前需机器可读权利记录。"
   },
-  "current_turn_scope": "C02 导演台显示五步进度，C04 本机路径输入、系统浏览及长片轻代理，C12 重开复用同一本机服务。",
+  "current_turn_scope": "C04 先登记再逐条准备与校验，C02 回看时引用和记录，C06 按需封装或硬件代理，C12 缓存复用与中断重试。",
   "drawio_status_sync": {
     "file": "docs/Narralens-V1-Development-GAP.drawio",
     "page_count": 7,
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-28T14:52:07+08:00",
-    "reason": "Windows 原快捷方式已备份切换，应用窗口现场读到旧任务计数，未中断转码。带引号路径自测、宽窄屏重开、61 秒有声代理全解码与 97 项回归通过。原任务整批完成及作者体验待验。",
+    "checked_at": "2026-12-28T15:29:58+08:00",
+    "reason": "原有五条素材均能回看。隔离首次发现 0.047 秒，短预览 4.51 秒。浏览器两次重开 1.10 / 1.45 秒。脱敏样例验证分镜撤销恢复和导出。",
     "constraint": "只做本地候选，B-NL018 隔离，未核权仅线索，不外发。",
-    "pending": "沿用原任务，待相册就绪后看首次回看与开始剪辑的中断点。旧任务只显示计数与写入量，不重复扫描，不代授现场声。十二节点暂停。",
+    "pending": "桌面 Narralens 继续上次，记录首条真实吃播灵感。原声按作品授权。下轮优先优化模型冷启、长片未就绪区间跳转及旧项目外链等待。十二节点继续暂停。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "MAIN 桌面、路径选择与集成复核"
+        "text": "MAIN 集成、实测与复核"
       },
       {
         "name": "A",
@@ -352,7 +352,7 @@
           "C11"
         ],
         "state": "已交",
-        "text": "M4 相册与转码"
+        "text": "M4 硬件代理及回退"
       },
       {
         "name": "UX",
@@ -362,7 +362,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "Antigravity 导入体验设计与前端"
+        "text": "Antigravity 渐进相册与队列交互"
       },
       {
         "name": "独审",
@@ -378,17 +378,17 @@
           "C12"
         ],
         "state": "待验",
-        "text": "作者首次回看"
+        "text": "作者真实吃播共创"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "沿用原任务，待相册就绪后看首次回看与开始剪辑的中断点。旧任务只显示计数与写入量，不重复扫描，不代授现场声。十二节点暂停。",
-    "status": "V5 · 作品文件夹与对话导演台 · 首次导入与桌面体验修订已交",
-    "review": "Windows 原快捷方式已备份切换，应用窗口现场读到旧任务计数，未中断转码。带引号路径自测、宽窄屏重开、61 秒有声代理全解码与 97 项回归通过。原任务整批完成及作者体验待验。",
-    "scope": "C02 导演台显示五步进度，C04 本机路径输入、系统浏览及长片轻代理，C12 重开复用同一本机服务。",
-    "dispatch_note": "已交 MAIN 桌面、路径选择与集成复核 · 已交 M4 相册与转码 · 已交 Antigravity 导入体验设计与前端 · 暂停 独立复现 · 待验 作者首次回看"
+    "goal": "桌面 Narralens 继续上次，记录首条真实吃播灵感。原声按作品授权。下轮优先优化模型冷启、长片未就绪区间跳转及旧项目外链等待。十二节点继续暂停。",
+    "status": "V5 · 作品文件夹与对话导演台 · 吃播渐进回看已可用",
+    "review": "原有五条素材均能回看。隔离首次发现 0.047 秒，短预览 4.51 秒。浏览器两次重开 1.10 / 1.45 秒。脱敏样例验证分镜撤销恢复和导出。",
+    "scope": "C04 先登记再逐条准备与校验，C02 回看时引用和记录，C06 按需封装或硬件代理，C12 缓存复用与中断重试。",
+    "dispatch_note": "已交 MAIN 集成、实测与复核 · 已交 M4 硬件代理及回退 · 已交 Antigravity 渐进相册与队列交互 · 暂停 独立复现 · 待验 作者真实吃播共创"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1284,9 +1284,9 @@
     "entry": "Narralens.cmd",
     "skill": "skills/narralens/SKILL.md",
     "director": "skills/narralens/auto-edit/direct.py",
-    "scope": "C02 导演台显示五步进度，C04 本机路径输入、系统浏览及长片轻代理，C12 重开复用同一本机服务。",
-    "verification": "Windows 原快捷方式已备份切换，应用窗口现场读到旧任务计数，未中断转码。带引号路径自测、宽窄屏重开、61 秒有声代理全解码与 97 项回归通过。原任务整批完成及作者体验待验。",
-    "pending": "沿用原任务，待相册就绪后看首次回看与开始剪辑的中断点。旧任务只显示计数与写入量，不重复扫描，不代授现场声。十二节点暂停。",
+    "scope": "C04 先登记再逐条准备与校验，C02 回看时引用和记录，C06 按需封装或硬件代理，C12 缓存复用与中断重试。",
+    "verification": "原有五条素材均能回看。隔离首次发现 0.047 秒，短预览 4.51 秒。浏览器两次重开 1.10 / 1.45 秒。脱敏样例验证分镜撤销恢复和导出。",
+    "pending": "桌面 Narralens 继续上次，记录首条真实吃播灵感。原声按作品授权。下轮优先优化模型冷启、长片未就绪区间跳转及旧项目外链等待。十二节点继续暂停。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"

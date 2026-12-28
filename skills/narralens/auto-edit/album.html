@@ -111,6 +111,7 @@
       border-radius: 4px;
     }
     #stage {
+      position: relative;
       aspect-ratio: 16/10;
       background: #102423;
       display: grid;
@@ -123,6 +124,169 @@
       width: 100%;
       max-height: 62vh;
       object-fit: contain;
+    }
+    #stageEmpty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 20px;
+      color: #e6efe9;
+      height: 100%;
+    }
+    #stageEmpty small {
+      color: #b7cbc4;
+    }
+    .prog-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #e5efe8;
+      color: #195647;
+      border: 1px solid #b8d0c2;
+    }
+    .prog-pill.is-short {
+      background: #fbf3df;
+      color: #7c5619;
+      border-color: #dec38b;
+    }
+    .prog-pill.is-work {
+      background: #e4eff4;
+      color: #1c556b;
+      border-color: #b2cfdb;
+    }
+    .prog-pill.is-err {
+      background: #fbeae8;
+      color: #8c3228;
+      border-color: #dfb4af;
+    }
+    .prog-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      margin: 6px 0;
+      background: #ebf4ee;
+      border: 1px solid #9fc4ae;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .card-thumb {
+      position: relative;
+    }
+    .card-blank {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #1a2d2b, #243b37);
+      color: #c5d6d0;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .card-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e9efe9;
+      color: #31544a;
+    }
+    .card-badge.is-work {
+      background: #e1eef4;
+      color: #195268;
+    }
+    .card-badge.is-short {
+      background: #fbf2dd;
+      color: #7c5619;
+    }
+    .card-badge.is-err {
+      background: #fbeae8;
+      color: #8c3228;
+    }
+    #queueBox {
+      margin: 0;
+      padding: 0 3vw;
+      background: #f2efe5;
+      border-bottom: 1px solid #ced6ce;
+      border-top: 0;
+    }
+    #queueBox > summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+      font-size: 13.5px;
+      list-style: none;
+    }
+    #queueBox > summary::-webkit-details-marker {
+      display: none;
+    }
+    .q-track {
+      width: 96px;
+      height: 6px;
+      border-radius: 999px;
+      background: #d3dbd4;
+      overflow: hidden;
+      flex: none;
+    }
+    .q-fill {
+      height: 100%;
+      width: 0;
+      background: #195647;
+      transition: width 0.25s;
+    }
+    .q-body {
+      padding: 0 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .q-list {
+      max-height: 210px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .q-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 9px;
+      background: #fffdf8;
+      border: 1px solid #d5dcd4;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .q-row.is-err {
+      border-color: #d9a7a1;
+      background: #fdf5f4;
+    }
+    .q-name {
+      flex: 1;
+      min-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .q-row button {
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+    #queueBox .q-btn-sm {
+      padding: 3px 9px;
+      font-size: 12px;
     }
     #stage:fullscreen {
       aspect-ratio: auto;
@@ -234,6 +398,20 @@
     <span id="timer"></span> <button id="pause">暂停录制</button>
     <button id="stop">停止并保存</button>
   </div>
+  <details id="queueBox" hidden>
+    <summary id="queueSummary">
+      <span id="queueSummaryText">后台准备素材</span>
+      <span class="q-track" aria-hidden="true"><span class="q-fill" id="queueFill"></span></span>
+      <button type="button" id="queueToggleAll" class="q-btn-sm">暂停全部</button>
+    </summary>
+    <div class="q-body">
+      <div class="row">
+        <small id="queueMeta"></small>
+        <button type="button" id="queueFilterBtn" class="q-btn-sm">显示全部</button>
+      </div>
+      <div id="queueList" class="q-list"></div>
+    </div>
+  </details>
   <main>
     <details id="rail" open>
       <summary>事件相册</summary>
@@ -241,11 +419,22 @@
     </details>
     <section>
       <div class="row">
-        <strong id="current"></strong><small id="at"></small>
+        <strong id="current"></strong><small id="at"></small
+        ><span id="stageBadge" class="prog-pill" hidden></span
+        ><button type="button" id="stagePriorityBtn" hidden>优先补全完整版</button>
+      </div>
+      <div id="upgradeBanner" class="prog-banner" hidden>
+        <span id="upgradeText">完整预览已就绪，可切换查看全段</span>
+        <button type="button" id="upgradeBtn" class="solid">切到完整版</button>
       </div>
       <div id="stage">
         <video id="clip" playsinline controls></video
         ><img hidden id="photo" alt="当前照片" />
+        <div id="stageEmpty" hidden>
+          <strong id="stageEmptyTitle">正在准备预览</strong>
+          <small id="stageEmptyDesc"></small>
+          <div id="stageEmptyActions" class="row"></div>
+        </div>
       </div>
       <div class="row">
         <button id="prev">上一条</button

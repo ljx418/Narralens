@@ -1,0 +1,82 @@
+import os
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import studio as s
+import progressive as pg
+
+
+class Progressive(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base=Path(tmp.name)
+        home=base/'registry'
+        home.mkdir()
+        self.folder=base/'试 带空格'
+        self.folder.mkdir()
+        for ctx in [patch.object(s,'HOME',home),patch.dict(os.environ,NARRALENS_REGISTRY=str(home)),
+                    patch.object(s,'choose_folder',return_value=self.folder)]:
+            ctx.start()
+            self.addCleanup(ctx.stop)
+        subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=s=320x180:r=30',
+            '-t','3','-c:v','libx264','-threads','1',self.folder/'a.mp4'],check=True)
+
+    def start(self):
+        d=s.desk('open',dict(mode='food'))['project']
+        self.key=d['id']
+        self.p=self.folder/'.narralens'
+        self.w=pg.worker(self.p,d)
+        return d
+
+    def wait(self):
+        for _ in range(300):
+            if not self.w.snapshot()['active']:return
+            time.sleep(.05)
+        self.fail('worker timed out')
+
+    def test_preempt_resume_and_cancel(self):
+        with patch.object(pg.Worker,'kick'):
+            d=self.start()
+            uid=next(iter(self.w.items))
+            for op in ['pause','cancel']:
+                s.queue_status(self.key,dict(op=op,item=uid))
+            self.assertEqual(self.w.snapshot()['items'][0]['state'],'cancelled')
+            s.queue_status(self.key,dict(op='retry',item=uid))
+            pg._workers.pop(self.w.w)
+            self.w=pg.worker(self.p,d)
+            self.assertTrue(self.w.snapshot()['paused'])
+        s.queue_status(self.key,dict(op='resume'))
+        self.wait()
+        self.assertEqual(self.w.snapshot()['items'][0]['engine'],'direct')
+
+    def test_isolate_failure_preserve_id_and_notes(self):
+        (self.folder/'broken.mp4').write_bytes(b'not video')
+        self.start()
+        self.wait()
+        ready,bad=self.w.snapshot()['items']
+        self.assertEqual([ready['state'],bad['state']],['ready','failed'])
+        self.assertEqual(self.w.rows[ready['ref']]['digest'],s.fc.sha(self.folder/'a.mp4'))
+        r=s.desk('chat',dict(id=self.key,text='只用这段',refs=[dict(id=ready['id'],start=.3,end=2)],preview=True))
+        s.desk('apply',dict(id=self.key,token=r['project']['pending']['token']))
+        (self.folder/'broken.mp4').unlink()
+        d=s.desk('scan',dict(id=self.key,sound=False))['project']
+        self.w=pg.worker(self.p,d)
+        self.wait()
+        self.assertEqual(d['plan'][0]['id'],d['refs'][0]['id'])
+        self.assertEqual(d['refs'][0]['id'],ready['id'])
+        self.assertTrue(d['refs'][0]['mute'])
+        (self.folder/'a.mp4').write_bytes(b'different')
+        with self.assertRaises(ValueError):pg.local(self.w.w,self.w.rows[ready['ref']])
+
+    def test_temporal_preview(self):
+        with patch.object(pg.Worker,'kick'):
+            self.start()
+            m=next(iter(self.w.items.values()))
+            with self.assertRaises(ValueError):self.w.command(dict(op='preview',item=m['id'],at=float('nan')))
+            self.w.command(dict(op='priority',item=m['id']))
+            self.assertEqual(len(self.w.todo),1)
