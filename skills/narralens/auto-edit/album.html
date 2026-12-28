@@ -345,25 +345,113 @@
       display: block;
       margin: 8px 0;
     }
+    body.in-studio > header {
+      display: none;
+    }
+    body.in-studio main {
+      grid-template-columns: 164px minmax(0, 1fr);
+      gap: 14px;
+      padding: 10px 14px 16px;
+    }
+    body.in-studio #rail {
+      max-height: calc(100vh - 58px);
+    }
+    body.in-studio #stage {
+      aspect-ratio: 16/9;
+      max-height: calc(100vh - 150px);
+      margin: 6px 0 8px;
+    }
+    body.in-studio #stage > * {
+      width: 100%;
+      height: 100%;
+      max-height: calc(100vh - 150px);
+    }
+    @media (max-width: 1020px) and (min-width: 721px) {
+      body.in-studio main {
+        grid-template-columns: 148px minmax(0, 1fr);
+        gap: 12px;
+        padding: 8px 12px 12px;
+      }
+      body.in-studio #gallery button {
+        padding: 5px;
+        font-size: 12.5px;
+      }
+    }
+    body.in-studio #queueBox {
+      padding: 0 14px;
+    }
+    body.in-studio #queueBox > summary {
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+    #notesDrawer {
+      border-top: 0;
+      margin: 0;
+      min-width: 0;
+    }
+    #notesDrawer > summary {
+      display: none;
+    }
+    body.in-studio #notesDrawer {
+      grid-column: 1 / -1;
+      border-top: 1px solid #ced6ce;
+      margin-top: 4px;
+      padding-top: 2px;
+    }
+    body.in-studio #notesDrawer > summary {
+      display: list-item;
+      font-size: 13.5px;
+      color: #365249;
+      padding: 8px 0;
+    }
     @media (max-width: 950px) {
-      main {
-        display: block;
-        padding: 12px;
+      body:not(.in-studio) main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 10px 14px;
       }
-      #rail {
-        max-height: 36vh;
+      body:not(.in-studio) main > section {
+        order: 1;
       }
-      #gallery {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
+      body:not(.in-studio) main > #rail {
+        order: 2;
+        max-height: none;
+        overflow: visible;
+        border-top: 0;
+        margin: 0;
       }
-      #gallery h2 {
-        grid-column: 1/-1;
+      body:not(.in-studio) main > #rail > summary {
+        padding: 4px 0;
+        font-size: 13px;
       }
-      #gallery button {
+      body:not(.in-studio) main > #notesDrawer {
+        order: 3;
+      }
+      body:not(.in-studio) #stage {
+        aspect-ratio: 16/9;
+        margin: 4px 0 6px;
+      }
+      body:not(.in-studio) #stage > * {
+        max-height: 46vh;
+      }
+      body:not(.in-studio) #gallery {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+      }
+      body:not(.in-studio) #gallery h2 {
+        display: none;
+      }
+      body:not(.in-studio) #gallery button {
+        flex: 0 0 112px;
+        width: 112px;
+        margin-bottom: 0;
         padding: 4px;
-        font-size: 12px;
+        font-size: 11.5px;
       }
       header b {
         font-size: 20px;
@@ -385,9 +473,71 @@
         max-height: 35vh;
         overflow: auto;
       }
-      button,
-      select {
-        padding: 6px 9px;
+      body:not(.in-studio) button,
+      body:not(.in-studio) select {
+        padding: 5px 8px;
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 720px) {
+      body.in-studio main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 10px 14px;
+      }
+      body.in-studio main > section {
+        display: contents;
+      }
+      body.in-studio main > section > details {order: 3}
+      body.in-studio main > section > :not(details) {
+        order: 1;
+      }
+      body.in-studio main > #rail {
+        order: 2;
+        max-height: none;
+        overflow: visible;
+        border-top: 0;
+        margin: 0;
+      }
+      body.in-studio main > #rail > summary {
+        padding: 4px 0;
+        font-size: 13px;
+      }
+      body.in-studio main > #notesDrawer {
+        order: 3;
+      }
+      body.in-studio #stage {
+        aspect-ratio: 16/9;
+        max-height: none;
+        margin: 4px 0 6px;
+      }
+      body.in-studio #stage > * {
+        height: auto;
+        max-height: 46vh;
+      }
+      body.in-studio #gallery {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+      }
+      body.in-studio #gallery h2 {
+        display: none;
+      }
+      body.in-studio #gallery button {
+        flex: 0 0 112px;
+        width: 112px;
+        margin-bottom: 0;
+        padding: 4px;
+        font-size: 11.5px;
+      }
+      body.in-studio button,
+      body.in-studio select {
+        padding: 5px 8px;
+        font-size: 13px;
       }
     }
   </style>
@@ -420,6 +570,7 @@
     <section>
       <div class="row">
         <strong id="current"></strong><small id="at"></small
+        ><span id="stageSoundPill" class="prog-pill" hidden></span
         ><span id="stageBadge" class="prog-pill" hidden></span
         ><button type="button" id="stagePriorityBtn" hidden>优先补全完整版</button>
       </div>
@@ -502,37 +653,40 @@
         >
       </details>
     </section>
-    <aside>
-      <div class="row">
-        <b id="round"></b><button id="another">下一轮</button
-        ><button id="undo">撤销</button><button id="redo">恢复</button>
-      </div>
-      <div id="compose">
-        <textarea
-          id="text"
-          rows="3"
-          placeholder="想起了什么？可以边看边说，也可以只写一句。"
-          aria-label="我的回忆"
-        ></textarea>
+    <details id="notesDrawer" open>
+      <summary id="notesDrawerSum">手记与录音</summary>
+      <aside>
         <div class="row">
-          <select id="target" aria-label="指向">
-            <option value="here">当前画面</option>
-            <option value="last">刚才那条</option>
-            <option value="global">画面之外</option></select
-          ><button id="add" class="solid">记下</button
-          ><button id="voice">● 录音</button>
+          <b id="round"></b><button id="another">下一轮</button
+          ><button id="undo">撤销</button><button id="redo">恢复</button>
         </div>
-        <small id="reply"></small>
-      </div>
-      <div id="notes"></div>
-      <details>
-        <summary>停看后整理线索</summary>
-        <p id="idea"></p>
-        <small
-          >选择主线、细节或禁用只改变素材取舍。笔记和录音不会自动变成成片内容。</small
-        >
-      </details>
-    </aside>
+        <div id="compose">
+          <textarea
+            id="text"
+            rows="3"
+            placeholder="想起了什么？可以边看边说，也可以只写一句。"
+            aria-label="我的回忆"
+          ></textarea>
+          <div class="row">
+            <select id="target" aria-label="指向">
+              <option value="here">当前画面</option>
+              <option value="last">刚才那条</option>
+              <option value="global">画面之外</option></select
+            ><button id="add" class="solid">记下</button
+            ><button id="voice">● 录音</button>
+          </div>
+          <small id="reply"></small>
+        </div>
+        <div id="notes"></div>
+        <details>
+          <summary>停看后整理线索</summary>
+          <p id="idea"></p>
+          <small
+            >选择主线、细节或禁用只改变素材取舍。笔记和录音不会自动变成成片内容。</small
+          >
+        </details>
+      </aside>
+    </details>
   </main>
   <script src="data.js"></script>
   <script src="album.js"></script>

@@ -80,3 +80,87 @@ class Progressive(unittest.TestCase):
             with self.assertRaises(ValueError):self.w.command(dict(op='preview',item=m['id'],at=float('nan')))
             self.w.command(dict(op='priority',item=m['id']))
             self.assertEqual(len(self.w.todo),1)
+
+    def open_work(self,**kw):
+        d=s.desk('open',dict(mode='food',**kw))['project']
+        self.key=d['id']
+        self.p=self.folder/'.narralens'
+        self.w=pg.worker(self.p,d)
+        return d
+
+    def with_track(self):
+        """Give the synthetic clip one real audio track; no private material is involved."""
+        src=self.folder/'a.mp4'
+        tmp=self.folder/'sounding.mp4'
+        subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-i',str(src),'-f','lavfi','-i',
+                        'sine=frequency=440:duration=3','-c:v','copy','-c:a','aac','-shortest',
+                        str(tmp)],check=True)
+        tmp.replace(src)
+
+    def test_silent_source_never_claims_sound(self):
+        self.start()
+        self.wait()
+        item=self.w.snapshot()['items'][0]
+        self.assertEqual(item['engine'],'direct')
+        self.assertFalse(item['sound'])
+        self.assertFalse(item['previewSound'])
+
+    def test_preview_carries_original_sound_without_widening_the_cut(self):
+        self.with_track()
+        d=self.open_work()
+        self.wait()
+        item=self.w.snapshot()['items'][0]
+        self.assertFalse(self.w.g['audio'])
+        self.assertFalse(d['audio'])
+        self.assertFalse(item['sound'])
+        self.assertTrue(item['previewSound'])
+        self.assertTrue(pg.sounding(self.w.file.parent/item['url']))
+
+    def test_revoking_the_cut_permission_keeps_the_local_preview(self):
+        self.with_track()
+        self.open_work(sound=True)
+        self.wait()
+        first=self.w.snapshot()['items'][0]
+        self.assertTrue(first['sound'])
+        self.assertTrue(first['previewSound'])
+        d=s.desk('scan',dict(id=self.key,sound=False))['project']
+        self.w=pg.worker(self.p,d)
+        self.wait()
+        item=self.w.snapshot()['items'][0]
+        self.assertFalse(self.w.g['audio'])
+        self.assertFalse(d['audio'])
+        self.assertFalse(item['sound'])
+        self.assertTrue(item['previewSound'])
+        self.assertTrue(pg.sounding(self.w.file.parent/item['url']))
+
+    def test_cached_silent_proxy_is_not_reused_as_sounding(self):
+        self.with_track()
+        self.open_work(sound=True)
+        self.wait()
+        item=self.w.snapshot()['items'][0]
+        album_dir=self.w.file.parent
+        proxy=album_dir/item['url']
+        silent=album_dir/'silent.mp4'
+        subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-i',str(proxy),'-an','-c:v','copy',
+                        str(silent)],check=True)
+        silent.replace(proxy)
+        self.assertFalse(pg.sounding(proxy))
+        row=self.w.rows[item['ref']]
+        # The recorded stamp no longer matches the file, so nothing may be trusted.
+        self.assertIsNone(pg.cached(album_dir,item,row))
+        # A legacy record without a stamp is probed: a silent proxy is never reused for a
+        # source that carries a track, and it is only kept as the silent preview it is.
+        legacy={k:v for k,v in item.items() if k!='previewStamp'}
+        self.assertIsNone(pg.cached(album_dir,legacy,dict(row,sound=True)))
+        self.assertIs(pg.cached(album_dir,legacy,dict(row,sound=False)),False)
+        with patch.object(pg.Worker,'kick'):
+            d=s.desk('scan',dict(id=self.key,sound=True))['project']
+            fresh=s.fc.read(self.p/d['source']/'album'/'album.json')['media'][0]
+        self.assertEqual(fresh['state'],'queued')
+        self.assertFalse(fresh['previewSound'])
+        self.w=pg.worker(self.p,d)
+        self.w.kick()
+        self.wait()
+        item=self.w.snapshot()['items'][0]
+        self.assertTrue(item['previewSound'])
+        self.assertTrue(pg.sounding(self.w.file.parent/item['url']))

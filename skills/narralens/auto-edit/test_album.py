@@ -71,36 +71,55 @@ class Build(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
+        self.serial=0
         self.prepare(120)
 
-    def prepare(self,end):
-        self.w=self.root/f'edit-{end}'
+    def prepare(self,end,audio=True,owner=False,track=True):
+        """An old standalone album uses a root grant; a new workbench grant carries an owner."""
+        self.serial+=1
+        tag=f'{self.serial}-{end}'
+        self.w=self.root/f'edit-{tag}'
         self.w.mkdir()
-        src=self.w.parent/f'raw-{end}'
-        src.mkdir()
-        fc.write(self.w/'grant.json',dict(root=str(src),account='demo',scope='local-preview',
-                                         evidence='test',audio=True))
-        (src/'clip.mp4').write_bytes(b'not-a-real-movie')
-        with patch.object(fc,'probe',return_value=dict(status='keep',start=0,end=end,sound=True)):
+        self.src=self.w.parent/f'raw-{tag}'
+        self.src.mkdir()
+        self.grant=dict(account='demo',scope='local-preview',evidence='test',audio=audio)
+        if owner:
+            self.grant.update(owner='a'*12,epoch='b'*16)
+        else:
+            self.grant['root']=str(self.src)
+        fc.write(self.w/'grant.json',self.grant)
+        (self.src/'clip.mp4').write_bytes(b'not-a-real-movie')
+        with patch.object(fc,'grant',return_value=(self.grant,self.src)),                patch.object(fc,'probe',return_value=dict(status='keep',start=0,end=end,sound=track)):
             fc.scan(self.w)
 
-    def run_build(self,progress=None):
+    def run_build(self,progress=None,sounding=None):
         calls=[]
+        tracks={}
 
         def fake_encode(args,seconds,report=None):
-            calls.append(([str(a) for a in args],seconds))
-            Path(args[-1]).write_bytes(b'proxy')
+            args=[str(a) for a in args]
+            calls.append((args,seconds))
+            out=Path(args[-1])
+            out.write_bytes(b'proxy')
+            tracks[out.name]='-map' in args and '0:a:0' in args
             for percent in (0,50,100):
                 if report is not None:report(percent)
 
         def fake_run(cmd,check=True,**kw):
             Path(cmd[-1]).write_bytes(b'poster')
 
+        # Unless a test overrides it, the generated proxy carries exactly what was asked for.
+        probe_track=sounding if sounding is not None else (lambda path: tracks.get(Path(path).name,False))
         dest=self.w/'album'
         with patch.object(album,'_encode',fake_encode),patch.object(album,'captured',lambda path,photo: None),\
-                patch.object(album.sp,'run',fake_run):
+                patch.object(album,'_sounding',probe_track),patch.object(album.sp,'run',fake_run),\
+                patch.object(fc,'grant',return_value=(self.grant,self.src)),\
+                patch.object(fc,'resolve_source',lambda w,g,root,row: root/row['rel']):
             result=album.build(self.w,dest,'food',progress=progress)
         return result,calls,dest
+
+    def media(self,dest):
+        return fc.read(dest/'album.json')['media']
 
     def test_build_reports_phases_and_keeps_software_fast_encode(self):
         seen=[]
@@ -161,3 +180,44 @@ class Build(unittest.TestCase):
         result,_,dest=self.run_build()
         self.assertEqual(result['items'],1)
         self.assertTrue((dest/'data.js').is_file())
+
+    def test_old_album_keeps_its_sound_limits(self):
+        self.prepare(6,audio=False)
+        _,calls,dest=self.run_build()
+        joined=' '.join(calls[0][0])
+        self.assertIn('-an',joined)
+        self.assertNotIn('-map 0:a:0',joined)
+        m=self.media(dest)[0]
+        self.assertFalse(m['sound'])
+        self.assertFalse(m['previewSound'])
+
+    def test_workbench_previews_original_sound_without_widening_the_cut(self):
+        self.prepare(6,audio=False,owner=True)
+        _,calls,dest=self.run_build()
+        self.assertIn('-map 0:a:0 -c:a aac',' '.join(calls[0][0]))
+        m=self.media(dest)[0]
+        self.assertFalse(m['sound'])
+        self.assertTrue(m['previewSound'])
+
+    def test_workbench_without_a_track_stays_silent(self):
+        self.prepare(6,audio=True,owner=True,track=False)
+        _,calls,dest=self.run_build()
+        self.assertIn('-an',' '.join(calls[0][0]))
+        m=self.media(dest)[0]
+        self.assertFalse(m['sound'])
+        self.assertFalse(m['previewSound'])
+
+    def test_published_sound_follows_the_generated_track(self):
+        self.prepare(6,audio=False,owner=True)
+        with self.assertRaises(ValueError) as caught:
+            self.run_build(sounding=lambda path: False)
+        self.assertEqual(str(caught.exception),'proxy sound mismatch')
+        self.assertFalse((self.w/'album'/'album.json').exists())
+        self.prepare(6,audio=False)
+        with self.assertRaises(ValueError) as caught:
+            self.run_build(sounding=lambda path: True)
+        self.assertEqual(str(caught.exception),'proxy sound mismatch')
+
+
+if __name__ == '__main__':
+    unittest.main()

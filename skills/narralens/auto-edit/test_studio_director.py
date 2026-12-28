@@ -55,6 +55,43 @@ class Director(unittest.TestCase):
         self.assertEqual(self.act('undo')['plan'],[])
         self.assertEqual(self.act('redo')['plan'],d['plan'])
 
+    def test_preview_cannot_grant_sound_to_a_cut(self):
+        # Even a stale album reporting sound must not override the workspace.
+        p=self.a/'.narralens'
+        d=fc.read(p/'project.json')
+        self.assertFalse(d.get('audio'))
+        book=p/d['book']/'album.json'
+        album=fc.read(book)
+        album['media'][0].update(previewSound=True,sound=True)
+        fc.write(book,album)
+        ref=s.director.references(p,d)[0]
+        self.assertTrue(ref['mute'])
+        plan=self.act('chat',text='只用这段',refs=[ref])['plan']
+        self.assertTrue(plan[0]['mute'])
+        d.update(plan=[dict(plan[0],mute=False)],revision='abcd123456')
+        with self.assertRaisesRegex(ValueError,'excluded'):
+            s.director.export(p,d,dict(revision=d['revision']))
+
+    def test_reveal_only_registered_export(self):
+        p=self.a/'.narralens/project.json'
+        d=fc.read(p)
+        f=self.a/s.sources.EXPORT/'0123456789.mp4'
+        f.parent.mkdir(exist_ok=True)
+        f.write_bytes(b'candidate')
+        d['versions']=[dict(path=f.relative_to(self.a).as_posix(),sha=fc.sha(f))]
+        fc.write(p,d)
+        with patch.object(s.subprocess,'check_output',return_value='selected') as locate,patch.object(s.subprocess,'Popen') as launch:
+            for index in [-1,1,False,'../a']:
+                with self.assertRaises(ValueError):
+                    s.desk('reveal',dict(id=self.key,film=index))
+            s.desk('reveal',dict(id=self.key,film=0))
+            locate.assert_called_once_with(['wslpath','-w',f],text=True)
+            launch.assert_called_once_with(['explorer.exe','/select,','selected'])
+            f.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'changed movie'):
+                s.desk('reveal',dict(id=self.key,film=0))
+            self.assertEqual(launch.call_count,1)
+
     def test_bad_refs(self):
         with self.assertRaises(ValueError):
             s.sources.relative(self.a,'../同名素材/原片.jpg')

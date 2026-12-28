@@ -26,6 +26,13 @@ def _report(progress, phase, done, total, percent=None):
         progress(phase, done, total, percent)
 
 
+def _sounding(path):
+    """The audio track a file really carries, never the intention it was encoded with."""
+    raw = sp.check_output(['ffprobe','-v','error','-select_streams','a','-show_entries',
+                           'stream=index','-of','json',str(path)],timeout=20)
+    return bool(json.loads(raw).get('streams'))
+
+
 def _box(frames):
     return '640:360' if frames > LONG_FRAMES else '960:720'
 
@@ -100,9 +107,12 @@ def build(w, dest, kind, progress=None):
             first,last=math.ceil(a*30),math.floor(b*30)
             if last<=first:
                 continue
+            # sound stays the cut permission. A new workbench previews the original sound
+            # whenever the local work has a track; an old standalone album keeps its limits.
+            cut=bool(g['audio'] and row.get('sound',False) and not row.get('mute'))
+            preview=cut or ('owner' in g and not photo and bool(row.get('sound',False)))
             jobs.append(dict(ref=ref,src=src,photo=photo,date=date,first=first,last=last,
-                             uid=f'{ref}-{ix}',jpg=f'{ref}-{ix}.jpg',
-                             sound=g['audio'] and row.get('sound',False) and not row.get('mute')))
+                             uid=f'{ref}-{ix}',jpg=f'{ref}-{ix}.jpg',sound=cut,preview=preview))
     total=len(jobs)
     _report(progress,'discover',total,total)
     media=[]
@@ -110,10 +120,12 @@ def build(w, dest, kind, progress=None):
     for job in jobs:
         uid,jpg,photo,src=job['uid'],job['jpg'],job['photo'],job['src']
         first,last,sound=job['first'],job['last'],job['sound']
+        preview=job['preview']
         def ff(*args):
             sp.run(['ffmpeg','-v','error','-nostdin','-n','-threads','2','-filter_threads','2',
                     *args],check=True)
         _report(progress,'proxy',done,total)
+        actual=False
         if photo:
             with fc.Image.open(src) as im:
                 im=fc.ImageOps.exif_transpose(im).convert('RGB')
@@ -121,16 +133,20 @@ def build(w, dest, kind, progress=None):
                 im.save(dest/jpg,quality=93)
         else:
             _encode(['-ss',str(first/30),'-i',src,'-t',str((last-first)/30),'-map','0:V:0',
-                     *(['-map','0:a:0','-c:a','aac'] if sound else ['-an']),
+                     *(['-map','0:a:0','-c:a','aac'] if preview else ['-an']),
                      '-vf','scale=%s:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1'
                           % _box(last-first),
                      '-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset',PRESET,
                      '-map_metadata','-1',dest/(uid+'.mp4')],
                     (last-first)/30,
                     lambda percent: _report(progress,'proxy',done,total,percent))
+            # Publish only the track the proxy really carries, never the request.
+            actual=_sounding(dest/(uid+'.mp4'))
+            fc.require(actual==bool(preview),'proxy sound mismatch')
             ff('-ss',str((last-first)/60),'-i',dest/(uid+'.mp4'),'-frames:v','1',
                '-vf','scale=320:-2',dest/jpg)
         media.append(dict(id=uid,ref=job['ref'],first=first,last=last,photo=photo,sound=bool(sound),
+                          previewSound=bool(actual),
                           date=job['date'].isoformat() if job['date'] else '',poster=jpg,
                           url=jpg if photo else uid+'.mp4'))
         done+=1

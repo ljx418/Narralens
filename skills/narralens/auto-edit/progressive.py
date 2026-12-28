@@ -37,6 +37,39 @@ def enrich(w, rows):
                 rows[ref].update(values)
 
 
+def sounding(path):
+    """The audio track a local file really carries, never the intention it was made with."""
+    try:
+        return codec._audio(codec._probe(path)) is not None
+    except (OSError,ValueError,sp.SubprocessError):
+        return False
+
+
+def cached(folder,m,row):
+    """Reuse a validated proxy only for the same source stamp and file revision."""
+    if m.get('state')!='ready':return None
+    uid=m['id']
+    if m.get('poster')!=uid+'.jpg':return None
+    try:
+        ss.plain(folder/m['poster'])
+        if m['photo']:return False
+        if m.get('url')!=uid+'.mp4':return None
+        if m.get('engine')=='direct':return False
+        proxy=ss.plain(folder/m['url'])
+        version=stamp(proxy)
+        if version[0]<=0:return None
+        if m.get('previewStamp')==version and type(m.get('previewSound')) is bool:
+            return m['previewSound']
+        # Legacy workspaces already probed the original. Never scan all sources on open.
+        if 'previewStamp' in m or not row.get('digest'):return None
+        actual=codec._audio(codec._probe(proxy)) is not None
+        if actual!=row.get('sound'):return None
+        m['previewStamp']=version
+        return actual
+    except (KeyError,ValueError,OSError,sp.SubprocessError):
+        return None
+
+
 def register(home,p,data,sound,rescan=False):
     """First local open only. Freeze file identities before any background reads."""
     key=data['id']
@@ -72,14 +105,18 @@ def register(home,p,data,sound,rescan=False):
                 ref=m['ref']
                 if r.get('digest'):
                     verified[ref]={k:v for k,v in r.items() if k not in ('rel','origin','stamp','kind')}
-                if g['audio']==sound and m.get('state')=='ready':
+                # The grant decides the cut, the local file decides the preview. A stored
+                # proxy is reused only when its own track already matches what we want now.
+                actual=cached(ss.relative(prev,'album'),m,r)
+                if actual is not None:
+                    m=dict(m,sound=bool(sound and actual and not r.get("mute")),previewSound=actual)
                     items.append(m)
                     reuse.append(m)
                     continue
         if kind!='audio':
             items.append(dict(id=ref+'-0',ref=ref,first=0,last=0,photo=kind=='photo',
-                              sound=False,state='queued',url='',poster='',offset=0,percent=None,
-                              group=1,date='',engine=''))
+                              sound=False,previewSound=False,state='queued',url='',poster='',
+                              offset=0,percent=None,group=1,date='',engine=''))
     if not any(not m['photo'] for m in items):
         return False
     grant=dict(scope='local-preview',account='local_'+key,audio=sound,owner=key,
@@ -178,14 +215,20 @@ class Worker:
             fc.require(uid==m['ref']+'-0' and m['ref'] in self.rows,'invalid media')
             if m['state']=='ready':
                 try:
-                    local(w,self.rows[m['ref']])
+                    src=local(w,self.rows[m['ref']])
                 except (ValueError,OSError):
-                    m.update(state='offline',url='',poster='')
+                    m.update(state='offline',url='',poster='',sound=False,previewSound=False)
                 else:
-                    if m.get('engine')!='direct' and not (self.file.parent/m['url']).is_file():
-                        m.update(state='queued',url='',poster='')
+                    # Re-derive both fields from the grant and the files, never from the record.
+                    row=self.rows[m['ref']]
+                    actual=cached(self.file.parent,m,row)
+                    if actual is None:
+                        m.update(state='queued',url='',poster='',sound=False,previewSound=False)
+                    else:
+                        m.update(sound=bool(self.g['audio'] and actual and not row.get('mute')),previewSound=actual)
             if m['state'] in ('queued','working','short'):
                 m['state']='short' if m['url'] else 'queued'
+                m.update(sound=bool(m.get('sound') and self.g['audio']),previewSound=False)
                 self.todo.append((uid,None))
         if self.doc!=fc.read(self.file):self.save()
         self.verifying=set()
@@ -275,7 +318,7 @@ class Worker:
         r=self.rows[m['ref']]
         try:src=local(self.w,r)
         except (ValueError,OSError):
-            m.update(state='offline',url='',poster='')
+            m.update(state='offline',url='',poster='',sound=False,previewSound=False)
             return
         uid=m['id']
         folder=ss.plain(self.file.parent)
@@ -286,9 +329,12 @@ class Worker:
         first=r.get('start',0)
         last=min(r.get('end',duration),duration)
         fc.require(last>first and math.isfinite(last),'duration')
-        sound=bool(self.g['audio'] and not photo and codec._audio(info))
+        # preview follows the local file, sound stays the cut permission this grant carries.
+        preview=bool(not photo and codec._audio(info) is not None)
+        sound=bool(self.g['audio'] and preview and not r.get('mute'))
         with self.lock:
-            m.update(first=math.ceil(first*30),last=math.floor(last*30),sound=sound)
+            m.update(first=math.ceil(first*30),last=math.floor(last*30),sound=sound,
+                     previewSound=False)
         first,last=m['first']/30,m['last']/30
         jpg=folder/(uid+'.jpg')
         if not jpg.exists():
@@ -314,6 +360,7 @@ class Worker:
         if photo or direct:
             url=jpg.name if photo else uid+'.mp4'
             engine='photo' if photo else 'direct'
+            actual=False
         else:
             short=last-first>18 and not m['url'] and (at is not None or not any(
                 j.get('url') for j in self.items.values()))
@@ -322,18 +369,26 @@ class Worker:
             out=folder/(m['ref']+('-1.mp4' if short else '-0.mp4'))
             def update(n):
                 with self.lock:m['percent']=n
-            engine=codec.make(src,out,first+offset,seconds,sound,update,self.event.is_set)
+            engine=codec.make(src,out,first+offset,seconds,preview,update,self.event.is_set)
+            # Only the track the proxy really carries may be published as the local sound.
+            actual=sounding(out)
+            if actual!=preview:
+                out.unlink(missing_ok=True)
+                raise ValueError('preview sound mismatch')
             url=out.name
             if short:
                 with self.lock:
                     self.check()
-                    m.update(state='short',url=url,offset=offset,engine=engine,percent=None)
+                    m.update(state='short',url=url,offset=offset,engine=engine,percent=None,
+                             sound=sound,previewSound=actual)
                     self.todo.append((uid,None))
                 return
         local(self.w,r)
         with self.lock:
             self.check()
-            m.update(url=url,offset=0,engine=engine,state='ready',percent=100)
+            if not (photo or direct):m['previewStamp']=stamp(out)
+            m.update(url=url,offset=0,engine=engine,state='ready',percent=100,
+                     sound=sound,previewSound=actual)
             self.save()
         with self.lock:self.schedule_check(m)
 

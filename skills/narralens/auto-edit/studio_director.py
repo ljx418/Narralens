@@ -144,7 +144,7 @@ def references(p,d):
             if m.get('last',0)<=m['first'] or m.get('state') in ('failed','offline','cancelled'):continue
             r=rows[m['ref']]
             refs.append(dict(id=m['id'],label=('外部 · ' if r['origin'] else '')+r['rel'],
-                             start=m['first']/30,end=m['last']/30,mute=not m['sound'],
+                             start=m['first']/30,end=m['last']/30,mute=not (d.get('audio') is True and m['sound']),
                              poster=f"album/{d['id']}/{m['poster']}"))
     for i,x in enumerate(d.get('versions',[])):
         refs.append(dict(id=f'v{i}',label=x['title'],kind='film'))
@@ -403,7 +403,7 @@ def export(p,d,x):
             m=media[r['id']]
             if grant.get('progressive'):
                 fc.require(m.get('state')=='ready' and fc.catalog(w)[2][m['ref']].get('digest'),'verifying')
-            fc.require(m['ref'] not in blocked and (r['mute'] or m['sound'] and r['id'] not in silent),'excluded')
+            fc.require(m['ref'] not in blocked and (r['mute'] or d.get('audio') is True and m['sound'] and r['id'] not in silent),'excluded')
             a,b=round(r['start']*30),round(r['end']*30)
             fc.require(m['first']<=a<b<=m['last'],'outside')
             shots.append(dict(ref=m['ref'],offset=a,frames=(b-a)//3*3,mute=r['mute'],chapter=1,reason='confirmed storyboard'))

@@ -2,9 +2,9 @@
   'use strict';
   if (window.dirUI) return;
   const CSS = `
-body.director-open{padding-right:360px}
+body.director-open{padding-right:340px}
 #nl-dir,#nl-dir *{box-sizing:border-box}
-#nl-dir{position:fixed;top:0;right:0;bottom:0;width:360px;z-index:9990;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#232824;border-left:1px solid #d9d2c3;box-shadow:-4px 0 20px rgba(24,36,28,.08);font:13px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#nl-dir{position:fixed;top:0;right:0;bottom:0;width:340px;z-index:9990;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#232824;border-left:1px solid #d9d2c3;box-shadow:-4px 0 20px rgba(24,36,28,.08);font:13px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #nl-dir.nl-hide,#nl-tab.nl-hide,.nl-hide{display:none!important}
 #nl-tab{position:fixed;right:14px;bottom:18px;z-index:9990;display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #1f4e3d;border-radius:999px;background:#1f4e3d;color:#f7f4ec;font:600 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(20,46,35,.22)}
 #nl-tab.nl-tab-warn{background:#8c3b2e;border-color:#8c3b2e}
@@ -56,7 +56,14 @@ body.director-open{padding-right:360px}
 .nl-msg{padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;max-width:94%}
 .nl-u{align-self:flex-end;background:#1f4e3d;color:#f7f4ec}
 .nl-a{align-self:flex-start;background:#fffdf8;border:1px solid #dfd8c9;color:#232824}
-.nl-empty{margin:auto;text-align:center;color:#737a73;font-size:12px;padding:16px 8px}
+.nl-empty{margin:18px 4px;color:#4b574e;font-size:14px;line-height:1.65}
+.nl-empty strong{display:block;color:#193d31;font:600 21px/1.45 var(--serif,serif);margin:6px 0 12px}
+.nl-empty p{margin:0 0 12px}
+.nl-example{padding:8px 12px;border-left:2px solid #b78743;background:#f1ece0;color:#464938}
+.nl-empty small{font-size:12px}
+#nl-dir .nl-foot .nl-btn{min-height:36px}
+#nl-dir .nl-chip-s{min-height:30px;font-size:12px}
+#nl-dir .nl-ta{font-size:14px;line-height:1.5}
 .nl-foot{flex:none;position:relative;padding:8px 10px 10px;background:#efeae0;border-top:1px solid #d9d2c3;display:flex;flex-direction:column;gap:6px;max-height:54%;overflow-y:auto}
 .nl-vdraft{padding:7px 8px;background:#fffdf8;border:1px solid #cfc2a4;border-radius:7px;display:flex;flex-direction:column;gap:5px;font-size:12px}
 .nl-vdraft-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;color:#6e5220}
@@ -109,10 +116,10 @@ body.director-open{padding-right:360px}
   document.head.appendChild(style);
 
   const drafts = new Map();
-  let cur = null, collapsed = false, tall = false, userCollapsed = false;
+  let cur = null, collapsed = false, tall = false, userCollapsed = false, userOpenedNarrow = false;
   let busy = false, cancelling = false, pickerOpen = false, reqSeq = 0, lastLen = -1;
   let draft = newDraft(), rec = null, stream = null, wantRec = false, recAbort = false, recChunks = [], tapRecMode = false;
-  let taskPollTimer = null, elapsedTimer = null, runStartedAt = 0, runLabel = '', dismissedDoneMsg = '';
+  let taskPollTimer = null, elapsedTimer = null, runStartedAt = 0, runLabel = '', dismissedDoneMsg = '', prevTaskState = 'idle';
 
   const panel = el('aside', 'nl-hide');
   panel.id = 'nl-dir';
@@ -138,7 +145,7 @@ body.director-open{padding-right:360px}
   const bUndo = mkBtn('撤销', '', () => run('undo', {}));
   const bRedo = mkBtn('恢复', '', () => run('redo', {}));
   const bTall = mkBtn('加高', 'nl-tall-btn', () => { tall = !tall; syncOpen(); });
-  const bFold = mkBtn('收起', '', () => { collapsed = true; userCollapsed = true; syncOpen(); });
+  const bFold = mkBtn('收起', '', () => { collapsed = true; userCollapsed = true; userOpenedNarrow = false; syncOpen(); });
   hdR.append(bLink, bUndo, bRedo, bTall, bFold);
   hd.append(hdL, hdR);
 
@@ -206,9 +213,10 @@ body.director-open{padding-right:360px}
   const ta = el('textarea', 'nl-ta');
   ta.placeholder = '输入想法，输入 @ 引用素材，或按住/点按说话…';
   const actRow = el('div', 'nl-row');
+  ta.setAttribute('aria-label','与导演交流');
   const bAt = mkBtn('@ 引用', '', () => setPicker(!pickerOpen, true));
   const bVoice = mkBtn('按住说话', '');
-  const bTapVoice = mkBtn('点按录', '', () => {
+  const bTapVoice = mkBtn('点按录音', '', () => {
     if (wantRec) stopRec();
     else startRec(null, true);
   });
@@ -297,16 +305,20 @@ body.director-open{padding-right:360px}
     const lockedByPending = hasPending();
     [bLink, bUndo, bRedo, bSend].forEach((b) => { b.disabled = busy || cancelling; });
     bRender.disabled = busy || lockedByTask || lockedByPending || !cur?.revision;
+    bRender.classList.toggle('nl-pri', !bRender.disabled);
     bVoice.disabled = busy || cancelling;
     bTapVoice.disabled = busy || cancelling;
     retryVoice.disabled = busy || cancelling;
     [...pendingBox.querySelectorAll('button'), ...linksBody.querySelectorAll('button')].forEach((b) => { b.disabled = busy || cancelling; });
+    revTxt.title = cur?.revision ? `版本 ${cur.revision}` : '';
     if (lockedByPending) {
       revTxt.textContent = '有待确认差异 · 暂禁导出';
     } else if (lockedByTask) {
       revTxt.textContent = cancelling ? '正在中断 · 暂禁导出' : '导出进行中…';
+    } else if (cur?.revision) {
+      revTxt.textContent = `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
     } else {
-      revTxt.textContent = cur?.revision ? `版本 ${cur.revision}` : '待生成方案';
+      revTxt.textContent = '待生成方案';
     }
   }
 
@@ -342,14 +354,14 @@ body.director-open{padding-right:360px}
     linksSum.classList.toggle('has-off', off > 0);
     linksSum.append(
       el('span', '', off ? `外部来源 (${links.length} · ${off} 断链)` : `外部来源 (${links.length} · 全部在线)`),
-      el('span', 'nl-tm', `现场声：${cur?.audio ? '已允许' : '未允许'}`)
+      el('span', 'nl-tm', `成片原声：${cur?.audio ? '已允许' : '默认静音'}`)
     );
     if (off > 0 && !linksBox.dataset.userToggled) linksBox.open = true;
 
     linksBody.textContent = '';
     const meta = el('div', 'nl-lmeta');
     meta.append(
-      el('span', '', '逐项重连按原类型选择，撤权不删原片'),
+      el('span', '', '本机回看默认有声；原声开关仅控制导出成片'),
       mkBtn('+ 目录', '', () => run('link', {})),
       mkBtn('+ 文件', '', () => run('file', {}))
     );
@@ -374,9 +386,12 @@ body.director-open{padding-right:360px}
   function renderTask() {
     const t = cur?.task;
     const st = t?.state || 'idle';
+    const justFinished = prevTaskState === 'running' && st === 'done';
+    prevTaskState = st;
     taskBar.textContent = '';
     taskBar.className = 'nl-task';
-    if (!t || st === 'idle' || (st === 'done' && (!t.message || t.message === dismissedDoneMsg))) {
+    const doneKey = (t?.message || 'done') + ':' + (cur?.films?.length || 0);
+    if (!t || st === 'idle' || (st === 'done' && doneKey === dismissedDoneMsg)) {
       taskBar.classList.add('nl-hide');
       syncTaskPolling();
       return;
@@ -397,17 +412,23 @@ body.director-open{padding-right:360px}
       const bRef = mkBtn('刷新', '', () => host().refresh && host().refresh());
       act.append(bRetry, bRef);
     } else if (st === 'done') {
-      const bOk = mkBtn('知道了', '', () => { dismissedDoneMsg = t.message || 'done'; renderTask(); });
-      act.append(bOk);
+      if (Array.isArray(cur?.films) && cur.films.length && host().playLatest) {
+        act.append(mkBtn('立即播放', 'nl-pri', () => host().playLatest()));
+      }
+      act.append(mkBtn('打开位置', '', () => run('reveal', Array.isArray(cur?.films) && cur.films.length ? { film: cur.films.length - 1 } : {})));
+      act.append(mkBtn('收起', '', () => { dismissedDoneMsg = doneKey; renderTask(); }));
     }
     hdRow.appendChild(act);
     taskBar.appendChild(hdRow);
-    const msg = t.message || (st === 'running' ? '正在本机生成成片，可继续浏览或修改构思。' : (st === 'interrupted' ? '已停止导出，原片、当前方案与已有成片均已保留。' : ''));
+    const msg = t.message || (st === 'running' ? '正在本机生成成片，可继续浏览或修改构思。' : (st === 'interrupted' ? '已停止导出，原片、当前方案与已有成片均已保留。' : (st === 'done' ? '成片已导出，可直接播放或打开所在位置。' : '')));
     if (msg) taskBar.appendChild(el('div', 'nl-task-msg', msg));
     if (st === 'interrupted' || st === 'failed') {
       taskBar.appendChild(el('div', 'nl-tm', '保留项：原片、当前分镜方案与已有成片均未受影响。'));
     }
     syncTaskPolling();
+    if (justFinished && Array.isArray(cur?.films) && cur.films.length && host().playLatest) {
+      host().playLatest();
+    }
   }
 
   function sumDuration(list) {
@@ -488,6 +509,11 @@ body.director-open{padding-right:360px}
   function renderPlan() {
     const plan = Array.isArray(cur?.plan) ? cur.plan : [];
     planSum.textContent = hasPending() ? `原分镜顺序（已保留 · ${plan.length}）` : `分镜顺序预览 (${plan.length})`;
+    planBox.classList.toggle('nl-hide', !plan.length);
+    revBar.classList.toggle('nl-hide', !plan.length || hasPending());
+    bUndo.classList.toggle('nl-hide', cur?.canUndo === false);
+    bRedo.classList.toggle('nl-hide', cur?.canRedo === false);
+    bLink.classList.toggle('nl-hide', !cur?.links?.length);
     planList.textContent = '';
     if (!plan.length) { planList.appendChild(el('div', 'nl-tm', '暂无分镜方案')); return; }
     plan.forEach((it, i) => {
@@ -506,7 +532,15 @@ body.director-open{padding-right:360px}
   function renderDialog(forceScroll) {
     const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
     logEl.textContent = '';
-    if (!list.length) logEl.appendChild(el('div', 'nl-empty', '可直接说一句念头，或点 @ 引用镜头与时码区间。'));
+    if (!list.length && !hasPending() && !cur?.plan?.length) {
+      const idea = cur?.mode === '知识';
+      const intro = el('div', 'nl-empty');
+      intro.append(el('strong', '', idea ? '想让谁改变看法？' : '哪一刻，你想多看一遍？'),
+        el('p', '', idea ? '先写下你的观点，把依据和反例分行放进构思。' : '先看一段，按住说话，讲讲画面外发生的事。松开后可以改字再发。'),
+        el('p', 'nl-example', idea ? '试着说「拟三段大纲」' : '想试剪时，点 @ 选素材、改起止秒数，再说「只用这段」。'),
+        el('small', '', idea ? '可随时调整论据与顺序。' : '先看改动，再决定是否采用。手记和录音不会自动入片。'));
+      logEl.appendChild(intro);
+    }
     list.forEach((d) => {
       if (d?.user) logEl.appendChild(el('div', 'nl-msg nl-u', d.user));
       if (d?.answer) logEl.appendChild(el('div', 'nl-msg nl-a', d.answer));
@@ -773,7 +807,7 @@ body.director-open{padding-right:360px}
     if (rec && rec.state !== 'inactive') rec.stop();
     stopTracks(); rec = null;
     bVoice.classList.remove('nl-rec'); bVoice.textContent = '按住说话';
-    bTapVoice.classList.remove('nl-rec'); bTapVoice.textContent = '点按录';
+    bTapVoice.classList.remove('nl-rec'); bTapVoice.textContent = '点按录音';
   }
 
   async function handleCancel() {
@@ -840,7 +874,7 @@ body.director-open{padding-right:360px}
       rec.onstop = () => {
         stopTracks();
         bVoice.classList.remove('nl-rec'); bVoice.textContent = '按住说话';
-        bTapVoice.classList.remove('nl-rec'); bTapVoice.textContent = '点按录';
+        bTapVoice.classList.remove('nl-rec'); bTapVoice.textContent = '点按录音';
         const blob = !recAbort && recChunks.length ? new Blob(recChunks, { type: rec?.mimeType || 'audio/webm' }) : null;
         rec = null; recChunks = [];
         if (!blob || !cur) { if (!busy) setStatus('', false); return; }
@@ -860,19 +894,37 @@ body.director-open{padding-right:360px}
     else {
       stopTracks();
       bVoice.classList.remove('nl-rec'); bVoice.textContent = '按住说话';
-      bTapVoice.classList.remove('nl-rec'); bTapVoice.textContent = '点按录';
+      bTapVoice.classList.remove('nl-rec'); bTapVoice.textContent = '点按录音';
       if (!busy) setStatus('', false);
     }
   }
 
   linksBox.addEventListener('toggle', () => { linksBox.dataset.userToggled = '1'; });
   tab.addEventListener('click', () => {
-    collapsed = false; userCollapsed = true; syncOpen();
+    collapsed = false; userCollapsed = false;
+    if (window.innerWidth <= 900) userOpenedNarrow = true;
+    syncOpen();
     const frame = document.getElementById('reviewFrame');
     const stage = frame?.contentDocument?.getElementById('stage');
-    if (innerWidth <= 900 && stage && frame.offsetHeight) {
+    if (window.innerWidth <= 900 && stage && frame.offsetHeight) {
       const bottom = frame.getBoundingClientRect().top + stage.getBoundingClientRect().bottom;
       window.scrollBy(0, Math.max(0, bottom - panel.getBoundingClientRect().top + 12));
+    }
+  });
+  window.addEventListener('resize', () => {
+    placePicker();
+    if (!cur) return;
+    if (window.innerWidth <= 900) {
+      if (!collapsed && !userOpenedNarrow) {
+        collapsed = true;
+        syncOpen();
+      }
+    } else {
+      userOpenedNarrow = false;
+      if (collapsed && !userCollapsed) {
+        collapsed = false;
+        syncOpen();
+      }
     }
   });
   popSearch.addEventListener('input', renderPicker);
@@ -905,7 +957,7 @@ body.director-open{padding-right:360px}
   window.dirUI = function (project) {
     if (!project) {
       if (cur?.id != null) drafts.set(cur.id, draft);
-      reqSeq++; busy = false; cancelling = false; stopTimers(); abortRec();
+      reqSeq++; busy = false; cancelling = false; prevTaskState = 'idle'; stopTimers(); abortRec();
       cur = null; setPicker(false); setStatus('', false); syncOpen(); return;
     }
     const firstOpen = !cur;
@@ -915,10 +967,13 @@ body.director-open{padding-right:360px}
       draft = drafts.get(project.id) || newDraft();
       ta.value = draft.text; lastLen = -1; setPicker(false);
       dismissedDoneMsg = '';
+      prevTaskState = project.task?.state || 'idle';
       delete linksBox.dataset.userToggled;
     }
-    if (firstOpen && innerWidth <= 900 && !userCollapsed) {
+    if (window.innerWidth <= 900 && !userOpenedNarrow && !collapsed) {
       collapsed = true;
+    } else if (firstOpen && window.innerWidth > 900 && !userCollapsed) {
+      collapsed = false;
     }
     cur = project;
     const idea = project.mode === '知识';

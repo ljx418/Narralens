@@ -55,6 +55,12 @@ function mediaOffset(m) {
   const n = Number(m?.offset);
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
+function hasLocalSound(m) {
+  return Boolean(m && (m.previewSound ?? m.sound));
+}
+function hasFilmSound(m) {
+  return Boolean(m && m.sound);
+}
 function isItemPlayable(m) {
   return Boolean(m && typeof m.url === "string" && m.url.trim());
 }
@@ -156,7 +162,22 @@ v.addEventListener('timeupdate',()=>{
  if(clipEnd!==null && v.currentTime>=clipEnd){clipEnd=null;continuous=false;v.pause()}
 });
 function updateStageMetaUI(m) {
-  const badge = $("stageBadge"), priBtn = $("stagePriorityBtn"), upBan = $("upgradeBanner");
+  const badge = $("stageBadge"), priBtn = $("stagePriorityBtn"), upBan = $("upgradeBanner"), snd = $("stageSoundPill");
+  if (snd) {
+    if (!m || m.photo) {
+      snd.hidden = true;
+    } else if (hasFilmSound(m)) {
+      snd.hidden = false;
+      snd.className = "prog-pill";
+      snd.textContent = "回看有声 · 可用于成片";
+    } else if (hasLocalSound(m)) {
+      snd.hidden = false;
+      snd.className = "prog-pill";
+      snd.textContent = "回看有声 · 暂不入片";
+    } else {
+      snd.hidden = true;
+    }
+  }
   if (!badge || !priBtn || !upBan) return;
   if (!isProgressiveMode() || !m || !m.state || m.state === "ready") {
     badge.hidden = true;
@@ -323,7 +344,7 @@ function patchGalleryCard(i) {
       ? "照片"
       : ((m.last - m.first) / 30).toFixed(1) +
         " s" +
-        (m.sound ? " · 原声" : ""));
+        (hasFilmSound(m) ? " · 成片原声" : (hasLocalSound(m) ? " · 本机有声" : "")));
   if (slot.meta.textContent !== metaText) slot.meta.textContent = metaText;
   if (isProgressiveMode() && m.state && m.state !== "ready") {
     slot.badge.hidden = false;
@@ -363,7 +384,7 @@ function gallery() {
       el(g, "h2", label + " · " + (m.date ? m.date.slice(0, 10) : "时间待核"));
     const b = el(g, "button", "", () => {
       select(i, continuous);
-      if (innerWidth < 950) $("rail").open = false;
+      if (innerWidth < 950 && !window.studio) $("rail").open = false;
     });
     const thumb = el(b, "div", "");
     thumb.className = "card-thumb";
@@ -1024,7 +1045,7 @@ function boot() {
     "　/　" +
     items.length +
     " 条";
-  if (innerWidth < 950) $("rail").open = false;
+  if (innerWidth < 950 && !window.studio) $("rail").open = false;
   select(0);
   paint();
   setInterval(tick, 180);
@@ -1092,6 +1113,8 @@ async function listenStudio(version,retry=false){
  }catch{if(version===revision)message('识别暂不可用，请回听或稍后重试。');}
 }
 async function restoreStudio(){
+ document.body.classList.add('in-studio');
+ const nd=$('notesDrawer');if(nd)nd.open=false;
  $('context').parentElement.querySelector('b').hidden=true;
  $('speech').closest('details').querySelector('summary').textContent='高级 · 备份与恢复';
  $('speech').parentElement.hidden=true;
@@ -1104,6 +1127,8 @@ async function restoreStudio(){
   boot();
   if(doc.cursor)jump(doc.cursor);
   $('saved').textContent='本机自动保存';
+  const noteCnt=doc.notes.filter(n=>!n.removed).length;
+  if($('notesDrawerSum'))$('notesDrawerSum').textContent='手记与录音'+(noteCnt?' ('+noteCnt+')':'');
   if(x.files?.length)await importSpeech(x.files);
   else if(doc.notes.some(n=>!n.removed&&!n.revoked&&(n.voice||n.screen)))listenStudio(revision);
  }catch{message('无法打开已存手记，请刷新后重试。');}

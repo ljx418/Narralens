@@ -123,22 +123,24 @@ body.is-locked{overflow:hidden}
 .banner span{flex:1}
 
 /* ---------- 作品内 ---------- */
+body.in-project .masthead{display:none}
+body.in-project .topbar{top:0}
+body.in-project .wrap{width:min(1440px, 100% - 24px)}
 .topbar{position:sticky; top:64px; z-index:15; background:rgba(245,241,232,.93); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-.topbar .wrap{display:flex; align-items:center; gap:18px; min-height:60px; padding:8px 0}
+.topbar .wrap{display:flex; align-items:center; gap:12px; min-height:48px; padding:4px 0}
 .topbar-title{flex:1; min-width:0}
-.topbar-title .t{display:block; font-family:var(--serif); font-size:18px; font-weight:600; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.topbar-title .m{display:block; font-size:12px; color:var(--sage); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.topbar-title .t{display:block; font-family:var(--serif); font-size:17px; font-weight:600; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.topbar-title .m{display:block; font-size:11.5px; color:var(--sage); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .tabs{display:flex; gap:4px; flex:none}
-.tab{position:relative; padding:10px 14px; background:none; border:0; color:var(--sage); font:inherit; font-size:14px; letter-spacing:.14em; cursor:pointer}
+.tab{position:relative; padding:8px 12px; background:none; border:0; color:var(--sage); font:inherit; font-size:13.5px; letter-spacing:.12em; cursor:pointer}
 .tab[aria-selected="true"]{color:var(--green); font-weight:600}
-.tab::after{content:""; position:absolute; left:14px; right:14px; bottom:2px; height:2px; background:var(--green); transform:scaleX(0); transition:transform .18s}
+.tab::after{content:""; position:absolute; left:12px; right:12px; bottom:1px; height:2px; background:var(--green); transform:scaleX(0); transition:transform .18s}
 .tab[aria-selected="true"]::after{transform:scaleX(1)}
-.panel{padding:26px 0 64px}
+.panel{padding:10px 0 28px}
 
-.review-bar{display:flex; align-items:center; gap:12px; margin-bottom:12px}
-.review-bar .label{font-size:12px; letter-spacing:.26em; color:var(--sage)}
+.review-bar{display:none}
 .spacer{flex:1}
-.review-frame{display:block; width:100%; height:min(72vh, 760px); min-height:460px; background:var(--paper-2); border:1px solid var(--line-2); border-radius:4px}
+.review-frame{display:block; width:100%; height:calc(100vh - 76px); min-height:520px; background:var(--paper-2); border:1px solid var(--line-2); border-radius:4px}
 
 .grant{max-width:660px; padding:30px 30px 26px; background:var(--paper-2); border:1px solid var(--line); border-top:3px solid var(--green); border-radius:4px}
 .grant-kicker{margin:0 0 8px; font-size:11.5px; letter-spacing:.32em; color:var(--ochre)}
@@ -175,7 +177,7 @@ textarea:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgb
 .film-name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .film-flag{font-size:11px; color:var(--brick)}
 .stage-hint{margin:8px 0 0; font-size:12.5px; color:var(--sage)}
-.notes{position:sticky; top:140px}
+.notes{position:sticky; top:72px}
 .notes-head{margin:0 0 10px; font-size:12px; letter-spacing:.26em; color:var(--sage)}
 .notes-head .count{margin-left:8px; letter-spacing:.06em}
 .note-form{padding:18px; background:var(--paper-2); border:1px solid var(--line); border-radius:4px}
@@ -232,7 +234,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   .tab::after{left:8px; right:8px}
   .work{grid-template-columns:32px minmax(0,1fr); gap:12px; padding:18px 10px}
   .work-tail{display:none}
-  .review-frame{height:70vh; min-height:360px}
+  .review-frame{height:calc(100vh - 96px); min-height:420px}
   .grant{padding:22px 20px 20px}
   .sheet{padding:12px}
   .sheet-card{padding:22px 20px 20px}
@@ -289,9 +291,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   .masthead{position:static}
   .masthead .wrap{height:44px;gap:10px}
   .brand-text em{display:none}
+  body.in-project .wrap{width:min(1440px, 100% - 16px)}
   .topbar{top:0}
-  .topbar .wrap{min-height:44px;gap:8px;padding:5px 0}
-  .panel{padding:12px 0 40px}
+  .topbar .wrap{min-height:42px;gap:6px;padding:4px 0}
+  .panel{padding:8px 0 36px}
+  .review-frame{height:calc(100vh - 96px);min-height:440px}
   .import-wrap{padding-top:8px}
   .import-bar{padding:10px 12px;gap:6px}
   .import-steps{gap:3px;padding-bottom:2px}
@@ -301,6 +305,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   body.director-open main{padding-bottom:46vh}
   body.director-open.director-tall main{padding-bottom:80vh}
 }
+/* Resume where the creator left off. */
+.wrap:has(> #continueBlock:not([hidden])) > .hero{display:none}
+.files-home{flex-wrap:wrap}
+#continueBlock:not([hidden]){margin:16px 0}
 </style>
 </head>
 <body>
@@ -346,9 +354,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       <section class="files files-home">
         <button class="primary" data-desk="open">打开作品文件夹</button>
         <select id="openMode" aria-label="首次打开素材目录的题材"><option value="life">生活</option><option value="travel">旅行</option><option value="food">美食与吃播</option><option value="walk">纯漫游</option></select>
-        <label><input type="checkbox" id="openAudio"> 允许本片使用现场声</label>
+        <label><input type="checkbox" id="openAudio"> 允许成片使用现场声</label>
         <button class="ghost" data-desk="default">设置新建位置</button>
-        <p class="files-tip">可在系统窗口按 Ctrl+V 粘贴路径。原片保持原位。</p>
+        <p class="files-tip">本机回看默认有声；可在系统窗口按 Ctrl+V 粘贴路径，原片保持原位。</p>
       </section>
       <section class="hero">
         <div class="hero-copy">
@@ -424,7 +432,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           <button class="ghost" data-desk="selection">按相册取舍试剪</button>
           <button class="ghost" data-desk="collect">收集外部副本</button>
           <button class="ghost" data-desk="unlink">解除全部外链</button>
-          <label><input id="allowSound" type="checkbox"> 允许本片使用现场声</label>
+          <button type="button" class="ghost" id="btnReloadAlbum">刷新相册</button>
+          <label><input id="allowSound" type="checkbox"> 允许成片使用现场声</label>
           <button class="ghost" data-desk="scan">按此授权重新整理</button></div></div></details>
         <div class="tabs" role="tablist" aria-label="作品内视图">
           <button type="button" class="tab" role="tab" id="tabReview" data-tab="review" aria-controls="panelReview" aria-selected="true">回看</button>
@@ -436,11 +445,6 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
     <div class="wrap">
       <section class="panel" id="panelReview" role="tabpanel" aria-labelledby="tabReview">
-        <div class="review-bar">
-          <span class="label">回看相册</span>
-          <span class="spacer"></span>
-          <button type="button" class="ghost ghost-sm" id="btnReloadAlbum">刷新相册</button>
-        </div>
         <iframe class="review-frame" id="reviewFrame" title="回看相册" hidden></iframe>
         <div id="reviewEmpty" hidden></div>
       </section>
@@ -475,6 +479,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
                 <span class="now-film" id="nowFilm"></span>
                 <span class="time" id="nowTime">00:00</span>
               </div>
+              <button type="button" class="ghost ghost-sm" id="watchReveal" hidden>打开所在位置</button>
             </div>
             <div class="film-strip" id="filmStrip" role="group" aria-label="成片"></div>
             <p class="stage-hint">在上面选片，播放器不换位置；点一条意见就能跳回那一秒。</p>
@@ -588,7 +593,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
    'btnBack', 'projTitle', 'projMeta', 'tabReview', 'tabBrief', 'tabWatch',
    'panelReview', 'panelBrief', 'panelWatch', 'btnReloadAlbum', 'reviewFrame', 'reviewEmpty',
    'briefText', 'briefCount', 'briefStatus', 'briefRevert', 'briefSave',
-   'watchBody', 'watchEmpty', 'player', 'playerNote', 'nowFilm', 'nowTime', 'filmStrip',
+   'watchBody', 'watchEmpty', 'player', 'playerNote', 'nowFilm', 'nowTime', 'watchReveal', 'filmStrip',
    'commentForm', 'atLabel', 'atFilm', 'commentText', 'commentSubmit', 'commentCount', 'commentList',
    'sheet', 'sheetCard', 'sheetTitle', 'sheetClose', 'createForm', 'fTitle', 'fModes',
    'fBriefLabel', 'fBrief', 'fNote', 'sheetCancel', 'fSubmit', 'toast'
@@ -762,19 +767,23 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       state.projects.unshift(p);
       return p;
     }
+    var prevFilms = old.films;
+    var prevComments = old.comments;
+    var prevLinks = old.links;
+    var prevTask = old.task;
     Object.assign(old,raw);
     if (typeof raw.title === 'string' && raw.title) { old.title = p.title; }
     if (typeof raw.mode === 'string' && raw.mode) { old.mode = p.mode; }
     if (typeof raw.album === 'boolean') { old.album = p.album; }
-    if (Array.isArray(raw.films)) { old.films = p.films; }
+    old.films = Array.isArray(raw.films) ? p.films : prevFilms;
     if (typeof raw.brief === 'string') { old.brief = p.brief; }
-    if (Array.isArray(raw.comments)) { old.comments = p.comments; }
+    old.comments = Array.isArray(raw.comments) ? p.comments : prevComments;
     if (typeof raw.position === 'number') { old.position = p.position; }
     if ('audio' in raw) { old.audio = p.audio; }
     if ('progressive' in raw) { old.progressive = p.progressive; }
-    if ('links' in raw) { old.links = p.links; }
+    old.links = ('links' in raw && Array.isArray(raw.links)) ? p.links : prevLinks;
     if ('pending' in raw) { old.pending = p.pending; }
-    if ('task' in raw) { old.task = p.task; }
+    old.task = ('task' in raw && raw.task && typeof raw.task === 'object') ? p.task : prevTask;
     if (Array.isArray(raw.refs)) { old.refs = raw.refs; }
     return old;
   }
@@ -1220,6 +1229,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function setView(name) {
     els.viewHome.hidden = name !== 'home';
     els.viewProject.hidden = name !== 'project';
+    document.body.classList.toggle('in-project', name === 'project');
     window.scrollTo(0, 0);
   }
 
@@ -1398,7 +1408,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     box.hidden = false;
     var hd = el('div', 'desk-links-hd');
     hd.appendChild(el('span', null, '外部来源 (' + links.length + (offline ? ' · ' + offline + ' 断链' : ' · 全部在线') + ')'));
-    hd.appendChild(el('span', null, '现场声：' + (proj.audio ? '已允许' : '未允许')));
+    hd.appendChild(el('span', null, '成片原声：' + (proj.audio ? '已允许' : '默认静音')));
     box.appendChild(hd);
     links.forEach(function (lk) {
       var row = el('div', 'desk-link-row' + (lk.online ? '' : ' is-offline'));
@@ -1510,7 +1520,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       const label = el('label', 'grant-row');
       const sound = el('input');
       sound.type = 'checkbox';
-      label.append(sound, '允许本机预览包含现场声');
+      label.append(sound, '允许成片使用现场声');
       const choose = el('button','primary','选择素材文件夹');
       box.append(label,choose);
       choose.onclick = async function () {
@@ -1686,6 +1696,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function renderWatch(proj) {
     var films = proj.films;
     document.getElementById('revisionCopy').hidden = proj.managed || !films.length;
+    if (els.watchReveal) { els.watchReveal.hidden = !(proj.managed && films.length); }
     if (!films.length) {
       els.watchBody.hidden = true;
       els.watchEmpty.hidden = false;
@@ -2094,6 +2105,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   }
 
   document.getElementById('revisionCopy').onclick = copyHandoff;
+  if (els.watchReveal) { els.watchReveal.addEventListener('click', function () { desktop('reveal', { film: filmIndex }); }); }
   setInterval(async function () {
     if (document.hidden || !currentId || tab !== 'watch' || syncing) return;
     const id = currentId;
@@ -2122,6 +2134,23 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       tab==='watch' && currentProject()?.films.length?{id:'v'+filmIndex,at:els.player.currentTime}:null,
     jump:visit,
     quiet:()=>{els.player.pause();els.reviewFrame.contentWindow?.studioPause?.()},
+    playLatest:()=>{
+      const p=currentProject();
+      if(!p||!p.films.length)return false;
+      if(!canLeave())return false;
+      const nextIdx=p.films.length-1;
+      if(els.commentText.value.trim()&&nextIdx!==filmIndex){
+        tab='watch';
+        applyTab();
+        toast('新版本已就绪；请先记录或清空当前意见后再切换');
+        return false;
+      }
+      tab='watch';
+      filmIndex=nextIdx;
+      applyTab();
+      selectFilm(nextIdx,0);
+      return true;
+    },
     refresh:()=>{
       if(syncing)return Promise.resolve(false);
       syncing=true;
@@ -2172,11 +2201,12 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           els.reviewFrame.removeAttribute('data-src');
           els.reviewFrame.removeAttribute('src');
         }
-        if(action==='render'&&(!r.project.task||r.project.task.state==='done'||r.project.task.state==='idle')){
+        const autoPlayExport=action==='render'&&(!r.project.task||r.project.task.state==='done'||r.project.task.state==='idle')&&Boolean(r.project.films?.length);
+        if(autoPlayExport){
           els.reviewFrame.contentWindow?.studioPause?.();
-          if(r.project.films?.length){tab='watch';filmIndex=r.project.films.length-1}
         }
         renderProject();
+        if(autoPlayExport){window.dirHost.playLatest()}
       }else if(action==='apply'||action==='discard'){
         await loadState(false);
       }

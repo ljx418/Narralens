@@ -119,8 +119,8 @@ def info(p):
 
         data.setdefault("pending",None)
         data.update(managed=True,refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
-        data.pop('history',None)
-        data.pop('future',None)
+        data['canUndo']=bool(data.pop('history',None))
+        data['canRedo']=bool(data.pop('future',None))
     films = data.pop('versions',[])
     data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
     data['album'] = bool(data.pop('book',None))
@@ -374,6 +374,17 @@ def desk(action_name,x):
         data=fc.read(p/'project.json')
         fc.require(data['id']==key,'identity')
         if action_name=='reveal':
+            if 'film' in x:
+                index=x['film']
+                versions=data.get('versions',[])
+                fc.require(type(index) is int and 0<=index<len(versions),'stale')
+                item=versions[index]
+                fc.require(re.fullmatch(sources.EXPORT+r'/[0-9a-f]{10}\.mp4',item['path']),'export only')
+                movie=sources.relative(p.parent,item['path'])
+                fc.require(movie.is_file() and fc.sha(movie)==item['sha'],'changed movie')
+                location=subprocess.check_output(['wslpath','-w',movie],text=True).strip()
+                subprocess.Popen(['explorer.exe','/select,',location])
+                return dict(message='已请求在导出目录中选中此版本')
             subprocess.Popen(['explorer.exe',subprocess.check_output(['wslpath','-w',p.parent],text=True).strip()])
             return dict(message='已打开作品目录')
         if action_name in ('new','open') and (data.get('source') or not pick or data['mode']=='knowledge'):
