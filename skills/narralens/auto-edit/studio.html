@@ -241,8 +241,36 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   *{transition:none !important}
 }
 .files{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px auto;font-size:14px}
+.files-home{padding:12px 14px;background:var(--paper-2);border:1px solid var(--line);border-radius:4px}
+.files-tip{width:100%;margin:0;font-size:12px;color:var(--sage)}
 .files select{color:var(--green);padding:8px;background:transparent;border:1px solid var(--line-2)}
 .toast{z-index:11000}
+.import-wrap{padding-top:12px}
+.import-bar{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--paper-2);border:1px solid var(--line-2);border-left:3px solid var(--green);border-radius:4px;box-shadow:var(--shadow)}
+.import-bar.is-slow{border-left-color:var(--ochre)}
+.import-bar.is-error{border-left-color:var(--brick);background:#fdf5f4}
+.import-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.import-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;animation:impPulse 1.4s ease-in-out infinite}
+.import-bar.is-slow .import-dot{background:var(--ochre)}
+.import-bar.is-error .import-dot{background:var(--brick);animation:none}
+.import-title{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink)}
+.import-elapsed{margin-left:auto;font-size:12px;color:var(--sage);font-variant-numeric:tabular-nums;white-space:nowrap}
+.import-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.import-step{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--sage);white-space:nowrap}
+.import-step.is-done{background:var(--paper-3);border-color:rgba(31,61,47,.3);color:var(--green)}
+.import-step.is-now{background:var(--green);border-color:var(--green);color:var(--paper-2);font-weight:600}
+.import-track{position:relative;height:6px;background:rgba(23,35,29,.1);border-radius:999px;overflow:hidden}
+.import-fill{height:100%;width:0;background:var(--green);border-radius:999px;transition:width .25s ease}
+.import-bar.is-slow .import-fill{background:var(--ochre)}
+.import-bar.is-error .import-fill{background:var(--brick)}
+.import-fill.is-indet{position:absolute;width:36%;animation:impSlide 1.3s ease-in-out infinite}
+.import-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.import-hb{font-size:12px;color:var(--sage);font-variant-numeric:tabular-nums}
+.import-bar.is-slow .import-hb{color:var(--ochre);font-weight:600}
+.import-bar.is-error .import-hb{color:var(--brick)}
+.import-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@keyframes impPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes impSlide{0%{left:-36%}100%{left:100%}}
 #folderActions{position:relative;flex:none}
 #folderActions summary{list-style:none;padding:6px 12px;border:1px solid var(--line-2);border-radius:3px;color:var(--green);font-size:13px;letter-spacing:.08em;cursor:pointer;background:var(--paper-2);white-space:nowrap}
 #folderActions summary::-webkit-details-marker{display:none}
@@ -264,6 +292,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   .topbar{top:0}
   .topbar .wrap{min-height:44px;gap:8px;padding:5px 0}
   .panel{padding:12px 0 40px}
+  .import-wrap{padding-top:8px}
+  .import-bar{padding:10px 12px;gap:6px}
+  .import-steps{gap:3px;padding-bottom:2px}
+  .import-step{font-size:11px;padding:2px 5px}
+  .import-title{font-size:14px}
   .folder-pop{position:fixed;left:12px;right:12px;top:92px;width:auto;max-height:60vh}
   body.director-open main{padding-bottom:46vh}
   body.director-open.director-tall main{padding-bottom:80vh}
@@ -283,6 +316,26 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 </header>
 
 <main id="main">
+  <div class="wrap import-wrap" id="importWrap" hidden>
+    <section class="import-bar" id="importBar" role="status" aria-live="polite">
+      <div class="import-head">
+        <span class="import-dot" aria-hidden="true"></span>
+        <strong class="import-title" id="importTitle">正在准备导入</strong>
+        <span class="import-elapsed" id="importElapsed">已用 00:00</span>
+      </div>
+      <div class="import-steps" id="importSteps" aria-label="导入阶段"></div>
+      <div class="import-track" aria-hidden="true"><div class="import-fill is-indet" id="importFill"></div></div>
+      <div class="import-meta">
+        <span id="importDetail"></span>
+        <span class="import-hb" id="importHb"></span>
+      </div>
+      <div class="import-actions" id="importActions" hidden>
+        <button type="button" class="ghost ghost-sm" id="importRetry">重新检查状态</button>
+        <button type="button" class="ghost ghost-sm" id="importDismiss">关闭提示</button>
+      </div>
+    </section>
+  </div>
+
   <div id="viewHome" class="view">
     <div class="wrap">
       <div id="loadError" class="banner" hidden>
@@ -290,11 +343,12 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         <button type="button" class="ghost ghost-sm" id="btnRetry">重试</button>
       </div>
 
-      <section class="files">
+      <section class="files files-home">
         <button class="primary" data-desk="open">打开作品文件夹</button>
         <select id="openMode" aria-label="首次打开素材目录的题材"><option value="life">生活</option><option value="travel">旅行</option><option value="food">美食与吃播</option><option value="walk">纯漫游</option></select>
         <label><input type="checkbox" id="openAudio"> 允许本片使用现场声</label>
         <button class="ghost" data-desk="default">设置新建位置</button>
+        <p class="files-tip">可在系统窗口按 Ctrl+V 粘贴路径。原片保持原位。</p>
       </section>
       <section class="hero">
         <div class="hero-copy">
@@ -504,11 +558,31 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   var sheetOpener = null;
   var toastTimer = null;
   var syncing = false;
+  var IMPORT_PHASES = [
+    { key: 'picker', short: '1 选目录', title: '等待选择素材', detail: '在 Windows 窗口直接粘贴文件夹路径并按 Enter，或点「浏览」。' },
+    { key: 'discover', short: '2 扫描', title: '正在扫描目录素材', detail: '正在清点目录内可读取的视频与照片。' },
+    { key: 'probe', short: '3 读取信息', title: '正在读取视频与照片信息', detail: '仅只读核对时长、画幅与音轨信息，不改原片。' },
+    { key: 'proxy', short: '4 生成预览', title: '正在准备回看视频', detail: '仅生成本机预览副本，不改原片；首次导入耗时较长，请勿关闭窗口。' },
+    { key: 'finish', short: '5 完成', title: '正在整理回看相册', detail: '正在写入本机回看相册并保存作品记录。' }
+  ];
+  var IMPORT_ACTIONS = ['open', 'link', 'file', 'relink', 'scan', 'collect'];
+  var importState = {
+    active: false,
+    pendingAction: false,
+    seenServerActive: false,
+    pollTimer: null,
+    pollInFlight: false,
+    pollFails: 0,
+    errorMsg: '',
+    startedAt: 0,
+    lastData: null
+  };
 
   function $(id) { return document.getElementById(id); }
 
   var els = {};
   ['brandHome', 'btnRefresh', 'viewHome', 'viewProject', 'loadError', 'loadErrorText', 'btnRetry',
+   'importWrap', 'importBar', 'importTitle', 'importElapsed', 'importSteps', 'importFill', 'importDetail', 'importHb', 'importActions', 'importRetry', 'importDismiss',
    'continueBlock', 'continueCard', 'continueTitle', 'continueMeta',
    'entryFootage', 'entryIdea', 'projectList', 'listEmpty',
    'btnBack', 'projTitle', 'projMeta', 'tabReview', 'tabBrief', 'tabWatch',
@@ -782,6 +856,276 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     if (syncing) { return; }
     syncing = true;
     loadState(false).then(function () { syncing = false; }, function () { syncing = false; });
+  }
+
+  /* ---------- 导入进度（独立于 state 轮询，不阻塞） ---------- */
+
+  function phaseInfo(phase) {
+    for (var i = 0; i < IMPORT_PHASES.length; i++) {
+      if (IMPORT_PHASES[i].key === phase) { return { info: IMPORT_PHASES[i], idx: i }; }
+    }
+    return { info: IMPORT_PHASES[1], idx: 1 };
+  }
+
+  function syncImportButtons() {
+    var locked = importState.active || importState.pendingAction;
+    document.querySelectorAll('[data-desk]').forEach(function (b) {
+      if (IMPORT_ACTIONS.indexOf(b.dataset.desk) >= 0 && !b.getAttribute('data-label')) {
+        b.disabled = locked;
+      }
+    });
+  }
+
+  function renderImportSteps(activeIdx) {
+    clear(els.importSteps);
+    IMPORT_PHASES.forEach(function (step, i) {
+      var cls = 'import-step' + (i < activeIdx ? ' is-done' : (i === activeIdx ? ' is-now' : ''));
+      els.importSteps.appendChild(el('span', cls, step.short));
+    });
+  }
+
+  function renderImportBar() {
+    if (importState.errorMsg && !importState.active && !importState.pendingAction) {
+      els.importWrap.hidden = false;
+      els.importBar.className = 'import-bar is-error';
+      els.importTitle.textContent = '导入未能完成';
+      els.importElapsed.textContent = importState.lastData && Number.isFinite(Number(importState.lastData.elapsed))
+        ? ('已用 ' + fmtTime(importState.lastData.elapsed)) : '';
+      renderImportSteps(importState.lastData ? phaseInfo(importState.lastData.phase).idx : 0);
+      els.importFill.className = 'import-fill';
+      els.importFill.style.width = '100%';
+      els.importDetail.textContent = importState.errorMsg;
+      els.importHb.textContent = '原片未受影响，可重新检查状态或重试';
+      els.importActions.hidden = false;
+      syncImportButtons();
+      return;
+    }
+    if (!importState.active && !importState.pendingAction) {
+      els.importWrap.hidden = true;
+      els.importActions.hidden = true;
+      syncImportButtons();
+      return;
+    }
+
+    var d = importState.lastData || {
+      active: true,
+      phase: 'picker',
+      done: 0,
+      total: 0,
+      elapsed: Math.max(0, Math.floor((Date.now() - importState.startedAt) / 1000)),
+      percent: null,
+      updated: 0
+    };
+    var p = phaseInfo(d.phase);
+    var done = Number(d.done) || 0;
+    var total = Number(d.total) || 0;
+    var isExternal = Boolean(d.external);
+    var hasBytes = d.bytes !== null && d.bytes !== undefined && Number.isFinite(Number(d.bytes)) && Number(d.bytes) >= 0;
+    var mbText = hasBytes ? ((Number(d.bytes) / 1048576).toFixed(1) + ' MB') : '';
+    var elapsed = Number.isFinite(Number(d.elapsed)) ? Math.max(0, Number(d.elapsed)) : Math.max(0, Math.floor((Date.now() - importState.startedAt) / 1000));
+    var updated = Number.isFinite(Number(d.updated)) ? Math.max(0, Math.floor(Number(d.updated))) : 0;
+    var hasPct = d.percent !== null && d.percent !== undefined && Number.isFinite(Number(d.percent));
+    var pct = hasPct ? Math.max(0, Math.min(100, Math.round(Number(d.percent)))) : null;
+    var showDeterminate = !isExternal && total > 0 && d.phase !== 'picker' && d.phase !== 'discover' && (done > 0 || hasPct);
+    var barPct = 0;
+    if (showDeterminate) {
+      if (done >= total) {
+        barPct = 100;
+      } else if (hasPct) {
+        barPct = Math.max(1, Math.min(99, Math.round(((done + pct / 100) / total) * 100)));
+      } else {
+        barPct = Math.max(1, Math.min(99, Math.round((done / total) * 100)));
+      }
+    }
+    var isSlow = d.phase !== 'picker' && updated >= 25;
+
+    els.importWrap.hidden = false;
+    els.importBar.className = 'import-bar' + (isSlow ? ' is-slow' : '');
+    els.importTitle.textContent = isExternal
+      ? ('旧版本导入正在工作 · ' + p.info.title)
+      : ('第 ' + (p.idx + 1) + '/' + IMPORT_PHASES.length + ' 步 · ' + p.info.title);
+    els.importElapsed.textContent = '已用 ' + fmtTime(elapsed);
+    renderImportSteps(p.idx);
+
+    if (showDeterminate) {
+      els.importFill.className = 'import-fill';
+      els.importFill.style.width = barPct + '%';
+    } else {
+      els.importFill.className = 'import-fill is-indet';
+      els.importFill.style.width = '';
+    }
+
+    var detailParts = [];
+    if (isExternal) {
+      if (mbText) { detailParts.push('已写入 ' + mbText); }
+      if (total > 0) {
+        detailParts.push('已完成 ' + done + '/' + total + (hasPct && done < total ? (' · 当前文件 ' + pct + '%') : ''));
+      } else if (hasPct) {
+        detailParts.push('当前文件 ' + pct + '%');
+      }
+      detailParts.push('旧版本正在本机工作，请等待结束，无需重选目录。');
+    } else if (d.phase === 'picker') {
+      detailParts.push(p.info.detail);
+    } else if (d.phase === 'discover') {
+      detailParts.push(done > 0 ? ('已发现 ' + done + ' 项素材') : p.info.detail);
+    } else {
+      if (total > 0) {
+        var stepStat = '已完成 ' + done + '/' + total;
+        if (hasPct && done < total) { stepStat += ' · 当前文件 ' + pct + '%'; }
+        detailParts.push(stepStat);
+      } else if (hasPct) {
+        detailParts.push('当前文件 ' + pct + '%');
+      }
+      detailParts.push(p.info.detail);
+    }
+    els.importDetail.textContent = detailParts.join(' · ');
+
+    if (importState.pollFails > 0) {
+      els.importHb.textContent = '暂时没能读到进度，正在自动重试…';
+    } else if (isExternal) {
+      els.importHb.textContent = updated >= 25
+        ? ('旧版任务尚未结束（' + updated + ' 秒前更新），暂无新进度，请保留原窗口')
+        : (mbText ? ('旧版本运行中 · 已写入 ' + mbText) : '旧版本运行中，请等待结束');
+    } else if (d.phase === 'picker') {
+      els.importHb.textContent = '等待系统窗口确认';
+    } else if (updated >= 25) {
+      els.importHb.textContent = '本步耗时较长（' + updated + ' 秒无新计数），仍在本机运行，请稍候';
+    } else if (updated >= 8) {
+      els.importHb.textContent = '正在处理较大文件（' + updated + ' 秒前更新）';
+    } else {
+      els.importHb.textContent = '正在处理';
+    }
+    els.importActions.hidden = !(isSlow || importState.pollFails > 0);
+    syncImportButtons();
+  }
+
+  function stopImportPolling() {
+    if (importState.pollTimer) {
+      clearInterval(importState.pollTimer);
+      importState.pollTimer = null;
+    }
+  }
+
+  function ensureImportPolling() {
+    if (importState.pollTimer) { return; }
+    importState.pollTimer = setInterval(function () {
+      if (!importState.active && !importState.pendingAction) {
+        stopImportPolling();
+        return;
+      }
+      pollImportStatus(false);
+    }, 900);
+  }
+
+  function beginImportWatch(initialPhase) {
+    importState.pendingAction = true;
+    importState.seenServerActive = false;
+    importState.errorMsg = '';
+    importState.pollFails = 0;
+    importState.startedAt = Date.now();
+    importState.lastData = {
+      active: true,
+      phase: initialPhase || 'picker',
+      done: 0,
+      total: 0,
+      elapsed: 0,
+      percent: null,
+      updated: 0
+    };
+    renderImportBar();
+    ensureImportPolling();
+    pollImportStatus(false);
+  }
+
+  function finishImportWatch(errorMessage, cancelled) {
+    importState.pendingAction = false;
+    if (cancelled) {
+      importState.active = false;
+      importState.errorMsg = '';
+      importState.lastData = null;
+      stopImportPolling();
+      renderImportBar();
+      return;
+    }
+    if (errorMessage) {
+      importState.active = false;
+      importState.errorMsg = errorMessage;
+      stopImportPolling();
+      renderImportBar();
+      return;
+    }
+    if (!importState.active) {
+      importState.lastData = null;
+      stopImportPolling();
+      renderImportBar();
+    } else {
+      pollImportStatus(false);
+    }
+  }
+
+  function pollImportStatus(manual) {
+    if (importState.pollInFlight) { return Promise.resolve(false); }
+    importState.pollInFlight = true;
+    return fetch('import-status', { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      if (!res.ok) { throw new Error('status ' + res.status); }
+      return res.json();
+    }).then(function (data) {
+      importState.pollInFlight = false;
+      importState.pollFails = 0;
+      if (!data || typeof data !== 'object') { return false; }
+      var wasActive = importState.active;
+      var serverActive = Boolean(data.active);
+      if (serverActive) {
+        importState.active = true;
+        importState.seenServerActive = true;
+        importState.errorMsg = '';
+        importState.lastData = data;
+        renderImportBar();
+        ensureImportPolling();
+        return true;
+      }
+      importState.active = false;
+      if (wasActive && !importState.pendingAction) {
+        importState.lastData = null;
+        stopImportPolling();
+        renderImportBar();
+        loadState(false);
+        return false;
+      }
+      if (!importState.pendingAction) {
+        if (manual) { importState.errorMsg = ''; }
+        importState.lastData = null;
+        stopImportPolling();
+        renderImportBar();
+        if (manual) { loadState(false); }
+      } else if (importState.seenServerActive) {
+        // Server reported active earlier and just finished; wait briefly for desk/* response to settle
+        importState.lastData = { ...data, active: true, phase: 'finish' };
+        renderImportBar();
+      } else {
+        // Optimistic wait before server enters picker/discover; keep elapsed ticking
+        if (importState.lastData) {
+          importState.lastData.elapsed = Math.max(0, Math.floor((Date.now() - importState.startedAt) / 1000));
+        }
+        renderImportBar();
+      }
+      return false;
+    }, function () {
+      importState.pollInFlight = false;
+      if (importState.active || importState.pendingAction) {
+        importState.pollFails += 1;
+        if (importState.pollFails >= 3 && !importState.pendingAction) {
+          importState.active = false;
+          importState.errorMsg = '没能连上本机工作台读取导入进度，请确认本机窗口正在运行。';
+          stopImportPolling();
+        }
+        renderImportBar();
+      } else if (manual) {
+        importState.errorMsg = '没能连上本机工作台，请确认它正在运行。';
+        renderImportBar();
+      }
+      return false;
+    });
   }
 
   /* ---------- 提示 ---------- */
@@ -1061,16 +1405,20 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       const choose = el('button','primary','选择素材文件夹');
       box.append(label,choose);
       choose.onclick = async function () {
-        if (attaching) return;
+        if (attaching || importState.active || importState.pendingAction) return;
         attaching = true;
         setBusy(choose,true,'正在准备本机相册…');
+        beginImportWatch('picker');
         try {
           const data = await api('attach',{id:proj.id,sound:sound.checked});
-          if (data.cancelled) return;
+          if (data.cancelled) { finishImportWatch('', true); return; }
+          finishImportWatch('', false);
           absorb(data);
           renderProject();
         } catch (e) {
-          toast('相册准备失败，请检查目录内是否有可读取的照片或视频',true);
+          const msg = (e && e.message) || '相册准备失败，请检查目录内是否有可读取的照片或视频';
+          finishImportWatch(msg, false);
+          toast(msg,true);
         } finally {
           attaching = false;
           setBusy(choose,false);
@@ -1477,6 +1825,15 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     });
 
     els.btnRetry.addEventListener('click', function () { loadState(true); });
+    els.importRetry.addEventListener('click', function () {
+      importState.pollFails = 0;
+      importState.errorMsg = '';
+      pollImportStatus(true);
+    });
+    els.importDismiss.addEventListener('click', function () {
+      importState.errorMsg = '';
+      renderImportBar();
+    });
 
     els.continueCard.addEventListener('click', function () {
       var id = els.continueCard.getAttribute('data-id');
@@ -1612,7 +1969,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && currentId) { syncQuiet(); }
+      if (!document.hidden) {
+        pollImportStatus(false);
+        if (currentId) { syncQuiet(); }
+      }
     });
   }
 
@@ -1672,7 +2032,18 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         body.sound=!!projNow?.audio;
         if(action==='scan')body.sound=document.getElementById('allowSound').checked;
       }
-      const r=await api('desk/'+action,{...body,id});
+      const watchImport=['scan','file','link','relink','collect'].includes(action);
+      if(watchImport){
+        beginImportWatch(['scan','collect'].includes(action)?'discover':'picker');
+      }
+      let r;
+      try{
+        r=await api('desk/'+action,{...body,id});
+      }catch(err){
+        if(watchImport)finishImportWatch(err&&err.message?err.message:'导入失败，请稍后重试',false);
+        throw err;
+      }
+      if(watchImport)finishImportWatch('',Boolean(r&&r.cancelled));
       if(id!==currentId)return {};
       if(r.project){
         const prev=currentProject().source;
@@ -1699,7 +2070,19 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   async function desktop(action,extra){
     try{
       if(action==='open'||action==='default'){
-        const res=await api('desk/'+action,{mode:$('openMode').value,sound:$('openAudio').checked});
+        const watchOpen=action==='open';
+        if(watchOpen){
+          if(importState.active||importState.pendingAction)return;
+          beginImportWatch('picker');
+        }
+        let res;
+        try{
+          res=await api('desk/'+action,{mode:$('openMode').value,sound:$('openAudio').checked});
+        }catch(err){
+          if(watchOpen)finishImportWatch(err&&err.message?err.message:'打开目录失败，请重试',false);
+          throw err;
+        }
+        if(watchOpen)finishImportWatch('',Boolean(res&&res.cancelled));
         if(res.project){absorb(res.project);openProject(res.project.id)}
         if(res.message)toast(res.message);
       }else{
@@ -1732,6 +2115,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   buildModes();
   bind();
+  pollImportStatus(false);
   loadState(true);
 })();
 </script>

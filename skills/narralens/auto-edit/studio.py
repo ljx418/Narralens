@@ -1,5 +1,5 @@
 """One local window over existing candidate files. No formal project writes."""
-import argparse, os, time, fcntl
+import argparse, os, time, fcntl, hashlib
 import workspace as ws, studio_sources as sources, studio_director as director
 import json
 import math
@@ -22,6 +22,80 @@ ROOT = HERE.parents[2] / 'var/main-transfer/NL-029'
 HOME = Path(os.environ.get('NARRALENS_REGISTRY',ROOT/'studio'))
 LOCK = threading.RLock()
 ASR = threading.Lock()
+
+
+# Transient UI telemetry only. Keep it independent of the workspace and model locks.
+IMPORT_LOCK=threading.Lock()
+PROGRESS_LOCK=threading.Lock()
+IMPORT_ACTIONS={'open','file','link','scan','relink','unlink','collect','default','attach'}
+_import_state={}
+
+
+def progress(phase,done=0,total=0,percent=None):
+    now=time.monotonic()
+    with PROGRESS_LOCK:
+        if not _import_state:return
+        _import_state.update(phase=phase,done=done,total=total,percent=percent,touched=now)
+
+
+def other_import():
+    """Observe an earlier desktop server only while it owns the workspace lock."""
+    if not HOME.is_dir():return None
+    try:
+        keys=ws.entries(HOME)
+    except (OSError,ValueError):return None
+    for key in keys:
+        try:
+            reg=HOME/(key+'.links.json')
+            if not reg.is_file():continue
+            p=ws.resolve(HOME,key)
+            lock=p/'write.lock'
+            if not lock.is_file() or lock.is_symlink():continue
+            with lock.open('rb') as stream:
+                try:
+                    fcntl.flock(stream,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                    continue
+                except BlockingIOError:pass
+            epoch=fc.read(sources.plain(reg))['epoch']
+            if not re.fullmatch('[0-9a-f]{16}',epoch):continue
+            w=sources.relative(p,'source-'+epoch)
+            if fc.read(p/'project.json').get('source')==w.name:continue
+            rows=fc.read(sources.plain(w/'discovery.json'))['items']
+            total=sum(1 for r in rows.values() if r['status']=='keep' and r['kind'] in ('photo','video'))
+            a=sources.plain(w/'album')
+            files=[f for f in a.iterdir() if not f.is_symlink() and f.suffix in ('.jpg','.mp4')]
+            done=sum(f.suffix=='.jpg' for f in files)
+            now=time.time()
+            last=max([a.stat().st_mtime]+[f.stat().st_mtime for f in files])
+            return dict(active=True,phase='proxy',elapsed=max(0,int(now-reg.stat().st_mtime)),
+                        updated=max(0,int(now-last)),done=done,total=max(total,done),percent=None,
+                        bytes=sum(f.stat().st_size for f in files),external=True)
+        except (OSError,KeyError,ValueError,TypeError):continue
+    return None
+
+
+def import_status():
+    now=time.monotonic()
+    with PROGRESS_LOCK:
+        state=dict(_import_state)
+    if not state:return other_import() or dict(active=False)
+    return dict(active=True,elapsed=max(0,int(now-state.pop('started'))),
+                updated=max(0,int(now-state.pop('touched'))),**state)
+
+
+def importing(name,fn,*args):
+    if name not in IMPORT_ACTIONS:return fn(*args)
+    fc.require(IMPORT_LOCK.acquire(blocking=False),'busy')
+    try:
+        fc.require(not other_import(),'busy')
+        now=time.monotonic()
+        with PROGRESS_LOCK:
+            phase='discover' if name in ('scan','collect','unlink') else 'picker'
+            _import_state.update(started=now,touched=now,phase=phase,done=0,total=0,percent=None)
+        return fn(*args)
+    finally:
+        with PROGRESS_LOCK:_import_state.clear()
+        IMPORT_LOCK.release()
 
 
 def project(key):
@@ -148,15 +222,10 @@ def speech_data(p):
 
 def choose_folder():
     # Native dialog only. No client-supplied filesystem paths or PowerShell code.
-    code = """Add-Type -AssemblyName System.Windows.Forms
-[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
-$d=New-Object Windows.Forms.FolderBrowserDialog
-$d.Description='Narralens - Select local footage for this project'
-$d.ShowNewFolderButton=$false
-if ($d.ShowDialog() -eq 'OK') { [Console]::WriteLine($d.SelectedPath) }
-$d.Dispose()"""
-    value=subprocess.check_output(['powershell.exe','-NoProfile','-STA','-Command',code],
-                                  timeout=300).decode('utf8').strip()
+    script=HERE.parents[2]/'tools/windows/Choose-Folder.ps1'
+    native=subprocess.check_output(['wslpath','-w',script],text=True).strip()
+    value=subprocess.check_output(['powershell.exe','-NoProfile','-STA','-ExecutionPolicy','Bypass',
+                                   '-File',native],timeout=300).decode('utf8').strip()
     if not value:return None
     fc.require(re.match(r'^[a-zA-Z]:\\.+',value),'local folder only')
     return sources.rootdir(Path(subprocess.check_output(['wslpath','-u',value],text=True).strip()))
@@ -170,6 +239,7 @@ def attach(key,sound):
     fc.require(not data['album'] and data['mode'] in album.FIELD and type(sound) is bool,'already attached')
     source=choose_folder()
     if not source:return dict(cancelled=True)
+    progress('discover')
     fc.require(source.is_dir() and not source.is_relative_to(HOME) and not HOME.is_relative_to(source),
                'use an independent source directory')
     w=ROOT/('footage-'+key+'-'+secrets.token_hex(3))
@@ -179,7 +249,7 @@ def attach(key,sound):
     with ASR:
         subprocess.run([sys.executable,'-B',HERE/'direct.py','folder',w,'scan'],cwd=HERE.parents[2],
                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
-        album.build(w,w/'album',data['mode'])
+        album.build(w,w/'album',data['mode'],progress=progress)
     with LOCK:register(key,w/'album',None,None)
     return info(p)
 
@@ -254,6 +324,7 @@ def desk(action_name,x):
             file=next(i['file'] for i in linked(x['id']) if i['index']==x['index'])
         pick=choose_file() if file else choose_folder()
         if not pick:return dict(message='已取消')
+        progress('discover')
         if not file:sources.rootdir(pick)
     with LOCK:
         if action_name=='default':
@@ -321,7 +392,7 @@ def desk(action_name,x):
             with ASR,LOCK:
                 for k in ['comments','position','brief']:data[k]=fc.read(p/'project.json')[k]
                 data.pop('pending',None)
-                sources.index(HOME,p,data,links,x.get('sound') is True)
+                sources.index(HOME,p,data,links,x.get('sound') is True,progress=progress)
             result=dict(message='已整理素材' if data['book'] else '暂无通过初筛的画面')
         elif action_name=='selection':
             selection=fc.read(p/'selection.json')
@@ -407,14 +478,23 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers['Content-Length'])
             fc.require(0<length<=256*1024*1024,'body')
             x=json.loads(self.rfile.read(length))
+        if not route and not post:
+            return self.send((HERE/'studio.html').read_bytes(),'text/html; charset=utf-8')
+        if not post and route=='state':
+            # Atomic project snapshots stay readable during long proxy creation.
+            result=dict(projects=recent(),last=fc.read(HOME/'recent.json')['last']
+                        if (HOME/'recent.json').exists() else '')
+            return self.send(json.dumps(result).encode())
+        if not post and route=='import-status':
+            return self.send(json.dumps(import_status()).encode())
         if not post and route=='director-ui.js':
             return self.send((HERE/route).read_bytes(),'application/javascript')
         if route.startswith('desk/') and post:
-            result=desk(route[5:],x)
+            result=importing(route[5:],desk,route[5:],x)
             if route=='desk/new' and result.get('project',{}).get('mode')=='knowledge':
                 director.warm_idea()
         elif route=='attach' and post:
-            result=attach(x['id'],x['sound'])
+            result=importing('attach',attach,x['id'],x['sound'])
         elif route.startswith('album/') and route.endswith('/listen') and post:
             result=speech(project(route.split('/')[1]),x.get('retry') is True)
         elif not post and route.startswith('film/'):
@@ -429,11 +509,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             media=None
             with LOCK:
-                if not route and not post:return self.send((HERE/'studio.html').read_bytes(),'text/html; charset=utf-8')
-                if route=='state' and not post:
-                    result=dict(projects=recent(),
-                                last=fc.read(HOME/'recent.json')['last'] if (HOME/'recent.json').exists() else '')
-                elif route.startswith('album/'):
+                if route.startswith('album/'):
                     _,key,name=route.split('/')
                     p=project(key)
                     path,a=book(p)
@@ -480,6 +556,26 @@ class Handler(BaseHTTPRequestHandler):
     do_POST=do_GET
 
 
+def desktop(url):
+    # Only the server generates the URL. Do not expose arbitrary arguments to PowerShell.
+    fc.require(re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+/[A-Za-z0-9_-]+/',url),'studio url')
+    command = r"""
+$ErrorActionPreference='Stop'
+$url='URL_HERE'
+foreach ($dir in @(${env:ProgramFiles(x86)}, $env:ProgramFiles)) {
+  foreach ($app in @('Microsoft\Edge\Application\msedge.exe','Google\Chrome\Application\chrome.exe')) {
+    $exe=Join-Path $dir $app
+    if (Test-Path -LiteralPath $exe) {
+      Start-Process -FilePath $exe -ArgumentList ("--app="+$url)
+      exit 0
+    }
+  }
+}
+Start-Process $url
+"""
+    subprocess.run(['powershell.exe','-NoProfile','-Command',command.replace('URL_HERE',url)],check=True)
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--bind')
@@ -497,11 +593,33 @@ def main():
     if args.bind:
         register(args.bind,args.album,args.movie,args.title)
         return
+    if args.browser:
+        # Hold a per-user lock for the server lifetime. Reopen the same import on repeat launch.
+        import tempfile
+        state=Path(tempfile.gettempdir())/('narralens-'+str(os.getuid()))
+        state.mkdir(mode=0o700,exist_ok=True)
+        fc.require(state.owner()==Path.home().owner() and not state.is_symlink()
+                   and not state.stat().st_mode&0o077,'session directory')
+        token=state/(hashlib.sha256(str(HOME.resolve()).encode()).hexdigest()+'.url')
+        lease=token.open('a+')
+        try:fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            for _ in range(30):
+                lease.seek(0)
+                url=lease.read().strip()
+                if url:
+                    desktop(url)
+                    return
+                time.sleep(.1)
+            raise ValueError('studio starting')
+        lease.truncate(0)
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
     server.prefix='/'+secrets.token_urlsafe(32)+'/'
     url=f'http://127.0.0.1:{server.server_port}'+server.prefix
     if args.browser:
-        subprocess.run(['powershell.exe','-NoProfile','-Command',f"Start-Process '{url}'"],check=True)
+        lease.write(url)
+        lease.flush()
+        desktop(url)
         print('Narralens · Local studio. Keep this window open.',flush=True)
     else:print(url,flush=True)
     server.serve_forever()

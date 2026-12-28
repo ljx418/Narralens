@@ -1,7 +1,9 @@
+import io
 import unittest
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
+import album
 from album import route,session,propose,refresh
 import folder_cut as fc
 
@@ -62,3 +64,100 @@ class Album(unittest.TestCase):
         refresh(self.w,self.album,notes)
         with self.assertRaises(ValueError):fc.check(self.w,edit)
         self.assertEqual(fc.read(self.w/('current-'+self.album['session']+'.json'))['stale'],['first.json'])
+
+
+class Build(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+        self.prepare(120)
+
+    def prepare(self,end):
+        self.w=self.root/f'edit-{end}'
+        self.w.mkdir()
+        src=self.w.parent/f'raw-{end}'
+        src.mkdir()
+        fc.write(self.w/'grant.json',dict(root=str(src),account='demo',scope='local-preview',
+                                         evidence='test',audio=True))
+        (src/'clip.mp4').write_bytes(b'not-a-real-movie')
+        with patch.object(fc,'probe',return_value=dict(status='keep',start=0,end=end,sound=True)):
+            fc.scan(self.w)
+
+    def run_build(self,progress=None):
+        calls=[]
+
+        def fake_encode(args,seconds,report=None):
+            calls.append(([str(a) for a in args],seconds))
+            Path(args[-1]).write_bytes(b'proxy')
+            for percent in (0,50,100):
+                if report is not None:report(percent)
+
+        def fake_run(cmd,check=True,**kw):
+            Path(cmd[-1]).write_bytes(b'poster')
+
+        dest=self.w/'album'
+        with patch.object(album,'_encode',fake_encode),patch.object(album,'captured',lambda path,photo: None),\
+                patch.object(album.sp,'run',fake_run):
+            result=album.build(self.w,dest,'food',progress=progress)
+        return result,calls,dest
+
+    def test_build_reports_phases_and_keeps_software_fast_encode(self):
+        seen=[]
+        result,calls,dest=self.run_build(lambda phase,done,total,percent=None: seen.append((phase,done,total,percent)))
+        self.assertEqual(result['items'],1)
+        phases=[p for p,_,_,_ in seen]
+        self.assertEqual(phases[0],'discover')
+        self.assertEqual(phases[-1],'finish')
+        self.assertIn('proxy',phases)
+        self.assertEqual({p for p in phases},{'discover','proxy','finish'})
+        self.assertTrue(all(total==1 for _,_,total,_ in seen))
+        self.assertTrue(all(percent is None or 0<=percent<=100 for _,_,_,percent in seen))
+        self.assertEqual([p for _,_,_,p in seen if p is not None],[0,50,100])
+        args,seconds=calls[0]
+        self.assertEqual(seconds,120.0)
+        joined=' '.join(args)
+        self.assertIn('-c:v libx264',joined)
+        self.assertIn('-preset ultrafast',joined)
+        self.assertIn('scale=640:360',joined)
+        self.assertNotIn('nvenc',joined)
+        self.assertIn('-map 0:a:0 -c:a aac',joined)
+        self.assertIn('-ss 0.0',joined)
+        self.assertIn('-t 120.0',joined)
+        self.assertIn('-map_metadata -1',joined)
+        self.assertTrue((dest/'album.json').is_file())
+
+    def test_short_segment_keeps_the_larger_preview_box(self):
+        self.prepare(6)
+        _,calls,_=self.run_build()
+        self.assertIn('scale=960:720',' '.join(calls[0][0]))
+
+    def test_encode_reads_the_real_ffmpeg_clock(self):
+        lines=['frame=1','out_time_us=-1','out_time_us=0','out_time_us=5000000','bitrate=1',
+               'out_time_us=9000000','progress=end']
+        seen=[]
+
+        class Proc:
+            def __init__(self,cmd,**kw):
+                self.cmd=cmd
+                self.stdout=io.StringIO('\n'.join(lines)+'\n')
+
+            def wait(self):
+                return 0
+
+        with patch.object(album.sp,'Popen',Proc):
+            album._encode(['-i','x'],10.0,seen.append)
+        self.assertEqual(seen,[0,50,90])
+
+        class Failing(Proc):
+            def wait(self):
+                return 1
+
+        with patch.object(album.sp,'Popen',Failing):
+            with self.assertRaises(ValueError):
+                album._encode(['-i','x'],10.0,None)
+
+    def test_build_without_progress_still_works(self):
+        result,_,dest=self.run_build()
+        self.assertEqual(result['items'],1)
+        self.assertTrue((dest/'data.js').is_file())

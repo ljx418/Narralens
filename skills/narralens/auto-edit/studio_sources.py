@@ -163,6 +163,11 @@ def _pending(row,origin):
     return keep
 
 
+def _report(progress,phase,done,total,percent=None):
+    if progress is not None:
+        progress(phase,done,total,percent)
+
+
 def _restore(path,backup):
     if backup is None:
         path.unlink(missing_ok=True)
@@ -170,8 +175,8 @@ def _restore(path,backup):
         path.write_bytes(backup)
 
 
-def index(home,p,data,links,sound):
-    """Rebuild one source epoch. Signature and caller contract stay unchanged."""
+def index(home,p,data,links,sound,progress=None):
+    """Rebuild one source epoch. Caller contract stays unchanged; progress is optional."""
     home=Path(home)
     fc.require(_norm(home)==_norm(registry_home()),'registry mismatch')
     key=data['id']
@@ -213,7 +218,7 @@ def index(home,p,data,links,sound):
         path=old_links[old_origin]
         return 0 if not path else new_index.get(_norm(path))
 
-    rows={};found={};offline=set()
+    rows={};found={};offline=set();candidates=[]
     for i,link in enumerate(links):
         folder=Path(link) if link else p.parent
         if i:
@@ -224,27 +229,36 @@ def index(home,p,data,links,sound):
             _external(folder,p)
         found[i]={}
         for path in files(folder):
-            suffix=path.suffix.lower()
-            if suffix not in MEDIA:continue
-            h=fc.sha(path)
-            ref=h[:20]
-            found[i][ref]=h
-            if ref in rows:continue
-            kind='photo' if suffix in fc.PHOTO else 'video' if suffix in fc.VIDEO else 'audio'
-            r=None
-            if ref in old and old[ref].get('digest')==h:
-                r=dict(old[ref])
-                r.pop('pending',None)
-                restored=r.pop('restored',None)
-                if restored is not None:r['status']=restored
-            if r is None or r.get('status')=='offline':
-                try:
-                    r=fc.probe(path,kind)
-                except Exception:
-                    r=dict(status='review',sound=False)
-            rows[ref]=dict(r,kind=kind,rel=str(path.relative_to(folder)) if folder.is_dir() else path.name,
-                           origin=i,digest=h,sample=fc.fingerprint(path),
-                           stamp=[path.stat().st_size,path.stat().st_mtime_ns])
+            if path.suffix.lower() in MEDIA:
+                candidates.append((i,folder,path))
+    total=len(candidates)
+    _report(progress,'discover',total,total)
+    done=0
+    for i,folder,path in candidates:
+        _report(progress,'probe',done,total)
+        suffix=path.suffix.lower()
+        h=fc.sha(path)
+        ref=h[:20]
+        found[i][ref]=h
+        if ref in rows:
+            done+=1
+            continue
+        kind='photo' if suffix in fc.PHOTO else 'video' if suffix in fc.VIDEO else 'audio'
+        r=None
+        if ref in old and old[ref].get('digest')==h:
+            r=dict(old[ref])
+            r.pop('pending',None)
+            restored=r.pop('restored',None)
+            if restored is not None:r['status']=restored
+        if r is None or r.get('status')=='offline':
+            try:
+                r=fc.probe(path,kind)
+            except Exception:
+                r=dict(status='review',sound=False)
+        rows[ref]=dict(r,kind=kind,rel=str(path.relative_to(folder)) if folder.is_dir() else path.name,
+                       origin=i,digest=h,sample=fc.fingerprint(path),
+                       stamp=[path.stat().st_size,path.stat().st_mtime_ns])
+        done+=1
     if offline:
         # An offline source keeps its rows pending; it never loses or rebinds a reference.
         fc.require(old and old_links is not None,'offline')
@@ -276,7 +290,9 @@ def index(home,p,data,links,sound):
         fc.write(reg,dict(epoch=epoch,links=links,files=kinds,manifest=[fc.sha(w/name) for name in ('grant.json','discovery.json')]))
         book=None
         if any(r['status']=='keep' and r['kind']!='audio' for r in rows.values()):
-            album.build(w,w/'album',work['mode'] if work['mode'] in album.FIELD else 'life')
+            album.build(w,w/'album',work['mode'] if work['mode'] in album.FIELD else 'life',
+                        progress=(lambda phase,d,t,percent=None: _report(progress,'proxy',d,t,percent) if phase=='proxy' else None)
+                        if progress is not None else None)
             book=str((w/'album').relative_to(p))
         work.update(book=book,source=w.name,audio=sound)
         work.pop('relink',None)
@@ -306,6 +322,7 @@ def index(home,p,data,links,sound):
         raise
     data.clear()
     data.update(work)
+    _report(progress,'finish',total,total)
 
 
 def collect(p,data):

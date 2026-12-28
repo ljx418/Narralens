@@ -33,6 +33,37 @@ class Studio(unittest.TestCase):
                              {'Origin':self.origin,'Content-Type':'application/json'})) as r:
             return json.load(r)
 
+    def test_reopen_while_importing(self):
+        ready=threading.Event()
+        release=threading.Event()
+        def work():
+            with studio.LOCK:
+                studio.progress('proxy',1,3,42)
+                ready.set()
+                release.wait(6)
+        worker=threading.Thread(target=studio.importing,args=('scan',work))
+        worker.start()
+        try:
+            self.assertTrue(ready.wait(2))
+            for route in ('','state','import-status'):
+                with urlopen(self.url+route,timeout=2) as response:
+                    body=response.read()
+            status=json.loads(body)
+            self.assertEqual((status['done'],status['total'],status['percent']),(1,3,42))
+            self.assertNotIn(str(self.root),str(status))
+            with self.assertRaises(HTTPError):
+                self.post('desk/open',{})
+        finally:
+            release.set()
+            worker.join()
+        self.assertFalse(studio.import_status()['active'])
+
+    def test_failed_import_releases_slot(self):
+        with self.assertRaises(ValueError):
+            studio.importing('open',lambda: int('bad'))
+        self.assertFalse(studio.import_status()['active'])
+        self.assertEqual(studio.importing('scan',lambda: 1),1)
+
     def test_isolation(self):
         with self.assertRaises(HTTPError):
             urlopen(self.origin+'/state')

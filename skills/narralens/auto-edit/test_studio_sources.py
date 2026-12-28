@@ -45,9 +45,9 @@ class Sources(unittest.TestCase):
         Image.fromarray(np.random.RandomState(7).randint(0, 255, (120, 160, 3), dtype=np.uint8)).save(file)
         return file
 
-    def scan(self, links, data=None, sound=False):
+    def scan(self, links, data=None, sound=False, progress=None):
         data = self.data if data is None else data
-        ss.index(self.home, self.p, data, links, sound)
+        ss.index(self.home, self.p, data, links, sound, progress)
         return data
 
     def items(self, data):
@@ -328,6 +328,40 @@ class Sources(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             ss.roots(w, g)
         self.assertEqual(str(caught.exception), 'changed source')
+
+    def test_index_reports_discover_probe_and_finish(self):
+        ext = self.root / 'ext'
+        self.media(ext, 'a.jpg', b'AAAA')
+        self.media(ext, 'b.jpg', b'BBBB')
+        seen = []
+        self.scan(['', str(ext)], progress=lambda phase, done, total, percent=None:
+                  seen.append((phase, done, total, percent)))
+        phases = [p for p, _, _, _ in seen]
+        self.assertEqual(phases[0], 'discover')
+        self.assertEqual(phases[-1], 'finish')
+        self.assertEqual(phases.count('discover'), 1)
+        self.assertEqual(phases.count('finish'), 1)
+        self.assertEqual(phases.count('probe'), 2)
+        self.assertNotIn('proxy', phases)
+        self.assertTrue(all(total == 2 for _, _, total, _ in seen))
+        self.assertEqual([d for p, d, _, _ in seen if p == 'probe'], [0, 1])
+        self.assertTrue(all(percent is None for _, _, _, percent in seen))
+
+    def test_index_forwards_only_the_proxy_phase_to_the_album(self):
+        ext = self.root / 'ext'
+        self.photo(ext, 'keep.png')
+        seen = []
+        data = self.scan(['', str(ext)], progress=lambda phase, done, total, percent=None:
+                         seen.append((phase, done, total, percent)))
+        self.assertTrue(data['book'])
+        phases = [p for p, _, _, _ in seen]
+        self.assertEqual(phases[0], 'discover')
+        self.assertEqual(phases[-1], 'finish')
+        self.assertEqual(phases.count('discover'), 1)
+        self.assertEqual(phases.count('finish'), 1)
+        self.assertIn('proxy', phases)
+        self.assertLess(phases.index('probe'), phases.index('proxy'))
+        self.assertTrue(all(percent is None or 0 <= percent <= 100 for _, _, _, percent in seen))
 
     def test_previous_epoch_loses_its_grant_after_a_new_scan(self):
         ext = self.root / 'ext'

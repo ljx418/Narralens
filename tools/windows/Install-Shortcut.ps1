@@ -20,7 +20,8 @@ $desktop = [Environment]::GetFolderPath('Desktop')
 $shortcutPath = Join-Path $desktop 'Narralens.lnk'
 if (Test-Path $shortcutPath) { throw "Shortcut already exists; preserved: $shortcutPath" }
 $shortcut = $shell.CreateShortcut($shortcutPath)
-$shortcut.TargetPath = Join-Path $repo 'Narralens.cmd'
+$shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
+$shortcut.Arguments = '"' + (Join-Path $PSScriptRoot 'Open-Studio.vbs') + '"'
 $shortcut.WorkingDirectory = $repo
 $shortcut.IconLocation = "$iconPath,0"
 $shortcut.Description = 'Narralens - Open local creative studio'

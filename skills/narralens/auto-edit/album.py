@@ -8,6 +8,7 @@ import re
 import shutil
 import hashlib
 import subprocess as sp
+import tempfile
 import folder_cut as fc
 
 HERE = Path(__file__).resolve().parent
@@ -15,6 +16,43 @@ ROUTES = dict(knowledge='问题、证据、反例与解释', travel='见闻与�
               food='期待、味觉与互动', life='人物与记忆', walk='连续声景',
               talking='口语与论点', script='场景与动作', music='乐句与动作')
 FIELD = {'travel','food','life','walk'}
+# Previews stay on the software encoder already in use; long segments drop resolution.
+LONG_FRAMES = 30*60
+PRESET = 'ultrafast'
+
+
+def _report(progress, phase, done, total, percent=None):
+    if progress is not None:
+        progress(phase, done, total, percent)
+
+
+def _box(frames):
+    return '640:360' if frames > LONG_FRAMES else '960:720'
+
+
+def _encode(args, seconds, report=None):
+    """Run one segment proxy and report the real FFmpeg clock, never a synthetic one."""
+    cmd = ['ffmpeg','-v','error','-nostdin','-n','-threads','2','-filter_threads','2',
+           '-progress','pipe:1','-nostats',*args]
+    with tempfile.TemporaryFile() as err:
+        proc = sp.Popen(cmd, stdout=sp.PIPE, stderr=err, text=True)
+        try:
+            for line in proc.stdout:
+                key, _, value = line.partition('=')
+                if key != 'out_time_us' or report is None or seconds <= 0:
+                    continue
+                try:
+                    clock = int(value)
+                except ValueError:
+                    continue
+                if clock >= 0:
+                    report(min(100, int(clock/(seconds*1e6)*100)))
+        finally:
+            proc.stdout.close()
+            code = proc.wait()
+        if code:
+            err.seek(0)
+            raise ValueError('proxy encode failed: '+err.read().decode('utf-8','replace').strip()[-400:])
 
 
 def route(kind, sections=None):
@@ -41,11 +79,11 @@ def captured(path, photo):
 session = fc.album_session
 
 
-def build(w, dest, kind):
+def build(w, dest, kind, progress=None):
     fc.require(kind in FIELD,'select an experiential section for the album')
     g,root,rows=fc.catalog(w)
     dest.mkdir()
-    media=[]
+    jobs=[]
     for ref,row in rows.items():
         if row['status']!='keep' or row['kind'] not in ('photo','video'):
             continue
@@ -62,27 +100,40 @@ def build(w, dest, kind):
             first,last=math.ceil(a*30),math.floor(b*30)
             if last<=first:
                 continue
-            uid=f'{ref}-{ix}'
-            jpg=uid+'.jpg'
-            sound=g['audio'] and row.get('sound',False) and not row.get('mute')
-            def ff(*args):
-                sp.run(['ffmpeg','-v','error','-nostdin','-n','-threads','2','-filter_threads','2',
-                        *args],check=True)
-            if photo:
-                with fc.Image.open(src) as im:
-                    im=fc.ImageOps.exif_transpose(im).convert('RGB')
-                    im.thumbnail((1440,1080))
-                    im.save(dest/jpg,quality=93)
-            else:
-                ff('-ss',str(first/30),'-i',src,'-t',str((last-first)/30),'-map','0:V:0',
-                   *(['-map','0:a:0','-c:a','aac'] if sound else ['-an']),
-                   '-vf','scale=960:720:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1',
-                   '-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast',
-                   '-map_metadata','-1',dest/(uid+'.mp4'))
-                ff('-ss',str((last-first)/60),'-i',dest/(uid+'.mp4'),'-frames:v','1',
-                   '-vf','scale=320:-2',dest/jpg)
-            media.append(dict(id=uid,ref=ref,first=first,last=last,photo=photo,sound=bool(sound),
-                              date=date.isoformat() if date else '',poster=jpg,url=jpg if photo else uid+'.mp4'))
+            jobs.append(dict(ref=ref,src=src,photo=photo,date=date,first=first,last=last,
+                             uid=f'{ref}-{ix}',jpg=f'{ref}-{ix}.jpg',
+                             sound=g['audio'] and row.get('sound',False) and not row.get('mute')))
+    total=len(jobs)
+    _report(progress,'discover',total,total)
+    media=[]
+    done=0
+    for job in jobs:
+        uid,jpg,photo,src=job['uid'],job['jpg'],job['photo'],job['src']
+        first,last,sound=job['first'],job['last'],job['sound']
+        def ff(*args):
+            sp.run(['ffmpeg','-v','error','-nostdin','-n','-threads','2','-filter_threads','2',
+                    *args],check=True)
+        _report(progress,'proxy',done,total)
+        if photo:
+            with fc.Image.open(src) as im:
+                im=fc.ImageOps.exif_transpose(im).convert('RGB')
+                im.thumbnail((1440,1080))
+                im.save(dest/jpg,quality=93)
+        else:
+            _encode(['-ss',str(first/30),'-i',src,'-t',str((last-first)/30),'-map','0:V:0',
+                     *(['-map','0:a:0','-c:a','aac'] if sound else ['-an']),
+                     '-vf','scale=%s:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1'
+                          % _box(last-first),
+                     '-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset',PRESET,
+                     '-map_metadata','-1',dest/(uid+'.mp4')],
+                    (last-first)/30,
+                    lambda percent: _report(progress,'proxy',done,total,percent))
+            ff('-ss',str((last-first)/60),'-i',dest/(uid+'.mp4'),'-frames:v','1',
+               '-vf','scale=320:-2',dest/jpg)
+        media.append(dict(id=uid,ref=job['ref'],first=first,last=last,photo=photo,sound=bool(sound),
+                          date=job['date'].isoformat() if job['date'] else '',poster=jpg,
+                          url=jpg if photo else uid+'.mp4'))
+        done+=1
     fc.require(media,'no eligible sources')
     media.sort(key=lambda m:(not m['date'],m['date']))
     prev=None
@@ -98,6 +149,7 @@ def build(w, dest, kind):
     for name in ('album.html','album.js'):
         shutil.copyfile(HERE/name,dest/name)
     (dest/'data.js').write_text('const album='+json.dumps(data,ensure_ascii=True))
+    _report(progress,'finish',total,total)
     return dict(file=str(dest/'album.html'),items=len(media))
 
 
