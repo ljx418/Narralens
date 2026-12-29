@@ -11,6 +11,7 @@ import sys
 import secrets
 import subprocess
 import threading
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -536,6 +537,45 @@ def desk(action_name,x):
             return dict(project=info(p),**result)
 
 
+# Cache only hashes, never movie bytes or access grants. Resolve the workspace
+# and reopen the file for every request, including seeks in a warm player.
+_FILM_BLOCK = 1024 * 1024
+_FILM_LOCKS = [threading.Lock() for _ in range(8)]
+
+
+def _stamp(stream):
+    s = os.fstat(stream.fileno())
+    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+
+
+@lru_cache(maxsize=16)
+def _film_hashes(path, stamp, expected):
+    digest = hashlib.sha256()
+    blocks = []
+    with path.open('rb') as stream:
+        fc.require(_stamp(stream) == stamp, 'changed movie')
+        while chunk := stream.read(_FILM_BLOCK):
+            digest.update(chunk)
+            blocks.append(hashlib.sha256(chunk).digest())
+        fc.require(_stamp(stream) == stamp and digest.hexdigest() == expected, 'changed movie')
+    return tuple(blocks)
+
+
+def _film_range(path, stream, start, end, expected):
+    stamp = _stamp(stream)
+    # Serialize concurrent metadata and seek requests for this movie only.
+    with _FILM_LOCKS[hash(path) % len(_FILM_LOCKS)]:
+        hashes = _film_hashes(path, stamp, expected)
+    first = start // _FILM_BLOCK
+    stream.seek(first * _FILM_BLOCK)
+    for index in range(first, (end - 1) // _FILM_BLOCK + 1):
+        chunk = stream.read(_FILM_BLOCK)
+        base = index * _FILM_BLOCK
+        fc.require(_stamp(stream) == stamp and index < len(hashes)
+                   and hashlib.sha256(chunk).digest() == hashes[index], 'changed movie')
+        yield chunk[max(0, start - base):end - base]
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
 
@@ -551,7 +591,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def file(self,path):
+    def file(self,path,*,expected=None):
         size=path.stat().st_size
         r=self.headers.get('Range')
         parts=re.fullmatch(r'bytes=(\d+)-(\d*)',r or '')
@@ -559,6 +599,10 @@ class Handler(BaseHTTPRequestHandler):
         end=min(size,int(parts[2])+1) if parts and parts[2] else size
         if not 0<=start<end:return self.send(b'',status=416)
         with path.open('rb') as f:
+            if expected is not None:
+                fc.require(os.fstat(f.fileno()).st_size == size, 'changed movie')
+                chunks = _film_range(path, f, start, end, expected)
+                first = next(chunks)  # Reject before emitting success headers.
             self.send_response(206 if parts else 200)
             self.send_header('Content-Type',mimetypes.guess_type(path)[0] or 'application/octet-stream')
             self.send_header('Accept-Ranges','bytes')
@@ -566,6 +610,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length',str(end-start))
             if parts:self.send_header('Content-Range',f'bytes {start}-{end-1}/{size}')
             self.end_headers()
+            if expected is not None:
+                self.wfile.write(first)
+                try:
+                    for chunk in chunks:
+                        self.wfile.write(chunk)
+                except (OSError, ValueError):
+                    # A file changed mid-response. Never append JSON to video.
+                    self.close_connection = True
+                return
             f.seek(start)
             while start<end:
                 chunk=f.read(min(262144,end-start))
@@ -617,8 +670,8 @@ class Handler(BaseHTTPRequestHandler):
             if p.name=='.narralens':
                 fc.require(re.fullmatch(sources.EXPORT+r'/[0-9a-f]{10}\.mp4',item['path']),'export only')
             path=sources.relative(p.parent,item['path']) if p.name=='.narralens' else local(item['path'])
-            fc.require(fc.sha(path)==item['sha'],'changed movie')
-            return self.file(path)
+            fc.require(isinstance(item['sha'],str),'changed movie')
+            return self.file(path, expected=item['sha'])
         else:
             media=None
             with LOCK:

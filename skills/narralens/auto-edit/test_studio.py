@@ -175,6 +175,37 @@ class Studio(unittest.TestCase):
                     page.close()
             browser.close()
 
+    def test_film_range_cache_checks_returned_bytes(self):
+        key = self.post('create', dict(title='测试', mode='knowledge'))['id']
+        clip = self.root / 'range.mp4'
+        block = studio._FILM_BLOCK
+        clip.write_bytes(b'a' * block + b'b' * block + b'c')
+        studio.register(key, None, clip, 'cut')
+        def get(start, end):
+            req = Request(self.url + 'film/' + key + '/0',
+                          headers={'Range': f'bytes={start}-{end}'})
+            with urlopen(req) as r:
+                self.assertEqual(r.status, 206)
+                return r.read()
+
+        before = studio._film_hashes.cache_info()
+        self.assertEqual(get(block-1, block+1), b'abb')
+        self.assertEqual(get(2*block, 2*block), b'c')
+        after = studio._film_hashes.cache_info()
+        self.assertEqual(after.misses - before.misses, 1)
+        self.assertEqual(after.hits - before.hits, 1)
+        with clip.open('rb') as stream:
+            stamp = studio._stamp(stream)
+        with clip.open('r+b') as stream:
+            stream.seek(block)
+            stream.write(b'X')
+        # Even a filesystem reporting unchanged metadata must not serve the edit.
+        with patch.object(studio, '_stamp', return_value=stamp):
+            with self.assertRaises(HTTPError):
+                get(block, block)
+        with self.assertRaises(HTTPError):
+            get(0, 0)
+
     def test_continue(self):
         key=self.post('create',dict(title='观点',mode='knowledge'))['id']
         self.post('brief',dict(id=key,brief='反例'))
