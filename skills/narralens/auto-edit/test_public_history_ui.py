@@ -132,6 +132,10 @@ def make_state():
 class PublicHistoryUiTest(unittest.TestCase):
     def test_public_history_contract_replay_and_responsive_layout(self):
         state = make_state()
+        state["projects"].append(dict(state["projects"][0], id="other_p_ai", dialog=[
+            {"engine":{"model":"Qwen-27B"}, "answer":"已回复"},
+            {"engine":{"provider":"codex","model":"other","grounding":{"fallback":True}}, "answer":"提示"}
+        ]))
         chat_calls = []
         errors = []
 
@@ -177,6 +181,14 @@ class PublicHistoryUiTest(unittest.TestCase):
 
             page.route("http://127.0.0.1:18997/**", handle_route)
             page.goto("http://127.0.0.1:18997/studio.html", wait_until="networkidle")
+            for width in (390,1440):
+                page.set_viewport_size({"width":width, "height":900})
+                labels=page.locator(".work").evaluate_all("a=>a.map(b=>b.getAttribute('aria-label'))")
+                self.assertIn("MiniMax",labels[0])
+                self.assertIn("本机 27B",labels[-1])
+                self.assertNotIn("Codex",labels[-1])
+                self.assertNotEqual(labels[0].split('#')[-1],labels[-1].split('#')[-1])
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             page.click("#continueCard")
             page.wait_for_selector("#nl-dir:not(.nl-hide)")
 
@@ -258,7 +270,7 @@ class PublicHistoryUiTest(unittest.TestCase):
 
             # 6. Wide & narrow responsive checks (1440x900, 1280x720, 390x850)
             page.click("#btnBack")
-            page.locator("#projectList .work", has_text="AI时代人为什么更累").click()
+            page.get_by_role("button",name=labels[0],exact=True).click()
             page.wait_for_selector("#nl-dir:not(.nl-hide)")
             page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()
             page.locator("#nl-dir .nl-pub-hist-toggle").check()

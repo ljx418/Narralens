@@ -1207,8 +1207,28 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   /* ---------- 首页 ---------- */
 
+  function distinguish(proj) {
+    const group = state.projects.filter(p => p.title === proj.title);
+    if (group.length < 2) return '';
+    const names = new Set();
+    for (const turn of proj.dialog) {
+      const e = turn?.engine;
+      if (!e?.model || e.grounding?.fallback || !turn.answer) continue;
+      if (e.provider === 'minimax') names.add('MiniMax');
+      else if (e.provider === 'deepseek') names.add('DeepSeek');
+      else if (e.provider === 'codex') names.add('Codex');
+      else if (!e.provider) names.add(/27b/i.test(e.model) ? '本机 27B' : '本机');
+    }
+    let length = 4;
+    while (length < proj.id.length && group.some(p => p.id !== proj.id &&
+      p.id.slice(-length) === proj.id.slice(-length))) length++;
+    return [...names, '#' + proj.id.slice(-length)].join(' · ');
+  }
+
   function metaLine(proj) {
     var parts = [];
+    const detail = distinguish(proj);
+    if (detail) parts.push(detail);
     parts.push(modeLabel(proj.mode));
     parts.push(proj.films.length ? proj.films.length + ' 支成片' : '还没有成片');
     if (proj.album) { parts.push('已生成回看相册'); }
@@ -1234,7 +1254,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     state.projects.forEach(function (proj, i) {
       var item = el('button', 'work');
       item.type = 'button';
-      item.setAttribute('aria-label', '打开作品 ' + proj.title);
+      item.setAttribute('aria-label', ['打开作品 ' + proj.title, distinguish(proj)].filter(Boolean).join(' · '));
       item.appendChild(el('span', 'work-num', pad2(i + 1)));
       var main = el('span', 'work-main');
       main.appendChild(el('span', 'work-title', proj.title));
