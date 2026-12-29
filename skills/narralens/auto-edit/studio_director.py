@@ -272,7 +272,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -315,15 +315,26 @@ def propose(p,d,x):
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
         timing=re.fullmatch(r'第([一二三四五六1-6])镜(?:停留|改为)([1-9]\d?(?:\.\d)?)秒',text)
-        if timing or text in ('加入纸页拟音','去掉纸页拟音'):
+        if timing or text in ('加入纸页拟音','去掉纸页拟音','加入本机旁白','去掉本机旁白'):
             plan=work['plan']
             fc.require(plan,'unknown shot')
             if timing:
                 idx=int(timing[1].translate(str.maketrans('一二三四五六','123456')))-1
                 fc.require(idx<len(plan) and float(timing[2])<=30,'range')
+                fc.require(round(float(timing[2])*30)>=plan[idx].get('voiceFrames',0),'short narration')
                 plan[idx]['end']=float(timing[2])
                 message='只调整这一镜的停留时间，拟音跟随切点。'
+            elif text=='加入本机旁白':
+                import narration_local
+                fc.require(not stale_shots(d),'evidence')
+                narration_local.prepare(p,plan)
+                message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
+            elif text=='去掉本机旁白':
+                for shot in plan:
+                    for k in ('speech','spoken','voiceFrames'):shot.pop(k,None)
+                message='移除旁白，保留镜头时长。'
             else:
+                fc.require(not any(s.get('speech') for s in plan),'remove narration')
                 for shot in plan:
                     shot['foley']=text.startswith('加入')
                 message='仅使用本机合成的翻纸与落桌声，不读取录音。' if plan[0]['foley'] else '恢复无拟音分镜。'
@@ -351,6 +362,10 @@ def propose(p,d,x):
             plan=copy.deepcopy(work['plan'])
             plan[i]['label']=line[2].strip()
             fc.require(plan[i]['label'],'text')
+            if plan[i].get('speech'):
+                import narration_local
+                fc.require(not stale_shots(d),'evidence')
+                narration_local.prepare(p,[plan[i]])
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='请核对原文和修改。',refs=[],engine='local-command'))
             return stage(p,d,work,x,dict(message='逐句修改'))
@@ -596,7 +611,7 @@ def export(p,d,x):
     if any(v.get('revision')==rev for v in d.get('versions',[])):
         return dict(message='此版已导出')
     fc.require(re.fullmatch('[a-f0-9]{10}',rev),'revision')
-    foley=False
+    foley=voice=False
     if d['mode']=='knowledge':
         fc.require(not stale_shots(d),'evidence')
         from idea_frames import draw
@@ -607,12 +622,16 @@ def export(p,d,x):
         frames=draw(imgs,d['title'],[i['label'] for i in d['plan']])
         lengths=[round((r['end']-r['start'])*30) for r in d['plan']]
         foley=all(r.get('foley') is True for r in d['plan'])
-        if foley:
+        voice=any(r.get('speech') for r in d['plan'])
+        if voice:
+            import narration_local
+            narration_local.write(p,imgs/'voice.wav',d['plan'],lengths)
+        elif foley:
             import paper_foley
             paper_foley.write(imgs/'paper.wav',lengths)
         work=w/'work'
         work.mkdir()
-        fc.write(work/'grant.json',dict(scope='local-preview',account='local_'+key,audio=foley,root=str(imgs),evidence='local outline'))
+        fc.write(work/'grant.json',dict(scope='local-preview',account='local_'+key,audio=foley or voice,root=str(imgs),evidence='local outline'))
         w=work
         fc.scan(w)
         rows=fc.catalog(w)[2]
@@ -638,9 +657,11 @@ def export(p,d,x):
             shots.append(dict(ref=m['ref'],offset=a,frames=(b-a)//3*3,mute=r['mute'],chapter=1,reason='confirmed storyboard'))
     edit=dict(collection=d['mode'],account='local_'+key,grant=fc.sha(w/'grant.json'),
               discovery=fc.sha(w/'discovery.json'),shots=shots,intent=d['brief'])
-    if foley:
-        edit['soundtrack']=dict(ref=ids['paper.wav'],sha256=fc.sha(imgs/'paper.wav'),
-            purpose='local paper foley',offset=0,segments=[dict(start=0,end=sum(lengths)/30,lead='music',gap=10)])
+    if foley or voice:
+        name='voice.wav' if voice else 'paper.wav'
+        edit['soundtrack']=dict(ref=ids[name],sha256=fc.sha(imgs/name),
+            purpose='local preset narration' if voice else 'local paper foley',offset=0,
+            segments=[dict(start=0,end=sum(lengths)/30,lead='voice' if voice else 'music',gap=10)])
     fc.check(w,edit)
     target=w/('cut-'+secrets.token_hex(5))
     src=target.with_suffix('.json')
@@ -675,7 +696,7 @@ def export(p,d,x):
                 time.sleep(1)
             fc.check(w,edit)
             fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='重新检查导出条件。'))
-    movie=target/('mix.mp4' if foley else 'openfilm/export.mp4')
+    movie=target/('mix.mp4' if foley or voice else 'openfilm/export.mp4')
     cover=target/'cover-wide/cover.jpg'
     folder=p.parent/EXPORT
     folder.mkdir(exist_ok=True)

@@ -1,0 +1,57 @@
+import tempfile
+import unittest
+import wave
+from pathlib import Path
+from unittest.mock import patch
+
+import narration_local as n
+import studio_director as d
+
+
+class Narration(unittest.TestCase):
+    def setUp(self):
+        td=tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        self.p=Path(td.name)
+        self.plan=[dict(label=t,start=0,end=4,mute=True,id='idea'+str(i)) for i,t in enumerate(['今天','明天'])]
+        raw=(b'\0\1'*48000)*5
+        self.pipe=(len(raw).to_bytes(4,'little')+raw)*2
+
+    def test_voice_length_and_digest(self):
+        with patch.object(n.subprocess,'check_output',return_value=self.pipe):
+            n.prepare(self.p,self.plan)
+        self.assertEqual(self.plan[0]['voiceFrames'],159)
+        path=self.p/'test.wav'
+        n.write(self.p,path,self.plan,[159,159])
+        with wave.open(str(path)) as wav:
+            self.assertEqual(wav.getnframes(),318*1600)
+            self.assertEqual(wav.getnchannels(),2)
+        with self.assertRaisesRegex(ValueError,'narration'):
+            n.write(self.p,path,self.plan,[158,159])
+        self.plan[0]['label']='改稿'
+        with self.assertRaisesRegex(ValueError,'narration'):
+            n.write(self.p,path,self.plan,[159,159])
+        self.plan[0]['label']='今天'
+        next(self.p.glob('speech-*.pcm')).write_bytes(b'invalid')
+        with self.assertRaisesRegex(ValueError,'narration'):
+            n.write(self.p,path,self.plan,[159,159])
+
+    def test_confirm_undo_restore(self):
+        doc=dict(mode='knowledge',plan=self.plan,revision='123456789a',brief='test',dialog=[])
+        with patch.object(n.subprocess,'check_output',return_value=self.pipe),patch.object(d,'stale_shots',return_value=[]):
+            d.propose(self.p,doc,dict(text='加入本机旁白'))
+        self.assertNotIn('speech',doc['plan'][0])
+        d.confirm(self.p,doc,doc['pending'],'apply')
+        with self.assertRaisesRegex(ValueError,'short narration'):
+            d.propose(self.p,doc,dict(text='第一镜停留3秒'))
+        d.change(doc,'undo')
+        self.assertNotIn('speech',doc['plan'][0])
+        d.change(doc,'redo')
+        self.assertIn('speech',doc['plan'][0])
+
+        first=doc['plan'][0].copy()
+        with patch.object(n.subprocess,'check_output',return_value=self.pipe[:len(self.pipe)//2]),patch.object(d,'stale_shots',return_value=[]):
+            d.propose(self.p,doc,dict(text='第二句改为后天',preview=True))
+        self.assertEqual(doc['pending']['plan'][0],first)
+        self.assertEqual(doc['pending']['plan'][1]['spoken'],'后天')
+        self.assertEqual(doc['plan'][1]['spoken'],'明天')

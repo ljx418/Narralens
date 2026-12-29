@@ -800,7 +800,7 @@ body.director-open{padding-right:340px}
         const row = el('div', 'nl-row');
         row.append(
           el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`),
-          ...(it.mute ? [el('span', 'nl-mute', it.foley ? '纸页拟音' : '静音')] : []),
+          ...(it.mute ? [el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音')] : []),
           el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`)
         );
         pSec.appendChild(row);
@@ -914,7 +914,7 @@ body.director-open{padding-right:340px}
         ? '正在中断 · 暂禁导出'
         : (isTaskWaiting() ? '自动等待中 · 暂禁重复导出' : (isTaskEncoding() ? '正在导出编码…' : '导出进行中…'));
     } else if (cur?.revision) {
-      revTxt.textContent = cur?.plan?.some(s => s.foley) ? '方案就绪 · 纸页拟音' : `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
+      revTxt.textContent = cur?.plan?.some(s => s.speech) ? '方案就绪 · 本机旁白' : cur?.plan?.some(s => s.foley) ? '方案就绪 · 纸页拟音' : `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
     } else {
       revTxt.textContent = '待生成方案';
     }
@@ -1129,7 +1129,7 @@ body.director-open{padding-right:340px}
         b.type = 'button';
         const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
         const r = el('span', 'nl-row');
-        if (it.mute) r.appendChild(el('span', 'nl-mute', it.foley ? '纸页拟音' : '静音'));
+        if (it.mute) r.appendChild(el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音'));
         r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
         b.append(l, r);
         b.addEventListener('click', () => host().jump && host().jump(it));
@@ -1198,7 +1198,7 @@ body.director-open{padding-right:340px}
       const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
       const r = el('span', 'nl-row');
       if (stale) r.appendChild(el('span', 'nl-tag is-warn', '来源失效'));
-      if (it.mute) r.appendChild(el('span', 'nl-mute', it.foley ? '纸页拟音' : '静音'));
+      if (it.mute) r.appendChild(el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音'));
       r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
       b.append(l, r);
       b.addEventListener('click', () => host().jump && host().jump(it));
@@ -1796,7 +1796,7 @@ body.director-open{padding-right:340px}
       ? '输入本机构思指令或 @ 引用论据，如「第1节改为…」…'
       : '输入本机指令，点 @ 选素材后可说「只用2到7秒、12到18秒」…';
     const sugLabels = idea
-      ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾']
+      ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾', project.plan?.some(s => s.speech) ? '去掉本机旁白' : '加入本机旁白']
       : ['找画面变化', '试剪', '作为开头', '去掉原声', '剪短一秒'];
     [...sugRow.children].forEach((c, i) => {
       const txt = sugLabels[i];

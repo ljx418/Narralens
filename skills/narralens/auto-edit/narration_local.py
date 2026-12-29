@@ -1,0 +1,85 @@
+"""Offline studio narration. Only the bundled preset is addressable, no voice references."""
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+import wave
+
+ROOT=Path(__file__).resolve().parents[3]/'var/runtime/kokoro'
+FILES={'model_quantized.onnx':'fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478',
+       'zf_xiaobei.bin':'5dde6e1c9c4f12c8b327bc29c0cee361a23b52b952c04636858ba637ec66e640',
+       'vocab.json':'5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f'}
+
+
+def worker(lines):
+    import numpy as np
+    import onnxruntime as ort
+    from scipy.signal import resample_poly
+    for name,digest in FILES.items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('narration')
+    sys.path.insert(0,str(ROOT/'python'))
+    from misaki.zh import ZHG2P
+    phone=ZHG2P()
+    vocab=json.loads((ROOT/'vocab.json').read_text())['vocab']
+    styles=np.fromfile(ROOT/'zf_xiaobei.bin',np.float32).reshape(-1,256)
+    opts=ort.SessionOptions()
+    opts.intra_op_num_threads=2
+    session=ort.InferenceSession(str(ROOT/'model_quantized.onnx'),sess_options=opts,providers=['CPUExecutionProvider'])
+    for text in lines:
+        phones=phone(text.replace('AI','人工智能'))[0]
+        ids=[vocab[c] for c in phones]
+        if not 1<=len(ids)<=min(508,len(styles)-1):raise ValueError('text')
+        y=session.run(None,dict(input_ids=np.array([[0,*ids,0]],np.int64),
+            style=styles[[len(ids)]],speed=np.array([1.04],np.float32)))[0].flatten()
+        y=resample_poly(y,2,1)
+        if not np.isfinite(y).all() or not 4800<=len(y)<=1400000 or abs(y).max()<.01:raise ValueError('speech')
+        y*=min(.83/abs(y).max(),.105/np.sqrt(np.mean(y*y)))
+        raw=(y*32767).astype('<i2').tobytes()
+        sys.stdout.buffer.write(len(raw).to_bytes(4,'little')+raw)
+
+
+def prepare(p,plan):
+    lines=[shot['label'] for shot in plan]
+    if not 1<=len(lines)<=6 or not all(0<len(t)<=48 for t in lines):raise ValueError('draft lines')
+    try:
+        data=subprocess.check_output([sys.executable,'-B',__file__],input=json.dumps(lines).encode(),
+                                     stderr=subprocess.DEVNULL,timeout=150)
+        for shot in plan:
+            size=int.from_bytes(data[:4],'little')
+            if not 9600<=size<=2800000 or size%2 or len(data)<size+4:raise ValueError('narration')
+            raw,data=data[4:size+4],data[size+4:]
+            digest=hashlib.sha256(raw).hexdigest()
+            path=p/('speech-'+digest+'.pcm')
+            if not path.exists():
+                with path.open('xb') as f:f.write(raw)
+            if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest()!=digest:raise ValueError('narration')
+            need=math.ceil(size/3200)+9
+            shot.update(speech=digest,spoken=shot['label'],voiceFrames=need,foley=False,
+                        end=max(shot['end'],shot['start']+need/30))
+        if data:raise ValueError('narration')
+    except (OSError,subprocess.SubprocessError) as e:
+        raise ValueError('narration') from e
+
+
+def write(p,path,plan,lengths):
+    import re
+    import numpy as np
+    with wave.open(str(path),'wb') as out:
+        out.setparams((2,2,48000,0,'NONE','not compressed'))
+        for shot,n in zip(plan,lengths,strict=True):
+            digest=shot.get('speech','')
+            if not re.fullmatch('[a-f0-9]{64}',digest) or shot.get('spoken')!=shot['label']:raise ValueError('narration')
+            file=p/('speech-'+digest+'.pcm')
+            if file.is_symlink() or not file.is_file():raise ValueError('narration')
+            raw=file.read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=digest or len(raw)>3200*(n-9):raise ValueError('narration')
+            pcm=np.zeros(n*1600,dtype='<i2')
+            pcm[4800:4800+len(raw)//2]=np.frombuffer(raw,dtype='<i2')
+            out.writeframes(pcm.repeat(2).tobytes())
+
+
+if __name__=='__main__':
+    worker(json.load(sys.stdin))
