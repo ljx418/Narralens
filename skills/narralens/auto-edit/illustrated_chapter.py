@@ -1,0 +1,56 @@
+"""Optional chapter art for approved local proposals. Run inside the bounded export."""
+import json, hashlib, shutil
+from studio_sources import plain, absent
+from itertools import groupby
+from pathlib import Path
+import subprocess as sp
+import folder_cut as fc
+
+
+def prepare(dest,edit):
+    shots=edit['shots']
+    result={}
+    for chapter,group in groupby(enumerate(shots),key=lambda pair:pair[1].get('chapter')):
+        entries=list(group)
+        if not any('sceneCopy' in shot for _,shot in entries):
+            continue
+        fc.require(edit['collection']=='knowledge' and 1<=len(entries)<=6 and
+                   all(s['mute'] and isinstance(s.get('sceneCopy'),str) for _,s in entries),'scene')
+        style=entries[0][1]['scene']
+        fc.require(style in ('mail','time') and all(s['scene']==style for _,s in entries),'scene')
+        stage=dest/f'{style}-{entries[0][0]}'
+        stage.mkdir()
+        payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
+        fc.write(stage/'copy.json',payload)
+        tool=Path(__file__).with_name('illustrated-chapter.ts')
+        key=hashlib.sha256(json.dumps([payload,fc.sha(tool),fc.sha(tool.with_name(style+'-scene.js'))],
+                                      sort_keys=True).encode()).hexdigest()
+        # Only the registered work's own illustrated chapters are eligible.
+        base=dest.parent.parent.parent
+        cache=None
+        if dest.parent.name=='work' and base.name=='.narralens':
+            home=base/'scene-cache'
+            home.mkdir(exist_ok=True)
+            cache=plain(home)/(key+'.mp4')
+        reused=False
+        if cache and not absent(cache) and not absent(cache.with_suffix('.json')):
+            if fc.sha(plain(cache))==fc.read(plain(cache.with_suffix('.json'))).get('sha'):
+                shutil.copyfile(cache,stage/'chapter.mp4')
+                reused=True
+        if not reused:
+            sp.run(['node_modules/.bin/tsx',tool,stage.resolve()],check=True)
+        movie=stage/'chapter.mp4'
+        count=0
+        for index,shot in entries:
+            result[index]=(movie,count)
+            count+=shot['frames']
+        measured=json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries',
+            'stream=nb_frames,r_frame_rate,width,height','-of','json',movie]))['streams'][0]
+        fc.require(measured==dict(nb_frames=str(count),r_frame_rate='30/1',width=1920,height=1080),'scene clock')
+        digest=fc.sha(movie)
+        if cache and not reused and absent(cache) and absent(cache.with_suffix('.json')):
+            with cache.open('xb') as out,movie.open('rb') as src:
+                shutil.copyfileobj(src,out)
+            fc.write(cache.with_suffix('.json'),dict(sha=digest))
+        fc.write(stage/'reuse.json',dict(key=key,sha=digest,reused=reused))
+    return result

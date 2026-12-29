@@ -108,7 +108,7 @@ async function main(){
           try{
             const session=new LlamaChatSession({chatWrapper:new QwenChatWrapper({thoughts:'discourage'}),contextSequence:context.getSequence(),systemPrompt:ctx.systemPrompt})
             const evidence=evidenceText(req)
-            const prompt=buildPrompt({mode:req.mode,brief:req.brief,history:req.history,
+            const prompt=buildPrompt({style:req.style,mode:req.mode,brief:req.brief,history:req.history,
               scopeText:ctx.messages.at(-1).content[0].text,text:req.text,idea:req.idea})
             setPhase('inference')
             session.prompt(prompt,{maxTokens:220,temperature:0.35,onTextChunk:()=>{

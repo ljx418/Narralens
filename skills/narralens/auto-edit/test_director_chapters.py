@@ -18,6 +18,32 @@ class Chapters(unittest.TestCase):
         sd.propose(self.root,self.doc,dict(text=text,preview=True))
         sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
 
+    def test_motion_scope(self):
+        self.edit('采用R1为分镜')
+        self.edit('追加R2为下一章')
+        original=self.doc['plan'].copy()
+        self.edit('第2章改用动态邮件')
+        self.assertEqual(self.doc['plan'][:4],original[:4])
+        self.assertTrue(all(s['scene']=='mail' for s in self.doc['plan'][4:]))
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],original)
+        sd.change(self.doc,'redo')
+        self.edit('第2章改用纸面插画')
+        self.assertEqual(self.doc['plan'],original)
+
+    def test_sources_and_trim(self):
+        self.doc['brief']='演绎\n公开资料'
+        self.edit('采用R1为分镜')
+        self.edit('删除第2、3句')
+        self.edit('追加R2为下一章')
+        self.assertEqual(len(set(s['id'] for s in self.doc['plan'])),6)
+        self.edit('第1至2句引用第1条依据')
+        self.edit('第3至6句引用第2条依据')
+        self.edit('第6镜停留5.667秒')
+        self.assertEqual(round(self.doc['plan'][-1]['end']*30),170)
+        self.doc['brief']='演绎'
+        self.assertEqual(sd.stale_shots(self.doc),[3,4,5,6])
+
     def test_append(self):
         self.edit('采用R1为分镜')
         before=self.doc['plan'].copy()

@@ -23,6 +23,20 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <rect width="1920" height="1080" fill="url(#g)"/><path d="M{x} {y-210}h108" stroke="{accent}" stroke-width="14"/>
 <text x="{x}" y="{y}" font-size="152" font-weight="{'bold' if warm else 'normal'}" fill="{ink}">{escape(title)}</text>
 <text x="{x+9}" y="{y+100}" font-size="43" letter-spacing="7" fill="#fff">{escape(kicker)}</text></svg>'''
+    if kicker=='knowledge':
+        # Reserve the left column for type. Original imagery remains on the right.
+        cut=4 if title.startswith('AI时代') else (len(title)+1)//2
+        first,last=escape(title[:cut]),escape(title[cut:])
+        size=min(157,796//max(1,cut,len(title)-cut))
+        svg=f'''<svg font-family="WenQuanYi Zen Hei" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+<path fill="#103d37" d="M0 0H1030L940 1080H0Z"/>
+<path fill="#dc5434" d="M1030 0h14L954 1080h-14Z"/>
+<circle cx="138" cy="142" r="18" fill="#f46d43"/>
+<text x="180" y="158" font-size="46" fill="#efe9d9">观点手记</text>
+<text x="100" y="496" font-size="{size}" font-weight="bold" fill="#f4bf63">{first}</text>
+<text x="106" y="722" font-size="{size}" font-weight="bold" fill="#faf3e6">{last}</text>
+<path d="M112 815Q420 780 780 812" fill="none" stroke-width="12" stroke="#ef6842"/>
+</svg>'''
     dest=folder/('cover-'+variant)
     dest.mkdir()
     (dest/'type.svg').write_text(svg)

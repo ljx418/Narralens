@@ -322,16 +322,26 @@ def run(w,edit,d):
     clips=[];total=0
     assets=d/'sources';assets.mkdir()
     cache=w/'cache';cache.mkdir(exist_ok=True)
-    for s in edit['shots']:
+    animated={}
+    if any('sceneCopy' in s for s in edit['shots']):
+        from illustrated_chapter import prepare
+        animated=prepare(d,edit)
+    for i,s in enumerate(edit['shots']):
         ref=s['ref'];row=rows[ref];first=s['offset'];n=s['frames']
         key=hashlib.sha256(json.dumps([ref,row['stamp'],row['sample'],first,n,s['mute'],PROXY_VERSION]).encode()).hexdigest()
+        if i in animated:
+            movie,offset=animated[i]
+            key=hashlib.sha256(f'{key}:{sha(movie)}:{offset}'.encode()).hexdigest()
         cached=cache/(key+'.mp4')
         receipt=cached.with_suffix('.json')
         if not receipt.exists() or not cached.exists():
             import tempfile
             with tempfile.TemporaryDirectory(dir=cache) as temp:
                 tmp=Path(temp)/'shot.mp4'
-                proxy(paths[ref],row,s,tmp)
+                if i in animated:
+                    proxy(movie,dict(kind='video',sound=False),dict(s,offset=offset),tmp)
+                else:
+                    proxy(paths[ref],row,s,tmp)
                 tmp.replace(cached)
             write(receipt,dict(sha=sha(cached)))
         h=sha(cached);require(h==read(receipt)['sha'],'changed proxy')
@@ -341,7 +351,10 @@ def run(w,edit,d):
         shutil.copyfile(cached,path)
         clips.append(dict(id=ref,source=str(paths[ref]),path=str(path),sha256=h,frames=n,output_frame=total,
                           start=first/30,end=(first+n)/30,base=first,mute=s['mute'],
-                          still=row['kind']=='photo',reason=s['reason']))
+                          still=row['kind']=='photo' and i not in animated,reason=s['reason']))
+        if i in animated:
+            clips[-1].update(poster=str(paths[ref]),source=str(movie),base=offset,
+                             start=offset/30,end=(offset+n)/30,scene=s['scene'])
         total+=n
     write(d/'manifest.json',dict(clips=clips))
     payload=dict(shots=[dict(id=f'S{i}',duration=c['frames']/30) for i,c in enumerate(clips)],target_duration=total/30)

@@ -167,7 +167,8 @@ def ask(data,text,scope):
         agent=PROCESS
         ACTIVE[key]=agent
         try:
-            req=dict(mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
+            import recipe_session
+            req=dict(style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
                      brief=data['brief'][:500],history=[[v['user'][:120],v['answer'][:160]] for v in data.get('dialog',[])[-3:]])
             try:
                 agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
@@ -268,7 +269,8 @@ def draft_from_turn(p,d,x,number,append=False):
         fc.require(all(r.get('origin')!=origin for r in plan),'duplicate chapter')
         fc.require(len(plan)+len(lines)<=60,'long draft')
     chapter=plan[-1].get('chapter',1)+1 if plan else 1
-    extra=[dict(id='idea'+str(i+len(plan)),label=t,start=0,end=4,mute=True,chapter=chapter,
+    first=max((int(s['id'][4:]) for s in plan if re.fullmatch('idea[0-9]+',s['id'])),default=-1)+1
+    extra=[dict(id='idea'+str(i+first),label=t,start=0,end=4,mute=True,chapter=chapter,
                 evidence=evidence(d),references=turn['plan'][i].get('references',[]) if local else [],
                 origin=origin) for i,t in enumerate(lines)]
     if plan and all(s.get('speech') for s in plan):
@@ -291,7 +293,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return {'mail':'动态邮件 · ','time':'时间账 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -331,9 +333,47 @@ def propose(p,d,x):
         return result
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
+    import recipe_session
+    response=recipe_session.handle(d,text)
+    if response:return response
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
-        timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)镜(?:停留|改为)([1-9]\d?(?:\.\d)?)秒',text)
+        cite=re.fullmatch(r'第([1-9]\d?)至([1-9]\d?)句引用第([1-9]\d?)条依据',text)
+        if cite:
+            first,last,ref=map(int,cite.groups())
+            lines=d['brief'].splitlines()
+            plan=work['plan']
+            fc.require(first<=last<=len(plan) and ref<=len(lines) and lines[ref-1].strip(),'evidence')
+            digest=hashlib.sha256(lines[ref-1].strip().encode()).hexdigest()
+            for r in plan[first-1:last]:r.update(references=['b'+str(ref-1)],sources=[digest])
+            work['revision']=secrets.token_hex(5)
+            work.setdefault('dialog',[]).append(dict(user=text,answer='批量绑定来源，未改变旁白或画面。',refs=[dict(id='b'+str(ref-1))],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
+        trim=re.fullmatch(r'删除第([1-9]\d?(?:、[1-9]\d?){0,11})句',text)
+        if trim:
+            indexes={int(n) for n in trim[1].split('、')}
+            original=work['plan']
+            fc.require(max(indexes)<=len(original),'unknown shot')
+            plan=[r for i,r in enumerate(original,1) if i not in indexes]
+            from collections import Counter
+            sizes=Counter(r.get('chapter',1) for r in plan)
+            fc.require(plan and min(sizes.values())>=2,'draft lines')
+            save_plan(work,plan)
+            work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
+        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|纸面插画)',text)
+        if style:
+            plan=copy.deepcopy(work['plan'])
+            group=[r for r in plan if r.get('chapter',1)==int(style[1])]
+            fc.require(group and not stale_shots(d),'unknown shot')
+            for row in group:
+                if style[2]=='动态邮件':row['scene']='mail'
+                elif style[2]=='时间账':row['scene']='time'
+                else:row.pop('scene',None)
+            save_plan(work,plan)
+            work['dialog'].append(dict(user=text,answer='仅修改本章画面，保留时间与声音。',refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message='章节画面调整'))
+        timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)镜(?:停留|改为)([1-9]\d?(?:\.\d{1,3})?)秒',text)
         if timing or text in ('加入纸页拟音','去掉纸页拟音','加入本机旁白','去掉本机旁白'):
             plan=work['plan']
             fc.require(plan,'unknown shot')
@@ -672,6 +712,8 @@ def export(p,d,x):
         rows=fc.catalog(w)[2]
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
+        for shot,row in zip(shots,d['plan'],strict=True):
+            if row.get('scene') in ('mail','time'):shot.update(scene=row['scene'],sceneCopy=row['label'])
     else:
         w=relative(p,d['source'])
         grant=fc.read(plain(w/'grant.json'))
@@ -701,7 +743,10 @@ def export(p,d,x):
     target=w/('cut-'+secrets.token_hex(5))
     src=target.with_suffix('.json')
     fc.write(src,edit)
-    cmd=[sys.executable,'tools/run-resource-bounded.py','--profile','review-encode','--allow-windows-paging','--adaptive-review',
+    # Browser rendering is forbidden in review-encode. Keep the native heavy guard intact.
+    native=any('sceneCopy' in shot for shot in shots)
+    profile=['heavy'] if native else ['review-encode','--adaptive-review']
+    cmd=[sys.executable,'tools/run-resource-bounded.py','--profile',*profile,'--allow-windows-paging',
          '--observe-cache-disk-only','--cache','var/main-transfer/NL-019/cache','--log',str(target)+'.resources',
          '--',sys.executable,'-B',HERE/'studio_director.py',w,src,target]
     with target.with_suffix('.log').open('xb') as log:
@@ -720,7 +765,9 @@ def export(p,d,x):
             if resource.is_file():
                 with resource.open() as stream:
                     for line in stream:event=json.loads(line)
-            if code!=75 or event.get('event')!='deferred':
+            heavy_wait=(native and code==3 and event.get('event')=='preflight'
+                        and event.get('blocked')==['WSL_MEMORY_RESERVE'])
+            if not heavy_wait and (code!=75 or event.get('event')!='deferred'):
                 if any(r.startswith('WSL_MEMORY_') for r in event.get('resource_stop',[])):
                     raise ValueError('memory busy')
                 raise ValueError('export')
