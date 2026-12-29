@@ -645,6 +645,49 @@
     const beat2 = easeInOutCubic(clamp((u - 0.44) / 0.44, 0, 1));
     const sweep = easeInOutCubic(clamp((u - 0.05) / 0.82, 0, 1));
 
+    if (/先试一类|低风险的单|系统填型号|差错多了|改回去/.test(lineText)) {
+      const rollback = /差错多了|改回去/.test(lineText);
+      const pilot = !rollback && !lineText.includes('系统填型号');
+      const font = { 'font-family': FONT_FAMILY, 'font-weight': 700, 'text-anchor': 'middle' };
+      const label = (x,y,text,color,size) => stage.appendChild(svgEl('text', {
+        ...font,x,y,fill:color,'font-size':size
+      },text));
+      drawEnactmentTag(stage,150,245,'试点设想 · 演绎');
+      if (pilot) {
+        for (let i=0;i<6;i++) {
+          const chosen=i===2;
+          const x=300+260*i;
+          drawChangeOrderProp(stage,x,544-(chosen ? beat1*135 : 0),chosen?1.27:0.88,{pineClip:chosen});
+          if (chosen) {
+            stage.appendChild(svgEl('circle',{cx:x,cy:417,r:140,fill:'none',stroke:PALETTE.pine,
+              'stroke-width':6,'stroke-dasharray':(880*beat2)+' 900'}));
+            label(x,657,'只选低风险单',PALETTE.pineDark,38);
+          }
+        }
+        label(960,760,'其余照旧',PALETTE.inkSoft,30);
+      } else {
+        const progress=rollback ? 1-beat2 : beat1;
+        const left=rollback?274:532;
+        const right=left+620;
+        const cx=lerp(left,right,progress);
+        stage.appendChild(svgEl('path',{d:'M '+left+' 519 h620',stroke:PALETTE.inkSoft,
+          'stroke-dasharray':'8 10','stroke-width':4}));
+        for(const [x,name] of [[left,'手动填'],[right,'自动填']]){
+          stage.appendChild(svgEl('circle',{cx:x,cy:519,r:104,fill:PALETTE.cream,stroke:PALETTE.pine,'stroke-width':4}));
+          label(x,702,name,PALETTE.ink,38);
+        }
+        drawChangeOrderProp(stage,cx,519,0.79,{pineClip:true,signed:!rollback&&beat2>.55});
+        if(rollback){
+          stage.appendChild(svgEl('path',{d:'M894 396 Q584 218 274 396 l42 -70 M274 396 l82 6',
+            fill:'none',stroke:PALETTE.vermilion,'stroke-width':8,opacity:beat1}));
+          label(584,794,'差错增加，退回原流程',PALETTE.vermilionDark,34);
+        }else{
+          label(1530,534,beat2>.45?'人来复核 ✓':'待核对',PALETTE.pineDark,46);
+        }
+      }
+      return;
+    }
+
     if (motif === 'choose_gate_to_cut') {
       // Corridor with 3 approval gates & editorial vermilion cut-line choosing which gate to remove
       const yFloor = 744;

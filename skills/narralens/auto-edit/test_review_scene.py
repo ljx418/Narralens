@@ -1,7 +1,7 @@
 """review-scene.js 离线自测（CPU 无头 Chromium 1920x1080）：
-以 35 镜公开评论片全稿（7 章 × 5 镜）及核心关键词场景校验：
+以 38 镜公开评论片全稿（8 章）及核心关键词场景校验：
 window.mountReviewScene(root, lines, durations) -> { seek(seconds) } 合同、
-35 镜零连续重复且走廊不再泛滥（corridor_opening 仅 1 处）、人数仅作背景不画无来源折线/柱图、
+38 镜零连续重复且走廊不再泛滥（corridor_opening 仅 1 处）、人数仅作背景不画无来源折线/柱图、
 全镜明示「演绎」、底部 220px 字幕安全区纯净度、多时刻连续动效、
 倒序路由不变性及 OpenFilm window.film 乱序重入一致性。
 
@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 BASE = Path(__file__).resolve().parent
 REVIEW_SCENE_JS = (BASE / "review-scene.js").read_text("utf-8")
 
-PUBLIC_35_CHAPTERS = [
+PUBLIC_38_CHAPTERS = [
     # Ch 1
     [
         ("如果能砍掉一道审批，你砍哪一道？", "choose_gate_to_cut"),
@@ -75,6 +75,11 @@ PUBLIC_35_CHAPTERS = [
         ("把型号自动带过来，别再让人抄了。", "auto_fill_bridge"),
         ("我最怕的是，人人都有权往表里加一栏。", "everyone_adds_column"),
         ("可想删一栏，到底谁能拍板？", "who_owns_ending"),
+    ],
+    [
+        ("换我拍板，先试一类低风险的单。", "frontline_empower"),
+        ("系统填型号，人照旧核对。", "auto_fill_bridge"),
+        ("要是差错多了，就改回去。", "safety_brake_gate"),
     ],
 ]
 
@@ -158,14 +163,14 @@ class ReviewSceneTests(unittest.TestCase):
         for token in forbidden:
             self.assertNotIn(token, sanitized, f"forbidden token found: {token}")
 
-    def test_all_35_public_shots_no_consecutive_repeats_and_safe_zone(self):
+    def test_all_38_public_shots_no_consecutive_repeats_and_safe_zone(self):
         page = _load_scene_page(self._browser)
         try:
             all_motifs = []
             layouts = set()
             prev_global = None
 
-            for ch_idx, chapter in enumerate(PUBLIC_35_CHAPTERS, start=1):
+            for ch_idx, chapter in enumerate(PUBLIC_38_CHAPTERS, start=1):
                 lines = [c[0] for c in chapter]
                 durs = [3.5] * len(lines)
                 page.evaluate(
@@ -203,6 +208,8 @@ class ReviewSceneTests(unittest.TestCase):
                     self.assertIn("演绎", meta["stageText"], f"{expected_motif} missing 演绎 tag")
                     self.assertLessEqual(meta["maxBottom"], 852, f"ch{ch_idx} shot{i} bled into subtitle zone")
 
+                    if ch_idx == 8:
+                        self.assertIn(("只选低风险单","人来复核","退回原流程")[i],meta["stageText"])
                     if prev_global is not None:
                         self.assertNotEqual(meta["motif"], prev_global, f"consecutive repeat at ch{ch_idx} shot{i}")
                     prev_global = meta["motif"]
@@ -216,7 +223,7 @@ class ReviewSceneTests(unittest.TestCase):
 
             # Corridor must NOT flood the film anymore (down from 17 to 1!)
             self.assertEqual(all_motifs.count("corridor_opening"), 1)
-            self.assertEqual(len(set(all_motifs)), 34)
+            self.assertEqual(len(set(all_motifs)), 35)
             self.assertGreaterEqual(len(layouts), 4)
         finally:
             page.close()
@@ -225,7 +232,7 @@ class ReviewSceneTests(unittest.TestCase):
         page = _load_scene_page(self._browser)
         try:
             # Verify reversed order across Chapter 3 + Chapter 5 preserves exact copy-driven routing
-            sample = PUBLIC_35_CHAPTERS[2] + PUBLIC_35_CHAPTERS[4]
+            sample = PUBLIC_38_CHAPTERS[2] + PUBLIC_38_CHAPTERS[4]
             lines = [c[0] for c in sample]
             rev_got = page.evaluate(
                 """([l, d]) => {
@@ -240,7 +247,7 @@ class ReviewSceneTests(unittest.TestCase):
             self.assertEqual(rev_got, [c[1] for c in reversed(sample)])
 
             # Continuous motion check on key chapters (Ch 3 scale, Ch 4 pipe/risk, Ch 7 ending)
-            sub = [c[0] for c in PUBLIC_35_CHAPTERS[3]]
+            sub = [c[0] for c in PUBLIC_38_CHAPTERS[3]]
             durs = [3.5] * len(sub)
             page.evaluate(
                 "([l, d]) => { window.__s1 = window.mountReviewScene(document.getElementById('stage'), l, d); }",
