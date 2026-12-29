@@ -17,7 +17,7 @@ def prepare(dest,edit):
         fc.require(edit['collection']=='knowledge' and 1<=len(entries)<=6 and
                    all(s['mute'] and isinstance(s.get('sceneCopy'),str) for _,s in entries),'scene')
         style=entries[0][1]['scene']
-        fc.require(style in ('mail','time','history','review','keys') and all(s['scene']==style for _,s in entries),'scene')
+        fc.require(style in ('mail','time','history','review','keys','door') and all(s['scene']==style for _,s in entries),'scene')
         stage=dest/f'{style}-{entries[0][0]}'
         stage.mkdir()
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
@@ -30,6 +30,8 @@ def prepare(dest,edit):
                    all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
         tool_hash=fc.sha(tool)
         # Preserve verified chapter pixels for unchanged entry points only.
+        if style!='door' and tool_hash=='772e7507259bdf13c2696d518bb32cf60578b569e145ebceddd73552ffe1ecf3':
+            tool_hash='420886e3cc80ca1a663e003de5ef1bcc427a101a250eeb977304f5901a4f1baf'
         if style!='keys' and tool_hash=='420886e3cc80ca1a663e003de5ef1bcc427a101a250eeb977304f5901a4f1baf':
             tool_hash='153857e16500b338e421a5f36dc1929270589cc80ef4422d8ea3d86a10a35772'
         if style!='review' and tool_hash=='153857e16500b338e421a5f36dc1929270589cc80ef4422d8ea3d86a10a35772':

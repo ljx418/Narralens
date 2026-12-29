@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys') else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -100,6 +100,25 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="96" y="495" font-weight="bold" font-size="{size}" fill="#ffefcc">{escape(title[:cut])}</text>
 <text x="96" y="706" font-weight="bold" font-size="{size}" fill="#ffc352">{escape(title[cut:])}</text>
 <text x="108" y="900" fill="#ffefcc" font-size="62">钥匙串先下班了。</text>
+</svg>'''
+    if kicker=='door':
+        cut=title.find('为什么')
+        if cut<=0:cut=(len(title)+1)//2
+        size=min(166,970//max(cut,len(title)-cut))
+        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" font-family="WenQuanYi Zen Hei">
+<rect width="1920" height="1080" fill="#113d39"/>
+<path d="M1090 870H1740L1920 1080H494Z" fill="#ffce77"/>
+<path d="M1090 870V88H1740V870Z" fill="#ffe6a5"/>
+<path d="M1260 711L1660 518L1740 540V870H1090Z" fill="#f8ad5c"/>
+<path d="M1090 870V88L1430 194V800Z" fill="#28645a"/>
+<circle cx="1374" cy="511" r="38" fill="#113d39"/>
+<path d="M1374 511H1260" stroke="#ffcc75" stroke-width="22" stroke-linecap="round"/>
+<path d="M1391 870L1462 831L1515 752Q1554 790 1612 786L1671 854Q1654 900 1391 907Z" fill="#e04a34"/>
+<path d="M1391 907Q1654 900 1671 854" stroke="#fff5d9" stroke-width="32" fill="none"/>
+<path d="M1487 816C1379 694 1555 733 1487 816C1598 744 1575 878 1487 816L1420 880Q1385 939 1199 939T795 982" fill="none" stroke="#922f25" stroke-width="12"/>
+<text x="125" y="218" font-size="48" fill="#ffce77">省下来的时间，归谁？</text>
+<text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
+<text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
 </svg>'''
     dest=folder/('cover-'+variant)
     dest.mkdir()

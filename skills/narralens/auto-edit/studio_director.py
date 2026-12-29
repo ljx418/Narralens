@@ -29,7 +29,7 @@ def art_progress(path,shots):
     stages=[]
     for _,items in groupby(enumerate(shots),key=lambda x:x[1].get('chapter')):
         i,first=next(items)
-        if first.get('scene') in ('history','review','mail','time','keys'):
+        if first.get('scene') in ('history','review','mail','time','keys','door'):
             stages.append(path/(first['scene']+'-'+str(i)))
     return tuple(stages)
 
@@ -325,7 +325,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · ','door':'门口余光 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -350,7 +350,7 @@ def notes_key(p):
     return fc.sha(f) if f.exists() else ''
 
 
-_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画','keys':'剪纸夜班'}
+_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画','keys':'剪纸夜班','door':'门口余光'}
 
 
 def drawing_request(doc,text):
@@ -400,7 +400,7 @@ def propose(p,d,x):
         if refresh:
             fc.require(not stale_shots(d),'evidence')
             group=[r for r in work['plan'] if r.get('chapter',1)==int(refresh[1])]
-            fc.require(group and all(r.get('scene') in ('mail','time','history','review','keys') for r in group),'unknown shot')
+            fc.require(group and all(r.get('scene') in ('mail','time','history','review','keys','door') for r in group),'unknown shot')
             for r in group:
                 r['sceneVersion']=fc.sha(HERE/(r['scene']+'-scene.js'))
             work['revision']=secrets.token_hex(5)
@@ -429,18 +429,15 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
-        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|纸面插画)',drawing or text)
+        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|纸面插画)',drawing or text)
         if style:
             plan=copy.deepcopy(work['plan'])
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
             fc.require(group and not stale_shots(d),'unknown shot')
             for row in group:
                 row.pop('sceneVersion',None)
-                if style[2]=='动态邮件':row['scene']='mail'
-                elif style[2]=='时间账':row['scene']='time'
-                elif style[2]=='剪纸夜班':row['scene']='keys'
-                elif style[2]=='评论插画':row['scene']='review'
-                elif style[2]=='历史图解':row['scene']='history'
+                name=recipe_session.DRAWINGS.get(style[2])
+                if name:row['scene']=name
                 else:row.pop('scene',None)
                 if 'scene' in row:
                     row['sceneVersion']=fc.sha(HERE/(row['scene']+'-scene.js'))
@@ -494,20 +491,32 @@ def propose(p,d,x):
             work.setdefault('dialog',[]).append(dict(user=text,answer='仅绑定来源，事实仍须核实。',
                     refs=[dict(id='b'+str(n))],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
-        line=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)[镜节句]改(?:为|成)[：: ]?(.{1,48})',text)
-        if line:
-            i=int(line[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
-            fc.require(i<len(work['plan']),'unknown shot')
-            plan=copy.deepcopy(work['plan'])
-            plan[i]['label']=line[2].strip()
-            fc.require(plan[i]['label'],'text')
-            if plan[i].get('speech'):
+        if re.match(r'第[一二三四五六七八九0-9]+[镜节句]改[为成]',text):
+            # A pasted list is one proposal. Reject ambiguous or incomplete rows before synthesis.
+            lines=text.splitlines()
+            fc.require(len(lines)<=60,'long draft')
+            plan=work['plan']
+            changed={}
+            for raw in lines:
+                line=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)[镜节句]改(?:为|成)[：: ]?(.{1,48})',raw.strip())
+                fc.require(line and line[2].strip(),'text')
+                i=int(line[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
+                fc.require(i<len(plan),'unknown shot')
+                fc.require(i not in changed,'ambiguous')
+                changed[i]=line[2].strip()
+            speech=[]
+            for i,label in changed.items():
+                if plan[i]['label']==label:continue
+                plan[i]['label']=label
+                if plan[i].get('speech'):speech.append(plan[i])
+            if speech:
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
-                narration_local.prepare(p,[plan[i]])
+                for offset in range(0,len(speech),6):
+                    narration_local.prepare(p,speech[offset:offset+6])
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='请核对原文和修改。',refs=[],engine='local-command'))
-            return stage(p,d,work,x,dict(message='逐句修改'))
+            return stage(p,d,work,dict(x,preview=True) if len(lines)>1 else x,dict(message='逐句修改'))
     # Ranges are source seconds; preserve occurrence order even on a single take.
     spans=re.fullmatch(r'(?:只用|试剪|选取)\s*(\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒(?:[、，,和]\s*\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒){0,11})',text)
     if spans and d['mode']!='knowledge':
@@ -856,7 +865,7 @@ def export(p,d,x):
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
-            if row.get('scene') in ('mail','time','history','review','keys'):
+            if row.get('scene') in ('mail','time','history','review','keys','door'):
                 shot.update(scene=row['scene'],sceneCopy=row['label'],
                             sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:
@@ -974,6 +983,6 @@ if __name__=='__main__':
     fc.run(w,fc.read(src),dest)
     doc=fc.read(base/'project.json')
     design=doc['mode']
-    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys'):
+    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys','door'):
         design=doc['plan'][0]['scene']
-    cover(dest,doc['title'][:16 if design in ('history','review','keys') else 10],design,0,offline_svg=True)
+    cover(dest,doc['title'][:16 if design in ('history','review','keys','door') else 10],design,0,offline_svg=True)

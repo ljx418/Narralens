@@ -1,0 +1,588 @@
+/**
+ * 门口纸雕场景 · 本机 27B 观点片《省下来的时间归谁》
+ *
+ * Contract:
+ *   window.mountDoorScene(root, lines, durations) -> { seek(seconds) }
+ *
+ * Guarantees:
+ *   - 纯确定性 seek(seconds)：乱序、重复、重入调用对同一时间戳产出完全相同的 SVG DOM 与像素。
+ *   - 纯 SVG DOM（createElementNS + setAttribute），不解析原始 HTML，无计时器、无随机数、无外链。
+ *   - 1920x1080；所有纸雕严格收在 y=852 以上，y=860..1080 字幕安全区保持纯净。
+ *   - 基础图层只画物件与动作。生产档另加逐句字幕与假想对话。
+ *   - 斜射的夕照光带贯穿全片，位置随全片进度推进，构成时间切片。
+ *   - 按文案语义路由到 11 个叙事有别的镜头，门口与桌前反打；绝不按固定序号硬编码。
+ */
+(function (globalScope) {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var WIDTH = 1920;
+  var HEIGHT = 1080;
+  // 字幕安全线在 y=860；所有纸雕再往上收 8px，留出余量
+  var ART_BOTTOM = 852;
+
+  var PALETTE = Object.freeze({
+    wall: '#1F3B33',
+    wallDesk: '#24423A',
+    wallDim: '#182E28',
+    wallDeep: '#152A25',
+    plinth: '#12211D',
+    floor: '#2B4A40',
+    frame: '#6B432B',
+    frameDeep: '#4E2F1D',
+    door: '#7A4E33',
+    doorDeep: '#5C3A25',
+    sun: '#F2A65A',
+    sunLight: '#F8CD8C',
+    lace: '#D1412B',
+    laceDeep: '#A62F1E',
+    ink: '#101A17',
+    paper: '#EFE6D6',
+    paperShade: '#D8CCB6',
+    wood: '#8A5A3C',
+    woodDeep: '#6B432B',
+    woodLight: '#A9744E',
+    metal: '#C9C2B4',
+    skin: '#E8C7A6',
+    cloth: '#3E5C74',
+    clothDeep: '#2C4357',
+    shoe: '#D9D2C4',
+    shadow: 'rgba(6,14,12,0.30)',
+  });
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function ease(x) { var t = clamp(x, 0, 1); return 0.5 - 0.5 * Math.cos(Math.PI * t); }
+  function merge(a, b) {
+    if (b) { for (var k in b) { if (Object.prototype.hasOwnProperty.call(b, k)) a[k] = b[k]; } }
+    return a;
+  }
+
+  function el(name, attrs, parent) {
+    var node = globalScope.document.createElementNS(SVG_NS, name);
+    if (attrs) {
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
+      }
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function group(g, transform) { return el('g', transform ? { transform: transform } : null, g); }
+  function rect(g, x, y, w, h, fill, extra) {
+    return el('rect', merge({ x: x, y: y, width: w, height: h, fill: fill }, extra), g);
+  }
+  function circle(g, cx, cy, r, fill, extra) {
+    return el('circle', merge({ cx: cx, cy: cy, r: r, fill: fill }, extra), g);
+  }
+  function poly(g, pts, fill, extra) {
+    var s = pts.map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ');
+    return el('polygon', merge({ points: s, fill: fill }, extra), g);
+  }
+  function path(g, d, fill, extra) { return el('path', merge({ d: d, fill: fill }, extra), g); }
+  function stroke(g, x1, y1, x2, y2, color, width) {
+    return el('line', {
+      x1: x1, y1: y1, x2: x2, y2: y2, stroke: color,
+      'stroke-width': width, 'stroke-linecap': 'round',
+    }, g);
+  }
+  // 纸雕：先落一层错位暗影，再落纸面
+  function cut(g, d, fill, extra) {
+    path(g, d, PALETTE.shadow, { transform: 'translate(6 8)' });
+    return path(g, d, fill, extra);
+  }
+  function boxPath(x, y, w, h) {
+    return 'M' + x + ' ' + y + 'H' + (x + w) + 'V' + (y + h) + 'H' + x + 'Z';
+  }
+  // 手臂：两端点明确，方便把整条手臂留在画面内
+  function limb(g, x1, y1, x2, y2, w, fill) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var ang = Math.atan2(dy, dx) * 180 / Math.PI - 90;
+    var a = group(g, 'translate(' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ') rotate(' + ang.toFixed(2) + ')');
+    path(a, 'M' + (-w / 2) + ' 0L' + (w / 2) + ' 0L' + (w / 2) + ' ' + len.toFixed(2) + 'L' + (-w / 2) + ' ' + len.toFixed(2) + 'Z', fill);
+    if(g.getAttribute('data-extend')==='true'){
+      rect(a,-w/2,-1040,w,1042,fill);
+    }
+    circle(a, 0, len, w * 0.62, PALETTE.skin);
+    return a;
+  }
+
+  // ---------------------------------------------------------------- 文案语义路由
+  var ROUTES = [
+    ['come_back_work', /回来做|接了多少|下一份活/],
+    ['task_handover', /待会儿再查|多说了一句|做张表|提建议的人/],
+    ['colleague_sheet', /提建议|两句话|任务单/],
+    ['organize_notes', /有人核对|建议|今天发/],
+    ['phone_lit', /真的答应|真正答应|回了句/],
+    ['walk_out', /傍晚的风|走了没/],
+    ['hand_on_handle', /推开门|真归你/],
+    ['tomorrow', /出门前|时间.*归你/],
+    ['walk_out', /路口|走了没|推开门/],
+    ['fatigue_silence', /轻松|笨办法|等绿灯/],
+    ['organize_notes', /任务单|一行|页笔记/],
+    ['task_handover', /转交|交给|交接|移交|递给|接手|别人做/],
+    ['tomorrow', /明天|改天|下次|以后再说|先放下|放一放|明天再做/],
+    ['colleague_sheet', /同事|表格|汇总表|统计表|报表|要表|填表/],
+    ['phone_lit', /手机|屏幕亮|亮起|消息|震动|通知|响了/],
+    ['hand_on_handle', /门把|把手|握住门|搭在门|门锁|门边/],
+    ['tie_laces', /鞋带|系鞋|绑鞋|蹲下|穿鞋/],
+    ['walk_out', /出门|散步|出去走|走出门|迈出|下楼|走走/],
+    ['come_back_work', /回来|接活|又接|回到|接着干|加班|继续做/],
+    ['organize_notes', /整理|笔记|归档|梳理|收拾|誊写|记下/],
+    ['fatigue_silence', /累|疲惫|沉默|说不出|不想说|安静|倦/],
+  ];
+
+  function classifyLine(text) {
+    var s = typeof text === 'string' ? text : '';
+    for (var i = 0; i < ROUTES.length; i++) {
+      if (ROUTES[i][1].test(s)) return ROUTES[i][0];
+    }
+    return 'door_quiet';
+  }
+
+  // ---------------------------------------------------------------- 共用构件
+  function backdrop(g, setting, dim) {
+    var tone = dim ? PALETTE.wallDim : (setting === 'desk' ? PALETTE.wallDesk : PALETTE.wall);
+    rect(g, 0, 0, WIDTH, ART_BOTTOM, tone);
+    var step = setting === 'desk' ? 210 : 150;
+    for (var x = 70; x < WIDTH - 10; x += step) {
+      rect(g, x, 0, 3, ART_BOTTOM, PALETTE.wallDeep, { opacity: 0.34 });
+    }
+  }
+
+  function floorBand(g, y) {
+    rect(g, 0, y, WIDTH, ART_BOTTOM - y, PALETTE.floor);
+    rect(g, 0, y - 24, WIDTH, 24, PALETTE.wallDeep);
+  }
+
+  function deskBand(g, y) {
+    rect(g, 0, y, WIDTH, ART_BOTTOM - y, PALETTE.wood);
+    rect(g, 0, y, WIDTH, 18, PALETTE.woodLight);
+    rect(g, 0, y + 18, WIDTH, 6, PALETTE.woodDeep, { opacity: 0.5 });
+  }
+
+  // 门洞：open 越大门扇越窄，门外是夕照
+  function doorway(g, x, y, w, h, open) {
+    var o = clamp(open, 0, 1);
+    path(g, boxPath(x - 24, y - 24, w + 48, h + 24), PALETTE.shadow, { transform: 'translate(6 8)' });
+    rect(g, x - 24, y - 24, w + 48, h + 24, PALETTE.frame);
+    rect(g, x - 10, y - 10, w + 20, h + 10, PALETTE.frameDeep);
+    rect(g, x, y, w, h, PALETTE.sunLight);
+    var leaf = w * (1 - 0.56 * o);
+    cut(g, boxPath(x, y, leaf, h), PALETTE.door);
+    rect(g, x + 26, y + 40, Math.max(0, leaf - 52), h * 0.36, PALETTE.doorDeep, { opacity: 0.42 });
+    rect(g, x + 26, y + h * 0.52, Math.max(0, leaf - 52), h * 0.34, PALETTE.doorDeep, { opacity: 0.42 });
+    circle(g, x + leaf - 40, y + h * 0.5, 17, PALETTE.metal);
+    circle(g, x + leaf - 40, y + h * 0.5, 8, PALETTE.frameDeep);
+    return x + leaf - 40;
+  }
+
+  // 斜射光带：贯穿全片的时间切片，位置随全片进度推进
+  function lightBand(g, c, mod) {
+    var widen = mod && mod.widen ? mod.widen : 1;
+    var dim = mod && mod.dim !== undefined ? mod.dim : 0.30;
+    var slant = c.slant;
+    var w = clamp(c.bandW * widen, 80, 420);
+    var x = clamp(c.bandX, slant + 20, WIDTH - w - 20);
+    poly(g, [[x, 0], [x + w, 0], [x + w - slant, ART_BOTTOM], [x - slant, ART_BOTTOM]], PALETTE.sun, { opacity: dim });
+    var core = w * 0.3;
+    var cx = x + w * 0.36;
+    poly(g, [[cx, 0], [cx + core, 0], [cx + core - slant, ART_BOTTOM], [cx - slant, ART_BOTTOM]], PALETTE.sunLight, { opacity: dim * 1.25 });
+  }
+
+  function person(g, x, y, s, o) {
+    o = o || {};
+    var root = group(g, 'translate(' + x + ' ' + y + ') scale(' + s + ')');
+    var hip = -212;
+    if (o.crouch) {
+      path(root, 'M-12 0L40 0L54 -112L8 -112Z', PALETTE.clothDeep);
+      path(root, 'M8 -112L56 -112L-4 -186L-58 -186Z', PALETTE.clothDeep);
+      hip = -186;
+    } else {
+      path(root, 'M-48 0L-40 -212L-8 -212L-6 0Z', PALETTE.clothDeep);
+      path(root, 'M8 0L10 -212L42 -212L50 0Z', PALETTE.clothDeep);
+    }
+    var lean = o.lean || 0;
+    var body = group(root, 'translate(0 ' + hip + ') rotate(' + lean + ')');
+    path(body, 'M-58 0L-52 -188Q0 -220 52 -188L58 0Z', PALETTE.cloth);
+    circle(body, o.headDx || 0, -240 + (o.headDy || 0), 46, PALETTE.skin);
+    return { root: root, body: body, x: x, y: y, s: s, hip: hip, lean: lean };
+  }
+
+  // 躯干上的点换算回画面坐标，方便把手臂直接画到物件上
+  function bodyPoint(p, lx, ly) {
+    var r = p.lean * Math.PI / 180;
+    var cx = lx * Math.cos(r) - ly * Math.sin(r);
+    var cy = lx * Math.sin(r) + ly * Math.cos(r);
+    return [p.x + cx * p.s, p.y + (cy + p.hip) * p.s];
+  }
+
+  function shoe(g, x, y, s, laceU) {
+    var sh = group(g, 'translate(' + x + ' ' + y + ') scale(' + s + ')');
+    path(sh, 'M-98 -6Q-102 -66 -42 -70L42 -70Q102 -66 98 -6Z', PALETTE.shadow, { transform: 'translate(5 6)' });
+    path(sh, 'M-98 -6Q-102 -66 -42 -70L42 -70Q102 -66 98 -6Z', PALETTE.shoe);
+    rect(sh, -100, -10, 200, 10, PALETTE.ink);
+    var u = clamp(laceU, 0, 1);
+    if (u > 0.02) {
+      var len = 62 * u;
+      stroke(sh, -34, -68, -34 + len * 0.62, -68 - len * 0.5, PALETTE.lace, 9);
+      stroke(sh, 6, -68, 6 - len * 0.5, -68 - len * 0.56, PALETTE.laceDeep, 8);
+      stroke(sh, -14, -68, -14 + len * 0.22, -68 - len * 0.72, PALETTE.lace, 7);
+    }
+    return sh;
+  }
+
+  function sheet(g, x, y, w, h, rot, fill) {
+    var s = group(g, 'translate(' + x + ' ' + y + ') rotate(' + rot + ')');
+    rect(s, -w / 2 + 6, -h / 2 + 8, w, h, PALETTE.shadow);
+    rect(s, -w / 2, -h / 2, w, h, fill || PALETTE.paper);
+    return s;
+  }
+
+  // 空白表格：只有格线，没有任何数字
+  function gridSheet(g, x, y, w, h, rot) {
+    var s = sheet(g, x, y, w, h, rot, PALETTE.paper);
+    var rows = 5;
+    var cols = 4;
+    for (var r = 1; r < rows; r++) {
+      rect(s, -w / 2 + 18, -h / 2 + 14 + (h - 36) * r / rows, w - 36, 3, PALETTE.paperShade);
+    }
+    for (var c = 1; c < cols; c++) {
+      rect(s, -w / 2 + 18 + (w - 36) * c / cols, -h / 2 + 14, 3, h - 36, PALETTE.paperShade);
+    }
+    rect(s, -w / 2 + 18, -h / 2 + 14, w - 36, 3, PALETTE.paperShade);
+    return s;
+  }
+
+  function phone(g, x, y, s, glow) {
+    var ph = group(g, 'translate(' + x + ' ' + y + ') scale(' + s + ')');
+    var u = clamp(glow, 0, 1);
+    if (u > 0.01) circle(ph, 0, 0, 120 + 90 * u, PALETTE.paper, { opacity: 0.10 + 0.20 * u });
+    rect(ph, -78 + 5, -48 + 7, 156, 96, PALETTE.shadow);
+    rect(ph, -78, -48, 156, 96, PALETTE.ink);
+    rect(ph, -66, -38, 132, 76, u > 0.05 ? PALETTE.sunLight : PALETTE.wallDeep, { opacity: 0.35 + 0.65 * u });
+    return ph;
+  }
+
+  function mug(g, x, y, s) {
+    var m = group(g, 'translate(' + x + ' ' + y + ') scale(' + s + ')');
+    path(m, 'M-46 -96L46 -96L38 0L-38 0Z', PALETTE.shadow, { transform: 'translate(5 6)' });
+    path(m, 'M-46 -96L46 -96L38 0L-38 0Z', PALETTE.paperShade);
+    path(m, 'M46 -78Q92 -78 92 -46Q92 -14 46 -18Z', PALETTE.paperShade);
+    return m;
+  }
+
+  // ---------------------------------------------------------------- 11 个镜头
+  var MOTIFS = {
+    // 门口低机位：蹲下系鞋带，朱红鞋带随进度长出来
+    tie_laces: function (st, g, u) {
+      backdrop(st, 'door', false);
+      floorBand(st, 700);
+      doorway(g, 1200, 130, 400, 548, 0.10 + 0.04 * u);
+      var reach = ease(u);
+      shoe(g, 580, 700, 0.66, u);
+      shoe(g, 720, 700, 0.66, clamp(u * 1.2 - 0.2, 0, 1));
+      var p = person(g, 430, 706, 0.9, { crouch: true, lean: 34 + 8 * reach, headDy: 18 });
+      var left = bodyPoint(p, -46, -170);
+      var right = bodyPoint(p, 46, -170);
+      limb(g, left[0], left[1], 548 + 18 * reach, 647, 32, PALETTE.cloth);
+      limb(g, right[0], right[1], 685 + 19 * reach, 648, 30, PALETTE.cloth);
+    },
+    // 桌前：手机亮起，光晕随进度扩大
+    phone_lit: function (st, g, u) {
+      backdrop(st, 'desk', false);
+      deskBand(st, 612);
+      mug(g, 520, 612, 1.0);
+      phone(g, 1120, 566, 1.15, ease(u * 1.4));
+      var hand = ease(u);
+      limb(g, 300, 470, 620 + 380 * hand, 520 + 40 * hand, 38, PALETTE.cloth);
+    },
+    // 桌前：同事要表格，空白表格从右侧推过来
+    colleague_sheet: function (st, g, u) {
+      backdrop(st, 'desk', false);
+      deskBand(st, 640);
+      var slide = ease(u);
+      var sx = 1500 - 480 * slide;
+      gridSheet(g, sx, 566, 520, 330, -7 + 5 * slide);
+      phone(g, 430, 600, 0.95, 0.15);
+      limb(g, 1840, 400, sx + 230, 540, 40, PALETTE.cloth);
+      stroke(g, 330, 628, 470, 628, PALETTE.lace, 9);
+    },
+    // 门口特写：手搭上门把，门缝被推开一点
+    hand_on_handle: function (st, g, u) {
+      backdrop(st, 'door', false);
+      floorBand(st, 792);
+      var reach = ease(u);
+      var hx = doorway(g, 520, 60, 880, 700, 0.06 + 0.16 * reach);
+      limb(g, 180, 800, 700 + (hx - 40 - 700) * reach, 640 + (420 - 640) * reach, 46, PALETTE.cloth);
+      poly(g, [[540, 792], [540 + 300 * (0.2 + 0.5 * reach), 792], [520, ART_BOTTOM], [480, ART_BOTTOM]], PALETTE.sun, { opacity: 0.22 });
+    },
+    // 门口全景：推门出去散步，人影走进光里
+    walk_out: function (st, g, u) {
+      backdrop(st, 'door', false);
+      floorBand(st, 720);
+      doorway(g, 700, 110, 520, 580, 0.42 + 0.38 * ease(u));
+      var go = ease(u);
+      person(g, 900 + 150 * go, 726, 0.72, { lean: 6 + 6 * go });
+      shoe(g, 380, 720, 0.78, 0);
+      poly(g, [[700, 720], [1220, 720], [1420, ART_BOTTOM], [560, ART_BOTTOM]], PALETTE.sun, { opacity: 0.16 + 0.10 * go });
+    },
+    // 门口反打：回来接活，门缝收窄，腋下夹着活儿
+    come_back_work: function (st, g, u) {
+      backdrop(st, 'door', false);
+      floorBand(st, 730);
+      doorway(g, 480, 120, 500, 580, 0.40 - 0.26 * ease(u));
+      var back = ease(u);
+      var p = person(g, 1320 - 300 * back, 736, 0.78, { lean: -6 });
+      sheet(p.body, 86, -120, 150, 108, -12, PALETTE.paper);
+      shoe(g, 1560, 730, 0.74, 0);
+    },
+    // 桌前：整理笔记，纸页一张张对齐
+    organize_notes: function (st, g, u) {
+      backdrop(st, 'desk', false);
+      deskBand(st, 628);
+      for (var i = 0; i < 4; i++) {
+        var settle = ease(clamp(u * 1.6 - i * 0.18, 0, 1));
+        sheet(g, 1040 - 26 * i, 548 - 22 * i, 470, 300, (i - 1.5) * 9 * (1 - settle), i % 2 ? PALETTE.paperShade : PALETTE.paper);
+      }
+      mug(g, 330, 628, 0.9);
+      var hand = ease(u);
+      limb(g, 1640, 420, 1500 - 200 * hand, 500, 40, PALETTE.cloth);
+    },
+    // 桌前：疲劳与沉默，趴在桌上，光带收成细线
+    fatigue_silence: function (st, g, u) {
+      backdrop(st, 'desk', true);
+      deskBand(st, 640);
+      var slump = ease(u);
+      var body = group(g, 'translate(820 ' + (700 + 26 * slump).toFixed(2) + ') scale(0.92)');
+      path(body, 'M-150 0L-120 -150Q0 -196 120 -150L150 0Z', PALETTE.cloth);
+      circle(body, -96, -150 - 10 * slump, 46, PALETTE.skin);
+      path(body, 'M-190 -70L-70 -96L-60 -52L-182 -24Z', PALETTE.clothDeep);
+      path(body, 'M-40 -62L130 -92L138 -48L-32 -18Z', PALETTE.clothDeep);
+      phone(g, 1420, 600, 0.8, 0);
+    },
+    // 桌前：任务转交，一张纸从左手递到右手
+    task_handover: function (st, g, u) {
+      backdrop(st, 'desk', false);
+      deskBand(st, 632);
+      var give = ease(u);
+      var sx = 700 + 520 * give;
+      sheet(g, sx, 520 - 40 * Math.sin(Math.PI * give), 380, 250, -8 + 16 * give, PALETTE.paper);
+      limb(g, 180, 470, sx - 200, 540, 42, PALETTE.cloth);
+      limb(g, 1740, 470, sx + 200, 540, 42, PALETTE.clothDeep);
+      mug(g, 1640, 632, 0.8);
+    },
+    // 门口：明天再做，鞋摆好，门缝合到只剩一线
+    tomorrow: function (st, g, u) {
+      backdrop(st, 'door', false);
+      floorBand(st, 716);
+      var leave = ease(u);
+      var hx = doorway(g, 1040, 128, 430, 560, 0.16 * (1 - leave) + 0.02);
+      shoe(g, 620, 716, 0.9, 1);
+      shoe(g, 772, 716, 0.9, 1);
+      limb(g, 880, 470, hx - 40 - 190 * leave, 410 + 60 * leave, 42, PALETTE.cloth);
+      poly(g, [[1040, 716], [1120, 716], [1160, ART_BOTTOM], [1010, ART_BOTTOM]], PALETTE.sun, { opacity: 0.18 * (1 - 0.7 * leave) });
+    },
+    // 门口默认：门缝一线，鞋在门边，什么都没发生
+    door_quiet: function (st, g, u) {
+      backdrop(st, 'door', false);
+      floorBand(st, 724);
+      doorway(g, 860, 140, 440, 556, 0.07 + 0.03 * ease(u));
+      shoe(g, 560, 724, 0.86, 0);
+      shoe(g, 704, 724, 0.86, 0);
+    },
+  };
+
+  var SETTING = {
+    tie_laces: 'door', phone_lit: 'desk', colleague_sheet: 'desk', hand_on_handle: 'door',
+    walk_out: 'door', come_back_work: 'door', organize_notes: 'desk', fatigue_silence: 'desk',
+    task_handover: 'desk', tomorrow: 'door', door_quiet: 'door',
+  };
+
+  var LIGHT_MOD = {
+    fatigue_silence: { dim: 0.13, widen: 0.55 },
+    walk_out: { widen: 1.35 },
+    tomorrow: { widen: 0.8 },
+    phone_lit: { dim: 0.20 },
+  };
+
+  // The words are quotes from a fictional meeting. Keep them upright in both camera angles.
+  function crossing(st,g,u,line) {
+    backdrop(st,'door',false);
+    rect(g,0,0,1920,852,PALETTE.sunLight);
+    for(var i=0;i<9;i++){
+      var h=200+(i*67)%231;
+      rect(g,i*243-90*u,518-h,242,h, i%2?PALETTE.wall:PALETTE.frameDeep);
+      for(var k=0;k<3;k++)rect(g,i*243+34-90*u+k*54,551-h,28,53,PALETTE.sun);
+    }
+    rect(g,0,519,1920,336,PALETTE.wallDim);
+    for(var j=0;j<9;j++){
+      var x=380+j*143;
+      var y=2*x-900;
+      poly(g,[[x,537],[x+81,537],[y+162,852],[y,852]],PALETTE.paperShade);
+    }
+    rect(g,468,237,26,392,PALETTE.ink);
+    rect(g,414,65,138,253,PALETTE.ink);
+    var go=/绿灯/.test(line)&&u>.57;
+    circle(g,483,130,43,go?PALETTE.wall:PALETTE.lace);
+    circle(g,483,250,43,go?'#7ae1a3':PALETTE.wall);
+    var walker=person(g,1124,713,1.34,{lean:3*Math.sin(u*4)});
+    limb(walker.body,32,-145,94,14,36,PALETTE.cloth);
+    if(/绿灯/.test(line)) {
+      var book=group(g,'translate(1458 '+(312-58*ease(u))+') rotate(7)');
+      sheet(book,0,0,346,254,0,PALETTE.paper);
+      for(var n=0;n<4;n++)stroke(book,-124,n*47-82,90,n*47-82,n===2?PALETTE.lace:PALETTE.ink,7);
+    }
+  }
+  function pledge(g, line, u) {
+    var v = ease(clamp(u * 1.6, 0, 1));
+    var both = /差|听着|两句/.test(line);
+    var direct = /我来|答应|负责/.test(line);
+    var blank = /留空|没人|待确认/.test(line);
+    var body = group(g, 'translate(960 433) rotate(' + (2 - 2 * v) + ')');
+    rect(body, -663, -303, 1340, 640, PALETTE.shadow);
+    rect(body, -680, -320, 1340, 640, PALETTE.paper);
+    function write(x,y,t,size,c) {
+      var n=el('text',{x:x,y:y,fill:c||PALETTE.ink,'text-anchor':'middle','font-size':size,
+                      'font-family':'WenQuanYi Zen Hei','font-weight':'bold'},body);
+      n.textContent=t;
+    }
+    for (var i=0;i<5;i++) stroke(body,-618,-170+110*i,596,-170+110*i,PALETTE.paperShade,3);
+    if (blank) {
+      write(-398,-73,'负责人',67);
+      stroke(body,-170,-50,451,-50,PALETTE.ink,4);
+      var pencil=group(body,'translate('+(-164+591*v)+' -57) rotate(37)');
+      path(pencil,'M0 0L-24 -70H24Z',PALETTE.woodLight);
+      rect(pencil,-24,-337,48,267,PALETTE.lace);
+      if(v>.56)write(114,158,'待确认',66,PALETTE.laceDeep);
+    } else {
+      var y=both?-80:14;
+      if(!direct||both){
+        write(0,y,'该有人核对',97);
+        stroke(body,-226,y+32,-226+262*v,y+32,PALETTE.lace,12);
+      }
+      if(direct||both){
+        y=both?147:14;
+        write(0,y,'我来核对',97);
+        stroke(body,-190,y+32,-190+182*v,y+32,PALETTE.lace,12);
+      }
+    }
+  }
+
+  function mountDoorScene(root, lines, durations, captions = false) {
+    if (!root) throw new Error('door scene needs a root element');
+    var cleanLines = Array.isArray(lines) ? lines.map(function (v) { return typeof v === 'string' ? v : ''; }) : [];
+    if (!cleanLines.length) cleanLines = [''];
+    var cleanDurations = cleanLines.map(function (_, i) {
+      var d = Array.isArray(durations) ? Number(durations[i]) : NaN;
+      return Number.isFinite(d) && d > 0 ? d : 1;
+    });
+    var starts = [];
+    var total = 0;
+    for (var i = 0; i < cleanDurations.length; i++) { starts.push(total); total += cleanDurations[i]; }
+
+    var motifs = cleanLines.map(classifyLine);
+    var settings = motifs.map(function (m) { return SETTING[m] || 'door'; });
+    // 连续同场景镜头反打：把道具整体镜像，构图不重复
+    var flips = motifs.map(function (_, i) { return i > 0 && settings[i] === settings[i - 1]; });
+
+    while (root.firstChild) root.removeChild(root.firstChild);
+    var svg = el('svg', {
+      viewBox: '0 0 ' + WIDTH + ' ' + HEIGHT,
+      width: WIDTH, height: HEIGHT, role: 'img',
+      'aria-label': '门口纸雕场景',
+      'data-door-scene': 'v1',
+    }, root);
+    svg.style.display = 'block';
+    svg.style.width = '100%';
+    svg.style.height = '100%';
+
+    var defs = el('defs', null, svg);
+    var clip = el('clipPath', { id: 'doorArtClip' }, defs);
+    el('rect', { x: 0, y: 0, width: WIDTH, height: ART_BOTTOM }, clip);
+
+    var base = el('g', { 'data-layer': 'backdrop' }, svg);
+    rect(base, 0, 0, WIDTH, HEIGHT, PALETTE.plinth);
+
+    var art = el('g', { 'data-layer': 'art', 'clip-path': 'url(#doorArtClip)' }, svg);
+    var stage = el('g', { 'data-layer': 'stage' }, art);
+    var light = el('g', { 'data-layer': 'light' }, art);
+    var props = el('g', { 'data-layer': 'props' }, art);
+
+    var copy = captions && el('text', {x:960,y:984,fill:PALETTE.paper,'text-anchor':'middle',
+      'font-family':'WenQuanYi Zen Hei','font-weight':'bold','data-layer':'caption'},svg);
+    function locate(seconds) {
+      var raw = Number(seconds);
+      var t = Number.isFinite(raw) ? clamp(raw, 0, total) : 0;
+      var idx = cleanLines.length - 1;
+      for (var i = 0; i < cleanLines.length; i++) {
+        if (t < starts[i] + cleanDurations[i] || i === cleanLines.length - 1) { idx = i; break; }
+      }
+      var dur = cleanDurations[idx];
+      var u = dur > 0 ? clamp((t - starts[idx]) / dur, 0, 1) : 1;
+      return { t: t, idx: idx, u: u };
+    }
+
+    function seek(seconds) {
+      var at = locate(seconds);
+      var motif = motifs[at.idx];
+      var setting = settings[at.idx];
+      var globalU = total > 0 ? at.t / total : 0;
+
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      while (light.firstChild) light.removeChild(light.firstChild);
+      while (props.firstChild) props.removeChild(props.firstChild);
+
+      svg.setAttribute('data-shot-index', String(at.idx));
+      svg.setAttribute('data-shot-motif', motif);
+      svg.setAttribute('data-shot-setting', setting);
+      svg.setAttribute('data-shot-flipped', String(flips[at.idx]));
+      svg.setAttribute('data-time', at.t.toFixed(4));
+
+      var ctx = {
+        slant: 210,
+        bandW: 190 + 110 * (0.5 - 0.5 * Math.cos(Math.PI * clamp(globalU * 2, 0, 1))),
+        bandX: 300 + 1080 * globalU,
+      };
+      lightBand(light, ctx, LIGHT_MOD[motif]);
+      props.setAttribute('transform', flips[at.idx] ? 'translate(' + WIDTH + ' 0) scale(-1 1)' : 'translate(0 0)');
+      props.setAttribute('data-extend',String(captions && /^(phone_lit|colleague_sheet|organize_notes|task_handover|hand_on_handle|tomorrow)$/.test(motif)));
+      (MOTIFS[motif] || MOTIFS.door_quiet)(stage, props, at.u, ctx);
+      if(copy) {
+        var line=cleanLines[at.idx];
+        if(/这回.*蹲下来|鞋带又散/.test(line)){
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          shoe(props,949,766,5.1,/又散/.test(line)?1-at.u:at.u);
+          var t=ease(at.u);
+          path(props,'M865 410 Q644 '+(421-265*t)+' 513 437 T145 514','none',{stroke:PALETTE.lace,'stroke-width':28});
+        }
+        copy.textContent=line;
+        copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(line).length)))));
+        if(/路口|绿灯|没多远|轻松|出门.*散个步/.test(line)){
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          crossing(stage,props,at.u,line);
+        } else if ((/核对|听着差|差远/.test(line)&&cleanLines.some(t=>/我来核对/.test(t))) ||
+                   /最后决定留空|负责人待确认/.test(line)) {
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          pledge(props,line,at.u);
+        }
+      }
+    }
+
+    seek(0);
+    return { seek: seek };
+  }
+
+  mountDoorScene.classifyLine = classifyLine;
+
+  if (typeof globalScope !== 'undefined' && globalScope) {
+    globalScope.mountDoorScene = mountDoorScene;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { mountDoorScene: mountDoorScene, classifyLine: classifyLine };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

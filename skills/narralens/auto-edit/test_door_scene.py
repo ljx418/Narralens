@@ -1,0 +1,325 @@
+"""door-scene.js 离线自测（CPU 无头 Chromium 1920x1080）：
+校验 window.mountDoorScene(root, lines, durations) -> { seek(seconds) } 合同、
+文案语义路由（11 个叙事有别的镜头，绝不按固定序号硬编码）、门口与桌前反打、
+画面内零文字零数字零卡片、全部纸雕不越界、底部 220px 字幕安全区纯净度、
+乱序重入跳转一致性，以及 OpenFilm window.film.frame(t) 接入兼容性。
+
+零私人素材、零 var/、零模型、零联网、不抢 GPU、不批量渲染。
+运行：python3 -B skills/narralens/auto-edit/test_door_scene.py
+"""
+import re
+import subprocess
+import unittest
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+BASE = Path(__file__).resolve().parent
+DOOR_SCENE_JS = (BASE / "door-scene.js").read_text("utf-8")
+
+
+# 每句文案对应一个语义镜头；顺序故意打乱，证明路由不靠序号。
+LINES = [
+    "蹲下来系鞋带，朱红的那根。",
+    "手机亮了。",
+    "同事把表格推过来。",
+    "手搭在门把上。",
+    "出门散个步。",
+    "回来又接了活。",
+    "整理一下笔记。",
+    "累了，谁也没说话。",
+    "任务转交给别人。",
+    "明天再做吧。",
+    "省下来的时间归谁。",
+]
+EXPECTED = [
+    "tie_laces", "phone_lit", "colleague_sheet", "hand_on_handle", "walk_out",
+    "come_back_work", "organize_notes", "fatigue_silence", "task_handover",
+    "tomorrow", "door_quiet",
+]
+DURATIONS = [3.0] * len(LINES)
+SETTINGS = {
+    "tie_laces": "door", "phone_lit": "desk", "colleague_sheet": "desk",
+    "hand_on_handle": "door", "walk_out": "door", "come_back_work": "door",
+    "organize_notes": "desk", "fatigue_silence": "desk", "task_handover": "desk",
+    "tomorrow": "door", "door_quiet": "door",
+}
+
+HOST_HTML = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #12211D; }
+  #stage { width: 1920px; height: 1080px; }
+  #stage-b { width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="stage-b" style="display:none"></div>
+</body>
+</html>
+"""
+
+ART_BOTTOM = 852
+SAFE_TOP = 860
+PLINTH = (0x12, 0x21, 0x1D)
+
+
+def _launch_cpu_browser(pw):
+    return pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"])
+
+
+def _load_scene_page(browser):
+    page = browser.new_page(viewport={"width": 1920, "height": 1080})
+    page.set_content(HOST_HTML)
+    page.add_script_tag(content=DOOR_SCENE_JS)
+    return page
+
+
+def _mount(page, lines=None, durations=None, stage="stage"):
+    lines = LINES if lines is None else lines
+    durations = DURATIONS if durations is None else durations
+    page.evaluate(
+        """([stage, lines, durations]) => {
+            window.scene = mountDoorScene(document.getElementById(stage), lines, durations);
+        }""",
+        [stage, lines, durations],
+    )
+
+
+def _seek_html(page, t):
+    return page.evaluate(
+        """t => { window.scene.seek(t); return document.getElementById('stage').innerHTML; }""",
+        t,
+    )
+
+
+class DoorSceneTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._pw = sync_playwright().start()
+        cls._browser = _launch_cpu_browser(cls._pw)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._browser.close()
+        cls._pw.stop()
+
+    # ------------------------------------------------------------------ 静态卫生
+    def test_static_hygiene_and_no_external_links(self):
+        res = subprocess.run(["node", "--check", str(BASE / "door-scene.js")],
+                             capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        src = DOOR_SCENE_JS
+        # 外链：除 SVG 命名空间外不得出现任何协议、引用或取数
+        for hit in re.findall(r"https?://[^\s'\"\)]+", src):
+            self.assertEqual(hit, "http://www.w3.org/2000/svg", "外部链接：" + hit)
+        for banned in ("<image", "xlink:href", "href=", "@import", "fetch(", "XMLHttpRequest",
+                       "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write",
+                       "Math.random", "Date.now", "new Date", "setTimeout", "setInterval",
+                       "requestAnimationFrame", "localStorage", "sessionStorage"):
+            self.assertNotIn(banned, src, "源码不应包含：" + banned)
+        for ref in re.findall(r"url\(([^)]*)\)", src):
+            self.assertTrue(ref.startswith("#"), "只允许内部片段引用：" + ref)
+
+    # ------------------------------------------------------------------ 合同与语义路由
+    def test_contract_and_semantic_routing(self):
+        page = _load_scene_page(self._browser)
+        _mount(page)
+        self.assertTrue(page.evaluate("() => typeof window.scene.seek === 'function'"))
+        got = page.evaluate("lines => lines.map(t => mountDoorScene.classifyLine(t))", LINES)
+        self.assertEqual(got, EXPECTED)
+        # 路由与顺序无关：打乱后每句仍命中同一个镜头
+        shuffled = list(reversed(LINES))
+        again = page.evaluate("lines => lines.map(t => mountDoorScene.classifyLine(t))", shuffled)
+        self.assertEqual(again, list(reversed(EXPECTED)))
+        # 未知句子落到安静的门口镜头，而不是报错或随机
+        for text in ["", "省下来的时间归谁。", "嗯。", "这跟门口没关系。"]:
+            self.assertEqual(page.evaluate("t => mountDoorScene.classifyLine(t)", text), "door_quiet")
+        for bad in [None, 42, {}, []]:
+            self.assertEqual(page.evaluate("t => mountDoorScene.classifyLine(t)", bad), "door_quiet")
+        page.close()
+
+    def test_at_least_eight_distinct_shots_and_reverse_cuts(self):
+        page = _load_scene_page(self._browser)
+        _mount(page)
+        fingerprints = []
+        settings = []
+        for i, motif in enumerate(EXPECTED):
+            page.evaluate("t => window.scene.seek(t)", i * 3.0 + 1.5)
+            info = page.evaluate(
+                """() => ({
+                    motif: document.querySelector('#stage svg').getAttribute('data-shot-motif'),
+                    setting: document.querySelector('#stage svg').getAttribute('data-shot-setting'),
+                    flipped: document.querySelector('#stage svg').getAttribute('data-shot-flipped'),
+                    art: document.querySelector('#stage [data-layer=art]').innerHTML,
+                })"""
+            )
+            self.assertEqual(info["motif"], motif)
+            self.assertEqual(info["setting"], SETTINGS[motif])
+            fingerprints.append(info["art"])
+            settings.append(info["setting"])
+            if i and settings[i] == settings[i - 1]:
+                self.assertEqual(info["flipped"], "true", "连续同场景应反打：" + motif)
+        self.assertGreaterEqual(len(set(fingerprints)), 8, "至少 8 个叙事有别的镜头")
+        self.assertEqual(len(set(fingerprints)), len(EXPECTED), "镜头之间不得共用同一套构图")
+        self.assertEqual(set(settings), {"door", "desk"}, "门口与桌前都要出现")
+        page.close()
+
+    # ------------------------------------------------------------------ 画面纪律
+    def test_no_text_numbers_or_cards(self):
+        page = _load_scene_page(self._browser)
+        _mount(page, LINES[:6], [3.0] * 6)
+        for i in range(6):
+            page.evaluate("t => window.scene.seek(t)", i * 3.0 + 1.2)
+            counts = page.evaluate(
+                """() => ({
+                    text: document.querySelectorAll('#stage text').length,
+                    tspan: document.querySelectorAll('#stage tspan').length,
+                    image: document.querySelectorAll('#stage image').length,
+                    foreign: document.querySelectorAll('#stage foreignObject').length,
+                    script: document.querySelectorAll('#stage script').length,
+                    textContent: (document.getElementById('stage').textContent || '').trim().length,
+                })"""
+            )
+            self.assertEqual(counts, {"text": 0, "tspan": 0, "image": 0, "foreign": 0,
+                                      "script": 0, "textContent": 0}, "画面不得出现文字或卡片")
+        page.close()
+
+    def test_nothing_leaves_the_frame(self):
+        page = _load_scene_page(self._browser)
+        _mount(page)
+        for i in range(len(LINES)):
+            for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
+                t = i * 3.0 + frac * 2.999
+                page.evaluate("t => window.scene.seek(t)", t)
+                box = page.evaluate(
+                    """() => {
+                        const art = document.querySelector('#stage [data-layer=art]');
+                        const w = {l: 1e9, t: 1e9, r: -1e9, b: -1e9};
+                        for (const node of art.querySelectorAll('*')) {
+                            const q = node.getBoundingClientRect();
+                            if (!q.width && !q.height) continue;
+                            w.l = Math.min(w.l, q.left); w.t = Math.min(w.t, q.top);
+                            w.r = Math.max(w.r, q.right); w.b = Math.max(w.b, q.bottom);
+                        }
+                        return w;
+                    }"""
+                )
+                self.assertGreaterEqual(box["l"], -0.5, "左越界 @%s" % t)
+                self.assertGreaterEqual(box["t"], -0.5, "上越界 @%s" % t)
+                self.assertLessEqual(box["r"], 1920.5, "右越界 @%s" % t)
+                self.assertLessEqual(box["b"], ART_BOTTOM + 0.5, "侵入字幕安全区 @%s" % t)
+        page.close()
+
+    def test_subtitle_safe_zone_is_spotless(self):
+        page = _load_scene_page(self._browser)
+        _mount(page)
+        for i in range(len(LINES)):
+            page.evaluate("t => window.scene.seek(t)", i * 3.0 + 1.5)
+            png = page.screenshot(type="png")
+            image = Image.open(BytesIO(png)).convert("RGB")
+            self.assertEqual(image.size, (1920, 1080))
+            band = image.crop((0, SAFE_TOP + 6, 1920, 1074))
+            extrema = band.getextrema()
+            for channel, (lo, hi) in enumerate(extrema):
+                self.assertLessEqual(hi - lo, 2, "字幕安全区出现画面内容 @镜 %d 通道 %d" % (i, channel))
+            for channel, (lo, hi) in enumerate(extrema):
+                self.assertTrue(abs(lo - PLINTH[channel]) <= 2 and abs(hi - PLINTH[channel]) <= 2,
+                                "字幕安全区底色被改动 @镜 %d" % i)
+            # 画面区确实有内容，不是空白帧
+            art = image.crop((0, 0, 1920, ART_BOTTOM))
+            self.assertGreater(len(art.getcolors(maxcolors=1 << 20) or []), 8, "画面区不应为空")
+        page.close()
+
+    # ------------------------------------------------------------------ 跳转一致
+    def test_seek_is_deterministic_and_reversible(self):
+        page = _load_scene_page(self._browser)
+        _mount(page)
+        marks = [0.0, 1.5, 4.2, 7.75, 10.5, 16.25, 22.9, 29.5, 32.99]
+        forward = {t: _seek_html(page, t) for t in marks}
+        # 乱序、重复、倒退再前进，同一时间戳必须逐字节相同
+        for t in [29.5, 0.0, 16.25, 16.25, 4.2, 32.99, 1.5, 22.9, 7.75, 10.5]:
+            self.assertEqual(_seek_html(page, t), forward[t], "跳转不一致 @%s" % t)
+        # 两个独立挂载互不干扰
+        _mount(page, stage="stage-b")
+        page.evaluate("() => { document.getElementById('stage-b').style.display = 'block'; }")
+        self.assertEqual(page.evaluate("t => { window.scene.seek(t); return document.getElementById('stage-b').innerHTML; }", 16.25),
+                         forward[16.25])
+        page.close()
+
+    def test_openfilm_host_wiring(self):
+        page = _load_scene_page(self._browser)
+        _mount(page, LINES[:6], [2.0] * 6)
+        page.evaluate(
+            """() => {
+                window.film = { width: 1920, height: 1080, duration: 12,
+                                frame: t => window.scene.seek(t) };
+            }"""
+        )
+        for t in (0, 3.3, 11.9):
+            page.evaluate("t => window.film.frame(t)", t)
+            self.assertEqual(page.evaluate("() => document.querySelectorAll('#stage svg').length"), 1)
+        page.close()
+
+    # ------------------------------------------------------------------ 异常输入
+    def test_hostile_input_never_throws(self):
+        page = _load_scene_page(self._browser)
+        cases = [
+            ([], []),
+            (["只有一句"], []),
+            (["一句", "两句"], [0, -3]),
+            (["一句", "两句"], [None, "abc"]),
+            ([None, 42], [2, 2]),
+            (["<script>alert(1)</script>"], [2]),
+        ]
+        for lines, durations in cases:
+            _mount(page, lines, durations)
+            for t in (0, 1.5, -4, 1e9, float("nan")):
+                page.evaluate("t => window.scene.seek(t)", t)
+                self.assertEqual(page.evaluate("() => document.querySelectorAll('#stage script').length"), 0)
+                self.assertEqual(page.evaluate("() => document.querySelectorAll('#stage text').length"), 0)
+        # 越界时间戳被夹到片尾，不产生新镜头
+        _mount(page)
+        total = sum(DURATIONS)
+        tail = _seek_html(page, 1e9)
+        self.assertEqual(tail, _seek_html(page, total))
+        self.assertEqual(page.evaluate("() => document.querySelector('#stage svg').getAttribute('data-shot-index')"),
+                         str(len(LINES) - 1))
+        page.close()
+
+    # ------------------------------------------------------------------ 交接抽帧
+    def test_sample_frame_is_written(self):
+        page = _load_scene_page(self._browser)
+        _mount(page)
+        page.evaluate("t => window.scene.seek(t)", 1.8)
+        png = page.screenshot(type="png")
+        image = Image.open(BytesIO(png)).convert("RGB")
+        small = image.resize((960, 540), Image.LANCZOS)
+        buf = BytesIO()
+        small.save(buf, format="JPEG", quality=88)
+        self.assertGreater(buf.tell(), 4096)
+        with Image.open(buf) as reopened:
+            self.assertEqual(reopened.size, (960, 540))
+        page.close()
+
+    def test_production_caption_follows_seek_as_text(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        lines = ["该有人核对", "我来核对", "<script>xx</script>", "鞋带又散了"]
+        page.evaluate("""lines => {
+            window.scene = mountDoorScene(document.getElementById('stage'),
+                lines, [4, 4, 4, 4], true);
+        }""", lines)
+        for i in (3, 1, 2, 0, 3):
+            _seek_html(page, i*4+1)
+            self.assertEqual(page.locator('[data-layer="caption"]').text_content(), lines[i])
+            self.assertEqual(page.locator('#stage script').count(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

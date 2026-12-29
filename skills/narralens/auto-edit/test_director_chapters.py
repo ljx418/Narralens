@@ -126,3 +126,26 @@ class Chapters(unittest.TestCase):
         self.edit('采用R1为分镜')
         self.doc['dialog'][1]=dict(engine=dict(model='local',grounding=dict(fallback=True)),plan=self.doc['plan'])
         with self.assertRaisesRegex(ValueError,'stale'):self.edit('追加R2为下一章')
+
+    def test_multiline_as_one_revision(self):
+        self.edit('采用R1为分镜')
+        self.edit('追加R2为下一章')
+        before=self.doc['plan']
+        self.edit('第2句改为提议\n第7句改成承诺')
+        self.assertEqual([r['label'] for r in self.doc['plan']],['起','提议','转','合','举例','质疑','承诺','余味'])
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],before)
+        sd.change(self.doc,'redo')
+        self.assertEqual(self.doc['plan'][6]['label'],'承诺')
+
+    def test_multiline_error_preserves_plan(self):
+        self.edit('采用R1为分镜')
+        for row in self.doc['plan']:row['speech']='token'
+        with patch('narration_local.prepare') as voice:
+            for tail in ['第5句改为越界','第1句改为重复','确认导出']:
+                with self.assertRaises(ValueError):self.edit('第1句改为调查\n'+tail)
+                self.assertEqual(self.doc['plan'][0]['label'],'起')
+                self.assertNotIn('pending',self.doc)
+            voice.assert_not_called()
+            self.edit('第1句改为调查\n第3句改为转')
+            self.assertEqual(len(voice.call_args.args[1]),1)
