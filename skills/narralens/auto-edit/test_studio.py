@@ -33,6 +33,37 @@ class Studio(unittest.TestCase):
                              {'Origin':self.origin,'Content-Type':'application/json'})) as r:
             return json.load(r)
 
+    def test_review_pick_preserves_personal_last(self):
+        route = self.root/'创作验收'/'本机27B'
+        route.mkdir(parents=True)
+        project=studio.ws.create(self.home,'测试工程',route)
+        key=studio.fc.read(project/'identity.json')['id']
+        studio.fc.write(project/'project.json',dict(id=key,title='测试工程',mode='knowledge',plan=[],dialog=[],brief='',comments=[]))
+        studio.fc.write(self.home/'recent.json',dict(last='personal'))
+        with patch.object(studio,'HERE',self.root/'skills/narralens/auto-edit'):
+            self.assertEqual(studio.action('pick',dict(id=key))['reviewRoute'],'本机27B')
+            self.assertEqual(studio.fc.read(self.home/'recent.json')['last'],'personal')
+            self.assertIsNone(studio.review_route(self.root/'本机27B/测试工程/.narralens'))
+
+    def test_review_requires_matching_receipt_and_visible_media(self):
+        q=self.root/'.narralens'
+        export=self.root/studio.sources.EXPORT
+        export.mkdir()
+        rev='a'*10
+        src='idea-12345678/work/cut-1234567890'
+        (q/src).mkdir(parents=True)
+        v=dict(source=src,revision=rev,sha='b'*64,path=studio.sources.EXPORT+'/'+rev+'.mp4',cover=studio.sources.EXPORT+'/'+rev+'.jpg')
+        data=dict(versions=[v],revision=rev,plan=[{}])
+        for key in ('path','cover'):(self.root/v[key]).write_bytes(b'sample')
+        receipt=dict(revision=rev,frames=5400,unique=1,sha=v['sha'],probe=dict(streams=[dict(codec_name='aac')]))
+        for bad in (dict(frames=360),dict(sha='c'*64),dict(probe=dict(streams=[]))):
+            studio.fc.write(q/src/'main-review.json',dict(receipt,**bad))
+            self.assertFalse(studio.has_review(q,data))
+        studio.fc.write(q/src/'main-review.json',receipt)
+        self.assertTrue(studio.has_review(q,data))
+        (self.root/v['path']).unlink()
+        self.assertFalse(studio.has_review(q,data))
+
     def test_reopen_while_importing(self):
         ready=threading.Event()
         release=threading.Event()

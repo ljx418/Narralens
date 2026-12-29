@@ -120,8 +120,37 @@ def _lock(lock):
     except BlockingIOError:raise ValueError('busy') from None
 
 
+def review_route(p):
+    # Only already registered workspaces in the acceptance tree qualify.
+    if p.name=='.narralens' and p.parents[2]==HERE.parents[2]/'创作验收':
+        route=p.parents[1].name
+        if route in ('Codex','云端','本机27B'):return route
+    return None
+
+
+def has_review(p,data):
+    # An index hint only. Playback/export still use the original validation path.
+    try:
+        v=data['versions'][-1]
+        rev=data['revision']
+        if v['revision']!=rev or not re.fullmatch('[a-f0-9]{10}',rev):return False
+        if not re.fullmatch(r'(idea|source)-[a-f0-9]+/(work/)?cut-[a-f0-9]+',v['source']):return False
+        for key,ext in [('path','.mp4'),('cover','.jpg')]:
+            name=sources.EXPORT+'/'+rev+ext
+            if v[key]!=name or not sources.relative(p.parent,name).is_file():return False
+        report=fc.read(sources.relative(p,v['source']+'/main-review.json'))
+        return (report['revision']==rev and report['sha']==v['sha']
+                and report['frames']==5400 and report['unique']==len(data['plan'])
+                and any(x.get('codec_type')=='audio' or x.get('codec_name')=='aac'
+                        for x in report['probe']['streams']))
+    except (OSError,ValueError,TypeError,IndexError,KeyError,AttributeError):
+        return False
+
+
 def info(p):
     data = fc.read(p/'project.json')
+    data['reviewRoute']=review_route(p)
+    data['reviewReady']=bool(data['reviewRoute'] and has_review(p,data))
     if p.name=='.narralens':
 
         data.setdefault("pending",None)
@@ -289,7 +318,7 @@ def action(name,x):
     if name=='pick':
         if data.get('progressive'):
             progressive.worker(p,data)
-        fc.write(HOME/'recent.json',dict(last=data['id']))
+        if not review_route(p):fc.write(HOME/'recent.json',dict(last=data['id']))
     elif name=='brief':
         if data.get('brief')!=x['brief']:data.pop('pending',None)
         data['brief']=str(x['brief'])
@@ -381,7 +410,7 @@ def desk(action_name,x):
             if not (p/'project.json').exists():
                 fc.write(p/'project.json',dict(id=key,title=identity['title'],brief=x.get('brief',''),mode=mode,
                                                 comments=[],dialog=[],position=0,plan=[],revision=''))
-            fc.write(HOME/'recent.json',dict(last=key))
+            if not review_route(p):fc.write(HOME/'recent.json',dict(last=key))
         else:
             key=x['id']
             if action_name=='remove':

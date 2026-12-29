@@ -412,6 +412,12 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           </button>
         </div>
       </section>
+      <details id="reviewShelf" hidden>
+        <summary class="section-title" style="cursor:pointer">创作验收 · 工程候选 <span id="reviewCount"></span></summary>
+        <p class="files-tip">打开后可逐轮回放。模拟决定仅保存在对应工程中。</p>
+        <div id="reviewList"></div>
+        <details hidden><summary>制作中或待核验</summary><div id="reviewDrafts"></div></details>
+      </details>
       <section aria-labelledby="secList">
         <h2 class="section-title" id="secList"><span class="num">02</span>全部作品</h2>
         <div id="projectList"></div>
@@ -1250,12 +1256,29 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   function renderList() {
     clear(els.projectList);
-    els.listEmpty.hidden = state.projects.length > 0;
+    const shelf=document.getElementById('reviewShelf');
+    const reviews=document.getElementById('reviewList');
+    const drafts=document.getElementById('reviewDrafts');
+    clear(drafts);
+    clear(reviews);
+    els.listEmpty.hidden = state.projects.some(p=>!p.reviewRoute);
+    let ordinary=0;
     state.projects.forEach(function (proj, i) {
+      if(proj.reviewRoute){
+        const entry=el('button','work');
+        entry.type='button';
+        entry.appendChild(el('span','work-meta',proj.reviewRoute));
+        entry.appendChild(el('span','work-title',proj.title));
+        entry.appendChild(el('span','work-tail',proj.reviewReady?'查看版本':'未交付'));
+        entry.onclick=()=>openProject(proj.id);
+        if(proj.reviewReady) reviews.appendChild(entry);
+        else drafts.appendChild(entry);
+        return;
+      }
       var item = el('button', 'work');
       item.type = 'button';
       item.setAttribute('aria-label', ['打开作品 ' + proj.title, distinguish(proj)].filter(Boolean).join(' · '));
-      item.appendChild(el('span', 'work-num', pad2(i + 1)));
+      item.appendChild(el('span', 'work-num', pad2(++ordinary)));
       var main = el('span', 'work-main');
       main.appendChild(el('span', 'work-title', proj.title));
       main.appendChild(el('span', 'work-meta', metaLine(proj)));
@@ -1270,6 +1293,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         els.projectList.appendChild(remove);
       }
     });
+    drafts.parentElement.hidden=!drafts.childElementCount;
+    shelf.hidden=!(reviews.childElementCount||drafts.childElementCount);
+    document.getElementById('reviewCount').textContent=String(reviews.childElementCount);
   }
 
   function renderHome() {
@@ -1316,12 +1342,12 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       } else {
         absorb(data);
       }
-      if (findProject(id)) { state.last = id; }
+      if (findProject(id) && !proj.reviewRoute) { state.last = id; }
       renderHome();
       if (currentId === id) { renderProject(); }
     }, function () {
       if (currentId !== id || openEpoch !== snapshotEpoch) return;
-      state.last = id;
+      if (!proj.reviewRoute) state.last = id;
       renderHome();
       toast('已打开，进度没能同步');
     });
@@ -2010,7 +2036,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         return;
       }
       applyProject(p);
-      state.last = p.id;
+      if (!p.reviewRoute) state.last = p.id;
       renderHome();
       openProject(p.id, sheetKind === 'idea' ? 'brief' : 'review');
     }, function (err) {
