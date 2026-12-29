@@ -51,6 +51,16 @@ class Chapters(unittest.TestCase):
         sd.change(self.doc,'undo')
         self.assertEqual(self.doc['plan'],original)
 
+    def test_dispatch_is_an_independent_revision(self):
+        self.edit('采用R1为分镜')
+        self.edit('第1章改用历史图解')
+        previous=self.doc['plan']
+        self.edit('第1章改用飞书问路')
+        self.assertTrue(all(r['scene']=='dispatch' and r['sceneVersion']==sd.fc.sha(
+            sd.HERE/'dispatch-scene.js') for r in self.doc['plan']))
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],previous)
+
     def test_history_restore(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')

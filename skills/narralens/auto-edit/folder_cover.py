@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door') else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -119,6 +119,29 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="125" y="218" font-size="48" fill="#ffce77">省下来的时间，归谁？</text>
 <text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
 <text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
+</svg>'''
+    if kicker=='dispatch':
+        cut=title.find('影响')
+        if cut<=0:cut=(len(title)+1)//2
+        size=min(172,1040//max(cut,len(title)-cut))
+        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" font-family="WenQuanYi Zen Hei">
+<rect width="1920" height="1080" fill="#162443"/>
+<path d="M0 880H600L810 980H1040L1530 508L1920 508" fill="none" stroke="#bd543b" stroke-width="8" stroke-dasharray="18 16"/>
+<g transform="translate(1440 588) rotate(-16)">
+<path d="M-325 -50H280V344H-325Z" fill="#081630"/>
+<path d="M-340 -72H265V320H-340Z" fill="#dfceb0"/>
+<path d="M-340 320L-36 94L265 320Z" fill="#f8ebd1"/>
+<path d="M-340 -72L-36 150L265 -72Z" fill="#fff4db"/>
+<path d="M-98 76H26V200H-98Z" fill="#cb402f"/>
+<path d="M-81 92H9V183H-81Z" stroke="#9c3227" stroke-width="9" fill="none"/>
+</g>
+<path d="M1044 379L1531 277L1692 391L1450 348Z" fill="#f1d9ab"/>
+<path d="M1531 277L1300 74L1407 315L1692 391Z" fill="#fff3d7"/>
+<path d="M1692 391L1608 321L1610 363Z" fill="#cb402f"/>
+<circle cx="1581" cy="325" r="10" fill="#162443"/>
+<text x="118" y="219" font-size="58" fill="#f59b6a">一封请示，该寄给谁？</text>
+<text x="100" y="478" fill="#fff1cf" font-weight="bold" font-size="{size}">{escape(title[:cut])}</text>
+<text x="100" y="690" fill="#fff1cf" font-weight="bold" font-size="{size}">{escape(title[cut:])}</text>
 </svg>'''
     dest=folder/('cover-'+variant)
     dest.mkdir()

@@ -59,7 +59,9 @@ try {
         $history += @{role=$expected;content=$msg.content}
     }
     if ($history.Count % 2) { throw 'history' }
-    $body = @{model=$model;stream=$true;max_tokens=1024;messages=@(
+    # M4 can exhaust a 1k completion before returning even four finished lines.
+    $limit = if ($id -ceq 'minimax') { 3072 } else { 1024 }
+    $body = @{model=$model;stream=$true;max_tokens=$limit;messages=@(
         @{role='system';content='Act as a Chinese video director. Give concrete short advice in Chinese. You cannot see media or execute actions. Never claim completion.'}
         $history
         @{role='user';content=$prompt})} | ConvertTo-Json -Compress -Depth 5

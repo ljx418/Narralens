@@ -9,6 +9,7 @@ import re
 from director_recipes import apply_command, active_constraints, used_candidate_number
 
 RULES={
+ 'dispatch':('让纸鸟追随文书路径，逐步揭示地方层级变化','比较历史制度的沿革','没有史料支撑时不标注层级'),
  'door':('让门缝的光与鞋带的动作提示选择','门口与桌前之间的生活故事','没有相应场景或隐喻时不用'),
  'keys':('以钥匙串和剪纸动作讲选择成本','夜班与取舍故事','非职场故事不使用'),
  'mail':('邮件改稿用连续编辑窗，按句揭示改动','同一封邮件的取舍','脱离邮件场景不使用'),
@@ -19,8 +20,8 @@ RULES={
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
 # 与 studio_director 的命令句一致；纸面插画是移除画法，只用于撤权复核，不提炼成配方。
-DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door'}
-STYLE_SENTENCE=re.compile(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|纸面插画)')
+DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch'}
+STYLE_SENTENCE=re.compile(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|纸面插画)')
 UNDO_SENTENCE=re.compile(r'^(?:撤销|撤回)\s*配方$')
 UNDO_KEEP=5
 MEANING=('recipes','candidates','history','candidate_seq')
