@@ -122,6 +122,11 @@
   // ---------------------------------------------------------------- 文案语义路由
   // 桌面近景两条放在最前：只要文案明说拆开或折起，就先给桌面动作，不再画机制线框。
   var ROUTES = [
+    ['later', /唐.*州.*道|宋.*路.*元.*省/],
+    ['levels', /州管郡.*郡再管县|州直接管县|郡下面有县/],
+    ['dual_track', /一边是郡.*一边是王国/],
+    ['address', /收件人|哪一朝|照抄.*两千年|照抄.*地址|写请示/],
+    ['flight', /飞.*扑|纸鸟落在|当邮路|到了汉初|秦朝的关键|秦朝究竟|送回你手|看人怎么办事/],
     ['desk_unfold', /拆开|拆封|展开|铺开|摊开|抽出|打开/],
     ['desk_fold', /折起|折好|收起|合上|叠好|封好|装回|揣进/],
     ['sui_abolish_commandery', /废郡|撤郡|隋文帝|隋代|隋朝|开皇/],
@@ -129,7 +134,7 @@
     ['kingdom_has_counties', /封国|王国|诸侯|国内有县|王国内|封地/],
     ['dual_track', /郡国并行|并行|并存|两套|双轨/],
     ['zhou_from_inspection', /监察|巡查|刺史|州|行政|实权|层级/],
-    ['county_names_endure', /县名|县制|基层|延续|至今|名字|不变/],
+    ['county_names_endure', /县名|县制(?!推向)|基层|延续|至今|名字|不变/],
     ['commandery_rollout', /郡县|推广|废分封|统属|收归|中枢|中央|任命/],
   ];
 
@@ -274,6 +279,66 @@
 
   // ---------------------------------------------------------------- 10 个镜头
   var MOTIFS = {
+    address: function(st,g,u,c){
+      deskSurface(st);
+      var t=ease(u);
+      var close=/收件人/.test(c.text);
+      var note=group(g,'translate('+(close?1120:960)+' 440) rotate('+(-4+4*t)+') scale('+(close?1.25:1)+')');
+      sheet(note,0,0,1340,580,0);
+      var word=pick(c.text,['收件人','落款','地址','哪一朝','请示','两千年','秦朝']);
+      label(note,-416,24,word,82,PALETTE.ink);
+      stroke(note,-196,42,502,42,PALETTE.ink,5);
+      if(/哪一朝|两千年|地址/.test(c.text)){
+        label(note,134,6,'？',170,PALETTE.cinnabar);
+      }else{
+        var pen=group(note,'translate('+(-200+t*510)+' 33) rotate(34)');
+        rect(pen,-16,-263,32,202,PALETTE.indigo);
+        poly(pen,[[0,0],[-16,-62],[16,-62]],PALETTE.ink);
+      }
+      seal(note,490,175,.92,6);
+    },
+    flight: function(st,g,u,c){
+      var t=ease(u);
+      carve(st,104,ART_BOTTOM,38,.12);
+      circle(st,1370,362,218,PALETTE.cinnabar);
+      for(var k=0;k<3;k++){
+        var h=830-k*65;
+        var x=250+k*486-120*t;
+        poly(st,[[x-410,850],[x,h-190],[x+450,850]],k===1?PALETTE.indigoLight:PALETTE.indigoPrint);
+      }
+      var a=pick(c.text,['汉初','秦朝','郡']);
+      label(g,282,255,a,102,PALETTE.rice);
+      var back=/送回|扑了个空/.test(c.text);
+      var route=back?group(g,'translate(1920 0) scale(-1 1)'):g;
+      bird(route,460+880*t,451-134*Math.sin(t*Math.PI),1.65,-9,Math.sin(13*u));
+    },
+    levels: function(st,g,u,c){
+      var t=ease(u);
+      paperGround(st,148,104,1624,712);
+      var names=c.text.match(/[州郡县]/g).filter((s,i,a)=>a.indexOf(s)===i);
+      names.forEach(function(name,i){
+        var x=443+457*i,y=242+204*i;
+        if(i)stroke(st,x-457,y-151,x,y-48,PALETTE.cinnabar,7);
+        rung(g,x,y,307,96,PALETTE.indigoPrint);
+        label(g,x,y+28,name,76,PALETTE.rice);
+      });
+      bird(g,699+457*t*(names.length-1),214+204*t*(names.length-1),.91,26,Math.sin(10*u));
+    },
+    later: function(st,g,u,c){
+      var t=ease(u);
+      var rows=[['唐','道'],['宋','路'],['元','省']].filter(pair=>pair.every(s=>c.text.includes(s))).slice(0,2);
+      carve(st,80,ART_BOTTOM,34,.15);
+      rows.forEach(function(pair,i){
+        var x=960+(i-(rows.length-1)/2)*738;
+        var paper=group(g,'translate('+x+' '+(461+126*(1-t))+')');
+        sheet(paper,0,0,570,540,0);
+        label(paper,0,-114,pair[0],86,PALETTE.ink);
+        stroke(paper,-164,-59,164,-59,PALETTE.cinnabar,6);
+        label(paper,0,165,pair[1],222,PALETTE.indigoPrint);
+      });
+      bird(g,350+1050*t,205,1,-9,Math.sin(10*u));
+    },
+
     // 默认：请示折好、盖上朱砂纸封，纸鸟沿折痕起飞
     seal_and_fold: function (st, g, u, c) {
       carve(st, 70, ART_BOTTOM, 34, 0.14);
@@ -349,7 +414,7 @@
       tab(g, 1400, 690, 1.0);
       dashes(g, 1480, 690, 1690, 690, PALETTE.indigo, 5, 16);
       dots(g, 1722, 690, PALETTE.indigo);
-      label(g, 410, 262, pick(c.text, ['中枢', '中央']), 44, PALETTE.rice);
+      label(g, 410, 262, pick(c.text, ['中枢', '中央'].concat(/郡县关系|推向全国/.test(c.text)?['郡']:[])), 44, PALETTE.rice);
       label(g, 1240, 790, pick(c.text, ['县']), 44, PALETTE.ink);
       var at = along(pts, ease(u));
       bird(g, at.x, at.y, 0.9, at.rot, Math.sin(u * 6.283));

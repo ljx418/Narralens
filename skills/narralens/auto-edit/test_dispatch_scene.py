@@ -164,6 +164,17 @@ class DispatchSceneTests(unittest.TestCase):
             self.assertEqual(page.evaluate("t => mountDispatchScene.classifyLine(t)", bad), "seal_and_fold")
         page.close()
 
+    def test_route_changes_with_office_and_period(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        lines = ["一度是州管郡，郡再管县", "这回州直接管县", "宋代有路，元代又有了省", "收件人先空着"]
+        _mount(page, lines, [4]*4)
+        for i, words in enumerate([["州","郡","县"],["州","县"],["宋","路","元","省"],["收件人"]]):
+            a = _seek_html(page, i*4+2)
+            self.assertEqual(_art_labels(page), words)
+            _seek_html(page, 0)
+            self.assertEqual(a, _seek_html(page, i*4+2))
+
     def test_desk_shots_take_priority_over_wireframes(self):
         page = _load_scene_page(self._browser)
         for text in ["把请示拆开看看。", "把封条拆封。", "把文书摊开。", "抽出这一页。"]:
