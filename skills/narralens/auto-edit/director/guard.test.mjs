@@ -128,7 +128,8 @@ for(const bad of ['','   ',null,undefined,42,{},[],['续写旁白']]){
   assert.match(narration,/2 至 5 行/)
   assert.match(narration,/不超过30字/)
   assert.match(narration,/承接/)
-  assert.match(narration,/写未知/)
+  assert.doesNotMatch(narration+NARRATION_PROMPT,/写未知/)
+  assert.match(narration,/保留影响结论的不确定性/)
   assert.match(narration,/不得断言/)
   assert.match(narration,/不得声称看过画面或已执行操作/)
   assert.ok(!narration.includes('三句有递进关系'),narration)
@@ -172,7 +173,7 @@ assert.equal(auditAnswer('一\n二\n三\n四\n五\n六',evidence,{narration:true
   assert.match(shape,/2 至 5 行/)
   assert.match(shape,/不超过30字/)
   assert.match(shape,/承接/)
-  assert.match(shape,/写未知/)
+  assert.match(shape,/保留影响结论的不确定性/)
   assert.ok(!shape.includes('如果…则…'),shape)
   assert.ok(!shape.includes('80字以内'),shape)
   const mixed=auditAnswer('保留前5秒。\n'+'字'.repeat(31),evidence,{narration:true})
@@ -212,3 +213,15 @@ assert.equal(auditAnswer('一\n二\n三\n四\n五\n六',evidence,{narration:true
 }
 
 console.log('guard.test.mjs: narration checks passed')
+
+const pop='华为约21.3万人，另一家约8.9万人'
+assert.equal(auditAnswer('二十一万三千人',pop).ok,true)
+assert.equal(auditAnswer('八万九千人',pop).ok,true)
+assert.equal(auditAnswer('三千人',pop).ok,false)
+assert.equal(auditAnswer('二十一万三千人','三千人').ok,false)
+assert.equal(auditAnswer('二十一万三千人','').ok,false)
+assert.equal(auditAnswer('二十一万三千人','21.3万个').ok,false)
+
+assert.equal(auditAnswer('二十一万三千人','约21.3万员工').ok,true)
+assert.equal(auditAnswer('二十一万三千人','约21.3万名员工').ok,true)
+assert.equal(auditAnswer('二十一万三千人','约21.3万次').ok,false)

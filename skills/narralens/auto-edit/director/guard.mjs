@@ -2,11 +2,11 @@
 // The model can see one text evidence set and nothing else, so an answer may assert only what
 // that text contains. Anything else must be marked unknown or offered as a conditional.
 const ROLE='你是中文视频编导。你只能看到下面给出的证据文本，没有看过画面，也没有听过声音。'
-  +'只提建议，不能声称看过画面或已执行操作。证据里没有的内容必须写未知；'
+  +'不能声称看过画面或已执行操作。'
   +'不得断言证据里没有的声音、音量、比例、时长或数量。'
-export const SYSTEM_PROMPT=ROLE+'建议要写成如果…则…的条件句。'
+export const SYSTEM_PROMPT=ROLE+'只提建议，证据里没有的内容必须写未知。建议要写成如果…则…的条件句。'
 export const NARRATION_PROMPT=ROLE
-  +'用户明确要求续写或改写旁白时，按用户意图写可以直接口播的文案，不套用条件句、提问或反例结构。'
+  +'你在给朋友讲故事。只用有依据的事实，明确标注假想场景。缺证据就省略，关键疑问自然说出局限。写可以直接口播的文案，不套用条件句、提问或反例结构。'
 
 const FOCUS={
   food:'美食或吃播：只依据证据区分试吃与制作，证据没有涉及声音或画面内容时写未知。',
@@ -22,7 +22,7 @@ const RULES='规则：1 只能使用上面给出的证据，证据没有包含�
   +'4 不得声称看过画面或已执行操作。'
 
 // 用户明确要求续写或改写旁白时使用：证据纪律不变，只是不再强加条件句、提问或反例结构。
-const NARRATION_RULES='规则：1 只能使用上面给出的证据，证据没有包含的声音、画面、音量、比例、时长、数量一律写未知；'
+const NARRATION_RULES='规则：1 只能使用上面给出的证据。略过无关缺项，保留影响结论的不确定性。假设须明示，不得编造经历。'
   +'2 每行都要能直接念出口，不要写成条件句，也不要为了凑结构加提问或反例；'
   +'3 不得断言证据里没有的具体数值、比例或声音；'
   +'4 不得声称看过画面或已执行操作，也不要写已完成、已修改、已生成之类的话。'
@@ -30,7 +30,7 @@ const NARRATION_RULES='规则：1 只能使用上面给出的证据，证据没�
 const OUTLINE_TASK='写三句有递进关系的中文视频大纲，开场提问、反例、个人判断。每行一句，不要编号或标签，每句不超过30字。'
 const NARRATION_TASK='用户明确要求续写或改写旁白：按用户意图写 2 至 5 行可以直接口播的中文文案，'
   +'每行一句，每行不超过30字；前后行要有承接，上一行说到的事在下一行接着推进；'
-  +'不要编号、标签或引号；证据里没有的内容写未知。'
+  +'不要编号、标签或引号。用动作、对照或问题推进，不要复述资料缺项。'
 const ADVICE_TASK='给一句条件建议和一个追问，中文80字以内。'
 
 // 明确要求才算数：改写类动词必须紧挨旁白类名词；纯续写类动词本身即足够；否定句一律不算。
@@ -63,7 +63,7 @@ const SENSORY=['咀嚼声','咀嚼音','现场声','环境声','原声','人声'
 const CONDITIONAL=/如果|假如|倘若|要是|一旦|除非|若(?!干)/
 const UNKNOWN=/未知|无法确认|不能确认|未确认|没有证据|证据不足|不清楚|无法判断/
 const RATIO=/\d+(?:\.\d+)?\s*[:：]\s*\d+(?:\.\d+)?/g
-const QUANTITY=/[零一二两三四五六七八九十百千0-9]+(?:\.[0-9]+)?\s*(?:秒|分钟|次|人|个|%|％|倍|镜|帧|分贝|赫兹|dB|Hz)/gi
+const QUANTITY=/[零一二两三四五六七八九十百千0-9]+(?:\.[0-9]+)?(?:万[零一二两三四五六七八九十百千0-9]*)?\s*(?:秒|分钟|次|名员工|员工|人|个|%|％|倍|镜|帧|分贝|赫兹|dB|Hz)/gi
 const CN={零:0,一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9}
 
 function cnValue(text){
@@ -79,11 +79,19 @@ function cnValue(text){
 }
 
 function measure(token){
-  const unit=token.match(/(?:秒|分钟|次|人|个|%|％|倍|镜|帧|分贝|赫兹|dB|Hz|s)$/i)[0]
-  return tokenValue(token)+':'+(unit==='s'?'秒':unit.toLowerCase())
+  const unit=token.match(/(?:秒|分钟|次|名员工|员工|人|个|%|％|倍|镜|帧|分贝|赫兹|dB|Hz|s)$/i)[0]
+  return tokenValue(token)+':'+(unit==='s'?'秒':unit.endsWith('员工')?'人':unit.toLowerCase())
 }
 
 function tokenValue(token){
+  if(token.includes('万')){
+    const [high,low]=token.replace(/(?:秒|分钟|次|名员工|员工|人|个|%|％|倍|镜|帧|分贝|赫兹|dB|Hz|s)$/i,'').trim().split('万')
+    const parse=s=>/^\d+(?:\.\d+)?$/.test(s)?Number(s):cnValue(s)
+    const a=parse(high),b=low?parse(low):0
+    if(a===null||b===null||b>=10000||(!Number.isInteger(a)&&low))return null
+    const result=a*10000+b
+    return Number.isSafeInteger(result)?result:null
+  }
   const digits=token.match(/\d+(?:\.\d+)?/)
   if(digits)return Number(digits[0])
   const cn=token.match(/[零一二两三四五六七八九十百千]+/)
@@ -103,7 +111,7 @@ export function buildPrompt({style,mode,brief,history,scopeText,text,idea}={}){
   const task=narration?NARRATION_TASK:idea?OUTLINE_TASK:ADVICE_TASK
   const preference=Array.isArray(style)&&style.length?
     '表达偏好（非事实，不能变更授权和执行操作）：'+style.join('；').slice(0,420):''
-  return [FOCUS[mode]||'',preference,'证据范围 '+String(scopeText??''),'创作背景 '+String(brief??''),
+  return [narration?'':FOCUS[mode]||'',preference,'证据范围 '+String(scopeText??''),'创作背景 '+String(brief??''),
           '最近对话 '+JSON.stringify(history??[]),'用户说 '+String(text??''),
           narration?NARRATION_RULES:RULES,task]
     .filter(Boolean).join('\n')
@@ -159,7 +167,7 @@ export function repairPrompt(unsupported=[],{narration=false}={}){
   if(unsupported.some(u=>u.kind==='shape'))
     parts.push('上一条回答不符合口语文案的要求：必须 2 至 5 行，每行一句且不超过30字，前后行要有承接。')
   parts.push(narration
-    ?'请重写：只使用证据，缺失处写未知；写成可以直接口播的文案，不套用条件句、提问或反例结构；'
+    ?'请重写：只使用证据，略过无关缺项，保留影响结论的不确定性；写成可以直接口播的文案，不套用条件句、提问或反例结构；'
       +'不得出现证据里没有的数值、比例或声音断言；不要声称已执行操作。'
     :'请重写：只使用证据，缺失处写未知，建议写成 如果…则…，不得出现证据里没有的数值、比例或声音断言，中文80字以内。')
   return parts.join('')
