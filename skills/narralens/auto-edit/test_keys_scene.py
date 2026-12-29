@@ -54,3 +54,22 @@ class Keys(unittest.TestCase):
                 director.check_scene_sources(dict(brief=text,plan=[shot]))
         with self.assertRaises(ValueError):
             director.check_scene_sources(dict(brief=source,plan=[dict(shot,label='增加四成')]))
+
+    def test_duration_reveal_depends_on_chapter(self):
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(args=['--no-sandbox'])
+            page=browser.new_page(offline=True,viewport={'width':1920,'height':1080})
+            page.set_content('<div id="art"></div>')
+            page.add_script_tag(path=str(Path(__file__).with_name('keys-scene.js')))
+            def sample(lines,t):
+                return page.evaluate("""([lines,t])=>{
+                    mountKeysScene(document.getElementById('art'),lines,lines.map(()=>4)).seek(t)
+                    return document.getElementById('art').textContent
+                }""",[lines,t])
+            lines=['假设以前，改一篇得半小时','现在只要二十分钟，却一口气来了三篇','忙了多久？','整整一小时。可他回家坐过了站']
+            self.assertNotIn('60 分钟',sample(lines,9))
+            self.assertIn('合计 60 分钟',sample(lines,11))
+            self.assertEqual(sample(lines,11).count('20 分钟'),3)
+            self.assertNotIn('60 分钟',sample(['忙了多久？'],3))
+            self.assertNotIn('60 分钟',sample(['整整一小时。可他回家坐过了站'],3))
+            browser.close()

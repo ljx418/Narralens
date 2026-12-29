@@ -83,16 +83,29 @@ window.mountKeysScene = function (root, lines, durations) {
     }else if(has(/半小时|二十分钟|一小时|多久|问他|小说/)&&!has(/同样/)){
       bg=gold
       if(has(/坐过|小说/)){
-        art=bar(0,220,1920,610,night)+city(u*5)+sprite(842,549,0,1.05,editor(false,9*s))+
+        art=bar(0,189,1920,710,night)+city(u*5)+sprite(842,549,0,1.05,editor(false,9*s))+
           sprite(1008,732,9,1.2,sheet('下一章',red))
         if(has(/小说/))art=bar(0,189,1920,720,ink)+sprite(911,662,-8+4*b,2.18,sheet('下一章',gold))+
           label(961,302,'还想再读一页……',cream,56)
-        else for(let i=0;i<5;i++)art+=bar(i*625-600*u,212,38,675,cream)
-      }else{
-        const n=has(/以前/)?1:3
-        for(let i=0;i<n;i++)art+=sprite(565+400*i,504+52*s*(1-i/3),-5+i*4,1.05,sheet(n===1?'30 分钟':'20 分钟'))
-        art+=label(978,784,n===1?'一篇':has(/多久/)?'合起来 ？':'三篇',ink,68)
-      }
+        else {
+          for(let i=0;i<5;i++)art+=bar(i*625-600*u,189,38,710,cream)
+          if(has(/整整一小时/ )&&lines.some(t=>/二十分钟.*三篇/.test(t)))art+=sprite(1400-80*b,362,-3,1.28,sheet('共 60 分钟',mint))
+        }
+      }else if(lines.some(t=>/以前.*一篇.*半小时/.test(t))&&lines.some(t=>/二十分钟.*三篇/.test(t))){
+        // Same scale for both shifts. Keep the arithmetic reveal ahead of the train cut.
+        tag='编辑部夜话   /   假设场景'
+        const first=has(/以前/),quiz=has(/多久/)
+        const strip=(x,y,w,c,copy)=>bar(x,y,w,105,ink)+bar(x-6,y-7,w,105,c)+label(x+w/2,y+63,copy,ink,48)
+        art=label(220,380,'以前',ink,52)+strip(368,310,600,cream,'一篇  ·  30 分钟')
+        if(!first){
+          art+=label(220,589,'现在',ink,52)
+          for(let i=0;i<3;i++){
+            const slide=quiz?1:ease((u-i*.19)*4)
+            art+=sprite(368+400*i,519+450*(1-slide),0,1,strip(0,0,400,mint,'20 分钟'))
+          }
+          if(quiz)art+=bar(368,671,1200*a,6,ink)+label(968,790,b>.5?'合计 60 分钟':'合起来 ？',ink,71)
+        }
+      }else art=sprite(960,520,-4,1.75,sheet('用时 ？'))
     }else {
       art=city(u)
       const leave=has(/背着包|省下的时间|又响|全关|合上/)
