@@ -19,6 +19,7 @@ RULES={
  'time':('时间线改用时间账画法，逐段标出先后与时长','需要交代先后顺序与跨度','没有时间依据的段落不使用'),
  'history':('背景交代改用历史图解，按来龙去脉展开','需要讲清前因后果','不替代正文里已有的证据'),
  'review':('观点评述改用评论插画，给出评价与依据','需要给出判断和理由','纯事实陈述不使用'),
+ 'field_peak':('仅保护指定镜头的现场声峰值','原声获准且有过载风险时','不解除静音，不自动增益，不改变画面'),
  'voice':('观点分镜采用本机普通话旁白','文稿核实后才配音','不得朗读未核实的私人手记'),
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
@@ -81,6 +82,12 @@ def adopted(doc):
             number=int(style.group(1))
             kind=DRAWINGS.get(style.group(2))
             if kind and not (_drawn(rows,number,kind) and _drawn(current,number,kind)):kind=None
+        elif (peak:=re.fullmatch(r'第([1-9][0-9]?)镜原声限峰',text.strip().rstrip('。！'))):
+            pos=int(peak[1])-1
+            if (doc.get('audio') is True and doc.get('mode')!='knowledge'
+                    and pos<min(len(rows),len(current)) and rows[pos]==current[pos]
+                    and current[pos].get('limitPeak') is True and current[pos].get('mute') is False):
+                kind='field_peak'
         elif text=='加入本机旁白' and _voiced(rows) and _voiced(current):kind='voice'
         elif text=='去掉纸页拟音' and _quiet(rows) and _quiet(current):kind='quiet'
         if kind:

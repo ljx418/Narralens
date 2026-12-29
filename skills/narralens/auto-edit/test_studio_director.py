@@ -38,6 +38,34 @@ class Director(unittest.TestCase):
         self.assertTrue(result['pending'])
         self.assertFalse(result['plan'])
 
+    def test_local_peak_recipe_does_not_carry_sound_permission(self):
+        import recipe_session
+        p=self.a/'.narralens'
+        d=fc.read(p/'project.json')
+        row=dict(s.director.references(p,d)[0],mute=False)
+        d.update(plan=[row,dict(row,start=0.2)],revision='abcdefabcd',audio=True)
+        def send(text):
+            return s.director.propose(p,d,dict(text=text))
+        send('第1镜原声限峰。')
+        self.assertFalse(recipe_session.adopted(d))
+        s.director.confirm(p,d,d['pending'],'apply')
+        self.assertEqual(recipe_session.adopted(d)[0]['method'],'field_peak')
+        send('把已采用的决定提炼成配方')
+        send('确认安装 c1')
+        self.assertIn('第1镜原声限峰',send('取出声音处理 r1')['message'])
+        cmd='第2镜试用配方 r1'
+        d['audio']=False
+        with self.assertRaisesRegex(ValueError,'excluded'):send(cmd)
+        d['audio']=True
+        send(cmd)
+        self.assertNotIn('limitPeak',d['plan'][1])
+        self.assertTrue(d['pending']['plan'][1]['limitPeak'])
+        self.assertEqual(d['dialog'][-1]['user'],cmd)
+        s.director.confirm(p,d,d['pending'],'discard')
+        send('禁用 r1')
+        send(cmd)
+        self.assertNotIn('pending',d)
+
     def test_peak_protection_requires_permission_and_preview(self):
         p=self.a/'.narralens'
         d=fc.read(p/'project.json')

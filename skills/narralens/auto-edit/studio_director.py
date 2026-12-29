@@ -471,6 +471,22 @@ def propose(p,d,x):
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
     import recipe_session
+    trial=re.fullmatch(r'取出声音处理 (r[1-9][0-9]{0,3})|第([1-9][0-9]?)镜试用配方 (r[1-9][0-9]{0,3})',text)
+    if trial:
+        rid=trial[1] or trial[3]
+        book=d.get('recipeBook')
+        recipes=book.get('recipes') if isinstance(book,dict) else None
+        item=recipes.get(rid) if isinstance(recipes,dict) else None
+        if not (isinstance(item,dict) and d.get('mode')!='knowledge' and d.get('id')
+                and book.get('project')==d['id'] and item.get('scope')=='work'
+                and item.get('id')==rid and item.get('status')=='active' and item.get('method')=='field_peak'):
+            return dict(message='需要本作品已启用的原声限峰配方。')
+        if trial[1]:
+            reply='在目标作品中核实原声用途后输入「第1镜原声限峰」，按需换镜号。先看差异再采用。'
+            d.setdefault('dialog',[]).append(dict(user=text,answer=reply,refs=[],engine='local-command'))
+            return dict(message=reply)
+        # Only reuse the built-in operation. Keep the actual utterance for replay.
+        text=f'第{trial[2]}镜原声限峰'
     drawing,response=drawing_request(d,text)
     if response:return response
     response=None if drawing else recipe_session.handle(d,text)
@@ -648,7 +664,7 @@ def propose(p,d,x):
             else:row['limitPeak']=True
             save_plan(work,plan)
             note='仅调整这一镜的原声峰值保护，不改画面和时间。'
-            work.setdefault('dialog',[]).append(dict(user=text,answer=note,refs=[],engine='local-command'))
+            work.setdefault('dialog',[]).append(dict(user=x['text'],answer=note,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=note))
         append=re.fullmatch(r'追加\s*('+_SPANS+r')',text)
         replace=re.fullmatch(r'(?:把)?第([一二三四五六七八九]|[1-9][0-9]?)镜替换(?:为|成)\s*('+_SPANS+r')',text)
