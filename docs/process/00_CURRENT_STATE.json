@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "先完成 27B 观点整片与 MiniMax 历史，再核实实拍授权与多模态能力。DeepSeek 新费用未获授权，设计复核待额度恢复。",
+  "next_gate": "核对 27B 有声输出、局改及重开，再推进 MiniMax 历史与实拍授权核查。DeepSeek 新费用未授权，设计席两组五小时额度耗尽。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 作品文件夹与对话导演台",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "完整有声工程候选 4/18，Codex 公开三题，MiniMax AI 05 版 180 秒，R56 改第七章且其余33镜与全轨不变。27B 已有短段，续稿实测中。",
+  "current_review": "完整有声工程候选 4/18，Codex 公开三题，MiniMax AI 05 版。27B AI 真实窗口 R49 已采用 11 章 41 镜 5400 帧，导出待核。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-29T17:41:57+08:00",
+  "updated_at": "2026-12-29T17:58:12+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "启动前",
-    "checked_at": "2026-12-29T17:41:57+08:00",
-    "reason": "完整有声工程候选 4/18，Codex 公开三题，MiniMax AI 05 版 180 秒，R56 改第七章且其余33镜与全轨不变。27B 已有短段，续稿实测中。",
+    "checked_at": "2026-12-29T17:58:12+08:00",
+    "reason": "完整有声工程候选 4/18，Codex 公开三题，MiniMax AI 05 版。27B AI 真实窗口 R49 已采用 11 章 41 镜 5400 帧，导出待核。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
-    "pending": "先完成 27B 观点整片与 MiniMax 历史，再核实实拍授权与多模态能力。DeepSeek 新费用未获授权，设计复核待额度恢复。",
+    "pending": "核对 27B 有声输出、局改及重开，再推进 MiniMax 历史与实拍授权核查。DeepSeek 新费用未授权，设计席两组五小时额度耗尽。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "在途",
-        "text": "MAIN 本机制作与回放"
+        "text": "MAIN 负责本机导出、核验与回放"
       },
       {
         "name": "A",
@@ -351,8 +351,8 @@
           "C06",
           "C11"
         ],
-        "state": "在途",
-        "text": "M4 口语意图及回归已交"
+        "state": "已交",
+        "text": "M4 门口余光实现已交"
       },
       {
         "name": "UX",
@@ -361,8 +361,8 @@
           "C05",
           "C12"
         ],
-        "state": "在途",
-        "text": "Antigravity 临切 Claude 仍限额，复核待补"
+        "state": "暂停",
+        "text": "Antigravity 切 Claude 后仍限额，未复核"
       },
       {
         "name": "独审",
@@ -384,11 +384,11 @@
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "先完成 27B 观点整片与 MiniMax 历史，再核实实拍授权与多模态能力。DeepSeek 新费用未获授权，设计复核待额度恢复。",
+    "goal": "核对 27B 有声输出、局改及重开，再推进 MiniMax 历史与实拍授权核查。DeepSeek 新费用未授权，设计席两组五小时额度耗尽。",
     "status": "V5 · NL-029 · 导演共创与有声首片 · 启动",
-    "review": "完整有声工程候选 4/18，Codex 公开三题，MiniMax AI 05 版 180 秒，R56 改第七章且其余33镜与全轨不变。27B 已有短段，续稿实测中。",
+    "review": "完整有声工程候选 4/18，Codex 公开三题，MiniMax AI 05 版。27B AI 真实窗口 R49 已采用 11 章 41 镜 5400 帧，导出待核。",
     "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与首片。",
-    "dispatch_note": "MAIN 本机制作与回放 · M4 口语意图及回归已交 · Antigravity 临切 Claude 仍限额，复核待补 · 独审暂停 · 集中审阅待安排"
+    "dispatch_note": "MAIN 负责本机导出、核验与回放 · M4 门口余光实现已交 · Antigravity 切 Claude 后仍限额，未复核 · 独审暂停 · 集中审阅待安排"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1286,7 +1286,7 @@
     "director": "skills/narralens/auto-edit/direct.py",
     "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与首片。",
     "verification": "五条代理保留视频流补入双声道，浏览器逐条测得信号。脱敏样例回看有声，撤权后导出静音。63 项回归通过，桌面与窄屏已复测。",
-    "pending": "先完成 27B 观点整片与 MiniMax 历史，再核实实拍授权与多模态能力。DeepSeek 新费用未获授权，设计复核待额度恢复。",
+    "pending": "核对 27B 有声输出、局改及重开，再推进 MiniMax 历史与实拍授权核查。DeepSeek 新费用未授权，设计席两组五小时额度耗尽。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
