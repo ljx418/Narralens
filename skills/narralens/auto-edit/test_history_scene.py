@@ -216,10 +216,28 @@ class HistorySceneTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_question_and_prop_hold(self):
+        page = _load_scene_page(self._browser)
+        try:
+            labels = page.evaluate("""() => {
+                const stage = document.getElementById('stage');
+                const s = window.mountHistoryScene(stage, ['桌上那枚县印。','爹，这个能不能留给我？'], [4,4]);
+                return [3,7].map(t => {
+                    s.seek(t);
+                    return [stage.querySelector('svg').dataset.shotMotif,stage.innerText || stage.textContent];
+                });
+            }""")
+            self.assertEqual([r[0] for r in labels], ['seal_closeup','open_question'])
+            self.assertIn('印信特写', labels[0][1])
+            self.assertIn('设问', labels[1][1])
+        finally:
+            page.close()
+
     def test_flood_mud_and_new_motifs_continuous_motion_and_order_invariance(self):
         page = _load_scene_page(self._browser)
         try:
             focus_cases = [
+                ("唐朝在一些边疆地区，设过羁縻州。", "jimi_hereditary"),
                 ("公案上的桌子与印信都带不走，官位不是传家宝。", "heirloom_desk"),
                 ("从此地方职位不再父子相传，而是由朝廷任免流官。", "father_son_split"),
                 ("诸侯王国内部照样设县，底下仍是县。", "kingdom_has_counties"),

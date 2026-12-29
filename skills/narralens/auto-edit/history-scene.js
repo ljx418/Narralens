@@ -1056,6 +1056,29 @@
         stage.appendChild(cg);
       }
     } else if (motif === 'jimi_hereditary') {
+      // Introduce the frontier setting before revealing the inheritance exception.
+      if (/羁縻州/.test(lineText) && !/世袭|承袭|首领/.test(lineText)) {
+        drawIllustrationTag(stage, 128, 178, '边地传令 · 演绎');
+        const route = 'M 192 629 C 342 384 547 736 919 384';
+        for (let k = 0; k < 3; k++) {
+          const y = 395 + k * 112;
+          stage.appendChild(svgEl('path', {
+            d: `M 110 ${y} L 286 ${y-94} L 350 ${y-66} L 532 ${y-160} L 700 ${y-65} L 816 ${y-110} L 1050 ${y-6} V 774 H 110 Z`,
+            fill: PALETTE.bronze, opacity: 0.08 + k*0.06
+          }));
+        }
+        const trace = svgEl('path', {d:route, fill:'none', stroke:PALETTE.cinnabar,
+          'stroke-width':5, pathLength:100, 'stroke-dasharray':(100*easeInOutCubic(clamp(u/0.84,0,1)))+' 101'});
+        stage.appendChild(trace);
+        drawGeometricStamp(stage, 192, 629, 84, {solid:true,color:PALETTE.cinnabar});
+        const tip=trace.getPointAtLength(trace.getTotalLength()*easeInOutCubic(clamp(u/0.84,0,1)));
+        stage.appendChild(svgEl('circle',{cx:tip.x,cy:tip.y,r:13,fill:PALETTE.cinnabarDark}));
+        for (const [x,y,label] of [[192,741,'朝廷'],[919,316,'羁縻州']]) {
+          stage.appendChild(svgEl('text', {x,y,'text-anchor':'middle','font-family':FONT_FAMILY,
+            'font-size':40,'font-weight':700,fill:PALETTE.ink,opacity:x===192?1:beat2},label));
+        }
+        return;
+      }
       // Ch 5: Frontier Jimi prefecture — flexible ribbon from center to autonomous outer enclave where local chieftains inherit internally!
       drawIllustrationTag(stage, 128, 178, '羁縻制度 · 演绎');
 
