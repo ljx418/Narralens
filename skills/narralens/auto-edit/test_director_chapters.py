@@ -28,6 +28,8 @@ class Chapters(unittest.TestCase):
         sd.change(self.doc,'undo')
         self.assertEqual(self.doc['plan'],original)
         sd.change(self.doc,'redo')
+        self.edit('第2章更新图解')
+        self.assertTrue(all(len(s['sceneVersion'])==64 for s in self.doc['plan'][4:]))
         self.edit('第2章改用纸面插画')
         self.assertEqual(self.doc['plan'],original)
 

@@ -293,7 +293,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return {'mail':'动态邮件 · ','time':'时间账 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -338,6 +338,16 @@ def propose(p,d,x):
     if response:return response
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
+        refresh=re.fullmatch(r'第([1-9]\d?)章更新图解',text)
+        if refresh:
+            fc.require(not stale_shots(d),'evidence')
+            group=[r for r in work['plan'] if r.get('chapter',1)==int(refresh[1])]
+            fc.require(group and all(r.get('scene') in ('mail','time') for r in group),'unknown shot')
+            for r in group:
+                r['sceneVersion']=fc.sha(HERE/(r['scene']+'-scene.js'))
+            work['revision']=secrets.token_hex(5)
+            work.setdefault('dialog',[]).append(dict(user=text,answer='使用当前图解版本，原旁白和时长保留。',refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message='更新章节图解'))
         cite=re.fullmatch(r'第([1-9]\d?)至([1-9]\d?)句引用第([1-9]\d?)条依据',text)
         if cite:
             first,last,ref=map(int,cite.groups())
@@ -367,6 +377,7 @@ def propose(p,d,x):
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
             fc.require(group and not stale_shots(d),'unknown shot')
             for row in group:
+                row.pop('sceneVersion',None)
                 if style[2]=='动态邮件':row['scene']='mail'
                 elif style[2]=='时间账':row['scene']='time'
                 else:row.pop('scene',None)
@@ -713,7 +724,10 @@ def export(p,d,x):
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
-            if row.get('scene') in ('mail','time'):shot.update(scene=row['scene'],sceneCopy=row['label'])
+            if row.get('scene') in ('mail','time'):
+                if row.get('sceneVersion'):
+                    fc.require(fc.sha(HERE/(row['scene']+'-scene.js'))==row['sceneVersion'],'stale')
+                shot.update(scene=row['scene'],sceneCopy=row['label'])
     else:
         w=relative(p,d['source'])
         grant=fc.read(plain(w/'grant.json'))
