@@ -270,10 +270,13 @@ def check(w,edit):
         require(type(s['mute']) is bool and (s['mute'] or (not r.get('mute') and g['audio'])),'protected audio')
         require(not any(first<y and first+n>x for x,y in used.get(r['sample'],[])),'duplicate interval')
         used.setdefault(r['sample'],[]).append((first,first+n))
-        p=resolve_source(w,g,root,r)
-        require([p.stat().st_size,p.stat().st_mtime_ns]==r['stamp']
-                and fingerprint(p)==r['sample'],'changed media')
-        paths[ref]=p
+        # One full digest per reference per validation. Never cache across revisions.
+        if ref not in paths:
+            p=resolve_source(w,g,root,r)
+            require(fingerprint(p)==r['sample'],'changed media')
+            paths[ref]=p
+        stat=paths[ref].stat()
+        require([stat.st_size,stat.st_mtime_ns]==r['stamp'],'changed media')
     require(all(k in paths for k,x in rows.items() if x.get('required')),'required missing')
     return rows,paths
 

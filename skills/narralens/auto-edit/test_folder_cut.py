@@ -31,6 +31,19 @@ class DirectoryTrial(unittest.TestCase):
         self.raw.write_bytes(b'changed')
         with self.assertRaises(ValueError):fc.check(self.w,self.cut)
 
+    def test_many_windows_resolve_once_per_check(self):
+        shot=self.cut['shots'][0]
+        edit=dict(self.cut,shots=[dict(shot,offset=i,frames=30) for i in (0,60,120)])
+        with patch.object(fc,'resolve_source',wraps=fc.resolve_source) as resolve:
+            fc.check(self.w,edit)
+            self.assertEqual(resolve.call_count,1)
+            with self.assertRaises(ValueError):
+                fc.check(self.w,dict(edit,shots=edit['shots']+[edit['shots'][1]]))
+            self.raw.write_bytes(b'other')
+            with self.assertRaises(ValueError):
+                fc.check(self.w,edit)
+            self.assertEqual(resolve.call_count,3)
+
     def test_exclude_and_undo(self):
         fc.choose(self.w,{self.ref:dict(exclude=True,reason='误拍')})
         with self.assertRaises(ValueError):self.plan()
