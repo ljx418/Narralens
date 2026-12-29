@@ -127,6 +127,15 @@ class Chapters(unittest.TestCase):
         self.doc['dialog'][1]=dict(engine=dict(model='local',grounding=dict(fallback=True)),plan=self.doc['plan'])
         with self.assertRaisesRegex(ValueError,'stale'):self.edit('追加R2为下一章')
 
+    def test_single_direct_edit_keeps_prior_revision(self):
+        self.edit('采用R1为分镜')
+        sd.propose(self.root,self.doc,dict(text='第2句改成试一试'))
+        self.assertEqual(self.doc['plan'][1]['label'],'试一试')
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'][1]['label'],'承')
+        sd.change(self.doc,'redo')
+        self.assertEqual(self.doc['plan'][1]['label'],'试一试')
+
     def test_multiline_as_one_revision(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')

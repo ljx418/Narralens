@@ -495,7 +495,7 @@ def propose(p,d,x):
             # A pasted list is one proposal. Reject ambiguous or incomplete rows before synthesis.
             lines=text.splitlines()
             fc.require(len(lines)<=60,'long draft')
-            plan=work['plan']
+            plan=copy.deepcopy(work['plan'])
             changed={}
             for raw in lines:
                 line=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)[镜节句]改(?:为|成)[：: ]?(.{1,48})',raw.strip())
