@@ -9,6 +9,31 @@ class Observe(unittest.TestCase):
     setUp=_Base.setUp
     act=_Base.act
 
+    def test_local_motion_separates_pan_and_hard_cut(self):
+        import numpy as np
+        from perception_local import local_peaks
+        path=self.a/'平移和局部运动.mp4'
+        rng=np.random.default_rng(123)
+        texture=rng.integers(0,256,(192,192),dtype=np.uint8)
+        frames=[]
+        for i in range(36):
+            f=np.roll(texture,2*i,axis=1)
+            if i>=12:f=255-f
+            if i>=24:f[50:142,50:142]=np.roll(texture[50:142,50:142],4*i,axis=0)
+            frames.append(f)
+        subprocess.run(['ffmpeg','-v','error','-f','rawvideo','-s','192x192','-pix_fmt','gray',
+                        '-r','6','-i','-','-threads','1',path],input=np.stack(frames).tobytes(),check=True)
+        n,peaks=local_peaks(path,0,6)
+        self.assertEqual(n,36)
+        self.assertEqual(len(peaks),1)
+        self.assertGreaterEqual(peaks[0][0],4)
+        d=self.act('scan')
+        ref=next(r for r in d['refs'] if 'mp4' in r['label'])
+        d=self.act('chat',text='找局部运动',refs=[dict(id=ref['id'],start=1,end=6)])
+        events=d['dialog'][-1]['observations']
+        self.assertEqual(len(events),1)
+        self.assertTrue(4<=events[0]['at']<=events[0]['end']<=6)
+
     def test_real_window(self):
         path=self.a/'画面.mp4'
         subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=384x216:rate=30:duration=8',

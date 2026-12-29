@@ -20,6 +20,30 @@ _spec.loader.exec_module(review_pressure)
 CANCELLING=set()
 RUNNING=set()
 EXPORTING=set()
+_ART_PROGRESS={}  # Ephemeral paths of the currently supervised process only.
+
+
+def art_progress(path,shots):
+    """Chapters report completion only after frame and digest checks."""
+    from itertools import groupby
+    stages=[]
+    for _,items in groupby(enumerate(shots),key=lambda x:x[1].get('chapter')):
+        i,first=next(items)
+        if first.get('scene') in ('history','review','mail','time'):
+            stages.append(path/(first['scene']+'-'+str(i)))
+    return tuple(stages)
+
+
+def art_message(stages):
+    if not stages:return ''
+    done=0
+    for stage in stages:
+        if not (stage/'reuse.json').is_file():break
+        done+=1
+    if done==len(stages):
+        return f'图解 {done}/{done} 已就绪，正在合成与核验。'
+    return f'正在制作第 {done+1} 个图解段，已完成 {done}/{len(stages)}。'
+
 
 
 def status(p):
@@ -32,6 +56,10 @@ def status(p):
             try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:return task
             return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
+    if task.get('phase')=='encoding' and task['state']=='running':
+        try:message=art_message(_ART_PROGRESS.get(p,()))
+        except OSError:message=''
+        if message:task['message']=message
     return task
 
 
@@ -318,6 +346,30 @@ def notes_key(p):
     return fc.sha(f) if f.exists() else ''
 
 
+_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画'}
+
+
+def drawing_request(doc,text):
+    """Carry only a built-in drawing instruction, never a project link or stored prompt."""
+    match=re.fullmatch(r'取出画法 (r[1-9]\d{0,3})|第([1-9]\d?)章试用配方 (r[1-9]\d{0,3})',text)
+    if not match:return None,None
+    rid=match[1] or match[3]
+    book=doc.get('recipeBook')
+    recipes=book.get('recipes') if isinstance(book,dict) else None
+    row=recipes.get(rid) if isinstance(recipes,dict) else None
+    method=row.get('method') if isinstance(row,dict) else None
+    if not (doc.get('mode')=='knowledge' and doc.get('id') and book and
+            book.get('project')==doc['id'] and isinstance(method,str) and method in _DRAWINGS
+            and row.get('scope')=='work' and row.get('status')=='active' and row.get('id')==rid):
+        return None,dict(message='需要本作品已启用的图解配方。')
+    name=_DRAWINGS[method]
+    if match[1]:
+        reply=f'在目标作品输入「第1章改用{name}」，按需改章号。只使用内置画法，确认前不改片。'
+        doc.setdefault('dialog',[]).append(dict(user=text,answer=reply,refs=[],engine='local-command'))
+        return None,dict(message=reply)
+    return f'第{match[2]}章改用{name}',None
+
+
 def propose(p,d,x):
     if x.get('provider') not in (None,'local'):
         from public_director import public_turn
@@ -334,7 +386,9 @@ def propose(p,d,x):
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
     import recipe_session
-    response=recipe_session.handle(d,text)
+    drawing,response=drawing_request(d,text)
+    if response:return response
+    response=None if drawing else recipe_session.handle(d,text)
     if response:return response
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
@@ -371,7 +425,7 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
-        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|纸面插画)',text)
+        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|纸面插画)',drawing or text)
         if style:
             plan=copy.deepcopy(work['plan'])
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
@@ -497,7 +551,7 @@ def stage(p,d,work,x,result):
     return result
 
 
-def observe(p,d,ref,anchor,*,words=False,presence=False):
+def observe(p,d,ref,anchor,*,words=False,presence=False,peaks=False):
     """Resolve the registered media, never accept a path or client measurements."""
     import perception_local
     import progressive
@@ -519,7 +573,9 @@ def observe(p,d,ref,anchor,*,words=False,presence=False):
     b=min(b,a+30)
     fc.require(b-a>=.5,'range')
     try:
-        if presence:
+        if peaks:
+            count,points=perception_local.local_peaks(path,a,b)
+        elif presence:
             import screen_presence
             timeline=screen_presence.sample(path,a,b)
         elif words:
@@ -534,6 +590,12 @@ def observe(p,d,ref,anchor,*,words=False,presence=False):
         raise ValueError('sample failed') from None
     roots(w,grant)
     fc.require(progressive.stamp(path)==row['stamp'] and item['ref'] not in decisions(p)[0],'changed source')
+    if peaks:
+        fc.require(count>=3,'sample failed')
+        events=[dict(id=item['id'],sourceEpoch=w.name,start=max(a,t-.75),end=min(b,t+1.25),
+                     label='局部运动候选',metric='motion',at=t,value=v) for t,v in points]
+        return events,(f'抽查 {count} 帧，扣除整体平移后有 {len(events)} 处连续局部变化值得回看。'
+                       '推拉、旋转和遮挡也会触发，不判断人物行为。')
     if presence:
         fc.require(len(timeline)>=2,'sample failed')
         events=[dict(id=item['id'],sourceEpoch=w.name,start=max(a,t-.5),end=min(b,last+.5),
@@ -625,10 +687,11 @@ def chat(p,d,x):
     selected=[r for r in picks if 'start' in r]
     words=text in ('找画面文字','识别画面文字','读画面上的字')
     presence=text in ('找人物入镜','找正脸','找正脸入镜')
-    if (presence or words or text in ('找画面变化','看看画面变化','找变化点')) and d['mode']!='knowledge':
+    peaks=text in ("找局部运动","找动作峰值")
+    if (peaks or presence or words or text in ('找画面变化','看看画面变化','找变化点')) and d['mode']!='knowledge':
         fc.require(len(selected)==len(picks)==1,'select source')
         fc.require(selected[0]['id'].split('-')[0] not in blocked,'excluded')
-        events,answer=observe(p,d,selected[0],anchor,words=words,presence=presence)
+        events,answer=observe(p,d,selected[0],anchor,words=words,presence=presence,peaks=peaks)
         d.setdefault('dialog',[]).append(dict(user=text,answer=answer,observations=events,
             refs=[{k:selected[0][k] for k in ('id','start','end')}],engine='local-observation'))
         return dict(message='本机画面观察，未改变剪辑')
@@ -807,8 +870,12 @@ def export(p,d,x):
                           pass_fds=(writer.fileno(),) if writer is not None else ())
             ACTIVE[key]=proc
             if key in CANCELLING:cancel(key)
-            try:code=proc.wait()
-            finally:ACTIVE.pop(key,None)
+            try:
+                if native:_ART_PROGRESS[p]=art_progress(target,shots)
+                code=proc.wait()
+            finally:
+                _ART_PROGRESS.pop(p,None)
+                ACTIVE.pop(key,None)
             if code==0:break
             resource=Path(str(target)+'.resources')
             # Only retry a guard refusal before launch, never a child exit 75.

@@ -9,6 +9,13 @@ from screen_media import measure
 from quality_pass import dhash
 from select_media import select
 
+def motion_pair(prev,g):
+    flow=cv2.calcOpticalFlowFarneback(prev,g,None,.5,2,13,2,5,1.2,0)[::3,::3]
+    pan=np.median(flow,axis=(0,1))
+    shift=float(np.linalg.norm(pan))
+    motion=float(np.percentile(np.linalg.norm(flow-pan,axis=2),90))
+    return shift,motion
+
 def run(*cmd):
     subprocess.run(cmd, check=True)
 
@@ -48,10 +55,7 @@ def scan(d):
             g=cv2.cvtColor(sm,cv2.COLOR_BGR2GRAY)
             shift=motion=0.
             if prev is not None:
-                flow=cv2.calcOpticalFlowFarneback(prev,g,None,.5,2,13,2,5,1.2,0)[::3,::3]
-                pan=np.median(flow,axis=(0,1))
-                shift=float(np.linalg.norm(pan))
-                motion=float(np.percentile(np.linalg.norm(flow-pan,axis=2),90))
+                shift,motion=motion_pair(prev,g)
             prev=g
             metrics.append(dict(**measure(f,len(metrics)/30),pan=round(shift,4),motion=round(motion,4)))
         cap.release()

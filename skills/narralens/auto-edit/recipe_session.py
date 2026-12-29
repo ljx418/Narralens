@@ -2,6 +2,7 @@
 
 配方台账只属于本作品：doc 的编号与台账里的 project 标记不一致就拒绝，不跨作品带出。
 撤销只接受整句「撤销配方」，不会重新启用已撤权的配方，候选编号也不回退。
+提炼只认命令句指定的那一章，并且要求当前分镜仍然照做，撤权或损坏的记录一律不带出。
 """
 import copy
 import re
@@ -9,25 +10,73 @@ from director_recipes import apply_command, active_constraints, used_candidate_n
 
 RULES={
  'mail':('邮件改稿用连续编辑窗，按句揭示改动','同一封邮件的取舍','脱离邮件场景不使用'),
+ 'time':('时间线改用时间账画法，逐段标出先后与时长','需要交代先后顺序与跨度','没有时间依据的段落不使用'),
+ 'history':('背景交代改用历史图解，按来龙去脉展开','需要讲清前因后果','不替代正文里已有的证据'),
+ 'review':('观点评述改用评论插画，给出评价与依据','需要给出判断和理由','纯事实陈述不使用'),
  'voice':('观点分镜采用本机普通话旁白','文稿核实后才配音','不得朗读未核实的私人手记'),
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
+# 与 studio_director 的命令句一致；纸面插画是移除画法，只用于撤权复核，不提炼成配方。
+DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review'}
+STYLE_SENTENCE=re.compile(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|纸面插画)')
 UNDO_SENTENCE=re.compile(r'^(?:撤销|撤回)\s*配方$')
 UNDO_KEEP=5
 MEANING=('recipes','candidates','history','candidate_seq')
 
 
+def _rows(plan):
+    """镜头表必须是全字典的非空列表；缺行、混入非字典或不是列表都算无法核对。"""
+    if not isinstance(plan,list) or not plan:return None
+    return plan if all(isinstance(r,dict) for r in plan) else None
+
+
+def _chapter(row):
+    number=row.get('chapter',1)
+    return number if isinstance(number,int) and not isinstance(number,bool) else None
+
+
+def _drawn(rows,number,kind):
+    """只认命令指定的那一章：该章必须存在，且整章都是同一种画法。"""
+    group=[r for r in rows if _chapter(r)==number]
+    return bool(group) and all(r.get('scene')==kind for r in group)
+
+
+def _voiced(rows):
+    return all(r.get('speech') for r in rows)
+
+
+def _quiet(rows):
+    return all(r.get('mute') and not r.get('speech') for r in rows)
+
+
 def adopted(doc):
+    """只提炼本作品真实采用、且当前分镜仍然照做的做法。
+
+    真实采用：该轮 state 为 apply、engine 为 local-command、用户整句就是命令句，
+    并且那一轮的分镜确实把命令指定的那一章整章改成了该画法。
+    仍然照做：当前 doc['plan'] 里同一章仍是该画法。分镜被撤销、覆盖、删除或改回
+    纸面插画后都不再提炼；当前分镜无法核对时一律不提炼，绝不按旧记录带出。
+    """
+    if not isinstance(doc,dict):return []
+    dialog=doc.get('dialog')
+    if not isinstance(dialog,list):return []
+    current=_rows(doc.get('plan'))
+    if current is None:return []
     found={}
-    for i,t in enumerate(doc.get('dialog',[]),1):
-        if t.get('state')!='apply' or not t.get('plan') or t.get('engine')!='local-command':
-            continue
-        text=t['user']
+    for i,t in enumerate(dialog,1):
+        if not isinstance(t,dict):continue
+        if t.get('state')!='apply' or t.get('engine')!='local-command':continue
+        text=t.get('user')
+        rows=_rows(t.get('plan'))
+        if not isinstance(text,str) or rows is None:continue
         kind=None
-        if re.fullmatch(r'第[1-9][0-9]?章(?:改用|使用)动态邮件',text) and any(s.get('scene')=='mail' for s in t['plan']):
-            kind='mail'
-        elif text=='加入本机旁白' and all(s.get('speech') for s in t['plan']):kind='voice'
-        elif text=='去掉纸页拟音' and all(s.get('mute') and not s.get('speech') for s in t['plan']):kind='quiet'
+        style=STYLE_SENTENCE.fullmatch(text)
+        if style:
+            number=int(style.group(1))
+            kind=DRAWINGS.get(style.group(2))
+            if kind and not (_drawn(rows,number,kind) and _drawn(current,number,kind)):kind=None
+        elif text=='加入本机旁白' and _voiced(rows) and _voiced(current):kind='voice'
+        elif text=='去掉纸页拟音' and _quiet(rows) and _quiet(current):kind='quiet'
         if kind:
             purpose,trigger,counter=RULES[kind]
             found[kind]=dict(id='d'+str(i),source='本作品已采用 R'+str(i),version='1',purpose=purpose,

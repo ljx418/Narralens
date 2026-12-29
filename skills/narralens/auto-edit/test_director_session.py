@@ -20,6 +20,24 @@ class Session(unittest.TestCase):
     def say(self,text,**args):
         return dr.propose(self.p,self.d,dict(text=text,preview=True,**args))
 
+    def test_export_status_tracks_verified_chapters_only(self):
+        stages=dr.art_progress(self.p,[dict(scene='review',chapter=1)]*2+
+                               [dict(chapter=2),dict(scene='history',chapter=3)])
+        self.assertEqual(stages,(self.p/'review-0',self.p/'history-3'))
+        for stage in stages:
+            stage.mkdir()
+            (stage/'chapter.mp4').touch()
+        dr.fc.write(self.p/'render-status.json',dict(state='running',phase='encoding'))
+        with patch.object(dr,'RUNNING',{self.p}),patch.object(dr,'_ART_PROGRESS',{self.p:stages}):
+            self.assertIn('0/2',dr.status(self.p)['message'])
+            (stages[0]/'reuse.json').touch()
+            self.assertIn('1/2',dr.status(self.p)['message'])
+            (stages[1]/'reuse.json').touch()
+            self.assertIn('合成',dr.status(self.p)['message'])
+            dr.fc.write(self.p/'render-status.json',dict(state='running',phase='waiting',message='等候'))
+            self.assertEqual(dr.status(self.p)['message'],'等候')
+        self.assertEqual(dr.status(self.p)['state'],'interrupted')
+
     def test_multi(self):
         for mode in ['food','walk','travel','life']:
             self.d['mode']=mode

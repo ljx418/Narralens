@@ -187,5 +187,28 @@ def main(argv=None):
     return 0
 
 
+def local_peaks(path,a,b):
+    """Reject isolated cuts. Estimate sustained residual motion at 6 samples/s."""
+    from music_scan import motion_pair
+    if not .5<=b-a<=30.001:raise ValueError('range')
+    buf=sp.check_output(['ffmpeg','-v','error','-nostdin','-threads','2','-ss',str(a),'-t',str(b-a),
+        '-i',str(path),'-map','0:V:0','-filter_threads','1','-vf',
+        'fps=6,scale=192:192:force_original_aspect_ratio=decrease,pad=192:192:(ow-iw)/2:(oh-ih)/2',
+        '-frames:v','180','-threads','1','-f','rawvideo','-pix_fmt','gray','-'],
+        stderr=sp.DEVNULL,timeout=25)
+    frames=np.frombuffer(buf,np.uint8).reshape(-1,192,192)
+    signals=[motion_pair(x,y) for x,y in zip(frames,frames[1:])]
+    peaks=[]
+    for i,((pan,motion),(other,next_motion)) in enumerate(zip(signals,signals[1:])):
+        value=min(motion,next_motion)
+        if value>=max(1.2,1.5*max(pan,other)):
+            peaks.append((a+(i+1.5)/6,round(value,2)))
+    chosen=[]
+    for at,value in sorted(peaks,key=lambda pair:-pair[1]):
+        if all(abs(at-t)>=2 for t,_ in chosen):chosen.append((at,value))
+        if len(chosen)==5:break
+    return len(frames),sorted(chosen)
+
+
 if __name__ == '__main__':
     raise SystemExit(main())

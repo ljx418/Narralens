@@ -18,6 +18,28 @@ class Chapters(unittest.TestCase):
         sd.propose(self.root,self.doc,dict(text=text,preview=True))
         sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
 
+    def test_drawing_carries_only_known_instruction(self):
+        self.edit('采用R1为分镜')
+        self.doc.update(id='test',recipeBook=dict(project='test',recipes={'r1':dict(
+            id='r1',scope='work',status='active',method='history',purpose='PRIVATE')}))
+        def send(text):
+            return sd.propose(self.root,self.doc,dict(text=text,preview=True))
+        msg=send('取出画法 r1')['message']
+        self.assertNotIn('PRIVATE',msg)
+        self.assertIn('第1章改用历史图解',msg)
+        self.assertFalse(self.doc.get('pending'))
+        self.edit('第1章试用配方 r1')
+        self.assertTrue(all(r['scene']=='history' for r in self.doc['plan']))
+        self.assertEqual(self.doc['dialog'][-1]['user'],'第1章试用配方 r1')
+        sd.change(self.doc,'undo')
+        book=self.doc['recipeBook']
+        for owner,status,method in [('other','active','history'),('test','disabled','history'),
+                                    ('test','active','voice'),('test','active','../path')]:
+            book['project']=owner
+            book['recipes']['r1'].update(status=status,method=method)
+            self.assertIn('需要本作品',send('第1章试用配方 r1')['message'])
+            self.assertFalse(self.doc.get('pending'))
+
     def test_commentary_not_history(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')
