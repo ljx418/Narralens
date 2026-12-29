@@ -614,6 +614,8 @@ class Handler(BaseHTTPRequestHandler):
             messages={'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
                       'writing evidence':'剪纸夜班的实验镜头缺少匹配的 MIT 写作实验依据，请重新绑定或改用其他画法。',
+                      'overlap':'所选区间与同一素材的其他镜头重叠。请调整起止秒，或指定要替换的镜头。',
+                      'unknown shot':'找不到该镜头或章节，请按当前分镜编号重试。',
                       'provider length':'回答达到输出上限，未采用残句。请缩短任务或分段讨论。',
                       'provider incomplete':'响应流提前结束，未确认完成。请先检查历史再决定是否重发。',
                       'provider auth':'服务拒绝访问，请核对本机提供方授权。未切换模型。',
