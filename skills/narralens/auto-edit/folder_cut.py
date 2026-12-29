@@ -215,7 +215,17 @@ def propose(w,brief,topic,sections,omit=()):
                     start=0 if r['kind']=='photo' else max(math.ceil(r['start']*30),min(
                         math.floor(r['end']*30)-n,round(at*30-n/2)))
                     if not allowed(r,start,n):
-                        continue
+                        # A blocked midpoint does not disqualify the whole video.
+                        # Keep semantic hint tags local to their original window.
+                        if r['kind']!='video' or at!=middle or tags!=r.get('tags',[]):
+                            continue
+                        from selection_scope import retained_windows
+                        bounds=dict(first=math.ceil(r['start']*30),last=math.floor(r['end']*30))
+                        candidates=[max(lo,min(start,hi-n)) for lo,hi in retained_windows(bounds,r)
+                                    if hi-lo>=n]
+                        if not candidates:continue
+                        start=min(candidates,key=lambda t:(abs(t-start),t))
+                        if not allowed(r,start,n):continue
                     score=10*len(set(labels)&set(tags))+int(r.get('sound',False))+int(not r.get('previous'))*3
                     if r.get('required'):score+=100
                     options.append((-score,ref,start))

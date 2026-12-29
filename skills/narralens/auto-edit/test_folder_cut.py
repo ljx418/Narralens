@@ -26,6 +26,26 @@ class DirectoryTrial(unittest.TestCase):
     def plan(self):
         return fc.propose(self.w,'walk','walk',[dict(seconds=[2],purpose='test')])
 
+    def test_avoid_middle_keeps_valid_side_and_mute(self):
+        path=self.w/'discovery.json'
+        data=fc.read(path)
+        row=data['items'][self.ref]
+        row.update(mute=True,avoid=[[2.02,5.99],[3,4]])
+        fc.write(path,data)
+        edit=self.plan()
+        shot=edit['shots'][0]
+        self.assertEqual(shot['offset'],0)
+        self.assertTrue(shot['mute'])
+        fc.check(self.w,edit)
+        with self.assertRaises(ValueError):
+            fc.check(self.w,dict(edit,shots=[dict(shot,offset=1)]))
+        row['avoid']=[[1.99,5.98]]
+        fc.write(path,data)
+        self.assertEqual(self.plan()['shots'][0]['offset'],180)
+        row['avoid']=[[1.99,6.01]]
+        fc.write(path,data)
+        with self.assertRaisesRegex(ValueError,'no eligible shot'):self.plan()
+
     def test_cache_and_integrity(self):
         self.assertEqual(fc.scan(self.w)['cached'],1)
         self.raw.write_bytes(b'changed')
