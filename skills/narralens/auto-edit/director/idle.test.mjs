@@ -1,0 +1,145 @@
+// Fake clock, no model, no child process. Run with: node idle.test.mjs
+import assert from 'node:assert/strict'
+import {createIdleWatchdog,idleLimitMs,readPressure,underPressure,
+        IDLE_MS,PRESSURE_IDLE_MS,PSI_FULL_AVG10_LIMIT,MEM_AVAILABLE_FLOOR} from './idle.mjs'
+
+assert.equal(IDLE_MS,300000)
+assert.equal(PRESSURE_IDLE_MS,30000)
+assert.equal(PSI_FULL_AVG10_LIMIT,5)
+assert.equal(MEM_AVAILABLE_FLOOR,1073741824)
+
+const files={
+  '/proc/pressure/memory':'some avg10=1.20 avg60=0.00 avg300=0.00 total=1\n'
+    +'full avg10=7.50 avg60=0.10 avg300=0.01 total=2\n',
+  '/proc/meminfo':'MemTotal:       16250544 kB\nMemAvailable:    1532132 kB\n',
+}
+const read=(path)=>{
+  if(!(path in files))throw Object.assign(new Error('missing'),{code:'ENOENT'})
+  return files[path]
+}
+const measured=readPressure({readFile:read})
+assert.equal(measured.psiFullAvg10,7.5)
+assert.equal(measured.memAvailableBytes,1532132*1024)
+assert.deepEqual(readPressure({readFile:()=>{throw new Error('no proc')}}),
+                 {psiFullAvg10:null,memAvailableBytes:null})
+
+assert.equal(underPressure(null),false)
+assert.equal(underPressure({psiFullAvg10:null,memAvailableBytes:null}),false)
+assert.equal(underPressure({psiFullAvg10:PSI_FULL_AVG10_LIMIT,memAvailableBytes:MEM_AVAILABLE_FLOOR}),false)
+assert.equal(underPressure({psiFullAvg10:PSI_FULL_AVG10_LIMIT+0.01,memAvailableBytes:MEM_AVAILABLE_FLOOR}),true)
+assert.equal(underPressure({psiFullAvg10:0,memAvailableBytes:MEM_AVAILABLE_FLOOR-1}),true)
+assert.equal(idleLimitMs({psiFullAvg10:0,memAvailableBytes:MEM_AVAILABLE_FLOOR}),IDLE_MS)
+assert.equal(idleLimitMs({psiFullAvg10:9,memAvailableBytes:MEM_AVAILABLE_FLOOR}),PRESSURE_IDLE_MS)
+
+const CALM={psiFullAvg10:0,memAvailableBytes:8*1024*1024*1024}
+const HOT={psiFullAvg10:9,memAvailableBytes:8*1024*1024*1024}
+const STARVED={psiFullAvg10:0,memAvailableBytes:MEM_AVAILABLE_FLOOR-1}
+
+function harness(pressureValue=CALM){
+  let t=0
+  const exits=[]
+  const timers=[]
+  const watchdog=createIdleWatchdog({
+    now:()=>t,
+    pressure:()=>pressureValue,
+    onExit:reason=>exits.push(reason),
+    setTimer:(fn,ms)=>{
+      const handle={fn,ms,unrefed:false,cleared:false,unref(){handle.unrefed=true;return handle}}
+      timers.push(handle)
+      return handle
+    },
+    clearTimer:handle=>{handle.cleared=true},
+  })
+  return {watchdog,exits,timers,advance:(ms)=>{t+=ms}}
+}
+
+{
+  const h=harness()
+  h.watchdog.start()
+  h.advance(IDLE_MS-1)
+  assert.equal(h.watchdog.check(),false)
+  assert.deepEqual(h.exits,[])
+  h.advance(1)
+  assert.equal(h.watchdog.check(),true)
+  assert.deepEqual(h.exits,['idle'])
+  assert.equal(h.timers[0].unrefed,true)
+  assert.equal(h.timers[0].cleared,true)
+  assert.equal(h.watchdog.check(),false)
+}
+
+{
+  const h=harness(HOT)
+  h.advance(PRESSURE_IDLE_MS-1)
+  assert.equal(h.watchdog.check(),false)
+  assert.deepEqual(h.exits,[])
+  h.advance(1)
+  assert.equal(h.watchdog.check(),true)
+  assert.deepEqual(h.exits,['pressure'])
+}
+
+{
+  const h=harness(STARVED)
+  h.advance(PRESSURE_IDLE_MS)
+  assert.equal(h.watchdog.check(),true)
+  assert.deepEqual(h.exits,['pressure'])
+}
+
+{
+  // A live request is never cut off, whatever the pressure says.
+  const h=harness({psiFullAvg10:50,memAvailableBytes:1})
+  h.watchdog.begin()
+  h.advance(10*IDLE_MS)
+  assert.equal(h.watchdog.check(),false)
+  assert.deepEqual(h.exits,[])
+  assert.equal(h.watchdog.active,1)
+  h.watchdog.end()
+  assert.equal(h.watchdog.check(),false)
+  h.advance(PRESSURE_IDLE_MS)
+  assert.equal(h.watchdog.check(),true)
+  assert.deepEqual(h.exits,['pressure'])
+}
+
+{
+  const h=harness()
+  h.advance(IDLE_MS-1)
+  h.watchdog.touch()
+  h.advance(IDLE_MS-1)
+  assert.equal(h.watchdog.check(),false)
+  h.advance(1)
+  assert.equal(h.watchdog.check(),true)
+  assert.deepEqual(h.exits,['idle'])
+}
+
+{
+  const h=harness()
+  h.watchdog.start()
+  h.watchdog.start()
+  assert.equal(h.timers.length,1)
+  h.watchdog.stop()
+  h.watchdog.start()
+  assert.equal(h.timers.length,1)
+  h.advance(10*IDLE_MS)
+  assert.equal(h.watchdog.check(),false)
+  assert.deepEqual(h.exits,[])
+  assert.equal(h.timers[0].cleared,true)
+}
+
+{
+  // An unreadable /proc must never accelerate the exit.
+  let t=0
+  const exits=[]
+  const watchdog=createIdleWatchdog({
+    now:()=>t,
+    pressure:()=>{throw new Error('proc gone')},
+    onExit:reason=>exits.push(reason),
+    setTimer:()=>({unref(){}}),
+    clearTimer:()=>{},
+  })
+  t=IDLE_MS-1
+  assert.equal(watchdog.check(),false)
+  t=IDLE_MS
+  assert.equal(watchdog.check(),true)
+  assert.deepEqual(exits,['idle'])
+}
+
+console.log('idle.test.mjs: all checks passed')

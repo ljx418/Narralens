@@ -59,11 +59,18 @@ body.director-open{padding-right:340px}
 .nl-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 .nl-task{padding:8px 11px;border-bottom:1px solid #d9d2c3;background:#f4efe3;display:flex;flex-direction:column;gap:6px;font-size:12px}
 .nl-task.is-running{background:#eaf2ee;border-left:3px solid #1f4e3d}
+.nl-task.is-waiting{background:#fbf5e6;border-left:3px solid #9a7b3f}
 .nl-task.is-interrupted{background:#fbf4e4;border-left:3px solid #9a7b3f}
 .nl-task.is-failed{background:#fdf3f2;border-left:3px solid #a6322d}
 .nl-task.is-done{background:#edf4ef;border-left:3px solid #2c5543}
 .nl-task-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600}
+.nl-task-ttl{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.nl-tdot{width:7px;height:7px;border-radius:50%;flex:none;background:#1f4e3d;animation:nlPulse 1.5s ease-in-out infinite}
+.nl-task.is-waiting .nl-tdot{background:#9a7b3f}
+@keyframes nlPulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.nl-tdot{animation:none}}
 .nl-task-msg{color:#444d46;word-break:break-word}
+.nl-task-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:#626b63}
 .nl-links{border-bottom:1px solid #d9d2c3;background:#fbf9f3}
 .nl-links summary{padding:6px 11px;cursor:pointer;font-weight:600;color:#1f4e3d;font-size:12px;user-select:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .nl-links summary.has-off{color:#a6322d}
@@ -188,6 +195,7 @@ body.director-open{padding-right:340px}
   let busy = false, cancelling = false, pickerOpen = false, reqSeq = 0, lastLen = -1;
   let draft = newDraft(), rec = null, stream = null, wantRec = false, recAbort = false, recChunks = [], tapRecMode = false;
   let taskPollTimer = null, elapsedTimer = null, runStartedAt = 0, runLabel = '', dismissedDoneMsg = '', prevTaskState = 'idle';
+  let taskPhaseTimer = null, taskPhaseStartedAt = 0, taskPhaseKey = '', taskPhaseTimerEl = null;
   let activeProvider = 'local', replayIdx = null, publicReqId = '', publicErrMsg = '';
 
   const panel = el('aside', 'nl-hide');
@@ -343,7 +351,10 @@ body.director-open{padding-right:340px}
 
   function hasPending() { return Boolean(cur?.pending && cur.pending.token); }
   function taskState() { return cur?.task?.state || 'idle'; }
+  function taskPhase() { return typeof cur?.task?.phase === 'string' ? cur.task.phase : ''; }
   function isTaskRunning() { return taskState() === 'running'; }
+  function isTaskWaiting() { return isTaskRunning() && taskPhase() === 'waiting'; }
+  function isTaskEncoding() { return isTaskRunning() && taskPhase() === 'encoding'; }
   function isReplaying() { return replayIdx !== null && Array.isArray(cur?.dialog) && replayIdx >= 0 && replayIdx < cur.dialog.length; }
   function isIdeaMode() { return cur?.mode === '知识' || cur?.mode === 'knowledge'; }
   function staleShotList() {
@@ -567,6 +578,8 @@ body.director-open{padding-right:340px}
     if (isReplaying()) { parts.push(`回放 R${replayIdx + 1}`); }
     else if (hasStaleShots()) { parts.push(`第${staleShotList().join('、')}镜失效`); warn = true; }
     else if (hasPending()) { parts.push('待确认改动'); warn = true; }
+    else if (isTaskWaiting()) { parts.push('自动等待中'); }
+    else if (isTaskEncoding()) { parts.push('导出编码中'); }
     else if (isTaskRunning()) { parts.push('导出中'); }
     else if (taskState() === 'interrupted') { parts.push('导出已中断'); warn = true; }
     else if (taskState() === 'failed') { parts.push('导出失败'); warn = true; }
@@ -594,9 +607,17 @@ body.director-open{padding-right:340px}
     stBar.classList.toggle('nl-hide', !msg && !showCancel);
   }
 
+  function clearTaskPhaseTimer() {
+    if (taskPhaseTimer) { clearInterval(taskPhaseTimer); taskPhaseTimer = null; }
+    taskPhaseKey = '';
+    taskPhaseStartedAt = 0;
+    taskPhaseTimerEl = null;
+  }
+
   function stopTimers() {
     if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
     if (taskPollTimer) { clearInterval(taskPollTimer); taskPollTimer = null; }
+    clearTaskPhaseTimer();
   }
 
   function startElapsed(label) {
@@ -612,7 +633,7 @@ body.director-open{padding-right:340px}
   }
 
   function syncTaskPolling() {
-    if (cur && (isTaskRunning() || cancelling) && host().refresh) {
+    if (cur && (isTaskRunning() || cancelling) && host().refresh && !busy) {
       if (!taskPollTimer) {
         taskPollTimer = setInterval(() => {
           if (!cur || document.hidden) return;
@@ -649,7 +670,9 @@ body.director-open{padding-right:340px}
     } else if (lockedByPending) {
       revTxt.textContent = '有待确认差异 · 暂禁导出';
     } else if (lockedByTask) {
-      revTxt.textContent = cancelling ? '正在中断 · 暂禁导出' : '导出进行中…';
+      revTxt.textContent = cancelling
+        ? '正在中断 · 暂禁导出'
+        : (isTaskWaiting() ? '自动等待中 · 暂禁重复导出' : (isTaskEncoding() ? '正在导出编码…' : '导出进行中…'));
     } else if (cur?.revision) {
       revTxt.textContent = `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
     } else {
@@ -722,29 +745,40 @@ body.director-open{padding-right:340px}
   function renderTask() {
     const t = cur?.task;
     const st = t?.state || 'idle';
+    const ph = typeof t?.phase === 'string' ? t.phase : '';
+    const waiting = st === 'running' && ph === 'waiting';
+    const encoding = st === 'running' && ph === 'encoding';
     const justFinished = prevTaskState === 'running' && st === 'done';
     prevTaskState = st;
     taskBar.textContent = '';
     taskBar.className = 'nl-task';
     const doneKey = (t?.message || 'done') + ':' + (cur?.films?.length || 0);
     if (!t || st === 'idle' || (st === 'done' && doneKey === dismissedDoneMsg)) {
+      clearTaskPhaseTimer();
       taskBar.classList.add('nl-hide');
       syncTaskPolling();
       return;
     }
-    taskBar.classList.add(`is-${st}`);
+    taskBar.classList.add(waiting ? 'is-waiting' : `is-${st}`);
     const hdRow = el('div', 'nl-task-hd');
     const titleMap = { running: '导出进行中', interrupted: '导出已中断', failed: '导出失败', done: '导出完成' };
-    hdRow.appendChild(el('span', '', titleMap[st] || st));
+    const titleText = waiting ? '自动等待中 · 将自动继续' : (encoding ? '正在导出编码' : (titleMap[st] || st));
+    if (st === 'running') {
+      const ttl = el('span', 'nl-task-ttl');
+      ttl.append(el('span', 'nl-tdot'), el('span', '', titleText));
+      hdRow.appendChild(ttl);
+    } else {
+      hdRow.appendChild(el('span', '', titleText));
+    }
     const act = el('div', 'nl-row');
     if (st === 'running') {
       const bRef = mkBtn('刷新', '', () => host().refresh && host().refresh());
-      const bStop = mkBtn(cancelling ? '中断中…' : '中断', 'nl-dan', handleCancel);
+      const bStop = mkBtn(cancelling ? '中断中…' : (waiting ? '取消等待' : '中断'), 'nl-dan', handleCancel);
       bStop.disabled = cancelling;
       act.append(bRef, bStop);
     } else if (st === 'interrupted' || st === 'failed') {
       const bRetry = mkBtn('重试导出', 'nl-pri', () => cur && run('render', { revision: cur.revision || '' }));
-      bRetry.disabled = busy || cancelling || hasPending() || !cur?.revision;
+      bRetry.disabled = busy || cancelling || hasPending() || hasStaleShots() || !cur?.revision;
       const bRef = mkBtn('刷新', '', () => host().refresh && host().refresh());
       act.append(bRetry, bRef);
     } else if (st === 'done') {
@@ -756,10 +790,42 @@ body.director-open{padding-right:340px}
     }
     hdRow.appendChild(act);
     taskBar.appendChild(hdRow);
-    const msg = t.message || (st === 'running' ? '正在本机生成成片，可继续浏览或修改构思。' : (st === 'interrupted' ? '已停止导出，原片、当前方案与已有成片均已保留。' : (st === 'done' ? '成片已导出，可直接播放或打开所在位置。' : '')));
+    const msg = t.message || (
+      waiting ? '正在自动等待条件就绪后继续，无需重复点击。' :
+      encoding ? '正在本机编码生成成片。' :
+      st === 'running' ? '正在本机生成成片。' :
+      st === 'interrupted' ? '已停止导出，原片、当前方案与已有成片均已保留。' :
+      st === 'done' ? '成片已导出，可直接播放或打开所在位置。' : ''
+    );
     if (msg) taskBar.appendChild(el('div', 'nl-task-msg', msg));
-    if (st === 'interrupted' || st === 'failed') {
-      taskBar.appendChild(el('div', 'nl-tm', '保留项：原片、当前分镜方案与已有成片均未受影响。'));
+    if (st === 'running') {
+      const pKey = waiting ? 'waiting' : (encoding ? 'encoding' : 'running');
+      if (taskPhaseKey !== pKey) {
+        taskPhaseKey = pKey;
+        taskPhaseStartedAt = Date.now();
+      }
+      const prefix = waiting ? '已等 ' : '已用 ';
+      const fmtElapsed = () => prefix + fmt(Math.floor((Date.now() - taskPhaseStartedAt) / 1000));
+      const sub = el('div', 'nl-task-sub');
+      const note = el('span', '', waiting
+        ? '可以继续回看。草稿暂存，取消等待后可修改分镜。'
+        : '可以继续回看。导出结束后再保存修改。');
+      const tm = el('span', 'nl-tm', fmtElapsed());
+      taskPhaseTimerEl = tm;
+      sub.append(note, tm);
+      taskBar.appendChild(sub);
+      if (!taskPhaseTimer) {
+        taskPhaseTimer = setInterval(() => {
+          if (!cur || !isTaskRunning() || !taskPhaseTimerEl) { clearTaskPhaseTimer(); return; }
+          const pre = isTaskWaiting() ? '已等 ' : '已用 ';
+          taskPhaseTimerEl.textContent = pre + fmt(Math.floor((Date.now() - taskPhaseStartedAt) / 1000));
+        }, 1000);
+      }
+    } else {
+      clearTaskPhaseTimer();
+      if (st === 'interrupted' || st === 'failed') {
+        taskBar.appendChild(el('div', 'nl-tm', '保留项：原片、当前分镜方案与已有成片均未受影响。'));
+      }
     }
     syncTaskPolling();
     if (justFinished && Array.isArray(cur?.films) && cur.films.length && host().playLatest) {
@@ -1121,6 +1187,25 @@ body.director-open{padding-right:340px}
       chat: '编导处理中…'
     };
     startElapsed(labelMap[action] || '处理中…');
+    // The original POST stays open. Poll only its receipt, not the entire workspace.
+    const projectId = cur?.id;
+    let polling = false;
+    const monitor = action === 'render' && host().taskStatus ? setInterval(async () => {
+      if (polling || seq !== reqSeq || document.hidden || !busy) return;
+      polling = true;
+      try {
+        const task = await host().taskStatus(projectId);
+        if (seq !== reqSeq || !busy || cur?.id !== projectId || task.state !== 'running') return;
+        if (cur.task?.phase !== task.phase || cur.task?.message !== task.message || !isTaskRunning()) {
+          cur.task = task;
+          if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+          setStatus('', false);
+          renderTask();
+          syncBusy();
+        }
+      } catch { /* The owning POST remains authoritative. */ }
+      finally { polling = false; }
+    }, 1200) : null;
     try {
       const res = await host().request(action, payload);
       if (seq !== reqSeq) return;
@@ -1136,6 +1221,10 @@ body.director-open{padding-right:340px}
       syncBusy();
       setStatus(err?.message || '操作失败', false);
       if (onErr) onErr(err);
+      if (action === 'render' && host().refresh) host().refresh().catch(() => {});
+    } finally {
+      if (monitor) clearInterval(monitor);
+      if (seq === reqSeq) syncTaskPolling();
     }
   }
 
@@ -1425,6 +1514,7 @@ body.director-open{padding-right:340px}
       ta.value = draft.text; lastLen = -1; setPicker(false);
       dismissedDoneMsg = '';
       prevTaskState = project.task?.state || 'idle';
+      clearTaskPhaseTimer();
       replayIdx = null;
       activeProvider = 'local';
       resetPublicComposer();

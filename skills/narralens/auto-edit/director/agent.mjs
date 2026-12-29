@@ -5,6 +5,7 @@ import {getLlama,LlamaChatSession,QwenChatWrapper} from 'node-llama-cpp'
 import {createInterface} from 'node:readline'
 import {basename} from 'node:path'
 import {Type} from 'typebox'
+import {createIdleWatchdog} from './idle.mjs'
 const path=process.env.NARRALENS_GGUF || '/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/Qwen3.5-4B-Q4_K_M.gguf'
 const llama=await getLlama({build:'never',gpu:process.env.NARRALENS_GPU==='cuda'?'cuda':false,logLevel:'error'})
 const engine=await llama.loadModel({modelPath:path})
@@ -63,8 +64,19 @@ async function reply(req){
             ms:Date.now()-start,warm,metadata:meta}
   }finally{await context.dispose()}
 }
-for await (const line of createInterface({input:process.stdin})){
+const input=createInterface({input:process.stdin})
+let idleReason=null
+// Idle release: stop taking new lines, let the loop end, then dispose and exit normally.
+const watchdog=createIdleWatchdog({onExit:reason=>{idleReason=reason;input.close()}})
+watchdog.start()
+for await (const line of input){
+  watchdog.touch()
+  watchdog.begin()
   try{console.log(JSON.stringify(await reply(JSON.parse(line))))}
   catch(e){console.log(JSON.stringify({error:e.name}))}
+  finally{watchdog.end()}
 }
+watchdog.stop()
+if(idleReason)console.error('released the model after '+idleReason+' idle')
 await llama.dispose()
+process.exit(0)

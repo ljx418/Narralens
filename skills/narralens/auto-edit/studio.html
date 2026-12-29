@@ -723,10 +723,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   function normTask(raw) {
     if (!raw || typeof raw !== 'object' || typeof raw.state !== 'string') {
-      return { state: 'idle', message: '' };
+      return { state: 'idle', phase: '', message: '' };
     }
     return {
       state: raw.state,
+      phase: typeof raw.phase === 'string' ? raw.phase : '',
       message: typeof raw.message === 'string' ? raw.message : ''
     };
   }
@@ -2187,6 +2188,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     else frame.addEventListener('load',play,{once:true});
   }
   window.dirHost={
+    taskStatus:id=>api('task/'+id).then(normTask),
     anchor:()=>tab==='review'?els.reviewFrame.contentWindow.directorAnchor?.():
       tab==='watch' && currentProject()?.films.length?{id:'v'+filmIndex,at:els.player.currentTime}:null,
     jump:visit,

@@ -271,7 +271,6 @@ def action(name,x):
     if name=='pick':
         if data.get('progressive'):
             progressive.worker(p,data)
-            if HOME==ROOT/'studio':director.warm_idea()
         fc.write(HOME/'recent.json',dict(last=data['id']))
     elif name=='brief':
         if data.get('brief')!=x['brief']:data.pop('pending',None)
@@ -453,9 +452,7 @@ def desk(action_name,x):
             data.pop('pending',None)
         elif action_name=='render':
             fc.require(not data.get('pending'),'pending')
-            fc.require(ASR.acquire(blocking=False),'busy')
-            try:result=director.produce(p,data,x)
-            finally:ASR.release()
+            result=director.produce(p,data,x)
         else:raise ValueError()
         with LOCK:
             latest=fc.read(p/'project.json')
@@ -524,6 +521,8 @@ class Handler(BaseHTTPRequestHandler):
             result=dict(projects=recent(),last=fc.read(HOME/'recent.json')['last']
                         if (HOME/'recent.json').exists() else '')
             return self.send(json.dumps(result).encode())
+        if not post and route.startswith('task/'):
+            return self.send(json.dumps(director.status(project(route[5:]))).encode())
         if not post and route.startswith('queue/'):
             return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
@@ -532,8 +531,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((HERE/route).read_bytes(),'application/javascript')
         if route.startswith('desk/') and post:
             result=importing(route[5:],desk,route[5:],x)
-            if route=='desk/new' and result.get('project',{}).get('mode')=='knowledge':
-                director.warm_idea()
         elif route=='attach' and post:
             result=importing('attach',attach,x['id'],x['sound'])
         elif route.startswith('album/') and route.endswith('/listen') and post:
@@ -596,11 +593,11 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
+            messages={'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
                       'provider timeout':'指定导演超时，未自动重试。','provider limit':'请求受限，保留草稿。未切换模型。',
                       'codex unavailable':'Codex 尚未连接，不会使用其他模型代答。',
-                      'memory busy':'本机内存不足，分镜已保留，内存释放后可重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
+                      'memory busy':'本机内存紧张，保留现有分镜，请稍后重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
                       'draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请用 @ 选择刚才的素材。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',

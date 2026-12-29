@@ -1,4 +1,5 @@
 """Director commands: read context, propose reversible ranges, export via folder_cut."""
+import importlib.util
 import copy, hashlib, json, os, re, secrets, shutil, subprocess as sp, sys, threading, time, select
 from pathlib import Path
 import folder_cut as fc
@@ -9,6 +10,11 @@ HERE=Path(__file__).resolve().parent
 PROCESS=None
 ACTIVE={}
 MODEL=threading.Lock()
+ENCODER=threading.Lock()
+_spec=importlib.util.spec_from_file_location('review_pressure',HERE.parents[2]/'tools/review_pressure.py')
+review_pressure=importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(review_pressure)
+
 
 
 CANCELLING=set()
@@ -29,6 +35,32 @@ def status(p):
     return task
 
 
+def acquire_encoder(p,key,delay=2):
+    """One render per service. No speech or model lock held while waiting."""
+    previous=None
+    last=None
+    while True:
+        fc.require(key not in CANCELLING,'interrupted')
+        point=review_pressure.sample()
+        reason=review_pressure.decision(point,previous,review_pressure.REVIEW_RSS)
+        previous=point
+        if reason in ('unknown','ok'):
+            if MODEL.acquire(False):
+                try:
+                    if ENCODER.acquire(False):return
+                finally:MODEL.release()
+                reason='encoding'
+            else:reason='model'
+        if reason!=last:
+            why={'encoding':'另一条导出正在运行','model':'本机导演正在回答',
+                 'pressure':'系统正频繁等待内存','paging':'系统正在频繁换页',
+                 'falling':'可用内存正在快速下降','memory':'可用内存不足'}[reason]
+            fc.write(p/'render-status.json',dict(state='running',phase='waiting',reason=reason,
+                     message=why+'。恢复后自动继续，可取消等待。'))
+            last=reason
+        time.sleep(delay)
+
+
 def produce(p,d,x):
     key=d['id']
     fc.require(x.get('revision') and x['revision']==d.get('revision'),'stale')
@@ -46,8 +78,12 @@ def produce(p,d,x):
     EXPORTING.add(key)
     CANCELLING.discard(key)
     try:
-        fc.write(receipt,dict(state='running',message='正在制作候选，可中断。'))
-        result=export(p,d,x)
+        acquire_encoder(p,key)
+        try:
+            fc.require(key not in CANCELLING,'interrupted')
+            fc.write(receipt,dict(state='running',phase='encoding',message='正在准备导出，可中断。'))
+            result=export(p,d,x)
+        finally:ENCODER.release()
         fc.write(receipt,dict(state='done',message=result['message']))
         return result
     except Exception as exc:
@@ -94,37 +130,52 @@ def model_env():
 def prepare_model():
     """Start the product's read-only inference pipe. No input until an explicit question."""
     global PROCESS
-    if PROCESS and PROCESS.poll() is None:return False
+    if PROCESS:
+        if PROCESS.poll() is None:return False
+        PROCESS.stdin.close()
+        PROCESS.stdout.close()
+        PROCESS=None
+    env=model_env()
+    model=Path(env.get('NARRALENS_GGUF','/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/Qwen3.5-4B-Q4_K_M.gguf'))
+    if model.is_file():
+        point=review_pressure.sample()
+        size=model.stat().st_size
+        if env.get('NARRALENS_GPU')=='cuda':
+            # A conservative lower bound only. KV and runtime use extra device memory.
+            try:
+                free=sp.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],
+                                     timeout=3,stderr=sp.DEVNULL,text=True)
+                if len(free.splitlines())==1 and free.strip().isdigit():
+                    fc.require(int(free.strip())*1024**2>=size,'gpu busy')
+            except (OSError,sp.SubprocessError):
+                pass
+        elif point:
+            fc.require(point['available']>size,'memory busy')
+        fc.require(review_pressure.decision(point,None,review_pressure.REVIEW_RSS) in ('ok','unknown'),'memory busy')
     PROCESS=sp.Popen(['node','agent.mjs'],cwd=HERE/'director',stdin=sp.PIPE,stdout=sp.PIPE,
-                     stderr=sp.DEVNULL,env=model_env())
+                     stderr=sp.DEVNULL,env=env)
     return True
-
-
-def warm_idea():
-    # Opening an empty outline permits local loading while the author writes.
-    if RUNNING or not MODEL.acquire(blocking=False):return
-    try:
-        prepare_model()
-    except OSError:
-        pass  # Model availability never gates opening a folder.
-    finally:
-        MODEL.release()
 
 
 def ask(data,text,scope):
     with MODEL:
         key=data['id']
         start=time.monotonic()
+        fc.require(not ENCODER.locked() or (PROCESS is not None and PROCESS.poll() is None),'busy')
         cold=prepare_model()
         agent=PROCESS
         ACTIVE[key]=agent
         try:
             req=dict(mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
                      brief=data['brief'][:500],history=[[v['user'][:120],v['answer'][:160]] for v in data.get('dialog',[])[-3:]])
-            agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
-            agent.stdin.flush()
+            try:
+                agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
+                agent.stdin.flush()
+            except BrokenPipeError:
+                raise ValueError('no response') from None
             if not select.select([agent.stdout],[],[],150)[0]:
                 agent.kill()
+                agent.wait()
                 raise ValueError('timeout')
             line=agent.stdout.readline()
             fc.require(line,'no response')
@@ -487,22 +538,36 @@ def export(p,d,x):
     target=w/('cut-'+secrets.token_hex(5))
     src=target.with_suffix('.json')
     fc.write(src,edit)
-    cmd=[sys.executable,'tools/run-resource-bounded.py','--profile','review-encode','--allow-windows-paging',
+    cmd=[sys.executable,'tools/run-resource-bounded.py','--profile','review-encode','--allow-windows-paging','--adaptive-review',
          '--observe-cache-disk-only','--cache','var/main-transfer/NL-019/cache','--log',str(target)+'.resources',
          '--',sys.executable,'-B',HERE/'studio_director.py',w,src,target]
     with target.with_suffix('.log').open('xb') as log:
         fc.require(key not in CANCELLING,'interrupted')
-        proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True)
-        ACTIVE[key]=proc
-        if key in CANCELLING:cancel(key)
-        try:
-            code=proc.wait()
-            if code and key not in CANCELLING:
-                with target.with_suffix('.log').open('rb') as report:
-                    if b'WSL_MEMORY_RESERVE' in report.read(4096):
-                        raise ValueError('memory busy')
-            fc.require(code==0 and key not in CANCELLING,'export')
-        finally:ACTIVE.pop(key,None)
+        while True:
+            fc.require(key not in CANCELLING,'interrupted')
+            proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True)
+            ACTIVE[key]=proc
+            if key in CANCELLING:cancel(key)
+            try:code=proc.wait()
+            finally:ACTIVE.pop(key,None)
+            if code==0:break
+            resource=Path(str(target)+'.resources')
+            # Only retry a guard refusal before launch, never a child exit 75.
+            event={}
+            if resource.is_file():
+                with resource.open() as stream:
+                    for line in stream:event=json.loads(line)
+            if code!=75 or event.get('event')!='deferred':
+                if any(r.startswith('WSL_MEMORY_') for r in event.get('resource_stop',[])):
+                    raise ValueError('memory busy')
+                raise ValueError('export')
+            fc.write(p/'render-status.json',dict(state='running',phase='waiting',
+                     message='启动前内存压力升高，稍后自动继续。'))
+            for _ in range(5):
+                fc.require(key not in CANCELLING,'interrupted')
+                time.sleep(1)
+            fc.check(w,edit)
+            fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='重新检查导出条件。'))
     movie=target/'openfilm/export.mp4'
     cover=target/'cover-wide/cover.jpg'
     folder=p.parent/EXPORT

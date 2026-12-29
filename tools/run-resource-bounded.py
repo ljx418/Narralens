@@ -69,7 +69,7 @@ def windows_available():
         return None
 
 
-def snapshot(cache):
+def snapshot(cache, *, observe_windows=True):
     mem = {line.split(':')[0]: int(line.split()[1]) * 1024 for line in Path('/proc/meminfo').read_text().splitlines()}
     size = 0
     for root, dirs, files in os.walk(cache, followlinks=False):
@@ -81,7 +81,7 @@ def snapshot(cache):
                     size += path.stat().st_size
             except FileNotFoundError:
                 pass
-    return {'windows_available': windows_available(), 'wsl_available': mem['MemAvailable'],
+    return {'windows_available': windows_available() if observe_windows else None, 'wsl_available': mem['MemAvailable'],
             'wsl_swap_free': mem.get('SwapFree', 0), 'wsl_swap_total': mem.get('SwapTotal', 0),
             'c_free': shutil.disk_usage('/mnt/c').free, 'cache_disk_free': shutil.disk_usage(cache).free,
             'cache_bytes': size}
@@ -141,6 +141,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', required=True, type=Path)
     parser.add_argument('--log', required=True, type=Path)
+    parser.add_argument('--adaptive-review', action='store_true',
+                        help='Desktop review encoding only. Exit 75 before launch on transient memory pressure.')
     parser.add_argument('--preflight-only', action='store_true')
     parser.add_argument('--allow-windows-paging', action='store_true', help='Explicit user authorization: observe Windows free physical RAM without gating on its reserve; WSL reserve counts actual MemAvailable plus SwapFree, other budgets remain enforced')
     parser.add_argument('--observe-cache-disk-only', action='store_true', help='Explicit temporary authorization: observe cache filesystem free space without enforcing the fixed15/10GiB reserve; other budgets remain enforced')
@@ -160,11 +162,38 @@ def main():
         with args.log.open('a') as stream:
             stream.write(json.dumps(row) + '\n')
 
-    initial = snapshot(cache)
-    reasons = violations(initial, start=True, limits=limits, profile=args.profile, enforce_windows_reserve=not args.allow_windows_paging, allow_wsl_swap=args.allow_windows_paging, enforce_cache_disk_reserve=not args.observe_cache_disk_only)
-    emit('preflight', cache_disk_reserve_enforced=not args.observe_cache_disk_only, state=initial, blocked=reasons, cache=str(cache), profile=args.profile, limits=limits, cache_budget_mib=args.cache_budget_mib, windows_physical_reserve_enforced=not args.allow_windows_paging, wsl_reserve_basis='MemAvailable+SwapFree' if args.allow_windows_paging else 'MemAvailable')
+    previous=None
+    if args.adaptive_review:
+        if args.profile!='review-encode' or not args.allow_windows_paging:
+            parser.error('--adaptive-review requires review-encode and --allow-windows-paging')
+        import review_pressure
+        previous=review_pressure.sample()
+
+    def inspect(start):
+        nonlocal previous
+        # WSL interop may block for 10s. Paging mode only observes host RAM at entry.
+        state=snapshot(cache) if start or not args.adaptive_review else snapshot(cache,observe_windows=False)
+        reasons=violations(state,start=start,limits=limits,profile=args.profile,
+                           enforce_windows_reserve=not args.allow_windows_paging,
+                           allow_wsl_swap=args.allow_windows_paging,
+                           enforce_cache_disk_reserve=not args.observe_cache_disk_only)
+        if args.adaptive_review:
+            point=review_pressure.sample()
+            result=review_pressure.decision(point,previous,limits['rss'],running=not start)
+            previous=point
+            state.update(pressure=point,admission=result)
+            if result!='unknown':
+                reasons=[r for r in reasons if r!='WSL_MEMORY_RESERVE']
+                if result!='ok':reasons.append('WSL_MEMORY_'+result.upper())
+        return state,reasons
+
+    initial,reasons=inspect(True)
+    emit('preflight', cache_disk_reserve_enforced=not args.observe_cache_disk_only, state=initial, blocked=reasons, cache=str(cache), profile=args.profile, limits=limits, cache_budget_mib=args.cache_budget_mib, windows_physical_reserve_enforced=not args.allow_windows_paging, wsl_reserve_basis='adaptive:MemAvailable+PSI' if args.adaptive_review else 'MemAvailable+SwapFree' if args.allow_windows_paging else 'MemAvailable')
     if reasons:
         print('RESOURCE_BUDGET_BLOCKED: ' + ', '.join(reasons))
+        if args.adaptive_review and all(reason.startswith('WSL_MEMORY_') for reason in reasons):
+            emit('deferred', reasons=reasons)
+            return 75
         return 3
     if args.preflight_only:
         print('RESOURCE_PREFLIGHT_PASS; no task started')
@@ -269,6 +298,7 @@ def main():
     blocked = []
     history = [(time.monotonic(), initial['cache_bytes'])]
     last_sample = 0
+    pressure_hits = 0
     code = None
     for sig in previous_handlers:
         signal.signal(sig, cancel)
@@ -294,9 +324,16 @@ def main():
                     except OSError:
                         pass
             now = time.monotonic()
-            if now - last_sample >= 10:
-                state = snapshot(cache)
-                blocked += violations(state, limits=limits, profile=args.profile, enforce_windows_reserve=not args.allow_windows_paging, allow_wsl_swap=args.allow_windows_paging, enforce_cache_disk_reserve=not args.observe_cache_disk_only)
+            if args.adaptive_review:
+                point=review_pressure.sample()
+                reason=review_pressure.decision(point,previous,limits['rss'],running=True)
+                previous=point
+                pressure_hits=pressure_hits+1 if reason in ('pressure','paging') else 0
+                if reason=='memory' or pressure_hits>=2:
+                    blocked.append('WSL_MEMORY_'+reason.upper())
+            if not blocked and now - last_sample >= 10:
+                state,reasons=inspect(False)
+                blocked+=[r for r in reasons if r not in ("WSL_MEMORY_PRESSURE","WSL_MEMORY_PAGING")]
                 history.append((now, state['cache_bytes']))
                 if now - history[0][0] >= 60:
                     base = next((item for item in reversed(history) if now - item[0] >= 60), history[0])
@@ -308,7 +345,7 @@ def main():
             if blocked:
                 emit('resource_stop', reasons=blocked, rss_bytes=rss)
                 break
-            time.sleep(2)
+            time.sleep(1 if args.adaptive_review else 2)
     except TaskCancelled as error:
         blocked = ['SIGNAL_' + signal.Signals(error.args[0]).name]
         emit('cancelled', reasons=blocked)
