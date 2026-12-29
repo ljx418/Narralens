@@ -33,7 +33,7 @@ def produce(p,d,x):
     key=d['id']
     fc.require(x.get('revision') and x['revision']==d.get('revision'),'stale')
     if d['mode']=='knowledge':
-        fc.require(all(s.get('evidence',evidence(d))==evidence(d) for s in d['plan']),'evidence')
+        fc.require(not stale_shots(d),'evidence')
     for v in d.get('versions',[]):
         if v.get('revision')==x['revision']:
             rel=EXPORT+'/'+x['revision']
@@ -68,7 +68,8 @@ def cancel(key):
     job=ACTIVE.get(key)
     if key in EXPORTING:CANCELLING.add(key)
     if job:
-        if job is PROCESS:job.terminate()
+        if hasattr(job,"cancel"):job.cancel()
+        elif job is PROCESS:job.terminate()
         else:
             import signal
             try:os.killpg(job.pid,signal.SIGTERM)
@@ -184,6 +185,33 @@ def evidence(d):
     return hashlib.sha256(d.get('brief','').encode()).hexdigest()
 
 
+def stale_shots(d):
+    if d.get('mode')!='knowledge':return []
+    current=evidence(d)
+    sources={'b'+str(i):hashlib.sha256(t.strip().encode()).hexdigest()
+             for i,t in enumerate(d.get('brief','').splitlines()) if t.strip()}
+    return [i for i,r in enumerate(d.get('plan',[]),1)
+            if ([sources.get(k) for k in r['references']]!=r['sources'] if r.get('sources')
+                else r.get('evidence',current)!=current)]
+
+
+def draft_from_turn(p,d,x,number):
+    fc.require(1<=number<=len(d.get('dialog',[])),'stale')
+    turn=d['dialog'][number-1]
+    engine=turn.get('engine')
+    fc.require(isinstance(engine,dict) and engine.get('provider') in
+               ('minimax','deepseek','codex') and turn.get('requestId'),'stale')
+    lines=[s.strip() for s in turn['answer'].splitlines() if s.strip()]
+    fc.require(2<=len(lines)<=6 and all(len(s)<=48 for s in lines),'draft lines')
+    proposal=copy.deepcopy(d)
+    plan=[dict(id='idea'+str(i),label=t,start=0,end=4,mute=True,
+               evidence=evidence(d),references=[],origin=turn['requestId']) for i,t in enumerate(lines)]
+    save_plan(proposal,plan)
+    proposal['dialog'].append(dict(user=x['text'],answer='逐句预览。请核实事实、反例和出处。',
+                                   refs=[],engine='local-command'))
+    return stage(p,d,proposal,dict(x,preview=True),dict(message='公开稿转为本机分镜'))
+
+
 def describe(before,after):
     changes=[]
     for i in range(max(len(before),len(after))):
@@ -192,7 +220,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('静音' if r['mute'] else '原声')
+            return ('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -204,6 +232,10 @@ def confirm(p,d,x,action):
         fc.require(d['revision']==pending['base'] and evidence(d)==pending['brief'],'stale')
         fc.require(pending['notes']==notes_key(p),'stale')
         save_plan(d,pending['plan'])
+    for turn in reversed(d.get('dialog',[])):
+        if turn.get('proposal')==pending['token']:
+            turn.update(state=action,revision=d.get('revision',''))
+            break
     d.pop('pending')
     return dict(message='已应用，可撤销' if action=='apply' else '已放弃，原分镜保留')
 
@@ -214,10 +246,14 @@ def notes_key(p):
 
 
 def propose(p,d,x):
+    if x.get('provider') not in (None,'local'):
+        from public_director import public_turn
+        return public_turn(d,x,ACTIVE)
     work=copy.deepcopy(d)
     text=x['text'].strip().rstrip('。！')
     if text in ('撤销','恢复','我收回刚才的话'):
-        if d.pop('pending',None):
+        if d.get('pending'):
+            confirm(p,d,d['pending'],'discard')
             return dict(message='已撤回待确认的改动')
         result=chat(p,d,x)
         d.pop('pending',None)
@@ -226,6 +262,20 @@ def propose(p,d,x):
         raise ValueError('pending')
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
+        adoption=re.fullmatch(r'采用R([1-9][0-9]{0,5})为分镜',text)
+        if adoption:return draft_from_turn(p,d,x,int(adoption[1]))
+        link=re.fullmatch(r'第([一二三四五六1-6])(?:镜|句)引用第([1-9][0-9]{0,4})条依据',text)
+        if link:
+            i=int(link[1].translate(str.maketrans('一二三四五六','123456')))-1
+            n=int(link[2])-1
+            lines=d['brief'].splitlines()
+            fc.require(i<len(work['plan']) and n<len(lines) and lines[n].strip(),'evidence')
+            plan=copy.deepcopy(work['plan'])
+            plan[i].update(references=['b'+str(n)],sources=[hashlib.sha256(lines[n].strip().encode()).hexdigest()])
+            save_plan(work,plan)
+            work.setdefault('dialog',[]).append(dict(user=text,answer='仅绑定来源，事实仍须核实。',
+                    refs=[dict(id='b'+str(n))],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
         line=re.fullmatch(r'第([一二三四五六1-6])[镜节句]改(?:为|成)[：: ]?(.{1,48})',text)
         if line:
             i=int(line[1].translate(str.maketrans('一二三四五六','123456')))-1
@@ -236,6 +286,17 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='请核对原文和修改。',refs=[],engine='local-command'))
             return stage(p,d,work,x,dict(message='逐句修改'))
+    # Ranges are source seconds; preserve occurrence order even on a single take.
+    spans=re.fullmatch(r'(?:只用|试剪|选取)\s*(\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒(?:[、，,和]\s*\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒){0,11})',text)
+    if spans and d['mode']!='knowledge':
+        refs=x.get('refs') or [dict(id=(x.get('anchor') or {}).get('id'))]
+        fc.require(len(refs)==1,'select source')
+        intervals=[(float(a),float(b)) for a,b in re.findall(r'(\d+(?:\.\d+)?)(?:至|到|-)(\d+(?:\.\d+)?)秒',text)]
+        fc.require(all(a>=refs[0].get('start',0) and b<=refs[0].get('end',float('inf')) and b-a>=.3 for a,b in intervals),'range')
+        request=dict(x,text='只用',refs=[dict(id=refs[0]['id'],start=a,end=b) for a,b in intervals])
+        result=chat(p,work,request)
+        work['dialog'][-1]['user']=text
+        return stage(p,d,work,dict(x,preview=True),result)
     chunks=[s.strip() for s in re.split(r'(?:然后|接着|[，,；、]|再把)',text) if s.strip()]
     multi=(d['mode']!='knowledge' and 1<len(chunks)<=8 and
            all(re.search('静音|恢复原声|剪短|缩短|作为开头|换序|去掉原声|排除',s) for s in chunks)
@@ -265,6 +326,9 @@ def stage(p,d,work,x,result):
         d['pending']=dict(plan=work['plan'],changes=changes,token=secrets.token_hex(12),
                           base=d.get('revision',''),brief=evidence(d),notes=notes_key(p))
         d['dialog']=work.get('dialog',[])
+        if d['dialog']:
+            d['dialog'][-1].update(revision=d.get('revision',''),plan=copy.deepcopy(work['plan']),
+                                    proposal=d['pending']['token'],state='pending')
         return dict(message=result['message']+' · 预览待确认')
     d.update(work)
     return result
@@ -284,9 +348,11 @@ def chat(p,d,x):
         target=anchor.get('previous')
         fc.require(target in by,'ambiguous')
     num=re.search('第([0-9]+)镜',text.translate(str.maketrans('一二三四五六七八九','123456789')))
+    shot_index=None
     if not chosen and num:
         i=int(num[1])-1
         fc.require(0<=i<len(d.get('plan',[])),'unknown shot')
+        shot_index=i
         target=d['plan'][i]['id']
     if not chosen and target in by and text not in ('试剪','换序'):chosen=[dict(id=target)]
     picks=[]
@@ -324,14 +390,22 @@ def chat(p,d,x):
         ids={r['id'] for r in selected}
         fc.require(not any(k.split('-')[0] in blocked for k in ids) or '排除' in text,'excluded')
         old=[r for r in (d.get('plan') or media[:12]) if r['id'].split('-')[0] not in blocked]
-        rest=[dict(r) for r in old if r['id'] not in ids]
+        if shot_index is not None:
+            fc.require(len(old)==len(d['plan']) and target not in blocked,'excluded')
+            selected=[dict(old[shot_index])]
+            ids={target}
+        def matches(i,r):
+            return i==shot_index if shot_index is not None else r['id'] in ids
+        if shot_index is None and any(sum(r['id']==k for r in old)>1 for k in ids) and re.search('短|静音|原声|开头|删除',text):
+            raise ValueError('ambiguous')
+        rest=[dict(r) for i,r in enumerate(old) if not matches(i,r)]
         if '排除' in text or '删除' in text or '不要用' in text:plan=rest
         elif '换序' in text:plan=old[::-1]
         elif '静音' in text or '原声' in text or '短' in text:
             plan=[dict(r) for r in old]
             fc.require(ids<=set(r['id'] for r in old),'shot not selected')
-            for r in plan:
-                if r['id'] in ids:
+            for i,r in enumerate(plan):
+                if matches(i,r):
                     if '短' in text:
                         amount=re.search(r'短(?:了)?([0-9.]+)秒',text.translate(str.maketrans('一二三四五六七八九','123456789')))
                         delta=float(amount[1]) if amount else 1
@@ -374,7 +448,7 @@ def export(p,d,x):
         return dict(message='此版已导出')
     fc.require(re.fullmatch('[a-f0-9]{10}',rev),'revision')
     if d['mode']=='knowledge':
-        fc.require(all(s.get('evidence',evidence(d))==evidence(d) for s in d['plan']),'evidence')
+        fc.require(not stale_shots(d),'evidence')
         from idea_frames import draw
         w=p/('idea-'+secrets.token_hex(4))
         w.mkdir()

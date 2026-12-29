@@ -8,11 +8,24 @@ import {Type} from 'typebox'
 const path=process.env.NARRALENS_GGUF || '/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/Qwen3.5-4B-Q4_K_M.gguf'
 const llama=await getLlama({build:'never',gpu:process.env.NARRALENS_GPU==='cuda'?'cuda':false,logLevel:'error'})
 const engine=await llama.loadModel({modelPath:path})
-const model={id:basename(path),provider:'local',api:'local',contextWindow:4096,maxTokens:280,input:['text'],reasoning:false}
+// Report what the loaded file really declares. A missing licence stays null, never a guess.
+const info=engine.fileInfo?.metadata??{}
+const general=info.general??{}
+const arch=general.architecture??null
+// GgufMetadata nests architecture keys and keeps dotted licence keys flat.
+const archInfo=arch?(info[arch]??{}):{}
+const meta={architecture:arch,name:general.name??null,fileType:general.file_type??null,
+  contextLength:archInfo.context_length??null,
+  license:general.license??null,licenseName:general['license.name']??null,
+  licenseLink:general['license.link']??null}
+const CONTEXT=Math.max(512,Math.min(Number(process.env.NARRALENS_CONTEXT)||4096,meta.contextLength||4096))
+const THREADS=Math.max(1,Number(process.env.NARRALENS_THREADS)||6)
+let served=0
+const model={id:basename(path),provider:'local',api:'local',contextWindow:CONTEXT,maxTokens:280,input:['text'],reasoning:false}
 const usage={input:0,output:0,cacheRead:0,cacheWrite:0,totalTokens:0,cost:{input:0,output:0,total:0,cacheRead:0,cacheWrite:0}}
 async function reply(req){
   const start=Date.now()
-  const context=await engine.createContext({contextSize:4096,threads:6})
+  const context=await engine.createContext({contextSize:CONTEXT,threads:THREADS})
   let answer='',first=null,calls=0,detail
   const tool={name:'review_context',label:'核对范围',description:'Read only current selection',
     parameters:Type.Object({}),execute:async()=>{
@@ -44,7 +57,10 @@ async function reply(req){
   try{
     await agent.prompt(req.text)
     if(!calls || !answer)throw Error('no result')
-    return {gpu:llama.gpu,layers:engine.gpuLayers,answer,model:model.id,license:engine.fileInfo.metadata.general.license,calls,first,ms:Date.now()-start}
+    const warm=served>0
+    served++
+    return {gpu:llama.gpu,layers:engine.gpuLayers,answer,model:model.id,license:meta.license,calls,first,
+            ms:Date.now()-start,warm,metadata:meta}
   }finally{await context.dispose()}
 }
 for await (const line of createInterface({input:process.stdin})){

@@ -12,6 +12,40 @@ body.director-open{padding-right:340px}
 .nl-hd{flex:none;justify-content:space-between;padding:9px 11px;background:#efeae0;border-bottom:1px solid #d9d2c3}
 .nl-ttl{font-weight:700;color:#1f4e3d;font-size:14px}
 .nl-mode{font-size:11px;padding:1px 6px;border-radius:4px;background:#e3ece6;color:#1f4e3d}
+.nl-prov{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;background:#f4efe4;border-bottom:1px solid #dfd8c9;overflow-x:auto;scrollbar-width:thin}
+.nl-pbtn{flex:none;padding:3px 8px;border:1px solid #cfc7b6;border-radius:999px;background:#fffdf8;color:#39423b;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.nl-pbtn:hover{border-color:#1f4e3d;color:#1f4e3d}
+.nl-pbtn.is-on{background:#1f4e3d;border-color:#1f4e3d;color:#f7f4ec;font-weight:600}
+.nl-pbtn.is-on.is-ext{background:#9b4a24;border-color:#9b4a24;color:#fffdf8}
+.nl-pbtn.is-unavail{border-style:dashed;color:#8c3b2e;border-color:#cfa29c}
+.nl-pbtn.is-on.is-unavail{background:#8c3b2e;border-color:#8c3b2e;color:#fff}
+.nl-rrail{flex:none;display:flex;align-items:center;gap:4px;padding:5px 10px;background:#f7f3e8;border-bottom:1px solid #e2dccf;overflow-x:auto;scrollbar-width:thin;font-size:11.5px}
+.nl-rrail-lbl{color:#666f67;flex:none;margin-right:2px}
+.nl-rbtn{flex:none;padding:2px 7px;border:1px solid #d5cebe;border-radius:5px;background:#fffdf8;color:#3d473f;font:inherit;font-size:11px;cursor:pointer;font-variant-numeric:tabular-nums}
+.nl-rbtn:hover{border-color:#1f4e3d;color:#1f4e3d}
+.nl-rbtn.is-on{background:#1f4e3d;border-color:#1f4e3d;color:#f7f4ec;font-weight:600}
+.nl-rbtn.is-replay-on{background:#7a5628;border-color:#7a5628;color:#fffdf8;font-weight:600}
+.nl-replay-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 11px;background:#fbf4e4;border-bottom:1px solid #d8c293;border-left:3px solid #9a7b3f;font-size:12px;color:#6e5220}
+.nl-replay-card{padding:10px 11px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.nl-rcard-sec{padding:7px 9px;background:#fffdf8;border:1px solid #e0d9ca;border-radius:7px;display:flex;flex-direction:column;gap:4px}
+.nl-rcard-sec.is-readonly{background:#f7f4ec;border-style:dashed}
+.nl-rcard-k{font-size:11px;color:#667067;font-weight:600}
+.nl-turn-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:10.5px;color:#667067}
+.nl-tag{font-size:10px;padding:1px 5px;border-radius:4px;background:#e8efe9;color:#1f4e3d}
+.nl-tag.is-pub{background:#f7e7dc;color:#8d4520}
+.nl-tag.is-priv{background:#efeae0;color:#666f67;border:1px dashed #c4bba8}
+.nl-tag.is-state{background:#edf4ef;color:#24523f}
+.nl-tag.is-warn{background:#fbeae8;color:#8c3b2e}
+.nl-pub-foot{flex:none;padding:9px 10px 11px;background:#f6efe6;border-top:2px solid #c96a38;display:flex;flex-direction:column;gap:7px;max-height:60%;overflow-y:auto}
+.nl-pub-iso{padding:6px 8px;border-radius:6px;background:#fcf5ed;border:1px solid #e2bfa6;color:#7d3c1b;font-size:11.5px;line-height:1.45}
+.nl-pub-unavail{padding:8px 9px;border-radius:6px;background:#fdf3f2;border:1px dashed #c9867f;color:#8c3b2e;font-size:12px;display:flex;flex-direction:column;gap:6px}
+.nl-pub-ta{width:100%;min-height:64px;max-height:120px;resize:vertical;padding:7px 9px;border:1px solid #d4b8a1;border-radius:7px;background:#fffdf9;color:#232824;font:inherit;outline:none}
+.nl-pub-ta:focus{border-color:#9b4a24}
+.nl-pub-chk{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;color:#4e3a2b;cursor:pointer;line-height:1.4}
+.nl-pub-chk input{margin-top:2px;flex:none}
+.nl-pub-err{padding:6px 8px;border-radius:6px;background:#fdf3f2;border:1px solid #ddb0ab;color:#8c3b2e;font-size:11.5px;display:flex;flex-direction:column;gap:5px}
+.nl-priv-hint{font-size:11px;color:#666f67;padding:3px 6px;border-left:2px dashed #bdb4a0;background:#f5f1e6;border-radius:0 4px 4px 0}
+#nl-dir.is-replay .nl-foot,#nl-dir.is-replay .nl-pub-foot,#nl-dir.is-replay .nl-pending,#nl-dir.is-replay .nl-rev,#nl-dir.is-replay .nl-plan,#nl-dir.is-replay .nl-stale{display:none!important}
 .nl-btn{padding:4px 8px;border:1px solid #cfc7b6;border-radius:6px;background:#fffdf8;color:#232824;font:inherit;font-size:12px;cursor:pointer;user-select:none;touch-action:none}
 .nl-btn:hover:not(:disabled){border-color:#1f4e3d;color:#1f4e3d}
 .nl-btn:disabled{opacity:.45;cursor:not-allowed}
@@ -45,6 +79,12 @@ body.director-open{padding-right:340px}
 .nl-plist{max-height:120px;overflow:auto;padding:0 10px 7px;display:flex;flex-direction:column;gap:4px}
 .nl-pitem{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;padding:5px 8px;border:1px solid #e2dccf;border-radius:6px;background:#fffdf8;color:#232824;font:inherit;font-size:12px;cursor:pointer}
 .nl-pitem:hover{border-color:#1f4e3d;background:#edf3ef}
+.nl-pitem.is-stale{border-color:#c96e66;background:#fdf3f2;color:#73241c}
+.nl-pitem.is-stale:hover{border-color:#a6322d;background:#fbe7e5}
+.nl-stale{padding:8px 11px;background:#fdf3f2;border-bottom:1px solid #dfb4af;border-left:3px solid #a6322d;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#6e241c}
+.nl-stale-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:#8c2a20}
+.nl-stale-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:2px;color:#54211c}
+.nl-stale-tip{font-size:11.5px;color:#7b3d35}
 .nl-pending{padding:8px 11px;background:#fbf5e6;border-bottom:1px solid #d9c89f;border-left:3px solid #9a7b3f;display:flex;flex-direction:column;gap:6px;font-size:12px}
 .nl-pending-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:#6e5220}
 .nl-pending-list{margin:0;padding-left:16px;max-height:92px;overflow:auto;color:#3c3422;display:flex;flex-direction:column;gap:2px}
@@ -65,7 +105,7 @@ body.director-open{padding-right:340px}
 #nl-dir .nl-chip-s{min-height:30px;font-size:12px}
 #nl-dir .nl-ta{font-size:14px;line-height:1.5}
 .nl-foot{flex:none;position:relative;padding:8px 10px 10px;background:#efeae0;border-top:1px solid #d9d2c3;display:flex;flex-direction:column;gap:6px;max-height:54%;overflow-y:auto}
-.nl-vdraft{padding:7px 8px;background:#fffdf8;border:1px solid #cfc2a4;border-radius:7px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.nl-vdraft{padding:7px 8px;background:#f7f4ec;border:1px dashed #bfa980;border-radius:7px;display:flex;flex-direction:column;gap:5px;font-size:12px}
 .nl-vdraft-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;color:#6e5220}
 .nl-vdraft audio{width:100%;height:30px}
 .nl-vdraft-txt{padding:5px 7px;background:#f7f4ec;border-radius:5px;white-space:pre-wrap;word-break:break-word;color:#232824}
@@ -91,9 +131,10 @@ body.director-open{padding-right:340px}
   body.director-open{padding-right:0}
   #nl-dir{top:auto;left:0;right:0;bottom:0;width:100%;height:min(44vh,374px);max-height:44vh;border-left:none;border-top:1px solid #cfc7b6;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(24,36,28,.16)}
   #nl-dir.nl-tall{height:78vh;max-height:78vh}
-  #nl-dir.has-pending .nl-foot{display:none}
+  #nl-dir.has-pending .nl-foot,#nl-dir.has-pending .nl-pub-foot{display:none}
   #nl-dir .nl-hd{padding:7px 10px}
-  #nl-dir .nl-foot{padding:6px 10px 8px;gap:5px;max-height:68%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #nl-dir .nl-prov,#nl-dir .nl-rrail{padding:4px 8px}
+  #nl-dir .nl-foot,#nl-dir .nl-pub-foot{padding:6px 10px 8px;gap:5px;max-height:68%;overflow-y:auto;-webkit-overflow-scrolling:touch}
   #nl-dir .nl-ta{min-height:40px;max-height:76px;padding:6px 8px}
   #nl-dir .nl-log{min-height:48px;padding:8px 10px}
   #nl-dir .nl-pending-list{max-height:none;overflow:visible}
@@ -110,6 +151,33 @@ body.director-open{padding-right:340px}
   const safeAudio = (u) => (typeof u === 'string' && /^data:audio\/[\w.+-]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');
   const newDraft = () => ({ text: '', picked: new Map(), anchor: null, recording: null, voiceDraft: null, disambig: null });
   const DEICTIC_RE = /(这(一)?(段|镜|里|个|处)|那(一)?(段|镜|里|个|处)|刚才|前面|这里|当前|此段|本镜)/;
+  const PUBLIC_BLOCK_RE = /sk-|:\/\/|[a-z]:[\\/]|[/\\]|data:|@|[\x00-\x08]/i;
+  const PROVIDERS = [
+    { id: 'local', label: '本机导演', ext: false },
+    { id: 'minimax', label: 'MiniMax', ext: true },
+    { id: 'deepseek', label: 'DeepSeek', ext: true },
+    { id: 'codex', label: 'Codex', ext: true }
+  ];
+  const makeReqId = () => {
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    } catch {}
+    return 'req_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+  };
+  const isCodexReady = () => Boolean(cur?.codexAvailable === true || cur?.providers?.codex?.available === true);
+  const engineSummary = (d) => {
+    const e = d?.engine;
+    if (e && typeof e === 'object') {
+      const prov = e.provider === 'minimax' ? 'MiniMax' : e.provider === 'deepseek' ? 'DeepSeek' : e.provider === 'codex' ? 'Codex' : (e.provider || '');
+      const model = e.model ? String(e.model) : '';
+      if (prov && model) return `${prov} · ${model}`;
+      return model || prov || '本机模型';
+    }
+    if (e === 'local-command') return '本机指令';
+    if (typeof e === 'string' && e) return e;
+    return '本机模型';
+  };
+  const isPublicTurn = (d) => Boolean(d?.engine && typeof d.engine === 'object' && ['minimax', 'deepseek', 'codex'].includes(d.engine.provider));
 
   const style = el('style');
   style.textContent = CSS;
@@ -120,6 +188,7 @@ body.director-open{padding-right:340px}
   let busy = false, cancelling = false, pickerOpen = false, reqSeq = 0, lastLen = -1;
   let draft = newDraft(), rec = null, stream = null, wantRec = false, recAbort = false, recChunks = [], tapRecMode = false;
   let taskPollTimer = null, elapsedTimer = null, runStartedAt = 0, runLabel = '', dismissedDoneMsg = '', prevTaskState = 'idle';
+  let activeProvider = 'local', replayIdx = null, publicReqId = '', publicErrMsg = '';
 
   const panel = el('aside', 'nl-hide');
   panel.id = 'nl-dir';
@@ -154,7 +223,27 @@ body.director-open{padding-right:340px}
   const bCancel = mkBtn('中断', 'nl-dan', handleCancel);
   stBar.append(stTxt, bCancel);
 
+  const provBar = el('div', 'nl-prov');
+  provBar.setAttribute('role', 'radiogroup');
+  provBar.setAttribute('aria-label', '导演选择');
+  const provBtns = new Map();
+  PROVIDERS.forEach((p) => {
+    const b = el('button', `nl-pbtn${p.ext ? ' is-ext' : ''}`, p.label);
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.provider = p.id;
+    b.addEventListener('click', () => switchProvider(p.id));
+    provBtns.set(p.id, b);
+    provBar.appendChild(b);
+  });
+
+  const replayRail = el('div', 'nl-rrail nl-hide');
+  const replayBanner = el('div', 'nl-replay-bar nl-hide');
+  const replayCard = el('div', 'nl-replay-card nl-hide');
+
   const taskBar = el('div', 'nl-task nl-hide');
+  const staleBox = el('div', 'nl-stale nl-hide');
+  staleBox.setAttribute('role', 'alert');
 
   const linksBox = el('details', 'nl-links nl-hide');
   const linksSum = el('summary');
@@ -225,27 +314,264 @@ body.director-open{padding-right:340px}
   actRow.append(bAt, bVoice, bTapVoice, retryVoice, el('span', 'nl-grow'), bSend);
 
   const bodyWrap = el('div', 'nl-body');
-  bodyWrap.append(taskBar, linksBox, planBox, pendingBox, revBar, logEl);
-  foot.append(voiceDraftBox, disambigBox, sugRow, ancRow, picksEl, ta, actRow);
-  panel.append(hd, stBar, bodyWrap, pop, foot);
-  const placePicker = () => { pop.style.bottom = innerWidth > 900 ? foot.offsetHeight + "px" : ""; };
+  bodyWrap.append(taskBar, pendingBox, staleBox, linksBox, planBox, revBar, replayCard, logEl);
+  const privHint = el('div', 'nl-priv-hint', '本机输入：支持 @ 选素材与私密手记/语音，原片与手记不出本机');
+  foot.append(privHint, voiceDraftBox, disambigBox, sugRow, ancRow, picksEl, ta, actRow);
+
+  const publicBox = el('div', 'nl-pub-foot nl-hide');
+  const pubIso = el('div', 'nl-pub-iso', '外接公开讨论 · 本地素材不外发：严禁带入原片、音频、帧、路径、私密手记、录音或 @ 引用；仅作公开讨论，不改分镜。');
+  const pubUnavail = el('div', 'nl-pub-unavail nl-hide');
+  const pubTa = el('textarea', 'nl-pub-ta');
+  pubTa.maxLength = 1600;
+  pubTa.placeholder = '独立输入脱敏后的公开讨论文本（最多 1600 字，不含路径、链接、密钥或 @）…';
+  const pubChkWrap = el('label', 'nl-pub-chk');
+  const pubChk = el('input');
+  pubChk.type = 'checkbox';
+  pubChkWrap.append(pubChk, el('span', '', '我确认本次仅发送上方公开文本，不含任何私人素材、路径、转写或私密手记'));
+  const pubErr = el('div', 'nl-pub-err nl-hide');
+  const pubAct = el('div', 'nl-row');
+  const pubCount = el('span', 'nl-tm', '0/1600');
+  const bPubBack = mkBtn('切回本机', '', () => switchProvider('local'));
+  const bPubSend = mkBtn('发送公开讨论', 'nl-pri', () => sendPublicChat(false));
+  pubAct.append(pubCount, el('span', 'nl-grow'), bPubBack, bPubSend);
+  publicBox.append(pubIso, pubUnavail, pubTa, pubChkWrap, pubErr, pubAct);
+
+  panel.append(hd, provBar, replayRail, replayBanner, stBar, bodyWrap, pop, foot, publicBox);
+  const placePicker = () => { pop.style.bottom = window.innerWidth > 900 ? foot.offsetHeight + "px" : ""; };
   new ResizeObserver(placePicker).observe(foot);
   document.body.append(panel, tab);
 
   function hasPending() { return Boolean(cur?.pending && cur.pending.token); }
   function taskState() { return cur?.task?.state || 'idle'; }
   function isTaskRunning() { return taskState() === 'running'; }
+  function isReplaying() { return replayIdx !== null && Array.isArray(cur?.dialog) && replayIdx >= 0 && replayIdx < cur.dialog.length; }
+  function isIdeaMode() { return cur?.mode === '知识' || cur?.mode === 'knowledge'; }
+  function staleShotList() {
+    const raw = Array.isArray(cur?.staleShots) ? cur.staleShots : [];
+    const seen = new Set();
+    const out = [];
+    raw.forEach((v) => {
+      const n = Number(v);
+      if (Number.isInteger(n) && n > 0 && !seen.has(n)) { seen.add(n); out.push(n); }
+    });
+    return out.sort((a, b) => a - b);
+  }
+  function hasStaleShots() { return staleShotList().length > 0; }
   function offlineLinkCount() { return (Array.isArray(cur?.links) ? cur.links : []).filter((x) => x && x.online === false).length; }
+
+  function validatePublicText(txt) {
+    const t = String(txt || '').trim();
+    if (!t) return '';
+    if (t.length > 1600) return '公开文本超过 1600 字上限。';
+    if (PUBLIC_BLOCK_RE.test(t)) return '公开输入框禁止包含本地路径、斜杠、链接、密钥或 @ 引用，请改用纯脱敏文字。';
+    return '';
+  }
+
+  function resetPublicComposer() {
+    pubTa.value = '';
+    pubChk.checked = false;
+    publicReqId = '';
+    publicErrMsg = '';
+    renderProviderUI();
+  }
+
+  function switchProvider(id) {
+    if (!PROVIDERS.some((p) => p.id === id)) return;
+    const prev = activeProvider;
+    activeProvider = id;
+    if (id !== 'local') {
+      setPicker(false);
+      abortRec();
+      if (prev !== id) {
+        pubTa.value = '';
+        pubChk.checked = false;
+        publicReqId = '';
+        publicErrMsg = '';
+      }
+    } else {
+      publicErrMsg = '';
+    }
+    renderProviderUI();
+    syncBusy();
+    updateTabBadge();
+  }
+
+  function renderProviderUI() {
+    const codexOk = isCodexReady();
+    PROVIDERS.forEach((p) => {
+      const b = provBtns.get(p.id);
+      if (!b) return;
+      const on = activeProvider === p.id;
+      const unavail = p.id === 'codex' && !codexOk;
+      b.classList.toggle('is-on', on);
+      b.classList.toggle('is-unavail', unavail);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.textContent = unavail ? 'Codex(未连)' : p.label;
+    });
+
+    const isExt = activeProvider !== 'local';
+    const replaying = isReplaying();
+    foot.classList.toggle('nl-hide', isExt || replaying);
+    publicBox.classList.toggle('nl-hide', !isExt || replaying);
+    if (!isExt) return;
+
+    const codexBlocked = activeProvider === 'codex' && !codexOk;
+    pubUnavail.textContent = '';
+    pubUnavail.classList.toggle('nl-hide', !codexBlocked);
+    if (codexBlocked) {
+      pubUnavail.append(
+        el('strong', '', 'Codex 尚未连接 · 当前不可用'),
+        el('span', '', '不会自动改由其他模型代答。请切回本机导演，或连接真实 Codex 后再试。'),
+        (() => {
+          const r = el('div', 'nl-row');
+          r.appendChild(mkBtn('切回本机导演', 'nl-pri', () => switchProvider('local')));
+          return r;
+        })()
+      );
+    }
+
+    pubTa.disabled = codexBlocked || busy || cancelling;
+    pubChk.disabled = codexBlocked || busy || cancelling;
+    const raw = pubTa.value;
+    const trimmed = raw.trim();
+    pubCount.textContent = `${raw.length}/1600`;
+    const scopeErr = validatePublicText(raw);
+    const errText = scopeErr || publicErrMsg;
+    pubErr.textContent = '';
+    pubErr.classList.toggle('nl-hide', !errText);
+    if (errText) {
+      pubErr.appendChild(el('span', '', errText));
+      if (!scopeErr && publicErrMsg && !codexBlocked && trimmed && pubChk.checked) {
+        const er = el('div', 'nl-row');
+        er.append(
+          mkBtn('重试本次', 'nl-warn', () => sendPublicChat(true)),
+          mkBtn('切回本机导演', '', () => switchProvider('local'))
+        );
+        pubErr.appendChild(er);
+      }
+    }
+    bPubSend.disabled = codexBlocked || busy || cancelling || !trimmed || !pubChk.checked || Boolean(scopeErr);
+    const pName = PROVIDERS.find((x) => x.id === activeProvider)?.label || activeProvider;
+    bPubSend.textContent = codexBlocked ? 'Codex 不可用' : `发给 ${pName}（公开）`;
+  }
+
+  function enterReplay(idx) {
+    const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
+    if (idx == null || idx < 0 || idx >= list.length) {
+      replayIdx = null;
+    } else {
+      replayIdx = idx;
+      setPicker(false);
+    }
+    renderReplay();
+    renderProviderUI();
+    syncBusy();
+    updateTabBadge();
+  }
+
+  function renderReplay() {
+    const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
+    if (replayIdx !== null && (replayIdx < 0 || replayIdx >= list.length)) replayIdx = null;
+    const on = replayIdx !== null;
+    panel.classList.toggle('is-replay', on);
+    replayRail.textContent = '';
+    replayRail.classList.toggle('nl-hide', !list.length);
+    if (list.length) {
+      replayRail.appendChild(el('span', 'nl-rrail-lbl', '轮次'));
+      list.forEach((d, idx) => {
+        const b = el('button', `nl-rbtn${replayIdx === idx ? ' is-replay-on' : ''}`, `R${idx + 1}`);
+        b.type = 'button';
+        b.title = `只读回放第 ${idx + 1} 轮（${engineSummary(d)}）`;
+        b.addEventListener('click', () => enterReplay(idx));
+        replayRail.appendChild(b);
+      });
+      const bNow = el('button', `nl-rbtn${replayIdx === null ? ' is-on' : ''}`, '当前');
+      bNow.type = 'button';
+      bNow.addEventListener('click', () => enterReplay(null));
+      replayRail.appendChild(bNow);
+    }
+
+    replayBanner.textContent = '';
+    replayBanner.classList.toggle('nl-hide', !on);
+    replayCard.textContent = '';
+    replayCard.classList.toggle('nl-hide', !on);
+    logEl.classList.toggle('nl-hide', on);
+    if (!on) return;
+
+    const d = list[replayIdx] || {};
+    replayBanner.appendChild(el('span', '', `正在回放第 ${replayIdx + 1}/${list.length} 轮 · 只读不执行`));
+    const nav = el('div', 'nl-row');
+    const bPrev = mkBtn('上一轮', '', () => enterReplay(replayIdx - 1));
+    bPrev.disabled = replayIdx <= 0;
+    const bNext = mkBtn('下一轮', '', () => enterReplay(replayIdx + 1));
+    bNext.disabled = replayIdx >= list.length - 1;
+    const bExit = mkBtn('返回当前', 'nl-pri', () => enterReplay(null));
+    nav.append(bPrev, bNext, bExit);
+    replayBanner.appendChild(nav);
+
+    const metaRow = el('div', 'nl-row');
+    metaRow.appendChild(el('span', `nl-tag${isPublicTurn(d) ? ' is-pub' : ''}`, isPublicTurn(d) ? '公开讨论' : '本机执行'));
+    metaRow.appendChild(el('span', 'nl-tag', engineSummary(d)));
+    if (d.revision) metaRow.appendChild(el('span', 'nl-tm', `修订 ${String(d.revision).slice(0, 8)}`));
+    if (d.state === 'apply') metaRow.appendChild(el('span', 'nl-tag is-state', '已采用'));
+    else if (d.state === 'discard') metaRow.appendChild(el('span', 'nl-tag is-warn', '已放弃'));
+    replayCard.appendChild(metaRow);
+
+    const uSec = el('div', 'nl-rcard-sec');
+    uSec.append(el('span', 'nl-rcard-k', '创作者输入'), el('div', '', d.user || '（空）'));
+    replayCard.appendChild(uSec);
+
+    const aSec = el('div', 'nl-rcard-sec');
+    aSec.append(el('span', 'nl-rcard-k', '导演回应'), el('div', '', d.answer || '（无）'));
+    replayCard.appendChild(aSec);
+
+    const refs = Array.isArray(d.refs) ? d.refs : [];
+    const anc = d.anchor && d.anchor.id != null ? d.anchor : null;
+    if (refs.length || anc) {
+      const rSec = el('div', 'nl-rcard-sec is-readonly');
+      rSec.appendChild(el('span', 'nl-rcard-k', '本轮引用与起说位置（只读）'));
+      const rRow = el('div', 'nl-row');
+      refs.forEach((r) => {
+        const lbl = typeof r === 'string' ? r : (r.label || labelForId(r.id));
+        const rng = r && r.start != null && r.end != null ? ` ${fmt(r.start)}-${fmt(r.end)}` : '';
+        rRow.appendChild(el('span', 'nl-tag', `@${lbl}${rng}`));
+      });
+      if (anc) {
+        rRow.appendChild(el('span', 'nl-tag is-priv', `起说 ${labelForId(anc.id)} @ ${fmt(anc.at)}`));
+      }
+      rSec.appendChild(rRow);
+      replayCard.appendChild(rSec);
+    }
+
+    if (Array.isArray(d.plan) && d.plan.length) {
+      const pSec = el('div', 'nl-rcard-sec is-readonly');
+      pSec.appendChild(el('span', 'nl-rcard-k', `本轮分镜快照 (${d.plan.length} 镜 · 只读，不执行修改)`));
+      d.plan.forEach((it, i) => {
+        const row = el('div', 'nl-row');
+        row.append(
+          el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`),
+          ...(it.mute ? [el('span', 'nl-mute', '静音')] : []),
+          el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`)
+        );
+        pSec.appendChild(row);
+      });
+      replayCard.appendChild(pSec);
+    }
+    bodyWrap.scrollTop = 0;
+  }
 
   function updateTabBadge() {
     const off = offlineLinkCount();
     const parts = ['导演台'];
     let warn = false;
-    if (hasPending()) { parts.push('待确认改动'); warn = true; }
+    if (isReplaying()) { parts.push(`回放 R${replayIdx + 1}`); }
+    else if (hasStaleShots()) { parts.push(`第${staleShotList().join('、')}镜失效`); warn = true; }
+    else if (hasPending()) { parts.push('待确认改动'); warn = true; }
     else if (isTaskRunning()) { parts.push('导出中'); }
     else if (taskState() === 'interrupted') { parts.push('导出已中断'); warn = true; }
     else if (taskState() === 'failed') { parts.push('导出失败'); warn = true; }
     else if (off > 0) { parts.push(`${off}断链`); warn = true; }
+    else if (activeProvider !== 'local') { parts.push(PROVIDERS.find((x) => x.id === activeProvider)?.label || activeProvider); }
     else { parts.push('展开'); }
     tab.textContent = parts.join(' · ');
     tab.classList.toggle('nl-tab-warn', warn);
@@ -303,15 +629,24 @@ body.director-open{padding-right:340px}
   function syncBusy() {
     const lockedByTask = isTaskRunning() || cancelling;
     const lockedByPending = hasPending();
-    [bLink, bUndo, bRedo, bSend].forEach((b) => { b.disabled = busy || cancelling; });
-    bRender.disabled = busy || lockedByTask || lockedByPending || !cur?.revision;
+    const lockedByReplay = isReplaying();
+    const staleList = staleShotList();
+    const lockedByStale = staleList.length > 0;
+    [bLink, bUndo, bRedo, bSend].forEach((b) => { b.disabled = busy || cancelling || lockedByReplay; });
+    bRender.disabled = busy || lockedByTask || lockedByPending || lockedByReplay || lockedByStale || !cur?.revision;
     bRender.classList.toggle('nl-pri', !bRender.disabled);
-    bVoice.disabled = busy || cancelling;
-    bTapVoice.disabled = busy || cancelling;
-    retryVoice.disabled = busy || cancelling;
-    [...pendingBox.querySelectorAll('button'), ...linksBody.querySelectorAll('button')].forEach((b) => { b.disabled = busy || cancelling; });
+    bVoice.disabled = busy || cancelling || lockedByReplay;
+    bTapVoice.disabled = busy || cancelling || lockedByReplay;
+    retryVoice.disabled = busy || cancelling || lockedByReplay;
+    [...pendingBox.querySelectorAll('button'), ...linksBody.querySelectorAll('button'), ...logEl.querySelectorAll('.nl-adopt-btn')].forEach((b) => {
+      b.disabled = busy || cancelling || lockedByReplay || (b.classList.contains('nl-adopt-btn') && lockedByPending);
+    });
     revTxt.title = cur?.revision ? `版本 ${cur.revision}` : '';
-    if (lockedByPending) {
+    if (lockedByReplay) {
+      revTxt.textContent = '回放中 · 只读不执行';
+    } else if (lockedByStale) {
+      revTxt.textContent = `来源失效（第 ${staleList.join('、')} 镜）· 已阻止导出`;
+    } else if (lockedByPending) {
       revTxt.textContent = '有待确认差异 · 暂禁导出';
     } else if (lockedByTask) {
       revTxt.textContent = cancelling ? '正在中断 · 暂禁导出' : '导出进行中…';
@@ -320,6 +655,7 @@ body.director-open{padding-right:340px}
     } else {
       revTxt.textContent = '待生成方案';
     }
+    renderProviderUI();
   }
 
   function freezeAnchor(force) {
@@ -497,6 +833,9 @@ body.director-open{padding-right:340px}
       pendingBox.appendChild(det);
     }
 
+    if (hasStaleShots()) {
+      pendingBox.appendChild(el('div', 'nl-stale-tip', `核对提示：原第 ${staleShotList().join('、')} 镜因来源撤回已失效，采用前请确认新方案已移除或修正受影响文稿。`));
+    }
     const row = el('div', 'nl-row');
     const bApply = mkBtn('确认采用改动', 'nl-pri', () => run('apply', { token: p.token }));
     const bDiscard = mkBtn('放弃改动', 'nl-dan', () => run('discard', { token: p.token }));
@@ -506,9 +845,39 @@ body.director-open{padding-right:340px}
     pendingBox.appendChild(row);
   }
 
+  function renderStaleShots() {
+    const list = staleShotList();
+    staleBox.textContent = '';
+    if (!list.length) {
+      staleBox.classList.add('nl-hide');
+      return;
+    }
+    staleBox.classList.remove('nl-hide');
+    const plan = Array.isArray(cur?.plan) ? cur.plan : [];
+    const hdRow = el('div', 'nl-stale-hd');
+    hdRow.append(
+      el('span', '', `来源撤回 · 第 ${list.join('、')} 镜已失效`),
+      el('span', 'nl-tag is-warn', '已阻止导出')
+    );
+    staleBox.appendChild(hdRow);
+    const ul = el('ul', 'nl-stale-list');
+    list.forEach((num) => {
+      const shot = plan[num - 1];
+      ul.appendChild(el('li', '', `第 ${num} 镜文稿：${shot?.label || '对应镜头与断言受来源撤回影响'}`));
+    });
+    staleBox.appendChild(ul);
+    staleBox.appendChild(el('div', 'nl-stale-tip', '请先核对构思中的来源与受影响文稿，再重新采用或预览为分镜，确认差异后方可导出。'));
+  }
+
   function renderPlan() {
     const plan = Array.isArray(cur?.plan) ? cur.plan : [];
-    planSum.textContent = hasPending() ? `原分镜顺序（已保留 · ${plan.length}）` : `分镜顺序预览 (${plan.length})`;
+    const staleSet = new Set(staleShotList());
+    const staleCnt = staleSet.size;
+    if (staleCnt && !hasPending()) planBox.open = true;
+    else if (hasPending() && window.innerWidth <= 900) planBox.open = false;
+    planSum.textContent = hasPending()
+      ? `原分镜顺序（已保留 · ${plan.length}${staleCnt ? ` · ${staleCnt} 镜失效` : ''}）`
+      : `分镜顺序预览 (${plan.length}${staleCnt ? ` · ${staleCnt} 镜来源失效` : ''})`;
     planBox.classList.toggle('nl-hide', !plan.length);
     revBar.classList.toggle('nl-hide', !plan.length || hasPending());
     bUndo.classList.toggle('nl-hide', cur?.canUndo === false);
@@ -517,10 +886,12 @@ body.director-open{padding-right:340px}
     planList.textContent = '';
     if (!plan.length) { planList.appendChild(el('div', 'nl-tm', '暂无分镜方案')); return; }
     plan.forEach((it, i) => {
-      const b = el('button', 'nl-pitem');
+      const stale = staleSet.has(i + 1);
+      const b = el('button', `nl-pitem${stale ? ' is-stale' : ''}`);
       b.type = 'button';
       const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
       const r = el('span', 'nl-row');
+      if (stale) r.appendChild(el('span', 'nl-tag is-warn', '来源失效'));
       if (it.mute) r.appendChild(el('span', 'nl-mute', '静音'));
       r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
       b.append(l, r);
@@ -541,9 +912,34 @@ body.director-open{padding-right:340px}
         el('small', '', idea ? '可随时调整论据与顺序。' : '先看改动，再决定是否采用。手记和录音不会自动入片。'));
       logEl.appendChild(intro);
     }
-    list.forEach((d) => {
+    const canAdoptPublic = isIdeaMode();
+    list.forEach((d, idx) => {
       if (d?.user) logEl.appendChild(el('div', 'nl-msg nl-u', d.user));
-      if (d?.answer) logEl.appendChild(el('div', 'nl-msg nl-a', d.answer));
+      if (d?.answer) {
+        const box = el('div', 'nl-msg nl-a');
+        box.appendChild(el('div', '', d.answer));
+        const meta = el('div', 'nl-turn-meta');
+        const pub = isPublicTurn(d);
+        meta.appendChild(el('span', `nl-tag${pub ? ' is-pub' : ''}`, engineSummary(d)));
+        if (d.state === 'apply') meta.appendChild(el('span', 'nl-tag is-state', '已采用'));
+        else if (d.state === 'discard') meta.appendChild(el('span', 'nl-tag is-warn', '已放弃'));
+        if (d.revision) meta.appendChild(el('span', 'nl-tm', String(d.revision).slice(0, 6)));
+        if (canAdoptPublic && pub && String(d.answer).trim()) {
+          const bAdopt = mkBtn('预览为分镜', 'nl-adopt-btn', () => {
+            if (isReplaying()) return;
+            run('chat', { text: `采用R${idx + 1}为分镜`, refs: [], anchor: null, preview: true });
+          });
+          bAdopt.title = hasStaleShots()
+            ? '原方案含来源失效镜头，采用前请核对构思与文稿'
+            : '在本机按此轮公开讨论生成待确认分镜差异（不自动采用）';
+          bAdopt.disabled = busy || cancelling || hasPending() || isReplaying();
+          meta.appendChild(bAdopt);
+        }
+        const bRep = mkBtn(`回放 R${idx + 1}`, '', () => enterReplay(idx));
+        meta.appendChild(bRep);
+        box.appendChild(meta);
+        logEl.appendChild(box);
+      }
     });
     if (forceScroll || list.length !== lastLen) {
       if (!hasPending()) bodyWrap.scrollTop = bodyWrap.scrollHeight;
@@ -562,7 +958,7 @@ body.director-open{padding-right:340px}
     voiceDraftBox.classList.remove('nl-hide');
     const hdRow = el('div', 'nl-vdraft-hd');
     hdRow.append(
-      el('span', '', vd.failed ? '语音草稿 · 未识别到文字' : '语音草稿（待确认，不覆手稿）'),
+      el('span', '', vd.failed ? '私密语音草稿 · 未识别到文字' : '私密语音草稿（仅本机理解，禁止转外接）'),
       el('span', 'nl-tm', draft.anchor ? `@ ${fmt(draft.anchor.at)}` : '')
     );
     voiceDraftBox.appendChild(hdRow);
@@ -666,7 +1062,13 @@ body.director-open{padding-right:340px}
       const jp = mkBtn('跳', '', (e) => { e.stopPropagation(); host().jump && host().jump(r); });
       const toggle = () => {
         if (draft.picked.has(r.id)) draft.picked.delete(r.id);
-        else draft.picked.set(r.id, { id: r.id, label: r.label || r.id, start: r.start, end: r.end });
+        else {
+          draft.picked.set(r.id, { id: r.id, label: r.label || r.id, start: r.start, end: r.end });
+          if (ta.value.endsWith('@')) {
+            ta.value = ta.value.slice(0, -1);
+            draft.text = ta.value;
+          }
+        }
         cb.checked = draft.picked.has(r.id);
         draft.disambig = null;
         renderChips();
@@ -772,8 +1174,9 @@ body.director-open{padding-right:340px}
   }
 
   function commitChat(raw, refs, anchor) {
+    if (isReplaying()) return;
     const text = raw.trim();
-    const payload = { text: text.replace(/^@+/, '').trim() || '播放', refs, anchor, preview: true };
+    const payload = { text: text.replace(/^@+/, '').trim() || '播放', refs, anchor, preview: true, requestId: makeReqId() };
     setPicker(false);
     run('chat', payload, () => {
       if (ta.value === raw) { ta.value = ''; draft.text = ''; }
@@ -786,7 +1189,47 @@ body.director-open{padding-right:340px}
     });
   }
 
+  function sendPublicChat(isRetry) {
+    if (isReplaying() || activeProvider === 'local') return;
+    if (activeProvider === 'codex' && !isCodexReady()) {
+      publicErrMsg = 'Codex 尚未连接，不会使用其他模型代答。';
+      renderProviderUI();
+      return;
+    }
+    const pubText = pubTa.value.trim();
+    const scopeErr = validatePublicText(pubText);
+    if (!pubText || !pubChk.checked || scopeErr) {
+      publicErrMsg = scopeErr || (!pubChk.checked ? '请先勾选确认本次仅发送公开文本。' : '');
+      renderProviderUI();
+      return;
+    }
+    if (!isRetry || !publicReqId) publicReqId = makeReqId();
+    publicErrMsg = '';
+    renderProviderUI();
+    const payload = {
+      provider: activeProvider,
+      publicPrompt: pubText,
+      approvedPublic: true,
+      text: pubText,
+      refs: [],
+      anchor: null,
+      preview: true,
+      requestId: publicReqId
+    };
+    run('chat', payload, () => {
+      pubTa.value = '';
+      pubChk.checked = false;
+      publicReqId = '';
+      publicErrMsg = '';
+      renderProviderUI();
+    }, (err) => {
+      publicErrMsg = err?.message || '外接导演未返回结果，已保留当前公开草稿，未切换模型。';
+      renderProviderUI();
+    });
+  }
+
   function sendChat(bypassDisambig) {
+    if (isReplaying() || activeProvider !== 'local') return;
     const raw = ta.value, text = raw.trim();
     if (!text && !draft.picked.size) return;
     freezeAnchor(false);
@@ -944,6 +1387,18 @@ body.director-open{padding-right:340px}
     if (e.key === 'Escape' && pickerOpen) setPicker(false);
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); sendChat(false); }
   });
+  pubTa.addEventListener('input', () => {
+    publicReqId = '';
+    publicErrMsg = '';
+    renderProviderUI();
+  });
+  pubTa.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); sendPublicChat(false); }
+  });
+  pubChk.addEventListener('change', () => {
+    publicErrMsg = '';
+    renderProviderUI();
+  });
   document.addEventListener('click', (e) => { if (pickerOpen && !foot.contains(e.target) && !pop.contains(e.target)) setPicker(false); });
 
   window.dirRecording = () => wantRec;
@@ -957,7 +1412,9 @@ body.director-open{padding-right:340px}
   window.dirUI = function (project) {
     if (!project) {
       if (cur?.id != null) drafts.set(cur.id, draft);
-      reqSeq++; busy = false; cancelling = false; prevTaskState = 'idle'; stopTimers(); abortRec();
+      reqSeq++; busy = false; cancelling = false; prevTaskState = 'idle'; replayIdx = null;
+      activeProvider = 'local'; resetPublicComposer();
+      stopTimers(); abortRec();
       cur = null; setPicker(false); setStatus('', false); syncOpen(); return;
     }
     const firstOpen = !cur;
@@ -968,6 +1425,9 @@ body.director-open{padding-right:340px}
       ta.value = draft.text; lastLen = -1; setPicker(false);
       dismissedDoneMsg = '';
       prevTaskState = project.task?.state || 'idle';
+      replayIdx = null;
+      activeProvider = 'local';
+      resetPublicComposer();
       delete linksBox.dataset.userToggled;
     }
     if (window.innerWidth <= 900 && !userOpenedNarrow && !collapsed) {
@@ -977,6 +1437,9 @@ body.director-open{padding-right:340px}
     }
     cur = project;
     const idea = project.mode === '知识';
+    ta.placeholder = idea
+      ? '输入本机构思指令或 @ 引用论据，如「第1节改为…」…'
+      : '输入本机指令，点 @ 选素材后可说「只用2到7秒、12到18秒」…';
     [...sugRow.children].forEach((c, i) => {
       c.textContent = (idea ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾'] : ['试剪', '作为开头', '去掉原声', '剪短一秒'])[i];
     });
@@ -984,9 +1447,11 @@ body.director-open{padding-right:340px}
     modeEl.classList.toggle('nl-hide', !project.mode);
     renderLinks();
     renderTask();
+    renderStaleShots();
     renderPlan();
     renderPending();
     renderDialog(switched);
+    renderReplay();
     renderVoiceDraft();
     renderDisambig();
     renderChips();

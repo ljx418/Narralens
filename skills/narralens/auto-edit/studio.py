@@ -1,5 +1,6 @@
 """One local window over existing candidate files. No formal project writes."""
 import progressive
+import codex_session
 import argparse, os, time, fcntl, hashlib
 import workspace as ws, studio_sources as sources, studio_director as director
 import json
@@ -118,7 +119,7 @@ def info(p):
     if p.name=='.narralens':
 
         data.setdefault("pending",None)
-        data.update(managed=True,refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
+        data.update(managed=True,codexAvailable=codex_session.available(),staleShots=director.stale_shots(data),refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
         data['canUndo']=bool(data.pop('history',None))
         data['canRedo']=bool(data.pop('future',None))
     films = data.pop('versions',[])
@@ -595,9 +596,13 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'memory busy':'本机内存不足，分镜已保留，内存释放后可重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
+            messages={'public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
+                      'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
+                      'provider timeout':'指定导演超时，未自动重试。','provider limit':'请求受限，保留草稿。未切换模型。',
+                      'codex unavailable':'Codex 尚未连接，不会使用其他模型代答。',
+                      'memory busy':'本机内存不足，分镜已保留，内存释放后可重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
-                      'range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请用 @ 选择刚才的素材。',
+                      'draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请用 @ 选择刚才的素材。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',
                       'no response':'本机模型未响应，仍可标记和使用播放指令。','changed source':'原片变化，请重新整理或重连。'}
             self.send(json.dumps(dict(error='unavailable',message=messages.get(str(error)))).encode(),status=400)
@@ -607,6 +612,13 @@ class Handler(BaseHTTPRequestHandler):
 def desktop(url):
     # Only the server generates the URL. Do not expose arbitrary arguments to PowerShell.
     fc.require(re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+/[A-Za-z0-9_-]+/',url),'studio url')
+    launcher=HERE.parents[2]/'tools/windows/Open-Director.ps1'
+    winpath=subprocess.check_output(['wslpath','-w',str(launcher)],text=True).strip()
+    result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',winpath],
+                          input=(url+'\n').encode(),check=False)
+    if result.returncode==0:return
+    fc.require(result.returncode==3,'desktop')
+    # Compatibility only on PCs where the native host has not been installed.
     command = r"""
 $ErrorActionPreference='Stop'
 $url='URL_HERE'
@@ -667,8 +679,10 @@ def main():
     if args.browser:
         lease.write(url)
         lease.flush()
+        threading.Thread(target=server.serve_forever,daemon=True).start()
         desktop(url)
         print('Narralens · Local studio. Keep this window open.',flush=True)
+        threading.Event().wait()
     else:print(url,flush=True)
     server.serve_forever()
 

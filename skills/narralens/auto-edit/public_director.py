@@ -1,0 +1,73 @@
+"""Only a separately approved public prompt reaches the fixed Windows bridge."""
+from pathlib import Path
+import json
+import re
+import subprocess
+import time
+
+SCRIPT = Path(__file__).resolve().parents[3] / 'tools/windows/Director-Public.ps1'
+
+
+def public_request(x):
+    provider = x.get('provider')
+    text = x.get('publicPrompt')
+    if (provider not in ('minimax', 'deepseek','codex') or x.get('approvedPublic') is not True
+            or not isinstance(text, str) or not 0 < len(text.strip()) <= 1600 or len(text)>1600
+            or re.search(r'(?i)sk-|://|[a-z]:[\\/]|[/\\]|data:|@|[\x00-\x08]', text)):
+        raise ValueError('public scope')
+    return dict(provider=provider, prompt=text.strip(), scope='redacted-public')
+
+
+def ask_public(x, active, key):
+    request = public_request(x)
+    if request["provider"]=="codex":raise ValueError("codex unavailable")
+    script = subprocess.check_output(['wslpath','-w',str(SCRIPT)],text=True).strip()
+    start=time.monotonic()
+    proc = subprocess.Popen(['powershell.exe','-NoProfile','-NonInteractive','-File',script],
+                            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                            start_new_session=True)
+    active[key]=proc
+    try:
+        raw,_=proc.communicate((json.dumps(request)+'\n').encode(),timeout=60)
+        events=[json.loads(s) for s in raw.splitlines() if s]
+        if events and events[-1].get('error')==429:
+            raise ValueError('provider limit')
+        if proc.returncode or not events or not events[-1].get('done'):
+            raise ValueError('provider unavailable')
+        content=''.join(e.get('delta','') for e in events)
+        content=re.sub(r'<think>.*?</think>', '',content,flags=re.S).strip()
+        if not content or '<think>' in content:
+            raise ValueError('provider unavailable')
+        return dict(answer=content,provider=request['provider'],model=events[-1]['model'],
+                    tokens=events[-1].get('tokens'),chunks=len(events)-1,
+                    wall_ms=round((time.monotonic()-start)*1000))
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        raise ValueError('provider timeout') from None
+    finally:
+        active.pop(key,None)
+
+
+def public_turn(d,x,active):
+    """Read-only turn. Keep an in-project receipt but never serialize the project to a provider."""
+    request=public_request(x)
+    rid=x.get('requestId')
+    if not isinstance(rid,str) or not re.fullmatch(r'[a-zA-Z0-9_-]{12,80}',rid):
+        raise ValueError('public scope')
+    if x.get('refs') or x.get('anchor') or x.get('text','').strip()!=request['prompt']:
+        raise ValueError('public scope')
+    for turn in d.get('dialog',[]):
+        if turn.get('requestId')==rid:
+            if turn['user']!=request['prompt'] or turn['engine']['provider']!=request['provider']:
+                raise ValueError('stale')
+            return dict(message='已保留原回答，不重复请求')
+    if request['provider']=='codex':
+        import codex_session
+        result=codex_session.ask(request,active,d['id'])
+    else:
+        result=ask_public(x,active,d['id'])
+    reply=result.pop('answer')
+    d.setdefault('dialog',[]).append(dict(user=request['prompt'],answer=reply,requestId=rid,
+        engine=result,refs=[],anchor=None,revision=d.get('revision','')))
+    return dict(message='公开讨论 · 未修改作品')

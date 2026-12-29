@@ -129,8 +129,12 @@ body.in-project .wrap{width:min(1440px, 100% - 24px)}
 .topbar{position:sticky; top:64px; z-index:15; background:rgba(245,241,232,.93); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex; align-items:center; gap:12px; min-height:48px; padding:4px 0}
 .topbar-title{flex:1; min-width:0}
+.topbar-head{display:flex; align-items:center; gap:8px; min-width:0}
 .topbar-title .t{display:block; font-family:var(--serif); font-size:17px; font-weight:600; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .topbar-title .m{display:block; font-size:11.5px; color:var(--sage); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.art-tag{flex:none; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line-2); background:var(--paper-3); color:var(--green); white-space:nowrap}
+.art-tag.is-research{background:#f7ece4; border-color:rgba(165,86,42,.35); color:#8d4520}
+body[data-film-kind="research"] #briefText{border-left:3px solid #c96a38; background:#fcfaf4}
 .tabs{display:flex; gap:4px; flex:none}
 .tab{position:relative; padding:8px 12px; background:none; border:0; color:var(--sage); font:inherit; font-size:13.5px; letter-spacing:.12em; cursor:pointer}
 .tab[aria-selected="true"]{color:var(--green); font-weight:600}
@@ -155,6 +159,10 @@ body.in-project .wrap{width:min(1440px, 100% - 24px)}
 .brief{max-width:840px}
 .brief-head h2{margin:0; font-family:var(--serif); font-size:22px; font-weight:600; letter-spacing:.04em}
 .brief-head p{margin:6px 0 16px; color:var(--sage); font-size:13.5px}
+.brief-stale{margin:0 0 14px; padding:12px 14px; background:#fdf3f2; border:1px solid rgba(140,59,46,.38); border-left:3px solid var(--brick); border-radius:4px; color:#6b261d; font-size:13px; display:flex; flex-direction:column; gap:6px}
+.brief-stale strong{font-size:13.5px; color:var(--brick)}
+.brief-stale ul{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:2px}
+.brief-stale small{color:#7c433a}
 textarea{width:100%; padding:16px 18px; font:inherit; font-size:15.5px; line-height:1.85; color:var(--ink); background:var(--paper-2); border:1px solid var(--line-2); border-radius:4px; resize:vertical}
 textarea:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(31,61,47,.1)}
 #briefText{min-height:340px; font-family:var(--serif)}
@@ -419,7 +427,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       <div class="wrap">
         <button type="button" class="ghost ghost-sm" id="btnBack">← 返回</button>
         <div class="topbar-title">
-          <span class="t" id="projTitle"></span>
+          <div class="topbar-head">
+            <span class="t" id="projTitle"></span>
+            <span class="art-tag" id="projArtTag" hidden></span>
+          </div>
           <span class="m" id="projMeta"></span>
         </div>
         <details id="folderActions"><summary id="folderSummary">作品目录</summary>
@@ -455,6 +466,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
             <h2>构思</h2>
             <p>写下你想讲的事、给谁看、最后停在哪个画面。随时可以改。</p>
           </div>
+          <div class="brief-stale" id="briefStale" role="alert" hidden></div>
           <textarea id="briefText" spellcheck="false" placeholder="例如：给刚搬来这座城市的朋友，讲一条我走过很多遍的街。"></textarea>
           <div class="brief-bar">
             <span class="count" id="briefCount"></span>
@@ -590,9 +602,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
    'importWrap', 'importBar', 'importTitle', 'importElapsed', 'importSteps', 'importFill', 'importDetail', 'importHb', 'importActions', 'importRetry', 'importDismiss',
    'continueBlock', 'continueCard', 'continueTitle', 'continueMeta',
    'entryFootage', 'entryIdea', 'projectList', 'listEmpty',
-   'btnBack', 'projTitle', 'projMeta', 'tabReview', 'tabBrief', 'tabWatch',
+   'btnBack', 'projTitle', 'projArtTag', 'projMeta', 'tabReview', 'tabBrief', 'tabWatch',
    'panelReview', 'panelBrief', 'panelWatch', 'btnReloadAlbum', 'reviewFrame', 'reviewEmpty',
-   'briefText', 'briefCount', 'briefStatus', 'briefRevert', 'briefSave',
+   'briefText', 'briefStale', 'briefCount', 'briefStatus', 'briefRevert', 'briefSave',
    'watchBody', 'watchEmpty', 'player', 'playerNote', 'nowFilm', 'nowTime', 'watchReveal', 'filmStrip',
    'commentForm', 'atLabel', 'atFilm', 'commentText', 'commentSubmit', 'commentCount', 'commentList',
    'sheet', 'sheetCard', 'sheetTitle', 'sheetClose', 'createForm', 'fTitle', 'fModes',
@@ -695,6 +707,20 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     };
   }
 
+  function normStaleShots(raw) {
+    var seen = new Set();
+    var out = [];
+    asArray(raw).forEach(function (v) {
+      var n = Number(v);
+      if (Number.isInteger(n) && n > 0 && !seen.has(n)) {
+        seen.add(n);
+        out.push(n);
+      }
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+
   function normTask(raw) {
     if (!raw || typeof raw !== 'object' || typeof raw.state !== 'string') {
       return { state: 'idle', message: '' };
@@ -733,7 +759,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       progressive: raw.progressive === true,
       links: normLinks(raw.links),
       pending: normPending(raw.pending),
-      task: normTask(raw.task)
+      task: normTask(raw.task),
+      staleShots: normStaleShots(raw.staleShots)
     };
   }
 
@@ -771,6 +798,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var prevComments = old.comments;
     var prevLinks = old.links;
     var prevTask = old.task;
+    var prevDialog = old.dialog;
+    var prevStale = old.staleShots;
     Object.assign(old,raw);
     if (typeof raw.title === 'string' && raw.title) { old.title = p.title; }
     if (typeof raw.mode === 'string' && raw.mode) { old.mode = p.mode; }
@@ -784,6 +813,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     old.links = ('links' in raw && Array.isArray(raw.links)) ? p.links : prevLinks;
     if ('pending' in raw) { old.pending = p.pending; }
     old.task = ('task' in raw && raw.task && typeof raw.task === 'object') ? p.task : prevTask;
+    old.dialog = Array.isArray(raw.dialog) ? raw.dialog : (Array.isArray(prevDialog) ? prevDialog : []);
+    old.staleShots = 'staleShots' in raw ? p.staleShots : (Array.isArray(prevStale) ? prevStale : []);
     if (Array.isArray(raw.refs)) { old.refs = raw.refs; }
     return old;
   }
@@ -1230,6 +1261,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     els.viewHome.hidden = name !== 'home';
     els.viewProject.hidden = name !== 'project';
     document.body.classList.toggle('in-project', name === 'project');
+    if (name !== 'project') { document.body.removeAttribute('data-film-kind'); }
     window.scrollTo(0, 0);
   }
 
@@ -1444,6 +1476,13 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     window.dirUI(proj.managed?{...proj,mode:modeLabel(proj.mode)}:null);
     els.projTitle.textContent = proj.title;
     els.projMeta.textContent = metaLine(proj);
+    var isResearch = proj.mode === 'knowledge';
+    document.body.setAttribute('data-film-kind', isResearch ? 'research' : 'footage');
+    if (els.projArtTag) {
+      els.projArtTag.hidden = false;
+      els.projArtTag.className = 'art-tag' + (isResearch ? ' is-research' : '');
+      els.projArtTag.textContent = isResearch ? '研究观点 · 纪实档案' : '实拍创作 · 现场呼吸';
+    }
     applyTab();
     ensureQueuePoll(proj);
   }
@@ -1595,6 +1634,24 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var draft = drafts[proj.id];
     var value = draft === undefined ? proj.brief : draft;
     if (els.briefText.value !== value) { els.briefText.value = value; }
+    if (els.briefStale) {
+      clear(els.briefStale);
+      var stale = asArray(proj.staleShots);
+      if (stale.length) {
+        els.briefStale.hidden = false;
+        els.briefStale.appendChild(el('strong', '', '来源已撤回：第 ' + stale.join('、') + ' 镜及对应文稿已失效，已阻止导出'));
+        var ul = el('ul', '');
+        var plan = asArray(proj.plan);
+        stale.forEach(function (num) {
+          var shot = plan[num - 1];
+          ul.appendChild(el('li', '', '第 ' + num + ' 镜：' + (shot && shot.label ? shot.label : '对应文稿/镜头受来源撤回影响')));
+        });
+        els.briefStale.appendChild(ul);
+        els.briefStale.appendChild(el('small', '', '请先核对下方构思与依据，确认无误后再在导演台重新采用或生成分镜。'));
+      } else {
+        els.briefStale.hidden = true;
+      }
+    }
     updateBriefStatus(proj);
   }
 
@@ -2163,6 +2220,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       const projNow=currentProject();
       if(action==='render' && projNow?.pending?.token){
         throw Error('有待确认改动，请先采用或放弃差异后再导出');
+      }
+      if(action==='render' && asArray(projNow?.staleShots).length){
+        throw Error('来源已撤回，第 '+projNow.staleShots.join('、')+' 镜已失效，请核对文稿并重新采用分镜后再导出');
       }
       if(['scan','file','link','unlink','relink','collect','selection'].includes(action)){
         if(!canLeave())throw Error('请先停止录制');

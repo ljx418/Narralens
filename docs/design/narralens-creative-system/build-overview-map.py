@@ -103,7 +103,7 @@ def generate(page):
     page = region(page,"NOW",f"""
 <p><strong>{stage_link(stage)}　{event}核对</strong>　{stamp}　<a href="#agents">工位与分工</a>　<a href="#blockers">限制与解阻</a></p>
 <p>{escape(plan['current_task'])} {escape(overview['reason'])}</p>
-<p><a href="01_PRD.md">从我的观点出发</a> · <a href="05_IMPLEMENTATION_ROADMAP.md">年底六个任务包</a> · <a href="V5_EXPERIENCE_REVIEW.md">作者逐步验收</a></p>
+<p><a href="01_PRD.md">从我的观点出发</a> · <a href="05_IMPLEMENTATION_ROADMAP.md">六包实施顺序</a> · <a href="director-preview.html">两条目标交互预演</a> · <a href="06_ACCEPTANCE_PLAN.md">十八片验收条件</a></p>
 <p><strong>日常创作</strong>　桌面 Narralens → 打开作品文件夹或从观点开始 → @ 引用 → 确认导出 → 看片修订。<a href="../../../skills/narralens/auto-edit/operating-manual.md#studio">操作与恢复</a> · <a href="../../../var/main-transfer/NL-029/desk-trial-r2/REPORT.md">中断重试、证据改稿和同位回看</a></p>
 <p><strong>实拍共创</strong>　<a href="../../../var/main-transfer/NL-029/local-voice-r1/acceptance.html">本机识别与获准入片 · 脱敏工程样段</a>　<a href="../../../var/main-transfer/NL-029/album-r1/acceptance.html">回看手记 · 脱敏相册与提案对照</a>　<a href="../../../skills/narralens/auto-edit/reaction.md#album">操作手册</a></p>
 <p><strong>个人创作风格</strong>　<a href="../../../var/main-transfer/NL-029/style-evolution-r1/acceptance.html">大阪，先不赶路 · 79 秒与烧烤 25 秒</a> · <a href="../../../var/main-transfer/NL-029/style-evolution-r1/report.html">同声双剪与局改记录</a> · 　<a href="../../../var/main-transfer/NL-029/styles-r1/acceptance.html">同一把伞，五种讲法</a> · 　<a href="../../../var/main-transfer/NL-029/quality-r1/acceptance.html">这张照片，删吗？ · 01′50″</a>　<a href="../../../var/main-transfer/NL-029/quality-r1/report.md">十四项内评与取舍</a>　<a href="../../../skills/narralens/auto-edit/quality-direction.md">复用视觉配方</a></p>
@@ -142,7 +142,7 @@ def generate(page):
 <div id="services-v5"><h3>项目群 · 点击接口进入部件图</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px">{ports}</div>
 <p style="padding:12px;background:#143945;color:white;border-radius:9px;text-align:center">↓ 提供方证据与本机输入　·　Narralens MAIN 选材与编导　→　OpenFilm 候选　→　审片与反馈</p>
 <p>工位状态见<a href="#agents">回执</a>。连接含未联调路径，服务合同与降级见各节点。正式写入隔离。</p></div>
-<p><a href="#intake">NL-022 工程记录 ↓</a>　<a href="../../../var/main-transfer/NL-022/review.html">本机选材页</a>　<a href="../../../var/main-transfer/NL-022/photo-test/export.mp4">早期试剪 · 5 秒</a>　<a href="../../../var/main-transfer/NL-022/acceptance.html">回看 NL-022 四片</a>　<a href="../../../var/main-transfer/NL-022/production.html">创作方案与证据</a>　<a href="../../../var/main-transfer/NL-019/director.html">已验双片</a></p>""")
+<p><a href="#intake">NL-022 工程记录 ↓</a>　<a href="../../../var/main-transfer/NL-022/review.html">本机选材页</a>　<a href="../../../var/main-transfer/NL-022/photo-test/export.mp4">早期试剪 · 5 秒</a>　<a href="../../../var/main-transfer/NL-022/acceptance.html">回看 NL-022 四片</a>　<a href="../../../var/main-transfer/NL-022/production.html">创作方案与证据</a>　<a href="../../../var/main-transfer/NL-019/director.html">已验十八片</a></p>""")
     page = region(page,"STATUS",f"""<h2>{stage} · {event}核对</h2>
 <p>{escape(plan['current_review'])} {escape(overview['pending'])}</p>
 <p>{escape(overview['constraint'])}</p>
@@ -197,9 +197,9 @@ def generate(page):
         "NL019_DIRECTION_PENDING": "编导待开发",
         "NL020_MODES_PENDING": "换镜已验 · 模式待开发",
         "NL021_PARITY_PENDING": "待同条件对标",
-        "NL019_LOCAL_CANDIDATES": "双片已交付",
+        "NL019_LOCAL_CANDIDATES": "十八片已交付",
         "NL020_LOCAL_RETAKE": "候选换镜已验",
-        "NL021_USER_ENGINEERING_ACCEPTED": "双片工程验收通过",
+        "NL021_USER_ENGINEERING_ACCEPTED": "十八片工程验收通过",
         "NL022_ENGINEERING_ACCEPTED": "工程通过 · 体验待验",
         "NL021_REVIEW_PENDING": "待集中审片",
         "NL015_IMPLEMENTED_MAIN_ACCEPTED": "上游适配已验",
