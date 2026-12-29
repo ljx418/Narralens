@@ -282,6 +282,30 @@ class Studio(unittest.TestCase):
             worker.join(10)
         self.assertTrue(box['res']['project']['pending']['token'])
 
+    def test_gpu_retry_requires_unchanged_work_and_local_preflight(self):
+        key,p=self.managed()
+        self.seed(p)
+        req=dict(id=key,text='谈谈结构')
+        with patch.object(studio.director,'propose',side_effect=ValueError('gpu busy')) as propose:
+            with self.assertRaises(HTTPError) as caught:
+                self.post('desk/chat',req)
+            detail=json.load(caught.exception)
+            self.assertEqual(detail['error'],'gpu_wait')
+            req['retrySnapshot']=detail['retrySnapshot']
+            with self.assertRaises(studio.WaitingForGPU):
+                studio.desk('chat',req)
+            with self.assertRaisesRegex(ValueError,'stale'):
+                studio.desk('chat',dict(req,provider='minimax'))
+            self.seed(p,dialog=[dict(user='新内容')])
+            with self.assertRaisesRegex(ValueError,'stale'):
+                studio.desk('chat',req)
+            self.assertEqual(propose.call_count,2)
+        for reason,provider in [('gpu busy','deepseek'),('timeout','local')]:
+            with patch.object(studio.director,'propose',side_effect=ValueError(reason)):
+                with self.assertRaises(HTTPError) as caught:
+                    self.post('desk/chat',dict(id=key,text='讨论',provider=provider))
+                self.assertNotIn('retrySnapshot',json.load(caught.exception))
+
     def test_supervisor_holds_writer(self):
         import subprocess
         key,p=self.managed()

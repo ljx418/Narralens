@@ -1490,7 +1490,25 @@ body.director-open{padding-right:340px}
       finally { polling = false; }
     }, 1200) : null;
     try {
-      const res = await host().request(action, payload);
+      let res, retrySnapshot;
+      const originalDraft = ta.value;
+      for (;;) {
+        try {
+          res = await host().request(action, retrySnapshot ? {...payload, retrySnapshot} : payload);
+          break;
+        } catch (err) {
+          if (!localChat || !err?.retrySnapshot || seq !== reqSeq || cur?.id !== projectId ||
+              (retrySnapshot && retrySnapshot !== err.retrySnapshot)) throw err;
+          retrySnapshot = err.retrySnapshot;
+          runLabel = '等待显存，空闲后自动继续。中断可保留草稿';
+          setStatus(runLabel, true);
+          await new Promise(resolve => setTimeout(resolve, 10000));
+          if (seq !== reqSeq || cur?.id !== projectId) return;
+          if (ta.value !== originalDraft || activeProvider !== 'local') {
+            throw new Error('草稿或导演已更换，已停止等待。');
+          }
+        }
+      }
       if (seq !== reqSeq) return;
       if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
       busy = false;
@@ -1815,7 +1833,14 @@ body.director-open{padding-right:340px}
     const firstOpen = !cur;
     const switched = !cur || cur.id !== project.id;
     if (switched) {
-      if (cur?.id != null) drafts.set(cur.id, draft);
+      if (cur?.id != null) {
+        drafts.set(cur.id, draft);
+        reqSeq++;
+        busy = cancelling = false;
+        stopTimers();
+        abortRec();
+        setStatus('', false);
+      }
       draft = drafts.get(project.id) || newDraft();
       ta.value = draft.text; lastLen = -1; setPicker(false);
       dismissedDoneMsg = '';

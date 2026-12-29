@@ -157,6 +157,42 @@ def make_state():
 
 
 class ObservationUiTest(unittest.TestCase):
+    def test_gpu_wait_uses_frozen_turn_and_respects_cancel(self):
+        state=make_state()
+        calls=[]
+        def route(r):
+            name=r.request.url.rsplit('/',1)[-1]
+            if name=='studio.html':
+                return r.fulfill(content_type='text/html; charset=utf-8',body=STUDIO_HTML)
+            if name=='director-ui.js':
+                return r.fulfill(content_type='application/javascript',body=DIR_JS)
+            if name=='state':
+                return r.fulfill(json=state)
+            if name=='chat':
+                calls.append(r.request.post_data_json)
+                if len(calls)!=2:
+                    return r.fulfill(status=400,json=dict(error='gpu_wait',retrySnapshot='a'*64))
+            r.fulfill(json=dict(project=state['projects'][0]))
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            page=browser.new_page(viewport=dict(width=1440,height=900))
+            page.route('http://127.0.0.1:18996/**',route)
+            page.goto('http://127.0.0.1:18996/studio.html')
+            page.click('#continueCard')
+            panel=page.locator('#nl-dir')
+            field=panel.locator('.nl-ta')
+            for turn in ('从哪个镜头开始','试试别的表达'):
+                field.fill(turn)
+                panel.get_by_role('button',name='发送',exact=True).click()
+                panel.get_by_text('等待显存',exact=False).first.wait_for(timeout=4000)
+                if len(calls)==3:
+                    panel.get_by_role('button',name='中断',exact=True).click()
+                page.wait_for_timeout(11000)
+            self.assertEqual(len(calls),3)
+            self.assertEqual(calls[1],dict(calls[0],retrySnapshot='a'*64))
+            self.assertEqual(field.input_value(),turn)
+            browser.close()
+
     def test_observations_jump_guards_replay_and_responsive(self):
         state = make_state()
         errors = []

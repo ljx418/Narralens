@@ -869,8 +869,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           try { data = JSON.parse(text); } catch (err) { data = null; }
         }
         if (!res.ok) {
-          console.warn('[studio] ' + path + ' -> ' + res.status + ' ' + text.slice(0, 200));
-          throw new Error(data?.message || (res.status === 404 ? '没有找到这部作品' : '这一步没能完成，请稍后再试'));
+          const failure = new Error(data?.message || (res.status === 404 ? '没有找到这部作品' : '这一步没能完成，请稍后再试'));
+          if (res.status === 400 && path === 'desk/chat' && data?.error === 'gpu_wait' && /^[a-f0-9]{64}$/.test(data.retrySnapshot)) {
+            failure.retrySnapshot = data.retrySnapshot;
+          }
+          throw failure;
         }
         if (!data || typeof data !== 'object') {
           console.warn('[studio] ' + path + ' -> 回应内容无法识别');

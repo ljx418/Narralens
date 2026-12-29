@@ -403,6 +403,16 @@ def queue_status(key,x=None):
     return dict(w.snapshot(),refs=director.references(p,data))
 
 
+def chat_snapshot(data):
+    # Retry only the same local turn against the same work, including permissions.
+    raw=json.dumps(data,sort_keys=True,ensure_ascii=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+class WaitingForGPU(ValueError):
+    pass
+
+
 def desk(action_name,x):
     if action_name=='queue':
         return queue_status(x['id'],x)
@@ -519,7 +529,17 @@ def desk(action_name,x):
             result=dict(message='已按相册取舍建立分镜')
         elif action_name=='chat':
             previous_turns=len(data.get('dialog',[]))
-            result=director.propose(p,data,x)
+            snapshot=chat_snapshot(data)
+            if 'retrySnapshot' in x:
+                fc.require(x.get('provider') in (None,'local') and x['retrySnapshot']==snapshot,'stale')
+            try:
+                result=director.propose(p,data,x)
+            except ValueError as exc:
+                if str(exc)!='gpu busy' or x.get('provider') not in (None,'local'):raise
+                # The request never reached inference. Release write.lock before waiting.
+                wait=WaitingForGPU('gpu busy')
+                wait.snapshot=snapshot
+                raise wait from exc
             # Parse normalized commands, but replay exactly what the author sent.
             # External turns keep the provider's own sanitized payload.
             if x.get('provider') in (None,'local') and len(data.get('dialog',[]))==previous_turns+1:
@@ -744,7 +764,10 @@ class Handler(BaseHTTPRequestHandler):
             batch=re.fullmatch(r'narration ([0-9]{1,2})-([0-9]{1,2})',str(error))
             if batch:
                 messages[str(error)]=f'第 {batch[1]} 至 {batch[2]} 句旁白未完成。本次会话重试会复用已核对的句子。'
-            self.send(json.dumps(dict(error='unavailable',message=messages.get(str(error)))).encode(),status=400)
+            detail=dict(error='unavailable',message=messages.get(str(error)))
+            if isinstance(error,WaitingForGPU):
+                detail.update(error='gpu_wait',retrySnapshot=error.snapshot)
+            self.send(json.dumps(detail).encode(),status=400)
     do_POST=do_GET
 
 
