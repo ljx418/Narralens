@@ -328,6 +328,29 @@ def proxy(path,row,shot,dest):
 PROXY_VERSION=hashlib.sha256(inspect.getsource(proxy).encode()).hexdigest()
 
 
+def limit_field_peaks(shots,source,destination):
+    """Oversample and limit selected field sound only. Keep original video packets."""
+    require(shots and any(s.get('limitPeak') for s in shots),'empty')
+    # 192 kHz at 30 fps gives exact frame boundaries. Split in samples to
+    # avoid leaking the limited signal into the following shot.
+    graph='[0:a:0]aresample=192000,asplit='+str(len(shots))+''.join(
+        f'[a{i}]' for i in range(len(shots)))+';'
+    offset=0
+    for i,shot in enumerate(shots):
+        end=offset+shot['frames']*6400
+        graph+=f'[a{i}]atrim=start_sample={offset}:end_sample={end},asetpts=PTS-STARTPTS'
+        if shot.get('limitPeak'):
+            require(not shot['mute'] and shot['limitPeak'] is True,'protected audio')
+            graph+=',alimiter=limit=0.74:attack=5:release=90:level=false:latency=true'
+        graph+=f'[s{i}];'
+        offset=end
+    graph+=''.join(f'[s{i}]' for i in range(len(shots)))
+    graph+=f'concat=n={len(shots)}:v=0:a=1,aresample=48000[a]'
+    sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',source,'-filter_complex',graph,
+            '-map','0:v:0','-map','[a]','-c:v','copy','-c:a','aac','-b:a','256k',
+            '-map_metadata','-1','-movflags','+faststart',destination],check=True,timeout=240)
+
+
 def run(w,edit,d):
     start=time.monotonic()
     rows,paths=check(w,edit)
@@ -375,6 +398,8 @@ def run(w,edit,d):
     validate_export(w,d,clips)
     if edit.get('soundtrack'):
         local_audio(w,edit,d/'openfilm/export.mp4',d/'mix.mp4')
+    elif any(s.get('limitPeak') for s in edit['shots']):
+        limit_field_peaks(edit['shots'],d/'openfilm/export.mp4',d/'mix.mp4')
     write(d/'cost.json',dict(seconds=time.monotonic()-start,frames=total,tokens=None))
 
 

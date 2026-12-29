@@ -394,7 +394,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · ','door':'门口余光 · ','dispatch':'飞书问路 · ','bamboo':'井底木简 · ','stopwatch':'双表计时 · ','parcel':'包裹追踪 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · ','door':'门口余光 · ','dispatch':'飞书问路 · ','bamboo':'井底木简 · ','stopwatch':'双表计时 · ','parcel':'包裹追踪 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -635,6 +635,21 @@ def propose(p,d,x):
         return stage(p,d,work,dict(x,preview=True),result)
     # 追加与替换只对当前单素材或单引用生效：同源可多段，也可换来源；只出差异预览，不改导出。
     if d['mode']!='knowledge':
+        peak=re.fullmatch(r'第([1-9][0-9]?)镜(取消)?原声限峰',text)
+        if peak:
+            i=int(peak[1])-1
+            plan=copy.deepcopy(work['plan'])
+            fc.require(0<=i<len(plan),'unknown shot')
+            row=plan[i]
+            blocked,silent=decisions(p)
+            fc.require(d.get('audio') is True and not row['mute'] and row['id'] not in silent
+                       and row['id'].split('-')[0] not in blocked,'excluded')
+            if peak[2]:row.pop('limitPeak',None)
+            else:row['limitPeak']=True
+            save_plan(work,plan)
+            note='仅调整这一镜的原声峰值保护，不改画面和时间。'
+            work.setdefault('dialog',[]).append(dict(user=text,answer=note,refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message=note))
         append=re.fullmatch(r'追加\s*('+_SPANS+r')',text)
         replace=re.fullmatch(r'(?:把)?第([一二三四五六七八九]|[1-9][0-9]?)镜替换(?:为|成)\s*('+_SPANS+r')',text)
         if append or replace:
@@ -1029,6 +1044,7 @@ def export(p,d,x):
             a,b=round(r['start']*30),round(r['end']*30)
             fc.require(m['first']<=a<b<=m['last'],'outside')
             shots.append(dict(ref=m['ref'],offset=a,frames=(b-a)//3*3,mute=r['mute'],chapter=1,reason='confirmed storyboard'))
+            if r.get('limitPeak') and not r['mute']:shots[-1]['limitPeak']=True
     edit=dict(collection=d['mode'],account='local_'+key,grant=fc.sha(w/'grant.json'),
               discovery=fc.sha(w/'discovery.json'),shots=shots,intent=d['brief'])
     if foley or voice:
@@ -1087,7 +1103,7 @@ def export(p,d,x):
                 time.sleep(1)
             fc.check(w,edit)
             fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='重新检查导出条件。'))
-    movie=target/('mix.mp4' if foley or voice else 'openfilm/export.mp4')
+    movie=target/('mix.mp4' if foley or voice or any(s.get('limitPeak') for s in shots) else 'openfilm/export.mp4')
     cover=target/'cover-wide/cover.jpg'
     folder=p.parent/EXPORT
     folder.mkdir(exist_ok=True)

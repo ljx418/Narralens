@@ -38,6 +38,50 @@ class Director(unittest.TestCase):
         self.assertTrue(result['pending'])
         self.assertFalse(result['plan'])
 
+    def test_peak_protection_requires_permission_and_preview(self):
+        p=self.a/'.narralens'
+        d=fc.read(p/'project.json')
+        row=dict(s.director.references(p,d)[0],mute=False)
+        d.update(plan=[row],revision='abcdefabcd')
+        request=dict(text='第1镜原声限峰')
+        with self.assertRaisesRegex(ValueError,'excluded'):
+            s.director.propose(p,d,request)
+        d['audio']=True
+        row['mute']=True
+        with self.assertRaisesRegex(ValueError,'excluded'):
+            s.director.propose(p,d,request)
+        row['mute']=False
+        s.director.propose(p,d,request)
+        self.assertNotIn('limitPeak',row)
+        self.assertIn('原声限峰',d['pending']['changes'][0])
+        s.director.confirm(p,d,d['pending'],'apply')
+        self.assertTrue(d['plan'][0]['limitPeak'])
+        s.director.change(d,'undo')
+        self.assertEqual(d['plan'],[row])
+        s.director.change(d,'redo')
+        s.director.propose(p,d,dict(text='第1镜取消原声限峰'))
+        self.assertEqual(d['pending']['plan'],[row])
+
+    def test_field_peak_limiter_keeps_video_and_neighbor_level(self):
+        import array
+        import subprocess as sp
+        source=self.a/'input.mp4'
+        result=self.a/'out.mp4'
+        sp.run(['ffmpeg','-v','error','-f','lavfi','-i','color=black:r=30:s=160x90:d=2',
+                '-f','lavfi','-i','aevalsrc=0.95*sin(880*2*PI*t):s=48000:d=2',
+                '-c:v','libx264','-c:a','aac',source],check=True)
+        fc.limit_field_peaks([dict(frames=30,mute=False,limitPeak=True),
+                               dict(frames=30,mute=False)],source,result)
+        def packets(path):
+            return sp.check_output(['ffmpeg','-v','error','-i',path,'-map','0:v',
+                                    '-c:v','copy','-f','hash','-'])
+        self.assertEqual(packets(source),packets(result))
+        samples=array.array('f',sp.check_output(['ffmpeg','-v','error','-i',result,
+                           '-map','0:a','-ac','1','-ar','48000','-f','f32le','-']))
+        self.assertLess(max(samples[12000:36000]),.84)
+        self.assertGreater(max(samples[60000:84000]),.9)
+        self.assertAlmostEqual(len(samples)/48000,2,delta=.03)
+
     def test_roots(self):
         with patch.object(s,'choose_folder',return_value=self.b):
             d=self.act('link')
