@@ -301,6 +301,10 @@ def draft_from_turn(p,d,x,number,append=False):
     extra=[dict(id='idea'+str(i+first),label=t,start=0,end=4,mute=True,chapter=chapter,
                 evidence=evidence(d),references=turn['plan'][i].get('references',[]) if local else [],
                 origin=origin) for i,t in enumerate(lines)]
+    if local:
+        for row,original in zip(extra,turn['plan']):
+            if original.get('sources'):
+                row['sources']=list(original['sources'])
     if plan and all(s.get('speech') for s in plan):
         import narration_local
         narration_local.prepare(p,extra)
@@ -757,19 +761,26 @@ def chat(p,d,x):
             d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,anchor=anchor,engine=provenance))
             return dict(message='模型回答依据不足，显示本机提示，未修改分镜')
         if d['mode']=='knowledge':
-            lines=[re.sub(r'^[\d.、\s*-]+','',s).strip() for s in answer.splitlines() if s.strip()]
-            if 2<=len(lines)<=6:
-                cited=[r['label'].split(' · ',1)[-1] for r in picks if re.fullmatch('b[0-9]+',r['id'])]
-                if cited:
-                    # Restrict unsupported quantities in model copy; no automatic fact verdict.
-                    quantities=r'[零一二两三四五六七八九十百千0-9.]+(?:秒|分|次|人|%|倍|镜)'
-                    for i,line in enumerate(lines):
-                        if any(q not in d['brief'] for q in re.findall(quantities,line)):
-                            lines[i]=d['brief'].splitlines()[0][:40] if not i else '这句话还需要核实'
-                    lines[1]='依据 · '+cited[0]
-                    answer='建议稿，数字和判断请核实。\n'+'\n'.join(lines)
-                save_plan(d,[dict(id='idea'+str(i),label=line,start=0,end=4,mute=True,origin='local-R'+str(len(d.get('dialog',[]))+1),
-                                  evidence=evidence(d),references=[c['id'] for c in picks]) for i,line in enumerate(lines)])
+            # Strip list markers only. A date or a quantity can open the spoken sentence.
+            lines=[re.sub(r'^(?:[0-9]{1,2}[.、)）](?![0-9])|[-*] +)\s*','',s.strip())
+                   for s in answer.splitlines() if s.strip()]
+            if 2<=len(lines)<=6 and all(0<len(line)<=48 for line in lines):
+                refs=[c['id'] for c in picks]
+                metadata=dict(references=refs,evidence=evidence(d))
+                if refs and all(re.fullmatch(r'b[0-9]+',k) for k in refs):
+                    brief=d['brief'].splitlines()
+                    cited=[brief[int(k[1:])].strip() for k in refs]
+                    metadata['sources']=[hashlib.sha256(t.encode()).hexdigest() for t in cited]
+                    # Don't silently replace narration with a bibliography or a different claim.
+                    quantities=r'(?:[0-9]+(?:\.[0-9]+)?|[零一二两三四五六七八九十百千万亿]+)(?:秒|分钟|小时|次|人|%|％|倍|镜|年)'
+                    supported=set(re.findall(quantities,'\n'.join(cited)))
+                    if set(re.findall(quantities,answer))-supported:
+                        d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,
+                                                             anchor=anchor,engine=provenance))
+                        return dict(message='引用依据未覆盖稿中数字，已保留回答，未修改分镜')
+                save_plan(d,[dict(id='idea'+str(i),label=line,start=0,end=4,mute=True,
+                                  origin='local-R'+str(len(d.get('dialog',[]))+1),**metadata)
+                             for i,line in enumerate(lines)])
     d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,anchor=anchor,engine=provenance or 'local-command'))
     return dict(message='本机模型' if provenance else '本机指令')
 

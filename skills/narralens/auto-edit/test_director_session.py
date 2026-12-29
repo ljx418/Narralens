@@ -81,7 +81,10 @@ class Session(unittest.TestCase):
                 dr,'references',return_value=[dict(id='b1',label='论据线索 · 来源')]):
             self.say('三句大纲',refs=[dict(id='b1')])
         dr.confirm(self.p,self.d,self.d['pending'],'apply')
-        self.assertEqual(self.d['plan'][1]['label'],'依据 · 来源')
+        self.assertEqual(self.d['plan'][1]['label'],'原句')
+        self.assertEqual(self.d['plan'][1]['references'],['b1'])
+        self.d['brief']='换个问题\n来源'
+        self.assertFalse(dr.stale_shots(self.d))
         self.d['brief']='修订'
         with self.assertRaises(ValueError):dr.produce(self.p,self.d,self.d)
 
@@ -94,11 +97,26 @@ class Session(unittest.TestCase):
         with patch.object(dr,'ask',return_value=dict(answer='删减两秒\n原句\n收束')),patch.object(
                 dr,'references',return_value=[dict(id='b1',label='论据线索 · 从15秒到14秒')]):
             self.say('三句大纲',refs=[dict(id='b1')])
+        self.assertNotIn('pending',self.d)
+        self.assertEqual(self.d['plan'],[])
+        self.assertIn('删减两秒',self.d['dialog'][-1]['answer'])
+        with patch.object(dr,'ask',return_value=dict(answer='15秒藏在哪里？\n1. 原句\n收束')),patch.object(
+                dr,'references',return_value=[dict(id='b1',label='论据线索 · 从15秒到14秒')]):
+            self.say('三句大纲',refs=[dict(id='b1')])
         dr.confirm(self.p,self.d,self.d['pending'],'apply')
-        self.assertEqual(self.d['plan'][0]['label'],'快剪')
+        self.assertEqual(self.d['plan'][0]['label'],'15秒藏在哪里？')
+        self.assertEqual(self.d['plan'][1]['label'],'原句')
         self.say('第一句改成少剪一秒，好看了吗？')
         self.assertEqual(self.d['pending']['plan'][0]['label'],'少剪一秒，好看了吗？')
         self.assertEqual(self.d['pending']['plan'][1:],self.d['plan'][1:])
+
+    def test_partial_number_is_not_evidence(self):
+        self.d.update(mode='knowledge',brief='5秒\n15秒',plan=[])
+        with patch.object(dr,'ask',return_value=dict(answer='5秒结束\n继续')),patch.object(
+                dr,'references',return_value=[dict(id='b1',label='论据线索 · 15秒')]):
+            self.say('写两句旁白',refs=[dict(id='b1')])
+        self.assertNotIn('pending',self.d)
+        self.assertFalse(self.d['plan'])
 
     def test_eating_memory(self):
         self.d['mode']='food'
