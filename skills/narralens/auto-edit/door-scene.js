@@ -218,6 +218,42 @@
     return [p.x + cx * p.s, p.y + (cy + p.hip) * p.s];
   }
 
+  // Profile close-up. The loose ends retract as the bow grows around the same eyelet.
+  function laceCloseup(g,u) {
+    var c=PALETTE;
+    var t=ease(u);
+    var sh=group(g,'translate(925 530)');
+    el('ellipse',{cx:48,cy:229,rx:618,ry:43,fill:c.shadow},sh);
+    path(sh,'M-448 -540H-129L-142 -138H-420Z',c.clothDeep);
+    rect(sh,-468,-219,358,78,c.cloth);
+    path(sh,'M-410 -141H-154V15H-410Z',c.paperShade);
+    cut(sh,'M-470 -138Q-265 -37 -115 -182L-54 -228Q120 -27 406 8Q585 25 580 142L-508 145Z',c.paper);
+    path(sh,'M-468 -136L-290 -83L-241 129H-506Z',c.cloth);
+    path(sh,'M-508 121Q339 156 579 99L591 166Q470 240 -515 203Z',c.shoe);
+    path(sh,'M-515 180Q450 217 591 141V174Q455 246 -515 210Z',c.ink);
+    path(sh,'M336 134Q369 67 412 9Q563 21 580 102Z',c.paperShade);
+    path(sh,'M-343 94L-202 -41L-31 94H-118L-203 30L-273 94Z',c.cloth);
+    function thread(d,color,width){
+      path(sh,d,'none',{stroke:color,'stroke-width':width,'stroke-linecap':'round'});
+    }
+    for(var i=0;i<4;i++){
+      var x=-42+i*73, y=-105+49*i-3*i*i;
+      circle(sh,x,y,18,c.woodDeep);
+      thread('M'+x+' '+y+'l55 -63',c.laceDeep,20);
+    }
+    var knot=group(sh,'translate(10 -176)');
+    for(var side of [-1,1]){
+      var bow=group(knot,'scale('+side+' 1)');
+      var len=250-136*t;
+      path(bow,'M0 0 Q88 '+(30-t*120)+' '+len+' '+(238-161*t)+' t'+(112-80*t)+' 12','none',
+           {stroke:c.laceDeep,'stroke-width':20,'stroke-linecap':'round'});
+      var w=30+180*t, h=26+122*t;
+      path(bow,'M0 0 C'+w+' '+(-2*h)+' '+(w*1.58)+' 15 0 0','none',
+           {stroke:c.lace,'stroke-width':22,'stroke-linecap':'round'});
+    }
+    circle(knot,0,0,26,c.lace);
+  }
+
   function shoe(g, x, y, s, laceU) {
     var sh = group(g, 'translate(' + x + ' ' + y + ') scale(' + s + ')');
     path(sh, 'M-98 -6Q-102 -66 -42 -70L42 -70Q102 -66 98 -6Z', PALETTE.shadow, { transform: 'translate(5 6)' });
@@ -554,9 +590,7 @@
         if(/这回.*蹲下来|鞋带又散/.test(line)){
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
-          shoe(props,949,766,5.1,/又散/.test(line)?1-at.u:at.u);
-          var t=ease(at.u);
-          path(props,'M865 410 Q644 '+(421-265*t)+' 513 437 T145 514','none',{stroke:PALETTE.lace,'stroke-width':28});
+          laceCloseup(props,/又散/.test(line)?1-at.u:at.u);
         }
         copy.textContent=line;
         copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(line).length)))));
@@ -564,7 +598,7 @@
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           crossing(stage,props,at.u,line);
-        } else if ((/核对|听着差|差远/.test(line)&&cleanLines.some(t=>/我来核对/.test(t))) ||
+        } else if ((/核对|听着差|差远/.test(line)&&cleanLines.some(t=>/我来核对/.test(t))&&cleanLines.some(t=>/该有人核对/.test(t))) ||
                    /最后决定留空|负责人待确认/.test(line)) {
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
