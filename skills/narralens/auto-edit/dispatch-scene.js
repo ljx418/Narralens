@@ -436,7 +436,10 @@
       dots(g, 1722, 560, PALETTE.indigo);
       label(g, 520, 400, pick(c.text, ['郡']), 44, PALETTE.ink);
       label(g, 520, 640, pick(c.text, ['王国', '封国', '诸侯国', '国']), 44, PALETTE.ink);
-      var at = along(upper, ease(u));
+      // Follow the other branch when the narration singles out the kingdom.
+      var second = /一边.*王国/.test(c.text);
+      var at = along(second ? lower : upper, ease(u));
+      stroke(g, 300, at.y, at.x, at.y, PALETTE.cinnabar, 10);
       bird(g, at.x, at.y, 0.9, at.rot, Math.sin(u * 6.283));
     },
     // 封国内有县：封国是一只大纸袋，里面照样装着县治
@@ -446,15 +449,23 @@
       rect(st, 1008, 202, 712, 488, PALETTE.shadow);
       rect(st, 1000, 190, 712, 488, PALETTE.indigoPrint);
       poly(st, [[1000, 190], [1356, 340], [1712, 190]], PALETTE.indigoLight);
-      tab(g, 1150, 540, 1.0);
-      tab(g, 1350, 540, 1.0);
-      tab(g, 1550, 540, 1.0);
+      // Reveal the county slips on the second beat; a seal is not a map.
+      if (/县/.test(c.text)) {
+        for (var k=0; k<3; k++) {
+          var rise=ease(clamp((u-k*.13)*2.3,0,1));
+          var slip=group(g,'translate('+(1140+210*k)+' '+(567-rise*107)+')');
+          rect(slip,-74,-64,148,142,PALETTE.rice);
+          rect(slip,-74,-64,148,12,PALETTE.cinnabar);
+          stroke(slip,-46,-18,46,-18,PALETTE.indigoPrint,6);
+          stroke(slip,-46,14,16,14,PALETTE.indigoPrint,6);
+        }
+      }
       var track = [[280, 400], [620, 400], [960, 480]];
       pathLine(g, track, PALETTE.indigo, 6);
       dashes(g, 280, 620, 700, 620, PALETTE.indigo, 5, 16);
       dots(g, 740, 620, PALETTE.indigo);
       label(g, 1356, 300, pick(c.text, ['封国', '王国', '诸侯国', '国']), 44, PALETTE.rice);
-      label(g, 1350, 640, pick(c.text, ['县']), 44, PALETTE.rice);
+      label(g, 1350, 648, pick(c.text, ['县']), 68, PALETTE.rice);
       var at = along(track, ease(u));
       bird(g, at.x, at.y, 0.9, at.rot, Math.sin(u * 6.283));
     },
