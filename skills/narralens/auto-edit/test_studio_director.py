@@ -30,6 +30,17 @@ class Director(unittest.TestCase):
     def act(self,op,**args):
         return s.desk(op,dict(id=self.key,**args))['project']
 
+    def test_director_advice_does_not_select_current_clip(self):
+        ref=self.d['refs'][0]
+        for text in ('三分钟纯漫步不设冲突，只保留环境声。首行只写所选的四个字，再用两句话说为什么。',
+                     '只用现场声，开头如何安排','建议哪种开头','开头保留原声还是静音，为什么？'):
+            with patch.object(s.director,'ask',return_value=dict(answer='慢起渐热',calls=1)) as model:
+                result=self.act('chat',text=text,refs=[ref],preview=True)
+                model.assert_called_once()
+                self.assertFalse(result['pending'])
+                self.assertFalse(result['plan'])
+                self.assertEqual(result['dialog'][-1]['answer'],'慢起渐热')
+
     def test_local_replay_keeps_command_punctuation(self):
         text='只用！'
         result=self.act('chat',text=text,refs=[self.d['refs'][0]],preview=True)

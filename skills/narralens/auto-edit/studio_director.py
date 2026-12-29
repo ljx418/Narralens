@@ -443,6 +443,12 @@ def drawing_request(doc,text):
     return f'第{match[2]}章改用{name}',None
 
 
+def asks_for_advice(text):
+    # Advice can quote editing verbs and sound constraints without selecting a shot.
+    return re.search(r'是不是|要不要|[?？]|不确定|为什么|怎么(?:剪|选|安排|配合)|如何|哪种|哪一个|'
+                     r'你推荐|建议哪|给个建议|只谈|只讨论|先讨论|说说|请说明|请解释|说下|首行只写',text)
+
+
 def propose(p,d,x):
     if x.get('provider') not in (None,'local'):
         from public_director import public_turn
@@ -638,6 +644,8 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='请核对原文和修改。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True) if len(lines)>1 else x,dict(message='逐句修改'))
+    if d['mode']!='knowledge' and asks_for_advice(text):
+        return stage(p,d,work,x,chat(p,work,x))
     # Ranges are source seconds; preserve occurrence order even on a single take.
     spans=re.fullmatch(r'(?:只用|试剪|选取)\s*(\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒(?:[、，,和]\s*\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒){0,11})',text)
     if spans and d['mode']!='knowledge':
@@ -888,16 +896,17 @@ def chat(p,d,x):
     if text.startswith(('记下','记录','补充构思')):
         d['brief']=(d.get('brief','')+'\n'+text).strip()
         return dict(message='已记录到作品构思')
-    if d['mode']!='knowledge' and '原声' in text:
+    advice=asks_for_advice(text)
+    if not advice and d['mode']!='knowledge' and '原声' in text:
         if re.search('(?:别|不要|不用|不必|暂不|先不)(?:再)?(?:去掉|恢复|保留|删除)原声',text):
             return dict(message='已保持原有声音设置，未修改分镜')
         if ('恢复原声' in text or '保留原声' in text) and re.search('静音|去掉原声|删除|排除|剪短|缩短|换序|开头',text):
             raise ValueError('ambiguous')
-    op=re.search('不要用|排除|删除|去掉原声|静音|保留|开头|试剪|只用|缩短|剪短|换序|恢复原声|加到|加入|留用',text)
+    op=None if advice else re.search('不要用|排除|删除|去掉原声|静音|保留|开头|试剪|只用|缩短|剪短|换序|恢复原声|加到|加入|留用',text)
     answer=None
     provenance={}
     if op and d['mode']!='knowledge' and not media:raise ValueError('excluded')
-    if op and media and d['mode']!='knowledge' and not re.search('不要静音|不要去掉|别|是不是|要不要|[?？]|不确定',text):
+    if op and media and d['mode']!='knowledge' and not re.search('不要静音|不要去掉|别',text):
         fc.require(selected or not chosen and ('试剪' in text or '换序' in text),'select source')
         ids={r['id'] for r in selected}
         fc.require(not any(k.split('-')[0] in blocked for k in ids) or '排除' in text,'excluded')
