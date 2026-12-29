@@ -1754,6 +1754,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     pendingSeek = null;
   }
 
+  function watchPosition() {
+    // A new media element reports zero until metadata is available.
+    return pendingSeek === null ? (els.player.currentTime || 0) : pendingSeek;
+  }
+
   function seekTo(sec) {
     var player = els.player;
     var t = Number(sec) || 0;
@@ -1797,7 +1802,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var same = i === filmIndex;
     filmIndex = i;
     var film = proj.films[i];
-    var target = at === undefined ? (els.player.currentTime || 0) : at;
+    var target = at === undefined ? watchPosition() : at;
     loadFilm(film, same && at === undefined ? null : target);
     markFilm(i);
     if (at !== undefined) {
@@ -1922,7 +1927,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       toast('先选一支成片', true);
       return;
     }
-    var at = Number(els.player.currentTime.toFixed(2));
+    var at = Number(watchPosition().toFixed(2));
     setBusy(els.commentSubmit, true, '记录中');
     api('comment', { id: proj.id, film: film.url, at: at, text: text }).then(function (data) {
       var now = currentProject() || proj;
@@ -2155,7 +2160,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     });
 
     els.player.addEventListener('timeupdate', function () {
-      var t = els.player.currentTime || 0;
+      var t = watchPosition();
       els.nowTime.textContent = fmtTime(t);
       els.atLabel.textContent = fmtTime(t);
       var proj = currentProject();
@@ -2275,7 +2280,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     modelStatus:id=>api('inference/'+id),
     taskStatus:id=>api('task/'+id).then(normTask),
     anchor:()=>tab==='review'?els.reviewFrame.contentWindow.directorAnchor?.():
-      tab==='watch' && currentProject()?.films.length?{id:'v'+filmIndex,at:els.player.currentTime}:null,
+      tab==='watch' && currentProject()?.films.length?{id:'v'+filmIndex,at:watchPosition()}:null,
     jump:visit,
     quiet:()=>{els.player.pause();els.reviewFrame.contentWindow?.studioPause?.()},
     playLatest:()=>{

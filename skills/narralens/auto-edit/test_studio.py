@@ -125,6 +125,56 @@ class Studio(unittest.TestCase):
         with self.assertRaises(HTTPError):
             urlopen(self.url+'album/000000000000/../../README.md')
 
+    def test_watch_rapid_version_switch(self):
+        import subprocess
+        import time
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('requires Playwright Chromium')
+
+        def ready(page, condition):
+            for _ in range(100):
+                if page.evaluate(condition):
+                    return
+                time.sleep(.05)
+            self.fail(condition)
+
+        key = studio.action('create', dict(title='版本换片', brief='测试', mode='food'))['id']
+        for color in ('blue', 'green'):
+            movie = self.root / (color + '.mp4')
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i',
+                            f'color={color}:s=320x180:r=24:d=9', '-c:v', 'libx264', movie], check=True)
+            studio.register(key, None, movie, color)
+        with sync_playwright() as pw:
+            if not Path(pw.chromium.executable_path).exists():
+                self.skipTest('requires Chromium')
+            browser = pw.chromium.launch()
+            for width in (1440, 390):
+                with self.subTest(width=width):
+                    page = browser.new_page(viewport=dict(width=width, height=860))
+                    page.set_default_timeout(5000)
+                    page.goto(self.url)
+                    page.click('#continueCard')
+                    page.click('#tabWatch')
+                    ready(page, 'player.readyState>=1')
+                    page.evaluate('player.currentTime=5.5')
+                    ready(page, '!player.seeking && player.currentTime>5')
+                    # Switch again before the first loadedmetadata event.
+                    positions = page.evaluate("""() => {
+                        const [a,b] = document.querySelectorAll('#filmStrip button');
+                        b.click();
+                        const first = dirHost.anchor();
+                        a.click();
+                        return [first, dirHost.anchor()];
+                    }""")
+                    self.assertEqual(positions, [dict(id='v1', at=5.5), dict(id='v0', at=5.5)])
+                    ready(page, 'player.readyState>=1 && !player.seeking')
+                    self.assertAlmostEqual(page.evaluate('player.currentTime'), 5.5)
+                    self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
+                    page.close()
+            browser.close()
+
     def test_continue(self):
         key=self.post('create',dict(title='观点',mode='knowledge'))['id']
         self.post('brief',dict(id=key,brief='反例'))
