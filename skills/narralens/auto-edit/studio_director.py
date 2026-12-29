@@ -156,6 +156,25 @@ def model_env():
     return env
 
 
+_LIVE_PHASES={'boot','wait','load','context','inference','repair','fallback','end','idle','release'}
+
+
+def watch_model(agent):
+    # Drain stderr without persisting model diagnostics or exposing arbitrary text.
+    with agent.stderr as stream:
+        for line in iter(lambda:stream.readline(2048),b''):
+            if not line.startswith(b'studio-phase '):continue
+            phase=line[13:].rstrip().decode('ascii','replace')
+            if phase in _LIVE_PHASES:agent.studio_phase=phase
+
+
+def model_progress(key):
+    proc=ACTIVE.get(key)
+    if proc is None or proc is not PROCESS or proc.poll() is not None:return {}
+    phase=getattr(proc,'studio_phase','boot')
+    return {'phase':phase} if phase in _LIVE_PHASES else {}
+
+
 def prepare_model():
     """Start the product's read-only inference pipe. No input until an explicit question."""
     global PROCESS
@@ -181,8 +200,10 @@ def prepare_model():
         elif point:
             fc.require(point['available']>size,'memory busy')
         fc.require(review_pressure.decision(point,None,review_pressure.REVIEW_RSS) in ('ok','unknown'),'memory busy')
+    env['NARRALENS_STAGE_EVENTS']='1'
     PROCESS=sp.Popen(['node','agent.mjs'],cwd=HERE/'director',stdin=sp.PIPE,stdout=sp.PIPE,
-                     stderr=sp.DEVNULL,env=env)
+                     stderr=sp.PIPE,env=env)
+    threading.Thread(target=watch_model,args=(PROCESS,),daemon=True).start()
     return True
 
 

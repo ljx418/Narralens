@@ -24,6 +24,19 @@ class Pressure(unittest.TestCase):
         self.p=Path(tmp.name)
         self.d=dict(id='test',mode='food',plan=[],revision='a123456789')
 
+    def test_model_phase_is_private_and_scoped_to_running_project(self):
+        from io import BytesIO
+        from unittest.mock import Mock
+        agent=Mock(stderr=BytesIO(b'studio-phase load\nsecret\nstudio-phase private detail\n'))
+        agent.poll.return_value=None
+        with patch.object(dr,'PROCESS',agent),patch.dict(dr.ACTIVE,{'a':agent,'b':Mock()}):
+            dr.watch_model(agent)
+            self.assertEqual(dr.model_progress('a'),dict(phase='load'))
+            self.assertEqual(dr.model_progress('b'),{})
+            self.assertEqual(dr.model_progress('other'),{})
+            agent.poll.return_value=1
+            self.assertEqual(dr.model_progress('a'),{})
+
     def test_pressure(self):
         for s,reason in [(point(),'ok'),(point(900),'memory'),(point(full=8),'pressure'),
                          (point(swap_io=21*M),'paging'),(point(1110),'falling'),(None,'unknown')]:

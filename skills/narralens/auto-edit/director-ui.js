@@ -1464,10 +1464,19 @@ body.director-open{padding-right:340px}
     // The original POST stays open. Poll only its receipt, not the entire workspace.
     const projectId = cur?.id;
     let polling = false;
-    const monitor = action === 'render' && host().taskStatus ? setInterval(async () => {
+    const localChat = action === 'chat' && !payload?.provider && host().modelStatus;
+    const monitor = (localChat || (action === 'render' && host().taskStatus)) ? setInterval(async () => {
       if (polling || seq !== reqSeq || document.hidden || !busy) return;
       polling = true;
       try {
+        if (localChat) {
+          const status = await host().modelStatus(projectId);
+          if (seq !== reqSeq || !busy || cur?.id !== projectId) return;
+          const labels = {boot:'本机导演启动中',wait:'等待本机显存',load:'正在加载本机模型，首次可能需要几分钟',
+            context:'正在准备本轮上下文',inference:'本机导演正在构思',repair:'正在复核依据',fallback:'正在整理依据不足的提示'};
+          if (Object.hasOwn(labels,status?.phase)) runLabel = labels[status.phase];
+          return;
+        }
         const task = await host().taskStatus(projectId);
         if (seq !== reqSeq || !busy || cur?.id !== projectId || task.state !== 'running') return;
         if (cur.task?.phase !== task.phase || cur.task?.message !== task.message || !isTaskRunning()) {

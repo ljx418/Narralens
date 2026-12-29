@@ -594,6 +594,8 @@ class Handler(BaseHTTPRequestHandler):
             result=dict(projects=recent(),last=fc.read(HOME/'recent.json')['last']
                         if (HOME/'recent.json').exists() else '')
             return self.send(json.dumps(result).encode())
+        if not post and re.fullmatch('inference/[a-f0-9]{12}',route):
+            return self.send(json.dumps(director.model_progress(route.split('/')[1])).encode())
         if not post and route.startswith('task/'):
             return self.send(json.dumps(director.status(project(route[5:]))).encode())
         if not post and route.startswith('queue/'):

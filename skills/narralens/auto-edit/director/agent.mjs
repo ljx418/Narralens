@@ -37,7 +37,10 @@ async function main(){
   const wantsGpu=process.env.NARRALENS_GPU==='cuda'
   const modelBytes=statSync(path).size
   let phase='boot',phaseStart=Date.now()
-  const setPhase=next=>{phase=next;phaseStart=Date.now()}
+  const setPhase=next=>{
+    phase=next;phaseStart=Date.now()
+    if(process.env.NARRALENS_STAGE_EVENTS==='1'&&PHASES.includes(next))console.error('studio-phase '+next)
+  }
   // A hung run must say where it hung before the caller kills it.
   const slow=setInterval(()=>console.error(phaseLine(phase,Date.now()-phaseStart,{slow:true})),SLOW_PHASE_MS)
   if(typeof slow.unref==='function')slow.unref()
