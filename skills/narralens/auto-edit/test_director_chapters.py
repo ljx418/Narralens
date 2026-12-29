@@ -61,6 +61,19 @@ class Chapters(unittest.TestCase):
         sd.change(self.doc,'undo')
         self.assertEqual(self.doc['plan'],previous)
 
+    def test_bamboo_preserves_other_chapters_and_undo(self):
+        self.edit('采用R1为分镜')
+        count=len(self.doc['plan'])
+        self.edit('追加R2为下一章')
+        previous=self.doc['plan']
+        self.edit('第2章改用井底木简')
+        self.assertEqual(previous[:count],self.doc['plan'][:count])
+        revision=sd.fc.sha(sd.HERE/'bamboo-scene.js')
+        self.assertEqual({(r.get('scene'),r.get('sceneVersion')) for r in
+                          self.doc['plan'][count:]},{('bamboo',revision)})
+        sd.change(self.doc,'undo')
+        self.assertEqual(previous,self.doc['plan'])
+
     def test_history_restore(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')

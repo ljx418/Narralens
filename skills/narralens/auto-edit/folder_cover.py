@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch') else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch','bamboo') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -120,6 +120,32 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
 <text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
 </svg>'''
+    if kicker=='bamboo':
+        cut=title.find('影响')
+        if cut<1:cut=(len(title)+1)//2
+        size=min(182,978//max(cut,len(title)-cut))
+        strips=[]
+        for j,glyph in enumerate('七×八＝？'):
+            x=109*j
+            y=[0,-35,-2,31,9][j]
+            color=['#e5b671','#edca88','#f6d595','#dfb66d','#f3cd82'][j]
+            strips.append(f"""<g transform="translate({x} {y})">
+<path d="M0 6L88 0L94 641L70 665L0 655Z" fill="{color}"/>
+<path d="M7 24V637M19 135L14 565M80 30V606" stroke="#a77240" opacity=".46" stroke-width="3"/>
+<text x="47" y="350" font-size="80" text-anchor="middle" fill="#30211c">{glyph}</text>
+</g>""")
+        rings=''.join(f'<circle r="{i}" fill="none" stroke="#509e89" stroke-width="{w}"/>' for i,w in [(372,3),(397,8),(412,2),(470,26),(506,3),(628,2)])
+        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" font-family="WenQuanYi Zen Hei">
+<rect width="1920" height="1080" fill="#092929"/>
+<g transform="translate(1520 510)" opacity=".55">{rings}</g>
+<g transform="translate(1190 242) rotate(-10)">{''.join(strips)}
+<path d="M-18 89H558M-18 566H558" stroke="#642e1b" stroke-width="16"/>
+<path d="M-18 84H546M-18 561H546" stroke="#a6552e" stroke-width="6"/></g>
+<path d="M104 217H176" stroke="#f29c56" stroke-width="10"/>
+<text x="202" y="236" font-size="58" fill="#a8debd">井底的乘法表</text>
+<text x="92" y="509" fill="#f6e7bd" font-weight="bold" font-size="{size}">{escape(title[:cut])}</text>
+<text x="92" y="713" fill="#f6e7bd" font-weight="bold" font-size="{size}">{escape(title[cut:])}</text>
+<text x="112" y="955" font-size="36" fill="#a8debd">里耶  /  简牍意象演绎</text></svg>'''
     if kicker=='dispatch':
         cut=title.find('影响')
         if cut<=0:cut=(len(title)+1)//2
