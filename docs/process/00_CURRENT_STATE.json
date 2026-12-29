@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V5 · NL-029 · 并发资源调度 · 阶段交接",
+  "current_task": "V5 · NL-029 · 导演共创与有声首片 · 阶段交接",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "作者启动下一轮后先核 27B 许可与真实推理、DeepSeek 可用额度、Codex 逐轮接力、实拍多区间和三路径有声代表段，再以完整首片重估十八片。十二节点暂停。",
+  "next_gate": "核 27B 冷热回执、DeepSeek 费用授权。复测实拍多区间和有声代表段，先验首部 180 秒再扩量。保留独立注册、隐私与十二节点暂停。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 作品文件夹与对话导演台",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "已交导演台审片自适应准入、等待自动继续、取消、模型按需加载与空闲释放。Windows 两份 AI 稿各导出 12 秒静音段，完整解码。84 项 Python 回归与 Node 空闲策略测试通过。低内存通过受控样本，真实导出均在内存回升后。正式三分钟有声作品 0/18。",
+  "current_review": "f772524b 已同步。两个旧工程重开。Codex 同会话两轮经窗口产生四镜，采用、撤销、恢复、重开并导出 75f3707147（17 秒，纸页拟音，非旁白，非正式交付）。27B 发布摘要匹配，推理待核。DeepSeek 无赠额。三分钟 0/18。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V5 · NL-029 · 并发资源调度 · 阶段交接",
+  "current_work": "V5 · NL-029 · 导演共创与有声首片 · 阶段交接",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-29T13:17:40+08:00",
+  "updated_at": "2026-12-29T13:48:07+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-29T13:17:40+08:00",
-    "reason": "已交导演台审片自适应准入、等待自动继续、取消、模型按需加载与空闲释放。Windows 两份 AI 稿各导出 12 秒静音段，完整解码。84 项 Python 回归与 Node 空闲策略测试通过。低内存通过受控样本，真实导出均在内存回升后。正式三分钟有声作品 0/18。",
+    "checked_at": "2026-12-29T13:48:07+08:00",
+    "reason": "f772524b 已同步。两个旧工程重开。Codex 同会话两轮经窗口产生四镜，采用、撤销、恢复、重开并导出 75f3707147（17 秒，纸页拟音，非旁白，非正式交付）。27B 发布摘要匹配，推理待核。DeepSeek 无赠额。三分钟 0/18。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
-    "pending": "作者启动下一轮后先核 27B 许可与真实推理、DeepSeek 可用额度、Codex 逐轮接力、实拍多区间和三路径有声代表段，再以完整首片重估十八片。十二节点暂停。",
+    "pending": "核 27B 冷热回执、DeepSeek 费用授权。复测实拍多区间和有声代表段，先验首部 180 秒再扩量。保留独立注册、隐私与十二节点暂停。",
     "roles": [
       {
         "name": "MAIN",
@@ -340,8 +340,8 @@
           "C03",
           "C12"
         ],
-        "state": "已交",
-        "text": "MAIN 已交守卫、集成与窗口实测"
+        "state": "在途",
+        "text": "MAIN 窗口实操与集成，拟音段待精修"
       },
       {
         "name": "A",
@@ -351,8 +351,8 @@
           "C06",
           "C11"
         ],
-        "state": "已交",
-        "text": "M4 已交空闲释放与假时钟测试"
+        "state": "在途",
+        "text": "M4 加载保护与 27B 验证中"
       },
       {
         "name": "UX",
@@ -362,7 +362,7 @@
           "C12"
         ],
         "state": "已交",
-        "text": "Antigravity 已交等待与取消交互，MAIN 补轮询"
+        "text": "Antigravity 已交公开上文和纸页美术"
       },
       {
         "name": "独审",
@@ -370,7 +370,7 @@
           "C11"
         ],
         "state": "暂停",
-        "text": "本轮未派独审"
+        "text": "独审暂停"
       },
       {
         "name": "创作者",
@@ -378,17 +378,17 @@
           "C12"
         ],
         "state": "待验",
-        "text": "待作者恢复原 Goal"
+        "text": "完整作品待审"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "作者启动下一轮后先核 27B 许可与真实推理、DeepSeek 可用额度、Codex 逐轮接力、实拍多区间和三路径有声代表段，再以完整首片重估十八片。十二节点暂停。",
-    "status": "V5 · NL-029 · 并发资源调度 · 阶段交接",
-    "review": "已交导演台审片自适应准入、等待自动继续、取消、模型按需加载与空闲释放。Windows 两份 AI 稿各导出 12 秒静音段，完整解码。84 项 Python 回归与 Node 空闲策略测试通过。低内存通过受控样本，真实导出均在内存回升后。正式三分钟有声作品 0/18。",
-    "scope": "NL-028/029 导演台任务调度与资源保护。",
-    "dispatch_note": "MAIN 已交守卫、集成与窗口实测 · M4 已交空闲释放与假时钟测试 · Antigravity 已交等待与取消交互，MAIN 补轮询 · 本轮未派独审 · 待作者恢复原 Goal"
+    "goal": "核 27B 冷热回执、DeepSeek 费用授权。复测实拍多区间和有声代表段，先验首部 180 秒再扩量。保留独立注册、隐私与十二节点暂停。",
+    "status": "V5 · NL-029 · 导演共创与有声首片 · 阶段交接",
+    "review": "f772524b 已同步。两个旧工程重开。Codex 同会话两轮经窗口产生四镜，采用、撤销、恢复、重开并导出 75f3707147（17 秒，纸页拟音，非旁白，非正式交付）。27B 发布摘要匹配，推理待核。DeepSeek 无赠额。三分钟 0/18。",
+    "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与首片。",
+    "dispatch_note": "MAIN 窗口实操与集成，拟音段待精修 · M4 加载保护与 27B 验证中 · Antigravity 已交公开上文和纸页美术 · 独审暂停 · 完整作品待审"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1284,9 +1284,9 @@
     "entry": "Narralens.cmd",
     "skill": "skills/narralens/SKILL.md",
     "director": "skills/narralens/auto-edit/direct.py",
-    "scope": "NL-028/029 导演台任务调度与资源保护。",
+    "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与首片。",
     "verification": "五条代理保留视频流补入双声道，浏览器逐条测得信号。脱敏样例回看有声，撤权后导出静音。63 项回归通过，桌面与窄屏已复测。",
-    "pending": "作者启动下一轮后先核 27B 许可与真实推理、DeepSeek 可用额度、Codex 逐轮接力、实拍多区间和三路径有声代表段，再以完整首片重估十八片。十二节点暂停。",
+    "pending": "核 27B 冷热回执、DeepSeek 费用授权。复测实拍多区间和有声代表段，先验首部 180 秒再扩量。保留独立注册、隐私与十二节点暂停。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
