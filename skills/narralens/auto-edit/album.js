@@ -48,12 +48,41 @@ let progQueue = null,
   stageMediaState = "",
   stageMediaOffset = 0,
   pendingJumpSourceAt = null,
+  pendingJumpAutoPlay = false,
+  pendingTargetUncovered = false,
+  pendingSeek = null,
+  mountSeq = 0,
+  clipEndSource = null,
+  boundedJump = false,
   upgradeReadyForPos = -1,
   previewRequested = new Set();
 
 function mediaOffset(m) {
   const n = Number(m?.offset);
   return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function shortDurationOf(m) {
+  const n = Number(m?.shortDuration ?? m?.previewDuration);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function isShortUncovered(m, srcSec, knownDur = null) {
+  if (!m || m.photo || m.state !== "short" || !Number.isFinite(srcSec)) return false;
+  const baseStart = (Number(m.first) || 0) / 30;
+  const off = mediaOffset(m);
+  const local = srcSec - baseStart - off;
+  if (local < -0.05) return true;
+  const dur = knownDur !== null && Number.isFinite(knownDur) && knownDur > 0 ? knownDur : shortDurationOf(m);
+  if (dur !== null && local >= dur - 0.1) return true;
+  return false;
+}
+function requestPreviewAt(m, srcSec) {
+  if (!m || !isProgressiveMode()) return;
+  const at = Number.isFinite(srcSec) ? srcSec : ((Number(m.first) || 0) / 30);
+  const key = m.id + "@" + Math.round(at * 10);
+  if (!previewRequested.has(key)) {
+    previewRequested.add(key);
+    queueAction("preview", m.id, at);
+  }
 }
 function hasLocalSound(m) {
   return Boolean(m && (m.previewSound ?? m.sound));
@@ -129,6 +158,12 @@ function anchor() {
   if (m.photo) return { media: m.id, from: null };
   const baseStart = (Number(m.first) || 0) / 30;
   const baseEnd = (Number(m.last) || 0) / 30;
+  if ((pendingTargetUncovered || (pendingSeek && pendingSeek.seq === mountSeq)) && pendingJumpSourceAt !== null) {
+    return {
+      media: m.id,
+      from: Math.max(baseStart, Math.min(baseEnd, pendingJumpSourceAt)),
+    };
+  }
   const off = stageMediaUrl ? stageMediaOffset : mediaOffset(m);
   const playSec = stageMediaUrl && Number.isFinite(v.currentTime) ? v.currentTime : 0;
   return {
@@ -157,9 +192,28 @@ function jump(a) {
   const srcAt = a.from ?? m.first / 30;
   select(i, false, srcAt - m.first / 30 - mediaOffset(m), srcAt);
 }
-let clipEnd=null;
-v.addEventListener('timeupdate',()=>{
- if(clipEnd!==null && v.currentTime>=clipEnd){clipEnd=null;continuous=false;v.pause()}
+function localEndOf(m, endSrc) {
+  const baseStart = (Number(m?.first) || 0) / 30;
+  const off = stageMediaUrl ? stageMediaOffset : mediaOffset(m);
+  return Math.max(0, endSrc - baseStart - off);
+}
+v.addEventListener("timeupdate", () => {
+  if (clipEndSource === null || !stageMediaUrl || pendingTargetUncovered) return;
+  if (pendingSeek && pendingSeek.seq === mountSeq) return;
+  const m = current();
+  if (!m || m.photo) return;
+  const curSrc = anchor().from;
+  if (curSrc !== null && curSrc >= clipEndSource - 0.03) {
+    const endLocal = localEndOf(m, clipEndSource);
+    clipEndSource = null;
+    boundedJump = false;
+    continuous = false;
+    v.pause();
+    if (Number.isFinite(v.duration) && Number.isFinite(endLocal) && endLocal < v.duration - 0.02) {
+      try { v.currentTime = endLocal; } catch {}
+    }
+    tick();
+  }
 });
 function updateStageMetaUI(m) {
   const badge = $("stageBadge"), priBtn = $("stagePriorityBtn"), upBan = $("upgradeBanner"), snd = $("stageSoundPill");
@@ -220,13 +274,51 @@ function renderStageEmpty(m) {
     el(acts, "button", "继续队列", () => queueAction("resume"));
   }
 }
-function mountCurrentMedia(m, go, offsetSec) {
+function applyPendingSeek(seq) {
+  if (!pendingSeek || pendingSeek.seq !== seq || seq !== mountSeq) return;
+  if (v.currentSrc && pendingSeek.url && !v.currentSrc.endsWith(pendingSeek.url)) return;
+  const ps = pendingSeek;
+  pendingSeek = null;
+  const m = current();
+  if (!m || m.photo) return;
+  const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : null;
+  if (m.state === "short" && ps.sourceSec !== null && isShortUncovered(m, ps.sourceSec, dur)) {
+    pendingTargetUncovered = true;
+    pendingJumpSourceAt = ps.sourceSec;
+    pendingJumpAutoPlay = ps.playAfter;
+    continuous = false;
+    v.pause();
+    requestPreviewAt(m, ps.sourceSec);
+    message("短预览未覆盖 " + ps.sourceSec.toFixed(1) + " s，已保留源时刻并按需请求预览。");
+    tick();
+    return;
+  }
+  pendingTargetUncovered = false;
+  const target = dur !== null ? Math.max(0, Math.min(ps.localSec, dur)) : Math.max(0, ps.localSec);
+  try { v.currentTime = target; } catch {}
+  v.playbackRate = +$("speed").value;
+  if (ps.playAfter) {
+    v.play().catch(() => {
+      if (ps.seq !== mountSeq) return;
+      continuous = false;
+      message("点播放继续");
+    });
+  }
+  tick();
+}
+function mountCurrentMedia(m, go, offsetSec, sourceAt = null) {
+  const seq = ++mountSeq;
   const box = $("stageEmpty");
+  const prevUrl = stageMediaUrl;
+  const prevOffset = stageMediaOffset;
+  pendingSeek = null;
+  pendingJumpAutoPlay = Boolean(go);
   stageMediaUrl = m.url || "";
   stageMediaState = m.state || "ready";
   stageMediaOffset = mediaOffset(m);
   upgradeReadyForPos = -1;
   if (!isItemPlayable(m)) {
+    pendingTargetUncovered = false;
     v.hidden = true;
     $("photo").hidden = true;
     v.removeAttribute("src");
@@ -238,26 +330,63 @@ function mountCurrentMedia(m, go, offsetSec) {
   if (box) box.hidden = true;
   v.hidden = m.photo;
   $("photo").hidden = !m.photo;
+  if (m.photo) {
+    pendingTargetUncovered = false;
+    v.removeAttribute("src");
+    v.load();
+    $("photo").src = m.url;
+    updateStageMetaUI(m);
+    return;
+  }
+  const sameLoadedVideo = prevUrl && prevUrl === m.url && prevOffset === stageMediaOffset && Boolean(v.getAttribute("src"));
+  const knownDur = sameLoadedVideo && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : null;
+  if (m.state === "short" && sourceAt !== null && isShortUncovered(m, sourceAt, knownDur)) {
+    pendingTargetUncovered = true;
+    pendingJumpSourceAt = sourceAt;
+    continuous = false;
+    v.pause();
+    if (!sameLoadedVideo) {
+      v.src = m.url;
+      v.playbackRate = +$("speed").value;
+    }
+    requestPreviewAt(m, sourceAt);
+    message("短预览未覆盖 " + sourceAt.toFixed(1) + " s，已保留源时刻并按需请求预览。");
+    updateStageMetaUI(m);
+    return;
+  }
+  pendingTargetUncovered = false;
+  const seek = Math.max(0, Number(offsetSec) || 0);
+  if (sameLoadedVideo) {
+    v.playbackRate = +$("speed").value;
+    if (v.readyState >= 1) {
+      const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : null;
+      try { v.currentTime = dur !== null ? Math.min(seek, dur) : seek; } catch {}
+      if (go) {
+        v.play().catch(() => {
+          if (seq !== mountSeq) return;
+          continuous = false;
+          message("点播放继续");
+        });
+      }
+    } else {
+      pendingSeek = { seq, url: m.url, localSec: seek, sourceSec: sourceAt, playAfter: Boolean(go) };
+    }
+    updateStageMetaUI(m);
+    return;
+  }
   v.removeAttribute("src");
   v.load();
-  if (m.photo) {
-    $("photo").src = m.url;
-  } else {
-    v.src = m.url;
-    const seek = Math.max(0, Number(offsetSec) || 0);
-    try { v.currentTime = seek; } catch {}
-    v.playbackRate = +$("speed").value;
-    if (go) {
-      v.play().catch(() => {
-        continuous = false;
-        message("点播放继续");
-      });
-    }
+  v.src = m.url;
+  v.playbackRate = +$("speed").value;
+  pendingSeek = { seq, url: m.url, localSec: seek, sourceSec: sourceAt, playAfter: Boolean(go) };
+  if (v.readyState >= 1) {
+    applyPendingSeek(seq);
   }
   updateStageMetaUI(m);
 }
-function select(i, go = false, offset = 0, sourceAt = null) {
-  clipEnd=null;
+function select(i, go = false, offset = 0, sourceAt = null, opts = null) {
+  clipEndSource = null;
+  boundedJump = false;
   if (i < 0 || i >= items.length) {
     continuous = false;
     return;
@@ -265,18 +394,20 @@ function select(i, go = false, offset = 0, sourceAt = null) {
   if (i !== pos) last = anchor();
   v.pause();
   pos = i;
-  continuous = go;
+  const isBounded = Boolean(opts && opts.bounded);
+  boundedJump = isBounded;
+  continuous = isBounded ? false : go;
   elapsed = 0;
   since = clock();
   const m = current();
+  if (isBounded && !m.photo && opts.endSource != null && Number.isFinite(Number(opts.endSource))) {
+    const baseEnd = (Number(m.last) || 0) / 30;
+    clipEndSource = Math.min(baseEnd, Number(opts.endSource));
+  }
   pendingJumpSourceAt = sourceAt !== null ? sourceAt : (m.first / 30 + Math.max(0, Number(offset) || 0));
-  mountCurrentMedia(m, go, offset);
+  mountCurrentMedia(m, go, offset, pendingJumpSourceAt);
   if (!isItemPlayable(m) && isProgressiveMode() && (m.state === "queued" || m.state === "working")) {
-    const key = m.id + "@" + Math.round((pendingJumpSourceAt || 0) * 10);
-    if (!previewRequested.has(key)) {
-      previewRequested.add(key);
-      queueAction("preview", m.id, pendingJumpSourceAt);
-    }
+    requestPreviewAt(m, pendingJumpSourceAt);
   }
   mark("switch");
   updateGalleryActive();
@@ -820,11 +951,22 @@ for (const e of [
 ])
   v.addEventListener(e, () => {
     if (current().photo) return;
-    if (e === "playing") continuous = true;
+    if (e === "loadedmetadata") applyPendingSeek(mountSeq);
+    if (e === "playing" && !boundedJump) continuous = true;
     if (e === "pause" && !v.ended && !v.seeking) continuous = false;
     mark(e);
   });
-v.onended = () => select(pos + 1, true);
+v.onended = () => {
+  if (boundedJump || clipEndSource !== null || !continuous) {
+    clipEndSource = null;
+    boundedJump = false;
+    continuous = false;
+    v.pause();
+    tick();
+    return;
+  }
+  select(pos + 1, true);
+};
 function encode(blob) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -1257,17 +1399,26 @@ function applyQueueSnapshot(q) {
     if (i === pos) {
       const nowUrl = target.url || "";
       const nowState = target.state || "";
+      const nowOffset = mediaOffset(target);
       if (!stageMediaUrl && nowUrl) {
         // Was waiting on unready media -> auto-mount without losing intended sourceAt
         const desiredSrc = pendingJumpSourceAt !== null ? pendingJumpSourceAt : (target.first / 30);
-        const localSeek = Math.max(0, desiredSrc - target.first / 30 - mediaOffset(target));
-        mountCurrentMedia(target, continuous || nowState === "short", localSeek);
+        const localSeek = Math.max(0, desiredSrc - target.first / 30 - nowOffset);
+        mountCurrentMedia(target, pendingJumpAutoPlay || continuous || nowState === "short", localSeek, desiredSrc);
         message(nowState === "short" ? "短预览已就绪，后台仍在补全完整版。" : "当前素材已就绪。");
+      } else if (pendingTargetUncovered && nowUrl && (nowUrl !== stageMediaUrl || nowOffset !== stageMediaOffset || nowState === "ready")) {
+        // Short proxy previously did not cover target source time -> mount newly arrived covering proxy/full version
+        const desiredSrc = pendingJumpSourceAt !== null ? pendingJumpSourceAt : (target.first / 30);
+        const localSeek = Math.max(0, desiredSrc - target.first / 30 - nowOffset);
+        mountCurrentMedia(target, pendingJumpAutoPlay, localSeek, desiredSrc);
+        if (!pendingTargetUncovered) {
+          message(nowState === "ready" ? "完整预览已就绪，已定位到目标时刻。" : "已切到目标时刻短预览。");
+        }
       } else if (stageMediaUrl && nowUrl && stageMediaUrl !== nowUrl && nowState === "ready") {
         // Upgraded from short preview to full proxy -> NEVER interrupt active playback!
         if (v.paused && v.currentTime < 0.05 && !rec && !target.photo) {
-          const desiredSrc = target.first / 30 + stageMediaOffset;
-          mountCurrentMedia(target, false, Math.max(0, desiredSrc - target.first / 30));
+          const desiredSrc = pendingJumpSourceAt !== null ? pendingJumpSourceAt : (target.first / 30 + stageMediaOffset);
+          mountCurrentMedia(target, false, Math.max(0, desiredSrc - target.first / 30), desiredSrc);
         } else {
           upgradeReadyForPos = pos;
           updateStageMetaUI(target);
@@ -1303,7 +1454,7 @@ $("upgradeBtn")?.addEventListener("click", () => {
   if (!m || !isItemPlayable(m)) return;
   const srcAt = anchor().from ?? m.first / 30;
   const wasPlaying = !v.paused;
-  mountCurrentMedia(m, wasPlaying, Math.max(0, srcAt - m.first / 30 - mediaOffset(m)));
+  mountCurrentMedia(m, wasPlaying, Math.max(0, srcAt - m.first / 30 - mediaOffset(m)), srcAt);
   message("已切换到完整预览（" + srcAt.toFixed(1) + " s）。");
 });
 
@@ -1312,6 +1463,10 @@ window.albumApplyQueue = applyQueueSnapshot;
 if (window.studio) {
   window.recordingActive = () => busy;
   window.studioPause = () => {
+    mountSeq++;
+    pendingSeek = null;
+    clipEndSource = null;
+    boundedJump = false;
     continuous = false;
     document.querySelectorAll("video,audio").forEach(x => x.pause());
   };
@@ -1324,8 +1479,13 @@ if (window.studio) {
     if(i<0)return;
     if(pause){window.studioPause();return}
     const m = items[i];
-    const startSrc = ref.start ?? (m.first / 30);
-    select(i,true,Math.max(0,startSrc-m.first/30-mediaOffset(m)),startSrc);
-    if(!m.photo && ref.end!=null && ref.end<m.last/30)clipEnd=Math.max(0,ref.end-m.first/30-mediaOffset(m));
+    const baseStart = (Number(m.first) || 0) / 30;
+    const baseEnd = (Number(m.last) || 0) / 30;
+    const rawStart = ref.start != null && Number.isFinite(Number(ref.start)) ? Number(ref.start) : baseStart;
+    const startSrc = Math.max(baseStart, Math.min(baseEnd, rawStart));
+    const hasEnd = !m.photo && ref.end != null && Number.isFinite(Number(ref.end)) && Number(ref.end) > startSrc;
+    const endSrc = hasEnd ? Math.min(baseEnd, Number(ref.end)) : null;
+    const localOffset = Math.max(0, startSrc - baseStart - mediaOffset(m));
+    select(i, true, localOffset, startSrc, hasEnd ? { bounded: true, endSource: endSrc } : null);
   };
 }
