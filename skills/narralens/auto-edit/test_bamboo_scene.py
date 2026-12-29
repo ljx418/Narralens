@@ -559,6 +559,20 @@ class BambooSceneTests(unittest.TestCase):
         page.close()
 
     # ------------------------------------------------------------------ 首镜乘号
+    def test_seal_covers_the_ink_when_contents_are_unknown(self):
+        page = _load_scene_page(self._browser)
+        _mount(page, ["可里面写了什么，光看封检可猜不着"], [5.0])
+        def location(t):
+            page.evaluate("t => window.scene.seek(t)", t)
+            return page.evaluate("""() => {
+                const tag = [...document.querySelectorAll('svg text')].find(n=>n.textContent==='封检');
+                return tag.getBoundingClientRect().x + tag.getBoundingClientRect().width/2;
+            }""")
+        self.assertAlmostEqual(location(4), 960, delta=2)
+        self.assertAlmostEqual(location(0), 330, delta=2)
+        self.assertAlmostEqual(location(4), 960, delta=2)
+        page.close()
+
     def test_first_shot_multiplication_sign_reads_on_the_water(self):
         page = _load_scene_page(self._browser)
         _mount(page, [PUBLIC_LINES[0]], [3.0])

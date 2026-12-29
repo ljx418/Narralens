@@ -13,7 +13,7 @@
  *   - 每一帧都标明性质：考古演绎标「演绎」，机制示意标「示意」。
  *   - 画面上的词只取文案里真实出现的词；句中没有那个词就一个标注都不画，绝不替文案补字。
  *   - 同一帧不重复落同一个词（无叠字）；画面里不出现任何阿拉伯数字，乘号用墨线画出。
- *   - 按文案语义路由到 27 个叙事有别的镜头，绝不按固定序号硬编码；
+ *   - 按文案语义选择不同镜头，绝不按固定序号硬编码；
  *     没有命中任何路由的句子按前后语境回退到邻近镜头的近看，且相邻两镜绝不重复。
  */
 (function (globalScope) {
@@ -466,6 +466,24 @@
     // 封检图解：封检压在上面，两枚简由绳系在一起
     seal_diagram: function (st, g, u, c) {
       waterField(st);
+      // 先看到墨迹，再看到封检。内容被遮住，不能凭收件地推断公文写了什么。
+      if (/里面写|光看封检/.test(c.text)) {
+        for (var j = 0; j < 6; j++) {
+          inkColumn(slip(g, 745 + j * 86, 454, 80, 448, 0), 0, -180, 180, 8, j);
+        }
+        cord(g, 690, 315, 1230, 315, 2);
+        cord(g, 690, 586, 1230, 586, 2);
+        var coverX = 330 + 630 * ease(Math.min(1, u * 1.55));
+        var lid = group(g, 'translate(' + coverX + ',454)');
+        slip(lid, 0, 0, 526, 470, 0);
+        cord(lid, -270, -139, 270, -139, 3);
+        cord(lid, -270, 132, 270, 132, 3);
+        rect(lid, -112, -62, 224, 124, PALETTE.greenDeep);
+        label(c, g, coverX, 474, pick(c.text, ['封检']), 56, PALETTE.bamboo);
+        var tail = ease(Math.max(0, (u - .58) / .42));
+        ring(g, 960, 315, 15 + 52 * tail, PALETTE.greenDeep, 7, {opacity:1-tail});
+        return;
+      }
       var cordX = 850+220*ease(u);
       circle(g, cordX, 580, 18, PALETTE.greenDeep);
       ring(g, cordX, 580, 25, PALETTE.greenLight, 6);
