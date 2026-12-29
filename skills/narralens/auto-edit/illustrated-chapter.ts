@@ -6,11 +6,12 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 
 async function main(){
  const stage=resolve(process.argv[2]),root=join(stage,'film'),vendor=resolve('vendor/openfilm')
- const {lines,frames,scene:style='mail'}=JSON.parse(readFileSync(join(stage,'copy.json'),'utf8'))
+ const {lines,frames,chapter,scene:style='mail'}=JSON.parse(readFileSync(join(stage,'copy.json'),'utf8'))
  if(!Array.isArray(lines)||!Array.isArray(frames)||lines.length!==frames.length||
     !lines.length||lines.length>6||!lines.every(v=>typeof v==='string'&&v.length<=200)||
     !frames.every(n=>Number.isInteger(n)&&n>0&&n<=900))throw Error('invalid scene')
- if(style!=='mail'&&style!=='time'&&style!=='history'&&style!=='review'&&style!=='keys'&&style!=='door'&&style!=='dispatch'&&style!=='bamboo'&&style!=='stopwatch')throw Error('unknown style')
+ if(style!=='mail'&&style!=='time'&&style!=='history'&&style!=='review'&&style!=='keys'&&style!=='door'&&style!=='dispatch'&&style!=='bamboo'&&style!=='stopwatch'&&style!=='parcel')throw Error('unknown style')
+ if(style==='parcel'&&(!Number.isSafeInteger(chapter)||chapter<1))throw Error('invalid chapter')
  const total=frames.reduce((a,b)=>a+b,0)
  mkdirSync(join(root,'scenes'),{recursive:true})
  const copy=JSON.stringify(lines).replaceAll('<','\\u003c')
@@ -18,7 +19,7 @@ async function main(){
  const page=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=1920,height=1080">
 <style>body{margin:0;overflow:hidden}</style><div id="stage"></div>
 <script>${js}
-const scene=window.${style==="stopwatch"?"mountStopwatchScene":style==="bamboo"?"mountBambooScene":style==="dispatch"?"mountDispatchScene":style==="door"?"mountDoorScene":style==="keys"?"mountKeysScene":style==="mail"?"mountMailScene":style==="review"?"mountReviewScene":style==="history"?"mountHistoryScene":"mountTimeScene"}(document.getElementById('stage'),${copy},${JSON.stringify(frames.map(n=>n/30))}${style==='door'?',true':''});
+const scene=window.${style==="parcel"?"mountParcelScene":style==="stopwatch"?"mountStopwatchScene":style==="bamboo"?"mountBambooScene":style==="dispatch"?"mountDispatchScene":style==="door"?"mountDoorScene":style==="keys"?"mountKeysScene":style==="mail"?"mountMailScene":style==="review"?"mountReviewScene":style==="history"?"mountHistoryScene":"mountTimeScene"}(document.getElementById('stage'),${copy},${JSON.stringify(frames.map(n=>n/30))}${style==='door'?',true':style==='parcel'?',true,'+chapter:''});
 window.film={width:1920,height:1080,duration:${total}/30,ready:document.fonts.ready,frame:t=>scene.seek(t)};
 scene.seek(0)</script>`
  writeFileSync(join(root,'scenes/001.html'),page,{flag:'wx'})

@@ -9,6 +9,7 @@ import re
 from director_recipes import apply_command, active_constraints, used_candidate_number
 
 RULES={
+ 'parcel':('用地址签与复写单比较核对和照抄','组织效率评论与假设演绎','演绎订单不代指真实企业事件'),
  'stopwatch':('拆开内部决策和外部等待，用双表标示时间差','组织效率评论与假设演绎','不用表针位置虚构真实耗时'),
  'bamboo':('从实物细节展开，区分考古证据和制度解释','里耶简牍和县制研究','不把意象画面当出土原物'),
  'dispatch':('让纸鸟追随文书路径，逐步揭示地方层级变化','比较历史制度的沿革','没有史料支撑时不标注层级'),
@@ -22,8 +23,8 @@ RULES={
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
 # 与 studio_director 的命令句一致；纸面插画是移除画法，只用于撤权复核，不提炼成配方。
-DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch'}
-STYLE_SENTENCE=re.compile(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|井底木简|双表计时|纸面插画)')
+DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch','包裹追踪':'parcel'}
+STYLE_SENTENCE=re.compile(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|井底木简|双表计时|包裹追踪|纸面插画)')
 UNDO_SENTENCE=re.compile(r'^(?:撤销|撤回)\s*配方$')
 UNDO_KEEP=5
 MEANING=('recipes','candidates','history','candidate_seq')

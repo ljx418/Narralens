@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch','bamboo','stopwatch') else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch','bamboo','stopwatch','parcel') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -120,6 +120,29 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
 <text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
 </svg>'''
+    if kicker=='parcel':
+        cut=title.find('格外')
+        if cut<=0:cut=(len(title)+1)//2
+        size=min(168,990//max(cut,len(title)-cut))
+        bars=''.join(f'<path d="M{i} 0v62" stroke-width="{2+i%7}"/>' for i in range(0,350,10))
+        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" font-family="WenQuanYi Zen Hei">
+<defs><pattern id="paper" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16M0 9h9" stroke="#bf8e52" opacity=".2"/></pattern></defs>
+<rect width="1920" height="1080" fill="#dab587"/><rect width="1920" height="1080" fill="url(#paper)"/>
+<path d="M0 71H1920M0 993H1920" stroke="#ae7640" stroke-width="52" opacity=".45"/>
+<g transform="translate(1460 535) rotate(10)">
+<rect x="-289" y="-346" width="660" height="800" fill="#825934"/>
+<rect x="-320" y="-379" width="660" height="800" fill="#2b4c7e"/>
+<rect x="-341" y="-420" width="660" height="800" fill="#fff9e9"/>
+<path d="M-341 -248H319M-341 158H319" stroke="#202837" stroke-width="6"/>
+<text x="-288" y="-310" font-size="62" fill="#202837">收件楼层</text>
+<text x="-181" y="59" font-size="302" font-weight="bold" fill="#202837">7</text><text x="40" y="46" font-size="152">楼</text>
+<path d="M-308 -130l70 -73V65" stroke="#c4432b" stroke-width="32" fill="none" stroke-linejoin="round"/>
+<g transform="translate(-275 230)" stroke="#202837">{bars}</g>
+<g transform="translate(175 230) rotate(-27)" stroke="#c4432b" fill="none"><circle r="124" stroke-width="12"/><circle r="109" stroke-width="3"/><text x="-79" y="26" font-size="78" fill="#c4432b">复核</text></g></g>
+<text x="99" y="290" font-size="65" fill="#7b281d">一只包裹，三张错单</text>
+<text x="89" y="530" fill="#15253b" font-weight="bold" font-size="{size}">{escape(title[:cut])}</text>
+<text x="89" y="750" fill="#15253b" font-weight="bold" font-size="{size}">{escape(title[cut:])}</text>
+<path d="M104 836H495" stroke="#a93622" stroke-width="17"/></svg>'''
     if kicker=='stopwatch':
         cut=title.find('格外')
         if cut<=0:cut=(len(title)+1)//2

@@ -87,6 +87,36 @@ class Chapters(unittest.TestCase):
         sd.change(self.doc,'undo')
         self.assertEqual(previous,self.doc['plan'])
 
+    def test_parcel_scoped_change_and_redo(self):
+        self.edit('采用R1为分镜')
+        self.edit('追加R2为下一章')
+        prior=self.doc['plan']
+        self.edit('第2章改用包裹追踪')
+        changed=self.doc['plan']
+        self.assertEqual(prior[:4],changed[:4])
+        digest=sd.fc.sha(sd.HERE/'parcel-scene.js')
+        self.assertTrue(all(r['chapter']==2 and r['scene']=='parcel' and
+                            r['sceneVersion']==digest for r in changed[4:]))
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],prior)
+        sd.change(self.doc,'redo')
+        self.assertEqual(self.doc['plan'],changed)
+
+    def test_refresh_outdated_drawing_keeps_other_shots(self):
+        self.edit('采用R1为分镜')
+        self.edit('追加R2为下一章')
+        self.edit('第2章改用包裹追踪')
+        original=self.doc['plan']
+        old='a'*64
+        for r in original[4:]:r['sceneVersion']=old
+        self.edit('更新过期图解')
+        self.assertEqual(original[:4],self.doc['plan'][:4])
+        for r,prior in zip(self.doc['plan'][4:],original[4:],strict=True):
+            self.assertNotEqual(r['sceneVersion'],old)
+            self.assertEqual(dict(r,sceneVersion=old),prior)
+        sd.change(self.doc,'undo')
+        self.assertEqual(original,self.doc['plan'])
+
     def test_append_author_draft_locally(self):
         self.edit('采用R1为分镜')
         before=self.doc['plan']
