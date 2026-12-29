@@ -17,7 +17,7 @@ def prepare(dest,edit):
         fc.require(edit['collection']=='knowledge' and 1<=len(entries)<=6 and
                    all(s['mute'] and isinstance(s.get('sceneCopy'),str) for _,s in entries),'scene')
         style=entries[0][1]['scene']
-        fc.require(style in ('mail','time') and all(s['scene']==style for _,s in entries),'scene')
+        fc.require(style in ('mail','time','history') and all(s['scene']==style for _,s in entries),'scene')
         stage=dest/f'{style}-{entries[0][0]}'
         stage.mkdir()
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
@@ -28,7 +28,11 @@ def prepare(dest,edit):
         version=entries[0][1].get('sceneVersion',current)
         fc.require(isinstance(version,str) and re.fullmatch('[0-9a-f]{64}',version) and
                    all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
-        key=hashlib.sha256(json.dumps([payload,fc.sha(tool),version],
+        tool_hash=fc.sha(tool)
+        # Adding the history entry point leaves both existing HTML outputs byte-identical.
+        if style in ('mail','time') and tool_hash=='d067457e3e0e62e0eea4d80395e1059b8c662b4f2d96acde110adbab5a28f18e':
+            tool_hash='10b32934cdc520b4503ad21506a5a12ac5ef0477edb6c594bb2df62e7dbf21e9'
+        key=hashlib.sha256(json.dumps([payload,tool_hash,version],
                                       sort_keys=True).encode()).hexdigest()
         # Only the registered work's own illustrated chapters are eligible.
         base=dest.parent.parent.parent

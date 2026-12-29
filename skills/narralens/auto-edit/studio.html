@@ -566,6 +566,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   var state = { projects: [], last: '' };
   var currentId = '';
+  // A list refresh or pick may return an older project than the last edit.
+  var snapshotEpoch = 0;
+  var refreshSeq = 0;
   var tab = 'review';
   var drafts = {};
   var filmIndex = 0;
@@ -791,6 +794,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function applyProject(raw) {
     var p = normProject(raw);
     if (!p) { return null; }
+    snapshotEpoch++;
     var old = findProject(p.id);
     if (!old) {
       state.projects.unshift(p);
@@ -875,7 +879,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   }
 
   function loadState(loud) {
+    var epoch = snapshotEpoch, seq = ++refreshSeq;
     return api('state').then(function (data) {
+      if (epoch !== snapshotEpoch || seq !== refreshSeq) return false;
       var next = normState(data);
       var open = currentId ? findProject(currentId) : null;
       if (open && !next.projects.some(function (p) { return p.id === open.id; })) {
@@ -1274,6 +1280,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       return;
     }
     if(proj.offline){desktop('open');return}
+    var openEpoch = ++snapshotEpoch;
     currentId = id;
     filmIndex = proj.managed ? Math.max(0,proj.films.length-1) : 0;
     pendingSeek = null;
@@ -1281,6 +1288,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     setView('project');
     renderProject();
     api('pick', { id: id }).then(function (data) {
+      if (currentId !== id || openEpoch !== snapshotEpoch) return;
       if (Array.isArray(data.projects)) {
         var keep = state;
         state = normState(data);
@@ -1292,6 +1300,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       renderHome();
       if (currentId === id) { renderProject(); }
     }, function () {
+      if (currentId !== id || openEpoch !== snapshotEpoch) return;
       state.last = id;
       renderHome();
       toast('已打开，进度没能同步');
@@ -1419,6 +1428,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     els.reviewFrame.removeAttribute('src');
     els.commentText.value = '';
     window.dirUI(null);
+    snapshotEpoch++;
     currentId = '';
     setView('home');
     renderHome();

@@ -114,6 +114,12 @@ def local(name):
     return path
 
 
+def _lock(lock):
+    """One writer per work. A busy lock is a normal condition, not an opaque failure."""
+    try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:raise ValueError('busy') from None
+
+
 def info(p):
     data = fc.read(p/'project.json')
     if p.name=='.narralens':
@@ -122,8 +128,13 @@ def info(p):
         data.pop("recipeBook",None)  # Only the session engine needs recipe history.
         data.update(managed=True,codexAvailable=codex_session.available(),staleShots=director.stale_shots(data),refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
         if any(t.get('observations') for t in data.get('dialog',[])):
-            excluded,_=director.decisions(p)
-            live={r['id'] for r in data['refs'] if 'start' in r and r['id'].split('-')[0] not in excluded}
+            # 手记不可读时一律标失效：撤权或改动后不得留下看似可用的旧事件。
+            # decisions 读 notes.json：文件不可读、JSON 非法、缺 notes/decision/media 键或类型不对。
+            try:
+                excluded,_=director.decisions(p)
+                live={r['id'] for r in data['refs'] if 'start' in r and r['id'].split('-')[0] not in excluded}
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                live=set()
             for turn in data['dialog']:
                 for event in turn.get('observations',[]):
                     event['invalid']=event.get('sourceEpoch')!=data.get('source') or event.get('id') not in live
@@ -404,7 +415,7 @@ def desk(action_name,x):
         return dict(transcript=' '.join(t for _,_,t in parts),segments=parts,seconds=time.monotonic()-start,
                     message='已识别，请核对再发送' if parts else '未识别，请重试')
     with (p/'write.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        _lock(lock)
         data=fc.read(p/'project.json')
         result={}
         initial_brief=data['brief']
@@ -562,7 +573,7 @@ class Handler(BaseHTTPRequestHandler):
                         fc.require(name=='notes','notes')
                         if p.name=='.narralens':
                             with (p/'write.lock').open('a') as lock:
-                                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                                _lock(lock)
                                 result=save_notes(p,x)
                         else:result=save_notes(p,x)
                     elif name=='data.js':
@@ -586,7 +597,7 @@ class Handler(BaseHTTPRequestHandler):
                             media=sources.relative(path,name)
                 elif post and route=='brief' and (base:=project(x['id'])).name=='.narralens':
                     with (base/'write.lock').open('a') as lock:
-                        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                        _lock(lock)
                         result=action(route,x)
                 elif post:result=action(route,x)
                 else:raise ValueError()

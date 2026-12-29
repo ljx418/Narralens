@@ -18,6 +18,19 @@ class Chapters(unittest.TestCase):
         sd.propose(self.root,self.doc,dict(text=text,preview=True))
         sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
 
+    def test_history_restore(self):
+        self.edit('采用R1为分镜')
+        self.edit('追加R2为下一章')
+        before=self.doc['plan'].copy()
+        self.edit('第2章改用历史图解')
+        self.assertEqual(self.doc['plan'][:4],before[:4])
+        for old,new in zip(before[4:],self.doc['plan'][4:]):
+            self.assertEqual(new['scene'],'history')
+            self.assertEqual(len(new['sceneVersion']),64)
+            self.assertEqual(old['label'],new['label'])
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],before)
+
     def test_motion_scope(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')

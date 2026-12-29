@@ -91,3 +91,73 @@ class Studio(unittest.TestCase):
         clip.write_bytes(b'new')
         with self.assertRaises(HTTPError):
             urlopen(self.url+'film/'+key+'/0')
+
+    def managed(self):
+        parent=self.root/'videos'
+        parent.mkdir(exist_ok=True)
+        studio.ws.set_default(self.home,parent)
+        key=self.post('desk/new',dict(title='观点',mode='knowledge'))['project']['id']
+        return key,studio.ws.resolve(self.home,key)
+
+    def seed(self,p,**changes):
+        doc=json.loads((p/'project.json').read_text())
+        doc.update(brief='观点',revision='one',
+                   plan=[dict(id='idea0',label='邮件',start=0,end=4,mute=True,chapter=1)])
+        doc.update(changes)
+        (p/'project.json').write_text(json.dumps(doc,ensure_ascii=False))
+
+    def test_unreadable_notes_marks_events_invalid(self):
+        key,p=self.managed()
+        self.seed(p,dialog=[dict(user='看画面变化',answer='已采样',refs=[],engine='local-command',
+                                 observations=[dict(id='v0',at=1.0,label='变化',sourceEpoch=None)])])
+        # 旧格式手记缺 decision：派生标注失败，但已提交的待确认不得被隐藏或报成失败。
+        (p/'notes.json').write_text(json.dumps(dict(notes=[dict(media='v0-1',uses=[])],round=1),ensure_ascii=False))
+        res=self.post('desk/chat',dict(id=key,text='第1章改用动态邮件',preview=True))
+        self.assertTrue(res['project']['pending']['token'])
+        self.assertTrue(json.loads((p/'project.json').read_text())['pending']['token'])
+        # 手记不可读：观察事件一律标失效，不得留下看似可用的旧事件。
+        events=[e for turn in res['project']['dialog'] for e in turn.get('observations',[])]
+        self.assertTrue(events)
+        self.assertTrue(all(e['invalid'] is True for e in events))
+        with urlopen(self.url+'state') as response:
+            data=json.load(response)
+        snap=next(x for x in data['projects'] if x['id']==key)
+        self.assertTrue(snap['pending']['token'])
+        self.assertNotIn('offline',snap)
+
+    def test_busy_lock_reports_busy(self):
+        key,p=self.managed()
+        self.seed(p)
+        entered=threading.Event()
+        release=threading.Event()
+        real=studio.director.propose
+        def slow(project,doc,x):
+            entered.set()
+            release.wait(10)
+            return real(project,doc,x)
+        studio.director.propose=slow
+        self.addCleanup(setattr,studio.director,'propose',real)
+        box={}
+        worker=threading.Thread(target=lambda: box.update(res=self.post('desk/chat',dict(id=key,text='第1章改用动态邮件',preview=True))))
+        worker.start()
+        try:
+            self.assertTrue(entered.wait(5))
+            with self.assertRaises(HTTPError) as caught:
+                self.post('brief',dict(id=key,brief='观点2'))
+            self.assertEqual(json.loads(caught.exception.read())['message'],'作品正在处理，请稍后再试。')
+        finally:
+            release.set()
+            worker.join(10)
+        self.assertTrue(box['res']['project']['pending']['token'])
+
+    def test_snapshot_failure_is_not_silently_dropped(self):
+        key,p=self.managed()
+        self.seed(p)
+        real=studio.director.references
+        def broken(project,doc):raise OSError('album unreadable')
+        studio.director.references=broken
+        self.addCleanup(setattr,studio.director,'references',real)
+        # 派生字段失败不得丢键让客户端保留旧授权；这里必须整体失败。
+        with self.assertRaises(HTTPError) as caught:
+            self.post('desk/chat',dict(id=key,text='第1章改用动态邮件',preview=True))
+        self.assertEqual(json.loads(caught.exception.read())['error'],'unavailable')

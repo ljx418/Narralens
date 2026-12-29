@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=10 or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker=="history" else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -36,6 +36,27 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="100" y="496" font-size="{size}" font-weight="bold" fill="#f4bf63">{first}</text>
 <text x="106" y="722" font-size="{size}" font-weight="bold" fill="#faf3e6">{last}</text>
 <path d="M112 815Q420 780 780 812" fill="none" stroke-width="12" stroke="#ef6842"/>
+</svg>'''
+    if kicker=='history':
+        # Blank seal face and an ink cord. No replica or invented historical lettering.
+        cut=title.find('影响')+2 if 0<title.find('影响')<7 else (len(title)+1)//2
+        size=min(170,1030//max(cut,len(title)-cut))
+        svg=f'''<svg font-family="WenQuanYi Zen Hei" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+<rect width="1920" height="1080" fill="#eee6d3"/>
+<path d="M100 127H1810 M100 974H1810" stroke="#7b614a" stroke-width="3"/>
+<text x="123" y="250" font-size="48" letter-spacing="12" fill="#903222">制度史  /  地方治理</text>
+<g transform="rotate(-10 1490 568)">
+<path d="M1250 372h510v510h-510z" fill="#8a6c48" opacity=".16"/>
+<path d="M1230 334h510v510h-510z" fill="#b8432c"/>
+<path d="M1255 359h460v460h-460z" stroke="#f6e7c6" fill="none" stroke-width="7"/>
+<path d="M1340 462h312v195h-312z" fill="#5d231d" opacity=".42"/>
+<path d="M1360 429h264v190h-264z" fill="#214a42"/>
+<path d="M1378 447h228v154h-228z" fill="#38665b"/>
+<path d="M1492 524 C1544 264 1144 296 1300 174 S1640 200 1640 -110" stroke="#72261f" stroke-width="30" fill="none"/>
+<path d="M1492 524 C1544 264 1144 296 1300 174 S1640 200 1640 -110" stroke="#cf5135" stroke-width="18" fill="none"/>
+</g>
+<text x="110" y="511" font-size="{size}" font-weight="bold" fill="#223e37">{escape(title[:cut])}</text>
+<text x="110" y="735" font-size="{size}" font-weight="bold" fill="#a53622">{escape(title[cut:])}</text>
 </svg>'''
     dest=folder/('cover-'+variant)
     dest.mkdir()
