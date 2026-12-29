@@ -30,6 +30,7 @@ body.director-open{padding-right:340px}
 .nl-rfilter.is-on{background:#f7e7dc;border-color:#c96a38;color:#8d4520;font-weight:600}
 .nl-replay-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 11px;background:#fbf4e4;border-bottom:1px solid #d8c293;border-left:3px solid #9a7b3f;font-size:12px;color:#6e5220}
 .nl-replay-card{padding:10px 11px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.nl-replay-card > .nl-tm{white-space:normal;overflow-wrap:anywhere}
 .nl-rcard-sec{padding:7px 9px;background:#fffdf8;border:1px solid #e0d9ca;border-radius:7px;display:flex;flex-direction:column;gap:4px}
 .nl-rcard-sec.is-readonly{background:#f7f4ec;border-style:dashed}
 .nl-rcard-k{font-size:11px;color:#667067;font-weight:600}
@@ -759,6 +760,17 @@ body.director-open{padding-right:340px}
     const adoptMatch = !isPublicTurn(d) && typeof d.user === 'string' && /^采用R(\d+)为分镜/.exec(d.user.trim());
     if (adoptMatch) metaRow.appendChild(el('span', 'nl-tag is-pub', `源自 R${adoptMatch[1]}`));
     replayCard.appendChild(metaRow);
+    const engine = d.engine;
+    if (engine && typeof engine === 'object') {
+      const stats = [];
+      const measured = n => Number.isFinite(n) && n >= 0;
+      if (measured(engine.first_content_ms)) stats.push(`接口首段 ${engine.first_content_ms} ms`);
+      if (!engine.provider && measured(engine.first)) stats.push(`本机推理首字 ${engine.first} ms`);
+      if (engine.warm === false && measured(engine.loadMs)) stats.push(`冷载 ${engine.loadMs} ms`);
+      if (measured(engine.wall_ms)) stats.push(`整轮 ${engine.wall_ms} ms`);
+      if (measured(engine.tokens)) stats.push(`${engine.tokens} tokens`);
+      if (stats.length) replayCard.appendChild(el('div', 'nl-tm', stats.join(' · ')));
+    }
 
     if (Array.isArray(d.publicHistoryIds) && d.publicHistoryIds.length) {
       const hSec = el('div', 'nl-rcard-sec is-readonly');

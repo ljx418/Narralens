@@ -66,10 +66,13 @@ try {
         $history
         @{role='user';content=$prompt})} | ConvertTo-Json -Compress -Depth 5
     $req.Content = New-Object Net.Http.StringContent($body,[Text.Encoding]::UTF8,'application/json')
+    $streamClock = [Diagnostics.Stopwatch]::StartNew()
     $res = $client.SendAsync($req,[Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
     if (!$res.IsSuccessStatusCode) { Send-Event @{error=[int]$res.StatusCode}; exit 1 }
     $reader = New-Object IO.StreamReader($res.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
     $done = $false
+    $firstContentMs = $null
+    $usage = $null
     while ($null -ne ($line = $reader.ReadLine())) {
         if (!$line.StartsWith('data:')) { continue }
         $chunk=$line.Substring(5).Trim()
@@ -79,11 +82,16 @@ try {
         if (!$obj.choices) { continue }
         $c=$obj.choices[0]
         if ($c.finish_reason -eq 'length') { Send-Event @{error='length'}; exit 1 }
-        if ($c.delta.content) { Send-Event @{delta=[string]$c.delta.content} }
+        if ($c.delta.content) {
+            if ($null -eq $firstContentMs -and ([string]$c.delta.content).Trim()) {
+                $firstContentMs = $streamClock.ElapsedMilliseconds
+            }
+            Send-Event @{delta=[string]$c.delta.content}
+        }
         if ($c.finish_reason -eq 'stop') { $done = $true }
     }
     if (!$done) { Send-Event @{error='incomplete'}; exit 1 }
-    Send-Event @{model=$model;tokens=$usage;done=$true}
+    Send-Event @{model=$model;tokens=$usage;firstContentMs=$firstContentMs;done=$true}
 } catch {
     Send-Event @{error='unavailable'}
     exit 1

@@ -101,7 +101,7 @@ def make_state():
                         "publicHistoryIds": ["req_minimax_0001", "req_minimax_0002"],
                         "refs": [],
                         "anchor": None,
-                        "engine": {"provider": "minimax", "model": "MiniMax-M2.5"},
+                        "engine": {"provider": "minimax", "model": "MiniMax-M2.5", "first_content_ms": 74, "wall_ms": 190, "tokens": None},
                         "revision": "rev1122334",
                     },
                 ],
@@ -252,6 +252,8 @@ class PublicHistoryUiTest(unittest.TestCase):
             r6_txt = page.locator("#nl-dir .nl-replay-card").inner_text()
             self.assertIn("本轮延续的公开上文", r6_txt)
             self.assertIn("R1 → R2", r6_txt)
+            self.assertIn("接口首段 74 ms · 整轮 190 ms", r6_txt)
+            self.assertNotIn("tokens", r6_txt)
             page.locator("#nl-dir .nl-rbtn", has_text="R4").click()
             r4_txt = page.locator("#nl-dir .nl-replay-card").inner_text()
             self.assertIn("源自 R1", r4_txt)

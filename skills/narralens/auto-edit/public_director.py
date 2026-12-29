@@ -58,12 +58,17 @@ def ask_public(request, active, key):
         if proc.returncode or not events or not events[-1].get('done'):
             raise ValueError('provider unavailable')
         content=''.join(e.get('delta','') for e in events)
+        # Timing is at the provider bridge, not the time to interactive display.
+        first=events[-1].get('firstContentMs')
+        elapsed=round((time.monotonic()-start)*1000)
+        if type(first) is not int or not 0<=first<=elapsed or '<think>' in content:
+            first=None
         content=re.sub(r'<think>.*?</think>', '',content,flags=re.S).strip()
         if not content or '<think>' in content:
             raise ValueError('provider unavailable')
         return dict(answer=content,provider=request['provider'],model=events[-1]['model'],
                     tokens=events[-1].get('tokens'),chunks=len(events)-1,
-                    wall_ms=round((time.monotonic()-start)*1000))
+                    first_content_ms=first,wall_ms=elapsed)
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.wait()
