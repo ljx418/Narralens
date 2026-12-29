@@ -676,7 +676,7 @@ class Handler(BaseHTTPRequestHandler):
                       'provider length':'回答达到输出上限，未采用残句。请缩短任务或分段讨论。',
                       'provider incomplete':'响应流提前结束，未确认完成。请先检查历史再决定是否重发。',
                       'provider auth':'服务拒绝访问，请核对本机提供方授权。未切换模型。',
-                      'provider timeout':'指定导演超时，未自动重试。','provider limit':'请求受限，保留草稿。未切换模型。',
+                      'provider timeout':'指定导演超时，未自动重试。','provider budget':'本轮调用预算已用尽，未发起新请求。','provider limit':'请求受限，保留草稿。未切换模型。',
                       'codex unavailable':'Codex 尚未连接，不会使用其他模型代答。',
                       'memory busy':'本机内存紧张，保留现有分镜，请稍后重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',

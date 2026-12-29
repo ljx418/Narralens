@@ -53,7 +53,7 @@ def ask_public(request, active, key):
         events=[json.loads(s) for s in raw.splitlines() if s]
         if events:
             reason={429:'limit',401:'auth',403:'auth','length':'length',
-                    'incomplete':'incomplete'}.get(events[-1].get('error'))
+                    'budget':'budget','incomplete':'incomplete'}.get(events[-1].get('error'))
             if reason:raise ValueError('provider '+reason)
         if proc.returncode or not events or not events[-1].get('done'):
             raise ValueError('provider unavailable')

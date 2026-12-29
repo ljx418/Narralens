@@ -52,7 +52,7 @@ class Public(TestCase):
         with patch.object(pd.subprocess,'check_output',return_value='bridge'),patch.object(pd.subprocess,'Popen') as launch:
             proc=launch.return_value
             proc.returncode=1
-            for code,why in [('length','length'),('incomplete','incomplete'),(401,'auth'),
+            for code,why in [('budget','budget'),('length','length'),('incomplete','incomplete'),(401,'auth'),
                              (403,'auth'),(429,'limit'),(500,'unavailable')]:
                 raw='{"delta":"unfinished"}\n'+json.dumps(dict(error=code))
                 proc.communicate.return_value=(raw.encode(),None)

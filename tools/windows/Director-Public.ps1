@@ -37,6 +37,7 @@ try {
     $handler.AllowAutoRedirect = $false
     $client = New-Object Net.Http.HttpClient($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(45)
+    $approval = $null
     if ($id -ceq 'deepseek') {
         $balance = New-Object Net.Http.HttpRequestMessage('GET', "$url/user/balance")
         $balance.Headers.Authorization = New-Object Net.Http.Headers.AuthenticationHeaderValue('Bearer', $key)
@@ -48,7 +49,20 @@ try {
             Send-Event @{available=($info.is_available -eq $true); grant=($grants.Count -gt 0); model=$model}
             return
         }
-        if (!$info.is_available -or !$grants.Count) { throw 'balance' }
+        $cap = Join-Path $dir 'deepseek-local-budget.json'
+        $cny = @($info.balance_infos | Where-Object { $_.currency -ceq 'CNY' })
+        if (!$info.is_available -or $cny.Count -ne 1 -or [decimal]$cny[0].total_balance -lt 0.05) { throw 'balance' }
+        if (!(Test-Path -LiteralPath $cap)) {
+            if ($model -cne 'deepseek-flash' -or [decimal]$cny[0].granted_balance -lt 0.05) { throw 'balance' }
+        } else {
+            if ((Get-Item -LiteralPath $cap).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'budget' }
+            $approval = [IO.File]::ReadAllText($cap) | ConvertFrom-Json
+            if ($approval -isnot [PSCustomObject] -or $approval.batch -isnot [string] -or
+                $approval.schema -cne 'narralens.local-budget.v1' -or $approval.provider -cne 'deepseek' -or
+                $approval.model -cne 'deepseek-flash' -or $model -cne $approval.model -or
+                $approval.batch -cnotmatch '\A[a-f0-9]{32}\z' -or
+                $approval.maxCents -isnot [int] -or $approval.maxCents -lt 5 -or $approval.maxCents -gt 200) { throw 'budget' }
+        }
     }
     $req = New-Object Net.Http.HttpRequestMessage('POST', "$url/chat/completions")
     $req.Headers.Authorization = New-Object Net.Http.Headers.AuthenticationHeaderValue('Bearer', $key)
@@ -61,10 +75,32 @@ try {
     if ($history.Count % 2) { throw 'history' }
     # M4 can exhaust a 1k completion before returning even four finished lines.
     $limit = if ($id -ceq 'minimax') { 3072 } else { 1024 }
-    $body = @{model=$model;stream=$true;max_tokens=$limit;messages=@(
+    $params = @{model=$model;stream=$true;max_tokens=$limit;messages=@(
         @{role='system';content='Act as a Chinese video director. Give concrete short advice in Chinese. You cannot see media or execute actions. Never claim completion.'}
         $history
-        @{role='user';content=$prompt})} | ConvertTo-Json -Compress -Depth 5
+        @{role='user';content=$prompt})}
+    if ($id -ceq 'deepseek' -and $model -ceq 'deepseek-flash') {
+        $params.thinking = @{type='disabled'}
+    }
+    $body = $params | ConvertTo-Json -Compress -Depth 5
+    if ($id -ceq 'deepseek' -and $approval) {
+        # A durable slot costs 5 cents of the authorized ceiling even on cancellation.
+        # Flash ceiling at 2/8 CNY per million input/output, including framing headroom.
+        if ([Text.Encoding]::UTF8.GetByteCount($body) -gt 10000 -or $limit -gt 1024) { throw 'budget' }
+        $reserved = $false
+        for ($i=1; $i*5 -le $approval.maxCents; $i++) {
+            $slot = Join-Path $dir ('reserve-' + $approval.batch + '-' + $i + '.slot')
+            try {
+                $reservation = [IO.File]::Open($slot,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+                $reservation.Dispose()
+                $reserved = $true
+                break
+            } catch [IO.IOException] {
+                if (![IO.File]::Exists($slot)) { throw }
+            }
+        }
+        if (!$reserved) { Send-Event @{error='budget'}; exit 1 }
+    }
     $req.Content = New-Object Net.Http.StringContent($body,[Text.Encoding]::UTF8,'application/json')
     $streamClock = [Diagnostics.Stopwatch]::StartNew()
     $res = $client.SendAsync($req,[Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
