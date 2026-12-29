@@ -345,6 +345,24 @@ def run(w,edit,d):
     write(d/'cost.json',dict(seconds=time.monotonic()-start,frames=total,tokens=None))
 
 
+def picture_ranges(source, ticks):
+    """Check every contiguous indexed span without splitting the rendered shot."""
+    cursor=0
+    ranges=[]
+    for segment in sorted(source['segments'],key=lambda v:v['start_pts']):
+        a,b=segment['start_pts'],segment['end_pts']
+        require(type(a) is int and type(b) is int and 0<=a<b,'invalid picture index')
+        if b<=cursor:continue
+        require(a<=cursor,'picture index gap')
+        end=min(b,ticks)
+        ranges.append(dict(source_id=source['source_id'],time_base=source['probe']['time_base'],
+                           start_pts=cursor,end_pts=end))
+        cursor=end
+        if cursor==ticks:break
+    require(cursor==ticks and ranges,'picture index gap')
+    return ranges
+
+
 def validate_export(w,d,clips):
     ts=['node_modules/.bin/tsx',HERE/'beat-index.ts',d]
     # Use the existing music_scan picture-only scope. No transcript/semantic audio claim.
@@ -364,7 +382,7 @@ def validate_export(w,d,clips):
         tb=s['probe']['time_base']
         ticks=Fraction(c['frames'],30)/Fraction(tb)
         require(ticks.denominator==1,'clock')
-        ranges.append(dict(source_id=s['source_id'],time_base=tb,start_pts=0,end_pts=int(ticks)))
+        ranges.extend(picture_ranges(s,int(ticks)))
         auth.append(dict(source_id=s['source_id'],sha256=s['sha256'],scope='edit-selection',
                          granted_by='creator',evidence_path=str(w/'grant.json'),evidence_sha256=sha(w/'grant.json'),
                          note='local only',allows_non_real_material=False))

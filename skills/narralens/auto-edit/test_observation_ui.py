@@ -1,0 +1,285 @@
+"""实拍画面变化证据（observations）回跳、失效禁用、只读回放与宽窄屏脱敏浏览器测试。
+
+不调用真实模型、不启动真实后端、不读 var 或私人数据。
+运行：python3 -B skills/narralens/auto-edit/test_observation_ui.py
+"""
+import json
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+BASE = Path(__file__).resolve().parent
+STUDIO_HTML = (BASE / "studio.html").read_text("utf-8")
+DIR_JS = (BASE / "director-ui.js").read_text("utf-8")
+
+STUB_ALBUM_HTML = """<!doctype html><html lang="zh"><meta charset="utf-8"><body>
+<div id="stage">album-stub</div>
+<script>
+window.__jumps = [];
+window.directorAnchor = () => ({ id: "clip-1", at: 4.0 });
+window.directorJump = (ref, pause) => { window.__jumps.push({ ref, pause: Boolean(pause) }); };
+window.studioPause = () => {};
+</script></body></html>"""
+
+
+def make_state():
+    return {
+        "last": "f_obs",
+        "projects": [
+            {
+                "id": "f_obs",
+                "title": "实拍证据回跳样例",
+                "mode": "life",
+                "managed": True,
+                "album": True,
+                "audio": False,
+                "source": "epoch-src-01",
+                "brief": "",
+                "revision": "rev1234567",
+                "pending": None,
+                "staleShots": [],
+                "links": [{"index": 1, "label": "clipDir", "online": True, "file": False}],
+                "refs": [
+                    {"id": "clip-1", "label": "街景片段1", "start": 0, "end": 20, "poster": "album/f_obs/a1b2-0.jpg"},
+                    {"id": "clip-2", "label": "街景片段2", "start": 5, "end": 25, "poster": "album/f_obs/c3d4-0.jpg"},
+                ],
+                "plan": [{"id": "clip-1", "label": "街景片段1", "start": 0, "end": 8, "mute": True}],
+                "films": [],
+                "comments": [],
+                "task": {"state": "idle", "phase": "", "message": ""},
+                "dialog": [
+                    {
+                        "user": "找画面变化",
+                        "answer": "找到以下估算画面变化候选，请点击回看核实。",
+                        "refs": [],
+                        "anchor": {"id": "clip-1", "at": 4.0},
+                        "engine": "local-command",
+                        "revision": "rev1234567",
+                        "observations": [
+                            {
+                                "id": "clip-1",
+                                "start": 2.0,
+                                "end": 7.0,
+                                "at": 4.5,
+                                "label": "街景片段1 · 候选A",
+                                "metric": "motion",
+                                "value": 0.42,
+                                "sourceEpoch": "epoch-src-01",
+                            },
+                            {
+                                "id": "clip-2",
+                                "start": 6.0,
+                                "end": 12.0,
+                                "at": 9.0,
+                                "label": "街景片段2 · 候选B",
+                                "metric": "brightness_change",
+                                "value": 0.31,
+                                "sourceEpoch": "epoch-src-01",
+                            },
+                            {
+                                "id": "clip-1",
+                                "start": 1.0,
+                                "end": 5.0,
+                                "at": 3.0,
+                                "label": "旧来源候选",
+                                "metric": "motion",
+                                "value": 0.50,
+                                "sourceEpoch": "epoch-OLD",
+                            },
+                            {
+                                "id": "clip-1",
+                                "start": 1.0,
+                                "end": 5.0,
+                                "at": 3.0,
+                                "label": "显式标记失效候选",
+                                "metric": "motion",
+                                "value": 0.50,
+                                "sourceEpoch": "epoch-src-01",
+                                "invalid": True,
+                            },
+                            {
+                                "id": "clip-1",
+                                "start": 2.0,
+                                "end": 7.0,
+                                "at": 9.5,
+                                "label": "估算点越界候选",
+                                "metric": "brightness_change",
+                                "value": 0.25,
+                                "sourceEpoch": "epoch-src-01",
+                            },
+                            {
+                                "id": "clip-missing",
+                                "start": 1.0,
+                                "end": 4.0,
+                                "at": 2.0,
+                                "label": "已撤权缺失引用",
+                                "metric": "motion",
+                                "value": 0.60,
+                                "sourceEpoch": "epoch-src-01",
+                            },
+                        ],
+                    }
+                ],
+            },
+            {
+                "id": "k_idea",
+                "title": "观点对比项目",
+                "mode": "knowledge",
+                "managed": True,
+                "album": False,
+                "audio": False,
+                "brief": "观点文本",
+                "revision": "rev9999999",
+                "pending": None,
+                "staleShots": [],
+                "links": [],
+                "refs": [],
+                "plan": [],
+                "films": [],
+                "comments": [],
+                "task": {"state": "idle", "phase": "", "message": ""},
+                "dialog": [],
+            },
+            {
+                "id": "legacy_1",
+                "title": "旧版非托管作品",
+                "mode": "life",
+                "managed": False,
+                "album": True,
+                "audio": False,
+                "brief": "",
+                "films": [],
+                "comments": [],
+            },
+        ],
+    }
+
+
+class ObservationUiTest(unittest.TestCase):
+    def test_observations_jump_guards_replay_and_responsive(self):
+        state = make_state()
+        errors = []
+        chat_calls = []
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+            page = ctx.new_page()
+            page.on("pageerror", lambda e: errors.append(str(e)))
+
+            def handle_route(route):
+                url = route.request.url
+                if url.endswith("/studio.html"):
+                    route.fulfill(status=200, content_type="text/html; charset=utf-8", body=STUDIO_HTML)
+                elif url.endswith("/director-ui.js"):
+                    route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=DIR_JS)
+                elif "/album/" in url and url.endswith("/album.html"):
+                    route.fulfill(status=200, content_type="text/html; charset=utf-8", body=STUB_ALBUM_HTML)
+                elif url.endswith("/state"):
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(state))
+                elif url.endswith("/import-status"):
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"active": False}))
+                elif url.endswith("/pick"):
+                    body = json.loads(route.request.post_data or "{}")
+                    proj = next((x for x in state["projects"] if x["id"] == body.get("id")), state["projects"][0])
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"project": proj}))
+                elif url.endswith("/desk/chat"):
+                    chat_calls.append(json.loads(route.request.post_data or "{}"))
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"project": state["projects"][0], "message": "本机指令"}))
+                else:
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True}))
+
+            page.route("http://127.0.0.1:18996/**", handle_route)
+            page.goto("http://127.0.0.1:18996/studio.html", wait_until="networkidle")
+            page.click("#continueCard")
+            page.wait_for_selector("#nl-dir:not(.nl-hide)")
+            page.wait_for_timeout(150)
+
+            # 1. Quick action chip 「找画面变化」 exists in footage mode and fills input
+            chip = page.locator("#nl-dir .nl-chip-s", has_text="找画面变化")
+            self.assertTrue(chip.is_visible())
+            chip.click()
+            self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找画面变化")
+
+            # 2. Metric wording: neutral 画面变化 / 亮度变化, NEVER claims motion is 人物动作
+            obs_btns = page.locator("#nl-dir .nl-log .nl-obs-btn")
+            self.assertEqual(obs_btns.count(), 6)
+            b0_txt = obs_btns.nth(0).inner_text()
+            b1_txt = obs_btns.nth(1).inner_text()
+            self.assertIn("画面变化 0.42", b0_txt)
+            self.assertIn("亮度变化 0.31", b1_txt)
+            self.assertNotIn("人物动作", b0_txt)
+            self.assertNotIn("人物动作", b1_txt)
+
+            # First 2 valid & enabled; last 4 invalid & disabled for exact reasons
+            self.assertFalse(obs_btns.nth(0).is_disabled())
+            self.assertFalse(obs_btns.nth(1).is_disabled())
+            for idx, reason in [(2, "来源已变更"), (3, "已标记失效"), (4, "估算点越界"), (5, "引用已失效")]:
+                self.assertTrue(obs_btns.nth(idx).is_disabled(), f"obs {idx} must be disabled")
+                self.assertIn(reason, obs_btns.nth(idx).inner_text())
+
+            # 3. Clicking valid observation jumps cleanly to album iframe with exact range & poster
+            obs_btns.nth(0).click()
+            page.wait_for_timeout(100)
+            jumps = page.evaluate("() => document.getElementById('reviewFrame').contentWindow.__jumps")
+            self.assertEqual(len(jumps), 1)
+            self.assertEqual(jumps[0]["ref"]["id"], "clip-1")
+            self.assertEqual(jumps[0]["ref"]["start"], 2.0)
+            self.assertEqual(jumps[0]["ref"]["end"], 7.0)
+            self.assertEqual(jumps[0]["ref"]["at"], 4.5)
+            self.assertEqual(jumps[0]["ref"]["poster"], "album/f_obs/a1b2-0.jpg")
+
+            # 4. studio.html dirHost.jump guard rejects invalid / out-of-bounds media refs
+            page.evaluate("() => window.dirHost.jump({ id: 'clip-missing', start: 1, end: 3 })")
+            page.evaluate("() => window.dirHost.jump({ id: 'clip-1', start: 2, end: 5, at: 8 })")
+            page.wait_for_timeout(80)
+            jumps_after_bad = page.evaluate("() => document.getElementById('reviewFrame').contentWindow.__jumps")
+            self.assertEqual(len(jumps_after_bad), 1, "Invalid jumps must be blocked")
+
+            # 5. Read-only replay shows observations as static divs (zero jump buttons, zero jumps)
+            page.locator("#nl-dir .nl-rbtn", has_text="R1").click()
+            page.wait_for_selector("#nl-dir.is-replay")
+            self.assertEqual(page.locator("#nl-dir .nl-replay-card .nl-obs-btn").count(), 0)
+            self.assertEqual(page.locator("#nl-dir .nl-replay-card .nl-obs-ro").count(), 6)
+            page.locator("#nl-dir .nl-replay-card .nl-obs-ro").nth(0).click()
+            page.wait_for_timeout(80)
+            self.assertEqual(len(page.evaluate("() => document.getElementById('reviewFrame').contentWindow.__jumps")), 1)
+            page.locator("#nl-dir .nl-replay-bar button", has_text="返回当前").click()
+
+            # 6. Wide & narrow checks (1440x900, 1280x720, 390x850) + narrow click auto-collapses drawer
+            for w, h in [(1440, 900), (1280, 720)]:
+                page.set_viewport_size({"width": w, "height": h})
+                page.wait_for_timeout(100)
+                self.assertLessEqual(page.evaluate("() => document.documentElement.scrollWidth"), w + 1)
+            page.set_viewport_size({"width": 390, "height": 850})
+            page.wait_for_timeout(150)
+            self.assertLessEqual(page.evaluate("() => document.documentElement.scrollWidth"), 391)
+            self.assertTrue(page.evaluate("() => document.getElementById('nl-dir').classList.contains('nl-hide')"))
+            page.click("#nl-tab")
+            page.wait_for_timeout(100)
+            obs_btns.nth(1).click()
+            page.wait_for_timeout(100)
+            self.assertTrue(page.evaluate("() => document.getElementById('nl-dir').classList.contains('nl-hide')"), "Narrow jump should collapse drawer to reveal player")
+            self.assertEqual(len(page.evaluate("() => document.getElementById('reviewFrame').contentWindow.__jumps")), 2)
+
+            # 7. Knowledge mode does NOT show 「找画面变化」; legacy non-managed project unaffected
+            page.set_viewport_size({"width": 1440, "height": 900})
+            page.click("#btnBack")
+            page.locator("#projectList .work", has_text="观点对比项目").click()
+            page.wait_for_selector("#nl-dir:not(.nl-hide)")
+            self.assertFalse(page.locator("#nl-dir .nl-chip-s", has_text="找画面变化").is_visible())
+
+            page.click("#btnBack")
+            page.locator("#projectList .work", has_text="旧版非托管作品").click()
+            page.wait_for_timeout(150)
+            self.assertTrue(page.locator("#reviewFrame").is_visible())
+            self.assertTrue(page.evaluate("() => document.getElementById('nl-dir').classList.contains('nl-hide')"))
+
+            self.assertEqual(errors, [])
+            self.assertEqual(chat_calls, [])
+            browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

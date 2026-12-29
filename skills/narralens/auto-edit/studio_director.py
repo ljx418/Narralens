@@ -402,6 +402,77 @@ def stage(p,d,work,x,result):
     return result
 
 
+def observe(p,d,ref,anchor):
+    """Resolve the registered media, never accept a path or client measurements."""
+    import perception_local
+    import progressive
+    from studio_sources import source
+    w=relative(p,d['source'])
+    grant,_,rows=fc.catalog(w)
+    fc.require(grant.get('owner')==d['id'] and d['book']==w.name+'/album','scope')
+    item=next((v for v in fc.read(relative(w,'album/album.json'))['media'] if v['id']==ref['id']),None)
+    fc.require(item and not item['photo'] and item['ref'] in rows,'select video')
+    row=rows[item['ref']]
+    fc.require(row['kind']=='video' and row.get('status') not in ('exclude','offline','failed'),'excluded')
+    local=bool(grant.get('progressive') and row.get('origin')==0)
+    path=progressive.local(w,row) if local else source(w,grant,row)
+    a,b=ref['start'],ref['end']
+    if anchor.get('id')==ref['id'] and b-a>30:
+        at=anchor.get('at',a)
+        fc.require(type(at) in (float,int) and a<=at<=b,'range')
+        a=max(a,min(at-5,b-30))
+    b=min(b,a+30)
+    fc.require(b-a>=.5,'range')
+    try:
+        result=perception_local.analyse(path,start=a,seconds=b-a,every=.25,budget=120)
+    except (ValueError,OSError,sp.SubprocessError):
+        raise ValueError('sample failed') from None
+    roots(w,grant)
+    fc.require(progressive.stamp(path)==row['stamp'] and item['ref'] not in decisions(p)[0],'changed source')
+    candidates=[]
+    for action in result['actions']:
+        t=action['t']
+        if not a<=t<b:continue
+        light=action['type']=='brightness_change'
+        value=action['values']['delta' if light else 'motion']
+        candidates.append(dict(id=item['id'],sourceEpoch=w.name,start=max(a,t-1),end=min(b,t+1.5),
+                               label='亮度变化' if light else '像素变化',metric=action['type'],at=t,value=value))
+    chosen=[]
+    for event in sorted(candidates,key=lambda v:-v['value']):
+        if all(abs(event['at']-v['at'])>=2.5 for v in chosen):
+            chosen.append(event)
+            if len(chosen)==3:break
+    chosen.sort(key=lambda v:v['at'])
+    count=result['sampling']['frames']
+    fc.require(count>=2,'sample failed')
+    answer=f'在 {a:.2f}–{b:.2f} 秒抽看了 {count} 帧。'
+    answer+=('可先回看这些变化点，时间为估算值。' if chosen else '没发现明显变化，细微动作可能漏掉。')
+    answer+='镜头晃动也会造成变化，未分析声音或人物。'
+    return chosen,answer
+
+
+def scoped_evidence(d,picks,blocked):
+    """Send timing observations only for live, selected intervals to the local model."""
+    result=[]
+    for item in picks[:12]:
+        if 'start' not in item:
+            if d['mode']=='knowledge':
+                result.append(item['label'])
+            continue
+        fc.require(item['id'].split('-')[0] not in blocked,'excluded')
+        start,end=item['start'],item['end']
+        times={}
+        for turn in reversed(d.get('dialog',[])):
+            for ev in turn.get('observations',[]):
+                if (not ev.get('invalid') and ev.get('sourceEpoch')==d.get('source') and d.get('source')
+                    and ev.get('id')==item['id'] and start<=ev['at']<end):
+                    times[ev['at']]=ev['label']
+            if times:break
+        result.append(dict(区间=f'{start}秒至{end}秒',
+                           采样变化=[f'{at}秒{label}' for at,label in sorted(times.items())]))
+    return result
+
+
 def chat(p,d,x):
     text=x['text'].strip().rstrip('。！')
     fc.require(len(text)<=4000,'text')
@@ -433,6 +504,13 @@ def chat(p,d,x):
             r.update(start=a,end=b)
         picks.append(r)
     selected=[r for r in picks if 'start' in r]
+    if text in ('找画面变化','看看画面变化','找变化点') and d['mode']!='knowledge':
+        fc.require(len(selected)==len(picks)==1,'select source')
+        fc.require(selected[0]['id'].split('-')[0] not in blocked,'excluded')
+        events,answer=observe(p,d,selected[0],anchor)
+        d.setdefault('dialog',[]).append(dict(user=text,answer=answer,observations=events,
+            refs=[{k:selected[0][k] for k in ('id','start','end')}],engine='local-observation'))
+        return dict(message='本机画面观察，未改变剪辑')
     cmd=re.fullmatch(r'(播放|暂停|下一条|上一条|回放|再?往前[五5]秒|退回[五5]秒|跳转)[。！ ]*',text.strip('@ '))
     if cmd:
         fc.require(picks,'select source')
@@ -488,8 +566,11 @@ def chat(p,d,x):
         save_plan(d,plan)
         answer=f'本机分镜建议共 {len(plan)} 镜，请检查取舍。'
     else:
-        provenance=ask(d,text,[r['label'] for r in picks])
+        provenance=ask(d,text,scoped_evidence(d,picks,blocked))
         answer=provenance.pop('answer')
+        if provenance.get('grounding',{}).get('fallback'):
+            d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,anchor=anchor,engine=provenance))
+            return dict(message='模型回答依据不足，显示本机提示，未修改分镜')
         if d['mode']=='knowledge':
             lines=[re.sub(r'^[\d.、\s*-]+','',s).strip() for s in answer.splitlines() if s.strip()]
             if 2<=len(lines)<=6:

@@ -1,7 +1,8 @@
 // Fake clock, no model, no child process. Run with: node idle.test.mjs
 import assert from 'node:assert/strict'
-import {createIdleWatchdog,idleLimitMs,readPressure,underPressure,
-        IDLE_MS,PRESSURE_IDLE_MS,PSI_FULL_AVG10_LIMIT,MEM_AVAILABLE_FLOOR} from './idle.mjs'
+import {createIdleWatchdog,freeVramMiB,idleLimitMs,preflight,readPressure,underPressure,
+        waitForVram,vramNeedBytes,
+        IDLE_MS,PRESSURE_IDLE_MS,PSI_FULL_AVG10_LIMIT,MEM_AVAILABLE_FLOOR,VRAM_POLL_MS} from './idle.mjs'
 
 assert.equal(IDLE_MS,300000)
 assert.equal(PRESSURE_IDLE_MS,30000)
@@ -140,6 +141,71 @@ function harness(pressureValue=CALM){
   t=IDLE_MS
   assert.equal(watchdog.check(),true)
   assert.deepEqual(exits,['idle'])
+}
+
+// The load guard: no process is started here, the reader is injected.
+assert.equal(freeVramMiB({run:()=>'  1234 \n'}),1234)
+assert.equal(freeVramMiB({run:()=>'100\n200\n'}),200)
+assert.equal(freeVramMiB({run:()=>{throw new Error('no nvidia-smi')}}),null)
+const MB=1024*1024
+const MODEL=1024*MB
+assert.equal(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:2000}).ok,true)
+assert.equal(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:1049}).ok,false)
+assert.equal(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:1075}).ok,false)
+assert.equal(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:1076}).ok,true)
+assert.equal(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:null}).ok,true)
+assert.equal(preflight({modelBytes:MODEL,gpu:false,memAvailableBytes:2000*MB}).ok,true)
+assert.equal(preflight({modelBytes:MODEL,gpu:false,memAvailableBytes:1075*MB}).ok,false)
+assert.equal(preflight({modelBytes:MODEL,gpu:false,memAvailableBytes:1076*MB}).ok,true)
+assert.equal(preflight({modelBytes:MODEL,gpu:false,memAvailableBytes:null}).ok,true)
+assert.equal(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:10,memAvailableBytes:10}).ok,false)
+assert.match(preflight({modelBytes:MODEL,gpu:true,freeVramMiB:10}).reason,/free VRAM 10 MiB/)
+
+// Waiting for a window is patience, never competition. Clock, reader and sleep are injected.
+assert.equal(VRAM_POLL_MS,2000)
+assert.equal(vramNeedBytes(MODEL),Math.ceil(MODEL*1.05))
+{
+  let t=0
+  const slept=[]
+  const result=await waitForVram({modelBytes:MODEL,gpu:true,waitMs:10000,pollMs:2000,now:()=>t,
+    probe:()=>t<4000?500:2000,sleep:async ms=>{slept.push(ms);t+=ms},log:()=>{}})
+  assert.equal(result.ok,true)
+  assert.equal(result.free,2000)
+  assert.equal(result.waited,4000)
+  assert.deepEqual(slept,[2000,2000])
+}
+{
+  let t=0
+  const result=await waitForVram({modelBytes:MODEL,gpu:true,waitMs:3000,pollMs:2000,now:()=>t,
+    probe:()=>500,sleep:async ms=>{t+=ms},log:()=>{}})
+  assert.equal(result.ok,false)
+  assert.equal(result.waited,4000)
+  assert.match(result.reason,/still below/)
+  assert.match(result.reason,/1076 MiB/)
+}
+{
+  const slept=[]
+  const result=await waitForVram({modelBytes:MODEL,gpu:true,waitMs:10000,pollMs:2000,now:()=>0,
+    probe:()=>5000,sleep:async ms=>{slept.push(ms)},log:()=>{}})
+  assert.equal(result.ok,true)
+  assert.deepEqual(slept,[])
+}
+{
+  // Off by default, and never probing when the model is not going to the GPU.
+  let probes=0
+  const probe=()=>{probes++;return 10}
+  assert.equal((await waitForVram({modelBytes:MODEL,gpu:true,waitMs:0,probe,now:()=>0,
+    sleep:async()=>{},log:()=>{}})).ok,true)
+  assert.equal((await waitForVram({modelBytes:MODEL,gpu:false,waitMs:10000,probe,now:()=>0,
+    sleep:async()=>{},log:()=>{}})).ok,true)
+  assert.equal(probes,0)
+}
+{
+  // An unreadable reading hands the decision back to the guard instead of loading.
+  const result=await waitForVram({modelBytes:MODEL,gpu:true,waitMs:5000,pollMs:1000,now:()=>0,
+    probe:()=>null,sleep:async()=>{},log:()=>{}})
+  assert.equal(result.ok,true)
+  assert.equal(result.free,null)
 }
 
 console.log('idle.test.mjs: all checks passed')

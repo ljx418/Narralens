@@ -2181,10 +2181,37 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     if(/^v\d+$/.test(ref.id)){
       tab='watch';applyTab();selectFilm(+ref.id.slice(1),ref.start||0);return;
     }
-    if(!ref.poster && !ref.id.includes('-')){tab='brief';applyTab();return}
+    const proj=currentProject();
+    const isBriefRef=ref.id==='brief'||/^b\d+$/.test(ref.id)||/^idea\d+$/.test(ref.id);
+    if(isBriefRef){tab='brief';applyTab();return}
+    let target=ref;
+    if(proj && proj.managed && Array.isArray(proj.refs)){
+      const liveRef=proj.refs.find(r=>r&&r.id===ref.id);
+      if(!liveRef || !proj.album){
+        toast('该素材引用已失效，请检查外链或重新整理',true);
+        return;
+      }
+      if(ref.start!=null && ref.end!=null){
+        const a=Number(ref.start),b=Number(ref.end);
+        if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a){
+          toast('回看区间无效',true);
+          return;
+        }
+        if(ref.at!=null){
+          const at=Number(ref.at);
+          if(!Number.isFinite(at)||at<a||at>b){
+            toast('估算变化点越界，已阻止跳转',true);
+            return;
+          }
+        }
+      }
+      if(!ref.poster && liveRef.poster){target={...ref,poster:liveRef.poster}}
+    }else if(!ref.poster && !String(ref.id||'').includes('-')){
+      tab='brief';applyTab();return;
+    }
     tab='review';applyTab();
     const frame=els.reviewFrame;
-    const play=()=>frame.contentWindow.directorJump?.(ref,pause);
+    const play=()=>frame.contentWindow.directorJump?.(target,pause);
     if(frame.contentWindow.directorJump)play();
     else frame.addEventListener('load',play,{once:true});
   }

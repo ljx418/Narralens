@@ -189,8 +189,11 @@ const started=Date.now()
 const {replies,exit,stderr}=await inferencePhase(meta)
 console.log('agentExit '+exit+' wallMs '+(Date.now()-started))
 if(stderr.trim())console.log('agentStderrTail '+stderr.slice(-400))
+// Load time is reported once, apart from the per-request numbers below.
+console.log('load '+JSON.stringify({loadMs:replies[0]?.loadMs??null}))
 for(const [i,r] of replies.entries()){
   console.log('reply'+i+' '+JSON.stringify(r))
+  if(r.error)console.log('agentStderrTail '+stderr.slice(-1200))
   check(!r.error,'agent returned an error: '+JSON.stringify(r))
   check(r.model===basename(MODEL),'agent answered with another model: '+r.model)
   check(typeof r.answer==='string'&&r.answer.length>0,'empty answer')
@@ -199,12 +202,23 @@ for(const [i,r] of replies.entries()){
   check(Number.isFinite(r.ms)&&r.ms>=r.first,'no total latency')
   check(r.license===(meta.license??null)||typeof r.license==='string','licence field mismatch')
   check(typeof r.gpu==='string','no gpu report')
+  // A requested GPU must really be used; falling back to CPU is never silent here.
+  if(process.env.NARRALENS_GPU==='cuda'){
+    check(r.gpu==='cuda','GPU was requested but the reply reports '+r.gpu)
+    check(Number.isFinite(r.layers)&&r.layers>0,'no layer was offloaded to the GPU: '+r.layers)
+  }
   // The loaded engine must agree with the header this test read on its own.
   check(r.metadata?.architecture===meta.architecture,'architecture mismatch: '+JSON.stringify(r.metadata))
   check(r.metadata?.fileType===meta.fileType,'file type mismatch: '+JSON.stringify(r.metadata))
   check(r.metadata?.contextLength===meta.contextLength,'context length mismatch: '+JSON.stringify(r.metadata))
   check((r.metadata?.license??null)===(meta.license??null),'licence mismatch: '+JSON.stringify(r.metadata))
-  console.log('measured'+i+' '+JSON.stringify({first:r.first,ms:r.ms,gpu:r.gpu,layers:r.layers,
-    calls:r.calls,warm:r.warm===true}))
+  // Load time, context time and cold or warm inference stay separate records.
+  check(Number.isFinite(r.loadMs)&&r.loadMs>0,'no measured load time')
+  check(r.loadMs===replies[0].loadMs,'load time differs between replies')
+  check(Number.isFinite(r.contextMs)&&r.contextMs>=0,'no context time')
+  check(r.warm===(i>0),'cold and warm replies are not recorded separately: '+r.warm)
+  check(r.grounding?.ok===true,'answer asserts what the evidence does not carry: '+JSON.stringify(r.grounding))
+  console.log('measured'+i+' '+JSON.stringify({first:r.first,ms:r.ms,contextMs:r.contextMs,gpu:r.gpu,
+    layers:r.layers,calls:r.calls,warm:r.warm===true,grounding:r.grounding}))
 }
 console.log('27B inference verified against the real model file')

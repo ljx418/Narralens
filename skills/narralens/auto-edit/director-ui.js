@@ -34,6 +34,13 @@ body.director-open{padding-right:340px}
 .nl-rcard-sec.is-readonly{background:#f7f4ec;border-style:dashed}
 .nl-rcard-k{font-size:11px;color:#667067;font-weight:600}
 .nl-turn-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:10.5px;color:#667067}
+.nl-obs-wrap{margin-top:6px;padding-top:6px;border-top:1px dashed #dfd8c9;display:flex;flex-direction:column;gap:4px}
+.nl-obs-note{font-size:10.5px;color:#667067}
+.nl-obs-btn{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:6px 8px;border:1px solid #d4cbb9;border-radius:6px;background:#faf7f0;color:#232824;font:inherit;font-size:11.5px;cursor:pointer}
+.nl-obs-btn:hover:not(:disabled){border-color:#1f4e3d;background:#edf3ef}
+.nl-obs-btn.is-invalid,.nl-obs-btn:disabled{opacity:.65;cursor:not-allowed;background:#f5f2eb;border-style:dashed;border-color:#d4b7b3;color:#6e5b59}
+.nl-obs-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%}
+.nl-obs-ro{padding:5px 7px;border:1px dashed #d7cfc0;border-radius:6px;background:#f8f5ee;font-size:11.5px;display:flex;flex-direction:column;gap:2px}
 .nl-tag{font-size:10px;padding:1px 5px;border-radius:4px;background:#e8efe9;color:#1f4e3d}
 .nl-tag.is-pub{background:#f7e7dc;color:#8d4520}
 .nl-tag.is-priv{background:#efeae0;color:#666f67;border:1px dashed #c4bba8}
@@ -182,9 +189,19 @@ body.director-open{padding-right:340px}
     } catch {}
     return 'req_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
   };
+  const METRIC_LABELS = { motion: '画面变化', brightness_change: '亮度变化' };
+  const metricLabel = (metric, value) => {
+    const name = METRIC_LABELS[metric] || '画面变化信号';
+    if (value !== undefined && value !== null && value !== '' && Number.isFinite(+value)) {
+      return `${name} ${(+value).toFixed(2)}`;
+    }
+    return name;
+  };
   const isCodexReady = () => Boolean(cur?.codexAvailable === true || cur?.providers?.codex?.available === true);
   const engineSummary = (d) => {
     const e = d?.engine;
+    if (e === 'local-observation') return '本机画面采样';
+    if (e?.grounding?.fallback) return '本机提示 · 模型回答依据不足';
     if (e && typeof e === 'object') {
       const prov = e.provider === 'minimax' ? 'MiniMax' : e.provider === 'deepseek' ? 'DeepSeek' : e.provider === 'codex' ? 'Codex' : (e.provider || '');
       const model = e.model ? String(e.model) : '';
@@ -297,7 +314,7 @@ body.director-open{padding-right:340px}
   const disambigBox = el('div', 'nl-disambig nl-hide');
 
   const sugRow = el('div', 'nl-sug');
-  ['试剪', '作为开头', '去掉原声', '剪短一秒'].forEach((s) => {
+  ['找画面变化', '试剪', '作为开头', '去掉原声', '剪短一秒'].forEach((s) => {
     const c = el('button', 'nl-chip-s', s);
     c.type = 'button';
     c.addEventListener('click', () => {
@@ -383,6 +400,87 @@ body.director-open{padding-right:340px}
   }
   function hasStaleShots() { return staleShotList().length > 0; }
   function offlineLinkCount() { return (Array.isArray(cur?.links) ? cur.links : []).filter((x) => x && x.online === false).length; }
+
+  function validateObservation(obs) {
+    if (!obs || typeof obs !== 'object') return { valid: false, reason: '条目无效', hasRange: false, hasAt: false };
+    const start = Number(obs.start), end = Number(obs.end), at = Number(obs.at);
+    const hasRange = Number.isFinite(start) && Number.isFinite(end) && end > start && start >= 0;
+    const hasAt = Number.isFinite(at);
+    if (obs.invalid === true) return { valid: false, reason: '已标记失效', start, end, at, hasRange, hasAt };
+    if (!cur?.source || !obs.sourceEpoch || String(obs.sourceEpoch) !== String(cur.source)) {
+      return { valid: false, reason: '来源已变更', start, end, at, hasRange, hasAt };
+    }
+    const refs = Array.isArray(cur?.refs) ? cur.refs : [];
+    const liveRef = refs.find((r) => r && r.id === obs.id);
+    if (!liveRef) return { valid: false, reason: '引用已失效', start, end, at, hasRange, hasAt };
+    const qItem = (Array.isArray(cur?._queueItems) ? cur._queueItems : []).find((x) => x && x.id === obs.id);
+    if (qItem && (qItem.state === 'offline' || qItem.state === 'failed' || qItem.state === 'cancelled')) {
+      return { valid: false, reason: '素材不可用', start, end, at, hasRange, hasAt };
+    }
+    if (!hasRange || !hasAt) return { valid: false, reason: '区间无效', start, end, at, hasRange, hasAt };
+    if (at < start || at > end) return { valid: false, reason: '估算点越界', start, end, at, hasRange, hasAt };
+    if (Number.isFinite(+liveRef.start) && Number.isFinite(+liveRef.end)) {
+      if (start < +liveRef.start - 0.05 || end > +liveRef.end + 0.05 || at < +liveRef.start - 0.05 || at > +liveRef.end + 0.05) {
+        return { valid: false, reason: '估算点越界', start, end, at, hasRange, hasAt };
+      }
+    }
+    return { valid: true, reason: '', liveRef, start, end, at, hasRange, hasAt };
+  }
+
+  function renderObservationList(container, obsList, readOnly) {
+    if (!Array.isArray(obsList) || !obsList.length) return;
+    const wrap = el('div', readOnly ? 'nl-rcard-sec is-readonly' : 'nl-obs-wrap');
+    wrap.appendChild(el(
+      'div',
+      readOnly ? 'nl-rcard-k' : 'nl-obs-note',
+      readOnly
+        ? `本轮画面变化估算 (${obsList.length} 处 · 只读不跳转，非人物动作判断)`
+        : '估算画面变化（非人物动作判断，点击回看核实）'
+    ));
+    obsList.forEach((obs) => {
+      const v = validateObservation(obs);
+      const title = (obs && obs.label) || (v.liveRef && v.liveRef.label) || labelForId(obs?.id);
+      const rangeStr = v.hasRange ? `${fmt(v.start)}-${fmt(v.end)}` : '--:--';
+      const atStr = v.hasAt ? `约 ${fmt(v.at)}` : '约 --:--';
+      const mStr = metricLabel(obs?.metric, obs?.value);
+      if (readOnly) {
+        const card = el('div', 'nl-obs-ro');
+        const r1 = el('div', 'nl-obs-row');
+        r1.append(el('span', 'nl-grow', title), el('span', `nl-tag${v.valid ? '' : ' is-warn'}`, v.valid ? '只读' : v.reason));
+        const r2 = el('div', 'nl-obs-row');
+        r2.append(el('span', 'nl-tm', `${rangeStr} · ${atStr}`), el('span', 'nl-tag is-priv', mStr));
+        card.append(r1, r2);
+        wrap.appendChild(card);
+        return;
+      }
+      const btn = el('button', `nl-obs-btn${v.valid ? '' : ' is-invalid'}`);
+      btn.type = 'button';
+      btn.disabled = !v.valid || isReplaying();
+      const r1 = el('div', 'nl-obs-row');
+      r1.append(
+        el('span', 'nl-grow', title),
+        el('span', `nl-tag${v.valid ? '' : ' is-warn'}`, v.valid ? '回跳' : v.reason)
+      );
+      const r2 = el('div', 'nl-obs-row');
+      r2.append(el('span', 'nl-tm', `${rangeStr} · ${atStr}`), el('span', 'nl-tag is-priv', mStr));
+      btn.append(r1, r2);
+      if (v.valid) {
+        btn.addEventListener('click', () => {
+          if (isReplaying()) return;
+          const live = validateObservation(obs);
+          if (!live.valid) { renderDialog(false); return; }
+          host().jump && host().jump({ id: obs.id, start: live.start, end: live.end, at: live.at, poster: live.liveRef.poster });
+          if (window.innerWidth <= 900 && !collapsed) {
+            collapsed = true;
+            userOpenedNarrow = false;
+            syncOpen();
+          }
+        });
+      }
+      wrap.appendChild(btn);
+    });
+    container.appendChild(wrap);
+  }
 
   function validatePublicText(txt) {
     const t = String(txt || '').trim();
@@ -709,6 +807,7 @@ body.director-open{padding-right:340px}
       });
       replayCard.appendChild(pSec);
     }
+    renderObservationList(replayCard, d.observations, true);
     bodyWrap.scrollTop = 0;
   }
 
@@ -1125,6 +1224,7 @@ body.director-open{padding-right:340px}
       if (d?.answer) {
         const box = el('div', 'nl-msg nl-a');
         box.appendChild(el('div', '', d.answer));
+        renderObservationList(box, d.observations, false);
         const meta = el('div', 'nl-turn-meta');
         const pub = isPublicTurn(d);
         meta.appendChild(el('span', `nl-tag${pub ? ' is-pub' : ''}`, engineSummary(d)));
@@ -1656,6 +1756,10 @@ body.director-open{padding-right:340px}
     if (Array.isArray(refs)) cur.refs = refs;
     if (queueSnapshot && Array.isArray(queueSnapshot.items)) cur._queueItems = queueSnapshot.items;
     renderAnchor();
+    if (Array.isArray(cur.dialog) && cur.dialog.some((d) => Array.isArray(d?.observations) && d.observations.length)) {
+      renderDialog(false);
+      if (isReplaying()) renderReplay();
+    }
     if (pickerOpen) renderPicker();
   };
   window.dirUI = function (project) {
@@ -1691,8 +1795,13 @@ body.director-open{padding-right:340px}
     ta.placeholder = idea
       ? '输入本机构思指令或 @ 引用论据，如「第1节改为…」…'
       : '输入本机指令，点 @ 选素材后可说「只用2到7秒、12到18秒」…';
+    const sugLabels = idea
+      ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾']
+      : ['找画面变化', '试剪', '作为开头', '去掉原声', '剪短一秒'];
     [...sugRow.children].forEach((c, i) => {
-      c.textContent = (idea ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾'] : ['试剪', '作为开头', '去掉原声', '剪短一秒'])[i];
+      const txt = sugLabels[i];
+      c.classList.toggle('nl-hide', !txt);
+      if (txt) c.textContent = txt;
     });
     modeEl.textContent = project.mode || '';
     modeEl.classList.toggle('nl-hide', !project.mode);
