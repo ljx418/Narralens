@@ -108,12 +108,12 @@ assert.equal(auditAnswer('有3人。',evidence).ok,false)
 assert.equal(auditAnswer('有咀嚼声。',evidenceText({...REQ,history:[['','有咀嚼声']]})).ok,false)
 
 // 明确要求续写或改写旁白才算意图；否定句、时长类改动和普通提问都不算。
-const NARRATION_ASKS=['续写两句旁白','把旁白改写成口语','旁白重写一下','把这句改写成口语',
+const NARRATION_ASKS=['请写三句口语旁白。开场让观众心算七八，不急着答。','帮我写一段中文口播稿','写三句旁白','续写两句旁白','把旁白改写成口语','旁白重写一下','把这句改写成口语',
   '接着写三句','口播稿润色一下','把旁白改成口语','往下写两行文案','把第二句换种说法','把别的旁白改写一下']
 for(const text of NARRATION_ASKS){
   assert.equal(wantsNarration(text),true,'应当识别为续写或改写旁白：'+text)
 }
-const OUTLINE_ASKS=['拟三段大纲','这段素材里能确认发生了什么？只说你有依据的。','不要续写旁白','旁白不要改写',
+const OUTLINE_ASKS=['写三句大纲','请不要写三句旁白','先别帮我写一段旁白','写三句反例','旁白怎么写','拟三段大纲','这段素材里能确认发生了什么？只说你有依据的。','不要续写旁白','旁白不要改写',
   '先别改写旁白','不要改写旁白，保留原样','把第2句改成5秒','第2镜停留3秒','把旁白读一遍','旁白在哪里']
 for(const text of OUTLINE_ASKS){
   assert.equal(wantsNarration(text),false,'不应识别为续写或改写旁白：'+text)

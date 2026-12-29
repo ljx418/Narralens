@@ -39,12 +39,14 @@ const CONTINUE='续写|接着写|往下写|继续写'
 const NARRATION_NOUN='旁白|口播|口语稿|口播稿|口语|稿子|稿|文案|台词|念稿'
 const LINE_NOUN=NARRATION_NOUN+'|句'
 const NEGATION=/不要|不用|不必|无需|不需要|不想|先不|暂不|暂时不|别(?![的样处人])|甭/
+// An initial writing request needs a spoken-copy noun. "写三句大纲" stays an outline.
+const FIRST_DRAFT='(?:^|[，。！？、\\s]|请|帮我|给我|麻烦你)(?:写|起草|创作)(?:一段|几句|[一二三四五六两1-6]句)?(?:口语化?|中文)?(?:旁白|口播稿?|台词)'
 const NARRATION_INTENT=new RegExp(
   '(?:'+REWRITE+'|'+CONTINUE+')[^\\n]{0,8}(?:'+LINE_NOUN+')'
   +'|(?:'+LINE_NOUN+')[^\\n]{0,8}(?:'+REWRITE+'|'+CONTINUE+')'
   +'|(?:改成|改得)[^\\n]{0,8}(?:'+NARRATION_NOUN+')'
   +'|(?:'+NARRATION_NOUN+')[^\\n]{0,8}(?:改成|改得)'
-  +'|(?:'+CONTINUE+')','g')
+  +'|(?:'+CONTINUE+')|'+FIRST_DRAFT,'g')
 
 export function wantsNarration(text){
   if(typeof text!=='string'||!text.trim())return false
