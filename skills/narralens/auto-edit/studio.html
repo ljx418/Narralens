@@ -761,6 +761,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       links: normLinks(raw.links),
       pending: normPending(raw.pending),
       task: normTask(raw.task),
+      dialog: asArray(raw.dialog),
       staleShots: normStaleShots(raw.staleShots)
     };
   }

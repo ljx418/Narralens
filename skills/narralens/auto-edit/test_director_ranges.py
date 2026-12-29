@@ -51,3 +51,19 @@ class Ranges(unittest.TestCase):
             dr.produce(self.p,self.d,self.d)
         self.d['brief']='反例\n依据\n问题'
         self.assertEqual(dr.stale_shots(self.d),[1,2])
+
+    def test_paper(self):
+        self.d.update(mode='knowledge',dialog=[dict(requestId='id',answer='一页\n三页',engine=dict(provider='codex'))])
+        self.say('采用R1为分镜')
+        self.say('第二镜停留5.3秒')
+        self.say('加入纸页拟音')
+        import paper_foley, wave
+        import numpy as np
+        out=self.p/'test.wav'
+        paper_foley.write(out,[round(s['end']*30) for s in self.d['plan']])
+        with wave.open(str(out)) as f:
+            self.assertEqual(f.getnframes(),446400)
+            self.assertGreater(np.max(np.frombuffer(f.readframes(446400),dtype='<i2')),500)
+        dr.change(self.d,'undo')
+        self.assertFalse(self.d['plan'][0].get('foley'))
+        self.assertEqual(self.d['plan'][1]['end'],5.3)

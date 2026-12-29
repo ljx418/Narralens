@@ -1,8 +1,12 @@
-"""One approved public prompt per attended local Codex session. Never spawn an agent."""
+"""Attended local relay. One explicit public approval per turn. Never spawn an agent."""
 import json
 import os
 from pathlib import Path
 import secrets
+import hmac
+import select
+
+_SESSION_KEY = secrets.token_bytes(32)
 import socket
 import stat
 import sys
@@ -25,7 +29,7 @@ def available():
 
 def read_line(conn):
     message=bytearray()
-    while len(message)<32768:
+    while len(message)<65536:
         chunk=conn.recv(4096)
         if not chunk:break
         message.extend(chunk)
@@ -50,7 +54,8 @@ def ask(request,active,key):
         try:
             conn.connect(str(endpoint()))
             active[key]=Call(conn)
-            conn.sendall((json.dumps(dict(prompt=request['prompt'],nonce=nonce))+'\n').encode())
+            scope=hmac.new(_SESSION_KEY,key.encode(),'sha256').hexdigest()
+            conn.sendall((json.dumps(dict(prompt=request['prompt'],history=request.get("history",[]),nonce=nonce,scope=scope),ensure_ascii=False)+'\n').encode())
             result=read_line(conn)
             text=result['answer']
             if result['nonce']!=nonce or not isinstance(text,str) or not 0<len(text.strip())<=4000:
@@ -62,24 +67,50 @@ def ask(request,active,key):
         finally:active.pop(key,None)
 
 
-def attend():
+def serve_turn(conn, bound):
+    conn.settimeout(5)
+    item=read_line(conn)
+    scope=item['scope']
+    if bound and scope!=bound:
+        # Don't expose a different work to a session with prior context.
+        print('其他作品请另起独立接力',flush=True)
+        return bound
+    print(json.dumps(dict(publicPrompt=item['prompt'],approvedHistory=item.get('history',[])),ensure_ascii=False),flush=True)
+    # A late response must never be consumed by the next request.
+    ready,_,_=select.select([sys.stdin,conn],[],[],140)
+    if conn in ready or sys.stdin not in ready:
+        return None
+    line=sys.stdin.readline(32000)
+    answer=json.loads(line)
+    if not isinstance(answer,str) or not 0<len(answer.strip())<=4000:
+        raise ValueError('answer')
+    conn.sendall((json.dumps(dict(nonce=item['nonce'],answer=answer))+'\n').encode())
+    return scope
+
+
+def attend(continuous=False):
     path=endpoint()
     with socket.socket(socket.AF_UNIX) as listener:
         listener.bind(str(path))
         try:
             listener.listen(1)
             listener.settimeout(300)
-            print('等待客户端单次公开提问',flush=True)
-            conn,_=listener.accept()
-            with conn:
-                conn.settimeout(5)
-                item=read_line(conn)
-                print(json.dumps(dict(publicPrompt=item['prompt']),ensure_ascii=False),flush=True)
-                line=sys.stdin.readline(32000)
-                answer=json.loads(line)
-                if not isinstance(answer,str):raise ValueError('answer')
-                conn.sendall((json.dumps(dict(nonce=item['nonce'],answer=answer))+'\n').encode())
+            bound=None
+            while True:
+                print('等待客户端公开提问，每轮单独确认',flush=True)
+                try:
+                    conn,_=listener.accept()
+                except socket.timeout:
+                    break
+                with conn:
+                    bound=serve_turn(conn,bound)
+                if not continuous or not bound:
+                    break
         finally:path.unlink(missing_ok=True)
 
 
-if __name__=='__main__':attend()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--continuous',action='store_true',help='只接续同一作品，空闲五分钟断开')
+    attend(parser.parse_args().continuous)

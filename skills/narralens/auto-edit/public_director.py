@@ -18,8 +18,29 @@ def public_request(x):
     return dict(provider=provider, prompt=text.strip(), scope='redacted-public')
 
 
-def ask_public(x, active, key):
-    request = public_request(x)
+def with_history(dialog, request, ids):
+    """Only reconstruct the explicit ordered selection. Never ingest client history."""
+    if not isinstance(ids,list) or len(ids)>3 or not all(isinstance(i,str) and
+            re.fullmatch(r'[a-zA-Z0-9_-]{12,80}',i) for i in ids) or len(set(ids))!=len(ids):
+        raise ValueError('public scope')
+    if not ids:
+        return request
+    turns=[t for t in dialog if t.get('requestId') in ids]
+    if [t['requestId'] for t in turns]!=ids:
+        raise ValueError('stale')
+    history=[]
+    for t in turns:
+        engine=t.get('engine')
+        if (not isinstance(engine,dict) or engine.get('provider')!=request['provider']
+                or t.get('refs')!=[] or t.get('anchor') is not None):
+            raise ValueError('public scope')
+        for role,field in [('user','user'),('assistant','answer')]:
+            item=public_request(dict(approvedPublic=True,provider=request['provider'],publicPrompt=t.get(field)))
+            history.append(dict(role=role,content=item['prompt']))
+    return dict(request,history=history)
+
+
+def ask_public(request, active, key):
     if request["provider"]=="codex":raise ValueError("codex unavailable")
     script = subprocess.check_output(['wslpath','-w',str(SCRIPT)],text=True).strip()
     start=time.monotonic()
@@ -57,17 +78,19 @@ def public_turn(d,x,active):
         raise ValueError('public scope')
     if x.get('refs') or x.get('anchor') or x.get('text','').strip()!=request['prompt']:
         raise ValueError('public scope')
+    ids=x.get('publicHistoryIds',[])
     for turn in d.get('dialog',[]):
         if turn.get('requestId')==rid:
-            if turn['user']!=request['prompt'] or turn['engine']['provider']!=request['provider']:
+            if turn.get('publicHistoryIds',[])!=ids or turn['user']!=request['prompt'] or turn['engine']['provider']!=request['provider']:
                 raise ValueError('stale')
             return dict(message='已保留原回答，不重复请求')
+    request=with_history(d.get('dialog',[]),request,ids)
     if request['provider']=='codex':
         import codex_session
         result=codex_session.ask(request,active,d['id'])
     else:
-        result=ask_public(x,active,d['id'])
+        result=ask_public(request,active,d['id'])
     reply=result.pop('answer')
     d.setdefault('dialog',[]).append(dict(user=request['prompt'],answer=reply,requestId=rid,
-        engine=result,refs=[],anchor=None,revision=d.get('revision','')))
+        engine=result,publicHistoryIds=ids,refs=[],anchor=None,revision=d.get('revision','')))
     return dict(message='公开讨论 · 未修改作品')

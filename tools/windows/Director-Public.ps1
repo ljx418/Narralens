@@ -37,10 +37,31 @@ try {
     $handler.AllowAutoRedirect = $false
     $client = New-Object Net.Http.HttpClient($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(45)
+    if ($id -ceq 'deepseek') {
+        $balance = New-Object Net.Http.HttpRequestMessage('GET', "$url/user/balance")
+        $balance.Headers.Authorization = New-Object Net.Http.Headers.AuthenticationHeaderValue('Bearer', $key)
+        $response = $client.SendAsync($balance).GetAwaiter().GetResult()
+        if (!$response.IsSuccessStatusCode) { throw 'balance' }
+        $info = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json
+        $grants = @($info.balance_infos | Where-Object { [decimal]$_.granted_balance -gt 0 })
+        if ($payload.checkBudget -eq $true) {
+            Send-Event @{available=($info.is_available -eq $true); grant=($grants.Count -gt 0); model=$model}
+            return
+        }
+        if (!$info.is_available -or !$grants.Count) { throw 'balance' }
+    }
     $req = New-Object Net.Http.HttpRequestMessage('POST', "$url/chat/completions")
     $req.Headers.Authorization = New-Object Net.Http.Headers.AuthenticationHeaderValue('Bearer', $key)
+    $history = @()
+    foreach ($msg in $payload.history) {
+        $expected = if ($history.Count % 2) { 'assistant' } else { 'user' }
+        if ($history.Count -ge 6 -or $msg.role -cne $expected -or $msg.content -isnot [string] -or $msg.content.Length -gt 1600) { throw 'history' }
+        $history += @{role=$expected;content=$msg.content}
+    }
+    if ($history.Count % 2) { throw 'history' }
     $body = @{model=$model;stream=$true;max_tokens=1024;messages=@(
-        @{role='system';content='Act as a Chinese video director. Give concrete short advice in Chinese. You cannot see media or execute actions. Never claim completion.'},
+        @{role='system';content='Act as a Chinese video director. Give concrete short advice in Chinese. You cannot see media or execute actions. Never claim completion.'}
+        $history
         @{role='user';content=$prompt})} | ConvertTo-Json -Compress -Depth 5
     $req.Content = New-Object Net.Http.StringContent($body,[Text.Encoding]::UTF8,'application/json')
     $res = $client.SendAsync($req,[Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()

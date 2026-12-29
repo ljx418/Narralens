@@ -29,3 +29,19 @@ class Public(TestCase):
             self.assertFalse(self.d['plan'])
             with self.assertRaises(ValueError):
                 dr.propose(None,self.d,dict(self.x,provider='deepseek'))
+
+    def test_explicit_history(self):
+        second=dict(self.x,requestId='test-request-0002',publicHistoryIds=[self.x['requestId']])
+        with patch.object(pd,'ask_public',side_effect=lambda *_:dict(answer='答复',provider='minimax')) as api:
+            pd.public_turn(self.d,self.x,{})
+            for change in [dict(provider='deepseek'),dict(publicHistoryIds=['not-an-id-0001']),
+                           dict(publicHistoryIds=second['publicHistoryIds']*2)]:
+                with self.assertRaises(ValueError):
+                    pd.public_turn(self.d,dict(second,**change),{})
+            self.assertEqual(api.call_count,1)
+            pd.public_turn(self.d,second,{})
+            payload=api.call_args.args[0]
+            self.assertEqual(payload['history'],[dict(role='user',content='建议'),dict(role='assistant',content='答复')])
+            self.assertNotIn('PRIVATE',str(payload))
+            with self.assertRaises(ValueError):
+                pd.public_turn(self.d,dict(second,publicHistoryIds=[]),{})

@@ -115,6 +115,7 @@ def cancel(key):
 
 def model_env():
     env=os.environ.copy()
+    env.setdefault('NARRALENS_GGUF','/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/qwen3.8/Huihui-Qwen3.8-27B-abliterated-Q4_K.gguf')
     if Path('/dev/dxg').exists() and (HERE/'director/node_modules/@node-llama-cpp/linux-x64-cuda').is_dir():
         env.setdefault('NARRALENS_GPU','cuda')
     if env.get('NARRALENS_GPU')=='cuda':
@@ -136,7 +137,7 @@ def prepare_model():
         PROCESS.stdout.close()
         PROCESS=None
     env=model_env()
-    model=Path(env.get('NARRALENS_GGUF','/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/Qwen3.5-4B-Q4_K_M.gguf'))
+    model=Path(env['NARRALENS_GGUF'])
     if model.is_file():
         point=review_pressure.sample()
         size=model.stat().st_size
@@ -173,7 +174,7 @@ def ask(data,text,scope):
                 agent.stdin.flush()
             except BrokenPipeError:
                 raise ValueError('no response') from None
-            if not select.select([agent.stdout],[],[],150)[0]:
+            if not select.select([agent.stdout],[],[],900 if cold else 150)[0]:
                 agent.kill()
                 agent.wait()
                 raise ValueError('timeout')
@@ -271,7 +272,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('静音' if r['mute'] else '原声')
+            return ('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -313,6 +314,22 @@ def propose(p,d,x):
         raise ValueError('pending')
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
+        timing=re.fullmatch(r'第([一二三四五六1-6])镜(?:停留|改为)([1-9]\d?(?:\.\d)?)秒',text)
+        if timing or text in ('加入纸页拟音','去掉纸页拟音'):
+            plan=work['plan']
+            fc.require(plan,'unknown shot')
+            if timing:
+                idx=int(timing[1].translate(str.maketrans('一二三四五六','123456')))-1
+                fc.require(idx<len(plan) and float(timing[2])<=30,'range')
+                plan[idx]['end']=float(timing[2])
+                message='只调整这一镜的停留时间，拟音跟随切点。'
+            else:
+                for shot in plan:
+                    shot['foley']=text.startswith('加入')
+                message='仅使用本机合成的翻纸与落桌声，不读取录音。' if plan[0]['foley'] else '恢复无拟音分镜。'
+            work['revision']=secrets.token_hex(5)
+            work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message=message))
         adoption=re.fullmatch(r'采用R([1-9][0-9]{0,5})为分镜',text)
         if adoption:return draft_from_turn(p,d,x,int(adoption[1]))
         link=re.fullmatch(r'第([一二三四五六1-6])(?:镜|句)引用第([1-9][0-9]{0,4})条依据',text)
@@ -498,6 +515,7 @@ def export(p,d,x):
     if any(v.get('revision')==rev for v in d.get('versions',[])):
         return dict(message='此版已导出')
     fc.require(re.fullmatch('[a-f0-9]{10}',rev),'revision')
+    foley=False
     if d['mode']=='knowledge':
         fc.require(not stale_shots(d),'evidence')
         from idea_frames import draw
@@ -506,14 +524,19 @@ def export(p,d,x):
         imgs=w/'frames'
         imgs.mkdir()
         frames=draw(imgs,d['title'],[i['label'] for i in d['plan']])
+        lengths=[round((r['end']-r['start'])*30) for r in d['plan']]
+        foley=all(r.get('foley') is True for r in d['plan'])
+        if foley:
+            import paper_foley
+            paper_foley.write(imgs/'paper.wav',lengths)
         work=w/'work'
         work.mkdir()
-        fc.write(work/'grant.json',dict(scope='local-preview',account='local_'+key,audio=False,root=str(imgs),evidence='local outline'))
+        fc.write(work/'grant.json',dict(scope='local-preview',account='local_'+key,audio=foley,root=str(imgs),evidence='local outline'))
         w=work
         fc.scan(w)
         rows=fc.catalog(w)[2]
         ids={r['rel']:k for k,r in rows.items()}
-        shots=[dict(ref=ids[path.name],offset=0,frames=120,mute=True,chapter=1,reason='outline') for path in frames]
+        shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=1,reason='outline') for path,n in zip(frames,lengths,strict=True)]
     else:
         w=relative(p,d['source'])
         grant=fc.read(plain(w/'grant.json'))
@@ -534,6 +557,9 @@ def export(p,d,x):
             shots.append(dict(ref=m['ref'],offset=a,frames=(b-a)//3*3,mute=r['mute'],chapter=1,reason='confirmed storyboard'))
     edit=dict(collection=d['mode'],account='local_'+key,grant=fc.sha(w/'grant.json'),
               discovery=fc.sha(w/'discovery.json'),shots=shots,intent=d['brief'])
+    if foley:
+        edit['soundtrack']=dict(ref=ids['paper.wav'],sha256=fc.sha(imgs/'paper.wav'),
+            purpose='local paper foley',offset=0,segments=[dict(start=0,end=sum(lengths)/30,lead='music',gap=10)])
     fc.check(w,edit)
     target=w/('cut-'+secrets.token_hex(5))
     src=target.with_suffix('.json')
@@ -568,7 +594,7 @@ def export(p,d,x):
                 time.sleep(1)
             fc.check(w,edit)
             fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='重新检查导出条件。'))
-    movie=target/'openfilm/export.mp4'
+    movie=target/('mix.mp4' if foley else 'openfilm/export.mp4')
     cover=target/'cover-wide/cover.jpg'
     folder=p.parent/EXPORT
     folder.mkdir(exist_ok=True)

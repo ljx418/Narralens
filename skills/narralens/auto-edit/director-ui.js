@@ -22,9 +22,12 @@ body.director-open{padding-right:340px}
 .nl-rrail{flex:none;display:flex;align-items:center;gap:4px;padding:5px 10px;background:#f7f3e8;border-bottom:1px solid #e2dccf;overflow-x:auto;scrollbar-width:thin;font-size:11.5px}
 .nl-rrail-lbl{color:#666f67;flex:none;margin-right:2px}
 .nl-rbtn{flex:none;padding:2px 7px;border:1px solid #d5cebe;border-radius:5px;background:#fffdf8;color:#3d473f;font:inherit;font-size:11px;cursor:pointer;font-variant-numeric:tabular-nums}
+.nl-rbtn.is-pub-rbtn{border-color:#d8a98a;color:#8d4520;background:#fdf7f2}
 .nl-rbtn:hover{border-color:#1f4e3d;color:#1f4e3d}
 .nl-rbtn.is-on{background:#1f4e3d;border-color:#1f4e3d;color:#f7f4ec;font-weight:600}
 .nl-rbtn.is-replay-on{background:#7a5628;border-color:#7a5628;color:#fffdf8;font-weight:600}
+.nl-rfilter{margin-left:auto;flex:none;padding:1px 6px;border:1px solid #d5cebe;border-radius:999px;background:#fffdf8;color:#5b665d;font:inherit;font-size:10.5px;cursor:pointer}
+.nl-rfilter.is-on{background:#f7e7dc;border-color:#c96a38;color:#8d4520;font-weight:600}
 .nl-replay-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 11px;background:#fbf4e4;border-bottom:1px solid #d8c293;border-left:3px solid #9a7b3f;font-size:12px;color:#6e5220}
 .nl-replay-card{padding:10px 11px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
 .nl-rcard-sec{padding:7px 9px;background:#fffdf8;border:1px solid #e0d9ca;border-radius:7px;display:flex;flex-direction:column;gap:4px}
@@ -38,6 +41,14 @@ body.director-open{padding-right:340px}
 .nl-tag.is-warn{background:#fbeae8;color:#8c3b2e}
 .nl-pub-foot{flex:none;padding:9px 10px 11px;background:#f6efe6;border-top:2px solid #c96a38;display:flex;flex-direction:column;gap:7px;max-height:60%;overflow-y:auto}
 .nl-pub-iso{padding:6px 8px;border-radius:6px;background:#fcf5ed;border:1px solid #e2bfa6;color:#7d3c1b;font-size:11.5px;line-height:1.45}
+.nl-pub-hist{padding:6px 8px;border-radius:6px;background:#fffaf4;border:1px solid #e3ccb8;display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#4e3a2b}
+.nl-pub-hhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.nl-pub-hlist{max-height:112px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-top:3px;border-top:1px dashed #e3ccb8}
+.nl-pub-hitem{display:flex;align-items:flex-start;gap:6px;padding:4px 6px;border-radius:5px;background:#fcf7f0;border:1px solid #ead8c8;font-size:11px;line-height:1.35;cursor:pointer}
+.nl-pub-hitem input{margin-top:2px;flex:none}
+.nl-pub-htxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nl-pub-htxt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nl-pub-htxt small{color:#7a6554;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nl-pub-unavail{padding:8px 9px;border-radius:6px;background:#fdf3f2;border:1px dashed #c9867f;color:#8c3b2e;font-size:12px;display:flex;flex-direction:column;gap:6px}
 .nl-pub-ta{width:100%;min-height:64px;max-height:120px;resize:vertical;padding:7px 9px;border:1px solid #d4b8a1;border-radius:7px;background:#fffdf9;color:#232824;font:inherit;outline:none}
 .nl-pub-ta:focus{border-color:#9b4a24}
@@ -196,7 +207,9 @@ body.director-open{padding-right:340px}
   let draft = newDraft(), rec = null, stream = null, wantRec = false, recAbort = false, recChunks = [], tapRecMode = false;
   let taskPollTimer = null, elapsedTimer = null, runStartedAt = 0, runLabel = '', dismissedDoneMsg = '', prevTaskState = 'idle';
   let taskPhaseTimer = null, taskPhaseStartedAt = 0, taskPhaseKey = '', taskPhaseTimerEl = null;
-  let activeProvider = 'local', replayIdx = null, publicReqId = '', publicErrMsg = '';
+  let activeProvider = 'local', replayIdx = null, replayFilter = 'all', publicReqId = '', publicErrMsg = '';
+  let publicHistEnabled = false;
+  const publicHistSelected = new Set();
 
   const panel = el('aside', 'nl-hide');
   panel.id = 'nl-dir';
@@ -329,11 +342,12 @@ body.director-open{padding-right:340px}
   const publicBox = el('div', 'nl-pub-foot nl-hide');
   const pubIso = el('div', 'nl-pub-iso', '外接公开讨论 · 本地素材不外发：严禁带入原片、音频、帧、路径、私密手记、录音或 @ 引用；仅作公开讨论，不改分镜。');
   const pubUnavail = el('div', 'nl-pub-unavail nl-hide');
+  const pubHistBox = el('div', 'nl-pub-hist nl-hide');
   const pubTa = el('textarea', 'nl-pub-ta');
   pubTa.maxLength = 1600;
   pubTa.placeholder = '独立输入脱敏后的公开讨论文本（最多 1600 字，不含路径、链接、密钥或 @）…';
   const pubChkWrap = el('label', 'nl-pub-chk');
-  const pubChk = el('input');
+  const pubChk = el('input', 'nl-pub-approve');
   pubChk.type = 'checkbox';
   pubChkWrap.append(pubChk, el('span', '', '我确认本次仅发送上方公开文本，不含任何私人素材、路径、转写或私密手记'));
   const pubErr = el('div', 'nl-pub-err nl-hide');
@@ -342,7 +356,7 @@ body.director-open{padding-right:340px}
   const bPubBack = mkBtn('切回本机', '', () => switchProvider('local'));
   const bPubSend = mkBtn('发送公开讨论', 'nl-pri', () => sendPublicChat(false));
   pubAct.append(pubCount, el('span', 'nl-grow'), bPubBack, bPubSend);
-  publicBox.append(pubIso, pubUnavail, pubTa, pubChkWrap, pubErr, pubAct);
+  publicBox.append(pubIso, pubUnavail, pubHistBox, pubTa, pubChkWrap, pubErr, pubAct);
 
   panel.append(hd, provBar, replayRail, replayBanner, stBar, bodyWrap, pop, foot, publicBox);
   const placePicker = () => { pop.style.bottom = window.innerWidth > 900 ? foot.offsetHeight + "px" : ""; };
@@ -378,9 +392,38 @@ body.director-open{padding-right:340px}
     return '';
   }
 
+  function eligiblePublicTurns() {
+    if (activeProvider === 'local') return [];
+    const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
+    const out = [];
+    list.forEach((d, idx) => {
+      if (!d || typeof d !== 'object') return;
+      const eng = d.engine;
+      if (!eng || typeof eng !== 'object' || eng.provider !== activeProvider) return;
+      if ((Array.isArray(d.refs) && d.refs.length) || d.anchor) return;
+      const rid = typeof d.requestId === 'string' ? d.requestId : '';
+      if (!/^[a-zA-Z0-9_-]{12,80}$/.test(rid)) return;
+      if (!d.user || !d.answer) return;
+      out.push({ idx, turnNum: idx + 1, rid, user: String(d.user), answer: String(d.answer), model: eng.model || activeProvider });
+    });
+    return out;
+  }
+
+  function selectedPublicHistoryIds() {
+    if (!publicHistEnabled) return [];
+    const eligible = eligiblePublicTurns();
+    const out = [];
+    eligible.forEach((t) => {
+      if (publicHistSelected.has(t.rid) && out.length < 3) out.push(t.rid);
+    });
+    return out;
+  }
+
   function resetPublicComposer() {
     pubTa.value = '';
     pubChk.checked = false;
+    publicHistEnabled = false;
+    publicHistSelected.clear();
     publicReqId = '';
     publicErrMsg = '';
     renderProviderUI();
@@ -396,15 +439,85 @@ body.director-open{padding-right:340px}
       if (prev !== id) {
         pubTa.value = '';
         pubChk.checked = false;
+        publicHistEnabled = false;
+        publicHistSelected.clear();
         publicReqId = '';
         publicErrMsg = '';
       }
     } else {
+      publicHistEnabled = false;
+      publicHistSelected.clear();
       publicErrMsg = '';
     }
     renderProviderUI();
     syncBusy();
     updateTabBadge();
+  }
+
+  function renderPublicHistoryUI(codexBlocked) {
+    pubHistBox.textContent = '';
+    const eligible = eligiblePublicTurns();
+    if (codexBlocked || !eligible.length) {
+      pubHistBox.classList.add('nl-hide');
+      return;
+    }
+    const validSet = new Set(eligible.map((t) => t.rid));
+    [...publicHistSelected].forEach((rid) => { if (!validSet.has(rid)) publicHistSelected.delete(rid); });
+    pubHistBox.classList.remove('nl-hide');
+    const pName = PROVIDERS.find((x) => x.id === activeProvider)?.label || activeProvider;
+    const pickedIds = selectedPublicHistoryIds();
+
+    const head = el('div', 'nl-pub-hhead');
+    const lbl = el('label', 'nl-pub-chk');
+    const master = el('input');
+    master.type = 'checkbox';
+    master.className = 'nl-pub-hist-toggle';
+    master.checked = publicHistEnabled;
+    master.disabled = busy || cancelling;
+    master.addEventListener('change', () => {
+      publicHistEnabled = master.checked;
+      publicReqId = '';
+      publicHistSelected.clear();
+      if (publicHistEnabled) {
+        eligible.slice(-3).forEach((t) => publicHistSelected.add(t.rid));
+      }
+      renderProviderUI();
+    });
+    lbl.append(master, el('span', '', `携带同工程 ${pName} 公开上文（默认不携带，最多 3 轮）`));
+    head.append(lbl, el('span', 'nl-tm', publicHistEnabled ? `已选 ${pickedIds.length}/3` : `可选 ${eligible.length} 轮`));
+    pubHistBox.appendChild(head);
+
+    if (publicHistEnabled) {
+      const listEl = el('div', 'nl-pub-hlist');
+      eligible.forEach((t) => {
+        const checked = publicHistSelected.has(t.rid);
+        const item = el('label', 'nl-pub-hitem');
+        item.title = `R${t.turnNum}（${t.model}）\n问：${t.user}\n答：${t.answer}`;
+        const cb = el('input');
+        cb.type = 'checkbox';
+        cb.className = 'nl-pub-hitem-cb';
+        cb.dataset.rid = t.rid;
+        cb.checked = checked;
+        cb.disabled = busy || cancelling || (!checked && pickedIds.length >= 3);
+        cb.addEventListener('change', () => {
+          publicReqId = '';
+          if (cb.checked) {
+            if (selectedPublicHistoryIds().length < 3) publicHistSelected.add(t.rid);
+          } else {
+            publicHistSelected.delete(t.rid);
+          }
+          renderProviderUI();
+        });
+        const txt = el('div', 'nl-pub-htxt');
+        txt.append(
+          el('span', '', `R${t.turnNum} 问：${t.user}`),
+          el('small', '', `答：${t.answer}`)
+        );
+        item.append(cb, txt);
+        listEl.appendChild(item);
+      });
+      pubHistBox.appendChild(listEl);
+    }
   }
 
   function renderProviderUI() {
@@ -443,6 +556,7 @@ body.director-open{padding-right:340px}
 
     pubTa.disabled = codexBlocked || busy || cancelling;
     pubChk.disabled = codexBlocked || busy || cancelling;
+    renderPublicHistoryUI(codexBlocked);
     const raw = pubTa.value;
     const trimmed = raw.trim();
     pubCount.textContent = `${raw.length}/1600`;
@@ -489,8 +603,13 @@ body.director-open{padding-right:340px}
     replayRail.classList.toggle('nl-hide', !list.length);
     if (list.length) {
       replayRail.appendChild(el('span', 'nl-rrail-lbl', '轮次'));
+      const hasPub = list.some((d) => isPublicTurn(d));
+      const hasLoc = list.some((d) => !isPublicTurn(d));
+      if (!hasPub) replayFilter = 'all';
       list.forEach((d, idx) => {
-        const b = el('button', `nl-rbtn${replayIdx === idx ? ' is-replay-on' : ''}`, `R${idx + 1}`);
+        const pub = isPublicTurn(d);
+        if (replayFilter === 'public' && !pub && replayIdx !== idx) return;
+        const b = el('button', `nl-rbtn${pub ? ' is-pub-rbtn' : ''}${replayIdx === idx ? ' is-replay-on' : ''}`, `R${idx + 1}`);
         b.type = 'button';
         b.title = `只读回放第 ${idx + 1} 轮（${engineSummary(d)}）`;
         b.addEventListener('click', () => enterReplay(idx));
@@ -500,6 +619,16 @@ body.director-open{padding-right:340px}
       bNow.type = 'button';
       bNow.addEventListener('click', () => enterReplay(null));
       replayRail.appendChild(bNow);
+      if (hasPub && hasLoc) {
+        const bF = el('button', `nl-rfilter${replayFilter === 'public' ? ' is-on' : ''}`, replayFilter === 'public' ? '仅公开' : '全部');
+        bF.type = 'button';
+        bF.title = '切换轮次筛选（只读视图）';
+        bF.addEventListener('click', () => {
+          replayFilter = replayFilter === 'public' ? 'all' : 'public';
+          renderReplay();
+        });
+        replayRail.appendChild(bF);
+      }
     }
 
     replayBanner.textContent = '';
@@ -526,7 +655,19 @@ body.director-open{padding-right:340px}
     if (d.revision) metaRow.appendChild(el('span', 'nl-tm', `修订 ${String(d.revision).slice(0, 8)}`));
     if (d.state === 'apply') metaRow.appendChild(el('span', 'nl-tag is-state', '已采用'));
     else if (d.state === 'discard') metaRow.appendChild(el('span', 'nl-tag is-warn', '已放弃'));
+    const adoptMatch = !isPublicTurn(d) && typeof d.user === 'string' && /^采用R(\d+)为分镜/.exec(d.user.trim());
+    if (adoptMatch) metaRow.appendChild(el('span', 'nl-tag is-pub', `源自 R${adoptMatch[1]}`));
     replayCard.appendChild(metaRow);
+
+    if (Array.isArray(d.publicHistoryIds) && d.publicHistoryIds.length) {
+      const hSec = el('div', 'nl-rcard-sec is-readonly');
+      const labels = d.publicHistoryIds.map((rid) => {
+        const hit = list.findIndex((x) => x && x.requestId === rid);
+        return hit >= 0 ? `R${hit + 1}` : String(rid).slice(0, 8);
+      });
+      hSec.append(el('span', 'nl-rcard-k', '本轮延续的公开上文（只读）'), el('div', 'nl-tm', labels.join(' → ')));
+      replayCard.appendChild(hSec);
+    }
 
     const uSec = el('div', 'nl-rcard-sec');
     uSec.append(el('span', 'nl-rcard-k', '创作者输入'), el('div', '', d.user || '（空）'));
@@ -561,7 +702,7 @@ body.director-open{padding-right:340px}
         const row = el('div', 'nl-row');
         row.append(
           el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`),
-          ...(it.mute ? [el('span', 'nl-mute', '静音')] : []),
+          ...(it.mute ? [el('span', 'nl-mute', it.foley ? '纸页拟音' : '静音')] : []),
           el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`)
         );
         pSec.appendChild(row);
@@ -674,7 +815,7 @@ body.director-open{padding-right:340px}
         ? '正在中断 · 暂禁导出'
         : (isTaskWaiting() ? '自动等待中 · 暂禁重复导出' : (isTaskEncoding() ? '正在导出编码…' : '导出进行中…'));
     } else if (cur?.revision) {
-      revTxt.textContent = `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
+      revTxt.textContent = cur?.plan?.some(s => s.foley) ? '方案就绪 · 纸页拟音' : `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
     } else {
       revTxt.textContent = '待生成方案';
     }
@@ -889,7 +1030,7 @@ body.director-open{padding-right:340px}
         b.type = 'button';
         const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
         const r = el('span', 'nl-row');
-        if (it.mute) r.appendChild(el('span', 'nl-mute', '静音'));
+        if (it.mute) r.appendChild(el('span', 'nl-mute', it.foley ? '纸页拟音' : '静音'));
         r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
         b.append(l, r);
         b.addEventListener('click', () => host().jump && host().jump(it));
@@ -958,7 +1099,7 @@ body.director-open{padding-right:340px}
       const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
       const r = el('span', 'nl-row');
       if (stale) r.appendChild(el('span', 'nl-tag is-warn', '来源失效'));
-      if (it.mute) r.appendChild(el('span', 'nl-mute', '静音'));
+      if (it.mute) r.appendChild(el('span', 'nl-mute', it.foley ? '纸页拟音' : '静音'));
       r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
       b.append(l, r);
       b.addEventListener('click', () => host().jump && host().jump(it));
@@ -1295,6 +1436,7 @@ body.director-open{padding-right:340px}
     if (!isRetry || !publicReqId) publicReqId = makeReqId();
     publicErrMsg = '';
     renderProviderUI();
+    const histIds = selectedPublicHistoryIds();
     const payload = {
       provider: activeProvider,
       publicPrompt: pubText,
@@ -1305,9 +1447,12 @@ body.director-open{padding-right:340px}
       preview: true,
       requestId: publicReqId
     };
+    if (histIds.length) payload.publicHistoryIds = histIds;
     run('chat', payload, () => {
       pubTa.value = '';
       pubChk.checked = false;
+      publicHistEnabled = false;
+      publicHistSelected.clear();
       publicReqId = '';
       publicErrMsg = '';
       renderProviderUI();
@@ -1489,6 +1634,21 @@ body.director-open{padding-right:340px}
     renderProviderUI();
   });
   document.addEventListener('click', (e) => { if (pickerOpen && !foot.contains(e.target) && !pop.contains(e.target)) setPicker(false); });
+  document.addEventListener('keydown', (e) => {
+    if (!isReplaying()) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'Escape') { e.preventDefault(); enterReplay(null); return; }
+    const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const list = cur?.dialog || [];
+    for (let i = replayIdx + step; i >= 0 && i < list.length; i += step) {
+      if (replayFilter === 'public' && !isPublicTurn(list[i])) continue;
+      enterReplay(i);
+      break;
+    }
+  });
 
   window.dirRecording = () => wantRec;
   window.dirUIRefs = function (projectId, refs, queueSnapshot) {
@@ -1501,7 +1661,7 @@ body.director-open{padding-right:340px}
   window.dirUI = function (project) {
     if (!project) {
       if (cur?.id != null) drafts.set(cur.id, draft);
-      reqSeq++; busy = false; cancelling = false; prevTaskState = 'idle'; replayIdx = null;
+      reqSeq++; busy = false; cancelling = false; prevTaskState = 'idle'; replayIdx = null; replayFilter = 'all';
       activeProvider = 'local'; resetPublicComposer();
       stopTimers(); abortRec();
       cur = null; setPicker(false); setStatus('', false); syncOpen(); return;
@@ -1516,6 +1676,7 @@ body.director-open{padding-right:340px}
       prevTaskState = project.task?.state || 'idle';
       clearTaskPhaseTimer();
       replayIdx = null;
+      replayFilter = 'all';
       activeProvider = 'local';
       resetPublicComposer();
       delete linksBox.dataset.userToggled;

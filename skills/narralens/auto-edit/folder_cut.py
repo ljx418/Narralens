@@ -279,12 +279,15 @@ def proxy(path,row,shot,dest):
             im=ImageOps.exif_transpose(im).convert('RGBA')
             im.thumbnail((1920,1080))
             im.save(dest.with_suffix('.png'),exif=b'')
-        args+=['-loop','1','-framerate','30','-i',dest.with_suffix('.png')]
+        args+=['-framerate','30','-i',dest.with_suffix('.png')]
     else:
         args+=['-ss',str(shot['offset']/30),'-i',path]
     silent=not row['sound'] or shot['mute']
     if silent:args+=['-f','lavfi','-i','anullsrc=r=48000:cl=stereo']
     filters='fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p'
+    if row['kind']=='photo':
+        # Decode a still once. Looping a PNG demuxer repeatedly reads the same mounted file.
+        filters='tpad=stop_mode=clone:stop_duration='+str(n/30)+','+filters
     args+=['-map','0:V:0','-map','1:a' if silent else '0:a:0','-vf',filters,'-af',
            f'aresample=48000:async=1:first_pts=0,apad,afade=t=in:d=0.055,afade=t=out:st={max(0,n/30-.12)}:d=0.12',
            '-t',str(n/30),'-ac','2','-c:a','aac','-b:a','192k','-map_metadata','-1',

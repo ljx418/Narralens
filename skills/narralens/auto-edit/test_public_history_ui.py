@@ -1,0 +1,283 @@
+"""连续公开对话历史（默认不携带、同提供方同工程、最多3轮按序）与只读回放脱敏浏览器测试。
+
+不调用真实模型、不启动真实后端、不读 var 或私人数据。
+运行：python3 -B skills/narralens/auto-edit/test_public_history_ui.py
+"""
+import json
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+BASE = Path(__file__).resolve().parent
+STUDIO_HTML = (BASE / "studio.html").read_text("utf-8")
+DIR_JS = (BASE / "director-ui.js").read_text("utf-8")
+
+ALLOWED_EXT_KEYS = {
+    "id",
+    "provider",
+    "publicPrompt",
+    "approvedPublic",
+    "text",
+    "refs",
+    "anchor",
+    "preview",
+    "requestId",
+    "publicHistoryIds",
+}
+
+
+def make_state():
+    return {
+        "last": "p_ai",
+        "projects": [
+            {
+                "id": "p_ai",
+                "title": "AI时代人为什么更累",
+                "mode": "knowledge",
+                "managed": True,
+                "album": False,
+                "audio": False,
+                "brief": "核心主张：工具变快后，返工与并发反而让人更累。",
+                "revision": "rev1122334",
+                "pending": None,
+                "staleShots": [],
+                "links": [],
+                "refs": [],
+                "plan": [{"id": "idea0", "label": "开场：工具变快为何更累", "start": 0, "end": 4, "mute": True}],
+                "films": [],
+                "comments": [],
+                "task": {"state": "idle", "phase": "", "message": ""},
+                "dialog": [
+                    {
+                        "user": "给出开场反问角度",
+                        "answer": "从单次改稿变快但全天更忙切入。",
+                        "requestId": "req_minimax_0001",
+                        "refs": [],
+                        "anchor": None,
+                        "engine": {"provider": "minimax", "model": "MiniMax-M2.5"},
+                        "revision": "rev1122334",
+                    },
+                    {
+                        "user": "补充一个反例思路",
+                        "answer": "流程清晰的团队能准时下班。",
+                        "requestId": "req_minimax_0002",
+                        "refs": [],
+                        "anchor": None,
+                        "engine": {"provider": "minimax", "model": "MiniMax-M2.5"},
+                        "revision": "rev1122334",
+                    },
+                    {
+                        "user": "DeepSeek 独立讨论",
+                        "answer": "不同提供方不应混入 MiniMax 上文。",
+                        "requestId": "req_deepseek_0003",
+                        "refs": [],
+                        "anchor": None,
+                        "engine": {"provider": "deepseek", "model": "deepseek-chat"},
+                        "revision": "rev1122334",
+                    },
+                    {
+                        "user": "采用R1为分镜",
+                        "answer": "请核对分镜差异。",
+                        "refs": [],
+                        "anchor": None,
+                        "engine": "local-command",
+                        "revision": "rev1122334",
+                        "state": "apply",
+                    },
+                    {
+                        "user": "继续收束结尾边界",
+                        "answer": "保留为个人观察，不做普遍断言。",
+                        "requestId": "req_minimax_0005",
+                        "refs": [],
+                        "anchor": None,
+                        "engine": {"provider": "minimax", "model": "MiniMax-M2.5"},
+                        "revision": "rev1122334",
+                    },
+                    {
+                        "user": "第四轮 MiniMax 公开追问",
+                        "answer": "再压短开场到十秒以内。",
+                        "requestId": "req_minimax_0006",
+                        "publicHistoryIds": ["req_minimax_0001", "req_minimax_0002"],
+                        "refs": [],
+                        "anchor": None,
+                        "engine": {"provider": "minimax", "model": "MiniMax-M2.5"},
+                        "revision": "rev1122334",
+                    },
+                ],
+            },
+            {
+                "id": "p_other",
+                "title": "另一部独立作品",
+                "mode": "knowledge",
+                "managed": True,
+                "album": False,
+                "audio": False,
+                "brief": "独立构思。",
+                "revision": "rev9988776",
+                "pending": None,
+                "staleShots": [],
+                "links": [],
+                "refs": [],
+                "plan": [],
+                "films": [],
+                "comments": [],
+                "task": {"state": "idle", "phase": "", "message": ""},
+                "dialog": [],
+            },
+        ],
+    }
+
+
+class PublicHistoryUiTest(unittest.TestCase):
+    def test_public_history_contract_replay_and_responsive_layout(self):
+        state = make_state()
+        chat_calls = []
+        errors = []
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+            page = ctx.new_page()
+            page.on("pageerror", lambda e: errors.append(str(e)))
+
+            def handle_route(route):
+                url = route.request.url
+                if url.endswith("/studio.html"):
+                    route.fulfill(status=200, content_type="text/html; charset=utf-8", body=STUDIO_HTML)
+                elif url.endswith("/director-ui.js"):
+                    route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=DIR_JS)
+                elif url.endswith("/state"):
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(state))
+                elif url.endswith("/import-status"):
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"active": False}))
+                elif url.endswith("/pick"):
+                    body = json.loads(route.request.post_data or "{}")
+                    proj = next((x for x in state["projects"] if x["id"] == body.get("id")), state["projects"][0])
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"project": proj}))
+                elif url.endswith("/desk/chat"):
+                    body = json.loads(route.request.post_data or "{}")
+                    chat_calls.append(body)
+                    proj = json.loads(json.dumps(state["projects"][0]))
+                    proj["dialog"].append(
+                        {
+                            "user": body["publicPrompt"],
+                            "answer": "脱敏模拟回复",
+                            "requestId": body["requestId"],
+                            "publicHistoryIds": body.get("publicHistoryIds", []),
+                            "refs": [],
+                            "anchor": None,
+                            "engine": {"provider": body["provider"], "model": "mock-m"},
+                            "revision": proj["revision"],
+                        }
+                    )
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"project": proj, "message": "公开讨论"}))
+                else:
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True}))
+
+            page.route("http://127.0.0.1:18997/**", handle_route)
+            page.goto("http://127.0.0.1:18997/studio.html", wait_until="networkidle")
+            page.click("#continueCard")
+            page.wait_for_selector("#nl-dir:not(.nl-hide)")
+
+            # 1. Switch to MiniMax: history toggle is UNCHECKED by default, sending omits publicHistoryIds & extra keys
+            page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()
+            hist_toggle = page.locator("#nl-dir .nl-pub-hist-toggle")
+            self.assertTrue(hist_toggle.is_visible())
+            self.assertFalse(hist_toggle.is_checked())
+
+            page.fill("#nl-dir .nl-pub-ta", "默认不携带上文测试")
+            page.check("#nl-dir .nl-pub-approve")
+            page.locator("#nl-dir button", has_text="MiniMax（公开）").click()
+            page.wait_for_timeout(120)
+            self.assertEqual(len(chat_calls), 1)
+            c0 = chat_calls[0]
+            self.assertNotIn("publicHistoryIds", c0)
+            self.assertTrue(set(c0.keys()).issubset(ALLOWED_EXT_KEYS), c0.keys())
+
+            # 2. Check history toggle -> ONLY same-provider (MiniMax) turns listed (5 turns: R1,R2,R5,R6 + new R7; NOT R3 DeepSeek, NOT R4 local)
+            hist_toggle.check()
+            cbs = page.locator("#nl-dir .nl-pub-hitem-cb")
+            self.assertEqual(cbs.count(), 5)
+            rids = [cbs.nth(i).get_attribute("data-rid") for i in range(5)]
+            self.assertEqual(rids[:4], ["req_minimax_0001", "req_minimax_0002", "req_minimax_0005", "req_minimax_0006"])
+            self.assertEqual(rids[4], c0["requestId"])
+            # Auto-selected latest 3 (R5, R6, R7) in chronological order; R1 & R2 unchecked & disabled due to max 3 cap
+            self.assertFalse(cbs.nth(0).is_checked())
+            self.assertTrue(cbs.nth(0).is_disabled())
+            self.assertFalse(cbs.nth(1).is_checked())
+            self.assertTrue(cbs.nth(1).is_disabled())
+            self.assertTrue(cbs.nth(2).is_checked() and cbs.nth(3).is_checked() and cbs.nth(4).is_checked())
+
+            # Uncheck R5 & R7, then check R2 & R1 -> selected chronological order MUST be [0001, 0002, 0006]
+            cbs.nth(2).uncheck()
+            cbs.nth(4).uncheck()
+            cbs.nth(1).check()
+            cbs.nth(0).check()
+            page.fill("#nl-dir .nl-pub-ta", "携带三轮同提供方公开上文")
+            page.check("#nl-dir .nl-pub-approve")
+            page.locator("#nl-dir button", has_text="MiniMax（公开）").click()
+            page.wait_for_timeout(120)
+            self.assertEqual(len(chat_calls), 2)
+            c1 = chat_calls[1]
+            self.assertEqual(c1.get("publicHistoryIds"), ["req_minimax_0001", "req_minimax_0002", "req_minimax_0006"])
+            self.assertTrue(set(c1.keys()).issubset(ALLOWED_EXT_KEYS), c1.keys())
+            # After send, resets back to unchecked default
+            self.assertFalse(page.locator("#nl-dir .nl-pub-hist-toggle").is_checked())
+
+            # 3. Switching to DeepSeek lists ONLY DeepSeek turn (R3), never MiniMax turns
+            page.locator("#nl-dir .nl-pbtn", has_text="DeepSeek").click()
+            self.assertFalse(page.locator("#nl-dir .nl-pub-hist-toggle").is_checked())
+            page.locator("#nl-dir .nl-pub-hist-toggle").check()
+            ds_cbs = page.locator("#nl-dir .nl-pub-hitem-cb")
+            self.assertEqual(ds_cbs.count(), 1)
+            self.assertEqual(ds_cbs.nth(0).get_attribute("data-rid"), "req_deepseek_0003")
+
+            # 4. Read-only replay shows publicHistoryIds chain (R1 -> R2), 源自 R1, filter & sends 0 requests
+            calls_before_replay = len(chat_calls)
+            page.locator("#nl-dir .nl-rbtn", has_text="R6").click()
+            page.wait_for_selector("#nl-dir.is-replay")
+            r6_txt = page.locator("#nl-dir .nl-replay-card").inner_text()
+            self.assertIn("本轮延续的公开上文", r6_txt)
+            self.assertIn("R1 → R2", r6_txt)
+            page.locator("#nl-dir .nl-rbtn", has_text="R4").click()
+            r4_txt = page.locator("#nl-dir .nl-replay-card").inner_text()
+            self.assertIn("源自 R1", r4_txt)
+            # Filter to public only hides local R4 in rail once exited
+            page.locator("#nl-dir .nl-replay-bar button", has_text="返回当前").click()
+            page.locator("#nl-dir .nl-rfilter").click()
+            self.assertEqual(page.locator("#nl-dir .nl-rbtn", has_text="R4").count(), 0)
+            self.assertEqual(len(chat_calls), calls_before_replay)
+
+            # 5. Switching to another project isolates history completely (0 eligible turns)
+            page.click("#btnBack")
+            page.locator("#projectList .work", has_text="另一部独立作品").click()
+            page.wait_for_selector("#nl-dir:not(.nl-hide)")
+            page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()
+            self.assertEqual(page.locator("#nl-dir .nl-pub-hist-toggle").count(), 0)
+
+            # 6. Wide & narrow responsive checks (1440x900, 1280x720, 390x850)
+            page.click("#btnBack")
+            page.locator("#projectList .work", has_text="AI时代人为什么更累").click()
+            page.wait_for_selector("#nl-dir:not(.nl-hide)")
+            page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()
+            page.locator("#nl-dir .nl-pub-hist-toggle").check()
+            for w, h in [(1440, 900), (1280, 720)]:
+                page.set_viewport_size({"width": w, "height": h})
+                page.wait_for_timeout(100)
+                sw = page.evaluate("() => document.documentElement.scrollWidth")
+                self.assertLessEqual(sw, w + 1)
+            page.set_viewport_size({"width": 390, "height": 850})
+            page.wait_for_timeout(150)
+            self.assertTrue(page.evaluate("() => document.getElementById('nl-dir').classList.contains('nl-hide')"))
+            self.assertLessEqual(page.evaluate("() => document.documentElement.scrollWidth"), 391)
+            page.click("#nl-tab")
+            page.wait_for_timeout(120)
+            self.assertTrue(page.locator("#nl-dir .nl-pub-hist").is_visible())
+
+            self.assertEqual(errors, [])
+            browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

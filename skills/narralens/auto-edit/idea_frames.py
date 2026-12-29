@@ -30,6 +30,23 @@ TONES = (
     ("#f2eee4", "#26262a", "#cf4a2f", "#6f9078"),
 )
 
+# AI 疲劳主题专属统一色本：同一色系按情绪四拍推进，避免逐镜跳色。
+AI_FATIGUE_TONES = (
+    ("#f2ede0", "#162624", "#c94a2b", "#4f7b72"),  # Beat 0: 抛问留白
+    ("#e8e0cf", "#162624", "#c94a2b", "#4f7b72"),  # Beat 1: 返工堆积
+    ("#f5f1e6", "#162624", "#c94a2b", "#4f7b72"),  # Beat 2: 快与碎对照
+    ("#eef2ec", "#162624", "#4f7b72", "#87a49b"),  # Beat 3: 反例与呼吸边界
+)
+_AI_KEYS = ("ai", "人工智能")
+_FATIGUE_KEYS = ("累", "疲劳", "更忙", "过载", "返工", "倦")
+SUBTITLE_SAFE_Y = 860  # 有声叙事 1080p 底部单行字幕安全线上沿（y=860..1080 留白）
+
+
+def _is_ai_fatigue(title, lines):
+    """仅对 AI 疲劳主题启用纸页四态色本与有声字幕安全版式，其他主题保持原样。"""
+    joined = (title + "\n" + "\n".join(lines)).lower()
+    return any(k in joined for k in _AI_KEYS) and any(k in joined for k in _FATIGUE_KEYS)
+
 # 避头尾：行首不出现的收尾标点，行尾不出现的起始标点。
 NO_HEAD = set("，。、；：？！）》」』”’％%…—·,.;:?!)]}")
 NO_TAIL = set("（《「『“‘([{")
@@ -386,6 +403,83 @@ def _motif_leaf(p):
 MOTIFS = (_motif_sun, _motif_blocks, _motif_arch, _motif_rings, _motif_waves, _motif_leaf)
 
 
+def _motif_stack_calm(p):
+    """纸页态 1（抛问起点）：单页微斜纸张 + 克制红橙角标，留出大面积呼吸。"""
+    c, w, h = p.colors, p.w, p.h
+    p.card(_rgba(c["tint"]))
+    p.rect(w * 0.14, h * 0.16, w * 0.84, h * 0.84, _rgba(c["second"], 68), angle=-4.5)
+    p.rect(w * 0.18, h * 0.13, w * 0.86, h * 0.82, _rgba(c["paper"]), angle=-1.8)
+    # 顶部细折角强调矛盾萌芽，不喧宾夺主
+    p.poly([(w * 0.72, h * 0.12), (w * 0.86, h * 0.12), (w * 0.86, h * 0.25)], _rgba(c["accent"]))
+    for k in range(5):
+        y = h * (0.29 + 0.095 * k)
+        right = w * (0.74 if k < 4 else 0.52)
+        p.stroke([(w * 0.27, y), (right, y)], _rgba(c["ink"], 170 if k == 0 else 95), 7 if k == 0 else 5)
+    p.rect(w * 0.27, h * 0.72, w * 0.44, h * 0.75, _rgba(c["second"]), shadow=False)
+
+
+def _motif_stack_pile(p):
+    """纸页态 2（返工过载）：五层错落叠压稿纸 + 递增红橙折签，表达第二/三稿堆积压迫。"""
+    c, w, h = p.colors, p.w, p.h
+    p.card(_rgba(c["tint"]))
+    p.rect(w * 0.08, h * 0.78, w * 0.92, h * 0.90, _rgba(c["ink"], 215), angle=-1.5)
+    sheets = (
+        (0.10, 0.26, 0.68, 0.80, -9.0, c["second"], 135),
+        (0.24, 0.22, 0.84, 0.77, 6.5, c["paper"], 235),
+        (0.14, 0.17, 0.74, 0.72, -4.5, c["tint"], 248),
+        (0.28, 0.13, 0.88, 0.68, 4.0, c["paper"], 255),
+        (0.18, 0.10, 0.78, 0.65, -1.5, c["paper"], 255),
+    )
+    for idx, (x0, y0, x1, y1, ang, col, alpha) in enumerate(sheets):
+        p.rect(w * x0, h * y0, w * x1, h * y1, _rgba(col, alpha), angle=ang)
+        if idx >= 1:
+            tx = w * (x1 - 0.11)
+            ty = h * (y0 + 0.01)
+            p.rect(tx, ty, tx + w * 0.11, ty + h * 0.06, _rgba(c["accent"], 190 + 15 * idx), angle=ang, shadow=False)
+    for k in range(6):
+        y = h * (0.20 + 0.068 * k)
+        p.stroke([(w * 0.25, y), (w * (0.71 - 0.03 * (k % 2)), y)], _rgba(c["ink"], 185), 5)
+
+
+def _motif_split_rhythm(p):
+    """纸页态 3（快与碎对照）：左一整块灰绿长稳节奏 vs 右密集红橙碎片切块，零假数字。"""
+    c, w, h = p.colors, p.w, p.h
+    p.card(_rgba(c["tint"]))
+    mid = w * 0.46
+    # 左侧：完整连续块（单次节奏）
+    p.rect(w * 0.09, h * 0.14, w * 0.39, h * 0.84, _rgba(c["second"]), angle=0)
+    p.rect(w * 0.13, h * 0.22, w * 0.35, h * 0.26, _rgba(c["paper"], 210), shadow=False)
+    p.rect(w * 0.13, h * 0.74, w * 0.28, h * 0.77, _rgba(c["paper"], 160), shadow=False)
+    # 中轴细分隔线
+    p.stroke([(mid, h * 0.10), (mid, h * 0.90)], _rgba(c["ink"], 110), 4, jitter=0.4)
+    # 右侧：被切碎的多段高频条块（全天切换过载）
+    n = 9
+    top, bot = h * 0.13, h * 0.86
+    step = (bot - top) / n
+    for k in range(n):
+        y0 = top + k * step + 4
+        y1 = top + (k + 1) * step - 8
+        shift = (k % 3 - 1) * w * 0.025
+        col = c["accent"] if k % 2 == 0 else c["ink"]
+        p.rect(w * 0.54 + shift, y0, w * 0.89 + shift * 0.5, y1, _rgba(col, 235 if k % 2 == 0 else 205), shadow=False)
+
+
+def _motif_margin_breath(p):
+    """纸页态 4（反例与边界）：抽离红橙压迫，留出灰绿边界线与开阔空白。"""
+    c, w, h = p.colors, p.w, p.h
+    p.card(_rgba(c["tint"]))
+    p.rect(w * 0.12, h * 0.12, w * 0.88, h * 0.88, _rgba(c["paper"]), angle=0)
+    p.rect(w * 0.22, h * 0.12, w * 0.25, h * 0.88, _rgba(c["accent"]), shadow=False)
+    p.circle(w * 0.58, h * 0.44, min(w, h) * 0.16, _rgba(c["second"], 135), shadow=False)
+    p.circle(w * 0.58, h * 0.44, min(w, h) * 0.09, _rgba(c["accent"]), shadow=False)
+    for k in range(3):
+        y = h * (0.68 + 0.065 * k)
+        p.stroke([(w * 0.34, y), (w * (0.76 - 0.10 * k), y)], _rgba(c["ink"], 130), 5)
+
+
+AI_FATIGUE_MOTIFS = (_motif_stack_calm, _motif_stack_pile, _motif_split_rhythm, _motif_margin_breath)
+
+
 class _Type:
     """标题与正文排版。文字只用用户给的标题和该条文案。"""
 
@@ -399,9 +493,20 @@ class _Type:
     def rule(self, x, y, length, color, width=8):
         self.d.rectangle([x, y, x + length, y + width], fill=color)
 
-    def frame(self, inset=56):
-        self.d.rectangle([inset, inset, W - inset, H - inset], outline=_rgba(self.colors["ink"], 70),
+    def frame(self, inset=56, bottom=None):
+        y1 = H - inset if bottom is None else bottom
+        self.d.rectangle([inset, inset, W - inset, y1], outline=_rgba(self.colors["ink"], 70),
                          width=2)
+
+    def eyebrow_title(self, x, y, width, size=26):
+        """后续镜头的低对比眉标：保留主题识别而不喧宾夺主。"""
+        font = _font("title", size)
+        rows = _wrap(self.title, font, width, 2)
+        col = _mix(self.colors["ink"], self.colors["paper"], 0.46)
+        line_h = int(size * 1.25)
+        for i, (row, _, _) in enumerate(rows[:2]):
+            self._text(row, x, y + i * line_h, font, 2, col)
+        return y + min(len(rows), 2) * line_h
 
     def dots(self, x, y, align="left"):
         """进度圆点：只用位置表示第几张，不写任何数字。"""
@@ -449,7 +554,9 @@ class _Type:
             font = _font("body", size)
             rows = _wrap(self.body_text, font, bw)
             line_h = int(size * 1.46)
-            if line_h * len(rows) <= bh or size <= min_size:
+            orphan = (getattr(self, 'balance', False) and len(rows)>1
+                      and len(rows[-1][0].strip('，。？！、 '))<3)
+            if (line_h * len(rows) <= bh and not orphan) or size <= min_size:
                 break
             size -= 4
         top = y0 + max(0, (bh - line_h * len(rows)) // 2)
@@ -545,7 +652,78 @@ LAYOUTS = (_layout_column, _layout_corner, _layout_vertical, _layout_bleed, _lay
            _layout_center)
 
 
-def _frame(title, line, index, total):
+def _ai_beat_index(index, total):
+    if index == 0:
+        return 0
+    if total >= 3 and index == total - 1:
+        return 3
+    return 1 if index % 2 == 1 else 2
+
+
+def _layout_ai_open(paper, t, colors, rng, motif):
+    """开场第 1 镜：大号主标题 + 右侧纸页起点 + 底部 220px 单行字幕安全区。"""
+    _mount(paper, motif, (980, 118, 1810, 816), colors, rng)
+    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
+    t.dots(MARGIN, 92)
+    t.rule(MARGIN, 134, 128, colors["accent"])
+    ty = t.title_h(MARGIN, 168, 66, 800)
+    t.body((MARGIN, max(350, ty + 28), 910, 812), max_size=92, min_size=36)
+
+
+def _layout_ai_right_plate(paper, t, colors, rng, motif):
+    """中段右图左文：低对比眉标释放主舞台，严守底部字幕安全区。"""
+    _mount(paper, motif, (1010, 126, 1810, 816), colors, rng)
+    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
+    t.eyebrow_title(MARGIN, 82, 820, size=26)
+    t.dots(1810 - 30 * (t.total - 1), 94)
+    t.rule(MARGIN, 148, 96, colors["accent"])
+    t.body((MARGIN, 196, 940, 812), max_size=94, min_size=36)
+
+
+def _layout_ai_left_plate(paper, t, colors, rng, motif):
+    """中段左图右文：交替版式形成镜间呼吸与节奏变化，严守底部字幕安全区。"""
+    _mount(paper, motif, (MARGIN, 126, 910, 816), colors, rng)
+    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
+    t.eyebrow_title(976, 82, 620, size=26)
+    t.dots(1810 - 30 * (t.total - 1), 94)
+    t.rule(976, 148, 96, colors["accent"])
+    t.body((976, 196, 1810, 812), max_size=94, min_size=36)
+
+
+def _layout_ai_breath(paper, t, colors, rng, motif):
+    """收尾/反例镜：灰绿留白母题 + 舒展文字，严守底部字幕安全区。"""
+    _mount(paper, motif, (MARGIN, 126, 840, 816), colors, rng)
+    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
+    t.eyebrow_title(916, 82, 660, size=26)
+    t.dots(1810 - 30 * (t.total - 1), 94)
+    t.rule(916, 148, 110, colors["accent"])
+    t.body((916, 196, 1810, 812), max_size=92, min_size=36)
+
+
+def _frame_ai_fatigue(title, line, index, total):
+    seed = zlib.crc32(f"ai-fatigue\x1f{title}\x1f{line}\x1f{index}".encode("utf-8"))
+    rng = random.Random(seed)
+    beat = _ai_beat_index(index, total)
+    colors = _colors(AI_FATIGUE_TONES[beat])
+    paper = _paper(colors, rng)
+    typo = _Type(paper, title, line, colors, index, total)
+    typo.balance = True
+    motif = AI_FATIGUE_MOTIFS[beat]
+    if beat == 0:
+        _layout_ai_open(paper, typo, colors, rng, motif)
+    elif beat == 3:
+        _layout_ai_breath(paper, typo, colors, rng, motif)
+    elif index % 2 == 1:
+        _layout_ai_right_plate(paper, typo, colors, rng, motif)
+    else:
+        _layout_ai_left_plate(paper, typo, colors, rng, motif)
+    _grain(paper, rng, 10, 8)
+    return paper
+
+
+def _frame(title, line, index, total, ai_fatigue=False):
+    if ai_fatigue:
+        return _frame_ai_fatigue(title, line, index, total)
     seed = zlib.crc32(f"{title}\x1f{line}\x1f{index}".encode("utf-8"))
     rng = random.Random(seed)
     colors = _colors(TONES[index % len(TONES)])
@@ -573,10 +751,12 @@ def draw(dest: Path, title: str, lines: list[str]) -> list[Path]:
     if any(dest.iterdir()):
         raise ValueError("dest 必须是空目录")
     title = title.strip()
+    clean_lines = [line.strip() for line in lines]
+    ai_fatigue = _is_ai_fatigue(title, clean_lines)
     paths = []
-    for index, line in enumerate(lines):
+    for index, line in enumerate(clean_lines):
         path = dest / f"idea-{index + 1:02d}.jpg"
-        _frame(title, line.strip(), index, len(lines)).save(
+        _frame(title, line, index, len(clean_lines), ai_fatigue=ai_fatigue).save(
             path, "JPEG", quality=92, subsampling=0, optimize=True)
         paths.append(path)
     return paths
