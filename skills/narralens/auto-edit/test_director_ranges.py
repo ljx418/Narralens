@@ -142,6 +142,40 @@ class Spans(unittest.TestCase):
         self.say('把第2镜替换为20到26秒',anchor={'id':'b-0'})
         self.assertEqual(self.spans(),[('a-0',40.0,46.0,True),('b-0',20.0,26.0,True)])
 
+    def test_keep_sound_is_not_a_mute_or_a_grant(self):
+        self.say('只用1到3秒、6到9秒',anchor={'id':'b-0'})
+        before=copy.deepcopy(self.d)
+        self.preview('第一镜保留原声')
+        self.assertEqual(before,self.d)
+        self.say('第一镜静音')
+        self.say('第一镜保留原声，第二镜缩短一秒')
+        self.assertEqual(self.spans(),[('b-0',1,3,False),('b-0',6,8,False)])
+        dr.change(self.d,'undo')
+        self.assertEqual(self.spans(),[('b-0',1,3,True),('b-0',6,9,False)])
+        for cmd in ['第一镜不要恢复原声','第二镜别去掉原声','第一镜先不保留原声']:
+            self.preview(cmd)
+            self.assertNotIn('pending',self.d)
+        self.say('追加1到3秒',anchor={'id':'a-0'})
+        for cmd in ['第三镜恢复原声','第一镜缩短一秒，第三镜保留原声']:
+            with self.assertRaisesRegex(ValueError,'sound protected'):self.preview(cmd)
+            self.assertNotIn('pending',self.d)
+        self.assertEqual(self.d['plan'][0]['end'],3)
+        self.assertTrue(self.d['plan'][2]['mute'])
+
+    def test_keep_sound_after_note_and_freeze_pending(self):
+        self.say('只用1到3秒',anchor={'id':'b-0'})
+        self.preview('第一镜静音')
+        before=copy.deepcopy(self.d['pending'])
+        for text in ['第二版可以，但别动声音，先别导出','暂时不要导出；不要调整音频','这版挺好，原声不变']:
+            self.preview(text)
+            self.assertEqual(self.d['dialog'][-1]['user'],text)
+        self.assertEqual(self.d['pending'],before)
+        self.assertFalse(self.d['plan'][0]['mute'])
+        self.assertNotIn('versions',self.d)
+        dr.confirm(self.p,self.d,before,'discard')
+        (self.p/'notes.json').write_text('{"notes":[{"media":"b-0","decision":"silent"}]}')
+        with self.assertRaisesRegex(ValueError,'sound protected'):self.preview('第一镜保留原声')
+
     def test_silent_decision_forces_mute(self):
         import folder_cut as fc
         fc.write(self.p/'notes.json',dict(notes=[dict(media='b-0',decision='silent')]))

@@ -455,6 +455,18 @@ def propose(p,d,x):
         result=chat(p,d,x)
         d.pop('pending',None)
         return result
+    clauses=[part.strip() for part in re.split(r'[，,；;。]|(?:而且|但是|并且)',text) if part.strip()]
+    freeze_sound=r'(?:但)?(?:(?:先)?(?:别|不要|不用)(?:改动|动|改|调整)(?:声音|音频|原声)|(?:保持)?(?:声音|音频|原声)不变)'
+    defer_export=r'(?:先|暂时)?(?:别|不要|不用|暂不|不)导出'
+    preference=r'(?:第[一二三四五六七八九0-9]+版|这版)(?:可以|不错|行|挺好)'
+    if (any(re.fullmatch(freeze_sound,c) for c in clauses)
+            and all(re.fullmatch(freeze_sound,c) or re.fullmatch(defer_export,c)
+                    or re.fullmatch(preference,c) for c in clauses)):
+        # Approval of a direction does not accept a pending edit or grant any use.
+        reply='已保留当前声音，未采用改动，也未导出。'
+        if d.get('pending'):reply+='现有提案仍待确认，请核对原声差异。'
+        d.setdefault('dialog',[]).append(dict(user=text,answer=reply,refs=[],engine='local-command'))
+        return dict(message=reply)
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
     import recipe_session
@@ -632,13 +644,13 @@ def propose(p,d,x):
             raise ValueError('ambiguous')
     chunks=[s.strip() for s in re.split(r'(?:然后|接着|[，,；、]|再把)',text) if s.strip()]
     multi=(d['mode']!='knowledge' and 1<len(chunks)<=8 and
-           all(re.search('静音|恢复原声|剪短|缩短|作为开头|换序|去掉原声|排除',s) for s in chunks)
+           all(re.search('静音|恢复原声|保留原声|剪短|缩短|作为开头|换序|去掉原声|排除',s) for s in chunks)
            and not re.search('不要|别|[?？]|是不是|不确定',text))
     if len(chunks)>1 and not multi and re.fullmatch('(?:这段|当前|刚才那段)?(?:去掉原声|静音)',chunks[0]) and not any(
             re.search('剪|静音|原声|排除|取消|不|别|[?？]|换序|保留|去掉',part) for part in chunks[1:]):
         chunks=[text]  # command followed by a local memory; preserve full utterance
     if d['mode']!='knowledge' and len(chunks)>1 and not multi and any(
-            re.search('静音|恢复原声|剪短|缩短|换序|排除',part) for part in chunks):
+            re.search('静音|恢复原声|保留原声|剪短|缩短|换序|排除',part) for part in chunks):
         raise ValueError('ambiguous')
     if multi:
         for s in chunks:
@@ -827,6 +839,11 @@ def chat(p,d,x):
     if text.startswith(('记下','记录','补充构思')):
         d['brief']=(d.get('brief','')+'\n'+text).strip()
         return dict(message='已记录到作品构思')
+    if d['mode']!='knowledge' and '原声' in text:
+        if re.search('(?:别|不要|不用|不必|暂不|先不)(?:再)?(?:去掉|恢复|保留|删除)原声',text):
+            return dict(message='已保持原有声音设置，未修改分镜')
+        if ('恢复原声' in text or '保留原声' in text) and re.search('静音|去掉原声|删除|排除|剪短|缩短|换序|开头',text):
+            raise ValueError('ambiguous')
     op=re.search('不要用|排除|删除|去掉原声|静音|保留|开头|试剪|只用|缩短|剪短|换序|恢复原声|加到|加入|留用',text)
     answer=None
     provenance={}
@@ -857,7 +874,13 @@ def chat(p,d,x):
                         delta=float(amount[1]) if amount else 1
                         fc.require(delta>0 and r['end']-delta>=r['start']+.3,'range')
                         r['end']=round(r['end']-delta,3)
-                    else:r['mute']='恢复原声' not in text or by[r['id']]['mute']
+                    elif '保留原声' in text or '恢复原声' in text:
+                        fc.require(not by[r['id']]['mute'] and r['id'] not in silent,'sound protected')
+                        r['mute']=False
+                    elif '静音' in text or '去掉原声' in text:
+                        r['mute']=True
+                    else:
+                        raise ValueError('ambiguous')
         elif '开头' in text:plan=selected+rest
         elif '加入' in text or '加到' in text:plan=rest+selected
         else:plan=selected or old
