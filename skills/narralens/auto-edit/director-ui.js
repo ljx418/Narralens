@@ -189,11 +189,11 @@ body.director-open{padding-right:340px}
     } catch {}
     return 'req_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
   };
-  const METRIC_LABELS = { ocr: '本机文字置信度', motion: '画面变化', brightness_change: '亮度变化' };
+  const METRIC_LABELS = { presence: '连续命中帧数', ocr: '本机文字置信度', motion: '画面变化', brightness_change: '亮度变化' };
   const metricLabel = (metric, value) => {
     const name = METRIC_LABELS[metric] || '画面变化信号';
     if (value !== undefined && value !== null && value !== '' && Number.isFinite(+value)) {
-      return `${name} ${(+value).toFixed(2)}`;
+      return `${name} ${metric === 'presence' ? +value : (+value).toFixed(2)}`;
     }
     return name;
   };
@@ -314,7 +314,7 @@ body.director-open{padding-right:340px}
   const disambigBox = el('div', 'nl-disambig nl-hide');
 
   const sugRow = el('div', 'nl-sug');
-  ['找画面变化', '找画面文字', '试剪', '作为开头', '去掉原声', '剪短一秒'].forEach((s) => {
+  ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒'].forEach((s) => {
     const c = el('button', 'nl-chip-s', s);
     c.type = 'button';
     c.addEventListener('click', () => {
@@ -434,7 +434,9 @@ body.director-open{padding-right:340px}
     wrap.appendChild(el(
       'div',
       readOnly ? 'nl-rcard-k' : 'nl-obs-note',
-      words ? (readOnly ? '本机文字候选 · 只读不跳转' : '连续采样的文字候选 · 点击回看核实') : readOnly
+      obsList.every(o => o?.metric === 'presence')
+        ? (readOnly ? '正脸候选 · 只读不跳转' : '正脸候选 · 点击回看，不能据此判断情绪或授权')
+        : words ? (readOnly ? '本机文字候选 · 只读不跳转' : '连续采样的文字候选 · 点击回看核实') : readOnly
         ? `本轮画面变化估算 (${obsList.length} 处 · 只读不跳转，非人物动作判断)`
         : '估算画面变化（非人物动作判断，点击回看核实）'
     ));
@@ -1807,7 +1809,7 @@ body.director-open{padding-right:340px}
       : '输入本机指令，点 @ 选素材后可说「只用2到7秒、12到18秒」…';
     const sugLabels = idea
       ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾', project.plan?.some(s => s.speech) ? '去掉本机旁白' : '加入本机旁白']
-      : ['找画面变化', '找画面文字', '试剪', '作为开头', '去掉原声', '剪短一秒'];
+      : ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒'];
     [...sugRow.children].forEach((c, i) => {
       const txt = sugLabels[i];
       c.classList.toggle('nl-hide', !txt);

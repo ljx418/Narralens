@@ -202,6 +202,9 @@ class ObservationUiTest(unittest.TestCase):
             page.locator("#nl-dir .nl-chip-s", has_text="找画面文字").click()
             self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找画面文字")
             page.fill("#nl-dir .nl-ta","")
+            page.locator("#nl-dir .nl-chip-s", has_text="找人物入镜").click()
+            self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找人物入镜")
+            page.fill("#nl-dir .nl-ta","")
             chip.click()
             self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找画面变化")
 

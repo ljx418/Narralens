@@ -150,6 +150,28 @@ class Studio(unittest.TestCase):
             worker.join(10)
         self.assertTrue(box['res']['project']['pending']['token'])
 
+    def test_supervisor_holds_writer(self):
+        import subprocess
+        key,p=self.managed()
+        self.seed(p)
+        children=[]
+        def supervise(folder,doc,x):
+            studio.fc.write(folder/'render-status.json',dict(state='running'))
+            self.assertEqual(x['_writer'].name,str(p/'write.lock'))
+            children.append(subprocess.Popen(['sleep','10'],pass_fds=(x['_writer'].fileno(),)))
+            raise ValueError('interrupted')
+        with patch.object(studio.director,'produce',side_effect=supervise):
+            with self.assertRaisesRegex(ValueError,'interrupted'):
+                studio.desk('render',dict(id=key,revision='one',_writer='untrusted'))
+        try:
+            self.assertEqual(studio.director.status(p)['state'],'running')
+            with self.assertRaisesRegex(ValueError,'busy'):
+                studio.desk('undo',dict(id=key))
+        finally:
+            children[0].terminate()
+            children[0].wait()
+        self.assertEqual(studio.director.status(p)['state'],'interrupted')
+
     def test_snapshot_failure_is_not_silently_dropped(self):
         key,p=self.managed()
         self.seed(p)

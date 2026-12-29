@@ -492,7 +492,7 @@ def stage(p,d,work,x,result):
     return result
 
 
-def observe(p,d,ref,anchor,*,words=False):
+def observe(p,d,ref,anchor,*,words=False,presence=False):
     """Resolve the registered media, never accept a path or client measurements."""
     import perception_local
     import progressive
@@ -514,18 +514,28 @@ def observe(p,d,ref,anchor,*,words=False):
     b=min(b,a+30)
     fc.require(b-a>=.5,'range')
     try:
-        if words:
+        if presence:
+            import screen_presence
+            timeline=screen_presence.sample(path,a,b)
+        elif words:
             import screen_words
             timeline=screen_words.sample(path,a,b)
         else:
             result=perception_local.analyse(path,start=a,seconds=b-a,every=.25,budget=120)
     except ValueError as exc:
-        if str(exc)=='ocr unavailable':raise
+        if str(exc) in ('ocr unavailable','presence unavailable'):raise
         raise ValueError('sample failed') from None
     except (OSError,sp.SubprocessError):
         raise ValueError('sample failed') from None
     roots(w,grant)
     fc.require(progressive.stamp(path)==row['stamp'] and item['ref'] not in decisions(p)[0],'changed source')
+    if presence:
+        fc.require(len(timeline)>=2,'sample failed')
+        events=[dict(id=item['id'],sourceEpoch=w.name,start=max(a,t-.5),end=min(b,last+.5),
+                     label='正脸入镜候选',metric='presence',at=t,value=n)
+                for t,last,n in screen_presence.spans(timeline)]
+        return events,(f'本机抽查 {len(timeline)} 帧，找到 {len(events)} 段连续出现的正脸候选。'
+                       '不识别身份、动作或情绪。可能误检或漏掉侧脸，请回看核实。')
     if words:
         fc.require(len(timeline)>=2,'sample failed')
         events=[dict(id=item['id'],sourceEpoch=w.name,start=max(a,t-.5),end=min(b,t+1.5),
@@ -609,10 +619,11 @@ def chat(p,d,x):
         picks.append(r)
     selected=[r for r in picks if 'start' in r]
     words=text in ('找画面文字','识别画面文字','读画面上的字')
-    if (words or text in ('找画面变化','看看画面变化','找变化点')) and d['mode']!='knowledge':
+    presence=text in ('找人物入镜','找正脸','找正脸入镜')
+    if (presence or words or text in ('找画面变化','看看画面变化','找变化点')) and d['mode']!='knowledge':
         fc.require(len(selected)==len(picks)==1,'select source')
         fc.require(selected[0]['id'].split('-')[0] not in blocked,'excluded')
-        events,answer=observe(p,d,selected[0],anchor,words=words)
+        events,answer=observe(p,d,selected[0],anchor,words=words,presence=presence)
         d.setdefault('dialog',[]).append(dict(user=text,answer=answer,observations=events,
             refs=[{k:selected[0][k] for k in ('id','start','end')}],engine='local-observation'))
         return dict(message='本机画面观察，未改变剪辑')
@@ -784,7 +795,11 @@ def export(p,d,x):
         fc.require(key not in CANCELLING,'interrupted')
         while True:
             fc.require(key not in CANCELLING,'interrupted')
-            proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True)
+            # The resource supervisor can outlive the UI server. Retain the same
+            # flock until it exits so reopening cannot start a second export.
+            writer=x.get('_writer')
+            proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True,
+                          pass_fds=(writer.fileno(),) if writer is not None else ())
             ACTIVE[key]=proc
             if key in CANCELLING:cancel(key)
             try:code=proc.wait()
