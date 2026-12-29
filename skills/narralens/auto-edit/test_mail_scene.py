@@ -183,7 +183,14 @@ class MailSceneTests(unittest.TestCase):
 
                 self.assertEqual(meta["idx"], idx)
                 self.assertEqual(meta["state"], EXPECTED_9_STATES[idx])
-                self.assertEqual(meta["winBox"], [668, 132, 1156, 690], "composer frame must stay locked")
+                if meta["state"] in ("three_drafts_editor", "question_reason", "clean_date_sent"):
+                    self.assertNotEqual(
+                        meta["winBox"],
+                        [668, 132, 1156, 690],
+                        f"upgraded shot {idx} ({meta['state']}) should break out of locked 35:65 framing",
+                    )
+                else:
+                    self.assertEqual(meta["winBox"], [668, 132, 1156, 690], "untouched composer frame must stay locked")
                 self.assertEqual(meta["copyTexts"], REAL_9_LINES[idx])
                 self.assertLessEqual(meta["maxBottom"], 852, f"shot {idx} bled into subtitle zone")
 
@@ -342,6 +349,63 @@ class MailSceneTests(unittest.TestCase):
             self.assertTrue(ok["same"])
             self.assertEqual(ok["width"], 1920)
             self.assertAlmostEqual(ok["duration"], sum(REAL_9_DURATIONS), places=4)
+        finally:
+            page.close()
+
+    def test_upgraded_shots_3_7_9_multibeat_motion_and_safe_zone(self):
+        page = _load_scene_page(self._browser)
+        try:
+            page.evaluate(
+                "([lines, durs]) => { window.__s = window.mountMailScene(document.getElementById('stage'), lines, durs); }",
+                [REAL_9_LINES, REAL_9_DURATIONS],
+            )
+            starts = []
+            acc = 0.0
+            for d in REAL_9_DURATIONS:
+                starts.append(acc)
+                acc += d
+
+            expected_framings = {
+                2: ("three_drafts_editor", "wide_desk"),
+                6: ("question_reason", "closeup_reason"),
+                8: ("clean_date_sent", "focused_send"),
+            }
+            for idx, (state, framing) in expected_framings.items():
+                dur = REAL_9_DURATIONS[idx]
+                imgs = []
+                for u in (0.12, 0.48, 0.84):
+                    t = starts[idx] + dur * u
+                    meta = page.evaluate(
+                        """t => {
+                            window.__s.seek(t);
+                            const svg = document.querySelector('#stage svg');
+                            const fEl = svg.querySelector('[data-framing]');
+                            const nodes = svg.querySelectorAll('[data-layer="copy"] *, [data-layer="workspace"] *');
+                            let maxBottom = 0;
+                            for (const el of nodes) {
+                                const r = el.getBoundingClientRect();
+                                if (r.width > 0 && r.height > 0 && r.bottom > maxBottom) maxBottom = r.bottom;
+                            }
+                            return {
+                                state: svg.getAttribute('data-shot-state'),
+                                framing: fEl ? fEl.getAttribute('data-framing') : '',
+                                maxBottom: Math.round(maxBottom),
+                            };
+                        }""",
+                        t,
+                    )
+                    self.assertEqual(meta["state"], state)
+                    self.assertEqual(meta["framing"], framing)
+                    self.assertLessEqual(meta["maxBottom"], 852, f"shot {idx+1} u={u} bled into subtitle zone")
+
+                    img = Image.open(BytesIO(page.screenshot(type="png")))
+                    safe_strip = img.crop((0, 860, 1920, 1080)).convert("RGB")
+                    self.assertLess(max(ImageStat.Stat(safe_strip).stddev), 2.0)
+                    imgs.append(img)
+
+                # Continuous multi-beat progress: both early->mid AND mid->late must visibly advance
+                self.assertGreater(_mean_diff(imgs[0], imgs[1]), 0.15, f"shot {idx+1} flat between u=0.12 and u=0.48")
+                self.assertGreater(_mean_diff(imgs[1], imgs[2]), 0.15, f"shot {idx+1} flat between u=0.48 and u=0.84")
         finally:
             page.close()
 

@@ -491,7 +491,7 @@ def stage(p,d,work,x,result):
     return result
 
 
-def observe(p,d,ref,anchor):
+def observe(p,d,ref,anchor,*,words=False):
     """Resolve the registered media, never accept a path or client measurements."""
     import perception_local
     import progressive
@@ -513,11 +513,25 @@ def observe(p,d,ref,anchor):
     b=min(b,a+30)
     fc.require(b-a>=.5,'range')
     try:
-        result=perception_local.analyse(path,start=a,seconds=b-a,every=.25,budget=120)
-    except (ValueError,OSError,sp.SubprocessError):
+        if words:
+            import screen_words
+            timeline=screen_words.sample(path,a,b)
+        else:
+            result=perception_local.analyse(path,start=a,seconds=b-a,every=.25,budget=120)
+    except ValueError as exc:
+        if str(exc)=='ocr unavailable':raise
+        raise ValueError('sample failed') from None
+    except (OSError,sp.SubprocessError):
         raise ValueError('sample failed') from None
     roots(w,grant)
     fc.require(progressive.stamp(path)==row['stamp'] and item['ref'] not in decisions(p)[0],'changed source')
+    if words:
+        fc.require(len(timeline)>=2,'sample failed')
+        events=[dict(id=item['id'],sourceEpoch=w.name,start=max(a,t-.5),end=min(b,t+1.5),
+                     label='画面文字候选「'+label+'」',metric='ocr',at=t,value=score)
+                for t,label,score in screen_words.changes(timeline)]
+        return events,(f'本机抽查 {len(timeline)} 帧，找到 {len(events)} 处连续两次出现的文字。'
+                       '请点回原片核实，短暂出现的字可能漏掉。')
     candidates=[]
     for action in result['actions']:
         t=action['t']
@@ -553,7 +567,7 @@ def scoped_evidence(d,picks,blocked):
         times={}
         for turn in reversed(d.get('dialog',[])):
             for ev in turn.get('observations',[]):
-                if (not ev.get('invalid') and ev.get('sourceEpoch')==d.get('source') and d.get('source')
+                if (ev.get('metric')!='ocr' and not ev.get('invalid') and ev.get('sourceEpoch')==d.get('source') and d.get('source')
                     and ev.get('id')==item['id'] and start<=ev['at']<end):
                     times[ev['at']]=ev['label']
             if times:break
@@ -593,10 +607,11 @@ def chat(p,d,x):
             r.update(start=a,end=b)
         picks.append(r)
     selected=[r for r in picks if 'start' in r]
-    if text in ('找画面变化','看看画面变化','找变化点') and d['mode']!='knowledge':
+    words=text in ('找画面文字','识别画面文字','读画面上的字')
+    if (words or text in ('找画面变化','看看画面变化','找变化点')) and d['mode']!='knowledge':
         fc.require(len(selected)==len(picks)==1,'select source')
         fc.require(selected[0]['id'].split('-')[0] not in blocked,'excluded')
-        events,answer=observe(p,d,selected[0],anchor)
+        events,answer=observe(p,d,selected[0],anchor,words=words)
         d.setdefault('dialog',[]).append(dict(user=text,answer=answer,observations=events,
             refs=[{k:selected[0][k] for k in ('id','start','end')}],engine='local-observation'))
         return dict(message='本机画面观察，未改变剪辑')

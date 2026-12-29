@@ -1,5 +1,6 @@
 """作品私有配方命令层的脱敏测试。只用合成决定，不读真实作品，不跑模型，不联网。"""
 import copy
+import json
 import unittest
 
 import director_recipes as dr
@@ -342,6 +343,70 @@ class RequiredFields(unittest.TestCase):
             self.assertEqual(result['recipes'], snapshot, text)
         self.assertIn('未显示', dr.apply_command(source, '查询 r1')['message'])
         self.assertEqual(source, snapshot)
+
+
+
+
+class Reopen(unittest.TestCase):
+    """序列化重开：编号与台账必须保真；旧项目缺序号时也不得重发编号。"""
+
+    def roundtrip(self, state):
+        # 与 screen_media.write 相同的参数：真实作品写盘就是这条路径。
+        return json.loads(json.dumps(state, ensure_ascii=False, allow_nan=False))
+
+    def test_numbers_survive_a_json_roundtrip(self):
+        first = dr.apply_command(state(), '提炼成配方')['recipes']
+        installed = dr.apply_command(first, '确认安装 c1')['recipes']
+        reopened = self.roundtrip(installed)
+        self.assertEqual(reopened['candidate_seq'], 1)
+        self.assertEqual(sorted(reopened['recipes']), ['r1'])
+        self.assertEqual(reopened['candidates'], {})
+        reopened['decisions'] = [decision(2, version='2.0', purpose='另一用途')]
+        again = dr.apply_command(reopened, '提炼成配方')['recipes']
+        self.assertEqual(sorted(again['candidates']), ['c2'])
+        self.assertIn('没有这个候选', dr.apply_command(again, '确认安装 c1')['message'])
+
+    def test_legacy_book_without_seq_does_not_reissue(self):
+        legacy = dict(scope='work', decisions=[decision(9, version='3.0', purpose='旧项目新决定')],
+                      candidates={},
+                      history={'r1': [dict(id='r1', source='s', version='1', purpose='p',
+                                          status='active', **{'from': 'c2'})]},
+                      recipes={'r1': dict(id='r1', source='s', version='1', purpose='p',
+                                          status='active', **{'from': 'c3'})})
+        result = dr.apply_command(self.roundtrip(legacy), '提炼成配方')['recipes']
+        self.assertEqual(sorted(result['candidates']), ['c4'])
+        self.assertEqual(result['candidate_seq'], 4)
+
+    def test_retired_recipe_id_is_not_reused(self):
+        source = state(candidates={'c1': dr._record_from_decision(decision(1), 'c1')[0]},
+                       recipes={}, history={'r2': [dict(id='r2', source='s', version='1', purpose='p',
+                                                        status='active')]})
+        installed = dr.apply_command(source, '确认安装 c1')['recipes']
+        self.assertEqual(sorted(installed['recipes']), ['r3'])
+        self.assertEqual(installed['history']['r3'], [])
+        self.assertEqual(len(installed['history']['r2']), 1)
+
+    def test_book_stays_json_safe(self):
+        odd = decision(1, duration_frames=float('nan'), layers=float('inf'))
+        odd[7] = '非文本键'
+        result = dr.apply_command(state(decisions=[odd]), '提炼成配方')
+        self.assertEqual(sorted(result['recipes']['candidates']), ['c1'])
+        for key in ('duration_frames', 'layers', '7'):
+            self.assertNotIn(key, result['recipes']['candidates']['c1'])
+        self.assertIn('已去掉字段', result['message'])
+        # 会话层写盘前去掉决定；剩下的台账必须能被真实写盘参数序列化。
+        book = dict(result['recipes'])
+        book.pop('decisions', None)
+        json.dumps(book, ensure_ascii=False, allow_nan=False)
+
+    def test_used_candidate_number_reads_every_source(self):
+        self.assertEqual(dr.used_candidate_number({}), 0)
+        self.assertEqual(dr.used_candidate_number('nope'), 0)
+        self.assertEqual(dr.used_candidate_number(dict(candidate_seq=5)), 5)
+        self.assertEqual(dr.used_candidate_number(dict(candidate_seq='5')), 0)
+        self.assertEqual(dr.used_candidate_number(dict(candidates={'c7': {}})), 7)
+        self.assertEqual(dr.used_candidate_number(dict(recipes={'r1': {'from': 'c9'}})), 9)
+        self.assertEqual(dr.used_candidate_number(dict(history={'r1': [{'from': 'c11'}]})), 11)
 
 
 if __name__ == '__main__':

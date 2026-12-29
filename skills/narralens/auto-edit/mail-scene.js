@@ -2032,6 +2032,576 @@
   }
 
   /**
+   * Shared top editorial hairline + progress dots (used by wide/closeup hero shots too).
+   */
+  function renderTopChromeDots(copyGroup, idx, total, accent) {
+    copyGroup.appendChild(
+      svgEl('line', {
+        x1: 96,
+        y1: 86,
+        x2: 1824,
+        y2: 86,
+        stroke: PALETTE.hairline,
+        'stroke-width': 1.5,
+      })
+    );
+    const dotCount = Math.min(total, 16);
+    const activeDot = total <= 16 ? idx : Math.floor((idx / Math.max(1, total - 1)) * (dotCount - 1));
+    for (let i = 0; i < dotCount; i++) {
+      copyGroup.appendChild(
+        svgEl('circle', {
+          cx: 104 + i * 22,
+          cy: 62,
+          r: i === activeDot ? 6 : 4.5,
+          fill: i === activeDot ? accent : i < activeDot ? PALETTE.inkMuted : 'none',
+          stroke: i === activeDot ? accent : PALETTE.inkMuted,
+          'stroke-width': 1.6,
+        })
+      );
+    }
+  }
+
+  /**
+   * Top-banner copy renderer for the 3 cinematic-scale shots (3, 7, 9).
+   * Keeps exact copy text, warm editorial print aesthetic, and y <= 176.
+   */
+  function renderTopBannerCopy(copyGroup, lineText, idx, total, state, u, align) {
+    const accent = accentForState(state);
+    const wash = highlightWashForState(state);
+    renderTopChromeDots(copyGroup, idx, total, accent);
+
+    const barFade = easeOutCubic(clamp(u / 0.22, 0, 1));
+    const dy = lerp(10, 0, barFade);
+    const tg = svgEl('g', {
+      'data-copy-layout': align === 'center' ? 'top_center' : 'top_left',
+      transform: `translate(0, ${dy.toFixed(1)})`,
+      opacity: clamp(0.35 + 0.65 * barFade, 0, 1).toFixed(3),
+    });
+
+    const isCenter = align === 'center';
+    const x = isCenter ? 960 : 136;
+    const anchor = isCenter ? 'middle' : 'start';
+    const fontSize = 46;
+    const baseY = 162;
+
+    tg.appendChild(
+      svgEl('rect', {
+        x: isCenter ? 930 : 136,
+        y: 102,
+        width: 60,
+        height: 5,
+        rx: 2.5,
+        fill: accent,
+      })
+    );
+
+    const clean = String(lineText || '').trim();
+    const span = highlightSpan(clean);
+    if (span.end > span.start) {
+      const beforeStr = clean.slice(0, span.start);
+      const targetStr = clean.slice(span.start, span.end).replace(PUNCT_TRAIL, '').trim();
+      if (targetStr.length > 0) {
+        const totalW = textWeight(clean) * fontSize;
+        const leftEdge = isCenter ? x - totalW / 2 : x;
+        const xStart = leftEdge + textWeight(beforeStr) * fontSize;
+        const xWidth = textWeight(targetStr) * fontSize;
+        tg.appendChild(
+          svgEl('rect', {
+            x: (xStart - 2).toFixed(1),
+            y: (baseY - fontSize * 0.14).toFixed(1),
+            width: (xWidth + 4).toFixed(1),
+            height: Math.round(fontSize * 0.24),
+            rx: 5,
+            fill: wash,
+          })
+        );
+        tg.appendChild(
+          svgEl('rect', {
+            x: xStart.toFixed(1),
+            y: (baseY + fontSize * 0.08).toFixed(1),
+            width: xWidth.toFixed(1),
+            height: 4,
+            rx: 2,
+            fill: accent,
+            opacity: 0.72,
+          })
+        );
+      }
+    }
+
+    tg.appendChild(
+      svgEl(
+        'text',
+        {
+          x,
+          y: baseY,
+          'text-anchor': anchor,
+          fill: PALETTE.ink,
+          stroke: PALETTE.ink,
+          'stroke-width': 0.85,
+          'paint-order': 'stroke fill',
+          'font-family': FONT_FAMILY,
+          'font-size': fontSize,
+          'font-weight': 700,
+        },
+        clean
+      )
+    );
+    copyGroup.appendChild(tg);
+  }
+
+  /**
+   * Upgraded Shot 3 (three_drafts_editor):
+   * Full-width editorial desk spread + 2-beat causal review choreography (u=0.05..0.88).
+   */
+  function renderWideThreeDraftsShot(copyGroup, stageGroup, clipPrefix, lineText, idx, total, prevState, u) {
+    renderTopBannerCopy(copyGroup, lineText, idx, total, 'three_drafts_editor', u, 'center');
+
+    const W = { x: 116, y: 204, w: 1688, h: 626, rx: 22, chromeH: 46, headerH: 56, footerH: 74 };
+    const footerY = W.y + W.h - W.footerH;
+    const bodyTop = W.y + W.chromeH + W.headerH;
+    const wideClipId = `${clipPrefix}-wide3`;
+
+    const defs = svgEl('defs');
+    const cp = svgEl('clipPath', { id: wideClipId });
+    cp.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: W.rx }));
+    defs.appendChild(cp);
+    stageGroup.appendChild(defs);
+
+    // Soft drop shadow + wide composer frame (bottom y=830, spotless y=860..1080)
+    stageGroup.appendChild(svgEl('rect', { x: W.x + 8, y: W.y + 10, width: W.w, height: W.h, rx: W.rx, fill: 'rgba(27,40,42,0.08)' }));
+    stageGroup.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: W.rx, fill: PALETTE.winBg, stroke: PALETTE.winBorder, 'stroke-width': 2 }));
+
+    const inner = svgEl('g', { 'clip-path': `url(#${wideClipId})`, 'data-framing': 'wide_desk' });
+    stageGroup.appendChild(inner);
+
+    // Chrome + recipient bar
+    inner.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.chromeH, fill: PALETTE.winChrome }));
+    inner.appendChild(svgEl('line', { x1: W.x, y1: W.y + W.chromeH, x2: W.x + W.w, y2: W.y + W.chromeH, stroke: PALETTE.winBorder, 'stroke-width': 1.5 }));
+    const dotColors = [PALETTE.vermilionBorder, '#D7B27A', '#8AB0A5'];
+    for (let i = 0; i < 3; i++) {
+      inner.appendChild(svgEl('circle', { cx: W.x + 28 + i * 22, cy: W.y + W.chromeH / 2, r: 6, fill: dotColors[i], opacity: 0.78 }));
+    }
+    inner.appendChild(svgEl('rect', { x: W.x, y: W.y + W.chromeH, width: W.w, height: W.headerH, fill: PALETTE.sheet }));
+    inner.appendChild(svgEl('line', { x1: W.x, y1: bodyTop, x2: W.x + W.w, y2: bodyTop, stroke: PALETTE.hairline, 'stroke-width': 1.5 }));
+    inner.appendChild(svgEl('text', { x: W.x + 36, y: W.y + W.chromeH + 35, fill: PALETTE.inkMuted, 'font-family': FONT_FAMILY, 'font-size': 20, 'font-weight': 600 }, '收件人'));
+    inner.appendChild(svgEl('rect', { x: W.x + 118, y: W.y + W.chromeH + 12, width: 146, height: 32, rx: 16, fill: PALETTE.pineWash, stroke: PALETTE.pine, 'stroke-width': 1.4 }));
+    inner.appendChild(svgEl('circle', { cx: W.x + 138, cy: W.y + W.chromeH + 28, r: 6.5, fill: PALETTE.pine }));
+
+    // Beat 1 (u=0.05..0.42): Single central draft unfolds horizontally into 3 full-size columns
+    const spread = prevState === 'three_drafts_editor' ? 1 : easeOutCubic(clamp((u - 0.04) / 0.38, 0, 1));
+    // Beat 2 (u=0.42..0.88): Sequential human review pass across Draft 1 -> Draft 2 -> Draft 3
+    const reviewT = clamp((u - 0.42) / 0.46, 0, 1);
+
+    const cardW = 506;
+    const cardH = 392;
+    const centerX = W.x + (W.w - cardW) / 2;
+    const cardY = bodyTop + 28;
+    const offsets = [-544, 0, 544];
+    const configs = [
+      { label: '稿 1 · 简短', accent: PALETTE.pine, bg: PALETTE.pineWash, widths: [340, 412, 310, 386, 224], markRow: 1, cutRow: 2 },
+      { label: '稿 2 · 委婉', accent: PALETTE.ochre, bg: PALETTE.ochreWash, widths: [378, 434, 418, 396, 352, 260], markRow: 2, cutRow: 4 },
+      { label: '稿 3 · 详尽', accent: PALETTE.vermilion, bg: PALETTE.vermilionWash, widths: [398, 438, 422, 432, 404, 418, 318], markRow: 3, cutRow: 5 },
+    ];
+
+    let cursorX = centerX + 180;
+    let cursorY = cardY + 120;
+
+    for (let i = 0; i < 3; i++) {
+      const cfg = configs[i];
+      const cx = centerX + offsets[i] * spread;
+      const cardAlpha = i === 1 ? 1 : clamp(spread * 1.35, 0.18, 1);
+      // Local review progress for card i (1/3 of Beat 2 each)
+      const localRev = easeInOutCubic(clamp(reviewT * 3 - i, 0, 1));
+      const isActiveCard = reviewT > 0 && reviewT * 3 >= i && reviewT * 3 <= i + 1.05;
+
+      const card = svgEl('g', {
+        transform: `translate(${cx.toFixed(1)}, ${cardY.toFixed(1)})`,
+        opacity: cardAlpha.toFixed(3),
+      });
+      card.appendChild(svgEl('rect', { x: 5, y: 7, width: cardW, height: cardH, rx: 14, fill: 'rgba(27,40,42,0.07)' }));
+      card.appendChild(
+        svgEl('rect', {
+          x: 0,
+          y: 0,
+          width: cardW,
+          height: cardH,
+          rx: 14,
+          fill: PALETTE.sheet,
+          stroke: isActiveCard ? PALETTE.vermilion : i === 2 ? PALETTE.vermilionBorder : PALETTE.sheetBorder,
+          'stroke-width': isActiveCard ? 2.6 : 2,
+        })
+      );
+      // Ribbon header
+      card.appendChild(svgEl('rect', { x: 0, y: 0, width: cardW, height: 48, rx: 14, fill: cfg.bg }));
+      card.appendChild(svgEl('rect', { x: 0, y: 34, width: cardW, height: 14, fill: cfg.bg }));
+      card.appendChild(svgEl('text', { x: 26, y: 32, fill: cfg.accent, 'font-family': FONT_FAMILY, 'font-size': 22, 'font-weight': 700 }, cfg.label));
+      drawSheetLines(card, 32, 78, cfg.widths, 40, PALETTE.lineBody, 11);
+
+      // Red-pencil review mark drawn progressively as the editor inspects each draft
+      if (localRev > 0.02) {
+        const my = 78 + cfg.markRow * 40;
+        const mw = cfg.widths[cfg.markRow] * localRev;
+        card.appendChild(svgEl('rect', { x: 28, y: my - 7, width: (mw + 10).toFixed(1), height: 24, rx: 5, fill: PALETTE.vermilionWash, opacity: 0.85 }));
+        card.appendChild(svgEl('line', { x1: 28, y1: my + 18, x2: (28 + mw).toFixed(1), y2: my + 18, stroke: PALETTE.vermilion, 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+        // Margin red vertical annotation bracket on right
+        const cy2 = 78 + cfg.cutRow * 40;
+        card.appendChild(svgEl('line', { x1: cardW - 22, y1: my - 4, x2: cardW - 22, y2: lerp(my - 4, cy2 + 12, localRev).toFixed(1), stroke: PALETTE.vermilion, 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+      }
+
+      if (reviewT > 0 && Math.min(2, Math.floor(reviewT * 3)) === i) {
+        const my = 78 + cfg.markRow * 40;
+        cursorX = cx + 28 + cfg.widths[cfg.markRow] * localRev;
+        cursorY = cardY + my + 20;
+      }
+      inner.appendChild(card);
+    }
+
+    if (reviewT === 0) {
+      cursorX = centerX + 260 - 180 * spread;
+      cursorY = cardY + 130;
+    }
+
+    // Footer with dimmed Send button
+    inner.appendChild(svgEl('rect', { x: W.x, y: footerY, width: W.w, height: W.footerH, fill: PALETTE.sheet }));
+    inner.appendChild(svgEl('line', { x1: W.x, y1: footerY, x2: W.x + W.w, y2: footerY, stroke: PALETTE.hairline, 'stroke-width': 1.5 }));
+    const sx = W.x + W.w - 210;
+    const sy = footerY + 12;
+    const sendDim = svgEl('g', { opacity: lerp(0.88, 0.48, spread).toFixed(3) });
+    sendDim.appendChild(svgEl('rect', { x: sx, y: sy, width: 176, height: 50, rx: 25, fill: PALETTE.slateDim }));
+    drawPaperPlane(sendDim, sx + 44, sy + 25, 20, '#FFFFFF', 0, 1);
+    sendDim.appendChild(svgEl('text', { x: sx + 104, y: sy + 33, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-family': FONT_FAMILY, 'font-size': 22, 'font-weight': 700 }, '发送'));
+    inner.appendChild(sendDim);
+
+    drawCursor(stageGroup, cursorX, cursorY, 1.08, false);
+  }
+
+  /**
+   * Upgraded Shot 7 (question_reason):
+   * Tight in-space close-up push-in on the unrequested reason card + recipient sightline (u=0.04..0.88).
+   */
+  function renderCloseupQuestionShot(copyGroup, stageGroup, clipPrefix, lineText, idx, total, u) {
+    renderTopBannerCopy(copyGroup, lineText, idx, total, 'question_reason', u, 'left');
+
+    const W = { x: 136, y: 204, w: 1648, h: 620, rx: 22 };
+    const closeClipId = `${clipPrefix}-close7`;
+    const defs = svgEl('defs');
+    const cp = svgEl('clipPath', { id: closeClipId });
+    cp.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: W.rx }));
+    defs.appendChild(cp);
+    stageGroup.appendChild(defs);
+
+    // Beat 1 (0.04..0.54): Restrained geometric camera push-in (1.00x -> 1.13x) inside the same email world
+    const pushT = easeInOutCubic(clamp((u - 0.04) / 0.50, 0, 1));
+    // Beat 2 (0.44..0.86): Vermilion questioning underline + recipient sightline connection
+    const questionT = easeInOutCubic(clamp((u - 0.44) / 0.42, 0, 1));
+
+    // Outer shadow + clipped deep spotlight frame (bottom y=824, spotless y=860..1080)
+    stageGroup.appendChild(svgEl('rect', { x: W.x + 8, y: W.y + 10, width: W.w, height: W.h, rx: W.rx, fill: 'rgba(27,40,42,0.12)' }));
+    stageGroup.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: W.rx, fill: PALETTE.spotlight, stroke: PALETTE.ink, 'stroke-width': 2 }));
+
+    const inner = svgEl('g', { 'clip-path': `url(#${closeClipId})`, 'data-framing': 'closeup_reason' });
+    stageGroup.appendChild(inner);
+
+    // Zoomed interior camera group anchored on the reason card center
+    const camCx = W.x + W.w * 0.5;
+    const camCy = W.y + W.h * 0.62;
+    const camScale = lerp(1.0, 1.13, pushT);
+    const camG = svgEl('g', {
+      transform: `translate(${camCx}, ${camCy}) scale(${camScale.toFixed(4)}) translate(${-camCx}, ${-camCy})`,
+    });
+    inner.appendChild(camG);
+
+    // Dimmed surrounding email draft ghost lines (maintains spatial continuity with the email composer)
+    camG.appendChild(svgEl('rect', { x: W.x + 120, y: W.y + 88, width: W.w - 240, height: 500, rx: 18, fill: '#223336', opacity: 0.72 }));
+    drawSheetLines(camG, W.x + 190, W.y + 148, [320, 960, 740], 42, '#35494D', 12);
+    drawSheetLines(camG, W.x + 190, W.y + 528, [680, 420], 34, '#35494D', 11);
+
+    // Top ghost recipient bar (illuminates slightly during Beat 2 to evoke "sending this to them")
+    const recAlpha = lerp(0.45, 0.96, questionT);
+    const recY = W.y + 56;
+    const recX = W.x + 178;
+    const recG = svgEl('g', { opacity: recAlpha.toFixed(3) });
+    recG.appendChild(svgEl('text', { x: recX, y: recY + 30, fill: '#C8D4D5', 'font-family': FONT_FAMILY, 'font-size': 22, 'font-weight': 600 }, '收件人'));
+    recG.appendChild(
+      svgEl('rect', {
+        x: recX + 86,
+        y: recY + 4,
+        width: 176,
+        height: 40,
+        rx: 20,
+        fill: 'rgba(218, 233, 228, 0.16)',
+        stroke: questionT > 0.1 ? '#8AB0A5' : 'rgba(252,251,247,0.34)',
+        'stroke-width': 1.8,
+      })
+    );
+    recG.appendChild(svgEl('circle', { cx: recX + 110, cy: recY + 24, r: 8, fill: '#8AB0A5' }));
+    recG.appendChild(svgEl('text', { x: recX + 132, y: recY + 31, fill: '#E5EFEA', 'font-family': FONT_FAMILY, 'font-size': 20, 'font-weight': 600 }, '对方'));
+    camG.appendChild(recG);
+
+    // Close-up lifted reason card
+    const cardW = 1140;
+    const cardH = 266;
+    const cardX = camCx - cardW / 2;
+    const cardY = W.y + 226 - 10 * pushT;
+
+    // Dotted sightline connecting recipient down to the reason card during Beat 2
+    if (questionT > 0.04) {
+      const lx = recX + 174;
+      const y1 = recY + 48;
+      const y2 = lerp(y1, cardY - 6, questionT);
+      camG.appendChild(
+        svgEl('line', {
+          x1: lx,
+          y1,
+          x2: lx,
+          y2: y2.toFixed(1),
+          stroke: PALETTE.vermilionBorder,
+          'stroke-width': 2.6,
+          'stroke-dasharray': '6 6',
+          opacity: (0.85 * questionT).toFixed(3),
+        })
+      );
+      camG.appendChild(svgEl('circle', { cx: lx, cy: y2.toFixed(1), r: 5, fill: PALETTE.vermilion, opacity: questionT.toFixed(3) }));
+    }
+
+    camG.appendChild(svgEl('rect', { x: cardX + 6, y: cardY + 14, width: cardW, height: cardH, rx: 18, fill: 'rgba(0,0,0,0.38)' }));
+    camG.appendChild(svgEl('rect', { x: cardX, y: cardY, width: cardW, height: cardH, rx: 18, fill: PALETTE.sheet, stroke: PALETTE.vermilion, 'stroke-width': 3.5 }));
+
+    // Editorial quote mark + dynamic quoted lead from copy
+    camG.appendChild(svgEl('text', { x: cardX + 44, y: cardY + 86, fill: PALETTE.vermilion, 'font-family': FONT_FAMILY, 'font-size': 74, 'font-weight': 700, opacity: 0.9 }, '“'));
+
+    const quoted = extractQuotedLead(lineText);
+    if (quoted) {
+      camG.appendChild(
+        svgEl('text', { x: cardX + 124, y: cardY + 114, fill: PALETTE.ink, 'font-family': FONT_FAMILY, 'font-size': 56, 'font-weight': 700 }, quoted)
+      );
+      // Hand-drawn wavy vermilion questioning underline sweeping smoothly across Beat 2
+      const waveW = Math.min(cardW - 220, Math.max(240, quoted.length * 58));
+      const wx0 = cardX + 124;
+      const wy = cardY + 136;
+      let waveD = `M ${wx0} ${wy}`;
+      const steps = 12;
+      for (let s = 1; s <= steps; s++) {
+        const px = wx0 + (waveW * s) / steps;
+        const cpx = wx0 + (waveW * (s - 0.5)) / steps;
+        const cpy = wy + (s % 2 === 0 ? -7 : 7);
+        waveD += ` Q ${cpx.toFixed(1)} ${cpy.toFixed(1)} ${px.toFixed(1)} ${wy}`;
+      }
+      const waveLen = Math.round(waveW * 1.18);
+      camG.appendChild(
+        svgEl('path', {
+          d: waveD,
+          fill: 'none',
+          stroke: PALETTE.vermilion,
+          'stroke-width': 5,
+          'stroke-linecap': 'round',
+          'stroke-dasharray': waveLen,
+          'stroke-dashoffset': (waveLen * (1 - questionT)).toFixed(1),
+        })
+      );
+      drawSheetLines(camG, cardX + 124, cardY + 178, [cardW * 0.58, cardW * 0.36], 32, PALETTE.lineMuted, 11);
+    } else {
+      drawSheetLines(camG, cardX + 124, cardY + 72, [cardW * 0.62, cardW * 0.54, cardW * 0.38], 42, PALETTE.vermilionBorder, 13);
+      camG.appendChild(svgEl('line', { x1: cardX + 124, y1: cardY + 206, x2: (cardX + 124 + cardW * 0.54 * questionT).toFixed(1), y2: cardY + 206, stroke: PALETTE.vermilion, 'stroke-width': 5, 'stroke-linecap': 'round' }));
+    }
+
+    // Crisp question badge on upper-right of the card
+    camG.appendChild(svgEl('circle', { cx: cardX + cardW - 56, cy: cardY + 56, r: 28, fill: PALETTE.vermilion }));
+    camG.appendChild(svgEl('text', { x: cardX + cardW - 56, y: cardY + 67, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-family': FONT_FAMILY, 'font-size': 34, 'font-weight': 700 }, '?'));
+  }
+
+  /**
+   * Upgraded Shot 9 (clean_date_sent):
+   * Focused wide-centered resolution with 3 causal beats across u=0.05..0.88:
+   *   Beat 1 (0.05..0.34): strike & retract extra bloat + multi-recipients
+   *   Beat 2 (0.34..0.60): pine hand-drawn circle around ONLY the date chip
+   *   Beat 3 (0.60..0.88): diagonal cursor click on prominent Send -> '✓ 已发送' + sheet glides up cleanly
+   */
+  function renderFocusedSendShot(copyGroup, stageGroup, clipPrefix, lineText, idx, total, prevState, u) {
+    renderTopBannerCopy(copyGroup, lineText, idx, total, 'clean_date_sent', u, 'left');
+
+    const W = { x: 240, y: 204, w: 1440, h: 620, rx: 22, chromeH: 46, headerH: 58, footerH: 84 };
+    const footerY = W.y + W.h - W.footerH;
+    const bodyTop = W.y + W.chromeH + W.headerH;
+    const sendClipId = `${clipPrefix}-send9`;
+
+    const defs = svgEl('defs');
+    const cp = svgEl('clipPath', { id: sendClipId });
+    cp.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: W.rx }));
+    defs.appendChild(cp);
+    stageGroup.appendChild(defs);
+
+    const strikeT = easeOutCubic(clamp((u - 0.04) / 0.16, 0, 1));
+    const retractT = easeInOutCubic(clamp((u - 0.16) / 0.18, 0, 1));
+    const circleT = easeInOutCubic(clamp((u - 0.34) / 0.26, 0, 1));
+    const moveT = easeInOutCubic(clamp((u - 0.56) / 0.16, 0, 1));
+    const isPressed = u >= 0.70 && u <= 0.78;
+    const isSent = u >= 0.74;
+    const glideT = isSent ? easeOutCubic(clamp((u - 0.74) / 0.20, 0, 1)) : 0;
+
+    // Outer frame (bottom y=824, spotless y=860..1080)
+    stageGroup.appendChild(svgEl('rect', { x: W.x + 8, y: W.y + 10, width: W.w, height: W.h, rx: W.rx, fill: 'rgba(27,40,42,0.08)' }));
+    stageGroup.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: W.rx, fill: PALETTE.winBg, stroke: PALETTE.winBorder, 'stroke-width': 2 }));
+
+    const inner = svgEl('g', { 'clip-path': `url(#${sendClipId})`, 'data-framing': 'focused_send' });
+    stageGroup.appendChild(inner);
+
+    // Chrome & single-recipient header (multi-recipients collapse cleanly during Beat 1)
+    inner.appendChild(svgEl('rect', { x: W.x, y: W.y, width: W.w, height: W.chromeH, fill: PALETTE.winChrome }));
+    inner.appendChild(svgEl('line', { x1: W.x, y1: W.y + W.chromeH, x2: W.x + W.w, y2: W.y + W.chromeH, stroke: PALETTE.winBorder, 'stroke-width': 1.5 }));
+    const dotColors = [PALETTE.vermilionBorder, '#D7B27A', '#8AB0A5'];
+    for (let i = 0; i < 3; i++) {
+      inner.appendChild(svgEl('circle', { cx: W.x + 28 + i * 22, cy: W.y + W.chromeH / 2, r: 6, fill: dotColors[i], opacity: 0.78 }));
+    }
+    inner.appendChild(svgEl('rect', { x: W.x, y: W.y + W.chromeH, width: W.w, height: W.headerH, fill: PALETTE.sheet }));
+    inner.appendChild(svgEl('line', { x1: W.x, y1: bodyTop, x2: W.x + W.w, y2: bodyTop, stroke: PALETTE.hairline, 'stroke-width': 1.5 }));
+    inner.appendChild(svgEl('text', { x: W.x + 40, y: W.y + W.chromeH + 36, fill: PALETTE.inkMuted, 'font-family': FONT_FAMILY, 'font-size': 21, 'font-weight': 600 }, '收件人'));
+
+    const extraRecAmt = 1 - retractT;
+    const chips = [
+      { color: PALETTE.pine, bg: PALETTE.pineWash },
+      { color: PALETTE.ochre, bg: PALETTE.ochreWash },
+      { color: PALETTE.vermilion, bg: PALETTE.vermilionWash },
+    ];
+    for (let i = 0; i < 3; i++) {
+      const vis = i === 0 ? 1 : extraRecAmt;
+      if (vis <= 0.02) continue;
+      const cx = W.x + 128 + i * 168 * extraRecAmt;
+      const cg = svgEl('g', { opacity: vis.toFixed(3) });
+      cg.appendChild(svgEl('rect', { x: cx.toFixed(1), y: W.y + W.chromeH + 12, width: 146, height: 34, rx: 17, fill: chips[i].bg, stroke: chips[i].color, 'stroke-width': 1.4 }));
+      cg.appendChild(svgEl('circle', { cx: (cx + 20).toFixed(1), cy: W.y + W.chromeH + 29, r: 7, fill: chips[i].color }));
+      cg.appendChild(svgEl('rect', { x: (cx + 38).toFixed(1), y: W.y + W.chromeH + 25, width: 66 - i * 6, height: 8, rx: 4, fill: chips[i].color, opacity: 0.45 }));
+      inner.appendChild(cg);
+    }
+
+    // Main simplified email sheet (glides gently upward once sent in Beat 3)
+    const sheetLiftY = -44 * glideT;
+    const sheetAlpha = lerp(1.0, 0.48, glideT);
+    const sheetX = W.x + 150;
+    const sheetW = W.w - 300;
+    const sheetY = bodyTop + 26 + sheetLiftY;
+    const sheetH = 380;
+
+    const sheetG = svgEl('g', { opacity: sheetAlpha.toFixed(3) });
+    sheetG.appendChild(svgEl('rect', { x: sheetX + 4, y: sheetY + 6, width: sheetW, height: sheetH, rx: 14, fill: 'rgba(27,40,42,0.06)' }));
+    sheetG.appendChild(svgEl('rect', { x: sheetX, y: sheetY, width: sheetW, height: sheetH, rx: 14, fill: PALETTE.sheet, stroke: isSent ? PALETTE.pine : PALETTE.sheetBorder, 'stroke-width': 2.2 }));
+
+    // Minimal clean email lines + inline date chip
+    const [, toDay] = extractDayPair(lineText);
+    const dayLabel = toDay === '改期' ? '下周一' : toDay;
+    sheetG.appendChild(svgEl('rect', { x: sheetX + 54, y: sheetY + 44, width: 174, height: 13, rx: 6.5, fill: PALETTE.lineBody }));
+    sheetG.appendChild(svgEl('rect', { x: sheetX + 54, y: sheetY + 88, width: sheetW * 0.66, height: 13, rx: 6.5, fill: PALETTE.lineMuted }));
+
+    const targetY = sheetY + 142;
+    sheetG.appendChild(svgEl('rect', { x: sheetX + 54, y: targetY, width: 190, height: 13, rx: 6.5, fill: PALETTE.lineBody }));
+    const chipX = sheetX + 264;
+    const chipW = 166;
+    sheetG.appendChild(svgEl('rect', { x: chipX, y: targetY - 14, width: chipW, height: 40, rx: 12, fill: PALETTE.pineWash, stroke: PALETTE.pine, 'stroke-width': 2.2 }));
+    sheetG.appendChild(svgEl('text', { x: chipX + chipW / 2, y: targetY + 14, 'text-anchor': 'middle', fill: PALETTE.pine, 'font-family': FONT_FAMILY, 'font-size': 24, 'font-weight': 700 }, dayLabel));
+    sheetG.appendChild(svgEl('rect', { x: chipX + chipW + 22, y: targetY, width: 290, height: 13, rx: 6.5, fill: PALETTE.lineBody }));
+
+    // Beat 1: Bloated reason block getting struck through & retracted cleanly
+    const bloatFrac = 1 - retractT;
+    if (bloatFrac > 0.02) {
+      const bx = sheetX + 48;
+      const by = targetY + 42;
+      const bw = sheetW - 96;
+      const bh = 112 * bloatFrac;
+      const bg = svgEl('g', { opacity: (0.9 * bloatFrac).toFixed(3) });
+      bg.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh.toFixed(1), rx: 10, fill: PALETTE.vermilionWash, stroke: PALETTE.vermilionBorder, 'stroke-width': 1.8, 'stroke-dasharray': '6 5' }));
+      if (bh > 42) {
+        drawSheetLines(bg, bx + 22, by + 20, [bw * 0.64, bw * 0.48], 28, PALETTE.vermilionBorder, 10);
+      }
+      // Crisp strikethrough sweeping across before retracting
+      bg.appendChild(
+        svgEl('line', {
+          x1: bx + 12,
+          y1: by + bh * 0.5,
+          x2: (bx + 12 + (bw - 24) * strikeT).toFixed(1),
+          y2: by + bh * 0.5,
+          stroke: PALETTE.vermilion,
+          'stroke-width': 4,
+          'stroke-linecap': 'round',
+        })
+      );
+      sheetG.appendChild(bg);
+    } else {
+      // Calm minimalist closing lines once bloat is gone
+      drawSheetLines(sheetG, sheetX + 54, targetY + 64, [sheetW * 0.46, sheetW * 0.24], 40, PALETTE.lineMuted, 11);
+    }
+
+    // Beat 2: Hand-drawn pine oval encircling ONLY the date chip via stroke-dashoffset
+    const dcx = chipX + chipW / 2;
+    const dcy = targetY + 6;
+    const drx = 104;
+    const dry = 34;
+    const dPath = `M ${dcx - drx + 8} ${dcy - 6} C ${dcx - drx + 4} ${dcy - dry - 6}, ${dcx + drx - 10} ${dcy - dry - 6}, ${dcx + drx} ${dcy - 1} C ${dcx + drx + 6} ${dcy + dry + 5}, ${dcx - drx + 2} ${dcy + dry + 7}, ${dcx - drx - 2} ${dcy + 2} Z`;
+    const dLen = 480;
+    if (circleT > 0.01) {
+      sheetG.appendChild(
+        svgEl('path', {
+          d: dPath,
+          fill: 'none',
+          stroke: PALETTE.pine,
+          'stroke-width': 4.4,
+          'stroke-linecap': 'round',
+          'stroke-dasharray': dLen,
+          'stroke-dashoffset': (dLen * (1 - circleT)).toFixed(1),
+        })
+      );
+    }
+    inner.appendChild(sheetG);
+
+    // Beat 3: Footer with prominent bottom-right Send pill + diagonal cursor click + rising paper-plane
+    inner.appendChild(svgEl('rect', { x: W.x, y: footerY, width: W.w, height: W.footerH, fill: PALETTE.sheet }));
+    inner.appendChild(svgEl('line', { x1: W.x, y1: footerY, x2: W.x + W.w, y2: footerY, stroke: PALETTE.hairline, 'stroke-width': 1.5 }));
+
+    const sendW = 216;
+    const sendH = 58;
+    const sendX = W.x + W.w - sendW - 44;
+    const sendY = footerY + 13;
+    const sendCx = sendX + sendW / 2;
+    const sendCy = sendY + sendH / 2;
+    const pressScale = isPressed ? 0.94 : 1.0;
+
+    const sendG = svgEl('g', {
+      transform: `translate(${sendCx}, ${sendCy}) scale(${pressScale}) translate(${-sendCx}, ${-sendCy})`,
+    });
+    sendG.appendChild(svgEl('rect', { x: sendX, y: sendY, width: sendW, height: sendH, rx: 29, fill: isSent ? PALETTE.pine : PALETTE.ink }));
+    if (isSent) {
+      sendG.appendChild(svgEl('path', { d: `M ${sendX + 42} ${sendY + 30} L ${sendX + 51} ${sendY + 39} L ${sendX + 67} ${sendY + 21}`, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      sendG.appendChild(svgEl('text', { x: sendX + 128, y: sendY + 38, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-family': FONT_FAMILY, 'font-size': 25, 'font-weight': 700 }, '已发送'));
+    } else {
+      drawPaperPlane(sendG, sendX + 54, sendY + 29, 22, '#FFFFFF', 0, 1);
+      sendG.appendChild(svgEl('text', { x: sendX + 124, y: sendY + 38, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-family': FONT_FAMILY, 'font-size': 25, 'font-weight': 700 }, '发送'));
+    }
+    inner.appendChild(sendG);
+
+    // Rising paper-plane & dotted flight arc after click
+    if (isSent) {
+      const px = lerp(sendX + 54, sendX - 78, glideT);
+      const py = lerp(sendY - 12, sendY - 168, glideT);
+      inner.appendChild(
+        svgEl('path', {
+          d: `M ${sendX + 54} ${sendY - 12} Q ${sendX + 12} ${sendY - 98} ${px.toFixed(1)} ${py.toFixed(1)}`,
+          fill: 'none',
+          stroke: PALETTE.pine,
+          'stroke-width': 3,
+          'stroke-dasharray': '6 6',
+          opacity: (0.8 * glideT).toFixed(3),
+        })
+      );
+      drawPaperPlane(inner, px, py, 34, PALETTE.pine, -28, clamp(glideT * 1.4, 0, 1));
+    }
+
+    // Diagonal cursor path from date chip down to bottom-right Send button
+    const curX = u < 0.56 ? dcx + 96 : lerp(dcx + 96, sendX + sendW - 30, moveT);
+    const curY = u < 0.56 ? dcy + 36 : lerp(dcy + 36, sendY + sendH - 18 + (isPressed ? 4 : 0), moveT);
+    drawCursor(stageGroup, curX, curY, 1.12, isPressed);
+  }
+
+  /**
    * Public contract:
    *   window.mountMailScene(root, lines, durations) -> { seek(seconds) }
    */
@@ -2159,8 +2729,16 @@
       dynamicRoot.appendChild(copyGroup);
       dynamicRoot.appendChild(stageGroup);
 
-      renderEditorialCopy(copyGroup, lineText, idx, cleanLines.length, state, u);
-      renderWorkspace(stageGroup, clipId, state, prevState, u, lineText);
+      if (state === 'three_drafts_editor') {
+        renderWideThreeDraftsShot(copyGroup, stageGroup, clipId, lineText, idx, cleanLines.length, prevState, u);
+      } else if (state === 'question_reason') {
+        renderCloseupQuestionShot(copyGroup, stageGroup, clipId, lineText, idx, cleanLines.length, u);
+      } else if (state === 'clean_date_sent') {
+        renderFocusedSendShot(copyGroup, stageGroup, clipId, lineText, idx, cleanLines.length, prevState, u);
+      } else {
+        renderEditorialCopy(copyGroup, lineText, idx, cleanLines.length, state, u);
+        renderWorkspace(stageGroup, clipId, state, prevState, u, lineText);
+      }
     }
 
     // Initialize cleanly at t = 0

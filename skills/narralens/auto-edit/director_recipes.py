@@ -7,6 +7,7 @@ state 是单个作品的私有配方文档，本模块只读它并返回新文�
   history         每个配方的历史版本，用于回滚
   approved_tools  已审核工具名
   candidate_seq   已发放过的最大候选编号，保证编号永不复用
+旧项目缺少 candidate_seq 时，从已安装与历史记录里的来源编号追回，编号仍不复用。
 其余键原样保留。记录必须写明来源 source、版本 version、用途 purpose；
 必填字段同样拒绝路径与链接，其余字段按白名单透传，
 私人路径、对话原文、声音与人脸相关键一律丢弃。
@@ -15,6 +16,7 @@ state 是单个作品的私有配方文档，本模块只读它并返回新文�
 安装只接受整句白名单，否定、疑问或带其他要求的句子都不改变状态。
 """
 import copy
+import math
 import re
 
 REQUIRED = ('source', 'version', 'purpose')
@@ -78,16 +80,54 @@ def _number(value):
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
 
 
-def _next_candidate_id(new, candidates):
+def used_candidate_number(state):
+    """已发放过的最大候选编号。序号、候选表、已安装与历史记录里的来源编号都算，
+    旧项目即使没有 candidate_seq 也不会重发已经退役的编号。"""
+    if not isinstance(state, dict):
+        return 0
+    used = _number(state.get('candidate_seq'))
+
+    def note(value):
+        found = re.fullmatch(r'c(\d{1,4})', value) if isinstance(value, str) else None
+        return int(found.group(1)) if found else 0
+
+    candidates = state.get('candidates')
+    if isinstance(candidates, dict):
+        for cid in candidates:
+            used = max(used, note(cid))
+    recipes = state.get('recipes')
+    if isinstance(recipes, dict):
+        for record in recipes.values():
+            if isinstance(record, dict):
+                used = max(used, note(record.get('from')))
+    history = state.get('history')
+    if isinstance(history, dict):
+        for versions in history.values():
+            if isinstance(versions, list):
+                for record in versions:
+                    if isinstance(record, dict):
+                        used = max(used, note(record.get('from')))
+    return used
+
+
+def _next_candidate_id(new):
     """候选编号只增不减：旧句子不能指到后来提炼的别的候选。"""
-    used = 0
-    for cid in candidates:
-        found = re.fullmatch(r'c(\d{1,4})', str(cid))
-        if found:
-            used = max(used, int(found.group(1)))
-    nxt = max(used, _number(new.get('candidate_seq'))) + 1
+    nxt = used_candidate_number(new) + 1
     new['candidate_seq'] = nxt
     return 'c%d' % nxt
+
+
+def _next_recipe_id(recipes, history):
+    """配方编号同样不复用：已从台账移除但留有历史的编号不再发放。"""
+    used = 0
+    for pool in (recipes, history):
+        if not isinstance(pool, dict):
+            continue
+        for key in pool:
+            found = re.fullmatch(r'r(\d{1,4})', str(key))
+            if found:
+                used = max(used, int(found.group(1)))
+    return 'r%d' % (used + 1)
 
 
 def _retire_candidate(new, candidates, cid):
@@ -115,6 +155,9 @@ def _record_from_decision(decision, cid):
         record[key] = value
     dropped = []
     for key, value in decision.items():
+        if not isinstance(key, str):
+            dropped.append(str(key))
+            continue
         if key in REQUIRED or key in ('id', 'status', 'from', 'scope'):
             continue
         if key not in PASSTHROUGH:
@@ -137,6 +180,9 @@ def _record_from_decision(decision, cid):
             if items:
                 record[key] = items
         elif isinstance(value, (int, float, bool)):
+            if isinstance(value, float) and not math.isfinite(value):
+                dropped.append(key)
+                continue
             record[key] = value
         else:
             dropped.append(key)
@@ -264,7 +310,7 @@ def _extract(new, recipes, candidates):
         if key in seen:
             skipped.append('%s（已存在相同来源版本用途）' % record['from'])
             continue
-        cid = _next_candidate_id(new, candidates)
+        cid = _next_candidate_id(new)
         record['id'] = cid
         seen.add(key)
         candidates[cid] = record
@@ -347,9 +393,7 @@ def _install(new, recipes, candidates, history, target):
         if isinstance(record, dict) and all(
                 _text(record.get(key)) == _text(candidate.get(key)) for key in REQUIRED):
             return _refuse('相同来源、版本与用途的配方已安装。', new)
-    rid = 'r%d' % (max([int(m.group(1)) for m in
-                        (re.fullmatch(r'r(\d{1,4})', str(k)) for k in recipes)
-                        if m], default=0) + 1)
+    rid = _next_recipe_id(recipes, history)
     tools = candidate.get('tools')
     tools = list(tools) if isinstance(tools, (list, tuple)) else []
     approved = new.get('approved_tools')

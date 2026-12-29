@@ -1,13 +1,21 @@
-"""Bridge explicit, adopted operations to local-only creative preferences."""
+"""Bridge explicit, adopted operations to local-only creative preferences.
+
+配方台账只属于本作品：doc 的编号与台账里的 project 标记不一致就拒绝，不跨作品带出。
+撤销只接受整句「撤销配方」，不会重新启用已撤权的配方，候选编号也不回退。
+"""
 import copy
 import re
-from director_recipes import apply_command, active_constraints
+from director_recipes import apply_command, active_constraints, used_candidate_number
 
 RULES={
  'mail':('邮件改稿用连续编辑窗，按句揭示改动','同一封邮件的取舍','脱离邮件场景不使用'),
  'voice':('观点分镜采用本机普通话旁白','文稿核实后才配音','不得朗读未核实的私人手记'),
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
+UNDO_SENTENCE=re.compile(r'^(?:撤销|撤回)\s*配方$')
+UNDO_KEEP=5
+MEANING=('recipes','candidates','history','candidate_seq')
+
 
 def adopted(doc):
     found={}
@@ -27,22 +35,88 @@ def adopted(doc):
     return list(found.values())
 
 
+def _foreign(doc,book):
+    """台账记着作品编号时必须与当前作品一致；无法核对归属就拒绝。"""
+    marked=book.get('project')
+    if not (isinstance(marked,str) and marked):return None
+    owner=doc.get('id')
+    if not (isinstance(owner,str) and owner):return marked
+    return None if marked==owner else marked
+
+
+def _stamp(doc,book):
+    owner=doc.get('id')
+    if isinstance(owner,str) and owner:book['project']=owner
+
+
+def _note(doc,text,answer):
+    doc.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=[],engine='local-command'))
+
+
+def _stack(book):
+    stack=book.get('undo')
+    return [s for s in stack if isinstance(s,dict)] if isinstance(stack,list) else []
+
+
+def _undo(doc,book,text):
+    if not UNDO_SENTENCE.match(text.strip()):
+        return dict(message='撤销只接受整句：撤销配方。')
+    stack=_stack(book)
+    if not stack:
+        return dict(message='没有可撤销的配方改动。')
+    previous=stack[-1]
+    if _foreign(doc,previous):return dict(message="撤销记录属于另一作品，未改动。")
+    current=book.get('recipes') if isinstance(book.get('recipes'),dict) else {}
+    restored=previous.get('recipes') if isinstance(previous.get('recipes'),dict) else {}
+    for rid in sorted(restored):
+        now=current.get(rid)
+        if isinstance(now,dict) and now.get('status')=='disabled' and isinstance(restored[rid],dict) \
+                and restored[rid].get('status')!='disabled':
+            return dict(message='%s 已撤权，撤销不会重新启用。' % rid)
+    new=copy.deepcopy(previous)
+    new['candidate_seq']=max(used_candidate_number(book),used_candidate_number(previous))
+    rest=stack[:-1]
+    if rest:new['undo']=rest
+    else:new.pop('undo',None)
+    _stamp(doc,new)
+    doc['recipeBook']=new
+    _note(doc,text,'已撤销上一步配方改动。')
+    return dict(message='已撤销上一步配方改动。')
+
+
 def handle(doc,text):
     if '配方' not in text and not re.fullmatch(r'(?:确认安装|预览|试用|禁用|更新|回滚|查询)\s*[rc]\d{1,4}',text):
         return
     if re.search(r'禁用|更新|回滚|升级|停用|关掉|退回|恢复',text) and not re.fullmatch(
             r'(?:禁用|更新|回滚)\s*(?:配方\s*)?r\d{1,4}',text):
         return dict(message='未改动配方。请单独输入禁用、更新或回滚以及编号。')
-    state=copy.deepcopy(doc.get('recipeBook',{}))
+    stored=doc.get('recipeBook')
+    if stored is not None and not isinstance(stored,dict):
+        return dict(message='本作品配方台账已损坏，未改动。')
+    book=copy.deepcopy(stored) if isinstance(stored,dict) else {}
+    if _foreign(doc,book):
+        return dict(message='配方台账属于另一作品，未改动。')
+    if re.search('撤销|撤回',text):
+        return _undo(doc,book,text)
+    state=copy.deepcopy(book)
     state.update(scope='work',decisions=adopted(doc),approved_tools=[])
     result=apply_command(state,text)
     if not result:return dict(message='可以说「把已采用的决定提炼成配方」或「查看配方」。')
-    book=result['recipes']
-    book.pop('decisions',None)
-    doc['recipeBook']=book
-    doc.setdefault('dialog',[]).append(dict(user=text,answer=result['message'],refs=[],engine='local-command'))
-    return dict(message='本作品配方 · 已记录反馈')
+    after=result['recipes']
+    if not isinstance(after,dict):return dict(message='配方状态结构无效，未改动。')
+    after.pop('decisions',None)
+    _stamp(doc,after)
+    stack=_stack(book)
+    if any(after.get(k)!=book.get(k) for k in MEANING):
+        stack=(stack+[copy.deepcopy({k:v for k,v in book.items() if k!='undo'})])[-UNDO_KEEP:]
+    if stack:after['undo']=stack
+    else:after.pop('undo',None)
+    doc['recipeBook']=after
+    _note(doc,text,result['message'])
+    return dict(message=result['message'])
 
 
 def context(doc):
-    return active_constraints(doc.get('recipeBook',{}))
+    book=doc.get('recipeBook')
+    if not isinstance(book,dict) or _foreign(doc,book):return []
+    return active_constraints(book)
