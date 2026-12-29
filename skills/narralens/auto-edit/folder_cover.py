@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch','bamboo') else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys','door','dispatch','bamboo','stopwatch') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -119,6 +119,29 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="125" y="218" font-size="48" fill="#ffce77">省下来的时间，归谁？</text>
 <text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
 <text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
+</svg>'''
+    if kicker=='stopwatch':
+        cut=title.find('格外')
+        if cut<=0:cut=(len(title)+1)//2
+        size=min(176,1000//max(cut,len(title)-cut))
+        ticks=''.join(f'<path d="M0 -258v{32 if i%5==0 else 14}" transform="rotate({i*6})" stroke-width="{8 if i%5==0 else 4}"/>' for i in range(60))
+        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" font-family="WenQuanYi Zen Hei">
+<defs><pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" stroke="#254367" fill="none" stroke-width="2"/></pattern>
+<g id="dial"><path d="M0 -260V-357M-47 -357H47M182 -182L231 -231" stroke="#fab546" stroke-width="42" stroke-linecap="round"/>
+<circle r="294" fill="#fff0ce" stroke="#182f4b" stroke-width="20"/>
+<g stroke="#183558">{ticks}</g><path d="M0 44V-199" stroke="#152f50" stroke-width="18" stroke-linecap="round"/>
+</g></defs>
+<rect width="1920" height="1080" fill="#132a48"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<g transform="translate(1410 389) rotate(-23) scale(.90)"><use href="#dial"/><path d="M0 0L179 -87" stroke="#de452f" stroke-width="16"/><circle r="21" fill="#112741"/></g>
+<g transform="translate(1610 769) rotate(18)"><use href="#dial"/><path d="M0 0L-134 142" stroke="#de452f" stroke-width="16"/><circle r="21" fill="#112741"/></g>
+<g transform="translate(1220 778) rotate(-14)"><path d="M-165 -102H165V102H-165Z" fill="#f05537"/><path d="M-165 -102L0 -208L165 -102Z" fill="#ae372b"/>
+<rect x="-135" y="-182" width="270" height="245" fill="#fff0ce"/>
+<path d="M-100 -142H-20M-100 -105H99M-100 -74H52" fill="none" stroke="#183558" stroke-width="10"/>
+<path d="M-165 -102L0 21L165 -102V102H-165Z" fill="#f05537"/>
+<path d="M-165 102L-26 1M165 102L26 1" stroke="#a9372b" stroke-width="7"/></g>
+<text x="99" y="212" font-size="58" fill="#ffc255">一份合同，两只秒表</text>
+<text x="89" y="497" fill="#fff0ce" font-weight="bold" font-size="{size}">{escape(title[:cut])}</text>
+<text x="89" y="724" fill="#ffc255" font-weight="bold" font-size="{size}">{escape(title[cut:])}</text>
 </svg>'''
     if kicker=='bamboo':
         cut=title.find('影响')

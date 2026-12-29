@@ -29,7 +29,7 @@ def art_progress(path,shots):
     stages=[]
     for _,items in groupby(enumerate(shots),key=lambda x:x[1].get('chapter')):
         i,first=next(items)
-        if first.get('scene') in ('history','review','mail','time','keys','door','dispatch','bamboo'):
+        if first.get('scene') in ('history','review','mail','time','keys','door','dispatch','bamboo','stopwatch'):
             stages.append(path/(first['scene']+'-'+str(i)))
     return tuple(stages)
 
@@ -332,6 +332,10 @@ def draft_from_turn(p,d,x,number,append=False):
     origin=turn['requestId'] if public else 'local-R'+str(number)
     lines=([s.strip() for s in turn['answer'].splitlines() if s.strip()] if public else
            [r['label'] for r in turn['plan']])
+    return stage_chapter(p,d,x,lines,origin,append,turn['plan'] if local else None)
+
+
+def stage_chapter(p,d,x,lines,origin,append,source_plan=None):
     fc.require(2<=len(lines)<=6 and all(0<len(s)<=48 for s in lines),'draft lines')
     proposal=copy.deepcopy(d)
     plan=proposal['plan'] if append else []
@@ -342,10 +346,10 @@ def draft_from_turn(p,d,x,number,append=False):
     chapter=plan[-1].get('chapter',1)+1 if plan else 1
     first=max((int(s['id'][4:]) for s in plan if re.fullmatch('idea[0-9]+',s['id'])),default=-1)+1
     extra=[dict(id='idea'+str(i+first),label=t,start=0,end=4,mute=True,chapter=chapter,
-                evidence=evidence(d),references=turn['plan'][i].get('references',[]) if local else [],
+                evidence=evidence(d),references=source_plan[i].get('references',[]) if source_plan else [],
                 origin=origin) for i,t in enumerate(lines)]
-    if local:
-        for row,original in zip(extra,turn['plan']):
+    if source_plan:
+        for row,original in zip(extra,source_plan):
             if original.get('sources'):
                 row['sources']=list(original['sources'])
     if plan and all(s.get('speech') for s in plan):
@@ -355,7 +359,7 @@ def draft_from_turn(p,d,x,number,append=False):
         for item in extra:item['foley']=True
     plan.extend(extra)
     save_plan(proposal,plan)
-    proposal['dialog'].append(dict(user=x['text'],answer='逐句预览。请核实事实、反例和出处。',
+    proposal.setdefault('dialog',[]).append(dict(user=x['text'],answer='逐句预览。请核实事实、反例和出处。',
                                    refs=[],engine='local-command'))
     return stage(p,d,proposal,dict(x,preview=True),dict(message='追加新章节' if append else '讨论稿转为本机分镜'))
 
@@ -368,7 +372,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · ','door':'门口余光 · ','dispatch':'飞书问路 · ','bamboo':'井底木简 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · ','door':'门口余光 · ','dispatch':'飞书问路 · ','bamboo':'井底木简 · ','stopwatch':'双表计时 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -393,7 +397,7 @@ def notes_key(p):
     return fc.sha(f) if f.exists() else ''
 
 
-_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画','keys':'剪纸夜班','door':'门口余光','dispatch':'飞书问路','bamboo':'井底木简'}
+_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画','keys':'剪纸夜班','door':'门口余光','dispatch':'飞书问路','bamboo':'井底木简','stopwatch':'双表计时'}
 
 
 def drawing_request(doc,text):
@@ -443,7 +447,7 @@ def propose(p,d,x):
         if refresh:
             fc.require(not stale_shots(d),'evidence')
             group=[r for r in work['plan'] if r.get('chapter',1)==int(refresh[1])]
-            fc.require(group and all(r.get('scene') in ('mail','time','history','review','keys','door','dispatch','bamboo') for r in group),'unknown shot')
+            fc.require(group and all(r.get('scene') in ('mail','time','history','review','keys','door','dispatch','bamboo','stopwatch') for r in group),'unknown shot')
             for r in group:
                 r['sceneVersion']=fc.sha(HERE/(r['scene']+'-scene.js'))
             work['revision']=secrets.token_hex(5)
@@ -472,7 +476,7 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
-        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|井底木简|纸面插画)',drawing or text)
+        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|井底木简|双表计时|纸面插画)',drawing or text)
         if style:
             plan=copy.deepcopy(work['plan'])
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
@@ -518,8 +522,15 @@ def propose(p,d,x):
             work['revision']=secrets.token_hex(5)
             work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=message))
+        if text.startswith('追加我的旁白'):
+            header,*lines=x['text'].strip().splitlines()
+            fc.require(header.strip().rstrip('：:')=='追加我的旁白','draft lines')
+            return stage_chapter(p,d,x,[v.strip() for v in lines if v.strip()],
+                                 'author-R'+str(len(d.get('dialog',[]))+1),True)
         continuation=re.fullmatch(r'追加R([1-9][0-9]{0,5})为下一章',text)
         if continuation:return draft_from_turn(p,d,x,int(continuation[1]),append=True)
+        if re.match(r'追加\s*R\d',text,re.I):
+            return dict(message='请按「追加R13为下一章」的格式填写已有轮次。没有调用模型或修改分镜。')
         adoption=re.fullmatch(r'采用R([1-9][0-9]{0,5})为分镜',text)
         if adoption:return draft_from_turn(p,d,x,int(adoption[1]))
         link=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)(?:镜|句)引用第([1-9][0-9]{0,4})条依据',text)
@@ -935,7 +946,7 @@ def export(p,d,x):
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
-            if row.get('scene') in ('mail','time','history','review','keys','door','dispatch','bamboo'):
+            if row.get('scene') in ('mail','time','history','review','keys','door','dispatch','bamboo','stopwatch'):
                 shot.update(scene=row['scene'],sceneCopy=row['label'],
                             sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:
@@ -1053,6 +1064,6 @@ if __name__=='__main__':
     fc.run(w,fc.read(src),dest)
     doc=fc.read(base/'project.json')
     design=doc['mode']
-    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys','door','dispatch','bamboo'):
+    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys','door','dispatch','bamboo','stopwatch'):
         design=doc['plan'][0]['scene']
-    cover(dest,doc['title'][:16 if design in ('history','review','keys','door','dispatch','bamboo') else 10],design,0,offline_svg=True)
+    cover(dest,doc['title'][:16 if design in ('history','review','keys','door','dispatch','bamboo','stopwatch') else 10],design,0,offline_svg=True)

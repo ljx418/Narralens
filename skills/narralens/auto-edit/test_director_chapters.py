@@ -74,6 +74,39 @@ class Chapters(unittest.TestCase):
         sd.change(self.doc,'undo')
         self.assertEqual(previous,self.doc['plan'])
 
+    def test_stopwatch_preserves_other_chapters_and_undo(self):
+        self.edit('采用R1为分镜')
+        count=len(self.doc['plan'])
+        self.edit('追加R2为下一章')
+        previous=self.doc['plan']
+        self.edit('第2章改用双表计时')
+        self.assertEqual(previous[:count],self.doc['plan'][:count])
+        revision=sd.fc.sha(sd.HERE/'stopwatch-scene.js')
+        self.assertEqual({(r.get('scene'),r.get('sceneVersion')) for r in
+                          self.doc['plan'][count:]},{('stopwatch',revision)})
+        sd.change(self.doc,'undo')
+        self.assertEqual(previous,self.doc['plan'])
+
+    def test_append_author_draft_locally(self):
+        self.edit('采用R1为分镜')
+        before=self.doc['plan']
+        with patch.object(sd,'ask',side_effect=AssertionError):
+            self.edit('追加我的旁白：\n再等一等。\n客户知道了吗？')
+        self.assertEqual(self.doc['plan'][:4],before)
+        self.assertEqual(self.doc['plan'][-1]['chapter'],2)
+        self.assertEqual(self.doc['plan'][-1]['references'],[])
+        self.assertTrue(self.doc['plan'][-1]['origin'].startswith('author-R'))
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],before)
+        with self.assertRaises(ValueError):
+            self.edit('追加我的旁白：\n孤句')
+
+    def test_incomplete_append_cannot_load_model(self):
+        with patch.object(sd,'ask',side_effect=AssertionError):
+            result=sd.propose(self.root,self.doc,dict(text='追加R13为下一章abc',preview=True))
+        self.assertIn('没有调用模型',result['message'])
+        self.assertNotIn('pending',self.doc)
+
     def test_history_restore(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')
