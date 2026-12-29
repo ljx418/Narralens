@@ -518,7 +518,12 @@ def desk(action_name,x):
             director.save_plan(data,plan)
             result=dict(message='已按相册取舍建立分镜')
         elif action_name=='chat':
+            previous_turns=len(data.get('dialog',[]))
             result=director.propose(p,data,x)
+            # Parse normalized commands, but replay exactly what the author sent.
+            # External turns keep the provider's own sanitized payload.
+            if x.get('provider') in (None,'local') and len(data.get('dialog',[]))==previous_turns+1:
+                data['dialog'][-1]['user']=x['text']
         elif action_name in ('apply','discard'):
             result=director.confirm(p,data,x,action_name)
         elif action_name in ('undo','redo'):

@@ -30,6 +30,14 @@ class Director(unittest.TestCase):
     def act(self,op,**args):
         return s.desk(op,dict(id=self.key,**args))['project']
 
+    def test_local_replay_keeps_command_punctuation(self):
+        text='只用！'
+        result=self.act('chat',text=text,refs=[self.d['refs'][0]],preview=True)
+        saved=fc.read(s.ws.resolve(s.HOME,self.key)/'project.json')
+        self.assertEqual(saved['dialog'][-1]['user'],text)
+        self.assertTrue(result['pending'])
+        self.assertFalse(result['plan'])
+
     def test_roots(self):
         with patch.object(s,'choose_folder',return_value=self.b):
             d=self.act('link')
