@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-29T18:12:57+08:00",
+  "updated_at": "2026-12-29T18:14:01+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,7 +328,7 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "启动前",
-    "checked_at": "2026-12-29T18:12:57+08:00",
+    "checked_at": "2026-12-29T18:14:01+08:00",
     "reason": "完整有声工程候选 5/18。Codex 公开三题，MiniMax AI 05，27B AI 03 a6a9488459 已导出 5400 帧，R50 局改复用 10/11 章，前 38 镜和 PCM 一致，重开 177 秒同位回放通过。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
     "pending": "MiniMax 历史先核纸鸟图解与来源，再走客户端制作。实拍授权逐项核对，DeepSeek 新费用未授权，Antigravity 双组限额，独立审美与听感待补。",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "在途",
-        "text": "MAIN 核验本机 03 与历史片集成"
+        "text": "MAIN 已核本机 03，接入云端历史片并准备逐章复核"
       },
       {
         "name": "A",
@@ -362,7 +362,7 @@
           "C12"
         ],
         "state": "暂停",
-        "text": "Antigravity 临切 Claude 仍限额"
+        "text": "Antigravity 窗口已显示 Gemini 编排模式，待额度恢复后核实单模型"
       },
       {
         "name": "独审",
@@ -388,7 +388,7 @@
     "status": "V5 · NL-029 · 导演共创与有声首片 · 启动",
     "review": "完整有声工程候选 5/18。Codex 公开三题，MiniMax AI 05，27B AI 03 a6a9488459 已导出 5400 帧，R50 局改复用 10/11 章，前 38 镜和 PCM 一致，重开 177 秒同位回放通过。",
     "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与首片。",
-    "dispatch_note": "MAIN 核验本机 03 与历史片集成 · M4 纸鸟图解按反馈修订 · Antigravity 临切 Claude 仍限额 · 独审暂停 · 集中审阅待安排"
+    "dispatch_note": "MAIN 已核本机 03，接入云端历史片并准备逐章复核 · M4 纸鸟图解按反馈修订 · Antigravity 窗口已显示 Gemini 编排模式，待额度恢复后核实单模型 · 独审暂停 · 集中审阅待安排"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
