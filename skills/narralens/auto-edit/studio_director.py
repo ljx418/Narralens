@@ -29,7 +29,7 @@ def art_progress(path,shots):
     stages=[]
     for _,items in groupby(enumerate(shots),key=lambda x:x[1].get('chapter')):
         i,first=next(items)
-        if first.get('scene') in ('history','review','mail','time'):
+        if first.get('scene') in ('history','review','mail','time','keys'):
             stages.append(path/(first['scene']+'-'+str(i)))
     return tuple(stages)
 
@@ -321,7 +321,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -346,7 +346,7 @@ def notes_key(p):
     return fc.sha(f) if f.exists() else ''
 
 
-_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画'}
+_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画','keys':'剪纸夜班'}
 
 
 def drawing_request(doc,text):
@@ -396,7 +396,7 @@ def propose(p,d,x):
         if refresh:
             fc.require(not stale_shots(d),'evidence')
             group=[r for r in work['plan'] if r.get('chapter',1)==int(refresh[1])]
-            fc.require(group and all(r.get('scene') in ('mail','time','history','review') for r in group),'unknown shot')
+            fc.require(group and all(r.get('scene') in ('mail','time','history','review','keys') for r in group),'unknown shot')
             for r in group:
                 r['sceneVersion']=fc.sha(HERE/(r['scene']+'-scene.js'))
             work['revision']=secrets.token_hex(5)
@@ -425,7 +425,7 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
-        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|纸面插画)',drawing or text)
+        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|纸面插画)',drawing or text)
         if style:
             plan=copy.deepcopy(work['plan'])
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
@@ -434,6 +434,7 @@ def propose(p,d,x):
                 row.pop('sceneVersion',None)
                 if style[2]=='动态邮件':row['scene']='mail'
                 elif style[2]=='时间账':row['scene']='time'
+                elif style[2]=='剪纸夜班':row['scene']='keys'
                 elif style[2]=='评论插画':row['scene']='review'
                 elif style[2]=='历史图解':row['scene']='history'
                 else:row.pop('scene',None)
@@ -788,6 +789,28 @@ def chapter_frames(imgs,title,plan):
     return frames
 
 
+def check_scene_sources(doc):
+    """Do not silently attach the writing experiment to unrelated estimates."""
+    sources=doc.get('brief','').splitlines()
+    for row in doc.get('plan',[]):
+        if row.get('scene')!='keys':continue
+        label=row['label']
+        if not re.search('四成|实验|秒表|职业写作|桌上',label) or '我编' in label:continue
+        refs=row.get('references',[])
+        digests=row.get('sources',[])
+        cited=False
+        for ref,digest in zip(refs,digests):
+            if not re.fullmatch(r'b[0-9]{1,5}',ref):continue
+            number=int(ref[1:])
+            if number>=len(sources):continue
+            line=sources[number].strip()
+            if (hashlib.sha256(line.encode()).hexdigest()==digest
+                and 'https://news.mit.edu/2023/study-finds-chatgpt-boosts-worker-productivity-writing-0714' in re.split(r'[。；，：\s]+',line)
+                and '职业写作' in line and ('四成' in line or '40%' in line)):
+                cited=True
+        fc.require(cited and ('四成' not in label or '平均省了四成时间' in label),'writing evidence')
+
+
 def export(p,d,x):
     key=d['id']
     rev=x['revision']
@@ -798,6 +821,7 @@ def export(p,d,x):
     foley=voice=False
     if d['mode']=='knowledge':
         fc.require(not stale_shots(d),'evidence')
+        check_scene_sources(d)
         w=p/('idea-'+secrets.token_hex(4))
         w.mkdir()
         imgs=w/'frames'
@@ -821,7 +845,7 @@ def export(p,d,x):
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
-            if row.get('scene') in ('mail','time','history','review'):
+            if row.get('scene') in ('mail','time','history','review','keys'):
                 shot.update(scene=row['scene'],sceneCopy=row['label'],
                             sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:
@@ -939,6 +963,6 @@ if __name__=='__main__':
     fc.run(w,fc.read(src),dest)
     doc=fc.read(base/'project.json')
     design=doc['mode']
-    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review'):
+    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys'):
         design=doc['plan'][0]['scene']
-    cover(dest,doc['title'][:16 if design in ('history','review') else 10],design,0,offline_svg=True)
+    cover(dest,doc['title'][:16 if design in ('history','review','keys') else 10],design,0,offline_svg=True)

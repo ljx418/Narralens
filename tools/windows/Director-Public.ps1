@@ -76,10 +76,11 @@ try {
         if ($obj.usage.total_tokens) { $usage = [int]$obj.usage.total_tokens }
         if (!$obj.choices) { continue }
         $c=$obj.choices[0]
+        if ($c.finish_reason -eq 'length') { Send-Event @{error='length'}; exit 1 }
         if ($c.delta.content) { Send-Event @{delta=[string]$c.delta.content} }
         if ($c.finish_reason -eq 'stop') { $done = $true }
     }
-    if (!$done) { throw 'incomplete' }
+    if (!$done) { Send-Event @{error='incomplete'}; exit 1 }
     Send-Event @{model=$model;tokens=$usage;done=$true}
 } catch {
     Send-Event @{error='unavailable'}

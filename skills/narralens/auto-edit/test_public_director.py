@@ -45,3 +45,18 @@ class Public(TestCase):
             self.assertNotIn('PRIVATE',str(payload))
             with self.assertRaises(ValueError):
                 pd.public_turn(self.d,dict(second,publicHistoryIds=[]),{})
+
+    def test_partial_stream_does_not_commit(self):
+        import json
+        active={}
+        with patch.object(pd.subprocess,'check_output',return_value='bridge'),patch.object(pd.subprocess,'Popen') as launch:
+            proc=launch.return_value
+            proc.returncode=1
+            for code,why in [('length','length'),('incomplete','incomplete'),(401,'auth'),
+                             (403,'auth'),(429,'limit'),(500,'unavailable')]:
+                raw='{"delta":"unfinished"}\n'+json.dumps(dict(error=code))
+                proc.communicate.return_value=(raw.encode(),None)
+                with self.assertRaisesRegex(ValueError,'provider '+why):
+                    pd.public_turn(self.d,self.x,active)
+                self.assertFalse(self.d['dialog'])
+                self.assertFalse(active)

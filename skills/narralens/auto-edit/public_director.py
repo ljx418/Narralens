@@ -51,8 +51,10 @@ def ask_public(request, active, key):
     try:
         raw,_=proc.communicate((json.dumps(request)+'\n').encode(),timeout=60)
         events=[json.loads(s) for s in raw.splitlines() if s]
-        if events and events[-1].get('error')==429:
-            raise ValueError('provider limit')
+        if events:
+            reason={429:'limit',401:'auth',403:'auth','length':'length',
+                    'incomplete':'incomplete'}.get(events[-1].get('error'))
+            if reason:raise ValueError('provider '+reason)
         if proc.returncode or not events or not events[-1].get('done'):
             raise ValueError('provider unavailable')
         content=''.join(e.get('delta','') for e in events)

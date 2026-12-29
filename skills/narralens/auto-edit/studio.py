@@ -613,6 +613,10 @@ class Handler(BaseHTTPRequestHandler):
                 traceback.print_exc()
             messages={'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
+                      'writing evidence':'剪纸夜班的实验镜头缺少匹配的 MIT 写作实验依据，请重新绑定或改用其他画法。',
+                      'provider length':'回答达到输出上限，未采用残句。请缩短任务或分段讨论。',
+                      'provider incomplete':'响应流提前结束，未确认完成。请先检查历史再决定是否重发。',
+                      'provider auth':'服务拒绝访问，请核对本机提供方授权。未切换模型。',
                       'provider timeout':'指定导演超时，未自动重试。','provider limit':'请求受限，保留草稿。未切换模型。',
                       'codex unavailable':'Codex 尚未连接，不会使用其他模型代答。',
                       'memory busy':'本机内存紧张，保留现有分镜，请稍后重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',

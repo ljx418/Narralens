@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker in ('review','history') else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history','keys') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -80,6 +80,26 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="210" y="222" fill="#d1e1d1" font-size="49" letter-spacing="10">组织观察</text>
 <text x="102" y="514" fill="#fff0cf" font-size="{size}" font-weight="bold">{escape(title[:cut])}</text>
 <text x="102" y="742" fill="#ff9064" font-size="{size}" font-weight="bold">{escape(title[cut:])}</text>
+</svg>'''
+    if kicker=='keys':
+        cut=title.find('为什么')
+        if cut<=0:cut=(len(title)+1)//2
+        size=min(164,980//max(cut,len(title)-cut))
+        svg=f'''<svg font-family="WenQuanYi Zen Hei" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+<rect width="1920" height="1080" fill="#191d32"/>
+<path d="M1010 1080L1240 0H1920V1080Z" fill="#556ec5"/>
+<circle cx="1490" cy="295" r="163" stroke="#ffefcc" stroke-width="34" fill="#191d32"/>
+<g transform="translate(1450 412) rotate(21)">
+<path d="M-46 0H46V312H126V384H46V451H123V538H-46Z" fill="#ff634b"/>
+<circle r="115" fill="#ff634b"/><circle r="48" fill="#191d32"/></g>
+<g transform="translate(1530 414) rotate(-23)">
+<path d="M-46 0H46V312H126V384H46V451H123V538H-46Z" fill="#ffc352"/>
+<circle r="115" fill="#ffc352"/><circle r="48" fill="#191d32"/></g>
+<path d="M1432 447Q1496 474 1555 444" fill="none" stroke="#ffefcc" stroke-width="34"/>
+<text x="111" y="197" fill="#80dbbc" font-size="49" letter-spacing="10">编辑部夜话</text>
+<text x="96" y="495" font-weight="bold" font-size="{size}" fill="#ffefcc">{escape(title[:cut])}</text>
+<text x="96" y="706" font-weight="bold" font-size="{size}" fill="#ffc352">{escape(title[cut:])}</text>
+<text x="108" y="900" fill="#ffefcc" font-size="62">钥匙串先下班了。</text>
 </svg>'''
     dest=folder/('cover-'+variant)
     dest.mkdir()
