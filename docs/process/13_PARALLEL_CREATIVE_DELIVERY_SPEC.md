@@ -1,5 +1,5 @@
 # Narralens 唯一现行分工机制 · 2026-12-26
-**本轮执行**　MAIN 评论双版与生产整合 · M4 四种章画法提炼已交 · Antigravity 评论插画已交 · 独审暂停 · 待集中质量审阅
+**本轮执行**　MAIN 本机制作与回放 · M4 口语意图及回归已交 · Antigravity 临切 Claude 仍限额，复核待补 · 独审暂停 · 集中审阅待安排
 
 **本阶段强制可见**　所有研发派发只进入作者在 Orca 可见的独立终端。父层 videoWorkLine 复用「Narralens · Codex MAIN 主控」「Narralens · MiniMax M4 工程开发」「Narralens · Antigravity 交互与艺术设计」。派发前核对 worktree、独立 tabId、终端句柄、进程、工作目录、空闲与任务归属，向作者列出名称、句柄及整包职责。历史 ID 仅供定位。不得使用不可见子席、后台模型命令或只写临时文件替代终端交付。若可见性失效，暂停该席派发，先恢复可见性或由 MAIN 直接接续。不得代答权限菜单或关闭作者窗口。
 
