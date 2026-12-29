@@ -1,6 +1,9 @@
 // No model, no child process, no file writes. Run with: node guard.test.mjs
 import assert from 'node:assert/strict'
-import {SYSTEM_PROMPT,auditAnswer,buildPrompt,errorTag,evidenceText,fallbackAnswer,repairPrompt} from './guard.mjs'
+import {readFileSync} from 'node:fs'
+import {dirname,join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {SYSTEM_PROMPT,NARRATION_PROMPT,auditAnswer,buildPrompt,errorTag,evidenceText,fallbackAnswer,repairPrompt,wantsNarration} from './guard.mjs'
 
 const REQ={mode:'food',brief:'合成测试片段，不含私人素材',history:[],
   scope:['synthetic clip 0s-3s'],text:'这段素材里能确认发生了什么？只说你有依据的。',idea:false}
@@ -16,6 +19,8 @@ assert.match(SYSTEM_PROMPT,/没有看过画面/)
 assert.match(SYSTEM_PROMPT,/没有听过声音/)
 assert.match(SYSTEM_PROMPT,/未知/)
 assert.match(SYSTEM_PROMPT,/如果/)
+assert.doesNotMatch(NARRATION_PROMPT,/如果/)
+assert.match(NARRATION_PROMPT,/没有听过声音/)
 
 // Regression: both real answers assert what the evidence never carried.
 {
@@ -101,3 +106,109 @@ console.log('guard.test.mjs: all checks passed')
 
 assert.equal(auditAnswer('有3人。',evidence).ok,false)
 assert.equal(auditAnswer('有咀嚼声。',evidenceText({...REQ,history:[['','有咀嚼声']]})).ok,false)
+
+// 明确要求续写或改写旁白才算意图；否定句、时长类改动和普通提问都不算。
+const NARRATION_ASKS=['续写两句旁白','把旁白改写成口语','旁白重写一下','把这句改写成口语',
+  '接着写三句','口播稿润色一下','把旁白改成口语','往下写两行文案','把第二句换种说法','把别的旁白改写一下']
+for(const text of NARRATION_ASKS){
+  assert.equal(wantsNarration(text),true,'应当识别为续写或改写旁白：'+text)
+}
+const OUTLINE_ASKS=['拟三段大纲','这段素材里能确认发生了什么？只说你有依据的。','不要续写旁白','旁白不要改写',
+  '先别改写旁白','不要改写旁白，保留原样','把第2句改成5秒','第2镜停留3秒','把旁白读一遍','旁白在哪里']
+for(const text of OUTLINE_ASKS){
+  assert.equal(wantsNarration(text),false,'不应识别为续写或改写旁白：'+text)
+}
+for(const bad of ['','   ',null,undefined,42,{},[],['续写旁白']]){
+  assert.equal(wantsNarration(bad),false,'非文本必须安全返回 false：'+String(bad))
+}
+
+// 旁白意图只换任务与结构要求，证据纪律一条不少；默认三句大纲保持原样。
+{
+  const narration=buildPrompt({mode:'script',brief:'b',history:[],scopeText:'[]',text:'续写两句旁白',idea:true})
+  assert.match(narration,/2 至 5 行/)
+  assert.match(narration,/不超过30字/)
+  assert.match(narration,/承接/)
+  assert.match(narration,/写未知/)
+  assert.match(narration,/不得断言/)
+  assert.match(narration,/不得声称看过画面或已执行操作/)
+  assert.ok(!narration.includes('三句有递进关系'),narration)
+  assert.ok(!narration.includes('如果…则…'),narration)
+  assert.ok(!narration.includes('开场提问'),narration)
+  const outline=buildPrompt({mode:'script',brief:'b',history:[],scopeText:'[]',text:'拟三段大纲',idea:true})
+  assert.match(outline,/三句有递进关系/)
+  assert.ok(!outline.includes('2 至 5 行'),outline)
+  const advice=buildPrompt({mode:'food',brief:'b',history:[],scopeText:'[]',text:'续写两句旁白',idea:false})
+  assert.match(advice,/如果…则…/)
+  assert.ok(!advice.includes('2 至 5 行'),advice)
+}
+
+// 口语文案的形状合同：2 至 5 行，每行不超过 30 字。
+const GOOD_COPY='先说结论：这件事值得再看一遍。\n再说依据：证据里只有这一段材料。'
+assert.equal(auditAnswer(GOOD_COPY,evidence,{narration:true}).ok,true,
+  JSON.stringify(auditAnswer(GOOD_COPY,evidence,{narration:true}).unsupported))
+assert.equal(auditAnswer('只有一行。',evidence,{narration:true}).ok,false)
+assert.equal(auditAnswer('一\n二\n三\n四\n五\n六',evidence,{narration:true}).ok,false)
+{
+  const over=auditAnswer('短行。\n'+'字'.repeat(31),evidence,{narration:true})
+  assert.equal(over.ok,false)
+  assert.ok(over.unsupported.some(u=>u.kind==='shape'),JSON.stringify(over.unsupported))
+  assert.equal(auditAnswer('短行。\n'+'字'.repeat(30),evidence,{narration:true}).ok,true)
+  // 形状合同只在旁白意图下生效，别的回答不受影响。
+  assert.equal(auditAnswer('只有一行。',evidence).ok,true)
+  assert.equal(auditAnswer('短行。\n'+'字'.repeat(31),evidence).ok,true)
+}
+
+// 旁白不放松证据校验；条件句仍然允许，但不再是硬性结构。
+{
+  const bad=auditAnswer('保留前5秒。\n再听背景音乐。',evidence,{narration:true})
+  assert.ok(bad.unsupported.some(u=>u.kind==='quantity'&&u.token==='5秒'),JSON.stringify(bad.unsupported))
+  assert.ok(bad.unsupported.some(u=>u.kind==='sensory'&&u.token==='背景音乐'),JSON.stringify(bad.unsupported))
+  assert.equal(auditAnswer('如果证据里有现场声，则保留这一段。\n否则按画面取舍。',evidence,{narration:true}).ok,true)
+}
+
+// 修复提示按意图走：旁白不再被要求写成条件句，证据问题照样点名。
+{
+  const shape=repairPrompt([{kind:'shape',token:'行数应为2至5行'}],{narration:true})
+  assert.match(shape,/2 至 5 行/)
+  assert.match(shape,/不超过30字/)
+  assert.match(shape,/承接/)
+  assert.match(shape,/写未知/)
+  assert.ok(!shape.includes('如果…则…'),shape)
+  assert.ok(!shape.includes('80字以内'),shape)
+  const mixed=auditAnswer('保留前5秒。\n'+'字'.repeat(31),evidence,{narration:true})
+  assert.ok(mixed.unsupported.some(u=>u.kind==='quantity'))
+  assert.ok(mixed.unsupported.some(u=>u.kind==='shape'))
+  const repair=repairPrompt(mixed.unsupported,{narration:true})
+  assert.match(repair,/5秒/)
+  assert.match(repair,/2 至 5 行/)
+  assert.ok(!repair.includes(REQ.text))
+  assert.match(repairPrompt([{kind:'sensory',token:'咀嚼声'}]),/如果…则…/)
+}
+
+// 确定性提示不得伪称改写过旁白，也必须自己通过证据校验。
+{
+  const fallback=fallbackAnswer({idea:true,text:'续写两句旁白'})
+  assert.match(fallback,/未改写旁白/)
+  assert.ok(!fallback.includes('已改写'))
+  assert.equal(auditAnswer(fallback,evidence).ok,true)
+  assert.equal(auditAnswer(fallback,evidenceText({})).ok,true)
+  // 提示只有一行，按形状合同本来就不合格，所以确定性提示不套形状。
+  assert.equal(auditAnswer(fallback,evidence,{narration:true}).ok,false)
+  assert.equal(fallbackAnswer({idea:true,text:'拟三段大纲'}),
+    '这次回答缺少依据，未生成分镜。如果有可引用的材料，可以选中出处再试。')
+}
+
+// 无模型回归：agent.mjs 必须真的把意图接进审计、修复与回执，且不加载模型。
+{
+  const here=dirname(fileURLToPath(import.meta.url))
+  const source=readFileSync(join(here,'agent.mjs'),'utf8')
+  assert.match(source,/wantsNarration/)
+  assert.match(source,/narration,unsupported/)
+  assert.match(source,/auditAnswer\(text,evidence,\{narration\}\)/)
+  assert.match(source,/auditAnswer\(second,evidence,\{narration\}\)/)
+  assert.match(source,/repairPrompt\(audit\.unsupported,\{narration\}\)/)
+  assert.match(source,/audit=auditAnswer\(text,evidence\)/)
+  assert.match(source,/fallbackAnswer\(req\)/)
+}
+
+console.log('guard.test.mjs: narration checks passed')

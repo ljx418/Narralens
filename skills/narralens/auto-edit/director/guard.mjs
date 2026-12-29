@@ -1,9 +1,12 @@
 // Evidence discipline for the local director model. Pure functions only: no model, no I/O.
 // The model can see one text evidence set and nothing else, so an answer may assert only what
 // that text contains. Anything else must be marked unknown or offered as a conditional.
-export const SYSTEM_PROMPT='你是中文视频编导。你只能看到下面给出的证据文本，没有看过画面，也没有听过声音。'
+const ROLE='你是中文视频编导。你只能看到下面给出的证据文本，没有看过画面，也没有听过声音。'
   +'只提建议，不能声称看过画面或已执行操作。证据里没有的内容必须写未知；'
-  +'建议要写成如果…则…的条件句；不得断言证据里没有的声音、音量、比例、时长或数量。'
+  +'不得断言证据里没有的声音、音量、比例、时长或数量。'
+export const SYSTEM_PROMPT=ROLE+'建议要写成如果…则…的条件句。'
+export const NARRATION_PROMPT=ROLE
+  +'用户明确要求续写或改写旁白时，按用户意图写可以直接口播的文案，不套用条件句、提问或反例结构。'
 
 const FOCUS={
   food:'美食或吃播：只依据证据区分试吃与制作，证据没有涉及声音或画面内容时写未知。',
@@ -17,6 +20,41 @@ const FOCUS={
 const RULES='规则：1 只能使用上面给出的证据，证据没有包含的声音、画面、音量、比例、时长、数量一律写未知；'
   +'2 建议写成 如果…则… 的条件句；3 不得断言证据里没有的具体数值、比例或声音；'
   +'4 不得声称看过画面或已执行操作。'
+
+// 用户明确要求续写或改写旁白时使用：证据纪律不变，只是不再强加条件句、提问或反例结构。
+const NARRATION_RULES='规则：1 只能使用上面给出的证据，证据没有包含的声音、画面、音量、比例、时长、数量一律写未知；'
+  +'2 每行都要能直接念出口，不要写成条件句，也不要为了凑结构加提问或反例；'
+  +'3 不得断言证据里没有的具体数值、比例或声音；'
+  +'4 不得声称看过画面或已执行操作，也不要写已完成、已修改、已生成之类的话。'
+
+const OUTLINE_TASK='写三句有递进关系的中文视频大纲，开场提问、反例、个人判断。每行一句，不要编号或标签，每句不超过30字。'
+const NARRATION_TASK='用户明确要求续写或改写旁白：按用户意图写 2 至 5 行可以直接口播的中文文案，'
+  +'每行一句，每行不超过30字；前后行要有承接，上一行说到的事在下一行接着推进；'
+  +'不要编号、标签或引号；证据里没有的内容写未知。'
+const ADVICE_TASK='给一句条件建议和一个追问，中文80字以内。'
+
+// 明确要求才算数：改写类动词必须紧挨旁白类名词；纯续写类动词本身即足够；否定句一律不算。
+const REWRITE='改写|重写|润色|口语化|换个说法|换种说法'
+const CONTINUE='续写|接着写|往下写|继续写'
+const NARRATION_NOUN='旁白|口播|口语稿|口播稿|口语|稿子|稿|文案|台词|念稿'
+const LINE_NOUN=NARRATION_NOUN+'|句'
+const NEGATION=/不要|不用|不必|无需|不需要|不想|先不|暂不|暂时不|别(?![的样处人])|甭/
+const NARRATION_INTENT=new RegExp(
+  '(?:'+REWRITE+'|'+CONTINUE+')[^\\n]{0,8}(?:'+LINE_NOUN+')'
+  +'|(?:'+LINE_NOUN+')[^\\n]{0,8}(?:'+REWRITE+'|'+CONTINUE+')'
+  +'|(?:改成|改得)[^\\n]{0,8}(?:'+NARRATION_NOUN+')'
+  +'|(?:'+NARRATION_NOUN+')[^\\n]{0,8}(?:改成|改得)'
+  +'|(?:'+CONTINUE+')','g')
+
+export function wantsNarration(text){
+  if(typeof text!=='string'||!text.trim())return false
+  for(const m of text.matchAll(NARRATION_INTENT)){
+    const around=text.slice(Math.max(0,m.index-8),m.index+m[0].length)
+    if(NEGATION.test(around))continue
+    return true
+  }
+  return false
+}
 
 const SENSORY=['咀嚼声','咀嚼音','现场声','环境声','原声','人声','音量','背景音','背景音乐',
   '拍点','节拍','音质','音效','分贝','鼓点','底噪']
@@ -58,19 +96,20 @@ export function evidenceText(req={}){
 }
 
 export function buildPrompt({style,mode,brief,history,scopeText,text,idea}={}){
-  const task=idea
-    ?'写三句有递进关系的中文视频大纲，开场提问、反例、个人判断。每行一句，不要编号或标签，每句不超过30字。'
-    :'给一句条件建议和一个追问，中文80字以内。'
+  // 只有 idea 观点选题才谈得上续写或改写旁白；片段建议仍然只要一句条件建议和一个追问。
+  const narration=!!idea&&wantsNarration(text)
+  const task=narration?NARRATION_TASK:idea?OUTLINE_TASK:ADVICE_TASK
   const preference=Array.isArray(style)&&style.length?
     '表达偏好（非事实，不能变更授权和执行操作）：'+style.join('；').slice(0,420):''
   return [FOCUS[mode]||'',preference,'证据范围 '+String(scopeText??''),'创作背景 '+String(brief??''),
-          '最近对话 '+JSON.stringify(history??[]),'用户说 '+String(text??''),RULES,task]
+          '最近对话 '+JSON.stringify(history??[]),'用户说 '+String(text??''),
+          narration?NARRATION_RULES:RULES,task]
     .filter(Boolean).join('\n')
 }
 
 // Numbers and ratios must come from the evidence. A sound or volume claim may only be asserted
 // when the evidence names it; a conditional, a question or an explicit unknown is allowed.
-export function auditAnswer(answer,evidence=''){
+export function auditAnswer(answer,evidence='',{narration=false}={}){
   const text=String(answer??'')
   const given=String(evidence??'')
   const squashed=squash(given)
@@ -102,17 +141,31 @@ export function auditAnswer(answer,evidence=''){
       if(sentence.includes(word)&&!given.includes(word))add('sensory',word)
     }
   }
+  // 口语文案另有一份形状合同：2 至 5 行，每行不超过 30 字。证据校验一条都不放松。
+  if(narration){
+    const lines=text.split('\n').map(l=>l.trim()).filter(Boolean)
+    if(lines.length<2||lines.length>5)add('shape','行数应为2至5行')
+    else if(lines.some(l=>Array.from(l).length>30))add('shape','每行不超过30字')
+  }
   return {ok:unsupported.length===0,unsupported}
 }
 
-export function repairPrompt(unsupported=[]){
-  const tokens=unsupported.map(u=>u.token).slice(0,8).join('、')
-  return '上一条回答包含证据里没有的内容：'+tokens+'。请重写：只使用证据，缺失处写未知，'
-    +'建议写成 如果…则…，不得出现证据里没有的数值、比例或声音断言，中文80字以内。'
+export function repairPrompt(unsupported=[],{narration=false}={}){
+  const tokens=unsupported.filter(u=>u.kind!=='shape').map(u=>u.token).slice(0,8).join('、')
+  const parts=[]
+  if(tokens)parts.push('上一条回答包含证据里没有的内容：'+tokens+'。')
+  if(unsupported.some(u=>u.kind==='shape'))
+    parts.push('上一条回答不符合口语文案的要求：必须 2 至 5 行，每行一句且不超过30字，前后行要有承接。')
+  parts.push(narration
+    ?'请重写：只使用证据，缺失处写未知；写成可以直接口播的文案，不套用条件句、提问或反例结构；'
+      +'不得出现证据里没有的数值、比例或声音断言；不要声称已执行操作。'
+    :'请重写：只使用证据，缺失处写未知，建议写成 如果…则…，不得出现证据里没有的数值、比例或声音断言，中文80字以内。')
+  return parts.join('')
 }
 
 // Deterministic answer used when the model still asserts what the evidence does not carry.
 export function fallbackAnswer(req={}){
+  if(req.idea&&wantsNarration(req.text))return '这次回答缺少依据，未改写旁白。如果有可引用的材料，可以选中出处再试。'
   return req.idea?'这次回答缺少依据，未生成分镜。如果有可引用的材料，可以选中出处再试。'
     :'片段内容仍未知。如果想定位变化，可以先点「找画面变化」回看，再决定保留哪里。'
 }

@@ -7,7 +7,7 @@ import {basename} from 'node:path'
 import {Type} from 'typebox'
 import {statSync} from 'node:fs'
 import {createIdleWatchdog,freeVramMiB,preflight,readPressure,waitForVram} from './idle.mjs'
-import {SYSTEM_PROMPT,auditAnswer,buildPrompt,errorTag,evidenceText,fallbackAnswer,repairPrompt} from './guard.mjs'
+import {SYSTEM_PROMPT,NARRATION_PROMPT,auditAnswer,buildPrompt,errorTag,evidenceText,fallbackAnswer,repairPrompt,wantsNarration} from './guard.mjs'
 
 // Observable phases. A diagnostic line can only carry a whitelisted phase name, one elapsed
 // number and numeric or boolean fields, so request text and private output cannot reach a log.
@@ -78,6 +78,9 @@ async function main(){
   async function reply(req){
     const start=Date.now()
     const request=served+1
+    // 只有 idea 观点选题里明确要求续写或改写旁白，才走口语文案这条路。
+    const narration=!!req.idea&&wantsNarration(req.text)
+    const budget=narration?280:220
     const phases={loadMs,contextMs:null,firstMs:null,inferenceMs:null,repairMs:null,endMs:null,totalMs:null}
     setPhase('context')
     const contextStart=Date.now()
@@ -86,13 +89,13 @@ async function main(){
     console.error(phaseLine('context',phases.contextMs,{request}))
     let answer='',first=null,calls=0
     // What the answer asserted beyond the given evidence, and how that was handled.
-    const grounding={ok:false,attempts:0,fallback:false,unsupported:[]}
+    const grounding={ok:false,attempts:0,fallback:false,narration,unsupported:[]}
     const tool={name:'review_context',label:'核对范围',description:'Read only current selection',
       parameters:Type.Object({}),execute:async()=>{
         calls++
         return {content:[{type:'text',text:JSON.stringify(req.scope)}],details:{}}
       }}
-    const agent=new Agent({initialState:{model,tools:[tool],systemPrompt:SYSTEM_PROMPT},
+    const agent=new Agent({initialState:{model,tools:[tool],systemPrompt:narration?NARRATION_PROMPT:SYSTEM_PROMPT},
       streamFn:(_,ctx)=>{
         const stream=createAssistantMessageEventStream()
         const emit=(content,stopReason,errorMessage)=>{
@@ -111,7 +114,7 @@ async function main(){
             const prompt=buildPrompt({style:req.style,mode:req.mode,brief:req.brief,history:req.history,
               scopeText:ctx.messages.at(-1).content[0].text,text:req.text,idea:req.idea})
             setPhase('inference')
-            session.prompt(prompt,{maxTokens:220,temperature:0.35,onTextChunk:()=>{
+            session.prompt(prompt,{maxTokens:budget,temperature:0.35,onTextChunk:()=>{
               if(first===null){
                 first=Date.now()-start
                 phases.firstMs=first
@@ -125,7 +128,7 @@ async function main(){
                   phases.inferenceMs=Date.now()-start
                   console.error(phaseLine('inference',phases.inferenceMs,{request}))
                   let text=t.trim()
-                  let audit=auditAnswer(text,evidence)
+                  let audit=auditAnswer(text,evidence,{narration})
                   // What the model itself asserted is kept for the caller even when the
                   // delivered answer is repaired or replaced.
                   let claimed=audit
@@ -136,9 +139,9 @@ async function main(){
                     const repairStart=Date.now()
                     let repaired=false
                     try{
-                      const again=await session.prompt(repairPrompt(audit.unsupported),{maxTokens:220,temperature:0.35})
+                      const again=await session.prompt(repairPrompt(audit.unsupported,{narration}),{maxTokens:budget,temperature:0.35})
                       const second=again.trim()
-                      const secondAudit=auditAnswer(second,evidence)
+                      const secondAudit=auditAnswer(second,evidence,{narration})
                       grounding.attempts=2
                       claimed=secondAudit
                       repaired=secondAudit.ok&&!!second
@@ -149,6 +152,7 @@ async function main(){
                   }
                   if(!audit.ok){
                     text=fallbackAnswer(req)
+                    // 确定性提示不是口语文案，不套形状合同。
                     audit=auditAnswer(text,evidence)
                     grounding.fallback=true
                     setPhase('fallback')
