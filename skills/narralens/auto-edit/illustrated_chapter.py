@@ -1,5 +1,5 @@
 """Optional chapter art for approved local proposals. Run inside the bounded export."""
-import json, hashlib, shutil
+import json, hashlib, shutil, re
 from studio_sources import plain, absent
 from itertools import groupby
 from pathlib import Path
@@ -23,7 +23,12 @@ def prepare(dest,edit):
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
         fc.write(stage/'copy.json',payload)
         tool=Path(__file__).with_name('illustrated-chapter.ts')
-        key=hashlib.sha256(json.dumps([payload,fc.sha(tool),fc.sha(tool.with_name(style+'-scene.js'))],
+        script=tool.with_name(style+'-scene.js')
+        current=fc.sha(script)
+        version=entries[0][1].get('sceneVersion',current)
+        fc.require(isinstance(version,str) and re.fullmatch('[0-9a-f]{64}',version) and
+                   all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
+        key=hashlib.sha256(json.dumps([payload,fc.sha(tool),version],
                                       sort_keys=True).encode()).hexdigest()
         # Only the registered work's own illustrated chapters are eligible.
         base=dest.parent.parent.parent
@@ -38,7 +43,10 @@ def prepare(dest,edit):
                 shutil.copyfile(cache,stage/'chapter.mp4')
                 reused=True
         if not reused:
+            # Previous revisions can reuse verified pixels, never run code from a work folder.
+            fc.require(version==current,'stale')
             sp.run(['node_modules/.bin/tsx',tool,stage.resolve()],check=True)
+            fc.require(fc.sha(script)==version,'stale')
         movie=stage/'chapter.mp4'
         count=0
         for index,shot in entries:
@@ -48,6 +56,7 @@ def prepare(dest,edit):
             'stream=nb_frames,r_frame_rate,width,height','-of','json',movie]))['streams'][0]
         fc.require(measured==dict(nb_frames=str(count),r_frame_rate='30/1',width=1920,height=1080),'scene clock')
         digest=fc.sha(movie)
+        if reused:fc.require(digest==fc.read(plain(cache.with_suffix('.json'))).get('sha'),'stale')
         if cache and not reused and absent(cache) and absent(cache.with_suffix('.json')):
             with cache.open('xb') as out,movie.open('rb') as src:
                 shutil.copyfileobj(src,out)

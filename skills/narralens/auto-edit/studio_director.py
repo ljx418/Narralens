@@ -381,6 +381,8 @@ def propose(p,d,x):
                 if style[2]=='动态邮件':row['scene']='mail'
                 elif style[2]=='时间账':row['scene']='time'
                 else:row.pop('scene',None)
+                if 'scene' in row:
+                    row['sceneVersion']=fc.sha(HERE/(row['scene']+'-scene.js'))
             save_plan(work,plan)
             work['dialog'].append(dict(user=text,answer='仅修改本章画面，保留时间与声音。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='章节画面调整'))
@@ -725,9 +727,8 @@ def export(p,d,x):
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
             if row.get('scene') in ('mail','time'):
-                if row.get('sceneVersion'):
-                    fc.require(fc.sha(HERE/(row['scene']+'-scene.js'))==row['sceneVersion'],'stale')
-                shot.update(scene=row['scene'],sceneCopy=row['label'])
+                shot.update(scene=row['scene'],sceneCopy=row['label'],
+                            sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:
         w=relative(p,d['source'])
         grant=fc.read(plain(w/'grant.json'))
