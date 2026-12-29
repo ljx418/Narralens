@@ -126,9 +126,9 @@ FRAME_JS = """([stage, t]) => {
       fill: n.getAttribute('fill'), stroke: n.getAttribute('stroke'),
       w: Number(n.getAttribute('width')), h: Number(n.getAttribute('height')),
       dash: n.getAttribute('stroke-dasharray')})),
-    circles: [...art.querySelectorAll('circle')].map(n => ({
+    circles: [...art.querySelectorAll('circle')].filter(n => !n.closest('[data-illustration=metric]')).map(n => ({
       r: Number(n.getAttribute('r')), fill: n.getAttribute('fill'), stroke: n.getAttribute('stroke')})),
-    lines: [...art.querySelectorAll('line')].map(n => ({
+    lines: [...art.querySelectorAll('line')].filter(n => !n.closest('[data-illustration=metric]')).map(n => ({
       stroke: n.getAttribute('stroke'), dash: n.getAttribute('stroke-dasharray')})),
     html: root.innerHTML,
   };
@@ -363,6 +363,7 @@ class ParcelSceneTests(unittest.TestCase):
             marks = [t for t in frame["texts"] if t["mark"] == "question"]
             self.assertEqual(len(marks), 3, "三个指标各留一个问号 @句 %d" % (i + 1))
             self.assertEqual([m["text"] for m in marks], ["？"] * 3)
+            self.assertEqual(self.page.locator("[data-illustration=metric]").count(),1)
             self.assertEqual(frame["circles"], [], "不得画游标")
             ticks = [l for l in frame["lines"] if l["stroke"] == LABEL_FILL]
             self.assertEqual(ticks, [], "不得画虚假刻度")

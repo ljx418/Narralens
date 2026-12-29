@@ -559,6 +559,34 @@
     carbonField(st, u);
     var xs = [420, 960, 1500];
     for (var i = 0; i < 3; i++) {
+      // Blank fields stay unmeasured. The active question becomes a pictogram.
+      if (focus === i) {
+        var icon = group(g, 'translate(' + xs[i] + ' 360) scale(.8)');
+        icon.setAttribute('data-illustration', 'metric');
+        var x = 0, y = 0, ink = PALETTE.amber;
+        if (i === 0) {
+          ring(icon, x, y, 135, ink, 12);
+          hand(icon, x, y, 104, 300 * ease(u), PALETTE.label, 12);
+          hand(icon, x, y, 62, 72 + 25 * u, ink, 14);
+          circle(icon, x, y, 12, ink);
+        } else if (i === 1) {
+          for (var k = 0; k < 3; k++) {
+            var delta = (k - 1) * (12 + 51 * ease(u));
+            var box = group(icon, 'translate(' + (x + delta) + ' ' + (y + delta * .66) + ')');
+            rect(box, -92, -110, 184, 220, PALETTE.carbon, { stroke: ink, 'stroke-width': 7 });
+            for (var m = -55; m < 80; m += 42) stroke(box, -56, m, 56, m, PALETTE.label, 6);
+          }
+        } else {
+          parcelBox(icon, x, y, 204, 155, -6, u);
+          var stamp = group(icon, 'translate(' + (x + 46) + ' ' + (y + 36) + ') scale(' + (.12 + .88 * ease(u)) + ')');
+          ring(stamp, 0, 0, 76, PALETTE.postmark, 13);
+          stroke(stamp, -32, -32, 32, 32, PALETTE.postmark, 14);
+          stroke(stamp, 32, -32, -32, 32, PALETTE.postmark, 14);
+        }
+        rect(g, xs[i]-170, 178, 340, 448, 'none', {stroke:ink, 'stroke-width':7});
+        questionMark(g, xs[i], 594, 84, 1);
+        continue;
+      }
       var grow = ease(clamp(u * 2.0 - i * 0.1, 0, 1));
       if (grow <= 0) continue;
       var w = 340;
