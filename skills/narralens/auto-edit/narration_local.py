@@ -41,7 +41,42 @@ def worker(lines):
         sys.stdout.buffer.write(len(raw).to_bytes(4,'little')+raw)
 
 
+# Only accept text-to-audio bindings witnessed by this process. Never trust a
+# project-supplied index to assert what a recording says.
+from collections import OrderedDict
+from threading import Lock
+_RECENT=OrderedDict()
+_MUTEX=Lock()
+
+def _key(p,line):
+    return (p.resolve(),tuple(FILES.values()),hashlib.sha256(line.encode()).digest())
+
 def prepare(p,plan):
+    if not 1<=len(plan)<=6:raise ValueError('draft lines')
+    todo=[]
+    for shot in plan:
+        text=shot['label']
+        if not 0<len(text)<=48:raise ValueError('draft lines')
+        with _MUTEX:
+            cached=_RECENT.get(_key(p,text))
+        if cached:
+            digest,need=cached
+            path=p/('speech-'+digest+'.pcm')
+            if (not path.is_symlink() and path.is_file() and path.stat().st_size<=2800000
+                    and hashlib.sha256(path.read_bytes()).hexdigest()==digest):
+                shot.update(speech=digest,spoken=text,voiceFrames=need,foley=False,
+                            end=max(shot['end'],shot['start']+need/30))
+                continue
+        todo.append(shot)
+    if todo:
+        _generate(p,todo)
+        with _MUTEX:
+            for shot in todo:
+                _RECENT[_key(p,shot['label'])]=(shot['speech'],shot['voiceFrames'])
+            while len(_RECENT)>512:_RECENT.popitem(last=False)
+
+
+def _generate(p,plan):
     lines=[shot['label'] for shot in plan]
     if not 1<=len(lines)<=6 or not all(0<len(t)<=48 for t in lines):raise ValueError('draft lines')
     try:

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
-    if not 0<len(title.strip())<=(16 if kicker=="history" else 10) or len(kicker)>25 or not seconds>=0:
+    if not 0<len(title.strip())<=(16 if kicker in ('review','history') else 10) or len(kicker)>25 or not seconds>=0:
         raise ValueError('short title and nonnegative time needed')
     source=folder/'openfilm/export.mp4'
     if not source.is_file() or not source.resolve().is_relative_to(folder.resolve()):
@@ -57,6 +57,29 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 </g>
 <text x="110" y="511" font-size="{size}" font-weight="bold" fill="#223e37">{escape(title[:cut])}</text>
 <text x="110" y="735" font-size="{size}" font-weight="bold" fill="#a53622">{escape(title[cut:])}</text>
+</svg>'''
+    if kicker=='review':
+        cut=title.find('格外')
+        if not 0<cut<len(title):cut=(len(title)+1)//2
+        size=min(164,950//max(cut,len(title)-cut))
+        svg=f'''<svg font-family="WenQuanYi Zen Hei" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+<rect width="1920" height="1080" fill="#122c30"/>
+<path d="M1120 0H1920V1080H1080L1510 630V410Z" fill="#225054"/>
+<path d="M1170 0L1500 410H1640L1900 0Z" fill="#79978c"/>
+<path d="M1490 620H1660L1920 1080H970Z" fill="#d4b886"/>
+<rect x="1502" y="410" width="136" height="217" fill="#fff7d3"/>
+<g transform="translate(52 0) rotate(12 1430 620)">
+<path d="M1210 351H1650V878H1210Z" fill="#0a1f27" opacity=".42"/>
+<path d="M1180 330H1620V853H1180Z" fill="#fcf0ce"/>
+<path d="M1228 403h180m-180 78h334m-334 52h245m-245 52h334m-334 52h150" stroke="#51736d" stroke-width="15"/>
+<g transform="rotate(-26 1463 707)" fill="#c24126">
+<rect x="1308" y="627" width="310" height="160" fill="none" stroke="#c24126" stroke-width="12"/>
+<text x="1463" y="747" font-size="112" text-anchor="middle" font-weight="bold">退回</text>
+</g></g>
+<path d="M112 204H180" stroke="#fc784c" stroke-width="14"/>
+<text x="210" y="222" fill="#d1e1d1" font-size="49" letter-spacing="10">组织观察</text>
+<text x="102" y="514" fill="#fff0cf" font-size="{size}" font-weight="bold">{escape(title[:cut])}</text>
+<text x="102" y="742" fill="#ff9064" font-size="{size}" font-weight="bold">{escape(title[cut:])}</text>
 </svg>'''
     dest=folder/('cover-'+variant)
     dest.mkdir()

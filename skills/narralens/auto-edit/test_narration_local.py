@@ -17,6 +17,20 @@ class Narration(unittest.TestCase):
         raw=(b'\0\1'*48000)*5
         self.pipe=(len(raw).to_bytes(4,'little')+raw)*2
 
+    def test_verified_reuse_only(self):
+        with patch.object(n.subprocess,'check_output',return_value=self.pipe) as run:
+            n.prepare(self.p,self.plan)
+            n.prepare(self.p,self.plan)
+            run.assert_called_once()
+            self.plan[1]['label']='新句'
+            run.return_value=self.pipe[:len(self.pipe)//2]
+            n.prepare(self.p,self.plan)
+            self.assertEqual(n.json.loads(run.call_args.kwargs['input']),['新句'])
+            next(self.p.glob('speech-*.pcm')).write_bytes(b'tamper')
+            run.return_value=self.pipe
+            with self.assertRaisesRegex(ValueError,'narration'):n.prepare(self.p,self.plan)
+            self.assertEqual(run.call_count,3)
+
     def test_voice_length_and_digest(self):
         with patch.object(n.subprocess,'check_output',return_value=self.pipe):
             n.prepare(self.p,self.plan)

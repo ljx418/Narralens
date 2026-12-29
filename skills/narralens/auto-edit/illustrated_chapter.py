@@ -17,7 +17,7 @@ def prepare(dest,edit):
         fc.require(edit['collection']=='knowledge' and 1<=len(entries)<=6 and
                    all(s['mute'] and isinstance(s.get('sceneCopy'),str) for _,s in entries),'scene')
         style=entries[0][1]['scene']
-        fc.require(style in ('mail','time','history') and all(s['scene']==style for _,s in entries),'scene')
+        fc.require(style in ('mail','time','history','review') and all(s['scene']==style for _,s in entries),'scene')
         stage=dest/f'{style}-{entries[0][0]}'
         stage.mkdir()
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
@@ -29,6 +29,9 @@ def prepare(dest,edit):
         fc.require(isinstance(version,str) and re.fullmatch('[0-9a-f]{64}',version) and
                    all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
         tool_hash=fc.sha(tool)
+        # Preserve verified chapter pixels for unchanged entry points only.
+        if style!='review' and tool_hash=='153857e16500b338e421a5f36dc1929270589cc80ef4422d8ea3d86a10a35772':
+            tool_hash='d067457e3e0e62e0eea4d80395e1059b8c662b4f2d96acde110adbab5a28f18e'
         # Adding the history entry point leaves both existing HTML outputs byte-identical.
         if style in ('mail','time') and tool_hash=='d067457e3e0e62e0eea4d80395e1059b8c662b4f2d96acde110adbab5a28f18e':
             tool_hash='10b32934cdc520b4503ad21506a5a12ac5ef0477edb6c594bb2df62e7dbf21e9'

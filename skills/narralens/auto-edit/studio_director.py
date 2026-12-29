@@ -293,7 +293,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -342,7 +342,7 @@ def propose(p,d,x):
         if refresh:
             fc.require(not stale_shots(d),'evidence')
             group=[r for r in work['plan'] if r.get('chapter',1)==int(refresh[1])]
-            fc.require(group and all(r.get('scene') in ('mail','time','history') for r in group),'unknown shot')
+            fc.require(group and all(r.get('scene') in ('mail','time','history','review') for r in group),'unknown shot')
             for r in group:
                 r['sceneVersion']=fc.sha(HERE/(r['scene']+'-scene.js'))
             work['revision']=secrets.token_hex(5)
@@ -371,7 +371,7 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
-        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|纸面插画)',text)
+        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|纸面插画)',text)
         if style:
             plan=copy.deepcopy(work['plan'])
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
@@ -380,6 +380,7 @@ def propose(p,d,x):
                 row.pop('sceneVersion',None)
                 if style[2]=='动态邮件':row['scene']='mail'
                 elif style[2]=='时间账':row['scene']='time'
+                elif style[2]=='评论插画':row['scene']='review'
                 elif style[2]=='历史图解':row['scene']='history'
                 else:row.pop('scene',None)
                 if 'scene' in row:
@@ -400,7 +401,11 @@ def propose(p,d,x):
             elif text=='加入本机旁白':
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
-                for i in range(0,len(plan),6):narration_local.prepare(p,plan[i:i+6])
+                for i in range(0,len(plan),6):
+                    try:narration_local.prepare(p,plan[i:i+6])
+                    except (ValueError,OSError) as exc:
+                        if str(exc)=='draft lines':raise
+                        raise ValueError(f'narration {i+1}-{min(i+6,len(plan))}') from exc
                 message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
             elif text=='去掉本机旁白':
                 for shot in plan:
@@ -753,7 +758,7 @@ def export(p,d,x):
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
-            if row.get('scene') in ('mail','time','history'):
+            if row.get('scene') in ('mail','time','history','review'):
                 shot.update(scene=row['scene'],sceneCopy=row['label'],
                             sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:
@@ -866,5 +871,7 @@ if __name__=='__main__':
         roots(w,grant)
     fc.run(w,fc.read(src),dest)
     doc=fc.read(base/'project.json')
-    history=doc['mode']=='knowledge' and doc['plan'][0].get('scene')=='history'
-    cover(dest,doc['title'][:16 if history else 10],'history' if history else doc['mode'],0,offline_svg=True)
+    design=doc['mode']
+    if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review'):
+        design=doc['plan'][0]['scene']
+    cover(dest,doc['title'][:16 if design in ('history','review') else 10],design,0,offline_svg=True)

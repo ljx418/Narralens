@@ -18,6 +18,17 @@ class Chapters(unittest.TestCase):
         sd.propose(self.root,self.doc,dict(text=text,preview=True))
         sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
 
+    def test_commentary_not_history(self):
+        self.edit('采用R1为分镜')
+        self.edit('追加R2为下一章')
+        self.edit('第1章改用历史图解')
+        original=self.doc['plan'].copy()
+        self.edit('第2章改用评论插画')
+        self.assertEqual(original[:4],self.doc['plan'][:4])
+        self.assertTrue(all(row['scene']=='review' for row in self.doc['plan'][4:]))
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],original)
+
     def test_history_restore(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')
