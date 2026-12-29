@@ -195,6 +195,9 @@ class ObservationUiTest(unittest.TestCase):
 
     def test_observations_jump_guards_replay_and_responsive(self):
         state = make_state()
+        project = state['projects'][0]
+        project['shotPlayback'] = dict(revision=project['revision'],film=1,starts=[0,43],end=55)
+        project['dialog'][0].update(state='apply',matchesExport=True,plan=project['plan']*2)
         errors = []
         chat_calls = []
 
@@ -287,6 +290,10 @@ class ObservationUiTest(unittest.TestCase):
             page.locator("#nl-dir .nl-replay-card .nl-obs-ro").nth(0).click()
             page.wait_for_timeout(80)
             self.assertEqual(len(page.evaluate("() => document.getElementById('reviewFrame').contentWindow.__jumps")), 1)
+            page.evaluate('() => {window.saved=window.dirHost.jump;window.dirHost.jump=r=>window.clicked=r}')
+            page.locator('#nl-dir .nl-replay-card button[aria-label^="查看对应成片第2镜"]').click(timeout=3000)
+            self.assertEqual(page.evaluate('window.clicked'),dict(id='v1',start=43/30))
+            page.evaluate('() => {window.dirHost.jump=window.saved}')
             page.locator("#nl-dir .nl-replay-bar button", has_text="返回当前").click()
 
             # 6. Wide & narrow checks (1440x900, 1280x720, 390x850) + narrow click auto-collapses drawer

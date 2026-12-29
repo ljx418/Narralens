@@ -811,6 +811,10 @@ body.director-open{padding-right:340px}
     if (Array.isArray(d.plan) && d.plan.length) {
       const pSec = el('div', 'nl-rcard-sec is-readonly');
       pSec.appendChild(el('span', 'nl-rcard-k', `本轮分镜快照 (${d.plan.length} 镜 · 只读，不执行修改)`));
+      const film = d.matchesExport === true && d.state === 'apply' &&
+        cur.shotPlayback?.revision === cur.revision &&
+        cur.shotPlayback?.starts?.length === d.plan.length ? cur.shotPlayback : null;
+      if (film) pSec.appendChild(el('span', 'nl-tm', '与当前成片分镜相同，点时间查看对应成片'));
       d.plan.forEach((it, i) => {
         const row = el('div', 'nl-row');
         row.append(
@@ -818,6 +822,20 @@ body.director-open{padding-right:340px}
           ...(it.mute ? [el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音')] : []),
           el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`)
         );
+        if (film) {
+          const start = film.starts[i] / 30;
+          const jump = mkBtn('成片 ' + fmt(start), '', () => {
+            if (!isReplaying() || cur.shotPlayback !== film || cur.dialog[replayIdx] !== d) return;
+            host().jump?.({id:'v' + film.film, start});
+            if (window.innerWidth <= 900 && !collapsed) {
+              collapsed = true;
+              userOpenedNarrow = false;
+              syncOpen();
+            }
+          });
+          jump.setAttribute('aria-label', '查看对应成片第' + (i+1) + '镜 ' + fmt(start));
+          row.appendChild(jump);
+        }
         pSec.appendChild(row);
       });
       replayCard.appendChild(pSec);

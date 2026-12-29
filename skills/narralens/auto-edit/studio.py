@@ -149,13 +149,15 @@ def has_review(p,data):
 
 
 def shot_playback(p,data):
-    """Only expose output frame offsets of the current idea export, never source paths."""
+    """Expose frame offsets only for a current export with valid evidence."""
     try:
         v=data['versions'][-1]
         rev=data['revision']
-        if (data.get('mode')!='knowledge' or data.get('staleShots')
+        idea=data.get('mode')=='knowledge'
+        pattern='idea-[a-f0-9]+/work/cut-[a-f0-9]+' if idea else 'source-[a-f0-9]+/cut-[a-f0-9]+'
+        if (data.get('staleShots')
                 or not re.fullmatch('[a-f0-9]{10}',rev) or v['revision']!=rev
-                or not re.fullmatch('idea-[a-f0-9]+/work/cut-[a-f0-9]+',v['source'])
+                or not re.fullmatch(pattern,v['source'])
                 or v['path']!=sources.EXPORT+'/'+rev+'.mp4'
                 or not sources.relative(p.parent,v['path']).is_file()):
             return None
@@ -163,8 +165,21 @@ def shot_playback(p,data):
         if not clips or len(clips)!=len(data['plan']):return None
         offset=0
         frames=[]
-        for clip in clips:
+        if not idea:
+            if v['source'].split('/')[0]!=data.get('source'):return None
+            blocked,silent=director.decisions(p)
+            live={r['id']:r for r in data['refs'] if 'start' in r and 'end' in r}
+        for row,clip in zip(data['plan'],clips):
             count=clip['frames']
+            if not idea:
+                key=row['id']
+                ref=live[key]
+                if (clip['id']!=key.split('-')[0] or clip['id'] in blocked
+                        or clip['base']!=round(row['start']*30) or clip['mute']!=row['mute']
+                        or not ref['start']<=row['start']<row['end']<=ref['end']
+                        or count!=(round(row['end']*30)-round(row['start']*30))//3*3
+                        or (not row['mute'] and (data.get('audio') is not True or ref['mute'] or key in silent))):
+                    return None
             if type(count) is not int or count<=0 or clip['output_frame']!=offset:return None
             frames.append(offset)
             offset+=count
@@ -196,6 +211,11 @@ def info(p):
         data['canUndo']=bool(data.pop('history',None))
         data['canRedo']=bool(data.pop('future',None))
     data['shotPlayback']=shot_playback(p,data) if p.name=='.narralens' else None
+    # Undo/redo assigns a new revision. Never equate matching titles or durations.
+    for turn in data.get('dialog',[]):
+        turn.pop('matchesExport',None)
+        if data['shotPlayback'] and turn.get('state')=='apply' and turn.get('plan')==data['plan']:
+            turn['matchesExport']=True
     films = data.pop('versions',[])
     data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
     data['album'] = bool(data.pop('book',None))

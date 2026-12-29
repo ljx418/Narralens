@@ -65,6 +65,27 @@ class Studio(unittest.TestCase):
         studio.fc.write(manifest,dict(clips=clips))
         self.assertIsNone(studio.shot_playback(q,data))
 
+    def test_footage_playback_checks_identity_offset_and_current_permissions(self):
+        q=self.root/'.narralens'
+        rev='b'*10
+        src='source-a/cut-b'
+        (q/src).mkdir(parents=True)
+        path=studio.sources.EXPORT+'/'+rev+'.mp4'
+        (self.root/path).parent.mkdir()
+        (self.root/path).touch()
+        row=dict(id='a-1',start=2,end=4,mute=False)
+        data=dict(mode='food',source='source-a',revision=rev,plan=[row],audio=True,refs=[dict(row)],
+                  versions=[dict(source=src,path=path,revision=rev)])
+        clip=dict(id='a',base=60,output_frame=0,frames=60,mute=False)
+        for patch_ in (dict(id='b'),dict(base=61),dict(frames=57),dict(mute=True),{}):
+            studio.fc.write(q/src/'manifest.json',dict(clips=[dict(clip,**patch_)]))
+            self.assertEqual(bool(studio.shot_playback(q,data)),not patch_)
+        for change in (dict(source='source-b'),dict(audio=False),dict(refs=[]),dict(revision='c'*10)):
+            self.assertIsNone(studio.shot_playback(q,dict(data,**change)))
+        for action in ('exclude','silent'):
+            studio.fc.write(q/'notes.json',dict(notes=[dict(media='a-1',decision=action)]))
+            self.assertIsNone(studio.shot_playback(q,data))
+
     def test_review_requires_matching_receipt_and_visible_media(self):
         q=self.root/'.narralens'
         export=self.root/studio.sources.EXPORT
