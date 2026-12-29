@@ -623,8 +623,8 @@
         var x = 380 + i * 290;
         var grow = ease(clamp(u * 1.5 - i * 0.15, 0, 1));
         if (grow <= 0) continue;
-        ring(g, x, 430, 70, PALETTE.ivory, 5, { opacity: 0.35 + 0.5 * grow });
-        if (i < n - 1) stroke(g, x + 70, 430, x + 70 + 150 * grow, 430, PALETTE.ivory, 4, { opacity: 0.7 });
+        ring(g, x, 430, 70, PALETTE.ivory, 10, { opacity: 0.55 + 0.45 * grow });
+        if (i < n - 1) stroke(g, x + 70, 430, x + 70 + 150 * grow, 430, PALETTE.ivory, 9, { opacity: 0.92 });
       }
       var close = ease(clamp(u * 1.5 - 0.6, 0, 1));
       if (close > 0) circle(g, 380 + (n - 1) * 290, 430, 46 * close, PALETTE.amber);
@@ -790,12 +790,12 @@
         var gone = i === 2 ? cut : 0;
         if (gone > 0.98) continue;
         var show = ease(clamp(u * 1.6 - i * 0.1, 0, 1));
-        ring(g, x, 430, 70, PALETTE.ivory, 5, { opacity: (0.35 + 0.5 * show) * (1 - gone) });
-        if (i < 4) stroke(g, x + 70, 430, x + 210, 430, PALETTE.ivory, 4, { opacity: 0.5 * (1 - gone) });
+        ring(g, x, 430, 70, PALETTE.ivory, 10, { opacity: (0.55 + 0.45 * show) * (1 - gone) });
+        if (i < 4) stroke(g, x + 70, 430, x + 210, 430, PALETTE.ivory, 9, { opacity: 0.92 * (1 - gone) });
       }
       if (cut > 0.02) {
-        stroke(g, 900, 370, 900 + 120 * cut, 490, PALETTE.vermilion, 6, { opacity: cut });
-        stroke(g, 1020, 370, 1020 - 120 * cut, 490, PALETTE.vermilion, 6, { opacity: cut });
+        stroke(g, 900, 370, 900 + 120 * cut, 490, PALETTE.vermilion, 16, { opacity: cut });
+        stroke(g, 1020, 370, 1020 - 120 * cut, 490, PALETTE.vermilion, 16, { opacity: cut });
       }
       label(c, g, 540, 790, pick(c.text, c.words), 48, PALETTE.ivory);
       label(c, g, 1270, 790, pick(c.text, slot(c, 1)), 48, PALETTE.ivory);
