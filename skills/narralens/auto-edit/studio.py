@@ -122,7 +122,7 @@ def _lock(lock):
 
 def review_route(p):
     # Only already registered workspaces in the acceptance tree qualify.
-    if p.name=='.narralens' and p.parents[2]==HERE.parents[2]/'创作验收':
+    if p.name=='.narralens' and len(p.parents)>2 and p.parents[2]==HERE.parents[2]/'创作验收':
         route=p.parents[1].name
         if route in ('Codex','云端','本机27B'):return route
     return None
@@ -147,6 +147,31 @@ def has_review(p,data):
         return False
 
 
+def shot_playback(p,data):
+    """Only expose output frame offsets of the current idea export, never source paths."""
+    try:
+        v=data['versions'][-1]
+        rev=data['revision']
+        if (data.get('mode')!='knowledge' or data.get('staleShots')
+                or not re.fullmatch('[a-f0-9]{10}',rev) or v['revision']!=rev
+                or not re.fullmatch('idea-[a-f0-9]+/work/cut-[a-f0-9]+',v['source'])
+                or v['path']!=sources.EXPORT+'/'+rev+'.mp4'
+                or not sources.relative(p.parent,v['path']).is_file()):
+            return None
+        clips=fc.read(sources.relative(p,v['source']+'/manifest.json'))['clips']
+        if not clips or len(clips)!=len(data['plan']):return None
+        offset=0
+        frames=[]
+        for clip in clips:
+            count=clip['frames']
+            if type(count) is not int or count<=0 or clip['output_frame']!=offset:return None
+            frames.append(offset)
+            offset+=count
+        return dict(revision=rev,film=len(data['versions'])-1,starts=frames,end=offset)
+    except (OSError,ValueError,TypeError,IndexError,KeyError,AttributeError):
+        return None
+
+
 def info(p):
     data = fc.read(p/'project.json')
     data['reviewRoute']=review_route(p)
@@ -169,6 +194,7 @@ def info(p):
                     event['invalid']=event.get('sourceEpoch')!=data.get('source') or event.get('id') not in live
         data['canUndo']=bool(data.pop('history',None))
         data['canRedo']=bool(data.pop('future',None))
+    data['shotPlayback']=shot_playback(p,data) if p.name=='.narralens' else None
     films = data.pop('versions',[])
     data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
     data['album'] = bool(data.pop('book',None))

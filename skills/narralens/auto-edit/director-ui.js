@@ -1192,6 +1192,8 @@ body.director-open{padding-right:340px}
     bUndo.classList.toggle('nl-hide', cur?.canUndo === false);
     bRedo.classList.toggle('nl-hide', cur?.canRedo === false);
     bLink.classList.toggle('nl-hide', !cur?.links?.length);
+    const playback = isIdeaMode() && !staleCnt && cur.shotPlayback?.revision === cur.revision
+      && cur.shotPlayback?.starts?.length === plan.length ? cur.shotPlayback : null;
     planList.textContent = '';
     if (!plan.length) { planList.appendChild(el('div', 'nl-tm', '暂无分镜方案')); return; }
     plan.forEach((it, i) => {
@@ -1202,9 +1204,16 @@ body.director-open{padding-right:340px}
       const r = el('span', 'nl-row');
       if (stale) r.appendChild(el('span', 'nl-tag is-warn', '来源失效'));
       if (it.mute) r.appendChild(el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音'));
-      r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
+      const at = playback ? playback.starts[i] / 30 : it.start;
+      const until = playback ? (playback.starts[i + 1] ?? playback.end) / 30 : it.end;
+      const refs = Array.isArray(it.references) ? it.references : [];
+      if (isIdeaMode() && !stale && refs.some(k => /^v\d+$/.test(k))) {
+        r.appendChild(el('span', 'nl-tag', '版本引用'));
+      }
+      r.appendChild(el('span', 'nl-tm', playback ? `成片 ${fmt(at)}–${fmt(until)}`
+        : isIdeaMode() ? `时长 ${fmt(until - at)}` : `${fmt(at)}-${fmt(until)}`));
       b.append(l, r);
-      b.addEventListener('click', () => host().jump && host().jump(it));
+      b.addEventListener('click', () => host().jump?.(playback ? {id:'v'+playback.film,start:at} : it));
       planList.appendChild(b);
     });
   }

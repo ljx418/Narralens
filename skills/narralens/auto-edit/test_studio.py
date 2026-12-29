@@ -45,6 +45,26 @@ class Studio(unittest.TestCase):
             self.assertEqual(studio.fc.read(self.home/'recent.json')['last'],'personal')
             self.assertIsNone(studio.review_route(self.root/'本机27B/测试工程/.narralens'))
 
+    def test_shot_playback_requires_same_export_and_contiguous_manifest(self):
+        q=self.root/'.narralens'
+        rev='b'*10
+        src='idea-a/work/cut-b'
+        (q/src).mkdir(parents=True)
+        path=studio.sources.EXPORT+'/'+rev+'.mp4'
+        (self.root/path).parent.mkdir()
+        (self.root/path).touch()
+        data=dict(mode='knowledge',revision=rev,plan=[{},{}],
+                  versions=[{},dict(source=src,path=path,revision=rev)])
+        clips=[dict(output_frame=0,frames=43),dict(output_frame=43,frames=12)]
+        manifest=q/src/'manifest.json'
+        studio.fc.write(manifest,dict(clips=clips))
+        self.assertEqual(studio.shot_playback(q,data),dict(revision=rev,film=1,starts=[0,43],end=55))
+        for change in (dict(revision='a'*10),dict(plan=[{}]),dict(staleShots=[2]),dict(mode='food')):
+            self.assertIsNone(studio.shot_playback(q,dict(data,**change)))
+        clips[1]['output_frame']=44
+        studio.fc.write(manifest,dict(clips=clips))
+        self.assertIsNone(studio.shot_playback(q,data))
+
     def test_review_requires_matching_receipt_and_visible_media(self):
         q=self.root/'.narralens'
         export=self.root/studio.sources.EXPORT
