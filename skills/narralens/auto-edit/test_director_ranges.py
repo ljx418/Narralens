@@ -1,3 +1,9 @@
+"""studio_director.py 选段指令自测：只用与试剪原语义、追加与替换的差异预览。
+
+零私人素材、零模型、零联网、不写固定路径、不导出。
+运行：python3 -B skills/narralens/auto-edit/test_director_ranges.py
+"""
+import copy
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -67,3 +73,185 @@ class Ranges(unittest.TestCase):
         dr.change(self.d,'undo')
         self.assertFalse(self.d['plan'][0].get('foley'))
         self.assertEqual(self.d['plan'][1]['end'],5.3)
+
+
+# 两条注册来源：A 未授权原声，B 已授权原声。
+REFS=[dict(id='a-0',label='A',start=0,end=60,mute=True),
+      dict(id='b-0',label='B',start=0,end=40,mute=False)]
+
+
+class Spans(unittest.TestCase):
+    def setUp(self):
+        tmp=TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.p=Path(tmp.name)
+        self.d=dict(mode='food',plan=[],revision='',brief='')
+        refs=patch.object(dr,'references',return_value=[dict(r) for r in REFS])
+        refs.start()
+        self.addCleanup(refs.stop)
+
+    def preview(self,text,**kw):
+        return dr.propose(self.p,self.d,dict(text=text,preview=True,**kw))
+
+    def say(self,text,**kw):
+        result=self.preview(text,**kw)
+        dr.confirm(self.p,self.d,self.d['pending'],'apply')
+        return result
+
+    def spans(self):
+        return [(r['id'],r['start'],r['end'],r['mute']) for r in self.d['plan']]
+
+    # ---------------------------------------------------------------- 差异预览
+    def test_append_previews_before_touching_the_plan(self):
+        result=self.preview('追加12到18秒、23到30秒',anchor={'id':'a-0'})
+        self.assertIn('预览待确认',result['message'])
+        self.assertEqual(self.d['plan'],[])
+        self.assertEqual(len(self.d['pending']['changes']),2)
+        self.assertIn('第1镜',self.d['pending']['changes'][0])
+        self.assertIn('第2镜',self.d['pending']['changes'][1])
+        dr.confirm(self.p,self.d,self.d['pending'],'discard')
+        self.assertEqual(self.d['plan'],[])
+        self.assertNotIn('pending',self.d)
+
+    def test_append_same_source_multi_ranges(self):
+        self.say('追加12到18秒、23到30秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('a-0',12.0,18.0,True),('a-0',23.0,30.0,True)])
+
+    def test_append_across_sources_and_touching_ranges(self):
+        self.say('追加12到18秒',anchor={'id':'a-0'})
+        self.say('追加18到24秒',anchor={'id':'a-0'})
+        self.say('追加5到9秒',anchor={'id':'b-0'})
+        self.assertEqual(self.spans(),[('a-0',12.0,18.0,True),('a-0',18.0,24.0,True),('b-0',5.0,9.0,False)])
+
+    def test_append_uses_a_single_reference_window(self):
+        self.say('追加12到15秒',refs=[dict(id='a-0',start=10,end=20)])
+        self.assertEqual(self.spans(),[('a-0',12.0,15.0,True)])
+
+    # ---------------------------------------------------------------- 原声限制
+    def test_replace_keeps_the_stricter_sound_rule(self):
+        self.say('追加5到9秒',anchor={'id':'b-0'})
+        self.say('追加12到18秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('b-0',5.0,9.0,False),('a-0',12.0,18.0,True)])
+        # 原镜有原声、新来源也有授权：保持原声。
+        self.say('把第1镜替换为20到26秒',anchor={'id':'b-0'})
+        self.assertEqual(self.spans(),[('b-0',20.0,26.0,False),('a-0',12.0,18.0,True)])
+        # 原镜有原声、新来源未授权：从严静音。
+        self.say('第1镜替换成40到46秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('a-0',40.0,46.0,True),('a-0',12.0,18.0,True)])
+        # 原镜静音、新来源有授权：仍保持静音。
+        self.say('把第2镜替换为20到26秒',anchor={'id':'b-0'})
+        self.assertEqual(self.spans(),[('a-0',40.0,46.0,True),('b-0',20.0,26.0,True)])
+
+    def test_silent_decision_forces_mute(self):
+        import folder_cut as fc
+        fc.write(self.p/'notes.json',dict(notes=[dict(media='b-0',decision='silent')]))
+        self.say('追加5到9秒',anchor={'id':'b-0'})
+        self.assertEqual(self.spans(),[('b-0',5.0,9.0,True)])
+
+    # ---------------------------------------------------------------- 拒绝
+    def test_rejections_leave_the_plan_untouched(self):
+        self.say('追加12到18秒、23到30秒',anchor={'id':'a-0'})
+        before=copy.deepcopy(self.d['plan'])
+        revision=self.d['revision']
+        dialog=copy.deepcopy(self.d['dialog'])
+        cases=[
+            ('overlap','追加20到25秒、22到30秒',dict(anchor={'id':'a-0'})),
+            ('overlap','追加15到20秒',dict(anchor={'id':'a-0'})),
+            ('overlap','把第1镜替换为25到28秒',dict(anchor={'id':'a-0'})),
+            ('range','追加8到7秒',dict(anchor={'id':'a-0'})),
+            ('range','追加70到80秒',dict(anchor={'id':'a-0'})),
+            ('range','追加30到36秒',dict(refs=[dict(id='a-0',start=10,end=20)])),
+            ('range','追加70到80秒',dict(refs=[dict(id='a-0',start=0,end=100)])),
+            ('range','追加30到36秒',dict(refs=[dict(id='a-0',start=30,end=20)])),
+            ('stale','追加30到36秒',dict(anchor={'id':'z-9'})),
+            ('stale','追加30到36秒',dict(refs=[dict(id='a-0',path='/etc/passwd')])),
+            ('stale','追加30到36秒',dict(refs=[dict(id='../a-0')])),
+            ('select source','追加30到36秒',dict(refs=[dict(id='a-0'),dict(id='b-0')])),
+            ('select source','追加30到36秒',dict()),
+            ('unknown shot','把第5镜替换为30到36秒',dict(anchor={'id':'a-0'})),
+            ('ambiguous','把第1镜替换成三十秒',dict(anchor={'id':'a-0'})),
+            ('ambiguous','追加一点点',dict(anchor={'id':'a-0'})),
+        ]
+        for why,text,kw in cases:
+            with self.assertRaisesRegex(ValueError,why):
+                self.preview(text,**kw)
+            self.assertNotIn('pending',self.d)
+        self.assertEqual(self.d['plan'],before)
+        self.assertEqual(self.d['revision'],revision)
+        self.assertEqual(self.d['dialog'],dialog)
+
+    def test_overlapping_request_is_refused_on_an_empty_plan(self):
+        for text in ['追加20到25秒、22到30秒','追加20到25秒、20到25秒','追加20到25秒、18到22秒']:
+            with self.assertRaisesRegex(ValueError,'overlap'):
+                self.preview(text,anchor={'id':'a-0'})
+            self.assertEqual(self.d['plan'],[])
+            self.assertNotIn('pending',self.d)
+        self.say('追加20到25秒、25到30秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('a-0',20.0,25.0,True),('a-0',25.0,30.0,True)])
+
+    def test_excluded_source_is_refused(self):
+        import folder_cut as fc
+        self.say('追加12到18秒',anchor={'id':'a-0'})
+        before=copy.deepcopy(self.d['plan'])
+        fc.write(self.p/'notes.json',dict(notes=[dict(media='a-0',decision='exclude')]))
+        with self.assertRaisesRegex(ValueError,'excluded'):
+            self.preview('追加30到36秒',anchor={'id':'a-0'})
+        self.assertEqual(self.d['plan'],before)
+        self.assertNotIn('pending',self.d)
+
+    # ---------------------------------------------------------------- 同源多镜局改
+    def test_local_edit_touches_only_one_shot(self):
+        self.say('追加12到18秒、23到30秒',anchor={'id':'a-0'})
+        self.say('第二镜剪短一秒')
+        self.assertEqual(self.spans(),[('a-0',12.0,18.0,True),('a-0',23.0,29.0,True)])
+
+    # ---------------------------------------------------------------- 撤销恢复与重开
+    def test_undo_and_redo_restore_both_ways(self):
+        self.say('追加12到18秒',anchor={'id':'a-0'})
+        self.say('追加23到30秒',anchor={'id':'a-0'})
+        dr.change(self.d,'undo')
+        self.assertEqual(self.spans(),[('a-0',12.0,18.0,True)])
+        dr.change(self.d,'redo')
+        self.assertEqual(self.spans(),[('a-0',12.0,18.0,True),('a-0',23.0,30.0,True)])
+        dr.change(self.d,'undo')
+        dr.change(self.d,'undo')
+        self.assertEqual(self.d['plan'],[])
+        with self.assertRaisesRegex(ValueError,'no history'):
+            dr.change(self.d,'undo')
+
+    def test_reopened_project_keeps_the_plan_and_keeps_working(self):
+        self.say('追加12到18秒、23到30秒',anchor={'id':'a-0'})
+        reopened=copy.deepcopy(self.d)
+        self.assertNotIn('pending',reopened)
+        self.assertEqual(reopened['revision'],self.d['revision'])
+        dr.propose(self.p,reopened,dict(text='追加30到36秒',preview=True,anchor={'id':'a-0'}))
+        dr.confirm(self.p,reopened,reopened['pending'],'apply')
+        self.assertEqual([(r['start'],r['end']) for r in reopened['plan']],[(12,18),(23,30),(30,36)])
+
+    # ---------------------------------------------------------------- 不导出、不越界
+    def test_nothing_is_exported(self):
+        self.say('追加12到18秒',anchor={'id':'a-0'})
+        self.say('把第1镜替换为30到36秒',anchor={'id':'a-0'})
+        self.assertEqual(self.d.get('versions',[]),[])
+        self.assertEqual(sorted(x.name for x in self.p.iterdir()),[])
+
+    def test_only_use_and_trial_cut_keep_their_meaning(self):
+        self.say('追加12到18秒、23到30秒',anchor={'id':'a-0'})
+        self.say('只用2到7秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('a-0',2.0,7.0,True)])
+        self.say('试剪20到26秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('a-0',20.0,26.0,True)])
+        self.say('追加30到36秒',anchor={'id':'a-0'})
+        self.assertEqual(self.spans(),[('a-0',20.0,26.0,True),('a-0',30.0,36.0,True)])
+
+    def test_knowledge_mode_is_untouched(self):
+        d=dict(mode='knowledge',plan=[],revision='',brief='问题\n依据',dialog=[])
+        with patch.object(dr,'ask',side_effect=ValueError('model')):
+            with self.assertRaisesRegex(ValueError,'model'):
+                dr.propose(self.p,d,dict(text='追加12到18秒',preview=True,anchor={'id':'a-0'}))
+        self.assertEqual(d['plan'],[])
+        self.assertNotIn('pending',d)
+
+
+if __name__=='__main__':
+    unittest.main()

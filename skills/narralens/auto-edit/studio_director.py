@@ -248,6 +248,49 @@ def decisions(p):
             {n['media'] for n in active if n['decision']=='silent'})
 
 
+_SPAN=r'\d+(?:\.\d+)?(?:至|到|-)\d+(?:\.\d+)?秒'
+_SPANS=_SPAN+r'(?:[、，,和]\s*'+_SPAN+r'){0,11}'
+
+
+def span_source(p,d,x):
+    """追加与替换只认注册表里的引用：一条引用、一个来源，绝不解析路径。"""
+    refs=x.get('refs') or [dict(id=(x.get('anchor') or {}).get('id'))]
+    fc.require(isinstance(refs,list) and len(refs)==1 and isinstance(refs[0],dict) and refs[0].get('id'),'select source')
+    for key in ('path','file','url','href','src','dir','folder'):
+        fc.require(key not in refs[0],'stale')
+    fc.require('/' not in str(refs[0]['id']) and '\\' not in str(refs[0]['id']),'stale')
+    by={r['id']:r for r in references(p,d)}
+    fc.require(refs[0]['id'] in by,'stale')
+    row=dict(by[refs[0]['id']])
+    fc.require('start' in row,'select source')
+    lo,hi=refs[0].get('start',row['start']),refs[0].get('end',row['end'])
+    fc.require(row['start']<=lo<hi<=row['end'],'range')
+    blocked,silent=decisions(p)
+    fc.require(row['id'].split('-')[0] not in blocked,'excluded')
+    return row,(lo,hi),silent
+
+
+def span_rows(row,window,silent,intervals,keep_mute=False):
+    """文案里的秒区间变成镜头行：越界、超选区、重叠一律拒绝。"""
+    fc.require(intervals,'range')
+    for a,b in intervals:
+        fc.require(a>=window[0] and b<=window[1] and b-a>=.3,'range')
+    for i,(a,b) in enumerate(intervals):
+        for c,e in intervals[i+1:]:
+            fc.require(b<=c or e<=a,'overlap')
+    # 授权从严：来源未授权、已被记为静音、或原镜本身静音，任一成立都保持静音。
+    mute=bool(row['mute'] or row['id'] in silent or keep_mute)
+    return [dict(row,start=a,end=b,mute=mute) for a,b in intervals]
+
+
+def span_free(plan,rows):
+    """新镜头不得与分镜里同一来源的旧镜头重叠。"""
+    for r in rows:
+        for o in plan:
+            if o['id']==r['id']:
+                fc.require(r['end']<=o['start'] or o['end']<=r['start'],'overlap')
+
+
 def save_plan(d,plan):
     d.setdefault('history',[]).append(d.get('plan',[]))
     d.update(plan=plan,future=[],revision=secrets.token_hex(5) if plan else '')
@@ -528,6 +571,33 @@ def propose(p,d,x):
         result=chat(p,work,request)
         work['dialog'][-1]['user']=text
         return stage(p,d,work,dict(x,preview=True),result)
+    # 追加与替换只对当前单素材或单引用生效：同源可多段，也可换来源；只出差异预览，不改导出。
+    if d['mode']!='knowledge':
+        append=re.fullmatch(r'追加\s*('+_SPANS+r')',text)
+        replace=re.fullmatch(r'(?:把)?第([一二三四五六七八九]|[1-9][0-9]?)镜替换(?:为|成)\s*('+_SPANS+r')',text)
+        if append or replace:
+            row,window,silent=span_source(p,d,x)
+            intervals=[(float(a),float(b)) for a,b in re.findall(r'(\d+(?:\.\d+)?)(?:至|到|-)(\d+(?:\.\d+)?)秒',text)]
+            plan=[dict(r) for r in work.get('plan',[])]
+            if replace:
+                i=int(replace[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
+                fc.require(0<=i<len(plan),'unknown shot')
+                rows=span_rows(row,window,silent,intervals,keep_mute=plan[i].get('mute'))
+                span_free(plan[:i]+plan[i+1:],rows)
+                plan=plan[:i]+rows+plan[i+1:]
+                note=f'第{i+1}镜替换为 {len(rows)} 镜，请核对逐镜差异。'
+            else:
+                rows=span_rows(row,window,silent,intervals)
+                span_free(plan,rows)
+                plan=plan+rows
+                note=f'已拟追加 {len(rows)} 镜，请核对逐镜差异。'
+            fc.require(plan,'empty')
+            save_plan(work,plan)
+            work.setdefault('dialog',[]).append(dict(user=text,answer=note,refs=[dict(id=row['id'])],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message=note))
+        # 说得像追加或替换却解析不出区间：拒绝，不猜、不问模型。
+        if re.match(r'追加(?!\s*R\d)',text) or '替换' in text:
+            raise ValueError('ambiguous')
     chunks=[s.strip() for s in re.split(r'(?:然后|接着|[，,；、]|再把)',text) if s.strip()]
     multi=(d['mode']!='knowledge' and 1<len(chunks)<=8 and
            all(re.search('静音|恢复原声|剪短|缩短|作为开头|换序|去掉原声|排除',s) for s in chunks)
