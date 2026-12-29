@@ -67,6 +67,11 @@ const QUANTITY=/[零一二两三四五六七八九十百千0-9]+(?:\.[0-9]+)?(?:
 const CN={零:0,一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9}
 
 function cnValue(text){
+  if(/^[零一二两三四五六七八九]+$/.test(text)){
+    const digits=Number([...text].map(ch=>CN[ch]).join(''))
+    return Number.isSafeInteger(digits)?digits:null
+  }
+  if(/[一二两三四五六七八九]{2}/.test(text))return null
   let section=0,num=0,seen=false
   for(const ch of text){
     if(ch in CN){num=CN[ch];seen=true;continue}
@@ -89,7 +94,10 @@ function tokenValue(token){
     const parse=s=>/^\d+(?:\.\d+)?$/.test(s)?Number(s):cnValue(s)
     const a=parse(high),b=low?parse(low):0
     if(a===null||b===null||b>=10000||(!Number.isInteger(a)&&low))return null
-    const result=a*10000+b
+    // Shift decimal digits exactly, including values like 8.19万.
+    const [whole,frac='']=high.split('.')
+    if(frac.length>4)return null
+    const result=frac?Number(whole+frac.padEnd(4,'0')):a*10000+b
     return Number.isSafeInteger(result)?result:null
   }
   const digits=token.match(/\d+(?:\.\d+)?/)

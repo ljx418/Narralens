@@ -225,3 +225,8 @@ assert.equal(auditAnswer('二十一万三千人','21.3万个').ok,false)
 assert.equal(auditAnswer('二十一万三千人','约21.3万员工').ok,true)
 assert.equal(auditAnswer('二十一万三千人','约21.3万名员工').ok,true)
 assert.equal(auditAnswer('二十一万三千人','约21.3万次').ok,false)
+
+assert.equal(auditAnswer('一二人','两人').ok,false)
+assert.equal(auditAnswer('一二人','12人').ok,true)
+assert.equal(auditAnswer('八万一千九百人','8.19万人').ok,true)
+assert.equal(auditAnswer('一万零三人','10003人').ok,true)
