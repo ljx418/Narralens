@@ -180,3 +180,34 @@ def resolve(root, records, selection, collection, file_path):
     if first >= last or last > math.floor(duration * FPS):
         return None
     return {'first': first, 'last': last, 'mute': mute, 'required': required}
+
+
+def retained_windows(scope, prior):
+    """Intersect a freshly resolved scope with a verified prior catalog row.
+
+    Return only usable frame ranges. Never infer audio or portrait grants here.
+    Callers must match source identity and independently verify usage rights.
+    """
+    if not isinstance(scope, dict) or not isinstance(prior, dict):
+        return []
+    if prior.get('kind') != 'video' or prior.get('status') != 'keep':
+        return []
+    first, last = scope.get('first'), scope.get('last')
+    start, end = prior.get('start'), prior.get('end')
+    if not (_is_int(first) and _is_int(last) and 0 <= first < last
+            and _is_number(start) and _is_number(end) and start < end):
+        return []
+    windows = [(max(first, math.ceil(start * FPS)), min(last, math.floor(end * FPS)))]
+    avoid = prior.get('avoid', [])
+    if not isinstance(avoid, list):
+        return []
+    for block in avoid:
+        if not isinstance(block, (list, tuple)) or len(block) != 2:
+            return []
+        lo, hi = block
+        if not (_is_number(lo) and _is_number(hi) and lo < hi):
+            return []
+        left, right = math.floor(lo * FPS), math.ceil(hi * FPS)
+        windows = [(a,b) for u,v in windows
+                   for a,b in ((u,min(v,left)),(max(u,right),v)) if a < b]
+    return [(a,b) for a,b in windows if a < b]

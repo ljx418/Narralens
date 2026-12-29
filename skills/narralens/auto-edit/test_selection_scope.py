@@ -302,6 +302,17 @@ class ScopeTest(unittest.TestCase):
         item['image'] = False
         self.assertIsNone(self.call([row], {row['id']: item}, row['path']))
 
+    def test_prior_avoid_intersection(self):
+        from selection_scope import retained_windows
+        scope=dict(first=3,last=117)
+        row=dict(kind='video',status='keep',start=.01,end=4.2,
+                 avoid=[[2.01,3.01],[1.9,2.2],[.91,1.22]])
+        self.assertEqual(retained_windows(scope,row),[(3,27),(37,57),(91,117)])
+        self.assertEqual(retained_windows(scope,dict(row,avoid=[[0,5]])),[])
+        for bad in (None,[[0]],[[1,0]],[[0,float('nan')]],[[False,1]]):
+            self.assertEqual(retained_windows(scope,dict(row,avoid=bad)),[])
+        self.assertEqual(retained_windows(scope,dict(row,status='exclude')),[])
+
     def test_mute_defaults_to_true_and_never_authorizes_audio(self):
         row = self.add('clip.mp4', duration=4.0)
         plain = self.call([row], {row['id']: self.entry(row)}, row['path'])
