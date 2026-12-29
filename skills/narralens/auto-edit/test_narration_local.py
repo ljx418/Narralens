@@ -55,3 +55,13 @@ class Narration(unittest.TestCase):
         self.assertEqual(doc['pending']['plan'][0],first)
         self.assertEqual(doc['pending']['plan'][1]['spoken'],'后天')
         self.assertEqual(doc['plan'][1]['spoken'],'明天')
+
+    def test_non_integral_duration(self):
+        import folder_cut as fc
+        f=self.p/'exact.wav'
+        for missing in (0,1):
+            with wave.open(str(f),'wb') as out:
+                out.setparams((1,2,48000,0,'NONE','not compressed'))
+                out.writeframes(bytes((1324*1600-missing)*2))
+            row=dict(fc.probe(f,'audio'),kind='audio')
+            self.assertEqual(fc.allowed(row,0,1324),missing==0)

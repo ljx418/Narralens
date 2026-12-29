@@ -603,3 +603,23 @@ describe("SegmentIndex · 拒绝路径", () => {
     ).ok).toBe(false);
   });
 });
+
+describe("30fps proxy scene boundaries", () => {
+  it.each([
+    [true, 169, 5.633, 507000],
+    [false, 169, 5.633, 506970],
+    [true, 168, 5.633, 506970],
+    [true, 169, 5.600, 504000],
+  ] as const)("proxy=%s frames=%i end=%f", async (proxy30, count, end, expected) => {
+    const world = createMemoryWorld();
+    seedSources(world);
+    const tools = createFakeTools(world, { scenes: [{start: 0, end}] });
+    const options = baseOptions(world);
+    const result = await buildSegmentIndex({
+      ...options, sceneDetect: { proxy30 }, keyframes: { maxSegments: 0 },
+      dependencies: { ...options.dependencies!, runTool: tools.runTool,
+        probe: async () => makeProbe({ duration_us: 5633333, time_base: "1/90000", nb_frames: count }) },
+    });
+    expect(result.index?.sources[0]?.segments[0]?.end_pts).toBe(expected);
+  });
+});

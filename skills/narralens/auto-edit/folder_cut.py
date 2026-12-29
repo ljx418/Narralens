@@ -72,6 +72,13 @@ def probe(path,kind):
     audio=any(s['codec_type']=='audio' for s in streams)
     if kind=='audio':
         require(audio,'no audio')
+        # Decimal ffprobe format duration loses fractional microseconds. For PCM WAV,
+        # use exact stream samples so e.g. 1324/30 seconds is not rejected as short.
+        stream=next(s for s in streams if s['codec_type']=='audio')
+        ticks=stream.get('duration_ts')
+        if (meta['format'].get('format_name')=='wav' and stream.get('codec_name')=='pcm_s16le'
+            and type(ticks) is int and stream.get('time_base')=='1/48000'):
+            return dict(sound=True,status='keep',start=0,end=ticks/48000)
         return dict(sound=True,status='keep',start=0,end=float(meta['format']['duration']))
     v=next(s for s in streams if s['codec_type']=='video' and not s['disposition'].get('attached_pic'))
     length=float(v.get('duration') or meta['format']['duration'])

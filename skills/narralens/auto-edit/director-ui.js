@@ -1242,6 +1242,15 @@ body.director-open{padding-right:340px}
           bAdopt.disabled = busy || cancelling || hasPending() || isReplaying();
           meta.appendChild(bAdopt);
         }
+        const localDraft = d.engine?.model && !d.engine.provider && !d.engine.grounding?.fallback && d.plan?.length;
+        if (canAdoptPublic && cur.plan?.length && (pub || localDraft) &&
+            !cur.plan.some(s => s.origin === (pub ? d.requestId : 'local-R' + (idx + 1)))) {
+          const add = mkBtn('追加为下一章', 'nl-adopt-btn', () => {
+            if (!isReplaying()) run('chat', { text: `追加R${idx + 1}为下一章`, refs: [], anchor: null, preview: true });
+          });
+          add.disabled = busy || cancelling || hasPending() || isReplaying() || hasStaleShots();
+          meta.appendChild(add);
+        }
         const bRep = mkBtn(`回放 R${idx + 1}`, '', () => enterReplay(idx));
         meta.appendChild(bRep);
         box.appendChild(meta);

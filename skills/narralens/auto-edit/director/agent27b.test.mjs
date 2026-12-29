@@ -3,6 +3,8 @@
 // The metadata phase reads the GGUF header only. The inference phase really loads the
 // model through agent.mjs and fails loudly when it cannot; it never reports a fake pass.
 import {spawn} from 'node:child_process'
+import {createInterface} from 'node:readline'
+import {createHash} from 'node:crypto'
 import {openSync,readSync,closeSync,statSync,existsSync} from 'node:fs'
 import {readdirSync} from 'node:fs'
 import {dirname,join,basename} from 'node:path'
@@ -13,6 +15,8 @@ const MODEL=process.env.NARRALENS_27B_GGUF
   || '/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/qwen3.8/Huihui-Qwen3.8-27B-abliterated-Q4_K.gguf'
 const METADATA_ONLY=process.argv.includes('--metadata-only')
 const TIMEOUT_MS=Number(process.env.NARRALENS_27B_TIMEOUT_MS||900000)
+// Private output stays out of the log unless it is explicitly requested.
+const SHOW_ANSWER=process.env.NARRALENS_27B_SHOW_ANSWER==='1'
 
 const FIXED={0:['f32',4],1:['f16',2],2:['q4_0',1],3:['q4_1',1],7:['q8_0',1],8:['q5_0',1],9:['q5_1',1],
   10:['q2_k',1],11:['q3_k_s',1],12:['q3_k_m',1],13:['q3_k_l',1],14:['q4_k_s',1],15:['q4_k_m',1],
@@ -155,7 +159,14 @@ function inferencePhase(meta){
     })
     const out=[];const err=[]
     let buffer=''
-    const timer=setTimeout(()=>{child.kill('SIGKILL');reject(new Error('agent timed out after '+TIMEOUT_MS+' ms'))},TIMEOUT_MS)
+    const lastPhase=()=>err.at(-1)?.trim()||'none'
+    const timer=setTimeout(()=>{
+      child.kill('SIGKILL')
+      // A timeout without the child diagnostics cannot say where the run stopped.
+      console.log('timeoutDiagnosis '+JSON.stringify({timeoutMs:TIMEOUT_MS,replies:out.length,lastPhase:lastPhase()}))
+      console.log('agentStderrTail '+err.join('').slice(-2000))
+      reject(new Error('agent timed out after '+TIMEOUT_MS+' ms, last phase '+lastPhase()))
+    },TIMEOUT_MS)
     child.stdout.on('data',chunk=>{
       buffer+=chunk.toString('utf8')
       let index
@@ -166,7 +177,13 @@ function inferencePhase(meta){
         if(out.length===requests.length){clearTimeout(timer);child.stdin.end()}
       }
     })
-    child.stderr.on('data',chunk=>err.push(chunk.toString('utf8')))
+    const diagnostics=createInterface({input:child.stderr})
+    diagnostics.on('line',line=>{
+      if(!/^phase [a-z]+ -?\d+ms(?: [a-z][a-zA-Z0-9]{0,23}=(?:-?\d+|true|false))*$/.test(line))return
+      err.push(line+'\n')
+      if(err.length>64)err.shift()
+      console.log(line)
+    })
     child.on('error',e=>{clearTimeout(timer);reject(e)})
     child.on('close',code=>{
       clearTimeout(timer)
@@ -192,9 +209,11 @@ if(stderr.trim())console.log('agentStderrTail '+stderr.slice(-400))
 // Load time is reported once, apart from the per-request numbers below.
 console.log('load '+JSON.stringify({loadMs:replies[0]?.loadMs??null}))
 for(const [i,r] of replies.entries()){
-  console.log('reply'+i+' '+JSON.stringify(r))
+  const shown=SHOW_ANSWER?r:{...r,answer:'<redacted>',answerChars:r.answer?.length??0,
+    answerSha256:r.answer?createHash('sha256').update(r.answer).digest('hex').slice(0,16):null}
+  console.log('reply'+i+' '+JSON.stringify(shown))
   if(r.error)console.log('agentStderrTail '+stderr.slice(-1200))
-  check(!r.error,'agent returned an error: '+JSON.stringify(r))
+  check(!r.error,'agent returned an error')
   check(r.model===basename(MODEL),'agent answered with another model: '+r.model)
   check(typeof r.answer==='string'&&r.answer.length>0,'empty answer')
   check(/[\u4e00-\u9fff]/.test(r.answer),'answer is not Chinese')
@@ -218,7 +237,16 @@ for(const [i,r] of replies.entries()){
   check(Number.isFinite(r.contextMs)&&r.contextMs>=0,'no context time')
   check(r.warm===(i>0),'cold and warm replies are not recorded separately: '+r.warm)
   check(r.grounding?.ok===true,'answer asserts what the evidence does not carry: '+JSON.stringify(r.grounding))
+  // A guard fallback is a deterministic answer and must never pass as model inference.
+  check(r.source==='model'||r.source==='model-repaired','reply is not a model answer: '+r.source)
+  check(r.grounding?.fallback===false,'guard fallback must never pass as a model answer')
+  check(Number.isFinite(r.phases?.loadMs)&&r.phases.loadMs>0,'no phase load time')
+  check(r.phases.loadMs===replies[0].phases.loadMs,'phase load time differs between replies')
+  check(Number.isFinite(r.phases?.contextMs)&&r.phases.contextMs>=0,'no phase context time')
+  check(Number.isFinite(r.phases?.firstMs)&&r.phases.firstMs>0,'no phase first token time')
+  check(Number.isFinite(r.phases?.inferenceMs)&&r.phases.inferenceMs>=r.phases.firstMs,'no phase inference time')
+  check(Number.isFinite(r.phases?.endMs)&&r.phases.endMs>=0,'no phase end time')
   console.log('measured'+i+' '+JSON.stringify({first:r.first,ms:r.ms,contextMs:r.contextMs,gpu:r.gpu,
-    layers:r.layers,calls:r.calls,warm:r.warm===true,grounding:r.grounding}))
+    layers:r.layers,calls:r.calls,warm:r.warm===true,source:r.source,phases:r.phases,grounding:r.grounding}))
 }
 console.log('27B inference verified against the real model file')

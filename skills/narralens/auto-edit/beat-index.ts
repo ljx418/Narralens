@@ -6,7 +6,7 @@ import {resolve} from 'node:path'
 async function main(){
  const [dir,mode,file]=process.argv.slice(2)
  if(mode==='scan'||mode==='proxy'){
-  const r=await buildSegmentIndex({roots:[resolve(file)],indexRoot:resolve(dir,mode==='scan'?'index':'proxy-index'),vendorDir:resolve('vendor/OpenMontage'),lock:'flock-fallback',transcription:{enabled:false},keyframes:{maxSegments:mode==='scan'?0:64}})
+  const r=await buildSegmentIndex({roots:[resolve(file)],indexRoot:resolve(dir,mode==='scan'?'index':'proxy-index'),vendorDir:resolve('vendor/OpenMontage'),lock:'flock-fallback',sceneDetect:{proxy30:mode==='proxy'},transcription:{enabled:false},keyframes:{maxSegments:mode==='scan'?0:64}})
   if(!r.ok)throw Error(JSON.stringify(r))
   return
  }

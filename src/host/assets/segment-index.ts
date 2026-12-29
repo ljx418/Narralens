@@ -271,7 +271,7 @@ export interface BuildSegmentIndexOptions {
     readonly modelSize?: string;
     readonly language?: string;
   };
-  readonly sceneDetect?: { readonly minSceneLengthSeconds?: number };
+  readonly sceneDetect?: { readonly minSceneLengthSeconds?: number; readonly proxy30?: boolean };
   readonly keyframes?: {
     readonly maxPerSegment?: number;
     readonly maxSegments?: number;
@@ -657,6 +657,7 @@ interface BuildContext {
     readonly language: string | null;
   };
   readonly sceneDetectMinSceneLengthSeconds: number;
+  readonly proxy30: boolean;
   readonly keyframeFormat: "jpg" | "png";
   readonly keyframeQuality: number;
   readonly maxKeyframesPerSegment: number;
@@ -1025,6 +1026,15 @@ async function buildSource(
       for (const scene of sceneList.scenes) {
         const startPts = Math.max(0, microsecondsToPts(scene.start_us, timeBase));
         let endPts = microsecondsToPts(scene.end_us, timeBase);
+        // Only picture-only proxies have a known exact clock. The scene tool rounds to ms.
+        if (context.proxy30 && scene === sceneList.scenes.at(-1) && scene.end_us > scene.start_us &&
+            probe.time_base === "1/90000" && probe.avg_frame_rate === "30/1" && probe.r_frame_rate === "30/1" &&
+            probe.frame_rate_kind === "constant_by_rate" && probe.audio_stream_count === 0 &&
+            probe.nb_frames !== null && durationPts !== null && probe.duration_us !== null &&
+            probe.nb_frames * 3000 === durationPts && scene.end_us === Math.round(probe.duration_us / 1000) * 1000 &&
+            endPts < durationPts) {
+          endPts = durationPts;
+        }
         let clamped = false;
         if (durationPts !== null && endPts > durationPts) {
           endPts = durationPts;
@@ -1296,6 +1306,7 @@ export async function buildSegmentIndex(options: BuildSegmentIndexOptions): Prom
         modelSize: options.transcription?.modelSize ?? "base",
         language: options.transcription?.language ?? null,
       },
+      proxy30: options.sceneDetect?.proxy30 === true,
       sceneDetectMinSceneLengthSeconds: options.sceneDetect?.minSceneLengthSeconds ?? 1,
       keyframeFormat: options.keyframes?.format ?? "jpg",
       keyframeQuality: options.keyframes?.quality ?? 2,

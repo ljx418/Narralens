@@ -1,0 +1,51 @@
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import studio_director as sd
+
+
+class Chapters(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+        self.doc=dict(mode='knowledge',brief='一条证据',plan=[],revision='',dialog=[
+            dict(requestId='first',engine=dict(provider='codex'),answer='起\n承\n转\n合'),
+            dict(requestId='second',engine=dict(provider='minimax'),answer='举例\n质疑\n解释\n余味')])
+
+    def edit(self,text):
+        sd.propose(self.root,self.doc,dict(text=text,preview=True))
+        sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
+
+    def test_append(self):
+        self.edit('采用R1为分镜')
+        before=self.doc['plan'].copy()
+        self.edit('追加R2为下一章')
+        plan=self.doc['plan']
+        self.assertEqual(plan[:4],before)
+        self.assertEqual(len({s['id'] for s in plan}),8)
+        self.assertEqual(plan[6]['chapter'],2)
+        with self.assertRaisesRegex(ValueError,'duplicate chapter'):self.edit('追加R2为下一章')
+        self.edit('第8句改为先别急着关机')
+        self.edit('第8镜停留6秒')
+        self.assertEqual(self.doc['plan'][7]['end'],6)
+        self.edit('第8句引用第1条依据')
+        self.assertEqual(self.doc['plan'][7]['references'],['b0'])
+        sd.change(self.doc,'undo')
+        self.assertFalse(self.doc['plan'][7]['references'])
+        self.doc['brief']='撤回'
+        with self.assertRaisesRegex(ValueError,'evidence'):self.edit('追加R2为下一章')
+
+    def test_speech_only_new_chapter(self):
+        self.edit('采用R1为分镜')
+        for r in self.doc['plan']:r['speech']='existing'
+        with patch('narration_local.prepare') as voice:
+            self.edit('追加R2为下一章')
+            self.assertEqual([r['label'] for r in voice.call_args.args[1]],['举例','质疑','解释','余味'])
+        self.assertEqual(self.doc['plan'][0]['speech'],'existing')
+
+    def test_local_reject_fallback(self):
+        self.edit('采用R1为分镜')
+        self.doc['dialog'][1]=dict(engine=dict(model='local',grounding=dict(fallback=True)),plan=self.doc['plan'])
+        with self.assertRaisesRegex(ValueError,'stale'):self.edit('追加R2为下一章')

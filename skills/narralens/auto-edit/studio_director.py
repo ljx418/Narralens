@@ -247,21 +247,40 @@ def stale_shots(d):
                 else r.get('evidence',current)!=current)]
 
 
-def draft_from_turn(p,d,x,number):
+def draft_from_turn(p,d,x,number,append=False):
     fc.require(1<=number<=len(d.get('dialog',[])),'stale')
     turn=d['dialog'][number-1]
     engine=turn.get('engine')
-    fc.require(isinstance(engine,dict) and engine.get('provider') in
-               ('minimax','deepseek','codex') and turn.get('requestId'),'stale')
-    lines=[s.strip() for s in turn['answer'].splitlines() if s.strip()]
-    fc.require(2<=len(lines)<=6 and all(len(s)<=48 for s in lines),'draft lines')
+    fc.require(isinstance(engine,dict) and not engine.get('grounding',{}).get('fallback'),'stale')
+    public=engine.get('provider') in ('minimax','deepseek','codex') and turn.get('requestId')
+    local=not engine.get('provider') and engine.get('model') and turn.get('plan')
+    fc.require(public or local,'stale')
+    if local:
+        fc.require(not stale_shots(dict(d,plan=turn['plan'])),'evidence')
+    origin=turn['requestId'] if public else 'local-R'+str(number)
+    lines=([s.strip() for s in turn['answer'].splitlines() if s.strip()] if public else
+           [r['label'] for r in turn['plan']])
+    fc.require(2<=len(lines)<=6 and all(0<len(s)<=48 for s in lines),'draft lines')
     proposal=copy.deepcopy(d)
-    plan=[dict(id='idea'+str(i),label=t,start=0,end=4,mute=True,
-               evidence=evidence(d),references=[],origin=turn['requestId']) for i,t in enumerate(lines)]
+    plan=proposal['plan'] if append else []
+    if append:
+        fc.require(plan and not stale_shots(d),'evidence')
+        fc.require(all(r.get('origin')!=origin for r in plan),'duplicate chapter')
+        fc.require(len(plan)+len(lines)<=60,'long draft')
+    chapter=plan[-1].get('chapter',1)+1 if plan else 1
+    extra=[dict(id='idea'+str(i+len(plan)),label=t,start=0,end=4,mute=True,chapter=chapter,
+                evidence=evidence(d),references=turn['plan'][i].get('references',[]) if local else [],
+                origin=origin) for i,t in enumerate(lines)]
+    if plan and all(s.get('speech') for s in plan):
+        import narration_local
+        narration_local.prepare(p,extra)
+    elif plan and all(s.get('foley') for s in plan):
+        for item in extra:item['foley']=True
+    plan.extend(extra)
     save_plan(proposal,plan)
     proposal['dialog'].append(dict(user=x['text'],answer='逐句预览。请核实事实、反例和出处。',
                                    refs=[],engine='local-command'))
-    return stage(p,d,proposal,dict(x,preview=True),dict(message='公开稿转为本机分镜'))
+    return stage(p,d,proposal,dict(x,preview=True),dict(message='追加新章节' if append else '讨论稿转为本机分镜'))
 
 
 def describe(before,after):
@@ -314,12 +333,12 @@ def propose(p,d,x):
         raise ValueError('pending')
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
-        timing=re.fullmatch(r'第([一二三四五六1-6])镜(?:停留|改为)([1-9]\d?(?:\.\d)?)秒',text)
+        timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)镜(?:停留|改为)([1-9]\d?(?:\.\d)?)秒',text)
         if timing or text in ('加入纸页拟音','去掉纸页拟音','加入本机旁白','去掉本机旁白'):
             plan=work['plan']
             fc.require(plan,'unknown shot')
             if timing:
-                idx=int(timing[1].translate(str.maketrans('一二三四五六','123456')))-1
+                idx=int(timing[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
                 fc.require(idx<len(plan) and float(timing[2])<=30,'range')
                 fc.require(round(float(timing[2])*30)>=plan[idx].get('voiceFrames',0),'short narration')
                 plan[idx]['end']=float(timing[2])
@@ -327,7 +346,7 @@ def propose(p,d,x):
             elif text=='加入本机旁白':
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
-                narration_local.prepare(p,plan)
+                for i in range(0,len(plan),6):narration_local.prepare(p,plan[i:i+6])
                 message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
             elif text=='去掉本机旁白':
                 for shot in plan:
@@ -341,11 +360,13 @@ def propose(p,d,x):
             work['revision']=secrets.token_hex(5)
             work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=message))
+        continuation=re.fullmatch(r'追加R([1-9][0-9]{0,5})为下一章',text)
+        if continuation:return draft_from_turn(p,d,x,int(continuation[1]),append=True)
         adoption=re.fullmatch(r'采用R([1-9][0-9]{0,5})为分镜',text)
         if adoption:return draft_from_turn(p,d,x,int(adoption[1]))
-        link=re.fullmatch(r'第([一二三四五六1-6])(?:镜|句)引用第([1-9][0-9]{0,4})条依据',text)
+        link=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)(?:镜|句)引用第([1-9][0-9]{0,4})条依据',text)
         if link:
-            i=int(link[1].translate(str.maketrans('一二三四五六','123456')))-1
+            i=int(link[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
             n=int(link[2])-1
             lines=d['brief'].splitlines()
             fc.require(i<len(work['plan']) and n<len(lines) and lines[n].strip(),'evidence')
@@ -355,9 +376,9 @@ def propose(p,d,x):
             work.setdefault('dialog',[]).append(dict(user=text,answer='仅绑定来源，事实仍须核实。',
                     refs=[dict(id='b'+str(n))],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
-        line=re.fullmatch(r'第([一二三四五六1-6])[镜节句]改(?:为|成)[：: ]?(.{1,48})',text)
+        line=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)[镜节句]改(?:为|成)[：: ]?(.{1,48})',text)
         if line:
-            i=int(line[1].translate(str.maketrans('一二三四五六','123456')))-1
+            i=int(line[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
             fc.require(i<len(work['plan']),'unknown shot')
             plan=copy.deepcopy(work['plan'])
             plan[i]['label']=line[2].strip()
@@ -598,10 +619,25 @@ def chat(p,d,x):
                             lines[i]=d['brief'].splitlines()[0][:40] if not i else '这句话还需要核实'
                     lines[1]='依据 · '+cited[0]
                     answer='建议稿，数字和判断请核实。\n'+'\n'.join(lines)
-                save_plan(d,[dict(id='idea'+str(i),label=line,start=0,end=4,mute=True,
+                save_plan(d,[dict(id='idea'+str(i),label=line,start=0,end=4,mute=True,origin='local-R'+str(len(d.get('dialog',[]))+1),
                                   evidence=evidence(d),references=[c['id'] for c in picks]) for i,line in enumerate(lines)])
     d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,anchor=anchor,engine=provenance or 'local-command'))
     return dict(message='本机模型' if provenance else '本机指令')
+
+
+def chapter_frames(imgs,title,plan):
+    from itertools import groupby
+    from idea_frames import draw
+    frames=[]
+    for chapter,items in groupby(plan,key=lambda s:s.get('chapter',1)):
+        dest=imgs/('section-'+str(len(frames)))
+        dest.mkdir()
+        for image in draw(dest,title,[s['label'] for s in items]):
+            path=imgs/f'idea-{len(frames)+1:03d}.jpg'
+            image.rename(path)
+            frames.append(path)
+        dest.rmdir()
+    return frames
 
 
 def export(p,d,x):
@@ -614,12 +650,11 @@ def export(p,d,x):
     foley=voice=False
     if d['mode']=='knowledge':
         fc.require(not stale_shots(d),'evidence')
-        from idea_frames import draw
         w=p/('idea-'+secrets.token_hex(4))
         w.mkdir()
         imgs=w/'frames'
         imgs.mkdir()
-        frames=draw(imgs,d['title'],[i['label'] for i in d['plan']])
+        frames=chapter_frames(imgs,d['title'],d['plan'])
         lengths=[round((r['end']-r['start'])*30) for r in d['plan']]
         foley=all(r.get('foley') is True for r in d['plan'])
         voice=any(r.get('speech') for r in d['plan'])
@@ -636,7 +671,7 @@ def export(p,d,x):
         fc.scan(w)
         rows=fc.catalog(w)[2]
         ids={r['rel']:k for k,r in rows.items()}
-        shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=1,reason='outline') for path,n in zip(frames,lengths,strict=True)]
+        shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
     else:
         w=relative(p,d['source'])
         grant=fc.read(plain(w/'grant.json'))

@@ -30,22 +30,68 @@ TONES = (
     ("#f2eee4", "#26262a", "#cf4a2f", "#6f9078"),
 )
 
-# AI 疲劳主题专属统一色本：同一色系按情绪四拍推进，避免逐镜跳色。
-AI_FATIGUE_TONES = (
-    ("#f2ede0", "#162624", "#c94a2b", "#4f7b72"),  # Beat 0: 抛问留白
-    ("#e8e0cf", "#162624", "#c94a2b", "#4f7b72"),  # Beat 1: 返工堆积
-    ("#f5f1e6", "#162624", "#c94a2b", "#4f7b72"),  # Beat 2: 快与碎对照
-    ("#eef2ec", "#162624", "#4f7b72", "#87a49b"),  # Beat 3: 反例与呼吸边界
-)
+# AI 疲劳主题语义色本：同一印刷体系，按台词语义切换明暗与松紧，形成清晰戏剧反差。
+AI_SEMANTIC_TONES = {
+    "overload_todo": ("#f2ede0", "#162624", "#c94a2b", "#4f7b72"),     # 暖纸 + 陶土红橙待办压迫
+    "close_off": ("#edf2eb", "#1c3330", "#4f7b72", "#d69e4e"),         # 浅青暖纸 + 灰绿松弛 + 暖黄昏微光（撤红）
+    "contrast_question": ("#162624", "#f3ede0", "#dc5435", "#6aa095"), # 深青墨反差底 + 象牙大字 + 红橙焦点
+    "split_rhythm": ("#f5f1e6", "#162624", "#c94a2b", "#4f7b72"),      # 档案对比纸 + 灰绿/红橙对照
+    "calm_boundary": ("#eef2ec", "#162624", "#4f7b72", "#87a49b"),     # 开阔留白纸 + 灰绿收束
+}
 _AI_KEYS = ("ai", "人工智能")
-_FATIGUE_KEYS = ("累", "疲劳", "更忙", "过载", "返工", "倦")
+_FATIGUE_KEYS = ("累", "疲劳", "更忙", "过载", "返工", "倦", "待办", "下班", "没空")
+_CLOSE_KEYS = ("合上电脑", "合上", "关机", "准点回家", "准时下班", "回家", "休息", "放下", "停下来")
+_QUESTION_KEYS = ("为什么", "反而", "为何", "更累", "更没空", "怎么会", "？", "?")
+_SPLIT_KEYS = ("单次", "更快", "更碎", "碎片", "打断", "切换", "对比", "不等于")
+_OVERLOAD_KEYS = ("待办", "加班", "处理", "第二稿", "返工", "并发", "填满", "堆积", "还在", "过载", "更忙")
+_BOUNDARY_KEYS = ("边界", "个人观察", "断言", "承认", "留白", "先守住", "克制")
 SUBTITLE_SAFE_Y = 860  # 有声叙事 1080p 底部单行字幕安全线上沿（y=860..1080 留白）
 
 
 def _is_ai_fatigue(title, lines):
-    """仅对 AI 疲劳主题启用纸页四态色本与有声字幕安全版式，其他主题保持原样。"""
+    """仅对 AI 疲劳主题启用语义纸艺与有声字幕安全版式，其他主题保持原样。"""
     joined = (title + "\n" + "\n".join(lines)).lower()
     return any(k in joined for k in _AI_KEYS) and any(k in joined for k in _FATIGUE_KEYS)
+
+
+def _classify_ai_line(line, index, total):
+    """按台词语义路由视觉隐喻，避免按序号机械错配。"""
+    s = line.strip()
+    if any(k in s for k in _CLOSE_KEYS):
+        if any(k in s for k in _BOUNDARY_KEYS):
+            return "calm_boundary"
+        return "close_off"
+    if any(k in s for k in _OVERLOAD_KEYS):
+        if any(k in s for k in _SPLIT_KEYS) and index > 0:
+            return "split_rhythm"
+        return "overload_todo"
+    if any(k in s for k in _QUESTION_KEYS):
+        return "contrast_question"
+    if any(k in s for k in _SPLIT_KEYS):
+        return "split_rhythm"
+    if any(k in s for k in _BOUNDARY_KEYS):
+        return "calm_boundary"
+    if index == 0:
+        return "overload_todo"
+    if index == total - 1:
+        return "calm_boundary"
+    return "split_rhythm" if index % 2 == 1 else "overload_todo"
+
+
+def _ai_highlight_span(text):
+    """为语义主句返回高亮区间 (start, end)：反问/转折/假设句高亮核心后半句，而非虚词前半句。"""
+    end = _clause_end(text)
+    if not end or end >= len(text):
+        return (0, 0)
+    first = text[:end]
+    rest = text[end:].strip()
+    if not rest:
+        return (0, end)
+    lead_ins = ("为什么", "那为什么", "假设", "如果", "但是", "但", "可", "然而", "其实", "也有人", "单次", "虽然")
+    if any(k in first for k in lead_ins) or text.endswith(("？", "?")):
+        start = len(text) - len(text[end:].lstrip())
+        return (start, len(text))
+    return (0, end)
 
 # 避头尾：行首不出现的收尾标点，行尾不出现的起始标点。
 NO_HEAD = set("，。、；：？！）》」』”’％%…—·,.;:?!)]}")
@@ -403,56 +449,105 @@ def _motif_leaf(p):
 MOTIFS = (_motif_sun, _motif_blocks, _motif_arch, _motif_rings, _motif_waves, _motif_leaf)
 
 
-def _motif_stack_calm(p):
-    """纸页态 1（抛问起点）：单页微斜纸张 + 克制红橙角标，留出大面积呼吸。"""
+def _motif_overload_todo(p):
+    """语义态 1（加班待办/返工过载）：敞开未关的笔记本电脑 + 溢出叠压的 AI 待办纸页与红橙折签。"""
     c, w, h = p.colors, p.w, p.h
     p.card(_rgba(c["tint"]))
-    p.rect(w * 0.14, h * 0.16, w * 0.84, h * 0.84, _rgba(c["second"], 68), angle=-4.5)
-    p.rect(w * 0.18, h * 0.13, w * 0.86, h * 0.82, _rgba(c["paper"]), angle=-1.8)
-    # 顶部细折角强调矛盾萌芽，不喧宾夺主
-    p.poly([(w * 0.72, h * 0.12), (w * 0.86, h * 0.12), (w * 0.86, h * 0.25)], _rgba(c["accent"]))
-    for k in range(5):
-        y = h * (0.29 + 0.095 * k)
-        right = w * (0.74 if k < 4 else 0.52)
-        p.stroke([(w * 0.27, y), (right, y)], _rgba(c["ink"], 170 if k == 0 else 95), 7 if k == 0 else 5)
-    p.rect(w * 0.27, h * 0.72, w * 0.44, h * 0.75, _rgba(c["second"]), shadow=False)
-
-
-def _motif_stack_pile(p):
-    """纸页态 2（返工过载）：五层错落叠压稿纸 + 递增红橙折签，表达第二/三稿堆积压迫。"""
-    c, w, h = p.colors, p.w, p.h
-    p.card(_rgba(c["tint"]))
-    p.rect(w * 0.08, h * 0.78, w * 0.92, h * 0.90, _rgba(c["ink"], 215), angle=-1.5)
+    # 后景敞开屏幕外框与柔和微光内屏
+    p.rect(w * 0.14, h * 0.24, w * 0.86, h * 0.75, _rgba(c["ink"]), angle=0)
+    p.rect(w * 0.17, h * 0.27, w * 0.83, h * 0.72, _rgba(_mix(c["paper"], c["second"], 0.12)), shadow=False)
+    # 从敞开屏幕上方不断溢出的层叠待办纸页 + 递增红橙催办折签
     sheets = (
-        (0.10, 0.26, 0.68, 0.80, -9.0, c["second"], 135),
-        (0.24, 0.22, 0.84, 0.77, 6.5, c["paper"], 235),
-        (0.14, 0.17, 0.74, 0.72, -4.5, c["tint"], 248),
-        (0.28, 0.13, 0.88, 0.68, 4.0, c["paper"], 255),
-        (0.18, 0.10, 0.78, 0.65, -1.5, c["paper"], 255),
+        (0.20, 0.22, 0.76, 0.68, -6.5, c["second"], 130),
+        (0.26, 0.17, 0.82, 0.65, 5.0, c["paper"], 248),
+        (0.19, 0.13, 0.75, 0.62, -2.5, c["tint"], 255),
+        (0.23, 0.09, 0.79, 0.59, 1.2, c["paper"], 255),
     )
     for idx, (x0, y0, x1, y1, ang, col, alpha) in enumerate(sheets):
         p.rect(w * x0, h * y0, w * x1, h * y1, _rgba(col, alpha), angle=ang)
         if idx >= 1:
-            tx = w * (x1 - 0.11)
-            ty = h * (y0 + 0.01)
-            p.rect(tx, ty, tx + w * 0.11, ty + h * 0.06, _rgba(c["accent"], 190 + 15 * idx), angle=ang, shadow=False)
-    for k in range(6):
-        y = h * (0.20 + 0.068 * k)
-        p.stroke([(w * 0.25, y), (w * (0.71 - 0.03 * (k % 2)), y)], _rgba(c["ink"], 185), 5)
+            tx = w * (x1 - 0.12)
+            ty = h * (y0 + 0.015)
+            p.rect(tx, ty, tx + w * 0.12, ty + h * 0.055, _rgba(c["accent"], 210 + 15 * idx), angle=ang, shadow=False)
+    # 最上层待办清单勾选框与条纹（无任何数字）
+    for k in range(5):
+        y = h * (0.19 + 0.072 * k)
+        box_col = c["accent"] if k < 2 else c["ink"]
+        p.rect(w * 0.28, y - 9, w * 0.32, y + 9, _rgba(box_col, 225), shadow=False)
+        p.stroke([(w * 0.35, y), (w * (0.72 - 0.05 * (k % 2)), y)], _rgba(c["ink"], 195), 5, jitter=0.5)
+    # 前景敞开笔记本键盘底座 + 拇指凹槽（压住屏幕底缘，轮廓清晰无穿帮）
+    p.rect(w * 0.13, h * 0.74, w * 0.87, h * 0.79, _rgba(_mix(c["ink"], c["second"], 0.30)), shadow=False)
+    p.rect(w * 0.07, h * 0.785, w * 0.93, h * 0.865, _rgba(c["ink"]), angle=0)
+    p.rect(w * 0.42, h * 0.798, w * 0.58, h * 0.828, _rgba(c["paper"], 195), shadow=False)
+
+
+def _motif_close_off(p):
+    """语义态 2（合上电脑/准点回家）：看得懂的合盖笔记本电脑 + 夕阳窗光与归家暖窗小屋线索，撤除红橙。"""
+    c, w, h = p.colors, p.w, p.h
+    p.card(_rgba(c["tint"]))
+    # 右上：黄昏落日与窗格暖光（下班时间线索）
+    p.rect(w * 0.56, h * 0.10, w * 0.88, h * 0.48, _rgba(_mix(c["second"], c["paper"], 0.42)), shadow=False)
+    p.circle(w * 0.76, h * 0.26, min(w, h) * 0.105, _rgba(c["second"], 238), shadow=False)
+    p.stroke([(w * 0.72, h * 0.10), (w * 0.72, h * 0.48)], _rgba(c["paper"], 238), 5, jitter=0.3)
+    p.stroke([(w * 0.56, h * 0.29), (w * 0.88, h * 0.29)], _rgba(c["paper"], 238), 5, jitter=0.3)
+    p.poly([(w * 0.56, h * 0.48), (w * 0.88, h * 0.48), (w * 0.74, h * 0.76), (w * 0.38, h * 0.76)],
+           _rgba(c["second"], 42), shadow=False)
+    # 左侧：暖灯小屋剪影（准点回家的温暖意象）
+    p.rect(w * 0.33, h * 0.22, w * 0.37, h * 0.32, _rgba(c["accent"], 200), shadow=False)
+    p.poly([(w * 0.13, h * 0.37), (w * 0.28, h * 0.21), (w * 0.43, h * 0.37)], _rgba(c["accent"]), shadow=False)
+    p.rect(w * 0.17, h * 0.37, w * 0.39, h * 0.56, _rgba(c["accent"], 220), shadow=False)
+    # 屋内透出的一格暖黄灯光窗
+    p.rect(w * 0.23, h * 0.42, w * 0.33, h * 0.51, _rgba(_mix(c["second"], c["paper"], 0.25)), shadow=False)
+    p.stroke([(w * 0.28, h * 0.42), (w * 0.28, h * 0.51)], _rgba(c["accent"], 220), 3, jitter=0.2)
+    p.stroke([(w * 0.23, h * 0.465), (w * 0.33, h * 0.465)], _rgba(c["accent"], 220), 3, jitter=0.2)
+    # 下方桌面线 + 清晰可辨的「已合盖笔记本电脑」（上盖与底座紧合 + 中央开合缝与指扣凹槽）
+    p.stroke([(w * 0.08, h * 0.84), (w * 0.92, h * 0.84)], _rgba(c["ink"], 110), 4, jitter=0.3)
+    p.poly([(w * 0.17, h * 0.69), (w * 0.83, h * 0.69), (w * 0.87, h * 0.755), (w * 0.13, h * 0.755)],
+           _rgba(_mix(c["ink"], c["accent"], 0.28)), shadow=True)
+    p.rect(w * 0.13, h * 0.755, w * 0.87, h * 0.772, _rgba(c["paper"], 240), shadow=False)
+    p.rect(w * 0.13, h * 0.772, w * 0.87, h * 0.822, _rgba(c["ink"]), shadow=False)
+    p.rect(w * 0.43, h * 0.766, w * 0.57, h * 0.790, _rgba(c["accent"], 235), shadow=False)
+
+
+def _motif_contrast_question(p):
+    """语义态 3（“反而更累”强反差高潮）：在深青墨反差底上并置「已合盖电脑」与「压顶溢出纸堆」。"""
+    c, w, h = p.colors, p.w, p.h
+    deep_card = _mix(c["paper"], (255, 255, 255), 0.07)
+    p.card(_rgba(deep_card))
+    # 上方：沉重逼近的溢出待办纸堆（沿用镜 1 物件，在暗底上形成强烈红橙压迫）
+    pile = (
+        (0.14, 0.10, 0.72, 0.46, -7.0, _mix(c["ink"], c["paper"], 0.18), 235),
+        (0.28, 0.13, 0.86, 0.50, 5.5, c["ink"], 250),
+        (0.18, 0.19, 0.78, 0.55, -2.5, _mix(c["ink"], c["paper"], 0.08), 255),
+    )
+    for idx, (x0, y0, x1, y1, ang, col, alpha) in enumerate(pile):
+        p.rect(w * x0, h * y0, w * x1, h * y1, _rgba(col, alpha), angle=ang)
+        tx = w * (x1 - 0.14)
+        ty = h * (y0 + 0.015)
+        p.rect(tx, ty, tx + w * 0.14, ty + h * 0.055, _rgba(c["accent"], 225 + 10 * idx), angle=ang, shadow=False)
+    for k in range(5):
+        y = h * (0.27 + 0.052 * k)
+        col = c["accent"] if k % 2 == 0 else c["paper"]
+        p.stroke([(w * 0.25, y), (w * (0.71 - 0.06 * (k % 2)), y)], _rgba(col, 225), 5, jitter=0.5)
+    # 视觉反差分割线（陶土红橙斜向张力线）
+    p.stroke([(w * 0.10, h * 0.62), (w * 0.90, h * 0.56)], _rgba(c["accent"], 235), 6, jitter=0.3)
+    # 下方：沿用镜 2 的合盖电脑物件（被压在下方、缩小成克制灰绿剪影，形成强烈反差）
+    p.poly([(w * 0.24, h * 0.71), (w * 0.76, h * 0.71), (w * 0.79, h * 0.765), (w * 0.21, h * 0.765)],
+           _rgba(c["second"], 215), shadow=False)
+    p.rect(w * 0.21, h * 0.765, w * 0.79, h * 0.782, _rgba(c["ink"], 230), shadow=False)
+    p.rect(w * 0.21, h * 0.782, w * 0.79, h * 0.826, _rgba(_mix(c["second"], c["paper"], 0.45)), shadow=False)
+    p.rect(w * 0.44, h * 0.776, w * 0.56, h * 0.798, _rgba(c["accent"]), shadow=False)
 
 
 def _motif_split_rhythm(p):
-    """纸页态 3（快与碎对照）：左一整块灰绿长稳节奏 vs 右密集红橙碎片切块，零假数字。"""
+    """语义态 4（快与碎对照）：左一整块灰绿长稳节奏 vs 右密集红橙碎片切块，零假数字。"""
     c, w, h = p.colors, p.w, p.h
     p.card(_rgba(c["tint"]))
     mid = w * 0.46
-    # 左侧：完整连续块（单次节奏）
     p.rect(w * 0.09, h * 0.14, w * 0.39, h * 0.84, _rgba(c["second"]), angle=0)
     p.rect(w * 0.13, h * 0.22, w * 0.35, h * 0.26, _rgba(c["paper"], 210), shadow=False)
     p.rect(w * 0.13, h * 0.74, w * 0.28, h * 0.77, _rgba(c["paper"], 160), shadow=False)
-    # 中轴细分隔线
     p.stroke([(mid, h * 0.10), (mid, h * 0.90)], _rgba(c["ink"], 110), 4, jitter=0.4)
-    # 右侧：被切碎的多段高频条块（全天切换过载）
     n = 9
     top, bot = h * 0.13, h * 0.86
     step = (bot - top) / n
@@ -464,20 +559,24 @@ def _motif_split_rhythm(p):
         p.rect(w * 0.54 + shift, y0, w * 0.89 + shift * 0.5, y1, _rgba(col, 235 if k % 2 == 0 else 205), shadow=False)
 
 
-def _motif_margin_breath(p):
-    """纸页态 4（反例与边界）：抽离红橙压迫，留出灰绿边界线与开阔空白。"""
+def _motif_calm_boundary(p):
+    """语义态 5（边界与克制收尾）：开阔印刷留白 + 灰绿竖向边线 + 摆正单页。"""
     c, w, h = p.colors, p.w, p.h
     p.card(_rgba(c["tint"]))
-    p.rect(w * 0.12, h * 0.12, w * 0.88, h * 0.88, _rgba(c["paper"]), angle=0)
-    p.rect(w * 0.22, h * 0.12, w * 0.25, h * 0.88, _rgba(c["accent"]), shadow=False)
-    p.circle(w * 0.58, h * 0.44, min(w, h) * 0.16, _rgba(c["second"], 135), shadow=False)
-    p.circle(w * 0.58, h * 0.44, min(w, h) * 0.09, _rgba(c["accent"]), shadow=False)
-    for k in range(3):
-        y = h * (0.68 + 0.065 * k)
-        p.stroke([(w * 0.34, y), (w * (0.76 - 0.10 * k), y)], _rgba(c["ink"], 130), 5)
+    p.rect(w * 0.14, h * 0.14, w * 0.86, h * 0.86, _rgba(c["paper"]), angle=0)
+    p.rect(w * 0.22, h * 0.14, w * 0.255, h * 0.86, _rgba(c["accent"]), shadow=False)
+    for k in range(4):
+        y = h * (0.34 + 0.105 * k)
+        p.stroke([(w * 0.34, y), (w * (0.76 - 0.08 * (k == 3)), y)], _rgba(c["ink"], 145 if k == 0 else 95), 6 if k == 0 else 4)
 
 
-AI_FATIGUE_MOTIFS = (_motif_stack_calm, _motif_stack_pile, _motif_split_rhythm, _motif_margin_breath)
+AI_SEMANTIC_MOTIFS = {
+    "overload_todo": _motif_overload_todo,
+    "close_off": _motif_close_off,
+    "contrast_question": _motif_contrast_question,
+    "split_rhythm": _motif_split_rhythm,
+    "calm_boundary": _motif_calm_boundary,
+}
 
 
 class _Type:
@@ -498,15 +597,67 @@ class _Type:
         self.d.rectangle([inset, inset, W - inset, y1], outline=_rgba(self.colors["ink"], 70),
                          width=2)
 
-    def eyebrow_title(self, x, y, width, size=26):
-        """后续镜头的低对比眉标：保留主题识别而不喧宾夺主。"""
-        font = _font("title", size)
-        rows = _wrap(self.title, font, width, 2)
-        col = _mix(self.colors["ink"], self.colors["paper"], 0.46)
+    def eyebrow_title(self, x, y, width, size=29):
+        """后续镜头的清晰版心眉标：小屏可辨且不抢正文焦点。"""
+        font = _font("body", size)
+        rows = _wrap(self.title, font, width, 3)
+        col = _mix(self.colors["ink"], self.colors["paper"], 0.28)
         line_h = int(size * 1.25)
         for i, (row, _, _) in enumerate(rows[:2]):
-            self._text(row, x, y + i * line_h, font, 2, col)
+            self._text(row, x, y + i * line_h, font, 3, col)
         return y + min(len(rows), 2) * line_h
+
+    def header_hairline(self, y=124):
+        """开放式印刷版心眉线，代替封闭方框，自然过渡到底部字幕安全区。"""
+        col = _mix(self.colors["ink"], self.colors["paper"], 0.72)
+        self.d.rectangle([MARGIN, y, W - MARGIN, y + 2], fill=col)
+
+    def body_semantic(self, box, align="left", max_size=96, min_size=36, highlight_span=None,
+                      underline_alpha=165, prefer_clause_break=True):
+        """语义高亮版正文排版：自然按分句断行不拆词，克制基线彩条紧贴核心字不拖尾。"""
+        x0, y0, x1, y1 = box
+        bw, bh = x1 - x0, y1 - y0
+        raw = self.body_text
+        clause = _clause_end(raw) if prefer_clause_break else 0
+        use_clause_split = bool(clause and 2 <= clause <= len(raw) - 2 and len(raw) <= 26 and "\n" not in raw)
+        size = max_size
+        while True:
+            font = _font("body", size)
+            if use_clause_split:
+                r1 = _wrap(raw[:clause], font, bw)
+                r2 = _wrap(raw[clause:].lstrip(), font, bw)
+                off2 = len(raw) - len(raw[clause:].lstrip())
+                rows = r1 + [(row, s + off2, e + off2) for row, s, e in r2]
+            else:
+                rows = _wrap(raw, font, bw)
+            line_h = int(size * 1.48)
+            orphan = (getattr(self, "balance", False) and len(rows) > 1
+                      and len(rows[-1][0].strip("，。？！、 ")) < 3)
+            if (line_h * len(rows) <= bh and not orphan) or size <= min_size:
+                break
+            size -= 4
+        top = y0 + max(0, (bh - line_h * len(rows)) // 2)
+        h_start, h_end = highlight_span if highlight_span is not None else _ai_highlight_span(raw)
+        for i, (row, start, end) in enumerate(rows):
+            ov0, ov1 = max(start, h_start), min(end, h_end)
+            if ov1 > ov0:
+                rx = self._row_x(row, x0, bw, font, align)
+                pre_txt = row[:ov0 - start]
+                hit_txt = row[ov0 - start:ov1 - start]
+                trim = hit_txt.rstrip("。，、；：？！")
+                if trim:
+                    hit_txt = trim
+                pre_w = font.getlength(pre_txt)
+                hit_w = font.getlength(hit_txt)
+                self.md.rounded_rectangle(
+                    [rx + pre_w - 2, top + i * line_h + size * 0.96,
+                     rx + pre_w + hit_w + 2, top + i * line_h + size * 1.15],
+                    radius=max(3, int(size * 0.06)),
+                    fill=_rgba(self.colors["accent"], underline_alpha))
+        self.img.paste(self.mark, (0, 0), self.mark)
+        for i, (row, _, _) in enumerate(rows):
+            self._text(row, self._row_x(row, x0, bw, font, align), top + i * line_h, font, 0,
+                       self.colors["ink"])
 
     def dots(self, x, y, align="left"):
         """进度圆点：只用位置表示第几张，不写任何数字。"""
@@ -652,67 +803,70 @@ LAYOUTS = (_layout_column, _layout_corner, _layout_vertical, _layout_bleed, _lay
            _layout_center)
 
 
-def _ai_beat_index(index, total):
-    if index == 0:
-        return 0
-    if total >= 3 and index == total - 1:
-        return 3
-    return 1 if index % 2 == 1 else 2
-
-
 def _layout_ai_open(paper, t, colors, rng, motif):
-    """开场第 1 镜：大号主标题 + 右侧纸页起点 + 底部 220px 单行字幕安全区。"""
-    _mount(paper, motif, (980, 118, 1810, 816), colors, rng)
-    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
-    t.dots(MARGIN, 92)
-    t.rule(MARGIN, 134, 128, colors["accent"])
-    ty = t.title_h(MARGIN, 168, 66, 800)
-    t.body((MARGIN, max(350, ty + 28), 910, 812), max_size=92, min_size=36)
+    """开场第 1 镜：清晰印刷标题层级 + 右侧语义母题 + 开放式底部 220px 字幕留白。"""
+    _mount(paper, motif, (1000, 148, 1810, 824), colors, rng)
+    t.dots(MARGIN, 84)
+    t.header_hairline(120)
+    t.rule(MARGIN, 152, 118, colors["accent"], width=9)
+    font = _font("body", 54)
+    rows = _wrap(t.title, font, 820, 4)
+    ty = 186
+    for row, _, _ in rows[:2]:
+        t._text(row, MARGIN, ty, font, 4, _mix(colors["ink"], colors["paper"], 0.14))
+        ty += 70
+    t.body_semantic((MARGIN, max(320, ty + 32), 920, 816), max_size=88, min_size=36)
 
 
 def _layout_ai_right_plate(paper, t, colors, rng, motif):
-    """中段右图左文：低对比眉标释放主舞台，严守底部字幕安全区。"""
-    _mount(paper, motif, (1010, 126, 1810, 816), colors, rng)
-    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
-    t.eyebrow_title(MARGIN, 82, 820, size=26)
-    t.dots(1810 - 30 * (t.total - 1), 94)
-    t.rule(MARGIN, 148, 96, colors["accent"])
-    t.body((MARGIN, 196, 940, 812), max_size=94, min_size=36)
+    """右图左文：清晰眉标 + 开放式版心眉线 + 底部 220px 单行字幕安全区。"""
+    _mount(paper, motif, (1000, 154, 1810, 824), colors, rng)
+    t.eyebrow_title(MARGIN, 74, 920, size=29)
+    t.dots(1810 - 30 * (t.total - 1), 88)
+    t.header_hairline(124)
+    t.rule(MARGIN, 174, 96, colors["accent"], width=8)
+    t.body_semantic((MARGIN, 224, 920, 816), max_size=92, min_size=36)
 
 
 def _layout_ai_left_plate(paper, t, colors, rng, motif):
-    """中段左图右文：交替版式形成镜间呼吸与节奏变化，严守底部字幕安全区。"""
-    _mount(paper, motif, (MARGIN, 126, 910, 816), colors, rng)
-    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
-    t.eyebrow_title(976, 82, 620, size=26)
-    t.dots(1810 - 30 * (t.total - 1), 94)
-    t.rule(976, 148, 96, colors["accent"])
-    t.body((976, 196, 1810, 812), max_size=94, min_size=36)
+    """左图右文：交替构图节奏，开放式留白过渡至底部字幕区。"""
+    _mount(paper, motif, (MARGIN, 154, 910, 824), colors, rng)
+    t.eyebrow_title(MARGIN, 74, 920, size=29)
+    t.dots(1810 - 30 * (t.total - 1), 88)
+    t.header_hairline(124)
+    t.rule(980, 174, 96, colors["accent"], width=8)
+    t.body_semantic((980, 224, 1810, 816), max_size=92, min_size=36)
 
 
-def _layout_ai_breath(paper, t, colors, rng, motif):
-    """收尾/反例镜：灰绿留白母题 + 舒展文字，严守底部字幕安全区。"""
-    _mount(paper, motif, (MARGIN, 126, 840, 816), colors, rng)
-    t.frame(inset=56, bottom=SUBTITLE_SAFE_Y - 12)
-    t.eyebrow_title(916, 82, 660, size=26)
-    t.dots(1810 - 30 * (t.total - 1), 94)
-    t.rule(916, 148, 110, colors["accent"])
-    t.body((916, 196, 1810, 812), max_size=92, min_size=36)
+def _layout_ai_contrast(paper, t, colors, rng, motif):
+    """高反差反问镜（深青墨底）：左侧上下物件反差图 + 右侧聚焦大字与充裕留白。"""
+    _mount(paper, motif, (MARGIN, 154, 870, 824), colors, rng)
+    t.eyebrow_title(MARGIN, 74, 920, size=29)
+    t.dots(1810 - 30 * (t.total - 1), 88)
+    t.header_hairline(124)
+    t.rule(948, 224, 132, colors["accent"], width=10)
+    short_punch = len(t.body_text) <= 16
+    t.body_semantic((948, 276, 1810, 796), max_size=102 if short_punch else 88, min_size=38,
+                    underline_alpha=185)
 
 
-def _frame_ai_fatigue(title, line, index, total):
-    seed = zlib.crc32(f"ai-fatigue\x1f{title}\x1f{line}\x1f{index}".encode("utf-8"))
+def _frame_ai_fatigue(title, line, index, total, bucket, prev_bucket=None):
+    seed = zlib.crc32(f"ai-semantic\x1f{title}\x1f{line}\x1f{bucket}\x1f{index}".encode("utf-8"))
     rng = random.Random(seed)
-    beat = _ai_beat_index(index, total)
-    colors = _colors(AI_FATIGUE_TONES[beat])
+    colors = _colors(AI_SEMANTIC_TONES[bucket])
     paper = _paper(colors, rng)
     typo = _Type(paper, title, line, colors, index, total)
     typo.balance = True
-    motif = AI_FATIGUE_MOTIFS[beat]
-    if beat == 0:
+    motif = AI_SEMANTIC_MOTIFS[bucket]
+    if index == 0:
         _layout_ai_open(paper, typo, colors, rng, motif)
-    elif beat == 3:
-        _layout_ai_breath(paper, typo, colors, rng, motif)
+    elif bucket == "contrast_question":
+        _layout_ai_contrast(paper, typo, colors, rng, motif)
+    elif bucket in ("close_off", "calm_boundary"):
+        if prev_bucket == bucket and index % 2 == 1:
+            _layout_ai_right_plate(paper, typo, colors, rng, motif)
+        else:
+            _layout_ai_left_plate(paper, typo, colors, rng, motif)
     elif index % 2 == 1:
         _layout_ai_right_plate(paper, typo, colors, rng, motif)
     else:
@@ -721,9 +875,9 @@ def _frame_ai_fatigue(title, line, index, total):
     return paper
 
 
-def _frame(title, line, index, total, ai_fatigue=False):
+def _frame(title, line, index, total, ai_fatigue=False, bucket=None, prev_bucket=None):
     if ai_fatigue:
-        return _frame_ai_fatigue(title, line, index, total)
+        return _frame_ai_fatigue(title, line, index, total, bucket or _classify_ai_line(line, index, total), prev_bucket)
     seed = zlib.crc32(f"{title}\x1f{line}\x1f{index}".encode("utf-8"))
     rng = random.Random(seed)
     colors = _colors(TONES[index % len(TONES)])
@@ -753,10 +907,13 @@ def draw(dest: Path, title: str, lines: list[str]) -> list[Path]:
     title = title.strip()
     clean_lines = [line.strip() for line in lines]
     ai_fatigue = _is_ai_fatigue(title, clean_lines)
+    buckets = [_classify_ai_line(line, i, len(clean_lines)) for i, line in enumerate(clean_lines)] if ai_fatigue else []
     paths = []
     for index, line in enumerate(clean_lines):
         path = dest / f"idea-{index + 1:02d}.jpg"
-        _frame(title, line, index, len(clean_lines), ai_fatigue=ai_fatigue).save(
+        prev_b = buckets[index - 1] if ai_fatigue and index > 0 else None
+        cur_b = buckets[index] if ai_fatigue else None
+        _frame(title, line, index, len(clean_lines), ai_fatigue=ai_fatigue, bucket=cur_b, prev_bucket=prev_b).save(
             path, "JPEG", quality=92, subsampling=0, optimize=True)
         paths.append(path)
     return paths
