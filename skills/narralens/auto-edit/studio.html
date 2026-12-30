@@ -2224,6 +2224,14 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           link.onclick=()=>selectBriefLine(idx,false);
           line.appendChild(link);
         }
+        if(proj.managed && !stale && typeof window.dirReadLine==='function'){
+          const voice=el('button','ghost ghost-sm','读法');
+          voice.type='button';
+          voice.setAttribute('aria-label','第'+row.number+'镜配音读法');
+          voice.title='在配音参考中查看这句';
+          voice.onclick=()=>window.dirReadLine(proj.id,proj.revision,row.number);
+          line.appendChild(voice);
+        }
         reviewLines.set(row.number,line);
         text.appendChild(line);
       }

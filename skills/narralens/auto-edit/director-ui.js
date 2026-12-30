@@ -371,17 +371,42 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if(!clearCue.disabled&&!isReplaying())cueChat('撤回本版配音安排');
   });
   function cueChat(text){
-    run('chat',{text,provider:'local',baseRevision:cur.revision,refs:[],anchor:null,preview:true,requestId:makeReqId()});
+    const key=cueKey();
+    run('chat',{text,provider:'local',baseRevision:cur.revision,refs:[],anchor:null,preview:true,requestId:makeReqId()},
+        ()=>{if(text!=='撤回本版配音安排')readings.delete(key);recall()});
   }
   const cueRange=el('div','nl-row');
   cueRange.append('第',cueFrom,'至',cueTo,'镜',cueMood);
   voicePlan.append(voiceTitle,cueRange,cueSample,cueNote,saveCue,clearCue,cueList);
   trialPanel.append(voicePlan,trialHint,previewTrial);
-  cueFrom.oninput=()=>{cueTo.value=cueFrom.value;syncBusy()};
-  cueTo.oninput=()=>syncBusy();
+  const readings=new Map();
+  const cueKey=()=>cueFrom.valueAsNumber+'-'+cueTo.valueAsNumber;
+  const remember=()=>readings.set(cueKey(),[cueMood.value,cueNote.value]);
+  cueMood.onchange=remember;
+  cueNote.oninput=remember;
+  function recall(){
+    const first=cur.voiceDirections?.[cueFrom.valueAsNumber];
+    const saved=readings.get(cueKey());
+    cueMood.value=saved?.[0]??first?.emotion??'neutral';
+    cueNote.value=saved?.[1]??first?.instruction??'';
+  }
+  window.dirReadLine=(id,revision,n)=>{
+    if(busy||cur?.id!==id||cur.revision!==revision||refsPanel.hidden||
+       !Number.isInteger(n)||!cur.plan?.[n-1])return;
+    if(collapsed)tab.click();
+    refsPanel.open=voicePlan.open=true;
+    cueFrom.value=cueTo.value=String(n);
+    recall();
+    syncBusy();
+    (cueMood.disabled?voiceTitle:cueMood).focus({preventScroll:true});
+    voicePlan.scrollIntoView({block:'nearest'});
+  };
+  cueFrom.oninput=()=>{cueTo.value=cueFrom.value;recall();syncBusy()};
+  cueTo.oninput=()=>{recall();syncBusy()};
   function syncDirection(rows,locked){
     const key=JSON.stringify([cur?.id,cur?.revision]);
     if(key!==voicePlan.dataset.key){
+      readings.clear();
       voicePlan.dataset.key=key;
       cueFrom.value=cueTo.value='1';cueNote.value='';cueMood.value='neutral';
       voicePlan.open=false;
