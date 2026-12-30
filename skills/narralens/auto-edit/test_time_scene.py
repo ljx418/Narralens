@@ -133,6 +133,31 @@ class TimeSceneTests(unittest.TestCase):
         cls._browser.close()
         cls._pw.stop()
 
+    def test_ticket_time_math_and_seek(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        lines = ["把车票翻过来。", "右边这道，写上出发时间。",
+                 "车六点开，路上八分钟，往回推，就是五点五十二。",
+                 "左边那道，写发出去的五点四十八。",
+                 "夹在两道杠之间的，才是你能用的四分钟。", "要是电梯今天特别慢呢？"]
+        def mount(text):
+            page.evaluate("rows=>{window.scene=mountTimeScene(document.querySelector('#stage'),rows,rows.map(()=>4))}",text)
+        mount(lines)
+        page.evaluate('scene.seek(19)')
+        text = page.locator('[data-ticket]').text_content()
+        for token in ['5点52','5点48','6点整','路上 8 分钟','4 分钟']:
+            self.assertIn(token,text)
+        frame = page.screenshot()
+        page.evaluate('scene.seek(10)')
+        self.assertNotIn('4 分钟',page.locator('[data-ticket]').text_content())
+        page.evaluate('scene.seek(19)')
+        self.assertEqual(frame,page.screenshot())
+        mount([s.replace('四分钟','五分钟') for s in lines])
+        self.assertEqual(page.locator('[data-ticket]').count(),0)
+        mount([s.replace('车六点','车五点').replace('五点五','四点五').replace('五点四','四点四') for s in lines])
+        page.evaluate('scene.seek(19)')
+        self.assertIn('4点52',page.locator('[data-ticket]').text_content())
+
     def test_static_hygiene_and_offline_purity(self):
         res = subprocess.run(
             ["node", "--check", str(BASE / "time-scene.js")],

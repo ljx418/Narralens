@@ -796,6 +796,11 @@ class Handler(BaseHTTPRequestHandler):
             x=json.loads(self.rfile.read(length))
         if not route and not post:
             return self.send((HERE/'studio.html').read_bytes(),'text/html; charset=utf-8')
+        if post and route=='shot-review':
+            from shot_review import lookup,prepare
+            review=prepare if x.get('analyse') is True else lookup
+            rows=review(x['id'],x['revision'],x['chapter'],runtime=sys.modules[__name__])
+            return self.send(json.dumps(dict(rows=rows)).encode())
         if not post and route=='state':
             # Atomic project snapshots stay readable during long proxy creation.
             result=dict(projects=recent(),last=fc.read(HOME/'recent.json')['last']
@@ -809,7 +814,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
             return self.send(json.dumps(import_status()).encode())
-        if not post and (drawing:=re.fullmatch(r'drawing/(commute|stopwatch|parcel|door)-([a-f0-9]{64})[.]js',route)):
+        if not post and (drawing:=re.fullmatch(r'drawing/(time|commute|stopwatch|parcel|door)-([a-f0-9]{64})[.]js',route)):
             script=(HERE/(drawing[1]+'-scene.js')).read_bytes()
             fc.require(hashlib.sha256(script).hexdigest()==drawing[2],'scene changed')
             return self.send(script,'application/javascript')
@@ -886,7 +891,10 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
+            messages={'vision wait':'本机资源暂时不足，请稍后再试。没有改动成片。',
+                      'vision model':'本机识读模型尚未就绪。可先点时码回看。',
+                      'vision error':'本机分析未完成，请核对导出与模型后重试。',
+                      'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
                       'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
                       'emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',

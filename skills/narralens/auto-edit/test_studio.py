@@ -65,6 +65,70 @@ class Studio(unittest.TestCase):
         studio.fc.write(manifest,dict(clips=clips))
         self.assertIsNone(studio.shot_playback(q,data))
 
+    def test_review_rechecks_new_images_and_reindexes_partial_results(self):
+        import shot_review
+        images=[self.root/f'{i}.png' for i in range(3)]
+        for i,path in enumerate(images):
+            path.write_bytes(bytes([i]))
+        prior=[dict(index=i,hypothesis='before',sha256=studio.fc.sha(f)) for i,f in enumerate(images)]
+        with patch('shot_review.subprocess.check_output') as infer:
+            self.assertEqual(shot_review.analyse(images,prior),(prior,0))
+            infer.assert_not_called()
+            images[1].write_bytes(b'changed')
+            infer.return_value=json.dumps([prior[0]])
+            with self.assertRaises(ValueError):
+                shot_review.analyse(images,prior)
+            infer.return_value=json.dumps([dict(index=0,hypothesis='after',sha256=studio.fc.sha(images[1]))])
+            result,count=shot_review.analyse(images,prior)
+            self.assertEqual(count,1)
+            self.assertEqual([r['index'] for r in result],[0,1,2])
+            self.assertEqual([r['hypothesis'] for r in result],['before','after','before'])
+
+    def test_local_review_is_bound_to_film_and_script(self):
+        import shot_review
+        p=studio.ws.create(self.home,'试读',self.root)
+        key=studio.fc.read(p/'identity.json')['id']
+        cut=p/'idea-a/work/cut-b'
+        cut.mkdir(parents=True)
+        studio.fc.write(cut/'manifest.json',dict(clips=[dict(output_frame=0,frames=75)]))
+        movie=cut/'movie.mp4'
+        pic=cut/'cover.jpg'
+        movie.write_bytes(b'movie')
+        pic.write_bytes(b'cover')
+        rev='b'*10
+        doc=dict(id=key,mode='knowledge',revision=rev,plan=[dict(label='例句',chapter=1)])
+        studio.director.publish(p,doc,cut,pic,movie)
+        studio.fc.write(p/'project.json',doc)
+        request=dict(id=key,revision=rev,chapter=1)
+        def get():
+            return self.post('shot-review',request)['rows']
+        self.assertEqual(get(),[])
+        film,bind,path=shot_review.identity(key,rev,1)
+        row=dict(index=0,hypothesis='test',sha256='c'*64)
+        studio.fc.write(path,dict(binding=bind,frames=[row]))
+        self.assertEqual(get(),[dict(shot=1,frame=37,hypothesis='test')])
+        self.assertEqual(shot_review.run(key,rev,1),'cached')
+        with patch('shot_review.subprocess.run') as invoke:
+            with studio.director.ENCODER, self.assertRaises(HTTPError):
+                self.post('shot-review',dict(request,analyse=True))
+            self.assertEqual(self.post('shot-review',dict(request,analyse=True))['rows'],get())
+            invoke.assert_not_called()
+        with self.assertRaises(ValueError):
+            shot_review.verify([dict(row,index=1)],bind['points'])
+        doc['plan'][0]['label']='改稿'
+        studio.fc.write(p/'project.json',doc)
+        self.assertEqual(get(),[])
+        doc['plan'][0]['label']='例句'
+        studio.fc.write(p/'project.json',doc)
+        film.write_bytes(b'wrong')
+        with self.assertRaises(HTTPError):get()
+        film.write_bytes(b'movie')
+        doc['plan'][0]['evidence']='invalid'
+        studio.fc.write(p/'project.json',doc)
+        with self.assertRaises(HTTPError):get()
+        studio.ws.remove(self.home,key)
+        with self.assertRaises(HTTPError):get()
+
     def test_published_shot_times_require_original_manifest(self):
         p=self.root/'.narralens'
         cut=p/'idea-a/work/cut-b'

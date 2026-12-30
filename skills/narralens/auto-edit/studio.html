@@ -181,6 +181,8 @@ body[data-film-kind="research"] #briefText{border-left:3px solid var(--green); b
 #scriptReader{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .script-choices,.script-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .script-choices{margin-bottom:16px}
+.shot-observation{flex:0 0 100%;line-height:1.55;overflow-wrap:anywhere}
+.shot-observation button{margin-right:10px}
 .script-choices select{font:600 17px var(--serif);background:none;border:0;color:var(--green);padding:6px 0}
 .script-line{padding:7px 0 7px 8px;border-top:1px solid var(--line)}
 .script-line[aria-current="time"]{background:var(--paper-2);box-shadow:inset 3px 0 var(--ochre)}
@@ -1887,7 +1889,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function scenePreview(parent, group, stale) {
     const rows = group.map(g=>g.shot);
     const first = rows[0];
-    const names = new Map([['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
+    const names = new Map([['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
       ['parcel','mountParcelScene'],['door','mountDoorScene']]);
     if (!names.has(first.scene) || stale || !/^[a-f0-9]{64}$/.test(first.sceneVersion) ||
         rows.length>6 || !rows.every(s=>s.scene===first.scene && s.sceneVersion===first.sceneVersion &&
@@ -2014,6 +2016,55 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       previous.disabled = !chooser.selectedIndex;
       next.disabled = chooser.selectedIndex === groups.size-1;
       const group = groups.get(chooser.value);
+      const reviewLines = new Map();
+      if(playback){
+        const check=el('button','ghost ghost-sm','查看本章本机识读');
+        const status=el('small','');
+        status.setAttribute('role','status');
+        const tools=el('div','script-choices');
+        tools.append(check,status);
+        text.appendChild(tools);
+        let analyse=false;
+        check.onclick=async()=>{
+          if(reviewLines.size && text.querySelector('.shot-observation')){
+            text.querySelectorAll('.shot-observation').forEach(node=>node.remove());
+            check.textContent='查看本章本机识读';
+            status.textContent='';
+            return;
+          }
+          check.disabled=true;
+          status.textContent=analyse?'本机逐镜识读中，可能需要几分钟。可以继续读稿。':'正在核对本机成片…';
+          try{
+            const result=await api('shot-review',{analyse,id:proj.id,revision:playback.revision,chapter:Number(chooser.value)});
+            if(!check.isConnected)return;
+            if(!result.rows.length){
+              analyse=true;
+              check.textContent='本机识读本章';
+              status.textContent='仅取本章每镜中点，不上传。可先点时码自行回看。';
+              return;
+            }
+            analyse=false;
+            for(const observation of result.rows){
+              const target=reviewLines.get(observation.shot);
+              if(!target)continue;
+              const panel=el('div','shot-observation');
+              const at=observation.frame/30;
+              const locate=el('button','ghost ghost-sm','定位 '+stamp(at));
+              locate.onclick=()=>{
+                const live=currentProject();
+                if(live?.id===proj.id && live?.revision===playback.revision &&
+                  live?.shotPlayback?.film===playback.film && !asArray(live.staleShots).length)
+                  visit({id:'v'+playback.film,start:at},true);
+              };
+              panel.append(locate,el('small','',observation.hypothesis));
+              target.appendChild(panel);
+            }
+            status.textContent='每镜中点 · 本机单帧推测，需对照画面';
+            check.textContent='收起本机识读';
+          }catch(error){status.textContent=error.message || '请核对当前版本和来源。'}
+          finally{check.disabled=false}
+        };
+      }
       scenePreview(text,group,group.some(row=>asArray(proj.staleShots).includes(row.number)));
       for(const row of group){
         const line = el('div','script-line');
@@ -2040,6 +2091,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           link.onclick=()=>selectBriefLine(idx,false);
           line.appendChild(link);
         }
+        reviewLines.set(row.number,line);
         text.appendChild(line);
       }
     }
@@ -2201,7 +2253,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     }
   }
 
-  function selectFilm(i, at) {
+  function selectFilm(i, at, pause=false) {
     var proj = currentProject();
     if (!proj || !proj.films[i]) { return; }
     if (els.commentText.value.trim() && i !== filmIndex) { toast('请先记录或清空当前意见'); return; }
@@ -2211,7 +2263,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var target = at === undefined ? watchPosition() : at;
     loadFilm(film, same && at === undefined ? null : target);
     markFilm(i);
-    if (at !== undefined) {
+    if(pause)els.player.pause();
+    else if (at !== undefined) {
       try {
         var p = els.player.play();
         if (p && p.catch) { p.catch(function () {}); }
@@ -2673,7 +2726,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     if(!ref || !canLeave())return;
     if(/^v\d+$/.test(ref.id)){
       if (watched && document.querySelector('.nl-replay-card:not(.nl-hide)')) watched.played=false;
-      tab='watch';applyTab();selectFilm(+ref.id.slice(1),ref.start||0);return;
+      tab='watch';applyTab();selectFilm(+ref.id.slice(1),ref.start||0,pause);return;
     }
     const proj=currentProject();
     const isBriefRef=ref.id==='brief'||/^b\d+$/.test(ref.id)||/^idea\d+$/.test(ref.id);

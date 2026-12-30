@@ -1861,6 +1861,85 @@
   }
 
   // ---------------------------------------------------------------------------
+  // A worked example only when the four spoken quantities agree.
+  function ticketPlan(lines) {
+    const value = str => !/^(?:[一二三四五六七八九]|[二三四五]?十[一二三四五六七八九]?)$/.test(str) ? NaN : str.split('十').reduce((a,b,i,parts) =>
+      a + (i || parts.length===1 ? digits.indexOf(b) : (b ? digits.indexOf(b) : 1)*10),0);
+    const digits='〇一二三四五六七八九';
+
+    const clock = (h,m) => value(h)*60+value(m);
+    const spoken='([一二三四五六七八九十]{1,3})';
+    const find = exp => lines.map((s,i)=>({i,m:s.match(new RegExp(exp))})).find(v=>v.m);
+    const flip=lines.findIndex(s=>/车票翻过来/.test(s));
+    const route=find('^车'+spoken+'点开，路上'+spoken+'分钟，往回推，就是'+spoken+'点'+spoken+'。$');
+    const start=find('^左边[这那]道，[^。？！不没]{1,24}的'+spoken+'点'+spoken+'。$');
+    const gap=find('^夹在两道杠之间的，[^。？！不没]{1,24}的'+spoken+'分钟。$');
+    if(!route||!start||!gap||flip<0||!(flip<route.i && route.i<start.i && start.i<gap.i))return null;
+    const end=value(route.m[1])*60, walk=value(route.m[2]);
+    const leave=clock(route.m[3],route.m[4]), send=clock(start.m[1],start.m[2]);
+    if(![end,walk,leave,send].every(Number.isFinite) || end>720 || end-leave!==walk || leave-send!==value(gap.m[1]) ||
+       leave-send<3 || walk<3 || end-send>20 || Math.min(walk,leave-send)/(end-send)<0.28)return null;
+    return {flip,route:route.i,start:start.i,gap:gap.i,end,leave,send};
+  }
+
+  function ticketLedger(g,plan,i,u,line) {
+    const {flip,route,start,gap,end,leave,send}=plan;
+    const paper='#fff0ca', ink='#10283d', orange='#bb432b', teal='#256564';
+    const rect=(p,x,y,width,height,fill,rx=0)=>p.appendChild(svgEl('rect',{x,y,width,height,fill,rx}));
+    const text=(p,x,y,s,size,fill=ink,anchor='middle')=>p.appendChild(svgEl('text',{
+      x,y,fill,'text-anchor':anchor,'font-family':FONT_FAMILY,'font-size':size,'font-weight':700},s));
+    const stamp=v=>Math.floor(v/60)+'点'+(v%60?String(v%60).padStart(2,'0'):'整');
+    g.setAttribute('data-ticket',i);
+    rect(g,0,0,1920,858,'#913e31');
+    g.appendChild(svgEl('path',{d:'M0 0H1300L640 858H0Z',fill:'#ae5038'}));
+    for(let y=18;y<850;y+=51)rect(g,0,y,1920,2,'#803a2f');
+    const angle=i===flip?easeInOutCubic(u*1.5):1;
+    const scale=Math.cos(angle*Math.PI);
+    const card=g.appendChild(svgEl('g',{transform:'translate(960 430) rotate('+(-6+6*angle)+') scale('+Math.max(.002,Math.abs(scale))+' 1) translate(-960 -430)'}));
+    rect(card,183,142,1580,620,'#702e26',24);
+    rect(card,170,120,1580,620,paper,24);
+    for(const cx of [170,1750])card.appendChild(svgEl('circle',{cx,cy:430,r:37,fill:'#913e31'}));
+    if(scale>0){
+      rect(card,260,224,1400,37,ink);
+      for(let k=0;k<44;k++)rect(card,264+20*k,463,5+k%7,161,ink);
+      card.appendChild(svgEl('circle',{cx:1470,cy:524,r:118,fill:orange}));
+    }else{
+      text(card,280,234,'返 程   /   时间账',50,ink,'start');
+      text(card,1630,234,'演绎',45,orange,'end');
+      const l=370,r=1550, mid=l+(r-l)*(leave-send)/(end-send);
+      rect(card,l,425,(r-l)*(i===flip?easeOutCubic((u-.43)*2):1),12,ink);
+      for(let j=0;j<=(end-send)*(i===flip?easeOutCubic((u-.43)*2):1);j++)rect(card,l+(r-l)*j/(end-send)-3,422,6,30,ink);
+      const mark=(x,y,s,color)=>{rect(card,x-6,360,12,142,color);text(card,x,y,s,62,color)};
+      if(i>flip){
+        const x=i===route?lerp(r,mid,easeInOutCubic((u-.15)*1.9)):mid;
+        if(i>=route){
+          rect(card,x,391,r-x,82,teal);
+          mark(r,344,stamp(end),ink);text(card,r,562,'发车',46);
+          if(i>route||u>.7)text(card,(mid+r)/2,451,'路上 '+(end-leave)+' 分钟',49,paper);
+        }
+        const known=i>route || (i===route&&u>.7);
+        if(i!==route || r-x>220){
+          mark(x,562,known?stamp(leave):'？',orange);
+          text(card,x,637,'必须出发',44,orange);
+        }
+      }
+      if(i>=start){
+        const extent=i===gap?easeInOutCubic(u*1.9):i>gap?1:0;
+        rect(card,l,391,(mid-l)*extent,82,orange);
+        mark(l,344,i===start&&u<.52?'？':stamp(send),ink);
+        text(card,l,562,'交稿',46);
+        if(extent===1)text(card,(l+mid)/2,451,(leave-send)+' 分钟',50,paper);
+      }
+      if(i>gap && /电梯/.test(line)){
+        const x=mid-128*easeInOutCubic(u*1.5);
+        card.appendChild(svgEl('path',{d:'M'+mid+' 303H'+x+'l20 -16v32l-20 -16',stroke:orange,fill:orange,'stroke-width':7}));
+        text(card,960,222,'等电梯？',50,orange);
+      }
+    }
+    rect(g,0,858,1920,222,ink);
+    text(g,960,986,line,Math.min(53,Math.floor(1780/line.length)),paper);
+  }
+
   // Public Contract: window.mountTimeScene(root, lines, durations) -> { seek }
   // ---------------------------------------------------------------------------
   function mountTimeScene(root, lines, durations) {
@@ -1878,6 +1957,7 @@
       return Number.isFinite(raw) && raw > 0 ? raw : 3.5;
     });
 
+    const ticket = ticketPlan(cleanLines);
     const motifs = cleanLines.map((line) => classifyLine(line));
 
     const starts = [];
@@ -1961,6 +2041,7 @@
       dynamicRoot.appendChild(stageGroup);
       dynamicRoot.appendChild(copyGroup);
 
+      if(ticket && idx>=ticket.flip)return ticketLedger(stageGroup,ticket,idx,u,lineText);
       renderMotif(stageGroup, motif, u, lineText, `${clipPrefix}-${idx}`);
       renderCopy(copyGroup, lineText, idx, cleanLines.length, motif, u);
     }
