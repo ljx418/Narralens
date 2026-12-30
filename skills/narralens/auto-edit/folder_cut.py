@@ -388,6 +388,8 @@ def run(w,edit,d,*,cache_only=False,previous=None):
         clips.append(dict(id=ref,source=str(paths[ref]),path=str(path),sha256=h,frames=n,output_frame=total,
                           start=first/30,end=(first+n)/30,base=first,mute=s['mute'],
                           still=row['kind']=='photo' and i not in animated,reason=s['reason']))
+        if row['kind']=='photo' and s['mute']:
+            clips[-1]['silentSource']=True
         if i in animated:
             clips[-1].update(silentSource=True,poster=str(paths[ref]),source=str(movie),base=offset,
                              start=offset/30,end=(offset+n)/30,scene=s['scene'])
@@ -529,7 +531,8 @@ def _mix_track(w,edit,source,destination):
     total=sum(s['frames'] for s in edit['shots'])
     require(allowed(row,track['offset'],total),'soundtrack range')
     # A single approved narration over fully muted pictures needs no second PCM bus.
-    if (track.get('purpose')=='local approved narration' and edit['collection']=='knowledge'
+    if (track.get('purpose') in ('local approved narration','local preset narration')
+            and edit['collection']=='knowledge'
             and all(s['mute'] for s in edit['shots']) and track['offset']==0
             and len(track['segments'])==1 and track['segments'][0].get('lead')=='voice'):
         segment=track['segments'][0]
@@ -563,7 +566,7 @@ def _mix_track(w,edit,source,destination):
         sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',source,'-protocol_whitelist','file','-i',path,
                 '-map','0:v:0','-map','1:a:0','-c:v','copy','-af',f'volume={gain:.1f}dB',
                 '-c:a','aac','-b:a','192k','-movflags','+faststart',destination],timeout=max(120,total/5),check=True)
-        write(destination.with_suffix('.json'),dict(roles={'voice':'local approved narration'},
+        write(destination.with_suffix('.json'),dict(roles={'voice':track['purpose']},
               requested=track['segments'],inputLUFS=loud,inputPeak=peak,gainDB=round(gain,1)))
         return
     def pcm(p,offset):

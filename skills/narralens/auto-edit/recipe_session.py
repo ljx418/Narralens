@@ -67,7 +67,7 @@ def adopted(doc):
             number=int(style.group(1))
             kind=DRAWINGS.get(style.group(2))
             if kind and not (_drawn(rows,number,kind) and _drawn(current,number,kind)):kind=None
-        elif (peak:=re.fullmatch(r'第([1-9][0-9]?)镜原声限峰',text.strip().rstrip('。！'))):
+        elif (peak:=re.fullmatch(r'第([1-9][0-9]{0,2})镜原声限峰',text.strip().rstrip('。！'))):
             pos=int(peak[1])-1
             if (doc.get('audio') is True and doc.get('mode')!='knowledge'
                     and pos<min(len(rows),len(current)) and rows[pos]==current[pos]

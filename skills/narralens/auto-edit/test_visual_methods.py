@@ -83,12 +83,16 @@ class Boundaries(unittest.TestCase):
             def edit(text):
                 director.propose(root,doc,dict(text=text,preview=True))
                 director.confirm(root,doc,doc['pending'],'apply')
-            for i in range(16):
-                edit('追加我的旁白\n'+'\n'.join(f'第{i}段例子{j}' for j in range(6)))
+            # The boundary moved from two digits to three. Seed 997 shots directly
+            # and reach the cap through the real append command.
+            digest=director.evidence(doc)
+            doc['plan']=[dict(id='idea%d'%i,label='第%d句'%(i+1),start=0,end=4,mute=True,
+                              chapter=i//6+1,evidence=digest,references=[],origin='seed')
+                         for i in range(997)]
             edit('追加我的旁白\n反例\n收束')
-            self.assertEqual(len(doc['plan']),99)
+            self.assertEqual(len(doc['plan']),999)
             before=doc['plan']
-            edit('第99镜改为谁决定省下的时间怎么用')
+            edit('第999镜改为谁决定省下的时间怎么用')
             self.assertEqual(doc['plan'][:-1],before[:-1])
             self.assertNotEqual(doc['plan'][-1],before[-1])
             director.change(doc,'undo')

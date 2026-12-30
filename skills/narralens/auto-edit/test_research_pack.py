@@ -99,6 +99,16 @@ class PackCase(unittest.TestCase):
 
 
 class HappyPath(PackCase):
+    def test_studio_selected_html_only(self):
+        import studio
+        selected=self.html_pack(production=make_production(),body='<script>throw 1</script>')
+        self.write(rp.BRIEF_FILE, 'bad sibling')
+        data=studio.review_pack(selected)
+        self.assertEqual(data['title'],'合成题目')
+        self.assertIn('https://example.org/synthetic',data['brief'])
+        self.assertNotIn('throw',data['brief'])
+        with self.assertRaises(ValueError):studio.desk('research',dict(path=str(selected)))
+
     def test_html_with_both_blocks(self):
         source = self.html_pack(production=make_production())
         report = rp.build(str(source), str(self.out))

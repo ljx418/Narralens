@@ -8,7 +8,7 @@ from studio_sources import relative, plain, EXPORT, absent
 from studio_sources import roots
 
 HERE=Path(__file__).resolve().parent
-MAX_IDEA_SHOTS=99  # Editable with the existing two-digit shot grammar.
+MAX_IDEA_SHOTS=999  # Three-digit grammar: every shot and chapter command below accepts 1-999.
 PROCESS=None
 ACTIVE={}
 MODEL=threading.Lock()
@@ -156,9 +156,45 @@ class _LocalTurn:
             self.agent.terminate()
 
 
+class _NarrationTurn:
+    def __init__(self,total):
+        self.total=total
+        self.done=0
+        self.cancelled=False
+
+    def cancel(self):
+        self.cancelled=True
+
+
+def prepare_voice(key,p,plan):
+    import narration_local as voice
+    turn=_NarrationTurn(len(plan))
+    with _TURN_LOCK:
+        fc.require(key not in ACTIVE,'busy')
+        ACTIVE[key]=turn
+    try:
+        for start in range(0,len(plan),voice._LONG_BATCH):
+            fc.require(not turn.cancelled,'interrupted')
+            group=plan[start:start+voice._LONG_BATCH]
+            try:voice.prepare_long(p,group)
+            except (ValueError,OSError) as error:
+                if str(error)=='draft lines':raise
+                raise ValueError(f'narration {start+1}-{start+len(group)}') from error
+            turn.done+=len(group)
+        with _TURN_LOCK:
+            fc.require(not turn.cancelled,'interrupted')
+            ACTIVE.pop(key,None)
+    finally:
+        with _TURN_LOCK:
+            if ACTIVE.get(key) is turn:ACTIVE.pop(key)
+
+
 def cancel(key):
     with _TURN_LOCK:
         job=ACTIVE.get(key)
+        if isinstance(job,_NarrationTurn):
+            job.cancel()
+            return {'message':'已请求停止配音，本批结束后释放资源。未采用的改动不会写入分镜。'}
         if isinstance(job,_LocalTurn):
             job.cancel()
             return {'message':'已请求中断本机回答'}
@@ -207,6 +243,8 @@ def watch_model(agent):
 
 def model_progress(key):
     proc=ACTIVE.get(key)
+    if isinstance(proc,_NarrationTurn):
+        return dict(phase='narration',done=proc.done,total=proc.total,stopping=proc.cancelled)
     if isinstance(proc,_LocalTurn):
         if proc.cancelled:return {}
         if proc.agent is None:return {'phase':'boot'}
@@ -497,6 +535,37 @@ def draft_from_turn(p,d,x,number,append=False):
     return stage_chapter(p,d,x,lines,origin,append,turn['plan'] if local else None)
 
 
+def stage_manuscript(p,d,x):
+    """Local text only. Each blank-line group is one chapter, optionally sourced."""
+    header,_,body=x['text'].strip().partition('\n')
+    fc.require(header=='预览长稿' and body.strip() and len(body)<=64000,'manuscript')
+    groups=re.split(r'\n[ \t\r]*\n+',body.strip())
+    sources=d.get('brief','').splitlines()
+    plan=[]
+    origin='manuscript-R'+str(len(d.get('dialog',[]))+1)
+    for chapter,group in enumerate(groups,1):
+        lines=[s.strip() for s in group.splitlines() if s.strip()]
+        refs=[]
+        if lines and (match:=re.fullmatch(r'依据第([1-9][0-9]{0,3})行',lines[0])):
+            lines.pop(0)
+            idx=int(match[1])-1
+            fc.require(idx<len(sources) and sources[idx].strip(),'evidence')
+            refs=['b'+str(idx)]
+        fc.require(2<=len(lines)<=6 and all(len(s)<=48 for s in lines),'manuscript')
+        fc.require(len(plan)+len(lines)<=MAX_IDEA_SHOTS,'long draft')
+        for line in lines:
+            shot=dict(id='idea'+str(len(plan)),label=line,start=0,end=4,mute=True,
+                      chapter=chapter,evidence=evidence(d),references=refs.copy(),origin=origin)
+            if refs:shot['sources']=[hashlib.sha256(sources[idx].strip().encode()).hexdigest()]
+            plan.append(shot)
+    work=copy.deepcopy(d)
+    save_plan(work,plan)
+    note=f'{len(groups)} 章，共 {len(plan)} 镜。请核对来源、段落和读法。'
+    if d.get('plan'):note+='确认后将整稿替换当前分镜及声音，旧版可撤销恢复。'
+    work.setdefault('dialog',[]).append(dict(user=x['text'],answer=note,refs=[],engine='local-command'))
+    return stage(p,d,work,dict(x,preview=True),dict(message=note))
+
+
 def stage_chapter(p,d,x,lines,origin,append,source_plan=None):
     fc.require(2<=len(lines)<=6 and all(0<len(s)<=48 for s in lines),'draft lines')
     proposal=copy.deepcopy(d)
@@ -571,7 +640,7 @@ def notes_key(p):
 
 def drawing_request(doc,text):
     """Carry only a built-in drawing instruction, never a project link or stored prompt."""
-    match=re.fullmatch(r'取出画法 (r[1-9]\d{0,3})|第([1-9]\d?)章试用配方 (r[1-9]\d{0,3})',text)
+    match=re.fullmatch(r'取出画法 (r[1-9]\d{0,3})|第([1-9][0-9]{0,2})章试用配方 (r[1-9]\d{0,3})',text)
     if not match:return None,None
     rid=match[1] or match[3]
     book=doc.get('recipeBook')
@@ -684,13 +753,15 @@ def propose(p,d,x):
         return dict(message=reply)
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
+    if d['mode']=='knowledge' and text.splitlines()[:1]==['预览长稿']:
+        return stage_manuscript(p,d,x)
     if d['mode']=='knowledge' and text.startswith('试做门光封面'):
         if discussion_only(text):return dict(message='仅讨论，未生成封面。')
         return preview_door(p,d,x['text'].strip())
     if d['mode']=='knowledge' and discussion_only(text):
         return stage(p,d,work,x,chat(p,work,x))
     import recipe_session
-    trial=re.fullmatch(r'取出声音处理 (r[1-9][0-9]{0,3})|第([1-9][0-9]?)镜试用配方 (r[1-9][0-9]{0,3})',text)
+    trial=re.fullmatch(r'取出声音处理 (r[1-9][0-9]{0,3})|第([1-9][0-9]{0,2})镜试用配方 (r[1-9][0-9]{0,3})',text)
     if trial:
         rid=trial[1] or trial[3]
         book=d.get('recipeBook')
@@ -712,7 +783,7 @@ def propose(p,d,x):
     if response:return response
     # Compose only explicit editing clauses. A failed clause leaves the original intact.
     if d['mode']=='knowledge':
-        refresh=re.fullmatch(r'第([1-9]\d?)章更新图解',text)
+        refresh=re.fullmatch(r'第([1-9][0-9]{0,2})章更新图解',text)
         if text=='更新过期图解':
             fc.require(not stale_shots(d),'evidence')
             changed=set()
@@ -739,7 +810,7 @@ def propose(p,d,x):
             work['revision']=secrets.token_hex(5)
             work.setdefault('dialog',[]).append(dict(user=text,answer='使用当前图解版本，原旁白和时长保留。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='更新章节图解'))
-        citation=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)(?:至([1-9][0-9]?))?([镜句])引用第([1-9][0-9]{0,4})条依据',text)
+        citation=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]{0,2})(?:至([1-9][0-9]{0,2}))?([镜句])引用第([1-9][0-9]{0,4})条依据',text)
         if citation:
             first=int(citation[1].translate(str.maketrans('一二三四五六七八九','123456789')))
             last=int(citation[2] or first)
@@ -754,7 +825,7 @@ def propose(p,d,x):
             work.setdefault('dialog',[]).append(dict(user=text,answer='仅绑定来源，事实仍须核实。',
                     refs=[dict(id=key)],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
-        trim=re.fullmatch(r'删除第([1-9]\d?(?:、[1-9]\d?){0,11})句',text)
+        trim=re.fullmatch(r'删除第([1-9][0-9]{0,2}(?:、[1-9][0-9]{0,2}){0,11})句',text)
         if trim:
             indexes={int(n) for n in trim[1].split('、')}
             original=work['plan']
@@ -781,7 +852,7 @@ def propose(p,d,x):
             save_plan(work,plan)
             work['dialog'].append(dict(user=text,answer='仅修改本章画面，保留时间与声音。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='章节画面调整'))
-        timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)镜(?:停留|改为)([1-9]\d?(?:\.\d{1,3})?)秒',text)
+        timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]{0,2})镜(?:停留|改为)([1-9]\d?(?:\.\d{1,3})?)秒',text)
         accent=re.fullmatch(r'第([1-9][0-9]{0,2})镜(加|加入|去掉)轻翻纸声',text)
         if accent:
             plan=work['plan']
@@ -826,11 +897,7 @@ def propose(p,d,x):
                 fc.require(not any('narrationImport' in s for s in plan),'remove narration')
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
-                for i in range(0,len(plan),6):
-                    try:narration_local.prepare(p,plan[i:i+6])
-                    except (ValueError,OSError) as exc:
-                        if str(exc)=='draft lines':raise
-                        raise ValueError(f'narration {i+1}-{min(i+6,len(plan))}') from exc
+                prepare_voice(d.get('id'),p,plan)
                 message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
             elif text=='去掉本机旁白':
                 for shot in plan:
@@ -864,7 +931,7 @@ def propose(p,d,x):
             plan=copy.deepcopy(work['plan'])
             changed={}
             for raw in lines:
-                line=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)[镜节句]改(?:为|成)[：: ]?(.{1,48})',raw.strip())
+                line=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]{0,2})[镜节句]改(?:为|成)[：: ]?(.{1,48})',raw.strip())
                 fc.require(line and line[2].strip(),'text')
                 i=int(line[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
                 fc.require(i<len(plan),'unknown shot')
@@ -913,7 +980,7 @@ def propose(p,d,x):
         return stage(p,d,work,dict(x,preview=True),result)
     # 追加与替换只对当前单素材或单引用生效：同源可多段，也可换来源；只出差异预览，不改导出。
     if d['mode']!='knowledge':
-        peak=re.fullmatch(r'第([1-9][0-9]?)镜(取消)?原声限峰',text)
+        peak=re.fullmatch(r'第([1-9][0-9]{0,2})镜(取消)?原声限峰',text)
         if peak:
             i=int(peak[1])-1
             plan=copy.deepcopy(work['plan'])
@@ -929,7 +996,7 @@ def propose(p,d,x):
             work.setdefault('dialog',[]).append(dict(user=x['text'],answer=note,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=note))
         append=re.fullmatch(r'追加\s*('+_SPANS+r')',text)
-        replace=re.fullmatch(r'(?:把)?第([一二三四五六七八九]|[1-9][0-9]?)镜替换(?:为|成)\s*('+_SPANS+r')',text)
+        replace=re.fullmatch(r'(?:把)?第([一二三四五六七八九]|[1-9][0-9]{0,2})镜替换(?:为|成)\s*('+_SPANS+r')',text)
         if append or replace:
             row,window,silent=span_source(p,d,x)
             intervals=[(float(a),float(b)) for a,b in re.findall(r'(\d+(?:\.\d+)?)(?:至|到|-)(\d+(?:\.\d+)?)秒',text)]
@@ -1254,6 +1321,16 @@ def chapter_frames(imgs,title,plan):
 def check_scene_sources(doc):
     """Do not silently attach the writing experiment to unrelated estimates."""
     sources=doc.get('brief','').splitlines()
+    for row in doc.get('plan',[]):
+        if row.get('scene')!='stopwatch':continue
+        comparison=re.fullmatch(r'[^，。]{1,12}组，完成任务平均少花了([一二三四五六七八九])成时间。',row.get('label',''))
+        if not comparison:continue
+        fc.require(doc.get('mode')=='knowledge' and row.get('references') and row.get('sources')
+                   and not stale_shots(doc),'evidence')
+        fraction=comparison[1]
+        percent='一二三四五六七八九'.index(fraction)*10+10
+        pattern=rf'(?:平均用时|平均耗时|平均时间)(?:下降|减少|缩短)(?:{fraction}成|{percent}[%％])'
+        fc.require(any(re.search(pattern,sources[int(ref[1:])]) for ref in row['references']),'evidence')
     shots=[r for r in doc.get('plan',[]) if r.get('scene')=='keys']
     marker=r'职业写作|工作中常见的写作任务'
     studies={r.get('chapter',1) for r in shots if re.search(marker,r['label'])}

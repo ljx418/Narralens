@@ -32,6 +32,8 @@ def prepare(dest,edit,*,probe_only=False,cache_only=False):
                    all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
         tool_hash=fc.sha(tool)
         # Preserve verified chapter pixels for unchanged entry points only.
+        if style!='commute' and tool_hash=='886a6c0e95901f0394369402a60e8a796bf37714100fae099c55c724b10d9083':
+            tool_hash='c41476de6fcc01eb725182e14934146afca43326958811951ba70e61b845e0ac'
         if style!='parcel' and tool_hash=='c41476de6fcc01eb725182e14934146afca43326958811951ba70e61b845e0ac':
             tool_hash='5b5c6b5342bd9a141d42a559b26d9d9a69d9ae6676a6efc8d01e9ad277759de3'
         if style!='stopwatch' and tool_hash=='5b5c6b5342bd9a141d42a559b26d9d9a69d9ae6676a6efc8d01e9ad277759de3':

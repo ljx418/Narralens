@@ -347,13 +347,18 @@ class ObservationUiTest(unittest.TestCase):
 
             # 1. Quick action chip 「找画面变化」 exists in footage mode and fills input
             chip = page.locator("#nl-dir .nl-chip-s", has_text="找画面变化")
+            tools = page.locator("#nl-dir .nl-tools summary")
+            self.assertFalse(chip.is_visible())
+            tools.press("Enter")
             self.assertTrue(chip.is_visible())
             page.locator("#nl-dir .nl-chip-s", has_text="找画面文字").click()
             self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找画面文字")
             page.fill("#nl-dir .nl-ta","")
+            tools.click()
             page.locator("#nl-dir .nl-chip-s", has_text="找人物入镜").click()
             self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找人物入镜")
             page.fill("#nl-dir .nl-ta","")
+            tools.click()
             chip.click()
             self.assertEqual(page.input_value("#nl-dir .nl-ta"), "找画面变化")
 

@@ -2,6 +2,7 @@
 import re
 
 RULES={
+ 'commute':('用窗外列车和桌前动作区别交稿与离开','通勤与工作时间的假设场景','列车与人物为演绎，不能据此断言真实经历'),
  'parcel':('用地址签与复写单比较核对和照抄','组织效率评论与假设演绎','演绎订单不代指真实企业事件'),
  'stopwatch':('拆开内部决策和外部等待，用双表标示时间差','组织效率评论与假设演绎','不用表针位置虚构真实耗时'),
  'bamboo':('从实物细节展开，区分考古证据和制度解释','里耶简牍和县制研究','不把意象画面当出土原物'),
@@ -17,10 +18,10 @@ RULES={
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
 # 与 studio_director 的命令句一致；纸面插画是移除画法，只用于撤权复核，不提炼成配方。
-DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch','包裹追踪':'parcel'}
+DRAWINGS={'窗外列车':'commute','动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch','包裹追踪':'parcel'}
 BY_METHOD = {method: label for label, method in DRAWINGS.items()}
 STYLE_SENTENCE = re.compile(
-    r'第([1-9][0-9]?)章(?:改用|使用)(' +
+    r'第([1-9][0-9]{0,2})章(?:改用|使用)(' +
     '|'.join(map(re.escape, [*DRAWINGS, '纸面插画'])) + ')'
 )
 

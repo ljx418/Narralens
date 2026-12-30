@@ -2,9 +2,9 @@
   'use strict';
   if (window.dirUI) return;
   const CSS = `
-body.director-open{padding-right:340px}
+body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--director-width)}
 #nl-dir,#nl-dir *{box-sizing:border-box}
-#nl-dir{position:fixed;top:0;right:0;bottom:0;width:340px;z-index:9990;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#232824;border-left:1px solid #d9d2c3;box-shadow:-4px 0 20px rgba(24,36,28,.08);font:13px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#nl-dir{position:fixed;top:0;right:0;bottom:0;width:var(--director-width,360px);z-index:9990;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#232824;border-left:1px solid #d9d2c3;box-shadow:-4px 0 20px rgba(24,36,28,.08);font:13px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #nl-dir.nl-hide,#nl-tab.nl-hide,.nl-hide{display:none!important}
 #nl-tab{position:fixed;right:14px;bottom:18px;z-index:9990;display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #1f4e3d;border-radius:999px;background:#1f4e3d;color:#f7f4ec;font:600 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(20,46,35,.22)}
 #nl-tab.nl-tab-warn{background:#8c3b2e;border-color:#8c3b2e}
@@ -158,6 +158,19 @@ body.director-open{padding-right:340px}
 .nl-ta:focus{border-color:#1f4e3d}
 .nl-anc{font-size:11px;color:#5b665d;display:flex;align-items:center;gap:4px}
 .nl-grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nl-dir{background:var(--paper,#f7f4ec);box-shadow:none}
+#nl-dir .nl-hd{padding:14px 16px;background:transparent}
+#nl-dir .nl-ttl{font:600 19px var(--serif,serif)}
+#nl-dir .nl-msg{font-size:14px;line-height:1.7;padding:10px 13px;overflow-wrap:anywhere}
+#nl-dir .nl-log{gap:14px;padding:16px}
+#nl-dir .nl-foot{background:var(--paper-2,#fffdf8);padding:12px 14px}
+#nl-dir .nl-prov,#nl-dir .nl-rrail{background:transparent;padding:7px 14px}
+#nl-dir .nl-sug{margin-top:7px}
+#nl-dir .nl-tools summary,#nl-dir .nl-voice-ref summary{cursor:pointer;font-size:13px;color:#285341}
+#nl-dir .nl-voice-ref{padding:9px 12px;border-bottom:1px solid #ddd7ca}
+#nl-dir .nl-voice-ref p{overflow-wrap:anywhere}
+#nl-dir .nl-ta{min-height:74px;border-radius:9px;padding:10px}
+#nl-dir :focus-visible{outline:2px solid #bd601d;outline-offset:1px}
 @media (max-width:900px){
   body.director-open{padding-right:0}
   #nl-dir{top:auto;left:0;right:0;bottom:0;width:100%;height:min(44vh,374px);max-height:44vh;border-left:none;border-top:1px solid #cfc7b6;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(24,36,28,.16)}
@@ -295,10 +308,24 @@ body.director-open{padding-right:340px}
   linksBox.append(linksSum, linksBody);
 
   const planBox = el('details', 'nl-plan');
-  planBox.open = innerWidth > 900;
+  planBox.open = false;
   const planSum = el('summary', '', '分镜顺序预览');
   const planList = el('div', 'nl-plist');
   planBox.append(planSum, planList);
+
+  const refsPanel = el('details', 'nl-voice-ref');
+  const refInfo = el('p', '', '先在 Draqiva 录音台完成录制，再选择本机 handoff.json。这里只核查参考用途，不会将录音加入成片。');
+  refInfo.setAttribute('role', 'status');
+  refsPanel.append(el('summary', '', '配音参考'), refInfo, mkBtn('定位 Draqiva 录音台', '', () => {
+    if (busy || cancelling) return;
+    run('recorder', {}, res => { refInfo.textContent = res.message; },
+        () => { refInfo.textContent = '无法定位。可以直接选择已有交接单。'; });
+  }), mkBtn('核验本机录音交接单', '', () => {
+    if (busy || cancelling) return;
+    refInfo.textContent = '请选择录音交接单 handoff.json';
+    run('emotion', {}, res => { refInfo.textContent = res?.message || '已取消'; },
+        () => { refInfo.textContent = '未核验，请重新选择有效交接单。'; });
+  }));
 
   const pendingBox = el('div', 'nl-pending nl-hide');
 
@@ -328,6 +355,7 @@ body.director-open{padding-right:340px}
       ta.value = ta.value ? `${ta.value.trimEnd()} ${c.textContent}` : c.textContent;
       draft.text = ta.value;
       draft.disambig = null;
+      suggestions.open = false;
       renderDisambig();
       ta.focus();
     });
@@ -358,9 +386,11 @@ body.director-open{padding-right:340px}
   actRow.append(bAt, bVoice, bTapVoice, retryVoice, el('span', 'nl-grow'), bSend);
 
   const bodyWrap = el('div', 'nl-body');
-  bodyWrap.append(taskBar, pendingBox, staleBox, linksBox, planBox, revBar, replayCard, logEl);
+  bodyWrap.append(taskBar, pendingBox, staleBox, linksBox, planBox, refsPanel, revBar, replayCard, logEl);
   const privHint = el('div', 'nl-priv-hint', '本机输入：支持 @ 选素材与私密手记/语音，原片与手记不出本机');
-  foot.append(privHint, voiceDraftBox, disambigBox, sugRow, ancRow, picksEl, ta, actRow);
+  const suggestions = el('details', 'nl-tools');
+  suggestions.append(el('summary', '', '常用创作指令'), sugRow);
+  foot.append(privHint, voiceDraftBox, disambigBox, suggestions, ancRow, picksEl, ta, actRow);
 
   const publicBox = el('div', 'nl-pub-foot nl-hide');
   const pubIso = el('div', 'nl-pub-iso', '外接公开讨论 · 本地素材不外发：严禁带入原片、音频、帧、路径、私密手记、录音或 @ 引用；仅作公开讨论，不改分镜。');
@@ -1295,6 +1325,7 @@ body.director-open{padding-right:340px}
 
   function renderDialog(forceScroll) {
     const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
+    const expanded = new Set([...logEl.querySelectorAll('details[data-round][open]')].map(el => el.dataset.round));
     logEl.textContent = '';
     if (!list.length && !hasPending() && !cur?.plan?.length) {
       const idea = isIdeaMode();
@@ -1307,7 +1338,14 @@ body.director-open{padding-right:340px}
     }
     const canAdoptPublic = isIdeaMode();
     list.forEach((d, idx) => {
-      if (d?.user) logEl.appendChild(el('div', 'nl-msg nl-u', d.user));
+      if (typeof d?.user === 'string' && d.user.length > 320) {
+        const article = el('details', 'nl-msg nl-u');
+        article.dataset.round = String(idx);
+        article.open = !forceScroll && expanded.has(String(idx));
+        article.append(el('summary', '', d.user.slice(0, 38).replace(/\s+/g, ' ') + '… · 全文 ' + d.user.length + ' 字'),
+                       el('div', '', d.user));
+        logEl.appendChild(article);
+      } else if (d?.user) logEl.appendChild(el('div', 'nl-msg nl-u', d.user));
       if (d?.answer) {
         const box = el('div', 'nl-msg nl-a');
         box.appendChild(el('div', '', d.answer));
@@ -1515,6 +1553,10 @@ body.director-open{padding-right:340px}
     const seq = ++reqSeq;
     busy = true;
     syncBusy();
+    if (action === 'render') {
+      taskBar.classList.add('nl-hide');
+      bodyWrap.scrollTop = 0;
+    }
     const labelMap = {
       render: '导出请求中…',
       voice: '识别语音中…',
@@ -1538,6 +1580,9 @@ body.director-open{padding-right:340px}
           if (seq !== reqSeq || !busy || cur?.id !== projectId) return;
           const labels = {boot:'本机导演启动中',wait:'等待本机显存',load:'正在加载本机模型，首次可能需要几分钟',
             context:'正在准备本轮上下文',inference:'本机导演正在构思',repair:'正在复核依据',fallback:'正在整理依据不足的提示'};
+          if (status?.phase === 'narration' && Number.isInteger(status.done) && Number.isInteger(status.total)) {
+            runLabel = status.stopping ? '正在结束本批试读' : '本机试读 · 已完成 ' + status.done + ' / ' + status.total + ' 句';
+          }
           if (Object.hasOwn(labels,status?.phase)) runLabel = labels[status.phase];
           if (status?.phase === 'load' && Number.isInteger(status.loadPercent) && status.loadPercent >= 0 && status.loadPercent <= 100) {
             runLabel = status.loadPercent === 100 ? '正在完成模型初始化' : '本机模型加载 ' + status.loadPercent + '%';
@@ -1806,7 +1851,10 @@ body.director-open{padding-right:340px}
   linksBox.addEventListener('toggle', () => { linksBox.dataset.userToggled = '1'; });
   tab.addEventListener('click', () => {
     collapsed = false; userCollapsed = false;
-    if (window.innerWidth <= 900) userOpenedNarrow = true;
+    if (window.innerWidth <= 900) {
+      userOpenedNarrow = true;
+      tall = isIdeaMode() && !document.getElementById('panelBrief')?.hidden;
+    }
     syncOpen();
     const frame = document.getElementById('reviewFrame');
     const stage = frame?.contentDocument?.getElementById('stage');
@@ -1924,6 +1972,13 @@ body.director-open{padding-right:340px}
     } else if (firstOpen && window.innerWidth > 900 && !userCollapsed) {
       collapsed = false;
     }
+    if (cur?.id !== project.id) {
+      suggestions.open = false;
+      planBox.open = false;
+      refsPanel.open = false;
+      refInfo.textContent = '选择 Draqiva 本机 handoff.json，仅核查参考用途，不会将录音加入成片。';
+    }
+    refsPanel.hidden = project.mode !== 'knowledge' && project.mode !== '知识';
     cur = project;
     const idea = isIdeaMode();
     ta.placeholder = idea

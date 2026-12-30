@@ -151,7 +151,7 @@ def _block_bytes(content, limit, name):
     return data
 
 
-def _read_html_pack(path):
+def _read_html_pack(path, *, check_siblings=True):
     text = _decode(_read_bytes(path, MAX_HTML_BYTES), path)
     warnings, blocks = [], {}
     for attributes, content in scan_script_elements(text):
@@ -174,6 +174,7 @@ def _read_html_pack(path):
     checked = []
     for name, block_id, limit in ((BRIEF_FILE, BRIEF_ID, MAX_BRIEF_BYTES),
                                   (PRODUCTION_FILE, PRODUCTION_ID, MAX_PRODUCTION_BYTES)):
+        if not check_siblings:break
         sibling = path.parent / name
         if not sibling.is_file():
             continue

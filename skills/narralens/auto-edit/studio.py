@@ -30,7 +30,7 @@ ASR = threading.Lock()
 # Transient UI telemetry only. Keep it independent of the workspace and model locks.
 IMPORT_LOCK=threading.Lock()
 PROGRESS_LOCK=threading.Lock()
-IMPORT_ACTIONS={'open','file','link','scan','relink','unlink','collect','default','attach'}
+IMPORT_ACTIONS={'research','emotion','open','file','link','scan','relink','unlink','collect','default','attach'}
 _import_state={}
 
 
@@ -443,7 +443,7 @@ def recent():
     return result
 
 
-def choose_file():
+def choose_file(*, emotion=False, research=False):
     code="""Add-Type -AssemblyName System.Windows.Forms
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
 $d=New-Object Windows.Forms.OpenFileDialog
@@ -453,6 +453,10 @@ $d.Dispose()"""
     if not value:return None
     fc.require(re.match(r'^[a-zA-Z]:\\.+',value),'local')
     path=sources.plain(Path(subprocess.check_output(['wslpath','-u',value],text=True).strip()))
+    if research:return path
+    if emotion:
+        fc.require(path.name=='handoff.json','emotion invalid')
+        return path
     fc.require(path.suffix.lower() in fc.VIDEO|fc.PHOTO|fc.AUDIO and '.narralens' not in path.parts,'file')
     return path
 
@@ -487,7 +491,51 @@ class WaitingForGPU(ValueError):
     pass
 
 
+def review_pack(path):
+    """Read the selected file only. No sibling traversal or active HTML."""
+    import research_pack as rp
+    try:
+        path=sources.plain(path)
+        fc.require(path.is_file() and path.suffix.lower() in ('.htm','.html'),'research')
+        pack=rp._read_html_pack(path, check_siblings=False)
+        brief=rp.validate_brief(pack['brief'])
+        prod=pack['production']
+        if prod is not None:rp.validate_production(prod,brief,pack['warnings'])
+        rows=[brief['intent']['central_question']]
+        for item in brief['materials']:
+            rows.append(' '.join([item['id'],item['verification'],item['text'],*item['source_urls']]))
+        rows.extend(f"{part['heading']} · {part['point']} {' '.join(part['material_ids'])}"
+                    for part in brief['draft']['outline'])
+        text='\n'.join(' '.join(line.split()) for line in rows)
+        fc.require(len(text.encode('utf-16-le'))<=4000,'research size')
+        return dict(title=brief['title'][:60],brief=text)
+    except (rp.PackError,KeyError,TypeError,RecursionError,OSError) as exc:
+        raise ValueError('research') from exc
+
+
 def desk(action_name,x):
+    if action_name=='research':
+        fc.require(x=={},'scope')
+        path=choose_file(research=True)
+        return review_pack(path) if path else dict(cancelled=True)
+    if action_name in ('emotion','recorder'):
+        import emotion_reference
+        fc.require(set(x)=={'id'},'scope')
+        p=project(x['id'])
+        data=fc.read(p/'project.json')
+        fc.require(data['id']==x['id'] and data['mode']=='knowledge','scope')
+        if action_name=='recorder':
+            # Reveal only. Never launch third-party code or request microphone access.
+            recorder=HERE.parents[3]/'Draqiva/recorder/Open-Recorder.cmd'
+            if not recorder.is_file() or recorder.resolve()!=recorder:
+                return dict(message='未找到本机录音台。已有交接单仍可直接核验。')
+            location=subprocess.check_output(['wslpath','-w',recorder],text=True).strip()
+            subprocess.Popen(['explorer.exe','/select,',location])
+            return dict(message='请自行打开选中的 Open-Recorder.cmd，阅读用途后再决定是否录制。')
+        path=choose_file(emotion=True)
+        if not path:return dict(cancelled=True)
+        fc.require(p==project(x['id']),'scope')
+        return emotion_reference.inspect(path)
     if action_name=='queue':
         return queue_status(x['id'],x)
     if action_name=='cancel':return director.cancel(x['id'])
@@ -761,6 +809,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
             return self.send(json.dumps(import_status()).encode())
+        if not post and (drawing:=re.fullmatch(r'drawing/(commute|stopwatch|parcel|door)-([a-f0-9]{64})[.]js',route)):
+            script=(HERE/(drawing[1]+'-scene.js')).read_bytes()
+            fc.require(hashlib.sha256(script).hexdigest()==drawing[2],'scene changed')
+            return self.send(script,'application/javascript')
         if not post and route=='director-ui.js':
             return self.send((HERE/route).read_bytes(),'application/javascript')
         if post and route=='watch-position':
@@ -834,7 +886,9 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
+            messages={'manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
+                      'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
+                      'emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',
                       'remove narration':'请先移除现有旁白，或使用静默改稿预览整片去声差异。',
                       'collision':'导出位置存在不同内容。已保护原文件，请核对后重试。',
@@ -862,7 +916,7 @@ class Handler(BaseHTTPRequestHandler):
                       'context memory':'模型已加载，但当前内存或显存不足以创建对话上下文。请等资源空闲后重试。',
                       'context setup':'模型已加载，但对话上下文初始化失败，尚未开始回答。保留当前方案，未切换模型。',
                       'no response':'本机导演未返回完整回答。可重试提问，仍可标记和播放。','changed source':'原片变化，请重新整理或重连。'}
-            batch=re.fullmatch(r'narration ([0-9]{1,2})-([0-9]{1,2})',str(error))
+            batch=re.fullmatch(r'narration ([0-9]{1,3})-([0-9]{1,3})',str(error))
             if batch:
                 messages[str(error)]=f'第 {batch[1]} 至 {batch[2]} 句旁白未完成。本次会话重试会复用已核对的句子。'
             detail=dict(error='unavailable',message=messages.get(str(error)))

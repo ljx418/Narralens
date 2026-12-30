@@ -1005,6 +1005,10 @@
       if ((/左边/.test(cleanLines[0]) && cleanLines.some(v=>/发件箱/.test(v))) || (/赔偿条款/.test(cleanLines[0]) && cleanLines.some(v=>/设想/.test(v)))) kind='演绎';
       if (/年报|内控那一页|向前方授权/.test(text) && !/排不出/.test(text)) kind='资料';
 
+      if (/举的例子|要是交完/.test(text)) kind='演绎';
+      const comparison = text.match(/^([^，。]{1,12}组)，完成任务平均少花了([一二三四五六七八九])成时间。$/);
+      if (comparison || /参加了.{0,4}写作实验。$/.test(text)) kind='资料';
+
       while (stage.firstChild) stage.removeChild(stage.firstChild);
       while (props.firstChild) props.removeChild(props.firstChild);
       while (marks.firstChild) marks.removeChild(marks.firstChild);
@@ -1017,6 +1021,22 @@
       svg.setAttribute('data-shot-kind', kind);
       svg.setAttribute('data-time', at.t.toFixed(4));
 
+      if (comparison) {
+        blueprintField(stage, at.u);
+        const remaining = 10 - '零一二三四五六七八九'.indexOf(comparison[2]);
+        const progress = ease(clamp(at.u * 1.9, 0, 1));
+        watch(props, 375, 438, 210, progress, { to: remaining*36 });
+        for (let i=0; i<10; i++) {
+          rect(props, 740+i*97, 275, 84, 95, PALETTE.ivory);
+          rect(props, 740+i*97, 510, 84, 95, PALETTE.grid);
+          const weight = i<remaining ? 1 : 1-progress;
+          rect(props, 740+i*97, 510, 84, 95, PALETTE.amber, {opacity:weight});
+        }
+        for (const [y, label] of [[233,'对照组'],[470,comparison[1]]]) {
+          el('text', {x:740, y, fill:PALETTE.ivory,'font-family':FONT,'font-size':40},props).textContent=label;
+        }
+        el('text', {x:740,y:710,fill:PALETTE.amber,'font-size':47,'font-family':FONT},props).textContent='完成任务的平均用时';
+      } else
       if (!motif.startsWith('closeup_') && contractDetail(stage,props,text,at.u)) {} else if (!motif.startsWith('closeup_') && /按下第一只|换第二只|这只才停/.test(text)) {
         blueprintField(stage, at.u);
         handoff(props,text,at.u);

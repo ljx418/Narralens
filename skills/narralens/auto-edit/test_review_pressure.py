@@ -207,6 +207,10 @@ class NarrationBus(unittest.TestCase):
             edit=dict(collection='knowledge',shots=[dict(frames=6,mute=True)],soundtrack=track)
             with patch.object(fc,'catalog',return_value=(dict(audio=True),root,{'v':row})):
                 fc.local_audio(root,edit,movie,root/'mix.mp4')
+                track['purpose']='local preset narration'
+                with patch.object(fc.sp, 'check_output', side_effect=AssertionError('full PCM capture')):
+                    fc.local_audio(root,edit,movie,root/'preset.mp4')
+                self.assertEqual(fc.read(root/'preset.json')['roles']['voice'],track['purpose'])
             seconds=subprocess.check_output(['ffprobe','-v','error','-select_streams','a:0',
                 '-show_entries','stream=duration','-of','csv=p=0',root/'mix.mp4'])
             self.assertAlmostEqual(float(seconds),.2,places=2)
