@@ -102,3 +102,9 @@ Draqiva 复核回执 msg_38d25ff319cf。300M-Instruct 免 WAV 仍带预置声线
 制作端按计划顺序交接每句 PCM16 WAV 与 draqiva.reference@1。scope 只接受 local-preview。用 speech-import 中按内容寻址的 dqs- 文件记录匿名说话人、录音标识、情绪、清单修订及原字节摘要、目标镜号、台词和指令 UTF-8 摘要、模型和运行标识、成品摘要及全句范围。不同运行可重复使用相同参考。核对原录的 reference 授权、首选与录音摘要，拒绝原样返回参考 PCM。不会将原录 WAV 拷入该派生包。受信本机制作端负责模型运行的真实性，摘要仅供一致性检查，不能证明情绪或抵抗本机伪造。
 
 制作端调用 emotion_reference.stage_synthesis(root, plan, outputs, grant=本机批次标识)，outputs 顺序为 (wav_bytes, receipt)。成功后由制作端将返回的既有 narralens.import@1 原子交接为作品内 narration-receipt.json。界面沿用「预览已授权试配」。不通过网页指定路径、加载模型或改变正式工程。按录音清单整版保守失效，任何修订都可能要求重交接。失效时已暂存文件不视为采用。
+
+### 123a87f9 · 真实模型局改
+
+Draqiva 回执 msg_202f7022f859，experiments/preview-real-abc-01。以合成信号参考，CosyVoice2-0.5B 使用 CPU、同种子、同清单修订，输出 24 kHz 单声道 PCM16。成功批加载 14.719 秒，A 平静 4.56 秒、推理 20.891 秒，B 平静 8.28 秒、推理 28.828 秒，C 轻快参考 6.76 秒、推理 24.969 秒。首次因模型标识含点号被拒，改为 CosyVoice2-0_5B 后重跑。非真人、仅内部试配。SenseVoice Q8 对 B 的「去了哪儿」识别成「去人哪儿」，C 识别一致，A 数字归一后一致。不能据此推断情绪、声音相似性和真实听感。未外放。未产生外部推理请求。
+
+同一受信本机制作端可只交接原计划中的连续子序列，仍须按原镜号匹配，交接单不由浏览器签发。stage_synthesis 使用局部 plan 和相应 outputs。旧整稿中的其余授权须继续有效，原录音清单换版时须重新交接全部受影响镜头。当前为文件交接，尚无在客户端启动模型的按钮。
