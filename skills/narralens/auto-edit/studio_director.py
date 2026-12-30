@@ -62,7 +62,16 @@ def shot_message(p):
     except (OSError,ValueError):
         return ''
     if type(done) is not int or not 0<done<=total:return ''
-    if done==total:return f'{total} 个镜头已备好，正在合成与核验。'
+    if done==total:
+        # Each attempt owns a fresh target. Intermediate files indicate stages only.
+        for name,phase in (('cost.json','正在核验导出与登记版本'),
+                           ('mix.mp4','正在混音与核验声画'),
+                           ('ranges.json','正在核对区间与合成画面'),
+                           ('manifest.json','正在核对节奏与画面索引')):
+            marker=target/name
+            if not marker.is_symlink() and marker.is_file():
+                return f'{total} 个镜头已备好，{phase}。'
+        return f'{total} 个镜头已备好，正在合成与核验。'
     return f'已备好 {done}/{total} 个镜头，随后合成与核验。'
 
 

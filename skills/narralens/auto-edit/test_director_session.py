@@ -101,6 +101,13 @@ class Session(unittest.TestCase):
             self.assertIn('76/192',dr.status(self.p)['message'])
             dr.fc.write(report,dict(prepared=192))
             self.assertIn('正在合成',dr.status(self.p)['message'])
+            for marker,label in [('manifest.json','画面索引'),('ranges.json','合成画面'),
+                                 ('mix.mp4','混音'),('cost.json','登记版本')]:
+                (self.p/marker).touch()
+                live=dr.status(self.p)
+                self.assertIn(label,live['message'])
+                self.assertEqual(live['state'],'running')
+                self.assertEqual(dr.fc.read(receipt)['message'],'准备中')
             dr.fc.write(receipt,dict(state='failed',message='失败'))
             self.assertEqual(dr.status(self.p)['message'],'失败')
 
