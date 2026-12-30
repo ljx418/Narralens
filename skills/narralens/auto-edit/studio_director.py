@@ -29,9 +29,9 @@ _ART_PROGRESS={}  # Ephemeral paths of the currently supervised process only.
 
 def art_progress(path,shots):
     """Chapters report completion only after frame and digest checks."""
-    from itertools import groupby
+    from illustrated_chapter import sections
     stages=[]
-    for _,items in groupby(enumerate(shots),key=lambda x:x[1].get('chapter')):
+    for _,items in sections(shots):
         i,first=next(items)
         if first.get('scene') in _DRAWINGS:
             stages.append(path/(first['scene']+'-'+str(i)))
@@ -808,6 +808,25 @@ def suggested_actions(turn,digest):
     return ()
 
 
+def receipt_span(plan,receipt):
+    """Locate only an unambiguous contiguous range. bind() still checks the full grant."""
+    lines=receipt.get('lines') if isinstance(receipt,dict) else None
+    fc.require(isinstance(lines,list) and 0<len(lines)<=len(plan),'trial mismatch')
+    positions={}
+    for i,row in enumerate(plan):
+        key=row.get('id')
+        fc.require(isinstance(key,str) and key and key not in positions,'trial mismatch')
+        positions[key]=i
+    first=None
+    for offset,line in enumerate(lines):
+        fc.require(isinstance(line,dict) and isinstance(line.get('id'),str),'trial mismatch')
+        index=positions.get(line['id'])
+        if offset==0:first=index
+        fc.require(index is not None and index==first+offset and
+                   line.get('text')==plan[index].get('label'),'trial mismatch')
+    return first,first+len(lines)
+
+
 def propose(p,d,x):
     if x.get('provider') not in (None,'local'):
         from public_director import public_turn
@@ -977,7 +996,9 @@ def propose(p,d,x):
             work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=message))
         retake=re.fullmatch(r'预览第([1-9][0-9]{0,2})(?:至第?([1-9][0-9]{0,2}))?[镜句]重配',text)
-        if text=='预览已授权试配' or retake:
+        auto_trial=text=='预览本次试配'
+        if auto_trial or text=='预览已授权试配' or retake:
+            fc.require(x.get('baseRevision',d.get('revision'))==d.get('revision'),'stale')
             import narration_import
             fc.require(work.get('plan') and not stale_shots(d),'evidence')
             # Only the trusted local producer can stage this fixed receipt.
@@ -985,11 +1006,14 @@ def propose(p,d,x):
             except (OSError,ValueError):raise ValueError('trial missing') from None
             plan=work['plan']
             first,last=0,len(plan)
-            if retake:
+            if auto_trial:
+                first,last=receipt_span(plan,receipt)
+                retake=(first,last)!=(0,len(plan))
+            elif retake:
                 first,last=int(retake[1])-1,int(retake[2] or retake[1])
+            if retake:
                 fc.require(0<=first<last<=len(plan),'unknown shot')
                 fc.require(all('narrationImport' in row for row in plan),'trial base')
-                fc.require(x.get('baseRevision',d.get('revision'))==d.get('revision'),'stale')
                 import narration_local
                 # A continuous take has padding at its outer boundaries only.
                 for a,b in narration_local._groups(plan):
@@ -1015,6 +1039,18 @@ def propose(p,d,x):
             else:
                 message='按已授权试配调整镜长，替换原旁白和拟音。请核对差异。'
             check_imports(p,candidate)
+            if isinstance(receipt,dict) and receipt.get('authorization','').startswith('dqs-'):
+                from emotion_reference import verify_synthesis
+                import narration_import as ni
+                folder=ni._folder(p)
+                moods=[]
+                for row in patch:
+                    binding=row['narrationImport']
+                    moods.append(verify_synthesis(folder,binding['authorization'],binding['source'],
+                                                  row['label'],row['id']))
+                from collections import Counter
+                summary='、'.join(f'{name} {count} 镜' for name,count in Counter(moods).items())
+                message+=f'参考情绪：{summary}。仅标记录音选择，实际语气待听辨。'
             save_plan(work,candidate)
             work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=message))
@@ -1182,6 +1218,14 @@ def propose(p,d,x):
 
 def stage(p,d,work,x,result):
     if work.get('revision')!=d.get('revision') and x.get('preview') is True:
+        # Source repairs can span several proposals. Do not block a repair
+        # because a different line is still stale. Export always rechecks all.
+        if any(r.get('scene')=='units' for r in work['plan']) and not stale_shots(work):
+            def unit_inputs(doc):
+                return [(r.get('chapter'),r.get('label'),r.get('sources'),r.get('sceneVersion'))
+                        for r in doc['plan'] if r.get('scene')=='units']
+            if stale_shots(d) or unit_inputs(work)!=unit_inputs(d):
+                check_units(work)
         changes=describe(d.get('plan',[]),work['plan'])
         if not changes:return dict(message='分镜未改变')
         d['pending']=dict(plan=work['plan'],changes=changes,token=secrets.token_hex(12),
@@ -1469,8 +1513,40 @@ def chapter_frames(imgs,title,plan,progress=None,*,previous=None,groups=None):
     return frames
 
 
+def check_units(doc):
+    """Validate the same manuscript interpreter as preview, using only the shipped module."""
+    groups={}
+    for row in doc.get('plan',[]):
+        if row.get('scene')=='units':
+            groups.setdefault(row.get('chapter',1),[]).append(row)
+    if not groups:return
+    fc.require(doc.get('mode')=='knowledge' and not stale_shots(doc),'evidence')
+    sources=doc.get('brief','').splitlines()
+    for rows in groups.values():
+        fc.require(len(rows)==6 and all(r.get('sources') for r in rows),'unit evidence')
+        payload=json.dumps([r['label'] for r in rows],ensure_ascii=False)
+        try:
+            data=json.loads(sp.check_output(['node','-e',
+                "require('./units-scene.js');process.stdout.write(JSON.stringify(globalThis.parseUnits(JSON.parse(require('fs').readFileSync(0,'utf8')))))"],
+                cwd=HERE,input=payload.encode(),stderr=sp.DEVNULL,timeout=5))
+        except (OSError,sp.SubprocessError,ValueError):
+            raise ValueError('unit evidence') from None
+        base,rate,left=data['base'],data['rate'],data['left']
+        for row in rows[1:4]:
+            cited=[sources[int(ref[1:])] for ref in row['references']]
+            def valid(line):
+                if not re.search(r'示例|举例|假设',line):return False
+                if not re.search(rf'(?<![.0-9]){base}[×*]0[.]{10-rate}={left}(?![.0-9])',line):return False
+                if re.search(r'\b10\.1126/science\.adh2586(?![A-Za-z0-9/])',line):
+                    return rate==4 and left==18
+                return bool(re.search(rf'质量评分提高{left}%',line) and
+                            re.search(rf'用时减少{rate*10}%',line) and 'https://' in line)
+            fc.require(any(valid(line) for line in cited),'unit evidence')
+
+
 def check_scene_sources(doc):
     """Do not silently attach the writing experiment to unrelated estimates."""
+    check_units(doc)
     sources=doc.get('brief','').splitlines()
     for row in doc.get('plan',[]):
         if row.get('scene')!='stopwatch':continue

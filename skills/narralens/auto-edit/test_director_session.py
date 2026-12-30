@@ -57,6 +57,13 @@ class Session(unittest.TestCase):
             movie.write_bytes(b'modified')
             with self.assertRaisesRegex(ValueError,'changed movie'):dr.produce(p,d,d)
 
+    def test_progress_includes_mid_chapter_inserts(self):
+        shots=[dict(chapter=1),dict(chapter=1,scene='door',artCue='松手回桌'),
+               dict(chapter=1,scene='door',artCue='门把停顿'),dict(chapter=1),
+               dict(chapter=2,scene='units'),dict(chapter=2,scene='units')]
+        self.assertEqual(dr.art_progress(self.p,shots),
+                         (self.p/'door-1',self.p/'door-2',self.p/'units-4'))
+
     def test_export_status_tracks_verified_chapters_only(self):
         stages=dr.art_progress(self.p,[dict(scene='review',chapter=1)]*2+
                                [dict(chapter=2),dict(scene='history',chapter=3)])

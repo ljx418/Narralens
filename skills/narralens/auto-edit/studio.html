@@ -1938,7 +1938,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const rows = group.map(g=>g.shot);
     const first = rows[0];
     const names = new Map([['keys','mountKeysScene'],['review','mountReviewScene'],['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
-      ['press','mountPressScene'],['parcel','mountParcelScene'],['door','mountDoorScene']]);
+      ['units','mountUnitsScene'],['press','mountPressScene'],['parcel','mountParcelScene'],['door','mountDoorScene']]);
     if (!names.has(first.scene) || stale || !/^[a-f0-9]{64}$/.test(first.sceneVersion) ||
         rows.length>6 || !rows.every(s=>s.scene===first.scene && s.sceneVersion===first.sceneVersion &&
           typeof s.label==='string' && s.label.trim() && s.label.length<=48)) return;

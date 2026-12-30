@@ -2,6 +2,7 @@
 import re
 
 RULES={
+ 'units':('用纸尺分开百分比和分钟，演示假设用时的减法','相同数字、不同单位的六镜比较','实验变化需有出处，举例不能变成交付期限'),
  'press':('从等稿人的空版面到排字收包，分清等待与工作时间','排版交接与提前交稿的假设情境','没有收到完整稿件时不能画成已排完，不代替真实工时证据'),
  'commute':('用窗外列车和桌前动作区别交稿与离开','通勤与工作时间的假设场景','列车与人物为演绎，不能据此断言真实经历'),
  'parcel':('用地址签与复写单比较核对和照抄','组织效率评论与假设演绎','演绎订单不代指真实企业事件'),
@@ -19,7 +20,7 @@ RULES={
  'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
 }
 # 与 studio_director 的命令句一致；纸面插画是移除画法，只用于撤权复核，不提炼成配方。
-DRAWINGS={'等稿排版':'press','窗外列车':'commute','动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch','包裹追踪':'parcel'}
+DRAWINGS={'单位对照':'units','等稿排版':'press','窗外列车':'commute','动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch','包裹追踪':'parcel'}
 BY_METHOD = {method: label for label, method in DRAWINGS.items()}
 STYLE_SENTENCE = re.compile(
     r'第([1-9][0-9]{0,2})章(?:改用|使用)(' +

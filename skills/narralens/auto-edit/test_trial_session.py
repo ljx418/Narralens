@@ -63,6 +63,17 @@ class TrialSession(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'trial expired'):
             sd.change(self.doc,'undo',self.root)
 
+    def test_auto_match_does_not_guess(self):
+        plan=[dict(id=str(i),label='同一句') for i in range(4)]
+        def find(ids,text='同一句'):
+            return sd.receipt_span(plan,dict(lines=[dict(id=i,text=text) for i in ids]))
+        self.assertEqual(find(['1','2']),(1,3))
+        for ids in [[],['3','2'],['0','2'],['0','0'],['4'],[True]]:
+            with self.assertRaisesRegex(ValueError,'trial mismatch'):find(ids)
+        with self.assertRaisesRegex(ValueError,'trial mismatch'):find(['2'],'改稿')
+        plan[1]['id']='0'
+        with self.assertRaisesRegex(ValueError,'trial mismatch'):find(['0'])
+
     def test_only_local_receipt(self):
         with self.assertRaisesRegex(ValueError,'trial missing'):
             sd.propose(self.root,self.doc,dict(text='预览已授权试配',receipt={'fake':1}))
@@ -215,7 +226,7 @@ class ImportIntegration(unittest.TestCase):
             def apply():
                 sd.confirm(root, doc, doc['pending'], 'apply')
             receipt(range(3), 0)
-            say('预览已授权试配')
+            say('预览本次试配')
             apply()
             say('第2镜加入轻翻纸声')
             apply()
@@ -225,7 +236,9 @@ class ImportIntegration(unittest.TestCase):
                 say('预览第1镜重配')
             with self.assertRaisesRegex(ValueError, 'stale'):
                 sd.propose(root, doc, dict(text='预览第2镜重配', baseRevision='base'))
-            say('预览第2镜重配')
+            with self.assertRaisesRegex(ValueError, 'stale'):
+                sd.propose(root, doc, dict(text='预览本次试配', baseRevision='base'))
+            say('预览本次试配')
             self.assertEqual(doc['plan'], old)
             self.assertEqual(len(doc['pending']['changes']), 1)
             apply()

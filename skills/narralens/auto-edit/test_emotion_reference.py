@@ -202,6 +202,29 @@ class Reference(unittest.TestCase):
                            dict(text_sha256='0'*64), dict(extra='bad'), dict(model_id='../')]:
                 with self.assertRaises(ValueError):
                     ref.stage_synthesis(root, plan[:1], [(pair[0][0], dict(pair[0][1], **change))], grant='test')
+            workspace=root/'.narralens'
+            workspace.mkdir()
+            (workspace/'write.lock').touch()
+            doc=dict(id='demo',mode='knowledge',revision='v1',plan=plan)
+            (workspace/'project.json').write_text(json.dumps(doc))
+            for i,(audio,record) in enumerate(pair):
+                (root/f'{i}.wav').write_bytes(audio)
+                (root/f'{i}.json').write_text(json.dumps(record))
+            with patch.object(studio,'project',return_value=workspace):
+                def deliver(names,revision='v1'):
+                    return ref.deliver('demo',revision,root,names)
+                self.assertEqual(deliver(['0','1']),(1,2))
+                marker=workspace/'narration-receipt.json'
+                before=marker.stat().st_ino,marker.read_bytes()
+                self.assertEqual(deliver(['0','1']),(1,2))
+                with (workspace/'write.lock').open('a') as lock:
+                    studio._lock(lock)
+                    with self.assertRaisesRegex(ValueError,'busy'):deliver(['0','1'])
+                for names in [['1','0'],['0'],['0','0'],['../0','1']]:
+                    with self.assertRaises(ValueError):deliver(names)
+                with self.assertRaisesRegex(ValueError,'stale'):deliver(['0','1'],'v0')
+                self.assertEqual(before,(marker.stat().st_ino,marker.read_bytes()))
+                self.assertEqual(json.loads((workspace/'project.json').read_text()),doc)
             receipt = ref.stage_synthesis(root, plan, pair, grant='test')
             rows = ni.bind(root, plan, receipt)
             for grant in ['ordinary', 'dqs-other']:

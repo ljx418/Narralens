@@ -8,14 +8,18 @@ import subprocess as sp
 import folder_cut as fc
 
 
-def prepare(dest,edit,*,probe_only=False,cache_only=False):
-    shots=edit['shots']
-    result={}
-    # Keep continuous chapter timing intact. Only standalone inserts get their own clock.
+def sections(shots):
+    """Use the same boundaries for render and progress, including single-shot inserts."""
     def section(pair):
         i,shot=pair
         return (shot.get('chapter'),i if 'artCue' in shot else None)
-    for (chapter,insert),group in groupby(enumerate(shots),key=section):
+    return groupby(enumerate(shots),key=section)
+
+
+def prepare(dest,edit,*,probe_only=False,cache_only=False):
+    shots=edit['shots']
+    result={}
+    for (chapter,insert),group in sections(shots):
         entries=list(group)
         if not any('sceneCopy' in shot for _,shot in entries):
             continue
@@ -40,6 +44,8 @@ def prepare(dest,edit,*,probe_only=False,cache_only=False):
                    all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
         tool_hash=fc.sha(tool)
         # Preserve verified chapter pixels for unchanged entry points only.
+        if style!='units' and tool_hash=='5e0123b14be13766906739814f75803c07097ddddfd8331c09c09405712baf4a':
+            tool_hash='c9c1b9bd0a57979ef9e717f0a0f03513346abdf53411e633cb2a3fa3f2ca32d4'
         if style!='press' and tool_hash=='c9c1b9bd0a57979ef9e717f0a0f03513346abdf53411e633cb2a3fa3f2ca32d4':
             tool_hash='aa6cadecb777dd983b25487d437bee9dc2181d4340bd7b27611b5953d2850ccb'
         if insert is None and tool_hash=='aa6cadecb777dd983b25487d437bee9dc2181d4340bd7b27611b5953d2850ccb':

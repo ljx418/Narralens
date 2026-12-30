@@ -243,5 +243,85 @@ def verify_synthesis(folder, authorization, source, text, shot_id):
         require(_derived_name(record) == name and record['authorization'] == authorization
                 and all(record[k] == source[k] for k in ('sha256', 'start', 'end')), 'proof')
         _check_reference(record['capture'], shot_id, text)
+        return EMOTIONS[record['capture']['reference']['emotion']]
     except (OSError, KeyError, ValueError, TypeError, OverflowError, RecursionError):
         raise ValueError('trial expired') from None
+
+
+def deliver(project_id, revision, batch, names):
+    """Local producer only. Never register paths or mutate the actual storyboard."""
+    import os
+    import tempfile
+    import studio
+    from studio_sources import absent
+
+    root = plain(studio.project(project_id))
+    require(root.name == '.narralens', 'project')
+    batch = plain(Path(batch))
+    require(1 <= len(names) <= 999 and len(set(names)) == len(names), 'batch')
+    with plain(root/'write.lock').open('a') as lock:
+        studio._lock(lock)
+        doc = studio.fc.read(plain(root/'project.json'))
+        require(doc.get('mode') == 'knowledge' and doc.get('id') == project_id and
+                revision and doc.get('revision') == revision and not doc.get('pending')
+                and not studio.director.stale_shots(doc), 'stale')
+        plan = doc['plan']
+        require(len(names) <= len(plan), 'batch')
+        records = []
+        for name in names:
+            path = _regular(batch/(identifier(name)+'.json'), 'receipt')
+            require(path.stat().st_size <= 16384, 'receipt')
+            record = json.loads(_read(path))
+            require(isinstance(record,dict), 'receipt')
+            records.append(record)
+        ids = [row['id'] for row in plan]
+        require(len(set(ids)) == len(ids), 'id')
+        start = ids.index(records[0].get('shot_id'))
+        end = start + len(names)
+        require(end <= len(plan) and ids[start:end] == [r.get('shot_id') for r in records], 'order')
+        if len(names) < len(plan):
+            import narration_local
+            require(all('narrationImport' in row for row in plan),'trial base')
+            for a,b in narration_local._groups(plan):
+                require(not (a < start < b or a < end < b), 'trial group')
+        pairs = ((_read(_regular(batch/(name+'.wav'),'wav')), record)
+                 for name,record in zip(names,records,strict=True))
+        receipt = stage_synthesis(root,plan[start:end],pairs,grant=_hash(records)[:40])
+        dest = root/'narration-receipt.json'
+        if not absent(dest):
+            existing = json.loads(_read(_regular(dest,'receipt')))
+            if existing == receipt:
+                return start+1,end
+        # A failed handoff must leave the previous receipt usable.
+        with tempfile.NamedTemporaryFile(dir=root,delete=False) as stream:
+            temp = Path(stream.name)
+            try:
+                stream.write(json.dumps(receipt,ensure_ascii=False).encode())
+                stream.flush()
+                os.fsync(stream.fileno())
+            except BaseException:
+                temp.unlink(missing_ok=True)
+                raise
+        try:
+            require(studio.project(project_id)==root and
+                    studio.fc.read(plain(root/'project.json'))==doc, 'stale')
+            temp.replace(dest)
+        finally:
+            temp.unlink(missing_ok=True)
+        return start+1,end
+
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description='将本机参考声合成回执交接给已登记的知识作品')
+    parser.add_argument('project')
+    parser.add_argument('revision')
+    parser.add_argument('batch',type=Path)
+    parser.add_argument('names',nargs='+')
+    args=parser.parse_args()
+    try:
+        first,last=deliver(args.project,args.revision,args.batch,args.names)
+    except (OSError,ValueError,KeyError,TypeError,OverflowError,RecursionError):
+        parser.exit(1,'未交接，请核对作品版本、写锁、镜头顺序、文件及实时授权。\n')
+    span=str(first) if first==last else f'{first}至{last}'
+    print(f'第{span}镜已交接，待预览，未采用。')

@@ -168,7 +168,11 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 #nl-dir .nl-sug{margin-top:7px}
 #nl-dir .nl-tools summary,#nl-dir .nl-voice-ref summary{cursor:pointer;font-size:13px;color:#285341}
 #nl-dir .nl-voice-ref{padding:9px 12px;border-bottom:1px solid #ddd7ca}
-#nl-dir .nl-voice-ref p{overflow-wrap:anywhere}
+#nl-dir .nl-voice-ref p{overflow-wrap:anywhere;line-height:1.6;margin:8px 0}
+#nl-dir .nl-voice-ref button{margin:2px 5px 5px 0}
+#nl-dir .nl-trials{padding-bottom:8px;border-bottom:1px solid var(--line,#ddd7ca)}
+#nl-dir .nl-direct-lines{margin-top:8px}
+#nl-dir .nl-direct-lines summary{list-style:revert}
 #nl-dir .nl-ta{min-height:74px;border-radius:9px;padding:10px}
 #nl-dir :focus-visible{outline:2px solid #bd601d;outline-offset:1px}
 @media (max-width:900px){
@@ -329,14 +333,15 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 
   const trialPanel = el('div', 'nl-trials');
   const trialHint = el('p');
-  const previewTrial = mkBtn('预览整稿试配', '', () => {
+  const previewTrial = mkBtn('预览本次试配', '', () => {
     if (previewTrial.disabled || isReplaying()) return;
-    run('chat', { text: '预览已授权试配', provider: 'local', baseRevision: cur.revision,
+    run('chat', { text: '预览本次试配', provider: 'local', baseRevision: cur.revision,
       refs: [], anchor: null, preview: true, requestId: makeReqId() });
   });
   trialPanel.append(trialHint, previewTrial);
-  refsPanel.appendChild(trialPanel);
-  const takePanel=el('div','');
+  refsPanel.insertBefore(trialPanel,refInfo);
+  const takePanel=el('details','nl-direct-lines');
+  takePanel.appendChild(el('summary','','直接使用逐句原录'));
   const choices=el('div','');
   const directTake=mkBtn('预览逐句原录','',()=>{
     if(directTake.disabled||isReplaying())return;
@@ -352,7 +357,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     trialPanel.hidden = !rows.length;
     previewTrial.disabled = locked || trialPanel.hidden;
     const hint = rows.length && rows.every(row => row.narrationImport)
-      ? '只换一句时，请先让本机制作端交接该句，再对导演说“预览第2镜重配”。连读段可说“预览第2至4镜重配”。'
+      ? '交接后自动匹配整稿或连续几镜。连读录音须整段替换，预览后再决定是否采用。'
       : '本机制作端交接整稿后，可先核对每句对应的镜头和时长。此操作不会启动合成。';
     if (trialHint.textContent !== hint) trialHint.textContent = hint;
     takePanel.hidden=!rows.length||rows.length>6;
@@ -1788,7 +1793,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if (isReplaying()) return;
     const text = raw.trim();
     const payload = { text: text.replace(/^@+/, '').trim() || '播放', refs, anchor, preview: true, requestId: makeReqId() };
-    if (/^预览第.*重配/.test(payload.text)) payload.baseRevision = cur.revision;
+    if (/^预览第.*重配/.test(payload.text) || ['预览本次试配','预览已授权试配'].includes(payload.text)) payload.baseRevision = cur.revision;
     setPicker(false);
     run('chat', payload, () => {
       if (ta.value === raw) { ta.value = ''; draft.text = ''; }
@@ -2086,6 +2091,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       suggestions.open = false;
       planBox.open = false;
       refsPanel.open = false;
+      takePanel.open = false;
       refInfo.textContent = '选择 Draqiva 本机 handoff.json，核验只查看参考权限。试配原录需要另选逐句用途。';
     }
     refsPanel.hidden = project.mode !== 'knowledge' && project.mode !== '知识';
@@ -2098,7 +2104,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const sugLabels = idea
       ? [
           '拟三段大纲', '找画法', '检查长片', '从反例切入', '用一句话开场', '重写结尾',
-          ...(hasVoice ? ['预览已授权试配', '去掉本机旁白'] : (project.plan?.length ? ['加入本机旁白', '预览已授权试配'] : ['加入本机旁白']))
+          ...(hasVoice ? ['预览本次试配', '去掉本机旁白'] : (project.plan?.length ? ['加入本机旁白', '预览本次试配'] : ['加入本机旁白']))
         ]
       : ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒'];
     [...sugRow.children].forEach((c, i) => {

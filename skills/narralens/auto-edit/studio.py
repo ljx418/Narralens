@@ -847,7 +847,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
             return self.send(json.dumps(import_status()).encode())
-        if not post and (drawing:=re.fullmatch(r'drawing/(keys|review|time|commute|stopwatch|parcel|press|door)-([a-f0-9]{64})[.]js',route)):
+        if not post and (drawing:=re.fullmatch(r'drawing/(units|keys|review|time|commute|stopwatch|parcel|press|door)-([a-f0-9]{64})[.]js',route)):
             script=(HERE/(drawing[1]+'-scene.js')).read_bytes()
             fc.require(hashlib.sha256(script).hexdigest()==drawing[2],'scene changed')
             return self.send(script,'application/javascript')
@@ -930,6 +930,7 @@ class Handler(BaseHTTPRequestHandler):
                       'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
                       'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
                       'direct invalid':'请核对录音台实时清单、当前首选、逐字稿及直接采用权限。只授权参考不能使用原录。','emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
+                      'trial mismatch':'交接的镜头或文稿不匹配，请按当前镜头顺序交接一段连续的定稿。',
                       'trial base':'请先预览已授权试配并确认整稿，再局部重配。',
                       'trial group':'这几句来自同一段连读录音，请选完整的连读段一起重配。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',
@@ -939,6 +940,7 @@ class Handler(BaseHTTPRequestHandler):
                       'model unavailable':'所选本机模型文件未就绪，请核对模型位置。没有启动推理或切换提供方。',
                       'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
+                      'unit evidence':'单位对照需六镜，核对实验来源、质量变化、假设基数和减法，再预览。',
                       'writing evidence':'剪纸夜班的实验镜头缺少匹配的 MIT 写作实验依据，请重新绑定或改用其他画法。',
                       'overlap':'所选区间与同一素材的其他镜头重叠。请调整起止秒，或指定要替换的镜头。',
                       'unknown shot':'找不到该镜头或章节，请按当前分镜编号重试。',
