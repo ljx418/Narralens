@@ -766,6 +766,29 @@ def _film_range(path, stream, start, end, expected):
         yield chunk[max(0, start - base):end - base]
 
 
+def desktop_assets():
+    # Bind the shell to the running backend, even when files change on disk.
+    html=(HERE/'studio.html').read_bytes()
+    script=(HERE/'director-ui.js').read_bytes()
+    backend=tuple((p.name,p.stat().st_mtime_ns,p.stat().st_size)
+                  for p in sorted(HERE.glob('*.py')) if not p.name.startswith('test_'))
+    return html,script,backend
+
+
+def desktop_page(server):
+    loaded=getattr(server,'desktop_assets',None)
+    if loaded is None:return (HERE/'studio.html').read_bytes()
+    html=loaded[0]
+    try:
+        if loaded==desktop_assets():return html
+    except OSError:
+        pass
+    notice=('<aside role="status" style="background:#fff3ca;color:#432e1e;padding:10px 5%">'
+            '本机工作台文件已变化，当前仍使用启动时的界面。请先保存草稿，等待制作任务完成后再更新本机服务。'
+            '</aside>').encode()
+    return html.replace(b'<body>',b'<body>'+notice,1)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
 
@@ -831,7 +854,7 @@ class Handler(BaseHTTPRequestHandler):
             fc.require(0<length<=256*1024*1024,'body')
             x=json.loads(self.rfile.read(length))
         if not route and not post:
-            return self.send((HERE/'studio.html').read_bytes(),'text/html; charset=utf-8')
+            return self.send(desktop_page(self.server),'text/html; charset=utf-8')
         if post and route=='shot-review':
             from shot_review import lookup,prepare
             review=prepare if x.get('analyse') is True else lookup
@@ -855,7 +878,8 @@ class Handler(BaseHTTPRequestHandler):
             fc.require(hashlib.sha256(script).hexdigest()==drawing[2],'scene changed')
             return self.send(script,'application/javascript')
         if not post and route=='director-ui.js':
-            return self.send((HERE/route).read_bytes(),'application/javascript')
+            loaded=getattr(self.server,'desktop_assets',None)
+            return self.send(loaded[1] if loaded else (HERE/route).read_bytes(),'application/javascript')
         if post and route=='watch-position':
             return self.send(json.dumps(save_watch(x)).encode())
         if route.startswith('desk/') and post:
@@ -1043,6 +1067,7 @@ def main():
     server.prefix='/'+secrets.token_urlsafe(32)+'/'
     url=f'http://127.0.0.1:{server.server_port}'+server.prefix
     if args.browser:
+        server.desktop_assets=desktop_assets()
         lease.write(url)
         lease.flush()
         threading.Thread(target=server.serve_forever,daemon=True).start()

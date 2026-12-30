@@ -207,6 +207,31 @@ class Studio(unittest.TestCase):
         (self.root/v['path']).unlink()
         self.assertFalse(studio.has_review(q,data))
 
+    def test_reopen_keeps_matched_client_during_upgrade(self):
+        with patch.object(studio,'HERE',self.root):
+            page=self.root/'studio.html'
+            script=self.root/'director-ui.js'
+            py=self.root/'studio.py'
+            page.write_bytes(b'<body>original</body>')
+            script.write_bytes(b'original')
+            py.write_bytes(b'old')
+            self.server.desktop_assets=studio.desktop_assets()
+            def read(route):
+                with urlopen(self.url+route,timeout=2) as response:
+                    return response.read()
+            self.assertEqual(read(''),page.read_bytes())
+            py.write_bytes(b'updated')
+            self.assertIn('本机工作台文件已变化'.encode(),read(''))
+            page.write_bytes(b'<body>updated</body>')
+            script.unlink()
+            self.assertIn(b'original',read(''))
+            self.assertEqual(read('director-ui.js'),b'original')
+            script.write_bytes(b'updated')
+            self.assertEqual(read('director-ui.js'),b'original')
+            self.server.desktop_assets=studio.desktop_assets()
+            self.assertEqual(read(''),page.read_bytes())
+            self.assertEqual(read('director-ui.js'),b'updated')
+
     def test_reopen_while_importing(self):
         ready=threading.Event()
         release=threading.Event()
