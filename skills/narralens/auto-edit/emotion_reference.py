@@ -7,8 +7,8 @@ from pathlib import Path
 from narration_import import _regular, _source, _read, require, decode
 from studio_sources import plain
 
-EMOTIONS = dict(neutral='自然', curious='好奇', bright='轻松', serious='解释',
-                reflective='共情', warm='收束')
+EMOTIONS = dict(neutral='平静', warm='温暖', curious='好奇', bright='轻快',
+                serious='郑重', reflective='沉思')
 SCOPES = {'reference', 'direct', 'training', 'public', 'commercial'}
 
 
@@ -61,5 +61,7 @@ def _inspect(path):
         chosen.add(mood)
     require(_read(_regular(path, 'manifest')) == raw, 'changed')
     names = [v for k, v in EMOTIONS.items() if k in chosen]
+    missing = [v for k, v in EMOTIONS.items() if k not in chosen]
+    note = '。未核到参考授权或首选的类别可跳过，不必补录' if missing else ''
     return dict(available=names, message=f"本次核验可供参考 {len(names)}/6 类"
-                + (' · ' + '、'.join(names) if names else '') + '。未合成或采用录音。')
+                + (' · ' + '、'.join(names) if names else '') + note + '。未合成或采用录音。')

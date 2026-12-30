@@ -33,12 +33,21 @@ class Reference(unittest.TestCase):
 
     def test_live_check(self):
         report = ref.inspect(self.path)
-        self.assertEqual(report['available'], ['收束'])
+        self.assertEqual(report['available'], ['温暖'])
         for key in ('speaker_id','file','sha256','text'):
             self.assertNotIn(self.row[key], str(report))
         self.row['revoked'] = True
         self.save()
         self.assertEqual(ref.inspect(self.path)['available'], [])
+
+    def test_recorder_vocabulary(self):
+        for key, name in zip(('neutral','warm','curious','bright','serious','reflective'),
+                             ('平静','温暖','好奇','轻快','郑重','沉思'),strict=True):
+            self.row['emotion']=key
+            self.save()
+            report=ref.inspect(self.path)
+            self.assertEqual(report['available'],[name])
+            self.assertIn(name,report['message'])
 
     def test_direct_is_not_reference(self):
         self.row['scopes'].update(reference=False, direct=True)

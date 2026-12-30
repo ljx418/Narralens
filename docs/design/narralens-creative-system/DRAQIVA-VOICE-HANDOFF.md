@@ -80,8 +80,11 @@ python3 skills/narralens/auto-edit/narration_review.py selected/B1p.wav selected
 
 ## 知识长片共创准备
 
-Windows 原录音台入口为 `C:\workSpace\videoWorkLine\Draqiva\recorder\Open-Recorder.cmd`，操作及恢复见同目录 HANDOFF.md。录音者自愿同意后再开始，先用随机编号，首选自然、好奇、轻快、郑重、沉思和温暖六种同句表达，按各用途独立确认。不在作品中存放录音者身份。
+Windows 原录音台入口为 `C:\workSpace\videoWorkLine\Draqiva\recorder\Open-Recorder.cmd`，操作及恢复见同目录 HANDOFF.md。录音者自愿同意后再开始，先用随机编号，首选平静、温暖、好奇、轻快、郑重和沉思六种同句表达，按各用途独立确认。不在作品中存放录音者身份。
 
 知识作品的「配音参考」只允许通过系统文件选择器选 handoff.json。每次重读清单与原始 WAV，核对同一说话人、首选、撤回、同意、参考范围、版本、强度、哈希和可解码性。只返回类别及数量。不会授予合成或采用权。已撤回的声音禁止再生成。合成后的定稿音轨仍须单独完成 narration_import 校验。离线副本无法自动获知原清单的后续撤权，使用前回到录音台实时清单复核。
 
 本轮只用合成信号测试。禁止将参考读取、样例信号、模拟模型或预置计时音色记为真人情绪迁移通过。
+
+### NL-029 · 合成参考对照
+Draqiva 本机 experiments/nl029-formants-r1 的 SHA256SUMS 已复核 8 项。CosyVoice2 使用合成信号，不含真人。相同输入 A 复跑一致，A 4.56 秒，B 4.72 秒，指令加参考 3.64 秒。后者也用了参考，不能作为纯文字对照。更快的参考未使输出更快。模型读取参考有证据，情绪跟随和听感仍未确认。记录加载 24.282 秒，四次推理合计 86.72 秒。撤权后新旧四项均阻止。录音台和本机核验面板统一按六张卡片的名称显示，情绪标签不指定成片段落。
