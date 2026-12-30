@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "保留第十版作压力对照，停止逐章重出压力片。优先核对真实代表章的配音与揭示节奏、字幕小屏可读性和视觉方法迁移，保留独审缺口。Windows 终验另获授权，暂不邀请真人。",
+  "next_gate": "以代表章实测语音校准图表揭示和停顿，完善长片读法安排与录音交接的易用性。复核不同题材迁移和录音准备边界。无声、不占焦点，未邀真人，Windows终验另授权。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 混合导演与知识长片内部复核",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "共创准备长时工程 8c4e765b6e，十版25轮，27–29章18镜变更，真实宿主中断后从回执恢复。三点同位、去重、全解码已核。无头累计技术记录91，未签产品与艺术通过。",
+  "current_review": "早下班代表章 6c76480988，六版45轮。重制小屏字幕和动效，核11镜原声不变，保存六种情绪读法，Draqiva 测试引用分章准备通过。第十版压力工程8c4e765b6e保留。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-31T03:50:55+08:00",
+  "updated_at": "2026-12-31T04:02:30+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-31T03:50:55+08:00",
-    "reason": "共创准备长时工程 8c4e765b6e，十版25轮，27–29章18镜变更，真实宿主中断后从回执恢复。三点同位、去重、全解码已核。无头累计技术记录91，未签产品与艺术通过。",
+    "checked_at": "2026-12-31T04:02:30+08:00",
+    "reason": "早下班代表章 6c76480988，六版45轮。重制小屏字幕和动效，核11镜原声不变，保存六种情绪读法，Draqiva 测试引用分章准备通过。第十版压力工程8c4e765b6e保留。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
-    "pending": "保留第十版作压力对照，停止逐章重出压力片。优先核对真实代表章的配音与揭示节奏、字幕小屏可读性和视觉方法迁移，保留独审缺口。Windows 终验另获授权，暂不邀请真人。",
+    "pending": "以代表章实测语音校准图表揭示和停顿，完善长片读法安排与录音交接的易用性。复核不同题材迁移和录音准备边界。无声、不占焦点，未邀真人，Windows终验另授权。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "在途",
-        "text": "MAIN 接管美术及导演台，完成第十版核对和提案预览，继续代表章。"
+        "text": "MAIN 接管美术，核对代表章读法、实帧与分批准备。"
       },
       {
         "name": "A",
@@ -384,11 +384,11 @@
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "保留第十版作压力对照，停止逐章重出压力片。优先核对真实代表章的配音与揭示节奏、字幕小屏可读性和视觉方法迁移，保留独审缺口。Windows 终验另获授权，暂不邀请真人。",
+    "goal": "以代表章实测语音校准图表揭示和停顿，完善长片读法安排与录音交接的易用性。复核不同题材迁移和录音准备边界。无声、不占焦点，未邀真人，Windows终验另授权。",
     "status": "V5 · NL-029 · 知识长片共创准备",
-    "review": "共创准备长时工程 8c4e765b6e，十版25轮，27–29章18镜变更，真实宿主中断后从回执恢复。三点同位、去重、全解码已核。无头累计技术记录91，未签产品与艺术通过。",
+    "review": "早下班代表章 6c76480988，六版45轮。重制小屏字幕和动效，核11镜原声不变，保存六种情绪读法，Draqiva 测试引用分章准备通过。第十版压力工程8c4e765b6e保留。",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
-    "dispatch_note": "MAIN 接管美术及导演台，完成第十版核对和提案预览，继续代表章。 · M4 预置旁白缓存已合入，本次无新增回执 · Antigravity 已交双原型，额度耗尽，缺独审 · Draqiva 主干 msg_202f7022f859 交付三条真实合成与回执，非真人。 · 创作者 Codex 上轮复核等稿情节，本轮未新增独审。"
+    "dispatch_note": "MAIN 接管美术，核对代表章读法、实帧与分批准备。 · M4 预置旁白缓存已合入，本次无新增回执 · Antigravity 已交双原型，额度耗尽，缺独审 · Draqiva 主干 msg_202f7022f859 交付三条真实合成与回执，非真人。 · 创作者 Codex 上轮复核等稿情节，本轮未新增独审。"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1286,7 +1286,7 @@
     "director": "skills/narralens/auto-edit/direct.py",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
     "verification": "五条代理保留视频流补入双声道，浏览器逐条测得信号。脱敏样例回看有声，撤权后导出静音。63 项回归通过，桌面与窄屏已复测。",
-    "pending": "保留第十版作压力对照，停止逐章重出压力片。优先核对真实代表章的配音与揭示节奏、字幕小屏可读性和视觉方法迁移，保留独审缺口。Windows 终验另获授权，暂不邀请真人。",
+    "pending": "以代表章实测语音校准图表揭示和停顿，完善长片读法安排与录音交接的易用性。复核不同题材迁移和录音准备边界。无声、不占焦点，未邀真人，Windows终验另授权。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
