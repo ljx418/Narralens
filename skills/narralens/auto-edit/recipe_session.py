@@ -8,24 +8,7 @@ import copy
 import re
 from director_recipes import apply_command, active_constraints, used_candidate_number
 
-RULES={
- 'parcel':('用地址签与复写单比较核对和照抄','组织效率评论与假设演绎','演绎订单不代指真实企业事件'),
- 'stopwatch':('拆开内部决策和外部等待，用双表标示时间差','组织效率评论与假设演绎','不用表针位置虚构真实耗时'),
- 'bamboo':('从实物细节展开，区分考古证据和制度解释','里耶简牍和县制研究','不把意象画面当出土原物'),
- 'dispatch':('让纸鸟追随文书路径，逐步揭示地方层级变化','比较历史制度的沿革','没有史料支撑时不标注层级'),
- 'door':('让门缝的光与鞋带的动作提示选择','门口与桌前之间的生活故事','没有相应场景或隐喻时不用'),
- 'keys':('以钥匙串和剪纸动作讲选择成本','夜班与取舍故事','非职场故事不使用'),
- 'mail':('邮件改稿用连续编辑窗，按句揭示改动','同一封邮件的取舍','脱离邮件场景不使用'),
- 'time':('时间线改用时间账画法，逐段标出先后与时长','需要交代先后顺序与跨度','没有时间依据的段落不使用'),
- 'history':('背景交代改用历史图解，按来龙去脉展开','需要讲清前因后果','不替代正文里已有的证据'),
- 'review':('观点评述改用评论插画，给出评价与依据','需要给出判断和理由','纯事实陈述不使用'),
- 'field_peak':('仅保护指定镜头的现场声峰值','原声获准且有过载风险时','不解除静音，不自动增益，不改变画面'),
- 'voice':('观点分镜采用本机普通话旁白','文稿核实后才配音','不得朗读未核实的私人手记'),
- 'quiet':('保留画面静默','需要停顿时','不覆盖已明确保护的原声'),
-}
-# 与 studio_director 的命令句一致；纸面插画是移除画法，只用于撤权复核，不提炼成配方。
-DRAWINGS={'动态邮件':'mail','时间账':'time','历史图解':'history','评论插画':'review','剪纸夜班':'keys','门口余光':'door','飞书问路':'dispatch','井底木简':'bamboo','双表计时':'stopwatch','包裹追踪':'parcel'}
-STYLE_SENTENCE=re.compile(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|井底木简|双表计时|包裹追踪|纸面插画)')
+from visual_methods import RULES, DRAWINGS, STYLE_SENTENCE
 UNDO_SENTENCE=re.compile(r'^(?:撤销|撤回)\s*配方$')
 UNDO_KEEP=5
 MEANING=('recipes','candidates','history','candidate_seq')
@@ -152,6 +135,8 @@ def handle(doc,text):
     if re.search(r'禁用|更新|回滚|升级|停用|关掉|退回|恢复',text) and not re.fullmatch(
             r'(?:禁用|更新|回滚)\s*(?:配方\s*)?r\d{1,4}',text):
         return dict(message='未改动配方。请单独输入禁用、更新或回滚以及编号。')
+    if not isinstance(doc.get('dialog', []), list):
+        return dict(message='对话记录已损坏，未改动配方。')
     stored=doc.get('recipeBook')
     if stored is not None and not isinstance(stored,dict):
         return dict(message='本作品配方台账已损坏，未改动。')

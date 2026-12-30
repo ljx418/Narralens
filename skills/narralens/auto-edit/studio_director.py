@@ -3,6 +3,7 @@ import importlib.util
 import copy, hashlib, json, os, re, secrets, shutil, subprocess as sp, sys, threading, time, select
 from pathlib import Path
 import folder_cut as fc
+from visual_methods import BY_METHOD as _DRAWINGS, STYLE_SENTENCE
 from studio_sources import relative, plain, EXPORT
 from studio_sources import roots
 
@@ -186,21 +187,21 @@ def prepare_model():
         PROCESS=None
     env=model_env()
     model=Path(env['NARRALENS_GGUF'])
-    if model.is_file():
-        point=review_pressure.sample()
-        size=model.stat().st_size
-        if env.get('NARRALENS_GPU')=='cuda':
-            # A conservative lower bound only. KV and runtime use extra device memory.
-            try:
-                free=sp.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],
-                                     timeout=3,stderr=sp.DEVNULL,text=True)
-                if len(free.splitlines())==1 and free.strip().isdigit():
-                    fc.require(int(free.strip())*1024**2>=size,'gpu busy')
-            except (OSError,sp.SubprocessError):
-                pass
-        elif point:
-            fc.require(point['available']>size,'memory busy')
-        fc.require(review_pressure.decision(point,None,review_pressure.REVIEW_RSS) in ('ok','unknown'),'memory busy')
+    fc.require(model.is_file(),'model unavailable')
+    point=review_pressure.sample()
+    size=model.stat().st_size
+    if env.get('NARRALENS_GPU')=='cuda':
+        # A conservative lower bound only. KV and runtime use extra device memory.
+        try:
+            free=sp.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],
+                                 timeout=3,stderr=sp.DEVNULL,text=True)
+            if len(free.splitlines())==1 and free.strip().isdigit():
+                fc.require(int(free.strip())*1024**2>=size,'gpu busy')
+        except (OSError,sp.SubprocessError):
+            pass
+    elif point:
+        fc.require(point['available']>size,'memory busy')
+    fc.require(review_pressure.decision(point,None,review_pressure.REVIEW_RSS) in ('ok','unknown'),'memory busy')
     env['NARRALENS_STAGE_EVENTS']='1'
     PROCESS=sp.Popen(['node','agent.mjs'],cwd=HERE/'director',stdin=sp.PIPE,stdout=sp.PIPE,
                      stderr=sp.PIPE,env=env)
@@ -419,7 +420,7 @@ def notes_key(p):
     return fc.sha(f) if f.exists() else ''
 
 
-_DRAWINGS={'mail':'动态邮件','time':'时间账','history':'历史图解','review':'评论插画','keys':'剪纸夜班','door':'门口余光','dispatch':'飞书问路','bamboo':'井底木简','stopwatch':'双表计时','parcel':'包裹追踪'}
+
 
 
 def drawing_request(doc,text):
@@ -549,7 +550,7 @@ def propose(p,d,x):
             save_plan(work,plan)
             work.setdefault('dialog',[]).append(dict(user=text,answer='删除选中句及对应旁白，保留其他镜头与时长。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='精简文稿'))
-        style=re.fullmatch(r'第([1-9][0-9]?)章(?:改用|使用)(动态邮件|时间账|历史图解|评论插画|剪纸夜班|门口余光|飞书问路|井底木简|双表计时|包裹追踪|纸面插画)',drawing or text)
+        style=STYLE_SENTENCE.fullmatch(drawing or text)
         if style:
             plan=copy.deepcopy(work['plan'])
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
