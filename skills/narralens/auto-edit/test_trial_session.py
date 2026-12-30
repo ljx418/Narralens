@@ -165,6 +165,15 @@ class ImportIntegration(unittest.TestCase):
                 self.assertEqual(w.getnframes(),69*1600)
                 w.setpos(4800)
                 self.assertEqual(np.frombuffer(w.readframes(96000),dtype='<i2')[::2].tobytes(),samples)
+            # A continuous take spans the cut. Accent only the chosen frame range.
+            bound[1]['paperAccent']=True
+            narration_local.write(root,root/'accent.wav',bound,lengths)
+            with wave.open(str(root/'out.wav')) as clean, wave.open(str(root/'accent.wav')) as fx:
+                self.assertEqual(clean.getnframes(),fx.getnframes())
+                boundary=lengths[0]*1600
+                self.assertEqual(clean.readframes(boundary),fx.readframes(boundary))
+                self.assertNotEqual(clean.readframes(48000),fx.readframes(48000))
+                self.assertEqual(clean.readframes(96000),fx.readframes(96000))
             with self.assertRaises(ValueError):sd.check_imports(root,bound[::-1])
             bound[0]['end']+=1
             with self.assertRaises(ValueError):sd.check_imports(root,bound)

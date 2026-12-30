@@ -395,7 +395,7 @@ body.director-open{padding-right:340px}
   function isReplaying() { return replayIdx !== null && Array.isArray(cur?.dialog) && replayIdx >= 0 && replayIdx < cur.dialog.length; }
   function isIdeaMode() { return cur?.mode === '知识' || cur?.mode === 'knowledge'; }
   function shotAudioBadge(it) {
-    if (it?.narrationImport) return { label: '已关联本机试配', cls: 'nl-mute is-import' };
+    if (it?.narrationImport) return { label: it.paperAccent ? '本机试配＋轻翻纸' : '已关联本机试配', cls: 'nl-mute is-import' };
     if (it?.mute) return { label: it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音', cls: 'nl-mute' };
     return null;
   }
@@ -958,7 +958,8 @@ body.director-open{padding-right:340px}
         ? '正在中断 · 暂禁导出'
         : (isTaskWaiting() ? '自动等待中 · 暂禁重复导出' : (isTaskEncoding() ? '正在导出编码…' : '导出进行中…'));
     } else if (cur?.revision) {
-      revTxt.textContent = cur?.plan?.some(s => s.narrationImport)
+      const accents = cur.plan?.filter(s => s.narrationImport && s.paperAccent).length;
+      revTxt.textContent = accents ? `本机试配 · ${accents} 镜轻翻纸` : cur?.plan?.some(s => s.narrationImport)
         ? '方案就绪 · 已关联本机试配'
         : cur?.plan?.some(s => s.speech)
           ? '方案就绪 · 本机旁白'

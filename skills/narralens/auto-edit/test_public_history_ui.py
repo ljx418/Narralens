@@ -136,6 +136,8 @@ class PublicHistoryUiTest(unittest.TestCase):
             {"engine":{"model":"Qwen-27B"}, "answer":"已回复"},
             {"engine":{"provider":"codex","model":"other","grounding":{"fallback":True}}, "answer":"提示"}
         ]))
+        state["projects"][0]["plan"][0].update(narrationImport=True, paperAccent=True)
+        state["projects"][0]["dialog"][5]["plan"] = state["projects"][0]["plan"]
         chat_calls = []
         errors = []
 
@@ -191,6 +193,9 @@ class PublicHistoryUiTest(unittest.TestCase):
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             page.click("#continueCard")
             page.wait_for_selector("#nl-dir:not(.nl-hide)")
+
+            self.assertEqual(page.locator(".nl-plan .nl-mute").first.text_content(), "本机试配＋轻翻纸")
+            self.assertIn("1 镜轻翻纸",page.locator(".nl-rev").inner_text())
 
             # 1. Switch to MiniMax: history toggle is UNCHECKED by default, sending omits publicHistoryIds & extra keys
             page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()
@@ -250,6 +255,7 @@ class PublicHistoryUiTest(unittest.TestCase):
             page.locator("#nl-dir .nl-rbtn", has_text="R6").click()
             page.wait_for_selector("#nl-dir.is-replay")
             r6_txt = page.locator("#nl-dir .nl-replay-card").inner_text()
+            self.assertIn("本机试配＋轻翻纸", r6_txt)
             self.assertIn("本轮延续的公开上文", r6_txt)
             self.assertIn("R1 → R2", r6_txt)
             self.assertIn("接口首段 74 ms · 整轮 190 ms", r6_txt)
