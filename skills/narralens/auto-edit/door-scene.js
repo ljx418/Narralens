@@ -204,7 +204,7 @@
     for(var k=0;k<11;k++)stroke(book,-28,-300+60*k,28,-300+60*k,c.ink,12);
     pen(-645,-213,'第一天',68);
     pen(83,-213,'第二天',68,second?c.ink:c.paperShade);
-    if(!/极简/.test(line)){
+    if(!/极简|花两天|简单记记|记两天|工作笔记/.test(line)){
       pen(-637,-42,'原计划',53);
       for(var n=0;n<3;n++)rect(book,-426,-73+36*n,(260-n*46)*(extra?1:t),10,c.cloth);
     }
@@ -249,6 +249,145 @@
         circle(prop,4,0,5,c.sun);
       } else gridSheet(prop,0,0,198,146,7);
     }
+  }
+
+  // L59: Taking one extra task willingly can feel light & tidy on the desk (distinct from L60 walk-out).
+  function reliefAccept(g, u) {
+    var c = PALETTE, t = ease(u * 1.45), b = ease(u * 1.8 - 0.35);
+    backdrop(g, 'desk', false);
+    deskBand(g, 646);
+    // Warm sunlight shaft across tidy desk
+    poly(g, [[1180, 0], [1560, 0], [1260, ART_BOTTOM], [860, ART_BOTTOM]], c.sunLight, { opacity: 0.14 });
+    // Two neatly squared completed cards resting on left
+    sheet(g, 650, 560, 440, 270, -2, c.paperShade);
+    sheet(g, 666, 540, 440, 270, 0, c.paper);
+    for (var k = 0; k < 3; k++) rect(g, 500, 466 + k * 42, 260 - k * 34, 10, c.paperShade, { rx: 4 });
+    // One extra task card gliding smoothly onto the desk and receiving a calm sage checkmark
+    var cx = 1390 - 200 * t;
+    var card = sheet(g, cx, 506 - 18 * t, 460, 286, 4 * (1 - t), '#FFF8E6');
+    rect(card, -196, -108, 86, 10, '#58897A', { rx: 3 });
+    for (var r = 0; r < 3; r++) rect(card, -196, -54 + r * 42, 290 - r * 38, 11, c.paperShade, { rx: 4 });
+    var badge = group(card, 'translate(132 58) scale(' + (0.55 + 0.45 * b).toFixed(3) + ')');
+    circle(badge, 0, 0, 46, '#58897A');
+    path(badge, 'M-20 2 L-5 17 L22 -14', 'none', { stroke: c.paper, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    mug(g, 330, 646, 0.95);
+  }
+
+  // L68: Pause before reflexively accepting a "quick" task — incoming slip halts cleanly at desk boundary.
+  function pauseBeforeAccept(g, u) {
+    var c = PALETTE, slide = ease(clamp(u * 1.35, 0, 1)), hold = ease(clamp((u - 0.32) * 1.8, 0, 1));
+    backdrop(g, 'desk', false);
+    deskBand(g, 646);
+    // Warm vertical boundary pause line at center of desk
+    rect(g, 896, 176, 8, 456, '#58897A', { rx: 4, opacity: (0.45 + 0.50 * hold).toFixed(3) });
+    // Calm pause bars (||) badge above center boundary
+    var pb = group(g, 'translate(900 226) scale(' + (0.72 + 0.28 * hold).toFixed(3) + ')');
+    circle(pb, 0, 0, 44, '#58897A');
+    rect(pb, -15, -18, 10, 36, c.paper, { rx: 3 });
+    rect(pb, 5, -18, 10, 36, c.paper, { rx: 3 });
+    // Incoming task sheet sliding in from right and braking cleanly just right of the pause line
+    var sx = 1580 - 330 * slide;
+    var card = gridSheet(g, sx, 488, 500, 310, 5 - 3 * slide);
+    rect(card, -220, -132, 96, 10, c.lace, { rx: 3 });
+    // Quiet left desk space: mug + phone face-down/resting untouched (nobody rushing to grab the sheet!)
+    mug(g, 336, 646, 0.96);
+    phone(g, 600, 604, 0.96, 0.14);
+  }
+
+  // L53 / L67 / L70: Close-up threshold pause or blank-slot + doorway split (replaces awkward full-screen arm).
+  function thresholdPause(g, line, u) {
+    var c = PALETTE, t = ease(u * 1.4), b = ease(u * 1.8 - 0.35);
+    backdrop(g, 'door', false);
+    if (/那一格.*空|这一格.*留空/.test(line)) {
+      // Split-depth L70: blank responsibility slip on left + warm sunlit doorway on right
+      floorBand(g, 738);
+      // Left task card with calm blank slot
+      var card = group(g, 'translate(510 436) rotate(' + (-2 + 1.5 * t).toFixed(2) + ')');
+      rect(card, -330 + 8, -220 + 10, 660, 440, c.shadow, { rx: 8 });
+      rect(card, -330, -220, 660, 440, c.paper, { rx: 8 });
+      rect(card, -280, -178, 108, 10, '#58897A', { rx: 3 });
+      for (var i = 0; i < 4; i++) rect(card, -280, -110 + i * 78, 560, 3, c.paperShade);
+      var lbl = el('text', { x: -276, y: -38, fill: c.ink, 'font-size': 44, 'font-family': 'WenQuanYi Zen Hei', 'font-weight': 'bold' }, card);
+      lbl.textContent = '负责人';
+      rect(card, -108, -82, 384, 62, '#F7F1E2', { rx: 8, stroke: '#58897A', 'stroke-width': 3.5, 'stroke-dasharray': '10 8' });
+      var hint = el('text', { x: 84, y: -38, fill: '#58897A', 'font-size': 36, 'text-anchor': 'middle', 'font-family': 'WenQuanYi Zen Hei', 'font-weight': 'bold', opacity: (0.45 + 0.55 * b).toFixed(3) }, card);
+      hint.textContent = '留空';
+      // Right sunlit doorway opening gently
+      var openAmt = 0.16 + 0.24 * t;
+      doorway(g, 1140, 126, 470, 612, openAmt);
+      poly(g, [[1140, 738], [1610, 738], [1760, ART_BOTTOM], [1040, ART_BOTTOM]], c.sun, { opacity: 0.18 + 0.10 * t });
+      shoe(g, 1010, 738, 0.72, 1);
+      return;
+    }
+    // L53 / L67: Calm doorway threshold close-up with warm light crack and neat shoes
+    floorBand(g, 742);
+    var hx = doorway(g, 820, 108, 490, 634, 0.18 - 0.08 * t);
+    poly(g, [[820, 742], [1310, 742], [1460, ART_BOTTOM], [740, ART_BOTTOM]], c.sun, { opacity: 0.20 - 0.06 * t });
+    shoe(g, 520, 742, 0.86, 1);
+    shoe(g, 668, 742, 0.86, 1);
+    // Warm subtle brass glow halo around handle (no awkward horizontal bar across frame)
+    circle(g, hx, 425, 34 + 12 * Math.sin(u * Math.PI), c.sunLight, { opacity: 0.22 });
+  }
+
+  // L71 Finale: L01 sealed wax envelope on left table + grand doorway swinging wide open into warm evening sky.
+  function closingDoorLight(g, u) {
+    var c = PALETTE;
+    var openT = ease(clamp(u / 0.72, 0, 1));
+    var glowT = ease(clamp((u - 0.15) / 0.65, 0, 1));
+    backdrop(g, 'door', false);
+    floorBand(g, 756);
+
+    // Grand architectural doorway (x=720..1580, y=58..756)
+    var dx = 720, dy = 58, dw = 860, dh = 698;
+    path(g, boxPath(dx - 26, dy - 26, dw + 52, dh + 26), c.shadow, { transform: 'translate(8 10)' });
+    rect(g, dx - 26, dy - 26, dw + 52, dh + 26, c.frame);
+    rect(g, dx - 12, dy - 12, dw + 24, dh + 12, c.frameDeep);
+
+    // Luminous evening sky outside the wide-open doorway
+    rect(g, dx, dy, dw, dh, '#F5C484');
+    rect(g, dx, dy, dw, dh * 0.44, '#E89D5C', { opacity: 0.55 });
+    rect(g, dx, dy + dh * 0.55, dw, dh * 0.45, c.sunLight, { opacity: 0.75 });
+    // Warm low evening sun disk
+    circle(g, dx + dw * 0.64, dy + dh * 0.36, 92, '#FFF4DA', { opacity: 0.92 });
+    // Gentle distant dusk rooftops & calm evening silhouette horizon
+    for (var n = 0; n < 8; n++) {
+      var bh = dh * (0.16 + 0.11 * Math.abs(Math.cos(n * 1.9)));
+      rect(g, dx + n * (dw / 8), dy + dh - bh, dw / 8 + 2, bh, n % 2 ? '#B56343' : '#964E35', { opacity: 0.86 });
+    }
+    // Gentle evening tree silhouette swaying lightly at right exterior edge
+    var sway = 4 * Math.sin(u * 4);
+    circle(g, dx + dw * 0.86 + sway, dy + dh * 0.62, 74, '#3B5C4E', { opacity: 0.82 });
+    circle(g, dx + dw * 0.93 + sway * 0.7, dy + dh * 0.70, 58, '#2B4A40', { opacity: 0.85 });
+
+    // Sweeping walnut door leaf swinging wide open to the left
+    var leafW = dw * (0.76 - 0.60 * openT);
+    cut(g, boxPath(dx, dy, leafW, dh), c.door);
+    if (leafW > 96) {
+      rect(g, dx + 26, dy + 44, leafW - 52, dh * 0.36, c.doorDeep, { opacity: 0.42 });
+      rect(g, dx + 26, dy + dh * 0.52, leafW - 52, dh * 0.34, c.doorDeep, { opacity: 0.42 });
+    }
+    circle(g, dx + leafW - 34, dy + dh * 0.5, 16, c.metal);
+    circle(g, dx + leafW - 34, dy + dh * 0.5, 7, c.frameDeep);
+
+    // Broad warm amber light fan pouring across floor and touching the left side-table
+    var beamLeft = dx + leafW;
+    poly(g, [
+      [beamLeft, dy + dh],
+      [dx + dw, dy + dh],
+      [dx + dw + 260, ART_BOTTOM],
+      [Math.max(120, beamLeft - 360 * glowT), ART_BOTTOM],
+    ], c.sunLight, { opacity: 0.22 + 0.20 * glowT });
+
+    // Left foreground wooden side-table holding L01's sealed wax envelope (首尾闭环!)
+    rect(g, 84, 650, 496, 22, c.woodLight, { rx: 3 });
+    rect(g, 96, 672, 472, 180, c.woodDeep);
+    rect(g, 118, 672, 428, 180, c.wood, { opacity: 0.72 });
+    var env = group(g, 'translate(332 578) rotate(-5)');
+    rect(env, -168 + 6, -98 + 8, 336, 196, c.shadow, { rx: 4 });
+    rect(env, -168, -98, 336, 196, c.paper, { rx: 4 });
+    path(env, 'M-168 98 L0 -20 L168 98 Z', c.paperShade);
+    cut(env, 'M-168 -98 L0 26 L168 -98 Z', c.sunLight);
+    circle(env, 0, 14, 21, c.lace);
   }
 
   function floorBand(g, y) {
@@ -455,14 +594,14 @@
       limb(g, 1840, 400, sx + 230, 540, 40, PALETTE.cloth);
       stroke(g, 330, 628, 470, 628, PALETTE.lace, 9);
     },
-    // 门口特写：手搭上门把，门缝被推开一点
+    // 门口特写：手搭上门把，门缝被推开一点（修长房门比例）
     hand_on_handle: function (st, g, u) {
       backdrop(st, 'door', false);
       floorBand(st, 792);
       var reach = ease(.68 + u * 1.4);
-      var hx = doorway(g, 520, 60, 880, 700, 0.06 + 0.31 * ease((u-.28)*1.6));
-      limb(g, 180, 800, 700 + (hx - 700) * reach, 640 - 230 * reach, 46, PALETTE.cloth);
-      poly(g, [[540, 792], [540 + 300 * (0.2 + 0.5 * reach), 792], [520, ART_BOTTOM], [480, ART_BOTTOM]], PALETTE.sun, { opacity: 0.22 });
+      var hx = doorway(g, 680, 54, 560, 738, 0.06 + 0.30 * ease((u-.28)*1.6));
+      limb(g, 340, 792, 820 + (hx - 820) * reach, 630 - 208 * reach, 44, PALETTE.cloth);
+      poly(g, [[680, 792], [680 + 280 * (0.2 + 0.5 * reach), 792], [640, ART_BOTTOM], [580, ART_BOTTOM]], PALETTE.sun, { opacity: 0.22 });
     },
     // 门口全景：推门出去散步，人影走进光里
     walk_out: function (st, g, u) {
@@ -531,11 +670,11 @@
       backdrop(st, 'door', false);
       floorBand(st, 716);
       var leave = ease(u);
-      var hx = doorway(g, 1040, 128, 430, 560, 0.16 * (1 - leave) + 0.02);
+      var hx = doorway(g, 1020, 128, 430, 588, 0.16 * (1 - leave) + 0.02);
       shoe(g, 620, 716, 0.9, 1);
       shoe(g, 772, 716, 0.9, 1);
-      limb(g, 880, 470, hx - 40 - 190 * leave, 410 + 60 * leave, 42, PALETTE.cloth);
-      poly(g, [[1040, 716], [1120, 716], [1160, ART_BOTTOM], [1010, ART_BOTTOM]], PALETTE.sun, { opacity: 0.18 * (1 - 0.7 * leave) });
+      limb(g, 760, 700, hx - 10 - 96 * leave, 422 + 76 * leave, 40, PALETTE.cloth);
+      poly(g, [[1020, 716], [1120, 716], [1160, ART_BOTTOM], [990, ART_BOTTOM]], PALETTE.sun, { opacity: 0.18 * (1 - 0.7 * leave) });
     },
     // 门口默认：门缝一线，鞋在门边，什么都没发生
     door_quiet: function (st, g, u) {
@@ -710,22 +849,42 @@
           props.removeAttribute('transform');
           laceCloseup(props,/又散/.test(line)?1-at.u:at.u);
         }
-        if (/提前写完.*邮件|省下.*知道|十分钟.*活|下一份活.*十分钟/.test(line)) {
+        if (/(?:提前写完.*邮件|邮件.*提前写完)|省下.*知道|十分钟.*活|下一份活.*十分钟/.test(line)) {
           while(props.firstChild) props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           correspondence(props,at.u,!/邮件/.test(line));
         }
-        if(/换了一个条件|两个人省下的时间|接了多少|谁的名字/.test(line)) {
+        if(/换了一?个条件|两个人省下的时间|接了多少|谁的名字/.test(line)) {
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           if(/谁的名字/.test(line)) pledge(props,'负责人待确认',at.u);
           else timeChoice(props,at.u);
         }
-        if(cleanLines.some(function(v){return /工作笔记/.test(v);}) &&
-           /工作笔记|第一天|第二天|临时加|今天累吗/.test(line)){
+        if(cleanLines.some(function(v){return /工作笔记|花两天.*记|简单记记.*工作/.test(v);}) &&
+           /工作笔记|花两天|简单记记|第一天|第二天|临时加|今天累吗/.test(line)){
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           notebook(props,line,at.u);
+        }
+        if (/那就接|多做一件/.test(line)) {
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          reliefAccept(props,at.u);
+        }
+        if (/能说.*明天再做|出门前|那一格.*空/.test(line)) {
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          thresholdPause(props,line,at.u);
+        }
+        if (/先别急着接|这事儿很快|这件事很快/.test(line)) {
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          pauseBeforeAccept(props,at.u);
+        }
+        if (/那封邮件.*发出去了|走出那扇门|你呢.*走了没/.test(line)) {
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          closingDoorLight(props,at.u);
         }
         copy.textContent=line;
         copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(line).length)))));
@@ -734,10 +893,10 @@
           props.removeAttribute('transform');
           crossing(stage,props,at.u,line);
         } else if ((/核对|听着差|差远/.test(line)&&cleanLines.some(t=>/我来核对/.test(t))&&cleanLines.some(t=>/该有人核对/.test(t))) ||
-                   /最后决定留空|负责人待确认/.test(line)) {
+                   /最后决定留空|负责人待确认|谁负责.*(?:再定|确认)|负责人的名字.*空着|那一格.*留空/.test(line)) {
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
-          pledge(props,line,at.u);
+          pledge(props,/核对|听着差|差远/.test(line)?line:'负责人待确认',at.u);
         }
       }
     }

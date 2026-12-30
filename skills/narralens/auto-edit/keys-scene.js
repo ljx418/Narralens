@@ -313,11 +313,13 @@
     }
 
     // --------------------------------------------------------- SCENE A: 写作实验与秒表
-    function renderExperiment(text, u, a, b) {
+    function renderExperiment(text, u, a, b, research) {
       var has = function (re) { return re.test(text); };
-      var tag = '职业写作实验   /   2023   ·   MIT News';
+      // The study label and its result belong only to a neighbouring study line.
+      var tag = research ? '职业写作实验   /   2023   ·   MIT News' : '夜班计时   /   情境演绎';
+      var forward = forwardSaving(text);
 
-      if (has(/四成/)) {
+      if (has(/四成/) && research && forward) {
         // Editorial paper-tape peel comparison (replaces generic PowerPoint bar chart)
         paperBg(P.paper, true);
         drawHeader(tag, true);
@@ -352,13 +354,15 @@
           [x0 + keptW, 506],
         ], P.paper, { opacity: 0.85 });
 
-        // Always render '−40%' cleanly (even at u=0 for test_keys_scene.py contract)
+        // The figure fades in only once the peeled tape has reached its six-tenths mark,
+        // then holds for the whole remaining shot.
+        var callOp = ease(clamp((a - 0.9) / 0.1, 0, 1));
         var callX = x0 + fullW * 0.80;
         var liftY = 524 - 10 * a;
         rect(stage, callX - 132, liftY - 54, 264, 108, P.paper, {
-          rx: 10, stroke: P.terracotta, 'stroke-width': 4, opacity: 0.96,
+          rx: 10, stroke: P.terracotta, 'stroke-width': 4, opacity: (0.96 * callOp).toFixed(3),
         });
-        txt(stage, callX, liftY + 26, '−40%', P.terracotta, 76, 'middle');
+        txt(stage, callX, liftY + 26, '−40%', P.terracotta, 76, 'middle', { opacity: callOp.toFixed(3) });
 
         // Baseline caption
         txt(stage, 960, 742, '任务平均用时   ·   以对照组为基准', P.inkSoft, 34, 'middle');
@@ -431,7 +435,7 @@
         return;
       }
 
-      if (has(/职业写作|研究者|实验/) && !has(/先看.*秒表|只管一件/)) {
+      if (research && has(/职业写作|研究者|实验/) && !has(/先看.*秒表|只管一件|只管计/)) {
         // Beat A2: Overhead research drafting mat (visually distinct from giant stopwatch beat!)
         paperBg(P.paper, true);
         drawHeader(tag, true);
@@ -489,11 +493,11 @@
     // --------------------------------------------------------- SCENE B: 标题挑选 / 三稿九条
     function renderTitles(text, u, a, b) {
       var has = function (re) { return re.test(text); };
-      var critique = has(/失实|夸张|无聊/);
+      var critique = has(/失实|夸张|无聊|太闷/);
       var pick = has(/达标|花哨|后面会|拍板|惦记/);
-      var n = has(/九条|两版|数量/) ? 9 : (has(/生成一句|你猜/) ? 1 : 3);
+      var n = has(/九条|九个|两版|数量/) ? 9 : (has(/生成一句|你猜(?!不出|不到|不透)/) ? 1 : 3);
       // Follow the spoken order. Never invent a title or verdict for an unnamed draft.
-      var verdicts = text.match(/夸张|无聊|失实/g) || [];
+      var verdicts = text.match(/太闷|夸张|无聊|失实/g) || [];
       var step = Math.min(2, Math.floor(u * 3));
       var focus = verdicts.length === 3 ? step : -1;
 
@@ -819,7 +823,7 @@
       paperBg(P.night, false);
       drawHeader('编辑部夜话   /   情境演绎', false);
 
-      if (has(/省下的时间/)) {
+      if (has(/省下的时间|省下来的.{0,4}时间|推开门|外面还有光|走出那扇门/)) {
         // Warm dusk doorway echoing door-scene.js + keys swaying gently on handle
         rect(stage, 0, 748, WIDTH, 104, P.slate);
         line(stage, 0, 748, WIDTH, 748, P.nightDeep, 8);
@@ -903,7 +907,7 @@
       var has = function (re) { return re.test(text); };
 
       // Beat 5: 真正合上电脑，但「下一版？」仍悬在暗处
-      if (has(/关掉电脑|合上电脑|没有停下来|惦记.*下一版/)) {
+      if (has(/关掉电脑|合上电脑|电脑都关了|没有停下来|惦记.*下一版/)) {
         paperBg(P.night, false);
         drawHeader('编辑部夜话   /   情境演绎', false);
 
@@ -1145,6 +1149,22 @@
       txt(qCard, 0, 18, '终点 ？', P.terracotta, 48, 'middle');
     }
 
+    function forwardSaving(text) {
+      // Only a positive average saving may carry the figure.
+      if (!/四成/.test(text) || /没有|并非|不是|并不|未能|并未|增加|多花|多用|上涨|翻倍|[?？]/.test(text)) return false;
+      return /平均(?:省了四成时间|用时减少了四成)/.test(text);
+    }
+
+    function researchNear(index) {
+      // MIT labels and the study result stay inside the spoken study passage.
+      var from = Math.max(0, index - 2);
+      var to = Math.min(cleanLines.length - 1, index + 2);
+      for (var i = from; i <= to; i++) {
+        if (/职业写作|工作中常见的写作任务/.test(cleanLines[i])) return true;
+      }
+      return false;
+    }
+
     function seek(seconds) {
       var at = locate(seconds);
       var text = cleanLines[at.idx];
@@ -1161,14 +1181,22 @@
       svg.setAttribute('data-shot-index', String(at.idx));
       svg.setAttribute('data-time', at.t.toFixed(4));
 
-      if (cleanLines.some(function (v) { return /停下来的条件/.test(v); }) &&
-          has(/干完了|原稿|更好一点|达标|关掉电脑/)) {
+      var research = researchNear(at.idx);
+      var boundaryChapter = cleanLines.some(function (v) { return /停下来的条件/.test(v); }) &&
+        has(/干完了|原稿|更好一点|达标|关掉电脑/);
+      var boundarySpoken = has(/做到哪儿算完|算完|对着原稿|照着规则|一条条查|再改好一点|改好一点|什么程度才算好|才算好|电脑都关了|惦记.*下一版/);
+      // A study result needs a neighbouring study line; a lone desk or experiment word must not claim it.
+      var claim = has(/四成/) ? (research && forwardSaving(text)) : (has(/实验|职业写作/) && research);
+      var studyShot = !has(/我编/) && (claim || has(/秒表/) ||
+        (has(/桌上/) && !has(/标题|三稿|九条|九个|两版/)));
+      var typoShot = has(/错字|原句|改成.*至|只改/) || (has(/圈出/) && has(/字|拿不准|错/));
+      if (boundaryChapter || boundarySpoken) {
         renderBoundary(text, u);
-      } else if ((has(/四成|实验|秒表|职业写作/) || (has(/桌上/) && !has(/标题|三稿|九条|两版/))) && !has(/我编/)) {
-        renderExperiment(text, u, a, b);
-      } else if (has(/标题|三稿|九条|两版|成本很低|夸张|失实|无聊|达标|拍板|花哨|后面会|数量|你猜/) && !has(/全关/)) {
+      } else if (studyShot) {
+        renderExperiment(text, u, a, b, research);
+      } else if (has(/标题|三稿|九条|九个|两版|成本很低|夸张|失实|无聊|太闷|达标|拍板|花哨|后面会|数量|你猜(?!不出|不到|不透)/) && !has(/全关/)) {
         renderTitles(text, u, a, b);
-      } else if (has(/错字|圈出|原句|改成.*至|只改/)) {
+      } else if (typoShot) {
         renderTypo(text, u, a, b);
       } else if (has(/半小时|二十分钟|一小时|多久|问他|小说/) && !has(/同样/)) {
         renderDurationOrCommute(text, u, a, b, s);

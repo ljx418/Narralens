@@ -70,7 +70,7 @@ PLINTH = (0x12, 0x21, 0x1D)
 
 
 def _launch_cpu_browser(pw):
-    return pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"])
+    return pw.chromium.launch(headless=True, args=["--no-sandbox", "--mute-audio", "--disable-gpu", "--disable-dev-shm-usage"])
 
 
 def _load_scene_page(browser):
@@ -322,6 +322,109 @@ class DoorSceneTests(unittest.TestCase):
             _seek_html(page, i*4+1)
             self.assertEqual(page.locator('[data-layer="caption"]').text_content(), lines[i])
             self.assertEqual(page.locator('#stage script').count(), 0)
+
+    def test_n38_and_legacy_key_story_beats(self):
+        """Verify L01 envelope, L49 pending owner, L59 relief desk, L62 notebook, L70 blank door, L71 grand door light."""
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        # 1. L01 envelope + L49 pending owner + L59 relief vs L60 walkout + L70 blank slot + L71 door light (both new & old)
+        for lines in (
+            [
+                "想象一下，今晚最后一封邮件，你提前写完了。",
+                "你说，“表我可以做。谁负责，还得再定。”",
+                "那就接呀。多做一件，说不定还更轻松。",
+                "也有人想早点出门，吹吹傍晚的风。",
+                "要是那一格还空着，你能说一句“明天再做”吗？",
+                "那封邮件，早就发出去了。你呢，走出那扇门了吗？",
+            ],
+            [
+                "假如今晚，你提前写完了最后一封邮件。",
+                "你说，我可以做张表，负责人待确认。",
+                "那就接。多做一件事，也可能让人更轻松。",
+                "还有人愿意早点出门，赶上傍晚的风。",
+                "如果这一格留空，你能不能说，明天再做？",
+                "那封邮件，早就发出去了。你走出那扇门了吗？",
+            ],
+        ):
+            page.evaluate("""lines => {
+                window.scene = mountDoorScene(document.getElementById('stage'),
+                    lines, lines.map(() => 4), true);
+            }""", lines)
+            # L01: correspondence envelope + clock (zero text inside art)
+            l01_html = _seek_html(page, 1.8)
+            self.assertIn("M-338 -200L-5 46L328 -200Z", l01_html)
+            # L49: pledge card with 负责人 + 待确认
+            _seek_html(page, 4 + 3.2)
+            l49_art = page.locator('#stage [data-layer="props"]').text_content()
+            self.assertIn("负责人", l49_art)
+            self.assertIn("待确认", l49_art)
+            # L59 (relief desk) must visibly differ from L60 (walk out)
+            l59_html = _seek_html(page, 8 + 2.8)
+            l60_html = _seek_html(page, 12 + 2.8)
+            self.assertIn("M-20 2 L-5 17 L22 -14", l59_html)
+            self.assertNotEqual(l59_html, l60_html)
+            # L70: split blank-slot card ('负责人' + '留空') + evening door
+            _seek_html(page, 16 + 3.0)
+            l70_art = page.locator('#stage [data-layer="props"]').text_content()
+            self.assertIn("负责人", l70_art)
+            self.assertIn("留空", l70_art)
+            # L71: grand doorway + L01 wax envelope echo, animates open across u=0.1 -> u=0.8
+            l71_early = _seek_html(page, 20 + 0.4)
+            l71_late = _seek_html(page, 20 + 3.4)
+            self.assertIn("M-168 -98 L0 26 L168 -98 Z", l71_late)
+            self.assertNotEqual(l71_early, l71_late)
+
+        # 2. L62-L66 two-day notebook in BOTH n38edit wording and legacy wording
+        for nb_lines in (
+            [
+                "要不，试着花两天，简单记记自己的工作？",
+                "第一天，先写下今天打算做完哪几件事。",
+                "下班前，把任务单上临时加的活儿圈出来。",
+                "第二天，挑件差不多的活儿，先说好做到哪一步交接。",
+                "出门时看一眼表，再问问自己，“今天累吗？”",
+            ],
+            [
+                "试试看，给自己留两天极简的工作笔记。",
+                "第一天，记下你原本打算做完哪几件事。",
+                "下班前，圈出任务单上临时加进来的活。",
+                "第二天，挑件差不多的活，提前约定交接到哪一步。",
+                "出门的时候，看一眼表，也问问自己，今天累吗？",
+            ],
+        ):
+            page.evaluate("""lines => {
+                window.scene = mountDoorScene(document.getElementById('stage'),
+                    lines, lines.map(() => 4), true);
+            }""", nb_lines)
+            _seek_html(page, 2.5)
+            self.assertIn("第一天", page.locator('#stage [data-layer="props"]').text_content())
+            self.assertNotIn("原计划", page.locator('#stage [data-layer="props"]').text_content())
+            _seek_html(page, 8 + 2.8)
+            self.assertIn("临时加进来", page.locator('#stage [data-layer="props"]').text_content())
+            _seek_html(page, 16 + 3.0)
+            self.assertIn("感受？", page.locator('#stage [data-layer="props"]').text_content())
+
+        # 3. Editorial Ch11/Ch14/Ch15 revised lines (L49, L62, L67, L68)
+        ed_lines = [
+            "你说，“表我来做。可谁负责，得再确认一下。”",
+            "其实，出门前就有这么一刻。",
+            "那句“这事儿很快”刚说出口，先别急着接。",
+            "停一下。看看任务单上，写的是谁的名字。",
+            "如果这一格留空，你能不能说，明天再做？",
+            "那封邮件，早就发出去了。你走出那扇门了吗？",
+        ]
+        page.evaluate("""lines => {
+            window.scene = mountDoorScene(document.getElementById('stage'),
+                lines, lines.map(() => 4), true);
+        }""", ed_lines)
+        _seek_html(page, 3.2)
+        self.assertIn("待确认", page.locator('#stage [data-layer="props"]').text_content())
+        # L67: thresholdPause (no giant extended arm sleeve)
+        l67_html = _seek_html(page, 4 + 2.5)
+        self.assertNotIn("M-153 -2350", l67_html)
+        # L68: pauseBeforeAccept desk pause (distinct from empty doorway, has pause badge + grid sheet)
+        l68_html = _seek_html(page, 8 + 2.8)
+        self.assertIn("translate(900 226)", l68_html)
+        self.assertNotEqual(l67_html, l68_html)
 
 
 if __name__ == "__main__":

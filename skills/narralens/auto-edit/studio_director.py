@@ -656,10 +656,12 @@ def propose(p,d,x):
             return dict(message='请按「追加R13为下一章」的格式填写已有轮次。没有调用模型或修改分镜。')
         adoption=re.fullmatch(r'采用R([1-9][0-9]{0,5})为分镜',text)
         if adoption:return draft_from_turn(p,d,x,int(adoption[1]))
-        if re.match(r'第[一二三四五六七八九0-9]+[镜节句]改[为成]',text):
+        silent_edit=text.startswith('静默改稿\n')
+        edits=x['text'].strip().partition('\n')[2] if silent_edit else text
+        if silent_edit or re.match(r'第[一二三四五六七八九0-9]+[镜节句]改[为成]',edits):
             # A pasted list is one proposal. Reject ambiguous or incomplete rows before synthesis.
-            lines=text.splitlines()
-            fc.require(len(lines)<=MAX_IDEA_SHOTS,'long draft')
+            lines=edits.splitlines()
+            fc.require(0<len(lines)<=MAX_IDEA_SHOTS,'long draft')
             plan=copy.deepcopy(work['plan'])
             changed={}
             for raw in lines:
@@ -674,6 +676,20 @@ def propose(p,d,x):
                 if plan[i]['label']==label:continue
                 plan[i]['label']=label
                 if plan[i].get('speech'):speech.append(plan[i])
+            if not any(work['plan'][i]['label']!=label for i,label in changed.items()):
+                # Work and the candidate plan are separate copies.
+                return dict(message='分镜未改变')
+            if silent_edit:
+                # A continuous narration may span adjacent cuts. Never mix voices
+                # or synthesize replacements implicitly during a script review.
+                for row in plan:
+                    for key in ('speech','spoken','voiceFrames'):
+                        row.pop(key,None)
+                    row.update(foley=False,mute=True)
+                save_plan(work,plan)
+                message='静默改稿，整片暂移除旁白与拟音，保留原镜长。确认后可撤销恢复。'
+                work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
+                return stage(p,d,work,dict(x,preview=True),dict(message=message))
             if speech:
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
@@ -1038,10 +1054,16 @@ def chapter_frames(imgs,title,plan):
 def check_scene_sources(doc):
     """Do not silently attach the writing experiment to unrelated estimates."""
     sources=doc.get('brief','').splitlines()
-    for row in doc.get('plan',[]):
-        if row.get('scene')!='keys':continue
+    shots=[r for r in doc.get('plan',[]) if r.get('scene')=='keys']
+    marker=r'职业写作|工作中常见的写作任务'
+    studies={r.get('chapter',1) for r in shots if re.search(marker,r['label'])}
+    for row in shots:
         label=row['label']
-        if not re.search('四成|实验|秒表|职业写作|桌上',label) or '我编' in label:continue
+        claim=bool(re.search('四成|40[%％]',label) and (row.get('chapter',1) in studies or
+                   re.search('时间|用时|增加|多花|平均|减少|省了',label)))
+        if not claim and (row.get('chapter',1) not in studies or
+                          not re.search(marker+'|实验|秒表|桌上',label)):
+            continue
         refs=row.get('references',[])
         digests=row.get('sources',[])
         cited=False
@@ -1054,7 +1076,9 @@ def check_scene_sources(doc):
                 and 'https://news.mit.edu/2023/study-finds-chatgpt-boosts-worker-productivity-writing-0714' in re.split(r'[。；，：\s]+',line)
                 and '职业写作' in line and ('四成' in line or '40%' in line)):
                 cited=True
-        fc.require(cited and ('四成' not in label or '平均省了四成时间' in label),'writing evidence')
+        fc.require(cited and (not claim or (
+            re.search(r'平均(?:省了四成时间|用时减少了四成)',label) and
+            not re.search(r'没有|并非|不是|并不|未能|并未|增加|多花|多用|上涨|翻倍|[?？]',label))),'writing evidence')
 
 
 def export(p,d,x):

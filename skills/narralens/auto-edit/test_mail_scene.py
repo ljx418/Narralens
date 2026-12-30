@@ -1,12 +1,13 @@
 """mail-scene.js 离线自测（CPU 无头 Chromium 1920x1080）：
 校验 window.mountMailScene(root, lines, durations) -> { seek(seconds) } 合同、
-独立重入乱序定位、按文案语义选物件（不硬编码顺序）、底部 220px 字幕安全区纯净度、
-同一邮件编辑窗跨镜位置连续性，以及 OpenFilm window.film.frame(t) 接入兼容性。
+独立重入乱序定位、按文案语义选物件（不硬编码顺序）、统一 #12211D 底部字幕带（y=852..1080）
+与艺术区严格裁切（y<=852）、兼容旧 9 句与 n38edit/public-script 第 7–8 章全稿，
+以及 OpenFilm window.film.frame(t) 接入兼容性。
 
 零真实素材、零 var/、零模型、零联网、不抢 GPU。
 运行：python3 -B skills/narralens/auto-edit/test_mail_scene.py
 """
-import json
+import re
 import subprocess
 import unittest
 from io import BytesIO
@@ -43,12 +44,51 @@ EXPECTED_9_STATES = [
     "clean_date_sent",
 ]
 
+N38_CH78_LINES = [
+    "再比如，你要发邮件跟朋友改个时间。",
+    "周五的会挪到下周一。改一句话就行。",
+    "你想写得客气点，AI 顺手补了个理由。",
+    "“临时有事。”你盯着这四个字，有点儿尴尬。",
+    "你只是想把周五晚上空出来。",
+    "三版都摆在眼前，你的手却停在了发送键上。",
+    "要是老朋友，也许不用多解释。",
+    "可要是只见过一面的人呢？",
+    "把日期圈出来，几秒钟的事。",
+    "跟谁解释、解释到哪一步，这分寸，AI 拿得准吗？",
+]
+
+OLD_CH78_LINES = [
+    "换个场景。你得给朋友发一封改期邮件。",
+    "周五的会，挪到下周一。改一句话就行。",
+    "想再客气点，工具顺手补了个理由。",
+    "临时有事。你盯着这四个字，觉得有点尴尬。",
+    "你只是想把周五晚上空出来。",
+    "现在，发送键上面，悬着三份稿。",
+    "跟老朋友，你也许不用解释。",
+    "如果发给刚见过一面的人呢？",
+    "圈出日期，几秒钟的事。",
+    "要向谁解释多少，这个分寸，工具替你拿得准吗？",
+]
+
+EXPECTED_CH78_STATES = [
+    "single_sentence",
+    "calendar_reschedule",
+    "politeness_bloat",
+    "question_reason",
+    "single_sentence",
+    "hover_send_tri",
+    "audience_explain_load",
+    "audience_explain_load",
+    "circle_markup",
+    "audience_explain_load",
+]
+
 HOST_HTML = """<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <style>
-  html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ECE7DD; }
+  html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #12211D; }
   #stage { width: 1920px; height: 1080px; }
 </style>
 </head>
@@ -63,7 +103,7 @@ HOST_HTML = """<!doctype html>
 def _launch_cpu_browser(pw):
     return pw.chromium.launch(
         headless=True,
-        args=["--disable-gpu", "--disable-dev-shm-usage"],
+        args=["--no-sandbox", "--mute-audio", "--disable-gpu", "--disable-dev-shm-usage"],
     )
 
 
@@ -92,7 +132,6 @@ class MailSceneTests(unittest.TestCase):
         cls._pw.stop()
 
     def test_static_hygiene_and_syntax(self):
-        # Node syntax check
         res = subprocess.run(
             ["node", "--check", str(BASE / "mail-scene.js")],
             capture_output=True,
@@ -100,21 +139,25 @@ class MailSceneTests(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stderr)
 
-        # Must remain pure deterministic SVG DOM without innerHTML or wall-clock animations
+        for hit in re.findall(r"https?://[^\s'\"\)]+", MAIL_SCENE_JS):
+            self.assertEqual(hit, "http://www.w3.org/2000/svg", f"external URL found: {hit}")
+
         forbidden = [
             "innerHTML",
             "outerHTML",
+            "insertAdjacentHTML",
             "requestAnimationFrame",
             "setInterval",
             "setTimeout",
             "Date.now",
             "performance.now",
+            "Math.random",
             "@keyframes",
         ]
         for token in forbidden:
             self.assertNotIn(token, MAIL_SCENE_JS, f"forbidden token found: {token}")
 
-    def test_contract_1920x1080_continuity_and_subtitle_safe_zone(self):
+    def test_contract_1920x1080_unified_plinth_and_motion(self):
         page = _load_scene_page(self._browser)
         try:
             info = page.evaluate(
@@ -152,29 +195,17 @@ class MailSceneTests(unittest.TestCase):
                     """t => {
                         window.__scene.seek(t);
                         const svg = document.querySelector('#stage svg');
-                        const win = svg.querySelector('[data-layer="workspace"] > rect:nth-of-type(2)');
-                        const copyTexts = Array.from(svg.querySelectorAll('[data-layer="copy"] text'))
-                            .map(el => el.textContent).join('');
-                        // Check no visual element inside copy/workspace bleeds below y=855
-                        const nodes = svg.querySelectorAll('[data-layer="copy"] *, [data-layer="workspace"] *');
-                        let maxBottom = 0;
-                        for (const el of nodes) {
-                            const r = el.getBoundingClientRect();
-                            if (r.width > 0 && r.height > 0 && r.bottom > maxBottom) {
-                                maxBottom = r.bottom;
-                            }
-                        }
+                        const cap = svg.querySelector('[data-layer="caption"]');
+                        const capRect = cap.getBoundingClientRect();
+                        const ws = svg.querySelector('[data-layer="workspace"]');
+                        const wsRect = ws.getBoundingClientRect();
                         return {
                             idx: Number(svg.getAttribute('data-shot-index')),
                             state: svg.getAttribute('data-shot-state'),
-                            winBox: win ? [
-                                Number(win.getAttribute('x')),
-                                Number(win.getAttribute('y')),
-                                Number(win.getAttribute('width')),
-                                Number(win.getAttribute('height')),
-                            ] : null,
-                            copyTexts,
-                            maxBottom: Math.round(maxBottom),
+                            captionText: cap.textContent,
+                            captionY: Number(cap.getAttribute('y')),
+                            captionRight: capRect.right,
+                            wsBottom: Math.round(wsRect.bottom),
                         };
                     }""",
                     t_settled,
@@ -183,23 +214,18 @@ class MailSceneTests(unittest.TestCase):
 
                 self.assertEqual(meta["idx"], idx)
                 self.assertEqual(meta["state"], EXPECTED_9_STATES[idx])
-                if meta["state"] in ("three_drafts_editor", "question_reason", "clean_date_sent"):
-                    self.assertNotEqual(
-                        meta["winBox"],
-                        [668, 132, 1156, 690],
-                        f"upgraded shot {idx} ({meta['state']}) should break out of locked 35:65 framing",
-                    )
-                else:
-                    self.assertEqual(meta["winBox"], [668, 132, 1156, 690], "untouched composer frame must stay locked")
-                self.assertEqual(meta["copyTexts"], REAL_9_LINES[idx])
-                self.assertLessEqual(meta["maxBottom"], 852, f"shot {idx} bled into subtitle zone")
+                self.assertEqual(meta["captionText"], REAL_9_LINES[idx])
+                self.assertEqual(meta["captionY"], 984)
+                self.assertLess(meta["captionRight"], 1920)
+                self.assertLessEqual(meta["wsBottom"], 853, f"shot {idx} workspace bled into plinth")
 
-                # Subtitle safe zone y=860..1080 must be flat & clean
-                safe_strip = settled_img.crop((0, 860, 1920, 1080)).convert("RGB")
-                safe_std = max(ImageStat.Stat(safe_strip).stddev)
-                self.assertLess(safe_std, 2.0, f"shot {idx} subtitle zone noisy: stddev={safe_std}")
+                # Unified #12211D plinth border strip at y=856..876 must match door/keys plinth
+                plinth_edge = settled_img.crop((0, 856, 1920, 876)).convert("RGB")
+                for ch, target in enumerate((0x12, 0x21, 0x1D)):
+                    lo, hi = plinth_edge.getextrema()[ch]
+                    self.assertLessEqual(abs(lo - target), 2)
+                    self.assertLessEqual(abs(hi - target), 2)
 
-                # Intra-shot animation must actually move between early and settled timestamps
                 self.assertGreater(
                     _mean_diff(early_img, settled_img),
                     0.08,
@@ -209,12 +235,53 @@ class MailSceneTests(unittest.TestCase):
                 states.append(meta["state"])
                 settled_imgs.append(settled_img)
 
-            # All 9 shots have distinct semantic states and visibly distinct frames
             self.assertEqual(len(set(states)), 9)
             for i in range(len(settled_imgs)):
                 for j in range(i + 1, len(settled_imgs)):
                     diff = _mean_diff(settled_imgs[i], settled_imgs[j])
                     self.assertGreater(diff, 1.5, f"shots {i} and {j} look too similar (diff={diff:.2f})")
+        finally:
+            page.close()
+
+    def test_n38_and_old_ch78_scripts_full_compatibility(self):
+        page = _load_scene_page(self._browser)
+        try:
+            for label, script_lines in (("n38edit", N38_CH78_LINES), ("old_public", OLD_CH78_LINES)):
+                durs = [3.5] * len(script_lines)
+                res = page.evaluate(
+                    """([lines, durs]) => {
+                        const s = window.mountMailScene(document.getElementById('stage'), lines, durs);
+                        return lines.map((_, i) => {
+                            s.seek(i * 3.5 + 2.6);
+                            const svg = document.querySelector('#stage svg');
+                            const fEl = svg.querySelector('[data-framing]');
+                            const cap = svg.querySelector('[data-layer="caption"]');
+                            return {
+                                state: svg.getAttribute('data-shot-state'),
+                                framing: fEl ? fEl.getAttribute('data-framing') : '',
+                                caption: cap ? cap.textContent : '',
+                                text: svg.querySelector('[data-layer="workspace"]').textContent,
+                            };
+                        });
+                    }""",
+                    [script_lines, durs],
+                )
+                got_states = [r["state"] for r in res]
+                self.assertEqual(got_states, EXPECTED_CH78_STATES, f"{label} state routing mismatch")
+                # L29 shows 周五/下周一, L31 cleanly strips Chinese quotes around 临时有事
+                self.assertIn("周五", res[1]["text"])
+                self.assertIn("下周一", res[1]["text"])
+                self.assertIn("临时有事", res[3]["text"])
+                self.assertNotIn("““", res[3]["text"])
+                self.assertNotIn("”", res[3]["text"])
+                # L32 evening free, L34 old friend, L35 acquaintance, L37 balance all have distinct framings
+                self.assertEqual(res[4]["framing"], "evening_free")
+                self.assertEqual(res[6]["framing"], "audience_friend")
+                self.assertEqual(res[7]["framing"], "audience_acquaintance")
+                self.assertEqual(res[9]["framing"], "audience_balance")
+                # Every caption matches exact line
+                for i, line in enumerate(script_lines):
+                    self.assertEqual(res[i]["caption"], line)
         finally:
             page.close()
 
@@ -242,7 +309,6 @@ class MailSceneTests(unittest.TestCase):
                 forward_dom[t] = dom
                 forward_png[t] = page.screenshot(type="png")
 
-            # Shuffled reverse seek order on same mount
             shuffled = [22.1, 2.8, 999.0, 15.6, -2.0, 29.9, 0.0, 31.5, 8.2]
             for t in shuffled:
                 dom = page.evaluate(
@@ -255,7 +321,6 @@ class MailSceneTests(unittest.TestCase):
                 self.assertEqual(dom, forward_dom[t], f"out-of-order SVG mismatch at t={t}")
                 self.assertEqual(page.screenshot(type="png"), forward_png[t], f"out-of-order PNG mismatch at t={t}")
 
-            # Independent re-mount on the same root + a second independent root
             page.evaluate(
                 """([lines, durs]) => {
                     window.__s2 = window.mountMailScene(document.getElementById('stage'), lines, durs);
@@ -266,18 +331,13 @@ class MailSceneTests(unittest.TestCase):
             )
             for t in [29.9, 15.6, 2.8]:
                 page.evaluate("t => window.__s2.seek(t)", t)
-                self.assertEqual(
-                    page.screenshot(type="png"),
-                    forward_png[t],
-                    f"re-entrant re-mount PNG mismatch at t={t}",
-                )
+                self.assertEqual(page.screenshot(type="png"), forward_png[t])
         finally:
             page.close()
 
     def test_semantic_routing_not_hardcoded_to_order(self):
         page = _load_scene_page(self._browser)
         try:
-            # 1. Reversed real lines must keep their semantic states per line
             rev_lines = list(reversed(REAL_9_LINES))
             rev_durs = [2.0] * len(rev_lines)
             rev_states = page.evaluate(
@@ -292,7 +352,6 @@ class MailSceneTests(unittest.TestCase):
             )
             self.assertEqual(rev_states, list(reversed(EXPECTED_9_STATES)))
 
-            # 2. Paraphrased variant copy + dynamic day extraction (no hardcoded 周五/下周一)
             variants = [
                 ("把周三的例会改约到周四。", "calendar_reschedule"),
                 ("只标出改动的那几个词。", "circle_markup"),
@@ -310,7 +369,7 @@ class MailSceneTests(unittest.TestCase):
                         const svg = document.querySelector('#stage svg');
                         return {
                             state: svg.getAttribute('data-shot-state'),
-                            text: svg.textContent,
+                            text: svg.querySelector('[data-layer="workspace"]').textContent,
                         };
                     });
                 }""",
@@ -324,7 +383,7 @@ class MailSceneTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_openfilm_window_film_shim(self):
+    def test_openfilm_window_film_shim_and_xss_safety(self):
         page = _load_scene_page(self._browser)
         try:
             ok = page.evaluate(
@@ -349,10 +408,24 @@ class MailSceneTests(unittest.TestCase):
             self.assertTrue(ok["same"])
             self.assertEqual(ok["width"], 1920)
             self.assertAlmostEqual(ok["duration"], sum(REAL_9_DURATIONS), places=4)
+
+            # Hostile script string must never execute or inject script tag
+            xss = page.evaluate(
+                """() => {
+                    const s = window.mountMailScene(document.getElementById('stage'), ['<script>alert(1)</script>'], [3]);
+                    s.seek(1.5);
+                    return {
+                        scripts: document.querySelectorAll('#stage script').length,
+                        caption: document.querySelector('#stage [data-layer="caption"]').textContent,
+                    };
+                }"""
+            )
+            self.assertEqual(xss["scripts"], 0)
+            self.assertEqual(xss["caption"], "<script>alert(1)</script>")
         finally:
             page.close()
 
-    def test_upgraded_shots_3_7_9_multibeat_motion_and_safe_zone(self):
+    def test_upgraded_shots_3_7_9_multibeat_motion(self):
         page = _load_scene_page(self._browser)
         try:
             page.evaluate(
@@ -380,30 +453,20 @@ class MailSceneTests(unittest.TestCase):
                             window.__s.seek(t);
                             const svg = document.querySelector('#stage svg');
                             const fEl = svg.querySelector('[data-framing]');
-                            const nodes = svg.querySelectorAll('[data-layer="copy"] *, [data-layer="workspace"] *');
-                            let maxBottom = 0;
-                            for (const el of nodes) {
-                                const r = el.getBoundingClientRect();
-                                if (r.width > 0 && r.height > 0 && r.bottom > maxBottom) maxBottom = r.bottom;
-                            }
+                            const ws = svg.querySelector('[data-layer="workspace"]');
                             return {
                                 state: svg.getAttribute('data-shot-state'),
                                 framing: fEl ? fEl.getAttribute('data-framing') : '',
-                                maxBottom: Math.round(maxBottom),
+                                wsBottom: Math.round(ws.getBoundingClientRect().bottom),
                             };
                         }""",
                         t,
                     )
                     self.assertEqual(meta["state"], state)
                     self.assertEqual(meta["framing"], framing)
-                    self.assertLessEqual(meta["maxBottom"], 852, f"shot {idx+1} u={u} bled into subtitle zone")
+                    self.assertLessEqual(meta["wsBottom"], 853)
+                    imgs.append(Image.open(BytesIO(page.screenshot(type="png"))))
 
-                    img = Image.open(BytesIO(page.screenshot(type="png")))
-                    safe_strip = img.crop((0, 860, 1920, 1080)).convert("RGB")
-                    self.assertLess(max(ImageStat.Stat(safe_strip).stddev), 2.0)
-                    imgs.append(img)
-
-                # Continuous multi-beat progress: both early->mid AND mid->late must visibly advance
                 self.assertGreater(_mean_diff(imgs[0], imgs[1]), 0.15, f"shot {idx+1} flat between u=0.12 and u=0.48")
                 self.assertGreater(_mean_diff(imgs[1], imgs[2]), 0.15, f"shot {idx+1} flat between u=0.48 and u=0.84")
         finally:

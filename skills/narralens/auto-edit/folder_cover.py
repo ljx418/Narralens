@@ -104,19 +104,31 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
     if kicker=='door':
         cut=title.find('为什么')
         if cut<=0:cut=(len(title)+1)//2
-        size=min(166,970//max(cut,len(title)-cut))
+        if '时代' in title[:cut]:
+            cut=title.index('时代')+2
+        eyebrow='省下来的时间，归谁？' if '累' in title and 'AI' in title.upper() else ''
+        size=min(187,965//max(cut,len(title)-cut))
         svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" font-family="WenQuanYi Zen Hei">
 <rect width="1920" height="1080" fill="#113d39"/>
 <path d="M1090 870H1740L1920 1080H494Z" fill="#ffce77"/>
 <path d="M1090 870V88H1740V870Z" fill="#ffe6a5"/>
-<path d="M1260 711L1660 518L1740 540V870H1090Z" fill="#f8ad5c"/>
+<circle cx="1580" cy="440" r="95" fill="#fff7dd"/>
+<path d="M1200 678H1480V603H1570V679H1640V562H1740V870H1200Z" fill="#f1ad61"/>
+<path d="M1280 732H1550V800H1650V712H1740V870H1280Z" fill="#b05c39"/>
 <path d="M1090 870V88L1430 194V800Z" fill="#28645a"/>
+<path d="M1130 165L1380 239V750L1130 799Z" fill="#1e534c"/>
 <circle cx="1374" cy="511" r="38" fill="#113d39"/>
 <path d="M1374 511H1260" stroke="#ffcc75" stroke-width="22" stroke-linecap="round"/>
-<path d="M1391 870L1462 831L1515 752Q1554 790 1612 786L1671 854Q1654 900 1391 907Z" fill="#e04a34"/>
-<path d="M1391 907Q1654 900 1671 854" stroke="#fff5d9" stroke-width="32" fill="none"/>
-<path d="M1487 816C1379 694 1555 733 1487 816C1598 744 1575 878 1487 816L1420 880Q1385 939 1199 939T795 982" fill="none" stroke="#922f25" stroke-width="12"/>
-<text x="125" y="218" font-size="48" fill="#ffce77">省下来的时间，归谁？</text>
+<g transform="translate(1050 770) rotate(-11)">
+<rect x="-9" y="18" width="420" height="244" fill="#3f261a" opacity=".36"/>
+<rect width="420" height="244" fill="#ebd1a1"/>
+<path d="M0 244L210 82L420 244Z" fill="#f5e7c8"/>
+<path d="M0 0L210 169L420 0Z" fill="#9e784b" opacity=".45"/>
+<path d="M0 0L210 149L420 0Z" fill="#fff2d1"/>
+<circle cx="210" cy="148" r="45" fill="#b73525"/><circle cx="210" cy="143" r="38" fill="#da5434"/>
+<path d="M210 116V143L232 151" fill="none" stroke="#ffce83" stroke-width="7" stroke-linecap="round"/>
+</g>
+<text x="111" y="206" font-size="60" fill="#ffce77">{eyebrow}</text>
 <text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
 <text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
 </svg>'''
