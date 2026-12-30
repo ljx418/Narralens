@@ -100,11 +100,19 @@
     var len = Math.sqrt(dx * dx + dy * dy);
     var ang = Math.atan2(dy, dx) * 180 / Math.PI - 90;
     var a = group(g, 'translate(' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ') rotate(' + ang.toFixed(2) + ')');
-    path(a, 'M' + (-w / 2) + ' 0L' + (w / 2) + ' 0L' + (w / 2) + ' ' + len.toFixed(2) + 'L' + (-w / 2) + ' ' + len.toFixed(2) + 'Z', fill);
-    if(g.getAttribute('data-extend')==='true'){
-      rect(a,-w/2,-1040,w,1042,fill);
+    if (g.getAttribute('data-extend') === 'true') {
+      // Anchor the fingers on the actual point of contact. The sleeve leaves frame.
+      var wrist = group(a,'translate(0 '+len+') scale('+(w/40)+')');
+      cut(wrist,'M-153 -2350H152L66 -103H-66Z',fill);
+      path(wrist,'M-80 -453L-28 -128L-67 -104Z',PALETTE.clothDeep);
+      rect(wrist,-69,-145,138,48,PALETTE.clothDeep);
+      circle(wrist,43,-120,7,PALETTE.sunLight);
+      cut(wrist,'M-43 -98H41L45 -45Q55 -2 33 7L-13 9Q-37 5 -42 -22L-62 -53Q-68 -74 -49 -65L-36 -53Z',PALETTE.skin);
+      for(var k=0;k<3;k++) stroke(wrist,-15+16*k,-12,-14+16*k,5,'#b47958',3);
+    } else {
+      rect(a,-w/2,0,w,len,fill);
+      circle(a,0,len,w*.62,PALETTE.skin);
     }
-    circle(a, 0, len, w * 0.62, PALETTE.skin);
     return a;
   }
 
@@ -151,6 +159,29 @@
     }
   }
 
+  // A single piece of correspondence becomes an inbox as the free slot disappears.
+  function correspondence(g,u,incoming) {
+    var c=PALETTE, t=ease((u-.23)*1.45);
+    var clock=group(g,'translate(535 416) rotate(-9)');
+    circle(clock,10,14,252,c.shadow);
+    circle(clock,0,0,252,c.ink);
+    circle(clock,0,0,230,c.paper);
+    for(var n=0;n<12;n++)rect(group(clock,'rotate('+n*30+')'),-5,-213,10,28,c.ink);
+    stroke(clock,0,0,-126,-31,c.ink,21);
+    stroke(group(clock,'rotate('+(incoming?120*t:-60+60*t)+')'),0,0,0,-169,c.lace,14);
+    circle(clock,0,0,16,c.ink);
+    for(var i=0;i<(incoming?3:1);i++){
+      var move=incoming?ease((u-.14*i)*1.6):1-t;
+      var x=1240+1100*(1-move)+52*i;
+      var env=group(g,'translate('+x+' '+(390+i*76-82*Math.sin(move*Math.PI))+') rotate('+(-12+7*i)+')');
+      rect(env,-319,-180,666,394,c.shadow);
+      rect(env,-338,-200,666,394,c.paper);
+      path(env,'M-338 194L-7 -48L328 194Z',c.paperShade);
+      cut(env,'M-338 -200L-5 46L328 -200Z',c.sunLight);
+      circle(env,-5,25,37,c.lace);
+    }
+  }
+
   function floorBand(g, y) {
     rect(g, 0, y, WIDTH, ART_BOTTOM - y, PALETTE.floor);
     rect(g, 0, y - 24, WIDTH, 24, PALETTE.wallDeep);
@@ -169,6 +200,11 @@
     rect(g, x - 24, y - 24, w + 48, h + 24, PALETTE.frame);
     rect(g, x - 10, y - 10, w + 20, h + 10, PALETTE.frameDeep);
     rect(g, x, y, w, h, PALETTE.sunLight);
+    circle(g,x+w*.85,y+h*.29,w*.12,PALETTE.paper);
+    for(var n=0;n<7;n++){
+      var height=h*(.22+.18*Math.cos(n*3.6));
+      rect(g,x+w*(.44+n*.08),y+h-height,w*.08,height,'#bf6b44');
+    }
     var leaf = w * (1 - 0.56 * o);
     cut(g, boxPath(x, y, leaf, h), PALETTE.door);
     rect(g, x + 26, y + 40, Math.max(0, leaf - 52), h * 0.36, PALETTE.doorDeep, { opacity: 0.42 });
@@ -298,6 +334,11 @@
     rect(ph, -78 + 5, -48 + 7, 156, 96, PALETTE.shadow);
     rect(ph, -78, -48, 156, 96, PALETTE.ink);
     rect(ph, -66, -38, 132, 76, u > 0.05 ? PALETTE.sunLight : PALETTE.wallDeep, { opacity: 0.35 + 0.65 * u });
+    if(u>.12) {
+      rect(ph,-42,-25,84,50,PALETTE.paper);
+      path(ph,'M-42 -24L0 4L42 -24','none',{stroke:PALETTE.frame,'stroke-width':5});
+      circle(ph,46,-29,16,PALETTE.lace);
+    }
     return ph;
   }
 
@@ -316,7 +357,7 @@
       backdrop(st, 'door', false);
       floorBand(st, 700);
       doorway(g, 1200, 130, 400, 548, 0.10 + 0.04 * u);
-      var reach = ease(u);
+      var reach = ease(.68 + u * 1.4);
       shoe(g, 580, 700, 0.66, u);
       shoe(g, 720, 700, 0.66, clamp(u * 1.2 - 0.2, 0, 1));
       var p = person(g, 430, 706, 0.9, { crouch: true, lean: 34 + 8 * reach, headDy: 18 });
@@ -329,7 +370,7 @@
     phone_lit: function (st, g, u) {
       backdrop(st, 'desk', false);
       deskBand(st, 612);
-      mug(g, 520, 612, 1.0);
+      mug(g, 1440, 612, 1.32);
       phone(g, 1120, 566, 1.15, ease(u * 1.4));
       var hand = ease(u);
       limb(g, 300, 470, 620 + 380 * hand, 520 + 40 * hand, 38, PALETTE.cloth);
@@ -349,9 +390,9 @@
     hand_on_handle: function (st, g, u) {
       backdrop(st, 'door', false);
       floorBand(st, 792);
-      var reach = ease(u);
-      var hx = doorway(g, 520, 60, 880, 700, 0.06 + 0.16 * reach);
-      limb(g, 180, 800, 700 + (hx - 40 - 700) * reach, 640 + (420 - 640) * reach, 46, PALETTE.cloth);
+      var reach = ease(.68 + u * 1.4);
+      var hx = doorway(g, 520, 60, 880, 700, 0.06 + 0.31 * ease((u-.28)*1.6));
+      limb(g, 180, 800, 700 + (hx - 700) * reach, 640 - 230 * reach, 46, PALETTE.cloth);
       poly(g, [[540, 792], [540 + 300 * (0.2 + 0.5 * reach), 792], [520, ART_BOTTOM], [480, ART_BOTTOM]], PALETTE.sun, { opacity: 0.22 });
     },
     // 门口全景：推门出去散步，人影走进光里
@@ -591,6 +632,11 @@
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           laceCloseup(props,/又散/.test(line)?1-at.u:at.u);
+        }
+        if (/提前写完.*邮件|省下.*知道|十分钟.*活|下一份活.*十分钟/.test(line)) {
+          while(props.firstChild) props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          correspondence(props,at.u,!/邮件/.test(line));
         }
         copy.textContent=line;
         copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(line).length)))));

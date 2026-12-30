@@ -68,7 +68,9 @@ class Keys(unittest.TestCase):
                 }""",[lines,t])
             lines=['假设以前，改一篇得半小时','现在只要二十分钟，却一口气来了三篇','忙了多久？','整整一小时。可他回家坐过了站']
             self.assertNotIn('60 分钟',sample(lines,9))
-            self.assertIn('合计 60 分钟',sample(lines,11))
+            self.assertNotIn('60 分钟',sample(lines,11))
+            self.assertIn('共 60 分钟',sample(lines,14))
+            self.assertIn('合计 60 分钟',sample(lines[:3],11))
             self.assertEqual(sample(lines,11).count('20 分钟'),3)
             self.assertNotIn('60 分钟',sample(['忙了多久？'],3))
             self.assertNotIn('60 分钟',sample(['整整一小时。可他回家坐过了站'],3))
