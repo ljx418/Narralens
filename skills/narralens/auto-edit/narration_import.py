@@ -99,11 +99,19 @@ def _read(path):
     return data
 
 
-def _slice(folder, source):
+def _slice(folder, source, decoded=None):
     """Re-derive the authorized slice from the source file."""
     data = _read(_source(folder, source['file']))
     require(hashlib.sha256(data).hexdigest() == source['sha256'], 'source changed')
-    pcm = decode(data)
+    # A single operation may verify successive lines from the same take.
+    # Re-read and hash every file, retaining only one verified decode.
+    if decoded is not None and source['sha256'] in decoded:
+        pcm = decoded[source['sha256']]
+    else:
+        pcm = decode(data)
+        if decoded is not None:
+            decoded.clear()
+            decoded[source['sha256']] = pcm
     total = len(pcm) // 2
     start, end = _number(source['start'], 'range'), _number(source['end'], 'range')
     require(0 <= start < end, 'range')
@@ -239,6 +247,7 @@ def bind(root, plan, receipt):
         new.pop('speech', None)
         new.pop('spoken', None)
         new.pop('continuousVoice', None)
+        new.pop('paperAccent', None)
         new.update(voiceFrames=need, foley=False, end=max(row['end'], row['start'] + need / 30),
                    narrationImport=dict(digest=digest, text=text, source=dict(source),
                                         authorization=authorization, scope=scope,
@@ -252,7 +261,7 @@ def bind(root, plan, receipt):
     return rows
 
 
-def verify(root, row):
+def verify(root, row, *, _decoded=None):
     """Return the verified PCM bytes of one bound row, or raise ValueError."""
     require(isinstance(row, dict) and isinstance(row.get('narrationImport'), dict), 'narration')
     binding = row['narrationImport']
@@ -277,7 +286,7 @@ def verify(root, row):
     record = _load(note)
     require(record.get('revoked') is False, 'revoked')
     require(record == _record(digest, text, source, authorization, scope, size), 'authorization changed')
-    raw = _slice(folder, source)
+    raw = _slice(folder, source, _decoded)
     require(len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, 'cache changed')
     cache = _regular(folder / (digest + '.pcm'), 'cache')
     require(cache.stat().st_size == size, 'cache replaced')

@@ -320,52 +320,58 @@
       var forward = forwardSaving(text);
 
       if (has(/四成/) && research && forward) {
-        // Editorial paper-tape peel comparison (replaces generic PowerPoint bar chart)
+        // Editorial paper-tape peel comparison optimized for small-screen readability (all labels >= 56px)
         paperBg(P.paper, true);
-        drawHeader(tag, true);
-        // Subtle drafting scale ticks
-        var x0 = 430;
-        var fullW = 1120;
+        // High-legibility study source header (>= 56px) scoped strictly to this chart shot
+        txt(header, 140, 102, tag, P.ink, 56, 'start');
+        rect(header, 140, 122, 128, 6, P.terracotta, { rx: 3 });
+        line(header, 140, 148, 1780, 148, P.ink, 2, { opacity: 0.22 });
+
+        var x0 = 140;
+        var fullW = 1640;
         for (var t = 0; t <= 5; t++) {
           var tx = x0 + fullW * (t / 5);
-          line(stage, tx, 232, tx, 668, P.paperLine, 2, { 'stroke-dasharray': '6 8', opacity: 0.7 });
+          line(stage, tx, 184, tx, 672, P.paperLine, 2.5, { 'stroke-dasharray': '8 8', opacity: 0.72 });
         }
-        // Control group row
-        txt(stage, 372, 356, '对照组', P.ink, 42, 'end');
-        rect(stage, x0 + 8, 294 + 10, fullW, 92, P.shadowSoft, { rx: 6 });
-        rect(stage, x0, 294, fullW, 92, P.slate, { rx: 6 });
-        line(stage, x0 + 28, 340, x0 + fullW - 28, 340, P.paperShade, 2, { opacity: 0.25, 'stroke-dasharray': '14 10' });
+        // Control group row (stacked label above full-width tape)
+        txt(stage, x0, 238, '对照组', P.ink, 58, 'start');
+        rect(stage, x0 + 8, 262 + 10, fullW, 112, P.shadowSoft, { rx: 10 });
+        rect(stage, x0, 262, fullW, 112, P.slate, { rx: 10 });
+        line(stage, x0 + 32, 318, x0 + fullW - 32, 318, P.paperShade, 2.5, { opacity: 0.28, 'stroke-dasharray': '16 12' });
 
-        // Tool group row + peeling 40% saved paper tab
+        // Tool group row + peeling 40% saved paper cutout
         var savedW = fullW * 0.40 * a;
         var keptW = fullW - savedW;
-        txt(stage, 372, 540, '工具组', P.ink, 42, 'end');
+        txt(stage, x0, 466, '工具组', P.ink, 58, 'start');
         // Ghosted saved segment (dashed outline where 40% used to be)
-        rect(stage, x0 + keptW + 6, 478, Math.max(8, fullW - keptW - 6), 92, P.terracotta, {
-          rx: 6, opacity: 0.08, stroke: P.terracotta, 'stroke-width': 3, 'stroke-dasharray': '10 8',
+        rect(stage, x0 + keptW + 10, 490, Math.max(10, fullW - keptW - 10), 118, P.terracotta, {
+          rx: 10, opacity: 0.14, stroke: P.terracotta, 'stroke-width': 4, 'stroke-dasharray': '14 10',
         });
         // Active kept ribbon
-        rect(stage, x0 + 8, 478 + 10, keptW, 92, P.shadowSoft, { rx: 6 });
-        rect(stage, x0, 478, keptW, 92, P.sage, { rx: 6 });
+        rect(stage, x0 + 8, 490 + 10, keptW, 118, P.shadowSoft, { rx: 10 });
+        rect(stage, x0, 490, keptW, 118, P.sage, { rx: 10 });
         // Folded peel highlight at cut boundary
         poly(stage, [
-          [x0 + keptW - 28, 478],
-          [x0 + keptW, 478],
-          [x0 + keptW, 506],
-        ], P.paper, { opacity: 0.85 });
+          [x0 + keptW - 36, 490],
+          [x0 + keptW, 490],
+          [x0 + keptW, 526],
+        ], P.paper, { opacity: 0.88 });
 
         // The figure fades in only once the peeled tape has reached its six-tenths mark,
         // then holds for the whole remaining shot.
         var callOp = ease(clamp((a - 0.9) / 0.1, 0, 1));
         var callX = x0 + fullW * 0.80;
-        var liftY = 524 - 10 * a;
-        rect(stage, callX - 132, liftY - 54, 264, 108, P.paper, {
-          rx: 10, stroke: P.terracotta, 'stroke-width': 4, opacity: (0.96 * callOp).toFixed(3),
+        var badgeY = 490 - 6 * callOp;
+        rect(stage, callX - 178 + 6, badgeY + 8, 356, 118, P.shadowSoft, {
+          rx: 14, opacity: callOp.toFixed(3),
         });
-        txt(stage, callX, liftY + 26, '−40%', P.terracotta, 76, 'middle', { opacity: callOp.toFixed(3) });
+        rect(stage, callX - 178, badgeY, 356, 118, P.terracotta, {
+          rx: 14, stroke: P.terracottaDeep, 'stroke-width': 4, opacity: callOp.toFixed(3),
+        });
+        txt(stage, callX, badgeY + 90, '−40%', P.paper, 96, 'middle', { opacity: callOp.toFixed(3) });
 
-        // Baseline caption
-        txt(stage, 960, 742, '任务平均用时   ·   以对照组为基准', P.inkSoft, 34, 'middle');
+        // High-legibility baseline caption (>= 56px, full ink contrast)
+        txt(stage, 960, 768, '任务平均用时 · 以对照组为基准', P.ink, 56, 'middle');
         return;
       }
 

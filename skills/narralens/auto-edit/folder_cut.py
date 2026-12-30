@@ -508,6 +508,13 @@ def query(w,terms):
 
 
 def local_audio(w,edit,source,destination):
+    try:
+        return _mix_track(w,edit,source,destination)
+    except (OSError,KeyError,sp.SubprocessError) as exc:
+        raise ValueError('audio unavailable') from exc
+
+
+def _mix_track(w,edit,source,destination):
     from lead_mix import mix
     track=edit['soundtrack']
     g,root,rows=recording_track(w,track) if 'recording' in track else catalog(w)
@@ -521,27 +528,44 @@ def local_audio(w,edit,source,destination):
     # A single approved narration over fully muted pictures needs no second PCM bus.
     if (track.get('purpose')=='local approved narration' and edit['collection']=='knowledge'
             and all(s['mute'] for s in edit['shots']) and track['offset']==0
-            and track['segments']==[dict(start=0,end=total/30,lead='voice',gap=10)]):
+            and len(track['segments'])==1 and track['segments'][0].get('lead')=='voice'):
+        segment=track['segments'][0]
+        gap=segment.get('gap')
+        require(segment.get('start')==0 and segment.get('end')==total/30 and
+                type(gap) in (int,float) and math.isfinite(gap) and gap>=0,'voice range')
         import wave
-        with wave.open(str(path),'rb') as src:
-            require((src.getframerate(),src.getnchannels(),src.getsampwidth(),src.getnframes())
-                    ==(48000,2,2,total*1600),'narration clock')
+        try:
+            with wave.open(str(path),'rb') as src:
+                require((src.getframerate(),src.getnchannels(),src.getsampwidth(),src.getnframes())
+                        ==(48000,2,2,total*1600),'narration clock')
+                # Our full-length narration is one PCM RIFF with no trailing streams.
+                with path.open('rb') as raw:
+                    raw.seek(4)
+                    require(int.from_bytes(raw.read(4),'little')+8==path.stat().st_size,'short track')
+                src.setpos(total*1600-1)
+                require(len(src.readframes(1))==4,'short track')
+        except (EOFError,wave.Error,RuntimeError) as exc:
+            raise ValueError('narration format') from exc
         # Fixed attenuation only. No automatic gain on quiet passages.
-        meter=sp.run(['ffmpeg','-v','info','-nostdin','-nostats','-i',path,
-                      '-af','ebur128=peak=true','-f','null','-'],check=True,stderr=sp.PIPE,text=True)
+        # EBU R128 needs a 400 ms block. Zero-pad only the meter.
+        measure='apad=whole_len=19200,ebur128=peak=true'
+        meter=sp.run(['ffmpeg','-v','info','-nostdin','-nostats','-xerror','-protocol_whitelist','file','-i',path,
+                      '-af',measure,'-f','null','-'],timeout=max(120,total/5),check=True,stderr=sp.PIPE,text=True)
         summary=meter.stderr.split('Summary:')[-1]
-        loud=float(re.search(r'I:\s+(-?[0-9.]+) LUFS',summary)[1])
-        peak=float(re.search(r'Peak:\s+(-?[0-9.]+) dBFS',summary)[1])
+        levels=re.search(r'I:\s+(-?\d+(?:\.\d+)?) LUFS.*?Peak:\s+(-?\d+(?:\.\d+)?) dBFS',summary,re.S)
+        require(levels,'narration levels')
+        loud,peak=map(float,levels.groups())
+        require(loud>-70,'silent narration')
         gain=min(0.,-16-loud,-2-peak)
-        sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',source,'-i',path,
+        sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',source,'-protocol_whitelist','file','-i',path,
                 '-map','0:v:0','-map','1:a:0','-c:v','copy','-af',f'volume={gain:.1f}dB',
-                '-c:a','aac','-b:a','192k','-movflags','+faststart',destination],check=True)
+                '-c:a','aac','-b:a','192k','-movflags','+faststart',destination],timeout=max(120,total/5),check=True)
         write(destination.with_suffix('.json'),dict(roles={'voice':'local approved narration'},
               requested=track['segments'],inputLUFS=loud,inputPeak=peak,gainDB=round(gain,1)))
         return
     def pcm(p,offset):
         data=sp.check_output(['ffmpeg','-nostdin','-v','error','-ss',str(offset/30),'-i',p,
-            '-vn','-t',str(total/30),'-ar','48000','-ac','2','-f','f32le','-'])
+            '-vn','-t',str(total/30),'-ar','48000','-ac','2','-f','f32le','-'],timeout=max(120,total/5))
         return np.frombuffer(data,dtype='<f4').reshape(-1,2)[:total*1600]
     bed=pcm(path,track['offset'])
     require(len(bed)==total*1600,'short track')
@@ -551,13 +575,17 @@ def local_audio(w,edit,source,destination):
         # Historical two-slot mixes called the secondary input music.
         require(all(s['lead'] in ('voice','real','music') for s in segments),'choose voice or real')
         segments=[dict(s,lead='music' if s['lead']=='voice' else s['lead']) for s in segments]
-    result,report=mix(pcm(source,0),bed,segments)
+    if voice and any(s['lead']=='music' for s in segments):
+        require(np.any(bed),'silent narration')
+    real=pcm(source,0)
+    require(len(real)==len(bed),'short track')
+    result,report=mix(real,bed,segments)
     if voice:
         report['roles']={'music':'authorized reaction voice','real':'location'}
         report['requested']=track['segments']
     sp.run(['ffmpeg','-v','error','-n','-i',source,'-f','f32le','-ar','48000','-ac','2','-i','pipe:0',
             '-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',destination],
-           input=(result*.87).astype('<f4').tobytes(),check=True)
+           input=(result*.87).astype('<f4').tobytes(),timeout=max(120,total/5),check=True)
     write(destination.with_suffix('.json'),report)
 
 

@@ -136,14 +136,14 @@ def align_takes(plan):
     return plan
 
 
-def verify_slice(p,row):
+def verify_slice(p,row,decoded=None):
     """The cached take includes the standalone padding budget, not the group cut."""
     import narration_import
     if row.get('continuousVoice'):
         n=row['narrationImport']['frames']
         row=dict(row,voiceFrames=n,end=row['start']+n/30)
         row.pop('continuousVoice')
-    return narration_import.verify(p,row)
+    return narration_import.verify(p,row,_decoded=decoded)
 
 
 def validate_timing(plan):
@@ -166,7 +166,8 @@ def write(p,path,plan,lengths):
         for a,b in _groups(plan):
             rows=plan[a:b]
             if 'narrationImport' in rows[0]:
-                parts=[verify_slice(p,row) for row in rows]
+                decoded={}
+                parts=[verify_slice(p,row,decoded) for row in rows]
                 if rows[0].get('continuousVoice'):
                     if lengths[a:b]!=[r['voiceFrames'] for r in rows]:raise ValueError('changed take')
                     parts=[b''.join(parts)]
@@ -175,12 +176,23 @@ def write(p,path,plan,lengths):
             else:
                 parts=[_preset_bytes(p,rows[0],lengths[a])]
                 counts=[lengths[a]]
-            for raw,n in zip(parts,counts,strict=True):
+            for j,(raw,n) in enumerate(zip(parts,counts,strict=True)):
                 if not isinstance(raw,bytes) or not raw or len(raw)%2 or len(raw)>3200*(n-9):
                     raise ValueError('narration')
                 pcm=np.zeros(n*1600,dtype='<i2')
                 pcm[4800:4800+len(raw)//2]=np.frombuffer(raw,dtype='<i2')
-                out.writeframes(pcm.repeat(2).tobytes())
+                stereo=pcm.repeat(2)
+                group=rows if len(counts)==1 else [rows[j]]
+                if any(row.get('paperAccent') for row in group):
+                    import paper_foley
+                    start=0
+                    for row in group:
+                        if row.get('paperAccent'):
+                            if 'narrationImport' not in row:raise ValueError('narration')
+                            end=start+round((row['end']-row['start'])*30)*3200
+                            paper_foley.accent(stereo[start:end].reshape(-1,2))
+                        start+=row['voiceFrames']*3200
+                out.writeframes(stereo.tobytes())
 
 
 def _preset_bytes(p,shot,n):

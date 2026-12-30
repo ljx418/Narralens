@@ -73,6 +73,22 @@ class Import(unittest.TestCase):
                                    dict(id='idea1', text='第二句', file='take-02.wav',
                                         sha256=self.digest('take-02.wav'), start=0.0, end=2.5)])
 
+    def test_decode_reuse_rechecks_bytes_and_revocation(self):
+        from unittest.mock import patch
+        row=self.bind()[0]
+        decoded={}
+        with patch.object(ni,'decode',wraps=ni.decode) as decode:
+            ni.verify(self.root,row,_decoded=decoded)
+            ni.verify(self.root,row,_decoded=decoded)
+            self.assertEqual(decode.call_count,1)
+            self.stage('take-01.wav',wav(tone(48000*4,freq=550)))
+            with self.assertRaisesRegex(ValueError,'source changed'):
+                ni.verify(self.root,row,_decoded=decoded)
+            note=self.note(row)
+            note.write_text(json.dumps(dict(json.loads(note.read_text()),revoked=True)))
+            with self.assertRaisesRegex(ValueError,'revoked'):
+                ni.verify(self.root,row,_decoded=decoded)
+
     def stage(self, name, data):
         self.audio[name] = data
         (self.folder / name).write_bytes(data)

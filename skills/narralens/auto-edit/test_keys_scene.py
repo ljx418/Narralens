@@ -187,6 +187,53 @@ class Keys(unittest.TestCase):
             self.assertNotIn('再想想？',art(['那封邮件，早就发出去了。你呢，走出那扇门了吗？'],1))
             browser.close()
 
+    def test_experiment_chart_small_screen_legibility_and_timing(self):
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(args=['--no-sandbox','--mute-audio'])
+            page=browser.new_page(offline=True,viewport={'width':1920,'height':1080})
+            page.set_content('<style>body{margin:0;overflow:hidden}</style><div id="art"></div>')
+            page.add_script_tag(path=str(Path(__file__).with_name('keys-scene.js')))
+            study=['麻省理工的研究人员，找人做了几项职业写作任务。',
+                   '能用上人工智能的那组，平均省了四成时间。']
+            page.evaluate("""lines => {
+                window.scene = mountKeysScene(document.getElementById('art'), lines, [3, 4]);
+            }""", study)
+            # Early frame: figure still hidden before tape reaches six tenths
+            op_early = page.evaluate("""() => {
+                window.scene.seek(4.0);
+                const n = [...document.querySelectorAll('#art text')].find(x => x.textContent === '−40%');
+                return n ? Number(n.getAttribute('opacity')) : null;
+            }""")
+            self.assertEqual(op_early, 0)
+            # Settled frame: source, row labels, baseline all >= 56px, −40% emphasized and within art bounds
+            info = page.evaluate("""() => {
+                window.scene.seek(6.2);
+                const texts = [...document.querySelectorAll('#art text')].map(n => ({
+                    text: n.textContent,
+                    size: Number(n.getAttribute('font-size') || 0),
+                    op: Number(n.getAttribute('opacity') ?? 1),
+                    layer: n.getAttribute('data-layer') || n.parentElement.getAttribute('data-layer') || '',
+                    rect: (() => { const r = n.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })(),
+                }));
+                return texts;
+            }""")
+            by_key = {}
+            for item in info:
+                if item['layer'] == 'caption':
+                    continue
+                for key in ('MIT News', '对照组', '工具组', '以对照组为基准', '−40%'):
+                    if key in item['text']:
+                        by_key[key] = item
+            for key in ('MIT News', '对照组', '工具组', '以对照组为基准'):
+                self.assertIn(key, by_key, f'missing label {key}')
+                self.assertGreaterEqual(by_key[key]['size'], 56, f'{key} font-size < 56: {by_key[key]}')
+                self.assertGreaterEqual(by_key[key]['rect'][0], 0)
+                self.assertLessEqual(by_key[key]['rect'][2], 1920)
+                self.assertLessEqual(by_key[key]['rect'][3], 852)
+            self.assertEqual(by_key['−40%']['op'], 1)
+            self.assertGreaterEqual(by_key['−40%']['size'], 84)
+            browser.close()
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -149,3 +149,46 @@ class NarrationBus(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'narration clock'):
                     fc.local_audio(*args)
                 run.assert_not_called()
+
+    def test_truncated_and_silent_voice_never_published(self):
+        import wave
+        import folder_cut as fc
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            voice=root/'voice.wav'
+            with wave.open(str(voice),'wb') as out:
+                out.setparams((2,2,48000,0,'NONE','not compressed'))
+                out.writeframes(bytes(48000*4))
+            raw=voice.read_bytes()
+            for data,reason in [(raw[:-400],'short track'),(raw,'narration levels'),(bytes(5000),'narration format')]:
+                voice.write_bytes(data)
+                row=dict(kind='audio',rel=voice.name,sample=fc.fingerprint(voice),
+                         status='keep',start=0,end=1)
+                track=dict(ref='v',offset=0,sha256=fc.sha(voice),purpose='local approved narration',
+                           segments=[dict(start=0,end=1,lead='voice',gap=10)])
+                edit=dict(collection='knowledge',shots=[dict(frames=30,mute=True)],soundtrack=track)
+                with patch.object(fc,'catalog',return_value=(dict(audio=True),root,{'v':row})):
+                    with self.assertRaisesRegex(ValueError,reason):
+                        fc.local_audio(root,edit,root/'video.mp4',root/'mix.mp4')
+                    self.assertFalse((root/'mix.mp4').exists())
+
+    def test_short_take_meter_padding_never_reaches_output(self):
+        import subprocess
+        import folder_cut as fc
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            voice=root/'voice.wav'
+            movie=root/'video.mp4'
+            subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=s=64x64:r=30:d=0.2',
+                            '-f','lavfi','-i','sine=sample_rate=48000:duration=0.2',
+                            '-map','0:v',movie,'-map','1:a','-ac','2',voice],check=True)
+            row=dict(kind='audio',rel=voice.name,sample=fc.fingerprint(voice),
+                     status='keep',start=0,end=1)
+            track=dict(ref='v',offset=0,sha256=fc.sha(voice),purpose='local approved narration',
+                       segments=[dict(start=0,end=.2,lead='voice',gap=12)])
+            edit=dict(collection='knowledge',shots=[dict(frames=6,mute=True)],soundtrack=track)
+            with patch.object(fc,'catalog',return_value=(dict(audio=True),root,{'v':row})):
+                fc.local_audio(root,edit,movie,root/'mix.mp4')
+            seconds=subprocess.check_output(['ffprobe','-v','error','-select_streams','a:0',
+                '-show_entries','stream=duration','-of','csv=p=0',root/'mix.mp4'])
+            self.assertAlmostEqual(float(seconds),.2,places=2)

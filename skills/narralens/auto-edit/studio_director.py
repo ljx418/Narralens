@@ -343,7 +343,8 @@ def check_imports(p,plan):
     fc.require(p and all('narrationImport' in row and not row.get('speech') and not row.get('foley') for row in plan),'narration')
     import narration_local
     try:
-        for row in plan:narration_local.verify_slice(p,row)
+        decoded={}
+        for row in plan:narration_local.verify_slice(p,row,decoded)
         narration_local.validate_timing(plan)
     except (OSError,ValueError,TypeError,KeyError):raise ValueError('trial expired') from None
 
@@ -433,7 +434,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配＋轻翻纸' if r.get('paperAccent') else '本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -629,6 +630,21 @@ def propose(p,d,x):
             work['dialog'].append(dict(user=text,answer='仅修改本章画面，保留时间与声音。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='章节画面调整'))
         timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)镜(?:停留|改为)([1-9]\d?(?:\.\d{1,3})?)秒',text)
+        accent=re.fullmatch(r'第([1-9][0-9]{0,2})镜(加|加入|去掉)轻翻纸声',text)
+        if accent:
+            plan=work['plan']
+            index=int(accent[1])-1
+            fc.require(index<len(plan),'unknown shot')
+            fc.require(all('narrationImport' in r for r in plan),'narration')
+            row=plan[index]
+            enable=accent[2]!='去掉'
+            fc.require(bool(row.get('paperAccent'))!=enable,'unchanged')
+            if enable:row['paperAccent']=True
+            else:row.pop('paperAccent',None)
+            message=f'仅第{index+1}镜'+('加入轻翻纸声' if enable else '移除轻翻纸声')+'，保留原试配和镜长。'
+            work['revision']=secrets.token_hex(5)
+            work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message=message))
         if text=='预览已授权试配':
             import narration_import
             fc.require(work.get('plan') and not stale_shots(d),'evidence')
@@ -666,7 +682,7 @@ def propose(p,d,x):
                 message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
             elif text=='去掉本机旁白':
                 for shot in plan:
-                    for k in ('speech','spoken','voiceFrames','narrationImport','continuousVoice'):shot.pop(k,None)
+                    for k in ('speech','spoken','voiceFrames','narrationImport','continuousVoice','paperAccent'):shot.pop(k,None)
                 message='移除旁白，保留镜头时长。'
             else:
                 fc.require(not any(s.get('speech') or 'narrationImport' in s for s in plan),'remove narration')
@@ -714,7 +730,7 @@ def propose(p,d,x):
                 # A continuous narration may span adjacent cuts. Never mix voices
                 # or synthesize replacements implicitly during a script review.
                 for row in plan:
-                    for key in ('speech','spoken','voiceFrames','narrationImport','continuousVoice'):
+                    for key in ('speech','spoken','voiceFrames','narrationImport','continuousVoice','paperAccent'):
                         row.pop(key,None)
                     row.update(foley=False,mute=True)
                 save_plan(work,plan)

@@ -39,6 +39,28 @@ class TrialSession(unittest.TestCase):
     def apply(self):
         sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
 
+    def test_paper_accent_requires_confirmation_and_live_trial(self):
+        with self.assertRaisesRegex(ValueError,'narration'):
+            self.say('第1镜加入轻翻纸声')
+        self.stage()
+        self.apply()
+        self.say('第1镜加入轻翻纸声')
+        self.assertFalse(self.doc['plan'][0].get('paperAccent'))
+        self.assertIn('轻翻纸',str(self.doc['pending']['changes']))
+        self.apply()
+        f=self.root/'fx.wav'
+        narration_local.write(self.root,f,self.doc['plan'],[60])
+        with wave.open(str(f)) as audio:
+            self.assertEqual(audio.getnframes(),96000)
+            self.assertTrue(any(audio.readframes(48000)))
+            self.assertFalse(any(audio.readframes(48000)))
+        self.say('第1镜去掉轻翻纸声')
+        self.apply()
+        self.assertNotIn('paperAccent',self.doc['plan'][0])
+        self.importer.verify.side_effect=ValueError
+        with self.assertRaisesRegex(ValueError,'trial expired'):
+            sd.change(self.doc,'undo',self.root)
+
     def test_only_local_receipt(self):
         with self.assertRaisesRegex(ValueError,'trial missing'):
             sd.propose(self.root,self.doc,dict(text='预览已授权试配',receipt={'fake':1}))
