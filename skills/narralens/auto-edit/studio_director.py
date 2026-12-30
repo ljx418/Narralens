@@ -1256,6 +1256,8 @@ def stage(p,d,work,x,result):
                         for r in doc['plan'] if r.get('scene')=='units']
             if stale_shots(d) or unit_inputs(work)!=unit_inputs(d):
                 check_units(work)
+        if any(r.get('scene')=='fridge' for r in work['plan']) and not stale_shots(work):
+            check_ledger(work)
         changes=describe(d.get('plan',[]),work['plan'])
         if not changes:return dict(message='分镜未改变')
         d['pending']=dict(plan=work['plan'],changes=changes,token=secrets.token_hex(12),
@@ -1574,9 +1576,25 @@ def check_units(doc):
             fc.require(any(valid(line) for line in cited),'unit evidence')
 
 
+def check_ledger(doc):
+    groups={}
+    for row in doc.get('plan',[]):
+        if row.get('scene')=='fridge':
+            fc.require(row.get('references') and row.get('sources'),'evidence')
+            groups.setdefault(row.get('chapter',1),[]).append(row['label'])
+    if not groups:return
+    fc.require(doc.get('mode')=='knowledge' and not stale_shots(doc),'evidence')
+    try:
+        sp.run(['node','-e',"require('./fridge-scene.js');JSON.parse(require('fs').readFileSync(0,'utf8')).forEach(globalThis.ledgerBeats)"],
+               cwd=HERE,input=json.dumps(list(groups.values())).encode(),stderr=sp.DEVNULL,timeout=5,check=True)
+    except (OSError,sp.SubprocessError):
+        raise ValueError('ledger evidence') from None
+
+
 def check_scene_sources(doc):
     """Do not silently attach the writing experiment to unrelated estimates."""
     check_units(doc)
+    check_ledger(doc)
     sources=doc.get('brief','').splitlines()
     for row in doc.get('plan',[]):
         if row.get('scene')!='stopwatch':continue

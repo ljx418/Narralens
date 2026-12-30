@@ -10,7 +10,7 @@ async function main(){
  if(!Array.isArray(lines)||!Array.isArray(frames)||lines.length!==frames.length||
     !lines.length||lines.length>6||!lines.every(v=>typeof v==='string'&&v.length<=200)||
     !frames.every(n=>Number.isInteger(n)&&n>0&&n<=900))throw Error('invalid scene')
- if(style!=='units'&&style!=='press'&&style!=='commute'&&style!=='mail'&&style!=='time'&&style!=='history'&&style!=='review'&&style!=='keys'&&style!=='door'&&style!=='dispatch'&&style!=='bamboo'&&style!=='stopwatch'&&style!=='parcel')throw Error('unknown style')
+ if(style!=='fridge'&&style!=='units'&&style!=='press'&&style!=='commute'&&style!=='mail'&&style!=='time'&&style!=='history'&&style!=='review'&&style!=='keys'&&style!=='door'&&style!=='dispatch'&&style!=='bamboo'&&style!=='stopwatch'&&style!=='parcel')throw Error('unknown style')
  if(style==='parcel'&&(!Number.isSafeInteger(chapter)||chapter<1))throw Error('invalid chapter')
  if(artCue!==undefined&&(style!=='door'||lines.length!==1||!['门把停顿','松手回桌'].includes(artCue)))throw Error('invalid cue')
  const total=frames.reduce((a,b)=>a+b,0)
@@ -20,7 +20,7 @@ async function main(){
  const page=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=1920,height=1080">
 <style>body{margin:0;overflow:hidden}</style><div id="stage"></div>
 <script>${js}
-const scene=window.${style==="units"?"mountUnitsScene":style==="press"?"mountPressScene":style==="commute"?"mountCommuteScene":style==="parcel"?"mountParcelScene":style==="stopwatch"?"mountStopwatchScene":style==="bamboo"?"mountBambooScene":style==="dispatch"?"mountDispatchScene":style==="door"?"mountDoorScene":style==="keys"?"mountKeysScene":style==="mail"?"mountMailScene":style==="review"?"mountReviewScene":style==="history"?"mountHistoryScene":"mountTimeScene"}(document.getElementById('stage'),${copy},${JSON.stringify(frames.map(n=>n/30))}${style==='door'?(artCue?',true,'+JSON.stringify(artCue):',true'):style==='parcel'?',true,'+chapter:''});
+const scene=window.${style==="fridge"?"mountFridgeScene":style==="units"?"mountUnitsScene":style==="press"?"mountPressScene":style==="commute"?"mountCommuteScene":style==="parcel"?"mountParcelScene":style==="stopwatch"?"mountStopwatchScene":style==="bamboo"?"mountBambooScene":style==="dispatch"?"mountDispatchScene":style==="door"?"mountDoorScene":style==="keys"?"mountKeysScene":style==="mail"?"mountMailScene":style==="review"?"mountReviewScene":style==="history"?"mountHistoryScene":"mountTimeScene"}(document.getElementById('stage'),${copy},${JSON.stringify(frames.map(n=>n/30))}${style==='door'?(artCue?',true,'+JSON.stringify(artCue):',true'):style==='parcel'?',true,'+chapter:''});
 window.film={width:1920,height:1080,duration:${total}/30,ready:document.fonts.ready,frame:t=>scene.seek(t)};
 scene.seek(0)</script>`
  writeFileSync(join(root,'scenes/001.html'),page,{flag:'wx'})

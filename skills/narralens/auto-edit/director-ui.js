@@ -1359,10 +1359,41 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     );
     pendingBox.appendChild(head);
 
+    // Show the proposed motion without touching the adopted script or player.
+    if (!p.stale && !hasStaleShots() && origPlan.length === nextPlan.length &&
+        nextPlan.every((s,i) => ['id','label','chapter'].every(k => s[k] === origPlan[i][k]))) {
+      const chapters = new Map();
+      nextPlan.forEach((shot,i) => {
+        if (!shot.chapter) return;
+        if (!chapters.has(shot.chapter)) chapters.set(shot.chapter, []);
+        chapters.get(shot.chapter).push({shot, number:i+1});
+      });
+      for (const group of chapters.values()) {
+        if (group.some(g => g.shot.artCue) || !group.some(({shot,number}) => {
+          const old = origPlan[number-1];
+          return shot.scene && (shot.scene !== old.scene || shot.sceneVersion !== old.sceneVersion);
+        })) continue;
+        const view = el('div','');
+        host().previewChapter?.(view, group);
+        if (view.childElementCount) pendingBox.appendChild(view);
+      }
+    }
+
     if (changes.length) {
       const ul = el('ul', 'nl-pending-list');
       changes.forEach((line) => ul.appendChild(el('li', '', line)));
-      pendingBox.appendChild(ul);
+      const justDrawing = pendingBox.querySelector('.scene-preview') &&
+        nextPlan.every((shot,i) => {
+          const old = origPlan[i];
+          return [...new Set([...Object.keys(shot), ...Object.keys(old)])]
+            .every(k => k === 'scene' || k === 'sceneVersion' ||
+              JSON.stringify(shot[k]) === JSON.stringify(old[k]));
+        });
+      if (justDrawing) {
+        const details = el('details','nl-pending-plan');
+        details.append(el('summary','','仅换画面，保留文稿、声音和时长 · 逐镜明细'),ul);
+        pendingBox.appendChild(details);
+      } else pendingBox.appendChild(ul);
     } else {
       pendingBox.appendChild(el('div', 'nl-tm', '分镜方案有待确认改动，原分镜已保留。'));
     }

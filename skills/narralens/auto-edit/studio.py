@@ -850,7 +850,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
             return self.send(json.dumps(import_status()).encode())
-        if not post and (drawing:=re.fullmatch(r'drawing/(units|keys|review|time|commute|stopwatch|parcel|press|door)-([a-f0-9]{64})[.]js',route)):
+        if not post and (drawing:=re.fullmatch(r'drawing/(fridge|units|keys|review|time|commute|stopwatch|parcel|press|door)-([a-f0-9]{64})[.]js',route)):
             script=(HERE/(drawing[1]+'-scene.js')).read_bytes()
             fc.require(hashlib.sha256(script).hexdigest()==drawing[2],'scene changed')
             return self.send(script,'application/javascript')
@@ -944,7 +944,7 @@ class Handler(BaseHTTPRequestHandler):
                       'model unavailable':'所选本机模型文件未就绪，请核对模型位置。没有启动推理或切换提供方。',
                       'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
-                      'unit evidence':'单位对照需六镜，核对实验来源、质量变化、假设基数和减法，再预览。',
+                      'ledger evidence':'冰箱便条适合六镜连续演示三种口径或月表登记假设。请核对台词顺序或选择其他画法。','unit evidence':'单位对照需六镜，核对实验来源、质量变化、假设基数和减法，再预览。',
                       'writing evidence':'剪纸夜班的实验镜头缺少匹配的 MIT 写作实验依据，请重新绑定或改用其他画法。',
                       'overlap':'所选区间与同一素材的其他镜头重叠。请调整起止秒，或指定要替换的镜头。',
                       'unknown shot':'找不到该镜头或章节，请按当前分镜编号重试。',

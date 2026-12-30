@@ -157,6 +157,41 @@ def make_state():
 
 
 class ObservationUiTest(unittest.TestCase):
+    def test_pending_chapter_preview(self):
+        state = make_state()
+        state["last"] = "k_idea"
+        state["projects"][1]["plan"] = [
+            dict(label=line, chapter=1, scene="commute", sceneVersion="a"*64,
+                 start=0, end=3, id=f"idea{i}", mute=True)
+            for i, line in enumerate(["他接过去了", "到站台赶上了车", "坐到窗边"])
+        ]
+        project=state["projects"][1]
+        project["pending"]=dict(token="review", changes=["画面"]*3, plan=project["plan"])
+        project["plan"]=[{k:v for k,v in row.items() if k not in ("scene","sceneVersion")}
+                         for row in project["plan"]]
+        def route(r):
+            name = r.request.url.rsplit("/", 1)[-1]
+            if name == "studio.html":
+                return r.fulfill(content_type="text/html; charset=utf-8", body=STUDIO_HTML)
+            if name == "director-ui.js":
+                return r.fulfill(content_type="application/javascript", body=DIR_JS)
+            if name.startswith("commute-"):
+                return r.fulfill(content_type="application/javascript", body=(BASE / "commute-scene.js").read_text("utf-8"))
+            r.fulfill(json=state)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=["--mute-audio"])
+            page = browser.new_page()
+            page.route("http://127.0.0.1:18996/**", route)
+            page.goto("http://127.0.0.1:18996/studio.html")
+            page.click("#continueCard")
+            page.set_default_timeout(4000)
+            page.get_by_text("预览第1章新画面",exact=True).click()
+            page.get_by_label("第1章提案选镜").select_option(index=2)
+            self.assertEqual(page.locator(".scene-preview output").inner_text(),"第3镜 · 6.0 秒")
+            self.assertTrue(page.get_by_text("仅换画面",exact=False).is_visible())
+            self.assertFalse(page.locator(".nl-pending-list").is_visible())
+            browser.close()
+
     def test_motion_jump_matches_script_across_cut(self):
         state = make_state()
         state["last"] = "k_idea"

@@ -1930,7 +1930,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   }
 
   const sceneModules = new Map();
-  function scenePreview(parent, group, stale) {
+  function scenePreview(parent, group, stale, proposal=false) {
     if(group.length>1 && group.some(g=>g.shot.artCue)){
       for(const g of group) if(g.shot.artCue)scenePreview(parent,[g],stale);
       return;
@@ -1938,14 +1938,14 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const rows = group.map(g=>g.shot);
     const first = rows[0];
     const names = new Map([['keys','mountKeysScene'],['review','mountReviewScene'],['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
-      ['units','mountUnitsScene'],['press','mountPressScene'],['parcel','mountParcelScene'],['door','mountDoorScene']]);
+      ['fridge','mountFridgeScene'],['units','mountUnitsScene'],['press','mountPressScene'],['parcel','mountParcelScene'],['door','mountDoorScene']]);
     if (!names.has(first.scene) || stale || !/^[a-f0-9]{64}$/.test(first.sceneVersion) ||
         rows.length>6 || !rows.every(s=>s.scene===first.scene && s.sceneVersion===first.sceneVersion &&
           typeof s.label==='string' && s.label.trim() && s.label.length<=48)) return;
     const times = rows.map(s=>Math.round((s.end-s.start)*30)/30);
     if(!times.every(n=>n>0 && n<=30))return;
     const view = el('div','scene-preview');
-    const launch = el('button','ghost ghost-sm',first.artCue?'看第'+group[0].number+'镜 · '+first.artCue+' · R'+first.artTurn:'预览本章动效');
+    const launch = el('button','ghost ghost-sm',proposal?'预览第'+first.chapter+'章新画面':first.artCue?'看第'+group[0].number+'镜 · '+first.artCue+' · R'+first.artTurn:'预览本章动效');
     view.appendChild(launch);
     parent.prepend(view);
     launch.onclick=async()=>{
@@ -1971,12 +1971,19 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         seek.type='range'; seek.min=0; seek.step=1;
         seek.max=Math.round(times.reduce((a,b)=>a+b,0)*30)-1;
         seek.value=0;
-        seek.setAttribute('aria-label',first.artCue?'第'+group[0].number+'镜动效位置':'本章动效位置');
+        seek.setAttribute('aria-label',proposal?'第'+first.chapter+'章提案动效位置':first.artCue?'第'+group[0].number+'镜动效位置':'本章动效位置');
         const counter=el('output','');
         const play=el('button','ghost ghost-sm','播放');
         const starts=[];
         let offset=0, active=-1;
         for(const duration of times){starts.push(offset);offset+=Math.round(duration*30)}
+        const shots=proposal?el('select',''):null;
+        if(shots){
+          shots.setAttribute('aria-label','第'+first.chapter+'章提案选镜');
+          shots.style.maxWidth='100%';
+          group.forEach(g=>shots.add(new Option('第'+g.number+'镜 · '+g.shot.label)));
+          shots.onchange=()=>{stop();seek.value=starts[shots.selectedIndex];draw()};
+        }
         const lines=group.map(g=>parent.querySelector('[data-script-number="'+g.number+'"]'));
         const draw=()=>{
           const frameIndex=Number(seek.value);
@@ -1986,6 +1993,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           if(active!==index){
             lines[active]?.removeAttribute('aria-current');
             lines[index]?.setAttribute('aria-current','time');
+            if(shots)shots.selectedIndex=index;
             active=index;
           }
           counter.textContent='第'+group[index].number+'镜 · '+(frameIndex/30).toFixed(1)+' 秒';
@@ -2015,6 +2023,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           line.appendChild(jump);
         });
         view.replaceChildren(frame,play,seek,counter,el('small','',first.artCue?'单镜无声预览':'本章无声预览'));
+        if(shots)view.insertBefore(shots,play);
         const fit=()=>{art.style.transform='scale('+frame.clientWidth/1920+')'};
         const observer=new ResizeObserver(()=>{
           if(!frame.isConnected)observer.disconnect();
@@ -2986,6 +2995,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     else frame.addEventListener('load',play,{once:true});
   }
   window.dirHost={
+    previewChapter:(parent,group)=>scenePreview(parent,group,false,true),
     previewInsert:(parent,shot,number)=>scenePreview(parent,[{shot,number}],false),
     shotRanges,
     briefPending:id=>savingBrief.has(id) || (drafts[id] !== undefined && drafts[id] !== findProject(id)?.brief),
