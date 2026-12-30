@@ -14,6 +14,17 @@ import {SYSTEM_PROMPT,NARRATION_PROMPT,auditAnswer,buildPrompt,errorTag,evidence
 export const PHASES=['boot','wait','load','context','first','inference','repair','fallback','end','idle','release']
 export const SLOW_PHASE_MS=30000
 
+export function loadReporter(emit){
+  let last=-1
+  return fraction=>{
+    if(!Number.isFinite(fraction)||fraction<=0||fraction>1)return
+    const percent=Math.floor(fraction*100)
+    if(percent<=last)return
+    last=percent
+    emit('studio-load '+percent)
+  }
+}
+
 export function phaseLine(phase,ms,fields={}){
   const name=PHASES.includes(phase)?phase:'other'
   const parts=[]
@@ -58,7 +69,8 @@ async function main(){
   setPhase('load')
   const bootedAt=Date.now()
   const llama=await getLlama({build:'never',gpu:wantsGpu?'cuda':false,logLevel:process.env.NARRALENS_LOG_LEVEL||'error'})
-  const engine=await llama.loadModel({modelPath:path})
+  const onLoadProgress=process.env.NARRALENS_STAGE_EVENTS==='1'?loadReporter(line=>console.error(line)):undefined
+  const engine=await llama.loadModel({modelPath:path,onLoadProgress})
   // Real load time, kept apart from any request timing.
   const loadMs=Date.now()-bootedAt
   // Report what the loaded file really declares. A missing licence stays null, never a guess.

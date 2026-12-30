@@ -34,6 +34,13 @@ class Pressure(unittest.TestCase):
             self.assertEqual(dr.model_progress('a'),dict(phase='load'))
             self.assertEqual(dr.model_progress('b'),{})
             self.assertEqual(dr.model_progress('other'),{})
+            agent.stderr=BytesIO(b'studio-load 45\nstudio-load 112\nstudio-load bad\n')
+            dr.watch_model(agent)
+            self.assertEqual(dr.model_progress('a'),dict(phase='load',loadPercent=45))
+            self.assertEqual(dr.model_progress('b'),{})
+            agent.stderr=BytesIO(b'studio-phase context\nstudio-load 90\n')
+            dr.watch_model(agent)
+            self.assertEqual(dr.model_progress('a'),dict(phase='context'))
             agent.poll.return_value=1
             self.assertEqual(dr.model_progress('a'),{})
 

@@ -12,6 +12,10 @@ console.error=(...args)=>{written.push(args.join(' '))}
 process.env.NARRALENS_AGENT_IMPORT_ONLY='1'
 const agent=await import('./agent.mjs')
 console.error=originalError
+const updates=[]
+const report=agent.loadReporter(line=>updates.push(line))
+for(const v of [NaN,0,-1,1.1,'secret',.154,.159,.13,.72,1])report(v)
+assert.deepEqual(updates,['studio-load 15','studio-load 72','studio-load 100'])
 for(const line of written){
   assert.ok(!/^(phase |refusing to load|released the model|request failed|inference failed|session setup failed|repair failed|response handling failed)/.test(line),
     'importing the agent emitted a runtime diagnostic: '+line)

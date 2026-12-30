@@ -1527,6 +1527,9 @@ body.director-open{padding-right:340px}
           const labels = {boot:'本机导演启动中',wait:'等待本机显存',load:'正在加载本机模型，首次可能需要几分钟',
             context:'正在准备本轮上下文',inference:'本机导演正在构思',repair:'正在复核依据',fallback:'正在整理依据不足的提示'};
           if (Object.hasOwn(labels,status?.phase)) runLabel = labels[status.phase];
+          if (status?.phase === 'load' && Number.isInteger(status.loadPercent) && status.loadPercent >= 0 && status.loadPercent <= 100) {
+            runLabel = status.loadPercent === 100 ? '模型权重已载入，正在初始化' : '正在加载模型权重 ' + status.loadPercent + '%';
+          }
           return;
         }
         const task = await host().taskStatus(projectId);
