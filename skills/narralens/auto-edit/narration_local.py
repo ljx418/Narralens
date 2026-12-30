@@ -2,9 +2,13 @@
 import hashlib
 import json
 import math
+import os
+import re
+import stat
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import wave
 
 ROOT=Path(__file__).resolve().parents[3]/'var/runtime/kokoro'
@@ -60,6 +64,119 @@ _MUTEX=Lock()
 def _key(p,line):
     return (p.resolve(),tuple(FILES.values()),hashlib.sha256(line.encode()).digest())
 
+LEDGER=ROOT.parent/'narration'/'bindings.json'
+_LEDGER_FORMAT='narralens.preset@2'
+_LEDGER_MAX=512
+_LEDGER_MAX_BYTES=262144
+
+
+def _entry(p,text):
+    """One binding key, scoped to the work it was synthesized for."""
+    return hashlib.sha256(('%s\0%s'%(Path(p).resolve(),text)).encode()).hexdigest()
+
+
+def _recent(p,text):
+    with _MUTEX:
+        cached=_RECENT.get(_key(p,text))
+    return cached[0] if cached else None
+
+
+def _ledger_path(p):
+    """Where this tool keeps its own bindings, or None when it may not.
+
+    The ledger never lives inside a project, so a project cannot assert what a
+    recording says. Anything else is refused before it is read or written.
+    """
+    path=LEDGER
+    try:
+        if (path.is_symlink() or path.parent.is_symlink()
+                or path.resolve().is_relative_to(Path(p).resolve())):
+            return None
+    except OSError:
+        return None
+    return path
+
+
+def _own_file(path):
+    """True for this user's own regular file, or for nothing there yet.
+
+    Mode bits are not consulted: the runtime directory can sit on a mount that
+    reports every file as world writable, and the ledger is trusted for living
+    outside every project, not for its permission bits.
+    """
+    try:
+        info=path.lstat()
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:
+        return False
+    return info.st_uid==getattr(os,'getuid',lambda:info.st_uid)()
+
+
+def _ledger(p):
+    """Text digest to PCM digest, for bindings this tool wrote itself."""
+    path=_ledger_path(p)
+    if path is None or not _own_file(path):
+        return {}
+    try:
+        # Refuse an oversized ledger before a single byte of it is read.
+        if path.stat().st_size>_LEDGER_MAX_BYTES:
+            return {}
+        with path.open('rb') as stream:
+            raw=stream.read(_LEDGER_MAX_BYTES+1)
+    except OSError:
+        return {}
+    if len(raw)>_LEDGER_MAX_BYTES:
+        return {}
+    try:
+        data=json.loads(raw)
+    except (ValueError,RecursionError):
+        return {}
+    if (not isinstance(data,dict) or data.get('format')!=_LEDGER_FORMAT
+            or data.get('model')!=list(FILES.values())
+            or not isinstance(data.get('bindings'),dict)):
+        return {}
+    return {k:v for k,v in data['bindings'].items()
+            if isinstance(k,str) and isinstance(v,str)
+            and re.fullmatch('[a-f0-9]{64}',k) and re.fullmatch('[a-f0-9]{64}',v)}
+
+
+def _remember(p,shots):
+    """Record what this process synthesized, so a restart can reuse it."""
+    path=_ledger_path(p)
+    if not shots or path is None or not _own_file(path):
+        return
+    with _MUTEX:
+        data=_ledger(p)
+        for shot in shots:
+            data[_entry(p,shot['label'])]=shot['speech']
+        while len(data)>_LEDGER_MAX:
+            data.pop(next(iter(data)))
+        payload=json.dumps(dict(format=_LEDGER_FORMAT,model=list(FILES.values()),
+                                bindings=data),ensure_ascii=False,sort_keys=True).encode()
+        try:
+            path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+            # An exclusive scratch file of our own: never a predictable name and
+            # never an existing link.
+            fd,name=tempfile.mkstemp(dir=str(path.parent),prefix=path.name+'.',suffix='.tmp')
+        except OSError:
+            return
+        try:
+            with os.fdopen(fd,'wb') as f:
+                f.write(payload)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(name,path)
+        except OSError:
+            # Only the file this call created is removed.
+            try:
+                os.unlink(name)
+            except OSError:
+                pass
+
+
 def prepare(p,plan):
     if not 1<=len(plan)<=6:raise ValueError('draft lines')
     _prepare_batch(p,plan)
@@ -67,18 +184,27 @@ def prepare(p,plan):
 
 def _prepare_batch(p,plan):
     todo=[]
+    ledger=_ledger(p)
     for shot in plan:
         text=shot['label']
         if not 0<len(text)<=48:raise ValueError('draft lines')
-        with _MUTEX:
-            cached=_RECENT.get(_key(p,text))
-        if cached:
-            digest,need=cached
+        # This process first, then the ledger this tool wrote. Never the row.
+        digest=_recent(p,text) or ledger.get(_entry(p,text))
+        if digest:
             path=p/('speech-'+digest+'.pcm')
-            if (not path.is_symlink() and path.is_file() and path.stat().st_size<=2800000
-                    and hashlib.sha256(path.read_bytes()).hexdigest()==digest):
+            try:
+                size=path.stat().st_size
+                bound=(not path.is_symlink() and path.is_file()
+                       and 9600<=size<=2800000 and size%2==0
+                       and hashlib.sha256(path.read_bytes()).hexdigest()==digest)
+            except OSError:
+                bound=False
+            if bound:
+                need=math.ceil(size/3200)+9
                 shot.update(speech=digest,spoken=text,voiceFrames=need,foley=False,
                             end=max(shot['end'],shot['start']+need/30))
+                with _MUTEX:
+                    _RECENT[_key(p,text)]=(digest,need)
                 continue
         todo.append(shot)
     if todo:
@@ -86,7 +212,9 @@ def _prepare_batch(p,plan):
         with _MUTEX:
             for shot in todo:
                 _RECENT[_key(p,shot['label'])]=(shot['speech'],shot['voiceFrames'])
-            while len(_RECENT)>512:_RECENT.popitem(last=False)
+        _remember(p,todo)
+    with _MUTEX:
+        while len(_RECENT)>512:_RECENT.popitem(last=False)
 
 
 _LONG_BATCH=24

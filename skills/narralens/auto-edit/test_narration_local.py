@@ -13,6 +13,9 @@ class Narration(unittest.TestCase):
         td=tempfile.TemporaryDirectory()
         self.addCleanup(td.cleanup)
         self.p=Path(td.name)
+        ledger=patch.object(n,'LEDGER',self.p/'unused.json')
+        ledger.start()
+        self.addCleanup(ledger.stop)
         self.plan=[dict(label=t,start=0,end=4,mute=True,id='idea'+str(i)) for i,t in enumerate(['今天','明天'])]
         raw=(b'\0\1'*48000)*5
         self.pipe=(len(raw).to_bytes(4,'little')+raw)*2
