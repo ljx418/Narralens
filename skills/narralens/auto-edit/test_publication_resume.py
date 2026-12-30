@@ -85,6 +85,28 @@ class PublicationResumeTests(unittest.TestCase):
             self.addCleanup(getattr(dr, name).clear)
 
     # ------------------------------------------------------------------ 工具
+    def test_worker_finishes_after_host_exit(self):
+        self._interrupt_while_publishing()
+        ticket=self._ticket()
+        target=self.p/ticket['source']
+        hashes=ticket.pop('hashes')
+        ticket['phase']='encoding'
+        fc.write(self.p/'render-status.json',ticket)
+        fc.write(target/'render-complete.json',dict(edit=ticket['edit'],output=ticket['output'],hashes=hashes))
+        report=target.with_suffix('.resources')
+        self.assertIsNone(dr.completed_worker(self.p,ticket))
+        fc.write(report,dict(event='finished',exit_code=1,resource_stop=[]))
+        self.assertIsNone(dr.completed_worker(self.p,ticket))
+        fc.write(report,dict(event='finished',exit_code=0,resource_stop=[]))
+        self.assertEqual(dr.completed_worker(self.p,ticket),hashes)
+        self.assertIn('回执',dr.status(self.p)['message'])
+        with patch.object(dr,'RUNNING',{self.p}):
+            self.assertEqual(set(dr.status(self.p)),{'phase','state','message'})
+        reopened=self._reopened()
+        dr.produce(self.p,reopened,self.x)
+        self.assertEqual(len(FakeRender.calls),1)
+        self.assertEqual(len(reopened['versions']),1)
+
     def _interrupt_while_publishing(self):
         """渲染成功、票据已写好，发布到第二个文件时被打断。"""
         real_link = os.link

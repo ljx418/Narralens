@@ -88,12 +88,15 @@ def shot_message(p):
 def status(p):
     receipt=p/'render-status.json'
     if not receipt.exists():return dict(state='idle',message='')
-    task=fc.read(receipt)
+    ticket=fc.read(plain(receipt))
+    task={k:ticket[k] for k in ('state','phase','message') if k in ticket}
     if task['state']=='running' and p not in RUNNING:
         with (p/'write.lock').open('a') as lock:
             import fcntl
             try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:return task
+            if ticket.get('phase')=='registering' or (ticket.get('phase')=='encoding' and completed_worker(p,ticket)):
+                return dict(state='interrupted',message='上次渲染已留下回执。再次确认导出将先校验原版本和授权。')
             return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
     started=_RENDER_STARTS.get(p)
     if task['state']=='running' and started is not None:
@@ -153,6 +156,12 @@ def produce(p,d,x):
     receipt=p/'render-status.json'
     if receipt.exists():
         ticket=fc.read(plain(receipt))
+        if (ticket.get('phase')=='encoding' and ticket.get('revision')==x['revision']
+                and ticket.get('state')=='running' and ticket.get('context')==publication_context(p,d)):
+            proof=completed_worker(p,ticket)
+            if proof:
+                ticket=dict(ticket,phase='registering',hashes=proof,message='正在恢复成片和封面登记。')
+                fc.write(receipt,ticket)
         if ticket.get('phase')=='registering' and ticket.get('revision')==x['revision'] and ticket.get('source'):
             return resume_publication(p,d,ticket)
         if (ticket.get('phase')=='invalidated' and ticket.get('revision')==d['revision']
@@ -1703,6 +1712,10 @@ def export(p,d,x):
          '--observe-cache-disk-only','--cache','var/main-transfer/NL-019/cache','--log',str(target)+'.resources',
          '--',sys.executable,'-B',HERE/'studio_director.py',w,src,target]
     if cached:cmd.append('--cached-only')
+    movie=target/('mix.mp4' if foley or voice or any(s.get('limitPeak') for s in shots) else 'openfilm/export.mp4')
+    attempt=dict(revision=rev,context=publication_context(p,d),source=str(target.relative_to(p)),
+                 edit=fc.sha(src),output=str(movie.relative_to(target)))
+    if d['mode']=='knowledge':attempt['paperGroups']=groups
     with target.with_suffix('.log').open('xb') as log:
         fc.require(key not in CANCELLING,'interrupted')
         while True:
@@ -1710,7 +1723,7 @@ def export(p,d,x):
             # The resource supervisor can outlive the UI server. Retain the same
             # flock until it exits so reopening cannot start a second export.
             if p in RUNNING:
-                fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='正在处理镜头和合成，完成后将核验导出。'))
+                fc.write(p/'render-status.json',dict(state='running',phase='encoding',**attempt,message='正在处理镜头和合成，完成后将核验导出。'))
             writer=x.get('_writer')
             proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True,
                           pass_fds=(writer.fileno(),) if writer is not None else ())
@@ -1750,7 +1763,6 @@ def export(p,d,x):
                 time.sleep(1)
             fc.check(w,edit)
             fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='重新检查导出条件。'))
-    movie=target/('mix.mp4' if foley or voice or any(s.get('limitPeak') for s in shots) else 'openfilm/export.mp4')
     cover=target/'cover-wide/cover.jpg'
     fc.check(w,edit)
     # A prior attempt can have published its verified cover before interruption.
@@ -1758,10 +1770,8 @@ def export(p,d,x):
     if x.get('_prior_cover') and not absent(existing) and fc.sha(plain(existing))==x['_prior_cover']:
         cover=existing
     # Register the verified render before publishing either of its two files.
-    ticket=dict(state='running',phase='registering',revision=rev,message='正在登记成片和封面。',
-                source=str(target.relative_to(p)),output=str(movie.relative_to(target)),
-                hashes=[fc.sha(f) for f in (cover,movie)],context=publication_context(p,d),
-                edit=fc.sha(src))
+    ticket=dict(state='running',phase='registering',**attempt,message='正在登记成片和封面。',
+                hashes=[fc.sha(f) for f in (cover,movie)])
     fc.write(p/'render-status.json',ticket)
     result=publish(p,d,target,cover,movie)
     if d['mode']=='knowledge':d['versions'][-1]['paperGroups']=groups
@@ -1771,6 +1781,27 @@ def export(p,d,x):
 def publication_context(p,d):
     view=[d['id'],d['revision'],d['mode'],d['plan'],evidence(d),notes_key(p),d.get('audio'),d.get('source')]
     return hashlib.sha256(json.dumps(view,sort_keys=True).encode()).hexdigest()
+
+
+def completed_worker(p,ticket):
+    # A worker can outlive its HTTP host. Never guess by directory age or size.
+    try:
+        name=ticket['source']
+        if not re.fullmatch(r'(?:idea-[a-f0-9]{8}/work|source-[a-f0-9]+)/cut-[a-f0-9]{10}',name):
+            return None
+        dest=relative(p,name)
+        proof=fc.read(plain(dest/'render-complete.json'))
+        if proof['edit']!=ticket['edit'] or proof['output']!=ticket['output']:return None
+        with plain(dest.with_suffix('.resources')).open('rb') as stream:
+            stream.seek(max(0,os.fstat(stream.fileno()).st_size-4096))
+            finished=json.loads(stream.read().splitlines()[-1])
+        if finished.get('event')!='finished' or finished.get('exit_code')!=0 or finished.get('resource_stop')!=[]:
+            return None
+        hashes=proof['hashes']
+        if isinstance(hashes,list) and len(hashes)==2 and all(re.fullmatch('[a-f0-9]{64}',v) for v in hashes):
+            return hashes
+    except (IndexError,AttributeError,KeyError,ValueError,OSError,TypeError):
+        return None
 
 
 def resume_publication(p,d,ticket):
@@ -1801,7 +1832,9 @@ def resume_publication(p,d,ticket):
         fc.write(p/'render-status.json',dict(state='failed',phase='invalidated',
                  revision=d['revision'],context=ticket['context'],coverHash=ticket['hashes'][0],message='中间产物缺失或已变化，重试将重新渲染。'))
         raise ValueError('changed movie')
-    return publish(p,d,target,cover,movie)
+    result=publish(p,d,target,cover,movie)
+    if idea and ticket.get('paperGroups'):d['versions'][-1]['paperGroups']=ticket['paperGroups']
+    return result
 
 
 def publish(p,d,target,cover,movie):
@@ -1873,3 +1906,10 @@ if __name__=='__main__':
     if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys','door','dispatch','bamboo','stopwatch','parcel'):
         design=doc['plan'][0]['scene']
     cover(dest,doc['title'][:16 if design in ('history','review','keys','door','dispatch','bamboo','stopwatch','parcel') else 10],design,0,offline_svg=True)
+
+    # Only persist a completion proof. Registration remains under the studio lock.
+    attempt=fc.read(plain(base/'render-status.json'))
+    if attempt.get('source')==str(dest.relative_to(base)) and attempt.get('output') in ('mix.mp4','openfilm/export.mp4'):
+        outputs=(dest/'cover-wide/cover.jpg',dest/attempt['output'])
+        fc.write(dest/'render-complete.json',dict(edit=fc.sha(src),output=attempt['output'],
+                 hashes=[fc.sha(plain(file)) for file in outputs]))
