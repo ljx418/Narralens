@@ -267,8 +267,12 @@ def read_model_reply(agent,timeout,nonce=None):
                     return result
                 break
     except TimeoutError:
+        phase=getattr(agent,'studio_phase',None)
         if agent.poll() is None:agent.kill()
         agent.wait()
+        # Report only known startup phases, never raw model diagnostics.
+        if phase in ('wait','load','context'):
+            raise ValueError('timeout '+phase) from None
         raise ValueError('timeout') from None
     except (OSError,ValueError,RecursionError):
         pass

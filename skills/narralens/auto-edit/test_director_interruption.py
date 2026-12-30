@@ -217,6 +217,15 @@ class LocalModelReply(AgentCase):
         self.assertTrue(agent.killed)
         self.assertTrue(agent.waited)
 
+    def test_startup_timeout_discloses_only_known_phases(self):
+        for phase in ('wait', 'load', 'context', 'inference', 'unexpected detail'):
+            with self.subTest(phase=phase):
+                agent = self.agent()
+                agent.studio_phase = phase
+                expected = 'timeout ' + phase if phase in ('wait', 'load', 'context') else 'timeout'
+                self.assertEqual(self.refused(agent, timeout=0.01), expected)
+                self.assertTrue(agent.killed and agent.waited)
+
     def test_partial_line_is_bounded_by_the_deadline(self):
         # Bytes are available but the line never terminates: the whole read,
         # not only the first byte, has to respect the deadline.
