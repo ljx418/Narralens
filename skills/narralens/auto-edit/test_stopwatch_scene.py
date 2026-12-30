@@ -246,6 +246,22 @@ class StopwatchSceneTests(unittest.TestCase):
         cls._pw.stop()
 
     # ------------------------------------------------------------------ 静态卫生
+    def test_readable_comparison_and_reversible_transition(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        _mount(page, ['这只是我举的例子。实验里掐的是另一只表。','能用聊天工具的那组，完成任务平均少花了四成时间。'], [6,6])
+        early = _seek_html(page,1)
+        self.assertNotIn('少花四成',_art_texts(page))
+        _seek_html(page,6.5)
+        self.assertNotIn('少花四成',_art_texts(page))
+        _seek_html(page,11)
+        self.assertIn('少花四成',_art_texts(page))
+        self.assertEqual(page.locator('[data-layer=props] rect[y="580"][width="98"]').count(),16)
+        for box in page.locator('[data-layer=props] text').all():
+            self.assertGreaterEqual(float(box.get_attribute('font-size')),60)
+            self.assertLessEqual(box.evaluate('n=>n.getBBox().x+n.getBBox().width'),1870)
+        self.assertEqual(early,_seek_html(page,1))
+
     def test_static_hygiene_and_no_external_links(self):
         res = subprocess.run(["node", "--check", str(BASE / "stopwatch-scene.js")],
                              capture_output=True, text=True)

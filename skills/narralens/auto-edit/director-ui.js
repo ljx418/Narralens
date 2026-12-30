@@ -1070,11 +1070,12 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const ph = typeof t?.phase === 'string' ? t.phase : '';
     const waiting = st === 'running' && ph === 'waiting';
     const encoding = st === 'running' && ph === 'encoding';
-    const justFinished = prevTaskState === 'running' && st === 'done';
+    const previousExport = st === 'done' && (!t.revision || t.revision !== cur.revision);
+    const justFinished = prevTaskState === 'running' && st === 'done' && !previousExport;
     prevTaskState = st;
     taskBar.textContent = '';
     taskBar.className = 'nl-task';
-    const doneKey = (t?.message || 'done') + ':' + (cur?.films?.length || 0);
+    const doneKey = String(cur?.revision) + ':' + (t?.message || 'done') + ':' + (cur?.films?.length || 0);
     if (!t || st === 'idle' || (st === 'done' && doneKey === dismissedDoneMsg)) {
       clearTaskPhaseTimer();
       taskBar.classList.add('nl-hide');
@@ -1083,7 +1084,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     }
     taskBar.classList.add(waiting ? 'is-waiting' : `is-${st}`);
     const hdRow = el('div', 'nl-task-hd');
-    const titleMap = { running: '导出进行中', interrupted: '导出已中断', failed: '导出失败', done: '导出完成' };
+    const titleMap = { running: '导出进行中', interrupted: '导出已中断', failed: '导出失败', done: previousExport ? '当前修改尚未导出' : '导出完成' };
     const titleText = waiting ? '自动等待中 · 将自动继续' : (encoding ? '正在导出编码' : (titleMap[st] || st));
     if (st === 'running') {
       const ttl = el('span', 'nl-task-ttl');
@@ -1105,14 +1106,14 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       act.append(bRetry, bRef);
     } else if (st === 'done') {
       if (Array.isArray(cur?.films) && cur.films.length && host().playLatest) {
-        act.append(mkBtn('立即播放', 'nl-pri', () => host().playLatest()));
+        act.append(mkBtn(previousExport ? '播放上次导出' : '立即播放', 'nl-pri', () => host().playLatest()));
       }
       act.append(mkBtn('打开位置', '', () => run('reveal', Array.isArray(cur?.films) && cur.films.length ? { film: cur.films.length - 1 } : {})));
       act.append(mkBtn('隐藏提示', '', () => { dismissedDoneMsg = doneKey; renderTask(); }));
     }
     hdRow.appendChild(act);
     taskBar.appendChild(hdRow);
-    const msg = t.message || (
+    const msg = previousExport ? '上次导出仍保留。请核对当前方案后再确认导出。' : t.message || (
       waiting ? '正在自动等待条件就绪后继续，无需重复点击。' :
       encoding ? '正在本机编码生成成片。' :
       st === 'running' ? '正在本机生成成片。' :

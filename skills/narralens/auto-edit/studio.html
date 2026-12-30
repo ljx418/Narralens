@@ -1953,7 +1953,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const rows = asArray(proj.plan);
     reader.hidden = proj.mode !== 'knowledge' || !rows.length;
     if (reader.hidden) { reader.removeAttribute('data-version'); clear(reader); return; }
-    const key = JSON.stringify([proj.id, proj.revision, proj.staleShots, rows.map(s=>[s.label,s.chapter,s.references,s.end])]);
+    const playback = proj.shotPlayback?.revision===proj.revision &&
+      proj.shotPlayback?.starts?.length===rows.length && !asArray(proj.staleShots).length ? proj.shotPlayback : null;
+    const key = JSON.stringify([proj.id, proj.revision, proj.staleShots, playback, rows.map(s=>[s.label,s.chapter,s.references,s.end])]);
     if(reader.dataset.version === key)return;
     const same = reader.dataset.project === proj.id;
     const wanted = same ? reader.querySelector('select')?.value : null;
@@ -1985,7 +1987,20 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       for(const row of group){
         const line = el('div','script-line');
         const stale = asArray(proj.staleShots).includes(row.number);
-        line.append(el('small','', stamp(row.time)),el('span','',row.shot.label));
+        const clockLabel = el(playback?'button':'small',playback?'ghost ghost-sm':'',stamp(row.time));
+        if(playback){
+          const at=playback.starts[row.number-1]/30;
+          clockLabel.type='button';
+          clockLabel.setAttribute('aria-label','回看第'+row.number+'镜 '+stamp(at));
+          clockLabel.textContent='▶ '+stamp(at);
+          clockLabel.onclick=()=>{
+            const live=currentProject();
+            if(live?.id!==proj.id || live?.revision!==playback.revision ||
+               live?.shotPlayback?.film!==playback.film || asArray(live.staleShots).length)return;
+            visit({id:'v'+playback.film,start:at});
+          };
+        }
+        line.append(clockLabel,el('span','',row.shot.label));
         for(const ref of asArray(row.shot.references)){
           if(!/^b[0-9]+$/.test(ref)) continue;
           const idx = Number(ref.slice(1));

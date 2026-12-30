@@ -12,7 +12,7 @@
  *   - captions 为 false 时底部保持纯净，交给宿主叠字幕。
  *   - 每一帧都标明性质：句面自述设想标「演绎」，引述年报内容或年报口径人数标「资料」，
  *     其余叙述者自己的判断标「评论」；性质只看句面与设想段状态，不看镜头。
- *   - 画面上的词只取文案里真实出现的词；句中没有那个词就一个标注都不画，绝不替文案补字。
+ *   - 数据对照增加组名和量纲，其余画面上的词只取文案里真实出现的词；句中没有那个词就一个标注都不画，绝不替文案补字。
  *   - 同一帧不重复落同一个词（无叠字）；画面里不出现任何阿拉伯数字，也不画任何指控性图案。
  *   - 按文案语义路由到 29 个叙事有别的镜头，绝不按固定序号硬编码；
  *     相邻两镜绝不重复；撞车时换成近看镜头，但主信息词照旧落在画面上。
@@ -1021,21 +1021,41 @@
       svg.setAttribute('data-shot-kind', kind);
       svg.setAttribute('data-time', at.t.toFixed(4));
 
-      if (comparison) {
+      if (/举的例子/.test(text) && /实验/.test(text) && /表/.test(text)) {
+        // Carry the previous chapter's amber sunset into the stopwatch dial.
+        blueprintField(stage, at.u);
+        const reveal = ease(clamp((at.u - .1) / .57, 0, 1));
+        const sky = el('g', {opacity:1-reveal}, props);
+        rect(sky,0,0,WIDTH,ART_BOTTOM,'#d79875');
+        for (let i=0;i<19;i++) {
+          const top = 410 + 50 * Math.sin(i*2.7) + 70 * Math.cos(i*4);
+          rect(sky,i*105,top,106,ART_BOTTOM-top,'#674e58');
+          for(let y=top+25;y<ART_BOTTOM-20;y+=45)
+            rect(sky,i*105+22,y,12,19,'#ffcf79');
+        }
+        const x=1270-310*reveal, y=335+115*reveal, radius=164+102*reveal;
+        circle(sky,x,y,radius,'#ffecae');
+        const dial=el('g',{opacity:reveal},props);
+        watch(dial,x,y,radius,at.u,{to:345});
+      } else if (comparison) {
         blueprintField(stage, at.u);
         const remaining = 10 - '零一二三四五六七八九'.indexOf(comparison[2]);
-        const progress = ease(clamp(at.u * 1.9, 0, 1));
-        watch(props, 375, 438, 210, progress, { to: remaining*36 });
+        const progress = ease(clamp((at.u-.18)*2.15, 0, 1));
+        const label=(x,y,value,size,fill)=> {
+          el('text',{x,y,fill,'font-size':size,'font-weight':600,'font-family':FONT},props).textContent=value;
+        };
+        label(132,122,'完成任务的平均用时',68,PALETTE.ivory);
+        watch(props,344,505,192,progress,{to:remaining*36});
         for (let i=0; i<10; i++) {
-          rect(props, 740+i*97, 275, 84, 95, PALETTE.ivory);
-          rect(props, 740+i*97, 510, 84, 95, PALETTE.grid);
-          const weight = i<remaining ? 1 : 1-progress;
-          rect(props, 740+i*97, 510, 84, 95, PALETTE.amber, {opacity:weight});
+          rect(props,660+i*112,295,98,105,PALETTE.ivory);
+          rect(props,660+i*112,580,98,105,PALETTE.grid);
+          const weight = clamp(remaining+(10-remaining)*(1-progress)-i,0,1);
+          rect(props,660+i*112,580,98*weight,105,PALETTE.amber);
         }
-        for (const [y, label] of [[233,'对照组'],[470,comparison[1]]]) {
-          el('text', {x:740, y, fill:PALETTE.ivory,'font-family':FONT,'font-size':40},props).textContent=label;
-        }
-        el('text', {x:740,y:710,fill:PALETTE.amber,'font-size':47,'font-family':FONT},props).textContent='完成任务的平均用时';
+        label(660,258,'对照组',62,PALETTE.ivory);
+        label(660,544,comparison[1],62,PALETTE.ivory);
+        if(progress===1) label(660+remaining*112+(remaining>7?-280:0),780,
+          '少花'+comparison[2]+'成',68,PALETTE.amber);
       } else
       if (!motif.startsWith('closeup_') && contractDetail(stage,props,text,at.u)) {} else if (!motif.startsWith('closeup_') && /按下第一只|换第二只|这只才停/.test(text)) {
         blueprintField(stage, at.u);

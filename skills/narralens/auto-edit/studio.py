@@ -886,7 +886,7 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
+            messages={'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
                       'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
                       'emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',

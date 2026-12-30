@@ -138,6 +138,8 @@ class PublicHistoryUiTest(unittest.TestCase):
         ]))
         state["projects"][0]["plan"][0].update(narrationImport=True, paperAccent=True)
         state["projects"][0]["dialog"][5]["plan"] = state["projects"][0]["plan"]
+        state['projects'][0]['task'] = dict(state='done',revision='oldversion',message='旧版已完成')
+        state['projects'][0]['shotPlayback'] = dict(revision='oldversion',film=0,starts=[0],end=120)
         chat_calls = []
         errors = []
 
@@ -194,6 +196,8 @@ class PublicHistoryUiTest(unittest.TestCase):
             page.click("#continueCard")
             page.wait_for_selector("#nl-dir:not(.nl-hide)")
 
+            self.assertIn('当前修改尚未导出',page.locator('.nl-task').inner_text())
+            self.assertEqual(page.locator('#scriptReader [aria-label^="回看第"]').count(),0)
             self.assertEqual(page.locator(".nl-plan .nl-mute").first.text_content(), "本机试配＋轻翻纸")
             self.assertIn("1 镜轻翻纸",page.locator(".nl-rev").inner_text())
 

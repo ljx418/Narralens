@@ -535,6 +535,34 @@ def draft_from_turn(p,d,x,number,append=False):
     return stage_chapter(p,d,x,lines,origin,append,turn['plan'] if local else None)
 
 
+def trim_chapters(p,d,x,text):
+    """Remove whole groups only. Preserve shot identity and existing sound bindings."""
+    match=re.fullmatch(r'预览删去第([1-9][0-9]{0,2}(?:、[1-9][0-9]{0,2})*)章',text)
+    fc.require(match,'trim chapters')
+    prior=d.get('plan',[])
+    fc.require(prior and not stale_shots(d),'evidence')
+    chapters=sorted({s.get('chapter',1) for s in prior})
+    remove=[int(i) for i in match[1].split('、')]
+    fc.require(len(set(remove))==len(remove) and set(remove)<set(chapters),'trim chapters')
+    keep={n:i for i,n in enumerate((n for n in chapters if n not in remove),1)}
+    plan=[dict(s,chapter=keep[s.get('chapter',1)]) for s in prior if s.get('chapter',1) in keep]
+    check_imports(p,plan)
+    import narration_local
+    narration_local.validate_timing(plan)
+    changes=[]
+    for n in remove:
+        group=[s for s in prior if s.get('chapter',1)==n]
+        changes.append(f"删第{n}章 · {len(group)}镜 · {group[0]['label']} … {group[-1]['label']}")
+    seconds=sum(round((s['end']-s['start'])*30) for s in plan)/30
+    note=f'保留 {len(keep)} 章、{len(plan)} 镜，共 {seconds:.1f} 秒。保留镜头的原声、时长与依据不变，章节顺序重新编号。'
+    work=copy.deepcopy(d)
+    save_plan(work,plan)
+    work.setdefault('dialog',[]).append(dict(user=x['text'],answer=note,refs=[],engine='local-command'))
+    result=stage(p,d,work,dict(x,preview=True),dict(message=note))
+    d['pending']['changes']=changes
+    return result
+
+
 def stage_manuscript(p,d,x):
     """Local text only. Each blank-line group is one chapter, optionally sourced."""
     header,_,body=x['text'].strip().partition('\n')
@@ -755,6 +783,8 @@ def propose(p,d,x):
         raise ValueError('pending')
     if d['mode']=='knowledge' and text.splitlines()[:1]==['预览长稿']:
         return stage_manuscript(p,d,x)
+    if d['mode']=='knowledge' and text.startswith('预览删去第') and not discussion_only(text):
+        return trim_chapters(p,d,x,text)
     if d['mode']=='knowledge' and text.startswith('试做门光封面'):
         if discussion_only(text):return dict(message='仅讨论，未生成封面。')
         return preview_door(p,d,x['text'].strip())

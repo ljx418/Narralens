@@ -27,6 +27,23 @@ class Manuscript(unittest.TestCase):
         self.d['brief']='假设\n'
         self.assertEqual(sd.stale_shots(self.d),[i+1 for i in range(240) if i//6%2])
 
+    def test_trim_is_reversible_and_keeps_bindings(self):
+        self.draft('依据第1行\n一\n二\n\n三\n四\n\n依据第2行\n五\n六')
+        sd.confirm(self.p,self.d,self.d['pending'],'apply')
+        before=self.d['plan']
+        for bad in ['2、2','4','1、2、3','0']:
+            with self.assertRaisesRegex(ValueError,'trim chapters'):
+                sd.propose(self.p,self.d,dict(text='预览删去第'+bad+'章'))
+        sd.propose(self.p,self.d,dict(text='预览删去第2章'))
+        self.assertEqual(len(self.d['plan']),6)
+        self.assertEqual(len(self.d['pending']['changes']),1)
+        sd.confirm(self.p,self.d,self.d['pending'],'apply')
+        self.assertEqual(self.d['plan'],before[:2]+[dict(r,chapter=2) for r in before[4:]])
+        sd.propose(self.p,self.d,dict(text='撤销'))
+        self.assertEqual(self.d['plan'],before)
+        sd.propose(self.p,self.d,dict(text='恢复'))
+        self.assertEqual(len(self.d['plan']),4)
+
     def test_discard(self):
         self.draft('第一句\r\n第二句\r\n\r\n第三句\n第四句')
         self.assertEqual(self.d['pending']['plan'][-1]['chapter'],2)
