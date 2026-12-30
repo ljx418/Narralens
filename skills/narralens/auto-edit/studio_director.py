@@ -1303,7 +1303,7 @@ def chat(p,d,x):
     return dict(message='本机模型' if provenance else '本机指令')
 
 
-def chapter_frames(imgs,title,plan):
+def chapter_frames(imgs,title,plan,progress=None):
     from itertools import groupby
     from idea_frames import draw
     frames=[]
@@ -1315,6 +1315,7 @@ def chapter_frames(imgs,title,plan):
             image.rename(path)
             frames.append(path)
         dest.rmdir()
+        if progress:progress(len(frames))
     return frames
 
 
@@ -1374,7 +1375,13 @@ def export(p,d,x):
         w.mkdir()
         imgs=w/'frames'
         imgs.mkdir()
-        frames=chapter_frames(imgs,d['title'],d['plan'])
+        def progress(count):
+            fc.require(key not in CANCELLING,'interrupted')
+            if p in RUNNING:
+                fc.write(p/'render-status.json',dict(state='running',phase='encoding',
+                    message=f"分镜底图已完成 {count}/{len(d['plan'])}。" if count<len(d['plan'])
+                    else '底图已就绪，正在校验旁白与素材。'))
+        frames=chapter_frames(imgs,d['title'],d['plan'],progress)
         lengths=[round((r['end']-r['start'])*30) for r in d['plan']]
         foley=all(r.get('foley') is True for r in d['plan'])
         voice=any(r.get('speech') or 'narrationImport' in r for r in d['plan'])
@@ -1443,6 +1450,8 @@ def export(p,d,x):
             fc.require(key not in CANCELLING,'interrupted')
             # The resource supervisor can outlive the UI server. Retain the same
             # flock until it exits so reopening cannot start a second export.
+            if p in RUNNING:
+                fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='正在处理镜头和合成，完成后将核验导出。'))
             writer=x.get('_writer')
             proc=sp.Popen(cmd,cwd=HERE.parents[2],stdout=log,stderr=log,start_new_session=True,
                           pass_fds=(writer.fileno(),) if writer is not None else ())

@@ -78,3 +78,19 @@ class Comparison(unittest.TestCase):
             if ok:sd.check_scene_sources(doc)
             else:
                 with self.assertRaisesRegex(ValueError,'evidence'):sd.check_scene_sources(doc)
+
+class ImageProgress(unittest.TestCase):
+    def test_report_completed_groups_and_stop(self):
+        def draw(dest,title,labels):
+            for i in range(len(labels)):
+                path=dest/f'{i}.jpg'
+                path.touch()
+                yield path
+        def stop(count):
+            self.assertEqual(count,2)
+            raise ValueError('interrupted')
+        rows=[dict(chapter=i//2,label=str(i)) for i in range(4)]
+        with tempfile.TemporaryDirectory() as folder, patch('idea_frames.draw',side_effect=draw):
+            with self.assertRaisesRegex(ValueError,'interrupted'):
+                sd.chapter_frames(Path(folder),'题目',rows,stop)
+            self.assertEqual(len(list(Path(folder).glob('*.jpg'))),2)
