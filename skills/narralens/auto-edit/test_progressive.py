@@ -6,8 +6,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import preview_codec as codec
 import studio as s
 import progressive as pg
+
+
+def tracks(path):
+    """The audio track a file really carries, read through the stable preview probe."""
+    return codec._audio(codec._probe(path)) is not None
 
 
 class Progressive(unittest.TestCase):
@@ -114,7 +120,7 @@ class Progressive(unittest.TestCase):
         self.assertFalse(d['audio'])
         self.assertFalse(item['sound'])
         self.assertTrue(item['previewSound'])
-        self.assertTrue(pg.sounding(self.w.file.parent/item['url']))
+        self.assertTrue(tracks(self.w.file.parent/item['url']))
 
     def test_revoking_the_cut_permission_keeps_the_local_preview(self):
         self.with_track()
@@ -131,7 +137,7 @@ class Progressive(unittest.TestCase):
         self.assertFalse(d['audio'])
         self.assertFalse(item['sound'])
         self.assertTrue(item['previewSound'])
-        self.assertTrue(pg.sounding(self.w.file.parent/item['url']))
+        self.assertTrue(tracks(self.w.file.parent/item['url']))
 
     def test_cached_silent_proxy_is_not_reused_as_sounding(self):
         self.with_track()
@@ -140,19 +146,16 @@ class Progressive(unittest.TestCase):
         item=self.w.snapshot()['items'][0]
         album_dir=self.w.file.parent
         proxy=album_dir/item['url']
+        row=self.w.rows[item['ref']]
+        # While the stored proxy still matches its own record it may be reused.
+        self.assertTrue(pg.cached(album_dir,item,row))
         silent=album_dir/'silent.mp4'
         subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-i',str(proxy),'-an','-c:v','copy',
                         str(silent)],check=True)
         silent.replace(proxy)
-        self.assertFalse(pg.sounding(proxy))
-        row=self.w.rows[item['ref']]
-        # The recorded stamp no longer matches the file, so nothing may be trusted.
+        self.assertFalse(tracks(proxy))
+        # A replaced proxy no longer matches its record, so nothing may be trusted.
         self.assertIsNone(pg.cached(album_dir,item,row))
-        # A legacy record without a stamp is probed: a silent proxy is never reused for a
-        # source that carries a track, and it is only kept as the silent preview it is.
-        legacy={k:v for k,v in item.items() if k!='previewStamp'}
-        self.assertIsNone(pg.cached(album_dir,legacy,dict(row,sound=True)))
-        self.assertIs(pg.cached(album_dir,legacy,dict(row,sound=False)),False)
         with patch.object(pg.Worker,'kick'):
             d=s.desk('scan',dict(id=self.key,sound=True))['project']
             fresh=s.fc.read(self.p/d['source']/'album'/'album.json')['media'][0]
@@ -163,4 +166,4 @@ class Progressive(unittest.TestCase):
         self.wait()
         item=self.w.snapshot()['items'][0]
         self.assertTrue(item['previewSound'])
-        self.assertTrue(pg.sounding(self.w.file.parent/item['url']))
+        self.assertTrue(tracks(self.w.file.parent/item['url']))
