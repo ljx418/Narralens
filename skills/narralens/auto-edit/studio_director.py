@@ -97,6 +97,7 @@ def produce(p,d,x):
     fc.require(x.get('revision') and x['revision']==d.get('revision'),'stale')
     if d['mode']=='knowledge':
         fc.require(not stale_shots(d),'evidence')
+    check_imports(p,d.get('plan',[]))
     for v in d.get('versions',[]):
         if v.get('revision')==x['revision']:
             rel=EXPORT+'/'+x['revision']
@@ -337,9 +338,20 @@ def save_plan(d,plan):
     d.update(plan=plan,future=[],revision=secrets.token_hex(5) if plan else '')
 
 
-def change(d,action):
+def check_imports(p,plan):
+    if not any('narrationImport' in row for row in plan):return
+    fc.require(p and all('narrationImport' in row and not row.get('speech') and not row.get('foley') for row in plan),'narration')
+    import narration_local
+    try:
+        for row in plan:narration_local.verify_slice(p,row)
+        narration_local.validate_timing(plan)
+    except (OSError,ValueError,TypeError,KeyError):raise ValueError('trial expired') from None
+
+
+def change(d,action,p=None):
     src,dst=('history','future') if action=='undo' else ('future','history')
     fc.require(d.get(src),'no history')
+    check_imports(p,d[src][-1])
     d.setdefault(dst,[]).append(d['plan'])
     plan=d[src].pop()
     d.update(plan=plan,revision=secrets.token_hex(5) if plan else '')
@@ -400,6 +412,7 @@ def stage_chapter(p,d,x,lines,origin,append,source_plan=None):
         for row,original in zip(extra,source_plan):
             if original.get('sources'):
                 row['sources']=list(original['sources'])
+    fc.require(not any('narrationImport' in s for s in plan),'remove narration')
     if plan and all(s.get('speech') for s in plan):
         import narration_local
         narration_local.prepare(p,extra)
@@ -420,7 +433,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -435,6 +448,7 @@ def confirm(p,d,x,action):
         if d.get('mode')=='knowledge':
             previous={d['plan'][i-1]['id'] for i in stale_shots(d)}
             candidate=pending['plan']
+            check_imports(p,candidate)
             fc.require(all(candidate[i-1]['id'] in previous for i in stale_shots(dict(d,plan=candidate))),'evidence')
         save_plan(d,pending['plan'])
     for turn in reversed(d.get('dialog',[])):
@@ -615,16 +629,33 @@ def propose(p,d,x):
             work['dialog'].append(dict(user=text,answer='仅修改本章画面，保留时间与声音。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='章节画面调整'))
         timing=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)镜(?:停留|改为)([1-9]\d?(?:\.\d{1,3})?)秒',text)
+        if text=='预览已授权试配':
+            import narration_import
+            fc.require(work.get('plan') and not stale_shots(d),'evidence')
+            # Only the trusted local producer can stage this fixed receipt.
+            try:receipt=fc.read(plain(p/'narration-receipt.json'))
+            except (OSError,ValueError):raise ValueError('trial missing') from None
+            try:candidate=narration_import.bind(p,work['plan'],receipt)
+            except (OSError,ValueError,KeyError,TypeError):raise ValueError('trial expired') from None
+            import narration_local
+            narration_local.align_takes(candidate)
+            check_imports(p,candidate)
+            save_plan(work,candidate)
+            message='按已授权试配调整镜长，替换原旁白和拟音。请核对差异。'
+            work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
+            return stage(p,d,work,dict(x,preview=True),dict(message=message))
         if timing or text in ('加入纸页拟音','去掉纸页拟音','加入本机旁白','去掉本机旁白'):
             plan=work['plan']
             fc.require(plan,'unknown shot')
             if timing:
                 idx=int(timing[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
                 fc.require(idx<len(plan) and float(timing[2])<=30,'range')
+                fc.require(not plan[idx].get('continuousVoice'),'remove narration')
                 fc.require(round(float(timing[2])*30)>=plan[idx].get('voiceFrames',0),'short narration')
                 plan[idx]['end']=float(timing[2])
                 message='只调整这一镜的停留时间，拟音跟随切点。'
             elif text=='加入本机旁白':
+                fc.require(not any('narrationImport' in s for s in plan),'remove narration')
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
                 for i in range(0,len(plan),6):
@@ -635,10 +666,10 @@ def propose(p,d,x):
                 message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
             elif text=='去掉本机旁白':
                 for shot in plan:
-                    for k in ('speech','spoken','voiceFrames'):shot.pop(k,None)
+                    for k in ('speech','spoken','voiceFrames','narrationImport','continuousVoice'):shot.pop(k,None)
                 message='移除旁白，保留镜头时长。'
             else:
-                fc.require(not any(s.get('speech') for s in plan),'remove narration')
+                fc.require(not any(s.get('speech') or 'narrationImport' in s for s in plan),'remove narration')
                 for shot in plan:
                     shot['foley']=text.startswith('加入')
                 message='仅使用本机合成的翻纸与落桌声，不读取录音。' if plan[0]['foley'] else '恢复无拟音分镜。'
@@ -683,13 +714,14 @@ def propose(p,d,x):
                 # A continuous narration may span adjacent cuts. Never mix voices
                 # or synthesize replacements implicitly during a script review.
                 for row in plan:
-                    for key in ('speech','spoken','voiceFrames'):
+                    for key in ('speech','spoken','voiceFrames','narrationImport','continuousVoice'):
                         row.pop(key,None)
                     row.update(foley=False,mute=True)
                 save_plan(work,plan)
                 message='静默改稿，整片暂移除旁白与拟音，保留原镜长。确认后可撤销恢复。'
                 work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
                 return stage(p,d,work,dict(x,preview=True),dict(message=message))
+            fc.require(not any('narrationImport' in s for s in plan),'remove narration')
             if speech:
                 import narration_local
                 fc.require(not stale_shots(d),'evidence')
@@ -948,7 +980,7 @@ def chat(p,d,x):
         if '秒' in text:r['start']=max(r.get('start',0),anchor.get('at',0)-5)
         return dict(message='本机播放控制',jump=r,pause=cmd[1]=='暂停')
     if text in ('撤销','我收回刚才的话','恢复'):
-        return change(d,'redo' if text=='恢复' else 'undo')
+        return change(d,'redo' if text=='恢复' else 'undo',p)
     readonly=d['mode']=='knowledge' and discussion_only(text)
     if not readonly and text.startswith(('记下','记录','补充构思')):
         d['brief']=(d.get('brief','')+'\n'+text).strip()
@@ -1085,6 +1117,7 @@ def export(p,d,x):
     key=d['id']
     rev=x['revision']
     fc.require(rev and rev==d['revision'] and d['plan'],'stale')
+    check_imports(p,d['plan'])
     if any(v.get('revision')==rev for v in d.get('versions',[])):
         return dict(message='此版已导出')
     fc.require(re.fullmatch('[a-f0-9]{10}',rev),'revision')
@@ -1099,7 +1132,7 @@ def export(p,d,x):
         frames=chapter_frames(imgs,d['title'],d['plan'])
         lengths=[round((r['end']-r['start'])*30) for r in d['plan']]
         foley=all(r.get('foley') is True for r in d['plan'])
-        voice=any(r.get('speech') for r in d['plan'])
+        voice=any(r.get('speech') or 'narrationImport' in r for r in d['plan'])
         if voice:
             import narration_local
             narration_local.write(p,imgs/'voice.wav',d['plan'],lengths)
@@ -1142,7 +1175,7 @@ def export(p,d,x):
     if foley or voice:
         name='voice.wav' if voice else 'paper.wav'
         edit['soundtrack']=dict(ref=ids[name],sha256=fc.sha(imgs/name),
-            purpose='local preset narration' if voice else 'local paper foley',offset=0,
+            purpose='local approved narration' if 'narrationImport' in d['plan'][0] else 'local preset narration' if voice else 'local paper foley',offset=0,
             segments=[dict(start=0,end=sum(lengths)/30,lead='voice' if voice else 'music',gap=10)])
     fc.check(w,edit)
     target=w/('cut-'+secrets.token_hex(5))
@@ -1248,6 +1281,7 @@ def resume_publication(p,d,ticket):
 
 
 def publish(p,d,target,cover,movie):
+    check_imports(p,d['plan'])
     rev=d['revision']
     folder=p.parent/EXPORT
     folder.mkdir(exist_ok=True)
@@ -1264,11 +1298,14 @@ def publish(p,d,target,cover,movie):
             try:
                 with tmp.open('xb') as out,origin.open('rb') as stream:shutil.copyfileobj(stream,out)
                 fc.require(fc.sha(tmp)==fc.sha(origin),'incomplete')
+                check_imports(p,d['plan'])
                 os.link(tmp,dest)
             finally:tmp.unlink(missing_ok=True)
         files.append(str(dest.relative_to(p.parent)))
     d.setdefault('versions',[]).append(dict(title='试剪 '+rev,path=files[1],cover=files[0],sha=fc.sha(movie),revision=rev,
                                            source=str(target.relative_to(p))))
+    if any('narrationImport' in r for r in d['plan']):
+        d['versions'][-1]['voiceProof']=copy.deepcopy(d['plan'])
     return dict(message='成片和封面已保存到叙镜导出')
 
 

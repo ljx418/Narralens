@@ -221,6 +221,10 @@ def info(p):
         turn.pop('matchesExport',None)
         if data['shotPlayback'] and turn.get('state')=='apply' and turn.get('plan')==data['plan']:
             turn['matchesExport']=True
+    # The web client only needs the association state, never local source details.
+    for entry in [data,data.get('pending'),*data.get('dialog',[])]:
+        for row in (entry or {}).get('plan') or []:
+            if isinstance(row,dict) and 'narrationImport' in row:row['narrationImport']=True
     films = data.pop('versions',[])
     data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
     data['album'] = bool(data.pop('book',None))
@@ -488,6 +492,7 @@ def desk(action_name,x):
                 versions=data.get('versions',[])
                 fc.require(type(index) is int and 0<=index<len(versions),'stale')
                 item=versions[index]
+                director.check_imports(p,item.get('voiceProof',[]))
                 fc.require(re.fullmatch(sources.EXPORT+r'/[0-9a-f]{10}\.mp4',item['path']),'export only')
                 movie=sources.relative(p.parent,item['path'])
                 fc.require(movie.is_file() and fc.sha(movie)==item['sha'],'changed movie')
@@ -574,7 +579,7 @@ def desk(action_name,x):
         elif action_name in ('apply','discard'):
             result=director.confirm(p,data,x,action_name)
         elif action_name in ('undo','redo'):
-            result=director.change(data,action_name)
+            result=director.change(data,action_name,p)
             data.pop('pending',None)
         elif action_name=='render':
             fc.require(not data.get('pending'),'pending')
@@ -721,8 +726,9 @@ class Handler(BaseHTTPRequestHandler):
             result=speech(project(route.split('/')[1]),x.get('retry') is True)
         elif not post and route.startswith('film/'):
             _,key,index=route.split('/')
-            item=fc.read(project(key)/'project.json')['versions'][int(index)]
             p=project(key)
+            item=fc.read(p/'project.json')['versions'][int(index)]
+            director.check_imports(p,item.get('voiceProof',[]))
             if p.name=='.narralens':
                 fc.require(re.fullmatch(sources.EXPORT+r'/[0-9a-f]{10}\.mp4',item['path']),'export only')
             path=sources.relative(p.parent,item['path']) if p.name=='.narralens' else local(item['path'])
@@ -777,7 +783,10 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'collision':'导出位置存在不同内容。已保护原文件，请核对后重试。',
+            messages={'trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
+                      'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',
+                      'remove narration':'请先移除现有旁白，或使用静默改稿预览整片去声差异。',
+                      'collision':'导出位置存在不同内容。已保护原文件，请核对后重试。',
                       'export':'未能完成导出，已保留分镜，请查看任务状态。',
                       'model unavailable':'所选本机模型文件未就绪，请核对模型位置。没有启动推理或切换提供方。',
                       'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
@@ -792,7 +801,7 @@ class Handler(BaseHTTPRequestHandler):
                       'codex unavailable':'Codex 尚未连接，不会使用其他模型代答。',
                       'memory busy':'本机内存紧张，保留现有分镜，请稍后重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
-                      'select video':'请选择一条视频。','narration':'旁白未生成，请检查本机音色资源和文案字符。','short narration':'镜头短于旁白，请先改稿或去掉本机旁白。','remove narration':'请先去掉本机旁白再调整拟音。','presence unavailable':'缺少本机正脸检测组件，仍可找画面变化。','ocr unavailable':'本机未就绪 RapidOCR，仍可找画面变化。','sample failed':'无法读取足够画面，请调整区间或重连。','duplicate chapter':'这轮回答已经在分镜里。','long draft':f'当前分镜超过 {director.MAX_IDEA_SHOTS} 镜，请先精简章节。','draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请明确镜号或用 @ 选择素材，每项改动单独说清。','sound protected':'该段原声未获准入片或已标记静音。请先核对作品原声权限和素材取舍。',
+                      'select video':'请选择一条视频。','narration':'旁白未生成，请检查本机音色资源和文案字符。','short narration':'镜头短于旁白，请先改稿或去掉本机旁白。','presence unavailable':'缺少本机正脸检测组件，仍可找画面变化。','ocr unavailable':'本机未就绪 RapidOCR，仍可找画面变化。','sample failed':'无法读取足够画面，请调整区间或重连。','duplicate chapter':'这轮回答已经在分镜里。','long draft':f'当前分镜超过 {director.MAX_IDEA_SHOTS} 镜，请先精简章节。','draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请明确镜号或用 @ 选择素材，每项改动单独说清。','sound protected':'该段原声未获准入片或已标记静音。请先核对作品原声权限和素材取舍。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',
                       'no response':'本机模型未响应，仍可标记和使用播放指令。','changed source':'原片变化，请重新整理或重连。'}
             batch=re.fullmatch(r'narration ([0-9]{1,2})-([0-9]{1,2})',str(error))

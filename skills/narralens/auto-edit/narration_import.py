@@ -1,0 +1,263 @@
+"""Authorized per-sentence narration import. Local files only; no network, model or subprocess.
+
+bind(root, plan, receipt) -> list
+    Read the approved per-sentence WAV ranges staged in root/speech-import, cache each 48 kHz mono
+    s16le slice under its own digest, write one authorization record per digest and return a new plan.
+    Every original row field is kept; speech and spoken are dropped, foley is cleared and the row
+    carries narrationImport instead.
+verify(root, row) -> bytes
+    Re-check revocation, script text, references and digests, then return the verified PCM bytes.
+    The slice is re-derived from the authorized source file on every call, so neither a replaced
+    cache nor a rewritten record can pass.
+"""
+import hashlib
+import json
+import math
+import os
+import re
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from narration_wave import MAX_INPUT, RATE, decode
+
+FORMAT = 'narralens.import@1'
+FOLDER = 'speech-import'
+MIN_BYTES = 9600
+MAX_BYTES = 2800000
+NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.wav')
+TOKEN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}')
+SCOPE = re.compile(r'local-preview')
+DIGEST = re.compile(r'[a-f0-9]{64}')
+LINE_KEYS = {'id', 'text', 'file', 'sha256', 'start', 'end'}
+SOURCE_KEYS = {'file', 'sha256', 'start', 'end'}
+BINDING_KEYS = {'digest', 'text', 'source', 'authorization', 'scope', 'bytes', 'frames', 'seconds'}
+
+
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def _token(value, why):
+    require(isinstance(value, str) and TOKEN.fullmatch(value), why)
+    return value
+
+
+def _digest(value, why):
+    require(isinstance(value, str) and DIGEST.fullmatch(value), why)
+    return value
+
+
+def _number(value, why):
+    require(type(value) in (int, float) and math.isfinite(value), why)
+    return float(value)
+
+
+def _no_web(node):
+    """A receipt may not carry a web authorization of any kind."""
+    if isinstance(node, str):
+        require('http' not in node.lower(), 'web authorization')
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            require(isinstance(key, str) and 'http' not in key.lower(), 'web authorization')
+            _no_web(value)
+    elif isinstance(node, (list, tuple)):
+        for value in node:
+            _no_web(value)
+
+
+def _folder(root):
+    require(isinstance(root, (str, Path)), 'root')
+    base = Path(root)
+    require(base.is_dir(), 'root')
+    folder = base / FOLDER
+    require(folder.is_dir() and not folder.is_symlink(), 'import folder')
+    from studio_sources import plain
+    return plain(folder.absolute())
+
+
+def _regular(path, why):
+    require(not path.is_symlink() and path.is_file(), why)
+    require(path.stat().st_nlink == 1, why)
+    return path
+
+
+def _source(folder, name):
+    require(isinstance(name, str) and NAME.fullmatch(name), 'source name')
+    path = folder / name
+    _regular(path, 'source file')
+    require(path.resolve().parent == folder.resolve(), 'source name')
+    return path
+
+
+def _read(path):
+    with path.open('rb') as stream:
+        data = stream.read(MAX_INPUT + 1)
+    require(len(data) <= MAX_INPUT, 'size')
+    return data
+
+
+def _slice(folder, source):
+    """Re-derive the authorized slice from the source file."""
+    data = _read(_source(folder, source['file']))
+    require(hashlib.sha256(data).hexdigest() == source['sha256'], 'source changed')
+    pcm = decode(data)
+    total = len(pcm) // 2
+    start, end = _number(source['start'], 'range'), _number(source['end'], 'range')
+    require(0 <= start < end, 'range')
+    first, last = round(start * RATE), round(end * RATE)
+    require(0 <= first < last <= total, 'range')
+    raw = pcm[first * 2:last * 2]
+    require(MIN_BYTES <= len(raw) <= MAX_BYTES and len(raw) % 2 == 0, 'size')
+    values = np.frombuffer(raw, dtype='<i2')
+    require(int(values.min()) != int(values.max()), 'silent')
+    return raw
+
+
+def _need(size):
+    return math.ceil(size / 3200) + 9
+
+
+def _seconds(size):
+    return round(size / 96000, 3)
+
+
+def _record(digest, text, source, authorization, scope, size):
+    return dict(format=FORMAT, digest=digest, text=text, source=dict(source),
+                authorization=authorization, scope=scope, bytes=size,
+                frames=_need(size), seconds=_seconds(size), revoked=False)
+
+
+def _load(note):
+    try:
+        data = json.loads(note.read_text('utf8'))
+    except (OSError, ValueError) as exc:
+        raise ValueError('authorization') from exc
+    require(isinstance(data, dict), 'authorization')
+    return data
+
+
+def _create(path, data):
+    # Never replace an existing grant or another writer's scratch file.
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            os.link(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def _store(folder, digest, raw, record, *, commit):
+    cache = folder / (digest + '.pcm')
+    if cache.exists() or cache.is_symlink():
+        _regular(cache, 'cache')
+        require(hashlib.sha256(_read(cache)).hexdigest() == digest, 'cache changed')
+    elif commit:
+        _create(cache, raw)
+    note = folder / (digest + '.json')
+    if note.exists() or note.is_symlink():
+        _regular(note, 'authorization')
+        old = _load(note)
+        require(old.get('revoked') is False, 'revoked')
+        require(old == record, 'authorization changed')
+    elif commit:
+        _create(note, json.dumps(record, ensure_ascii=False, allow_nan=False).encode())
+
+
+def bind(root, plan, receipt):
+    """Return a new plan bound to the authorized per-sentence ranges. The inputs stay untouched."""
+    require(isinstance(plan, list) and plan and all(isinstance(row, dict) for row in plan), 'plan')
+    require(isinstance(receipt, dict), 'receipt')
+    _no_web(receipt)
+    require(receipt.get('format') == FORMAT, 'format')
+    authorization = _token(receipt.get('authorization'), 'authorization')
+    scope = receipt.get('scope')
+    require(isinstance(scope, str) and SCOPE.fullmatch(scope), 'scope')
+    lines = receipt.get('lines')
+    require(isinstance(lines, list) and len(lines) == len(plan), 'line count')
+    require(set(receipt) == {'format', 'authorization', 'scope', 'lines'}, 'receipt')
+    folder = _folder(root)
+    ranges = {}
+    rows, ids, digests = [], set(), set()
+    for row, line in zip(plan, lines, strict=True):
+        require(isinstance(line, dict) and set(line) == LINE_KEYS, 'line data')
+        key = _token(line['id'], 'line id')
+        require(key == row.get('id') and key not in ids, 'line id')
+        ids.add(key)
+        text = line['text']
+        require(isinstance(text, str) and text.strip() and text == row.get('label'), 'script changed')
+        source = dict(file=line['file'], sha256=_digest(line['sha256'], 'source digest'),
+                      start=_number(line['start'], 'range'), end=_number(line['end'], 'range'))
+        require(0 <= source['start'] < source['end'], 'range')
+        first, last = _number(row.get('start'), 'timing'), _number(row.get('end'), 'timing')
+        require(first >= 0 and last > first, 'timing')
+        raw = _slice(folder, source)
+        digest = hashlib.sha256(raw).hexdigest()
+        require(digest not in digests, 'duplicate audio')
+        digests.add(digest)
+        size = len(raw)
+        need = _need(size)
+        prior = ranges.setdefault(source['sha256'], [])
+        lo, hi = round(source['start']*RATE), round(source['end']*RATE)
+        require(all(hi <= a or b <= lo for a,b in prior), 'overlap')
+        prior.append((lo, hi))
+        _store(folder, digest, raw, _record(digest, text, source, authorization, scope, size), commit=False)
+        new = dict(row)
+        new.pop('speech', None)
+        new.pop('spoken', None)
+        new.pop('continuousVoice', None)
+        new.update(voiceFrames=need, foley=False, end=max(row['end'], row['start'] + need / 30),
+                   narrationImport=dict(digest=digest, text=text, source=dict(source),
+                                        authorization=authorization, scope=scope,
+                                        bytes=size, frames=need, seconds=_seconds(size)))
+        rows.append(new)
+    for row in rows:
+        binding = row['narrationImport']
+        raw = _slice(folder, binding['source'])
+        record = dict(format=FORMAT, revoked=False, **binding)
+        _store(folder, binding['digest'], raw, record, commit=True)
+    return rows
+
+
+def verify(root, row):
+    """Return the verified PCM bytes of one bound row, or raise ValueError."""
+    require(isinstance(row, dict) and isinstance(row.get('narrationImport'), dict), 'narration')
+    binding = row['narrationImport']
+    require(set(binding) == BINDING_KEYS, 'binding')
+    folder = _folder(root)
+    digest = _digest(binding['digest'], 'digest')
+    text = binding['text']
+    require(isinstance(text, str) and text.strip() and text == row.get('label'), 'script changed')
+    authorization = _token(binding['authorization'], 'authorization')
+    scope = binding['scope']
+    require(isinstance(scope, str) and SCOPE.fullmatch(scope), 'scope authorization changed')
+    source = binding['source']
+    require(isinstance(source, dict) and set(source) == SOURCE_KEYS, 'source')
+    _digest(source['sha256'], 'source digest')
+    start, end = _number(source['start'], 'range'), _number(source['end'], 'range')
+    require(0 <= start < end, 'range')
+    size = binding['bytes']
+    require(type(size) is int and MIN_BYTES <= size <= MAX_BYTES and size % 2 == 0, 'bytes')
+    need = _need(size)
+    require(binding['frames'] == need and binding['seconds'] == _seconds(size), 'frames')
+    note = _regular(folder / (digest + '.json'), 'authorization')
+    record = _load(note)
+    require(record.get('revoked') is False, 'revoked')
+    require(record == _record(digest, text, source, authorization, scope, size), 'authorization changed')
+    raw = _slice(folder, source)
+    require(len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, 'cache changed')
+    cache = _regular(folder / (digest + '.pcm'), 'cache')
+    require(cache.stat().st_size == size, 'cache replaced')
+    data = cache.read_bytes()
+    require(hashlib.sha256(data).hexdigest() == digest, 'cache replaced')
+    require(row.get('voiceFrames') == need, 'frames')
+    first, last = _number(row.get('start'), 'timing'), _number(row.get('end'), 'timing')
+    require(first >= 0 and last > first, 'timing')
+    require(round((last - first) * 30) >= need, 'short narration')
+    return data

@@ -122,6 +122,7 @@ body.director-open{padding-right:340px}
 .nl-rev{justify-content:space-between;padding:6px 11px;background:#f5f1e6;border-bottom:1px solid #d9d2c3;font-size:12px;color:#59615a}
 .nl-tm{font-variant-numeric:tabular-nums;color:#626b63;font-size:11px;white-space:nowrap}
 .nl-mute{font-size:10px;padding:0 4px;border-radius:3px;background:#efe6d8;color:#7a5628}
+.nl-mute.is-import{background:#e3f0ea;color:#1f5d45}
 .nl-log{flex:1 0 auto;min-height:72px;padding:10px 11px;display:flex;flex-direction:column;gap:8px}
 .nl-msg{padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;max-width:94%}
 .nl-u{align-self:flex-end;background:#1f4e3d;color:#f7f4ec}
@@ -319,8 +320,8 @@ body.director-open{padding-right:340px}
   const disambigBox = el('div', 'nl-disambig nl-hide');
 
   const sugRow = el('div', 'nl-sug');
-  ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒'].forEach((s) => {
-    const c = el('button', 'nl-chip-s', s);
+  ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒', ''].forEach((s) => {
+    const c = el('button', `nl-chip-s${s ? '' : ' nl-hide'}`, s);
     c.type = 'button';
     c.addEventListener('click', () => {
       freezeAnchor(false);
@@ -393,6 +394,11 @@ body.director-open{padding-right:340px}
   function isTaskEncoding() { return isTaskRunning() && taskPhase() === 'encoding'; }
   function isReplaying() { return replayIdx !== null && Array.isArray(cur?.dialog) && replayIdx >= 0 && replayIdx < cur.dialog.length; }
   function isIdeaMode() { return cur?.mode === '知识' || cur?.mode === 'knowledge'; }
+  function shotAudioBadge(it) {
+    if (it?.narrationImport) return { label: '已关联本机试配', cls: 'nl-mute is-import' };
+    if (it?.mute) return { label: it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音', cls: 'nl-mute' };
+    return null;
+  }
   function staleShotList() {
     const raw = Array.isArray(cur?.staleShots) ? cur.staleShots : [];
     const seen = new Set();
@@ -821,9 +827,10 @@ body.director-open{padding-right:340px}
       if (film) pSec.appendChild(el('span', 'nl-tm', '与当前成片分镜相同，点时间查看对应成片'));
       d.plan.forEach((it, i) => {
         const row = el('div', 'nl-row');
+        const badge = shotAudioBadge(it);
         row.append(
           el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`),
-          ...(it.mute ? [el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音')] : []),
+          ...(badge ? [el('span', badge.cls, badge.label)] : []),
           el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`)
         );
         if (film) {
@@ -951,7 +958,13 @@ body.director-open{padding-right:340px}
         ? '正在中断 · 暂禁导出'
         : (isTaskWaiting() ? '自动等待中 · 暂禁重复导出' : (isTaskEncoding() ? '正在导出编码…' : '导出进行中…'));
     } else if (cur?.revision) {
-      revTxt.textContent = cur?.plan?.some(s => s.speech) ? '方案就绪 · 本机旁白' : cur?.plan?.some(s => s.foley) ? '方案就绪 · 纸页拟音' : `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
+      revTxt.textContent = cur?.plan?.some(s => s.narrationImport)
+        ? '方案就绪 · 已关联本机试配'
+        : cur?.plan?.some(s => s.speech)
+          ? '方案就绪 · 本机旁白'
+          : cur?.plan?.some(s => s.foley)
+            ? '方案就绪 · 纸页拟音'
+            : `方案就绪 · ${cur?.audio ? '成片原声已允许' : '成片默认静音'}`;
     } else {
       revTxt.textContent = '待生成方案';
     }
@@ -1166,7 +1179,8 @@ body.director-open{padding-right:340px}
         b.type = 'button';
         const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
         const r = el('span', 'nl-row');
-        if (it.mute) r.appendChild(el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音'));
+        const badge = shotAudioBadge(it);
+        if (badge) r.appendChild(el('span', badge.cls, badge.label));
         r.appendChild(el('span', 'nl-tm', `${fmt(it.start)}-${fmt(it.end)}`));
         b.append(l, r);
         b.addEventListener('click', () => host().jump && host().jump(it));
@@ -1237,7 +1251,8 @@ body.director-open{padding-right:340px}
       const l = el('span', 'nl-grow', `${i + 1}. ${it.label || it.id}`);
       const r = el('span', 'nl-row');
       if (stale) r.appendChild(el('span', 'nl-tag is-warn', '来源失效'));
-      if (it.mute) r.appendChild(el('span', 'nl-mute', it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音'));
+      const badge = shotAudioBadge(it);
+      if (badge) r.appendChild(el('span', badge.cls, badge.label));
       const at = playback ? playback.starts[i] / 30 : it.start;
       const until = playback ? (playback.starts[i + 1] ?? playback.end) / 30 : it.end;
       const refs = Array.isArray(it.references) ? it.references : [];
@@ -1898,8 +1913,12 @@ body.director-open{padding-right:340px}
     ta.placeholder = idea
       ? '输入本机构思指令或 @ 引用论据，如「第1节改为…」…'
       : '输入本机指令，点 @ 选素材后可说「只用2到7秒、12到18秒」…';
+    const hasVoice = Boolean(project.plan?.some(s => s.speech || s.narrationImport || s.mute === false));
     const sugLabels = idea
-      ? ['拟三段大纲', '找画法', '检查长片', '从反例切入', '用一句话开场', '重写结尾', project.plan?.some(s => s.speech) ? '去掉本机旁白' : '加入本机旁白']
+      ? [
+          '拟三段大纲', '找画法', '检查长片', '从反例切入', '用一句话开场', '重写结尾',
+          ...(hasVoice ? ['预览已授权试配', '去掉本机旁白'] : (project.plan?.length ? ['加入本机旁白', '预览已授权试配'] : ['加入本机旁白']))
+        ]
       : ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒'];
     [...sugRow.children].forEach((c, i) => {
       const txt = sugLabels[i];

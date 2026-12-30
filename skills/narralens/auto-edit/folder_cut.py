@@ -524,7 +524,7 @@ def local_audio(w,edit,source,destination):
         return np.frombuffer(data,dtype='<f4').reshape(-1,2)[:total*1600]
     bed=pcm(path,track['offset'])
     require(len(bed)==total*1600,'short track')
-    voice='recording' in track or 'reaction_parent' in g or track.get('purpose')=='local preset narration'
+    voice='recording' in track or 'reaction_parent' in g or track.get('purpose') in ('local preset narration','local approved narration')
     segments=track['segments']
     if voice:
         # Historical two-slot mixes called the secondary input music.
