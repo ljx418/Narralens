@@ -405,3 +405,13 @@ bash "$V/render" food-cpu food-cpu-film
 点对话上方的 R 编号回放。已采用且与当前导出分镜完整一致的回合，在每镜旁显示「成片」时间。点击可跳到当前成片中的镜头开头。撤销再恢复后也可核对。失效引用、撤权或分镜不同会隐藏对应入口。此操作不重发消息，也不重新剪辑。
 
 实拍讨论和剪辑分开提交。先问「只保留环境声，开头如何安排？」可听取本机导演的建议，当前镜头不会因句中出现「保留」就成为试剪。需要落片时选中素材，再说「试剪1至12秒」，检查预览后确认。先讨论不会增加原声授权，模型不可用时保留原分镜。
+
+### 关键图离线复核
+
+由本机 Agent 在项目根按资源规范运行。指定只读环境变量 NARRALENS_FLORENCE 为已有 Florence-2-base-ft 目录，限定本地旧格式 safetensors，已测 transformers 4.57.3。无需导入模型目录内的代码。只输入本次获准的 1–12 张关键图，每张至多 16 MiB、1600 万像素。外部模型和外部日志均不得接收图、文件名或回执。命令示意中替换末尾的已授权图片，日志用新的本机私有文件名。
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tools/run-resource-bounded.py --profile heavy --allow-windows-paging --observe-cache-disk-only --cache var/main-transfer/NL-019/cache --log var/vision-check.resources -- python3 -B skills/narralens/auto-edit/keyframe_caption.py frame01.png frame02.png
+```
+
+仅在退出码为零、数组长度、顺序和各图摘要全部吻合时读取 hypothesis。将其视为待核对的观察，结合相邻帧、采样点、OCR 和作者补述。不能确认时保留未知。未纳入后台默认扫描，不会在打开作品时加载。CPU 图像识读与语音合成无关。
