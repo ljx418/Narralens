@@ -708,6 +708,9 @@ def drawing_request(doc,text):
             book.get('project')==doc['id'] and isinstance(method,str) and method in _DRAWINGS
             and row.get('scope')=='work' and row.get('status')=='active' and row.get('id')==rid):
         return None,dict(message='需要本作品已启用的图解配方。')
+    from recipe_session import matches
+    if not matches(doc,row):
+        return None,dict(message=f'画法已变化，未沿用新版本。请先发送「检查配方 {rid}」，预览后决定是否更新。')
     name=_DRAWINGS[method]
     if match[1]:
         from recipe_session import transfer_command

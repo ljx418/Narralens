@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import studio_director as sd
+import recipe_session as recipes
 
 
 class Chapters(unittest.TestCase):
@@ -62,7 +63,7 @@ class Chapters(unittest.TestCase):
     def test_drawing_carries_only_known_instruction(self):
         self.edit('采用R1为分镜')
         self.doc.update(id='test',recipeBook=dict(project='test',recipes={'r1':dict(
-            id='r1',scope='work',status='active',method='history',purpose='PRIVATE')}))
+            id='r1',scope='work',status='active',method='history',version=recipes.drawing_version('history'),purpose='PRIVATE')}))
         def send(text):
             return sd.propose(self.root,self.doc,dict(text=text,preview=True))
         msg=send('取出画法 r1')['message']

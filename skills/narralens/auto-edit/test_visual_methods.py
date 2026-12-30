@@ -70,7 +70,7 @@ class Boundaries(unittest.TestCase):
 
     def test_transfer_no_private_fields_or_implicit_install(self):
         source=dict(id='origin',mode='knowledge',recipeBook=dict(project='origin',recipes={
-            'r1':dict(id='r1',method='keys',scope='work',status='active',purpose='PRIVATE')}))
+            'r1':dict(id='r1',method='keys',scope='work',status='active',version=recipes.drawing_version('keys'),purpose='PRIVATE')}))
         target=dict(id='target',mode='knowledge',dialog=[])
         _,response=director.drawing_request(source,'取出画法 r1')
         command=recipes.transfer_command('剪纸夜班')
@@ -86,6 +86,50 @@ class Boundaries(unittest.TestCase):
         self.assertTrue(recipes.context(target))
         self.assertNotIn('PRIVATE',str(target))
         self.assertEqual(target['recipeBook']['project'],'target')
+
+    def test_imported_recipe_changed_after_install(self):
+        doc=dict(id='work',mode='knowledge',dialog=[])
+        def send(text):return recipes.handle(doc,text)['message']
+        send(recipes.transfer_command('窗外列车'))
+        send('确认安装 c1')
+        self.assertTrue(recipes.context(doc))
+        with patch.object(recipes,'drawing_version',return_value='a'*16):
+            self.assertFalse(recipes.context(doc))
+            self.assertNotIn('已启用',send('查看配方'))
+            self.assertIn('不能试用',send('试用 r1'))
+            for cmd in ('第1章试用配方 r1','取出画法 r1'):
+                self.assertIn('检查配方 r1',director.drawing_request(doc,cmd)[1]['message'])
+            self.assertIn('c2',send('检查配方 r1'))
+            self.assertIn('c2',send('检查配方 r1'))
+        with patch.object(recipes,'drawing_version',return_value='b'*16):
+            self.assertIn('未安装',send('确认安装 c2'))
+            self.assertIn('c3',send('检查配方 r1'))
+            self.assertIn('已更新',send('更新 r1'))
+            self.assertTrue(recipes.context(doc))
+            self.assertIn('c2',doc['recipeBook']['candidates'])
+            self.assertNotIn('c3',doc['recipeBook']['candidates'])
+            self.assertIn('已回滚',send('回滚 r1'))
+            self.assertFalse(recipes.context(doc))
+        self.assertTrue(recipes.context(doc))
+        send('禁用 r1')
+        self.assertIn('需要本作品',send('检查配方 r1'))
+        self.assertFalse(recipes.context(doc))
+
+    def test_old_local_recipe_uses_recorded_scene(self):
+        row=dict(id='r1',source='本作品已采用 R1',method='door',scope='work',
+                 status='active',purpose='门口',version='1')
+        shot=dict(chapter=1,scene='door',sceneVersion='a'*64)
+        turn=dict(user='第1章改用门口余光',plan=[shot],state='apply',engine='local-command')
+        doc=dict(id='a',mode='knowledge',dialog=[turn],plan=[shot],
+                 recipeBook=dict(project='a',recipes=dict(r1=row)))
+        self.assertFalse(recipes.context(doc))
+        self.assertFalse(recipes.adopted(doc))
+        self.assertIn('c1',recipes.handle(doc,'检查配方 r1')['message'])
+        self.assertFalse(recipes.context(doc))
+        self.assertIn('已更新',recipes.handle(doc,'更新 r1')['message'])
+        self.assertTrue(recipes.context(doc))
+        self.assertEqual(shot['sceneVersion'],'a'*64)
+        self.assertFalse(recipes.context(dict(doc,id='another')))
 
     def test_long_draft_last_shot_and_recovery(self):
         import tempfile

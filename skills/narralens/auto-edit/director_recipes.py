@@ -190,7 +190,7 @@ def _record_from_decision(decision, cid):
 
 
 def _describe(record):
-    status={'pending':'待确认','active':'已启用','disabled':'已禁用','unavailable':'工具不可用'}.get(
+    status={'pending':'待确认','active':'已启用','disabled':'已禁用','unavailable':'工具不可用','outdated':'版本待核对'}.get(
         str(record.get('status')),'待核实')
     return '%s · 来源 %s · 版本 %s · 用途 %s · 状态 %s' % (
         record.get('id'), record.get('source'), record.get('version'),
@@ -376,6 +376,7 @@ def _trial(recipes, target):
     record = recipes.get(target)
     if not isinstance(record, dict):
         return '没有这个配方：%s。' % target
+    if record.get('status')=='outdated':return '版本待核对，不能试用。'
     if record.get('status') != 'active':
         return '该配方状态为 %s，不能试用。' % record.get('status')
     problem = _bad_required(record)
