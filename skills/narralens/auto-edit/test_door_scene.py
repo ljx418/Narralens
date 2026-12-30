@@ -453,6 +453,64 @@ class DoorSceneTests(unittest.TestCase):
         self.assertIn("translate(900 226)", l68_html)
         self.assertNotEqual(l67_html, l68_html)
 
+    def test_notebook_intro_sequential_handwriting_and_tail_hold(self):
+        """Ch14 notebook intro writes Day 1 -> Day 2 sequentially, holds tail, never leaks future notes, reversible."""
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        # Sanitized 2-day notebook copy (4.8s intro + follow-up line)
+        lines = [
+            "试试花两天，记一份简单工作笔记。",
+            "第一天，先记下几件日常事项。",
+        ]
+        page.evaluate("""lines => {
+            window.scene = mountDoorScene(document.getElementById('stage'), lines, [4.8, 4.0], true);
+        }""", lines)
+
+        def props_state(t):
+            _seek_html(page, t)
+            props_html = page.evaluate("() => document.querySelector('#stage [data-layer=\"props\"]').innerHTML")
+            txt = page.locator('#stage [data-layer="props"]').text_content() or ""
+            return props_html, txt
+
+        # 1. Early (t=0.1s, u=0.02): neither day written yet, zero future leak
+        h0, t0 = props_state(0.1)
+        self.assertEqual(t0.strip(), "")
+
+        # 2. Day 1 writing (t=1.2s, u=0.25): Day 1 in progress, Day 2 not yet started
+        h1, t1 = props_state(1.2)
+        self.assertIn("第", t1)
+        self.assertNotIn("二", t1)
+        self.assertNotEqual(h0, h1)
+
+        # 3. Day 1 finished / hopping spine (t=2.0s, u=0.42): 第一天 complete, 第二天 not yet started
+        h2, t2 = props_state(2.0)
+        self.assertIn("第一天", t2)
+        self.assertNotIn("第二天", t2)
+        self.assertNotEqual(h1, h2)
+
+        # 4. Day 2 writing (t=3.0s, u=0.625): 第一天 complete and 第二天 writing
+        h3, t3 = props_state(3.0)
+        self.assertIn("第一天", t3)
+        self.assertIn("二", t3)
+        self.assertNotEqual(h2, h3)
+
+        # 5. Tail reading hold (t=4.2s vs t=4.75s, u=0.875..0.99): both days present and byte-identical stillness
+        h4, t4 = props_state(4.2)
+        h5, t5 = props_state(4.75)
+        self.assertIn("第一天", t4)
+        self.assertIn("第二天", t4)
+        self.assertEqual(h4, h5, "Tail reading hold should remain completely still")
+
+        # 6. Zero leakage of future Day-1/Day-2 tasks at every probe
+        for txt in (t0, t1, t2, t3, t4, t5):
+            for forbidden in ("原计划", "临时加进来", "约好交到哪一步", "感受"):
+                self.assertNotIn(forbidden, txt)
+
+        # 7. Reversible scrubbing determinism (backwards & forwards)
+        self.assertEqual(props_state(1.2)[0], h1)
+        self.assertEqual(props_state(4.2)[0], h4)
+        self.assertEqual(props_state(2.0)[0], h2)
+
 
 if __name__ == "__main__":
     unittest.main()

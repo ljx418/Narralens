@@ -757,59 +757,55 @@
       }
 
       if (hasChapterMath) {
-        // Refined warm-parchment editorial timeline comparison (replaces flat mustard PPT)
+        // Keep a common time scale across the hypothetical and the question.
         paperBg(P.paperWarm, true);
-        drawHeader('编辑部夜话   /   假设场景', true);
-
+        txt(header, 132, 99, '假设场景  /  写稿用时', P.ink, 56, 'start');
+        rect(header, 132, 121, 108, 6, P.terracotta);
         var first = has(/以前/);
         var quiz = has(/多久/);
-        var railX = 360;
-        var unit30 = 540; // 30 minutes = 540px -> 18px/min -> 20 minutes = 360px
-        var unit20 = 360;
+        var railX = 344, unit20 = 450, unit30 = 675;
+        var oldEnd = railX + unit30;
+        var extent = first ? ease((u - .1) / .61) : 1;
+        var pin = railX + unit30 * extent;
+        var settled = first ? ease((u - .59) / .18) : 1;
 
-        // Vertical dashed benchmark line marking original 30-min finish time
-        line(stage, railX + unit30, 210, railX + unit30, 696, P.terracotta, 3, { 'stroke-dasharray': '10 10', opacity: 0.55 });
-        txt(stage, railX + unit30, 194, '原用时线', P.terracotta, 24, 'middle', { opacity: 0.8 });
-
-        // Helper for tactile time-block strip
-        function timeStrip(x, y, w, fill, copyText, accentCol) {
-          rect(stage, x + 6, y + 8, w, 102, P.shadowSoft, { rx: 6 });
-          rect(stage, x, y, w, 102, fill, { rx: 6, stroke: accentCol || P.ink, 'stroke-width': 3 });
-          rect(stage, x, y, 10, 102, accentCol || P.ink, { rx: 3 });
-          txt(stage, x + w / 2, y + 64, copyText, P.ink, 40, 'middle');
+        txt(stage, 270, 329, '以前', P.ink, 64, 'end');
+        // Unroll the old deadline first. No premature hint about the new total.
+        if (extent > 0) {
+          rect(stage, railX + 6, 248, unit30 * extent, 128, P.shadowSoft);
+          rect(stage, railX, 240, unit30 * extent, 128, P.slate);
+          for (var tick = 1; tick < 30 * extent; tick++) {
+            var x = railX + tick * unit30 / 30;
+            line(stage, x, 241, x, tick % 5 ? 251 : 262, P.paperShade, 3);
+          }
         }
+        txt(stage, railX + unit30 / 2, 334, '一篇  ·  30 分钟', P.paper, 58, 'middle', {opacity:settled});
+        line(stage, pin, 208, pin, 390 + 246 * settled, P.terracottaDeep, 5, {'stroke-dasharray':'10 11'});
+        circ(stage, pin, 205, 13, P.terracottaDeep);
+        txt(stage, oldEnd + 32, 218, '原用时线', P.terracottaDeep, 56, 'start', {opacity:settled});
 
-        // Row 1: 以前
-        txt(stage, 290, 354, '以前', P.ink, 44, 'end');
-        timeStrip(railX, 286, unit30, P.paper, '一篇  ·  30 分钟', P.slate);
-
-        // Row 2: 现在 (3 × 20 分钟 overflowing past the 30-min benchmark line!)
         if (!first) {
-          txt(stage, 290, 548, '现在', P.ink, 44, 'end');
+          txt(stage, 270, 553, '现在', P.ink, 64, 'end');
           for (var k = 0; k < 3; k++) {
-            var slide = quiz ? 1 : ease((u - k * 0.18) * 3.8);
+            var slide = quiz ? 1 : ease((u - [0,.41,.6][k]) / .22);
             var bx = railX + unit20 * k;
-            var by = 480 + 180 * (1 - slide);
+            var by = 468 + 146 * (1 - slide);
             var bg = grp(stage);
             bg.setAttribute('opacity', slide.toFixed(3));
-            // Subtle terracotta tint border on blocks crossing the old 30-min finish line
-            var accent = k === 0 ? P.sage : P.terracotta;
-            var fillB = k === 0 ? P.paperSage : P.paper;
-            rect(bg, bx + 6, by + 8, unit20 - 8, 102, P.shadowSoft, { rx: 6 });
-            rect(bg, bx, by, unit20 - 8, 102, fillB, { rx: 6, stroke: accent, 'stroke-width': 3 });
-            rect(bg, bx, by, 10, 102, accent, { rx: 3 });
-            txt(bg, bx + (unit20 - 8) / 2, by + 64, '20 分钟', P.ink, 40, 'middle');
+            rect(bg, bx+6, by+9, unit20-8, 128, P.shadowSoft);
+            rect(bg, bx, by, unit20-8, 128, k ? P.paper : P.paperSage,
+              {stroke:k ? P.terracottaDeep : P.sage, 'stroke-width':4});
+            txt(bg, bx+(unit20-8)/2, by+85, '20 分钟', P.ink, 62);
           }
           if (quiz) {
             var totalW = unit20 * 3 - 8;
-            line(stage, railX, 628, railX + totalW * a, 628, P.ink, 4);
-            var reveal = b > 0.5 && !cleanLines.some(function (line) { return /整整一小时/.test(line); });
-            var pillX = railX + totalW / 2;
-            rect(stage, pillX - 210, 668, 420, 88, reveal ? P.terracotta : P.paper, {
-              rx: 12, stroke: reveal ? P.terracottaDeep : P.ink, 'stroke-width': 3,
-            });
-            txt(stage, pillX, 728, reveal ? '合计 60 分钟' : '合起来 ？',
-              reveal ? P.paper : P.ink, 52, 'middle');
+            var progress = ease(u / .68);
+            var endX = railX + totalW * progress;
+            line(stage, railX, 637, endX, 637, P.terracottaDeep, 8);
+            circ(stage, endX, 637, 13, P.terracottaDeep);
+            var reveal = b > .5 && !cleanLines.some(function (line) { return /整整一小时/.test(line); });
+            txt(stage, railX + totalW / 2, 760, reveal ? '合计 60 分钟' : '合起来 ？',
+                P.terracottaDeep, 68, 'middle', {opacity:ease((u-.37)/.22)});
           }
         }
         return;

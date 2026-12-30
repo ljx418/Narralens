@@ -205,9 +205,57 @@
       for(var j=0;j<7;j++)rect(book,left+35,-167+j*72,648,2,c.paperShade);
     }
     for(var k=0;k<11;k++)stroke(book,-28,-300+60*k,28,-300+60*k,c.ink,12);
+    var intro=/极简|花两天|简单记记|记两天|工作笔记/.test(line);
+    if(intro){
+      // Sequential native handwriting for Day 1 -> spine hop -> Day 2 -> calm tail reading hold.
+      var d1=ease(clamp((u-0.04)/0.32,0,1));
+      var hop=ease(clamp((u-0.36)/0.12,0,1));
+      var d2=ease(clamp((u-0.48)/0.28,0,1));
+      var rest=ease(clamp((u-0.76)/0.08,0,1));
+      var writeChars=function(x0,y0,chars,prog,col){
+        for(var ci=0;ci<chars.length;ci++){
+          var op=ease(clamp((prog-ci*0.30)/0.32,0,1));
+          if(op>0.01){
+            var node=el('text',{x:x0+ci*72,y:y0,'font-size':68,fill:col,
+              'font-family':'WenQuanYi Zen Hei','font-weight':'bold',opacity:op.toFixed(3)},book);
+            node.textContent=chars[ci];
+          }
+        }
+      };
+      writeChars(-645,-213,['第','一','天'],d1,c.ink);
+      if(d1>0.02) stroke(book,-645,-190,-645+216*d1,-190,c.cloth,7);
+      writeChars(83,-213,['第','二','天'],d2,c.ink);
+      if(d2>0.02) stroke(book,83,-190,83+216*d2,-190,c.cloth,7);
+      // Purposeful pen-tip path: traces Day 1, hops over spiral spine, traces Day 2, rests cleanly at lower right.
+      var px,py,prot;
+      if(u<0.36){
+        px=-645+216*d1;
+        py=-192-12*Math.abs(Math.sin(d1*Math.PI*3));
+        prot=38;
+      } else if(u<0.48){
+        px=-429+512*hop;
+        py=-192-54*Math.sin(Math.PI*hop);
+        prot=38-8*Math.sin(Math.PI*hop);
+      } else if(u<0.76){
+        px=83+216*d2;
+        py=-192-12*Math.abs(Math.sin(d2*Math.PI*3));
+        prot=38;
+      } else {
+        px=299+216*rest;
+        py=-192+392*rest-36*Math.sin(Math.PI*rest);
+        prot=38-14*rest;
+      }
+      var tip=group(book,'translate('+px.toFixed(2)+' '+py.toFixed(2)+') rotate('+prot.toFixed(2)+')');
+      rect(tip,-13+5,-184+6,26,144,c.shadow);
+      rect(tip,-13,-184,26,144,c.lace);
+      rect(tip,-13,-184,26,16,c.sunLight);
+      poly(tip,[[-13,-40],[13,-40],[0,0]],c.woodLight);
+      poly(tip,[[-4,-12],[4,-12],[0,0]],c.ink);
+      return;
+    }
     pen(-645,-213,'第一天',68);
     pen(83,-213,'第二天',68,second?c.ink:c.paperShade);
-    if(!/极简|花两天|简单记记|记两天|工作笔记/.test(line)){
+    if(!intro){
       pen(-637,-42,'原计划',53);
       for(var n=0;n<3;n++)rect(book,-426,-73+36*n,(260-n*46)*(extra?1:t),10,c.cloth);
     }

@@ -85,6 +85,18 @@ class Keys(unittest.TestCase):
             self.assertLess(final.index('无聊'),final.index('夸张'))
             self.assertLess(final.index('夸张'),final.index('失实'))
             lines=['假设以前，改一篇得半小时','现在只要二十分钟，却一口气来了三篇','忙了多久？','整整一小时。可他回家坐过了站']
+            page.evaluate('lines=>{window.ruler=mountKeysScene(document.querySelector("#art"),lines,[4,4,4,4])}',lines)
+            def ruler(t):
+                return page.evaluate('''t=>{
+                    ruler.seek(t);
+                    const root=document.querySelector('#art');
+                    return [...root.querySelectorAll('line,rect,circle,text')].map(x=>x.outerHTML)
+                }''',t)
+            for t in [1,5.6,8.9]:
+                early=ruler(t)
+                self.assertNotEqual(early,ruler(t+.65))
+                self.assertEqual(early,ruler(t))
+            self.assertEqual(ruler(3.4),ruler(3.9))
             self.assertNotIn('60 分钟',sample(lines,9))
             self.assertNotIn('60 分钟',sample(lines,11))
             self.assertIn('共 60 分钟',sample(lines,14))
