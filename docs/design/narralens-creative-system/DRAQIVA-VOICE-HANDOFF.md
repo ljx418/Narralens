@@ -57,3 +57,13 @@
 | [dairymatrix-collab/voiceover-skill](https://github.com/dairymatrix-collab/voiceover-skill/tree/e6b919ca0a6d71a8b0794ff1b66dff51d8d8f745) | 同名候选按本地 Python 项目识别。顶层未见 LICENSE，不复制源码。requirements-skill.txt 含 numpy、soundfile，可选 Kokoro 或 Qwen3-TTS VoiceDesign 另需环境与权重 | 借鉴 resource_guard.py、audio_quality.py 的资源检查及 WAV 独立验证，复用本项目已有探测器 |
 
 **建议预算** 一名熟悉现有工程的开发者，假设音色和本地服务已就绪。Draqiva 请求与停顿回归 0.5 人日，Narralens 参数贯通和账本兼容 1–2 人日，中文检查、试读证据和回归 1–1.5 人日，共 2.5–4 人日。另计排队与用户听评。精确音高控制需要独立验证模型或处理链，首轮不估为已支持功能。
+
+## 公开脚本短窗的离线检查
+
+当现场服务未运行，可让 Draqiva 主干仅交本机试配 WAV 和实际识别 JSON，使用本仓的无声检查。不得自动扩大授权或默认替换作品。每次改过音频都需基于新文件重识别，不能沿用旧稿的命中率。校验时传入实际公开稿及预先选定的首末句号（从 1 起，含两端）。
+
+```sh
+python3 skills/narralens/auto-edit/narration_review.py selected/B1p.wav selected/B1p.json public-script.json 1 4
+```
+
+回执绑定 sha256、lines 内每句 id、text、start 和 end，时间单位为秒。只读核对原文、序号、时长与估计边界，输出 review-only。核对模型来源、授权范围、转写疑点与听感仍需单独完成。禁止仅凭匹配比例替换工程。30 fps 公开稿使用该检查，长录音继续沿用正式交接。
