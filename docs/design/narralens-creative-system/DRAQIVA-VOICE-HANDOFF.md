@@ -77,3 +77,11 @@ python3 skills/narralens/auto-edit/narration_review.py selected/B1p.wav selected
 ```
 
 回执绑定 sha256、lines 内每句 id、text、start 和 end，时间单位为秒。只读核对原文、序号、时长与估计边界，输出 review-only。核对模型来源、授权范围、转写疑点与听感仍需单独完成。禁止仅凭匹配比例替换工程。30 fps 公开稿使用该检查，长录音继续沿用正式交接。
+
+## 知识长片共创准备
+
+Windows 原录音台入口为 `C:\workSpace\videoWorkLine\Draqiva\recorder\Open-Recorder.cmd`，操作及恢复见同目录 HANDOFF.md。录音者自愿同意后再开始，先用随机编号，首选自然、好奇、轻快、郑重、沉思和温暖六种同句表达，按各用途独立确认。不在作品中存放录音者身份。
+
+知识作品的「配音参考」只允许通过系统文件选择器选 handoff.json。每次重读清单与原始 WAV，核对同一说话人、首选、撤回、同意、参考范围、版本、强度、哈希和可解码性。只返回类别及数量。不会授予合成或采用权。已撤回的声音禁止再生成。合成后的定稿音轨仍须单独完成 narration_import 校验。离线副本无法自动获知原清单的后续撤权，使用前回到录音台实时清单复核。
+
+本轮只用合成信号测试。禁止将参考读取、样例信号、模拟模型或预置计时音色记为真人情绪迁移通过。

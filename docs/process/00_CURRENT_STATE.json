@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V5 · NL-029 · 混合导演与知识长片声画整改",
+  "current_task": "V5 · NL-029 · 知识长片共创准备",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "等待一次集中作品质量反馈。桌面打开终验-05 第十版，关注配音及 04:15、05:01。无作者反馈时保留版本，不自动外放、重制或启动十二节点。",
+  "next_gate": "保留 R3，勿重跑长片。接续第二章双表重制与本机图像识读、脱敏情绪参考实推、局改全链恢复与界面独审。Windows 终验待另行批准。暂不邀请真人录音。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 混合导演与知识长片内部复核",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "终验-05 第十版 a0796bc497 同片证据复核 22/25 项，按原权重 88/100。静默副本验证否定、回跳、撤证失效、恢复与重发。听辨、桌面新建独立回执、同片推理中途失败无降级未计分。",
+  "current_review": "基线 e8c9fb9d。240句本机试读、25分10.7秒有声工程 3be757269d 已导出、解码和无头重开。240处静态底图不作艺术交付。64.57秒章节列车已采用，后半双表仅预览。跨题配方及静态镜头复用已测，录音仅合成信号。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V5 · NL-029 · 混合导演与知识长片声画整改",
+  "current_work": "V5 · NL-029 · 知识长片共创准备",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-30T21:50:26+08:00",
+  "updated_at": "2026-12-30T23:45:51+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-30T21:50:26+08:00",
-    "reason": "终验-05 第十版 a0796bc497 同片证据复核 22/25 项，按原权重 88/100。静默副本验证否定、回跳、撤证失效、恢复与重发。听辨、桌面新建独立回执、同片推理中途失败无降级未计分。",
+    "checked_at": "2026-12-30T23:45:51+08:00",
+    "reason": "基线 e8c9fb9d。240句本机试读、25分10.7秒有声工程 3be757269d 已导出、解码和无头重开。240处静态底图不作艺术交付。64.57秒章节列车已采用，后半双表仅预览。跨题配方及静态镜头复用已测，录音仅合成信号。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
-    "pending": "等待一次集中作品质量反馈。桌面打开终验-05 第十版，关注配音及 04:15、05:01。无作者反馈时保留版本，不自动外放、重制或启动十二节点。",
+    "pending": "保留 R3，勿重跑长片。接续第二章双表重制与本机图像识读、脱敏情绪参考实推、局改全链恢复与界面独审。Windows 终验待另行批准。暂不邀请真人录音。",
     "roles": [
       {
         "name": "MAIN",
@@ -340,8 +340,8 @@
           "C03",
           "C12"
         ],
-        "state": "已交付",
-        "text": "MAIN 核对同片 25 项工程证据，艺术质量待作者判断"
+        "state": "在途",
+        "text": "MAIN 接手交互和视觉，真实输入框复核"
       },
       {
         "name": "A",
@@ -352,7 +352,7 @@
           "C11"
         ],
         "state": "已交付",
-        "text": "M4 独立只读审查中断竞态、启动及恢复"
+        "text": "M4 长分镜及旁白复用测试"
       },
       {
         "name": "UX",
@@ -361,8 +361,8 @@
           "C05",
           "C12"
         ],
-        "state": "已交付",
-        "text": "Antigravity 交付门光、压住鞋带的信件构图建议，未审终片"
+        "state": "待复核",
+        "text": "Antigravity 完成两版交互原型与部分前端，额度耗尽，独审未完成"
       },
       {
         "name": "独审",
@@ -370,7 +370,7 @@
           "C11"
         ],
         "state": "已交付",
-        "text": "Draqiva 私人试配 18 组及第九章修复"
+        "text": "Draqiva 原录音台及六类脱敏交接"
       },
       {
         "name": "创作者",
@@ -378,17 +378,17 @@
           "C12"
         ],
         "state": "已交付",
-        "text": "创作者 Codex 交付三个标题与封面文案方向"
+        "text": "创作者 Codex 交付十章稿与反例独审"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "等待一次集中作品质量反馈。桌面打开终验-05 第十版，关注配音及 04:15、05:01。无作者反馈时保留版本，不自动外放、重制或启动十二节点。",
-    "status": "V5 · NL-029 · 混合导演与知识长片声画整改",
-    "review": "终验-05 第十版 a0796bc497 同片证据复核 22/25 项，按原权重 88/100。静默副本验证否定、回跳、撤证失效、恢复与重发。听辨、桌面新建独立回执、同片推理中途失败无降级未计分。",
+    "goal": "保留 R3，勿重跑长片。接续第二章双表重制与本机图像识读、脱敏情绪参考实推、局改全链恢复与界面独审。Windows 终验待另行批准。暂不邀请真人录音。",
+    "status": "V5 · NL-029 · 知识长片共创准备",
+    "review": "基线 e8c9fb9d。240句本机试读、25分10.7秒有声工程 3be757269d 已导出、解码和无头重开。240处静态底图不作艺术交付。64.57秒章节列车已采用，后半双表仅预览。跨题配方及静态镜头复用已测，录音仅合成信号。",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
-    "dispatch_note": "MAIN 核对同片 25 项工程证据，艺术质量待作者判断 · M4 独立只读审查中断竞态、启动及恢复 · Antigravity 交付门光、压住鞋带的信件构图建议，未审终片 · Draqiva 私人试配 18 组及第九章修复 · 创作者 Codex 交付三个标题与封面文案方向"
+    "dispatch_note": "MAIN 接手交互和视觉，真实输入框复核 · M4 长分镜及旁白复用测试 · Antigravity 完成两版交互原型与部分前端，额度耗尽，独审未完成 · Draqiva 原录音台及六类脱敏交接 · 创作者 Codex 交付十章稿与反例独审"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1286,7 +1286,7 @@
     "director": "skills/narralens/auto-edit/direct.py",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
     "verification": "五条代理保留视频流补入双声道，浏览器逐条测得信号。脱敏样例回看有声，撤权后导出静音。63 项回归通过，桌面与窄屏已复测。",
-    "pending": "等待一次集中作品质量反馈。桌面打开终验-05 第十版，关注配音及 04:15、05:01。无作者反馈时保留版本，不自动外放、重制或启动十二节点。",
+    "pending": "保留 R3，勿重跑长片。接续第二章双表重制与本机图像识读、脱敏情绪参考实推、局改全链恢复与界面独审。Windows 终验待另行批准。暂不邀请真人录音。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
