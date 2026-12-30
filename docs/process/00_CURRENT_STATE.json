@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "接续5版13轮的隔离工程。优先让讨论产生可采用的局改，补关键图连续识读、配音对照与未变段核验。27B仅在资源稳定时复试。真人录音和桌面终验仍未启动。",
+  "next_gate": "继续核对多帧证据与正文及局部动效的关系，验证个人配方跨题材采用、回退及录音任务交接，汇总未测项。静默开发，不提前邀请录音或接管桌面。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 混合导演与知识长片内部复核",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "1b3a82f2 已实测长片第9行撤回只影响139–144镜，恢复原文后工程一致。R12–13 本机4B同题讨论回放，单句假设已改善。146项回归通过，影片仍为1f3e3bc3e1，未验收艺术质量。",
+  "current_review": "4d5d01b4 · 4dbead935d 第六版 20:11.73，192镜15轮。R13本机假设经R14采用，只改14镜、AAC一致。R15预览放弃。单镜识读五帧可回跳，存在钥匙误认。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-31T01:58:56+08:00",
+  "updated_at": "2026-12-31T02:14:12+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,10 +328,10 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-31T01:58:56+08:00",
-    "reason": "1b3a82f2 已实测长片第9行撤回只影响139–144镜，恢复原文后工程一致。R12–13 本机4B同题讨论回放，单句假设已改善。146项回归通过，影片仍为1f3e3bc3e1，未验收艺术质量。",
+    "checked_at": "2026-12-31T02:14:12+08:00",
+    "reason": "4d5d01b4 · 4dbead935d 第六版 20:11.73，192镜15轮。R13本机假设经R14采用，只改14镜、AAC一致。R15预览放弃。单镜识读五帧可回跳，存在钥匙误认。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
-    "pending": "接续5版13轮的隔离工程。优先让讨论产生可采用的局改，补关键图连续识读、配音对照与未变段核验。27B仅在资源稳定时复试。真人录音和桌面终验仍未启动。",
+    "pending": "继续核对多帧证据与正文及局部动效的关系，验证个人配方跨题材采用、回退及录音任务交接，汇总未测项。静默开发，不提前邀请录音或接管桌面。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "在途",
-        "text": "MAIN 已接手交互并验证撤证、恢复、4B讨论。继续核实讨论到生产差异。"
+        "text": "MAIN 接管交互与美术，已核真实单镜采用、撤销、回看与局部误识。"
       },
       {
         "name": "A",
@@ -384,11 +384,11 @@
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "接续5版13轮的隔离工程。优先让讨论产生可采用的局改，补关键图连续识读、配音对照与未变段核验。27B仅在资源稳定时复试。真人录音和桌面终验仍未启动。",
+    "goal": "继续核对多帧证据与正文及局部动效的关系，验证个人配方跨题材采用、回退及录音任务交接，汇总未测项。静默开发，不提前邀请录音或接管桌面。",
     "status": "V5 · NL-029 · 知识长片共创准备",
-    "review": "1b3a82f2 已实测长片第9行撤回只影响139–144镜，恢复原文后工程一致。R12–13 本机4B同题讨论回放，单句假设已改善。146项回归通过，影片仍为1f3e3bc3e1，未验收艺术质量。",
+    "review": "4d5d01b4 · 4dbead935d 第六版 20:11.73，192镜15轮。R13本机假设经R14采用，只改14镜、AAC一致。R15预览放弃。单镜识读五帧可回跳，存在钥匙误认。",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
-    "dispatch_note": "MAIN 已接手交互并验证撤证、恢复、4B讨论。继续核实讨论到生产差异。 · M4 预置旁白缓存已合入，本次无新增回执 · Antigravity 已交双原型，额度耗尽，缺独审 · Draqiva 已核合成参考差异，未证情绪迁移 · 创作者 Codex 独立核第1、24章公开稿，回执 msg_010b229d03db，未签成片"
+    "dispatch_note": "MAIN 接管交互与美术，已核真实单镜采用、撤销、回看与局部误识。 · M4 预置旁白缓存已合入，本次无新增回执 · Antigravity 已交双原型，额度耗尽，缺独审 · Draqiva 已核合成参考差异，未证情绪迁移 · 创作者 Codex 独立核第1、24章公开稿，回执 msg_010b229d03db，未签成片"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1286,7 +1286,7 @@
     "director": "skills/narralens/auto-edit/direct.py",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
     "verification": "五条代理保留视频流补入双声道，浏览器逐条测得信号。脱敏样例回看有声，撤权后导出静音。63 项回归通过，桌面与窄屏已复测。",
-    "pending": "接续5版13轮的隔离工程。优先让讨论产生可采用的局改，补关键图连续识读、配音对照与未变段核验。27B仅在资源稳定时复试。真人录音和桌面终验仍未启动。",
+    "pending": "继续核对多帧证据与正文及局部动效的关系，验证个人配方跨题材采用、回退及录音任务交接，汇总未测项。静默开发，不提前邀请录音或接管桌面。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
