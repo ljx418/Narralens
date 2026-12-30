@@ -170,6 +170,28 @@ def _store(folder, digest, raw, record, *, commit):
         _create(note, json.dumps(record, ensure_ascii=False, allow_nan=False).encode())
 
 
+def prepare_script_handoff(plan, editorial):
+    """Local producer only. Freeze real shot IDs before recording, never match on import."""
+    require(isinstance(plan, list) and plan and isinstance(editorial, list)
+            and len(plan) == len(editorial), 'script length')
+    shots, cues, result = set(), set(), []
+    for shot, cue in zip(plan, editorial, strict=True):
+        require(isinstance(shot, dict) and isinstance(cue, dict), 'script row')
+        key = _token(shot.get('id'), 'shot id')
+        label = _token(cue.get('id'), 'cue id')
+        require(key not in shots and label not in cues, 'duplicate id')
+        shots.add(key)
+        cues.add(label)
+        require(isinstance(cue.get('old'), str) and cue['old'].strip()
+                and shot.get('label') == cue['old']
+                and shot.get('chapter') == cue.get('chapter')
+                and shot.get('scene') == cue.get('scene'), 'script changed')
+        text = cue.get('text')
+        require(isinstance(text, str) and text.strip(), 'empty script')
+        result.append(dict(id=key, cue=label, text=text))
+    return result
+
+
 def bind(root, plan, receipt):
     """Return a new plan bound to the authorized per-sentence ranges. The inputs stay untouched."""
     require(isinstance(plan, list) and plan and all(isinstance(row, dict) for row in plan), 'plan')

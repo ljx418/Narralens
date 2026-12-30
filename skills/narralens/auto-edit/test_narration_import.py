@@ -35,6 +35,24 @@ def wav(payload, rate=48000, channels=1):
     return b'RIFF' + struct.pack('<I', len(inner)) + inner
 
 
+class ScriptHandoff(unittest.TestCase):
+    def test_freeze_real_shot_ids(self):
+        plan = [dict(id='shot7', label='起', chapter=1, scene='door'),
+                dict(id='shot2', label='落', chapter=1, scene='door')]
+        cues = [dict(id='L01', old='起', text='开场', chapter=1, scene='door'),
+                dict(id='L02', old='落', text='结束', chapter=1, scene='door')]
+        before = copy.deepcopy((plan, cues))
+        self.assertEqual(ni.prepare_script_handoff(plan, cues), [
+            dict(id='shot7', cue='L01', text='开场'), dict(id='shot2', cue='L02', text='结束')])
+        self.assertEqual(before, (plan, cues))
+        for bad in (cues[::-1], cues[:1], [cues[0], dict(cues[1], id='L01')],
+                    [dict(cues[0], scene='mail'), cues[1]], [dict(cues[0], chapter=2), cues[1]]):
+            with self.assertRaises(ValueError):
+                ni.prepare_script_handoff(plan, bad)
+        with self.assertRaises(ValueError):
+            ni.prepare_script_handoff([plan[0], dict(plan[1], id='shot7')], cues)
+
+
 class Import(unittest.TestCase):
     def setUp(self):
         td = tempfile.TemporaryDirectory()

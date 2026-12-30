@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 混合导演与知识长片内部复核",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "3b010d28、77657819、7ff5ed2a。15 章 71 句本机试配 full-v3 隔离候选，343.967 秒，1080p30，完整解码，未外放。原 d46ca3650d 及 73 轮不变。",
+  "current_review": "3b010d28、77657819、7ff5ed2a。15 章 71 句本机试配 full-v3 隔离候选，343.967 秒，1080p30，完整解码，未外放。原 d46ca3650d 及 73 轮不变。 原工程隔离副本已按真实镜头 ID 完成三项提案、撤销及恢复，71 镜帧长和试配 WAV 摘要匹配，42 项回归通过。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-30T17:41:14+08:00",
+  "updated_at": "2026-12-30T17:44:36+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -328,8 +328,8 @@
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
     "event": "停止前",
-    "checked_at": "2026-12-30T17:41:14+08:00",
-    "reason": "3b010d28、77657819、7ff5ed2a。15 章 71 句本机试配 full-v3 隔离候选，343.967 秒，1080p30，完整解码，未外放。原 d46ca3650d 及 73 轮不变。",
+    "checked_at": "2026-12-30T17:44:36+08:00",
+    "reason": "3b010d28、77657819、7ff5ed2a。15 章 71 句本机试配 full-v3 隔离候选，343.967 秒，1080p30，完整解码，未外放。原 d46ca3650d 及 73 轮不变。 原工程隔离副本已按真实镜头 ID 完成三项提案、撤销及恢复，71 镜帧长和试配 WAV 摘要匹配，42 项回归通过。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
     "pending": "先获作者明确许可再做 Windows 客户端隔离终验与听辨。复核第 2、4、9、14、15 章音色、咬字、停连，核客户端撤回及回放。旧分不继承，不开放作者验收。",
     "roles": [
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "待验",
-        "text": "MAIN 隔离合成、实帧抽查及技术复核"
+        "text": "MAIN 交接与隔离复现完成，待桌面许可"
       },
       {
         "name": "A",
@@ -386,9 +386,9 @@
     "executor": "Codex MAIN",
     "goal": "先获作者明确许可再做 Windows 客户端隔离终验与听辨。复核第 2、4、9、14、15 章音色、咬字、停连，核客户端撤回及回放。旧分不继承，不开放作者验收。",
     "status": "V5 · NL-029 · 混合导演与知识长片声画整改",
-    "review": "3b010d28、77657819、7ff5ed2a。15 章 71 句本机试配 full-v3 隔离候选，343.967 秒，1080p30，完整解码，未外放。原 d46ca3650d 及 73 轮不变。",
+    "review": "3b010d28、77657819、7ff5ed2a。15 章 71 句本机试配 full-v3 隔离候选，343.967 秒，1080p30，完整解码，未外放。原 d46ca3650d 及 73 轮不变。 原工程隔离副本已按真实镜头 ID 完成三项提案、撤销及恢复，71 镜帧长和试配 WAV 摘要匹配，42 项回归通过。",
     "scope": "NL-022 至 029 原六包，混合导演与工程质量内部验收。",
-    "dispatch_note": "MAIN 隔离合成、实帧抽查及技术复核 · M4 试配导入与回归 · Antigravity 交互与信封、交接镜头修复 · Draqiva 私人试配 18 组及第九章修复 · 创作者 Codex 公开稿独立编审"
+    "dispatch_note": "MAIN 交接与隔离复现完成，待桌面许可 · M4 试配导入与回归 · Antigravity 交互与信封、交接镜头修复 · Draqiva 私人试配 18 组及第九章修复 · 创作者 Codex 公开稿独立编审"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
