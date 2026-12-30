@@ -31,3 +31,30 @@ class Commuter(unittest.TestCase):
             self.assertNotEqual(rain,frame(5.2))
             self.assertEqual(rain,frame(4.3))
             browser.close()
+
+    def test_ride_needs_arrival_and_an_onboard_cue(self):
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(args=['--mute-audio'])
+            page=browser.new_page(viewport={'width':960,'height':540})
+            page.set_content('<style>body{margin:0}div{transform-origin:top left;transform:scale(.5)}</style><div></div>')
+            page.add_script_tag(path=str(Path(__file__).with_name('commute-scene.js')))
+            def mount(text):
+                page.evaluate("""line=>{
+                  const root=document.querySelector('div');root.replaceChildren();
+                  window.scene=mountCommuteScene(root,['同事接过去了。',line,'坐到窗边。'],[4,4,4]);
+                }""",text)
+            def seek(t):
+                page.evaluate('t=>scene.seek(t)',t)
+                return page.locator('[data-beat]').get_attribute('data-beat')
+            mount('五点五十九，到了站台，赶上了。')
+            self.assertEqual(seek(6),'platform')
+            self.assertIn('17:59',page.locator('svg').text_content())
+            frame=page.screenshot()
+            self.assertEqual(seek(10),'ride')
+            self.assertEqual(seek(2),'handoff')
+            self.assertEqual(seek(6),'platform')
+            self.assertEqual(frame,page.screenshot())
+            mount('到了站台，没赶上。')
+            page.evaluate('scene.seek(6)')
+            self.assertEqual(page.locator('[data-beat]').count(),0)
+            browser.close()

@@ -94,6 +94,113 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
   rect(ticket,24,27,230,7,ink);
   for(let i=0;i<18;i++)rect(ticket,30+i*9,82,2+i%4,36,ink);
   circle(ticket,226,89,21,red);
+  // Keep handoff, platform and the ride on the same axis. Don't infer a boarding
+  // from a missed train or from a question alone.
+  const board=lines.findIndex(s=>/到.{0,2}站台/.test(s) && /赶上|上了车/.test(s) && !/没赶上|没能|错过/.test(s));
+  const ride=lines.findIndex((s,i)=>i>board && /坐到窗边|坐在车上|坐上了车/.test(s));
+  const route=board>=0 && ride>board;
+  const transfer=lines.findIndex(s=>/接过去了|接手了/.test(s));
+  const smooth=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
+  function arrival(){
+    const layer=group(svg);
+    const label=(g,x,y,value,size,fill)=>node(g,'text',{x,y,fill,'font-size':size,
+      'font-family':'Noto Sans CJK SC, Microsoft YaHei, sans-serif','font-weight':650}).textContent=value;
+    const table=group(layer);
+    rect(table,0,0,1920,850,'#934636');
+    for(let i=0;i<14;i++)rect(table,0,53+i*68,1920,2,'#a85a41');
+    path(table,'M0 0H980L290 850H0Z','#b86445');
+    const sheet=group(table);
+    rect(sheet,12,8,478,580,'#713834',6);rect(sheet,0,0,478,580,paper,6);
+    rect(sheet,43,48,110,20,ink);
+    for(let i=0;i<10;i++)rect(sheet,43,118+i*42,i%3===2?239:375,11,'#9d9a84');
+    const circles=[2,8].map(n=>node(sheet,'ellipse',{cx:341,cy:123+n*42,rx:83,ry:25,fill:'none',
+      stroke:red,'stroke-width':8,pathLength:1,'stroke-dasharray':1}));
+    const pen=group(table);
+    path(pen,'M0 0 L16 -44 L50 -21Z',ink);
+    path(pen,'M16 -44 L163 -243 L197 -219 L50 -21Z',gold);
+    const stub=ticket.cloneNode(true);table.appendChild(stub);
+    const station=group(layer);
+    rect(station,0,0,1920,850,'#325268');
+    for(let i=0;i<20;i++){
+      const y=157+(i*97)%193;
+      rect(station,i*100,y,93,570,ink);
+      for(let j=0;j<5;j++)rect(station,i*100+16+j%3*23,y+21+j*23,10,12,j%3?sea:gold);
+    }
+    const car=group(station);
+    rect(car,0,205,2900,550,paper,26);rect(car,0,610,2900,60,red);
+    for(const x of [32,386,1258,1610,1962,2314,2666]){
+      rect(car,x,304,300,240,ink,28);
+      rect(car,x+12,316,276,185,'#ffc274',20);
+      path(car,'M'+(x+40)+' 530v-50q0-77 100-77t100 77v50Z',sea);
+      circle(car,x+140,395,46,sea);
+    }
+    rect(car,769,250,425,500,dark,15);
+    rect(car,781,264,401,388,gold,10);
+    const rider=group(car);
+    circle(rider,975,404,58,ink);
+    path(rider,'M902 710L909 473Q974 410 1044 473L1060 710Z',red);
+    path(rider,'M912 475L1004 698H1026L935 465Z',gold);
+    const doors=[0,1].map(i=>{
+      const g=group(car);rect(g,0,246,212,501,ink,7);rect(g,5,251,202,491,paper,6);
+      rect(g,25,290,162,254,sea,17);rect(g,5,610,202,60,red);return g;
+    });
+    rect(station,0,741,1920,109,sea);
+    for(let i=0;i<32;i++)rect(station,i*62,766,55,24,gold);
+    rect(station,0,0,1920,130,dark);
+    if(/五点五十九/.test(lines[board]))label(station,123,96,'17:59',80,gold);
+    for(let i=0;i<3;i++)rect(station,590+i*456,45,350,12,paper);
+    const cabin=group(layer);
+    rect(cabin,0,0,1920,850,ink);
+    rect(cabin,150,36,1620,742,dark,80);
+    const mask=node(cabin,'clipPath',{id:'ride-window'});
+    rect(mask,185,69,1550,677,dark,58);
+    const glass=node(cabin,'g',{'clip-path':'url(#ride-window)'});
+    rect(glass,180,60,1580,700,'#bd7256');
+    circle(glass,1300,252,117,'#ffdf94');
+    const blocks=[0,1].map(n=>{
+      const g=group(glass);
+      for(let i=0;i<43;i++){
+        const y=269+n*157+(i*73)%159;
+        rect(g,i*126,y,124,600,n?dark:'#664550');
+        for(let j=0;j<4;j++)rect(g,i*126+13+j*26,y+22,14,19,(i+j)%3?gold:sea);
+      }
+      return g;
+    });
+    const posts=group(glass);
+    for(let i=0;i<7;i++)rect(posts,i*740,35,40,750,ink);
+    const portrait=figure.cloneNode(true);
+    cabin.appendChild(portrait);
+    portrait.lastChild.setAttribute('transform','rotate(35 652 492)');
+    portrait.setAttribute('transform','translate(-110 54) scale(.95)');
+    const reflection=sheet.cloneNode(true);
+    glass.appendChild(reflection);
+    reflection.setAttribute('transform','translate(910 170) rotate(8) scale(.74)');
+    const pass=ticket.cloneNode(true);cabin.appendChild(pass);
+    pass.setAttribute('transform','translate(786 700) rotate(-10) scale(.83)');
+    const badge=group(layer);
+    rect(badge,1740,36,125,57,dark,8);label(badge,1766,77,'演绎',35,paper);
+    return (t,k,p)=>{
+      const at=i=>i?ends[i-1]:0;
+      const hand=transfer>=0&&transfer<board?smooth((t-at(transfer))/durations[transfer]*1.5-.35):0;
+      table.style.display=k<board?'':'none';
+      station.style.display=k>=board&&k<ride?'':'none';
+      cabin.style.display=k>=ride?'':'none';
+      layer.setAttribute('data-beat',k<board?'handoff':k<ride?'platform':'ride');
+      sheet.setAttribute('transform','translate('+(640+575*hand)+' 120) rotate('+(-5+13*hand)+' 239 290)');
+      circles.forEach((c,i)=>c.setAttribute('stroke-dashoffset',1-smooth(t*.7-i*1.4)));
+      pen.setAttribute('transform','translate('+(1070+410*hand)+' '+(349+245*smooth(t-1.8))+')');
+      stub.setAttribute('transform','translate('+(198-370*hand)+' 530) rotate(-12)');
+      const u=Math.max(0,Math.min(1,(t-at(board))/(at(ride)-at(board))));
+      rider.setAttribute('transform','translate('+(-366*(1-smooth(u*3)))+' 0)');
+      doors.forEach((g,i)=>g.setAttribute('transform','translate('+(770+i*212+(i?1:-1)*211*(1-smooth((u-.38)*4)))+' 0)'));
+      car.setAttribute('transform','translate('+(-700*Math.pow(Math.max(0,u-.68)/.32,2))+' 0)');
+      const elapsed=Math.max(0,t-at(ride));
+      blocks.forEach((g,i)=>g.setAttribute('transform','translate('+(-(elapsed*(i?124:49))%3150)+' 0)'));
+      posts.setAttribute('transform','translate('+(-(elapsed*360)%740)+' 0)');
+      reflection.setAttribute('opacity',/同事|接手|改完/.test(lines[k]) ? .51*Math.sin(Math.PI*p):0);
+    };
+  }
+  const journey=route?arrival():null;
   rect(svg,0,850,1920,230,dark);
   const caption=node(svg,'text',{'text-anchor':'middle',x:960,fill:paper,'font-size':50,
     'font-family':'Noto Sans CJK SC, Microsoft YaHei, sans-serif'});
@@ -119,6 +226,7 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
     letter.setAttribute('opacity',work?Math.min(1,p*5):0);
     move(letter,0,40*(1-e));
     ticket.setAttribute('transform','translate('+(go?1200+75*e:1405)+' 735) rotate(-6) scale(.69)');
+    if(journey)journey(t,k,p);
     caption.replaceChildren();
     const chars=Array.from(line),split=chars.length>32?Math.ceil(chars.length/2):chars.length;
     for(let i=0;i<chars.length;i+=split){
