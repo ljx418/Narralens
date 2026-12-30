@@ -181,6 +181,16 @@ body[data-film-kind="research"] #briefText{border-left:3px solid var(--green); b
 #scriptReader{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .script-choices,.script-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .script-choices{margin-bottom:16px}
+.chapter-strip{scroll-margin-top:146px;display:flex;gap:3px;overflow-x:auto;padding:3px 2px 7px;scrollbar-width:thin}
+.chapter-strip button{flex:1 0 27px;min-height:38px;padding:0;border:none;cursor:pointer;background:none;color:var(--ink-2);font:13px var(--sans);font-variant-numeric:tabular-nums}
+.chapter-strip button::after{display:block;content:"";height:7px;margin-top:6px;background:var(--line-2);border-radius:2px}
+.chapter-strip button[data-art="motion"]::after{background:var(--green-3)}
+.chapter-strip button[data-art="mixed"]::after{background:repeating-linear-gradient(110deg,var(--green-3) 0 4px,var(--paper) 4px 6px)}
+.chapter-strip button:is(:focus-visible,:hover){outline:2px solid var(--green);outline-offset:-2px}
+.chapter-strip button[aria-current]{font-weight:700;color:var(--brick)}
+.chapter-strip button[aria-current]::after{border-bottom:3px solid var(--brick);height:10px;margin-top:3px}
+.chapter-density{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chapter-density small{flex:1 1 180px}
 .script-search{margin:0 0 12px}
 .script-search summary{cursor:pointer;color:var(--green);font-size:15px}
 .script-search input{box-sizing:border-box;width:100%;margin:10px 0;padding:10px;border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink);font:inherit}
@@ -193,9 +203,10 @@ body[data-film-kind="research"] #briefText{border-left:3px solid var(--green); b
 .shot-observation small{display:block;margin:6px 0}
 .shot-observation button{margin-right:10px}
 .script-choices select{font:600 17px var(--serif);background:none;border:0;color:var(--green);padding:6px 0}
-.script-line{padding:7px 0 7px 8px;border-top:1px solid var(--line)}
+.script-line{scroll-margin:148px 0 86px;padding:7px 0 7px 8px;border-top:1px solid var(--line)}
 .script-line[aria-current="time"]{background:var(--paper-2);box-shadow:inset 3px 0 var(--ochre)}
 @media(max-width:680px){
+  .chapter-strip button{flex-basis:40px;min-height:44px}
   .script-line{gap:6px 10px;padding:12px 0 12px 10px}
   #scriptReader .script-line span{order:-1;flex:0 0 100%}
   .scene-preview output{font-size:13px;font-variant-numeric:tabular-nums}
@@ -1927,7 +1938,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const rows = group.map(g=>g.shot);
     const first = rows[0];
     const names = new Map([['keys','mountKeysScene'],['review','mountReviewScene'],['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
-      ['parcel','mountParcelScene'],['door','mountDoorScene']]);
+      ['press','mountPressScene'],['parcel','mountParcelScene'],['door','mountDoorScene']]);
     if (!names.has(first.scene) || stale || !/^[a-f0-9]{64}$/.test(first.sceneVersion) ||
         rows.length>6 || !rows.every(s=>s.scene===first.scene && s.sceneVersion===first.sceneVersion &&
           typeof s.label==='string' && s.label.trim() && s.label.length<=48)) return;
@@ -2062,11 +2073,61 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const stamp = n => Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
     for(const [n,lines] of groups) chooser.add(new Option('第 '+n+' 章 · '+stamp(lines[0].time), n));
     if(groups.has(wanted))chooser.value=wanted;
+    const strip=el('nav','chapter-strip');
+    strip.setAttribute('aria-label','按画面安排跳转章节');
+    const density=el('div','chapter-density');
+    const current=el('small','');
+    current.setAttribute('role','status');
+    const segments=[];
+    let longest=null, run=null;
+    for(const [n,lines] of groups){
+      const count=lines.filter(row=>row.shot.scene).length;
+      const kind=count===0?'静态':count===lines.length?'动效':'混合';
+      const label='第'+n+'章 · '+kind+' · '+stamp(lines[0].time);
+      const button=el('button','',n);
+      button.type='button';
+      button.title=label;
+      button.setAttribute('aria-label',label);
+      button.dataset.art=count===0?'still':count===lines.length?'motion':'mixed';
+      const segment={button,n,kind,count,size:lines.length};
+      segments.push(segment);
+      strip.appendChild(button);
+      button.onclick=()=>{chooser.value=n;show()};
+      for(const row of lines){
+        if(row.shot.scene){run=null;continue}
+        if(!run)run={segment,frames:0,first:row.number};
+        run.frames+=Math.round((row.shot.end-row.shot.start)*30);
+        if(!longest||run.frames>longest.frames)longest=run;
+      }
+    }
+    density.appendChild(current);
+    if(longest?.frames>0 && rows.some(row=>row.scene)){
+      const jump=el('button','ghost ghost-sm','最长静态段 · 约 '+stamp(longest.frames/30));
+      jump.type='button';
+      jump.title='按分镜画法估算，非成片冻结检测';
+      jump.onclick=()=>{
+        chooser.value=longest.segment.n;show();
+        const line=text.querySelector('[data-script-number="'+longest.first+'"]');
+        if(line){line.tabIndex=-1;line.focus({preventScroll:true});line.scrollIntoView({block:'center'})}
+      };
+      density.appendChild(jump);
+    }
     function show() {
       clear(text);
       previous.disabled = !chooser.selectedIndex;
       next.disabled = chooser.selectedIndex === groups.size-1;
       const group = groups.get(chooser.value);
+      if(strip.isConnected){
+        const segment=segments[chooser.selectedIndex];
+        for(const s of segments){
+          if(s===segment)s.button.setAttribute('aria-current','location');
+          else s.button.removeAttribute('aria-current');
+        }
+        current.textContent='第'+segment.n+'章 · '+segment.kind+' · '+segment.count+'/'+segment.size+' 镜安排动效';
+        const left=segment.button.offsetLeft-strip.firstElementChild.offsetLeft;
+        if(left<strip.scrollLeft||left+segment.button.offsetWidth>strip.scrollLeft+strip.clientWidth)
+          strip.scrollLeft=Math.max(0,left-strip.clientWidth/2);
+      }
       const reviewLines = new Map();
       if(playback){
         const check=el('button','ghost ghost-sm','查看本章本机识读');
@@ -2172,7 +2233,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     chooser.onchange=show;
     const head = el('div','script-choices');
     head.append(chooser,previous,next,el('small','','分镜时长 '+stamp((playback?.end ?? clockFrames)/30)));
-    reader.append(head,text);
+    reader.append(head);
+    if(groups.size>=3)reader.append(strip,density);
+    reader.append(text);
     if (groups.size > 1) {
       const find = el('details','script-search');
       const query = el('input','');

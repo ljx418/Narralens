@@ -847,7 +847,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(queue_status(route[6:])).encode())
         if not post and route=='import-status':
             return self.send(json.dumps(import_status()).encode())
-        if not post and (drawing:=re.fullmatch(r'drawing/(keys|review|time|commute|stopwatch|parcel|door)-([a-f0-9]{64})[.]js',route)):
+        if not post and (drawing:=re.fullmatch(r'drawing/(keys|review|time|commute|stopwatch|parcel|press|door)-([a-f0-9]{64})[.]js',route)):
             script=(HERE/(drawing[1]+'-scene.js')).read_bytes()
             fc.require(hashlib.sha256(script).hexdigest()==drawing[2],'scene changed')
             return self.send(script,'application/javascript')

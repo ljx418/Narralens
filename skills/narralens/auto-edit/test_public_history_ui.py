@@ -207,6 +207,9 @@ class PublicHistoryUiTest(unittest.TestCase):
     def test_search_preserves_draft_and_only_focuses_script(self):
         state = make_state()
         state['projects'][0]['plan'].append(dict(id='idea1',chapter=2,label='检查 AI 原稿',start=0,end=6,mute=True))
+        plan=state['projects'][0]['plan']
+        plan[0].update(chapter=1,scene='press')
+        plan.append(dict(id='idea2',chapter=3,label='回到桌边',start=0,end=8,mute=True))
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=['--mute-audio'])
             page = browser.new_page()
@@ -225,6 +228,12 @@ class PublicHistoryUiTest(unittest.TestCase):
             page.click('#tabBrief')
             draft=page.get_by_label('与导演交流',exact=True)
             draft.fill('这份草稿不发送')
+            page.click('.chapter-strip button:last-child')
+            self.assertEqual(page.input_value('#scriptReader select'),'3')
+            page.get_by_role('button',name='最长静态段 · 约 0:14').click()
+            self.assertEqual(page.locator('.chapter-strip [aria-current]').inner_text(),'2')
+            self.assertEqual(page.evaluate('document.activeElement.dataset.scriptNumber'),'2')
+            self.assertEqual(draft.input_value(),'这份草稿不发送')
             page.click('.script-search summary')
             q=page.locator('.script-search input')
             q.fill('不存在的词')
