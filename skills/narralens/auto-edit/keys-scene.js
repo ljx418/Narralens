@@ -1222,6 +1222,78 @@
       return false;
     }
 
+    // Link the hypothetical saving to a choice. Never show an arrival as a fact.
+    const example = cleanLines.join(' ');
+    const ticket = /假如.*外套.*稿/.test(example) &&
+      /动笔.*发出去.*半小时/.test(example) && /假设，?十八分钟就发完/.test(example) &&
+      /省了十二分钟/.test(example) && /直达车/.test(example);
+    function departure(text, u) {
+      const ink = '#10283d', light = '#fff0ca', gold = '#ffcf79', coral = '#be482e';
+      const a = ease(u * 1.65);
+      paperBg(ink, false);
+      for(let i=0;i<20;i++){
+        const x = 102*i-60, h=180+(i*127)%410;
+        rect(stage,x,850-h,98,h,'#1c4056');
+        for(let j=1;j<h/45;j++) if((i+j)%3)
+          rect(stage,x+16,850-45*j,46,17,(i*j)%7?'#2b5062':gold);
+      }
+      circ(stage,1600,180,92,gold);
+      txt(stage,120,105,'情境假设',light,43,'start');
+      if (/外套/.test(text)) {
+        const page=grp(stage,'translate(950 136) rotate(6)');
+        rect(page,0,0,530,620,light);
+        txt(page,60,104,'最后一篇',ink,61,'start');
+        for(let i=0;i<6;i++) rect(page,60,155+i*45,i===5?170:400,11,'#86928a');
+        rect(page,60,470,410,98,coral);
+        txt(page,265,538,'待发送',light,56);
+        const arm=grp(stage,'translate('+(-140+140*a)+' '+(80-80*a)+')');
+        path(arm,'M560 630 Q660 460 805 523 L1070 560 Q1110 585 1058 604 L913 598 L874 679 L783 712 L652 781Z','#f3b479');
+        path(arm,'M0 400 L727 538 L600 880 H0Z',coral);
+        path(arm,'M0 715 L640 755 L601 863 H0Z','#812f2c');
+        line(arm,665,528,539,851,gold,9,{'stroke-dasharray':'15 10'});
+        circ(arm,554,627,28,ink);
+      } else if (/直达车|倒两趟车/.test(text)) {
+        const last=/倒两趟车/.test(text);
+        const phone=grp(stage,'translate(460 124) rotate(-3 510 315)');
+        rect(phone,-24,-24,1068,678,'#071727',{rx:66});
+        rect(phone,0,0,1020,630,light,{rx:48});
+        txt(phone,85,122,'直达车',ink,71,'start');
+        txt(phone,930,122,'赶得上吗？',coral,53,'end');
+        line(phone,110,264,910,264,ink,13);
+        line(phone,110,264,110+780*(last?1:a),264,coral,15);
+        const alt=grp(phone,null,{opacity:last?1-.68*a:1});
+        path(alt,'M110 264 L340 452 H687 L910 264','none',{stroke:'#417a76','stroke-width':12});
+        for(const x of [340,687])circ(alt,x,452,22,light,{stroke:ink,'stroke-width':9});
+        txt(alt,510,550,last?'换乘两次':'换乘路线',ink,47);
+        for(const x of [110,910]) circ(phone,x,264,25,ink);
+        if(last){
+          const bag=grp(stage,'translate(1290 '+(690-72*a)+')');
+          rect(bag,132,-61,140,102,'none',{stroke:gold,'stroke-width':21,rx:22});
+          rect(bag,0,0,412,241,coral,{rx:22});
+          line(bag,6,78,406,78,'#812f2c',10);
+          rect(bag,179,53,54,57,gold);
+        }
+      } else {
+        const saved=/省了/.test(text), assisted=saved||/十八分钟/.test(text);
+        const strip=grp(stage,'translate(260 188)');
+        rect(strip,0,0,1400,480,light);
+        txt(strip,100,100,'动笔',ink,50,'start');
+        txt(strip,1300,100,'发出',ink,50,'end');
+        rect(strip,100,139,1200*(assisted?1:a),60,ink);
+        txt(strip,700,115,'平常 30 分钟',ink,48);
+        if(assisted){
+          rect(strip,100,229,720*(saved?1:a),60,'#21706b');
+          txt(strip,100,387,'有 AI   18 分钟',ink,65,'start');
+        }
+        if(saved){
+          const stub=grp(strip,'translate('+(a*70)+' '+(a*72)+') rotate('+(a*5)+' 820 230)');
+          rect(stub,820,229,480,251,coral);
+          for(let i=0;i<9;i++)circ(stub,820,242+i*28,8,light);
+          txt(stub,1060,384,'12 分钟',light,86);
+        }
+      }
+    }
+
     function seek(seconds) {
       var at = locate(seconds);
       var text = cleanLines[at.idx];
@@ -1247,7 +1319,9 @@
       var studyShot = !has(/我编/) && (claim || has(/秒表/) ||
         (has(/桌上/) && !has(/标题|三稿|九条|九个|两版/)));
       var typoShot = has(/错字|原句|改成.*至|只改/) || (has(/圈出/) && has(/字|拿不准|错/));
-      if (boundaryChapter || boundarySpoken) {
+      if (ticket && has(/外套|半小时|十八分钟|省了十二分钟|直达车|倒两趟车/)) {
+        departure(text, u);
+      } else if (boundaryChapter || boundarySpoken) {
         renderBoundary(text, u);
       } else if (studyShot) {
         renderExperiment(text, u, a, b, research);

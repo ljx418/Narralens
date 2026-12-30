@@ -130,6 +130,45 @@ def make_state():
 
 
 class PublicHistoryUiTest(unittest.TestCase):
+    def test_search_preserves_draft_and_only_focuses_script(self):
+        state = make_state()
+        state['projects'][0]['plan'].append(dict(id='idea1',chapter=2,label='检查 AI 原稿',start=0,end=6,mute=True))
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(args=['--mute-audio'])
+            page = browser.new_page()
+            page.set_default_timeout(3500)
+            def handle(route):
+                name=route.request.url.rsplit('/',1)[-1]
+                if name=='studio.html':
+                    route.fulfill(content_type='text/html; charset=utf-8',body=STUDIO_HTML)
+                elif name=='director-ui.js':
+                    route.fulfill(content_type='application/javascript',body=DIR_JS)
+                else:
+                    route.fulfill(json=state if name=='state' else {})
+            page.route('**/*',handle)
+            page.goto('http://127.0.0.1:18997/studio.html')
+            page.click('#continueCard')
+            page.click('#tabBrief')
+            draft=page.get_by_label('与导演交流',exact=True)
+            draft.fill('这份草稿不发送')
+            page.click('.script-search summary')
+            q=page.locator('.script-search input')
+            q.fill('不存在的词')
+            self.assertIn('没有匹配',page.inner_text('.script-search'))
+            q.fill('ai原稿')
+            q.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true}))")
+            self.assertTrue(q.is_visible())
+            page.set_viewport_size(dict(width=390,height=844))
+            self.assertTrue(page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            q.press('Enter')
+            self.assertIn('检查 AI 原稿',page.evaluate('document.activeElement.textContent'))
+            self.assertEqual(page.input_value('#scriptReader select'),'2')
+            self.assertEqual(draft.input_value(),'这份草稿不发送')
+            page.click('.script-search summary')
+            q.press('Escape')
+            self.assertTrue(page.locator('.script-search summary:focus').count())
+            browser.close()
+
     def test_public_history_contract_replay_and_responsive_layout(self):
         state = make_state()
         state["projects"].append(dict(state["projects"][0], id="other_p_ai", dialog=[

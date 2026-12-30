@@ -181,6 +181,12 @@ body[data-film-kind="research"] #briefText{border-left:3px solid var(--green); b
 #scriptReader{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .script-choices,.script-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .script-choices{margin-bottom:16px}
+.script-search{margin:0 0 12px}
+.script-search summary{cursor:pointer;color:var(--green);font-size:15px}
+.script-search input{box-sizing:border-box;width:100%;margin:10px 0;padding:10px;border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink);font:inherit}
+.script-results{max-height:36vh;overflow:auto}
+.script-results button{display:grid;gap:4px;text-align:left;color:var(--ink);width:100%;overflow-wrap:anywhere;font:inherit;border:none;border-bottom:1px solid var(--line);background:transparent;padding:10px;cursor:pointer}
+.script-results button:is(:hover,:focus-visible),.script-line:focus{background:var(--paper-2);box-shadow:inset 3px 0 var(--ochre)}
 .shot-observation{display:flex;gap:6px;flex:0 0 100%;line-height:1.55;overflow-wrap:anywhere;align-items:flex-start}
 .shot-observation details{flex:1;min-width:0;padding-top:5px}
 .shot-observation summary{cursor:pointer;color:var(--green);font-size:14px}
@@ -1892,7 +1898,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function scenePreview(parent, group, stale) {
     const rows = group.map(g=>g.shot);
     const first = rows[0];
-    const names = new Map([['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
+    const names = new Map([['keys','mountKeysScene'],['review','mountReviewScene'],['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
       ['parcel','mountParcelScene'],['door','mountDoorScene']]);
     if (!names.has(first.scene) || stale || !/^[a-f0-9]{64}$/.test(first.sceneVersion) ||
         rows.length>6 || !rows.every(s=>s.scene===first.scene && s.sceneVersion===first.sceneVersion &&
@@ -2121,6 +2127,62 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const head = el('div','script-choices');
     head.append(chooser,previous,next,el('small','','分镜时长 '+stamp((playback?.end ?? clockFrames)/30)));
     reader.append(head,text);
+    if (groups.size > 1) {
+      const find = el('details','script-search');
+      const query = el('input','');
+      query.type='search';
+      query.placeholder='输入台词中的几个字';
+      query.setAttribute('aria-label','查找全片文稿');
+      const status=el('small','');
+      status.setAttribute('role','status');
+      const results=el('div','script-results');
+      const fold=s=>s.toLowerCase().replace(/\s+/g,'');
+      function refresh() {
+        clear(results);
+        const term=fold(query.value);
+        status.textContent='';
+        if(!term)return;
+        let count=0;
+        for(const [chapter,lines] of groups) lines.forEach((row,i)=>{
+          const label=row.shot.label || '';
+          if(!fold(label).includes(term))return;
+          const target=el('button','');
+          target.type='button';
+          target.append(el('small','',stamp(row.time)+' · 第'+chapter+'章 · 第'+row.number+'镜'),el('span','',label));
+          target.onclick=()=>{
+            if(chooser.value!==chapter){
+              chooser.value=chapter;
+              show();
+            }
+            find.open=false;
+            const line=text.querySelectorAll('.script-line')[i];
+            if(line){
+              line.tabIndex=-1;
+              line.focus({preventScroll:true});
+              line.scrollIntoView({block:'center',behavior:'instant'});
+            }
+          };
+          results.appendChild(target);
+          count++;
+        });
+        status.textContent=count?'找到 '+count+' 句':'没有匹配的台词，试试更短的词。';
+      }
+      query.oninput=refresh;
+      query.onkeydown=e=>{
+        if(e.isComposing)return;
+        if(e.key==='Enter' && results.firstChild){
+          e.preventDefault();
+          results.firstChild.click();
+        }else if(e.key==='Escape'){
+          e.stopPropagation();
+          e.preventDefault();
+          find.open=false;
+          find.querySelector('summary').focus();
+        }
+      };
+      find.append(el('summary','','查找全片文稿'),query,status,results);
+      reader.insertBefore(find,text);
+    }
     show();
   }
 

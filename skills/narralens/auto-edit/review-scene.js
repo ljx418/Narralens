@@ -1650,6 +1650,63 @@
       return { t, idx, u };
     }
 
+    // Distinct accounts, never a cumulative time series.
+    const reports = [/营销.*指令/, /检查.*靠谱/, /老师.*作业/, /规矩写下来/, /有人负责看/, /受访者.*加班/];
+    const survey = cleanLines.length===reports.length &&
+      cleanLines.every((line,i)=>reports[i].test(line));
+    function testimony(stage, text, u) {
+      const ink='#10283d', paper='#fff2d5', accent='#be482e', teal='#236863', gold='#ffca72';
+      const add=(g,tag,attrs,value)=>g.appendChild(svgEl(tag,attrs,value));
+      const group=(g,transform)=>add(g,'g',{transform});
+      const label=(g,x,y,value,size,color)=>add(g,'text',{x,y,fill:color,'font-size':size,
+        'font-weight':700,'text-anchor':'middle','font-family':'WenQuanYi Zen Hei, sans-serif'},value);
+      const box=(g,x,y,width,height,fill)=>add(g,'rect',{x,y,width,height,fill});
+      const stroke=(g,d,color,width)=>add(g,'path',{d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round'});
+      const a=easeInOutCubic(Math.min(1,u*1.6));
+      box(stage,0,0,1920,860,teal);
+      for(let i=0;i<34;i++) stroke(stage,'M'+(i*84)+' 0 l-860 860','#296e67',4);
+      label(stage,960,91,'受访者自述   /   情景演绎',44,paper);
+      function page(x,y,angle,name){
+        const g=group(stage,'translate('+x+' '+y+') rotate('+angle+')');
+        box(g,-204,-285,450,590,ink);
+        box(g,-225,-300,450,590,paper);
+        label(g,0,-177,name,62,ink);
+        for(let i=0;i<6;i++)box(g,-160,i*54-108,i%3===2?190:320,12,'#8d9b91');
+        return g;
+      }
+      if(/加班/.test(text)){
+        label(stage,960,323,'多了一项新工作',87,paper);
+        const cross=group(stage,'translate(960 465)');
+        for(const y of [-17,17])box(cross,-59,y,118,10,gold);
+        stroke(cross,'M-39 70 l78 -140',gold,14);
+        label(stage,960,684+30*(1-a),'一定要加班',95,gold);
+      } else if(/有人负责看/.test(text)){
+        const names=['写','查','定规矩'];
+        names.forEach((name,i)=>page(960+(i-1)*(210+360*a),482+Math.abs(i-1)*34,(i-1)*8,name));
+      } else {
+        const edit=/营销/.test(text), check=/检查/.test(text), school=/老师/.test(text);
+        const left=page(646,479,-8,edit?'修改指令':check?'原件':school?'课堂笔记':'使用场景');
+        const right=page(1240,482,6,edit?'文案':check?'待核稿':school?'作业':'使用规范');
+        if(check){
+          const lens=group(stage,'translate('+(660+568*a)+' '+(532+32*Math.sin(u*7))+')');
+          stroke(lens,'M98 98 L265 265',ink,54);
+          add(lens,'circle',{r:151,fill:'#ffffff55',stroke:ink,'stroke-width':24});
+          stroke(lens,'M-105 -10 Q-98 -91 -26 -105',paper,13);
+        }else if(school){
+          label(right,135,151,'？',Math.round(80+110*a),accent);
+          stroke(right,'M-154 -20 h'+(211*a),accent,11);
+        }else{
+          const pen=group(right,'translate('+(-166+330*a)+' 4) rotate(-48)');
+          add(pen,'path',{d:'M0 0 L65 -32 H420 V32 H65Z',fill:gold});
+          box(pen,65,-32,355,27,accent);
+          add(pen,'path',{d:'M0 0 L26 -14 V14Z',fill:ink});
+          stroke(right,'M-166 4 h'+(330*a),accent,9);
+          if(edit)stroke(left,'M-166 -53 l'+(314*easeOutCubic(Math.min(u*4,1)))+' -13',accent,10);
+        }
+      }
+      label(dynamicRoot,960,990,text,Math.min(66,Math.floor(1670/Array.from(text).length)),ink);
+    }
+
     function seek(seconds) {
       const { t, idx, u } = locate(seconds);
       const motif = motifs[idx];
@@ -1668,6 +1725,10 @@
       dynamicRoot.appendChild(stageGroup);
       dynamicRoot.appendChild(copyGroup);
 
+      if (survey) {
+        svg.setAttribute('data-shot-motif','testimony');
+        return testimony(stageGroup,lineText,u);
+      }
       renderMotif(stageGroup, motif, u, lineText);
       renderCopy(copyGroup, lineText, idx, cleanLines.length, motif, u);
     }
