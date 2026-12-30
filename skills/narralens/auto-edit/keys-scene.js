@@ -370,6 +370,14 @@
         });
         txt(stage, callX, badgeY + 90, '−40%', P.paper, 96, 'middle', { opacity: callOp.toFixed(3) });
 
+        // Trace the measured interval back to its baseline, then leave both rows still.
+        var span = ease((u - .51) / .24);
+        if (span > 0) {
+          var left = x0 + fullW * .60;
+          var right = left + (fullW * .40) * span;
+          path(stage, 'M' + left + ' 627 v32 H' + right + ' v-32', 'none',
+            { stroke:P.terracottaDeep, 'stroke-width':8, opacity:span });
+        }
         // High-legibility baseline caption (>= 56px, full ink contrast)
         txt(stage, 960, 768, '任务平均用时 · 以对照组为基准', P.ink, 56, 'middle');
         return;
@@ -388,18 +396,20 @@
         paperCard(stage, 315, 488, 310, 210, -4, P.paperWarm, '已交稿', {
           tab: P.sage, fontSize: 38, border: P.sage, borderW: 3, extraLines: true,
         });
-        // Frozen stopwatch clicked stop at 112 deg
-        drawStopwatch(stage, 690, 444, 152, 112 + 4 * (1 - a), {
-          pressed: true, sweepDeg: 112, sweepColor: P.sageLight, handColor: P.inkSoft,
+        // One click on the left, then the room changes while the watch stays still.
+        var stop = ease(u / .26);
+        drawStopwatch(stage, 690, 444, 152, 112 * stop, {
+          pressed: u >= .26, sweepDeg: 112 * stop, sweepColor: P.sageLight, handColor: P.inkSoft,
         });
-        // Subtle "stop" bracket cue
-        rect(stage, 620, 650, 140, 38, P.paperWarm, { rx: 19, stroke: P.inkSoft, 'stroke-width': 2 });
-        txt(stage, 690, 677, '计时已停', P.inkSoft, 22, 'middle');
+        var stopped = grp(stage, null, {opacity:ease((u - .26) / .10)});
+        rect(stopped, 523, 650, 334, 96, P.paperWarm, { rx: 15, stroke: P.inkSoft, 'stroke-width': 3 });
+        txt(stopped, 690, 718, '计时已停', P.ink, 56, 'middle');
 
-        // Right half: dusk fading into night outside office window + closed door handle
-        var dusk = 1 - 0.72 * ease(u);
+        var night = ease((u - .30) / .48);
+        var dusk = 1 - .88 * night;
         var expOut = grp(stage, null, { 'clip-path': 'url(#keysExpWinClip)' });
-        drawCity(expOut, 1060, 168, 520, 370, 18 * u, dusk);
+        drawCity(expOut, 1060, 168, 520, 370, 0, dusk);
+        rect(expOut, 1060, 168, 520, 370, P.amberSoft, {opacity:.36 * (1-night)});
         // Crisp window frame & muntins
         rect(stage, 1060, 168, 520, 370, 'none', { stroke: P.wood, 'stroke-width': 16 });
         line(stage, 1320, 168, 1320, 538, P.wood, 8);
@@ -413,7 +423,7 @@
         rect(stage, 1020, 684, 580, 26, P.woodDeep);
         rect(stage, 1060, 710, 500, 142, P.nightDeep);
         // Faint warm desk lamp halo still on
-        poly(stage, [[1180, 560], [1420, 560], [1500, 684], [1100, 684]], P.amberSoft, { opacity: 0.14 + 0.08 * b });
+        poly(stage, [[1180, 560], [1420, 560], [1500, 684], [1100, 684]], P.amberSoft, { opacity: 0.08 + 0.42 * night });
         // Still-open laptop silhouette on right desk
         path(stage, 'M1210 684 L1238 586 H1404 L1376 684 Z', P.slate);
         rect(stage, 1184, 678, 240, 10, P.paperShade, { opacity: 0.6 });
@@ -630,16 +640,23 @@
       line(sheetG, -460, 136, 380, 136, P.paperShade, 8);
       line(sheetG, -460, 174, 160, 174, P.paperShade, 8);
 
-      var phrase = (has(/保存/) && b > 0.35) ? '截至目前' : '截止目前';
+      var save = has(/保存/) && !has(/(?:别|不|未|取消|暂缓|不要|不用|禁止|无需).{0,3}保存/);
+      var fixed = save && b > 0.35;
+      var proof = has(/圈出/) && !has(/不圈出/);
+      var phrase = fixed ? '截至目前' : '截止目前';
       txt(sheetG, 0, 42, phrase, P.ink, 144, 'middle');
-      // Crisp red proofing underline under the second character
-      rect(sheetG, -144, 72, 136 * a, 14, P.terracotta, { rx: 4 });
 
       if (has(/只改/)) {
-        paperCard(stage, 1490, 486, 340, 216, 4 - 2 * a, P.paperWarm, '只改错字', {
-          tab: P.terracotta, border: P.terracotta, borderW: 4, fontSize: 44,
+        // Set the scope before identifying the error. The slip lands beside the galley.
+        var land = ease((u - .06) / .39);
+        var slip = paperCard(stage, 1490 + 180 * (1-land), 486 - 154 * (1-land), 340, 216, 11 - 9 * land, P.paperWarm, '只改错字', {tab:P.terracotta, border:P.terracotta, borderW:4, fontSize:50});
+        var stroke = ease((u - .45) / .34);
+        path(slip, 'M-114 54 Q-8 45 114 52', 'none', {
+          stroke:P.terracotta, 'stroke-width':7, 'stroke-linecap':'round',
+          pathLength:1, 'stroke-dasharray':'1 1', 'stroke-dashoffset':1-stroke, opacity:stroke>0?1:0
         });
       } else if (has(/放大/)) {
+        rect(sheetG, -144, 72, 136 * ease(u / .68), 14, P.terracotta, { rx: 4 });
         // Refined editorial magnifying loupe on left — zero overlap with main proof phrase
         var lr = 132 + 18 * a;
         var lx = 430;
@@ -655,10 +672,31 @@
           'none', { stroke: P.paperSage, 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0.7 });
         txt(loupe, 0, 52, '止', P.terracotta, 148, 'middle');
       } else {
-        // Angled red wooden proofing pencil gliding cleanly near underline
-        var px = 1440 - 440 * a;
-        var py = 330 + 130 * a;
-        var pen = grp(stage, 'translate(' + px.toFixed(2) + ' ' + py.toFixed(2) + ') rotate(-40)');
+        // The pencil tip follows the very same ellipse as the graphite mark.
+        // All positions are sheet-local so reverse seeks reproduce the stroke.
+        var phase = save ? 1 : ease((u - .12) / .54);
+        var lift = save ? 1 : 1 - ease(u / .12) + ease((u - .66) / .21);
+        var angle = phase * Math.PI * 2;
+        var ink = fixed ? 0 : 1;
+        if (proof || save) {
+          el(doc, 'ellipse', {cx:-72, cy:-10, rx:71, ry:90, fill:'none', stroke:P.terracotta,
+            'stroke-width':9, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':'1 1',
+            'stroke-dashoffset':1-phase, opacity:phase>0?ink:0}, sheetG);
+        } else {
+          rect(sheetG, -144, 72, 136 * phase, 14, P.terracotta, {rx:4});
+        }
+        if (save) {
+          if (fixed) {
+            var check = ease((u - .51) / .24);
+            path(sheetG, 'M336 0 l34 36 75 -89', 'none', {stroke:P.ink, 'stroke-width':15,
+              'stroke-linecap':'round', 'stroke-linejoin':'round', pathLength:1,
+              'stroke-dasharray':'1 1', 'stroke-dashoffset':1-check, opacity:check>0?1:0});
+          }
+          return;
+        }
+        var px = (proof ? -72 + 71 * Math.cos(angle) : -144 + 136 * phase) + 300 * lift;
+        var py = (proof ? -10 + 90 * Math.sin(angle) : 79) + 115 * lift;
+        var pen = grp(sheetG, 'translate(' + px.toFixed(2) + ' ' + py.toFixed(2) + ') rotate(-58) translate(0 46)');
         path(pen, 'M-14 26 L0 -46 L14 26 Z', P.paperWarm);
         path(pen, 'M-5 -20 L0 -46 L5 -20 Z', P.terracotta);
         rect(pen, -14, 26, 28, 260, P.terracotta);

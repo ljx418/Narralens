@@ -8,6 +8,35 @@ import studio_director as director
 
 
 class Keys(unittest.TestCase):
+    def test_proof_sequence_rewinds_and_stops_before_save(self):
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(args=['--mute-audio'])
+            page = browser.new_page(offline=True)
+            page.set_content('<div id="art"></div>')
+            page.add_script_tag(path=str(Path(__file__).with_name('keys-scene.js')))
+            page.evaluate("""() => {
+              window.seq = mountKeysScene(document.querySelector('#art'),
+                ['只改错字','放大原句','圈出拿不准的字','改成至，先别保存','改成至，保存',
+                 '秒表停了，你下班了吗？'], Array(6).fill(4));
+            }""")
+            def seek(t):
+                return page.evaluate("""t => {
+                  window.seq.seek(t);
+                  return document.querySelector('#art svg').innerHTML;
+                }""", t)
+            self.assertNotIn('截至目前', seek(3))
+            self.assertIn('>止<', seek(7))
+            arc = seek(9.5)
+            self.assertIn('<ellipse', arc)
+            self.assertNotEqual(arc, seek(10.2))
+            self.assertNotIn('截至目前', seek(15.9))
+            self.assertIn('截止目前', seek(16.1))
+            self.assertIn('截至目前', seek(19.5))
+            self.assertEqual(arc, seek(9.5))
+            self.assertNotEqual(seek(21.5), seek(22.8))
+            self.assertEqual(seek(23.3), seek(23.9))
+            browser.close()
+
     def test_local_scene(self):
         with tempfile.TemporaryDirectory() as folder:
             p=Path(folder)
