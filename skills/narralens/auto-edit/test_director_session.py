@@ -115,6 +115,13 @@ class Session(unittest.TestCase):
                 self.assertIn(label,live['message'])
                 self.assertEqual(live['state'],'running')
                 self.assertEqual(dr.fc.read(receipt)['message'],'准备中')
+                if marker=='manifest.json':
+                    (self.p/'picture').mkdir()
+                    self.assertIn('无声画面轨',dr.status(self.p)['message'])
+                    (self.p/'proxy-index').mkdir()
+                    self.assertIn('变化镜头',dr.status(self.p)['message'])
+                    (self.p/'proxy-index/segment-index.json').touch()
+                    self.assertIn('时间基',dr.status(self.p)['message'])
             dr.fc.write(receipt,dict(state='failed',message='失败'))
             self.assertEqual(dr.status(self.p)['message'],'失败')
 

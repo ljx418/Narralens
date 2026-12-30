@@ -64,12 +64,22 @@ def shot_message(p):
     if type(done) is not int or not 0<done<=total:return ''
     if done==total:
         # Each attempt owns a fresh target. Intermediate files indicate stages only.
+        proxy=target/'proxy-index'
         for name,phase in (('cost.json','正在核验导出与登记版本'),
                            ('mix.mp4','正在混音与核验声画'),
                            ('ranges.json','正在核对区间与合成画面'),
                            ('manifest.json','正在核对节奏与画面索引')):
             marker=target/name
             if not marker.is_symlink() and marker.is_file():
+                if name=='manifest.json' and not proxy.is_symlink():
+                    if proxy.is_dir():
+                        index=proxy/'segment-index.json'
+                        phase=('正在核对画面区间和时间基' if not index.is_symlink() and index.is_file()
+                               else '正在复用索引并分析变化镜头')
+                    else:
+                        pictures=target/'picture'
+                        if not pictures.is_symlink() and pictures.is_dir():
+                            phase='正在拆分无声画面轨并核对摘要'
                 return f'{total} 个镜头已备好，{phase}。'
         return f'{total} 个镜头已备好，正在合成与核验。'
     return f'已备好 {done}/{total} 个镜头，随后合成与核验。'
