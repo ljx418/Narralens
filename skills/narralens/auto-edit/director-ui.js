@@ -1528,7 +1528,7 @@ body.director-open{padding-right:340px}
             context:'正在准备本轮上下文',inference:'本机导演正在构思',repair:'正在复核依据',fallback:'正在整理依据不足的提示'};
           if (Object.hasOwn(labels,status?.phase)) runLabel = labels[status.phase];
           if (status?.phase === 'load' && Number.isInteger(status.loadPercent) && status.loadPercent >= 0 && status.loadPercent <= 100) {
-            runLabel = status.loadPercent === 100 ? '模型权重已载入，正在初始化' : '正在加载模型权重 ' + status.loadPercent + '%';
+            runLabel = status.loadPercent === 100 ? '正在完成模型初始化' : '本机模型加载 ' + status.loadPercent + '%';
           }
           return;
         }

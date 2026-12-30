@@ -804,6 +804,8 @@ class Handler(BaseHTTPRequestHandler):
                       'select video':'请选择一条视频。','narration':'旁白未生成，请检查本机音色资源和文案字符。','short narration':'镜头短于旁白，请先改稿或去掉本机旁白。','presence unavailable':'缺少本机正脸检测组件，仍可找画面变化。','ocr unavailable':'本机未就绪 RapidOCR，仍可找画面变化。','sample failed':'无法读取足够画面，请调整区间或重连。','duplicate chapter':'这轮回答已经在分镜里。','long draft':f'当前分镜超过 {director.MAX_IDEA_SHOTS} 镜，请先精简章节。','draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请明确镜号或用 @ 选择素材，每项改动单独说清。','sound protected':'该段原声未获准入片或已标记静音。请先核对作品原声权限和素材取舍。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',
                       'timeout':'本机导演等待超时。保留当前方案，请重试本轮提问。未切换模型。',
+                      'context memory':'模型已加载，但当前内存或显存不足以创建对话上下文。请等资源空闲后重试。',
+                      'context setup':'模型已加载，但对话上下文初始化失败，尚未开始回答。保留当前方案，未切换模型。',
                       'no response':'本机导演未返回完整回答。可重试提问，仍可标记和播放。','changed source':'原片变化，请重新整理或重连。'}
             batch=re.fullmatch(r'narration ([0-9]{1,2})-([0-9]{1,2})',str(error))
             if batch:

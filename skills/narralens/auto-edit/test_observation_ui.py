@@ -157,6 +157,39 @@ def make_state():
 
 
 class ObservationUiTest(unittest.TestCase):
+    def test_load_progress_never_claims_a_reply(self):
+        state=make_state()
+        status={'phase':'load','loadPercent':6}
+        pending=[]
+        def route(r):
+            name=r.request.url.rsplit('/',1)[-1]
+            if name=='studio.html':
+                return r.fulfill(content_type='text/html; charset=utf-8',body=STUDIO_HTML)
+            if name=='director-ui.js':
+                return r.fulfill(content_type='application/javascript',body=DIR_JS)
+            if name=='state':return r.fulfill(json=state)
+            if '/inference/' in r.request.url:return r.fulfill(json=status)
+            if name=='chat':
+                pending.append(r)
+                return
+            r.fulfill(json=dict(project=state['projects'][0]))
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--mute-audio'])
+            page=browser.new_page(viewport=dict(width=1440,height=900))
+            page.route('http://127.0.0.1:18996/**',route)
+            page.goto('http://127.0.0.1:18996/studio.html')
+            page.click('#continueCard')
+            panel=page.locator('#nl-dir')
+            panel.locator('.nl-ta').fill('只讨论开场')
+            panel.get_by_role('button',name='发送',exact=True).click()
+            for phase,value,text in [('load',6,'本机模型加载 6%'),('load',100,'正在完成模型初始化'),
+                                     ('context',100,'正在准备本轮上下文'),('inference',100,'本机导演正在构思')]:
+                status.update(phase=phase,loadPercent=value)
+                panel.get_by_text(text,exact=False).first.wait_for(timeout=6000)
+                self.assertEqual(len(pending),1)
+            pending[0].fulfill(json=dict(project=state['projects'][0]))
+            browser.close()
+
     def test_gpu_wait_uses_frozen_turn_and_respects_cancel(self):
         state=make_state()
         calls=[]

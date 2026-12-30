@@ -1,7 +1,7 @@
 // One model, independent context per request. Pi can only return a bounded proposal.
 import {Agent} from '@earendil-works/pi-agent-core'
 import {createAssistantMessageEventStream} from '@earendil-works/pi-ai'
-import {getLlama,LlamaChatSession,QwenChatWrapper} from 'node-llama-cpp'
+import {InsufficientMemoryError,getLlama,LlamaChatSession,QwenChatWrapper} from 'node-llama-cpp'
 import {createInterface} from 'node:readline'
 import {basename} from 'node:path'
 import {Type} from 'typebox'
@@ -13,6 +13,14 @@ import {SYSTEM_PROMPT,NARRATION_PROMPT,auditAnswer,buildPrompt,errorTag,evidence
 // number and numeric or boolean fields, so request text and private output cannot reach a log.
 export const PHASES=['boot','wait','load','context','first','inference','repair','fallback','end','idle','release']
 export const SLOW_PHASE_MS=30000
+
+export async function openContext(engine,options){
+  try{return await engine.createContext(options)}
+  catch(error){
+    const failure=error instanceof InsufficientMemoryError?'context_memory':'context_setup'
+    throw Object.assign(new Error('context'),{failure})
+  }
+}
 
 export function loadReporter(emit){
   let last=-1
@@ -100,7 +108,7 @@ async function main(){
     const phases={loadMs,contextMs:null,firstMs:null,inferenceMs:null,repairMs:null,endMs:null,totalMs:null}
     setPhase('context')
     const contextStart=Date.now()
-    const context=await engine.createContext({contextSize:CONTEXT,threads:THREADS})
+    const context=await openContext(engine,{contextSize:CONTEXT,threads:THREADS})
     phases.contextMs=Date.now()-contextStart
     console.error(phaseLine('context',phases.contextMs,{request}))
     let answer='',first=null,calls=0
@@ -221,11 +229,13 @@ async function main(){
   for await (const line of input){
     watchdog.touch()
     watchdog.begin()
+    let turnNonce
     try{
-      const {turnNonce,...input}=JSON.parse(line)
+      const {turnNonce:id,...input}=JSON.parse(line)
+      turnNonce=id
       console.log(JSON.stringify({...await reply(input),turnNonce}))
     }
-    catch(e){console.error('request failed: '+errorTag(e));console.log(JSON.stringify({error:errorTag(e)}))}
+    catch(e){console.error('request failed: '+errorTag(e));console.log(JSON.stringify({error:['context_memory','context_setup'].includes(e?.failure)?e.failure:'request_failed',turnNonce}))}
     finally{watchdog.end()}
     setPhase('idle')
   }

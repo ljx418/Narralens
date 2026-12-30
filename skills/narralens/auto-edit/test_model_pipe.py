@@ -44,6 +44,16 @@ class ModelPipe(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'no response'):
             read_model_reply(process, 3)
 
+    def test_context_failure_must_match_this_turn(self):
+        import json
+        for code,nonce,extra,reason in [
+            ('context_memory','a',{},'context memory'),('context_setup','a',{},'context setup'),
+            ('context_setup','b',{},'no response'),('context_memory','a',{'answer':'partial'},'no response'),
+            ('private','a',{},'no response')]:
+            message=json.dumps(dict(turnNonce=nonce,error=code,**extra))
+            with self.assertRaisesRegex(ValueError,reason):
+                read_model_reply(self.worker(f'print({message!r})'),3,'a')
+
     def test_chunked_unicode_and_hot_session(self):
         process = self.worker('import os,sys,json\nfor line in sys.stdin:\n'
                               ' data=json.dumps({"answer":line.strip()},ensure_ascii=False).encode()\n'

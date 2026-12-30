@@ -511,6 +511,83 @@ class DoorSceneTests(unittest.TestCase):
         self.assertEqual(props_state(4.2)[0], h4)
         self.assertEqual(props_state(2.0)[0], h2)
 
+    def test_notebook_l63_l64_single_pencil_continuity_and_circle_sync(self):
+        """L63 staggers Day-1 plan with tail hold; L64 slips in extra task, circles with exact tip sync, rests clear of text."""
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        lines = [
+            "试试花两天，记一份简单工作笔记。",
+            "第一天，先写下今天打算做完哪几件事。",
+            "下班前，把任务单上临时加的活儿圈出来。",
+            "第二天，挑件差不多的活儿，先说好做到哪一步交接。",
+        ]
+        page.evaluate("""lines => {
+            window.scene = mountDoorScene(document.getElementById('stage'), lines, [4.8, 4.0, 4.0, 4.0], true);
+        }""", lines)
+
+        def props_info(t):
+            _seek_html(page, t)
+            return page.evaluate("""() => {
+                const props = document.querySelector('#stage [data-layer="props"]');
+                const paths = [...props.querySelectorAll('path[stroke="#D1412B"]')];
+                const lastPathD = paths.length ? paths[paths.length - 1].getAttribute('d') : '';
+                const gs = [...props.querySelectorAll('g[transform*="translate("][transform*="rotate("]')];
+                const penTransform = gs.length ? gs[gs.length - 1].getAttribute('transform') : '';
+                return {
+                    html: props.innerHTML,
+                    text: props.textContent || '',
+                    lastPathD,
+                    penTransform,
+                };
+            }""")
+
+        # L63 (t = 4.8..8.8): staggers 3 plan items, continuous pen path across u=0.16/0.34/0.52/0.70, tail hold identical
+        s63_early = props_info(4.8 + 0.9)
+        s63_mid = props_info(4.8 + 2.2)
+        s63_h1 = props_info(4.8 + 3.45)
+        s63_h2 = props_info(4.8 + 3.92)
+        self.assertIn("原计划", s63_mid["text"])
+        self.assertNotIn("临时加进来", s63_h1["text"])
+        self.assertNotEqual(s63_early["html"], s63_mid["html"])
+        self.assertNotEqual(s63_mid["html"], s63_h1["html"])
+        self.assertEqual(s63_h1["html"], s63_h2["html"], "L63 tail reading hold must stay still")
+
+        # Fine pen-tip continuity sweep across L63 (du=0.005): zero teleportation at u=0.16/0.34/0.52/0.70
+        prev_xy = None
+        for step in range(201):
+            u = step / 200.0
+            pt_info = props_info(4.8 + 4.0 * u)
+            m = re.search(r"translate\((-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\)", pt_info["penTransform"])
+            self.assertIsNotNone(m)
+            xy = (float(m.group(1)), float(m.group(2)))
+            if prev_xy is not None:
+                dist = ((xy[0] - prev_xy[0]) ** 2 + (xy[1] - prev_xy[1]) ** 2) ** 0.5
+                self.assertLess(dist, 58.0, f"L63 pen tip jumped {dist:.1f}px at u={u:.3f}")
+            prev_xy = xy
+
+        # L64 (t = 8.8..12.8): Beat 1 slip-in (no red circle yet) -> Beat 2 circle endpoint === pencil tip -> Beat 3 tail hold
+        s64_ins = props_info(8.8 + 0.8)
+        self.assertIn("临时加进来", s64_ins["text"])
+        self.assertEqual(s64_ins["lastPathD"], "", "Red circle should not appear before slip-in completes")
+
+        for u_probe in (0.48, 0.58, 0.68):
+            info = props_info(8.8 + 4.0 * u_probe)
+            pts = re.findall(r"[ML](-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)", info["lastPathD"])
+            self.assertGreater(len(pts), 4)
+            end_x, end_y = float(pts[-1][0]), float(pts[-1][1])
+            m = re.search(r"translate\((-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\)", info["penTransform"])
+            self.assertIsNotNone(m)
+            pen_x, pen_y = float(m.group(1)), float(m.group(2))
+            self.assertAlmostEqual(end_x, pen_x, places=1, msg="Pencil tip must match red circle leading end exactly")
+            self.assertAlmostEqual(end_y, pen_y, places=1, msg="Pencil tip must match red circle leading end exactly")
+
+        s64_h1 = props_info(8.8 + 3.55)
+        s64_h2 = props_info(8.8 + 3.95)
+        self.assertEqual(s64_h1["html"], s64_h2["html"], "L64 tail reading hold must stay still")
+        # Reversible scrubbing check
+        self.assertEqual(props_info(4.8 + 2.2)["html"], s63_mid["html"])
+        self.assertEqual(props_info(8.8 + 3.55)["html"], s64_h1["html"])
+
 
 if __name__ == "__main__":
     unittest.main()

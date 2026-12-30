@@ -241,6 +241,7 @@ def read_model_reply(agent,timeout,nonce=None):
     deadline=time.monotonic()+timeout
     data=bytearray()
     empty_eof=False
+    failure="no response"
     try:
         while len(data)<1024*1024:
             left=deadline-time.monotonic()
@@ -254,6 +255,11 @@ def read_model_reply(agent,timeout,nonce=None):
             if b'\n' in chunk:
                 if not data.endswith(b'\n') or data.count(b'\n')!=1:break
                 result=json.loads(data)
+                if (nonce and isinstance(result,dict) and set(result)=={'turnNonce','error'}
+                        and result['turnNonce']==nonce):
+                    if result['error']=='context_memory':failure='context memory'
+                    if result['error']=='context_setup':failure='context setup'
+                    break
                 if (isinstance(result,dict) and 'error' not in result
                         and result.pop('turnNonce',None)==nonce
                         and isinstance(result.get('answer'),str) and result['answer'].strip()):
@@ -277,7 +283,7 @@ def read_model_reply(agent,timeout,nonce=None):
             pass
     if agent.poll() is None:agent.kill()
     agent.wait()
-    raise ValueError('no response') from None
+    raise ValueError(failure) from None
 
 
 def ask(data,text,scope):

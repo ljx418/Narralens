@@ -205,6 +205,14 @@
       for(var j=0;j<7;j++)rect(book,left+35,-167+j*72,648,2,c.paperShade);
     }
     for(var k=0;k<11;k++)stroke(book,-28,-300+60*k,28,-300+60*k,c.ink,12);
+    function drawRedPencil(px,py,prot){
+      var tip=group(book,'translate('+px.toFixed(2)+' '+py.toFixed(2)+') rotate('+prot.toFixed(2)+')');
+      rect(tip,-13+5,-184+6,26,144,c.shadow);
+      rect(tip,-13,-184,26,144,c.lace);
+      rect(tip,-13,-184,26,16,c.sunLight);
+      poly(tip,[[-13,-40],[13,-40],[0,0]],c.woodLight);
+      poly(tip,[[-4,-12],[4,-12],[0,0]],c.ink);
+    }
     var intro=/极简|花两天|简单记记|记两天|工作笔记/.test(line);
     if(intro){
       // Sequential native handwriting for Day 1 -> spine hop -> Day 2 -> calm tail reading hold.
@@ -245,44 +253,151 @@
         py=-192+392*rest-36*Math.sin(Math.PI*rest);
         prot=38-14*rest;
       }
-      var tip=group(book,'translate('+px.toFixed(2)+' '+py.toFixed(2)+') rotate('+prot.toFixed(2)+')');
-      rect(tip,-13+5,-184+6,26,144,c.shadow);
-      rect(tip,-13,-184,26,144,c.lace);
-      rect(tip,-13,-184,26,16,c.sunLight);
-      poly(tip,[[-13,-40],[13,-40],[0,0]],c.woodLight);
-      poly(tip,[[-4,-12],[4,-12],[0,0]],c.ink);
+      drawRedPencil(px,py,prot);
       return;
     }
-    pen(-645,-213,'第一天',68);
-    pen(83,-213,'第二天',68,second?c.ink:c.paperShade);
-    if(!intro){
+    if(!second){
+      // L63 (Day 1 plan) & L64 (extra task slips in -> exact pen-tip circling -> cross-spine cue for L65)
+      // Keep L62's Day 1 underline for seamless continuity; Day 2 stays calm muted until L65.
+      pen(-645,-213,'第一天',68);
+      stroke(book,-645,-190,-429,-190,c.cloth,7);
+      pen(83,-213,'第二天',68,'#8B8172');
+
+      if(!extra){
+        // L63: Continuous pen path from L62 rest -> 原计划 -> lift-arc + write for each of 3 plan lines -> rest
+        var headT=ease(clamp(u/0.16,0,1));
+        var labelNode=el('text',{x:-637,y:-42,'font-size':53,fill:c.ink,
+          'font-family':'WenQuanYi Zen Hei','font-weight':'bold',opacity:ease(clamp((u-0.06)/0.12,0,1)).toFixed(3)},book);
+        labelNode.textContent='原计划';
+
+        var widths=[236,192,148];
+        var prevPts=[[-637,-48],[-406+widths[0],-68],[-406+widths[1],-32]];
+        var px=-637, py=-48, prot=38;
+        if(u<0.16){
+          px=515+(-637-515)*headT;
+          py=200+(-48-200)*headT-48*Math.sin(Math.PI*headT);
+          prot=24+14*headT;
+        }
+        for(var n=0;n<3;n++){
+          var segStart=0.16+n*0.18;
+          var writeStart=segStart+0.06;
+          var ly=-73+36*n;
+          var lineY=ly+5;
+          var moveT=ease(clamp((u-segStart)/0.06,0,1));
+          var writeT=ease(clamp((u-writeStart)/0.12,0,1));
+          if(writeT>0.01){
+            rect(book,-436,ly-3,16,16,'none',{stroke:c.cloth,'stroke-width':3,rx:2,opacity:Math.min(1,writeT*3).toFixed(3)});
+            rect(book,-406,ly,widths[n]*writeT,10,c.cloth,{rx:3});
+          }
+          if(u>=segStart && u<writeStart){
+            px=prevPts[n][0]+(-406-prevPts[n][0])*moveT;
+            py=prevPts[n][1]+(lineY-prevPts[n][1])*moveT-24*Math.sin(Math.PI*moveT);
+            prot=38-6*Math.sin(Math.PI*moveT);
+          } else if(u>=writeStart && u<segStart+0.18){
+            px=-406+widths[n]*writeT;
+            py=lineY-6*Math.abs(Math.sin(writeT*Math.PI*2));
+            prot=38;
+          }
+        }
+        if(u>=0.70){
+          var rT=ease(clamp((u-0.70)/0.14,0,1));
+          var startX=-406+widths[2];
+          var startY=-1+5;
+          px=startX+(-162-startX)*rT;
+          py=startY+(198-startY)*rT-28*Math.sin(Math.PI*rT);
+          prot=38-12*rT;
+        }
+        drawRedPencil(px,py,prot);
+        return;
+      }
+
+      // L64 (extra && !second): Keep all 3 Day-1 plan items -> extra task slips in -> exact pen-tip red circle -> cross-spine rest
       pen(-637,-42,'原计划',53);
-      for(var n=0;n<3;n++)rect(book,-426,-73+36*n,(260-n*46)*(extra?1:t),10,c.cloth);
-    }
-    if(extra){
-      pen(-637,159,'临时加进来',56,c.laceDeep);
-      path(book,'M-289 155C-212 61 -659 21 -671 132S-345 239 -278 135','none',
-        {stroke:c.lace,'stroke-width':9,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':second?0:1-t});
-    }
-    if(second){
-      pen(85,-39,'约好交到哪一步',53);
-      var revisit=/今天累吗/.test(line);
-      var mark=revisit?1:ease(u*2.4);
-      stroke(book,88,-16,88+425*mark,-16,c.cloth,7);
-      var progress=revisit?1:ease((u-.30)*1.65);
-      stroke(book,110,98,605,98,c.paperShade,12);
-      stroke(book,110,98,110+314*progress,98,c.cloth,12);
-      for(var pos of [110,267,424,605]) {
-        circle(book,pos,98,20,pos<=110+314*progress?c.cloth:c.paperShade);
-        circle(book,pos,98,10,c.paper);
+      var planWidths=[236,192,148];
+      for(var pn=0;pn<3;pn++){
+        var ply=-73+36*pn;
+        rect(book,-436,ply-3,16,16,'none',{stroke:c.cloth,'stroke-width':3,rx:2});
+        rect(book,-406,ply,planWidths[pn],10,c.cloth,{rx:3});
       }
-      if(progress>.02 && !revisit){
-        var pencil=group(book,'translate('+(110+314*progress)+' 95) rotate(30)');
-        rect(pencil,-14,-224,28,184,c.lace);
-        poly(pencil,[[-14,-40],[14,-40],[0,0]],c.woodDeep);
+
+      // Beat 1 (u=0.00..0.34): Unexpected extra task slips in cleanly from left margin
+      var insT=ease(clamp(u/0.34,0,1));
+      var slipX=-118*(1-insT);
+      var slipG=group(book,'translate('+slipX.toFixed(2)+' 0) rotate('+(-2.2*(1-insT)).toFixed(2)+')');
+      slipG.setAttribute('opacity',Math.min(1,insT*1.6).toFixed(3));
+      rect(slipG,-660,96,356,92,'#FFF2E8',{rx:8,stroke:c.lace,'stroke-width':2.5,opacity:'0.92'});
+      rect(slipG,-660,96,10,92,c.lace,{rx:3});
+      var exTxt=el('text',{x:-632,y:158,'font-size':54,fill:c.laceDeep,
+        'font-family':'WenQuanYi Zen Hei','font-weight':'bold'},slipG);
+      exTxt.textContent='临时加进来';
+
+      // Parametric organic hand-drawn loop around (-482, 142) so path endpoint === pencil tip to 0.00px
+      var lcx=-482, lcy=142, lrx=198, lry=62, th0=0.08, span=Math.PI*2+0.14;
+      var loopPt=function(th){
+        var rx=lrx*(1+0.025*Math.sin(2*th));
+        var ry=lry*(1+0.035*Math.cos(3*th));
+        return [lcx+rx*Math.cos(th), lcy+ry*Math.sin(th)];
+      };
+      var approachT=ease(clamp((u-0.30)/0.10,0,1));
+      var circT=ease(clamp((u-0.40)/0.34,0,1));
+      var crossT=ease(clamp((u-0.74)/0.12,0,1));
+      var startPt=loopPt(th0);
+      var endPt=loopPt(th0+span);
+
+      if(circT>0.005){
+        var steps=Math.max(4,Math.round(72*circT));
+        var dStr='';
+        for(var si=0;si<=steps;si++){
+          var pt=loopPt(th0+span*circT*(si/steps));
+          dStr+=(si===0?'M':'L')+pt[0].toFixed(2)+' '+pt[1].toFixed(2)+' ';
+        }
+        path(book,dStr,'none',{stroke:c.lace,'stroke-width':9,'stroke-linecap':'round','stroke-linejoin':'round'});
       }
-      if(progress>.86 && !revisit) pen(365,206,'交接',50,c.laceDeep);
+
+      var cpx,cpy,crot;
+      if(u<0.40){
+        cpx=-162+(startPt[0]-(-162))*approachT;
+        cpy=198+(startPt[1]-198)*approachT-24*Math.sin(Math.PI*approachT);
+        crot=26+12*approachT;
+      } else if(u<0.74){
+        var curPt=loopPt(th0+span*circT);
+        cpx=curPt[0];
+        cpy=curPt[1];
+        crot=38;
+      } else {
+        // Cross spiral spine to wide-open blank lower-right margin of Day 2 page (clear of all text!)
+        cpx=endPt[0]+(440-endPt[0])*crossT;
+        cpy=endPt[1]+(145-endPt[1])*crossT-76*Math.sin(Math.PI*crossT);
+        crot=38-12*crossT;
+      }
+      drawRedPencil(cpx,cpy,crot);
+      return;
     }
+    // L65 / L66 (second === true): preserved pixel-identical
+    pen(-645,-213,'第一天',68);
+    pen(83,-213,'第二天',68,c.ink);
+    pen(-637,-42,'原计划',53);
+    for(var n=0;n<3;n++)rect(book,-426,-73+36*n,260-n*46,10,c.cloth);
+    pen(-637,159,'临时加进来',56,c.laceDeep);
+    path(book,'M-289 155C-212 61 -659 21 -671 132S-345 239 -278 135','none',
+      {stroke:c.lace,'stroke-width':9,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':0});
+    pen(85,-39,'约好交到哪一步',53);
+    var revisit=/今天累吗/.test(line);
+    var mark=revisit?1:ease(u*2.4);
+    stroke(book,88,-16,88+425*mark,-16,c.cloth,7);
+    var progress=revisit?1:ease((u-.30)*1.65);
+    stroke(book,110,98,605,98,c.paperShade,12);
+    stroke(book,110,98,110+314*progress,98,c.cloth,12);
+    for(var pos of [110,267,424,605]) {
+      circle(book,pos,98,20,pos<=110+314*progress?c.cloth:c.paperShade);
+      circle(book,pos,98,10,c.paper);
+    }
+    if(progress>.02 && !revisit){
+      var pencil=group(book,'translate('+(110+314*progress)+' 95) rotate(30)');
+      rect(pencil,-14,-224,28,184,c.lace);
+      poly(pencil,[[-14,-40],[14,-40],[0,0]],c.woodDeep);
+    }
+    if(progress>.86 && !revisit) pen(365,206,'交接',50,c.laceDeep);
     if(/今天累吗/.test(line)){
       var face=group(book,'translate(501 '+(534-380*t)+')');
       circle(face,10,12,157,c.shadow);

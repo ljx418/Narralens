@@ -12,6 +12,11 @@ console.error=(...args)=>{written.push(args.join(' '))}
 process.env.NARRALENS_AGENT_IMPORT_ONLY='1'
 const agent=await import('./agent.mjs')
 console.error=originalError
+const {InsufficientMemoryError}=await import('node-llama-cpp')
+for(const [cause,failure] of [[new Error('secret'),'context_setup'],[new InsufficientMemoryError('secret'),'context_memory']]){
+  await assert.rejects(agent.openContext({createContext:async()=>{throw cause}},{}),
+    e=>e.failure===failure&&!e.message.includes('secret'))
+}
 const updates=[]
 const report=agent.loadReporter(line=>updates.push(line))
 for(const v of [NaN,0,-1,1.1,'secret',.154,.159,.13,.72,1])report(v)
