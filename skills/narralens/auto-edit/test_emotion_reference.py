@@ -169,3 +169,63 @@ class Reference(unittest.TestCase):
                 director.confirm(root,state,state['pending'],'apply')
             self.assertEqual(state['revision'],'base')
             self.assertEqual(state['plan'],plan)
+
+    def test_reference_output_tracks_source_script_and_grant(self):
+        import io
+        import narration_import as ni
+        root = self.path.parent.parent
+        plan = [dict(id=f's{i}', label=f'新句{i}', start=i*2, end=i*2+2) for i in range(2)]
+        def save(revision):
+            self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',
+                revision=revision, speaker_id=self.path.parent.name, takes=[self.row])))
+        def output(i):
+
+            data = io.BytesIO()
+            with wave.open(data, 'wb') as f:
+                f.setparams((1, 2, 24000, 0, 'NONE', 'NONE'))
+                f.writeframes(bytes(range(200)) * (150+i))
+            audio = data.getvalue()
+            return audio, dict(format='draqiva.reference@1', scope='local-preview',
+                speaker_id='demo_01', take_id='test', revision=json.loads(self.path.read_text())['revision'],
+                emotion='warm', handoff_sha256=hashlib.sha256(self.path.read_bytes()).hexdigest(),
+                text_sha256=ref._hash(plan[i]['label']), instruction_sha256=ref._hash(''),
+                shot_id=plan[i]['id'], model_id='fixture', run_id=f'test{i}',
+                wav_sha256=hashlib.sha256(audio).hexdigest())
+        save(1)
+        with patch.object(ref, 'recorder_root', return_value=root):
+            pair = [output(0), output(1)]
+            with self.assertRaises(ValueError):
+                ref.stage_synthesis(root, plan, reversed(pair), grant='test')
+            with self.assertRaises(ValueError):
+                ref.stage_synthesis(root, plan[:1], [(self.wav.read_bytes(), dict(pair[0][1], wav_sha256=self.row['sha256']))], grant='test')
+            for change in [dict(scope='public'), dict(revision=True), dict(wav_sha256='0'*64),
+                           dict(text_sha256='0'*64), dict(extra='bad'), dict(model_id='../')]:
+                with self.assertRaises(ValueError):
+                    ref.stage_synthesis(root, plan[:1], [(pair[0][0], dict(pair[0][1], **change))], grant='test')
+            receipt = ref.stage_synthesis(root, plan, pair, grant='test')
+            rows = ni.bind(root, plan, receipt)
+            for grant in ['ordinary', 'dqs-other']:
+                with self.assertRaises(ValueError):
+                    ni.bind(root, plan, dict(receipt, authorization=grant))
+            with self.assertRaises(ValueError):
+                ni.verify(root, dict(rows[0], id='else'))
+            with ni.TakeCheck(root) as cache:
+                for item in rows:
+                    self.assertTrue(ni.verify(root, item, _decoded=cache))
+                save(2)
+                with self.assertRaises(ValueError):
+                    ref.stage_synthesis(root, plan, pair, grant='test')
+                for item in rows:
+                    with self.assertRaises(ValueError):
+                        ni.verify(root, item, _decoded=cache)
+                renewed = ref.stage_synthesis(root, plan, [output(0), output(1)], grant='test')
+                self.assertNotEqual(renewed, receipt)
+                self.assertTrue(ni.verify(root, ni.bind(root, plan, renewed)[0]))
+                with self.assertRaises(ValueError):
+                    ni.verify(root, rows[0])
+                self.row['scopes'].update(direct=True, reference=False)
+                save(1)
+                with self.assertRaises(ValueError):
+                    ref.stage_synthesis(root, plan, [output(0), output(1)], grant='test')
+                with self.assertRaises(ValueError):
+                    ni.verify(root, rows[0], _decoded=cache)

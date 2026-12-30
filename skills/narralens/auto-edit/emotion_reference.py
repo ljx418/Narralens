@@ -74,7 +74,7 @@ def recorder_root():
     return plain(Path(os.environ.get('NARRALENS_EMOTION_ROOT',default)))
 
 
-def _direct(path, mood, text):
+def _resolve(path, mood, purpose, text=None):
     path=plain(path)
     require(path.name=='handoff.json' and path.parent.parent.samefile(recorder_root()),'location')
     speaker=identifier(path.parent.name)
@@ -98,8 +98,9 @@ def _direct(path, mood, text):
     r=chosen[mood]
     scopes=r['scopes']
     require(isinstance(scopes,dict) and set(scopes)==SCOPES and
-            all(type(v) is bool for v in scopes.values()) and scopes['direct'],'direct')
-    require(isinstance(text,str) and 0<len(text.strip())<=500 and text==r['text']
+            all(type(v) is bool for v in scopes.values()) and scopes[purpose],purpose)
+    require(isinstance(r['text'],str) and 0<len(r['text'].strip())<=500
+            and (purpose=='reference' or text==r['text'])
             and type(r['intensity']) is int and 1<=r['intensity']<=3
             and type(r['version']) is int and r['version']>0,'metadata')
     data=_read(_source(path.parent,r['file']))
@@ -108,6 +109,10 @@ def _direct(path, mood, text):
     proof=dict(owner=speaker,emotion=mood,take=r['id'],revision=doc['revision'],
                manifest=hashlib.sha256(raw).hexdigest())
     return proof,data
+
+
+def _direct(path, mood, text):
+    return _resolve(path, mood, 'direct', text)
 
 
 def _token(proof):
@@ -156,3 +161,87 @@ def direct_plan(root,plan,path,moods):
         return result
     except (OSError,KeyError,ValueError,TypeError,OverflowError,RecursionError):
         raise ValueError('direct invalid') from None
+
+
+def _hash(value):
+    if isinstance(value, str):
+        return hashlib.sha256(value.encode('utf8')).hexdigest()
+    return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def _capture(receipt, audio):
+    """Validate the local producer's flat draqiva.reference@1 receipt."""
+    fields = {'format', 'scope', 'speaker_id', 'take_id', 'revision', 'emotion',
+              'handoff_sha256', 'text_sha256', 'instruction_sha256', 'shot_id',
+              'model_id', 'run_id', 'wav_sha256'}
+    require(isinstance(receipt, dict) and set(receipt) == fields
+            and receipt['format'] == 'draqiva.reference@1' and receipt['scope'] == 'local-preview'
+            and type(receipt['revision']) is int and receipt['emotion'] in EMOTIONS
+            and receipt['wav_sha256'] == hashlib.sha256(audio).hexdigest(), 'producer receipt')
+    proof = dict(owner=receipt['speaker_id'], take=receipt['take_id'], revision=receipt['revision'],
+                 emotion=receipt['emotion'], manifest=receipt['handoff_sha256'])
+    return dict(reference=proof, shot=receipt['shot_id'], text=receipt['text_sha256'],
+                model=receipt['model_id'], run=receipt['run_id'], instruction=receipt['instruction_sha256'])
+
+
+def _check_reference(capture, shot_id, text):
+    require(set(capture) == {'reference', 'shot', 'text', 'model', 'run', 'instruction'}
+            and capture['shot'] == shot_id and capture['text'] == _hash(text), 'script changed')
+    identifier(capture['model'])
+    identifier(capture['run'])
+    require(re.fullmatch('[0-9a-f]{64}', capture['instruction']), 'instruction')
+    proof = capture['reference']
+    path = recorder_root() / identifier(proof['owner']) / 'handoff.json'
+    current, data = _resolve(path, proof['emotion'], 'reference')
+    require(current == proof, 'reference changed')
+    return data
+
+
+def _derived_name(record):
+    return 'dqs-' + _hash(record)[:60] + '.wav'
+
+
+def stage_synthesis(root, plan, outputs, *, grant):
+    """Package an approved local batch. The producer attests the run, not the browser.
+    outputs yields (finished WAV bytes, producer receipt) in shot order.
+    Return the standard receipt only after the whole batch checks out.
+    """
+    import narration_import as ni
+    require(plan, 'plan')
+    authorization = 'dqs-' + identifier(grant)
+    (root / ni.FOLDER).mkdir(exist_ok=True)
+    folder = ni._folder(root)
+    lines = []
+    for shot, (audio, receipt) in zip(plan, outputs, strict=True):
+        capture = _capture(receipt, audio)
+        reference = _check_reference(capture, shot['id'], shot['label'])
+        pcm = decode(audio)
+        require(pcm != decode(reference), 'direct recording')
+        record = dict(capture=capture, authorization=authorization,
+                      sha256=hashlib.sha256(audio).hexdigest(), start=0., end=len(pcm)/(2*ni.RATE))
+        name = _derived_name(record)
+        for dest, data in [(folder / (name + '.json'), json.dumps(record, sort_keys=True).encode()),
+                           (folder / name, audio)]:
+            if dest.exists():
+                require(_read(_regular(dest, 'cached')) == data, 'changed')
+            else:
+                ni._create(dest, data)
+        lines.append(dict(id=shot['id'], text=shot['label'], file=name,
+                          sha256=record['sha256'], start=0., end=record['end']))
+    receipt = dict(format=ni.FORMAT, scope='local-preview', authorization=authorization, lines=lines)
+    ni.bind(root, plan, receipt)
+    return receipt
+
+
+def verify_synthesis(folder, authorization, source, text, shot_id):
+    """Recheck the live grant even on cache hits, undo, reopen and replay."""
+    try:
+        name = source['file']
+        require(re.fullmatch(r'dqs-[a-zA-Z0-9_-]{1,48}', authorization)
+                and re.fullmatch(r'dqs-[a-f0-9]{60}\.wav', name), 'grant')
+        record = json.loads(_read(_regular(folder / (name + '.json'), 'proof')))
+        require(_derived_name(record) == name and record['authorization'] == authorization
+                and all(record[k] == source[k] for k in ('sha256', 'start', 'end')), 'proof')
+        _check_reference(record['capture'], shot_id, text)
+    except (OSError, KeyError, ValueError, TypeError, OverflowError, RecursionError):
+        raise ValueError('trial expired') from None

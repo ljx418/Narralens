@@ -347,3 +347,5 @@ For music-driven local edits, follow [the beat and lead-source workflow](auto-ed
 回放中仅按服务返回的有效成片定位读取对应镜头。分镜顺序、源区间或授权变化时，不按旧镜号猜测。
 
 知识片需复核关键图时，在本机使用 [关键帧识读说明](auto-edit/operating-manual.md#关键图离线复核)。仅处理本次允许的画面，按镜号与采样时码回看核实，保留相反证据。不把单帧推测写成事实、身份或作者感受。
+
+参考声合成仅接收受信本机制作端的逐镜回执，按[参考声合成试配](auto-edit/operating-manual.md#参考声合成试配)检查当前授权。没有交接时如实说明缺口，不把原录、模型回复或历史缓存当作已合成旁白。
