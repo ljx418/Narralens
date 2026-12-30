@@ -111,3 +111,43 @@ class ImageProgress(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'interrupted'):
                 sd.chapter_frames(Path(folder),'题目',rows,stop)
             self.assertEqual(len(list(Path(folder).glob('*.jpg'))),2)
+
+
+class PosterReuse(unittest.TestCase):
+    def test_unchanged_groups_only(self):
+        import idea_frames
+        with tempfile.TemporaryDirectory() as tmp:
+            project=Path(tmp).resolve()
+            def render(name,plan,previous=None):
+                folder=project/name/'frames'
+                folder.mkdir(parents=True)
+                groups={}
+                files=sd.chapter_frames(folder,'题目',plan,previous=previous,groups=groups)
+                return [sd.fc.sha(f) for f in files],dict(source=name+'/work/cut-0123456789',paperGroups=groups)
+            rows=[dict(chapter=i//2+1,label='第%d句'%i) for i in range(4)]
+            initial,v=render('idea-11111111',rows)
+            with patch.object(idea_frames,'draw',wraps=idea_frames.draw) as draw:
+                moved,_=render('idea-22222222',rows[2:]+rows[:2],v)
+                self.assertEqual(moved,initial[2:]+initial[:2])
+                draw.assert_not_called()
+                changed,_=render('idea-33333333',rows[:3]+[dict(rows[-1],label='另一句')],v)
+                self.assertEqual(draw.call_count,1)
+                self.assertEqual(changed[:2],initial[:2])
+                self.assertNotEqual(changed[-1],initial[-1])
+                (project/'idea-11111111/frames/idea-001.jpg').write_bytes(b'bad')
+                fixed,_=render('idea-44444444',rows,v)
+                self.assertEqual(draw.call_count,2)
+                self.assertEqual(fixed,initial)
+                with patch.object(idea_frames,'PAPER_SOURCE','changed'):
+                    render('idea-55555555',rows,v)
+                self.assertEqual(draw.call_count,4)
+                fresh=project/'idea-22222222/frames/idea-003.jpg'
+                fresh.unlink()
+                fresh.symlink_to(project/'idea-11111111/frames/idea-002.jpg')
+                import picture_reuse as pr
+                key=pr.poster_key(pr.poster_renderer(),'题目',[r['label'] for r in rows[:2]])
+                linked=dict(source='idea-22222222/work/cut-0123456789',
+                            paperGroups={key:[3,[initial[1],initial[1]]]})
+                self.assertIsNone(pr.poster_group(project,linked,key,2))
+                linked['source']='../idea-22222222/work/cut-0123456789'
+                self.assertIsNone(pr.poster_group(project,linked,key,2))

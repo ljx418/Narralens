@@ -6,6 +6,7 @@ draw(dest, title, lines) 按用户文案逐条绘制 1920x1080 横版静态图�
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import random
@@ -14,6 +15,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+PAPER_SOURCE = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 W, H = 1920, 1080
 SS = 2  # 形状层超采样，缩回 1x 后边缘更干净

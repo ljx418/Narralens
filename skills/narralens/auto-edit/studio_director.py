@@ -1354,18 +1354,32 @@ def chat(p,d,x):
     return dict(message='本机模型' if provenance else '本机指令')
 
 
-def chapter_frames(imgs,title,plan,progress=None):
+def chapter_frames(imgs,title,plan,progress=None,*,previous=None,groups=None):
     from itertools import groupby
     from idea_frames import draw
+    from picture_reuse import poster_renderer, poster_key, poster_group
+    renderer=poster_renderer() if groups is not None else None
     frames=[]
-    for chapter,items in groupby(plan,key=lambda s:s.get('chapter',1)):
-        dest=imgs/('section-'+str(len(frames)))
-        dest.mkdir()
-        for image in draw(dest,title,[s['label'] for s in items]):
-            path=imgs/f'idea-{len(frames)+1:03d}.jpg'
-            image.rename(path)
-            frames.append(path)
-        dest.rmdir()
+    for _,items in groupby(plan,key=lambda s:s.get('chapter',1)):
+        start=len(frames)
+        labels=[s['label'] for s in items]
+        key=poster_key(renderer,title,labels)
+        blobs=poster_group(imgs.parent.parent,previous,key,len(labels)) if previous and renderer else None
+        if blobs:
+            for blob in blobs:
+                path=imgs/f'idea-{len(frames)+1:03d}.jpg'
+                with path.open('xb') as out:out.write(blob)
+                frames.append(path)
+        else:
+            dest=imgs/('section-'+str(start))
+            dest.mkdir()
+            for image in draw(dest,title,labels):
+                path=imgs/f'idea-{len(frames)+1:03d}.jpg'
+                image.rename(path)
+                frames.append(path)
+            dest.rmdir()
+        if groups is not None:
+            groups[key]=[start+1,[fc.sha(f) for f in frames[start:]]]
         if progress:progress(len(frames))
     return frames
 
@@ -1432,7 +1446,9 @@ def export(p,d,x):
                 fc.write(p/'render-status.json',dict(state='running',phase='encoding',
                     message=f"分镜底图已完成 {count}/{len(d['plan'])}。" if count<len(d['plan'])
                     else '底图已就绪，正在校验旁白与素材。'))
-        frames=chapter_frames(imgs,d['title'],d['plan'],progress)
+        groups={}
+        frames=chapter_frames(imgs,d['title'],d['plan'],progress,
+                              previous=(d.get('versions') or [None])[-1],groups=groups)
         lengths=[round((r['end']-r['start'])*30) for r in d['plan']]
         foley=all(r.get('foley') is True for r in d['plan'])
         voice=any(r.get('speech') or 'narrationImport' in r for r in d['plan'])
@@ -1555,7 +1571,9 @@ def export(p,d,x):
                 hashes=[fc.sha(f) for f in (cover,movie)],context=publication_context(p,d),
                 edit=fc.sha(src))
     fc.write(p/'render-status.json',ticket)
-    return publish(p,d,target,cover,movie)
+    result=publish(p,d,target,cover,movie)
+    if d['mode']=='knowledge':d['versions'][-1]['paperGroups']=groups
+    return result
 
 
 def publication_context(p,d):

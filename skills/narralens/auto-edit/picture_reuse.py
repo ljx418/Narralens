@@ -129,3 +129,35 @@ def restore_still(index, poster, frames, output):
     with output.open('xb') as stream:
         stream.write(raw)
     return True
+
+
+def poster_renderer():
+    """Identity of the loaded paper illustrator, library and chosen font files."""
+    import idea_frames as art
+    from PIL import __version__
+    from folder_cut import sha
+    return [art.PAPER_SOURCE,__version__,*[sha(art._font_file(r)) for r in ('body','title')]]
+
+
+def poster_key(renderer,title,lines):
+    # Paper layout and semantic palette can depend on neighbouring sentences.
+    return digest(json.dumps([renderer,title,lines],ensure_ascii=False).encode())
+
+
+def poster_group(project,previous,key,count):
+    """Verify the entire group before returning any pixels, never reuse permissions."""
+    try:
+        source=previous['source']
+        if not CUT.fullmatch(source) or not 2<=count<=6:return None
+        first,hashes=previous['paperGroups'][key]
+        if type(first) is not int or not 1<=first<=1000-count:return None
+        if not isinstance(hashes,list) or len(hashes)!=count:return None
+        folder=(project/source).parents[1]/'frames'
+        blobs=[]
+        for i,expected in enumerate(hashes,first):
+            raw=load(folder/f'idea-{i:03d}.jpg',4*1024*1024)
+            if digest(raw)!=expected:return None
+            blobs.append(raw)
+        return blobs
+    except MISS:
+        return None
