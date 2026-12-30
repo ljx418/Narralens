@@ -20,6 +20,43 @@ class Session(unittest.TestCase):
     def say(self,text,**args):
         return dr.propose(self.p,self.d,dict(text=text,preview=True,**args))
 
+    def test_withdrawal_drops_model_context_not_replay(self):
+        doc=dict(mode='knowledge',brief='old')
+        doc['dialog']=[dict(user='question',answer='answer',contextDigest=dr.evidence(doc))]
+        self.assertEqual(dr.model_history(doc),[['question','answer']])
+        doc['brief']='changed'
+        self.assertEqual(dr.model_history(doc),[])
+        self.assertEqual(len(doc['dialog']),1)
+
+    def test_resume_partial_publish_preserves_foreign_bytes(self):
+        d=dict(id='demo',mode='knowledge',brief='',plan=[],revision='ab12345678')
+        p=self.p/'.narralens'
+        target=p/'idea-abcdef12/work/cut-123456abcd'
+        cover=target/'cover-wide/cover.jpg'
+        cover.parent.mkdir(parents=True)
+        movie=target/'mix.mp4'
+        cover.write_bytes(b'cover')
+        movie.write_bytes(b'film')
+        src=target.with_suffix('.json')
+        dr.fc.write(src,{})
+        receipt=dict(state='running',phase='registering',revision=d['revision'],source=str(target.relative_to(p)),
+            output='mix.mp4',hashes=[dr.fc.sha(cover),dr.fc.sha(movie)],edit=dr.fc.sha(src),context=dr.publication_context(p,d))
+        dr.fc.write(p/'render-status.json',receipt)
+        out=self.p/dr.EXPORT
+        out.mkdir()
+        existing=out/(d['revision']+'.mp4')
+        existing.write_bytes(b'foreign')
+        with patch.object(dr.fc,'check'),patch.object(dr,'export',side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError,'collision'):dr.produce(p,d,d)
+            self.assertEqual(existing.read_bytes(),b'foreign')
+            existing.unlink()
+            dr.produce(p,d,d)
+            self.assertEqual(existing.read_bytes(),b'film')
+            self.assertEqual(len(d['versions']),1)
+            d['versions'].clear()
+            movie.write_bytes(b'modified')
+            with self.assertRaisesRegex(ValueError,'changed movie'):dr.produce(p,d,d)
+
     def test_export_status_tracks_verified_chapters_only(self):
         stages=dr.art_progress(self.p,[dict(scene='review',chapter=1)]*2+
                                [dict(chapter=2),dict(scene='history',chapter=3)])

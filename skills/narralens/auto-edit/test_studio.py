@@ -327,6 +327,25 @@ class Studio(unittest.TestCase):
                     self.post('desk/chat',dict(id=key,text='讨论',provider=provider))
                 self.assertNotIn('retrySnapshot',json.load(caught.exception))
 
+    def test_registration_crash_never_reports_success(self):
+        key,p=self.managed()
+        self.seed(p)
+        def render(path,doc,request):
+            doc['versions']=[dict(revision='one',title='test')]
+            return dict(message='ok')
+        write=studio.fc.write
+        def interrupted(path,value):
+            if path==p/'project.json':raise OSError('simulated full disk')
+            write(path,value)
+        with patch.object(studio.director,'export',side_effect=render),patch.object(
+                studio.director.review_pressure,'decision',return_value='ok'),patch.object(
+                studio.director.review_pressure,'sample',return_value={}),patch.object(
+                studio.fc,'write',side_effect=interrupted):
+            with self.assertRaisesRegex(OSError,'simulated full disk'):
+                studio.desk('render',dict(id=key,revision='one'))
+        self.assertFalse(studio.fc.read(p/'project.json').get('versions'))
+        self.assertEqual(studio.director.status(p)['state'],'interrupted')
+
     def test_supervisor_holds_writer(self):
         import subprocess
         key,p=self.managed()

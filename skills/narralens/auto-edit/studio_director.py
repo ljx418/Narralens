@@ -104,6 +104,10 @@ def produce(p,d,x):
                        relative(p.parent,v['cover']).is_file(),'changed movie')
             return dict(message='此版已导出')
     receipt=p/'render-status.json'
+    if receipt.exists():
+        ticket=fc.read(plain(receipt))
+        if ticket.get('phase')=='registering' and ticket.get('revision')==x['revision'] and ticket.get('source'):
+            return resume_publication(p,d,ticket)
     RUNNING.add(p)
     EXPORTING.add(key)
     CANCELLING.discard(key)
@@ -114,9 +118,9 @@ def produce(p,d,x):
             fc.write(receipt,dict(state='running',phase='encoding',message='正在准备导出，可中断。'))
             result=export(p,d,x)
         finally:ENCODER.release()
-        fc.write(receipt,dict(state='done',message=result['message']))
         return result
     except Exception as exc:
+        if receipt.exists() and fc.read(receipt).get('phase')=='registering':raise
         stopped=key in CANCELLING
         fc.write(receipt,dict(state='interrupted' if stopped else 'failed',
                               message='保留分镜，可重试。' if stopped else
@@ -210,6 +214,14 @@ def prepare_model():
     return True
 
 
+def model_history(data):
+    turns=data.get('dialog',[])
+    if data.get('mode')=='knowledge':
+        digest=evidence(data)
+        turns=[v for v in turns if v.get('contextDigest')==digest and v.get('state') not in ('discard','pending')]
+    return [[v['user'][:120],v['answer'][:160]] for v in turns[-3:]]
+
+
 def ask(data,text,scope):
     with MODEL:
         key=data['id']
@@ -221,7 +233,7 @@ def ask(data,text,scope):
         try:
             import recipe_session
             req=dict(style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
-                     brief=data['brief'][:500],history=[[v['user'][:120],v['answer'][:160]] for v in data.get('dialog',[])[-3:]])
+                     brief=data['brief'][:500],history=model_history(data))
             try:
                 agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
                 agent.stdin.flush()
@@ -1157,17 +1169,56 @@ def export(p,d,x):
             fc.write(p/'render-status.json',dict(state='running',phase='encoding',message='重新检查导出条件。'))
     movie=target/('mix.mp4' if foley or voice or any(s.get('limitPeak') for s in shots) else 'openfilm/export.mp4')
     cover=target/'cover-wide/cover.jpg'
+    fc.check(w,edit)
+    # Register the verified render before publishing either of its two files.
+    ticket=dict(state='running',phase='registering',revision=rev,message='正在登记成片和封面。',
+                source=str(target.relative_to(p)),output=str(movie.relative_to(target)),
+                hashes=[fc.sha(f) for f in (cover,movie)],context=publication_context(p,d),
+                edit=fc.sha(src))
+    fc.write(p/'render-status.json',ticket)
+    return publish(p,d,target,cover,movie)
+
+
+def publication_context(p,d):
+    view=[d['id'],d['revision'],d['mode'],d['plan'],evidence(d),notes_key(p),d.get('audio'),d.get('source')]
+    return hashlib.sha256(json.dumps(view,sort_keys=True).encode()).hexdigest()
+
+
+def resume_publication(p,d,ticket):
+    fc.require(re.fullmatch('[a-f0-9]{10}',d['revision']) and ticket.get('context')==publication_context(p,d),'stale')
+    idea=d['mode']=='knowledge'
+    prefix=r'idea-[a-f0-9]{8}/work' if idea else r'source-[a-f0-9]+'
+    fc.require(re.fullmatch(prefix+r'/cut-[a-f0-9]{10}',ticket['source']),'collision')
+    target=relative(p,ticket['source'])
+    w=target.parent
+    src=plain(target.with_suffix('.json'))
+    fc.require(fc.sha(src)==ticket['edit'],'stale')
+    if idea:check_scene_sources(d)
+    else:
+        fc.require(w==relative(p,d['source']),'stale')
+        grant=fc.read(plain(w/'grant.json'))
+        fc.require(grant.get('owner')==d['id'],'unregistered workspace')
+        roots(w,grant)
+    fc.check(w,fc.read(src))
+    fc.require(ticket['output'] in ('mix.mp4','openfilm/export.mp4'),'collision')
+    cover=relative(target,'cover-wide/cover.jpg')
+    movie=relative(target,ticket['output'])
+    fc.require([fc.sha(f) for f in (cover,movie)]==ticket['hashes'],'changed movie')
+    return publish(p,d,target,cover,movie)
+
+
+def publish(p,d,target,cover,movie):
+    rev=d['revision']
     folder=p.parent/EXPORT
     folder.mkdir(exist_ok=True)
     plain(folder)
     files=[]
     fc.require(movie.stat().st_size and cover.stat().st_size,'export')
-    fc.check(w,edit)
-    fc.require(key not in CANCELLING,'interrupted')
-    EXPORTING.discard(key)  # publishing is no longer interruptible
+    fc.require(d['id'] not in CANCELLING,'interrupted')
+    EXPORTING.discard(d["id"])  # publishing is no longer interruptible
     for origin in (cover,movie):
         dest=folder/(rev+origin.suffix)
-        if dest.exists():fc.require(fc.sha(dest)==fc.sha(origin),'collision')
+        if dest.exists():fc.require(fc.sha(plain(dest))==fc.sha(origin),'collision')
         else:
             tmp=folder/('.'+secrets.token_hex(10)+'.part')
             try:

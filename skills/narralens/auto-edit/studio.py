@@ -560,6 +560,8 @@ def desk(action_name,x):
                 wait=WaitingForGPU('gpu busy')
                 wait.snapshot=snapshot
                 raise wait from exc
+            if data['mode']=='knowledge' and len(data.get('dialog',[]))==previous_turns+1:
+                data['dialog'][-1]['contextDigest']=director.evidence(data)
             # Parse normalized commands, but replay exactly what the author sent.
             # External turns keep the provider's own sanitized payload.
             if x.get('provider') in (None,'local') and len(data.get('dialog',[]))==previous_turns+1:
@@ -578,7 +580,11 @@ def desk(action_name,x):
             for field in ['comments','position']:data[field]=latest[field]
             if data['brief']==initial_brief:data['brief']=latest['brief']
             else:fc.require(latest['brief']==initial_brief,'stale')
+            if action_name=='render':
+                fc.require(any(v.get('revision')==data['revision'] for v in data.get('versions',[])),'export')
             fc.write(p/'project.json',data)
+            if action_name=='render':
+                fc.write(p/'render-status.json',dict(state='done',revision=data['revision'],message=result['message']))
             return dict(project=info(p),**result)
 
 
@@ -766,7 +772,9 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'model unavailable':'所选本机模型文件未就绪，请核对模型位置。没有启动推理或切换提供方。',
+            messages={'collision':'导出位置存在不同内容。已保护原文件，请核对后重试。',
+                      'export':'未能完成导出，已保留分镜，请查看任务状态。',
+                      'model unavailable':'所选本机模型文件未就绪，请核对模型位置。没有启动推理或切换提供方。',
                       'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
                       'writing evidence':'剪纸夜班的实验镜头缺少匹配的 MIT 写作实验依据，请重新绑定或改用其他画法。',
