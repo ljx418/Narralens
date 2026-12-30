@@ -50,8 +50,8 @@ def art_message(stages):
 
 
 
-def shot_message(p):
-    active=_SHOT_PROGRESS.get(p)
+def shot_message(p, active=None):
+    active=active or _SHOT_PROGRESS.get(p)
     if not active:return ''
     target,total=active
     report=target/'shot-progress.json'
@@ -94,7 +94,20 @@ def status(p):
         with (p/'write.lock').open('a') as lock:
             import fcntl
             try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            except BlockingIOError:return task
+            except BlockingIOError:
+                # Another host may own the live export. Read progress only from
+                # the registered attempt, without claiming it or changing locks.
+                name=ticket.get('source')
+                total=ticket.get('shotCount')
+                if (task.get('phase')=='encoding' and isinstance(name,str)
+                    and re.fullmatch(r'(?:idea-[a-f0-9]{8}/work|source-[a-f0-9]+)/cut-[a-f0-9]{10}',name)
+                    and type(total) is int and total>0):
+                    try:
+                        message=shot_message(p,(relative(p,name),total))
+                        if message:task['message']=message
+                    except (ValueError,OSError):
+                        pass
+                return task
             if ticket.get('phase')=='registering' or (ticket.get('phase')=='encoding' and completed_worker(p,ticket)):
                 return dict(state='interrupted',message='上次渲染已留下回执。再次确认导出将先校验原版本和授权。')
             return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
@@ -1731,7 +1744,7 @@ def export(p,d,x):
          '--',sys.executable,'-B',HERE/'studio_director.py',w,src,target]
     if cached:cmd.append('--cached-only')
     movie=target/('mix.mp4' if foley or voice or any(s.get('limitPeak') for s in shots) else 'openfilm/export.mp4')
-    attempt=dict(revision=rev,context=publication_context(p,d),source=str(target.relative_to(p)),
+    attempt=dict(revision=rev,context=publication_context(p,d),source=str(target.relative_to(p)),shotCount=len(shots),
                  edit=fc.sha(src),output=str(movie.relative_to(target)))
     if d['mode']=='knowledge':attempt['paperGroups']=groups
     with target.with_suffix('.log').open('xb') as log:

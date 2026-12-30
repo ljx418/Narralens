@@ -93,6 +93,24 @@ class Session(unittest.TestCase):
             dr.fc.write(receipt,dict(state='done'))
             self.assertNotIn('elapsedSeconds',dr.status(self.p))
 
+    def test_reopened_host_reads_live_progress_without_taking_over(self):
+        import fcntl
+        receipt=self.p/'render-status.json'
+        target=self.p/'idea-0123abcd/work/cut-0123456789'
+        target.mkdir(parents=True)
+        dr.fc.write(target/'shot-progress.json',dict(prepared=2))
+        ticket=dict(state='running',phase='encoding',message='准备中',shotCount=6,
+                    source=str(target.relative_to(self.p)))
+        dr.fc.write(receipt,ticket)
+        with (self.p/'write.lock').open('a') as stream:
+            fcntl.flock(stream,fcntl.LOCK_EX)
+            self.assertIn('2/6',dr.status(self.p)['message'])
+            self.assertEqual(dr.fc.read(receipt),ticket)
+            for bad in (dict(shotCount=None),dict(source='../unrelated'),dict(shotCount=True)):
+                dr.fc.write(receipt,dict(ticket,**bad))
+                self.assertEqual(dr.status(self.p)['message'],'准备中')
+        self.assertEqual(dr.status(self.p)['state'],'interrupted')
+
     def test_shot_progress_only_for_active_encode(self):
         receipt=self.p/'render-status.json'
         report=self.p/'shot-progress.json'
