@@ -75,6 +75,17 @@ class Session(unittest.TestCase):
             self.assertEqual(dr.status(self.p)['message'],'等候')
         self.assertEqual(dr.status(self.p)['state'],'interrupted')
 
+    def test_elapsed_survives_refresh_and_phase_change(self):
+        receipt=self.p/'render-status.json'
+        with patch.dict(dr._RENDER_STARTS,{self.p:11.5}),patch.object(dr,'RUNNING',{self.p}):
+            for phase,now in [('waiting',18),('encoding',91),('registering',140)]:
+                dr.fc.write(receipt,dict(state='running',phase=phase))
+                with patch.object(dr.time,'monotonic',return_value=now):
+                    self.assertEqual(dr.status(self.p)['elapsedSeconds'],int(now-11.5))
+                self.assertNotIn('elapsedSeconds',dr.fc.read(receipt))
+            dr.fc.write(receipt,dict(state='done'))
+            self.assertNotIn('elapsedSeconds',dr.status(self.p))
+
     def test_shot_progress_only_for_active_encode(self):
         receipt=self.p/'render-status.json'
         report=self.p/'shot-progress.json'

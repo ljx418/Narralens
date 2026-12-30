@@ -351,6 +351,22 @@ class Studio(unittest.TestCase):
         doc.update(changes)
         (p/'project.json').write_text(json.dumps(doc,ensure_ascii=False))
 
+    def test_ticket_cover_has_independent_title_and_replay(self):
+        key,p=self.managed()
+        rev="b"*10
+        path=f"{studio.sources.EXPORT}/{rev}.mp4"
+        movie=p.parent/path
+        movie.parent.mkdir(exist_ok=True)
+        movie.write_bytes(b"unchanged")
+        self.seed(p,revision=rev,plan=[dict(scene="keys",label="车票",id="idea0",start=0,end=4)],
+                  versions=[dict(revision=rev,path=path,title="试剪")])
+        for text in ["试做车票封面：只讨论，先别改", "试做车票封面：票价，谁定？", "试做车票封面：票价，谁定？"]:
+            self.post("desk/chat",dict(id=key,text=text))
+        doc=studio.fc.read(p/"project.json")
+        self.assertEqual(len(doc["dialog"]),1)
+        self.assertEqual(doc["dialog"][0]["coverPreview"]["revision"],rev)
+        self.assertEqual(movie.read_bytes(),b"unchanged")
+
     def test_cover_preview_replay_is_scoped_and_immutable(self):
         key,p=self.managed()
         rev='a'*10

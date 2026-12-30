@@ -21,6 +21,7 @@ _spec.loader.exec_module(review_pressure)
 
 CANCELLING=set()
 RUNNING=set()
+_RENDER_STARTS={}
 EXPORTING=set()
 _SHOT_PROGRESS={}
 _ART_PROGRESS={}  # Ephemeral paths of the currently supervised process only.
@@ -75,6 +76,9 @@ def status(p):
             try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:return task
             return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
+    started=_RENDER_STARTS.get(p)
+    if task['state']=='running' and started is not None:
+        task['elapsedSeconds']=max(0,int(time.monotonic()-started))
     if task.get('phase')=='encoding' and task['state']=='running':
         active=_SHOT_PROGRESS.get(p)
         if active and not active[0].is_dir():
@@ -135,6 +139,7 @@ def produce(p,d,x):
         if (ticket.get('phase')=='invalidated' and ticket.get('revision')==d['revision']
                 and ticket.get('context')==publication_context(p,d)):
             x=dict(x,_prior_cover=ticket.get('coverHash'))
+    _RENDER_STARTS[p]=time.monotonic()
     RUNNING.add(p)
     EXPORTING.add(key)
     CANCELLING.discard(key)
@@ -159,6 +164,7 @@ def produce(p,d,x):
         raise
     finally:
         CANCELLING.discard(key)
+        _RENDER_STARTS.pop(p,None)
         RUNNING.discard(p)
         EXPORTING.discard(key)
 
@@ -737,19 +743,20 @@ def cover_bytes(p,d,sha):
     return data
 
 
-def preview_door(p,d,text):
+def preview_cover(p,d,text):
     import tempfile
-    from folder_cover import door_jpeg
-    match=re.fullmatch(r'试做门光封面[：:](.{1,16})',text)
+    from folder_cover import illustrated_jpeg
+    match=re.fullmatch(r'试做(?:门光|车票)封面[：:](.{1,16})',text)
     if not match or not match[1].isprintable() or not match[1].strip():
-        return dict(message='请输入「试做门光封面：短标题」，标题最多 16 字。')
+        return dict(message='请输入「试做门光封面：短标题」或「试做车票封面：短标题」，标题最多 16 字。')
+    ticket=text.startswith('试做车票')
     rev=d.get('revision') or ''
     v=d['versions'][-1] if d.get('versions') else {}
-    if not (p.name=='.narralens' and d.get('plan') and d['plan'][0].get('scene')=='door'
+    if not (p.name=='.narralens' and d.get('plan') and d['plan'][0].get('scene') in (('keys','time','commute') if ticket else ('door',))
             and not stale_shots(d) and re.fullmatch('[a-f0-9]{10}',rev)
             and v.get('revision')==rev and v.get('path')==f'{EXPORT}/{rev}.mp4'
             and relative(p.parent,v['path']).is_file()):
-        return dict(message='请先核对来源并导出以门光开场的当前版本。')
+        return dict(message='请先核对来源并导出以剪纸夜班、时间账或窗外列车开场的当前版本。' if ticket else '请先核对来源并导出以门光开场的当前版本。')
     check_imports(p,d['plan'])
     turns=d.setdefault('dialog',[])
     last=turns[-1] if turns else {}
@@ -757,7 +764,7 @@ def preview_door(p,d,text):
         cover_bytes(p,d,last['coverPreview']['sha'])
         return dict(message=last['answer'])
     with tempfile.TemporaryDirectory(dir=p) as folder:
-        pic=door_jpeg(Path(folder),match[1].strip())
+        pic=illustrated_jpeg(Path(folder),match[1].strip(),'ticket' if ticket else 'door')
         sha=hashlib.sha256(pic.read_bytes()).hexdigest()
         dest=f'{EXPORT}/{rev}-cover-{sha}.jpg'
         try:os.link(pic,p.parent/dest)
@@ -806,9 +813,9 @@ def propose(p,d,x):
         return stage_manuscript(p,d,x)
     if d['mode']=='knowledge' and text.startswith('预览删去第') and not discussion_only(text):
         return trim_chapters(p,d,x,text)
-    if d['mode']=='knowledge' and text.startswith('试做门光封面'):
+    if d['mode']=='knowledge' and text.startswith(('试做门光封面','试做车票封面')):
         if discussion_only(text):return dict(message='仅讨论，未生成封面。')
-        return preview_door(p,d,x['text'].strip())
+        return preview_cover(p,d,x['text'].strip())
     if d['mode']=='knowledge' and discussion_only(text):
         return stage(p,d,work,x,chat(p,work,x))
     import recipe_session

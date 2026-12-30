@@ -167,6 +167,10 @@ class PublicHistoryUiTest(unittest.TestCase):
             page.click('.script-search summary')
             q.press('Escape')
             self.assertTrue(page.locator('.script-search summary:focus').count())
+            state["projects"][0]["task"]=dict(state="running",phase="encoding",elapsedSeconds=190)
+            page.reload()
+            page.click("#continueCard")
+            self.assertIn("累计 3:1",page.locator(".nl-task .nl-tm").text_content())
             browser.close()
 
     def test_public_history_contract_replay_and_responsive_layout(self):

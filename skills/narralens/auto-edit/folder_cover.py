@@ -57,10 +57,49 @@ def _door_detail(title):
 </g></svg>'''
 
 
+def _ticket_detail(title):
+    """A perforated ticket turns into a route, without asserting a departure time."""
+    parts=title.split('，',1) if 0 < title.find('，') < len(title)-1 else [title]
+    if len(parts)==1:
+        n=(len(title)+1)//2
+        parts=[title[:n],title[n:]]
+    first,last=map(escape,parts)
+    size=min(211,948//max(map(len,parts)))
+    blocks=''.join(f'<rect x="{x}" y="{y}" width="49" height="19" fill="#ffcf79"/>'
+                   for x in range(1160,1930,97) for y in range(155,970,69)
+                   if (x+y)%5 in (1,3))
+    holes=''.join(f'<circle cx="{x}" cy="584" r="9" fill="#10283d"/>' for x in range(18,570,34))
+    return f'''<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg" font-family="WenQuanYi Zen Hei">
+<rect width="1920" height="1080" fill="#10283d"/>
+<path fill="#1d4056" d="M1100 1080V400H1280V0H1540V410H1710V209H1920V1080Z"/>
+{blocks}
+<circle cx="1680" cy="213" r="153" fill="#ffcf79"/>
+<g transform="translate(1110 97) rotate(11 290 445)">
+<rect x="18" y="30" width="580" height="890" fill="#091c29"/>
+<rect width="580" height="890" fill="#fff0ca"/>
+<path d="M80 426H190L395 201H501" stroke="#be482e" stroke-width="33" fill="none"/>
+<path d="M79 426V204H246" stroke="#24786d" stroke-width="19" fill="none"/>
+<g fill="#fff0ca" stroke="#10283d" stroke-width="16">
+<circle cx="80" cy="426" r="32"/><circle cx="290" cy="316" r="26"/><circle cx="501" cy="201" r="31"/></g>
+<rect y="584" width="580" height="306" fill="#be482e"/>{holes}
+<path d="M81 752H497M412 671L497 752L412 833" stroke="#fff0ca" stroke-width="34" fill="none"/>
+</g>
+<path d="M104 225H315" stroke="#be482e" stroke-width="25"/>
+<g font-weight="bold" font-size="{size}">
+<text x="94" y="492" fill="#fff0ca">{first}</text>
+<text x="94" y="760" fill="#ffcf79">{last}</text>
+</g></svg>'''
+
+
 def door_jpeg(folder,title):
+    return illustrated_jpeg(folder,title,'door')
+
+
+def illustrated_jpeg(folder,title,style):
+    art={'door':_door_detail,'ticket':_ticket_detail}[style]
     # The illustration is opaque. Do not decode the film or access its sound.
-    path=folder/'door.svg'
-    path.write_text(_door_detail(title),encoding='utf-8')
+    path=folder/(style+'.svg')
+    path.write_text(art(title),encoding='utf-8')
     target=folder/'cover.jpg'
     subprocess.run(['ffmpeg','-v','error','-nostdin','-n','-i',path,
                     '-frames:v','1','-threads','1','-q:v','2',target],check=True,timeout=15)

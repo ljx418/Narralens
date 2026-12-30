@@ -1122,12 +1122,14 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     );
     if (msg) taskBar.appendChild(el('div', 'nl-task-msg', msg));
     if (st === 'running') {
-      const pKey = waiting ? 'waiting' : (encoding ? 'encoding' : 'running');
+      const cumulative = Number.isSafeInteger(t.elapsedSeconds);
+      const pKey = cur.id + ':' + (cumulative ? 'total' : ph);
       if (taskPhaseKey !== pKey) {
         taskPhaseKey = pKey;
         taskPhaseStartedAt = Date.now();
       }
-      const prefix = waiting ? '已等 ' : '已用 ';
+      if(cumulative) taskPhaseStartedAt = Date.now() - t.elapsedSeconds*1000;
+      const prefix = cumulative ? '累计 ' : '本页已用 ';
       const fmtElapsed = () => prefix + fmt(Math.floor((Date.now() - taskPhaseStartedAt) / 1000));
       const sub = el('div', 'nl-task-sub');
       const note = el('span', '', waiting
@@ -1140,7 +1142,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       if (!taskPhaseTimer) {
         taskPhaseTimer = setInterval(() => {
           if (!cur || !isTaskRunning() || !taskPhaseTimerEl) { clearTaskPhaseTimer(); return; }
-          const pre = isTaskWaiting() ? '已等 ' : '已用 ';
+          const pre = Number.isSafeInteger(cur.task?.elapsedSeconds) ? '累计 ' : '本页已用 ';
           taskPhaseTimerEl.textContent = pre + fmt(Math.floor((Date.now() - taskPhaseStartedAt) / 1000));
         }, 1000);
       }
