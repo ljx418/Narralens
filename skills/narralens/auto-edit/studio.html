@@ -1963,12 +1963,13 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     reader.dataset.project = proj.id;
     reader.dataset.version = key;
     const groups = new Map();
-    let clock = 0;
+    let clockFrames = 0;
     rows.forEach((shot,i) => {
       const number = String(shot.chapter || 1);
       if(!groups.has(number)) groups.set(number,[]);
-      groups.get(number).push({shot, number:i+1, time:clock});
-      clock += Math.max(0, Number(shot.end || 0) - Number(shot.start || 0));
+      const frame=playback ? playback.starts[i] : clockFrames;
+      groups.get(number).push({shot, number:i+1, time:frame/30});
+      clockFrames += Math.max(0,Math.round((Number(shot.end || 0)-Number(shot.start || 0))*30));
     });
     const chooser = el('select','');
     chooser.setAttribute('aria-label','按章读稿');
@@ -2016,7 +2017,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     next.onclick=()=>{chooser.selectedIndex++;show()};
     chooser.onchange=show;
     const head = el('div','script-choices');
-    head.append(chooser,previous,next,el('small','','分镜时长 '+stamp(clock)));
+    head.append(chooser,previous,next,el('small','','分镜时长 '+stamp((playback?.end ?? clockFrames)/30)));
     reader.append(head,text);
     show();
   }
