@@ -165,7 +165,16 @@ class ObservationUiTest(unittest.TestCase):
                  start=0, end=3, id=f"idea{i}", mute=True)
             for i, line in enumerate(["他接过去了", "到站台赶上了车", "坐到窗边"])
         ]
+        project=state["projects"][1]
+        project.update(revision='a'*10,shotPlayback=dict(revision='a'*10,film=0,starts=[0,90,180],end=270))
+        requests=[]
         def route(r):
+            if r.request.url.endswith('/shot-review'):
+                requests.append(r.request.post_data_json)
+                return r.fulfill(json=dict(rows=[] if not requests[-1]['analyse'] else [
+                    dict(shot=1,frame=45,hypothesis='A person with a ticket.'),
+                    dict(shot=2,frame=135,hypothesis='No train is visible.'),
+                    dict(shot=3,frame=225,hypothesis='<img src=x>')]))
             name = r.request.url.rsplit("/", 1)[-1]
             if name == "studio.html":
                 return r.fulfill(content_type="text/html; charset=utf-8", body=STUDIO_HTML)
@@ -181,6 +190,18 @@ class ObservationUiTest(unittest.TestCase):
             page.goto("http://127.0.0.1:18996/studio.html")
             page.click("#continueCard")
             page.click("#tabBrief")
+            self.assertEqual(requests,[])
+            page.get_by_text("查看本章本机识读",exact=True).click()
+            page.get_by_text("本机识读本章",exact=True).click()
+            captions=page.locator('.shot-observation summary')
+            self.assertEqual(captions.nth(1).inner_text(),'查看模型原文')
+            self.assertIn('人物',captions.first.inner_text())
+            self.assertEqual([q['analyse'] for q in requests],[False,True])
+            captions.last.click()
+            self.assertEqual(page.locator('.shot-observation img').count(),0)
+            self.assertEqual(page.locator('.shot-observation small').last.inner_text(),'<img src=x>')
+            page.get_by_text("收起本机识读",exact=True).click()
+            self.assertEqual(captions.count(),0)
             page.get_by_text("预览本章动效", exact=True).click()
             for width, shot, beat in [(1440, 3, "ride"), (390, 2, "platform"), (390, 1, "handoff")]:
                 page.set_viewport_size({"width": width, "height": 844})

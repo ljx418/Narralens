@@ -181,7 +181,10 @@ body[data-film-kind="research"] #briefText{border-left:3px solid var(--green); b
 #scriptReader{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .script-choices,.script-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .script-choices{margin-bottom:16px}
-.shot-observation{flex:0 0 100%;line-height:1.55;overflow-wrap:anywhere}
+.shot-observation{display:flex;gap:6px;flex:0 0 100%;line-height:1.55;overflow-wrap:anywhere;align-items:flex-start}
+.shot-observation details{flex:1;min-width:0;padding-top:5px}
+.shot-observation summary{cursor:pointer;color:var(--green);font-size:14px}
+.shot-observation small{display:block;margin:6px 0}
 .shot-observation button{margin-right:10px}
 .script-choices select{font:600 17px var(--serif);background:none;border:0;color:var(--green);padding:6px 0}
 .script-line{padding:7px 0 7px 8px;border-top:1px solid var(--line)}
@@ -1980,6 +1983,19 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     };
   }
 
+  function captionTerms(caption) {
+    // Display lexical hints only. Never interpret a name, identity or action.
+    if(/\b(no|none|without|not|isn’t|isn't|cannot|can't|never)\b/i.test(caption))return '查看模型原文';
+    const terms=[
+      [/\bpapers?\b/i,'纸张'],[/\bpencils?\b/i,'铅笔'],[/\bbooks?\b/i,'书本'],
+      [/\bclocks?\b/i,'钟表'],[/\btrains?\b/i,'列车'],[/\btickets?\b/i,'票'],
+      [/\bbuildings?\b/i,'建筑'],[/\bwindows?\b/i,'窗户'],[/\bsun\b/i,'太阳'],
+      [/\b(people|person|woman|man|women|men)\b/i,'人物'],
+      [/\b(charts?|graphs?)\b/i,'图表'],[/\bposters?\b/i,'海报'],[/\btext\b/i,'文字']
+    ].filter(([pattern])=>pattern.test(caption)).map(([,name])=>name);
+    return terms.length ? '描述提及 '+terms.slice(0,4).join('、') : '查看模型原文';
+  }
+
   function showScript(proj) {
     const reader = $('scriptReader');
     const rows = asArray(proj.plan);
@@ -2056,7 +2072,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
                   live?.shotPlayback?.film===playback.film && !asArray(live.staleShots).length)
                   visit({id:'v'+playback.film,start:at},true);
               };
-              panel.append(locate,el('small','',observation.hypothesis));
+              const details=el('details','');
+              const original=el('small','',observation.hypothesis);
+              original.lang='en';
+              details.append(el('summary','',captionTerms(observation.hypothesis)),original);
+              panel.append(locate,details);
               target.appendChild(panel);
             }
             status.textContent='每镜中点 · 本机单帧推测，需对照画面';
