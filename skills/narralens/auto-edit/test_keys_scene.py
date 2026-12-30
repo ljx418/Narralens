@@ -151,6 +151,8 @@ class Keys(unittest.TestCase):
                     mountKeysScene(document.getElementById('art'),lines,lines.map(()=>4)).seek(t)
                     return document.getElementById('art').textContent
                 }""",[lines,t])
+            self.assertIn('交出去',art(['有些活儿交给 AI，真的挺痛快。'],2))
+            self.assertNotIn('交出去',art(['有些活儿交给 AI，并不痛快。'],2))
             review=['第一版太闷，第二版太夸张，第三版又有点失实。']
             first=art(review,0.8).split(review[0])[0]
             self.assertIn('太闷',first)

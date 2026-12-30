@@ -856,6 +856,23 @@
         return;
       }
 
+      // A warm overhead handoff. Keep the night desk for fatigue and uncertainty.
+      if (has(/交给.*痛快|交出去.*轻松/) && !has(/不痛快|不轻松|没那么/)) {
+        rect(stage, 0, 0, WIDTH, ART_BOTTOM, P.woodLight);
+        poly(stage, [[480,0],[1420,0],[1000,852],[60,852]], P.amberSoft, { opacity: 0.45 });
+        rect(stage, 1100, 200, 550, 484, P.nightDeep, { rx: 12 });
+        rect(stage, 1120, 220, 510, 444, P.sage);
+        for (var sheet = 0; sheet < 3; sheet++) {
+          var slide = ease((u - 0.12 * sheet) / 0.54);
+          var lift = Math.sin(Math.PI * slide);
+          paperCard(stage, 520 + 855 * slide, 432 - 108 * lift + (sheet-1) * (44-31*slide),
+            382, 272, (sheet-1)*(11-9*slide) - 5*lift, P.paperWarm, sheet===2 ? '交出去' : '',
+            { extraLines:true, fontSize:48, tab:P.terracotta });
+        }
+        rect(stage, 1100, 609, 550, 75, P.night, { rx: 8 });
+        return;
+      }
+
       // Default night editorial desk (grounded desk surface, warm lamp glow, editor + laptop + desk note)
       var leave = has(/背着包|又响|全关|合上/);
       // Framed night window behind desk
@@ -878,7 +895,7 @@
       rect(lap, -180, -10, 560, 18, P.paperShade, { rx: 4 });
       // Grounded desk slip (never floating randomly in sky!)
       if (!leave) {
-        var slipLabel = has(/痛快/) ? '交出去' : has(/待办/) ? '待办 +1' : (has(/提交/) ? '已提交' : '再想想？');
+        var slipLabel = has(/待办/) ? '待办 +1' : (has(/提交/) ? '已提交' : '再想想？');
         paperCard(stage, 1570, 668 - 22 * a, 280, 154, 4 - 2 * a, P.paperWarm, slipLabel, {
           tab: has(/提交/) ? P.sage : P.terracotta, fontSize: 38, textDy: 14,
         });

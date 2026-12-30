@@ -118,11 +118,12 @@
 
   // ---------------------------------------------------------------- 文案语义路由
   var ROUTES = [
+    ['walk_out', /交给.*早点出门/],
     ['come_back_work', /回来做|接了多少|下一份活/],
-    ['task_handover', /待会儿再查|多说了一句|做张表|提建议的人/],
+    ['task_handover', /待会儿再查|多说了一句|回你一句|碰头再定|做张表|提建议的人/],
     ['colleague_sheet', /提建议|两句话|任务单/],
     ['organize_notes', /有人核对|建议|今天发/],
-    ['phone_lit', /真的答应|真正答应|回了句/],
+    ['phone_lit', /真的答应|真正答应|回了句|随口一回|回了一句/],
     ['walk_out', /傍晚的风|走了没/],
     ['hand_on_handle', /推开门|真归你/],
     ['tomorrow', /出门前|时间.*归你/],
@@ -161,8 +162,9 @@
   }
 
   // A single piece of correspondence becomes an inbox as the free slot disappears.
-  function correspondence(g,u,incoming) {
+  function correspondence(g,u,incoming,count) {
     var c=PALETTE, t=ease((u-.23)*1.45);
+    var totalEnv=typeof count==='number'&&count>0?count:(incoming?3:1);
     var clock=group(g,'translate(535 416) rotate(-9)');
     circle(clock,10,14,252,c.shadow);
     circle(clock,0,0,252,c.ink);
@@ -171,9 +173,10 @@
     stroke(clock,0,0,-126,-31,c.ink,21);
     stroke(group(clock,'rotate('+(incoming?120*t:-60+60*t)+')'),0,0,0,-169,c.lace,14);
     circle(clock,0,0,16,c.ink);
-    for(var i=0;i<(incoming?3:1);i++){
+    for(var i=0;i<totalEnv;i++){
       var move=incoming?ease((u-.14*i)*1.6):1-t;
-      var x=1240+1100*(1-move)+52*i;
+      var stepX=totalEnv===2?130:52;
+      var x=1240+1100*(1-move)+stepX*i;
       var env=group(g,'translate('+x+' '+(390+i*76-82*Math.sin(move*Math.PI))+') rotate('+(-12+7*i)+')');
       rect(env,-319,-180,666,394,c.shadow);
       rect(env,-338,-200,666,394,c.paper);
@@ -731,7 +734,8 @@
     var v = ease(clamp(u * 1.6, 0, 1));
     var both = /差|听着|两句/.test(line);
     var direct = /我来|答应|负责/.test(line);
-    var blank = /留空|没人|待确认/.test(line);
+    var blank = /留空|空着|没人|待确认|谁负责/.test(line);
+    var leftOpen = /空着|留空/.test(line);
     var body = group(g, 'translate(960 433) rotate(' + (2 - 2 * v) + ')');
     rect(body, -663, -303, 1340, 640, PALETTE.shadow);
     rect(body, -680, -320, 1340, 640, PALETTE.paper);
@@ -741,7 +745,11 @@
       n.textContent=t;
     }
     for (var i=0;i<5;i++) stroke(body,-618,-170+110*i,596,-170+110*i,PALETTE.paperShade,3);
-    if (blank) {
+    if (blank && leftOpen) {
+      write(-398,-73,'负责人',67);
+      rect(body,-174,-142,626,104,'#F7F1E2',{rx:12,stroke:'#58897A','stroke-width':5,'stroke-dasharray':'14 10'});
+      if(v>.28)write(139,-71,'先留空',56,'#58897A');
+    } else if (blank) {
       write(-398,-73,'负责人',67);
       stroke(body,-170,-50,451,-50,PALETTE.ink,4);
       var pencil=group(body,'translate('+(-164+591*v)+' -57) rotate(37)');
@@ -852,13 +860,26 @@
         if (/(?:提前写完.*邮件|邮件.*提前写完)|省下.*知道|十分钟.*活|下一份活.*十分钟/.test(line)) {
           while(props.firstChild) props.removeChild(props.firstChild);
           props.removeAttribute('transform');
-          correspondence(props,at.u,!/邮件/.test(line));
+          var isIncoming = !/邮件/.test(line);
+          var envCount = isIncoming ? (/两份|两封|两张|两个|两条/.test(line) ? 2 : 3) : 1;
+          correspondence(props,at.u,isIncoming,envCount);
         }
         if(/换了一?个条件|两个人省下的时间|接了多少|谁的名字/.test(line)) {
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           if(/谁的名字/.test(line)) pledge(props,'负责人待确认',at.u);
-          else timeChoice(props,at.u);
+          else if (/接了多少.*累不累/.test(line)) {
+            // Equal piles tell us nothing about how the person behind them feels.
+            for (var side of [-1, 1]) {
+              var stack = group(props, 'translate(' + (960 + side * 355) + ' 440)');
+              for (var leaf = 0; leaf < 3; leaf++) {
+                var fall = ease(at.u * 2.4 - leaf * .4);
+                if (fall > 0) gridSheet(stack, 12 * leaf, 52 - 18 * leaf - 650 * (1 - fall), 386, 265, side * (leaf * 5 - 4));
+              }
+              if (at.u > .66) el('text', { x: 0, y: -160, fill: PALETTE.paper, 'font-size': 110,
+                'text-anchor': 'middle', opacity: ease((at.u - .66) * 6) }, stack).textContent = '？';
+            }
+          } else timeChoice(props,at.u);
         }
         if(cleanLines.some(function(v){return /工作笔记|花两天.*记|简单记记.*工作/.test(v);}) &&
            /工作笔记|花两天|简单记记|第一天|第二天|临时加|今天累吗/.test(line)){
@@ -896,7 +917,7 @@
                    /最后决定留空|负责人待确认|谁负责.*(?:再定|确认)|负责人的名字.*空着|那一格.*留空/.test(line)) {
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
-          pledge(props,/核对|听着差|差远/.test(line)?line:'负责人待确认',at.u);
+          pledge(props,line,at.u);
         }
       }
     }

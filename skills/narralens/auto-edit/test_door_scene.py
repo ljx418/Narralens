@@ -323,6 +323,22 @@ class DoorSceneTests(unittest.TestCase):
             self.assertEqual(page.locator('[data-layer="caption"]').text_content(), lines[i])
             self.assertEqual(page.locator('#stage script').count(), 0)
 
+    def test_reply_counts_and_handover(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        lines = ["省下的十分钟，怎么换来了两份新活儿？", "你随口一回，行。",
+                 "同事回你一句，明天碰头再定。", "任务单上，负责人的名字就先空着。",
+                 "你早点交给他，他就能早点出门。", "接了多少工作，猜不出他累不累。"]
+        page.evaluate("""lines => {
+          window.scene = mountDoorScene(document.getElementById('stage'), lines, lines.map(()=>4), true);
+        }""", lines)
+        self.assertEqual(_seek_html(page, 3.7).count('M-338 194'), 2)
+        self.assertIn('phone_lit', _seek_html(page, 6))
+        self.assertIn('task_handover', _seek_html(page, 10))
+        self.assertIn('先留空', _seek_html(page, 15))
+        self.assertIn('walk_out', _seek_html(page, 18))
+        self.assertEqual(_seek_html(page, 23.9).count('>？<'), 2)
+
     def test_n38_and_legacy_key_story_beats(self):
         """Verify L01 envelope, L49 pending owner, L59 relief desk, L62 notebook, L70 blank door, L71 grand door light."""
         page = _load_scene_page(self._browser)
