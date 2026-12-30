@@ -421,7 +421,9 @@ def action(name,x):
             progressive.worker(p,data)
         if not review_route(p):fc.write(HOME/'recent.json',dict(last=data['id']))
     elif name=='brief':
-        if data.get('brief')!=x['brief']:data.pop('pending',None)
+        current=data.get('brief','')
+        fc.require(x.get('expectedBrief',current)==current,'brief changed')
+        if current!=x['brief']:fc.require(not data.get('pending'),'pending')
         data['brief']=str(x['brief'])
         fc.write(p/'project.json',data)
     elif name=='comment':
@@ -912,7 +914,7 @@ class Handler(BaseHTTPRequestHandler):
                       'provider auth':'服务拒绝访问，请核对本机提供方授权。未切换模型。',
                       'provider timeout':'指定导演超时，未自动重试。','provider budget':'本轮调用预算已用尽，未发起新请求。','provider limit':'请求受限，保留草稿。未切换模型。',
                       'codex unavailable':'Codex 尚未连接，不会使用其他模型代答。',
-                      'memory busy':'本机内存紧张，保留现有分镜，请稍后重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
+                      'memory busy':'本机内存紧张，保留现有分镜，请稍后重试。','verifying':'正在核验所选原片，完成后可导出。','changed movie':'已登记文件丢失或内容变更，请核对导出目录后恢复文件。','brief changed':'构思已在别处更新。草稿仍在，请刷新版本后核对。','pending':'请先确认或放弃分镜变更。','evidence':'构思中的证据已变，请重新引用并生成大纲。',
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
                       'select video':'请选择一条视频。','narration':'旁白未生成，请检查本机音色资源和文案字符。','short narration':'镜头短于旁白，请先改稿或去掉本机旁白。','presence unavailable':'缺少本机正脸检测组件，仍可找画面变化。','ocr unavailable':'本机未就绪 RapidOCR，仍可找画面变化。','sample failed':'无法读取足够画面，请调整区间或重连。','duplicate chapter':'这轮回答已经在分镜里。','long draft':f'当前分镜超过 {director.MAX_IDEA_SHOTS} 镜，请先精简章节。','draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请明确镜号或用 @ 选择素材，每项改动单独说清。','sound protected':'该段原声未获准入片或已标记静音。请先核对作品原声权限和素材取舍。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',

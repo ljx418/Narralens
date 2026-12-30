@@ -206,9 +206,9 @@ assert.equal(auditAnswer('一\n二\n三\n四\n五\n六',evidence,{narration:true
   const source=readFileSync(join(here,'agent.mjs'),'utf8')
   assert.match(source,/wantsNarration/)
   assert.match(source,/narration,unsupported/)
-  assert.match(source,/auditAnswer\(text,evidence,\{narration,count\}\)/)
-  assert.match(source,/auditAnswer\(second,evidence,\{narration,count\}\)/)
-  assert.match(source,/repairPrompt\(audit\.unsupported,\{narration,count\}\)/)
+  assert.match(source,/auditAnswer\(text,evidence,\{narration,count,shape\}\)/)
+  assert.match(source,/auditAnswer\(second,evidence,\{narration,count,shape\}\)/)
+  assert.match(source,/repairPrompt\(audit\.unsupported,\{narration,count,shape\}\)/)
   assert.match(source,/audit=auditAnswer\(text,evidence\)/)
   assert.match(source,/fallbackAnswer\(req\)/)
 }
@@ -241,4 +241,20 @@ assert.equal(auditAnswer('一万零三人','10003人').ok,true)
   const check=auditAnswer('甲\n乙\n丙','',options)
   assert.equal(check.ok,false)
   assert.match(repairPrompt(check.unsupported,options),/恰好 4 行/)
+}
+
+import {discussionShape} from './guard.mjs'
+{
+  const req={idea:true,discussion:true,text:'只讨论，给一句具体的假设反例。'}
+  const shape=discussionShape(req)
+  assert.deepEqual(shape,{single:true,hypothetical:true})
+  assert.doesNotMatch(buildPrompt(req),/三句有递进|如果…则/)
+  assert.match(buildPrompt(req),/只答一句/)
+  for(const text of ['若提早交稿，则能下班。','假设交了稿。又来一份。','假设早交稿，\n又来一份','假设多花了90分钟。']){
+    assert.equal(auditAnswer(text,'',{shape}).ok,false,text)
+  }
+  assert.ok(auditAnswer('假设刚合上电脑，同事又发来一份稿子。','',{shape}).ok)
+  assert.match(repairPrompt([],{shape}),/只答一句/)
+  assert.equal(discussionShape({...req,discussion:false}),null)
+  assert.equal(discussionShape({...req,text:'改写旁白'}),null)
 }

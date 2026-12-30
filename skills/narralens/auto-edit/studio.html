@@ -217,6 +217,8 @@ textarea:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgb
 .brief-refs-hd{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
 .brief-refs-hd h3{margin:0; font-size:13.5px; font-weight:700; color:var(--ink)}
 .brief-refs-hd span{font-size:12px; color:var(--sage)}
+.brief-impact{padding:6px 12px 12px;font-size:13px;line-height:1.6;color:var(--brick)}
+.brief-impact button{display:block;margin-top:6px}
 .brief-ref-list{display:flex; flex-direction:column; gap:2px}
 .brief-ref-row{display:flex; flex-direction:column; gap:4px; width:100%; padding:10px 10px; text-align:left; font:inherit; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--line); border-left:2.5px solid transparent; border-radius:4px; cursor:pointer; transition:background .16s var(--ease), border-color .16s var(--ease)}
 .brief-ref-row:last-child{border-bottom:0}
@@ -661,6 +663,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   var refreshSeq = 0;
   var tab = 'review';
   var drafts = {};
+  const draftBases = new Map();
+  const savingBrief = new Set();
   var filmIndex = 0;
   var pendingSeek = null;
   var attaching = false;
@@ -1818,11 +1822,14 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var field = els.briefText;
     if (!field) { return false; }
     var lines = field.value.replace(/\r\n?/g, '\n').split('\n');
-    if (lineIdx < 0 || lineIdx >= lines.length || !lines[lineIdx].trim()) { return false; }
+    if (lineIdx < 0 || lineIdx >= lines.length) {
+      toast('原来的依据行已不存在，请在构思中核对来源。');
+      return false;
+    }
     var start = lines.slice(0, lineIdx).reduce(function (n, line) { return n + line.length + 1; }, 0);
     activeBriefLine = lineIdx;
-    field.focus();
     field.setSelectionRange(start, start + lines[lineIdx].length);
+    field.focus();
     field.classList.add('is-jump-hit');
     if (briefHitTimer) { clearTimeout(briefHitTimer); }
     briefHitTimer = setTimeout(function () { field.classList.remove('is-jump-hit'); }, 900);
@@ -1834,6 +1841,16 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     }
     return true;
   }
+
+    function shotRanges(shots) {
+      const ranges = [];
+      for (const n of shots) {
+        const last = ranges[ranges.length - 1];
+        if (last && n === last[1] + 1) last[1] = n;
+        else ranges.push([n, n]);
+      }
+      return ranges.map(([a,b]) => a === b ? a : a + '–' + b).join('、');
+    }
 
   function renderBriefRefs(proj) {
     if (!els.briefRefs || !els.briefRefList || !els.briefLayout) { return; }
@@ -1868,15 +1885,6 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       var boundCnt = rows.filter(function (r) { return r.shots.length > 0; }).length;
       els.briefRefsCount.textContent = rows.length + ' 条' + (boundCnt ? ' · ' + boundCnt + ' 条已关联分镜' : '');
     }
-    function shotRanges(shots) {
-      const ranges = [];
-      for (const n of shots) {
-        const last = ranges[ranges.length - 1];
-        if (last && n === last[1] + 1) last[1] = n;
-        else ranges.push([n, n]);
-      }
-      return ranges.map(([a,b]) => a === b ? a : a + '–' + b).join('、');
-    }
     rows.forEach(function (r) {
       var staleHits = r.shots.filter(function (n) { return staleSet.has(n); });
       var cls = 'brief-ref-row' + (r.idx === activeBriefLine ? ' is-hit' : '') + (staleHits.length ? ' is-stale' : '');
@@ -1892,6 +1900,21 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       btn.append(top, el('span', 'brief-ref-txt', r.text));
       btn.addEventListener('click', function () { selectBriefLine(r.idx, false); });
       els.briefRefList.appendChild(btn);
+      if (proj.mode !== 'knowledge' || !r.shots.length || r.idx !== activeBriefLine ||
+          rawText !== proj.brief.replace(/\r\n?/g, '\n')) return;
+      const impact = el('div','brief-impact');
+      const withdraw = el('button','ghost ghost-sm','从草稿撤回第 ' + (r.idx+1) + ' 行');
+      withdraw.type = 'button';
+      withdraw.onclick = () => {
+        if (currentProject()?.id !== proj.id || els.briefText.value !== rawText) return;
+        lines[r.idx] = '';
+        els.briefText.value = lines.join('\n');
+        els.briefText.dispatchEvent(new Event('input'));
+        selectBriefLine(r.idx,false);
+        toast('已保留空行。保存后生效，保存前可点还原。');
+      };
+      impact.append(el('span','','撤回后需复核第 ' + shotRanges(r.shots) + ' 镜的文稿、画面和配音。保存后暂停导出，旧版保留。'),withdraw);
+      els.briefRefList.appendChild(impact);
     });
   }
 
@@ -2197,23 +2220,26 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       var stale = asArray(proj.staleShots);
       if (stale.length) {
         els.briefStale.hidden = false;
-        els.briefStale.appendChild(el('strong', '', '来源已撤回：第 ' + stale.join('、') + ' 镜及对应文稿已失效，已阻止导出'));
-        var ul = el('ul', '');
-        var plan = asArray(proj.plan);
-        stale.forEach(function (num) {
-          var shot = plan[num - 1];
-          var li = el('li', '');
-          li.appendChild(el('span', '', '第 ' + num + ' 镜：' + (shot && shot.label ? shot.label : '对应文稿/镜头受来源撤回影响')));
-          var refs = asArray(shot && shot.references).filter(function (k) { return /^b[0-9]{1,5}$/.test(k); });
-          if (refs.length) {
-            var lineIdx = Number(refs[0].slice(1));
-            var jumpBtn = el('button', 'ghost ghost-sm', '定位第 ' + (lineIdx + 1) + ' 行');
-            jumpBtn.type = 'button';
-            jumpBtn.addEventListener('click', function () { selectBriefLine(lineIdx, true); });
-            li.appendChild(jumpBtn);
+        els.briefStale.appendChild(el('strong', '', '依据有变，已阻止导出。请复核第 ' + shotRanges(stale) + ' 镜的文稿、画面与配音。'));
+        const ul = el('ul', '');
+        const plan = asArray(proj.plan);
+        const cited = new Map();
+        for (const n of stale) {
+          for (const k of asArray(plan[n-1]?.references)) {
+            if (!/^b[0-9]{1,5}$/.test(k)) continue;
+            if (!cited.has(k)) cited.set(k,[]);
+            cited.get(k).push(n);
           }
+        }
+        for (const [key,nums] of cited) {
+          const lineIdx = Number(key.slice(1));
+          const li = el('li','','第 ' + shotRanges(nums) + ' 镜引用');
+          const jump = el('button','ghost ghost-sm','定位第 ' + (lineIdx+1) + ' 行');
+          jump.type = 'button';
+          jump.onclick = () => selectBriefLine(lineIdx,true);
+          li.appendChild(jump);
           ul.appendChild(li);
-        });
+        }
         els.briefStale.appendChild(ul);
         els.briefStale.appendChild(el('small', '', '其余未受影响的镜头与构思草稿已保留。请核对受影响依据，保存后再在导演台确认分镜差异。'));
       } else {
@@ -2228,8 +2254,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var draft = drafts[proj.id];
     var dirty = draft !== undefined && draft !== proj.brief;
     els.briefStatus.textContent = dirty ? '有未保存的修改' : (proj.brief ? '已保存' : '还没有写构思');
-    els.briefSave.disabled = !dirty;
-    els.briefRevert.disabled = !dirty;
+    els.briefSave.disabled = !dirty || savingBrief.has(proj.id);
+    els.briefRevert.disabled = !dirty || savingBrief.has(proj.id);
+    window.dirBriefChanged?.(proj.id);
     els.briefCount.textContent = els.briefText.value.length + ' 字';
   }
 
@@ -2237,19 +2264,26 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var proj = currentProject();
     if (!proj) { return; }
     var value = els.briefText.value;
+    if (savingBrief.has(proj.id)) return;
+    savingBrief.add(proj.id);
+    updateBriefStatus(proj);
     setBusy(els.briefSave, true, '保存中');
-    api('brief', { id: proj.id, brief: value }).then(function (data) {
+    api('brief', { id: proj.id, brief: value, expectedBrief: draftBases.get(proj.id) ?? proj.brief }).then(function (data) {
       absorb(data);
       var now = currentProject();
-      if (drafts[proj.id] === value) delete drafts[proj.id];
+      if (drafts[proj.id] === value) {
+        delete drafts[proj.id];
+        draftBases.delete(proj.id);
+      } else if (drafts[proj.id] !== undefined) draftBases.set(proj.id,value);
       if (!now || now.id !== proj.id) return;
-      // The director holds a snapshot. Update citations, discarded proposals
+      // The director holds a snapshot. Update citations, pending proposals
       // and export eligibility without resetting the player or chat draft.
       if (now.managed) window.dirUI({...now,mode:modeLabel(now.mode)});
       toast('构思已保存');
     }, function (err) {
       showError(err);
     }).then(function () {
+      savingBrief.delete(proj.id);
       setBusy(els.briefSave, false);
       var now = currentProject();
       if (now) { renderBrief(now); }
@@ -2678,6 +2712,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     els.briefText.addEventListener('input', function () {
       var proj = currentProject();
       if (!proj) { return; }
+      if (!draftBases.has(proj.id)) draftBases.set(proj.id,proj.brief);
       drafts[proj.id] = els.briefText.value;
       updateBriefStatus(proj);
       renderBriefRefs(proj);
@@ -2689,6 +2724,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       var proj = currentProject();
       if (!proj) { return; }
       delete drafts[proj.id];
+      draftBases.delete(proj.id);
       renderBrief(proj);
       toast('已还原到上次保存的内容');
     });
@@ -2857,6 +2893,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     else frame.addEventListener('load',play,{once:true});
   }
   window.dirHost={
+    shotRanges,
+    briefPending:id=>savingBrief.has(id) || (drafts[id] !== undefined && drafts[id] !== findProject(id)?.brief),
     modelStatus:id=>api('inference/'+id),
     taskStatus:id=>api('task/'+id).then(normTask),
     anchor:()=>tab==='review'?els.reviewFrame.contentWindow.directorAnchor?.():
@@ -2890,6 +2928,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       if(!id)return {};
       const body={...(payload||{})};
       const projNow=currentProject();
+      if(action==='render' && this.briefPending(id))throw Error('请先保存或还原构思，再导出');
       if(action==='render' && projNow?.pending?.token){
         throw Error('有待确认改动，请先采用或放弃差异后再导出');
       }

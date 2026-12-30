@@ -400,7 +400,9 @@ def ask(data,text,scope):
                 turn.agent=agent
             try:
                 import recipe_session
-                req=dict(turnNonce=secrets.token_hex(16),style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
+                req=dict(turnNonce=secrets.token_hex(16),
+                         discussion=data['mode']=='knowledge' and (discussion_only(text) or bool(asks_for_advice(text))),
+                         style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
                          brief=data['brief'][:500],history=model_history(data))
                 try:
                     agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())

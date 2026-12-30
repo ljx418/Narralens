@@ -439,6 +439,16 @@ class Studio(unittest.TestCase):
         self.assertTrue(snap['pending']['token'])
         self.assertNotIn('offline',snap)
 
+    def test_brief_save_preserves_pending_and_rejects_old_draft(self):
+        key,p=self.managed()
+        for changes,message in [({},'构思已在别处更新'),(dict(pending=dict(token='keep')),'请先确认或放弃')]:
+            self.seed(p,**changes)
+            before=(p/'project.json').read_bytes()
+            with self.assertRaises(HTTPError) as err:
+                self.post('brief',dict(id=key,brief='新',expectedBrief='观点' if changes else '旧'))
+            self.assertIn(message,json.loads(err.exception.read())['message'])
+            self.assertEqual(before,(p/'project.json').read_bytes())
+
     def test_busy_lock_reports_busy(self):
         key,p=self.managed()
         self.seed(p)

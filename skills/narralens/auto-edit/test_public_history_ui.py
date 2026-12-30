@@ -130,6 +130,39 @@ def make_state():
 
 
 class PublicHistoryUiTest(unittest.TestCase):
+    def test_withdraw_keeps_later_citations_and_freezes_export(self):
+        state = make_state()
+        state['projects'][0]['plan'].append(dict(id='idea1',chapter=2,label='检查 AI 原稿',start=0,end=6,mute=True))
+        project=state['projects'][0]
+        project['brief']='原观点\n研究资料\n反例'
+        project['plan'][0]['references']=['b1']
+        project['plan'][1]['references']=['b2']
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(args=['--mute-audio'])
+            page = browser.new_page()
+            page.set_default_timeout(3500)
+            def handle(route):
+                name=route.request.url.rsplit('/',1)[-1]
+                if name=='studio.html':
+                    route.fulfill(content_type='text/html; charset=utf-8',body=STUDIO_HTML)
+                elif name=='director-ui.js':
+                    route.fulfill(content_type='application/javascript',body=DIR_JS)
+                else:
+                    route.fulfill(json=state if name=='state' else {})
+            page.route('**/*',handle)
+            page.goto('http://127.0.0.1:18997/studio.html')
+            page.click('#continueCard')
+            page.click('#tabBrief')
+            page.click('[data-line-idx="1"]')
+            page.click('.brief-impact button')
+            self.assertEqual(page.input_value('#briefText'),'原观点\n\n反例')
+            export=page.get_by_role('button',name='确认导出',exact=True)
+            self.assertTrue(export.is_disabled())
+            page.click('#briefRevert')
+            self.assertTrue(export.is_enabled())
+            self.assertEqual(page.input_value('#briefText'),project['brief'])
+            browser.close()
+
     def test_search_preserves_draft_and_only_focuses_script(self):
         state = make_state()
         state['projects'][0]['plan'].append(dict(id='idea1',chapter=2,label='检查 AI 原稿',start=0,end=6,mute=True))

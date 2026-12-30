@@ -429,6 +429,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if (it?.mute) return { label: it.speech ? '本机旁白' : it.foley ? '纸页拟音' : '静音', cls: 'nl-mute' };
     return null;
   }
+  const rangeText = nums => host().shotRanges?.(nums) ?? nums.join('、');
   function staleShotList() {
     const raw = Array.isArray(cur?.staleShots) ? cur.staleShots : [];
     const seen = new Set();
@@ -891,7 +892,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const parts = ['导演台'];
     let warn = false;
     if (isReplaying()) { parts.push(`回放 R${replayIdx + 1}`); }
-    else if (hasStaleShots()) { parts.push(`第${staleShotList().join('、')}镜失效`); warn = true; }
+    else if (hasStaleShots()) { parts.push(`第${rangeText(staleShotList())}镜失效`); warn = true; }
     else if (hasPending()) { parts.push('待确认改动'); warn = true; }
     else if (isTaskWaiting()) { parts.push('自动等待中'); }
     else if (isTaskEncoding()) { parts.push('导出编码中'); }
@@ -962,6 +963,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     }
   }
 
+  window.dirBriefChanged = id => { if (id === cur?.id) syncBusy(); };
   function syncBusy() {
     const lockedByTask = isTaskRunning() || cancelling;
     const lockedByPending = hasPending();
@@ -969,7 +971,8 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const staleList = staleShotList();
     const lockedByStale = staleList.length > 0;
     [bLink, bUndo, bRedo, bSend].forEach((b) => { b.disabled = busy || cancelling || lockedByReplay; });
-    bRender.disabled = busy || lockedByTask || lockedByPending || lockedByReplay || lockedByStale || !cur?.revision;
+    const editingBrief = cur && host().briefPending?.(cur.id);
+    bRender.disabled = !!editingBrief || busy || lockedByTask || lockedByPending || lockedByReplay || lockedByStale || !cur?.revision;
     bRender.classList.toggle('nl-pri', !bRender.disabled);
     bVoice.disabled = busy || cancelling || lockedByReplay;
     bTapVoice.disabled = busy || cancelling || lockedByReplay;
@@ -980,8 +983,10 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     revTxt.title = cur?.revision ? `版本 ${cur.revision}` : '';
     if (lockedByReplay) {
       revTxt.textContent = '回放中 · 只读不执行';
+    } else if (editingBrief) {
+      revTxt.textContent = '构思修改中 · 保存或还原后再导出';
     } else if (lockedByStale) {
-      revTxt.textContent = `来源失效（第 ${staleList.join('、')} 镜）· 已阻止导出`;
+      revTxt.textContent = `来源失效（第 ${rangeText(staleList)} 镜）· 已阻止导出`;
     } else if (lockedByPending) {
       revTxt.textContent = '有待确认差异 · 暂禁导出';
     } else if (lockedByTask) {
@@ -1226,7 +1231,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     }
 
     if (hasStaleShots()) {
-      pendingBox.appendChild(el('div', 'nl-stale-tip', `核对提示：原第 ${staleShotList().join('、')} 镜因来源撤回已失效，采用前请确认新方案已移除或修正受影响文稿。`));
+      pendingBox.appendChild(el('div', 'nl-stale-tip', `核对提示：原第 ${rangeText(staleShotList())} 镜因来源撤回已失效，采用前请确认新方案已移除或修正受影响文稿。`));
     }
     const row = el('div', 'nl-row');
     const bApply = mkBtn('确认采用改动', 'nl-pri', () => run('apply', { token: p.token }));
@@ -1248,7 +1253,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const plan = Array.isArray(cur?.plan) ? cur.plan : [];
     const hdRow = el('div', 'nl-stale-hd');
     hdRow.append(
-      el('span', '', `来源撤回 · 第 ${list.join('、')} 镜已失效`),
+      el('span', '', `来源撤回 · 第 ${rangeText(list)} 镜已失效`),
       el('span', 'nl-tag is-warn', '已阻止导出')
     );
     staleBox.appendChild(hdRow);
