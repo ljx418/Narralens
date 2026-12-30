@@ -208,4 +208,11 @@ assert.equal(vramNeedBytes(MODEL),Math.ceil(MODEL*1.05))
   assert.equal(result.free,null)
 }
 
+{
+  let t=0
+  const result=await waitForVram({modelBytes:MODEL,gpu:true,waitMs:20000,stableMs:6000,now:()=>t,
+    probe:()=>t===4000?0:4000,sleep:async ms=>{t+=ms}})
+  assert.equal(result.waited,12000)
+  assert.equal(result.ok,true)
+}
 console.log('idle.test.mjs: all checks passed')

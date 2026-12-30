@@ -91,7 +91,7 @@ async function main(){
   const waitMs=startupWait(process.env)
   if(wantsGpu&&waitMs>0){
     setPhase('wait')
-    const waited=await waitForVram({modelBytes,gpu:true,waitMs,
+    const waited=await waitForVram({modelBytes,gpu:true,waitMs,stableMs:Math.min(6000,Math.floor(waitMs/4)),
       log:()=>console.error(phaseLine('wait',Date.now()-phaseStart,{polled:true}))})
     if(!waited.ok){console.error('refusing to load the model: '+waited.reason);process.exit(75)}
   }

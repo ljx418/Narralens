@@ -67,16 +67,25 @@ export function vramNeedBytes(modelBytes,headroom=0.05){
 // Patience, never competition: wait until the memory is genuinely free, then load.
 // Off unless waitMs is positive, so the default behaviour stays an immediate refusal.
 export async function waitForVram({modelBytes,gpu=false,probe=freeVramMiB,headroom=0.05,waitMs=0,
-    pollMs=VRAM_POLL_MS,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),
+    pollMs=VRAM_POLL_MS,stableMs=0,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),
     log=()=>{}}={}){
   if(!gpu||!(waitMs>0))return {ok:true,waited:0,free:null}
   const need=vramNeedBytes(modelBytes,headroom)
   const needMiB=Math.ceil(need/1024/1024)
   const started=now()
+  let readySince=null
   for(;;){
     const free=probe()
     // An unreadable reading is not a licence to load; the preflight guard decides.
-    if(!Number.isFinite(free)||free*1024*1024>=need)return {ok:true,waited:now()-started,free}
+    if(!Number.isFinite(free))return {ok:true,waited:now()-started,free}
+    if(free*1024*1024>=need){
+      readySince??=now()
+      if(now()-readySince>=stableMs)return {ok:true,waited:now()-started,free}
+      if(now()-started>=waitMs)return {ok:false,waited:now()-started,free,need,reason:'unstable VRAM'}
+      await sleep(pollMs)
+      continue
+    }
+    readySince=null
     if(now()-started>=waitMs){
       return {ok:false,waited:now()-started,free,need,
         reason:'free VRAM '+free+' MiB is still below the '+needMiB+' MiB this model needs after waiting '+waitMs+' ms'}
