@@ -33,6 +33,19 @@ def _drawn(rows,number,kind):
     return bool(group) and all(r.get('scene')==kind for r in group)
 
 
+def _retained(rows,current,number,kind):
+    """Follow a whole chapter through renumbering, never an unrelated replacement."""
+    if not _drawn(rows,number,kind):return False
+    group=[r for r in rows if _chapter(r)==number]
+    if all('id' not in r for r in group):
+        return group==[r for r in current if _chapter(r)==number]
+    keys=[(r.get('id'),r.get('origin')) for r in group]
+    if not all(isinstance(k,str) and k for k,_ in keys):return False
+    starts=[_chapter(r) for r in current if (r.get('id'),r.get('origin'))==keys[0]]
+    if len(starts)!=1 or not starts[0] or not _drawn(current,starts[0],kind):return False
+    return keys==[(r.get('id'),r.get('origin')) for r in current if _chapter(r)==starts[0]]
+
+
 def _voiced(rows):
     return all(r.get('speech') for r in rows)
 
@@ -46,7 +59,7 @@ def adopted(doc):
 
     真实采用：该轮 state 为 apply、engine 为 local-command、用户整句就是命令句，
     并且那一轮的分镜确实把命令指定的那一章整章改成了该画法。
-    仍然照做：当前 doc['plan'] 里同一章仍是该画法。分镜被撤销、覆盖、删除或改回
+    仍然照做：当前分镜中同组镜头仍是该画法，允许精剪重排章号。分镜被撤销、覆盖、删除或改回
     纸面插画后都不再提炼；当前分镜无法核对时一律不提炼，绝不按旧记录带出。
     """
     if not isinstance(doc,dict):return []
@@ -66,7 +79,7 @@ def adopted(doc):
         if style:
             number=int(style.group(1))
             kind=DRAWINGS.get(style.group(2))
-            if kind and not (_drawn(rows,number,kind) and _drawn(current,number,kind)):kind=None
+            if kind and not _retained(rows,current,number,kind):kind=None
         elif (peak:=re.fullmatch(r'第([1-9][0-9]{0,2})镜原声限峰',text.strip().rstrip('。！'))):
             pos=int(peak[1])-1
             if (doc.get('audio') is True and doc.get('mode')!='knowledge'

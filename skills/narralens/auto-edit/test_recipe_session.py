@@ -241,6 +241,13 @@ class Drawings(unittest.TestCase):
         plan=[shot(2,'history'),shot(2)]
         self.assertEqual(recipes.adopted(work(plan,[adopted_turn('第2章改用历史图解',plan)])),[])
 
+    def test_renumbering_tracks_shots_not_chapter_slot(self):
+        group=[dict(shot(2,'time'),id='idea'+str(i),origin='draft1') for i in (2,3)]
+        turns=[adopted_turn('第2章改用时间账',[shot(1),*group])]
+        self.assertEqual(methods(work([dict(r,chapter=1) for r in group],turns)),['time'])
+        for replacement in (group[:1],group[::-1],[dict(r,origin='draft2') for r in group]):
+            self.assertEqual(methods(work(replacement,turns)),[])
+
     def test_missing_chapter_is_not_adopted(self):
         plan=[shot(1,'mail')]
         self.assertEqual(recipes.adopted(work(plan,[adopted_turn('第3章改用动态邮件',plan)])),[])
