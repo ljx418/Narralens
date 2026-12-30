@@ -18,6 +18,31 @@ class Chapters(unittest.TestCase):
         sd.propose(self.root,self.doc,dict(text=text,preview=True))
         sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
 
+    def test_discussion_preserves_current_cut(self):
+        self.edit('采用R1为分镜')
+        import copy
+        for text in ('比较两种开场', '只讨论开场', '先别改分镜，给两种开场', '第1句改成疑问句怎么样？'):
+            for preview in (True,False):
+                with self.subTest(text=text,preview=preview):
+                    doc=copy.deepcopy(self.doc)
+                    with patch.object(sd,'ask',return_value=dict(answer='观点甲\n观点乙',model='test')):
+                        sd.propose(self.root,doc,dict(text=text,preview=preview))
+                    self.assertEqual(doc.pop('dialog')[-1]['answer'],'观点甲\n观点乙')
+                    self.assertEqual(doc,{k:v for k,v in self.doc.items() if k!='dialog'})
+
+    def test_draft_requires_confirmation_even_without_preview_flag(self):
+        self.edit('采用R1为分镜')
+        revision=self.doc['revision']
+        with patch.object(sd,'ask',return_value=dict(answer='新开场\n新落点',model='test')):
+            sd.propose(self.root,self.doc,dict(text='重写大纲'))
+        self.assertEqual(self.doc['revision'],revision)
+        self.assertEqual(self.doc['pending']['plan'][0]['label'],'新开场')
+
+    def test_broken_bindings_are_stale(self):
+        self.doc['plan']=[dict(sources=['missing']),dict(references=['b9'],sources=[None]),
+                          dict(references=['b0'],sources=[]),dict(sources=None,references=[{}])]
+        self.assertEqual(sd.stale_shots(self.doc),[1,2,3,4])
+
     def test_drawing_carries_only_known_instruction(self):
         self.edit('采用R1为分镜')
         self.doc.update(id='test',recipeBook=dict(project='test',recipes={'r1':dict(

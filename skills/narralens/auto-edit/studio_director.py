@@ -338,9 +338,14 @@ def stale_shots(d):
     current=evidence(d)
     sources={'b'+str(i):hashlib.sha256(t.strip().encode()).hexdigest()
              for i,t in enumerate(d.get('brief','').splitlines()) if t.strip()}
-    return [i for i,r in enumerate(d.get('plan',[]),1)
-            if ([sources.get(k) for k in r['references']]!=r['sources'] if r.get('sources')
-                else r.get('evidence',current)!=current)]
+    def stale(row):
+        if 'sources' not in row:
+            return row.get('evidence',current)!=current
+        refs=row.get('references')
+        if not isinstance(refs,list) or not refs or not all(isinstance(k,str) and k in sources for k in refs):
+            return True
+        return [sources[k] for k in refs]!=row['sources']
+    return [i for i,row in enumerate(d.get('plan',[]),1) if stale(row)]
 
 
 def draft_from_turn(p,d,x,number,append=False):
@@ -452,6 +457,13 @@ def asks_for_advice(text):
                      r'你推荐|建议哪|给个建议|只谈|只讨论|先讨论|说说|请说明|请解释|说下|首行只写',text)
 
 
+def discussion_only(text):
+    # A question inside quoted narration is part of the script.
+    prompt=re.sub(r'“[^”]*”|「[^」]*」|"[^"]*"','',text)
+    return bool(re.search(r'只讨论|只谈|先讨论|仅讨论|(?:别|不要|暂不|先不)(?:直接)?(?:修改|改动|动|改|写入|执行|应用|替换)',prompt)
+                or re.search(r'(?:怎么样|好不好|可以吗|是否合适|如何)[?？]?$',prompt))
+
+
 def propose(p,d,x):
     if x.get('provider') not in (None,'local'):
         from public_director import public_turn
@@ -484,6 +496,8 @@ def propose(p,d,x):
         return dict(message=reply)
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
+    if d['mode']=='knowledge' and discussion_only(text):
+        return stage(p,d,work,x,chat(p,work,x))
     import recipe_session
     trial=re.fullmatch(r'取出声音处理 (r[1-9][0-9]{0,3})|第([1-9][0-9]?)镜试用配方 (r[1-9][0-9]{0,3})',text)
     if trial:
@@ -726,6 +740,8 @@ def propose(p,d,x):
                     refs=x.get('refs',[]),anchor=x.get('anchor'),engine='local-command')]
     else:
         result=chat(p,work,x)
+        if work['mode']=='knowledge' and work.get('revision')!=d.get('revision'):
+            x=dict(x,preview=True)
     return stage(p,d,work,x,result)
 
 
@@ -901,7 +917,8 @@ def chat(p,d,x):
         return dict(message='本机播放控制',jump=r,pause=cmd[1]=='暂停')
     if text in ('撤销','我收回刚才的话','恢复'):
         return change(d,'redo' if text=='恢复' else 'undo')
-    if text.startswith(('记下','记录','补充构思')):
+    readonly=d['mode']=='knowledge' and discussion_only(text)
+    if not readonly and text.startswith(('记下','记录','补充构思')):
         d['brief']=(d.get('brief','')+'\n'+text).strip()
         return dict(message='已记录到作品构思')
     advice=asks_for_advice(text)
@@ -960,7 +977,9 @@ def chat(p,d,x):
         if provenance.get('grounding',{}).get('fallback'):
             d.setdefault('dialog',[]).append(dict(user=text,answer=answer,refs=chosen,anchor=anchor,engine=provenance))
             return dict(message='模型回答依据不足，显示本机提示，未修改分镜')
-        if d['mode']=='knowledge':
+        # Never infer a request to replace a cut from the shape of a reply.
+        draft_requested=re.search(r'大纲|分镜|旁白|讲稿|口播|脚本|写.{0,3}句|重写|拟稿',text)
+        if d['mode']=='knowledge' and not (readonly or advice) and (not d.get('plan') or draft_requested):
             # Strip list markers only. A date or a quantity can open the spoken sentence.
             lines=[re.sub(r'^(?:[0-9]{1,2}[.、)）](?![0-9])|[-*] +)\s*','',s.strip())
                    for s in answer.splitlines() if s.strip()]
