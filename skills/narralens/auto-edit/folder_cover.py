@@ -5,6 +5,68 @@ import subprocess
 from playwright.sync_api import sync_playwright
 
 
+def _door_detail(title):
+    """Paper-cut detail. Keep title and artwork separate for subtitle-free thumbnails."""
+    split = next((i + 1 for i, c in enumerate(title[:-1]) if c in '，、：'), 0)
+    if not split:
+        split = title.find('为什么')
+    if split <= 0:
+        split = (len(title)+1)//2
+    first, second = title[:split].rstrip('，、：'), title[split:]
+    size = min(208, 1030 // max(len(first), len(second), 1))
+    top = 393 if second else 550
+    return f'''<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg" font-family="WenQuanYi Zen Hei">
+<rect width="1920" height="1080" fill="#182e28"/>
+<path fill="#1f3b33" d="M0 0H1292V796H0Z"/>
+<path fill="#12211d" d="M0 796H1920V1080H0Z"/>
+<path fill="#426055" d="M0 774H1292V786H0Z"/>
+<path fill="#12211d" d="M1220 0H1920V796H1220Z"/>
+<path fill="#f8cd8c" d="M1260 0H1870V796H1260Z"/>
+<path fill="#ffedbd" d="M1260 0H1454V796H1260Z"/>
+<path fill="#dea25e" d="M1260 796H1550L976 1080H236Z"/>
+<path fill="#ffdf99" d="M1260 796H1494L882 1080H236Z"/>
+<path fill="#573f30" d="M1450 0H1920V931L1450 796Z"/>
+<path fill="#79543b" d="M1478 0H1920V919L1478 790Z"/>
+<path fill="#50382c" d="M1534 0H1870V339L1534 316ZM1534 520L1870 573V826L1534 744Z"/>
+<path fill="#604530" d="M1550 0H1870V322L1550 299ZM1550 541L1870 592V826L1550 747Z"/>
+<circle cx="1557" cy="416" r="57" fill="#392c22"/>
+<circle cx="1550" cy="408" r="50" fill="#e4a85c"/>
+<path d="M1550 410l164 22" stroke="#573f30" stroke-width="35" stroke-linecap="round"/>
+<path d="M1550 398l164 22" stroke="#ffe5a8" stroke-width="33" stroke-linecap="round"/>
+<path d="M1390 789C1406 830 1326 914 1244 921S907 854 819 932S574 964 627 884S801 880 827 958Q834 1008 666 1041" fill="none" stroke="#9b6336" stroke-width="24" transform="translate(6 8)"/>
+<path d="M1390 789C1406 830 1326 914 1244 921S907 854 819 932S574 964 627 884S801 880 827 958Q834 1008 666 1041" fill="none" stroke="#d1412b" stroke-width="24"/>
+<path d="M692 1035l-72 14" stroke="#732a1b" stroke-width="26"/>
+<g transform="translate(1070 720) rotate(-9)">
+<path fill="#12211d" opacity=".52" d="M-58 323L536 319 596 273 56 273Z"/>
+<g transform="translate(20 44) rotate(7 266 144)">
+<rect width="544" height="282" fill="#896441"/><rect y="-12" width="544" height="282" fill="#d2ad77"/>
+</g>
+<rect x="-16" y="21" width="544" height="282" fill="#9a724b"/>
+<rect x="-16" y="12" width="544" height="282" fill="#e6c898"/>
+<rect width="544" height="282" fill="#efd19a"/>
+<path fill="#f8e5ba" d="M0 282L272 94 544 282Z"/>
+<path fill="#b88b58" d="M0 0L276 202 544 0Z"/>
+<path fill="#fff2d5" d="M0 0L272 185 544 0Z"/>
+<circle cx="272" cy="176" r="54" fill="#183e35"/>
+<circle cx="272" cy="176" r="42" stroke="#ffd18c" stroke-width="4" fill="none"/>
+<path d="M272 148V176L297 189" fill="none" stroke="#fff2d5" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g font-weight="bold" font-size="{size}">
+<text x="106" y="{top}" fill="#fff1cf">{escape(first)}</text>
+<text x="106" y="611" fill="#f8cd8c">{escape(second)}</text>
+</g></svg>'''
+
+
+def door_jpeg(folder,title):
+    # The illustration is opaque. Do not decode the film or access its sound.
+    path=folder/'door.svg'
+    path.write_text(_door_detail(title),encoding='utf-8')
+    target=folder/'cover.jpg'
+    subprocess.run(['ffmpeg','-v','error','-nostdin','-n','-i',path,
+                    '-frames:v','1','-threads','1','-q:v','2',target],check=True,timeout=15)
+    return target
+
+
 def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_svg=False):
     if variant not in ('wide','detail') or palette not in ('cool','warm'):
         raise ValueError('cover variant or palette')
@@ -132,6 +194,8 @@ def cover(folder,title,kicker,seconds,variant='wide',palette='cool',*,offline_sv
 <text x="104" y="487" font-size="{size}" fill="#fff1cf" font-weight="bold">{escape(title[:cut])}</text>
 <text x="104" y="705" font-size="{size}" fill="#ffce77" font-weight="bold">{escape(title[cut:])}</text>
 </svg>'''
+    if kicker=='door' and alt:
+        svg=_door_detail(title)
     if kicker=='parcel':
         cut=title.find('格外')
         if cut<=0:cut=(len(title)+1)//2

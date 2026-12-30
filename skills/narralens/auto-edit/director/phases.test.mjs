@@ -17,6 +17,11 @@ for(const [cause,failure] of [[new Error('secret'),'context_setup'],[new Insuffi
   await assert.rejects(agent.openContext({createContext:async()=>{throw cause}},{}),
     e=>e.failure===failure&&!e.message.includes('secret'))
 }
+for(const raw of [undefined, 'bad', 'Infinity', 0, 1.2])assert.equal(agent.requestedContext(raw),4096)
+assert.equal(agent.requestedContext('256'),512)
+assert.equal(agent.requestedContext('2048'),2048)
+assert.deepEqual(agent.modelPlacement(true,2048),{gpuLayers:{fitContext:{contextSize:2048}}})
+assert.deepEqual(agent.modelPlacement(false,4096),{})
 const updates=[]
 const report=agent.loadReporter(line=>updates.push(line))
 for(const v of [NaN,0,-1,1.1,'secret',.154,.159,.13,.72,1])report(v)

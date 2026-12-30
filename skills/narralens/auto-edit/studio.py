@@ -724,6 +724,10 @@ class Handler(BaseHTTPRequestHandler):
             result=importing('attach',attach,x['id'],x['sound'])
         elif route.startswith('album/') and route.endswith('/listen') and post:
             result=speech(project(route.split('/')[1]),x.get('retry') is True)
+        elif not post and route.startswith('cover/'):
+            _,key,digest=route.split('/')
+            p=project(key)
+            return self.send(director.cover_bytes(p,fc.read(p/'project.json'),digest),'image/jpeg')
         elif not post and route.startswith('film/'):
             _,key,index=route.split('/')
             p=project(key)

@@ -266,6 +266,39 @@ class Studio(unittest.TestCase):
         doc.update(changes)
         (p/'project.json').write_text(json.dumps(doc,ensure_ascii=False))
 
+    def test_cover_preview_replay_is_scoped_and_immutable(self):
+        key,p=self.managed()
+        rev='a'*10
+        path=f'{studio.sources.EXPORT}/{rev}.mp4'
+        movie=p.parent/path
+        movie.parent.mkdir(exist_ok=True)
+        movie.write_bytes(b'no media access needed')
+        version=dict(revision=rev,path=path,title='初版')
+        self.seed(p,revision=rev,plan=[dict(scene='door',label='门',id='idea0',start=0,end=4)],versions=[version])
+        read=lambda: studio.fc.read(p/'project.json')
+        cmd=dict(id=key,text='试做门光封面：谁说了算？')
+        self.post('desk/chat',dict(id=key,text='试做门光封面：只讨论，先别改'))
+        self.assertFalse(list(movie.parent.glob('*.jpg')))
+        for _ in range(2):self.post('desk/chat',cmd)
+        doc=read()
+        self.assertEqual(doc['versions'],[version])
+        self.assertEqual(len(doc['dialog']),1)
+        digest=doc['dialog'][0]['coverPreview']['sha']
+        url=self.url+'cover/'+key+'/'+digest
+        with urlopen(url) as res:
+            self.assertEqual(res.headers['Content-Type'],'image/jpeg')
+            self.assertTrue(res.read().startswith(bytes.fromhex('ffd8')))
+        self.assertEqual(read(),doc)
+        self.assertEqual(movie.read_bytes(),b'no media access needed')
+        pic=movie.with_name(f'{rev}-cover-{digest}.jpg')
+        pic.write_bytes(b'changed')
+        with self.assertRaises(HTTPError):urlopen(url)
+        with self.assertRaises(HTTPError):self.post('desk/chat',cmd)
+        self.assertEqual(pic.read_bytes(),b'changed')
+        self.seed(p,revision=rev,plan=[dict(scene='door',label='门',id='idea0',start=0,end=4,sources=['withdrawn'])])
+        self.post('desk/chat',dict(id=key,text='试做门光封面：新标题'))
+        self.assertEqual(len(read()['dialog']),1)
+
     def test_unreadable_notes_marks_events_invalid(self):
         key,p=self.managed()
         self.seed(p,dialog=[dict(user='看画面变化',answer='已采样',refs=[],engine='local-command',

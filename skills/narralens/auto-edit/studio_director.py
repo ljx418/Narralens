@@ -603,6 +603,54 @@ def discussion_only(text):
                 or re.search(r'(?:怎么样|好不好|可以吗|是否合适|如何)[?？]?$',prompt))
 
 
+def cover_bytes(p,d,sha):
+    fc.require(p.name=='.narralens' and re.fullmatch('[a-f0-9]{64}',sha),'cover')
+    info=next((row['coverPreview'] for row in reversed(d.get('dialog',[]))
+               if row.get('coverPreview',{}).get('sha')==sha),None)
+    fc.require(info and re.fullmatch('[a-f0-9]{10}',info['revision']),'cover')
+    rev=info['revision']
+    fc.require(any(v.get('revision')==rev and v.get('path')==f'{EXPORT}/{rev}.mp4'
+                   for v in d.get('versions',[])),'cover')
+    path=relative(p.parent,f'{EXPORT}/{rev}-cover-{sha}.jpg')
+    with path.open('rb') as stream:
+        data=stream.read(4194305)
+    fc.require(len(data)<=4194304 and hashlib.sha256(data).hexdigest()==sha,'cover')
+    return data
+
+
+def preview_door(p,d,text):
+    import tempfile
+    from folder_cover import door_jpeg
+    match=re.fullmatch(r'试做门光封面[：:](.{1,16})',text)
+    if not match or not match[1].isprintable() or not match[1].strip():
+        return dict(message='请输入「试做门光封面：短标题」，标题最多 16 字。')
+    rev=d.get('revision') or ''
+    v=d['versions'][-1] if d.get('versions') else {}
+    if not (p.name=='.narralens' and d.get('plan') and d['plan'][0].get('scene')=='door'
+            and not stale_shots(d) and re.fullmatch('[a-f0-9]{10}',rev)
+            and v.get('revision')==rev and v.get('path')==f'{EXPORT}/{rev}.mp4'
+            and relative(p.parent,v['path']).is_file()):
+        return dict(message='请先核对来源并导出以门光开场的当前版本。')
+    check_imports(p,d['plan'])
+    turns=d.setdefault('dialog',[])
+    last=turns[-1] if turns else {}
+    if last.get('user')==text and last.get('coverPreview',{}).get('revision')==rev:
+        cover_bytes(p,d,last['coverPreview']['sha'])
+        return dict(message=last['answer'])
+    with tempfile.TemporaryDirectory(dir=p) as folder:
+        pic=door_jpeg(Path(folder),match[1].strip())
+        sha=hashlib.sha256(pic.read_bytes()).hexdigest()
+        dest=f'{EXPORT}/{rev}-cover-{sha}.jpg'
+        try:os.link(pic,p.parent/dest)
+        except FileExistsError:
+            with relative(p.parent,dest).open('rb') as existing:
+                fc.require(existing.read(4194305)==pic.read_bytes(),'cover')
+    reply='已生成独立备选封面，原封面和影片保持不变。'
+    turns.append(dict(user=text,answer=reply,refs=[],engine='local-command',
+                      coverPreview=dict(revision=rev,sha=sha)))
+    return dict(message=reply)
+
+
 def propose(p,d,x):
     if x.get('provider') not in (None,'local'):
         from public_director import public_turn
@@ -635,6 +683,9 @@ def propose(p,d,x):
         return dict(message=reply)
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
+    if d['mode']=='knowledge' and text.startswith('试做门光封面'):
+        if discussion_only(text):return dict(message='仅讨论，未生成封面。')
+        return preview_door(p,d,x['text'].strip())
     if d['mode']=='knowledge' and discussion_only(text):
         return stage(p,d,work,x,chat(p,work,x))
     import recipe_session

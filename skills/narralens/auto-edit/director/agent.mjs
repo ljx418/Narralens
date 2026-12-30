@@ -51,6 +51,17 @@ export function answerSource(grounding={}){
   return (grounding?.attempts??0)>1?'model-repaired':'model'
 }
 
+// Budget the requested context while selecting GPU layers. Do not reserve
+// a fixed VRAM margin or turn off the runtime's own memory checks.
+export function requestedContext(raw){
+  const n=Number(raw)
+  return Number.isSafeInteger(n)&&n>0?Math.max(512,n):4096
+}
+
+export function modelPlacement(cuda,contextSize){
+  return cuda?{gpuLayers:{fitContext:{contextSize}}}:{}
+}
+
 async function main(){
   const path=process.env.NARRALENS_GGUF || '/mnt/c/ComfyUI-aki-v2/ComfyUI/models/LLM/qwen3.8/Huihui-Qwen3.8-27B-abliterated-Q4_K.gguf'
   const wantsGpu=process.env.NARRALENS_GPU==='cuda'
@@ -78,7 +89,8 @@ async function main(){
   const bootedAt=Date.now()
   const llama=await getLlama({build:'never',gpu:wantsGpu?'cuda':false,logLevel:process.env.NARRALENS_LOG_LEVEL||'error'})
   const onLoadProgress=process.env.NARRALENS_STAGE_EVENTS==='1'?loadReporter(line=>console.error(line)):undefined
-  const engine=await llama.loadModel({modelPath:path,onLoadProgress})
+  const requested=requestedContext(process.env.NARRALENS_CONTEXT)
+  const engine=await llama.loadModel({modelPath:path,onLoadProgress,...modelPlacement(wantsGpu,requested)})
   // Real load time, kept apart from any request timing.
   const loadMs=Date.now()-bootedAt
   // Report what the loaded file really declares. A missing licence stays null, never a guess.
@@ -91,7 +103,7 @@ async function main(){
     contextLength:archInfo.context_length??null,
     license:general.license??null,licenseName:general['license.name']??null,
     licenseLink:general['license.link']??null}
-  const CONTEXT=Math.max(512,Math.min(Number(process.env.NARRALENS_CONTEXT)||4096,meta.contextLength||4096))
+  const CONTEXT=Math.max(512,Math.min(requested,meta.contextLength||4096))
   const THREADS=Math.max(1,Number(process.env.NARRALENS_THREADS)||6)
   console.error(phaseLine('load',loadMs,{gpuCuda:llama.gpu==='cuda',layers:engine.gpuLayers,
     context:CONTEXT,threads:THREADS}))

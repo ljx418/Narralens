@@ -798,6 +798,7 @@ body.director-open{padding-right:340px}
 
     const aSec = el('div', 'nl-rcard-sec');
     aSec.append(el('span', 'nl-rcard-k', '导演回应'), el('div', '', d.answer || '（无）'));
+    appendCover(aSec, d);
     replayCard.appendChild(aSec);
 
     const refs = Array.isArray(d.refs) ? d.refs : [];
@@ -1282,6 +1283,16 @@ body.director-open{padding-right:340px}
     });
   }
 
+  function appendCover(box, turn) {
+    const hash = turn.coverPreview?.sha;
+    if (!cur?.id || !/^[a-f0-9]{64}$/.test(hash)) return;
+    const img = el('img', 'nl-cover-preview');
+    img.alt = '备选封面';
+    img.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;margin-top:8px';
+    img.src = 'cover/' + encodeURIComponent(cur.id) + '/' + hash;
+    box.appendChild(img);
+  }
+
   function renderDialog(forceScroll) {
     const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
     logEl.textContent = '';
@@ -1300,6 +1311,7 @@ body.director-open{padding-right:340px}
       if (d?.answer) {
         const box = el('div', 'nl-msg nl-a');
         box.appendChild(el('div', '', d.answer));
+        appendCover(box, d);
         renderObservationList(box, d.observations, false);
         const meta = el('div', 'nl-turn-meta');
         const pub = isPublicTurn(d);
