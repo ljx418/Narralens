@@ -323,6 +323,17 @@ class DoorSceneTests(unittest.TestCase):
             self.assertEqual(page.locator('[data-layer="caption"]').text_content(), lines[i])
             self.assertEqual(page.locator('#stage script').count(), 0)
 
+    def test_hand_off_moves_with_conversation(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        page.evaluate("""() => {
+          window.scene = mountDoorScene(document.getElementById('stage'),
+              ['工作笔记', '第二天，挑件差不多的活儿。'], [2, 8.8], true);
+        }""")
+        self.assertNotIn('>交接<', _seek_html(page, 4))
+        self.assertIn('>交接<', _seek_html(page, 10))
+        self.assertNotIn('>交接<', _seek_html(page, 5))
+
     def test_reply_counts_and_handover(self):
         page = _load_scene_page(self._browser)
         self.addCleanup(page.close)

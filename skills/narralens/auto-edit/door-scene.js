@@ -218,7 +218,22 @@
     }
     if(second){
       pen(85,-39,'约好交到哪一步',53);
-      stroke(book,88,-16,88+425*t,-16,c.cloth,7);
+      var revisit=/今天累吗/.test(line);
+      var mark=revisit?1:ease(u*2.4);
+      stroke(book,88,-16,88+425*mark,-16,c.cloth,7);
+      var progress=revisit?1:ease((u-.30)*1.65);
+      stroke(book,110,98,605,98,c.paperShade,12);
+      stroke(book,110,98,110+314*progress,98,c.cloth,12);
+      for(var pos of [110,267,424,605]) {
+        circle(book,pos,98,20,pos<=110+314*progress?c.cloth:c.paperShade);
+        circle(book,pos,98,10,c.paper);
+      }
+      if(progress>.02 && !revisit){
+        var pencil=group(book,'translate('+(110+314*progress)+' 95) rotate(30)');
+        rect(pencil,-14,-224,28,184,c.lace);
+        poly(pencil,[[-14,-40],[14,-40],[0,0]],c.woodDeep);
+      }
+      if(progress>.86 && !revisit) pen(365,206,'交接',50,c.laceDeep);
     }
     if(/今天累吗/.test(line)){
       var face=group(book,'translate(501 '+(534-380*t)+')');
