@@ -5,7 +5,7 @@
   "implementation_release": true,
   "product_runtime_release": true,
   "source_writer": null,
-  "current_task": "V5 · NL-029 · 导演共创与三路径实作 · 阶段交接",
+  "current_task": "V5 · NL-029 · 混合智能与知识长片 · 启动",
   "canonical_plan": "docs/process/project-plan.json",
   "current_checkpoint": "docs/design/narralens-creative-system/02_TARGET_ARCHITECTURE.md",
   "current_implementation_checkpoint": "docs/design/narralens-creative-system/V5_DELIVERY.md",
@@ -14,7 +14,7 @@
   "implementation_head": "7c220b54f48906b2c9a2a056b92732e00503f89c",
   "source_bytes": "docs/execution/nl-010-services-delivery/REVIEWED_SOURCE_R4.sha256",
   "history_state": "docs/design/nl-004-realignment/history/docs/process/00_CURRENT_STATE.json",
-  "next_gate": "复用 18 部候选，以隔离副本补实测否定、撤权、版本对照和中断恢复，补首字观测与同步实听。按证据复评，未测计零。艺术与作者体验未签，十二节点暂停。",
+  "next_gate": "清理旧候选并留 Codex 末版参考，审查与同步基线，提取画法注册与权限边界，接入知识长片导演与本地方法，验收后以 3–5 片积累审美。",
   "product_status": "V1_PERSONAL_WORKFLOW_READY",
   "review_policy": "docs/process/13_PARALLEL_CREATIVE_DELIVERY_SPEC.md",
   "not_accepted": [
@@ -78,7 +78,7 @@
   "current_stage": "V5_NL029",
   "current_work_package": "V5 · 作品文件夹与对话导演台",
   "plan_approval": "MAIN 维护内部架构与来源规范。缺证的历史时间保持 UNKNOWN，新运行采集真实事件。NL-013 仅在有可复现的 V2 依赖时阻塞对应操作。V2 初验入口保留，观看缺陷立即进入整改计划。图解、文案与精修在 NL-014 全范围集中验收前验证。",
-  "current_review": "三路径各 6 部，共 18/18 部三分钟有声候选，553 轮、427 镜、49 版。Windows 正式窗口逐片回跳，18 个项目摘要及最近列表不变。工程证据初评云端 74.7、本机 27B 75.7、Codex 74.0，均未达 85。入口为桌面 Narralens → 创作验收，详见创作验收/集中验收索引.md。27B 已退出，已通知 LVW 主控。",
+  "current_review": "作者确认流程和交互已验证，明确退回作品质量。18 片分属三路，非混合推理证明。旧评分与片数仅作历史。",
   "formal_intake": {
     "id": "intake-3603425e-c70a-47b1-8b13-37d76899c71b",
     "version": 3,
@@ -90,7 +90,7 @@
   "formal_run_id": "run-e787e968-8490-47d1-be32-6978ac561ff9",
   "formal_execution": "docs/execution/nl-004-compat/formal/RESUMED_EXECUTION.json",
   "human_quality": "ACCEPTED_WITH_NOTES",
-  "current_work": "V5 · NL-029 · 导演共创与三路径实作 · 阶段交接",
+  "current_work": "V5 · NL-029 · 混合智能与知识长片 · 启动",
   "formal_delivery": {
     "baseline": "docs/execution/nl-004-compat/formal/baseline-delivery-success.json",
     "edited": "docs/execution/nl-004-compat/formal/edited-delivery-success.json",
@@ -232,7 +232,7 @@
     "disposition": "docs/process/NL011_RUNTIME_GRAPH_DISPOSITION_MAIN_R1.md",
     "note": "Import reachability is not assertion-level lock membership. R9 source-lock/template mismatch and revision-store consumer gap remain open."
   },
-  "updated_at": "2026-12-30T01:42:47+08:00",
+  "updated_at": "2026-12-30T12:41:29+08:00",
   "main_transfer": {
     "role": "MiniMax Code M4 · MAIN",
     "accepted_at": "2026-12-18T14:20:00+08:00",
@@ -327,11 +327,11 @@
   "overview_delivery": {
     "view": "docs/design/narralens-creative-system/development-overview.html#home",
     "scope": "NL-029",
-    "event": "停止前",
-    "checked_at": "2026-12-30T01:42:47+08:00",
-    "reason": "三路径各 6 部，共 18/18 部三分钟有声候选，553 轮、427 镜、49 版。Windows 正式窗口逐片回跳，18 个项目摘要及最近列表不变。工程证据初评云端 74.7、本机 27B 75.7、Codex 74.0，均未达 85。入口为桌面 Narralens → 创作验收，详见创作验收/集中验收索引.md。27B 已退出，已通知 LVW 主控。",
+    "event": "启动前",
+    "checked_at": "2026-12-30T12:41:29+08:00",
+    "reason": "作者确认流程和交互已验证，明确退回作品质量。18 片分属三路，非混合推理证明。旧评分与片数仅作历史。",
     "constraint": "私人素材与派生语义留本机。外接限公开内容。模型与宿主按实测记录，先做本机证据与授权样例。B-NL018 隔离。",
-    "pending": "复用 18 部候选，以隔离副本补实测否定、撤权、版本对照和中断恢复，补首字观测与同步实听。按证据复评，未测计零。艺术与作者体验未签，十二节点暂停。",
+    "pending": "清理旧候选并留 Codex 末版参考，审查与同步基线，提取画法注册与权限边界，接入知识长片导演与本地方法，验收后以 3–5 片积累审美。",
     "roles": [
       {
         "name": "MAIN",
@@ -341,7 +341,7 @@
           "C12"
         ],
         "state": "在途",
-        "text": "MAIN 已复核正式窗口 18 片与显存释放，负责补测"
+        "text": "MAIN 负责架构、清理与复核"
       },
       {
         "name": "A",
@@ -351,8 +351,8 @@
           "C06",
           "C11"
         ],
-        "state": "已交付",
-        "text": "M4 包裹图解和测试已交付"
+        "state": "待验",
+        "text": "M4 待核验工程包"
       },
       {
         "name": "UX",
@@ -361,8 +361,8 @@
           "C05",
           "C12"
         ],
-        "state": "已交付",
-        "text": "Antigravity 构图建议已交付"
+        "state": "待验",
+        "text": "Antigravity 待核验艺术提案"
       },
       {
         "name": "独审",
@@ -378,17 +378,17 @@
           "C12"
         ],
         "state": "待验",
-        "text": "集中审阅待安排"
+        "text": "作者从独立 Codex 窗口开始知识长片"
       }
     ]
   },
   "next_run": {
     "executor": "Codex MAIN",
-    "goal": "复用 18 部候选，以隔离副本补实测否定、撤权、版本对照和中断恢复，补首字观测与同步实听。按证据复评，未测计零。艺术与作者体验未签，十二节点暂停。",
-    "status": "V5 · NL-029 · 导演共创与三路径实作 · 阶段交接",
-    "review": "三路径各 6 部，共 18/18 部三分钟有声候选，553 轮、427 镜、49 版。Windows 正式窗口逐片回跳，18 个项目摘要及最近列表不变。工程证据初评云端 74.7、本机 27B 75.7、Codex 74.0，均未达 85。入口为桌面 Narralens → 创作验收，详见创作验收/集中验收索引.md。27B 已退出，已通知 LVW 主控。",
-    "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与三路径实作。",
-    "dispatch_note": "MAIN 已复核正式窗口 18 片与显存释放，负责补测 · M4 包裹图解和测试已交付 · Antigravity 构图建议已交付 · 独审暂停 · 集中审阅待安排"
+    "goal": "清理旧候选并留 Codex 末版参考，审查与同步基线，提取画法注册与权限边界，接入知识长片导演与本地方法，验收后以 3–5 片积累审美。",
+    "status": "V5 · NL-029 · 混合智能与知识长片 · 启动",
+    "review": "作者确认流程和交互已验证，明确退回作品质量。18 片分属三路，非混合推理证明。旧评分与片数仅作历史。",
+    "scope": "Codex 编导、本机推理与本项目服务分工。个人审美仅按明确决定沉淀。",
+    "dispatch_note": "MAIN 负责架构、清理与复核 · M4 待核验工程包 · Antigravity 待核验艺术提案 · 独审暂停 · 作者从独立 Codex 窗口开始知识长片"
   },
   "previous_trial_dispatch": {
     "observation": "候选 7c220b54 已通过 163 项界面测试、隔离短片路线再导出与中断恢复。六章 38 个定位和 Windows 启停实测通过。",
@@ -1284,9 +1284,9 @@
     "entry": "Narralens.cmd",
     "skill": "skills/narralens/SKILL.md",
     "director": "skills/narralens/auto-edit/direct.py",
-    "scope": "NL-028/029 三路径导演共创、证据回跳、真实窗口与三路径实作。",
+    "scope": "Codex 编导、本机推理与本项目服务分工。个人审美仅按明确决定沉淀。",
     "verification": "五条代理保留视频流补入双声道，浏览器逐条测得信号。脱敏样例回看有声，撤权后导出静音。63 项回归通过，桌面与窄屏已复测。",
-    "pending": "复用 18 部候选，以隔离副本补实测否定、撤权、版本对照和中断恢复，补首字观测与同步实听。按证据复评，未测计零。艺术与作者体验未签，十二节点暂停。",
+    "pending": "清理旧候选并留 Codex 末版参考，审查与同步基线，提取画法注册与权限边界，接入知识长片导演与本地方法，验收后以 3–5 片积累审美。",
     "runtime": "一个本机 Agent。无需开发工位或 Orca，正式 Host 仍需 MCP 与可信确认。",
     "previous": "var/main-transfer/NL-029/local-voice-r1/acceptance.html",
     "style_reference": "var/main-transfer/NL-029/styles-r1/acceptance.html"
