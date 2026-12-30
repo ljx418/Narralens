@@ -201,6 +201,11 @@ class PublicHistoryUiTest(unittest.TestCase):
             self.assertEqual(page.locator(".nl-plan .nl-mute").first.text_content(), "本机试配＋轻翻纸")
             self.assertIn("1 镜轻翻纸",page.locator(".nl-rev").inner_text())
 
+            state['projects'][0]['task']['revision']=state['projects'][0]['revision']
+            page.reload(wait_until='networkidle')
+            page.click('#continueCard')
+            self.assertIn('导出完成',page.locator('.nl-task').inner_text())
+
             # 1. Switch to MiniMax: history toggle is UNCHECKED by default, sending omits publicHistoryIds & extra keys
             page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()
             hist_toggle = page.locator("#nl-dir .nl-pub-hist-toggle")

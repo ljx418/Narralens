@@ -802,6 +802,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     }
     return {
       state: raw.state,
+      revision: typeof raw.revision === 'string' ? raw.revision : '',
       phase: typeof raw.phase === 'string' ? raw.phase : '',
       message: typeof raw.message === 'string' ? raw.message : ''
     };
