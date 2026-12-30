@@ -127,7 +127,8 @@
     ['hand_on_handle', /推开门|真归你/],
     ['tomorrow', /出门前|时间.*归你/],
     ['walk_out', /路口|走了没|推开门/],
-    ['fatigue_silence', /轻松|笨办法|等绿灯/],
+    ['fatigue_silence', /(?:不|没|难以|谈不上|算不上|哪有|并非|未必)[^，。！？]{0,6}轻松|笨办法|等绿灯/],
+    ['walk_out', /轻松/],
     ['organize_notes', /任务单|一行|页笔记/],
     ['task_handover', /转交|交给|交接|移交|递给|接手|别人做/],
     ['tomorrow', /明天|改天|下次|以后再说|先放下|放一放|明天再做/],
@@ -469,7 +470,14 @@
       floorBand(st, 720);
       doorway(g, 700, 110, 520, 580, 0.42 + 0.38 * ease(u));
       var go = ease(u);
-      person(g, 900 + 150 * go, 726, 0.72, { lean: 6 + 6 * go });
+      var walker = person(g, 900 + 150 * go, 726, 0.72, { lean: 6 + 6 * go });
+      if (g.getAttribute('data-relief') === 'true') {
+        for (var side of [-1,1]) {
+          var arm=group(walker.body,'translate('+(side*42)+' -154) rotate('+(side*(22+115*go))+')');
+          rect(arm,-16,0,32,147,PALETTE.cloth);
+          circle(arm,0,151,17,PALETTE.skin);
+        }
+      }
       shoe(g, 380, 720, 0.78, 0);
       poly(g, [[700, 720], [1220, 720], [1420, ART_BOTTOM], [560, ART_BOTTOM]], PALETTE.sun, { opacity: 0.16 + 0.10 * go });
     },
@@ -693,6 +701,7 @@
       lightBand(light, ctx, LIGHT_MOD[motif]);
       props.setAttribute('transform', flips[at.idx] ? 'translate(' + WIDTH + ' 0) scale(-1 1)' : 'translate(0 0)');
       props.setAttribute('data-extend',String(captions && /^(phone_lit|colleague_sheet|organize_notes|task_handover|hand_on_handle|tomorrow)$/.test(motif)));
+      props.setAttribute('data-relief',String(motif==='walk_out' && /轻松/.test(cleanLines[at.idx])));
       (MOTIFS[motif] || MOTIFS.door_quiet)(stage, props, at.u, ctx);
       if(copy) {
         var line=cleanLines[at.idx];

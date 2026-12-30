@@ -133,6 +133,9 @@ class DoorSceneTests(unittest.TestCase):
         self.assertTrue(page.evaluate("() => typeof window.scene.seek === 'function'"))
         got = page.evaluate("lines => lines.map(t => mountDoorScene.classifyLine(t))", LINES)
         self.assertEqual(got, EXPECTED)
+        self.assertEqual(page.evaluate("() => mountDoorScene.classifyLine('也可能让人更轻松。')"),'walk_out')
+        for negative in ('没那么轻松','并不轻松','谈不上轻松'):
+            self.assertEqual(page.evaluate("x => mountDoorScene.classifyLine(x)",negative),'fatigue_silence')
         # 路由与顺序无关：打乱后每句仍命中同一个镜头
         shuffled = list(reversed(LINES))
         again = page.evaluate("lines => lines.map(t => mountDoorScene.classifyLine(t))", shuffled)
