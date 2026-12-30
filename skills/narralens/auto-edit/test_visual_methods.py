@@ -73,3 +73,26 @@ class Boundaries(unittest.TestCase):
         self.assertTrue(recipes.context(target))
         self.assertNotIn('PRIVATE',str(target))
         self.assertEqual(target['recipeBook']['project'],'target')
+
+    def test_long_draft_last_shot_and_recovery(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            doc=dict(id='demo',mode='knowledge',brief='公开演绎',revision='one',dialog=[],
+                     plan=[dict(id='idea0',label='开场',start=0,end=4,mute=True)])
+            def edit(text):
+                director.propose(root,doc,dict(text=text,preview=True))
+                director.confirm(root,doc,doc['pending'],'apply')
+            for i in range(16):
+                edit('追加我的旁白\n'+'\n'.join(f'第{i}段例子{j}' for j in range(6)))
+            edit('追加我的旁白\n反例\n收束')
+            self.assertEqual(len(doc['plan']),99)
+            before=doc['plan']
+            edit('第99镜改为谁决定省下的时间怎么用')
+            self.assertEqual(doc['plan'][:-1],before[:-1])
+            self.assertNotEqual(doc['plan'][-1],before[-1])
+            director.change(doc,'undo')
+            self.assertEqual(doc['plan'],before)
+            with self.assertRaisesRegex(ValueError,'long draft'):
+                edit('追加我的旁白\n超出\n拒绝')
+            self.assertEqual(doc['plan'],before)

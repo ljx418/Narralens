@@ -125,7 +125,8 @@ for(const bad of ['','   ',null,undefined,42,{},[],['续写旁白']]){
 // 旁白意图只换任务与结构要求，证据纪律一条不少；默认三句大纲保持原样。
 {
   const narration=buildPrompt({mode:'script',brief:'b',history:[],scopeText:'[]',text:'续写两句旁白',idea:true})
-  assert.match(narration,/2 至 5 行/)
+  assert.match(narration,/恰好 2 行/)
+  assert.match(buildPrompt({text:'续写旁白',idea:true}),/2 至 5 行/)
   assert.match(narration,/不超过30字/)
   assert.match(narration,/承接/)
   assert.doesNotMatch(narration+NARRATION_PROMPT,/写未知/)
@@ -205,9 +206,9 @@ assert.equal(auditAnswer('一\n二\n三\n四\n五\n六',evidence,{narration:true
   const source=readFileSync(join(here,'agent.mjs'),'utf8')
   assert.match(source,/wantsNarration/)
   assert.match(source,/narration,unsupported/)
-  assert.match(source,/auditAnswer\(text,evidence,\{narration\}\)/)
-  assert.match(source,/auditAnswer\(second,evidence,\{narration\}\)/)
-  assert.match(source,/repairPrompt\(audit\.unsupported,\{narration\}\)/)
+  assert.match(source,/auditAnswer\(text,evidence,\{narration,count\}\)/)
+  assert.match(source,/auditAnswer\(second,evidence,\{narration,count\}\)/)
+  assert.match(source,/repairPrompt\(audit\.unsupported,\{narration,count\}\)/)
   assert.match(source,/audit=auditAnswer\(text,evidence\)/)
   assert.match(source,/fallbackAnswer\(req\)/)
 }
@@ -230,3 +231,14 @@ assert.equal(auditAnswer('一二人','两人').ok,false)
 assert.equal(auditAnswer('一二人','12人').ok,true)
 assert.equal(auditAnswer('八万一千九百人','8.19万人').ok,true)
 assert.equal(auditAnswer('一万零三人','10003人').ok,true)
+
+{
+  const text='只写四行口语旁白，每行一句不超过三十字，从一封邮件开始，第三行给出反例，结尾追问。不要标题和编号。'
+  assert.ok(wantsNarration(text))
+  assert.equal(wantsNarration('先别写四行旁白'),false)
+  assert.match(buildPrompt({text,idea:true}),/恰好 4 行/)
+  const options={narration:true,count:4}
+  const check=auditAnswer('甲\n乙\n丙','',options)
+  assert.equal(check.ok,false)
+  assert.match(repairPrompt(check.unsupported,options),/恰好 4 行/)
+}

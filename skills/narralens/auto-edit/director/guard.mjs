@@ -40,13 +40,19 @@ const NARRATION_NOUN='旁白|口播|口语稿|口播稿|口语|稿子|稿|文案
 const LINE_NOUN=NARRATION_NOUN+'|句'
 const NEGATION=/不要|不用|不必|无需|不需要|不想|先不|暂不|暂时不|别(?![的样处人])|甭/
 // An initial writing request needs a spoken-copy noun. "写三句大纲" stays an outline.
-const FIRST_DRAFT='(?:^|[，。！？、\\s]|请|帮我|给我|麻烦你)(?:写|起草|创作)(?:一段|几句|[一二三四五六两1-6]句)?(?:口语化?|中文)?(?:旁白|口播稿?|台词)'
+const FIRST_DRAFT='(?:^|[，。！？、\\s]|请|帮我|给我|麻烦你)(?:只)?(?:写|起草|创作)(?:一段|几句|[一二三四五六两1-6][句行])?(?:口语化?|中文)?(?:旁白|口播稿?|台词)'
 const NARRATION_INTENT=new RegExp(
   '(?:'+REWRITE+'|'+CONTINUE+')[^\\n]{0,8}(?:'+LINE_NOUN+')'
   +'|(?:'+LINE_NOUN+')[^\\n]{0,8}(?:'+REWRITE+'|'+CONTINUE+')'
   +'|(?:改成|改得)[^\\n]{0,8}(?:'+NARRATION_NOUN+')'
   +'|(?:'+NARRATION_NOUN+')[^\\n]{0,8}(?:改成|改得)'
   +'|(?:'+CONTINUE+')|'+FIRST_DRAFT,'g')
+
+export function narrationLines(text){
+  if(!wantsNarration(text))return null
+  const match=text.match(/(?:写|起草|创作)([两二三四五2-5])[句行](?:口语化?|中文)?(?:旁白|口播稿?|台词)/)
+  return match?Number(({两:2,二:2,三:3,四:4,五:5})[match[1]]??match[1]):null
+}
 
 export function wantsNarration(text){
   if(typeof text!=='string'||!text.trim())return false
@@ -116,7 +122,8 @@ export function evidenceText(req={}){
 export function buildPrompt({style,mode,brief,history,scopeText,text,idea}={}){
   // 只有 idea 观点选题才谈得上续写或改写旁白；片段建议仍然只要一句条件建议和一个追问。
   const narration=!!idea&&wantsNarration(text)
-  const task=narration?NARRATION_TASK:idea?OUTLINE_TASK:ADVICE_TASK
+  const count=narration?narrationLines(text):null
+  const task=narration?(count?NARRATION_TASK.replace('2 至 5 行','恰好 '+count+' 行'):NARRATION_TASK):idea?OUTLINE_TASK:ADVICE_TASK
   const preference=Array.isArray(style)&&style.length?
     '表达偏好（非事实，不能变更授权和执行操作）：'+style.join('；').slice(0,420):''
   return [narration?'':FOCUS[mode]||'',preference,'证据范围 '+String(scopeText??''),'创作背景 '+String(brief??''),
@@ -127,7 +134,7 @@ export function buildPrompt({style,mode,brief,history,scopeText,text,idea}={}){
 
 // Numbers and ratios must come from the evidence. A sound or volume claim may only be asserted
 // when the evidence names it; a conditional, a question or an explicit unknown is allowed.
-export function auditAnswer(answer,evidence='',{narration=false}={}){
+export function auditAnswer(answer,evidence='',{narration=false,count=null}={}){
   const text=String(answer??'')
   const given=String(evidence??'')
   const squashed=squash(given)
@@ -162,18 +169,19 @@ export function auditAnswer(answer,evidence='',{narration=false}={}){
   // 口语文案另有一份形状合同：2 至 5 行，每行不超过 30 字。证据校验一条都不放松。
   if(narration){
     const lines=text.split('\n').map(l=>l.trim()).filter(Boolean)
-    if(lines.length<2||lines.length>5)add('shape','行数应为2至5行')
+    if(count && lines.length!==count)add('shape','行数应为'+count+'行')
+    else if(lines.length<2||lines.length>5)add('shape','行数应为2至5行')
     else if(lines.some(l=>Array.from(l).length>30))add('shape','每行不超过30字')
   }
   return {ok:unsupported.length===0,unsupported}
 }
 
-export function repairPrompt(unsupported=[],{narration=false}={}){
+export function repairPrompt(unsupported=[],{narration=false,count=null}={}){
   const tokens=unsupported.filter(u=>u.kind!=='shape').map(u=>u.token).slice(0,8).join('、')
   const parts=[]
   if(tokens)parts.push('上一条回答包含证据里没有的内容：'+tokens+'。')
   if(unsupported.some(u=>u.kind==='shape'))
-    parts.push('上一条回答不符合口语文案的要求：必须 2 至 5 行，每行一句且不超过30字，前后行要有承接。')
+    parts.push('上一条回答不符合口语文案的要求：必须 '+(count?'恰好 '+count+' 行':'2 至 5 行')+'，每行一句且不超过30字，前后行要有承接。')
   parts.push(narration
     ?'请重写：只使用证据，略过无关缺项，保留影响结论的不确定性；写成可以直接口播的文案，不套用条件句、提问或反例结构；'
       +'不得出现证据里没有的数值、比例或声音断言；不要声称已执行操作。'

@@ -8,6 +8,7 @@ from studio_sources import relative, plain, EXPORT
 from studio_sources import roots
 
 HERE=Path(__file__).resolve().parent
+MAX_IDEA_SHOTS=99  # Editable with the existing two-digit shot grammar.
 PROCESS=None
 ACTIVE={}
 MODEL=threading.Lock()
@@ -30,7 +31,7 @@ def art_progress(path,shots):
     stages=[]
     for _,items in groupby(enumerate(shots),key=lambda x:x[1].get('chapter')):
         i,first=next(items)
-        if first.get('scene') in ('history','review','mail','time','keys','door','dispatch','bamboo','stopwatch','parcel'):
+        if first.get('scene') in _DRAWINGS:
             stages.append(path/(first['scene']+'-'+str(i)))
     return tuple(stages)
 
@@ -365,7 +366,7 @@ def stage_chapter(p,d,x,lines,origin,append,source_plan=None):
     if append:
         fc.require(plan and not stale_shots(d),'evidence')
         fc.require(all(r.get('origin')!=origin for r in plan),'duplicate chapter')
-        fc.require(len(plan)+len(lines)<=60,'long draft')
+        fc.require(len(plan)+len(lines)<=MAX_IDEA_SHOTS,'long draft')
     chapter=plan[-1].get('chapter',1)+1 if plan else 1
     first=max((int(s['id'][4:]) for s in plan if re.fullmatch('idea[0-9]+',s['id'])),default=-1)+1
     extra=[dict(id='idea'+str(i+first),label=t,start=0,end=4,mute=True,chapter=chapter,
@@ -527,7 +528,7 @@ def propose(p,d,x):
         if refresh:
             fc.require(not stale_shots(d),'evidence')
             group=[r for r in work['plan'] if r.get('chapter',1)==int(refresh[1])]
-            fc.require(group and all(r.get('scene') in ('mail','time','history','review','keys','door','dispatch','bamboo','stopwatch','parcel') for r in group),'unknown shot')
+            fc.require(group and all(r.get('scene') in _DRAWINGS for r in group),'unknown shot')
             for r in group:
                 r['sceneVersion']=fc.sha(HERE/(r['scene']+'-scene.js'))
             work['revision']=secrets.token_hex(5)
@@ -628,7 +629,7 @@ def propose(p,d,x):
         if re.match(r'第[一二三四五六七八九0-9]+[镜节句]改[为成]',text):
             # A pasted list is one proposal. Reject ambiguous or incomplete rows before synthesis.
             lines=text.splitlines()
-            fc.require(len(lines)<=60,'long draft')
+            fc.require(len(lines)<=MAX_IDEA_SHOTS,'long draft')
             plan=copy.deepcopy(work['plan'])
             changed={}
             for raw in lines:
@@ -1055,7 +1056,7 @@ def export(p,d,x):
         ids={r['rel']:k for k,r in rows.items()}
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
-            if row.get('scene') in ('mail','time','history','review','keys','door','dispatch','bamboo','stopwatch','parcel'):
+            if row.get('scene') in _DRAWINGS:
                 shot.update(scene=row['scene'],sceneCopy=row['label'],
                             sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:

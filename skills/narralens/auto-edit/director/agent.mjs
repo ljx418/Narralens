@@ -7,7 +7,7 @@ import {basename} from 'node:path'
 import {Type} from 'typebox'
 import {statSync} from 'node:fs'
 import {createIdleWatchdog,freeVramMiB,preflight,readPressure,waitForVram} from './idle.mjs'
-import {SYSTEM_PROMPT,NARRATION_PROMPT,auditAnswer,buildPrompt,errorTag,evidenceText,fallbackAnswer,repairPrompt,wantsNarration} from './guard.mjs'
+import {SYSTEM_PROMPT,NARRATION_PROMPT,auditAnswer,buildPrompt,errorTag,evidenceText,fallbackAnswer,repairPrompt,wantsNarration,narrationLines} from './guard.mjs'
 
 // Observable phases. A diagnostic line can only carry a whitelisted phase name, one elapsed
 // number and numeric or boolean fields, so request text and private output cannot reach a log.
@@ -83,6 +83,7 @@ async function main(){
     const request=served+1
     // 只有 idea 观点选题里明确要求续写或改写旁白，才走口语文案这条路。
     const narration=!!req.idea&&wantsNarration(req.text)
+    const count=narration?narrationLines(req.text):null
     const budget=narration?280:220
     const phases={loadMs,contextMs:null,firstMs:null,inferenceMs:null,repairMs:null,endMs:null,totalMs:null}
     setPhase('context')
@@ -131,7 +132,7 @@ async function main(){
                   phases.inferenceMs=Date.now()-start
                   console.error(phaseLine('inference',phases.inferenceMs,{request}))
                   let text=t.trim()
-                  let audit=auditAnswer(text,evidence,{narration})
+                  let audit=auditAnswer(text,evidence,{narration,count})
                   // What the model itself asserted is kept for the caller even when the
                   // delivered answer is repaired or replaced.
                   let claimed=audit
@@ -142,9 +143,9 @@ async function main(){
                     const repairStart=Date.now()
                     let repaired=false
                     try{
-                      const again=await session.prompt(repairPrompt(audit.unsupported,{narration}),{maxTokens:budget,temperature:0.35})
+                      const again=await session.prompt(repairPrompt(audit.unsupported,{narration,count}),{maxTokens:budget,temperature:0.35})
                       const second=again.trim()
-                      const secondAudit=auditAnswer(second,evidence,{narration})
+                      const secondAudit=auditAnswer(second,evidence,{narration,count})
                       grounding.attempts=2
                       claimed=secondAudit
                       repaired=secondAudit.ok&&!!second
