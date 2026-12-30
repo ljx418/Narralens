@@ -1252,7 +1252,7 @@ body.director-open{padding-right:340px}
     const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
     logEl.textContent = '';
     if (!list.length && !hasPending() && !cur?.plan?.length) {
-      const idea = cur?.mode === '知识';
+      const idea = isIdeaMode();
       const intro = el('div', 'nl-empty');
       intro.append(el('strong', '', idea ? '想让谁改变看法？' : '哪一刻，你想多看一遍？'),
         el('p', '', idea ? '先写下你的观点，把依据和反例分行放进构思。' : '先看一段，按住说话，讲讲画面外发生的事。松开后可以改字再发。'),
@@ -1876,12 +1876,12 @@ body.director-open{padding-right:340px}
       collapsed = false;
     }
     cur = project;
-    const idea = project.mode === '知识';
+    const idea = isIdeaMode();
     ta.placeholder = idea
       ? '输入本机构思指令或 @ 引用论据，如「第1节改为…」…'
       : '输入本机指令，点 @ 选素材后可说「只用2到7秒、12到18秒」…';
     const sugLabels = idea
-      ? ['拟三段大纲', '从反例切入', '用一句话开场', '重写结尾', project.plan?.some(s => s.speech) ? '去掉本机旁白' : '加入本机旁白']
+      ? ['拟三段大纲', '找画法', '检查长片', '从反例切入', '用一句话开场', '重写结尾', project.plan?.some(s => s.speech) ? '去掉本机旁白' : '加入本机旁白']
       : ['找画面变化', '找画面文字', '找人物入镜', '试剪', '作为开头', '去掉原声', '剪短一秒'];
     [...sugRow.children].forEach((c, i) => {
       const txt = sugLabels[i];

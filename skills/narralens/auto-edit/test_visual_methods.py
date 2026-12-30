@@ -24,3 +24,52 @@ class Boundaries(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'model unavailable'):
                 director.prepare_model()
             spawn.assert_not_called()
+
+    def test_review_and_recipe_flow(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            doc=dict(id='demo',mode='knowledge',brief='论据',revision='one',dialog=[],
+                     plan=[dict(label=str(i),start=0,end=3,mute=True,chapter=i) for i in [1,1,1,2]])
+            def send(text):
+                return director.propose(Path(tmp),doc,dict(text=text,preview=True))['message']
+            self.assertIn('井底木简',send('找画法 里耶'))
+            self.assertIn('出土原物',send('预览画法 井底木简'))
+            self.assertIn('反例',send('检查长片'))
+            send('第1章改用井底木简')
+            self.assertNotIn('scene',doc['plan'][0])
+            director.confirm(Path(tmp),doc,doc['pending'],'apply')
+            self.assertIn('c1',send('把已采用的决定提炼成配方'))
+            send('确认安装 c1')
+            send('第2章试用配方 r1')
+            self.assertEqual(doc['pending']['plan'][3]['scene'],'bamboo')
+            director.confirm(Path(tmp),doc,doc['pending'],'apply')
+            director.change(doc,'undo')
+            self.assertNotIn('scene',doc['plan'][3])
+            send('禁用 r1')
+            self.assertIn('已启用',send('第2章试用配方 r1'))
+            self.assertFalse(doc.get('pending'))
+
+    def test_public_boundary(self):
+        from public_director import public_request
+        for text in ['确认安装 c1','第2章试用配方 r1','找画法','检查长片']:
+            with self.assertRaisesRegex(ValueError,'public scope'):
+                public_request(dict(provider='codex',approvedPublic=True,publicPrompt=text))
+
+    def test_transfer_no_private_fields_or_implicit_install(self):
+        source=dict(id='origin',mode='knowledge',recipeBook=dict(project='origin',recipes={
+            'r1':dict(id='r1',method='keys',scope='work',status='active',purpose='PRIVATE')}))
+        target=dict(id='target',mode='knowledge',dialog=[])
+        _,response=director.drawing_request(source,'取出画法 r1')
+        command=recipes.transfer_command('剪纸夜班')
+        self.assertIn(command,response['message'])
+        self.assertNotIn('PRIVATE',response['message'])
+        for tampered in (command.replace('夜班','夜班/'),command[:-1]+('a' if command[-1]!='a' else 'b')):
+            recipes.handle(target,tampered)
+            self.assertNotIn('recipeBook',target)
+        self.assertIn('导入候选 c1',recipes.handle(target,command)['message'])
+        self.assertFalse(recipes.context(target))
+        self.assertIn('非职场',recipes.handle(target,'预览 c1')['message'])
+        recipes.handle(target,'确认安装 c1')
+        self.assertTrue(recipes.context(target))
+        self.assertNotIn('PRIVATE',str(target))
+        self.assertEqual(target['recipeBook']['project'],'target')

@@ -4,6 +4,8 @@
 撤销只接受整句「撤销配方」，不会重新启用已撤权的配方，候选编号也不回退。
 提炼只认命令句指定的那一章，并且要求当前分镜仍然照做，撤权或损坏的记录一律不带出。
 """
+import hashlib
+from pathlib import Path
 import copy
 import re
 from director_recipes import apply_command, active_constraints, used_candidate_number
@@ -130,7 +132,10 @@ def _undo(doc,book,text):
 
 
 def handle(doc,text):
-    if '配方' not in text and not re.fullmatch(r'(?:确认安装|预览|试用|禁用|更新|回滚|查询)\s*[rc]\d{1,4}',text):
+    incoming=re.fullmatch(r'导入画法 (.+?) v1-([a-f0-9]{16})',text)
+    if text.startswith('导入画法') and not incoming:
+        return dict(message='仅接受完整的内置画法指令，请重新取出。')
+    if not incoming and '配方' not in text and not re.fullmatch(r'(?:确认安装|预览|试用|禁用|更新|回滚|查询)\s*[rc]\d{1,4}',text):
         return
     if re.search(r'禁用|更新|回滚|升级|停用|关掉|退回|恢复',text) and not re.fullmatch(
             r'(?:禁用|更新|回滚)\s*(?:配方\s*)?r\d{1,4}',text):
@@ -147,7 +152,20 @@ def handle(doc,text):
         return _undo(doc,book,text)
     state=copy.deepcopy(book)
     state.update(scope='work',decisions=adopted(doc),approved_tools=[])
-    result=apply_command(state,text)
+    if incoming:
+        name=incoming[1]
+        kind=DRAWINGS.get(name)
+        if not kind or doc.get('mode')!='knowledge' or not doc.get('id'):
+            return dict(message='只能在观点作品中导入内置画法。')
+        if transfer_command(name)!=text:
+            return dict(message='内置版本已变化，未导入。请重新预览画法。')
+        purpose,trigger,counter=RULES[kind]
+        state['decisions']=[dict(id='builtin-'+kind,source='内置画法 '+name,version=incoming[2],
+                                 purpose=purpose,trigger=trigger,counter=[counter],method=kind,
+                                 verify='仅本片，先试用指定章节，再确认差异')]
+    result=apply_command(state,'提炼配方' if incoming else text)
+    if incoming and result['message'].startswith('已提炼候选'):
+        result['message']=result['message'].replace('已提炼候选','已导入候选')
     if not result:return dict(message='可以说「把已采用的决定提炼成配方」或「查看配方」。')
     after=result['recipes']
     if not isinstance(after,dict):return dict(message='配方状态结构无效，未改动。')
@@ -167,3 +185,13 @@ def context(doc):
     book=doc.get('recipeBook')
     if not isinstance(book,dict) or _foreign(doc,book):return []
     return active_constraints(book)
+
+
+def transfer_command(name):
+    # Public built-in identifiers only. Never copy project fields or evaluate input.
+    method=DRAWINGS[name]
+    script=Path(__file__).with_name(method+'-scene.js')
+    digest=hashlib.sha256(script.read_bytes())
+    for value in (method,*RULES[method]):
+        digest.update(b'\0'+value.encode())
+    return f'导入画法 {name} v1-{digest.hexdigest()[:16]}'

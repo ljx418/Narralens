@@ -766,7 +766,8 @@ class Handler(BaseHTTPRequestHandler):
             if os.getenv('NARRALENS_TEST_DEBUG'):
                 import traceback
                 traceback.print_exc()
-            messages={'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
+            messages={'model unavailable':'所选本机模型文件未就绪，请核对模型位置。没有启动推理或切换提供方。',
+                      'gpu busy':'当前空闲显存不足以容纳所选权重。请稍后重试，未切换模型。','public scope':'请在独立公开输入框确认本次内容，不包含私人引用和路径。',
                       'provider unavailable':'指定导演未返回完整结果，请检查本机配置或网络。未切换模型。',
                       'writing evidence':'剪纸夜班的实验镜头缺少匹配的 MIT 写作实验依据，请重新绑定或改用其他画法。',
                       'overlap':'所选区间与同一素材的其他镜头重叠。请调整起止秒，或指定要替换的镜头。',

@@ -15,6 +15,8 @@ def public_request(x):
             or not isinstance(text, str) or not 0 < len(text.strip()) <= 1600 or len(text)>1600
             or re.search(r'(?i)sk-|://|[a-z]:[\\/]|[/\\]|data:|@|[\x00-\x08]', text)):
         raise ValueError('public scope')
+    if re.match(r'^(?:确认安装|导入画法|取出画法|取出声音处理|查看配方|撤销配方|预览画法|检查长片|找画法|把已采用的决定提炼成配方|第[0-9]+[章节镜]试用配方|(?:预览|更新|试用|禁用|回滚)\s*[rc]\d)', text.strip()):
+        raise ValueError('public scope')
     return dict(provider=provider, prompt=text.strip(), scope='redacted-public')
 
 

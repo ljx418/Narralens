@@ -3,7 +3,7 @@ import importlib.util
 import copy, hashlib, json, os, re, secrets, shutil, subprocess as sp, sys, threading, time, select
 from pathlib import Path
 import folder_cut as fc
-from visual_methods import BY_METHOD as _DRAWINGS, STYLE_SENTENCE
+from visual_methods import BY_METHOD as _DRAWINGS, STYLE_SENTENCE, browse, chapter_review
 from studio_sources import relative, plain, EXPORT
 from studio_sources import roots
 
@@ -395,7 +395,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+{'mail':'动态邮件 · ','time':'时间账 · ','history':'历史图解 · ','review':'评论插画 · ','keys':'剪纸夜班 · ','door':'门口余光 · ','dispatch':'飞书问路 · ','bamboo':'井底木简 · ','stopwatch':'双表计时 · ','parcel':'包裹追踪 · '}.get(r.get('scene'),'')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
+            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -438,7 +438,8 @@ def drawing_request(doc,text):
         return None,dict(message='需要本作品已启用的图解配方。')
     name=_DRAWINGS[method]
     if match[1]:
-        reply=f'在目标作品输入「第1章改用{name}」，按需改章号。只使用内置画法，确认前不改片。'
+        from recipe_session import transfer_command
+        reply=f'单次试用「第1章改用{name}」。跨片复用请在目标作品发送「{transfer_command(name)}」，预览后单独确认安装。仅带内置方法及适用条件。'
         doc.setdefault('dialog',[]).append(dict(user=text,answer=reply,refs=[],engine='local-command'))
         return None,dict(message=reply)
     return f'第{match[2]}章改用{name}',None
@@ -456,6 +457,11 @@ def propose(p,d,x):
         return public_turn(d,x,ACTIVE)
     work=copy.deepcopy(d)
     text=x['text'].strip().rstrip('。！')
+    if d.get('mode')=='knowledge':
+        note=chapter_review(d.get('plan',[]),stale_shots(d)) if text=='检查长片' else browse(text)
+        if note:
+            d.setdefault('dialog',[]).append(dict(user=text,answer=note,refs=[],engine='local-command'))
+            return dict(message=note)
     if text in ('撤销','恢复','我收回刚才的话'):
         if d.get('pending'):
             confirm(p,d,d['pending'],'discard')

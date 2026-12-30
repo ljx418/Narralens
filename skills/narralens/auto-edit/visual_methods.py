@@ -23,3 +23,41 @@ STYLE_SENTENCE = re.compile(
     r'第([1-9][0-9]?)章(?:改用|使用)(' +
     '|'.join(map(re.escape, [*DRAWINGS, '纸面插画'])) + ')'
 )
+
+
+def chapter_review(rows, stale):
+    """Structure diagnostics only. Do not infer narrative quality from metadata."""
+    if not rows:
+        return '先说一个你想反驳的常见说法，再选一段回应预览为分镜。'
+    notes = ['本机结构检查 · 仅检查分镜和引用，未核实事实或听感。']
+    if stale:
+        notes.append('来源已变，第' + '、'.join(map(str, stale)) + '镜需重审。')
+    chapters = {}
+    for i, row in enumerate(rows, 1):
+        chapters.setdefault(row.get('chapter', 1), []).append((i, row))
+    for n, group in chapters.items():
+        missing = [str(i) for i,r in group if not r.get('references') or not r.get('sources')]
+        kinds = {r.get('scene') for _,r in group}
+        report = f'第{n}章 · {len(group)} 镜'
+        report += '，待补逐句来源的镜号 ' + '、'.join(missing) if missing else '，均有引用记录'
+        if len(group) >= 3 and len(kinds) == 1:
+            report += '。画法相同，考虑在反例处换景别或留白'
+        notes.append(report)
+    notes.append('开场的问题在结尾得到了什么不同的答案？先找一个能动摇结论的反例。')
+    return '\n'.join(notes)
+
+
+def browse(text):
+    if text in ('找画法', '查看视觉配方'):
+        return '本机内置 · ' + '、'.join(DRAWINGS) + '\n输入「找画法 历史」筛选，或「预览画法 井底木简」查看用途和反例。'
+    match = re.fullmatch(r'(找画法|预览画法)\s+([^\n]{1,30})',text)
+    if not match:
+        return None
+    hits = []
+    for name, method in DRAWINGS.items():
+        purpose, trigger, counter = RULES[method]
+        if (match[2] == name if match[1] == '预览画法' else match[2] in name+purpose+trigger):
+            hits.append(f'{name} · {purpose}。适合{trigger}。{counter}。\n试用请发「第1章改用{name}」，章号可改。')
+    if not hits:
+        return '没有匹配的内置画法。试试「找画法」。'
+    return '\n'.join(hits) + '\n先预览分镜差异。采用后可说「把已采用的决定提炼成配方」。'
