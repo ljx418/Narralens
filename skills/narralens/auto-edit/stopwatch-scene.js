@@ -923,6 +923,70 @@
     if (phase===2) label(c,g,1425,785,'客户收到通知',58);
   }
 
+  // The measured interval ends at submission. The walk is illustrative only.
+  function journey(st,g,text,u) {
+    const phase = /秒表/.test(text)?'dial':/公交车/.test(text)?'choice':
+      /计到交稿/.test(text)?'stop':/交稿以后/.test(text)?'walk':
+      /重过|重来/.test(text)?'rewind':/隔壁桌/.test(text)?'desk':null;
+    if(!phase)return false;
+    const c={used:{}}, p=PALETTE, k=ease(u);
+    g.setAttribute('data-journey',phase);
+    blueprintField(st,u);
+    if(phase==='dial'){
+      watch(g,960,458,218+60*k,u);
+      return true;
+    }
+    if(phase==='desk'){
+      const x=1350+450*ease(u*1.55-.28);
+      rect(g,0,630,1920,222,p.ivoryShade);
+      rect(g,320,260,665,368,p.steelDeep,{rx:24});
+      rect(g,340,280,625,328,p.ink,{rx:10});
+      envelope(g,650,448,210,132,-4,k);
+      rect(g,267,625,784,31,p.ivory,{rx:14});
+      const head=group(g,'translate('+x+' '+(400+115*k)+') rotate(-14)');
+      circle(head,0,0,146,p.amber);
+      rect(head,-143,-86,295,75,p.ink,{rx:37});
+      for(const eye of [-97,12]){
+        circle(head,eye,12,44,p.ivory);
+        circle(head,eye-14,12,15,p.ink);
+      }
+      rect(g,1550,130,370,722,p.steelDeep);
+      rect(g,1550,130,20,722,p.steel);
+      return true;
+    }
+    const back=phase==='rewind', stop=phase==='stop';
+    const v=back?1-k:phase==='walk'?k:0;
+    const fade=stop ? .18 : phase==='choice' ? .25+.75*k : 1;
+    stroke(g,375,623,1530,623,p.steelDeep,8);
+    stroke(g,375,623,375+1155*v,623,p.amber,12);
+    circle(g,375,623,18,p.amber);
+    circle(g,1530,623,18,p.steel);
+    envelope(g,375,438,286,180,-4,k);
+    label(c,g,375,744,'交稿',62);
+    const bus=group(g,'translate('+(1290+85*(1-fade))+' 320)');
+    bus.setAttribute('opacity',fade);
+    rect(bus,0,0,480,215,p.ivory,{rx:34});
+    rect(bus,0,137,480,30,p.vermilion);
+    for(let i=0;i<5;i++)rect(bus,20+i*92,24,76,92,p.grid,{rx:10});
+    for(const x of [96,392]){
+      circle(bus,x,213,42,p.ink);circle(bus,x,213,21,p.steel);
+    }
+    label(c,g,1530,744,'上车',62).setAttribute('opacity',fade);
+    const pos=stop?ease(2*u):v;
+    watch(g,stop?960:375+1155*v,stop?401:182,stop?178:88,pos,{to:225});
+    if(phase==='walk'||back){
+      const person=group(g,'translate('+(645+550*v)+' 605)');
+      const stride=Math.sin(v*10*Math.PI)*37;
+      circle(person,0,-199,31,p.amber);
+      stroke(person,0,-149,0,-87,p.amber,48);
+      for(const sign of [-1,1]){
+        stroke(person,0,-86,sign*stride,0,p.ivory,19);
+        stroke(person,0,-146,-sign*stride,-79,p.amber,15);
+      }
+    }
+    return true;
+  }
+
   function mountStopwatchScene(root, lines, durations, captions) {
     if (!root) throw new Error('stopwatch scene needs a root element');
     var showCaptions = captions === undefined ? true : !!captions;
@@ -996,6 +1060,8 @@
       }
     }
 
+    const commute = cleanLines.some(v=>/计到交稿/.test(v)) &&
+      cleanLines.some(v=>/公交车/.test(v)) && cleanLines.some(v=>/秒表/.test(v));
     function seek(seconds) {
       var at = locate(seconds);
       var shot = shots[at.idx];
@@ -1021,7 +1087,11 @@
       svg.setAttribute('data-shot-kind', kind);
       svg.setAttribute('data-time', at.t.toFixed(4));
 
-      if (/举的例子/.test(text) && /实验/.test(text) && /表/.test(text)) {
+      props.removeAttribute('data-journey');
+      if (commute && journey(stage,props,text,at.u)) {
+        kind='演绎';
+        svg.setAttribute('data-shot-kind',kind);
+      } else if (/举的例子/.test(text) && /实验/.test(text) && /表/.test(text)) {
         // Carry the previous chapter's amber sunset into the stopwatch dial.
         blueprintField(stage, at.u);
         const reveal = ease(clamp((at.u - .1) / .57, 0, 1));

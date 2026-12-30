@@ -235,6 +235,19 @@ def _art_bounds(page):
 
 
 class StopwatchSceneTests(unittest.TestCase):
+    def test_commute_has_two_distinct_endpoints_and_rewinds(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        _mount(page, ['拿起秒表。','要等到上公交车吗？','只计到交稿。','交稿以后的路呢？',
+                      '把时间重过一遍。','隔壁桌。'], [4]*6)
+        for i,beat in enumerate(('dial','choice','stop','walk','rewind','desk')):
+            self.assertIn('data-journey="'+beat+'"',_seek_html(page,i*4+2))
+        before = _seek_html(page,13)
+        self.assertNotEqual(before,_seek_html(page,15))
+        self.assertEqual(before,_seek_html(page,13))
+        self.assertIn('交稿',_art_texts(page))
+        self.assertIn('上车',_art_texts(page))
+
     @classmethod
     def setUpClass(cls):
         cls._pw = sync_playwright().start()
