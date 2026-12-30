@@ -82,6 +82,17 @@ class Pressure(unittest.TestCase):
         self.assertEqual(dr.status(self.p)['state'],'interrupted')
         self.assertFalse(dr.ENCODER.locked())
 
+    def test_owned_budget_failure_does_not_request_redrawing(self):
+        with patch.object(rp,'sample',return_value=point()),patch.object(
+                dr,'export',side_effect=ValueError('render memory limit')):
+            with self.assertRaisesRegex(ValueError,'render memory limit'):
+                dr.produce(self.p,self.d,self.d)
+        receipt=dr.status(self.p)
+        self.assertEqual(receipt['state'],'failed')
+        self.assertIn('内存预算',receipt['message'])
+        self.assertNotIn('更新过期图解',receipt['message'])
+        self.assertFalse(dr.ENCODER.locked())
+
     def test_cancel_queued(self):
         with dr.ENCODER, patch.object(rp,'sample',return_value=point()), \
              patch.object(dr.time,'sleep',lambda _:dr.cancel('test')),patch.object(dr,'export') as export:

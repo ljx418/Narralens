@@ -130,6 +130,7 @@ def produce(p,d,x):
         stopped=key in CANCELLING
         fc.write(receipt,dict(state='interrupted' if stopped else 'failed',
                               message='保留分镜，可重试。' if stopped else
+                              '导出进程超过内存预算，已安全停止。分镜已保留，无需更新图解。' if str(exc)=='render memory limit' else
                               '本机内存不足，分镜已保留，内存释放后可重试。' if str(exc)=='memory busy' else
                               '图解版本已变，未登记成片。请发送「更新过期图解」，核对差异并确认后重新导出。' if str(exc)=='scene changed' else
                               '未登记成片，请核对来源与权限后重试。'))
@@ -1286,6 +1287,8 @@ def export(p,d,x):
             heavy_wait=(native and code==3 and event.get('event')=='preflight'
                         and event.get('blocked')==['WSL_MEMORY_RESERVE'])
             if not heavy_wait and (code!=75 or event.get('event')!='deferred'):
+                if 'OWNED_TREE_RSS_LIMIT' in event.get('resource_stop',[]):
+                    raise ValueError('render memory limit')
                 if any(r.startswith('WSL_MEMORY_') for r in event.get('resource_stop',[])):
                     raise ValueError('memory busy')
                 if native and any(r.get('scene') in _DRAWINGS and r.get('sceneVersion') and

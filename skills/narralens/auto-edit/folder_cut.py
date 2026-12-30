@@ -389,7 +389,7 @@ def run(w,edit,d,*,cache_only=False,previous=None):
                           start=first/30,end=(first+n)/30,base=first,mute=s['mute'],
                           still=row['kind']=='photo' and i not in animated,reason=s['reason']))
         if i in animated:
-            clips[-1].update(poster=str(paths[ref]),source=str(movie),base=offset,
+            clips[-1].update(silentSource=True,poster=str(paths[ref]),source=str(movie),base=offset,
                              start=offset/30,end=(offset+n)/30,scene=s['scene'])
         total+=n
     write(d/'manifest.json',dict(clips=clips))
