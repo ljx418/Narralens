@@ -192,6 +192,44 @@ class ObservationUiTest(unittest.TestCase):
             self.assertFalse(page.locator(".nl-pending-list").is_visible())
             browser.close()
 
+    def test_chapter_reading_and_replace(self):
+        state = make_state()
+        state["last"] = "k_idea"
+        project = state["projects"][1]
+        project.update(plan=[dict(label=f"台词{i}", chapter=i//3+1, start=0, end=3,
+                                  id=f"idea{i}", mute=True) for i in range(6)],
+                       voiceDirections={"2": dict(emotion="warm", instruction="自然"),
+                                        "3": dict(emotion="bright", instruction="轻松")})
+        def route(r):
+            name = r.request.url.rsplit("/", 1)[-1]
+            if name == "studio.html":
+                return r.fulfill(content_type="text/html; charset=utf-8", body=STUDIO_HTML)
+            if name == "director-ui.js":
+                return r.fulfill(content_type="application/javascript", body=DIR_JS)
+            r.fulfill(json=state)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=["--mute-audio"])
+            page = browser.new_page()
+            page.route("http://127.0.0.1:18996/**", route)
+            page.goto("http://127.0.0.1:18996/studio.html")
+            page.click("#continueCard")
+            page.click("#tabBrief")
+            page.get_by_label("第2镜配音读法", exact=True).click()
+            page.get_by_text("下一个未安排", exact=True).click()
+            self.assertEqual(page.get_by_label("起始镜号").input_value(), "4")
+            page.get_by_label("选择整章配音范围").select_option("1-3")
+            save = page.get_by_text("记下安排", exact=True)
+            self.assertTrue(save.is_disabled())
+            page.get_by_label("同意替换其中 2 镜已有的读法").check()
+            self.assertTrue(save.is_enabled())
+            page.get_by_label("配音读法", exact=True).fill("新读法")
+            self.assertTrue(save.is_disabled())
+            page.locator(".nl-cue-index button").last.click()
+            self.assertEqual(page.get_by_label("配音读法", exact=True).input_value(), "轻松")
+            page.get_by_text("撤回安排", exact=True).click()
+            self.assertTrue(page.get_by_text("撤回本版安排", exact=True).is_disabled())
+            browser.close()
+
     def test_motion_jump_matches_script_across_cut(self):
         state = make_state()
         state["last"] = "k_idea"

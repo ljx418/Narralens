@@ -175,7 +175,12 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 #nl-dir .nl-reading-plan input[type=number]{width:60px}
 #nl-dir .nl-reading-plan input[type=text]{width:100%;box-sizing:border-box;margin-bottom:6px}
 #nl-dir .nl-reading-plan .nl-row{margin-top:10px}
-#nl-dir .nl-reading-plan p:last-child{max-height:9em;overflow:auto;white-space:pre-line}
+#nl-dir .nl-cue-index{max-height:10em;overflow:auto;margin-top:8px}
+#nl-dir .nl-cue-index .nl-btn{display:block;width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;border:none;border-radius:0;border-top:1px solid #ccd6ce;background:transparent;color:inherit}
+#nl-dir .nl-cue-index .nl-btn:is(:hover,[aria-current=true]){background:#fffdf8}
+#nl-dir .nl-reading-plan .nl-row{flex-wrap:wrap}
+#nl-dir .nl-reading-plan .nl-overwrite{display:block;color:#803711;margin:4px 0 8px}
+#nl-dir .nl-reading-plan .nl-overwrite[hidden]{display:none}
 #nl-dir .nl-trials{padding-bottom:8px;border-bottom:1px solid var(--line,#ddd7ca)}
 #nl-dir .nl-direct-lines{margin-top:8px}
 #nl-dir .nl-direct-lines summary{list-style:revert}
@@ -332,8 +337,15 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
         () => { refInfo.textContent = '无法定位。可以直接选择已有交接单。'; });
   }), mkBtn('核验本机录音交接单', '', () => {
     if (busy || cancelling) return;
+    const checkedKey=voicePlan.dataset.key;
+    referenceMoods=null;
     refInfo.textContent = '请选择录音交接单 handoff.json';
-    run('emotion', {}, res => { refInfo.textContent = res?.message || '已取消'; },
+    run('emotion', {}, res => {
+      if(checkedKey!==voicePlan.dataset.key)return;
+      refInfo.textContent=res?.message||'已取消';
+      if(Array.isArray(res?.available))referenceMoods=new Set(res.available);
+      syncBusy();
+    },
         () => { refInfo.textContent = '未核验，请重新选择有效交接单。'; });
   }));
 
@@ -359,7 +371,35 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   cueNote.type='text';cueNote.maxLength=100;
   cueNote.placeholder='读法选填，如「问完停一下，尾音放轻」';
   cueNote.setAttribute('aria-label','配音读法');
-  const cueSample=el('p'),cueList=el('p');
+  const cueSample=el('p'),cueList=el('div','nl-cue-index');
+  const coverage=el('p'),chapterPicker=el('select'),nav=el('div','nl-row');
+  coverage.setAttribute('role','status');
+  chapterPicker.setAttribute('aria-label','选择整章配音范围');
+  let referenceMoods=null,lastChoice,lastIndex;
+  const gap=mkBtn('下一个未安排','',()=>{
+    if(gap.disabled)return;
+    const total=cur.plan.length;
+    const start=Number.isInteger(cueFrom.valueAsNumber)?cueFrom.valueAsNumber:0;
+    for(let j=0;j<total;j++){
+      const n=((Math.max(0,start)+j)%total)+1;
+      if(!cur.voiceDirections?.[n])return window.dirReadLine(cur.id,cur.revision,n);
+    }
+  });
+  nav.append(chapterPicker,gap);
+  const overwrite=el('label','nl-overwrite'),permit=el('input'),warning=el('span');
+  permit.type='checkbox';
+  permit.onchange=()=>syncBusy();
+  overwrite.append(permit,warning);
+  function selectRange(first,last){
+    cueFrom.value=String(first);
+    cueTo.value=String(last);
+    recall();
+    syncBusy();
+    cueMood.focus();
+  }
+  chapterPicker.onchange=()=>{
+    if(chapterPicker.value)selectRange(...chapterPicker.value.split('-').map(Number));
+  };
   const saveCue=mkBtn('记下安排','',()=>{
     if(saveCue.disabled||isReplaying())return;
     const a=cueFrom.valueAsNumber,b=cueTo.valueAsNumber;
@@ -367,9 +407,15 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const note=cueNote.value.trim();
     cueChat('第'+span+'镜配音用'+moods[cueMood.value]+(note?'，读法：'+note:''));
   });
+  const resetCues=el('details'),clearAll=el('input'),clearLabel=el('label');
+  clearAll.type='checkbox';
+  clearAll.onchange=()=>syncBusy();
+  clearLabel.append(clearAll,' 撤回本版所有读法，保留已采用的声音');
+  resetCues.append(el('summary','','撤回安排'),clearLabel);
   const clearCue=mkBtn('撤回本版安排','',()=>{
     if(!clearCue.disabled&&!isReplaying())cueChat('撤回本版配音安排');
   });
+  resetCues.append(clearCue);
   function cueChat(text){
     const key=cueKey();
     run('chat',{text,provider:'local',baseRevision:cur.revision,refs:[],anchor:null,preview:true,requestId:makeReqId()},
@@ -377,11 +423,11 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   }
   const cueRange=el('div','nl-row');
   cueRange.append('第',cueFrom,'至',cueTo,'镜',cueMood);
-  voicePlan.append(voiceTitle,cueRange,cueSample,cueNote,saveCue,clearCue,cueList);
+  voicePlan.append(voiceTitle,nav,cueRange,cueSample,cueNote,overwrite,saveCue,coverage,cueList,resetCues);
   trialPanel.append(voicePlan,trialHint,previewTrial);
   const readings=new Map();
   const cueKey=()=>cueFrom.valueAsNumber+'-'+cueTo.valueAsNumber;
-  const remember=()=>readings.set(cueKey(),[cueMood.value,cueNote.value]);
+  const remember=()=>{readings.set(cueKey(),[cueMood.value,cueNote.value]);syncBusy()};
   cueMood.onchange=remember;
   cueNote.oninput=remember;
   function recall(){
@@ -407,6 +453,9 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const key=JSON.stringify([cur?.id,cur?.revision]);
     if(key!==voicePlan.dataset.key){
       readings.clear();
+      referenceMoods=null;
+      permit.checked=false;
+      if(voicePlan.dataset.key)refInfo.textContent='选择本机交接单核验当前版本的参考权限。';
       voicePlan.dataset.key=key;
       cueFrom.value=cueTo.value='1';cueNote.value='';cueMood.value='neutral';
       voicePlan.open=false;
@@ -416,22 +465,64 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const valid=Number.isInteger(first)&&Number.isInteger(last)&&first>0&&first<=last&&last<=rows.length;
     const excerpt=valid?rows[first-1].label+(last>first?' … '+rows[last-1].label:''):'请选择连续镜头';
     if(cueSample.textContent!==excerpt)cueSample.textContent=excerpt;
-    const cues=Object.entries(cur?.voiceDirections||{});
-    const title=cues.length?'已安排 '+cues.length+' 镜 · 查看或调整':'安排情绪与读法';
+    const directions=cur?.voiceDirections||{};
+    const cues=Object.entries(directions);
+    const title=cues.length?'已安排 '+cues.length+' 镜 / 共 '+rows.length+' 镜':'安排情绪与读法';
     if(voiceTitle.textContent!==title)voiceTitle.textContent=title;
-    const entries=[];
-    for(const [k,v] of cues){
+    const groups=[],entries=[];
+    let changed=0;
+    rows.forEach((row,i)=>{
+      const n=i+1,v=directions[n],chapter=row.chapter||1;
+      let group=groups.at(-1);
+      if(group?.chapter!==chapter){
+        group={chapter,start:n,end:n,count:0};
+        groups.push(group);
+      }
+      group.end=n;
+      if(!v)return;
+      group.count++;
+      if(valid&&first<last&&n>=first&&n<=last&&
+          (v.emotion!==cueMood.value||(v.instruction||'')!==cueNote.value.trim()))changed++;
       const label=moods[v.emotion]+(v.instruction?' · '+v.instruction:'');
       const prev=entries.at(-1);
-      if(prev&&prev.end+1===Number(k)&&prev.label===label)prev.end=Number(k);
-      else entries.push({start:Number(k),end:Number(k),label});
+      if(n>group.start&&prev?.end===n-1&&prev.label===label)prev.end=n;
+      else entries.push({start:n,end:n,label});
+    });
+    const signature=JSON.stringify(groups);
+    if(chapterPicker.dataset.groups!==signature){
+      chapterPicker.dataset.groups=signature;
+      chapterPicker.replaceChildren(new Option('选择整章',''),...groups.map(g=>
+        new Option('第'+g.chapter+'章 · '+g.count+'/'+(g.end-g.start+1),g.start+'-'+g.end)));
     }
-    const summary=entries.map(e=>'第'+e.start+(e.end===e.start?'':'–'+e.end)+'镜 '+e.label).join('\n')||
-      '仅对当前版本有效。可重复使用同一情绪，保存不会启动合成。';
-    if(cueList.textContent!==summary)cueList.textContent=summary;
-    for(const control of [cueFrom,cueTo,cueNote,cueMood])control.disabled=locked;
-    saveCue.disabled=locked||!valid;
-    clearCue.hidden=!cues.length;clearCue.disabled=locked;
+    chapterPicker.value=cueKey();
+    if(chapterPicker.selectedIndex<0)chapterPicker.value='';
+    gap.hidden=cues.length>=rows.length;
+    const choice=JSON.stringify([key,first,last,cueMood.value,cueNote.value,cues]);
+    if(lastChoice!==choice){permit.checked=false;lastChoice=choice;clearAll.checked=false;resetCues.open=false}
+    overwrite.hidden=!changed;
+    warning.textContent=' 同意替换其中 '+changed+' 镜已有的读法';
+    const missing=referenceMoods&&[...new Set(cues.map(([,v])=>moods[v.emotion]))].filter(m=>!referenceMoods.has(m));
+    const status=!cues.length?'仅记下当前版本的读法，不启动合成。':
+      !missing?'已存读法。可核验交接单，查看缺少的参考。':
+      (missing.length?'本次交接单缺少参考 · '+missing.join('、'):'本次交接单覆盖所排情绪')+'。合成前仍须复核权限。';
+    if(coverage.textContent!==status)coverage.textContent=status;
+    const indexKey=JSON.stringify(entries);
+    if(lastIndex!==indexKey){
+      lastIndex=indexKey;
+      cueList.replaceChildren(...entries.map(e=>mkBtn('第'+e.start+(e.end===e.start?'':'–'+e.end)+'镜 '+e.label,
+        '',()=>selectRange(e.start,e.end))));
+    }
+    entries.forEach((e,i)=>{
+      const button=cueList.children[i];
+      button.disabled=locked;
+      button.setAttribute('aria-current',String(first===e.start&&last===e.end));
+    });
+    for(const control of [cueFrom,cueTo,cueNote,cueMood,gap,chapterPicker,permit])control.disabled=locked;
+    saveCue.disabled=locked||!valid||(changed>0&&!permit.checked);
+    resetCues.hidden=!cues.length;
+    if(!cues.length)resetCues.open=false;
+    clearAll.disabled=locked;
+    clearCue.disabled=locked||!clearAll.checked;
   }
   refsPanel.insertBefore(trialPanel,refInfo);
   const takePanel=el('details','nl-direct-lines');
