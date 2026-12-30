@@ -260,8 +260,11 @@ def info(p):
         data['canRedo']=bool(data.pop('future',None))
     data['shotPlayback']=shot_playback(p,data) if p.name=='.narralens' else None
     if data.get('mode')=='knowledge':
+        import emotion_reference
+        data['voiceDirections']=emotion_reference.active_directions(data)
         digest=director.evidence(data)
         for turn in data.get('dialog',[]):
+            turn.pop('voiceCue',None)
             turn.pop('visualOptions',None)
             options=director.suggested_actions(turn,digest)
             if options:turn['visualOptions']=options
@@ -930,6 +933,7 @@ class Handler(BaseHTTPRequestHandler):
                       'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
                       'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
                       'direct invalid':'请核对录音台实时清单、当前首选、逐字稿及直接采用权限。只授权参考不能使用原录。','emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
+                      'voice cue':'请核对镜号、情绪和读法，读法限 100 字。','voice mismatch':'试配范围、参考情绪或读法与本版安排不符，未采用。请重新交接或撤回本版配音安排。',
                       'trial mismatch':'交接的镜头或文稿不匹配，请按当前镜头顺序交接一段连续的定稿。',
                       'trial base':'请先预览已授权试配并确认整稿，再局部重配。',
                       'trial group':'这几句来自同一段连读录音，请选完整的连读段一起重配。',

@@ -859,6 +859,12 @@ def propose(p,d,x):
         return dict(message=reply)
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
+    if d['mode']=='knowledge' and ('镜配音用' in text or text=='撤回本版配音安排') and not discussion_only(text.partition('，读法：')[0]):
+        import emotion_reference as er
+        fc.require(d.get('plan') and not stale_shots(d),'evidence')
+        fc.require(x.get('baseRevision',d['revision'])==d['revision'],'stale')
+        result=er.direction(d,x['text'].strip() if '，读法：' in text else text)
+        if result:return result
     if d['mode']=='knowledge' and text.splitlines()[:1]==['预览长稿']:
         return stage_manuscript(p,d,x)
     if d['mode']=='knowledge' and text.startswith('预览删去第') and not discussion_only(text):
@@ -1011,6 +1017,11 @@ def propose(p,d,x):
                 retake=(first,last)!=(0,len(plan))
             elif retake:
                 first,last=int(retake[1])-1,int(retake[2] or retake[1])
+            from emotion_reference import active_directions
+            notes=active_directions(d)
+            if notes:
+                fc.require(all(first<int(k)<=last for k in notes) and
+                           str(receipt.get('authorization','')).startswith('dqs-'),'voice mismatch')
             if retake:
                 fc.require(0<=first<last<=len(plan),'unknown shot')
                 fc.require(all('narrationImport' in row for row in plan),'trial base')
@@ -1044,10 +1055,10 @@ def propose(p,d,x):
                 import narration_import as ni
                 folder=ni._folder(p)
                 moods=[]
-                for row in patch:
+                for index,row in enumerate(patch,first+1):
                     binding=row['narrationImport']
                     moods.append(verify_synthesis(folder,binding['authorization'],binding['source'],
-                                                  row['label'],row['id']))
+                                                  row['label'],row['id'],cue=notes.get(str(index))))
                 from collections import Counter
                 summary='、'.join(f'{name} {count} 镜' for name,count in Counter(moods).items())
                 message+=f'参考情绪：{summary}。仅标记录音选择，实际语气待听辨。'

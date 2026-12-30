@@ -11,6 +11,44 @@ import studio
 
 
 class Reference(unittest.TestCase):
+    def test_directions_are_local_and_cut_specific(self):
+        doc = dict(id='p', revision='r', mode='knowledge', brief='依据',
+                   plan=[dict(id='s1', label='开头。'), dict(id='s2', label='收尾。')])
+        def say(text, rev='r'):
+            studio.director.propose(None,doc,dict(text=text,baseRevision=rev))
+        say('第1至2镜配音用温暖')
+        say('第2镜配音用温暖，读法：不要改语速，轻一点。')
+        notes = ref.active_directions(json.loads(json.dumps(doc)))
+        self.assertIsNone(notes['1']['instruction'])
+        self.assertEqual(notes['2']['instruction'], '不要改语速，轻一点。')
+        for change in (dict(id='q'),dict(revision='v'),dict(brief='新依据'),
+                       dict(plan=[dict(id='s1',label='改写。'),doc['plan'][1]])):
+            self.assertFalse(ref.active_directions({**doc,**change}))
+        with self.assertRaises(ValueError):
+            say('撤回本版配音安排','old')
+        self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',revision=1,
+                                             speaker_id='demo_01',takes=[self.row])))
+        with patch.object(ref,'recorder_root',return_value=self.path.parent.parent):
+            def jobs(end=2):
+                return ref.reference_jobs(doc,'demo_01',1,end,'model','trial')
+            self.assertEqual(jobs()[1]['instruction'],notes['2']['instruction'])
+            with self.assertRaises(ValueError):
+                jobs(1)
+            self.row['revoked']=True
+            self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',revision=2,
+                                                 speaker_id='demo_01',takes=[self.row])))
+            with self.assertRaises(ValueError):
+                jobs()
+        say('撤回本版配音安排')
+        self.assertFalse(ref.active_directions(doc))
+
+    def test_reference_direction_exactness(self):
+        cue = dict(emotion='warm', instruction='放轻。')
+        ref.check_direction(cue,'warm',ref._hash('放轻。'))
+        for mood, note in [('neutral','放轻。'),('warm','放轻'),('warm','')]:
+            with self.assertRaises(ValueError):
+                ref.check_direction(cue,mood,ref._hash(note))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

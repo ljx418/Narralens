@@ -170,6 +170,12 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 #nl-dir .nl-voice-ref{padding:9px 12px;border-bottom:1px solid #ddd7ca}
 #nl-dir .nl-voice-ref p{overflow-wrap:anywhere;line-height:1.6;margin:8px 0}
 #nl-dir .nl-voice-ref button{margin:2px 5px 5px 0}
+#nl-dir .nl-reading-plan{margin:8px 0;padding:10px;background:#e9eee7;color:#223c32;border-left:3px solid #52715f}
+#nl-dir .nl-reading-plan input,#nl-dir .nl-reading-plan select{padding:6px;min-width:0;border:1px solid #a7b6aa;border-radius:4px;color:inherit;background:#fffdf8;font:inherit}
+#nl-dir .nl-reading-plan input[type=number]{width:60px}
+#nl-dir .nl-reading-plan input[type=text]{width:100%;box-sizing:border-box;margin-bottom:6px}
+#nl-dir .nl-reading-plan .nl-row{margin-top:10px}
+#nl-dir .nl-reading-plan p:last-child{max-height:9em;overflow:auto;white-space:pre-line}
 #nl-dir .nl-trials{padding-bottom:8px;border-bottom:1px solid var(--line,#ddd7ca)}
 #nl-dir .nl-direct-lines{margin-top:8px}
 #nl-dir .nl-direct-lines summary{list-style:revert}
@@ -338,7 +344,70 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     run('chat', { text: '预览本次试配', provider: 'local', baseRevision: cur.revision,
       refs: [], anchor: null, preview: true, requestId: makeReqId() });
   });
-  trialPanel.append(trialHint, previewTrial);
+  const voicePlan=el('details','nl-reading-plan');
+  const voiceTitle=el('summary','','安排情绪与读法');
+  const cueFrom=el('input'),cueTo=el('input');
+  for(const [box,name] of [[cueFrom,'起始镜号'],[cueTo,'结束镜号']]){
+    box.type='number';box.min='1';box.step='1';box.value='1';
+    box.setAttribute('aria-label',name);
+  }
+  const moods={neutral:'平静', warm:'温暖', curious:'好奇', bright:'轻快', serious:'郑重', reflective:'沉思'};
+  const cueMood=el('select');
+  cueMood.setAttribute('aria-label','配音参考情绪');
+  for(const [id,name] of Object.entries(moods))cueMood.append(new Option(name,id));
+  const cueNote=el('input');
+  cueNote.type='text';cueNote.maxLength=100;
+  cueNote.placeholder='读法选填，如「问完停一下，尾音放轻」';
+  cueNote.setAttribute('aria-label','配音读法');
+  const cueSample=el('p'),cueList=el('p');
+  const saveCue=mkBtn('记下安排','',()=>{
+    if(saveCue.disabled||isReplaying())return;
+    const a=cueFrom.valueAsNumber,b=cueTo.valueAsNumber;
+    const span=a===b?String(a):a+'至'+b;
+    const note=cueNote.value.trim();
+    cueChat('第'+span+'镜配音用'+moods[cueMood.value]+(note?'，读法：'+note:''));
+  });
+  const clearCue=mkBtn('撤回本版安排','',()=>{
+    if(!clearCue.disabled&&!isReplaying())cueChat('撤回本版配音安排');
+  });
+  function cueChat(text){
+    run('chat',{text,provider:'local',baseRevision:cur.revision,refs:[],anchor:null,preview:true,requestId:makeReqId()});
+  }
+  const cueRange=el('div','nl-row');
+  cueRange.append('第',cueFrom,'至',cueTo,'镜',cueMood);
+  voicePlan.append(voiceTitle,cueRange,cueSample,cueNote,saveCue,clearCue,cueList);
+  trialPanel.append(voicePlan,trialHint,previewTrial);
+  cueFrom.oninput=()=>{cueTo.value=cueFrom.value;syncBusy()};
+  cueTo.oninput=()=>syncBusy();
+  function syncDirection(rows,locked){
+    const key=JSON.stringify([cur?.id,cur?.revision]);
+    if(key!==voicePlan.dataset.key){
+      voicePlan.dataset.key=key;
+      cueFrom.value=cueTo.value='1';cueNote.value='';cueMood.value='neutral';
+      voicePlan.open=false;
+    }
+    cueFrom.max=cueTo.max=String(rows.length);
+    const first=cueFrom.valueAsNumber,last=cueTo.valueAsNumber;
+    const valid=Number.isInteger(first)&&Number.isInteger(last)&&first>0&&first<=last&&last<=rows.length;
+    const excerpt=valid?rows[first-1].label+(last>first?' … '+rows[last-1].label:''):'请选择连续镜头';
+    if(cueSample.textContent!==excerpt)cueSample.textContent=excerpt;
+    const cues=Object.entries(cur?.voiceDirections||{});
+    const title=cues.length?'已安排 '+cues.length+' 镜 · 查看或调整':'安排情绪与读法';
+    if(voiceTitle.textContent!==title)voiceTitle.textContent=title;
+    const entries=[];
+    for(const [k,v] of cues){
+      const label=moods[v.emotion]+(v.instruction?' · '+v.instruction:'');
+      const prev=entries.at(-1);
+      if(prev&&prev.end+1===Number(k)&&prev.label===label)prev.end=Number(k);
+      else entries.push({start:Number(k),end:Number(k),label});
+    }
+    const summary=entries.map(e=>'第'+e.start+(e.end===e.start?'':'–'+e.end)+'镜 '+e.label).join('\n')||
+      '仅对当前版本有效。可重复使用同一情绪，保存不会启动合成。';
+    if(cueList.textContent!==summary)cueList.textContent=summary;
+    for(const control of [cueFrom,cueTo,cueNote,cueMood])control.disabled=locked;
+    saveCue.disabled=locked||!valid;
+    clearCue.hidden=!cues.length;clearCue.disabled=locked;
+  }
   refsPanel.insertBefore(trialPanel,refInfo);
   const takePanel=el('details','nl-direct-lines');
   takePanel.appendChild(el('summary','','直接使用逐句原录'));
@@ -354,6 +423,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   takePanel.append(el('p','','短段试配 · 每句选择一条不同的首选原录。须逐字一致并获准直接采用。预览会保存到本作品，撤回后停用，副本保留。'),choices,directTake);
   function syncTakes(locked){
     const rows=cur?.plan||[];
+    syncDirection(rows,locked);
     trialPanel.hidden = !rows.length;
     previewTrial.disabled = locked || trialPanel.hidden;
     const hint = rows.length && rows.every(row => row.narrationImport)
@@ -371,7 +441,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
         const select=el('select','');
         select.setAttribute('aria-label','第'+(i+1)+'句原录情绪');
         select.append(new Option('选择原录情绪',''));
-        for(const [id,name] of Object.entries({neutral:'平静',warm:'温暖',curious:'好奇',bright:'轻快',serious:'郑重',reflective:'沉思'}))
+        for(const [id,name] of Object.entries(moods))
           select.append(new Option(name,id));
         select.onchange=()=>syncBusy();
         label.appendChild(select);
@@ -1793,7 +1863,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if (isReplaying()) return;
     const text = raw.trim();
     const payload = { text: text.replace(/^@+/, '').trim() || '播放', refs, anchor, preview: true, requestId: makeReqId() };
-    if (/^预览第.*重配/.test(payload.text) || ['预览本次试配','预览已授权试配'].includes(payload.text)) payload.baseRevision = cur.revision;
+    if (/镜配音用|撤回本版配音安排/.test(payload.text) || /^预览第.*重配/.test(payload.text) || ['预览本次试配','预览已授权试配'].includes(payload.text)) payload.baseRevision = cur.revision;
     setPicker(false);
     run('chat', payload, () => {
       if (ta.value === raw) { ta.value = ''; draft.text = ''; }

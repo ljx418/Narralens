@@ -233,7 +233,7 @@ def stage_synthesis(root, plan, outputs, *, grant):
     return receipt
 
 
-def verify_synthesis(folder, authorization, source, text, shot_id):
+def verify_synthesis(folder, authorization, source, text, shot_id, *, cue=None):
     """Recheck the live grant even on cache hits, undo, reopen and replay."""
     try:
         name = source['file']
@@ -243,9 +243,104 @@ def verify_synthesis(folder, authorization, source, text, shot_id):
         require(_derived_name(record) == name and record['authorization'] == authorization
                 and all(record[k] == source[k] for k in ('sha256', 'start', 'end')), 'proof')
         _check_reference(record['capture'], shot_id, text)
-        return EMOTIONS[record['capture']['reference']['emotion']]
+        mood=record['capture']['reference']['emotion']
     except (OSError, KeyError, ValueError, TypeError, OverflowError, RecursionError):
         raise ValueError('trial expired') from None
+
+    check_direction(cue,mood,record['capture']['instruction'])
+    return EMOTIONS[mood]
+
+
+def _cue_key(doc):
+    return _hash([doc['id'],doc['revision'],doc.get('brief',''),
+                  [(r['id'],r['label']) for r in doc['plan']]])
+
+
+def direction(doc, text):
+    """Local notes for this cut only. Never imply that a model has run."""
+    scope,sep,reading=text.partition('，读法：')
+    match=re.fullmatch(r'第([1-9][0-9]{0,2})(?:至([1-9][0-9]{0,2}))?镜配音用(.{2})',scope)
+    if not match and text!='撤回本版配音安排':return None
+    notes={}
+    if match:
+        first,last=int(match[1]),int(match[2] or match[1])
+        mood=next((k for k,v in EMOTIONS.items() if v==match[3]),None)
+        require(mood and first<=last<=len(doc['plan']) and
+                (not sep or (0<len(reading.strip())<=100 and '<|' not in reading and
+                             '\n' not in reading and '，读法：' not in reading)), 'voice cue')
+        notes={str(i):dict(emotion=mood,instruction=reading.strip() or None)
+               for i in range(first,last+1)}
+    key=_cue_key(doc)
+    previous=active_directions(doc)
+    if notes:notes={**previous,**notes}
+    require(previous!=notes,'unchanged')
+    reply=(f'本版已安排 {len(notes)} 镜。仅供本机制作，声音未改变。' if notes
+           else '已撤回本版配音安排。已采用的声音未改变。')
+    # Store the delta, not an entire long manuscript on every turn.
+    delta={i:v for i,v in notes.items() if previous.get(i)!=v}
+    doc.setdefault('dialog',[]).append(dict(user=text,answer=reply,refs=[],engine='local-command',
+        voiceCue=dict(key=key,clear=not notes,changes=delta)))
+    return dict(message=reply)
+
+
+def active_directions(doc):
+    if not doc.get('plan') or not doc.get('revision') or not doc.get('id'):return {}
+    if not any(turn.get('voiceCue') for turn in doc.get('dialog',[])):return {}
+    key=_cue_key(doc)
+    notes={}
+    for turn in doc.get('dialog',[]):
+        cue=turn.get('voiceCue')
+        if not cue or turn.get('engine')!='local-command' or cue.get('key')!=key:continue
+        if cue['clear']:notes.clear()
+        else:notes.update(cue['changes'])
+    return notes
+
+
+def reference_jobs(doc, speaker, first, last, model, run):
+    """Trusted producer gets render_preview kwargs locally, never via browser or chat."""
+    from studio_director import stale_shots
+    require(doc.get('mode')=='knowledge' and not doc.get('pending') and not stale_shots(doc)
+            and 1<=first<=last<=len(doc['plan']),'stale')
+    notes=active_directions(doc)
+    require(notes and all(first<=int(k)<=last for k in notes),'voice mismatch')
+    identifier(run)
+    path=recorder_root()/identifier(speaker)/'handoff.json'
+    proofs={}
+    jobs=[]
+    for i in range(first,last+1):
+        cue=notes.get(str(i))
+        require(cue,'voice cue')
+        mood=cue['emotion']
+        if mood not in proofs:proofs[mood]=_resolve(path,mood,'reference')[0]
+        proof=proofs[mood]
+        row=doc['plan'][i-1]
+        require(0<len(row['label'].strip())<=100 and '<|' not in row['label'],'script')
+        jobs.append(dict(take_id=proof['take'],revision=proof['revision'],text=row['label'],
+                         instruction=cue['instruction'],shot_id=identifier(row['id']),
+                         model_id=identifier(model),run_id=identifier(f'{run}-{i}')))
+    require(len({j['shot_id'] for j in jobs})==len(jobs) and
+            {p['manifest'] for p in proofs.values()}=={hashlib.sha256(_read(_regular(path,'manifest'))).hexdigest()},
+            'reference changed')
+    return jobs
+
+
+def prepare_jobs(project_id, revision, speaker, first, last, model, run):
+    """Local producer entry. Read just in time, keep scripts out of logs and argv."""
+    import studio
+    root = plain(studio.project(project_id))
+    require(root.name == '.narralens', 'project')
+    with plain(root/'write.lock').open('a') as lock:
+        studio._lock(lock)
+        doc = studio.fc.read(plain(root/'project.json'))
+        require(doc.get('id') == project_id and revision and doc.get('revision') == revision, 'stale')
+        jobs = reference_jobs(doc, speaker, first, last, model, run)
+        require(studio.project(project_id) == root, 'stale')
+        return jobs
+
+
+def check_direction(cue,mood,instruction):
+    if cue:
+        require(mood==cue['emotion'] and instruction==_hash(cue['instruction'] or ''),'voice mismatch')
 
 
 def deliver(project_id, revision, batch, names):
@@ -279,6 +374,11 @@ def deliver(project_id, revision, batch, names):
         start = ids.index(records[0].get('shot_id'))
         end = start + len(names)
         require(end <= len(plan) and ids[start:end] == [r.get('shot_id') for r in records], 'order')
+        notes=active_directions(doc)
+        require(all(start<int(k)<=end for k in notes), 'voice mismatch')
+        require(len({identifier(r.get('speaker_id')) for r in records}) == 1, 'speaker')
+        for i,record in enumerate(records,start+1):
+            check_direction(notes.get(str(i)),record.get('emotion'),record.get('instruction_sha256'))
         if len(names) < len(plan):
             import narration_local
             require(all('narrationImport' in row for row in plan),'trial base')
