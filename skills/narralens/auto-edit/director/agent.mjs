@@ -58,8 +58,21 @@ export function requestedContext(raw){
   return Number.isSafeInteger(n)&&n>0?Math.max(512,n):4096
 }
 
-export function modelPlacement(cuda,contextSize){
-  return cuda?{gpuLayers:{fitContext:{contextSize}}}:{}
+export function modelPlacement(cuda,contextSize,path=''){
+  if(!cuda)return {}
+  const placement={gpuLayers:{fitContext:{contextSize}}}
+  // On WSL, stream weights from mounted Windows volumes instead of
+  // faulting a large mapped file while other projects compete for RAM.
+  if(process.platform==='linux' && /^\/mnt\/[a-z]\//i.test(path))placement.useMmap=false
+  return placement
+}
+
+export function startupWait(env){
+  // When admission changes during import, reuse this idle process for a
+  // bounded wait. Outside the studio, retain immediate refusal by default.
+  const raw=env.NARRALENS_WAIT_VRAM_MS ?? (env.NARRALENS_STAGE_EVENTS==='1'?90000:0)
+  const ms=Number(raw)
+  return Number.isFinite(ms)?Math.max(0,ms):0
 }
 
 async function main(){
@@ -75,7 +88,7 @@ async function main(){
   const slow=setInterval(()=>console.error(phaseLine(phase,Date.now()-phaseStart,{slow:true})),SLOW_PHASE_MS)
   if(typeof slow.unref==='function')slow.unref()
   // Opt-in patience: wait for a genuinely free window instead of losing a short one to start-up.
-  const waitMs=Math.max(0,Number(process.env.NARRALENS_WAIT_VRAM_MS)||0)
+  const waitMs=startupWait(process.env)
   if(wantsGpu&&waitMs>0){
     setPhase('wait')
     const waited=await waitForVram({modelBytes,gpu:true,waitMs,
@@ -90,7 +103,7 @@ async function main(){
   const llama=await getLlama({build:'never',gpu:wantsGpu?'cuda':false,logLevel:process.env.NARRALENS_LOG_LEVEL||'error'})
   const onLoadProgress=process.env.NARRALENS_STAGE_EVENTS==='1'?loadReporter(line=>console.error(line)):undefined
   const requested=requestedContext(process.env.NARRALENS_CONTEXT)
-  const engine=await llama.loadModel({modelPath:path,onLoadProgress,...modelPlacement(wantsGpu,requested)})
+  const engine=await llama.loadModel({modelPath:path,onLoadProgress,...modelPlacement(wantsGpu,requested,path)})
   // Real load time, kept apart from any request timing.
   const loadMs=Date.now()-bootedAt
   // Report what the loaded file really declares. A missing licence stays null, never a guess.

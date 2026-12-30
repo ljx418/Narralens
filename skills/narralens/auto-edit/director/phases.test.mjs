@@ -81,4 +81,12 @@ assert.match(evidence,/timeoutDiagnosis/)
 assert.match(evidence,/lastPhase/)
 assert.match(evidence,/NARRALENS_27B_SHOW_ANSWER/)
 
+
+assert.deepEqual(agent.modelPlacement(false,2048,'/mnt/c/model.gguf'),{})
+assert.equal(agent.modelPlacement(true,4096,'/models/a.gguf').useMmap,undefined)
+if(process.platform==='linux')assert.equal(agent.modelPlacement(true,4096,'/mnt/D/models/a.gguf').useMmap,false)
+assert.equal(agent.startupWait({}),0)
+assert.equal(agent.startupWait({NARRALENS_STAGE_EVENTS:'1'}),90000)
+assert.equal(agent.startupWait({NARRALENS_STAGE_EVENTS:'1',NARRALENS_WAIT_VRAM_MS:'0'}),0)
+assert.equal(agent.startupWait({NARRALENS_WAIT_VRAM_MS:'Infinity'}),0)
 console.log('phases.test.mjs: all checks passed')
