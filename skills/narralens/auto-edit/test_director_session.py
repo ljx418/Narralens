@@ -75,6 +75,21 @@ class Session(unittest.TestCase):
             self.assertEqual(dr.status(self.p)['message'],'等候')
         self.assertEqual(dr.status(self.p)['state'],'interrupted')
 
+    def test_shot_progress_only_for_active_encode(self):
+        receipt=self.p/'render-status.json'
+        report=self.p/'shot-progress.json'
+        dr.fc.write(receipt,dict(state='running',phase='encoding',message='准备中'))
+        with patch.object(dr,'RUNNING',{self.p}),patch.object(dr,'_SHOT_PROGRESS',{self.p:(self.p,192)}):
+            for bad in (None,True,-1,193,'完成'):
+                dr.fc.write(report,dict(prepared=bad))
+                self.assertEqual(dr.status(self.p)['message'],'准备中')
+            dr.fc.write(report,dict(prepared=76))
+            self.assertIn('76/192',dr.status(self.p)['message'])
+            dr.fc.write(report,dict(prepared=192))
+            self.assertIn('正在合成',dr.status(self.p)['message'])
+            dr.fc.write(receipt,dict(state='failed',message='失败'))
+            self.assertEqual(dr.status(self.p)['message'],'失败')
+
     def test_multi(self):
         for mode in ['food','walk','travel','life']:
             self.d['mode']=mode

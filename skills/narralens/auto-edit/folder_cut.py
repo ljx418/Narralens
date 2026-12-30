@@ -365,6 +365,7 @@ def run(w,edit,d,*,cache_only=False,previous=None):
     if any('sceneCopy' in s for s in edit['shots']):
         from illustrated_chapter import prepare
         animated=prepare(d,edit,cache_only=cache_only)
+    report_at=0
     for i,s in enumerate(edit['shots']):
         ref=s['ref'];row=rows[ref];first=s['offset'];n=s['frames']
         key=hashlib.sha256(json.dumps([ref,row['stamp'],row['sample'],first,n,s['mute'],PROXY_VERSION]).encode()).hexdigest()
@@ -403,6 +404,12 @@ def run(w,edit,d,*,cache_only=False,previous=None):
             clips[-1].update(silentSource=True,poster=str(paths[ref]),source=str(movie),base=offset,
                              start=offset/30,end=(offset+n)/30,scene=s['scene'])
         total+=n
+        if time.monotonic()>=report_at or len(clips)==len(edit['shots']):
+            try:
+                write(d/'shot-progress.json',dict(prepared=len(clips)))
+            except OSError:
+                pass  # Display only. Never abort production on a missed update.
+            report_at=time.monotonic()+1
     write(d/'manifest.json',dict(clips=clips))
     payload=dict(shots=[dict(id=f'S{i}',duration=c['frames']/30) for i,c in enumerate(clips)],target_duration=total/30)
     write(d/'pacing.json',json.loads(sp.check_output([sys.executable,'-B',HERE/'om-pacing.py'],input=json.dumps(payload).encode())))

@@ -22,6 +22,7 @@ _spec.loader.exec_module(review_pressure)
 CANCELLING=set()
 RUNNING=set()
 EXPORTING=set()
+_SHOT_PROGRESS={}
 _ART_PROGRESS={}  # Ephemeral paths of the currently supervised process only.
 
 
@@ -48,6 +49,22 @@ def art_message(stages):
 
 
 
+def shot_message(p):
+    active=_SHOT_PROGRESS.get(p)
+    if not active:return ''
+    target,total=active
+    report=target/'shot-progress.json'
+    try:
+        if report.is_symlink() or not report.is_file() or report.stat().st_size>100:return ''
+        row=fc.read(report)
+        done=row.get('prepared') if isinstance(row,dict) else None
+    except (OSError,ValueError):
+        return ''
+    if type(done) is not int or not 0<done<=total:return ''
+    if done==total:return f'{total} 个镜头已备好，正在合成与核验。'
+    return f'已备好 {done}/{total} 个镜头，随后合成与核验。'
+
+
 def status(p):
     receipt=p/'render-status.json'
     if not receipt.exists():return dict(state='idle',message='')
@@ -59,7 +76,7 @@ def status(p):
             except BlockingIOError:return task
             return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
     if task.get('phase')=='encoding' and task['state']=='running':
-        try:message=art_message(_ART_PROGRESS.get(p,()))
+        try:message=shot_message(p) or art_message(_ART_PROGRESS.get(p,()))
         except OSError:message=''
         if message:task['message']=message
     return task
@@ -1488,9 +1505,11 @@ def export(p,d,x):
             ACTIVE[key]=proc
             if key in CANCELLING:cancel(key)
             try:
+                _SHOT_PROGRESS[p]=(target,len(shots))
                 if native:_ART_PROGRESS[p]=art_progress(target,shots)
                 code=proc.wait()
             finally:
+                _SHOT_PROGRESS.pop(p,None)
                 _ART_PROGRESS.pop(p,None)
                 ACTIVE.pop(key,None)
             if code==0:break
