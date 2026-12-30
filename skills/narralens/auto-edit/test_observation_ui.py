@@ -157,6 +157,35 @@ def make_state():
 
 
 class ObservationUiTest(unittest.TestCase):
+    def test_many_versions_scroll_inside_player_column(self):
+        state = make_state()
+        state["last"] = "k_idea"
+        state["projects"][1]["films"] = [
+            {"title": f"知识长片镜头修订第{i}版", "url": f"film/test-{i}"} for i in range(1, 10)
+        ]
+        def route(r):
+            name = r.request.url.rsplit("/", 1)[-1]
+            if name == "studio.html":
+                return r.fulfill(content_type="text/html; charset=utf-8", body=STUDIO_HTML)
+            if name == "director-ui.js":
+                return r.fulfill(content_type="application/javascript", body=DIR_JS)
+            r.fulfill(json=state)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=["--mute-audio"])
+            page = browser.new_page()
+            page.route("http://127.0.0.1:18996/**", route)
+            page.goto("http://127.0.0.1:18996/studio.html")
+            page.click("#continueCard")
+            page.click("#tabWatch")
+            strip = page.locator("#filmStrip")
+            for width in (1440, 900, 390):
+                page.set_viewport_size({"width": width, "height": 850})
+                self.assertTrue(strip.evaluate("s => s.clientWidth > 0 && s.scrollWidth > s.clientWidth"), width)
+                strip.locator("button").last.scroll_into_view_if_needed()
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+                self.assertLessEqual(page.locator("#player").evaluate("v => v.getBoundingClientRect().right"), width)
+            browser.close()
+
     def test_brief_save_refreshes_export_without_overwriting_later_drafts(self):
         from playwright.sync_api import expect
         state=make_state()
