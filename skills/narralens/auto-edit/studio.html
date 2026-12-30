@@ -176,13 +176,20 @@ body[data-film-kind="research"] #briefText{border-left:3px solid var(--green); b
 .brief-stale small{color:#7c433a}
 .scene-preview{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .scene-preview input{flex:1;min-width:80px;accent-color:var(--green)}
-.scene-frame{width:100%;overflow:hidden;aspect-ratio:16/9;container-type:inline-size;background:#101613}
+.scene-frame{scroll-margin-top:136px;width:100%;overflow:hidden;aspect-ratio:16/9;container-type:inline-size;background:#101613}
 .scene-root{width:1920px;height:1080px;transform-origin:top left}
 #scriptReader{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .script-choices,.script-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .script-choices{margin-bottom:16px}
 .script-choices select{font:600 17px var(--serif);background:none;border:0;color:var(--green);padding:6px 0}
-.script-line{padding:7px 0;border-top:1px solid var(--line)}
+.script-line{padding:7px 0 7px 8px;border-top:1px solid var(--line)}
+.script-line[aria-current="time"]{background:var(--paper-2);box-shadow:inset 3px 0 var(--ochre)}
+@media(max-width:680px){
+  .script-line{gap:6px 10px;padding:12px 0 12px 10px}
+  #scriptReader .script-line span{order:-1;flex:0 0 100%}
+  .scene-preview output{font-size:13px;font-variant-numeric:tabular-nums}
+  .scene-preview small{flex-basis:100%}
+}
 .script-line span{font:17px/1.7 var(--serif);flex:1;min-width:120px;overflow-wrap:anywhere}
 #scriptReader small{font-variant-numeric:tabular-nums;color:var(--sage)}
 .brief-layout{display:grid; grid-template-columns:minmax(0, 1fr); gap:24px; align-items:start}
@@ -1917,7 +1924,22 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         seek.setAttribute('aria-label','本章动效位置');
         const counter=el('output','');
         const play=el('button','ghost ghost-sm','播放');
-        const draw=()=>{scene.seek(+seek.value/30);counter.textContent=(+seek.value/30).toFixed(1)+' 秒'};
+        const starts=[];
+        let offset=0, active=-1;
+        for(const duration of times){starts.push(offset);offset+=Math.round(duration*30)}
+        const lines=Array.from(parent.querySelectorAll('.script-line'));
+        const draw=()=>{
+          const frameIndex=Number(seek.value);
+          // Sample just inside the selected frame, including chapters with inclusive end times.
+          scene.seek((frameIndex+0.0001)/30);
+          const index=starts.reduce((last,n,i)=>frameIndex>=n?i:last,0);
+          if(active!==index){
+            lines[active]?.removeAttribute('aria-current');
+            lines[index]?.setAttribute('aria-current','time');
+            active=index;
+          }
+          counter.textContent='第'+group[index].number+'镜 · '+(frameIndex/30).toFixed(1)+' 秒';
+        };
         let raf=0;
         function stop(){cancelAnimationFrame(raf);raf=0;play.textContent='播放'}
         play.onclick=()=>{
@@ -1934,6 +1956,13 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           raf=requestAnimationFrame(tick);
         };
         seek.oninput=()=>{stop();draw()};
+        lines.forEach((line,i)=>{
+          const jump=el('button','ghost ghost-sm','看动效');
+          jump.type='button';
+          jump.setAttribute('aria-label','预览第'+group[i].number+'镜动效');
+          jump.onclick=()=>{stop();seek.value=starts[i];draw();frame.scrollIntoView({block:'center'})};
+          line.appendChild(jump);
+        });
         view.replaceChildren(frame,play,seek,counter,el('small','','本章无声预览'));
         const fit=()=>{art.style.transform='scale('+frame.clientWidth/1920+')'};
         const observer=new ResizeObserver(()=>{
@@ -1956,7 +1985,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     if (reader.hidden) { reader.removeAttribute('data-version'); clear(reader); return; }
     const playback = proj.shotPlayback?.revision===proj.revision &&
       proj.shotPlayback?.starts?.length===rows.length && !asArray(proj.staleShots).length ? proj.shotPlayback : null;
-    const key = JSON.stringify([proj.id, proj.revision, proj.staleShots, playback, rows.map(s=>[s.label,s.chapter,s.references,s.end])]);
+    const key = JSON.stringify([proj.id, proj.revision, proj.staleShots, playback, rows.map(s=>[s.label,s.chapter,s.references,s.start,s.end,s.scene,s.sceneVersion])]);
     if(reader.dataset.version === key)return;
     const same = reader.dataset.project === proj.id;
     const wanted = same ? reader.querySelector('select')?.value : null;

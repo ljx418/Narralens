@@ -157,6 +157,40 @@ def make_state():
 
 
 class ObservationUiTest(unittest.TestCase):
+    def test_motion_jump_matches_script_across_cut(self):
+        state = make_state()
+        state["last"] = "k_idea"
+        state["projects"][1]["plan"] = [
+            dict(label=line, chapter=1, scene="commute", sceneVersion="a"*64,
+                 start=0, end=3, id=f"idea{i}", mute=True)
+            for i, line in enumerate(["他接过去了", "到站台赶上了车", "坐到窗边"])
+        ]
+        def route(r):
+            name = r.request.url.rsplit("/", 1)[-1]
+            if name == "studio.html":
+                return r.fulfill(content_type="text/html; charset=utf-8", body=STUDIO_HTML)
+            if name == "director-ui.js":
+                return r.fulfill(content_type="application/javascript", body=DIR_JS)
+            if name.startswith("commute-"):
+                return r.fulfill(content_type="application/javascript", body=(BASE / "commute-scene.js").read_text("utf-8"))
+            r.fulfill(json=state)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=["--mute-audio"])
+            page = browser.new_page()
+            page.route("http://127.0.0.1:18996/**", route)
+            page.goto("http://127.0.0.1:18996/studio.html")
+            page.click("#continueCard")
+            page.click("#tabBrief")
+            page.get_by_text("预览本章动效", exact=True).click()
+            for width, shot, beat in [(1440, 3, "ride"), (390, 2, "platform"), (390, 1, "handoff")]:
+                page.set_viewport_size({"width": width, "height": 844})
+                page.get_by_label(f"预览第{shot}镜动效").click()
+                self.assertEqual(page.locator("[data-beat]").get_attribute("data-beat"), beat)
+                self.assertEqual(page.locator('.script-line[aria-current="time"] span').first.inner_text(),
+                                 state["projects"][1]["plan"][shot-1]["label"])
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width+1)
+            browser.close()
+
     def test_many_versions_scroll_inside_player_column(self):
         state = make_state()
         state["last"] = "k_idea"
