@@ -584,6 +584,12 @@ class DoorSceneTests(unittest.TestCase):
         s64_h1 = props_info(8.8 + 3.55)
         s64_h2 = props_info(8.8 + 3.95)
         self.assertEqual(s64_h1["html"], s64_h2["html"], "L64 tail reading hold must stay still")
+        # The note remains pinned while the viewer moves to the next day.
+        def left_page(t):
+            _seek_html(page,t)
+            return page.locator('#stage [data-layer="props"] text').filter(
+                has_text="临时加进来").evaluate("node => [node.parentNode.outerHTML, node.parentNode.nextElementSibling.outerHTML]")
+        self.assertEqual(left_page(12.72),left_page(13.6))
         # Reversible scrubbing check
         self.assertEqual(props_info(4.8 + 2.2)["html"], s63_mid["html"])
         self.assertEqual(props_info(8.8 + 3.55)["html"], s64_h1["html"])

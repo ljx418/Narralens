@@ -311,7 +311,29 @@
         return;
       }
 
-      // L64 (extra && !second): Keep all 3 Day-1 plan items -> extra task slips in -> exact pen-tip red circle -> cross-spine rest
+      var note=extraNote(u),startPt=note.start,endPt=note.end;
+      var approachT=ease((u-0.30)/0.10),crossT=ease((u-0.74)/0.12);
+      var cpx,cpy,crot;
+      if(u<0.40){
+        cpx=-162+(startPt[0]-(-162))*approachT;
+        cpy=198+(startPt[1]-198)*approachT-24*Math.sin(Math.PI*approachT);
+        crot=26+12*approachT;
+      } else if(u<0.74){
+        var curPt=note.tip;
+        cpx=curPt[0];
+        cpy=curPt[1];
+        crot=38;
+      } else {
+        // Cross spiral spine to wide-open blank lower-right margin of Day 2 page (clear of all text!)
+        cpx=endPt[0]+(440-endPt[0])*crossT;
+        cpy=endPt[1]+(145-endPt[1])*crossT-76*Math.sin(Math.PI*crossT);
+        crot=38-12*crossT;
+      }
+      drawRedPencil(cpx,cpy,crot);
+      return;
+    }
+    // Keep the left page unchanged when attention moves to the right.
+    function extraNote(u){
       pen(-637,-42,'原计划',53);
       var planWidths=[236,192,148];
       for(var pn=0;pn<3;pn++){
@@ -338,9 +360,7 @@
         var ry=lry*(1+0.035*Math.cos(3*th));
         return [lcx+rx*Math.cos(th), lcy+ry*Math.sin(th)];
       };
-      var approachT=ease(clamp((u-0.30)/0.10,0,1));
       var circT=ease(clamp((u-0.40)/0.34,0,1));
-      var crossT=ease(clamp((u-0.74)/0.12,0,1));
       var startPt=loopPt(th0);
       var endPt=loopPt(th0+span);
 
@@ -354,33 +374,12 @@
         path(book,dStr,'none',{stroke:c.lace,'stroke-width':9,'stroke-linecap':'round','stroke-linejoin':'round'});
       }
 
-      var cpx,cpy,crot;
-      if(u<0.40){
-        cpx=-162+(startPt[0]-(-162))*approachT;
-        cpy=198+(startPt[1]-198)*approachT-24*Math.sin(Math.PI*approachT);
-        crot=26+12*approachT;
-      } else if(u<0.74){
-        var curPt=loopPt(th0+span*circT);
-        cpx=curPt[0];
-        cpy=curPt[1];
-        crot=38;
-      } else {
-        // Cross spiral spine to wide-open blank lower-right margin of Day 2 page (clear of all text!)
-        cpx=endPt[0]+(440-endPt[0])*crossT;
-        cpy=endPt[1]+(145-endPt[1])*crossT-76*Math.sin(Math.PI*crossT);
-        crot=38-12*crossT;
-      }
-      drawRedPencil(cpx,cpy,crot);
-      return;
+      return {start:startPt,end:endPt,tip:loopPt(th0+span*circT)};
     }
-    // L65 / L66 (second === true): preserved pixel-identical
     pen(-645,-213,'第一天',68);
+    stroke(book,-645,-190,-429,-190,c.cloth,7);
     pen(83,-213,'第二天',68,c.ink);
-    pen(-637,-42,'原计划',53);
-    for(var n=0;n<3;n++)rect(book,-426,-73+36*n,260-n*46,10,c.cloth);
-    pen(-637,159,'临时加进来',56,c.laceDeep);
-    path(book,'M-289 155C-212 61 -659 21 -671 132S-345 239 -278 135','none',
-      {stroke:c.lace,'stroke-width':9,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':0});
+    extraNote(1);
     pen(85,-39,'约好交到哪一步',53);
     var revisit=/今天累吗/.test(line);
     var mark=revisit?1:ease(u*2.4);
