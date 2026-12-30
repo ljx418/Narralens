@@ -13,19 +13,23 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
   const path=(g,d,fill)=>node(g,'path',{d,fill});
   const circle=(g,cx,cy,r,fill)=>node(g,'circle',{cx,cy,r,fill});
   const group=g=>node(g,'g',{});
+  // Only literal, ongoing weather cues carry through a continuous scene.
+  const wet=lines.some(line=>/等雨小|雨什么时候才停|雨还在下|雨越下越大|窗外下着雨/.test(line))
+    && !lines.some(line=>/雨停了|雨过天晴|没下雨|雨已经停/.test(line));
+  const drops=[];
   const grad=node(svg,'linearGradient',{id:'evening',x2:0,y2:1});
-  for(const [offset,color] of [[0,'#647985'],[.52,'#e89769'],[.86,gold]])node(grad,'stop',{offset,'stop-color':color});
+  for(const [offset,color] of wet ? [[0,'#122439'],[.54,'#355470'],[.86,'#789299']] : [[0,'#647985'],[.52,'#e89769'],[.86,gold]])node(grad,'stop',{offset,'stop-color':color});
   rect(svg,0,0,1920,1080,'url(#evening)');
-  circle(svg,1410,354,156,'#ffe5a1');
+  if(!wet) circle(svg,1410,354,156,'#ffe5a1');
   const city=group(svg);
   for(let i=0;i<24;i++){
     const x=i*94, h=88+(i*83)%237;
-    rect(city,x,660-h,92, h, i%3===0?'#896768':'#a87465');
+    rect(city,x,660-h,92, h, wet?(i%3===0?'#21374a':'#354257'):i%3===0?'#896768':'#a87465');
     for(let j=0;j<4;j++)rect(city,x+13+j*17,674-h,9,18,j===i%4?gold:'#735965');
     rect(city,x+40,608-h,2,53,'#825c5a');
   }
   const birds=group(svg);
-  for(let i=0;i<5;i++)path(birds,'M0 6 Q8 -3 16 4 Q23 -4 33 3 Q23 1 16 10 Q8 2 0 6',ink)
+  if(!wet)for(let i=0;i<5;i++)path(birds,'M0 6 Q8 -3 16 4 Q23 -4 33 3 Q23 1 16 10 Q8 2 0 6',ink)
     .setAttribute('transform','translate('+(i*51)+' '+(i%3*15)+')');
   rect(svg,0,608,1920,250,sea);
   const train=group(svg);
@@ -42,6 +46,17 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
   }
   for(const y of [623,643,683])rect(svg,0,y,1920,10,ink);
   for(let i=0;i<7;i++)path(svg,'M0 0 H25 L125 100 H101Z',ink).setAttribute('transform','translate('+i*309+' 640)');
+  if(wet){
+    const rain=group(svg);
+    rain.setAttribute('data-weather','rain');
+    for(let i=0;i<112;i++){
+      const x=250+(i*733)%1640;
+      const near=i%4===0;
+      const drop=node(rain,'path',{d:near?'M0 0 l-12 52':'M0 0 l-6 24',
+        stroke:near?'#c5e7ff':'#a5c9e1','stroke-width':near?4:2,opacity:near ? .55 : .42});
+      drops.push({drop,x,phase:i*193,speed:near?680:420});
+    }
+  }
   rect(svg,0,0,246,885,dark);rect(svg,1842,0,78,860,ink);
   rect(svg,240,0,20,840,ink);rect(svg,1012,0,24,840,ink);
   rect(svg,0,0,1920,47,ink);
@@ -93,6 +108,10 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
     const work=/稿|写|键盘|帮|顺手|任务|工作/.test(line);
     const move=(g,x,y)=>g.setAttribute('transform','translate('+x+' '+y+')');
     svg.replaceChildren(...svg.children);
+    for(const {drop,x,phase,speed} of drops){
+      const y=(phase+t*speed)%920-60;
+      move(drop,x-y*.22,y);
+    }
     move(birds,1230-t*12,174+12*Math.sin(t));
     move(train,go?1890-3570*(.25*e+.75*p):-1720,0);
     move(figure,work?-45+45*e:-115,work?0:11*Math.sin(p*3));

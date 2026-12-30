@@ -22,4 +22,12 @@ class Commuter(unittest.TestCase):
             self.assertIn('<script>', page.locator('svg').first.text_content())
             self.assertEqual(page.locator('svg script').count(), 0)
             self.assertEqual(start, frame(0))
+            self.assertEqual(page.locator('[data-weather]').count(),0)
+            page.evaluate("""document.querySelector('div').replaceChildren();
+                window.scene=mountCommuteScene(document.querySelector('div'),
+                ['赶不上车。','等雨小一点。'],[4,4]);true""")
+            rain=frame(4.3)
+            self.assertEqual(page.locator('[data-weather=rain]').count(),1)
+            self.assertNotEqual(rain,frame(5.2))
+            self.assertEqual(rain,frame(4.3))
             browser.close()
