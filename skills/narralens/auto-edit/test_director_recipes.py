@@ -24,6 +24,10 @@ def state(**changes):
 
 
 class Contract(unittest.TestCase):
+    def test_status_labels(self):
+        for key,label in [('disabled','已禁用'),('active','已启用'),('pending','待确认'),('unknown','待核实')]:
+            self.assertIn(label,dr._describe(decision(1,status=key)))
+
     def test_unmatched_is_none(self):
         for text in ('', '   ', '今天天气不错', '把片头再剪短一点', None, 12):
             self.assertIsNone(dr.apply_command(state(), text))

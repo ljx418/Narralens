@@ -190,9 +190,11 @@ def _record_from_decision(decision, cid):
 
 
 def _describe(record):
+    status={'pending':'待确认','active':'已启用','disabled':'已禁用','unavailable':'工具不可用'}.get(
+        str(record.get('status')),'待核实')
     return '%s · 来源 %s · 版本 %s · 用途 %s · 状态 %s' % (
         record.get('id'), record.get('source'), record.get('version'),
-        record.get('purpose'), record.get('status'))
+        record.get('purpose'), status)
 
 
 def _lines(record, prefix):
