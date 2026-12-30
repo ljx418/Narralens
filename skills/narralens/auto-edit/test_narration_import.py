@@ -326,6 +326,30 @@ class Import(unittest.TestCase):
             self.bind()
         self.assertEqual(ni.verify(self.root, rows[1]), self.expected('take-02.wav', 0.0, 2.5))
 
+    def test_replay_cannot_reissue_missing_grant(self):
+        rows = self.bind()
+        self.cache(rows[0]).unlink()
+        self.note(rows[1]).unlink()
+        with self.assertRaisesRegex(ValueError, 'missing authorization'):
+            self.bind()
+        self.assertFalse(self.note(rows[1]).exists())
+        self.assertFalse(self.cache(rows[0]).exists())
+
+    def test_interrupted_cache_write_is_recoverable(self):
+        from unittest.mock import patch
+        create = ni._create
+
+        def interrupt(path, data):
+            if path.suffix == '.pcm':
+                self.assertTrue(path.with_suffix('.json').is_file())
+                raise OSError('interrupted')
+            create(path, data)
+
+        with patch.object(ni, '_create', interrupt), self.assertRaises(OSError):
+            self.bind()
+        row = self.bind()[0]
+        self.assertEqual(ni.verify(self.root, row), self.expected('take-01.wav', 0.5, 3.5))
+
     def test_missing_or_broken_record(self):
         rows = self.bind()
         self.note(rows[0]).unlink()

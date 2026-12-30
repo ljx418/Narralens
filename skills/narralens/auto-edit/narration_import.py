@@ -155,19 +155,24 @@ def _create(path, data):
 
 def _store(folder, digest, raw, record, *, commit):
     cache = folder / (digest + '.pcm')
-    if cache.exists() or cache.is_symlink():
+    cached = cache.exists() or cache.is_symlink()
+    if cached:
         _regular(cache, 'cache')
         require(hashlib.sha256(_read(cache)).hexdigest() == digest, 'cache changed')
-    elif commit:
-        _create(cache, raw)
     note = folder / (digest + '.json')
     if note.exists() or note.is_symlink():
         _regular(note, 'authorization')
         old = _load(note)
         require(old.get('revoked') is False, 'revoked')
         require(old == record, 'authorization changed')
-    elif commit:
-        _create(note, json.dumps(record, ensure_ascii=False, allow_nan=False).encode())
+    else:
+        # An orphaned cache cannot prove a previous grant is still valid.
+        require(not cached, 'missing authorization')
+        if commit:
+            _create(note, json.dumps(record, ensure_ascii=False, allow_nan=False).encode())
+    # A crash here leaves a verified grant and a rebuildable cache, never the reverse.
+    if commit and not cached:
+        _create(cache, raw)
 
 
 def prepare_script_handoff(plan, editorial):
