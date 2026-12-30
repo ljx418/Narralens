@@ -142,8 +142,26 @@ def produce(p,d,x):
         EXPORTING.discard(key)
 
 
+_TURN_LOCK=threading.Lock()
+
+
+class _LocalTurn:
+    def __init__(self):
+        self.agent=None
+        self.cancelled=False
+
+    def cancel(self):
+        self.cancelled=True
+        if self.agent is not None and self.agent.poll() is None:
+            self.agent.terminate()
+
+
 def cancel(key):
-    job=ACTIVE.get(key)
+    with _TURN_LOCK:
+        job=ACTIVE.get(key)
+        if isinstance(job,_LocalTurn):
+            job.cancel()
+            return {'message':'已请求中断本机回答'}
     if key in EXPORTING:CANCELLING.add(key)
     if job:
         if hasattr(job,"cancel"):job.cancel()
@@ -189,6 +207,10 @@ def watch_model(agent):
 
 def model_progress(key):
     proc=ACTIVE.get(key)
+    if isinstance(proc,_LocalTurn):
+        if proc.cancelled:return {}
+        if proc.agent is None:return {'phase':'boot'}
+        proc=proc.agent
     if proc is None or proc is not PROCESS or proc.poll() is not None:return {}
     phase=getattr(proc,'studio_phase','boot')
     percent=getattr(proc,'load_percent',None)
@@ -292,27 +314,49 @@ def read_model_reply(agent,timeout,nonce=None):
 
 
 def ask(data,text,scope):
-    with MODEL:
-        key=data['id']
-        start=time.monotonic()
-        fc.require(not ENCODER.locked() or (PROCESS is not None and PROCESS.poll() is None),'busy')
-        cold=prepare_model()
-        agent=PROCESS
-        ACTIVE[key]=agent
-        try:
-            import recipe_session
-            req=dict(turnNonce=secrets.token_hex(16),style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
-                     brief=data['brief'][:500],history=model_history(data))
+    key=data['id']
+    turn=_LocalTurn()
+    with _TURN_LOCK:
+        fc.require(key not in ACTIVE,'busy')
+        ACTIVE[key]=turn
+    try:
+        with MODEL:
+            fc.require(not turn.cancelled,'model cancelled')
+            start=time.monotonic()
+            fc.require(not ENCODER.locked() or (PROCESS is not None and PROCESS.poll() is None),'busy')
+            cold=prepare_model()
+            agent=PROCESS
+            with _TURN_LOCK:
+                if turn.cancelled:
+                    if cold and agent.poll() is None:
+                        agent.kill()
+                        agent.wait()
+                    raise ValueError('model cancelled')
+                turn.agent=agent
             try:
-                agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
-                agent.stdin.flush()
-            except BrokenPipeError:
-                raise ValueError('no response') from None
-            result=read_model_reply(agent,900 if cold else 150,req['turnNonce'])
-            result.update(cold=cold,wall_ms=round(1000*(time.monotonic()-start)))
+                import recipe_session
+                req=dict(turnNonce=secrets.token_hex(16),style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
+                         brief=data['brief'][:500],history=model_history(data))
+                try:
+                    agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
+                    agent.stdin.flush()
+                except BrokenPipeError:
+                    raise ValueError('no response') from None
+                result=read_model_reply(agent,900 if cold else 150,req['turnNonce'])
+                result.update(cold=cold,wall_ms=round(1000*(time.monotonic()-start)))
+            finally:
+                # Complete or cancel atomically before another project can use this pipe.
+                with _TURN_LOCK:
+                    ACTIVE.pop(key,None)
+                    cancelled=turn.cancelled
+                if cancelled:
+                    if agent.poll() is None:agent.kill()
+                    agent.wait()
+                    raise ValueError('model cancelled') from None
             return result
-        finally:
-            ACTIVE.pop(key,None)
+    finally:
+        with _TURN_LOCK:
+            if ACTIVE.get(key) is turn:ACTIVE.pop(key,None)
 
 
 def references(p,d):

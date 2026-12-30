@@ -281,6 +281,52 @@ class LocalAsk(AgentCase):
         self.assertNotIn('turnNonce', result)
         self.assertEqual(dr.ACTIVE, {})
 
+    def test_cancel_wins_over_complete_reply_and_allows_retry(self):
+        agent = self.agent()
+        agent.terminate = MagicMock()
+        def race(request):
+            self.assertEqual(dr.model_progress('t'), {'phase': 'boot'})
+            self.assertIn('中断', dr.cancel('t')['message'])
+            return self.echo()(request)
+        agent.respond(race)
+        with self.assertRaisesRegex(ValueError, 'model cancelled'):
+            self.ask(agent)
+        agent.terminate.assert_called_once()
+        self.assertTrue(agent.killed and agent.waited)
+        self.assertEqual(dr.ACTIVE, {})
+        self.assertEqual(self.ask(self.agent(responder=self.echo()))['answer'], '完整')
+
+    def test_cancel_during_cold_start_never_sends_prompt(self):
+        agent = self.agent()
+        def start():
+            dr.cancel('t')
+            return True
+        with patch.object(dr, 'PROCESS', agent), patch.object(dr, 'prepare_model', side_effect=start):
+            with self.assertRaisesRegex(ValueError, 'model cancelled'):
+                dr.ask(self.data, '测试', [])
+        self.assertFalse(agent.stdin.written)
+        self.assertTrue(agent.killed and agent.waited)
+        self.assertEqual(dr.ACTIVE, {})
+
+    def test_cancel_waiting_project_leaves_owner_untouched(self):
+        agent = self.agent()
+        agent.terminate = MagicMock()
+        entered = threading.Event()
+        class Gate:
+            def __enter__(self):
+                entered.set()
+                dr.cancel('t')
+            def __exit__(self, *args):
+                return False
+        with patch.object(dr, 'MODEL', Gate()), patch.object(dr, 'PROCESS', agent), patch.object(dr, 'prepare_model') as prepare:
+            with self.assertRaisesRegex(ValueError, 'model cancelled'):
+                dr.ask(self.data, '排队', [])
+            prepare.assert_not_called()
+        self.assertTrue(entered.is_set())
+        agent.terminate.assert_not_called()
+        self.assertFalse(agent.killed)
+        self.assertEqual(dr.ACTIVE, {})
+
     def test_every_turn_carries_a_fresh_nonce(self):
         agent = self.agent(responder=self.echo())
         self.ask(agent, text='第一问')
