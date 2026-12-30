@@ -73,6 +73,22 @@ class Import(unittest.TestCase):
                                    dict(id='idea1', text='第二句', file='take-02.wav',
                                         sha256=self.digest('take-02.wav'), start=0.0, end=2.5)])
 
+    def test_each_request_verifies_one_take_and_all_grants(self):
+        import studio_director
+        from unittest.mock import patch
+        one = self.receipt['lines'][0]
+        self.receipt['lines'][1].update(file=one['file'], sha256=one['sha256'], start=3.5, end=4)
+        plan = self.bind()
+        with patch.object(ni,'_read',wraps=ni._read) as read:
+            studio_director.check_imports(self.root,plan)
+            self.assertEqual(read.call_count,1)
+            studio_director.check_imports(self.root,plan)
+            self.assertEqual(read.call_count,2)
+        note = self.folder / (plan[1]['narrationImport']['digest']+'.json')
+        note.write_text(json.dumps(dict(json.loads(note.read_text()),revoked=True)))
+        with self.assertRaises(ValueError):
+            studio_director.check_imports(self.root,plan)
+
     def test_decode_reuse_rechecks_bytes_and_revocation(self):
         from unittest.mock import patch
         row=self.bind()[0]

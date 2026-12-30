@@ -166,7 +166,9 @@ def shot_playback(p,data):
                 or v['path']!=sources.EXPORT+'/'+rev+'.mp4'
                 or not sources.relative(p.parent,v['path']).is_file()):
             return None
-        clips=fc.read(sources.relative(p,v['source']+'/manifest.json'))['clips']
+        raw=sources.relative(p,v['source']+'/manifest.json').read_bytes()
+        if 'manifestSha' in v and hashlib.sha256(raw).hexdigest()!=v['manifestSha']:return None
+        clips=json.loads(raw)['clips']
         if not clips or len(clips)!=len(data['plan']):return None
         offset=0
         frames=[]
@@ -186,6 +188,7 @@ def shot_playback(p,data):
                         or (not row['mute'] and (data.get('audio') is not True or ref['mute'] or key in silent))):
                     return None
             if type(count) is not int or count<=0 or clip['output_frame']!=offset:return None
+            if idea and 'voiceFrames' in row and row['voiceFrames']>count:return None
             frames.append(offset)
             offset+=count
         return dict(revision=rev,film=len(data['versions'])-1,starts=frames,end=offset)

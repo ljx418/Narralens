@@ -1,5 +1,6 @@
 """Session boundaries. The importer has separate real-file fixtures."""
 import json
+from contextlib import nullcontext
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,7 @@ class TrialSession(unittest.TestCase):
             label='手里这封信',id='idea1',mute=True,start=0,end=2)],
             revision='0123456789',dialog=[],brief='公开稿')
         self.importer=Mock()
+        self.importer.TakeCheck.side_effect=lambda root:nullcontext({})
         self.importer.bind.side_effect=lambda root,rows,info:[
             dict(row,narrationImport={'test':1},voiceFrames=15) for row in rows]
         self.importer.verify.return_value=b'\x01\x00'*9600

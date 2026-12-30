@@ -15,6 +15,7 @@ import json
 import math
 import os
 import re
+import stat
 import tempfile
 from pathlib import Path
 
@@ -79,8 +80,12 @@ def _folder(root):
 
 
 def _regular(path, why):
-    require(not path.is_symlink() and path.is_file(), why)
-    require(path.stat().st_nlink == 1, why)
+    try:
+        info = path.lstat()
+    except OSError as exc:
+        raise ValueError(why) from exc
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and
+            not getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT, why)
     return path
 
 
@@ -99,19 +104,50 @@ def _read(path):
     return data
 
 
+class TakeCheck:
+    """One check_imports operation only. Keep at most one verified take, never grants."""
+    def __init__(self, root):
+        self.root = Path(root)
+        self.folder = _folder(root)
+        self.identity = self.folder.stat()
+        self.key = self.pcm = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, typ, value, tb):
+        self.pcm = self.key = None
+        if typ is None:
+            require(os.path.samestat(self.identity, _folder(self.root).stat()), 'import folder')
+
+    def read(self, source):
+        key = source['file'], source['sha256']
+        if key != self.key:
+            self.pcm = None
+            self.key = None
+            data = _read(_source(self.folder, key[0]))
+            require(hashlib.sha256(data).hexdigest() == key[1], 'source changed')
+            self.pcm = decode(data)
+            self.key = key
+        return self.pcm
+
+
 def _slice(folder, source, decoded=None):
     """Re-derive the authorized slice from the source file."""
-    data = _read(_source(folder, source['file']))
-    require(hashlib.sha256(data).hexdigest() == source['sha256'], 'source changed')
-    # A single operation may verify successive lines from the same take.
-    # Re-read and hash every file, retaining only one verified decode.
-    if decoded is not None and source['sha256'] in decoded:
-        pcm = decoded[source['sha256']]
+    if isinstance(decoded, TakeCheck):
+        pcm = decoded.read(source)
     else:
-        pcm = decode(data)
-        if decoded is not None:
-            decoded.clear()
-            decoded[source['sha256']] = pcm
+        data = _read(_source(folder, source['file']))
+        require(hashlib.sha256(data).hexdigest() == source['sha256'], 'source changed')
+        # A single operation may verify successive lines from the same take.
+        # Re-read and hash every file, retaining only one verified decode.
+        if decoded is not None and source['sha256'] in decoded:
+            pcm = decoded[source['sha256']]
+        else:
+            pcm = decode(data)
+            if decoded is not None:
+                decoded.clear()
+                decoded[source['sha256']] = pcm
     total = len(pcm) // 2
     start, end = _number(source['start'], 'range'), _number(source['end'], 'range')
     require(0 <= start < end, 'range')
@@ -266,7 +302,11 @@ def verify(root, row, *, _decoded=None):
     require(isinstance(row, dict) and isinstance(row.get('narrationImport'), dict), 'narration')
     binding = row['narrationImport']
     require(set(binding) == BINDING_KEYS, 'binding')
-    folder = _folder(root)
+    if isinstance(_decoded, TakeCheck):
+        require(Path(root) == _decoded.root, 'root')
+        folder = _decoded.folder
+    else:
+        folder = _folder(root)
     digest = _digest(binding['digest'], 'digest')
     text = binding['text']
     require(isinstance(text, str) and text.strip() and text == row.get('label'), 'script changed')

@@ -65,6 +65,27 @@ class Studio(unittest.TestCase):
         studio.fc.write(manifest,dict(clips=clips))
         self.assertIsNone(studio.shot_playback(q,data))
 
+    def test_published_shot_times_require_original_manifest(self):
+        p=self.root/'.narralens'
+        cut=p/'idea-a/work/cut-b'
+        cut.mkdir(parents=True)
+        manifest=cut/'manifest.json'
+        studio.fc.write(manifest,dict(clips=[dict(output_frame=0,frames=75)]))
+        movie=cut/'movie.mp4'
+        pic=cut/'cover.jpg'
+        movie.write_bytes(b'movie')
+        pic.write_bytes(b'cover')
+        data=dict(id='test',mode='knowledge',revision='b'*10,plan=[dict(voiceFrames=75)])
+        studio.director.publish(p,data,cut,pic,movie)
+        self.assertEqual(studio.shot_playback(p,data)['end'],75)
+        data['plan'][0]['voiceFrames']=76
+        self.assertIsNone(studio.shot_playback(p,data))
+        data['plan'][0]['voiceFrames']=75
+        studio.fc.write(manifest,dict(clips=[dict(output_frame=0,frames=75,id='other')]))
+        self.assertIsNone(studio.shot_playback(p,data))
+        manifest.unlink()
+        self.assertIsNone(studio.shot_playback(p,data))
+
     def test_footage_playback_checks_identity_offset_and_current_permissions(self):
         q=self.root/'.narralens'
         rev='b'*10

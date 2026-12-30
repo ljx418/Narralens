@@ -443,8 +443,9 @@ def check_imports(p,plan):
     fc.require(p and all('narrationImport' in row and not row.get('speech') and not row.get('foley') for row in plan),'narration')
     import narration_local
     try:
-        decoded={}
-        for row in plan:narration_local.verify_slice(p,row,decoded)
+        import narration_import
+        with narration_import.TakeCheck(p) as decoded:
+            for row in plan:narration_local.verify_slice(p,row,decoded)
         narration_local.validate_timing(plan)
     except (OSError,ValueError,TypeError,KeyError):raise ValueError('trial expired') from None
 
@@ -1466,6 +1467,8 @@ def publish(p,d,target,cover,movie):
     if d['mode']=='knowledge':
         from picture_reuse import record
         analysis=record(target)
+    manifest=target/'manifest.json'
+    manifest_sha=None if absent(manifest) else fc.sha(plain(manifest))
     fc.require(d['id'] not in CANCELLING,'interrupted')
     EXPORTING.discard(d["id"])  # publishing is no longer interruptible
     for origin in (cover,movie):
@@ -1484,6 +1487,7 @@ def publish(p,d,target,cover,movie):
                                            source=str(target.relative_to(p))))
     if any('narrationImport' in r for r in d['plan']):
         d['versions'][-1]['voiceProof']=copy.deepcopy(d['plan'])
+    if manifest_sha:d['versions'][-1]['manifestSha']=manifest_sha
     if analysis:d['versions'][-1]['pictureAnalysis']=analysis
     return dict(message='成片和封面已保存到叙镜导出')
 
