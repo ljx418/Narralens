@@ -103,6 +103,10 @@ body.director-open{padding-right:340px}
 .nl-plan{border-bottom:1px solid #d9d2c3;background:#fbf9f3}
 .nl-plan summary{padding:6px 11px;cursor:pointer;font-weight:600;color:#1f4e3d;font-size:12px;user-select:none}
 .nl-plist{max-height:120px;overflow:auto;padding:0 10px 7px;display:flex;flex-direction:column;gap:4px}
+.nl-cited{display:flex;gap:4px;align-items:stretch;flex:none}
+.nl-cited .nl-pitem{min-width:0;flex:1;overflow-wrap:anywhere}
+.nl-source{border:1px solid #d9d2c3;background:#f4f0e7;color:#1f4e3d;font:inherit;font-size:12px;cursor:pointer;padding:4px;min-width:46px}
+.nl-source:hover{background:#edf3ef;border-color:#1f4e3d}
 .nl-pitem{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;padding:5px 8px;border:1px solid #e2dccf;border-radius:6px;background:#fffdf8;color:#232824;font:inherit;font-size:12px;cursor:pointer}
 .nl-pitem:hover{border-color:#1f4e3d;background:#edf3ef}
 .nl-pitem.is-stale{border-color:#c96e66;background:#fdf3f2;color:#73241c}
@@ -1244,7 +1248,21 @@ body.director-open{padding-right:340px}
         : isIdeaMode() ? `时长 ${fmt(until - at)}` : `${fmt(at)}-${fmt(until)}`));
       b.append(l, r);
       b.addEventListener('click', () => host().jump?.(playback ? {id:'v'+playback.film,start:at} : it));
-      planList.appendChild(b);
+      const citations = isIdeaMode() && !stale && Array.isArray(it.sources)
+        ? [...new Set(refs.filter(k => /^b[0-9]{1,5}$/.test(k)))] : [];
+      if (!citations.length) { planList.appendChild(b); return; }
+      const row = el('div','nl-cited');
+      row.appendChild(b);
+      const sources = el('div','');
+      sources.style.cssText='display:flex;max-width:35%;flex-wrap:wrap';
+      for (const id of citations) {
+        const n=Number(id.slice(1))+1;
+        const link=mkBtn('依据 '+n,'nl-source',()=>host().jump?.({id}));
+        link.setAttribute('aria-label','第'+(i+1)+'镜查看依据第'+n+'行');
+        sources.appendChild(link);
+      }
+      row.appendChild(sources);
+      planList.appendChild(row);
     });
   }
 

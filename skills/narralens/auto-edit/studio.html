@@ -2247,7 +2247,21 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     }
     const proj=currentProject();
     const isBriefRef=ref.id==='brief'||/^b\d+$/.test(ref.id)||/^idea\d+$/.test(ref.id);
-    if(isBriefRef){tab='brief';applyTab();return}
+    if(isBriefRef){
+      tab='brief';applyTab();
+      if(!/^b[0-9]{1,5}$/.test(ref.id))return;
+      const field=els.briefText;
+      if(field.value!==(proj.brief||'').replace(/\r\n?/g,'\n')){
+        toast('构思有未保存的修改，暂不定位依据。',true);
+        return;
+      }
+      const lines=field.value.split('\n'), i=Number(ref.id.slice(1));
+      if(!lines[i]?.trim()){toast('该依据已失效',true);return}
+      const start=lines.slice(0,i).reduce((n,line)=>n+line.length+1,0);
+      field.focus();
+      field.setSelectionRange(start,start+lines[i].length);
+      return;
+    }
     let target=ref;
     if(proj && proj.managed && Array.isArray(proj.refs)){
       const liveRef=proj.refs.find(r=>r&&r.id===ref.id);
