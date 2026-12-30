@@ -76,6 +76,10 @@ def status(p):
             except BlockingIOError:return task
             return dict(state='interrupted',message='上次任务未完成，确认分镜后重试。')
     if task.get('phase')=='encoding' and task['state']=='running':
+        active=_SHOT_PROGRESS.get(p)
+        if active and not active[0].is_dir():
+            # The supervisor can retry preflight without ever starting the renderer.
+            return dict(task,phase='waiting',message='正在核对本机资源，就绪后自动开始。')
         try:message=shot_message(p) or art_message(_ART_PROGRESS.get(p,()))
         except OSError:message=''
         if message:task['message']=message

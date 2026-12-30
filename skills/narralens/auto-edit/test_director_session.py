@@ -80,6 +80,9 @@ class Session(unittest.TestCase):
         report=self.p/'shot-progress.json'
         dr.fc.write(receipt,dict(state='running',phase='encoding',message='准备中'))
         with patch.object(dr,'RUNNING',{self.p}),patch.object(dr,'_SHOT_PROGRESS',{self.p:(self.p,192)}):
+            with patch.dict(dr._SHOT_PROGRESS,{self.p:(self.p/'not-started',192)}):
+                self.assertEqual(dr.status(self.p)['phase'],'waiting')
+                self.assertEqual(dr.fc.read(receipt)['phase'],'encoding')
             for bad in (None,True,-1,193,'完成'):
                 dr.fc.write(report,dict(prepared=bad))
                 self.assertEqual(dr.status(self.p)['message'],'准备中')
