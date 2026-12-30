@@ -191,6 +191,37 @@ class Chapters(unittest.TestCase):
         sd.change(self.doc,'undo')
         self.assertEqual(self.doc['plan'],before)
 
+    def test_single_insert_requires_real_context_and_keeps_speech(self):
+        self.edit('采用R1为分镜')
+        before=self.doc['plan']
+        turn=dict(engine=dict(model='test',source='model'),answer='假设手在门把上停住。',contextDigest=sd.evidence(self.doc))
+        self.doc['dialog'].append(turn)
+        text=f"第2镜借用R{len(self.doc['dialog'])}的松手回桌，声音不变"
+        saved=self.doc['brief']
+        self.doc['brief']='已经修改'
+        with self.assertRaisesRegex(ValueError,'evidence'):self.edit(text)
+        self.doc['brief']=saved
+        turn['engine']['grounding']=dict(fallback=True)
+        with self.assertRaisesRegex(ValueError,'evidence'):self.edit(text)
+        del turn['engine']['grounding']
+        with self.assertRaisesRegex(ValueError,'stale'):
+            sd.propose(self.root,self.doc,dict(text=text,baseRevision='stale'))
+        sd.propose(self.root,self.doc,dict(text=text))
+        self.assertEqual(before,self.doc['plan'])
+        self.assertEqual(len(self.doc['pending']['changes']),1)
+        sd.confirm(self.root,self.doc,self.doc['pending'],'apply')
+        after=self.doc['plan']
+        self.assertEqual([i for i,pair in enumerate(zip(before,after)) if pair[0]!=pair[1]],[1])
+        self.assertEqual(after[1]['artCue'],'松手回桌')
+        self.assertLessEqual(before[1].items(),after[1].items())
+        sd.change(self.doc,'undo')
+        self.assertEqual(self.doc['plan'],before)
+        sd.change(self.doc,'redo')
+        self.assertEqual(self.doc['plan'],after)
+        self.edit('第1章改用动态邮件')
+        self.assertTrue(all('artCue' not in r and 'artTurn' not in r for r in self.doc['plan']))
+        self.assertIn('连续动效',sd.propose(self.root,self.doc,dict(text=text))['message'])
+
     def test_motion_scope(self):
         self.edit('采用R1为分镜')
         self.edit('追加R2为下一章')

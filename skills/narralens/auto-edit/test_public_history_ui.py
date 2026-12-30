@@ -130,6 +130,47 @@ def make_state():
 
 
 class PublicHistoryUiTest(unittest.TestCase):
+    def test_action_from_reply_requires_choice_and_renders_before_apply(self):
+        from playwright.sync_api import expect
+        state=make_state()
+        project=state['projects'][0]
+        project['dialog']=[dict(answer='手在门把上停住',engine=dict(model='test'),visualOptions=['门把停顿','松手回桌'])]
+        requests=[]
+        def route(r):
+            name=r.request.url.rsplit('/',1)[-1]
+            if name=='studio.html':
+                return r.fulfill(content_type='text/html; charset=utf-8',body=STUDIO_HTML)
+            if name=='director-ui.js' or name.startswith('door-'):
+                script=DIR_JS if name=='director-ui.js' else (BASE/'door-scene.js').read_text()
+                return r.fulfill(content_type='application/javascript',body=script)
+            if name=='state':return r.fulfill(json=state)
+            if name=='chat':
+                requests.append(r.request.post_data_json)
+                row=dict(project['plan'][0],scene='door',sceneVersion='a'*64,artCue='门把停顿',artTurn=1)
+                project['pending']=dict(plan=[row],token='test',changes=['仅画面'])
+            r.fulfill(json=dict(project=project))
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--mute-audio'])
+            page=browser.new_page(viewport=dict(width=1440,height=900))
+            page.set_default_timeout(4000)
+            page.route('http://127.0.0.1:18996/**',route)
+            page.goto('http://127.0.0.1:18996/studio.html')
+            page.click('#continueCard')
+            page.get_by_text('借用这个动作 · 只改画面').click()
+            button=page.get_by_role('button',name='门把停顿',exact=True)
+            button.click()
+            self.assertEqual(requests,[])
+            page.get_by_label('R1 选择镜头').select_option('1')
+            button.click()
+            page.locator('.nl-pending .scene-preview button').click()
+            expect(page.locator('.nl-pending svg[data-shot-motif="interrupted-exit"]')).to_be_visible()
+            self.assertEqual(len(requests),1)
+            self.assertEqual(requests[0]['baseRevision'],project['revision'])
+            self.assertEqual(requests[0]['provider'],'local')
+            self.assertEqual(requests[0]['text'],'第1镜借用R1的门把停顿，声音不变')
+            self.assertTrue(page.get_by_text('确认采用改动',exact=True).is_enabled())
+            browser.close()
+
     def test_withdraw_keeps_later_citations_and_freezes_export(self):
         state = make_state()
         state['projects'][0]['plan'].append(dict(id='idea1',chapter=2,label='检查 AI 原稿',start=0,end=6,mute=True))

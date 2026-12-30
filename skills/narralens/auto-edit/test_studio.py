@@ -108,6 +108,16 @@ class Studio(unittest.TestCase):
         studio.fc.write(path,dict(binding=bind,frames=[row]))
         self.assertEqual(get(),[dict(shot=1,frame=37,hypothesis='test')])
         self.assertEqual(shot_review.run(key,rev,1),'cached')
+        _,sample,record=shot_review.identity(key,rev,1,shot=1)
+        self.assertNotEqual(record,path)
+        self.assertEqual(sample['points'],[[1,i] for i in [3,18,37,56,71]])
+        self.assertEqual(self.post('shot-review',dict(request,shot=1))['rows'],[])
+        for invalid in [True,0,-1,2,'1']:
+            with self.assertRaises(HTTPError):
+                self.post('shot-review',dict(request,shot=invalid))
+        studio.fc.write(record,dict(binding=sample,frames=[dict(row,index=i) for i in range(5)]))
+        self.assertEqual(len(self.post('shot-review',dict(request,shot=1))['rows']),5)
+        self.assertEqual(shot_review.run(key,rev,1,shot=1),'cached')
         with patch('shot_review.subprocess.run') as invoke:
             with studio.director.ENCODER, self.assertRaises(HTTPError):
                 self.post('shot-review',dict(request,analyse=True))

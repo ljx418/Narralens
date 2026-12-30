@@ -39,3 +39,18 @@ class Revision(TestCase):
                 with self.assertRaisesRegex(ValueError,'chapter cache expired'):
                     prepare('no-fallback',cache_only=True)
                 run.assert_called_once()
+
+    def test_standalone_cue_never_replaces_neighboring_paper(self):
+        with TemporaryDirectory() as tmp:
+            dest=Path(tmp)
+            single=dict(chapter=1,mute=True,scene='door',artCue='门把停顿',sceneCopy='旁白',frames=90)
+            edit=dict(collection='knowledge',shots=[dict(chapter=1),single,dict(chapter=1)])
+            probe=json.dumps(dict(streams=[dict(width=1920,height=1080,r_frame_rate='30/1',nb_frames='90')]))
+            def render(args,check):
+                self.assertEqual(json.loads((args[-1]/'copy.json').read_text())['artCue'],'门把停顿')
+                (args[-1]/'chapter.mp4').write_bytes(b'preview')
+            with patch.object(chapter.sp,'check_output',return_value=probe),patch.object(chapter.sp,'run',side_effect=render):
+                self.assertEqual(list(chapter.prepare(dest,edit)),[1])
+                single['artCue']='unknown'
+                with self.assertRaisesRegex(ValueError,'scene'):
+                    chapter.prepare(dest,edit,probe_only=True)

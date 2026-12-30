@@ -661,7 +661,7 @@ def describe(before,after):
         if a==b:continue
         def describe_one(r):
             if not r:return '空'
-            return ('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配＋轻翻纸' if r.get('paperAccent') else '本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
+            return (f"R{r['artTurn']} · {r['artCue']} · " if r.get('artTurn') else '')+('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配＋轻翻纸' if r.get('paperAccent') else '本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
         changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
     return changes
 
@@ -779,6 +779,18 @@ def preview_cover(p,d,text):
     return dict(message=reply)
 
 
+def suggested_actions(turn,digest):
+    engine=turn.get('engine')
+    if (not isinstance(engine,dict) or engine.get('grounding',{}).get('fallback')
+            or not (engine.get('model') or (engine.get('provider') in ('minimax','deepseek','codex') and turn.get('requestId')))
+            or turn.get('contextDigest')!=digest):
+        return ()
+    answer=turn.get('answer','')
+    if isinstance(answer,str) and re.search('门把|把手',answer) and re.search('停|松|犹豫|收回',answer):
+        return ('门把停顿','松手回桌')
+    return ()
+
+
 def propose(p,d,x):
     if x.get('provider') not in (None,'local'):
         from public_director import public_turn
@@ -818,6 +830,23 @@ def propose(p,d,x):
     if d['mode']=='knowledge' and text.startswith(('试做门光封面','试做车票封面')):
         if discussion_only(text):return dict(message='仅讨论，未生成封面。')
         return preview_cover(p,d,x['text'].strip())
+    # Only explicit, user-selected visual cues. Never execute the discussion text.
+    cue=re.fullmatch(r'第([1-9][0-9]{0,2})镜(?:借用|采用)R([1-9][0-9]{0,4})的(门把停顿|松手回桌)(?:，声音不变)?',text)
+    if d['mode']=='knowledge' and cue:
+        index,number=int(cue[1])-1,int(cue[2])
+        fc.require(index<len(d['plan']) and number<=len(d['dialog']),'unknown shot')
+        turn=d['dialog'][number-1]
+        fc.require(cue[3] in suggested_actions(turn,evidence(d)) and not stale_shots(d),'evidence')
+        fc.require(x.get('baseRevision',d.get('revision'))==d.get('revision'),'stale')
+        row=work['plan'][index]
+        if any(r.get('scene') and not r.get('artCue') for r in work['plan']
+               if r.get('chapter',1)==row.get('chapter',1)):
+            return dict(message='本章已有连续动效。为保留邻镜，请先切回纸面插画再试。')
+        row.update(scene='door',sceneVersion=fc.sha(HERE/'door-scene.js'),artCue=cue[3],artTurn=number)
+        work['revision']=secrets.token_hex(5)
+        note=f'第{index+1}镜借用R{number}的{cue[3]}。只作情景演绎，保留台词、依据、时长和声音。'
+        work['dialog'].append(dict(user=text,answer=note,refs=[],engine='local-command'))
+        return stage(p,d,work,dict(x,preview=True),dict(message=note))
     if d['mode']=='knowledge' and discussion_only(text):
         return stage(p,d,work,x,chat(p,work,x))
     import recipe_session
@@ -903,6 +932,8 @@ def propose(p,d,x):
             group=[r for r in plan if r.get('chapter',1)==int(style[1])]
             fc.require(group and not stale_shots(d),'unknown shot')
             for row in group:
+                row.pop('artCue',None)
+                row.pop('artTurn',None)
                 row.pop('sceneVersion',None)
                 name=recipe_session.DRAWINGS.get(style[2])
                 if name:row['scene']=name
@@ -1477,6 +1508,7 @@ def export(p,d,x):
         shots=[dict(ref=ids[path.name],offset=0,frames=n,mute=True,chapter=shot.get('chapter',1),reason='outline') for path,n,shot in zip(frames,lengths,d['plan'],strict=True)]
         for shot,row in zip(shots,d['plan'],strict=True):
             if row.get('scene') in _DRAWINGS:
+                if row.get('artCue'):shot['artCue']=row['artCue']
                 shot.update(scene=row['scene'],sceneCopy=row['label'],
                             sceneVersion=row.get('sceneVersion') or fc.sha(HERE/(row['scene']+'-scene.js')))
     else:

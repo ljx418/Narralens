@@ -259,6 +259,12 @@ def info(p):
         data['canUndo']=bool(data.pop('history',None))
         data['canRedo']=bool(data.pop('future',None))
     data['shotPlayback']=shot_playback(p,data) if p.name=='.narralens' else None
+    if data.get('mode')=='knowledge':
+        digest=director.evidence(data)
+        for turn in data.get('dialog',[]):
+            turn.pop('visualOptions',None)
+            options=director.suggested_actions(turn,digest)
+            if options:turn['visualOptions']=options
     # Undo/redo assigns a new revision. Never equate matching titles or durations.
     for turn in data.get('dialog',[]):
         turn.pop('matchesExport',None)
@@ -801,7 +807,7 @@ class Handler(BaseHTTPRequestHandler):
         if post and route=='shot-review':
             from shot_review import lookup,prepare
             review=prepare if x.get('analyse') is True else lookup
-            rows=review(x['id'],x['revision'],x['chapter'],runtime=sys.modules[__name__])
+            rows=review(x['id'],x['revision'],x['chapter'],runtime=sys.modules[__name__],shot=x.get('shot'))
             return self.send(json.dumps(dict(rows=rows)).encode())
         if not post and route=='state':
             # Atomic project snapshots stay readable during long proxy creation.

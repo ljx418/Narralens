@@ -1210,6 +1210,16 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       pendingBox.appendChild(el('div', 'nl-tm', '分镜方案有待确认改动，原分镜已保留。'));
     }
 
+    if(changes.length===1 && origPlan.length===nextPlan.length && !hasStaleShots()){
+      nextPlan.forEach((shot,i)=>{
+        const old=origPlan[i];
+        if(shot.artCue && (shot.artCue!==old.artCue || shot.artTurn!==old.artTurn || shot.sceneVersion!==old.sceneVersion)){
+          const view=el('div','');
+          pendingBox.appendChild(view);
+          host().previewInsert?.(view,shot,i+1);
+        }
+      });
+    }
     if (nextPlan.length) {
       const det = el('details', 'nl-pending-plan');
       det.appendChild(el('summary', '', `查看预览分镜顺序 (${nextPlan.length})`));
@@ -1331,6 +1341,38 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     box.appendChild(img);
   }
 
+  function addVisualChoice(box,turn,round) {
+    if(!Array.isArray(turn.visualOptions)||!turn.visualOptions.length||!cur.plan?.length||hasStaleShots())return;
+    const continuous=new Set(cur.plan.filter(s=>s.scene&&!s.artCue).map(s=>s.chapter||1));
+    const det=el('details','nl-pending-plan');
+    det.appendChild(el('summary','','借用这个动作 · 只改画面'));
+    const select=el('select','');
+    select.style.cssText='width:100%;min-width:0;margin:8px 0;font:inherit';
+    select.setAttribute('aria-label','R'+round+' 选择镜头');
+    select.appendChild(new Option('选择一镜，原声和文稿保留',''));
+    cur.plan.forEach((shot,i)=>{
+      if(!continuous.has(shot.chapter||1))select.appendChild(new Option('第'+(i+1)+'镜 · '+shot.label,String(i+1)));
+    });
+    if(select.options.length===1)return;
+    det.appendChild(select);
+    const revision=cur.revision;
+    const actions=el('div','nl-row');
+    const hint=el('small','nl-tm','只预览，确认后生效');
+    hint.setAttribute('role','status');
+    for(const name of turn.visualOptions){
+      const button=mkBtn(name,'nl-adopt-btn',()=>{
+        if(!select.value){hint.textContent='请先选择镜头';select.focus();return;}
+        if(isReplaying()||hasPending()||busy||cancelling)return;
+        if(host().briefPending?.(cur.id)){hint.textContent='请先保存或还原构思';return;}
+        run('chat',{text:'第'+select.value+'镜借用R'+round+'的'+name+'，声音不变',
+          provider:'local',baseRevision:revision,refs:[],anchor:null,preview:true});
+      });
+      actions.appendChild(button);
+    }
+    det.append(actions,hint);
+    box.appendChild(det);
+  }
+
   function renderDialog(forceScroll) {
     const list = Array.isArray(cur?.dialog) ? cur.dialog : [];
     const expanded = new Set([...logEl.querySelectorAll('details[data-round][open]')].map(el => el.dataset.round));
@@ -1385,6 +1427,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
           add.disabled = busy || cancelling || hasPending() || isReplaying() || hasStaleShots();
           meta.appendChild(add);
         }
+        if(canAdoptPublic)addVisualChoice(box,d,idx+1);
         const bRep = mkBtn(`回放 R${idx + 1}`, '', () => enterReplay(idx));
         meta.appendChild(bRep);
         box.appendChild(meta);

@@ -11,7 +11,11 @@ import folder_cut as fc
 def prepare(dest,edit,*,probe_only=False,cache_only=False):
     shots=edit['shots']
     result={}
-    for chapter,group in groupby(enumerate(shots),key=lambda pair:pair[1].get('chapter')):
+    # Keep continuous chapter timing intact. Only standalone inserts get their own clock.
+    def section(pair):
+        i,shot=pair
+        return (shot.get('chapter'),i if 'artCue' in shot else None)
+    for (chapter,insert),group in groupby(enumerate(shots),key=section):
         entries=list(group)
         if not any('sceneCopy' in shot for _,shot in entries):
             continue
@@ -22,6 +26,10 @@ def prepare(dest,edit,*,probe_only=False,cache_only=False):
         stage=dest/f'{style}-{entries[0][0]}'
         if not probe_only:stage.mkdir()
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
+        if insert is not None:
+            cue=entries[0][1]['artCue']
+            fc.require(style=='door' and cue in ('门把停顿','松手回桌'),'scene')
+            payload['artCue']=cue
         if style=='parcel':payload['chapter']=chapter
         if not probe_only:fc.write(stage/'copy.json',payload)
         tool=Path(__file__).with_name('illustrated-chapter.ts')
@@ -32,6 +40,8 @@ def prepare(dest,edit,*,probe_only=False,cache_only=False):
                    all(s.get('sceneVersion',current)==version for _,s in entries),'scene version')
         tool_hash=fc.sha(tool)
         # Preserve verified chapter pixels for unchanged entry points only.
+        if insert is None and tool_hash=='aa6cadecb777dd983b25487d437bee9dc2181d4340bd7b27611b5953d2850ccb':
+            tool_hash='886a6c0e95901f0394369402a60e8a796bf37714100fae099c55c724b10d9083'
         if style!='commute' and tool_hash=='886a6c0e95901f0394369402a60e8a796bf37714100fae099c55c724b10d9083':
             tool_hash='c41476de6fcc01eb725182e14934146afca43326958811951ba70e61b845e0ac'
         if style!='parcel' and tool_hash=='c41476de6fcc01eb725182e14934146afca43326958811951ba70e61b845e0ac':

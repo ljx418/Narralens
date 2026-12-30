@@ -1920,6 +1920,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   const sceneModules = new Map();
   function scenePreview(parent, group, stale) {
+    if(group.length>1 && group.some(g=>g.shot.artCue)){
+      for(const g of group) if(g.shot.artCue)scenePreview(parent,[g],stale);
+      return;
+    }
     const rows = group.map(g=>g.shot);
     const first = rows[0];
     const names = new Map([['keys','mountKeysScene'],['review','mountReviewScene'],['time','mountTimeScene'],['commute','mountCommuteScene'],['stopwatch','mountStopwatchScene'],
@@ -1930,7 +1934,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     const times = rows.map(s=>Math.round((s.end-s.start)*30)/30);
     if(!times.every(n=>n>0 && n<=30))return;
     const view = el('div','scene-preview');
-    const launch = el('button','ghost ghost-sm','预览本章动效');
+    const launch = el('button','ghost ghost-sm',first.artCue?'看第'+group[0].number+'镜 · '+first.artCue+' · R'+first.artTurn:'预览本章动效');
     view.appendChild(launch);
     parent.prepend(view);
     launch.onclick=async()=>{
@@ -1951,18 +1955,18 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         const frame=el('div','scene-frame');
         const art=el('div','scene-root');
         frame.appendChild(art);
-        const scene=mount(art,rows.map(r=>r.label),times,true,first.chapter);
+        const scene=mount(art,rows.map(r=>r.label),times,true,first.artCue || first.chapter);
         const seek=el('input','');
         seek.type='range'; seek.min=0; seek.step=1;
         seek.max=Math.round(times.reduce((a,b)=>a+b,0)*30)-1;
         seek.value=0;
-        seek.setAttribute('aria-label','本章动效位置');
+        seek.setAttribute('aria-label',first.artCue?'第'+group[0].number+'镜动效位置':'本章动效位置');
         const counter=el('output','');
         const play=el('button','ghost ghost-sm','播放');
         const starts=[];
         let offset=0, active=-1;
         for(const duration of times){starts.push(offset);offset+=Math.round(duration*30)}
-        const lines=Array.from(parent.querySelectorAll('.script-line'));
+        const lines=group.map(g=>parent.querySelector('[data-script-number="'+g.number+'"]'));
         const draw=()=>{
           const frameIndex=Number(seek.value);
           // Sample just inside the selected frame, including chapters with inclusive end times.
@@ -1992,13 +1996,14 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         };
         seek.oninput=()=>{stop();draw()};
         lines.forEach((line,i)=>{
+          if(!line)return;
           const jump=el('button','ghost ghost-sm','看动效');
           jump.type='button';
           jump.setAttribute('aria-label','预览第'+group[i].number+'镜动效');
           jump.onclick=()=>{stop();seek.value=starts[i];draw();frame.scrollIntoView({block:'center'})};
           line.appendChild(jump);
         });
-        view.replaceChildren(frame,play,seek,counter,el('small','','本章无声预览'));
+        view.replaceChildren(frame,play,seek,counter,el('small','',first.artCue?'单镜无声预览':'本章无声预览'));
         const fit=()=>{art.style.transform='scale('+frame.clientWidth/1920+')'};
         const observer=new ResizeObserver(()=>{
           if(!frame.isConnected)observer.disconnect();
@@ -2017,7 +2022,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     // Display lexical hints only. Never interpret a name, identity or action.
     if(/\b(no|none|without|not|isn’t|isn't|cannot|can't|never)\b/i.test(caption))return '查看模型原文';
     const terms=[
-      [/\bpapers?\b/i,'纸张'],[/\bpencils?\b/i,'铅笔'],[/\bbooks?\b/i,'书本'],
+      [/\bhands?\b/i,'手'],[/\bdoors?\b/i,'门'],[/\bhandles?\b/i,'把手'],[/\bkeys?\b/i,'钥匙'],[/\bpapers?\b/i,'纸张'],[/\bpencils?\b/i,'铅笔'],[/\bbooks?\b/i,'书本'],
       [/\bclocks?\b/i,'钟表'],[/\btrains?\b/i,'列车'],[/\btickets?\b/i,'票'],
       [/\bbuildings?\b/i,'建筑'],[/\bwindows?\b/i,'窗户'],[/\bsun\b/i,'太阳'],
       [/\b(people|person|woman|man|women|men)\b/i,'人物'],
@@ -2068,25 +2073,36 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         const status=el('small','');
         status.setAttribute('role','status');
         const tools=el('div','script-choices');
-        tools.append(check,status);
+        const sample=el('select','');
+        sample.setAttribute('aria-label','识读取样范围');
+        sample.append(new Option('每镜中点',''));
+        for(const r of group)sample.append(new Option('第'+r.number+'镜 · 前后取样',String(r.number)));
+        tools.append(sample,check,status);
         text.appendChild(tools);
         let analyse=false;
+        sample.onchange=()=>{
+          analyse=false;
+          text.querySelectorAll('.shot-observation').forEach(node=>node.remove());
+          status.textContent='';
+          check.textContent=sample.value?'查看单镜本机识读':'查看本章本机识读';
+        };
         check.onclick=async()=>{
           if(reviewLines.size && text.querySelector('.shot-observation')){
             text.querySelectorAll('.shot-observation').forEach(node=>node.remove());
-            check.textContent='查看本章本机识读';
+            check.textContent=sample.value?'查看单镜本机识读':'查看本章本机识读';
             status.textContent='';
             return;
           }
-          check.disabled=true;
+          const shot=Number(sample.value)||undefined;
+          sample.disabled=check.disabled=true;
           status.textContent=analyse?'本机逐镜识读中，可能需要几分钟。可以继续读稿。':'正在核对本机成片…';
           try{
-            const result=await api('shot-review',{analyse,id:proj.id,revision:playback.revision,chapter:Number(chooser.value)});
+            const result=await api('shot-review',{analyse,shot,id:proj.id,revision:playback.revision,chapter:Number(chooser.value)});
             if(!check.isConnected)return;
             if(!result.rows.length){
               analyse=true;
-              check.textContent='本机识读本章';
-              status.textContent='仅取本章每镜中点，不上传。可先点时码自行回看。';
+              check.textContent=shot?'本机识读这一镜':'本机识读本章';
+              status.textContent=shot?'仅在本机取本镜前后最多五帧，逐帧推测，不能证明动作。':'仅取本章每镜中点，不上传。可先点时码自行回看。';
               return;
             }
             analyse=false;
@@ -2095,7 +2111,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
               if(!target)continue;
               const panel=el('div','shot-observation');
               const at=observation.frame/30;
-              const locate=el('button','ghost ghost-sm','定位 '+stamp(at));
+              const locate=el('button','ghost ghost-sm','定位 '+stamp(at)+(shot?' · '+observation.frame%30+'帧':''));
               locate.onclick=()=>{
                 const live=currentProject();
                 if(live?.id===proj.id && live?.revision===playback.revision &&
@@ -2109,15 +2125,21 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
               panel.append(locate,details);
               target.appendChild(panel);
             }
-            status.textContent='每镜中点 · 本机单帧推测，需对照画面';
+            status.textContent=shot?'第'+shot+'镜 · '+result.rows.length+'个时点，逐帧推测，请回看确认动作':'每镜中点 · 本机单帧推测，需对照画面';
+            if(shot && result.rows.length>1){
+              const terms=result.rows.map(r=>captionTerms(r.hypothesis));
+              if(terms.some(t=>t.includes('把手')) && terms.some(t=>t.includes('钥匙')))
+                status.textContent+='。不同帧提及把手和钥匙，可能误认，请对照原画。';
+            }
             check.textContent='收起本机识读';
           }catch(error){status.textContent=error.message || '请核对当前版本和来源。'}
-          finally{check.disabled=false}
+          finally{sample.disabled=check.disabled=false}
         };
       }
       scenePreview(text,group,group.some(row=>asArray(proj.staleShots).includes(row.number)));
       for(const row of group){
         const line = el('div','script-line');
+        line.dataset.scriptNumber=row.number;
         const stale = asArray(proj.staleShots).includes(row.number);
         const clockLabel = el(playback?'button':'small',playback?'ghost ghost-sm':'',stamp(row.time));
         if(playback){
@@ -2893,6 +2915,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     else frame.addEventListener('load',play,{once:true});
   }
   window.dirHost={
+    previewInsert:(parent,shot,number)=>scenePreview(parent,[{shot,number}],false),
     shotRanges,
     briefPending:id=>savingBrief.has(id) || (drafts[id] !== undefined && drafts[id] !== findProject(id)?.brief),
     modelStatus:id=>api('inference/'+id),

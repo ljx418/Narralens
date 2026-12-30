@@ -947,7 +947,64 @@
     }
   }
 
-  function mountDoorScene(root, lines, durations, captions = false) {
+  // A hand reaches for the brass lever. A second document interrupts the exit.
+  function interruptedExit(g,u,release) {
+    var reach=ease(u*4.4), ping=ease((u-.40)*8);
+    var back=ease((u-.60)*3.2)*(release?1:.09);
+    var crack=ease((u-.23)*5.4)*(1-ping*.92);
+    rect(g,0,0,1920,852,'#132e31');
+    rect(g,290,0,89,852,'#091e24');
+    rect(g,360,0,32+crack*44,852,'#ffdf9c');
+    poly(g,[[0,48],[370,130],[370,750],[0,842]],'#d08649',{opacity:.42});
+    var door=group(g,'translate('+(392+crack*44)+' 0)');
+    rect(door,0,0,1600,852,'#35615b');
+    rect(door,0,0,14,852,'#bd9760');
+    for(var x=50;x<1540;x+=238){
+      rect(door,x,0,228,852,x%3===0?'#345953':'#375e56');
+      rect(door,x,0,3,852,'#264742');
+    }
+    poly(door,[[0,0],[1320,0],[640,852],[0,852]],'#f5bf7e',{opacity:.13});
+    poly(door,[[0,50],[890,840],[820,852],[0,170]],'#f6c985',{opacity:.12});
+    var base=group(door,'translate(285 432)');
+    circle(base,20,32,124,'#183734',{opacity:.6});
+    circle(base,0,0,118,'#6f4629');
+    circle(base,0,-7,111,'#e0a85e');
+    circle(base,0,-7,94,'#91663f');
+    var grip=group(base,'rotate('+(10*crack)+')');
+    rect(grip,-33,-16,590,97,'#183734',{rx:35,opacity:.48});
+    rect(grip,-36,-48,590,91,'#8c572f',{rx:30});
+    rect(grip,-36,-56,590,78,'#db9956',{rx:29});
+    rect(grip,-18,-49,549,16,'#ffe0a0',{rx:8});
+    circle(grip,0,-16,26,'#f1c47e');
+    var dx=1170*(1-reach)+1200*back,dy=-100*(1-reach)+280*back;
+    var open=1-ease((u-.10)*7.8)+(release?ease((u-.58)*8):0);
+    var palm=group(grip,'translate('+dx+' '+dy+') rotate('+(-6*back)+' 380 0)');
+    path(palm,'M 604 96 Q 520 68 487 -47 L 450 -135 Q 428 -164 390 -163 L 195 -152 Q 144 -146 126 -91 L 101 -10 Q 96 36 156 46 L 191 41 L 230 123 Q 254 178 330 178 L 486 178 L 605 270 Z','#be603e');
+    path(palm,'M 616 98 Q 490 43 469 -91 Q 450 -175 387 -174 L 207 -167 Q 148 -164 131 -106 L 104 -37 Q 90 14 143 18 L 216 11 L 299 121 L 484 148 L 631 240 Z','#ed9562');
+    for(var j=0;j<4;j++){
+      var f=group(palm,'translate('+(110+j*72)+' '+(-119-Math.sin(j)*25)+')');
+      f.setAttribute('transform',f.getAttribute('transform')+' rotate('+(open*(47-j*9))+' 35 20)');
+      rect(f,0,0,73,157-j*6,'#ad5039',{rx:33});
+      rect(f,6,-5,66,150-j*6,'#ffb578',{rx:32});
+      rect(f,19,92-j*6,36,32,'#ffcf96',{rx:13});
+    }
+    path(palm,'M 510 52 Q 425 -39 318 2 L 213 41 Q 192 66 222 98 Q 244 116 308 95 L 365 91 Q 425 175 498 165 Z','#f8a16a');
+    path(palm,'M 482 32 L 675 135 L 577 328 L 405 194 Z','#f3dfb0');
+    path(palm,'M 580 57 L 1600 546 L 1600 990 L 391 300 Z','#192f43');
+    path(palm,'M 580 57 L 1600 546 L 1600 676 L 539 110 Z','#30495b');
+    circle(palm,580,213,18,'#c58d54');
+    if(ping>0){
+      var note=group(g,'translate(1490 '+(305-94*ping)+') rotate(7)');
+      note.setAttribute('opacity',ping);
+      rect(note,-117,-97,262,204,'#162f30',{rx:6});
+      rect(note,-130,-113,262,204,'#fff0c9',{rx:6});
+      for(var y=-58;y<=25;y+=39)rect(note,-89,y,y<0?170:108,10,'#95836b');
+      circle(note,110,-106,41,'#cd452c');
+      circle(note,110,-106,13,'#ffe2b0');
+    }
+  }
+
+  function mountDoorScene(root, lines, durations, captions = false, cue) {
     if (!root) throw new Error('door scene needs a root element');
     var cleanLines = Array.isArray(lines) ? lines.map(function (v) { return typeof v === 'string' ? v : ''; }) : [];
     if (!cleanLines.length) cleanLines = [''];
@@ -1012,6 +1069,15 @@
       while (props.firstChild) props.removeChild(props.firstChild);
 
       svg.setAttribute('data-shot-index', String(at.idx));
+      if (cue==='门把停顿' || cue==='松手回桌') {
+        svg.setAttribute('data-shot-motif','interrupted-exit');
+        interruptedExit(props,at.u,cue==='松手回桌');
+        if(copy){
+          copy.textContent=cleanLines[at.idx];
+          copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(copy.textContent).length)))));
+        }
+        return;
+      }
       svg.setAttribute('data-shot-motif', motif);
       svg.setAttribute('data-shot-setting', setting);
       svg.setAttribute('data-shot-flipped', String(flips[at.idx]));

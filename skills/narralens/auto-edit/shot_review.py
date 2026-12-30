@@ -15,7 +15,7 @@ import folder_cut as fc
 import studio_sources as sources
 
 
-def identity(key, revision, chapter, *, runtime=None):
+def identity(key, revision, chapter, *, runtime=None, shot=None):
     if runtime is None:
         import studio
     else:
@@ -35,9 +35,14 @@ def identity(key, revision, chapter, *, runtime=None):
     points = [[i+1,(start+ends[i])//2] for i,start in enumerate(offsets['starts'])
               if doc['plan'][i].get('chapter',1)==chapter]
     fc.require(1<=len(points)<=12,'chapter size')
+    if shot is not None:
+        fc.require(type(shot) is int and any(n==shot for n,_ in points),'shot')
+        start,end=offsets['starts'][shot-1],ends[shot-1]
+        points=[[shot,n] for n in sorted({start+(end-start)*q//100 for q in (5,25,50,75,95)})]
     bind = dict(project=key,revision=revision,chapter=chapter,sha=version['sha'],
                 manifest=version['manifestSha'],points=points,
                 plan=hashlib.sha256(json.dumps(doc['plan'],sort_keys=True).encode()).hexdigest())
+    if shot is not None:bind.update(sampleShot=shot)
     tag = hashlib.sha256(json.dumps(bind,sort_keys=True).encode()).hexdigest()
     return movie,bind,sources.plain(studio.HOME)/('review-'+tag+'.json')
 
@@ -54,15 +59,15 @@ def verify(rows, points):
     return result
 
 
-def lookup(key,revision,chapter,*,runtime=None):
+def lookup(key,revision,chapter,*,runtime=None,shot=None):
     args=key,revision,chapter
-    movie,bind,path=identity(*args,runtime=runtime)
+    movie,bind,path=identity(*args,runtime=runtime,shot=shot)
     if sources.absent(path):
         return []
     fc.require(sources.plain(path).stat().st_size<=128*1024,'size')
     doc=fc.read(path)
     fc.require(doc['binding']==bind and fc.sha(movie)==bind['sha'] and
-               identity(*args,runtime=runtime)==(movie,bind,path),'expired')
+               identity(*args,runtime=runtime,shot=shot)==(movie,bind,path),'expired')
     return verify(doc['frames'],bind['points'])
 
 
@@ -112,16 +117,16 @@ def analyse(stills,prior):
     return frames,len(missing)
 
 
-def run(key,revision,chapter):
+def run(key,revision,chapter,shot=None):
     args=key,revision,chapter
-    movie,bind,path=identity(*args)
-    if lookup(*args):
+    movie,bind,path=identity(*args,shot=shot)
+    if lookup(*args,shot=shot):
         return 'cached'
     fc.require(fc.sha(movie)==bind['sha'],'changed')
     with tempfile.TemporaryDirectory() as tmp:
         stills=[]
-        for shot,frame in bind['points']:
-            image=Path(tmp)/f'{shot}.png'
+        for number,frame in bind['points']:
+            image=Path(tmp)/f'{number}-{frame}.png'
             subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-threads','1','-ss',
                             f'{frame/30:.8f}','-i',movie,'-an','-frames:v','1','-vf',
                             'scale=960:-2','-threads','1',image],check=True,timeout=40,
@@ -133,7 +138,7 @@ def run(key,revision,chapter):
     try:
         with os.fdopen(fd,'w',encoding='utf8') as out:
             json.dump(dict(binding=bind,frames=frames,inferred=inferred),out,ensure_ascii=False)
-        fc.require(fc.sha(movie)==bind['sha'] and identity(*args)==(movie,bind,path),'expired')
+        fc.require(fc.sha(movie)==bind['sha'] and identity(*args,shot=shot)==(movie,bind,path),'expired')
         fc.require(sources.absent(path),'exists')
         os.link(name,path)
     finally:
@@ -141,7 +146,7 @@ def run(key,revision,chapter):
     return f'sampled={len(frames)} inferred={inferred}'
 
 
-def prepare(key,revision,chapter,*,runtime):
+def prepare(key,revision,chapter,*,runtime,shot=None):
     """Explicit UI request only. Reuse the director's resource lane and registered home."""
     studio=runtime
     args=key,revision,chapter
@@ -151,7 +156,7 @@ def prepare(key,revision,chapter,*,runtime):
     finally:
         studio.director.MODEL.release()
     try:
-        existing=lookup(*args,runtime=runtime)
+        existing=lookup(*args,runtime=runtime,shot=shot)
         if existing:
             return existing
         model=Path(os.environ.get('NARRALENS_FLORENCE',
@@ -165,17 +170,18 @@ def prepare(key,revision,chapter,*,runtime):
             code=subprocess.run([sys.executable,'tools/run-resource-bounded.py','--profile','heavy',
                                  '--allow-windows-paging','--observe-cache-disk-only',
                                  '--cache','var/main-transfer/NL-019/cache','--log',log,
-                                 '--',sys.executable,'-B',Path(__file__).resolve(),key,revision,str(chapter)],
+                                 '--',sys.executable,'-B',Path(__file__).resolve(),key,revision,str(chapter),
+                                 *([] if shot is None else [str(shot)])],
                                 cwd=repo,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
             fc.require(code not in (3,75),'vision wait')
             fc.require(code==0,'vision error')
-        return lookup(*args,runtime=runtime)
+        return lookup(*args,runtime=runtime,shot=shot)
     finally:
         studio.director.ENCODER.release()
 
 
 if __name__=='__main__':
     try:
-        print(run(sys.argv[1],sys.argv[2],int(sys.argv[3])))
+        print(run(sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]) if len(sys.argv)>4 else None))
     except Exception as exc:
         raise SystemExit('Local review unavailable: '+type(exc).__name__) from None

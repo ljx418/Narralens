@@ -171,6 +171,9 @@ class ObservationUiTest(unittest.TestCase):
         def route(r):
             if r.request.url.endswith('/shot-review'):
                 requests.append(r.request.post_data_json)
+                if requests[-1].get('shot')==1:
+                    return r.fulfill(json=dict(rows=[dict(shot=1,frame=4,hypothesis='A door handle.'),
+                                                     dict(shot=1,frame=45,hypothesis='A key.')]))
                 return r.fulfill(json=dict(rows=[] if not requests[-1]['analyse'] else [
                     dict(shot=1,frame=45,hypothesis='A person with a ticket.'),
                     dict(shot=2,frame=135,hypothesis='No train is visible.'),
@@ -202,6 +205,15 @@ class ObservationUiTest(unittest.TestCase):
             self.assertEqual(page.locator('.shot-observation small').last.inner_text(),'<img src=x>')
             page.get_by_text("收起本机识读",exact=True).click()
             self.assertEqual(captions.count(),0)
+            sample=page.get_by_label('识读取样范围')
+            sample.select_option('1')
+            page.get_by_text('查看单镜本机识读',exact=True).click()
+            page.get_by_text('可能误认',exact=False).wait_for(timeout=3000)
+            self.assertIn('钥匙',captions.last.inner_text())
+            self.assertFalse(requests[-1]['analyse'])
+            sample.select_option('')
+            self.assertEqual(captions.count(),0)
+            self.assertEqual(page.get_by_text('可能误认',exact=False).count(),0)
             page.get_by_text("预览本章动效", exact=True).click()
             for width, shot, beat in [(1440, 3, "ride"), (390, 2, "platform"), (390, 1, "handoff")]:
                 page.set_viewport_size({"width": width, "height": 844})

@@ -323,6 +323,19 @@ class DoorSceneTests(unittest.TestCase):
             self.assertEqual(page.locator('[data-layer="caption"]').text_content(), lines[i])
             self.assertEqual(page.locator('#stage script').count(), 0)
 
+    def test_visual_insert_is_seekable_and_preserves_caption(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        ends=[]
+        for cue in ['松手回桌','门把停顿']:
+            page.evaluate("cue=>{window.scene=mountDoorScene(document.getElementById('stage'),['附件'],[5],true,cue)}",cue)
+            mid=_seek_html(page,2.6)
+            ends.append(_seek_html(page,4.9))
+            self.assertNotEqual(mid,ends[-1])
+            self.assertEqual(_seek_html(page,2.6),mid)
+            self.assertEqual(page.locator('[data-layer="caption"]').text_content(),'附件')
+        self.assertNotEqual(*ends)
+
     def test_hand_off_moves_with_conversation(self):
         page = _load_scene_page(self._browser)
         self.addCleanup(page.close)
