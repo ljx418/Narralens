@@ -492,7 +492,10 @@
       var critique = has(/失实|夸张|无聊/);
       var pick = has(/达标|花哨|后面会|拍板|惦记/);
       var n = has(/九条|两版|数量/) ? 9 : (has(/生成一句|你猜/) ? 1 : 3);
-      var focus = has(/夸张/) ? 0 : (has(/无聊/) ? 1 : (has(/失实/) ? 2 : -1));
+      // Follow the spoken order. Never invent a title or verdict for an unnamed draft.
+      var verdicts = text.match(/夸张|无聊|失实/g) || [];
+      var step = Math.min(2, Math.floor(u * 3));
+      var focus = verdicts.length === 3 ? step : -1;
 
       paperBg(critique ? P.critique : P.night, false);
       drawHeader('编辑部夜话   /   情境演绎', false);
@@ -545,8 +548,11 @@
       }
 
       // n === 3 (Critique or Pick)
-      var labels = focus >= 0 ? ['辞职', '下班', '加班'] : (pick ? ['准确', '更响亮', '更俏皮'] : ['稿 1', '稿 2', '稿 3']);
-      var critiqueTags = ['太夸张', '太无聊', '失实'];
+      var labels = pick ? ['准确', '更响亮', '更俏皮'] : ['稿 1', '稿 2', '稿 3'];
+      var critiqueTags = verdicts;
+      if (verdicts.length > 0 && focus < 0) {
+        txt(stage, 960, 745, verdicts.join(' · '), P.paper, 54, 'middle');
+      }
       for (var j = 0; j < 3; j++) {
         var show3 = ease((u - j * 0.06) * 2.8);
         var x3 = 440 + j * 520;
@@ -577,10 +583,10 @@
           g3.setAttribute('opacity', show3.toFixed(3));
         }
         // Critique rubber stamp cleanly positioned at lower-right corner (zero overlap with center title!)
-        if (isFocus) {
+        if (focus >= 0 && j <= focus) {
           var badge = grp(g3, 'translate(92 84) rotate(-8) scale(' + (0.4 + 0.6 * b).toFixed(3) + ')');
           rect(badge, -98, -32, 196, 64, P.paper, { rx: 6, stroke: P.terracotta, 'stroke-width': 4 });
-          txt(badge, 0, 14, critiqueTags[focus], P.terracotta, 36, 'middle');
+          txt(badge, 0, 14, critiqueTags[j], P.terracotta, 36, 'middle');
         }
       }
 

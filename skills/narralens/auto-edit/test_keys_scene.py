@@ -66,6 +66,13 @@ class Keys(unittest.TestCase):
                     mountKeysScene(document.getElementById('art'),lines,lines.map(()=>4)).seek(t)
                     return document.getElementById('art').textContent
                 }""",[lines,t])
+            review=['第一版无聊，第二版夸张，第三版有点失实。']
+            first=sample(review,0.8)
+            self.assertIn('无聊',first.split(review[0])[0])
+            self.assertNotIn('夸张',first.split(review[0])[0])
+            final=sample(review,3.8).split(review[0])[0]
+            self.assertLess(final.index('无聊'),final.index('夸张'))
+            self.assertLess(final.index('夸张'),final.index('失实'))
             lines=['假设以前，改一篇得半小时','现在只要二十分钟，却一口气来了三篇','忙了多久？','整整一小时。可他回家坐过了站']
             self.assertNotIn('60 分钟',sample(lines,9))
             self.assertNotIn('60 分钟',sample(lines,11))

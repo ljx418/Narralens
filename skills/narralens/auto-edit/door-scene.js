@@ -182,6 +182,30 @@
     }
   }
 
+  // Two equal pieces of time diverge when another hand accepts the work.
+  function timeChoice(g, u) {
+    var c=PALETTE, move=ease((u-.20)*1.6);
+    var rail=group(g,'translate(960 415)');
+    for(var side of [-1,1]) {
+      var dial=group(rail,'translate('+(side*394)+' 0)');
+      circle(dial,8,12,222,c.shadow);
+      circle(dial,0,0,222,c.ink);
+      circle(dial,0,0,204,c.paper);
+      for(var k=0;k<12;k++)rect(group(dial,'rotate('+k*30+')'),-5,-194,10,20,c.woodDeep);
+      path(dial,'M0 0V-168A168 168 0 0 1 145.5 -84Z',side>0?c.sun:c.cloth);
+      stroke(dial,0,0,-109,0,c.ink,14);
+      stroke(group(dial,'rotate('+(side>0?60*move:0)+')'),0,0,0,-156,c.lace,11);
+      circle(dial,0,0,14,c.ink);
+      var prop=group(dial,'translate(0 '+(550-381*move)+')');
+      if(side<0) {
+        rect(prop,-57,-100,114,166,c.frame);
+        rect(prop,-47,-90,94,156,c.sunLight);
+        path(prop,'M-47 -90L15 -61V49L-47 66Z',c.wallDesk);
+        circle(prop,4,0,5,c.sun);
+      } else gridSheet(prop,0,0,198,146,7);
+    }
+  }
+
   function floorBand(g, y) {
     rect(g, 0, y, WIDTH, ART_BOTTOM - y, PALETTE.floor);
     rect(g, 0, y - 24, WIDTH, 24, PALETTE.wallDeep);
@@ -637,6 +661,12 @@
           while(props.firstChild) props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           correspondence(props,at.u,!/邮件/.test(line));
+        }
+        if(/换了一个条件|两个人省下的时间|接了多少|谁的名字/.test(line)) {
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          if(/谁的名字/.test(line)) pledge(props,'负责人待确认',at.u);
+          else timeChoice(props,at.u);
         }
         copy.textContent=line;
         copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(line).length)))));
