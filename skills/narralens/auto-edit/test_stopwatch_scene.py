@@ -267,6 +267,10 @@ class StopwatchSceneTests(unittest.TestCase):
         self.assertNotIn('少花四成',_art_texts(page))
         _seek_html(page,6.5)
         self.assertNotIn('少花四成',_art_texts(page))
+        _seek_html(page,10)
+        self.assertNotIn('少花四成',_art_texts(page))
+        self.assertEqual(page.locator('[data-layer=caption] tspan').all_text_contents(),
+                         ['能用聊天工具的那组，','完成任务平均少花了四成时间。'])
         _seek_html(page,11)
         self.assertIn('少花四成',_art_texts(page))
         self.assertEqual(page.locator('[data-layer=props] rect[y="580"][width="98"]').count(),16)
@@ -274,6 +278,19 @@ class StopwatchSceneTests(unittest.TestCase):
             self.assertGreaterEqual(float(box.get_attribute('font-size')),60)
             self.assertLessEqual(box.evaluate('n=>n.getBBox().x+n.getBBox().width'),1870)
         self.assertEqual(early,_seek_html(page,1))
+
+    def test_experiment_and_illustration_return_to_distinct_scenes(self):
+        page = _load_scene_page(self._browser)
+        self.addCleanup(page.close)
+        lines=['四百五十三位专业人士参加了一场写作实验。','交稿，停表。可你还坐在工位上呢。','要是交完就能走，这十二分钟，真能换来一趟直达车。']
+        _mount(page,lines,[6,5,7])
+        for t,word,kind in [(16,'直达车','演绎'),(4,'写作实验','资料'),(10,'还在工位','评论')]:
+            _seek_html(page,t)
+            self.assertIn(word,_art_texts(page))
+            self.assertEqual(page.locator('#stage svg').get_attribute('data-shot-kind'),kind)
+            bounds=page.locator('[data-layer=caption] text').evaluate('e=>e.getBoundingClientRect().toJSON()')
+            self.assertGreaterEqual(bounds['top'],860)
+            self.assertLessEqual(bounds['bottom'],1080)
 
     def test_static_hygiene_and_no_external_links(self):
         res = subprocess.run(["node", "--check", str(BASE / "stopwatch-scene.js")],
@@ -572,7 +589,7 @@ class StopwatchSceneTests(unittest.TestCase):
                 self.assertTrue(abs(lo - BAND_COLOR[channel]) <= 2 and abs(hi - BAND_COLOR[channel]) <= 2)
         page.close()
 
-    def test_one_full_width_caption_line_per_shot(self):
+    def test_full_width_caption_band_per_shot(self):
         page = _load_scene_page(self._browser)
         _mount(page)
         for i, line in enumerate(LINES):
@@ -584,7 +601,7 @@ class StopwatchSceneTests(unittest.TestCase):
             self.assertEqual(texts[-2], SHOT_SPEC[i][3], "性质标注必须在字幕之前 @镜 %d" % i)
             self.assertEqual(page.evaluate(
                 "() => Number(document.querySelector('#stage [data-layer=caption] text')"
-                ".getAttribute('font-size'))"), 46, "短句字幕不得被压缩 @镜 %d" % i)
+                ".getAttribute('font-size'))"), 74, "短句字幕不得被压缩 @镜 %d" % i)
             box = page.evaluate(
                 """() => {
                     const band = document.querySelector('#stage [data-layer=caption] rect');

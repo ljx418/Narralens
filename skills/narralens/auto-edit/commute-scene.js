@@ -200,15 +200,45 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
       reflection.setAttribute('opacity',/同事|接手|改完/.test(lines[k]) ? .51*Math.sin(Math.PI*p):0);
     };
   }
+  // A sleeve reaching for a ticket and a timed draft belong to the hypothetical
+  // commute only. Do not attach the example clock to measured results.
+  const coat=group(svg);
+  rect(coat,0,0,1920,850,'#713834');
+  for(let i=0;i<12;i++)rect(coat,0,44+72*i,1920,3,'#914637');
+  path(coat,'M0 0 H1700 L850 850 H0Z','#b15b46');
+  const dial=group(coat);
+  circle(dial,0,0,251,ink);circle(dial,0,0,224,paper);
+  for(let n=0;n<12;n++)rect(dial,-6,-207,12,32,ink).setAttribute('transform','rotate('+n*30+')');
+  path(dial,'M0 0 L31 119 M0 0 V165','none').setAttribute('style','stroke:#11263a;stroke-width:16;stroke-linecap:round');
+  const seconds=rect(dial,-4,-170,8,207,red);
+  circle(dial,0,0,18,red);
+  const grab=group(coat),stub=ticket.cloneNode(true);grab.appendChild(stub);
+  stub.setAttribute('transform','scale(1.7)');
+  const sleeve=group(coat);
+  path(sleeve,'M-980 38 L-142 -102 L-70 106 L-825 490Z',red);
+  path(sleeve,'M-940 38 L-142 -102 L-107 -27 L-935 178Z','#ff9046');
+  path(sleeve,'M-190 -94 L-97 -107 L-33 91 L-112 124Z','#953944');
+  path(sleeve,'M-92 -88 Q-12 -158 98 -122 L190 -103 Q223 -80 188 -65 L80 -73 L217 -28 Q250 6 195 13 L86 -4 Q36 78 -44 64Z','#ffc584');
+  const draft=group(svg);
+  rect(draft,0,0,1920,850,ink);
+  const page=group(draft);
+  rect(page,0,0,674,584,paper,12);
+  rect(page,56,62,234,28,sea);
+  const strokes=Array.from({length:8},(_,i)=>rect(page,56,145+i*48,0,12,'#997c69',4));
+  const timeBand=group(draft);
+  node(timeBand,'text',{x:0,y:0,fill:paper,'font-size':68,'font-family':'Noto Sans CJK SC, sans-serif'}).textContent='假设用时';
+  rect(timeBand,0,77,668,80,sea,12);
+  const spent=rect(timeBand,0,77,668,80,gold,12);
+  const minutes=node(timeBand,'text',{x:0,y:307,fill:gold,'font-size':100,'font-family':'Noto Sans CJK SC, sans-serif'});
   const journey=route?arrival():null;
   rect(svg,0,850,1920,230,dark);
-  const caption=node(svg,'text',{'text-anchor':'middle',x:960,fill:paper,'font-size':50,
+  const caption=node(svg,'text',{'text-anchor':'middle',x:960,fill:paper,'font-size':74,'font-weight':500,
     'font-family':'Noto Sans CJK SC, Microsoft YaHei, sans-serif'});
   const ends=[];let total=0;
   for(const n of durations)ends.push(total+=n);
   return {seek(t){
     t=Math.max(0,Math.min(t,total));
-    const k=ends.findIndex(e=>e>=t), line=lines[k];
+    const k=ends.findIndex((end,i)=>end>t || i===ends.length-1), line=lines[k];
     const p=(t-(ends[k-1]||0))/durations[k];
     const u=Math.min(1,p*1.45), e=u*u*(3-2*u);
     const go=/车|赶上|出发|下班|车站/.test(line);
@@ -226,12 +256,45 @@ window.mountCommuteScene = function mountCommuteScene(root, lines, durations) {
     letter.setAttribute('opacity',work?Math.min(1,p*5):0);
     move(letter,0,40*(1-e));
     ticket.setAttribute('transform','translate('+(go?1200+75*e:1405)+' 735) rotate(-6) scale(.69)');
+    const gettingReady=!journey && /五点半/.test(line) && /外套/.test(line);
+    const writing=!journey && /假设/.test(line) && /十八分钟/.test(line) &&
+      k>0 && /稿/.test(lines[k-1]) && /半小时/.test(lines[k-1]);
+    coat.setAttribute('display',gettingReady?'inline':'none');
+    draft.setAttribute('display',writing?'inline':'none');
+    if(gettingReady){
+      const reach=smooth((p-.13)/.47),lift=smooth((p-.61)/.35);
+      dial.setAttribute('transform','translate(1460 371) rotate(0)');
+      seconds.setAttribute('transform','rotate('+(112+p*34)+')');
+      grab.setAttribute('transform','translate('+(605-410*lift)+' '+(327+211*lift)+') rotate('+(-12+23*lift)+')');
+      move(sleeve,579-730*(1-reach)-410*lift,408+144*(1-reach)+211*lift);
+    }
+    if(writing){
+      move(page,156,135-31*smooth(p));
+      move(timeBand,1020,283);
+      strokes.forEach((r,i)=>r.setAttribute('width',(i===7?348:561)*smooth(11*p-i)));
+      spent.setAttribute('width',668*(1-.4*smooth((p-.32)/.43)));
+      minutes.textContent=p<.32?'半小时':p>.75?'十八分钟':'';
+    }
     if(journey)journey(t,k,p);
     caption.replaceChildren();
-    const chars=Array.from(line),split=chars.length>32?Math.ceil(chars.length/2):chars.length;
-    for(let i=0;i<chars.length;i+=split){
-      const span=node(caption,'tspan',{x:960,y:chars.length>32?945+65*i/split:978});
-      span.textContent=chars.slice(i,i+split).join('');
+    const chars=Array.from(line);
+    let split=chars.length;
+    if(chars.length>20){
+      const middle=chars.length/2;
+      split=Math.ceil(middle);
+      let cost=Infinity;
+      for(let i=Math.max(1,chars.length-24);i<=Math.min(24,chars.length-1);i++){
+        if(/[，、。！？；：”）]/.test(chars[i])||/[“（]/.test(chars[i-1]))continue;
+        const penalty=Math.abs(i-middle)+(/[，。！？；：]/.test(chars[i-1])?0:5);
+        if(penalty<cost){cost=penalty;split=i}
+      }
     }
+    const rows=[chars.slice(0,split),chars.slice(split)].filter(r=>r.length);
+    const size=Math.min(74,Math.floor(1740/Math.max(...rows.map(r=>r.length))));
+    caption.setAttribute('font-size',size);
+    rows.forEach((r,i)=>{
+      const span=node(caption,'tspan',{x:960,y:rows.length===1?990:940+i*90});
+      span.textContent=r.join('');
+    });
   }};
 };

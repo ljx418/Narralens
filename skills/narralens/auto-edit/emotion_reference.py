@@ -302,7 +302,9 @@ def reference_jobs(doc, speaker, first, last, model, run):
     require(doc.get('mode')=='knowledge' and not doc.get('pending') and not stale_shots(doc)
             and 1<=first<=last<=len(doc['plan']),'stale')
     notes=active_directions(doc)
-    require(notes and all(first<=int(k)<=last for k in notes),'voice mismatch')
+    # Produce contiguous parts independently. deliver() still checks the whole
+    # requested decision range before replacing the project's staged receipt.
+    require(notes,'voice mismatch')
     identifier(run)
     path=recorder_root()/identifier(speaker)/'handoff.json'
     proofs={}

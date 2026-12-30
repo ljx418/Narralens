@@ -28,9 +28,9 @@
   var ART_BOTTOM = 852;
   var BAND_TOP = 860;
   var CAPTION_MAX_W = 1800;
-  var CAPTION_SIZE = 46;
+  var CAPTION_SIZE = 74;
   var CAPTION_MIN = 30;
-  var MARK_SIZE = 34;
+  var MARK_SIZE = 48;
   var DEFAULT = 'two_watches';
   var FONT = '"Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Zen Hei","Microsoft YaHei","PingFang SC",sans-serif';
 
@@ -437,7 +437,7 @@
       'font-family': FONT, fill: PALETTE.ivory, opacity: 0.95,
     }, g);
     t.textContent = kind;
-    rect(g, WIDTH - 72 - 76, 96, 76, 5, PALETTE.amber);
+    rect(g, WIDTH - 72 - 96, 103, 96, 5, PALETTE.amber);
   }
 
   // 工牌簇：一排排小人影，lit 决定这一簇是否点亮。
@@ -1047,17 +1047,26 @@
         x: WIDTH / 2, y: 992, 'text-anchor': 'middle',
         'font-size': CAPTION_SIZE, 'font-family': FONT, fill: PALETTE.ivory,
       }, band);
-      node.textContent = text;
-      if (typeof node.getComputedTextLength === 'function') {
-        var width = node.getComputedTextLength();
-        if (width > CAPTION_MAX_W) {
-          node.setAttribute('font-size', Math.max(CAPTION_MIN, Math.floor(CAPTION_SIZE * CAPTION_MAX_W / width)));
-          if (node.getComputedTextLength() > CAPTION_MAX_W) {
-            node.setAttribute('textLength', CAPTION_MAX_W);
-            node.setAttribute('lengthAdjust', 'spacing');
-          }
+      // Keep the experimental premise and the result on separate lines.
+      const chars=Array.from(text);
+      const cuts=chars.map((c,i)=>i+1).filter(i=>i>=chars.length*.3 && i<=chars.length*.7 &&
+        /[，。！？；：]/.test(chars[i-1]));
+      const middle=chars.length/2;
+      let cut=cuts.sort((a,b)=>Math.abs(a-middle)-Math.abs(b-middle))[0] || Math.ceil(middle);
+      if(/[，、。！？；：”）]/.test(chars[cut]))cut++;
+      const rows=chars.length>21?[chars.slice(0,cut),chars.slice(cut)]:[chars];
+      const size=Math.max(CAPTION_MIN,Math.min(CAPTION_SIZE,
+        Math.floor(CAPTION_MAX_W/Math.max(...rows.map(r=>r.length)))));
+      node.setAttribute('font-size',size);
+      node.setAttribute('font-weight',500);
+      rows.forEach((row,i)=>{
+        const span=el('tspan',{x:WIDTH/2,y:rows.length===1?990:942+i*90},node);
+        span.textContent=row.join('');
+        if(span.getComputedTextLength && span.getComputedTextLength()>CAPTION_MAX_W){
+          span.setAttribute('textLength',CAPTION_MAX_W);
+          span.setAttribute('lengthAdjust','spacingAndGlyphs');
         }
-      }
+      });
     }
 
     const commute = cleanLines.some(v=>/计到交稿/.test(v)) &&
@@ -1107,10 +1116,56 @@
         circle(sky,x,y,radius,'#ffecae');
         const dial=el('g',{opacity:reveal},props);
         watch(dial,x,y,radius,at.u,{to:345});
+      } else if (/专业人士参加了.{0,4}写作实验。$/.test(text)) {
+        blueprintField(stage,at.u);
+        const c={used:{}},u=at.u;
+        for(let i=0;i<3;i++){
+          const v=ease(u*3.4-i*.47), x=475+485*i;
+          const page=group(props,'translate('+x+' '+(475+360*(1-v))+')');
+          page.setAttribute('opacity',v);
+          sheet(page,0,0,375,518,(i-1)*6,ease(2*u-.35),i===1);
+          const tag=group(page,'translate(0 -222)');
+          circle(tag,0,0,76,PALETTE.blueprintDeep);
+          circle(tag,0,-17,24,PALETTE.amber);
+          rect(tag,-39,14,78,35,PALETTE.amber,{rx:17});
+        }
+        label(c,props,960,103,'写作实验',66);
+      } else if (/交稿，停表/.test(text) && /工位/.test(text)) {
+        blueprintField(stage,at.u);
+        const k=ease(at.u*2.1-.57), c={used:{}};
+        watch(props,485,439,219,Math.min(1,at.u*3.35),{to:232});
+        label(c,props,485,786,'交稿',68);
+        const desk=group(props,'translate(0 '+(86*(1-k))+')');
+        desk.setAttribute('opacity',k);
+        rect(desk,1060,208,616,366,PALETTE.steel,{rx:22});
+        rect(desk,1080,228,576,326,PALETTE.ink,{rx:10});
+        envelope(desk,1368,392,215,132,-4,k);
+        rect(desk,996,574,744,27,PALETTE.ivory,{rx:12});
+        for(let i=0;i<3;i++)circle(desk,1328+40*i,650,10+4*Math.sin(at.u*23-i),PALETTE.amber);
+        label(c,desk,1368,786,'还在工位',68);
+      } else if (/要是交完就能走/.test(text) && /直达车/.test(text)) {
+        const u=at.u, p=PALETTE;
+        rect(stage,0,0,WIDTH,ART_BOTTOM,'#dc986e');
+        circle(stage,1290,305,170,'#ffecae');
+        for(let i=0;i<19;i++){
+          const y=456+88*Math.cos(i*4);
+          rect(stage,i*105,y,105,ART_BOTTOM-y,'#674e58');
+        }
+        const train=group(props,'translate('+(1950-1730*ease((u-.08)/.78))+' 382)');
+        rect(train,0,0,2200,373,p.ivory,{rx:82});
+        rect(train,0,233,2200,54,p.vermilion);
+        for(let i=0;i<10;i++)rect(train,60+220*i,38,182,148,p.blueprintDeep,{rx:22});
+        for(let i=0;i<2;i++)circle(train,162+218*i,346,42,p.ink);
+        rect(props,0,777,WIDTH,ART_BOTTOM-777,p.ink);
+        stroke(props,0,790,WIDTH,790,p.amber,8);
+        const door=group(props,'translate(310 202)');
+        rect(door,-116,-113,232,92,p.blueprintDeep,{rx:10});
+        label({used:{}},door,0,-45,'直达车',56);
+        stroke(door,0,-21,0,575,p.blueprintDeep,18);
       } else if (comparison) {
         blueprintField(stage, at.u);
         const remaining = 10 - '零一二三四五六七八九'.indexOf(comparison[2]);
-        const progress = ease(clamp((at.u-.18)*2.15, 0, 1));
+        const progress = ease(clamp((at.u-.4)/.36, 0, 1));
         const label=(x,y,value,size,fill)=> {
           el('text',{x,y,fill,'font-size':size,'font-weight':600,'font-family':FONT},props).textContent=value;
         };

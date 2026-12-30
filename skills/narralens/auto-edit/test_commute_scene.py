@@ -18,6 +18,9 @@ class Commuter(unittest.TestCase):
                 page.evaluate('document.fonts.ready')
                 return page.screenshot()
             start = frame(0)
+            frame(4)
+            self.assertIn("工作发来一份急稿。",page.locator("svg tspan").text_content())
+            self.assertEqual(page.locator("svg tspan").evaluate("e=>getComputedStyle(e).fontSize"),"74px")
             self.assertNotEqual(frame(5.8), frame(9.65))
             self.assertIn('<script>', page.locator('svg').first.text_content())
             self.assertEqual(page.locator('svg script').count(), 0)
@@ -30,6 +33,29 @@ class Commuter(unittest.TestCase):
             self.assertEqual(page.locator('[data-weather=rain]').count(),1)
             self.assertNotEqual(rain,frame(5.2))
             self.assertEqual(rain,frame(4.3))
+            browser.close()
+
+    def test_hypothetical_deadline_has_a_visible_premise_and_rewinds(self):
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(args=['--mute-audio'])
+            page=browser.new_page()
+            page.set_content('<main></main>')
+            page.add_script_tag(path=str(Path(__file__).with_name('commute-scene.js')))
+            page.evaluate("""window.scene=mountCommuteScene(document.querySelector('main'),
+              ['五点半穿上外套。','一份稿，半小时。','假设这回只花了十八分钟。'],[4,4,4]);true""")
+            def frame(t):
+                page.evaluate('t=>scene.seek(t)',t)
+                return page.locator('svg').screenshot()
+            first=frame(1)
+            self.assertNotEqual(first,frame(3))
+            frame(8)
+            self.assertTrue(page.get_by_text('假设用时',exact=True).is_visible())
+            self.assertTrue(page.get_by_text('半小时',exact=True).is_visible())
+            frame(11.5)
+            self.assertTrue(page.get_by_text('十八分钟',exact=True).is_visible())
+            frame(4)
+            self.assertFalse(page.get_by_text('假设用时',exact=True).is_visible())
+            self.assertEqual(first,frame(1))
             browser.close()
 
     def test_ride_needs_arrival_and_an_onboard_cue(self):

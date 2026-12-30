@@ -32,8 +32,14 @@ class Reference(unittest.TestCase):
             def jobs(end=2):
                 return ref.reference_jobs(doc,'demo_01',1,end,'model','trial')
             self.assertEqual(jobs()[1]['instruction'],notes['2']['instruction'])
-            with self.assertRaises(ValueError):
-                jobs(1)
+            whole=jobs()
+            tail=ref.reference_jobs(doc,'demo_01',2,2,'model','trial')
+            self.assertEqual(jobs(1)+tail,whole)
+            self.assertEqual(tail[0]['run_id'],'trial-2')
+            missing={**doc,'dialog':[]}
+            studio.director.propose(None,missing,dict(text='第2镜配音用温暖',baseRevision='r'))
+            with self.assertRaisesRegex(ValueError,'voice cue'):
+                ref.reference_jobs(missing,'demo_01',1,2,'model','trial')
             self.row['revoked']=True
             self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',revision=2,
                                                  speaker_id='demo_01',takes=[self.row])))
