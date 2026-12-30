@@ -1731,10 +1731,13 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var value = els.briefText.value;
     setBusy(els.briefSave, true, '保存中');
     api('brief', { id: proj.id, brief: value }).then(function (data) {
-      var p = absorb(data);
-      var now = currentProject() || proj;
-      if (!(p && typeof data.brief === 'string' && data.brief)) { now.brief = value; }
-      delete drafts[now.id];
+      absorb(data);
+      var now = currentProject();
+      if (drafts[proj.id] === value) delete drafts[proj.id];
+      if (!now || now.id !== proj.id) return;
+      // The director holds a snapshot. Update citations, discarded proposals
+      // and export eligibility without resetting the player or chat draft.
+      if (now.managed) window.dirUI({...now,mode:modeLabel(now.mode)});
       toast('构思已保存');
     }, function (err) {
       showError(err);

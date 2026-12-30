@@ -157,6 +157,54 @@ def make_state():
 
 
 class ObservationUiTest(unittest.TestCase):
+    def test_brief_save_refreshes_export_without_overwriting_later_drafts(self):
+        from playwright.sync_api import expect
+        state=make_state()
+        project=state['projects'][0]
+        project.update(mode='knowledge',album=False,brief='观点\n依据',dialog=[],refs=[],links=[])
+        pending=[]
+        def route(r):
+            name=r.request.url.rsplit('/',1)[-1]
+            if name=='studio.html':
+                return r.fulfill(content_type='text/html; charset=utf-8',body=STUDIO_HTML)
+            if name=='director-ui.js':
+                return r.fulfill(content_type='application/javascript',body=DIR_JS)
+            if name=='state':return r.fulfill(json=state)
+            if name=='brief':
+                pending.append(r)
+                return
+            r.fulfill(json=dict(project=project))
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--mute-audio'])
+            page=browser.new_page(viewport=dict(width=1440,height=900))
+            page.route('http://127.0.0.1:18996/**',route)
+            page.goto('http://127.0.0.1:18996/studio.html')
+            page.click('#continueCard')
+            page.click('#tabBrief')
+            field=page.locator('#briefText')
+            send=page.get_by_role('button',name='确认导出',exact=True)
+            chat=page.get_by_label('与导演交流',exact=True)
+            chat.fill('保留草稿')
+            expect(send).to_be_enabled()
+            for text,stale in [('观点',[1]),('观点\n依据',[])]:
+                field.fill(text)
+                page.click('#briefSave')
+                for _ in range(40):
+                    if pending:break
+                    page.wait_for_timeout(50)
+                req=pending.pop()
+                self.assertEqual(req.request.post_data_json['brief'],text)
+                if stale:field.fill('下一份草稿')
+                project.update(brief=text,staleShots=stale)
+                req.fulfill(json=project)
+                if stale:
+                    expect(send).to_be_disabled()
+                    expect(field).to_have_value('下一份草稿')
+                else:
+                    expect(send).to_be_enabled()
+                expect(chat).to_have_value('保留草稿')
+            browser.close()
+
     def test_load_progress_never_claims_a_reply(self):
         state=make_state()
         status={'phase':'load','loadPercent':6}
