@@ -6,10 +6,12 @@ bind(root, plan, receipt) -> list
     Every original row field is kept; speech and spoken are dropped, foley is cleared and the row
     carries narrationImport instead.
 verify(root, row) -> bytes
-    Re-check revocation, script text, references and digests, then return the verified PCM bytes.
-    The slice is re-derived from the authorized source file on every call, so neither a replaced
-    cache nor a rewritten record can pass.
+    Re-check revocation, script text, references and digests. For batch checks only,
+    reuse proof of an exact source/range/PCM match after hashing the current source.
+    Read and verify the authorization and cached PCM for every row on every request.
 """
+from collections import OrderedDict
+from threading import Lock
 import hashlib
 import json
 import math
@@ -116,38 +118,63 @@ class TakeCheck:
         return self
 
     def __exit__(self, typ, value, tb):
-        self.pcm = self.key = None
+        self.data = self.pcm = self.key = None
         if typ is None:
             require(os.path.samestat(self.identity, _folder(self.root).stat()), 'import folder')
 
-    def read(self, source):
+    def verify_range(self, source, size, digest):
+        # Re-read every distinct take per request. Cache only the proof that
+        # these exact bytes decoded to this slice, never PCM or access grants.
         key = source['file'], source['sha256']
         if key != self.key:
             self.pcm = None
             self.key = None
             data = _read(_source(self.folder, key[0]))
             require(hashlib.sha256(data).hexdigest() == key[1], 'source changed')
-            self.pcm = decode(data)
+            self.data = data
             self.key = key
-        return self.pcm
+        proof = (key[1], source['start'], source['end'], size, digest)
+        if _verified_range(proof):
+            return
+        if self.pcm is None:
+            self.pcm = decode(self.data)
+        raw = _extract(self.pcm, source)
+        require(len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, 'cache changed')
+        _remember_range(proof)
+
+
+# Fixed-size, process-local metadata. Never populated before validation.
+_proofs = OrderedDict()
+_proof_lock = Lock()
+
+
+def _verified_range(proof):
+    with _proof_lock:
+        return proof in _proofs
+
+
+def _remember_range(proof):
+    with _proof_lock:
+        _proofs[proof] = True
+        if len(_proofs) > 512:
+            _proofs.popitem(last=False)
 
 
 def _slice(folder, source, decoded=None):
     """Re-derive the authorized slice from the source file."""
-    if isinstance(decoded, TakeCheck):
-        pcm = decoded.read(source)
+    data = _read(_source(folder, source['file']))
+    require(hashlib.sha256(data).hexdigest() == source['sha256'], 'source changed')
+    if decoded is not None and source['sha256'] in decoded:
+        pcm = decoded[source['sha256']]
     else:
-        data = _read(_source(folder, source['file']))
-        require(hashlib.sha256(data).hexdigest() == source['sha256'], 'source changed')
-        # A single operation may verify successive lines from the same take.
-        # Re-read and hash every file, retaining only one verified decode.
-        if decoded is not None and source['sha256'] in decoded:
-            pcm = decoded[source['sha256']]
-        else:
-            pcm = decode(data)
-            if decoded is not None:
-                decoded.clear()
-                decoded[source['sha256']] = pcm
+        pcm = decode(data)
+        if decoded is not None:
+            decoded.clear()
+            decoded[source['sha256']] = pcm
+    return _extract(pcm, source)
+
+
+def _extract(pcm, source):
     total = len(pcm) // 2
     start, end = _number(source['start'], 'range'), _number(source['end'], 'range')
     require(0 <= start < end, 'range')
@@ -326,8 +353,11 @@ def verify(root, row, *, _decoded=None):
     record = _load(note)
     require(record.get('revoked') is False, 'revoked')
     require(record == _record(digest, text, source, authorization, scope, size), 'authorization changed')
-    raw = _slice(folder, source, _decoded)
-    require(len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, 'cache changed')
+    if isinstance(_decoded, TakeCheck):
+        _decoded.verify_range(source, size, digest)
+    else:
+        raw = _slice(folder, source, _decoded)
+        require(len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, 'cache changed')
     cache = _regular(folder / (digest + '.pcm'), 'cache')
     require(cache.stat().st_size == size, 'cache replaced')
     data = cache.read_bytes()

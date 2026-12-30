@@ -89,6 +89,32 @@ class Import(unittest.TestCase):
         with self.assertRaises(ValueError):
             studio_director.check_imports(self.root,plan)
 
+    def test_warm_proof_never_grants_access_or_replaces_file_checks(self):
+        from unittest.mock import patch
+        import studio_director as sd
+        row = self.bind()[0]
+        grant = row['narrationImport']
+        with patch.object(ni, '_proofs', ni.OrderedDict()), patch.object(ni, 'decode', wraps=ni.decode) as decode:
+            sd.check_imports(self.root, [row])
+            sd.check_imports(self.root, [row])
+            self.assertEqual(decode.call_count, 1)
+            source = self.folder / grant['source']['file']
+            pcm = self.folder / (grant['digest']+'.pcm')
+            for path in (source, pcm):
+                original = path.read_bytes()
+                path.write_bytes(original[:-1]+bytes([original[-1]^1]))
+                with self.assertRaises(ValueError):
+                    sd.check_imports(self.root, [row])
+                path.write_bytes(original)
+            note = self.note(row)
+            record = json.loads(note.read_text())
+            record['source']['start'] += 0.1
+            grant['source']['start'] += 0.1
+            note.write_text(json.dumps(record))
+            with self.assertRaises(ValueError):
+                sd.check_imports(self.root, [row])
+            self.assertEqual(decode.call_count, 2)
+
     def test_decode_reuse_rechecks_bytes_and_revocation(self):
         from unittest.mock import patch
         row=self.bind()[0]
