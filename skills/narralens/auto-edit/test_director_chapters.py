@@ -43,6 +43,22 @@ class Chapters(unittest.TestCase):
                           dict(references=['b0'],sources=[]),dict(sources=None,references=[{}])]
         self.assertEqual(sd.stale_shots(self.doc),[1,2,3,4])
 
+    def test_withdrawal_rejects_public_readoption(self):
+        self.doc['dialog'][0]['contextDigest']=sd.evidence(self.doc)
+        self.doc['brief']='撤回'
+        with self.assertRaisesRegex(ValueError,'evidence'):self.edit('采用R1为分镜')
+        self.assertEqual(self.doc['plan'],[])
+
+    def test_cache_write_failure_leaves_no_reusable_bytes(self):
+        import illustrated_chapter as ic
+        src=self.root/'input'
+        src.write_bytes(b'test')
+        dest=self.root/'cache.mp4'
+        with self.assertRaisesRegex(ValueError,'incomplete'):ic.store_chapter(dest,src,'bad')
+        self.assertFalse(dest.exists())
+        ic.store_chapter(dest,src,sd.fc.sha(src))
+        self.assertEqual(sd.fc.read(dest.with_suffix('.json'))['sha'],sd.fc.sha(dest))
+
     def test_drawing_carries_only_known_instruction(self):
         self.edit('采用R1为分镜')
         self.doc.update(id='test',recipeBook=dict(project='test',recipes={'r1':dict(

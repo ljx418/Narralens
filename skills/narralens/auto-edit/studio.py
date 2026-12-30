@@ -125,7 +125,7 @@ def review_route(p):
     # Only already registered workspaces in the acceptance tree qualify.
     if p.name=='.narralens' and len(p.parents)>2 and p.parents[2]==HERE.parents[2]/'创作验收':
         route=p.parents[1].name
-        if route in ('Codex','云端','本机27B'):return route
+        if route in ('Codex','云端','本机27B','混合智能内部复核'):return route
     return None
 
 
@@ -140,8 +140,13 @@ def has_review(p,data):
             name=sources.EXPORT+'/'+rev+ext
             if v[key]!=name or not sources.relative(p.parent,name).is_file():return False
         report=fc.read(sources.relative(p,v['source']+'/main-review.json'))
+        expected=5400  # Legacy fixed-duration acceptance matrix.
+        if review_route(p)=='混合智能内部复核':
+            if data.get('mode')!='knowledge' or director.stale_shots(data):return False
+            expected=sum(round((r['end']-r['start'])*30) for r in data['plan'])
+            if expected<=0 or not report.get('fullDecode') is True:return False
         return (report['revision']==rev and report['sha']==v['sha']
-                and report['frames']==5400 and report['unique']==len(data['plan'])
+                and report['frames']==expected and report['unique']==len(data['plan'])
                 and any(x.get('codec_type')=='audio' or x.get('codec_name')=='aac'
                         for x in report['probe']['streams']))
     except (OSError,ValueError,TypeError,IndexError,KeyError,AttributeError):

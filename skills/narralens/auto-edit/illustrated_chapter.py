@@ -1,5 +1,6 @@
 """Optional chapter art for approved local proposals. Run inside the bounded export."""
-import json, hashlib, shutil, re
+import json, hashlib, shutil, re, os, secrets
+from visual_methods import BY_METHOD
 from studio_sources import plain, absent
 from itertools import groupby
 from pathlib import Path
@@ -17,7 +18,7 @@ def prepare(dest,edit):
         fc.require(edit['collection']=='knowledge' and 1<=len(entries)<=6 and
                    all(s['mute'] and isinstance(s.get('sceneCopy'),str) for _,s in entries),'scene')
         style=entries[0][1]['scene']
-        fc.require(style in ('mail','time','history','review','keys','door','dispatch','bamboo','stopwatch','parcel') and all(s['scene']==style for _,s in entries),'scene')
+        fc.require(style in BY_METHOD and all(s['scene']==style for _,s in entries),'scene')
         stage=dest/f'{style}-{entries[0][0]}'
         stage.mkdir()
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
@@ -78,8 +79,19 @@ def prepare(dest,edit):
         digest=fc.sha(movie)
         if reused:fc.require(digest==fc.read(plain(cache.with_suffix('.json'))).get('sha'),'stale')
         if cache and not reused and absent(cache) and absent(cache.with_suffix('.json')):
-            with cache.open('xb') as out,movie.open('rb') as src:
-                shutil.copyfileobj(src,out)
-            fc.write(cache.with_suffix('.json'),dict(sha=digest))
+            store_chapter(cache,movie,digest)
         fc.write(stage/'reuse.json',dict(key=key,sha=digest,reused=reused))
     return result
+
+
+def store_chapter(cache,movie,digest):
+    # Never leave an incomplete file under the reusable name.
+    tmp=cache.with_name('.'+secrets.token_hex(12)+'.part')
+    try:
+        with tmp.open('xb') as out,movie.open('rb') as src:
+            shutil.copyfileobj(src,out)
+        fc.require(fc.sha(tmp)==digest,'incomplete')
+        os.link(tmp,cache)
+        fc.write(cache.with_suffix('.json'),dict(sha=digest))
+    finally:
+        tmp.unlink(missing_ok=True)

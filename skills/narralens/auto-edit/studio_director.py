@@ -4,7 +4,7 @@ import copy, hashlib, json, os, re, secrets, shutil, subprocess as sp, sys, thre
 from pathlib import Path
 import folder_cut as fc
 from visual_methods import BY_METHOD as _DRAWINGS, STYLE_SENTENCE, browse, chapter_review
-from studio_sources import relative, plain, EXPORT
+from studio_sources import relative, plain, EXPORT, absent
 from studio_sources import roots
 
 HERE=Path(__file__).resolve().parent
@@ -93,6 +93,7 @@ def acquire_encoder(p,key,delay=2):
 
 def produce(p,d,x):
     key=d['id']
+    x={k:v for k,v in x.items() if k!='_prior_cover'}
     fc.require(x.get('revision') and x['revision']==d.get('revision'),'stale')
     if d['mode']=='knowledge':
         fc.require(not stale_shots(d),'evidence')
@@ -100,7 +101,8 @@ def produce(p,d,x):
         if v.get('revision')==x['revision']:
             rel=EXPORT+'/'+x['revision']
             fc.require(v['path']==rel+'.mp4' and v['cover']==rel+'.jpg','collision')
-            fc.require(fc.sha(relative(p.parent,v['path']))==v['sha'] and
+            fc.require(not absent(p.parent/v['path']) and not absent(p.parent/v['cover']) and
+                       fc.sha(relative(p.parent,v['path']))==v['sha'] and
                        relative(p.parent,v['cover']).is_file(),'changed movie')
             return dict(message='此版已导出')
     receipt=p/'render-status.json'
@@ -108,6 +110,9 @@ def produce(p,d,x):
         ticket=fc.read(plain(receipt))
         if ticket.get('phase')=='registering' and ticket.get('revision')==x['revision'] and ticket.get('source'):
             return resume_publication(p,d,ticket)
+        if (ticket.get('phase')=='invalidated' and ticket.get('revision')==d['revision']
+                and ticket.get('context')==publication_context(p,d)):
+            x=dict(x,_prior_cover=ticket.get('coverHash'))
     RUNNING.add(p)
     EXPORTING.add(key)
     CANCELLING.discard(key)
@@ -370,6 +375,8 @@ def draft_from_turn(p,d,x,number,append=False):
     fc.require(public or local,'stale')
     if local:
         fc.require(not stale_shots(dict(d,plan=turn['plan'])),'evidence')
+    if public and 'contextDigest' in turn:
+        fc.require(turn['contextDigest']==evidence(d),'evidence')
     origin=turn['requestId'] if public else 'local-R'+str(number)
     lines=([s.strip() for s in turn['answer'].splitlines() if s.strip()] if public else
            [r['label'] for r in turn['plan']])
@@ -424,6 +431,11 @@ def confirm(p,d,x,action):
     if action=='apply':
         fc.require(d['revision']==pending['base'] and evidence(d)==pending['brief'],'stale')
         fc.require(pending['notes']==notes_key(p),'stale')
+        # Allow repairing stale references one at a time, never introduce new ones.
+        if d.get('mode')=='knowledge':
+            previous={d['plan'][i-1]['id'] for i in stale_shots(d)}
+            candidate=pending['plan']
+            fc.require(all(candidate[i-1]['id'] in previous for i in stale_shots(dict(d,plan=candidate))),'evidence')
         save_plan(d,pending['plan'])
     for turn in reversed(d.get('dialog',[])):
         if turn.get('proposal')==pending['token']:
@@ -560,16 +572,20 @@ def propose(p,d,x):
             work['revision']=secrets.token_hex(5)
             work.setdefault('dialog',[]).append(dict(user=text,answer='使用当前图解版本，原旁白和时长保留。',refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='更新章节图解'))
-        cite=re.fullmatch(r'第([1-9]\d?)至([1-9]\d?)句引用第([1-9]\d?)条依据',text)
-        if cite:
-            first,last,ref=map(int,cite.groups())
+        citation=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)(?:至([1-9][0-9]?))?([镜句])引用第([1-9][0-9]{0,4})条依据',text)
+        if citation:
+            first=int(citation[1].translate(str.maketrans('一二三四五六七八九','123456789')))
+            last=int(citation[2] or first)
+            ref=int(citation[4])-1
             lines=d['brief'].splitlines()
-            plan=work['plan']
-            fc.require(first<=last<=len(plan) and ref<=len(lines) and lines[ref-1].strip(),'evidence')
-            digest=hashlib.sha256(lines[ref-1].strip().encode()).hexdigest()
-            for r in plan[first-1:last]:r.update(references=['b'+str(ref-1)],sources=[digest])
+            fc.require(first<=last<=len(work['plan']) and ref<len(lines) and lines[ref].strip(),'evidence')
+            key='b'+str(ref)
+            digest=hashlib.sha256(lines[ref].strip().encode()).hexdigest()
+            for row in work['plan'][first-1:last]:
+                row.update(references=[key],sources=[digest])
             work['revision']=secrets.token_hex(5)
-            work.setdefault('dialog',[]).append(dict(user=text,answer='批量绑定来源，未改变旁白或画面。',refs=[dict(id='b'+str(ref-1))],engine='local-command'))
+            work.setdefault('dialog',[]).append(dict(user=text,answer='仅绑定来源，事实仍须核实。',
+                    refs=[dict(id=key)],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
         trim=re.fullmatch(r'删除第([1-9]\d?(?:、[1-9]\d?){0,11})句',text)
         if trim:
@@ -640,18 +656,6 @@ def propose(p,d,x):
             return dict(message='请按「追加R13为下一章」的格式填写已有轮次。没有调用模型或修改分镜。')
         adoption=re.fullmatch(r'采用R([1-9][0-9]{0,5})为分镜',text)
         if adoption:return draft_from_turn(p,d,x,int(adoption[1]))
-        link=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]?)(?:镜|句)引用第([1-9][0-9]{0,4})条依据',text)
-        if link:
-            i=int(link[1].translate(str.maketrans('一二三四五六七八九','123456789')))-1
-            n=int(link[2])-1
-            lines=d['brief'].splitlines()
-            fc.require(i<len(work['plan']) and n<len(lines) and lines[n].strip(),'evidence')
-            plan=copy.deepcopy(work['plan'])
-            plan[i].update(references=['b'+str(n)],sources=[hashlib.sha256(lines[n].strip().encode()).hexdigest()])
-            save_plan(work,plan)
-            work.setdefault('dialog',[]).append(dict(user=text,answer='仅绑定来源，事实仍须核实。',
-                    refs=[dict(id='b'+str(n))],engine='local-command'))
-            return stage(p,d,work,dict(x,preview=True),dict(message='来源绑定'))
         if re.match(r'第[一二三四五六七八九0-9]+[镜节句]改[为成]',text):
             # A pasted list is one proposal. Reject ambiguous or incomplete rows before synthesis.
             lines=text.splitlines()
@@ -1170,6 +1174,10 @@ def export(p,d,x):
     movie=target/('mix.mp4' if foley or voice or any(s.get('limitPeak') for s in shots) else 'openfilm/export.mp4')
     cover=target/'cover-wide/cover.jpg'
     fc.check(w,edit)
+    # A prior attempt can have published its verified cover before interruption.
+    existing=p.parent/EXPORT/(rev+'.jpg')
+    if x.get('_prior_cover') and not absent(existing) and fc.sha(plain(existing))==x['_prior_cover']:
+        cover=existing
     # Register the verified render before publishing either of its two files.
     ticket=dict(state='running',phase='registering',revision=rev,message='正在登记成片和封面。',
                 source=str(target.relative_to(p)),output=str(movie.relative_to(target)),
@@ -1201,9 +1209,17 @@ def resume_publication(p,d,ticket):
         roots(w,grant)
     fc.check(w,fc.read(src))
     fc.require(ticket['output'] in ('mix.mp4','openfilm/export.mp4'),'collision')
-    cover=relative(target,'cover-wide/cover.jpg')
-    movie=relative(target,ticket['output'])
-    fc.require([fc.sha(f) for f in (cover,movie)]==ticket['hashes'],'changed movie')
+    cover=target/'cover-wide/cover.jpg'
+    existing=p.parent/EXPORT/(d['revision']+'.jpg')
+    if not absent(existing) and fc.sha(plain(existing))==ticket['hashes'][0]:
+        cover=existing
+    movie=target/ticket['output']
+    if (absent(cover) or absent(movie) or
+            [fc.sha(plain(f)) for f in (cover,movie)]!=ticket['hashes']):
+        # Fail this request. Only a subsequent explicit retry may re-render.
+        fc.write(p/'render-status.json',dict(state='failed',phase='invalidated',
+                 revision=d['revision'],context=ticket['context'],coverHash=ticket['hashes'][0],message='中间产物缺失或已变化，重试将重新渲染。'))
+        raise ValueError('changed movie')
     return publish(p,d,target,cover,movie)
 
 

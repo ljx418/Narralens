@@ -102,6 +102,13 @@ class Studio(unittest.TestCase):
             self.assertFalse(studio.has_review(q,data))
         studio.fc.write(q/src/'main-review.json',receipt)
         self.assertTrue(studio.has_review(q,data))
+        with patch.object(studio,'review_route',return_value='混合智能内部复核'):
+            data.update(mode='knowledge',brief='',plan=[dict(start=0,end=7)])
+            self.assertFalse(studio.has_review(q,data))
+            studio.fc.write(q/src/'main-review.json',dict(receipt,frames=210,fullDecode=True))
+            self.assertTrue(studio.has_review(q,data))
+            data['plan'][0]['evidence']='obsolete'
+            self.assertFalse(studio.has_review(q,data))
         (self.root/v['path']).unlink()
         self.assertFalse(studio.has_review(q,data))
 
