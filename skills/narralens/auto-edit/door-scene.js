@@ -135,7 +135,7 @@
     ['phone_lit', /手机|屏幕亮|亮起|消息|震动|通知|响了/],
     ['hand_on_handle', /门把|把手|握住门|搭在门|门锁|门边/],
     ['tie_laces', /鞋带|系鞋|绑鞋|蹲下|穿鞋/],
-    ['walk_out', /出门|散步|出去走|走出门|迈出|下楼|走走/],
+    ['walk_out', /出门|散步|出去走|走出.*门|迈出|下楼|走走/],
     ['come_back_work', /回来|接活|又接|回到|接着干|加班|继续做/],
     ['organize_notes', /整理|笔记|归档|梳理|收拾|誊写|记下/],
     ['fatigue_silence', /累|疲惫|沉默|说不出|不想说|安静|倦/],
@@ -183,6 +183,50 @@
   }
 
   // Two equal pieces of time diverge when another hand accepts the work.
+  function notebook(g,line,u) {
+    var c=PALETTE, t=ease(u*1.35);
+    var second=/第二天|今天累吗/.test(line);
+    var extra=second||/临时/.test(line);
+    rect(g,0,0,1920,852,'#d8b991');
+    var book=group(g,'translate(944 424) rotate(-3)');
+    function pen(x,y,msg,size,color){
+      el('text',{x:x,y:y,'font-size':size,fill:color||c.ink,
+        'font-family':'WenQuanYi Zen Hei','font-weight':'bold'},book).textContent=msg;
+    }
+    rect(book,-739,-337,1536,733,c.shadow);
+    rect(book,-760,-363,1520,726,c.clothDeep);
+    for(var side of [-1,1]){
+      var left=side<0?-731:6;
+      rect(book,left,-339,725,680,side<0?'#fff8e4':c.paper);
+      for(var j=0;j<7;j++)rect(book,left+35,-167+j*72,648,2,c.paperShade);
+    }
+    for(var k=0;k<11;k++)stroke(book,-28,-300+60*k,28,-300+60*k,c.ink,12);
+    pen(-645,-213,'第一天',68);
+    pen(83,-213,'第二天',68,second?c.ink:c.paperShade);
+    if(!/极简/.test(line)){
+      pen(-637,-42,'原计划',53);
+      for(var n=0;n<3;n++)rect(book,-426,-73+36*n,(260-n*46)*(extra?1:t),10,c.cloth);
+    }
+    if(extra){
+      pen(-637,159,'临时加进来',56,c.laceDeep);
+      path(book,'M-289 155C-212 61 -659 21 -671 132S-345 239 -278 135','none',
+        {stroke:c.lace,'stroke-width':9,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':second?0:1-t});
+    }
+    if(second){
+      pen(85,-39,'约好交到哪一步',53);
+      stroke(book,88,-16,88+425*t,-16,c.cloth,7);
+    }
+    if(/今天累吗/.test(line)){
+      var face=group(book,'translate(501 '+(534-380*t)+')');
+      circle(face,10,12,157,c.shadow);
+      circle(face,0,0,157,c.wall);
+      circle(face,0,0,142,c.paper);
+      stroke(face,0,0,-87,0,c.ink,14);
+      stroke(group(face,'rotate('+(-60+60*t)+')'),0,0,0,-118,c.lace,11);
+      pen(93,184,'感受？',52,c.laceDeep);
+    }
+  }
+
   function timeChoice(g, u) {
     var c=PALETTE, move=ease((u-.20)*1.6);
     var rail=group(g,'translate(960 415)');
@@ -668,9 +712,15 @@
           if(/谁的名字/.test(line)) pledge(props,'负责人待确认',at.u);
           else timeChoice(props,at.u);
         }
+        if(cleanLines.some(function(v){return /工作笔记/.test(v);}) &&
+           /工作笔记|第一天|第二天|临时加|今天累吗/.test(line)){
+          while(props.firstChild)props.removeChild(props.firstChild);
+          props.removeAttribute('transform');
+          notebook(props,line,at.u);
+        }
         copy.textContent=line;
         copy.setAttribute('font-size',String(Math.min(68,Math.floor(1680/Math.max(1,Array.from(line).length)))));
-        if(/路口|绿灯|没多远|轻松|出门.*散个步/.test(line)){
+        if(/路口|绿灯|没多远|出门.*散个步/.test(line)){
           while(props.firstChild)props.removeChild(props.firstChild);
           props.removeAttribute('transform');
           crossing(stage,props,at.u,line);

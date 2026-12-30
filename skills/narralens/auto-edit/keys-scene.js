@@ -874,7 +874,7 @@
       rect(lap, -180, -10, 560, 18, P.paperShade, { rx: 4 });
       // Grounded desk slip (never floating randomly in sky!)
       if (!leave) {
-        var slipLabel = has(/待办/) ? '待办 +1' : (has(/提交/) ? '已提交' : '再想想？');
+        var slipLabel = has(/痛快/) ? '交出去' : has(/待办/) ? '待办 +1' : (has(/提交/) ? '已提交' : '再想想？');
         paperCard(stage, 1570, 668 - 22 * a, 280, 154, 4 - 2 * a, P.paperWarm, slipLabel, {
           tab: has(/提交/) ? P.sage : P.terracotta, fontSize: 38, textDy: 14,
         });
@@ -896,6 +896,255 @@
       return { t: t, idx: idx, u: u };
     }
 
+    function renderBoundary(text, u) {
+      var a = ease(u * 2);
+      var b = ease(2 * u - 0.6);
+      var s = Math.sin(u * 6);
+      var has = function (re) { return re.test(text); };
+
+      // Beat 5: 真正合上电脑，但「下一版？」仍悬在暗处
+      if (has(/关掉电脑|合上电脑|没有停下来|惦记.*下一版/)) {
+        paperBg(P.night, false);
+        drawHeader('编辑部夜话   /   情境演绎', false);
+
+        // Framed night city window (reuses existing #keysNightWinClip)
+        var deskOut = grp(stage, null, { 'clip-path': 'url(#keysNightWinClip)' });
+        drawCity(deskOut, 140, 152, 1640, 496, 18 * u, 0.14);
+        rect(stage, 140, 152, 1640, 496, 'none', { stroke: P.woodDeep, 'stroke-width': 14 });
+        line(stage, 960, 152, 960, 648, P.woodDeep, 8);
+
+        // Lid closes cleanly from 104 deg (open) to 0 deg (flat shut on base)
+        var closeT = ease(clamp(u * 1.45, 0, 1));
+        var lidDeg = 104 * (1 - closeT);
+        var glowOp = (1 - closeT) * 0.14;
+
+        // Fading screen/desk glow as the lid shuts
+        if (glowOp > 0.005) {
+          poly(stage, [[640, 360], [1080, 360], [1120, 738], [460, 738]], P.amberSoft, { opacity: glowOp });
+        }
+
+        // Tired editor leaning back slightly beside the closing laptop
+        drawEditor(stage, 440 - 24 * closeT, 486, 0.96, u > 0.45 && u < 0.56, -4 * closeT + 2 * s, true);
+
+        // Wood desk surface
+        rect(stage, 0, 738, WIDTH, 18, P.woodLight);
+        rect(stage, 0, 756, WIDTH, 96, P.wood);
+
+        // Physically hinged laptop on desk (base x=700..1100, hinge at x=1092, y=724)
+        rect(stage, 696, 724, 408, 16, P.paperShade, { rx: 4 });
+        rect(stage, 712, 721, 376, 5, P.steelDeep, { rx: 2 });
+        var hinge = grp(stage, 'translate(1092 724) rotate(' + lidDeg.toFixed(2) + ')');
+        // Lid outer shell + thin dark inner screen bezel
+        rect(hinge, -396, -15, 396, 15, P.steel, { rx: 4 });
+        rect(hinge, -386, -4, 374, 4, closeT > 0.88 ? P.nightDeep : P.amberSoft, { opacity: closeT > 0.88 ? 0.6 : 0.75 });
+        circ(hinge, -198, -8, 5, P.paperShade, { opacity: 0.55 });
+        // Subtle "shut" seam highlight once lid is fully closed
+        if (closeT > 0.92) {
+          line(stage, 696, 723, 1104, 723, P.amberSoft, 2, { opacity: 0.35 * b });
+        }
+
+        // Lingering translucent thought-card "下一版 ？" drifting in dark air above the shut laptop (clear of moon)
+        var hauntOp = ease(clamp((u - 0.32) * 1.8, 0, 1));
+        if (hauntOp > 0.02) {
+          var hx = 1210 + 16 * Math.sin(u * 4);
+          var hy = 390 - 16 * hauntOp;
+          var thought = grp(stage, 'translate(' + hx.toFixed(2) + ' ' + hy.toFixed(2) + ') rotate(' + (-4 + 2 * s).toFixed(2) + ')');
+          thought.setAttribute('opacity', (0.86 * hauntOp).toFixed(3));
+          // Subtle dotted tether back toward the shut laptop
+          line(stage, 990, 712, hx - 90, hy + 96, P.amberSoft, 2.5, {
+            'stroke-dasharray': '7 11', opacity: (0.42 * hauntOp).toFixed(3),
+          });
+          rect(thought, -180, -96, 360, 192, P.nightDeep, {
+            rx: 8, opacity: 0.82, stroke: P.terracotta, 'stroke-width': 3.5, 'stroke-dasharray': '12 8',
+          });
+          rect(thought, -152, -72, 62, 7, P.terracotta, { rx: 2, opacity: 0.9 });
+          line(thought, -152, 58, 152, 58, P.paperShade, 2.5, { opacity: 0.32 });
+          txt(thought, 0, 14, '下一版 ？', P.amberSoft, 46, 'middle');
+        }
+        return;
+      }
+
+      // Beat 2: 明确终点（校对错字：有原稿、有规则、能逐项查）
+      if (has(/原稿|规则|逐项|校对/)) {
+        paperBg(P.paperSage, true);
+        drawHeader('编辑部夜话   /   情境演绎', true);
+
+        // Dark slate checklist board
+        rect(stage, 180 + 10, 176 + 12, 1560, 600, P.shadowSoft, { rx: 14 });
+        rect(stage, 180, 176, 1560, 600, P.slate, { rx: 14 });
+
+        // Horizontal finite track leading to a solid sage finish wall
+        var trackY = 476;
+        var wallX = 1430;
+        line(stage, 280, trackY, wallX, trackY, P.sageLight, 6, { opacity: 0.45 });
+        line(stage, 280, trackY, 280 + (wallX - 280) * a, trackY, P.sage, 8);
+
+        // Three finite check stations
+        var items = ['有原稿', '有规则', '逐项核对'];
+        for (var i = 0; i < 3; i++) {
+          var cx = 420 + i * 360;
+          var done = ease(clamp((u - i * 0.22) * 3.4, 0, 1));
+          var card = paperCard(stage, cx, 366 - 12 * done, 276, 146, 0, done > 0.4 ? P.paper : P.paperWarm, items[i], {
+            tab: done > 0.4 ? P.sage : P.inkSoft,
+            border: done > 0.4 ? P.sage : P.paperLine,
+            borderW: done > 0.4 ? 4 : 2,
+            fontSize: 38,
+            textDy: 12,
+          });
+          // Check circle on rail below each card
+          circ(stage, cx, trackY, 26, done > 0.4 ? P.sage : P.nightDeep, { stroke: P.paper, 'stroke-width': 4 });
+          if (done > 0.4) {
+            path(stage, 'M' + (cx - 11) + ' ' + trackY + ' L' + (cx - 3) + ' ' + (trackY + 9) + ' L' + (cx + 13) + ' ' + (trackY - 9),
+              'none', { stroke: P.paper, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          }
+          card.setAttribute('opacity', (0.55 + 0.45 * done).toFixed(3));
+        }
+
+        // Solid finish wall ("明确终点")
+        rect(stage, wallX, 246, 16, 460, P.sage, { rx: 4 });
+        txt(stage, wallX + 8, 226, '明确终点', P.sageLight, 26, 'middle');
+
+        // Settled stamp badge snapping cleanly right of finish wall
+        var doneBadge = grp(stage, 'translate(1585 476) scale(' + (0.65 + 0.35 * b).toFixed(3) + ')');
+        doneBadge.setAttribute('opacity', (0.35 + 0.65 * b).toFixed(3));
+        rect(doneBadge, -104, -56, 208, 112, P.paperSage, { rx: 10, stroke: P.sage, 'stroke-width': 4 });
+        txt(doneBadge, 0, 16, '可停手', P.ink, 42, 'middle');
+        return;
+      }
+
+      // Beat 3: 左右对照（左：有限终点 vs 右：无止境润色）
+      if (has(/更好一点|标题.*更好|润色|再改/)) {
+        rect(stage, 0, 0, 880, ART_BOTTOM, P.paperSage);
+        rect(stage, 880, 0, WIDTH - 880, ART_BOTTOM, P.night);
+        line(stage, 880, 116, 880, ART_BOTTOM, P.paperShade, 3, { opacity: 0.35 });
+        drawHeader('编辑部夜话   /   情境演绎', true);
+
+        // Left panel: bounded proof task hitting solid wall
+        txt(stage, 440, 224, '有终点', P.sage, 34, 'middle');
+        line(stage, 160, 486, 680, 486, P.sage, 8);
+        for (var k = 0; k < 3; k++) {
+          var lx = 240 + k * 170;
+          circ(stage, lx, 486, 20, P.sage, { stroke: P.paper, 'stroke-width': 4 });
+          path(stage, 'M' + (lx - 8) + ' 486 L' + (lx - 2) + ' 493 L' + (lx + 10) + ' 479',
+            'none', { stroke: P.paper, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        }
+        rect(stage, 680, 320, 14, 330, P.sage, { rx: 4 });
+        paperCard(stage, 440, 356, 300, 134, 0, P.paper, '查完即止', {
+          tab: P.sage, border: P.sage, borderW: 3, fontSize: 38, textDy: 12,
+        });
+
+        // Right panel: unbounded polish track stretching off-frame with endless drafts
+        txt(stage, 1400, 224, '无止境润色', P.amberSoft, 34, 'middle');
+        line(stage, 960, 486, 1870, 486, P.terracotta, 5, { 'stroke-dasharray': '14 12', opacity: 0.8 });
+        // Repeating arrows suggesting infinite continuation past right edge
+        for (var ar = 0; ar < 4; ar++) {
+          var ax = 1560 + ar * 82 + (u * 54) % 82;
+          if (ax < 1880) {
+            path(stage, 'M' + (ax - 12).toFixed(1) + ' 472 L' + ax.toFixed(1) + ' 486 L' + (ax - 12).toFixed(1) + ' 500',
+              'none', { stroke: P.terracotta, 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.78 });
+          }
+        }
+        // Endless draft slips drifting rightward across the open rail
+        var drafts = ['稿 1', '稿 2', '稿 3', '下一版…'];
+        for (var d = 0; d < 4; d++) {
+          var showD = ease(clamp((u - d * 0.14) * 3.0, 0, 1));
+          var dx = 1055 + d * 215 + 32 * u;
+          var dy = 358 + (d % 2 ? 16 : -14);
+          var isInf = d === 3;
+          var dg = paperCard(stage, dx, dy, 186, 128, d % 2 ? 3 : -3,
+            isInf ? P.nightDeep : P.paper, drafts[d], {
+              tab: isInf ? P.terracotta : P.amber,
+              border: isInf ? P.terracotta : P.paperLine,
+              borderW: isInf ? 3.5 : 2,
+              textColor: isInf ? P.amberSoft : P.ink,
+              fontSize: isInf ? 30 : 34,
+              textDy: 12,
+            });
+          dg.setAttribute('opacity', (showD * (isInf ? 0.9 : 0.95)).toFixed(3));
+        }
+        // Open question below infinite rail
+        txt(stage, 1400, 628, '改到哪一版才算好？', P.paperShade, 34, 'middle', { opacity: 0.85 });
+        return;
+      }
+
+      // Beat 4: 移动的达标线（好到什么程度算达标？）
+      if (has(/什么程度|算达标|多好/)) {
+        paperBg(P.paperWarm, true);
+        drawHeader('编辑部夜话   /   情境演绎', true);
+
+        var railL = 220;
+        var railR = 1700;
+        var railY = 536;
+
+        // Editorial scale rail with evenly spaced ruler ticks
+        line(stage, railL, railY, railR, railY, P.ink, 5);
+        for (var tk = 0; tk <= 12; tk++) {
+          var tx = railL + (railR - railL) * (tk / 12);
+          var major = tk % 3 === 0;
+          line(stage, tx, railY - (major ? 22 : 12), tx, railY + (major ? 22 : 12),
+            major ? P.ink : P.inkSoft, major ? 3.5 : 2, { opacity: major ? 0.85 : 0.5 });
+        }
+
+        // Fixed "completed" anchor on the left
+        var baseX = 466;
+        rect(stage, baseX - 5, railY - 120, 10, 120, P.sage, { rx: 3 });
+        paperCard(stage, baseX, 342, 260, 128, 0, P.paperSage, '已写完', {
+          tab: P.sage, border: P.sage, borderW: 3, fontSize: 38, textDy: 12,
+        });
+
+        // Ghost outlines showing where the goalpost used to be before drifting further right
+        var ghostXs = [780, 1040, 1290];
+        for (var g = 0; g < ghostXs.length; g++) {
+          var gShow = clamp((u - g * 0.22) * 3, 0, 1);
+          if (gShow > 0.05) {
+            line(stage, ghostXs[g], railY - 140, ghostXs[g], railY, P.terracotta, 2.5, {
+              'stroke-dasharray': '8 8', opacity: (0.34 * gShow).toFixed(3),
+            });
+          }
+        }
+
+        // Active terracotta goalpost flag drifting steadily rightward ("达标 ？")
+        var flagX = 820 + 680 * ease(u);
+        line(stage, flagX, 244, flagX, railY, P.terracotta, 6);
+        circ(stage, flagX, railY, 12, P.terracotta);
+        var flagG = grp(stage, 'translate(' + flagX.toFixed(2) + ' 298)');
+        rect(flagG, 0, -54, 210, 108, P.terracotta, { rx: 8 });
+        txt(flagG, 105, 16, '达标 ？', P.paper, 42, 'middle');
+
+        // Progress stretch showing the widening gap between "finished" and "good enough"
+        rect(stage, baseX, railY - 8, Math.max(4, flagX - baseX), 16, P.terracotta, { opacity: 0.22, rx: 4 });
+        txt(stage, (baseX + flagX) / 2, 636, '标准一再右移', P.terracottaDeep, 32, 'middle', { opacity: (0.35 + 0.65 * b).toFixed(3) });
+        return;
+      }
+
+      // Beat 1 (default): 开问「想一想，你怎么知道一件事干完了？」
+      paperBg(P.paper, true);
+      drawHeader('编辑部夜话   /   情境演绎', true);
+
+      var startX = 250;
+      var endX = 1480;
+      var y0 = 490;
+      line(stage, startX, y0, endX, y0, P.paperLine, 6);
+      line(stage, startX, y0, startX + (endX - startX) * a * 0.72, y0, P.slate, 6);
+
+      // Settled task cards progressing along track
+      for (var m = 0; m < 3; m++) {
+        var sm = ease(clamp((u - m * 0.14) * 3.0, 0, 1));
+        var mx = 420 + m * 310;
+        var mc = paperCard(stage, mx, 376 - 20 * sm, 240, 138, (m - 1) * 2, P.paperWarm, '步骤 ' + (m + 1), {
+          tab: P.slate, border: P.paperLine, fontSize: 36, textDy: 12,
+        });
+        mc.setAttribute('opacity', sm.toFixed(3));
+        circ(stage, mx, y0, 14, P.slate);
+      }
+
+      // Dashed uncertain finish gate at right end ("终点 ？")
+      line(stage, endX, 236, endX, 668, P.terracotta, 4, { 'stroke-dasharray': '12 10', opacity: 0.8 });
+      var qCard = grp(stage, 'translate(' + endX + ' 376) scale(' + (0.75 + 0.25 * b).toFixed(3) + ')');
+      rect(qCard, -138, -72, 276, 144, P.paper, { rx: 10, stroke: P.terracotta, 'stroke-width': 4, 'stroke-dasharray': '10 6' });
+      txt(qCard, 0, 18, '终点 ？', P.terracotta, 48, 'middle');
+    }
+
     function seek(seconds) {
       var at = locate(seconds);
       var text = cleanLines[at.idx];
@@ -912,7 +1161,10 @@
       svg.setAttribute('data-shot-index', String(at.idx));
       svg.setAttribute('data-time', at.t.toFixed(4));
 
-      if ((has(/四成|实验|秒表|职业写作/) || (has(/桌上/) && !has(/标题|三稿|九条|两版/))) && !has(/我编/)) {
+      if (cleanLines.some(function (v) { return /停下来的条件/.test(v); }) &&
+          has(/干完了|原稿|更好一点|达标|关掉电脑/)) {
+        renderBoundary(text, u);
+      } else if ((has(/四成|实验|秒表|职业写作/) || (has(/桌上/) && !has(/标题|三稿|九条|两版/))) && !has(/我编/)) {
         renderExperiment(text, u, a, b);
       } else if (has(/标题|三稿|九条|两版|成本很低|夸张|失实|无聊|达标|拍板|花哨|后面会|数量|你猜/) && !has(/全关/)) {
         renderTitles(text, u, a, b);
