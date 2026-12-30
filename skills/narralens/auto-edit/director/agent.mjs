@@ -50,11 +50,11 @@ async function main(){
     setPhase('wait')
     const waited=await waitForVram({modelBytes,gpu:true,waitMs,
       log:()=>console.error(phaseLine('wait',Date.now()-phaseStart,{polled:true}))})
-    if(!waited.ok){console.error('refusing to load the model: '+waited.reason);process.exit(1)}
+    if(!waited.ok){console.error('refusing to load the model: '+waited.reason);process.exit(75)}
   }
   const guard=preflight({modelBytes,gpu:wantsGpu,
     freeVramMiB:wantsGpu?freeVramMiB():null,memAvailableBytes:readPressure().memAvailableBytes})
-  if(!guard.ok){console.error('refusing to load the model: '+guard.reason);process.exit(1)}
+  if(!guard.ok){console.error('refusing to load the model: '+guard.reason);process.exit(wantsGpu?75:76)}
   setPhase('load')
   const bootedAt=Date.now()
   const llama=await getLlama({build:'never',gpu:wantsGpu?'cuda':false,logLevel:process.env.NARRALENS_LOG_LEVEL||'error'})
@@ -209,7 +209,10 @@ async function main(){
   for await (const line of input){
     watchdog.touch()
     watchdog.begin()
-    try{console.log(JSON.stringify(await reply(JSON.parse(line))))}
+    try{
+      const {turnNonce,...input}=JSON.parse(line)
+      console.log(JSON.stringify({...await reply(input),turnNonce}))
+    }
     catch(e){console.error('request failed: '+errorTag(e));console.log(JSON.stringify({error:errorTag(e)}))}
     finally{watchdog.end()}
     setPhase('idle')

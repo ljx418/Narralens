@@ -228,22 +228,26 @@ def model_history(data):
     return [[v['user'][:120],v['answer'][:160]] for v in turns[-3:]]
 
 
-def read_model_reply(agent,timeout):
+def read_model_reply(agent,timeout,nonce=None):
     """One newline-terminated response per turn. Bound the whole read, not just first byte."""
     deadline=time.monotonic()+timeout
     data=bytearray()
+    empty_eof=False
     try:
         while len(data)<1024*1024:
             left=deadline-time.monotonic()
             if left<=0 or not select.select([agent.stdout],[],[],left)[0]:
                 raise TimeoutError()
             chunk=os.read(agent.stdout.fileno(),65536)
-            if not chunk:break
+            if not chunk:
+                empty_eof=not data
+                break
             data.extend(chunk)
             if b'\n' in chunk:
                 if not data.endswith(b'\n') or data.count(b'\n')!=1:break
                 result=json.loads(data)
                 if (isinstance(result,dict) and 'error' not in result
+                        and result.pop('turnNonce',None)==nonce
                         and isinstance(result.get('answer'),str) and result['answer'].strip()):
                     return result
                 break
@@ -254,6 +258,15 @@ def read_model_reply(agent,timeout):
     except (OSError,ValueError,RecursionError):
         pass
     # Do not allow late bytes from an incomplete response to reach a later turn.
+    if empty_eof and isinstance(agent,sp.Popen):
+        # Node repeats resource admission after imports. A concurrent workload
+        # can claim VRAM between the Python check and the actual model load.
+        try:
+            code=agent.wait(timeout=1)
+            if code==75:raise ValueError('gpu busy')
+            if code==76:raise ValueError('memory busy')
+        except sp.TimeoutExpired:
+            pass
     if agent.poll() is None:agent.kill()
     agent.wait()
     raise ValueError('no response') from None
@@ -269,14 +282,14 @@ def ask(data,text,scope):
         ACTIVE[key]=agent
         try:
             import recipe_session
-            req=dict(style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
+            req=dict(turnNonce=secrets.token_hex(16),style=recipe_session.context(data),mode=data["mode"],text=text[:800],scope=scope[:12],idea=data['mode']=='knowledge',
                      brief=data['brief'][:500],history=model_history(data))
             try:
                 agent.stdin.write((json.dumps(req,ensure_ascii=False)+'\n').encode())
                 agent.stdin.flush()
             except BrokenPipeError:
                 raise ValueError('no response') from None
-            result=read_model_reply(agent,900 if cold else 150)
+            result=read_model_reply(agent,900 if cold else 150,req['turnNonce'])
             result.update(cold=cold,wall_ms=round(1000*(time.monotonic()-start)))
             return result
         finally:

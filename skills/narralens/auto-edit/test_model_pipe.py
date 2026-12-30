@@ -35,6 +35,15 @@ class ModelPipe(unittest.TestCase):
                     read_model_reply(process,3)
                 self.assertIsNotNone(process.poll())
 
+    def test_late_refusal_returns_to_existing_resource_guard(self):
+        for code, reason in [(75,'gpu busy'), (76,'memory busy'), (1,'no response')]:
+            process = self.worker(f'raise SystemExit({code})')
+            with self.assertRaisesRegex(ValueError, reason):
+                read_model_reply(process, 3)
+        process = self.worker('print("partial",end="");raise SystemExit(75)')
+        with self.assertRaisesRegex(ValueError,'no response'):
+            read_model_reply(process, 3)
+
     def test_chunked_unicode_and_hot_session(self):
         process = self.worker('import os,sys,json\nfor line in sys.stdin:\n'
                               ' data=json.dumps({"answer":line.strip()},ensure_ascii=False).encode()\n'

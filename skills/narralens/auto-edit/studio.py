@@ -803,7 +803,8 @@ class Handler(BaseHTTPRequestHandler):
                       'interrupted':'导出已中断，可按原分镜重试。','busy':'作品正在处理，请稍后再试。','offline':'来源离线，请重连或解除外链。','stale':'引用或版本失效，请重连或重新选择。','excluded':'分镜与相册排除或静音冲突，请调整后再导出。',
                       'select video':'请选择一条视频。','narration':'旁白未生成，请检查本机音色资源和文案字符。','short narration':'镜头短于旁白，请先改稿或去掉本机旁白。','presence unavailable':'缺少本机正脸检测组件，仍可找画面变化。','ocr unavailable':'本机未就绪 RapidOCR，仍可找画面变化。','sample failed':'无法读取足够画面，请调整区间或重连。','duplicate chapter':'这轮回答已经在分镜里。','long draft':f'当前分镜超过 {director.MAX_IDEA_SHOTS} 镜，请先精简章节。','draft lines':'请让导演给出 2 至 6 行短句，每行至多 48 字。','range':'区间超出可用范围。','no history':'没有可恢复的修改。','ambiguous':'请明确镜号或用 @ 选择素材，每项改动单独说清。','sound protected':'该段原声未获准入片或已标记静音。请先核对作品原声权限和素材取舍。',
                       'different source':'指纹不符，未重绑。','empty':'请至少保留一镜。','select source':'请用 @ 引用一段素材。',
-                      'no response':'本机模型未响应，仍可标记和使用播放指令。','changed source':'原片变化，请重新整理或重连。'}
+                      'timeout':'本机导演等待超时。保留当前方案，请重试本轮提问。未切换模型。',
+                      'no response':'本机导演未返回完整回答。可重试提问，仍可标记和播放。','changed source':'原片变化，请重新整理或重连。'}
             batch=re.fullmatch(r'narration ([0-9]{1,2})-([0-9]{1,2})',str(error))
             if batch:
                 messages[str(error)]=f'第 {batch[1]} 至 {batch[2]} 句旁白未完成。本次会话重试会复用已核对的句子。'

@@ -33,6 +33,7 @@ def read_line(conn):
         chunk=conn.recv(4096)
         if not chunk:break
         message.extend(chunk)
+        if len(message)>65536:break
         if message.endswith(b'\n'):return json.loads(message)
     raise ValueError('codex unavailable')
 
@@ -62,14 +63,28 @@ def ask(request,active,key):
                 raise ValueError()
             return dict(answer=text.strip(),provider='codex',model='Codex · 本机会话接力',
                         transport='attended',wall_ms=round((time.monotonic()-started)*1000))
-        except (ValueError,TypeError,KeyError,OSError):
+        except (ValueError,TypeError,KeyError,OSError,RecursionError):
             raise ValueError('codex unavailable') from None
         finally:active.pop(key,None)
 
 
 def serve_turn(conn, bound):
+    # Reject a damaged turn without printing its contents or accepting a late
+    # operator response as the next work's answer. Close this session on loss.
+    try:
+        return _serve_turn(conn,bound)
+    except (ValueError,TypeError,KeyError,OSError,RecursionError):
+        return None
+
+
+def _serve_turn(conn, bound):
     conn.settimeout(5)
     item=read_line(conn)
+    if (not isinstance(item,dict) or not isinstance(item.get('scope'),str) or not item['scope']
+            or not isinstance(item.get('nonce'),(str,int)) or item['nonce']==''
+            or not isinstance(item.get('prompt'),str) or not item['prompt'].strip()
+            or not isinstance(item.get('history',[]),list)):
+        return None
     scope=item['scope']
     if bound and scope!=bound:
         # Don't expose a different work to a session with prior context.
@@ -81,6 +96,7 @@ def serve_turn(conn, bound):
     if conn in ready or sys.stdin not in ready:
         return None
     line=sys.stdin.readline(32000)
+    if not line.endswith('\n'):return None
     answer=json.loads(line)
     if not isinstance(answer,str) or not 0<len(answer.strip())<=4000:
         raise ValueError('answer')
