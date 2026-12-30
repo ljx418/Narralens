@@ -228,6 +228,37 @@ def model_history(data):
     return [[v['user'][:120],v['answer'][:160]] for v in turns[-3:]]
 
 
+def read_model_reply(agent,timeout):
+    """One newline-terminated response per turn. Bound the whole read, not just first byte."""
+    deadline=time.monotonic()+timeout
+    data=bytearray()
+    try:
+        while len(data)<1024*1024:
+            left=deadline-time.monotonic()
+            if left<=0 or not select.select([agent.stdout],[],[],left)[0]:
+                raise TimeoutError()
+            chunk=os.read(agent.stdout.fileno(),65536)
+            if not chunk:break
+            data.extend(chunk)
+            if b'\n' in chunk:
+                if not data.endswith(b'\n') or data.count(b'\n')!=1:break
+                result=json.loads(data)
+                if (isinstance(result,dict) and 'error' not in result
+                        and isinstance(result.get('answer'),str) and result['answer'].strip()):
+                    return result
+                break
+    except TimeoutError:
+        if agent.poll() is None:agent.kill()
+        agent.wait()
+        raise ValueError('timeout') from None
+    except (OSError,ValueError,RecursionError):
+        pass
+    # Do not allow late bytes from an incomplete response to reach a later turn.
+    if agent.poll() is None:agent.kill()
+    agent.wait()
+    raise ValueError('no response') from None
+
+
 def ask(data,text,scope):
     with MODEL:
         key=data['id']
@@ -245,14 +276,7 @@ def ask(data,text,scope):
                 agent.stdin.flush()
             except BrokenPipeError:
                 raise ValueError('no response') from None
-            if not select.select([agent.stdout],[],[],900 if cold else 150)[0]:
-                agent.kill()
-                agent.wait()
-                raise ValueError('timeout')
-            line=agent.stdout.readline()
-            fc.require(line,'no response')
-            result=json.loads(line)
-            fc.require(result.get('answer'),'no response')
+            result=read_model_reply(agent,900 if cold else 150)
             result.update(cold=cold,wall_ms=round(1000*(time.monotonic()-start)))
             return result
         finally:
@@ -1309,6 +1333,10 @@ def publish(p,d,target,cover,movie):
     plain(folder)
     files=[]
     fc.require(movie.stat().st_size and cover.stat().st_size,'export')
+    analysis=None
+    if d['mode']=='knowledge':
+        from picture_reuse import record
+        analysis=record(target)
     fc.require(d['id'] not in CANCELLING,'interrupted')
     EXPORTING.discard(d["id"])  # publishing is no longer interruptible
     for origin in (cover,movie):
@@ -1327,6 +1355,7 @@ def publish(p,d,target,cover,movie):
                                            source=str(target.relative_to(p))))
     if any('narrationImport' in r for r in d['plan']):
         d['versions'][-1]['voiceProof']=copy.deepcopy(d['plan'])
+    if analysis:d['versions'][-1]['pictureAnalysis']=analysis
     return dict(message='成片和封面已保存到叙镜导出')
 
 
@@ -1346,7 +1375,12 @@ if __name__=='__main__':
     else:
         fc.require(grant.get('owner')==key,'scope')
         roots(w,grant)
-    fc.run(w,fc.read(src),dest,cache_only=cache_only)
+    previous=None
+    if w.name=='work':
+        doc=fc.read(plain(base/'project.json'))
+        if doc['mode']=='knowledge' and doc.get('versions'):
+            previous=doc['versions'][-1]
+    fc.run(w,fc.read(src),dest,cache_only=cache_only,previous=previous)
     doc=fc.read(base/'project.json')
     design=doc['mode']
     if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys','door','dispatch','bamboo','stopwatch','parcel'):

@@ -76,3 +76,27 @@ class Public(TestCase):
                 self.assertEqual(result['first_content_ms'],expected)
                 self.assertEqual(result['wall_ms'],1000)
                 self.assertEqual(result['answer'],'正文')
+
+    def test_broken_bridge_cannot_publish_partial_text(self):
+        from copy import deepcopy
+        active={}
+        before=deepcopy(self.d)
+        ok=b'{"done":true,"model":"demo"}'
+        part=b'{"delta":"partial"}\n'
+        with patch.object(pd.subprocess,'check_output',return_value='bridge'),patch.object(pd.subprocess,'Popen') as launch:
+            proc=launch.return_value
+            proc.returncode=0
+            for broken in (b'{"error":"incomplete"}\n'+ok,ok+b'\n'+ok,b'[]',
+                           b'{"done":"false","model":"demo"}', b'{"done":true}',
+                           b'{"delta":3}\n'+ok, b'{"delta":"truncated', b'\xff'):
+                proc.communicate.return_value=(part+broken,None)
+                with self.assertRaisesRegex(ValueError,'^provider (unavailable|incomplete)$'):
+                    pd.public_turn(self.d,self.x,active)
+                self.assertEqual(before,self.d)
+                self.assertFalse(active)
+            proc.communicate.return_value=(b'{"delta":"retry"}\n'+ok,None)
+            pd.public_turn(self.d,self.x,active)
+            calls=launch.call_count
+            pd.public_turn(self.d,self.x,active)
+            self.assertEqual(launch.call_count,calls)
+            self.assertEqual([t['answer'] for t in self.d['dialog']],['retry'])

@@ -351,7 +351,7 @@ def limit_field_peaks(shots,source,destination):
             '-map_metadata','-1','-movflags','+faststart',destination],check=True,timeout=240)
 
 
-def run(w,edit,d,*,cache_only=False):
+def run(w,edit,d,*,cache_only=False,previous=None):
     start=time.monotonic()
     rows,paths=check(w,edit)
     d.mkdir();write(d/'edit.json',edit)
@@ -395,7 +395,7 @@ def run(w,edit,d,*,cache_only=False):
     write(d/'manifest.json',dict(clips=clips))
     payload=dict(shots=[dict(id=f'S{i}',duration=c['frames']/30) for i,c in enumerate(clips)],target_duration=total/30)
     write(d/'pacing.json',json.loads(sp.check_output([sys.executable,'-B',HERE/'om-pacing.py'],input=json.dumps(payload).encode())))
-    validate_export(w,d,clips)
+    validate_export(w,d,clips,previous=previous)
     if edit.get('soundtrack'):
         local_audio(w,edit,d/'openfilm/export.mp4',d/'mix.mp4')
     elif any(s.get('limitPeak') for s in edit['shots']):
@@ -421,7 +421,7 @@ def picture_ranges(source, ticks):
     return ranges
 
 
-def validate_export(w,d,clips):
+def validate_export(w,d,clips,*,previous=None):
     ts=['node_modules/.bin/tsx',HERE/'beat-index.ts',d]
     # Use the existing music_scan picture-only scope. No transcript/semantic audio claim.
     pictures=d/'picture'
@@ -431,6 +431,9 @@ def validate_export(w,d,clips):
         sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',c['path'],'-map','0:V:0',
                 '-c:v','copy','-an',dest],check=True)
         c['picture_digest']=sha(dest)
+    if previous and w.name=='work' and w.parent.parent.name=='.narralens':
+        from picture_reuse import seed
+        seed(w.parent.parent,previous,d,{c['picture_digest'] for c in clips})
     sp.run(ts+['proxy',pictures],check=True)
     index=read(d/'proxy-index/segment-index.json')
     sources={s['sha256']:s for s in index['sources']}

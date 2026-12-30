@@ -52,14 +52,26 @@ def ask_public(request, active, key):
     active[key]=proc
     try:
         raw,_=proc.communicate((json.dumps(request)+'\n').encode(),timeout=60)
-        events=[json.loads(s) for s in raw.splitlines() if s]
-        if events:
-            reason={429:'limit',401:'auth',403:'auth','length':'length',
-                    'budget':'budget','incomplete':'incomplete'}.get(events[-1].get('error'))
-            if reason:raise ValueError('provider '+reason)
-        if proc.returncode or not events or not events[-1].get('done'):
+        try:
+            events=[json.loads(line) for line in raw.splitlines() if line.strip()]
+        except (ValueError, RecursionError):
+            raise ValueError('provider unavailable') from None
+        if not events or any(not isinstance(e,dict) for e in events):
             raise ValueError('provider unavailable')
-        content=''.join(e.get('delta','') for e in events)
+        # Only allow the Windows bridge's delta* -> one final receipt.
+        # A trailing "done" must never override an earlier failed turn.
+        for event in events:
+            if 'error' in event:
+                code=event['error']
+                reason={'429':'limit','401':'auth','403':'auth','length':'length',
+                        'budget':'budget','incomplete':'incomplete'}.get(str(code),'unavailable')
+                raise ValueError('provider '+reason)
+        final=events[-1]
+        if (proc.returncode or final.get('done') is not True or 'delta' in final
+                or not isinstance(final.get('model'),str) or not final['model'].strip()
+                or any(set(e)!={'delta'} or not isinstance(e['delta'],str) for e in events[:-1])):
+            raise ValueError('provider unavailable')
+        content=''.join(e['delta'] for e in events[:-1])
         # Timing is at the provider bridge, not the time to interactive display.
         first=events[-1].get('firstContentMs')
         elapsed=round((time.monotonic()-start)*1000)
