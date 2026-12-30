@@ -196,6 +196,46 @@ def shot_playback(p,data):
         return None
 
 
+def watch_key(data):
+    """A playback bookmark is client state, never a revision or playback grant."""
+    versions=data.get('versions') or []
+    if not versions:return None
+    v=versions[-1]
+    rev=v.get('revision')
+    sha=v.get('sha')
+    if (not isinstance(rev,str) or not re.fullmatch('[a-f0-9]{10}',rev)
+            or not isinstance(sha,str) or not re.fullmatch('[a-f0-9]{64}',sha)
+            or v.get('path')!=f'{sources.EXPORT}/{rev}.mp4'):return None
+    return hashlib.sha256(f"{data['id']}/{rev}/{sha}".encode()).hexdigest()
+
+
+def watch_mark(p,key):
+    try:
+        data=fc.read(sources.relative(p,'watch-position.json'))
+        at=data['seconds']
+        if data['key']==key and type(at) in (float,int) and 0<=at<86400:return at
+    except (OSError,ValueError,KeyError,TypeError,OverflowError):
+        pass
+    return 0
+
+
+def save_watch(x):
+    with LOCK:
+        p=project(x['id'])
+        fc.require(p.name=='.narralens','project')
+        at=x['seconds']
+        fc.require(type(at) in (float,int) and 0<=at<86400,'position')
+        key=watch_key(fc.read(p/'project.json'))
+        fc.require(key and key==x['key'],'stale')
+        tmp=p/('.watch-'+secrets.token_hex(12))
+        stream=tmp.open('x',encoding='utf8')
+        try:
+            with stream:json.dump(dict(key=key,seconds=at),stream,allow_nan=False)
+            tmp.replace(p/'watch-position.json')
+        finally:tmp.unlink(missing_ok=True)
+        return dict(saved=True)
+
+
 def info(p):
     data = fc.read(p/'project.json')
     data['reviewRoute']=review_route(p)
@@ -228,8 +268,10 @@ def info(p):
     for entry in [data,data.get('pending'),*data.get('dialog',[])]:
         for row in (entry or {}).get('plan') or []:
             if isinstance(row,dict) and 'narrationImport' in row:row['narrationImport']=True
+    key=watch_key(data) if p.name=='.narralens' else None
     films = data.pop('versions',[])
     data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
+    if key:data['films'][-1].update(watchKey=key,resumeAt=watch_mark(p,key))
     data['album'] = bool(data.pop('book',None))
     return data
 
@@ -721,6 +763,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(import_status()).encode())
         if not post and route=='director-ui.js':
             return self.send((HERE/route).read_bytes(),'application/javascript')
+        if post and route=='watch-position':
+            return self.send(json.dumps(save_watch(x)).encode())
         if route.startswith('desk/') and post:
             result=importing(route[5:],desk,route[5:],x)
         elif route=='attach' and post:

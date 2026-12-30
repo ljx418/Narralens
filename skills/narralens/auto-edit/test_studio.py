@@ -320,6 +320,26 @@ class Studio(unittest.TestCase):
         self.post('desk/chat',dict(id=key,text='试做门光封面：新标题'))
         self.assertEqual(len(read()['dialog']),1)
 
+    def test_watch_position_is_not_an_edit_and_expires_on_replacement(self):
+        key,p=self.managed()
+        rev='a'*10
+        item=dict(revision=rev,title='第一版',sha='b'*64,path=studio.sources.EXPORT+'/'+rev+'.mp4')
+        self.seed(p,revision=rev,versions=[item])
+        film=lambda: studio.info(p)['films'][-1]
+        raw=(p/'project.json').read_bytes()
+        arg=dict(id=key,key=film()['watchKey'],seconds=33)
+        self.assertTrue(self.post('watch-position',arg)['saved'])
+        self.assertEqual(film()['resumeAt'],33)
+        for change in (dict(seconds=-2),dict(seconds=True),dict(seconds=86400),dict(key='x')):
+            with self.assertRaises(HTTPError):self.post('watch-position',dict(arg,**change))
+        self.assertEqual((p/'project.json').read_bytes(),raw)
+        self.assertEqual(film()['resumeAt'],33)
+        self.seed(p,revision=rev,versions=[dict(item,sha='c'*64)])
+        self.assertEqual(film()['resumeAt'],0)
+        with self.assertRaises(HTTPError):self.post('watch-position',arg)
+        (p/'watch-position.json').write_text('{')
+        self.assertEqual(film()['resumeAt'],0)
+
     def test_unreadable_notes_marks_events_invalid(self):
         key,p=self.managed()
         self.seed(p,dialog=[dict(user='看画面变化',answer='已采样',refs=[],engine='local-command',

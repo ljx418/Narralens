@@ -753,6 +753,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       films.push({
         title: typeof f.title === 'string' && f.title ? f.title : '成片 ' + (i + 1),
         url: url,
+        watchKey: f.watchKey, resumeAt: f.resumeAt,
         href: safeUrl(url)
       });
     });
@@ -1751,7 +1752,31 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   /* ---------- 看片修订 ---------- */
 
+  var watched = null;
+  function saveWatch(force) {
+    var v = els.player, w = watched;
+    if (!w || !w.key || !w.played || v.error || v.seeking || v.readyState < 1 ||
+        pendingSeek !== null || document.querySelector('.nl-replay-card:not(.nl-hide)')) return;
+    var t = v.ended ? 0 : Math.floor(v.currentTime);
+    if (t === w.saved || (!force && Math.abs(t - w.saved) < 5)) return;
+    w.saved = t;
+    w.film.resumeAt = t;
+    var current = currentProject();
+    if (current && current.id === w.id) {
+      var item = current.films.find(f => f.watchKey === w.key);
+      if (item) item.resumeAt = t;
+    }
+    fetch('watch-position', {method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:w.id,key:w.key,seconds:t})}).then(function(r){
+        if (!r.ok) throw new Error();
+    }).catch(function(){
+      if (watched===w && !w.warned) {w.warned=true;toast('续看位置未保存，影片不受影响',true);}
+    });
+  }
+
   function stopPlayer() {
+    saveWatch(true);
+    watched = null;
     var player = els.player;
     try { player.pause(); } catch (err) {}
     player.removeAttribute('data-url');
@@ -1781,6 +1806,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var player = els.player;
     var shown = player.getAttribute('data-url') || '';
     if (shown !== film.url) {
+      saveWatch(true);
+      watched = {film:film,id:currentId,key:film.watchKey,played:false,saved:film.resumeAt || 0};
+      if (at == null && film.watchKey && film.resumeAt > 0) at = film.resumeAt;
       player.setAttribute('data-url', film.url);
       player.src = film.href || '';
       try { player.load(); } catch (err) {}
@@ -2160,12 +2188,20 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
     els.player.addEventListener('loadedmetadata', function () {
       if (pendingSeek === null) { return; }
-      var t = pendingSeek;
+      var t = pendingSeek < els.player.duration ? pendingSeek : 0;
       pendingSeek = null;
       try { els.player.currentTime = t; } catch (err) {}
     });
 
+    els.player.addEventListener('playing', function () {
+      if (watched) watched.played = !document.querySelector('.nl-replay-card:not(.nl-hide)');
+    });
+    ['pause','ended'].forEach(function(name){
+      els.player.addEventListener(name, function(){ saveWatch(true); });
+    });
+    window.addEventListener('pagehide',function(){saveWatch(true);});
     els.player.addEventListener('timeupdate', function () {
+      saveWatch(false);
       var t = watchPosition();
       els.nowTime.textContent = fmtTime(t);
       els.atLabel.textContent = fmtTime(t);
@@ -2250,6 +2286,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   function visit(ref,pause=false) {
     if(!ref || !canLeave())return;
     if(/^v\d+$/.test(ref.id)){
+      if (watched && document.querySelector('.nl-replay-card:not(.nl-hide)')) watched.played=false;
       tab='watch';applyTab();selectFilm(+ref.id.slice(1),ref.start||0);return;
     }
     const proj=currentProject();
