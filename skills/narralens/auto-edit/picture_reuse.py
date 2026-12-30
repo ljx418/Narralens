@@ -98,3 +98,34 @@ def seed(project, previous, cut, pictures):
         except MISS:
             continue
     return count
+
+
+def still_proxies(project, previous, version):
+    """Only same-project, authenticated still renders. Never copy a source or permission."""
+    try:
+        source = previous['source']
+        if not CUT.fullmatch(source):
+            return {}
+        cut = project/source
+        raw = load(cut/'manifest.json', 8*1024*1024)
+        if digest(raw) != previous['manifestSha']:
+            return {}
+        clips = json.loads(raw)['clips']
+        return {(c['posterDigest'], c['frames']): (cut, c['sha256'])
+                for c in clips if c.get('still') is True and c.get('mute') is True
+                and c.get('encoderVersion') == version and KEY.fullmatch(c['sha256'])}
+    except MISS:
+        return {}
+
+
+def restore_still(index, poster, frames, output):
+    try:
+        cut, expected = index[(poster, frames)]
+        raw = load(cut/'sources'/(expected+'.mp4'), 16*1024*1024)
+        if digest(raw) != expected:
+            return False
+    except MISS:
+        return False
+    with output.open('xb') as stream:
+        stream.write(raw)
+    return True

@@ -57,3 +57,29 @@ class PictureReuse(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class StillReuse(unittest.TestCase):
+    def test_verified_muted_picture_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            source='idea-12345678/work/cut-1234567890'
+            cut=root/source
+            (cut/'sources').mkdir(parents=True)
+            sha=pr.digest(b'encoded')
+            cached=cut/'sources'/(sha+'.mp4')
+            cached.write_bytes(b'encoded')
+            clip=dict(still=True,mute=True,encoderVersion='v',posterDigest='A',frames=60,sha256=sha)
+            raw=json.dumps(dict(clips=[clip])).encode()
+            (cut/'manifest.json').write_bytes(raw)
+            version=dict(source=source,manifestSha=pr.digest(raw))
+            prior=pr.still_proxies(root,version,'v')
+            dest=root/'out'
+            self.assertFalse(pr.restore_still(prior,'B',60,dest))
+            self.assertFalse(pr.restore_still(prior,'A',61,dest))
+            self.assertTrue(pr.restore_still(prior,'A',60,dest))
+            self.assertEqual(dest.read_bytes(),b'encoded')
+            cached.write_bytes(b'changed')
+            self.assertFalse(pr.restore_still(prior,'A',60,root/'other'))
+            self.assertFalse(pr.still_proxies(root,version,'new'))
+            (cut/'manifest.json').write_bytes(raw+b' ')
+            self.assertFalse(pr.still_proxies(root,version,'v'))

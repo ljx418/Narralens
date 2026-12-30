@@ -358,6 +358,9 @@ def run(w,edit,d,*,cache_only=False,previous=None):
     clips=[];total=0
     assets=d/'sources';assets.mkdir()
     cache=w/'cache';cache.mkdir(exist_ok=True)
+    from picture_reuse import still_proxies, restore_still
+    knowledge=w.name=='work' and w.parent.parent.name=='.narralens' and edit.get('collection')=='knowledge'
+    prior=still_proxies(w.parent.parent,previous,PROXY_VERSION) if knowledge and previous else {}
     animated={}
     if any('sceneCopy' in s for s in edit['shots']):
         from illustrated_chapter import prepare
@@ -368,6 +371,8 @@ def run(w,edit,d,*,cache_only=False,previous=None):
         if i in animated:
             movie,offset=animated[i]
             key=hashlib.sha256(f'{key}:{sha(movie)}:{offset}'.encode()).hexdigest()
+        poster=sha(paths[ref]) if knowledge and row['kind']=='photo' and s['mute'] and i not in animated else None
+        restored=False
         cached=cache/(key+'.mp4')
         receipt=cached.with_suffix('.json')
         if not receipt.exists() or not cached.exists():
@@ -376,6 +381,8 @@ def run(w,edit,d,*,cache_only=False,previous=None):
                 tmp=Path(temp)/'shot.mp4'
                 if i in animated:
                     proxy(movie,dict(kind='video',sound=False),dict(s,offset=offset),tmp)
+                elif poster and restore_still(prior,poster,n,tmp):
+                    restored=True
                 else:
                     proxy(paths[ref],row,s,tmp)
                 tmp.replace(cached)
@@ -388,6 +395,8 @@ def run(w,edit,d,*,cache_only=False,previous=None):
         clips.append(dict(id=ref,source=str(paths[ref]),path=str(path),sha256=h,frames=n,output_frame=total,
                           start=first/30,end=(first+n)/30,base=first,mute=s['mute'],
                           still=row['kind']=='photo' and i not in animated,reason=s['reason']))
+        if poster:
+            clips[-1].update(posterDigest=poster,encoderVersion=PROXY_VERSION,reusedStill=restored)
         if row['kind']=='photo' and s['mute']:
             clips[-1]['silentSource']=True
         if i in animated:
