@@ -30,7 +30,7 @@ ASR = threading.Lock()
 # Transient UI telemetry only. Keep it independent of the workspace and model locks.
 IMPORT_LOCK=threading.Lock()
 PROGRESS_LOCK=threading.Lock()
-IMPORT_ACTIONS={'research','emotion','open','file','link','scan','relink','unlink','collect','default','attach'}
+IMPORT_ACTIONS={'research','emotion','direct-take','open','file','link','scan','relink','unlink','collect','default','attach'}
 _import_state={}
 
 
@@ -548,6 +548,17 @@ def desk(action_name,x):
         return queue_status(x['id'],x)
     if action_name=='cancel':return director.cancel(x['id'])
     pick=None
+    if action_name=='direct-take':
+        import emotion_reference
+        fc.require(set(x)=={'id','moods','revision'} and isinstance(x['moods'],list)
+                   and 1<=len(x['moods'])<=6 and all(isinstance(m,str) and m in emotion_reference.EMOTIONS for m in x['moods']),'scope')
+        target=project(x['id'])
+        current=fc.read(target/'project.json')
+        fc.require(current.get('mode')=='knowledge' and current.get('revision')==x['revision']
+                   and len(current.get('plan',[]))==len(x['moods']) and not current.get('pending'),'stale')
+        snapshot=chat_snapshot(current)
+        pick=choose_file(emotion=True)
+        if not pick:return dict(cancelled=True,message='已取消，原方案未变。')
     if action_name in ('open','link','default','file','relink'):
         file=action_name=='file'
         if action_name=='relink':
@@ -647,6 +658,20 @@ def desk(action_name,x):
                 data.pop('pending',None)
                 sources.index(HOME,p,data,links,x.get('sound') is True,progress=progress)
             result=dict(message='已整理素材' if data['book'] else '暂无通过初筛的画面')
+        elif action_name=='direct-take':
+            import copy
+            fc.require(p==target and data['mode']=='knowledge' and data['id']==x['id']
+                       and snapshot==chat_snapshot(data) and data.get('revision')==x['revision'],'stale')
+            fc.require(not data.get('pending'),'pending')
+            fc.require(len(data['plan'])==len(x['moods']) and not director.stale_shots(data),'evidence')
+            candidate=emotion_reference.direct_plan(p,data['plan'],pick,x['moods'])
+            director.check_imports(p,candidate)
+            work=copy.deepcopy(data)
+            director.save_plan(work,candidate)
+            name='、'.join(emotion_reference.EMOTIONS[m] for m in x['moods'])
+            msg=f'{name}首选原录，仅本机试配。按实际录音保留足够镜长，替换原配音和拟音。'
+            work['dialog'].append(dict(user='预览逐句原录 · '+name,answer=msg,refs=[],engine='local-command'))
+            result=director.stage(p,data,work,dict(preview=True),dict(message=msg))
         elif action_name=='selection':
             selection=fc.read(p/'selection.json')
             fc.require(selection.get('shots') and selection['discovery']==fc.sha(book(p)[0].parent/'discovery.json'),'select source')
@@ -904,7 +929,7 @@ class Handler(BaseHTTPRequestHandler):
                       'vision error':'本机分析未完成，请核对导出与模型后重试。',
                       'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
                       'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
-                      'emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
+                      'direct invalid':'请核对录音台实时清单、当前首选、逐字稿及直接采用权限。只授权参考不能使用原录。','emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',
                       'remove narration':'请先移除现有旁白，或使用静默改稿预览整片去声差异。',
                       'collision':'导出位置存在不同内容。已保护原文件，请核对后重试。',

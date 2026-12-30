@@ -224,13 +224,22 @@ def _create(path, data):
             tmp.unlink(missing_ok=True)
 
 
+def _grant_key(digest,authorization):
+    # A recorder revision can change without changing the audio. Never overwrite
+    # a previous revision's grant, or reuse its PCM as proof of renewed consent.
+    if authorization.startswith('dq1-'):
+        return digest+'-'+authorization
+    return digest
+
+
 def _store(folder, digest, raw, record, *, commit):
-    cache = folder / (digest + '.pcm')
+    key = _grant_key(digest,record['authorization'])
+    cache = folder / (key + '.pcm')
     cached = cache.exists() or cache.is_symlink()
     if cached:
         _regular(cache, 'cache')
         require(hashlib.sha256(_read(cache)).hexdigest() == digest, 'cache changed')
-    note = folder / (digest + '.json')
+    note = folder / (key + '.json')
     if note.exists() or note.is_symlink():
         _regular(note, 'authorization')
         old = _load(note)
@@ -268,6 +277,15 @@ def prepare_script_handoff(plan, editorial):
     return result
 
 
+def _live(folder,authorization,source,text):
+    require(isinstance(source['file'],str) and NAME.fullmatch(source['file']), 'source name')
+    if authorization.startswith('dq1-'):
+        from emotion_reference import verify_direct
+        verify_direct(folder,authorization,source,text)
+    elif re.fullmatch('take_[a-f0-9]{32}',authorization) or re.fullmatch(r'take_[a-f0-9]{32}\.wav',source['file']):
+        raise ValueError('live recorder proof required')
+
+
 def bind(root, plan, receipt):
     """Return a new plan bound to the authorized per-sentence ranges. The inputs stay untouched."""
     require(isinstance(plan, list) and plan and all(isinstance(row, dict) for row in plan), 'plan')
@@ -295,6 +313,7 @@ def bind(root, plan, receipt):
         require(0 <= source['start'] < source['end'], 'range')
         first, last = _number(row.get('start'), 'timing'), _number(row.get('end'), 'timing')
         require(first >= 0 and last > first, 'timing')
+        _live(folder,authorization,source,text)
         raw = _slice(folder, source)
         digest = hashlib.sha256(raw).hexdigest()
         require(digest not in digests, 'duplicate audio')
@@ -319,6 +338,7 @@ def bind(root, plan, receipt):
     for row in rows:
         binding = row['narrationImport']
         raw = _slice(folder, binding['source'])
+        _live(folder,authorization,binding['source'],binding['text'])
         record = dict(format=FORMAT, revoked=False, **binding)
         _store(folder, binding['digest'], raw, record, commit=True)
     return rows
@@ -349,7 +369,8 @@ def verify(root, row, *, _decoded=None):
     require(type(size) is int and MIN_BYTES <= size <= MAX_BYTES and size % 2 == 0, 'bytes')
     need = _need(size)
     require(binding['frames'] == need and binding['seconds'] == _seconds(size), 'frames')
-    note = _regular(folder / (digest + '.json'), 'authorization')
+    key = _grant_key(digest,authorization)
+    note = _regular(folder / (key + '.json'), 'authorization')
     record = _load(note)
     require(record.get('revoked') is False, 'revoked')
     require(record == _record(digest, text, source, authorization, scope, size), 'authorization changed')
@@ -358,10 +379,11 @@ def verify(root, row, *, _decoded=None):
     else:
         raw = _slice(folder, source, _decoded)
         require(len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, 'cache changed')
-    cache = _regular(folder / (digest + '.pcm'), 'cache')
+    cache = _regular(folder / (key + '.pcm'), 'cache')
     require(cache.stat().st_size == size, 'cache replaced')
     data = cache.read_bytes()
     require(hashlib.sha256(data).hexdigest() == digest, 'cache replaced')
+    _live(folder,authorization,source,text)
     require(row.get('voiceFrames') == need, 'frames')
     first, last = _number(row.get('start'), 'timing'), _number(row.get('end'), 'timing')
     require(first >= 0 and last > first, 'timing')

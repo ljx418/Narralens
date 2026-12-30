@@ -88,3 +88,84 @@ class Reference(unittest.TestCase):
             studio.desk('recorder',dict(id='abc'))
             convert.assert_called_once_with(['wslpath','-w',rec],text=True)
             reveal.assert_called_once_with(['explorer.exe','/select,','fixture'])
+
+    def direct(self):
+        return ref.direct_plan(self.path.parent.parent,
+            [dict(id='line1',label=self.row['text'],start=0,end=2,mute=True)],
+            self.path,[self.row['emotion']])
+
+    def test_live_direct_recheck(self):
+        import narration_import as ni
+        root=self.path.parent.parent
+        self.row['scopes'].update(direct=True,reference=False)
+        with wave.open(str(self.wav),'wb') as w:
+            w.setparams((1,2,24000,0,'NONE','NONE'))
+            w.writeframes(bytes(range(240))*240)
+        self.row['sha256']=hashlib.sha256(self.wav.read_bytes()).hexdigest()
+        self.row['id']='take_'+'c'*32
+        self.row['file']=self.row['id']+'.wav'
+        self.wav=self.wav.rename(self.path.parent/self.row['file'])
+        def save(rev):
+            self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',
+                revision=rev,speaker_id=self.path.parent.name,takes=[self.row])))
+        save(1)
+        with patch.object(ref,'recorder_root',return_value=root):
+            item=self.direct()[0]
+            self.assertTrue(ni.verify(root,item))
+            with ni.TakeCheck(root) as cache:
+                ni.verify(root,item,_decoded=cache)
+                for delta in [dict(selected=False),dict(revoked=True),dict(scopes=dict(self.row['scopes'],direct=False,reference=True))]:
+                    with patch.dict(self.row,delta):
+                        save(1)
+                        with self.assertRaises(ValueError):ni.verify(root,item,_decoded=cache)
+                        with self.assertRaises(ValueError):self.direct()
+                save(2)
+                with self.assertRaises(ValueError):ni.verify(root,item,_decoded=cache)
+                updated=self.direct()[0]
+                self.assertNotEqual(item['narrationImport']['authorization'],updated['narrationImport']['authorization'])
+                self.assertTrue(ni.verify(root,updated))
+                with self.assertRaises(ValueError):ni.verify(root,item)
+                self.path.unlink()
+                with self.assertRaises(ValueError):ni.verify(root,item,_decoded=cache)
+
+    def test_refuse_http_path_and_missing_direct_grant(self):
+        with patch.object(studio,'choose_file') as choose:
+            with self.assertRaises(ValueError):
+                studio.desk('direct-take',dict(id='abc',path=str(self.path),revision='r',moods=['warm']))
+            choose.assert_not_called()
+        with patch.object(ref,'recorder_root',return_value=self.path.parent.parent):
+            self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',
+                revision=1,speaker_id=self.path.parent.name,takes=[self.row])))
+            with self.assertRaises(ValueError):self.direct()
+        self.assertFalse((self.path.parent.parent/'speech-import').exists())
+
+    def test_two_lines_atomic_proposal_and_revocation_at_confirmation(self):
+        import studio_director as director
+        root=self.path.parent.parent
+        rows=[]
+        for i,mood in enumerate(['warm','curious']):
+            key='take_'+str(i)*32
+            audio=self.path.parent/(key+'.wav')
+            with wave.open(str(audio),'wb') as f:
+                f.setparams((1,2,24000,0,'NONE','NONE'))
+                f.writeframes(bytes(range(240))* (240+i*10))
+            rows.append(dict(self.row,id=key,file=audio.name,text='测试'+str(i),emotion=mood,
+                scopes=dict(self.row['scopes'],direct=True),sha256=hashlib.sha256(audio.read_bytes()).hexdigest()))
+        doc=dict(format='draqiva.emotion@1',revision=4,speaker_id=self.path.parent.name,takes=rows)
+        self.path.write_text(json.dumps(doc))
+        plan=[dict(id='idea'+str(i),label=r['text'],start=0,end=4,mute=True) for i,r in enumerate(rows)]
+        with patch.object(ref,'recorder_root',return_value=root):
+            for moods in [['warm','warm'],['warm','serious'],['curious','warm']]:
+                with self.assertRaises(ValueError):ref.direct_plan(root,plan,self.path,moods)
+            self.assertFalse((root/'speech-import').exists())
+            result=ref.direct_plan(root,plan,self.path,['warm','curious'])
+            director.check_imports(root,result)
+            state=dict(mode='knowledge',revision='base',plan=plan,brief='',dialog=[])
+            director.stage(root,state,dict(state,revision='new',plan=result),dict(preview=True),dict(message='测试'))
+            rows[1].update(selected=False,revoked=True)
+            doc['revision']+=1
+            self.path.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(ValueError,'trial expired'):
+                director.confirm(root,state,state['pending'],'apply')
+            self.assertEqual(state['revision'],'base')
+            self.assertEqual(state['plan'],plan)

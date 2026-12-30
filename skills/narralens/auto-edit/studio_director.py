@@ -662,7 +662,12 @@ def describe(before,after):
         def describe_one(r):
             if not r:return '空'
             return (f"R{r['artTurn']} · {r['artCue']} · " if r.get('artTurn') else '')+('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配＋轻翻纸' if r.get('paperAccent') else '本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
-        changes.append(f'第{i+1}镜 '+describe_one(a)+' → '+describe_one(b))
+        old=(a or {}).get('narrationImport')
+        new=(b or {}).get('narrationImport')
+        note=''
+        if isinstance(old,dict) and isinstance(new,dict) and old!=new:
+            note='音频不变，更新授权记录' if old['digest']==new['digest'] else '替换录音'
+        changes.append(f'第{i+1}镜 '+(note+' · ' if note else '')+describe_one(a)+' → '+describe_one(b))
     return changes
 
 

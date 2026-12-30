@@ -314,7 +314,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   planBox.append(planSum, planList);
 
   const refsPanel = el('details', 'nl-voice-ref');
-  const refInfo = el('p', '', '先在 Draqiva 录音台完成录制，再选择本机 handoff.json。这里只核查参考用途，不会将录音加入成片。');
+  const refInfo = el('p', '', '先在 Draqiva 录音台完成录制，再选择本机 handoff.json。核验只查看参考权限。试配原录需要另选逐句用途。');
   refInfo.setAttribute('role', 'status');
   refsPanel.append(el('summary', '', '配音参考'), refInfo, mkBtn('定位 Draqiva 录音台', '', () => {
     if (busy || cancelling) return;
@@ -326,6 +326,47 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     run('emotion', {}, res => { refInfo.textContent = res?.message || '已取消'; },
         () => { refInfo.textContent = '未核验，请重新选择有效交接单。'; });
   }));
+
+  const takePanel=el('div','');
+  const choices=el('div','');
+  const directTake=mkBtn('预览逐句原录','',()=>{
+    if(directTake.disabled||isReplaying())return;
+    const moods=Array.from(choices.querySelectorAll('select'),s=>s.value);
+    refInfo.textContent='请选择录音台的实时 handoff.json';
+    run('direct-take',{moods,revision:cur.revision},
+      res=>{refInfo.textContent=res.message;},
+      err=>{refInfo.textContent=err.message||'未采用，请检查逐字稿及直接采用权限。';});
+  });
+  takePanel.append(el('p','','短段试配 · 每句选择一条不同的首选原录。须逐字一致并获准直接采用。预览会保存到本作品，撤回后停用，副本保留。'),choices,directTake);
+  function syncTakes(locked){
+    const rows=cur?.plan||[];
+    takePanel.hidden=!rows.length||rows.length>6;
+    const key=JSON.stringify([cur?.id,cur?.revision]);
+    if(key!==choices.dataset.key){
+      choices.dataset.key=key;
+      choices.replaceChildren();
+      if(!takePanel.hidden)rows.forEach((r,i)=>{
+        const label=el('label','',String(i+1)+' · '+r.label);
+        label.style.cssText='display:grid;gap:4px;margin:8px 0;overflow-wrap:anywhere';
+        const select=el('select','');
+        select.setAttribute('aria-label','第'+(i+1)+'句原录情绪');
+        select.append(new Option('选择原录情绪',''));
+        for(const [id,name] of Object.entries({neutral:'平静',warm:'温暖',curious:'好奇',bright:'轻快',serious:'郑重',reflective:'沉思'}))
+          select.append(new Option(name,id));
+        select.onchange=()=>syncBusy();
+        label.appendChild(select);
+        choices.appendChild(label);
+      });
+    }
+    const selectors=Array.from(choices.querySelectorAll('select'));
+    const values=selectors.map(s=>s.value);
+    for(const s of selectors){
+      s.disabled=locked;
+      for(const opt of s.options)opt.disabled=!!opt.value && s.value!==opt.value && values.includes(opt.value);
+    }
+    directTake.disabled=locked||takePanel.hidden||values.includes('')||new Set(values).size!==rows.length;
+  }
+  refsPanel.appendChild(takePanel);
 
   const pendingBox = el('div', 'nl-pending nl-hide');
 
@@ -973,6 +1014,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     [bLink, bUndo, bRedo, bSend].forEach((b) => { b.disabled = busy || cancelling || lockedByReplay; });
     const editingBrief = cur && host().briefPending?.(cur.id);
     bRender.disabled = !!editingBrief || busy || lockedByTask || lockedByPending || lockedByReplay || lockedByStale || !cur?.revision;
+    syncTakes(bRender.disabled);
     bRender.classList.toggle('nl-pri', !bRender.disabled);
     bVoice.disabled = busy || cancelling || lockedByReplay;
     bTapVoice.disabled = busy || cancelling || lockedByReplay;
@@ -1677,6 +1719,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       busy = false;
       syncBusy();
       setStatus(res?.cancelled ? '' : (res?.message || ''), false);
+      if (res?.cancelled && ['emotion','direct-take'].includes(action))refInfo.textContent='已取消，原方案未变。';
       if (!res?.cancelled && onOk) onOk(res);
     } catch (err) {
       if (seq !== reqSeq) return;
@@ -2027,7 +2070,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       suggestions.open = false;
       planBox.open = false;
       refsPanel.open = false;
-      refInfo.textContent = '选择 Draqiva 本机 handoff.json，仅核查参考用途，不会将录音加入成片。';
+      refInfo.textContent = '选择 Draqiva 本机 handoff.json，核验只查看参考权限。试配原录需要另选逐句用途。';
     }
     refsPanel.hidden = project.mode !== 'knowledge' && project.mode !== '知识';
     cur = project;
