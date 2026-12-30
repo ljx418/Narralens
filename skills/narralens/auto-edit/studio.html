@@ -489,9 +489,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         <div class="watch" id="watchBody" hidden>
           <div class="stage">
             <div class="stage-frame">
-              <video id="player" controls playsinline preload="metadata"></video>
+              <video id="player" aria-label="成片播放器" aria-describedby="nowFilm" controls playsinline preload="metadata"></video>
             </div>
-            <p class="stage-note" id="playerNote" hidden></p>
+            <p class="stage-note" id="playerNote" role="alert" hidden></p>
             <div class="stage-bar">
               <div class="now">
                 <span class="now-film" id="nowFilm"></span>
@@ -2171,7 +2171,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
     });
 
+    els.player.addEventListener('loadedmetadata', function () {
+      if (!els.player.error) els.playerNote.hidden = true;
+    });
     els.player.addEventListener('error', function () {
+      if (!els.player.hasAttribute('src') || !els.player.error) return;
       els.playerNote.textContent = '这支成片没能加载，可以换一支，或向本机 Agent 确认目录授权。';
       els.playerNote.hidden = false;
     });
