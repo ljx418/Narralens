@@ -44,6 +44,25 @@ class Pressure(unittest.TestCase):
         self.assertEqual(rp.decision(point(800),None,B,True),'ok')
         self.assertEqual(rp.decision(point(480),None,B,True),'memory')
 
+    def test_render_done_requires_registration(self):
+        import studio
+        self.d.update(brief='',comments=[],position=0,versions=[])
+        dr.fc.write(self.p/'project.json',self.d)
+        def register(root,doc,request):
+            doc['versions'].append(dict(revision=doc['revision']))
+            return dict(message='registered')
+        with patch.object(studio.ws,'resolve',return_value=self.p), \
+             patch.object(studio.sources,'checked',return_value=self.p), \
+             patch.object(studio,'info',return_value={}), \
+             patch.object(dr,'produce',return_value=dict(message='not saved')) as produce:
+            with self.assertRaisesRegex(ValueError,'export'):
+                studio.desk('render', self.d)
+            self.assertFalse((self.p/'render-status.json').exists())
+            produce.side_effect=register
+            studio.desk('render', self.d)
+            self.assertEqual(dr.status(self.p)['state'],'done')
+            self.assertEqual(dr.fc.read(self.p/'project.json')['versions'][0]['revision'],self.d['revision'])
+
     def test_wait_then_run_once(self):
         phases=[]
         with patch.object(rp,'sample',side_effect=[point(780),point()]), \
@@ -52,7 +71,8 @@ class Pressure(unittest.TestCase):
             dr.produce(self.p,self.d,self.d)
         self.assertEqual(phases,['waiting'])
         export.assert_called_once()
-        self.assertEqual(dr.status(self.p)['state'],'done')
+        # produce() alone cannot sign off a persisted version. Only desk() can.
+        self.assertEqual(dr.status(self.p)['state'],'interrupted')
         self.assertFalse(dr.ENCODER.locked())
 
     def test_cancel_queued(self):
@@ -103,3 +123,29 @@ class Pressure(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'busy'):
                 dr.ask(self.d,'测试',[])
             load.assert_not_called()
+
+
+class NarrationBus(unittest.TestCase):
+    def test_full_voice_requires_grant_and_exact_clock(self):
+        import wave
+        import folder_cut as fc
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            voice=root/'voice.wav'
+            with wave.open(str(voice),'wb') as out:
+                out.setparams((2,2,48000,0,'NONE','NONE'))
+                out.writeframes(bytes(1600*4))
+            row=dict(kind='audio',rel=voice.name,sample=fc.fingerprint(voice),
+                     status='keep',start=0,end=1)
+            grant=dict(audio=False)
+            track=dict(ref='v',offset=0,sha256=fc.sha(voice),purpose='local approved narration',
+                       segments=[dict(start=0,end=1,lead='voice',gap=10)])
+            edit=dict(collection='knowledge',shots=[dict(frames=30,mute=True)],soundtrack=track)
+            with patch.object(fc,'catalog',return_value=(grant,root,{'v':row})),patch.object(fc.sp,'run') as run:
+                args=(root,edit,root/'video.mp4',root/'mix.mp4')
+                with self.assertRaisesRegex(ValueError,'audio permission'):
+                    fc.local_audio(*args)
+                grant['audio']=True
+                with self.assertRaisesRegex(ValueError,'narration clock'):
+                    fc.local_audio(*args)
+                run.assert_not_called()

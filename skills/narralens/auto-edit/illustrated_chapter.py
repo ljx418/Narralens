@@ -8,7 +8,7 @@ import subprocess as sp
 import folder_cut as fc
 
 
-def prepare(dest,edit):
+def prepare(dest,edit,*,probe_only=False,cache_only=False):
     shots=edit['shots']
     result={}
     for chapter,group in groupby(enumerate(shots),key=lambda pair:pair[1].get('chapter')):
@@ -20,10 +20,10 @@ def prepare(dest,edit):
         style=entries[0][1]['scene']
         fc.require(style in BY_METHOD and all(s['scene']==style for _,s in entries),'scene')
         stage=dest/f'{style}-{entries[0][0]}'
-        stage.mkdir()
+        if not probe_only:stage.mkdir()
         payload=dict(scene=style,lines=[s['sceneCopy'] for _,s in entries],frames=[s['frames'] for _,s in entries])
         if style=='parcel':payload['chapter']=chapter
-        fc.write(stage/'copy.json',payload)
+        if not probe_only:fc.write(stage/'copy.json',payload)
         tool=Path(__file__).with_name('illustrated-chapter.ts')
         script=tool.with_name(style+'-scene.js')
         current=fc.sha(script)
@@ -56,14 +56,19 @@ def prepare(dest,edit):
         cache=None
         if dest.parent.name=='work' and base.name=='.narralens':
             home=base/'scene-cache'
-            home.mkdir(exist_ok=True)
+            if probe_only and absent(home):return False
+            if not probe_only:home.mkdir(exist_ok=True)
             cache=plain(home)/(key+'.mp4')
         reused=False
         if cache and not absent(cache) and not absent(cache.with_suffix('.json')):
             if fc.sha(plain(cache))==fc.read(plain(cache.with_suffix('.json'))).get('sha'):
-                shutil.copyfile(cache,stage/'chapter.mp4')
+                if not probe_only:shutil.copyfile(cache,stage/'chapter.mp4')
                 reused=True
+        if probe_only:
+            if not reused:return False
+            continue
         if not reused:
+            fc.require(not cache_only,'chapter cache expired')
             # Previous revisions can reuse verified pixels, never run code from a work folder.
             fc.require(version==current,'stale')
             sp.run(['node_modules/.bin/tsx',tool,stage.resolve()],check=True)
@@ -81,7 +86,7 @@ def prepare(dest,edit):
         if cache and not reused and absent(cache) and absent(cache.with_suffix('.json')):
             store_chapter(cache,movie,digest)
         fc.write(stage/'reuse.json',dict(key=key,sha=digest,reused=reused))
-    return result
+    return True if probe_only else result
 
 
 def store_chapter(cache,movie,digest):

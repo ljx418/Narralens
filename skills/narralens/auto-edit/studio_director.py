@@ -1183,10 +1183,15 @@ def export(p,d,x):
     fc.write(src,edit)
     # Browser rendering is forbidden in review-encode. Keep the native heavy guard intact.
     native=any('sceneCopy' in shot for shot in shots)
-    profile=['heavy'] if native else ['review-encode','--adaptive-review']
+    cached=False
+    if native:
+        from illustrated_chapter import prepare
+        cached=prepare(target,edit,probe_only=True)
+    profile=['heavy'] if native and not cached else ['review-encode','--adaptive-review']
     cmd=[sys.executable,'tools/run-resource-bounded.py','--profile',*profile,'--allow-windows-paging',
          '--observe-cache-disk-only','--cache','var/main-transfer/NL-019/cache','--log',str(target)+'.resources',
          '--',sys.executable,'-B',HERE/'studio_director.py',w,src,target]
+    if cached:cmd.append('--cached-only')
     with target.with_suffix('.log').open('xb') as log:
         fc.require(key not in CANCELLING,'interrupted')
         while True:
@@ -1311,7 +1316,9 @@ def publish(p,d,target,cover,movie):
 
 if __name__=='__main__':
     from folder_cover import cover
-    w,src,dest=map(Path,sys.argv[1:])
+    cache_only=sys.argv[4:]==['--cached-only']
+    fc.require(len(sys.argv)==4 or cache_only,'arguments')
+    w,src,dest=map(Path,sys.argv[1:4])
     base=w.parent.parent if w.name=='work' else w.parent
     key=fc.read(base/'identity.json')['id']
     import workspace
@@ -1323,7 +1330,7 @@ if __name__=='__main__':
     else:
         fc.require(grant.get('owner')==key,'scope')
         roots(w,grant)
-    fc.run(w,fc.read(src),dest)
+    fc.run(w,fc.read(src),dest,cache_only=cache_only)
     doc=fc.read(base/'project.json')
     design=doc['mode']
     if design=='knowledge' and doc['plan'][0].get('scene') in ('history','review','keys','door','dispatch','bamboo','stopwatch','parcel'):

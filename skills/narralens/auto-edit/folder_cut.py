@@ -351,7 +351,7 @@ def limit_field_peaks(shots,source,destination):
             '-map_metadata','-1','-movflags','+faststart',destination],check=True,timeout=240)
 
 
-def run(w,edit,d):
+def run(w,edit,d,*,cache_only=False):
     start=time.monotonic()
     rows,paths=check(w,edit)
     d.mkdir();write(d/'edit.json',edit)
@@ -361,7 +361,7 @@ def run(w,edit,d):
     animated={}
     if any('sceneCopy' in s for s in edit['shots']):
         from illustrated_chapter import prepare
-        animated=prepare(d,edit)
+        animated=prepare(d,edit,cache_only=cache_only)
     for i,s in enumerate(edit['shots']):
         ref=s['ref'];row=rows[ref];first=s['offset'];n=s['frames']
         key=hashlib.sha256(json.dumps([ref,row['stamp'],row['sample'],first,n,s['mute'],PROXY_VERSION]).encode()).hexdigest()
@@ -518,6 +518,27 @@ def local_audio(w,edit,source,destination):
             and track['purpose'].strip(),'audio changed')
     total=sum(s['frames'] for s in edit['shots'])
     require(allowed(row,track['offset'],total),'soundtrack range')
+    # A single approved narration over fully muted pictures needs no second PCM bus.
+    if (track.get('purpose')=='local approved narration' and edit['collection']=='knowledge'
+            and all(s['mute'] for s in edit['shots']) and track['offset']==0
+            and track['segments']==[dict(start=0,end=total/30,lead='voice',gap=10)]):
+        import wave
+        with wave.open(str(path),'rb') as src:
+            require((src.getframerate(),src.getnchannels(),src.getsampwidth(),src.getnframes())
+                    ==(48000,2,2,total*1600),'narration clock')
+        # Fixed attenuation only. No automatic gain on quiet passages.
+        meter=sp.run(['ffmpeg','-v','info','-nostdin','-nostats','-i',path,
+                      '-af','ebur128=peak=true','-f','null','-'],check=True,stderr=sp.PIPE,text=True)
+        summary=meter.stderr.split('Summary:')[-1]
+        loud=float(re.search(r'I:\s+(-?[0-9.]+) LUFS',summary)[1])
+        peak=float(re.search(r'Peak:\s+(-?[0-9.]+) dBFS',summary)[1])
+        gain=min(0.,-16-loud,-2-peak)
+        sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',source,'-i',path,
+                '-map','0:v:0','-map','1:a:0','-c:v','copy','-af',f'volume={gain:.1f}dB',
+                '-c:a','aac','-b:a','192k','-movflags','+faststart',destination],check=True)
+        write(destination.with_suffix('.json'),dict(roles={'voice':'local approved narration'},
+              requested=track['segments'],inputLUFS=loud,inputPeak=peak,gainDB=round(gain,1)))
+        return
     def pcm(p,offset):
         data=sp.check_output(['ffmpeg','-nostdin','-v','error','-ss',str(offset/30),'-i',p,
             '-vn','-t',str(total/30),'-ar','48000','-ac','2','-f','f32le','-'])
