@@ -967,19 +967,46 @@ def propose(p,d,x):
             work['revision']=secrets.token_hex(5)
             work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=message))
-        if text=='预览已授权试配':
+        retake=re.fullmatch(r'预览第([1-9][0-9]{0,2})(?:至第?([1-9][0-9]{0,2}))?[镜句]重配',text)
+        if text=='预览已授权试配' or retake:
             import narration_import
             fc.require(work.get('plan') and not stale_shots(d),'evidence')
             # Only the trusted local producer can stage this fixed receipt.
             try:receipt=fc.read(plain(p/'narration-receipt.json'))
             except (OSError,ValueError):raise ValueError('trial missing') from None
-            try:candidate=narration_import.bind(p,work['plan'],receipt)
+            plan=work['plan']
+            first,last=0,len(plan)
+            if retake:
+                first,last=int(retake[1])-1,int(retake[2] or retake[1])
+                fc.require(0<=first<last<=len(plan),'unknown shot')
+                fc.require(all('narrationImport' in row for row in plan),'trial base')
+                fc.require(x.get('baseRevision',d.get('revision'))==d.get('revision'),'stale')
+                import narration_local
+                # A continuous take has padding at its outer boundaries only.
+                for a,b in narration_local._groups(plan):
+                    fc.require(not (a<first<b or a<last<b),'trial group')
+            try:
+                if retake:
+                    patch=narration_import.bind(p,plan[first:last],receipt,retained=plan[:first]+plan[last:])
+                else:
+                    patch=narration_import.bind(p,plan,receipt)
             except (OSError,ValueError,KeyError,TypeError):raise ValueError('trial expired') from None
             import narration_local
-            narration_local.align_takes(candidate)
+            narration_local.align_takes(patch)
+            candidate=plan[:first]+patch+plan[last:]
+            if retake:
+                for before,after in zip(plan[first:last],patch):
+                    if before.get('paperAccent'):after['paperAccent']=True
+                fc.require(candidate!=plan,'unchanged')
+                delta=sum(round((r['end']-r['start'])*30) for r in patch)-sum(
+                    round((r['end']-r['start'])*30) for r in plan[first:last])
+                span=str(last) if last==first+1 else f'{first+1}至{last}'
+                timing=f'总时长变化 {delta/30:+.2f} 秒，后续镜头随之移动。' if delta else '总时长不变。'
+                message=f'仅重配第{span}镜，保留其余旁白及翻纸声。'+timing
+            else:
+                message='按已授权试配调整镜长，替换原旁白和拟音。请核对差异。'
             check_imports(p,candidate)
             save_plan(work,candidate)
-            message='按已授权试配调整镜长，替换原旁白和拟音。请核对差异。'
             work.setdefault('dialog',[]).append(dict(user=text,answer=message,refs=[],engine='local-command'))
             return stage(p,d,work,dict(x,preview=True),dict(message=message))
         if timing or text in ('加入纸页拟音','去掉纸页拟音','加入本机旁白','去掉本机旁白'):
@@ -990,6 +1017,7 @@ def propose(p,d,x):
                 fc.require(idx<len(plan) and float(timing[2])<=30,'range')
                 fc.require(not plan[idx].get('continuousVoice'),'remove narration')
                 fc.require(round(float(timing[2])*30)>=plan[idx].get('voiceFrames',0),'short narration')
+                plan[idx].pop('voiceBaseEnd',None)
                 plan[idx]['end']=float(timing[2])
                 message='只调整这一镜的停留时间，拟音跟随切点。'
             elif text=='加入本机旁白':
@@ -1000,7 +1028,7 @@ def propose(p,d,x):
                 message='用本机预置普通话音色朗读分镜文案，替换拟音，长句延长画面。'
             elif text=='去掉本机旁白':
                 for shot in plan:
-                    for k in ('speech','spoken','voiceFrames','narrationImport','continuousVoice','paperAccent'):shot.pop(k,None)
+                    for k in ('speech','spoken','voiceFrames','voiceBaseEnd','narrationImport','continuousVoice','paperAccent'):shot.pop(k,None)
                 message='移除旁白，保留镜头时长。'
             else:
                 fc.require(not any(s.get('speech') or 'narrationImport' in s for s in plan),'remove narration')
@@ -1048,7 +1076,7 @@ def propose(p,d,x):
                 # A continuous narration may span adjacent cuts. Never mix voices
                 # or synthesize replacements implicitly during a script review.
                 for row in plan:
-                    for key in ('speech','spoken','voiceFrames','narrationImport','continuousVoice','paperAccent'):
+                    for key in ('speech','spoken','voiceFrames','voiceBaseEnd','narrationImport','continuousVoice','paperAccent'):
                         row.pop(key,None)
                     row.update(foley=False,mute=True)
                 save_plan(work,plan)
@@ -1545,6 +1573,15 @@ def export(p,d,x):
         edit['soundtrack']=dict(ref=ids[name],sha256=fc.sha(imgs/name),
             purpose='local approved narration' if 'narrationImport' in d['plan'][0] else 'local preset narration' if voice else 'local paper foley',offset=0,
             segments=[dict(start=0,end=sum(lengths)/30,lead='voice' if voice else 'music',gap=10)])
+    if voice and d.get('versions') and d['plan'][0].get('narrationImport'):
+        previous=d['versions'][-1]
+        prior=previous.get('voiceProof') or []
+        if (len(prior)==len(d['plan']) and
+                all(a.get('id')==b['id'] for a,b in zip(prior,d['plan'])) and
+                any(a.get('narrationImport')==b['narrationImport'] for a,b in zip(prior,d['plan']))):
+            gain=previous.get('voiceGainDB')
+            if type(gain) in (int,float) and -100<=gain<=0:
+                edit['soundtrack']['previousGainDB']=gain
     fc.check(w,edit)
     target=w/('cut-'+secrets.token_hex(5))
     src=target.with_suffix('.json')
@@ -1693,6 +1730,11 @@ def publish(p,d,target,cover,movie):
                                            source=str(target.relative_to(p))))
     if any('narrationImport' in r for r in d['plan']):
         d['versions'][-1]['voiceProof']=copy.deepcopy(d['plan'])
+        report=target/'mix.json'
+        if not absent(report):
+            gain=fc.read(plain(report)).get('gainDB')
+            if type(gain) in (int,float) and -100<=gain<=0:
+                d['versions'][-1]['voiceGainDB']=gain
     if manifest_sha:d['versions'][-1]['manifestSha']=manifest_sha
     if analysis:d['versions'][-1]['pictureAnalysis']=analysis
     return dict(message='成片和封面已保存到叙镜导出')

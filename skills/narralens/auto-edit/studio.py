@@ -930,6 +930,8 @@ class Handler(BaseHTTPRequestHandler):
                       'trim chapters':'请指定当前章号并至少保留一章，例如「预览删去第2、4章」。','manuscript':'请在「预览长稿」下按空行分章，每章 2 至 6 句，每行一句且不超过 48 字。章首可注明「依据第2行」。',
                       'research':'请选含有效研究资料的 Narralens HTML 包。','research size':'构思摘要超过 2000 字，请先通过编导 Skill 精简研究包。',
                       'direct invalid':'请核对录音台实时清单、当前首选、逐字稿及直接采用权限。只授权参考不能使用原录。','emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
+                      'trial base':'请先预览已授权试配并确认整稿，再局部重配。',
+                      'trial group':'这几句来自同一段连读录音，请选完整的连读段一起重配。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',
                       'remove narration':'请先移除现有旁白，或使用静默改稿预览整片去声差异。',
                       'collision':'导出位置存在不同内容。已保护原文件，请核对后重试。',

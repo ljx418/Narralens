@@ -293,7 +293,14 @@ def _live(folder,authorization,source,text,shot_id):
         raise ValueError('live recorder proof required')
 
 
-def bind(root, plan, receipt):
+def _reserve_range(ranges, source):
+    prior = ranges.setdefault(source['sha256'], [])
+    lo, hi = round(source['start']*RATE), round(source['end']*RATE)
+    require(all(hi <= a or b <= lo for a, b in prior), 'overlap')
+    prior.append((lo, hi))
+
+
+def bind(root, plan, receipt, *, retained=()):
     """Return a new plan bound to the authorized per-sentence ranges. The inputs stay untouched."""
     require(isinstance(plan, list) and plan and all(isinstance(row, dict) for row in plan), 'plan')
     require(isinstance(receipt, dict), 'receipt')
@@ -308,6 +315,10 @@ def bind(root, plan, receipt):
     folder = _folder(root)
     ranges = {}
     rows, ids, digests = [], set(), set()
+    for existing in retained:
+        binding = existing['narrationImport']
+        digests.add(binding['digest'])
+        _reserve_range(ranges, binding['source'])
     for row, line in zip(plan, lines, strict=True):
         require(isinstance(line, dict) and set(line) == LINE_KEYS, 'line data')
         key = _token(line['id'], 'line id')
@@ -327,17 +338,24 @@ def bind(root, plan, receipt):
         digests.add(digest)
         size = len(raw)
         need = _need(size)
-        prior = ranges.setdefault(source['sha256'], [])
-        lo, hi = round(source['start']*RATE), round(source['end']*RATE)
-        require(all(hi <= a or b <= lo for a,b in prior), 'overlap')
-        prior.append((lo, hi))
+        _reserve_range(ranges, source)
         _store(folder, digest, raw, _record(digest, text, source, authorization, scope, size), commit=False)
         new = dict(row)
         new.pop('speech', None)
         new.pop('spoken', None)
         new.pop('continuousVoice', None)
         new.pop('paperAccent', None)
-        new.update(voiceFrames=need, foley=False, end=max(row['end'], row['start'] + need / 30),
+        # Only reclaim time added by a previous automatic extension. A manual
+        # hold or an older project without this provenance keeps its duration.
+        floor = last
+        if ('narrationImport' in row and 'voiceBaseEnd' in row and not row.get('continuousVoice')
+                and last == first + row['voiceFrames'] / 30):
+            floor = _number(row['voiceBaseEnd'], 'timing')
+            require(first < floor <= last, 'timing')
+        new.pop('voiceBaseEnd', None)
+        if first + need / 30 > floor:
+            new['voiceBaseEnd'] = floor
+        new.update(voiceFrames=need, foley=False, end=max(floor, first + need / 30),
                    narrationImport=dict(digest=digest, text=text, source=dict(source),
                                         authorization=authorization, scope=scope,
                                         bytes=size, frames=need, seconds=_seconds(size)))

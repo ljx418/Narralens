@@ -327,6 +327,15 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
         () => { refInfo.textContent = '未核验，请重新选择有效交接单。'; });
   }));
 
+  const trialPanel = el('div', 'nl-trials');
+  const trialHint = el('p');
+  const previewTrial = mkBtn('预览整稿试配', '', () => {
+    if (previewTrial.disabled || isReplaying()) return;
+    run('chat', { text: '预览已授权试配', provider: 'local', baseRevision: cur.revision,
+      refs: [], anchor: null, preview: true, requestId: makeReqId() });
+  });
+  trialPanel.append(trialHint, previewTrial);
+  refsPanel.appendChild(trialPanel);
   const takePanel=el('div','');
   const choices=el('div','');
   const directTake=mkBtn('预览逐句原录','',()=>{
@@ -340,6 +349,12 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   takePanel.append(el('p','','短段试配 · 每句选择一条不同的首选原录。须逐字一致并获准直接采用。预览会保存到本作品，撤回后停用，副本保留。'),choices,directTake);
   function syncTakes(locked){
     const rows=cur?.plan||[];
+    trialPanel.hidden = !rows.length;
+    previewTrial.disabled = locked || trialPanel.hidden;
+    const hint = rows.length && rows.every(row => row.narrationImport)
+      ? '只换一句时，请先让本机制作端交接该句，再对导演说“预览第2镜重配”。连读段可说“预览第2至4镜重配”。'
+      : '本机制作端交接整稿后，可先核对每句对应的镜头和时长。此操作不会启动合成。';
+    if (trialHint.textContent !== hint) trialHint.textContent = hint;
     takePanel.hidden=!rows.length||rows.length>6;
     const key=JSON.stringify([cur?.id,cur?.revision]);
     if(key!==choices.dataset.key){
@@ -1773,6 +1788,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if (isReplaying()) return;
     const text = raw.trim();
     const payload = { text: text.replace(/^@+/, '').trim() || '播放', refs, anchor, preview: true, requestId: makeReqId() };
+    if (/^预览第.*重配/.test(payload.text)) payload.baseRevision = cur.revision;
     setPicker(false);
     run('chat', payload, () => {
       if (ta.value === raw) { ta.value = ''; draft.text = ''; }

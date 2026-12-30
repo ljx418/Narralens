@@ -292,6 +292,7 @@ def align_takes(plan):
         if b-a<2:continue
         rows=plan[a:b]
         for row,n in zip(rows,_lengths(rows)):
+            row.pop('voiceBaseEnd',None)
             row.update(continuousVoice=True,voiceFrames=n,end=row['start']+n/30)
     return plan
 

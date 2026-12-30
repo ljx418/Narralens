@@ -161,6 +161,14 @@ class ImportIntegration(unittest.TestCase):
             narration_local.align_takes(bound)
             lengths=[r['voiceFrames'] for r in bound]
             self.assertEqual(sum(lengths),69)
+            with self.assertRaisesRegex(ValueError, 'overlap'):
+                narration_import.bind(root, rows[1:], dict(format='narralens.import@1',
+                    scope='local-preview', authorization='local', lines=[dict(lines[1], start=0.7)]),
+                    retained=bound[:1])
+            sd.fc.write(root/'narration-receipt.json', {})
+            with self.assertRaisesRegex(ValueError, 'trial group'):
+                sd.propose(root, dict(mode='knowledge', plan=bound, brief='', dialog=[], revision='v'),
+                           dict(text='预览第2镜重配'))
             sd.check_imports(root,bound)
             narration_local.write(root,root/'out.wav',bound,lengths)
             with wave.open(str(root/'out.wav')) as w:
@@ -179,3 +187,71 @@ class ImportIntegration(unittest.TestCase):
             with self.assertRaises(ValueError):sd.check_imports(root,bound[::-1])
             bound[0]['end']+=1
             with self.assertRaises(ValueError):sd.check_imports(root,bound)
+
+    def test_retake_range_only_and_revocation(self):
+        import hashlib
+        import numpy as np
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            folder = root / 'speech-import'
+            folder.mkdir()
+            doc = dict(mode='knowledge', id='trial', brief='演绎', revision='base',
+                       plan=[dict(id=f'idea{i}', label=f'第{i}句', start=0, end=2, mute=True)
+                             for i in range(3)], dialog=[], versions=[])
+            def receipt(indices, offset):
+                lines = []
+                for i in indices:
+                    row = doc['plan'][i]
+                    path = folder / f'tone{i+offset}.wav'
+                    with wave.open(str(path), 'wb') as w:
+                        w.setparams((1, 2, 24000, 0, 'NONE', ''))
+                        w.writeframes((np.sin(np.arange(24000 if not offset else 72000)/(8+i+offset))*9000).astype('<i2').tobytes())
+                    lines.append(dict(id=row['id'], file=path.name, text=row['label'], start=0,
+                                      end=3 if offset else 1, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+                sd.fc.write(root/'narration-receipt.json', dict(format='narralens.import@1',
+                            scope='local-preview', authorization='local', lines=lines))
+            def say(text):
+                sd.propose(root, doc, dict(text=text))
+            def apply():
+                sd.confirm(root, doc, doc['pending'], 'apply')
+            receipt(range(3), 0)
+            say('预览已授权试配')
+            apply()
+            say('第2镜加入轻翻纸声')
+            apply()
+            old = doc['plan']
+            receipt([1], 5)
+            with self.assertRaisesRegex(ValueError, 'trial expired'):
+                say('预览第1镜重配')
+            with self.assertRaisesRegex(ValueError, 'stale'):
+                sd.propose(root, doc, dict(text='预览第2镜重配', baseRevision='base'))
+            say('预览第2镜重配')
+            self.assertEqual(doc['plan'], old)
+            self.assertEqual(len(doc['pending']['changes']), 1)
+            apply()
+            updated = doc['plan']
+            self.assertEqual(updated[::2], old[::2])
+            self.assertTrue(updated[1]['paperAccent'])
+            self.assertGreater(updated[1]['end'], 3)
+            sd.change(doc, 'undo', root)
+            self.assertEqual(doc['plan'], old)
+            sd.change(doc, 'redo', root)
+            self.assertEqual(doc['plan'], updated)
+            receipt([1], 0)
+            say('预览第2镜重配')
+            apply()
+            self.assertEqual(doc['plan'][1]['end'], 2)
+            sd.change(doc, 'undo', root)
+            say('第2镜停留3.3秒')
+            apply()
+            self.assertNotIn('voiceBaseEnd', doc['plan'][1])
+            say('预览第2镜重配')
+            apply()
+            self.assertEqual(doc['plan'][1]['end'], 3.3)
+            updated = doc['plan']
+            receipt([1, 2], 8)
+            say('预览第2至3镜重配')
+            (folder/'tone0.wav').unlink()
+            with self.assertRaisesRegex(ValueError, 'trial expired'):
+                apply()
+            self.assertEqual(doc['plan'], updated)

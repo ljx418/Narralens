@@ -6,6 +6,15 @@ from unittest.mock import patch
 import folder_cut as fc
 
 
+class NarrationGain(unittest.TestCase):
+    def test_retake_never_raises_gain_above_current_safe_limit(self):
+        self.assertEqual(fc._voice_gain(-10.9, -1.2, -5.5), -5.5)
+        self.assertEqual(fc._voice_gain(-8, -1, -5.5), -8)
+        self.assertEqual(fc._voice_gain(-22, -0.1, -1), -1.9)
+        for stale in (-32, False, float('nan'), 'loud', None, 2):
+            self.assertEqual(fc._voice_gain(-10, -2, stale), -6)
+
+
 class DirectoryTrial(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()

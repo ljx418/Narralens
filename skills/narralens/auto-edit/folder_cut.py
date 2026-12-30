@@ -535,6 +535,16 @@ def local_audio(w,edit,source,destination):
         raise ValueError('audio unavailable') from exc
 
 
+def _voice_gain(loud, peak, previous=None):
+    # Preserve a small trim across retakes. A hotter replacement must
+    # still meet the current loudness and true peak ceilings.
+    gain = min(0., -16-loud, -2-peak)
+    if (type(previous) in (int, float) and math.isfinite(previous)
+            and gain-1 <= previous <= gain):
+        return previous
+    return gain
+
+
 def _mix_track(w,edit,source,destination):
     from lead_mix import mix
     track=edit['soundtrack']
@@ -578,7 +588,7 @@ def _mix_track(w,edit,source,destination):
         require(levels,'narration levels')
         loud,peak=map(float,levels.groups())
         require(loud>-70,'silent narration')
-        gain=min(0.,-16-loud,-2-peak)
+        gain=_voice_gain(loud,peak,track.get('previousGainDB'))
         sp.run(['ffmpeg','-nostdin','-v','error','-n','-i',source,'-protocol_whitelist','file','-i',path,
                 '-map','0:v:0','-map','1:a:0','-c:v','copy','-af',f'volume={gain:.1f}dB',
                 '-c:a','aac','-b:a','192k','-movflags','+faststart',destination],timeout=max(120,total/5),check=True)
