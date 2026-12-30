@@ -7,6 +7,19 @@ from visual_methods import DRAWINGS, BY_METHOD, STYLE_SENTENCE, RULES
 
 
 class Boundaries(unittest.TestCase):
+    def test_static_run_does_not_confuse_recipe_and_composition(self):
+        from visual_methods import chapter_review
+        rows=[dict(start=0,end=4,chapter=i,references=['b0'],sources=['hash'])
+              for i in [1,1,2,3,3,3,4,5,5]]
+        for r in rows[3:6]:r['scene']='commute'
+        msg=chapter_review(rows,[1])
+        self.assertIn('来源已变',msg)
+        self.assertIn('第1至2章 · 预计12.0秒',msg)
+        self.assertIn('第4至5章 · 预计12.0秒',msg)
+        self.assertIn('窗外列车',msg)
+        self.assertNotIn('画法相同',msg)
+        self.assertIn('共4章',msg)
+
     def test_adapters(self):
         self.assertEqual(len(DRAWINGS),len(BY_METHOD))
         for label, method in DRAWINGS.items():
