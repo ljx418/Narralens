@@ -1077,7 +1077,7 @@ body.director-open{padding-right:340px}
         act.append(mkBtn('立即播放', 'nl-pri', () => host().playLatest()));
       }
       act.append(mkBtn('打开位置', '', () => run('reveal', Array.isArray(cur?.films) && cur.films.length ? { film: cur.films.length - 1 } : {})));
-      act.append(mkBtn('收起', '', () => { dismissedDoneMsg = doneKey; renderTask(); }));
+      act.append(mkBtn('隐藏提示', '', () => { dismissedDoneMsg = doneKey; renderTask(); }));
     }
     hdRow.appendChild(act);
     taskBar.appendChild(hdRow);
