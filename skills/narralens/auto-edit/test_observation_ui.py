@@ -228,6 +228,10 @@ class ObservationUiTest(unittest.TestCase):
             self.assertEqual(page.get_by_label("配音读法", exact=True).input_value(), "轻松")
             page.get_by_text("撤回安排", exact=True).click()
             self.assertTrue(page.get_by_text("撤回本版安排", exact=True).is_disabled())
+            self.assertTrue(page.get_by_text("仅撤回第3镜读法", exact=True).is_enabled())
+            page.get_by_label("选择整章配音范围").select_option("1-3")
+            page.get_by_text("撤回安排", exact=True).click()
+            self.assertTrue(page.get_by_text("仅撤回第1–3镜读法", exact=True).is_hidden())
             browser.close()
 
     def test_motion_jump_matches_script_across_cut(self):

@@ -48,6 +48,24 @@ class Reference(unittest.TestCase):
         say('撤回本版配音安排')
         self.assertFalse(ref.active_directions(doc))
 
+    def test_partial_withdrawal_survives_replay(self):
+        doc=dict(id='p', revision='r', mode='knowledge', brief='依据',
+                 plan=[dict(id=str(i), label='台词') for i in range(4)])
+        def say(text,rev='r'):
+            studio.director.propose(None,doc,dict(text=text,baseRevision=rev))
+        say('第1至4镜配音用温暖')
+        before=ref.active_directions(doc)
+        say('撤回第2至3镜配音安排')
+        for text,rev in [('撤回第2镜配音安排','r'),('撤回第1镜配音安排','old'),
+                         ('撤回第4至2镜配音安排','r'),('撤回第4至5镜配音安排','r')]:
+            with self.assertRaises(ValueError):say(text,rev)
+        self.assertIsNone(ref.direction(doc,'不要撤回第1镜配音安排'))
+        self.assertEqual(len(doc['dialog']),2)
+        self.assertEqual(ref.active_directions(json.loads(json.dumps(doc))),
+                         {k:before[k] for k in ('1','4')})
+        say('第2至3镜配音用温暖')
+        self.assertEqual(ref.active_directions(doc),before)
+
     def test_reference_direction_exactness(self):
         cue = dict(emotion='warm', instruction='放轻。')
         ref.check_direction(cue,'warm',ref._hash('放轻。'))

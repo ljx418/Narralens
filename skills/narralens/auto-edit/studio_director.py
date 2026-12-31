@@ -891,7 +891,9 @@ def propose(p,d,x):
         return dict(message=reply)
     if d.get('pending') and text not in ('播放','暂停','下一条','上一条','回放','跳转'):
         raise ValueError('pending')
-    if d['mode']=='knowledge' and ('镜配音用' in text or text=='撤回本版配音安排') and not discussion_only(text.partition('，读法：')[0]):
+    cue_command=('镜配音用' in text or text=='撤回本版配音安排' or
+                 (text.startswith('撤回第') and text.endswith('镜配音安排')))
+    if d['mode']=='knowledge' and cue_command and not discussion_only(text.partition('，读法：')[0]):
         import emotion_reference as er
         fc.require(d.get('plan') and not stale_shots(d),'evidence')
         fc.require(x.get('baseRevision',d['revision'])==d['revision'],'stale')

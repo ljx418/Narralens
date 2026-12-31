@@ -411,7 +411,12 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   clearAll.type='checkbox';
   clearAll.onchange=()=>syncBusy();
   clearLabel.append(clearAll,' 撤回本版所有读法，保留已采用的声音');
-  resetCues.append(el('summary','','撤回安排'),clearLabel);
+  const clearRange=mkBtn('撤回所选读法','',()=>{
+    if(clearRange.disabled||isReplaying())return;
+    const a=cueFrom.valueAsNumber,b=cueTo.valueAsNumber;
+    cueChat('撤回第'+(a===b?a:a+'至'+b)+'镜配音安排');
+  });
+  resetCues.append(el('summary','','撤回安排'),clearRange,clearLabel);
   const clearCue=mkBtn('撤回本版安排','',()=>{
     if(!clearCue.disabled&&!isReplaying())cueChat('撤回本版配音安排');
   });
@@ -419,7 +424,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   function cueChat(text){
     const key=cueKey();
     run('chat',{text,provider:'local',baseRevision:cur.revision,refs:[],anchor:null,preview:true,requestId:makeReqId()},
-        ()=>{if(text!=='撤回本版配音安排')readings.delete(key);recall()});
+        ()=>{if(!text.startsWith('撤回'))readings.delete(key);recall()});
   }
   const cueRange=el('div','nl-row');
   cueRange.append('第',cueFrom,'至',cueTo,'镜',cueMood);
@@ -522,6 +527,10 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     saveCue.disabled=locked||!valid||(changed>0&&!permit.checked);
     resetCues.hidden=!cues.length;
     if(!cues.length)resetCues.open=false;
+    const selected=valid?cues.filter(([n])=>first<=Number(n)&&Number(n)<=last).length:0;
+    clearRange.hidden=!selected||selected===cues.length;
+    clearRange.disabled=locked||clearRange.hidden;
+    clearRange.textContent='仅撤回第'+(first===last?first:first+'–'+last)+'镜读法';
     clearAll.disabled=locked;
     clearCue.disabled=locked||!clearAll.checked;
   }

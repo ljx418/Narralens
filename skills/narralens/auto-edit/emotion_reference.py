@@ -262,7 +262,8 @@ def direction(doc, text):
     """Local notes for this cut only. Never imply that a model has run."""
     scope,sep,reading=text.partition('，读法：')
     match=re.fullmatch(r'第([1-9][0-9]{0,2})(?:至([1-9][0-9]{0,2}))?镜配音用(.{2})',scope)
-    if not match and text!='撤回本版配音安排':return None
+    remove=re.fullmatch(r'撤回第([1-9][0-9]{0,2})(?:至第?([1-9][0-9]{0,2}))?镜配音安排',text)
+    if not match and not remove and text!='撤回本版配音安排':return None
     notes={}
     if match:
         first,last=int(match[1]),int(match[2] or match[1])
@@ -274,14 +275,22 @@ def direction(doc, text):
                for i in range(first,last+1)}
     key=_cue_key(doc)
     previous=active_directions(doc)
-    if notes:notes={**previous,**notes}
+    if remove:
+        first,last=int(remove[1]),int(remove[2] or remove[1])
+        require(first<=last<=len(doc['plan']),'voice cue')
+        notes={k:v for k,v in previous.items() if not first<=int(k)<=last}
+    elif notes:notes={**previous,**notes}
     require(previous!=notes,'unchanged')
     reply=(f'本版已安排 {len(notes)} 镜。仅供本机制作，声音未改变。' if notes
            else '已撤回本版配音安排。已采用的声音未改变。')
+    if remove:
+        reply=f'已撤回 {len(previous)-len(notes)} 镜读法，保留 {len(notes)} 镜。已采用的声音未改变。'
     # Store the delta, not an entire long manuscript on every turn.
     delta={i:v for i,v in notes.items() if previous.get(i)!=v}
+    cue=dict(key=key,clear=not notes,changes=delta)
+    if remove and notes:cue['removed']=[k for k in previous if k not in notes]
     doc.setdefault('dialog',[]).append(dict(user=text,answer=reply,refs=[],engine='local-command',
-        voiceCue=dict(key=key,clear=not notes,changes=delta)))
+        voiceCue=cue))
     return dict(message=reply)
 
 
@@ -294,7 +303,9 @@ def active_directions(doc):
         cue=turn.get('voiceCue')
         if not cue or turn.get('engine')!='local-command' or cue.get('key')!=key:continue
         if cue['clear']:notes.clear()
-        else:notes.update(cue['changes'])
+        else:
+            for k in cue.get('removed',[]):notes.pop(k,None)
+            notes.update(cue['changes'])
     return notes
 
 
