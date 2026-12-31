@@ -54,7 +54,7 @@ class Director(unittest.TestCase):
         p=self.a/'.narralens'
         d=fc.read(p/'project.json')
         row=dict(s.director.references(p,d)[0],mute=False)
-        d.update(plan=[row,dict(row,start=0.2)],revision='abcdefabcd',audio=True)
+        d.update(plan=[row,dict(row,start=0.2)],revision='abcdefabcd',audio=True,account='studio_a')
         def send(text):
             return s.director.propose(p,d,dict(text=text))
         send('第1镜原声限峰。')
@@ -65,6 +65,11 @@ class Director(unittest.TestCase):
         send('确认安装 c1')
         self.assertIn('第1镜原声限峰',send('取出声音处理 r1')['message'])
         cmd='第2镜试用配方 r1'
+        d['account']='studio_b'
+        self.assertNotIn('第1镜原声限峰',send('取出声音处理 r1')['message'])
+        self.assertIn('需要本作品',send(cmd)['message'])
+        self.assertFalse(d.get('pending'))
+        d['account']='studio_a'
         d['audio']=False
         with self.assertRaisesRegex(ValueError,'excluded'):send(cmd)
         d['audio']=True

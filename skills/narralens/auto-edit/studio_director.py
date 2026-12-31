@@ -745,16 +745,16 @@ def drawing_request(doc,text):
     """Carry only a built-in drawing instruction, never a project link or stored prompt."""
     match=re.fullmatch(r'取出画法 (r[1-9]\d{0,3})|第([1-9][0-9]{0,2})章试用配方 (r[1-9]\d{0,3})',text)
     if not match:return None,None
+    from recipe_session import owns_book, matches
     rid=match[1] or match[3]
     book=doc.get('recipeBook')
     recipes=book.get('recipes') if isinstance(book,dict) else None
     row=recipes.get(rid) if isinstance(recipes,dict) else None
     method=row.get('method') if isinstance(row,dict) else None
     if not (doc.get('mode')=='knowledge' and doc.get('id') and book and
-            book.get('project')==doc['id'] and isinstance(method,str) and method in _DRAWINGS
+            owns_book(doc,book) and isinstance(method,str) and method in _DRAWINGS
             and row.get('scope')=='work' and row.get('status')=='active' and row.get('id')==rid):
         return None,dict(message='需要本作品已启用的图解配方。')
-    from recipe_session import matches
     if not matches(doc,row):
         return None,dict(message=f'画法已变化，未沿用新版本。请先发送「检查配方 {rid}」，预览后决定是否更新。')
     name=_DRAWINGS[method]
@@ -931,7 +931,7 @@ def propose(p,d,x):
         recipes=book.get('recipes') if isinstance(book,dict) else None
         item=recipes.get(rid) if isinstance(recipes,dict) else None
         if not (isinstance(item,dict) and d.get('mode')!='knowledge' and d.get('id')
-                and book.get('project')==d['id'] and item.get('scope')=='work'
+                and recipe_session.owns_book(d,book) and item.get('scope')=='work'
                 and item.get('id')==rid and item.get('status')=='active' and item.get('method')=='field_peak'):
             return dict(message='需要本作品已启用的原声限峰配方。')
         if trial[1]:

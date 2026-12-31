@@ -89,6 +89,28 @@ class Isolation(unittest.TestCase):
     def base(self, book):
         return dict(id='a1b2c3d4e5f6',mode='knowledge',brief='观点',plan=[],revision='',dialog=[],recipeBook=book)
 
+    def test_same_project_different_account_cannot_reuse(self):
+        doc=self.base({})
+        doc['account']='editor_a'
+        recipes.handle(doc,recipes.transfer_command('动态邮件'))
+        recipes.handle(doc,'确认安装 c1')
+        self.assertTrue(recipes.context(doc))
+        self.assertIsNotNone(sd.drawing_request(doc,'第1章试用配方 r1')[0])
+        for account in ['editor_b',None,{},'']:
+            other=copy.deepcopy(doc)
+            if account is None:other.pop('account')
+            else:other['account']=account
+            before=copy.deepcopy(other)
+            self.assertEqual(recipes.context(other),[])
+            for text in ['查看配方','撤销配方','禁用 r1']:
+                self.assertIn('账号',recipes.handle(other,text)['message'])
+            for text in ['第1章试用配方 r1','取出画法 r1']:
+                self.assertIsNone(sd.drawing_request(other,text)[0])
+            self.assertEqual(before,other)
+        doc['recipeBook']['undo'][-1]['account']='editor_b'
+        self.assertIn('账号',recipes.handle(doc,'撤销配方')['message'])
+        self.assertTrue(recipes.context(doc))
+
     def test_foreign_book_is_refused(self):
         doc=self.base(dict(project='ffffffffffff',recipes={'r1':dict(id='r1',source='s',version='1',
                                                               purpose='p',status='active')}))

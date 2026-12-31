@@ -105,6 +105,14 @@ def adopted(doc):
 
 def _foreign(doc,book):
     """台账记着作品编号时必须与当前作品一致；无法核对归属就拒绝。"""
+    if 'account' in doc or 'account' in book:
+        account=doc.get('account')
+        if not isinstance(account,str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,39}',account):
+            return 'account'
+        if book and (book.get('account')!=account or not book.get('project')):
+            return 'account'
+        if not isinstance(doc.get('id'),str) or not doc['id']:
+            return 'account'
     marked=book.get('project')
     if not (isinstance(marked,str) and marked):return None
     owner=doc.get('id')
@@ -115,6 +123,12 @@ def _foreign(doc,book):
 def _stamp(doc,book):
     owner=doc.get('id')
     if isinstance(owner,str) and owner:book['project']=owner
+    if 'account' in doc:book['account']=doc['account']
+
+
+def owns_book(doc,book):
+    return bool(isinstance(book,dict) and doc.get('id') and book.get('project')==doc['id']
+                and not _foreign(doc,book))
 
 
 def _note(doc,text,answer):
@@ -133,7 +147,7 @@ def _undo(doc,book,text):
     if not stack:
         return dict(message='没有可撤销的配方改动。')
     previous=stack[-1]
-    if _foreign(doc,previous):return dict(message="撤销记录属于另一作品，未改动。")
+    if _foreign(doc,previous):return dict(message="撤销记录属于另一作品或账号不符，未改动。")
     current=book.get('recipes') if isinstance(book.get('recipes'),dict) else {}
     restored=previous.get('recipes') if isinstance(previous.get('recipes'),dict) else {}
     for rid in sorted(restored):
@@ -210,7 +224,7 @@ def handle(doc,text):
     if any(not isinstance(book.get(key,{}),dict) for key in ('recipes','candidates','history')):
         return dict(message='本作品配方台账已损坏，未改动。')
     if _foreign(doc,book):
-        return dict(message='配方台账属于另一作品，未改动。')
+        return dict(message='配方台账属于另一作品或账号不符，未改动。')
     if re.search('撤销|撤回',text):
         return _undo(doc,book,text)
     state=copy.deepcopy(book)
