@@ -343,7 +343,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     run('emotion', {}, res => {
       if(checkedKey!==voicePlan.dataset.key)return;
       refInfo.textContent=res?.message||'已取消';
-      if(Array.isArray(res?.available))referenceMoods=new Set(res.available);
+      if(Array.isArray(res?.available))referenceMoods={names:new Set(res.available),live:res.live===true};
       syncBusy();
     },
         () => { refInfo.textContent = '未核验，请重新选择有效交接单。'; });
@@ -501,9 +501,10 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if(lastChoice!==choice){permit.checked=false;lastChoice=choice;clearAll.checked=false;resetCues.open=false}
     overwrite.hidden=!changed;
     warning.textContent=' 同意替换其中 '+changed+' 镜已有的读法';
-    const missing=referenceMoods&&[...new Set(cues.map(([,v])=>moods[v.emotion]))].filter(m=>!referenceMoods.has(m));
+    const missing=referenceMoods&&[...new Set(cues.map(([,v])=>moods[v.emotion]))].filter(m=>!referenceMoods.names.has(m));
     const status=!cues.length?'仅记下当前版本的读法，不启动合成。':
       !missing?'已存读法。可核验交接单，查看缺少的参考。':
+      (referenceMoods.live?'':'仅核对文件，试配前请选录音台实时清单。')+
       (missing.length?'本次交接单缺少参考 · '+missing.join('、'):'本次交接单覆盖所排情绪')+'。合成前仍须复核权限。';
     if(coverage.textContent!==status)coverage.textContent=status;
     const indexKey=JSON.stringify(entries);

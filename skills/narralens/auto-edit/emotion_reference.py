@@ -25,36 +25,54 @@ def inspect(path):
         raise ValueError('emotion invalid') from None
 
 
+def _selected(doc, speaker):
+    """Check the same recorder contract on inspection, production and re-use."""
+    require(isinstance(doc,dict) and doc.get('format')=='draqiva.emotion@1'
+            and doc.get('speaker_id',speaker)==speaker and isinstance(doc.get('takes'),list)
+            and type(doc.get('revision')) is int and doc['revision']>0,'manifest')
+    require(not re.fullmatch(r'CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]',speaker.upper()),'speaker')
+    seen, chosen = set(), {}
+    for row in doc['takes']:
+        require(isinstance(row,dict) and row.get('speaker_id')==speaker,'speaker')
+        key=identifier(row.get('id'))
+        require(key not in seen and row.get('file')==key+'.wav','id')
+        seen.add(key)
+        mood=row.get('emotion')
+        grants=row.get('scopes')
+        require(isinstance(grants,dict) and set(grants)==SCOPES
+                and all(type(v) is bool for v in grants.values()),'scope')
+        require(type(row.get('selected')) is bool and type(row.get('revoked')) is bool
+                and row.get('consent') is True,'state')
+        require(isinstance(mood,str) and mood in EMOTIONS
+                and type(row.get('version')) is int and row['version']>0
+                and type(row.get('intensity')) is int and 1<=row['intensity']<=3
+                and isinstance(row.get('text'),str) and 0<len(row['text'].strip())<=500
+                and isinstance(row.get('sha256'),str) and re.fullmatch('[0-9a-f]{64}',row['sha256']),'metadata')
+        if row['selected']:
+            require(not row['revoked'] and mood not in chosen,'state')
+            chosen[mood]=row
+    return chosen
+
+
+def _reference_text(row):
+    require('<|' not in row['text'],'script')
+
+
 def _inspect(path):
     require(path.name == 'handoff.json', 'manifest')
-    _regular(path, 'manifest')
-    raw = _read(path)
+    raw = _read(_regular(path,'manifest'))
     doc = json.loads(raw.decode('utf8'))
-    require(isinstance(doc, dict) and doc['format'] == 'draqiva.emotion@1', 'format')
-    require(type(doc['revision']) is int and doc['revision'] >= 0, 'revision')
-    require(isinstance(doc['takes'], list), 'takes')
     speaker = identifier(path.parent.name)
-    require(doc.get('speaker_id', speaker) == speaker, 'speaker')
-    seen, chosen = set(), set()
-    for row in doc['takes']:
-        require(isinstance(row, dict) and row['speaker_id'] == speaker, 'speaker')
-        key = identifier(row['id'])
-        require(key not in seen, 'duplicate')
-        seen.add(key)
-        require(type(row['selected']) is bool and type(row['revoked']) is bool, 'state')
-        if not row['selected'] or row['revoked']:
+    selected = _selected(doc,speaker)
+    try:
+        live = 'speaker_id' in doc and path.parent.parent.samefile(recorder_root())
+    except (OSError,ValueError):
+        live = False
+    chosen = set()
+    for mood,row in selected.items():
+        if not row['scopes']['reference']:
             continue
-        require(row.get('consent') is True and row['file'] == key + '.wav', 'consent')
-        grants = row['scopes']
-        require(isinstance(grants, dict) and set(grants) == SCOPES
-                and all(type(v) is bool for v in grants.values()), 'scope')
-        if not grants['reference']:
-            continue
-        mood = row['emotion']
-        require(mood in EMOTIONS and mood not in chosen, 'emotion')
-        require(type(row['version']) is int and row['version'] > 0
-                and type(row['intensity']) is int and 1 <= row['intensity'] <= 3
-                and isinstance(row['text'], str) and row['text'].strip(), 'metadata')
+        _reference_text(row)
         data = _read(_source(path.parent, row['file']))
         require(hashlib.sha256(data).hexdigest() == row['sha256'], 'digest')
         decode(data)
@@ -63,7 +81,8 @@ def _inspect(path):
     names = [v for k, v in EMOTIONS.items() if k in chosen]
     missing = [v for k, v in EMOTIONS.items() if k not in chosen]
     note = '。未核到参考授权或首选的类别可跳过，不必补录' if missing else ''
-    return dict(available=names, message=f"本次核验可供参考 {len(names)}/6 类"
+    origin = '录音台实时清单' if live else '仅核对文件，试配前请重新选择录音台实时清单'
+    return dict(available=names, live=live, message=f"{origin}。含参考授权标记 {len(names)}/6 类"
                 + (' · ' + '、'.join(names) if names else '') + note + '。未合成或采用录音。')
 
 
@@ -80,29 +99,12 @@ def _resolve(path, mood, purpose, text=None):
     speaker=identifier(path.parent.name)
     raw=_read(_regular(path,'manifest'))
     doc=json.loads(raw.decode('utf8'))
-    require(isinstance(doc,dict) and doc['format']=='draqiva.emotion@1' and
-            doc['speaker_id']==speaker and type(doc['revision']) is int and doc['revision']>0
-            and isinstance(doc['takes'],list) and mood in EMOTIONS,'manifest')
-    chosen={}
-    seen=set()
-    for r in doc['takes']:
-        require(isinstance(r,dict) and r['speaker_id']==speaker,'speaker')
-        key=identifier(r['id'])
-        require(key not in seen and r['file']==key+'.wav','id')
-        seen.add(key)
-        require(type(r['revoked']) is bool and type(r['selected']) is bool,'state')
-        if not r['selected']:continue
-        require(r['emotion'] in EMOTIONS and r['emotion'] not in chosen and
-                not r['revoked'] and r['consent'] is True,'state')
-        chosen[r['emotion']]=r
+    chosen=_selected(doc,speaker)
+    require('speaker_id' in doc and mood in chosen,'manifest')
     r=chosen[mood]
-    scopes=r['scopes']
-    require(isinstance(scopes,dict) and set(scopes)==SCOPES and
-            all(type(v) is bool for v in scopes.values()) and scopes[purpose],purpose)
-    require(isinstance(r['text'],str) and 0<len(r['text'].strip())<=500
-            and (purpose=='reference' or text==r['text'])
-            and type(r['intensity']) is int and 1<=r['intensity']<=3
-            and type(r['version']) is int and r['version']>0,'metadata')
+    require(purpose in ('reference','direct') and r['scopes'][purpose],purpose)
+    if purpose=='reference':_reference_text(r)
+    else:require(text==r['text'],'metadata')
     data=_read(_source(path.parent,r['file']))
     require(hashlib.sha256(data).hexdigest()==r['sha256'],'digest')
     require(_read(_regular(path,'manifest'))==raw,'changed')
@@ -316,7 +318,7 @@ def reference_jobs(doc, speaker, first, last, model, run):
         if mood not in proofs:proofs[mood]=_resolve(path,mood,'reference')[0]
         proof=proofs[mood]
         row=doc['plan'][i-1]
-        require(0<len(row['label'].strip())<=100 and '<|' not in row['label'],'script')
+        require(row['label'].strip() and len(row['label'])<=100 and '<|' not in row['label'],'script')
         jobs.append(dict(take_id=proof['take'],revision=proof['revision'],text=row['label'],
                          instruction=cue['instruction'],shot_id=identifier(row['id']),
                          model_id=identifier(model),run_id=identifier(f'{run}-{i}')))

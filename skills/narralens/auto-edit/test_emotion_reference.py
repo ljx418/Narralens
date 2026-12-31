@@ -80,9 +80,34 @@ class Reference(unittest.TestCase):
         self.assertEqual(report['available'], ['温暖'])
         for key in ('speaker_id','file','sha256','text'):
             self.assertNotIn(self.row[key], str(report))
-        self.row['revoked'] = True
+        self.row.update(revoked=True,selected=False)
         self.save()
         self.assertEqual(ref.inspect(self.path)['available'], [])
+
+    def test_copy_reports_categories_but_never_live(self):
+        with patch.object(ref,'recorder_root',return_value=self.path.parent.parent):
+            self.assertFalse(ref.inspect(self.path)['live'])
+            doc=json.loads(self.path.read_text())
+            doc['speaker_id']='demo_01'
+            self.path.write_text(json.dumps(doc))
+            self.assertTrue(ref.inspect(self.path)['live'])
+        for location in (self.path.parent,self.path.parent/'absent'):
+            with patch.object(ref,'recorder_root',return_value=location):
+                result=ref.inspect(self.path)
+                self.assertFalse(result['live'])
+                self.assertIn('仅核对文件',result['message'])
+                self.assertNotIn('demo_01',str(result))
+                with self.assertRaises((ValueError,OSError)):
+                    ref._resolve(self.path,'warm','reference')
+
+    def test_preflight_and_production_reject_same_invalid_rows(self):
+        with patch.object(ref,'recorder_root',return_value=self.path.parent.parent):
+            for change in (dict(text='口播<|控制'),dict(text='字'*501),dict(revoked=True),
+                           dict(version=0),dict(intensity=True)):
+                self.path.write_text(json.dumps(dict(format='draqiva.emotion@1',revision=1,
+                    speaker_id='demo_01',takes=[dict(self.row,**change)])))
+                with self.assertRaises(ValueError):ref.inspect(self.path)
+                with self.assertRaises(ValueError):ref._resolve(self.path,'warm','reference')
 
     def test_recorder_vocabulary(self):
         for key, name in zip(('neutral','warm','curious','bright','serious','reflective'),
