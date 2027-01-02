@@ -400,6 +400,27 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 .wrap:has(> #continueBlock:not([hidden])) .files-home .primary:hover{border-color:var(--green);color:var(--green);background:rgba(28,61,49,.05)}
 .files-home{flex-wrap:wrap}
 #continueBlock:not([hidden]){margin:18px 0 6px}
+#viewHome .new-head,.journey{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.new-head .section-title{margin:0}
+.new-head{margin:22px 0 14px}
+#viewHome .files-home{margin:20px 0;padding:12px 0;background:transparent;border-top:1px solid var(--line);border-radius:0}
+#entryIdea{border-color:var(--green);background:#edf2e9}
+#entryIdea:hover{background:#e4eddf}
+.journey{padding:12px 16px;margin:12px 0;background:#e6efe5;color:var(--green);border-left:3px solid currentColor;font-size:14px;line-height:1.6;scroll-margin-top:90px}
+.journey span{flex:1 1 200px}
+#watchNotice{background:var(--brick-bg);color:var(--brick)}
+#briefStale{scroll-margin-top:92px}
+#briefStale select{display:block;width:100%;min-width:0;margin:6px 0;padding:7px;background:white;color:inherit;border:1px solid currentColor;border-radius:6px}
+@media(max-width:600px){
+  #viewHome .hero{padding:14px 0;gap:0}
+  #viewHome .hero-title{font-size:29px}
+  #viewHome .hero-lede{margin-top:6px;font-size:14px}
+  #viewHome .entry{padding:16px;gap:4px}
+  #viewHome .entry-name{font-size:22px}
+  #viewHome .entry-grid{gap:10px}
+  #viewHome .new-head{margin:14px 0 10px}
+  .journey{gap:6px;padding:10px}
+}
 </style>
 </head>
 <body>
@@ -442,19 +463,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
         <button type="button" class="ghost ghost-sm" id="btnRetry">重试</button>
       </div>
 
-      <section class="files files-home">
-        <button class="primary" data-desk="open">打开作品文件夹</button>
-        <select id="openMode" aria-label="首次打开素材目录的题材"><option value="life">生活</option><option value="travel">旅行</option><option value="food">美食与吃播</option><option value="walk">纯漫游</option></select>
-        <label><input type="checkbox" id="openAudio"> 允许成片使用现场声</label>
-        <button type="button" class="ghost" id="importResearch">导入研究包</button>
-        <button class="ghost" data-desk="default">设置新建位置</button>
-        <p class="files-tip">本机回看默认有声；可在系统窗口按 Ctrl+V 粘贴路径，原片保持原位。</p>
-      </section>
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">序 · 叙镜</p>
-          <h1 class="hero-title">把拍下的、想到的，<br>收成一支作品。</h1>
-          <p class="hero-lede">从实拍素材开始回看，或从一个观点开始构思。看片时随手记下要改的地方，下次打开接着做。</p>
+          <h1 class="hero-title">今天，想讲什么？</h1>
+          <p class="hero-lede">写下一句想法，或从拍过的片段里找故事。</p>
         </div>
         <figure class="hero-art" aria-hidden="true">
           <div class="frame">
@@ -479,15 +492,11 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       </section>
 
       <section aria-labelledby="secNew">
-        <h2 class="section-title" id="secNew"><span class="num">01</span>新建作品</h2>
+        <div class="new-head">
+          <h2 class="section-title" id="secNew"><span class="num">01</span>新建作品</h2>
+          <button type="button" class="ghost ghost-sm" id="importResearch">导入研究包</button>
+        </div>
         <div class="entry-grid">
-          <button type="button" class="entry" id="entryFootage">
-            <span class="entry-art" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="entry-kicker">从实拍回看</span>
-            <span class="entry-name">已经拍好了</span>
-            <span class="entry-desc">边看边聊。哪一刻让你想起了当时的事？</span>
-            <span class="entry-cta">新建并回看 →</span>
-          </button>
           <button type="button" class="entry" id="entryIdea">
             <span class="entry-art entry-art--lens" aria-hidden="true"><i></i></span>
             <span class="entry-kicker">从观点构思</span>
@@ -495,7 +504,22 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
             <span class="entry-desc">想讲清一件事，先把构思写下来，再去找画面。</span>
             <span class="entry-cta">新建并构思 →</span>
           </button>
+          <button type="button" class="entry" id="entryFootage">
+            <span class="entry-art" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="entry-kicker">从实拍回看</span>
+            <span class="entry-name">已经拍好了</span>
+            <span class="entry-desc">边看边聊。哪一刻让你想起了当时的事？</span>
+            <span class="entry-cta">新建并回看 →</span>
+          </button>
         </div>
+      </section>
+      <section class="files files-home">
+        <button class="ghost" data-desk="open">打开作品文件夹</button>
+        <select id="openMode" aria-label="首次打开素材目录的题材"><option value="life">生活</option><option value="travel">旅行</option><option value="food">美食与吃播</option><option value="walk">纯漫游</option></select>
+        <label><input type="checkbox" id="openAudio"> 允许成片使用现场声</label>
+
+        <button class="ghost" data-desk="default">设置新建位置</button>
+        <p class="files-tip">本机回看默认有声；可在系统窗口按 Ctrl+V 粘贴路径，原片保持原位。</p>
       </section>
       <details id="reviewShelf" hidden>
         <summary class="section-title" style="cursor:pointer">创作验收 · 工程候选 <span id="reviewCount"></span></summary>
@@ -559,6 +583,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
             <p>写下你想讲的事、依据与反例（每行一条更便于与分镜对照）。随时可以改。</p>
           </div>
           <div class="brief-stale" id="briefStale" role="alert" hidden></div>
+          <div id="firstStep" class="journey" hidden>
+            <span>先拟一个开场、一个反例和一个结尾。你可以先看提案，再决定是否采用。</span>
+            <button type="button" class="primary" id="startOutline">拟三段大纲</button>
+          </div>
           <div class="brief-layout" id="briefLayout">
             <div class="brief-editor">
               <textarea id="briefText" spellcheck="false" placeholder="每行一条观点、依据或反例，例如：写清想讲的问题、核心依据与观察边界。"></textarea>
@@ -583,6 +611,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
       <section class="panel" id="panelWatch" role="tabpanel" aria-labelledby="tabWatch" hidden>
         <button type="button" class="ghost ghost-sm" id="revisionCopy" hidden>复制修订接续指令</button>
+        <div id="watchNotice" class="journey" hidden>
+          <span role="status"></span><button class="ghost ghost-sm" type="button">查看当前方案</button>
+        </div>
         <div class="watch" id="watchBody" hidden>
           <div class="stage">
             <div class="stage-frame">
@@ -854,7 +885,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
       films.push({
         title: typeof f.title === 'string' && f.title ? f.title : '成片 ' + (i + 1),
         url: url,
-        watchKey: f.watchKey, resumeAt: f.resumeAt,
+        watchKey: f.watchKey, resumeAt: f.resumeAt, revision: f.revision,
         href: safeUrl(url)
       });
     });
@@ -1361,24 +1392,25 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var offLinks = asArray(proj.links).filter(function (lk) { return lk && lk.online === false; }).length;
     var tState = proj.task && proj.task.state ? proj.task.state : 'idle';
     var stateNote = '', tone = '', goLabel = '接着做';
-    if (stale.length) {
+    const step = resumeStep(proj);
+    if (step==='sources') {
       stateNote = '来源撤回：第 ' + stale.join('、') + ' 镜受影响，已阻止导出（其余稿件与分镜已保留）';
       tone = 'is-alert';
       goLabel = '核对失效依据';
-    } else if (proj.pending && proj.pending.token) {
+    } else if (step==='pending') {
       var cnt = asArray(proj.pending.changes).length;
       stateNote = '有待确认改动' + (cnt ? '（' + cnt + ' 项）' : '') + '，原分镜已保留';
       tone = 'is-warn';
       goLabel = '继续确认差异';
-    } else if (tState === 'running') {
+    } else if (step==='task' && tState === 'running') {
       stateNote = proj.task.phase === 'waiting' ? '自动等待条件就绪中，草稿已保留' : '导出正在本机进行中';
       tone = 'is-warn';
       goLabel = '查看导出进度';
-    } else if (tState === 'interrupted' || tState === 'failed') {
+    } else if (step==='task') {
       stateNote = (tState === 'interrupted' ? '上次导出已中断' : '上次导出未完成') + '，原片与分镜已保留，可原地重试';
       tone = 'is-alert';
       goLabel = '继续恢复导出';
-    } else if (offLinks > 0) {
+    } else if (step==='links') {
       stateNote = offLinks + ' 处外部来源断链，打开后可逐个重连';
       tone = 'is-alert';
       goLabel = '查看外链状态';
@@ -1443,7 +1475,41 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   /* ---------- 作品内 ---------- */
 
+  function resumeStep(proj) {
+    if (!proj?.managed) return '';
+    if (proj.staleShots.length) return 'sources';
+    if (proj.pending?.token) return 'pending';
+    if (['running','interrupted','failed'].includes(proj.task.state)) return 'task';
+    if (proj.links.some(l => l.online === false)) return 'links';
+    return '';
+  }
+
+  function resumeAction(proj) {
+    const step = resumeStep(proj);
+    if (step === 'sources') {
+      tab = 'brief';
+      applyTab();
+      const first = els.briefStale.querySelector('button') || els.briefStale;
+      first.tabIndex = 0;
+      first.focus({preventScroll:true});
+      els.briefStale.scrollIntoView({block:'start'});
+    } else if (step) window.dirResume?.(step);
+    else {
+      tab = proj.mode === 'knowledge' ? 'brief' : 'review';
+      applyTab();
+    }
+  }
+
+  function currentExport(proj) {
+    return !!proj?.revision && proj.films?.at(-1)?.revision===proj.revision &&
+      proj.task?.revision===proj.revision && proj.task.state==='done' &&
+      !proj.pending?.token && !proj.staleShots?.length;
+  }
+
   function defaultTab(proj) {
+    if (resumeStep(proj) && proj.mode === 'knowledge') return 'brief';
+    if (proj.managed && proj.mode==='knowledge' && proj.revision &&
+        proj.films.at(-1)?.revision!==proj.revision) return 'brief';
     if (proj.album) { return 'review'; }
     if (proj.films.length) { return 'watch'; }
     return proj.mode === 'knowledge' ? 'brief' : 'review';
@@ -1471,6 +1537,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     tab = preferredTab || defaultTab(proj);
     setView('project');
     renderProject();
+    if (!preferredTab && resumeStep(proj)) resumeAction(proj);
     api('pick', { id: id }).then(function (data) {
       if (currentId !== id || openEpoch !== snapshotEpoch) return;
       if (Array.isArray(data.projects)) {
@@ -2314,6 +2381,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
 
   function renderBrief(proj) {
     showScript(proj);
+    $('firstStep').hidden = !(proj.managed && proj.mode === 'knowledge' && !proj.plan?.length && !proj.pending && !proj.dialog.length);
     var draft = drafts[proj.id];
     var value = draft === undefined ? proj.brief : draft;
     if (els.briefText.value !== value) { els.briefText.value = value; }
@@ -2343,7 +2411,29 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           ul.appendChild(li);
         }
         els.briefStale.appendChild(ul);
-        els.briefStale.appendChild(el('small', '', '其余未受影响的镜头与构思草稿已保留。请核对受影响依据，保存后再在导演台确认分镜差异。'));
+        if (proj.pending?.token) {
+          const next=el('button','ghost','查看待确认差异');
+          next.onclick=()=>window.dirResume?.('pending');
+          els.briefStale.append(next);
+        } else if (proj.managed && proj.mode==='knowledge') {
+          const shot=el('select'), source=el('select');
+          shot.setAttribute('aria-label','待修复镜头');
+          source.setAttribute('aria-label','替换依据');
+          for (const n of stale) shot.add(new Option('第 '+n+' 镜 · '+(plan[n-1]?.label||''),n));
+          source.add(new Option('选择一条已保存的依据',''));
+          const lines=proj.brief.split(/\r\n?|\n/);
+          source.id='repairLine';
+          lines.forEach((line,i)=>{
+            if (line.trim()) source.add(new Option((i+1)+' · '+line.trim(),i+1));
+          });
+          const preview=el('button','ghost','预览替换依据');
+          preview.id='repairSource';
+          preview.disabled=true;
+          source.onchange=()=>window.dirBriefChanged?.(proj.id);
+          const {id,revision}=proj;
+          preview.onclick=()=>window.dirRepair?.(id,revision,+shot.value,+source.value,lines[source.value-1]?.trim());
+          els.briefStale.append(shot,source,preview,el('small','','先保存构思。将替换这镜的全部引用，文稿和声音不变，请核对事实后再采用。'));
+        }
       } else {
         els.briefStale.hidden = true;
       }
@@ -2358,6 +2448,10 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     els.briefStatus.textContent = dirty ? '有未保存的修改' : (proj.brief ? '已保存' : '还没有写构思');
     els.briefSave.disabled = !dirty || savingBrief.has(proj.id);
     els.briefRevert.disabled = !dirty || savingBrief.has(proj.id);
+    $('startOutline').disabled = dirty || savingBrief.has(proj.id) || !proj.brief.trim();
+    $('firstStep').querySelector('span').textContent = dirty || savingBrief.has(proj.id)
+      ? '保存构思后，就可以按新内容起稿。' : !proj.brief.trim() ? '先写一句你想讨论的观点。'
+      : '交给本机导演起稿。先看提案，再决定是否采用。';
     window.dirBriefChanged?.(proj.id);
     els.briefCount.textContent = els.briefText.value.length + ' 字';
   }
@@ -2482,6 +2576,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     var target = at === undefined ? watchPosition() : at;
     loadFilm(film, same && at === undefined ? null : target);
     markFilm(i);
+    describeWatch(proj);
     if(pause)els.player.pause();
     else if (at !== undefined) {
       try {
@@ -2491,7 +2586,26 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     }
   }
 
+  function describeWatch(proj) {
+    const notice = $('watchNotice');
+    const history = filmIndex < proj.films.length - 1;
+    const step = resumeStep(proj);
+    const state = proj.task.state;
+    let message = '';
+    if (step === 'sources') message = '依据已变更，部分镜头需要复核。';
+    else if (step === 'pending') message = '待确认的修改尚未进入成片。';
+    else if (step === 'task') message = state === 'running' ? '新版本仍在导出。' : '上次导出未完成，保留了之前的成片。';
+    else if (step === 'links') message = '部分素材离线，请重连后核对。';
+    else if (proj.revision && proj.films[filmIndex]?.revision !== proj.revision) {
+      message = proj.films[filmIndex]?.revision ? '与当前方案不同。' : '无法确认与当前方案一致。';
+    }
+    notice.hidden = !proj.managed || !proj.films.length || (!history && !message);
+    notice.querySelector('span').textContent = (history ? '正在看历史版本。' : '正在看上次导出。') + message;
+    notice.querySelector('button').textContent = ({sources:'核对失效依据',pending:'确认差异',task:'查看导出任务',links:'检查外链'})[step] || '查看当前方案';
+  }
+
   function renderWatch(proj) {
+    describeWatch(proj);
     var films = proj.films;
     document.getElementById('revisionCopy').hidden = proj.managed || !films.length;
     if (els.watchReveal) { els.watchReveal.hidden = !(proj.managed && films.length); }
@@ -2667,8 +2781,9 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
     sheetOpener = opener || null;
     els.sheetTitle.textContent = kind === 'idea' ? '从观点构思开始' : '从实拍回看开始';
     els.fBriefLabel.textContent = kind === 'idea' ? '你想讲的观点' : '这批素材想怎么回看';
-    els.fBrief.placeholder = kind === 'idea' ? '一句话说清你想讲什么。' : '例如：先按时间顺序看一遍，挑出要用的镜头。';
-    els.fNote.textContent = kind === 'idea' ? '创建后可以在「构思」里继续写。' : '下一步，选择本机素材文件夹。';
+    els.fBrief.placeholder = kind === 'idea' ? '例如：工具帮我们省了时间，为什么下班却更晚了？' : '例如：先按时间顺序看一遍，挑出要用的镜头。';
+    els.fNote.textContent = kind === 'idea' ? '先写一句就够了。创建后可和本机导演讨论大纲，确认前不会改片。' : '下一步，选择本机素材文件夹。';
+    els.fTitle.placeholder = kind === 'idea' ? '例如：消失的十分钟' : '例如：巷口那家早点铺';
     els.fTitle.value = '';
     els.fBrief.value = '';
     clearModes();
@@ -2732,6 +2847,8 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   /* ---------- 事件 ---------- */
 
   function bind() {
+    $('startOutline').onclick = () => window.dirOutline?.();
+    $('watchNotice').querySelector('button').onclick = () => resumeAction(currentProject());
     els.brandHome.addEventListener('click', function () {
       if (currentId) { closeProject(); } else { window.scrollTo(0, 0); }
     });
@@ -2997,7 +3114,12 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
   window.dirHost={
     previewChapter:(parent,group)=>scenePreview(parent,group,false,true),
     previewInsert:(parent,shot,number)=>scenePreview(parent,[{shot,number}],false),
-    shotRanges,
+    shotRanges, currentExport,
+    showBrief:stale=>{
+      if (window.innerWidth<=900) window.dirHide?.();
+      if (stale) resumeAction(currentProject());
+      else { tab='brief'; applyTab(); els.briefText.focus(); }
+    },
     briefPending:id=>savingBrief.has(id) || (drafts[id] !== undefined && drafts[id] !== findProject(id)?.brief),
     modelStatus:id=>api('inference/'+id),
     taskStatus:id=>api('task/'+id).then(normTask),
@@ -3076,7 +3198,7 @@ input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0
           els.reviewFrame.removeAttribute('data-src');
           els.reviewFrame.removeAttribute('src');
         }
-        const autoPlayExport=action==='render'&&(!r.project.task||r.project.task.state==='done'||r.project.task.state==='idle')&&Boolean(r.project.films?.length);
+        const autoPlayExport=action==='render' && currentExport(currentProject()) && !this.briefPending(id);
         if(autoPlayExport){
           els.reviewFrame.contentWindow?.studioPause?.();
         }

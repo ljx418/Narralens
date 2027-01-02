@@ -330,7 +330,13 @@ class PublicHistoryUiTest(unittest.TestCase):
             state['projects'][0]['task']['revision']=state['projects'][0]['revision']
             page.reload(wait_until='networkidle')
             page.click('#continueCard')
+            # A receipt alone doesn't prove the exported film was registered.
+            self.assertIn('当前修改尚未导出',page.locator('.nl-task').inner_text())
+            state['projects'][0]['films']=[dict(url='film/p_ai/0',revision=state['projects'][0]['revision'])]
+            page.reload(wait_until='networkidle')
+            page.click('#continueCard')
             self.assertIn('导出完成',page.locator('.nl-task').inner_text())
+            page.click('#tabBrief')
 
             # 1. Switch to MiniMax: history toggle is UNCHECKED by default, sending omits publicHistoryIds & extra keys
             page.locator("#nl-dir .nl-pbtn", has_text="MiniMax").click()

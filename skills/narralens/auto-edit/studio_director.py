@@ -90,6 +90,8 @@ def status(p):
     if not receipt.exists():return dict(state='idle',message='')
     ticket=fc.read(plain(receipt))
     task={k:ticket[k] for k in ('state','phase','message') if k in ticket}
+    if task['state']=='done' and re.fullmatch('[a-f0-9]{10}',str(ticket.get('revision',''))):
+        task['revision']=ticket['revision']
     if task['state']=='running' and p not in RUNNING:
         with (p/'write.lock').open('a') as lock:
             import fcntl
@@ -705,7 +707,7 @@ def describe(before,after):
             return (f"R{r['artTurn']} · {r['artCue']} · " if r.get('artTurn') else '')+('配方 '+r['sceneVersion'][:8]+' · ' if r.get('sceneVersion') else '')+(_DRAWINGS[r['scene']]+' · ' if r.get('scene') in _DRAWINGS else '')+('依据 '+','.join(r['references'])+' · ' if r.get('references') else '')+f"{r['label']} {r['start']:.1f}–{r['end']:.1f}s "+('本机试配＋轻翻纸' if r.get('paperAccent') else '本机试配' if 'narrationImport' in r else '本机旁白' if r.get('speech') else '纸页拟音' if r.get('foley') else '静音' if r['mute'] else '原声限峰' if r.get('limitPeak') else '原声')
         old=(a or {}).get('narrationImport')
         new=(b or {}).get('narrationImport')
-        note=''
+        note='同一行依据内容已更新' if a and b and a.get('references')==b.get('references') and a.get('sources')!=b.get('sources') else ''
         if isinstance(old,dict) and isinstance(new,dict) and old!=new:
             note='音频不变，更新授权记录' if old['digest']==new['digest'] else '替换录音'
         changes.append(f'第{i+1}镜 '+(note+' · ' if note else '')+describe_one(a)+' → '+describe_one(b))
@@ -977,11 +979,13 @@ def propose(p,d,x):
             return stage(p,d,work,dict(x,preview=True),dict(message='更新章节图解'))
         citation=re.fullmatch(r'第([一二三四五六七八九]|[1-9][0-9]{0,2})(?:至([1-9][0-9]{0,2}))?([镜句])引用第([1-9][0-9]{0,4})条依据',text)
         if citation:
+            fc.require(x.get('baseRevision',d.get('revision'))==d.get('revision'),'stale')
             first=int(citation[1].translate(str.maketrans('一二三四五六七八九','123456789')))
             last=int(citation[2] or first)
             ref=int(citation[4])-1
             lines=d['brief'].splitlines()
             fc.require(first<=last<=len(work['plan']) and ref<len(lines) and lines[ref].strip(),'evidence')
+            fc.require(x.get('expectedSource',lines[ref].strip())==lines[ref].strip(),'stale')
             key='b'+str(ref)
             digest=hashlib.sha256(lines[ref].strip().encode()).hexdigest()
             for row in work['plan'][first-1:last]:

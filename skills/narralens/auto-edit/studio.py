@@ -236,6 +236,19 @@ def save_watch(x):
         return dict(saved=True)
 
 
+def trial_present(p):
+    """Whether the handoff file this trial would read is present.
+
+    Presence only: it says there is something to verify, never that the trial
+    succeeded. No audio is read, nothing is written and no path is returned.
+    """
+    try:
+        path=sources.plain(p/'narration-receipt.json')
+    except (OSError,ValueError):
+        return False
+    return path.is_file()
+
+
 def info(p):
     data = fc.read(p/'project.json')
     data['reviewRoute']=review_route(p)
@@ -245,6 +258,8 @@ def info(p):
         data.setdefault("pending",None)
         data.pop("recipeBook",None)  # Only the session engine needs recipe history.
         data.update(managed=True,codexAvailable=codex_session.available(),staleShots=director.stale_shots(data),refs=director.references(p,data),links=linked(data['id']),task=director.status(p))
+        if data.get('mode')=='knowledge':
+            data['trialPresent']=trial_present(p)
         if any(t.get('observations') for t in data.get('dialog',[])):
             # 手记不可读时一律标失效：撤权或改动后不得留下看似可用的旧事件。
             # decisions 读 notes.json：文件不可读、JSON 非法、缺 notes/decision/media 键或类型不对。
@@ -280,6 +295,11 @@ def info(p):
     key=watch_key(data) if p.name=='.narralens' else None
     films = data.pop('versions',[])
     data['films'] = [dict(title=x['title'],url=f"film/{data['id']}/{i}") for i,x in enumerate(films)]
+    if p.name=='.narralens':
+        for item,version in zip(data['films'], films):
+            rev=version.get('revision')
+            if isinstance(rev,str) and re.fullmatch('[a-f0-9]{10}',rev):
+                item['revision']=rev
     if key:data['films'][-1].update(watchKey=key,resumeAt=watch_mark(p,key))
     data['album'] = bool(data.pop('book',None))
     return data
@@ -959,7 +979,7 @@ class Handler(BaseHTTPRequestHandler):
                       'direct invalid':'请核对录音台实时清单、当前首选、逐字稿及直接采用权限。只授权参考不能使用原录。','emotion invalid':'无法核实录音交接单。请检查 handoff.json、授权与同目录原始 WAV。','trial missing':'本作品尚无本机试配交接单。保留原声，未调用合成。',
                       'voice cue':'请核对镜号、情绪和读法，读法限 100 字。','voice mismatch':'试配范围、参考情绪或读法与本版安排不符，未采用。请重新交接或撤回本版配音安排。',
                       'trial mismatch':'交接的镜头或文稿不匹配，请按当前镜头顺序交接一段连续的定稿。',
-                      'trial base':'请先预览已授权试配并确认整稿，再局部重配。',
+                      'trial base':'请先预览本次试配并确认整稿，再局部重配。',
                       'trial group':'这几句来自同一段连读录音，请选完整的连读段一起重配。',
                       'trial expired':'试配授权、录音或讲稿已变化，已停止采用。请重新核对本机交接单。',
                       'remove narration':'请先移除现有旁白，或使用静默改稿预览整片去声差异。',

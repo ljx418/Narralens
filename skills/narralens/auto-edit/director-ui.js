@@ -169,6 +169,14 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 #nl-dir .nl-tools summary,#nl-dir .nl-voice-ref summary{cursor:pointer;font-size:13px;color:#285341}
 #nl-dir .nl-voice-ref{padding:9px 12px;border-bottom:1px solid #ddd7ca}
 #nl-dir .nl-voice-ref p{overflow-wrap:anywhere;line-height:1.6;margin:8px 0}
+#nl-dir .nl-voice-ref{flex:none}
+#nl-dir .nl-voice-ref > summary{font-weight:650}
+#nl-dir .nl-voice-ref[open]{background:#fffdf8}
+#nl-dir .nl-voice-ref .nl-checkpoint{font-weight:650;color:#27533e;margin:12px 0 4px}
+#nl-dir .nl-block-reason{background:#faecd9;color:#713b12;padding:8px 10px;border-left:3px solid #b96c23}
+#nl-dir .nl-voice-ref [hidden]{display:none!important}
+#nl-dir .nl-voice-ref .nl-trials{padding:0;border:0}
+#nl-dir .nl-voice-ref .nl-direct-lines{border-top:1px solid #ddd7ca;margin-top:8px;padding-top:8px}
 #nl-dir .nl-voice-ref button{margin:2px 5px 5px 0}
 #nl-dir .nl-reading-plan{margin:8px 0;padding:10px;background:#e9eee7;color:#223c32;border-left:3px solid #52715f}
 #nl-dir .nl-reading-plan input,#nl-dir .nl-reading-plan select{padding:6px;min-width:0;border:1px solid #a7b6aa;border-radius:4px;color:inherit;background:#fffdf8;font:inherit}
@@ -329,7 +337,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   planBox.append(planSum, planList);
 
   const refsPanel = el('details', 'nl-voice-ref');
-  const refInfo = el('p', '', '先在 Draqiva 录音台完成录制，再选择本机 handoff.json。核验只查看参考权限。试配原录需要另选逐句用途。');
+  const refInfo = el('p', '', '选择本机录音交接单，核对可参考的情绪。');
   refInfo.setAttribute('role', 'status');
   refsPanel.append(el('summary', '', '配音参考'), refInfo, mkBtn('定位 Draqiva 录音台', '', () => {
     if (busy || cancelling) return;
@@ -339,7 +347,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if (busy || cancelling) return;
     const checkedKey=voicePlan.dataset.key;
     referenceMoods=null;
-    refInfo.textContent = '请选择录音交接单 handoff.json';
+    refInfo.textContent = '请选择录音台中当前声音身份的交接单。';
     run('emotion', {}, res => {
       if(checkedKey!==voicePlan.dataset.key)return;
       refInfo.textContent=res?.message||'已取消';
@@ -351,6 +359,17 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 
   const trialPanel = el('div', 'nl-trials');
   const trialHint = el('p');
+  const blocked = el('p','nl-block-reason');
+  blocked.setAttribute('role','status');
+  const refreshTrial = mkBtn('检查试配进度','',async () => {
+    if (busy || cancelling || isReplaying()) return;
+    const id=cur?.id;
+    refreshTrial.disabled=true;
+    try {
+      const ok=await host().refresh();
+      if (cur?.id===id) setStatus(!ok?'刷新失败，已保留当前安排。':cur.trialPresent?'已收到批次，预览时核验。':'未发现新批次，已保留当前安排。', false);
+    } finally {syncBusy();}
+  });
   const previewTrial = mkBtn('预览本次试配', '', () => {
     if (previewTrial.disabled || isReplaying()) return;
     run('chat', { text: '预览本次试配', provider: 'local', baseRevision: cur.revision,
@@ -428,8 +447,8 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
   }
   const cueRange=el('div','nl-row');
   cueRange.append('第',cueFrom,'至',cueTo,'镜',cueMood);
-  voicePlan.append(voiceTitle,nav,cueRange,cueSample,cueNote,overwrite,saveCue,coverage,cueList,resetCues);
-  trialPanel.append(voicePlan,trialHint,previewTrial);
+  voicePlan.append(voiceTitle,nav,cueRange,cueSample,cueNote,overwrite,saveCue,cueList,resetCues);
+  trialPanel.append(voicePlan);
   const readings=new Map();
   const cueKey=()=>cueFrom.valueAsNumber+'-'+cueTo.valueAsNumber;
   const remember=()=>{readings.set(cueKey(),[cueMood.value,cueNote.value]);syncBusy()};
@@ -472,7 +491,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     if(cueSample.textContent!==excerpt)cueSample.textContent=excerpt;
     const directions=cur?.voiceDirections||{};
     const cues=Object.entries(directions);
-    const title=cues.length?'已安排 '+cues.length+' 镜 / 共 '+rows.length+' 镜':'安排情绪与读法';
+    const title='1　安排情绪与读法'+(cues.length?' · '+cues.length+' / '+rows.length+' 镜':'');
     if(voiceTitle.textContent!==title)voiceTitle.textContent=title;
     const groups=[],entries=[];
     let changed=0;
@@ -534,28 +553,46 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     clearAll.disabled=locked;
     clearCue.disabled=locked||!clearAll.checked;
   }
-  refsPanel.insertBefore(trialPanel,refInfo);
+  const [summary, , locateRecorder, verifyReference] = refsPanel.children;
+  const statusBadge = el('span','nl-mode');
+  summary.append(' ',statusBadge);
+  const trialStep=el('div');
+  trialStep.append(el('p','nl-checkpoint','3　核对试配与镜长'),trialHint,refreshTrial,previewTrial);
+  refsPanel.replaceChildren(summary,blocked,trialPanel,
+    el('p','nl-checkpoint','2　核对声音参考'),verifyReference,locateRecorder,refInfo,coverage,trialStep);
   const takePanel=el('details','nl-direct-lines');
   takePanel.appendChild(el('summary','','直接使用逐句原录'));
   const choices=el('div','');
   const directTake=mkBtn('预览逐句原录','',()=>{
     if(directTake.disabled||isReplaying())return;
     const moods=Array.from(choices.querySelectorAll('select'),s=>s.value);
-    refInfo.textContent='请选择录音台的实时 handoff.json';
+    refInfo.textContent='请选择当前声音身份的实时交接单。';
     run('direct-take',{moods,revision:cur.revision},
       res=>{refInfo.textContent=res.message;},
       err=>{refInfo.textContent=err.message||'未采用，请检查逐字稿及直接采用权限。';});
   });
   takePanel.append(el('p','','短段试配 · 每句选择一条不同的首选原录。须逐字一致并获准直接采用。预览会保存到本作品，撤回后停用，副本保留。'),choices,directTake);
-  function syncTakes(locked){
+  function syncTakes(reason){
+    const locked = !!reason;
+    blocked.hidden = !locked;
+    if (blocked.textContent!==reason) blocked.textContent=reason;
+    verifyReference.disabled=locateRecorder.disabled=refreshTrial.disabled=busy||cancelling||isReplaying();
+    const received=cur?.trialPresent;
+    const applied=!!cur?.plan?.length && cur.plan.every(row => row.narrationImport);
+    const badge = !cur?.plan?.length ? '待分镜' : applied ? '已关联试配' :
+      received ? '批次待核验' : Object.keys(cur.voiceDirections||{}).length ? '已存读法' : '待安排';
+    if (statusBadge.textContent!==badge) statusBadge.textContent=badge;
     const rows=cur?.plan||[];
     syncDirection(rows,locked);
-    trialPanel.hidden = !rows.length;
-    previewTrial.disabled = locked || trialPanel.hidden;
+    trialPanel.hidden = trialStep.hidden = !rows.length;
+    coverage.hidden=!rows.length;
+    previewTrial.disabled = locked || trialPanel.hidden || received===false;
     const hint = rows.length && rows.every(row => row.narrationImport)
       ? '交接后自动匹配整稿或连续几镜。连读录音须整段替换，预览后再决定是否采用。'
       : '本机制作端交接整稿后，可先核对每句对应的镜头和时长。此操作不会启动合成。';
-    if (trialHint.textContent !== hint) trialHint.textContent = hint;
+    const message=received===false ? '等待本机制作端交接。保存读法不会启动合成，交接后点「检查试配进度」。' :
+      received ? '已有批次，预览时核对稿件、读法与权限。确认差异后才会替换声音。' : hint;
+    if (trialHint.textContent !== message) trialHint.textContent = message;
     takePanel.hidden=!rows.length||rows.length>6;
     const key=JSON.stringify([cur?.id,cur?.revision]);
     if(key!==choices.dataset.key){
@@ -1229,8 +1266,20 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const lockedByStale = staleList.length > 0;
     [bLink, bUndo, bRedo, bSend].forEach((b) => { b.disabled = busy || cancelling || lockedByReplay; });
     const editingBrief = cur && host().briefPending?.(cur.id);
-    bRender.disabled = !!editingBrief || busy || lockedByTask || lockedByPending || lockedByReplay || lockedByStale || !cur?.revision;
-    syncTakes(bRender.disabled);
+    const reason = lockedByReplay ? '正在回放。退出回放后才能修改。' :
+      editingBrief ? '构思尚未保存。请先保存或还原构思。' :
+      lockedByStale ? '依据有变，请在构思中核对第 '+rangeText(staleList)+' 镜。' :
+      lockedByPending ? '有待确认的改动，请先采用或放弃差异。' :
+      lockedByTask ? '导出任务尚未结束，请稍后再调整。' :
+      busy ? '正在处理上一项操作，完成后可继续。' :
+      !cur?.revision ? '先确认一版分镜，即可按镜头安排读法。' : '';
+    const repair=document.getElementById('repairSource');
+    if (repair) repair.disabled = busy || cancelling || lockedByReplay || lockedByTask ||
+      lockedByPending || editingBrief || !document.getElementById('repairLine').value;
+    const retry=taskBar.querySelector('[data-retry-export]');
+    if (retry) retry.disabled=!!reason;
+    bRender.disabled = !!reason;
+    syncTakes(reason);
     bRender.classList.toggle('nl-pri', !bRender.disabled);
     bVoice.disabled = busy || cancelling || lockedByReplay;
     bTapVoice.disabled = busy || cancelling || lockedByReplay;
@@ -1333,8 +1382,8 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     const ph = typeof t?.phase === 'string' ? t.phase : '';
     const waiting = st === 'running' && ph === 'waiting';
     const encoding = st === 'running' && ph === 'encoding';
-    const previousExport = st === 'done' && (!t.revision || t.revision !== cur.revision);
-    const justFinished = prevTaskState === 'running' && st === 'done' && !previousExport;
+    const previousExport = st === 'done' && !host().currentExport?.(cur);
+    const justFinished = prevTaskState === 'running' && st === 'done' && !previousExport && !host().briefPending?.(cur.id) && !wantRec && !isReplaying();
     prevTaskState = st;
     taskBar.textContent = '';
     taskBar.className = 'nl-task';
@@ -1364,7 +1413,8 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       act.append(bRef, bStop);
     } else if (st === 'interrupted' || st === 'failed') {
       const bRetry = mkBtn('重试导出', 'nl-pri', () => cur && run('render', { revision: cur.revision || '' }));
-      bRetry.disabled = busy || cancelling || hasPending() || hasStaleShots() || !cur?.revision;
+      bRetry.dataset.retryExport='true';
+      bRetry.disabled = bRender.disabled;
       const bRef = mkBtn('刷新', '', () => host().refresh && host().refresh());
       act.append(bRetry, bRef);
     } else if (st === 'done') {
@@ -1376,7 +1426,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     }
     hdRow.appendChild(act);
     taskBar.appendChild(hdRow);
-    const msg = previousExport ? '上次导出仍保留。请核对当前方案后再确认导出。' : t.message || (
+    const msg = previousExport ? (cur.films?.length ? '上次导出仍保留。请核对当前方案后再确认导出。' : '未找到已登记的成片，请先刷新作品核对导出记录。') : t.message || (
       waiting ? '正在自动等待条件就绪后继续，无需重复点击。' :
       encoding ? '正在本机编码生成成片。' :
       st === 'running' ? '正在本机生成成片。' :
@@ -1459,6 +1509,13 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       el('span', 'nl-tm', `${origPlan.length}→${nextPlan.length} 镜${durText}`)
     );
     pendingBox.appendChild(head);
+    if (isIdeaMode()) {
+      const voiced = shot => shot.speech || shot.narrationImport || shot.foley;
+      const retained = new Set(nextPlan.filter(voiced).map(shot=>shot.id));
+      const removed = origPlan.filter(shot=>voiced(shot) && !retained.has(shot.id)).length;
+      if (removed) pendingBox.append(el('p','nl-block-reason',
+        '采用后有 '+removed+' 镜不再保留原声音。只想改一句时，请放弃整稿替换，改用局部修改。'));
+    }
 
     // Show the proposed motion without touching the adopted script or player.
     if (!p.stale && !hasStaleShots() && origPlan.length === nextPlan.length &&
@@ -1562,6 +1619,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       ul.appendChild(el('li', '', `第 ${num} 镜文稿：${shot?.label || '对应镜头与断言受来源撤回影响'}`));
     });
     staleBox.appendChild(ul);
+    staleBox.appendChild(mkBtn('核对失效依据','',()=>host().showBrief?.(true)));
     staleBox.appendChild(el('div', 'nl-stale-tip', '请先核对构思中的来源与受影响文稿，再重新采用或预览为分镜，确认差异后方可导出。'));
   }
 
@@ -1671,7 +1729,8 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       const intro = el('div', 'nl-empty');
       intro.append(el('strong', '', idea ? '想让谁改变看法？' : '哪一刻，你想多看一遍？'),
         el('p', '', idea ? '先写下你的观点，把依据和反例分行放进构思。' : '先看一段，按住说话，讲讲画面外发生的事。松开后可以改字再发。'),
-        el('p', 'nl-example', idea ? '试着说「拟三段大纲」' : '想试剪时，点 @ 选素材、改起止秒数，再说「只用这段」。'),
+        idea ? el('p','nl-example','点构思区的「拟三段大纲」，或直接在下方讨论。') :
+          el('p', 'nl-example', '想试剪时，点 @ 选素材、改起止秒数，再说「只用这段」。'),
         el('small', '', idea ? '可随时调整论据与顺序。' : '先看改动，再决定是否采用。手记和录音不会自动入片。'));
       logEl.appendChild(intro);
     }
@@ -1943,7 +2002,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     }, 1200) : null;
     try {
       let res, retrySnapshot;
-      const originalDraft = ta.value;
+      const providerAtSend = activeProvider;
       for (;;) {
         try {
           res = await host().request(action, retrySnapshot ? {...payload, retrySnapshot} : payload);
@@ -1952,12 +2011,12 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
           if (!localChat || !err?.retrySnapshot || seq !== reqSeq || cur?.id !== projectId ||
               (retrySnapshot && retrySnapshot !== err.retrySnapshot)) throw err;
           retrySnapshot = err.retrySnapshot;
-          runLabel = '等待显存，空闲后自动继续。中断可保留草稿';
+          runLabel = '正在等待显存，将继续已发送的请求。编辑框里的新内容不会一同发送。';
           setStatus(runLabel, true);
           await new Promise(resolve => setTimeout(resolve, 10000));
           if (seq !== reqSeq || cur?.id !== projectId) return;
-          if (ta.value !== originalDraft || activeProvider !== 'local') {
-            throw new Error('草稿或导演已更换，已停止等待。');
+          if (activeProvider !== providerAtSend || isReplaying()) {
+            throw new Error('导演或回放状态已切换，已停止等待。');
           }
         }
       }
@@ -2018,12 +2077,14 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
 
   function commitChat(raw, refs, anchor) {
     if (isReplaying()) return;
+    const draftSnapshot=JSON.stringify([[...draft.picked],draft.anchor]);
     const text = raw.trim();
     const payload = { text: text.replace(/^@+/, '').trim() || '播放', refs, anchor, preview: true, requestId: makeReqId() };
     if (/镜配音用|撤回本版配音安排/.test(payload.text) || /^预览第.*重配/.test(payload.text) || ['预览本次试配','预览已授权试配'].includes(payload.text)) payload.baseRevision = cur.revision;
     setPicker(false);
     run('chat', payload, () => {
-      if (ta.value === raw) { ta.value = ''; draft.text = ''; }
+      if (ta.value !== raw || draftSnapshot !== JSON.stringify([[...draft.picked],draft.anchor])) return;
+      ta.value = ''; draft.text = '';
       draft.picked.clear();
       draft.anchor = null;
       draft.disambig = null;
@@ -2267,6 +2328,38 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
     }
   });
 
+  window.dirHide=()=>bFold.click();
+  window.dirResume = step => {
+    if (!cur) return;
+    if (collapsed) tab.click();
+    const target = {pending:pendingBox, task:taskBar, links:linksBox}[step];
+    if (!target) return;
+    if (target===linksBox) linksBox.open=true;
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+  };
+  window.dirRepair = (id,revision,shot,line,expectedSource) => {
+    if (cur?.id!==id || cur.revision!==revision || busy || cancelling || isTaskRunning() ||
+        isReplaying() || hasPending() || host().briefPending?.(id) || !line || !staleShotList().includes(shot)) return;
+    if (collapsed) tab.click();
+    run('chat',{text:'第'+shot+'镜引用第'+line+'条依据',provider:'local',baseRevision:revision,
+      expectedSource,refs:[],anchor:null,preview:true,requestId:makeReqId()},()=>window.dirResume('pending'));
+  };
+  window.dirOutline = () => {
+    if (!isIdeaMode() || busy || cancelling || isReplaying() || hasPending() || cur.plan?.length) return;
+    if (collapsed) tab.click();
+    if (activeProvider!=='local') return setStatus('请切换到本机导演起稿。未发送任何内容。',false);
+    if (host().briefPending?.(cur.id) || !cur.brief?.trim()) {
+      setStatus('请先填写并保存构思。',false);
+      return host().showBrief?.();
+    }
+    if (ta.value.trim() || draft.picked.size || draft.anchor || wantRec) {
+      ta.focus();
+      return setStatus('已保留当前草稿与引用，请先处理后再起稿。',false);
+    }
+    commitChat('拟三段大纲。根据已保存的构思，用三行分别写出开场、反例和回扣。每行不超过48字，不编造事实。',[],null);
+  };
   window.dirRecording = () => wantRec;
   window.dirUIRefs = function (projectId, refs, queueSnapshot) {
     if (!cur || cur.id !== projectId) return;
@@ -2319,7 +2412,7 @@ body.director-open{--director-width:clamp(360px,29vw,480px);padding-right:var(--
       planBox.open = false;
       refsPanel.open = false;
       takePanel.open = false;
-      refInfo.textContent = '选择 Draqiva 本机 handoff.json，核验只查看参考权限。试配原录需要另选逐句用途。';
+      refInfo.textContent = '选择本机录音交接单，核对可参考的情绪。';
     }
     refsPanel.hidden = project.mode !== 'knowledge' && project.mode !== '知识';
     cur = project;

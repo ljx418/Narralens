@@ -58,6 +58,26 @@ class Ranges(unittest.TestCase):
         self.d['brief']='反例\n依据\n问题'
         self.assertEqual(dr.stale_shots(self.d),[1,2])
 
+    def test_first_outline_and_repair(self):
+        self.d.update(id='test',mode='knowledge',brief='原依据\n独立依据')
+        with patch.object(dr,'ask',return_value=dict(model='fixture',answer='开场\n反例\n回扣')):
+            self.say('拟三段大纲。根据已保存的构思，用三行分别写出开场、反例和回扣。每行不超过48字，不编造事实。')
+        self.say('第1镜引用第1条依据')
+        self.say('第2至3镜引用第2条依据')
+        self.d['brief']='已核实的依据\n独立依据'
+        self.assertEqual(dr.stale_shots(self.d),[1])
+        req=dict(text='第1镜引用第1条依据',preview=True,baseRevision=self.d['revision'],expectedSource='已核实的依据')
+        for overrides in [dict(baseRevision='old'),dict(expectedSource='原依据')]:
+            with self.assertRaisesRegex(ValueError,'stale'):
+                dr.propose(self.p,self.d,dict(req,**overrides))
+            self.assertNotIn('pending',self.d)
+        dr.propose(self.p,self.d,req)
+        self.assertIn('同一行依据内容已更新',self.d['pending']['changes'][0])
+        dr.confirm(self.p,self.d,self.d['pending'],'apply')
+        self.assertEqual(dr.stale_shots(self.d),[])
+        dr.change(self.d,'undo')
+        self.assertEqual(dr.stale_shots(self.d),[1])
+
     def test_paper(self):
         self.d.update(mode='knowledge',dialog=[dict(requestId='id',answer='一页\n三页',engine=dict(provider='codex'))])
         self.say('采用R1为分镜')

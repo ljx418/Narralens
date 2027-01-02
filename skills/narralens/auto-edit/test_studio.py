@@ -1,3 +1,4 @@
+import os
 import tempfile
 import threading
 import unittest
@@ -442,6 +443,9 @@ class Studio(unittest.TestCase):
         self.seed(p,revision=rev,versions=[item])
         film=lambda: studio.info(p)['films'][-1]
         raw=(p/'project.json').read_bytes()
+        self.assertEqual(film()['revision'],rev)
+        studio.fc.write(p/'render-status.json',dict(state='done',revision=rev))
+        self.assertEqual(studio.info(p)['task']['revision'],rev)
         arg=dict(id=key,key=film()['watchKey'],seconds=33)
         self.assertTrue(self.post('watch-position',arg)['saved'])
         self.assertEqual(film()['resumeAt'],33)
@@ -585,3 +589,47 @@ class Studio(unittest.TestCase):
         with self.assertRaises(HTTPError) as caught:
             self.post('desk/chat',dict(id=key,text='第1章改用动态邮件',preview=True))
         self.assertEqual(json.loads(caught.exception.read())['error'],'unavailable')
+
+    def test_trial_present_is_presence_only_and_never_leaks(self):
+        key,p=self.managed()
+        self.seed(p)
+        receipt=p/'narration-receipt.json'
+        raw=(p/'project.json').read_bytes()
+        before=sorted(x.name for x in p.iterdir())
+        view=studio.info(p)
+        self.assertIs(view['trialPresent'],False)
+        # Present means pending verification, not success: content is not read.
+        receipt.write_text('not json at all')
+        handoff=receipt.read_bytes()
+        view=studio.info(p)
+        self.assertIs(view['trialPresent'],True)
+        self.assertIs(type(view['trialPresent']),bool)
+        self.assertEqual(receipt.read_bytes(),handoff)
+        # A link is refused, so nothing behind it is opened either.
+        target=self.root/'handover.wav'
+        target.write_bytes(b'RIFF')
+        receipt.unlink()
+        os.symlink(target,receipt)
+        view=studio.info(p)
+        self.assertIs(view['trialPresent'],False)
+        # Read only: no state written, nothing else touched, no path exposed.
+        self.assertEqual((p/'project.json').read_bytes(),raw)
+        self.assertEqual(target.read_bytes(),b'RIFF')
+        self.assertEqual(sorted(x.name for x in p.iterdir()),sorted([*before,'narration-receipt.json']))
+        body=json.dumps(view,ensure_ascii=False)
+        self.assertNotIn('narration-receipt',body)
+        self.assertNotIn('handover.wav',body)
+
+    def test_trial_present_does_not_touch_other_works(self):
+        legacy=self.post('create',dict(title='旧作品',mode='knowledge'))
+        self.assertNotIn('trialPresent',legacy)
+        parent=self.root/'videos2'
+        parent.mkdir()
+        studio.ws.set_default(self.home,parent)
+        other=self.post('desk/new',dict(title='美食',mode='food'))['project']
+        self.assertNotIn('trialPresent',other)
+
+    def test_user_visible_trial_phrase_is_unified(self):
+        source=Path(studio.__file__).read_text('utf-8')
+        self.assertNotIn('预览已授权试配',source)
+        self.assertIn('预览本次试配',source)
