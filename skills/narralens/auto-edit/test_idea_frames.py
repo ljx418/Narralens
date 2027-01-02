@@ -23,7 +23,7 @@ LINES = [
     "没有把握的时候，先做那件最小的事。",
     "确定感是做完之后才出现的，不是想清楚之后。",
 ]
-ALLOWED_IMPORTS = {"__future__", "functools", "math", "os", "pathlib", "random", "zlib", "PIL"}
+ALLOWED_IMPORTS = {"__future__", "functools", "hashlib", "math", "os", "pathlib", "random", "zlib", "PIL"}
 
 
 class Base(unittest.TestCase):
